@@ -1,0 +1,32 @@
+---
+title: Home
+hide:
+  - navigation
+  - toc
+---
+
+# Kill Six Billion Demons TTRPG
+
+A knowledge base for a fan tabletop roleplaying game set in the world of *Kill Six Billion Demons* by Abbadon (Tom Bloom).
+
+<div class="grid cards" markdown>
+
+-   :material-book-open-page-variant: **[Lore](lore/index.md)**
+
+    ---
+
+    The setting: a multiverse built from a dead God, the city of Throne, the four flames of soul, the Seven Black Kings, and the three roads to power.
+
+-   :material-dice-d20: **[Rules](rules/index.md)**
+
+    ---
+
+    The game system. Not written yet.
+
+</div>
+
+!!! warning "Spoilers"
+
+    The lore pages cover the whole comic, including Book 6, which is still updating. Every fact is tagged with the book it first appears in, and tags from Book 4 onward are shown in red so you can skip late-story spoilers.
+
+This is an unofficial fan project and is not affiliated with or endorsed by the creator of *Kill Six Billion Demons*.
