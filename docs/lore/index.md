@@ -20,6 +20,7 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 | [Characters](characters/index.md) | A page for each person: the party, the Seven, angels, Throne's powers and the in-world authors |
 | [Factions](factions.md) | Guilds, knightly orders, angel hosts, the Pursuers and priesthoods |
 | [Powers](powers.md) | The Art, Atum, the Keys and martial arts |
+| [Martial arts](martial-arts/index.md) | A page for every fighting style and school, from Ki Rata to the Shadow Arts |
 | [Scripture](scripture.md) | Lines from the in-world scripture, and Au Vam's *15 Ways of Ruling* |
 | [The Library](library.md) | The in-world books the comic quotes: scripture, martial manuals, histories and treatises |
 | [Glossary](glossary.md) | Short definitions of the setting's terms and names, linked from every page |

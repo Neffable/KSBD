@@ -30,6 +30,10 @@ The Protectors, also called Aeons: "controlled nuclear explosions housed in an a
 
 Will-driven reality editing: speaking a lie to the universe so convincingly that it becomes true. It comes in White, Red, Red-White and forbidden Black. See [Powers](powers.md#the-art-making-lies-true).
 
+### Art of Cutting { data-aliases="Art of Cutting" data-page="martial-arts/cutting.md" }
+
+Meti's sword art, passed to Maya: everything reduced to the single act of cutting down your opponent. See [Martial arts](martial-arts/cutting.md).
+
 ### Atru { data-aliases="Atru" }
 
 Throne's dominant religion. Many gods exist but YISUN is supreme, and the faith has no code of ethics. See [Cosmology](cosmology.md#atru-a-faith-without-ethics).
@@ -68,6 +72,10 @@ The angels' ancient compact and council, shattered in the Universal War and now 
 
 A status, not a species: any Inheritor except an angel who wields a Key, becoming a physical god and reality-warper. See [Peoples](peoples.md#demiurge-is-a-status-not-a-species).
 
+### Demon Flips the Cart { data-aliases="Demon Flips the Cart" data-page="martial-arts/demon-flips-the-cart.md" }
+
+A strength style fuelled by hot black Atum; its masters must eat three or four times as much as anyone else. See [Martial arts](martial-arts/demon-flips-the-cart.md).
+
 ### Devil drive { data-aliases="devil drives|devil drive" }
 
 A carved box, altered by the Art and powered by bound devils, that carries ships across the Void between worlds. See [The Wheel](wheel.md#travel-spokes-keys-and-devil-drives).
@@ -94,6 +102,10 @@ The meeting in Book 5 where Jagganoth broke the Pact of the Seven-Part World and
 
 The highest devil mask rank: single-named, extremely rare devils that need great wealth and sacrifice to sustain. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
+### Empty Palms { data-aliases="Empty Palms|47 Empty Palms|49 Empty Palms" data-page="martial-arts/empty-palms.md" }
+
+An ancient cold-Atum fist art taught by Ovis to the first angels; White Chain's style. See [Martial arts](martial-arts/empty-palms.md).
+
 ### Eidolons { data-aliases="Eidolons|Eidolon|eidolons|eidolon" }
 
 Koss's forge-servants, made from the shards of the one tear he cried: a soulfire glyph inside a crystal head. From *Broken Worlds*. See [Peoples](peoples.md#servant-races-in-broken-worlds).
@@ -103,6 +115,10 @@ Koss's forge-servants, made from the shards of the one tear he cried: a soulfire
 The near-endless time loop the late books reveal the multiverse is caught in. Who drives it is disputed. A heavy spoiler. See [Cosmology](cosmology.md#the-eternal-recurrence).
 
 ## F
+
+### Fierce Horse Soul { data-aliases="Fierce Horse Soul" data-page="martial-arts/fierce-horse-soul.md" }
+
+The angels' defensive style for subduing a foe without harm. See [Martial arts](martial-arts/fierce-horse-soul.md).
 
 ### First Conquest { data-aliases="First Conquest" }
 
@@ -147,6 +163,10 @@ A visible ring of atum that marks a being's power, not its goodness. See [Powers
 ### Hastet Om { data-aliases="Hastet Om" data-page="characters/hastet-om.md" }
 
 A former demiurge, Mottom's husband, whose corpse became the Tree of Woe. See [Hastet Om](characters/hastet-om.md).
+
+### Head of John { data-aliases="Head of John" data-page="martial-arts/head-of-john.md" }
+
+A headbutting style: three metal studs in the skull make the head impossible to cut. Incubus's style. See [Martial arts](martial-arts/head-of-john.md).
 
 ### Hell { data-aliases="Hells|Hell" }
 
@@ -206,9 +226,9 @@ A Magus Key: Zoss's fusion of God's voices, "a tuning fork" that makes its holde
 
 Allison's Key, "the most powerful artifact in the multiverse", given to her as Zoss's heir. See [Powers](powers.md#keys-borrowed-divinity).
 
-### Ki Rata { data-aliases="Ki Rata" }
+### Ki Rata { data-aliases="Ki Rata" data-page="martial-arts/ki-rata.md" }
 
-"The most dangerous Fist Art in the multiverse": focusing all force onto one point. Taught by the Monks of the Silent Voice and used by Solomon. See [Powers](powers.md#martial-arts).
+"The most dangerous Fist Art in the multiverse": focusing all force onto one point. Taught by the Monks of the Silent Voice and used by Solomon. See [Ki Rata](martial-arts/ki-rata.md).
 
 ### Kind People { data-aliases="Kind People" }
 
@@ -218,11 +238,19 @@ Mammon's servant race, made as porters and guards; their own castes revile anyon
 
 The smith-god and "caretaker of heaven". He drew the four flames, made the Servants and the angels, and built Throne's sun. See [Cosmology](cosmology.md#the-old-devils-tale-four-flames-four-kinds-of-soul).
 
+### Krayu Mat { data-aliases="Krayu Mat" data-page="martial-arts/krayu-mat.md" }
+
+"Resplendent Soul Fist": the angels' own art, said to be the oldest martial art in existence. See [Martial arts](martial-arts/krayu-mat.md).
+
 ## L
 
 ### Legion { data-aliases="Legions|Legion" }
 
 A self-aware dead soul kindled from several dying souls. Legions run Throne's Butchers' Guild. From *Broken Worlds*. See [Peoples](peoples.md#the-dead).
+
+### Leisure Kicks { data-aliases="Leisure Kicks" data-page="martial-arts/leisure-kicks.md" }
+
+A reviled style that fights only with the feet, founded by the rogue abbess Kin Kiran. See [Martial arts](martial-arts/leisure-kicks.md).
 
 ### Liminal Blossom { data-aliases="23 Liminal Blossom|Liminal Blossom" data-page="characters/liminal-blossom.md" }
 
@@ -292,6 +320,10 @@ An eyeless goblin, guildmaster of the Golden Pearl. See [Omun Vash](characters/o
 
 The agreement that split the Wheel among the Seven, 111,111 universes each, with none to meddle in another's domain. Broken at the Discordance. See [The Seven Black Kings](seven.md).
 
+### Pattram Sword Hand { data-aliases="Pattram Sword Hand|Patram Sword Hand" data-page="martial-arts/pattram-sword-hand.md" }
+
+A killing school whose hands cut like blades. Juggernaut Star's style. See [Martial arts](martial-arts/pattram-sword-hand.md).
+
 ### Payapop Pritrum { data-aliases="Preem Payapop Pritrum|Payapop Pritrum" data-page="characters/payapop-pritrum.md" }
 
 A scholar whose treatises cover the angels, the Pact and the Seven. See [Payapop Pritrum](characters/payapop-pritrum.md) and [The Library](library.md#histories-and-treatises).
@@ -344,6 +376,10 @@ The seven demiurges who rule the Wheel under the Pact: Jagganoth, Mottom, Incubu
 
 The two halves of Throne, fixed because Throne's broken sun no longer moves. See [Throne](places/throne.md#geography).
 
+### Shadow Arts { data-aliases="Shadow Arts" data-page="martial-arts/shadow-arts.md" }
+
+The secret assassin arts of thirteen hidden schools run by hereditary hunter clans. See [Martial arts](martial-arts/shadow-arts.md).
+
 ### Solomon David { data-aliases="Solomon David|Solomon" data-page="characters/solomon-david.md" }
 
 The Purple demiurge of Pride, Star Emperor of the Celestial Empire and master of Ki Rata. See [Solomon David](characters/solomon-david.md).
@@ -364,11 +400,19 @@ The routes that branch from Throne to every universe on the Wheel. See [The Whee
 
 Zoss's prophesied heir, who will rule creation and overthrow the Seven. [Allison](characters/allison.md) is named as the Successor.
 
+### Sword Law { data-aliases="Sword Law" data-page="martial-arts/sword-law.md" }
+
+Ryo ten Ryam's rules of the sword, and the killing creed of the Belligerent Knights. See [Martial arts](martial-arts/sword-law.md).
+
 ## T
 
 ### Throne { data-aliases="Throne" }
 
 The city at the hub of the Wheel, built on the petrified corpses of the gods. See [Throne](places/throne.md).
+
+### Twenty Five Purities { data-aliases="Twenty Five Purities" data-page="martial-arts/twenty-five-purities.md" }
+
+A soul-perfecting manual with only 88 copies, and the monks who guard the Font of Ovis. See [Martial arts](martial-arts/twenty-five-purities.md).
 
 ### Thulsa Drulle { data-aliases="Thulsa Drulle" data-page="characters/thulsa-drulle.md" }
 
