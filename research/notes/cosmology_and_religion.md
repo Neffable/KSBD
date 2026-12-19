@@ -3,6 +3,7 @@
 Source notes. Kill Six Billion Demons (KSBD) is written and drawn by Tom Bloom (born Parkinson-Morgan) under the name "Abbadon". It started in 2012 as an MS Paint Adventures forum thread and launched as a standalone webcomic on 29 April 2013. Image Comics has published print collections since 2016. Books: 1 *Kill Six Billion Demons*, 2 *Wielder of Names*, 3 *Seeker of Thrones*, 4 *King of Swords*, 5 *Breaker of Infinities*, 6 *Wheel Smashing Lord* (still updating; the site archive shows 143 pages as of December 2026). Sources: [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons); [KSBD Liturgy page](https://killsixbilliondemons.com/liturgy/).
 
 Source notes:
+
 - The proxy blocked direct curl to killsixbilliondemons.com and the fandom wiki. Content was retrieved through a summarizing fetch tool, so quotes below are the verbatim strings that tool returned. They should be spot-checked against the comic before print use.
 - Most liturgy quotes come from the fan-compiled **KSBD Liturgy archive** by AthenasLilOwl, made with Abbadon's permission ([ksbd-liturgy-cef94d.gitlab.io](https://ksbd-liturgy-cef94d.gitlab.io)). It collects every epigraph and scripture passage from the comic and links each to its source comic page.
 - The fandom wiki is noticeably out of date. Its articles mostly cover Books 1–4.
@@ -17,6 +18,7 @@ YISUN is the supreme, paradoxical, self-annihilated God of the omniverse. YISUN'
 
 ### Cited Findings
 **YISUN's nature**
+
 - YISUN is "the name of God", believed to have "always existed and never existed". YISUN is neither good nor evil and is usually portrayed as a teacher whose lessons are deliberately incoherent — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - The wiki describes YISUN as "both timeless and non-existent", and a Psalms passage calls YISUN "Imperishable and immortal" — [Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)
 - Psalms, Book I, II.1: "YISUN is the supreme king. It is impossible for YISUN to have any rivals" — [Liturgy](https://killsixbilliondemons.com/liturgy/)
@@ -26,6 +28,7 @@ YISUN is the supreme, paradoxical, self-annihilated God of the omniverse. YISUN'
 - **Fan reading, partly supported by the text:** "everyone is YISUN". The wiki's YISUN article says the secret name "I" means all beings are parts of YISUN and that the individual self is "the ultimate lie". TV Tropes' WMG page lists "everyone is YISUN" as "already confirmed" — [Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN); [TV Tropes WMG](https://tvtropes.org/pmwiki/pmwiki.php/WMG/KillSixBillionDemons)
 
 **The First Division (creation by divine suicide)**
+
 - YISUN destroyed themself in the "First Division" ("YISUN's holy suicide") "after growing tired of a meaningless, circular existence". This created the dual deities YIS (goddess of substance) and UN (god of absence), who together produced the Multiplicity, the pantheon of gods — [Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)
 - YIS and UN "warred for 7 years and then made love for 7 hours", producing 777,777 gods who created 777,777 universes — [TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons); the wiki's Atru article also gives seven years of war followed by 777,777 offspring, the Multiplicity — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - Scripture refuses to call this a beginning. Psalms Book I, I.1: "YISUN said: let there not be a genesis, for beginnings are false and I am a consummate liar." I.2: "the circular suicide of God is the perfection of matter." I.7: "The divine suicide is a perfect paradox." — [Liturgy](https://killsixbilliondemons.com/liturgy/); the line also appears as an epigraph on comic page KSBD 1-1 [B1] — [Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)
@@ -33,6 +36,7 @@ YISUN is the supreme, paradoxical, self-annihilated God of the omniverse. YISUN'
 - 3rd Middle Hym: "YISUN is the Universal Lord … Of nothing he was / And nothing he is now" — [Liturgy archive: Song of Maybe, Liturgy 1](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html)
 
 **The gods (Multiplicity), their end, and the Inheritors**
+
 - The gods built Throne and forged the four orders of Inheritors, and were annihilated in doing so. Their corpses remain in Throne and the Void — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - The wiki's Throne article says the gods "forged the 4 orders of inheritors and committed suicide (or simply 'left'), an act which created the 777,777 universes". Note the conflict with the "777,777 gods each made a universe" version on TV Tropes. In-world sources disagree, and the RPG can treat this as a deliberate theological ambiguity — [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne)
 - Song of Maybe on the twilight of the gods: "During the last years of the Gods, when Un-Medam died" … "There was nothing to be done. Nobody could lift the staff." (Liturgy 14; the staff of law broke). The *Sign of Kings* (attr. Barnas, Priest of YS-Het, c. 250 SC) speaks of burning "the trees that hold up the corners of creation to ash" (Liturgy 15) — [Liturgy archive: Song of Maybe](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html)
@@ -40,11 +44,12 @@ YISUN is the supreme, paradoxical, self-annihilated God of the omniverse. YISUN'
 - **Divine "voices" and Keys:** TV Tropes: "When Zoss created the Magus Keys from the voices of God, he divided this power out amongst his followers." Commenters say Zoss got "the names of God" from Metatron, but that is fan claim only — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges); [BoI 2-46 comments](https://killsixbilliondemons.com/comic/breaker-of-infinities-2-46/comment-page-4/)
 
 **The Old Devil's Tale: Koss's four flames (origin of angels, mortals, death and devils)** [B1, KSBD 5-86]
+
 - Koss, caretaker of heaven, strained his back at his hearth. He went to the ashes "where the bodies of father UN and mother YS lay" at "the edge of the world" and drew four flames:
-  - a cold white flame from UN's eye (discarded)
-  - a hot, hungry black flame from YS's tongue (discarded): "a hot black flame, a writhing, awful, hungry flame from the tongue of his ole' mother YS"
-  - a warm black flame from YS's heart (kept in a pouch)
-  - a cool white flame from UN's fingernail, chosen because it was "a pliant flame, a stable flame"
+    - a cold white flame from UN's eye (discarded)
+    - a hot, hungry black flame from YS's tongue (discarded): "a hot black flame, a writhing, awful, hungry flame from the tongue of his ole' mother YS"
+    - a warm black flame from YS's heart (kept in a pouch)
+    - a cool white flame from UN's fingernail, chosen because it was "a pliant flame, a stable flame"
   — [KSBD 5-86](https://killsixbilliondemons.com/comic/ksbd-5-86/); [Liturgy archive: Devils](https://ksbd-liturgy-cef94d.gitlab.io/Devils.html)
 - Koss split the cool white flame with a chisel to make the Servants. The gods were horrified, because "his raw material had been the Flame Immortal, the heart and soul of the mighty YISUN." When the Servants rebelled, he smothered the shards to make the Aeons, the Protectors, and gave them the Law — [KSBD 5-86](https://killsixbilliondemons.com/comic/ksbd-5-86/)
 - Aesma stole the chisel and struck the warm black flame. The embers became the race of Men, and "she had forged impermanent beings – the first mortals, and in doing so had inadvertently created the Gift of Death." Mortals later "tamed that Hot, Black Flame, and in doing so, brought the first of our kin into the world." The narrator is a devil, so this implies devils come from the hungry black flame — [Liturgy archive: Devils, entry 3](https://ksbd-liturgy-cef94d.gitlab.io/Devils.html); [KSBD 5-86](https://killsixbilliondemons.com/comic/ksbd-5-86/)
@@ -67,30 +72,33 @@ Atru (also ATUN/ATYN) is Throne's dominant religion, with "several billion" adhe
 
 ### Cited Findings
 **Doctrine and practice**
+
 - Atru is "a way of life" more than fixed belief. It is monolatrous, with YISUN highest. It has no code of ethics, so different prayers lead to opposite conclusions about conduct, and believers choose prayers to fit their disposition — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - Sacred symbols: **108** (completeness; occasionally 109), **Division** (the greatest violence, sacred to some) and the **Plum** (beauty and paradox) — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - TV Tropes describes the faith as a blend of Hinduism, Zen Buddhism and Valentinian Gnosticism, in which YISUN's teachings praise violence, deception, ignorance and want — [TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons); Wikipedia cites Hindu mythology and Greek Gnosticism as influences — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)
 - Atru dates use "SC", e.g. "Barnas, Priest of YS-Het circa 250 SC" and "Peroxes the younger, S.C. 1440". Time is also counted in "Turns", which are "rotations of the multiverse around Throne" — [Liturgy archive: Song of Maybe](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html); [Liturgy archive: Belligerent Knights](https://ksbd-liturgy-cef94d.gitlab.io/Belligerent-Knights.html); [Liturgy archive: Throne, entry 25 (King of Swords 8-78)](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)
 
 **Clergy, orders and prayers**
+
 - **Concordant Harmonies / Concordant Knights (angels):** They recite the Concordant Prayer before committing violence: "Forgive me for this violence I am about to inflict." The prayer starts with Aesma, because "if anything was horrendous enough to offend Aesma, it was enough to offend all the other multitudes of gods" (Musko Reeve, *Manual of Hands and Feet*, King of Swords 9-124) [B4] — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru); [Liturgy archive: Angels](https://ksbd-liturgy-cef94d.gitlab.io/Angels.html)
 - **Mendicant Knights:** They mainly use the **3rd Middle Hym** ("YISUN is the Universal Lord") — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - Other prayers [B3]: the **Prayer of Exorcism**, "Go back, piteous creature, you who have banished love from your heart" (Seeker of Thrones 8-98); the **Prayer for Victory**, "The lord of the Bright House shall not enable them to rise again" (Seeker of Thrones, p. 130); the **Prayer of the Traveler**, "Bless this earthly passage" (Seeker of Thrones 11-151) — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 - Other priesthoods named in the corpus: **Priests of the Count**, and the **Priest of YS-Het**, whose temple sits "close to the West Dragon Gate at the lowest ring of throne (in Ashton)" (Wheel Smashing Lord 3-60/61) [B6] — [Liturgy archive index](https://ksbd-liturgy-cef94d.gitlab.io); [Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)
 
 **Structure of the Liturgy**
+
 - The official [/liturgy/](https://killsixbilliondemons.com/liturgy/) page holds "PSALMS, BOOK I", in three parts:
-  - **I. ROYALTY**, with the epigraph "YS ATUN VRAMA PRESH", glossed as "THE SEVEN SYLLABLES OF ROYALTY" (seven numbered verses)
-  - **II. THE KING IN THE TOWER** (seven verses, ending with the four lies)
-  - **III. THE GRAND ENEMY CALLED I**, four parables: "The lie of the giant and the ant", "The lie of the iron plum", "The lie of the water house", "The lie of the small light"
+    - **I. ROYALTY**, with the epigraph "YS ATUN VRAMA PRESH", glossed as "THE SEVEN SYLLABLES OF ROYALTY" (seven numbered verses)
+    - **II. THE KING IN THE TOWER** (seven verses, ending with the four lies)
+    - **III. THE GRAND ENEMY CALLED I**, four parables: "The lie of the giant and the ant", "The lie of the iron plum", "The lie of the water house", "The lie of the small light"
   — [Liturgy](https://killsixbilliondemons.com/liturgy/)
 - The full corpus is scattered across the comic as page epigraphs and alt text. The fan archive groups it into about 50 series:
-  - **Scripture:** Psalms (19 entries), Spasms, Song of Maybe (20 entries), YISUN, Proverbs, Royalty, Concordance
-  - **Character cycles:** Aesma (55); Aesma and the Red Eyed King; Aesma and the Three Masters; Hansa; Het and the Rakshasa; Het and the Three Companions; Enyis and the Boar King; Prim Masters the Road; Tales of the Silver Prince
-  - **Treatises:** Payapop Pritrum's *Treatise on the Host* and *5th Treatise on Aeons*; *Daemoniac Maleficum*
-  - **Martial texts:** Musko Reeve's *Manual of Hands and Feet*; Meti's Sword Manual; Sword Masters (57)
-  - **Figures with their own sayings:** Ryam ten Gälde, Sword Hermit; Au Vam, Pankrator of the Yellow City; Jantris, Dead Man; Yaun, the dead
-  - **Folk material:** Children's Rhymes; Folk Sayings
+    - **Scripture:** Psalms (19 entries), Spasms, Song of Maybe (20 entries), YISUN, Proverbs, Royalty, Concordance
+    - **Character cycles:** Aesma (55); Aesma and the Red Eyed King; Aesma and the Three Masters; Hansa; Het and the Rakshasa; Het and the Three Companions; Enyis and the Boar King; Prim Masters the Road; Tales of the Silver Prince
+    - **Treatises:** Payapop Pritrum's *Treatise on the Host* and *5th Treatise on Aeons*; *Daemoniac Maleficum*
+    - **Martial texts:** Musko Reeve's *Manual of Hands and Feet*; Meti's Sword Manual; Sword Masters (57)
+    - **Figures with their own sayings:** Ryam ten Gälde, Sword Hermit; Au Vam, Pankrator of the Yellow City; Jantris, Dead Man; Yaun, the dead
+    - **Folk material:** Children's Rhymes; Folk Sayings
   — [Liturgy archive index](https://ksbd-liturgy-cef94d.gitlab.io)
 - **Spasms:** short koan-dialogues with YISUN ("Lord of Songs") and disciples such as Pravi and Hansa — [Liturgy archive: Spasms](https://ksbd-liturgy-cef94d.gitlab.io/Spasms.html)
 - **Song of Maybe:** hymns, parables and histories, including Prim burying her father, the decline of the gods and Lord Intra's stone-to-fire story. The Wheel recurs in it as a symbol of truth and suffering — [Liturgy archive: Song of Maybe](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html)
@@ -98,6 +106,7 @@ Atru (also ATUN/ATYN) is Throne's dominant religion, with "several billion" adhe
 **Recurring themes:** lying and self-deception as virtue and salvation; paradox as certainty; the self ("I") as both God and enemy; violence as the substance of life; death as a gift; division and suicide as sacred acts; royalty and kingship; illusion (iron plums, water houses) — [Liturgy](https://killsixbilliondemons.com/liturgy/)
 
 **Representative quotes (flavor text)**
+
 1. "let there not be a genesis, for beginnings are false and I am a consummate liar." — Psalms, Book I, I.1 ([Liturgy](https://killsixbilliondemons.com/liturgy/))
 2. "the circular suicide of God is the perfection of matter." — Psalms, Book I, I.2 ([Liturgy](https://killsixbilliondemons.com/liturgy/))
 3. "The true name of God is I." — Psalms, Book I, I.3 ([Liturgy](https://killsixbilliondemons.com/liturgy/))

@@ -5,6 +5,7 @@ title: Canon gaps
 # Canon gaps and things to verify
 
 **Naming and terminology**
+
 - **Ki Rata.** One researcher found no source for it at all. Another confirmed that it is a martial art ("Fist Art"), not a place or an order. The order is the **Monks / Order of the Silent Voice**, and the wiki article is titled "Monks of the Silent Voice, Masters of Ki Rata". Do not write "Ki Rata monks" as an order name without checking.
 - **Magus vs. Magnus Gate.** The wiki spells it "Magnus"; TV Tropes spells it "Magus".
 - **Master Key.** No source describes it. It may be a fan label for the Key of Kings.
@@ -14,6 +15,7 @@ title: Canon gaps
 - **Sivran.** Named in scripture as a god and shown as a statue on the wiki's main page, but no details were found.
 
 **Powers**
+
 - **Patram Sword Hand.** Attested only as a technique Juggernaut Star uses; its effects are unknown.
 - **"Demon Flips the Cart", Jagganoth's "80,000 blows" and his time-stopping.** Unsourced. Candidate pages to check: [KoS 2-24](https://killsixbilliondemons.com/comic/king-of-swords-2-24/), [KoS 6-55](https://killsixbilliondemons.com/comic/king-of-swords-6-55/).
 - **The Blade of Want.** How Allison obtains it and what it does are unsourced.
@@ -22,6 +24,7 @@ title: Canon gaps
 - **Key fate.** What happens to a Key when its holder dies and no one extracts it is unknown.
 
 **Contradictions in canon or sources**
+
 - **Origin of the universes.** Each god made one (TV Tropes) versus the gods' departure created them (wiki).
 - **The two creator deities.** "YIS" versus "YS".
 - **Angels' flame.** Cold white flame (Inheritors table) versus smothered cool-white shards (the Old Devil's Tale).
@@ -34,12 +37,14 @@ title: Canon gaps
 - **The "I"-shaped Wheel and "everyone is YISUN".** Fan readings, not confirmed text.
 
 **Book 5–6 events**
+
 - **The Discordance.** The fandom wiki has Mottom decapitating Gog-Agog; TV Tropes has Jagganoth killing Mottom. The fusion of Allison, Cio and White Chain, Incubus stabbing Jagganoth, and Nyave's wounding come only from a garbled fan review.
 - **Statuses after the Discordance.** Incubus (killed by Maya per TV Tropes, but readers discuss him in B6), Jadis, and Jagganoth (sealed, escaped or transformed) are unconfirmed.
 - **Book 6 plot.** Everything past Solomon giving his Key to White Chain rests on reader readings of pages 6-196 and 6-209. Whether Allison and Zaid are present in the current arc is unknown.
 - **Page counts.** The archive lists 143 Book 6 pages, while page slugs run to 6-209. The numbering scheme needs checking.
 
 **Setting gaps**
+
 - No descriptions of the six outer rings, Al'Mumit, the Court of Worms, Charnel, Edge Falls, or Jadis's realm.
 - No mortal afterlife.
 - No details of how the tech ban is enforced.

@@ -26,6 +26,7 @@ All major criminal ventures need the approval of Himself ([Fandom: Himself](http
 | **Mendicant ("Beggar") Knights** | Penniless and drunk; the strongest order, "depending on how drunk they are" | Maya |
 
 **Angelic orders.** After the Universal War shattered the Concordance, the angels split three ways ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors); [TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)):
+
 - **Thorn Knights**: founded by Metatron to "sterilize" existence; TV Tropes calls the Path of Thorns evil. Per 2 Michael, Metatron has since changed his mind.
 - **Root Knights**: traditionalists such as 2 Michael and 10 Vigilant Gaze.
 - **Petal Knights**: rogues, some selling their services to criminals.
@@ -33,6 +34,7 @@ All major criminal ventures need the approval of Himself ([Fandom: Himself](http
 The angels' Concordance gathers at **Koss's Workshop**. The **Concordant Knights** or Harmonies act as Throne's police: they repeatedly jail Omun Vash and cracked down on Yabalchoath. The wiki calls them defunct, possibly because the sources describe different eras ([Fandom: Knights](https://killsixbilliondemons.fandom.com/wiki/Knights)).
 
 **The Pursuers.** About **108 bounty hunters**, a number set by a Jadis prophecy. New members join at roughly the rate others die. They hunt the party for Praman Nand's Black Glass bounty and compete with each other ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)). Named members:
+
 - Eris-Lo Kai, a vatra with a third eye and a mirror that reflects attacks;
 - Layla Brimstone, Gun Witch;
 - INGSVLD;

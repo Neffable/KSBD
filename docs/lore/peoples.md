@@ -18,6 +18,7 @@ The wiki sorts the Wheel's major races into four orders, each made from one of t
 Gog-Agog's TV Tropes entry says only humans, servants ("Preservers"), angels and devils are known to have souls and true sentience ([TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons)).
 
 **Conflicts to be aware of:**
+
 - **Angels' flame.** The wiki table says angels come from the cold white flame. The Old Devil's Tale says Koss made the Aeons by smothering the *cool* white shards after the Servants rebelled, and discarded the cold white flame from UN's eye.
 - **An older scheme.** Superseded early lore paired the "black daughters of YIS" with people and the "white sons of UN" with angels. The wiki keeps it on record, noting the setting's love of contradictions that are true at the same time ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
 
@@ -28,11 +29,13 @@ Gog-Agog's TV Tropes entry says only humans, servants ("Preservers"), angels and
 Aesma made humans out of jealousy, "mortal through her ignorance". TV Tropes calls them a "shoddy, talentless rush-job". Yet they have "the Gift of Death, which gives their lives more meaning than the gods'" ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors); [TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons)).
 
 Compared with servants:
+
 - Servants and humans "can do the same things".
 - Humans age and die; servants do not.
 - Humans have **stronger wills and more potential**, and breed much faster ([Fandom: Servants](https://killsixbilliondemons.fandom.com/wiki/Servants)).
 
 That will is what drives a Key. **"The huge majority of Demiurges were humans"**, and most of the Seven began as abused or common people:
+
 - Solomon David survived the burning of Rayuba.
 - Mottom was a farm girl forced into marriage.
 - Jadis killed her abusive demiurge father, Janus.
@@ -46,6 +49,7 @@ Angels, by contrast, cannot master **Want** enough to use a Key ([TV Tropes: Dem
 Devils are "children of black YIS, the Hot Black Flame". In the Void they are mindless monstrosities. **A carefully crafted mask** gives a devil sentience, memory, personality and the ability to enter Throne or any world. Demiurges who broke the firmament "subdued and masked the unbound devils… stealing their secrets." Unbound devils also fuel engines and **Devil Liquor** ([Fandom: Devils](https://killsixbilliondemons.fandom.com/wiki/Devils)).
 
 **Names limit power.** Every name a devil carries weakens it, so devils try to shed names and keep their higher names secret, even from themselves. An **Ebon** devil has only one name: "There are but a few Dozen in all of Creation" (*Daemoniac Maleficum*, WoN 1-16) [B2] ([Liturgy archive: Devils](https://ksbd-liturgy-cef94d.gitlab.io/Devils.html)). Two canon demonstrations:
+
 - **Vladok becomes Princess.** Allison beat the Ebon devil **Vladok** in a drinking contest, which broke his binding contract. She rebound him as **"Princess"**, a blue imp with an "Overly Long Name".
 - **Cio's limiter.** Cio's current name works as a power limiter.
 
@@ -65,6 +69,7 @@ Sources: [TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Character
 The wiki is inconsistent about Green's place in the order (an early Tumblr post put it second). The table follows the comic order given by TV Tropes.
 
 **Feeding, pacts and death:**
+
 - **Possession** is "the most direct way a devil may feed" (Elemvy Guile, KoS 9-102) [B4].
 - Devils feed people the Black Flame in exchange for contracts, debts and mask repairs ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)).
 - **Servants' pacts** with devils are more stable than humans', so devils avoid making them ([Fandom: Servants](https://killsixbilliondemons.fandom.com/wiki/Servants)).
@@ -73,6 +78,7 @@ The wiki is inconsistent about Green's place in the order (an early Tumblr post 
 - **Proverbs:** "If you ever hear the Night Curse spoken, run" (SoT 6-60), and "Judges help the man who picks a devil for a traveling companion" (SoT 6-69) ([Fandom: Devils](https://killsixbilliondemons.fandom.com/wiki/Devils)).
 
 **Himself and the Heretic's Court.** **Himself** is the Ruler of Devils, imprisoned in a "black iron coffin lashed with forty chains".
+
 - **Pure ego.** He is "pure ego", sovereign from decay, death and time, because his True Name ("Himself", also inflected MYSELF, I, ME, MY) "means that reality does not apply to him". He is the theology's ego-as-God made flesh.
 - **His jailers.** The **Heretic's Court**, a council of thirteen Ebon devils, guards him. They also devour human souls to sustain their "parasitic soul flames".
 - **Criminal authority.** Throne's syndicates need his approval for major criminal ventures. He approved the Yre heist as a wager with Cio's life as the stake [B3].
@@ -84,6 +90,7 @@ Sources: [Fandom: Himself](https://killsixbilliondemons.fandom.com/wiki/Himself)
 Angels are "controlled nuclear explosions housed in an armored shell". Koss built them to guard against rebellious servants, and the Old Law was "beaten into them" ([Fandom: Angels](https://killsixbilliondemons.fandom.com/wiki/Angels); [Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
 
 **The Old Law.**
+
 - **Names are law.** Each angel's name is "a fragment-glyph of a verse of the Old Law" and serves as a moral guide (*Treatise on the Host*, KoS 3-33) [B4].
 - **They cannot rebel against it.** Angels were hewn so that "They could not rebel … against the slightest violation of their code" ([Liturgy archive: Angels](https://ksbd-liturgy-cef94d.gitlab.io/Angels.html)).
 - **Lying cracks the shell.** Throne's folk believe angels cannot lie without cracking their shells. When White Chain falsely offered Allison as a slave, their helm cracked ([Fandom: Angels](https://killsixbilliondemons.fandom.com/wiki/Angels)).
@@ -113,10 +120,12 @@ Angels are "controlled nuclear explosions housed in an armored shell". Koss buil
 **Servants** were born from the cool white flame. Koss worked UN's flame "a year and a day" and split it with a bronze chisel. They are native to Throne and were exiled when the gods died ([Fandom: Servants](https://killsixbilliondemons.fandom.com/wiki/Servants)). They "built the universe but did not perceive it", do not die of old age, and reincarnate ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
 
 Sub-races:
+
 - **Goblins** were made for dangerous work. They breed quickly *and* have unlimited lifespans, which is why they dominate Throne's guild life. Example: the eyeless guildmaster Omun Vash, who navigates by smell ([Fandom: Servants](https://killsixbilliondemons.fandom.com/wiki/Servants)).
 - **Kind People** are Mammon's insectoid race: docile, and growing larger with age ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
 **Other beings** appear only as individuals, with no race-level lore and no confirmed Inheritor order:
+
 - a fish-person (Humble Uktulki);
 - a kappa-like fighter;
 - the ape-like servants Saar and Meng;
@@ -129,12 +138,14 @@ Sub-races:
 ### Demiurge is a status, not a species
 
 A **demiurge** is an Inheritor of any order except angels who wields a Key: a physical god and reality-warper limited only by "how determined they are to change something".
+
 - **Most were human.** Servants and devils have also risen: Mammon was a servant, and the devil Yabalchoath stole a Key.
 - **Devils did not last.** Devil demiurges in the second generation all died in the Universal War.
 
 Sources: [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
 
 **Halos** mark power, not goodness ([TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons)):
+
 - Solomon's is the largest.
 - Gog-Agog's drips green ooze.
 - Mottom's is gold and stands upright.

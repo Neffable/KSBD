@@ -44,7 +44,7 @@ extra_css:
 
 hooks:
   - hooks/spoiler_tags.py
-  - hooks/no_external_links.py
+  - hooks/citations.py
 
 plugins:
   - search

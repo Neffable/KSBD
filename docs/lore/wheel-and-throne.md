@@ -39,6 +39,7 @@ Per Word of God (reported on TV Tropes' WMG page), an unbuilt universe would "un
 | 7 | **Sacred Spoke** | Innermost. Holds the **Tower of Zoss** and the **Concordance of the Demiurges** (KoS 5-47 places "the Concordance" here). |
 
 **Cross-cutting regions:** Hubside, Inner Rim, Rimside and the Red City. Other named sites include:
+
 - Edge Falls, Watchers, Aesma's Spine, The Shades, Ogam's Mistake, Narrows and Charnel.
 - The demiurges' seats: **Al'Mumit** (Jagganoth), **Alím** (Mottom), **Yre** (Mammon), **Lethyx** (Incubus), **Court of Worms** (Gog-Agog) and the **Temple-Ziggurat of Jadis**.
 
@@ -49,6 +50,7 @@ Sources: [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne).
 ### Hells: a repeatable dungeon type
 
 The author defines a **Hell** as a god's corpse put to bad uses, and there are many of them (KSBD 4-56) ([Fandom: Hell 71](https://killsixbilliondemons.fandom.com/wiki/Hell_71)). **Hell 71**, the petrified god **Un-Yam**, is the headquarters of the Gilded Cage guild. It is also the stage for Book 1's climax:
+
 - the **House of Cockroaches**, a den of criminals and sellers;
 - **Praman Nand's** pleasure house;
 - the announcement of a rogue Magus Gate key;
@@ -72,6 +74,7 @@ Throne also has public transit (Allison rides a bus) ([Fandom: Allison](https://
 ### Travel: spokes, Keys and devil drives
 
 There are three ways to move between worlds:
+
 - **Spokes.** The spokes from Throne are the routes between universes ([Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)).
 - **Keys.** Keyholders fold space-time and teleport. Allison teleports a whole ship with hers ([Fandom: Yamga](https://killsixbilliondemons.fandom.com/wiki/Yamga)).
 - **Devil drives.** Ordinary ships cross "the infinite nothing outside Throne" on devil drives. A **devil drive** is a carved stone or wood box, altered by the Art to ignore natural law and powered by unbound devils secured with **vacus needles**. Nyave calls the Yamga's "a pretty old, very standard devil drive" (SoT 1-6) [B3] ([Fandom: Yamga](https://killsixbilliondemons.fandom.com/wiki/Yamga)).
@@ -83,6 +86,7 @@ The **Peregrine Knights** maintain the King's Road and its pilgrim shrines ([Fan
 ### Realms beyond Throne
 
 **Yre, the Fractal Treasure Fortress** [B2–B3]. Mammon's priest court and the headquarters of the Bank, built into a god's head. It is **spatially infinite inside** and guarded by the Priests of the Count under 000001. Its sections run in order like a ready-made heist dungeon:
+
 1. **Mimic Rooms**, where furniture and coins copy objects.
 2. **Face Door**, which opens only when fed a victim.
 3. **Infinite Labyrinth**.
@@ -95,6 +99,7 @@ The **Peregrine Knights** maintain the King's Road and its pilgrim shrines ([Fan
 **Mottom's Palace of Radiance and Mykos** [B2]. A floating, city-sized palace that moves between dimensions, surrounded by a fleet. Her tributary planet **Mykos** lost its luminous dark-wood forests to her appetite and must give 100 maidens per visit to the **Tree of Woe**. Its last king: "Our queen is our eternal slaver, and her whips are ten-thousand miles long" ([Fandom: Mykos](https://killsixbilliondemons.fandom.com/wiki/Mykos); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
 **The Celestial Empire and Rayuba** [B4–B5]. Solomon David's empire is a "totalitarian dictatorship" that "has uplifted countless societies and crushed countless more into dust". Its symbol is a light-blue four-pointed star ([Fandom: Celestial Empire](https://killsixbilliondemons.fandom.com/wiki/Celestial_Empire)). Its capital, **Rayuba**:
+
 - had a Sparta-like citizen militia, the Rayuban Home Guard;
 - was home to the Monks of the Silent Voice;
 - lost its people and its sun when the demiurge **Yemmod** besieged it;
@@ -103,6 +108,7 @@ The **Peregrine Knights** maintain the King's Road and its pilgrim shrines ([Fan
 **[B5]** Jagganoth announced himself with "a nuclear blast in the grand Coliseum". The War of Rayuba destroyed Solomon's throne world ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
 **Other places:**
+
 - **Lethyx**, Incubus's spire of "brutal anarchy".
 - **Svelben**, a lake-monster world whose ruler Solomon destroyed.
 - **Earth**, one world among the 777,777.

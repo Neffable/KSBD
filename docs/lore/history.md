@@ -53,6 +53,7 @@ Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Character
 **Gog-Agog.** She forgets names and mimics whoever spoke last. Anyone who eats one of her worms becomes part of her. She controls Throne's entertainment industry and carries a scythe from the Universal War ([Fandom: Gog-Agog](https://killsixbilliondemons.fandom.com/wiki/Gog-Agog); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
 **Former demiurges:**
+
 - **Hastet Om**: Mottom's husband, now the Tree of Woe.
 - **Yemmod**: destroyed Rayuba; killed by Solomon.
 - **Janus**: Jadis's father.
@@ -62,6 +63,7 @@ Sources: [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Character
 ### The Discordance [B5, heavy spoilers]
 
 What TV Tropes reports ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)):
+
 1. Jagganoth kills Mammon and tears his head apart to consume the Key.
 2. At the **Discordance**, Gog-Agog betrays the others "out of petty spite", which dooms Mottom.
 3. Jagganoth kills Mottom. Her last words call death a "relief".
@@ -71,6 +73,7 @@ What TV Tropes reports ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwik
 The fandom wiki says instead that **Mottom decapitates Gog-Agog** ([Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth)). Its chapter index stops at 5:85, so it may simply be incomplete.
 
 A low-confidence fan review adds three more events ([Top Level Canon](https://www.toplevelcanon.com/reviews/c2kvmwjxrvafnaxv4yjvm0nlg6sov3)):
+
 - Allison, Cio and White Chain fuse into a combined form.
 - Incubus stabs Jagganoth in the heart.
 - Nyave is wounded and carried off.

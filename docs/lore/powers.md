@@ -20,11 +20,13 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 **Vatra.** Practicing both White and Red makes one a **vatra**, which is forbidden. White Chain fears that Allison is one [B1] ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
 **Learning.** Learning the Art takes "anywhere from a single month to a thousand years". Peoples teach it differently ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)):
+
 - **Tellans** through folklore;
 - **Tongues** through solitary ascetic study;
 - **Teeth** through drill for war or administration.
 
 **Limits and costs:**
+
 - **Spells need a voice.** Muting Mottom stops PERISH.
 - **Strong targets resist.** PERISH fails outright against Jagganoth and only delays Gog-Agog ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 - **No backlash is described.** The wiki explicitly describes none.
@@ -37,6 +39,7 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 **Atum** is each being's "refined soul flame or essence", distinct from the Great Flames of the gods and YISUN's Flame Immortal. Many believe the line between atum and the oversoul is an illusion ([Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)).
 
 How strong atum shows, from weakest to strongest:
+
 1. **Animals**: atum so weak it disperses in the Void.
 2. **Halo or animus**: an aura or ring of light.
 3. **Body-flame**: in cultivated masters, a smokeless flame across the body.
@@ -54,6 +57,7 @@ How strong atum shows, from weakest to strongest:
 **Origin.** Zoss made the **Magus Keys** from the voices of God and divided them among his followers. The first-generation demiurges mastered Division without Keys. The younger ones "could not master Division on their own" ([TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)).
 
 **What a Key does:**
+
 - It is "a tuning fork for God's voices", turning its holder into a reality-warper.
 - All keyholders can fold space-time and teleport.
 - A demiurge who loses control of the Key's power becomes vulnerable.
@@ -62,6 +66,7 @@ How strong atum shows, from weakest to strongest:
 **Allison's Key.** The **Key of Kings**, "the most powerful artifact in the multiverse", also called a Magus Gate key, sits in her skull ([Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)).
 
 **How Keys change hands:**
+
 - **Killing and extraction from the skull:** Mottom from Hastet Om, Solomon from Yemmod, and Jantris's ten thousand.
 - **Purchase:** Mammon.
 - **Theft:** Yabalchoath.
@@ -75,6 +80,7 @@ Killing a holder also passes on their domain: Mottom inherited the Tree of Woe a
 ### Martial arts
 
 **The Art of Cutting** (Meti → Maya).
+
 - The **Maybe Sword** has no blade, or an inch of one. Maya wills a "Maybe Cut" whose outcome the target must enforce on itself.
 - It can "divide an angel, everything in the room behind it, and the room itself", and parries bullets ([TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)).
 - **Meti's Sword Manual** teaches household skills and concludes that once you have built a house you need no sword ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
@@ -82,6 +88,7 @@ Killing a holder also passes on their domain: Mottom inherited the Tree of Woe a
 **Sword Law.** The Knights Belligerent's creed: "Strength is my God, The God of Shapes, If my God should fail me, I will kill him too." The *Book of War* defines mastery as "the power to fill a man with death before his next exhalation" ([Liturgy archive: Belligerent Knights](https://ksbd-liturgy-cef94d.gitlab.io/Belligerent-Knights.html)).
 
 **Ki Rata.** "The most dangerous Fist Art in the multiverse" ([Fandom: Monks of the Silent Voice](https://killsixbilliondemons.fandom.com/wiki/Monks_of_the_Silent_Voice,_Masters_of_Ki_Rata); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)):
+
 - It focuses maximum force onto a single point. A finger-tap vaporizes bone, and the art can level cities.
 - Careless users can press themselves to death.
 - Its breathing techniques halt aging and make time seem to stand still.
@@ -93,6 +100,7 @@ Fans argue his DIAMOND word amplifies the art; that is speculation ([KoS 10-136]
 **Other named techniques.** Juggernaut Star uses the **Patram Sword Hand** ([TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)). "Empty Palm Vanquishes the Wicked!" is called as a named attack, user unstated ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
 **Design reading: three advancement tracks.**
+
 - **Will / Art**: lie convincingly.
 - **Atum / Breath**: cultivate the soul-flame.
 - **Keys / Voices**: seize borrowed authority.
