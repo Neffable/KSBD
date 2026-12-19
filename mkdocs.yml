@@ -36,11 +36,15 @@ theme:
     - toc.follow
     - content.action.edit
 
+extra:
+  generator: false
+
 extra_css:
   - assets/extra.css
 
 hooks:
   - hooks/spoiler_tags.py
+  - hooks/no_external_links.py
 
 plugins:
   - search
