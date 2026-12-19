@@ -4,7 +4,7 @@ title: Districts of Throne
 
 # Districts of Throne [BW]
 
-Almost everything on this page comes from *Broken Worlds*, the creator's 2017 RPG, which describes Throne in far more detail than the comic does. It was written early, so where the comic disagrees, the comic wins. The [Broken Worlds source note](../research/broken-worlds.md) has the full detail with page numbers.
+Almost everything on this page comes from *Broken Worlds*, the creator's 2017 RPG, which describes Throne in far more detail than the comic does. It was written early, so where the comic disagrees, the comic wins. Ashton and the Shades also draw on the creator's **official map of Ashton, Outer Ashton and the Shades**, in the sections marked "on the official map". Where the map and *Broken Worlds* disagree, a box says so. The [Broken Worlds source note](../research/broken-worlds.md) has the full detail with page numbers.
 
 ## Layout
 
@@ -33,6 +33,20 @@ A lightless, gangster-run shantytown on the dark side of the central mound, belo
 - **The Hunger Ledger**: a bank that trades imported food for labor, which in practice means slavery, run by the **Hunger Barons**.
 - **The Hollows**: home of Throne's dead, who do the city's butchery. Most are mindless **Bound Shades**; the self-aware **Legions** run the **Butchers' Guild** and the **Undying Lords** (see [Peoples](../peoples.md#the-dead)).
 
+### The Shades on the official map
+
+The creator's official map of Ashton, Outer Ashton and the Shades describes the Shades this way. The sun is broken and never moves, so one part of the city is thrown into perpetual shadow. The city's filth, "human or otherwise", collects there. There is "no law or mercy", very little light, and "the sun has not touched this place for tens of thousands of years". It is mostly "a reeking pit" where "business of very particular types" is done, and "the Shades is not a place for human life". Places the map labels:
+
+- **The Flesh Hook**: the largest slave market in Throne, whose roots "spread throughout the whole city".
+- **The Shades Guildsmoot.** Most of Throne's guilds keep their houses in the upper district of Spires. Those that work outside even Throne's standards of decency meet here instead, and **set the rates on spice, glass and flesh**.
+- **The White-Eyed Woman**: a pleasure house where all business with the devil guilds and the **Heretic's Court** is done.
+- **Saint's Circle**: home of the Ghost Market and **seven great temples**, where **three hundred gods** are worshipped.
+- **The Ghost Market**: a huge open-air market staffed only by the dead. Nobody knows why they gather there, since they are barely sentient. Most goods are free, and usually worthless.
+- **The Temple of YS-Myra**, the Stinking Goddess.
+- **The Tower of the Goblin Hunger Barons**. The map is the only source that makes the Hunger Barons goblins.
+- **Gog-Agog's Paradise Dome**: an enormous shopping and entertainment complex where "it's possible to spend weeks".
+- **The bridges.** Throne has **sixteen active bridges**, cluttered with the camps of would-be immigrants and refugees. The largest is **Dragonsgate**, guarded by a "ferocious brotherhood of fanatic warrior monks".
+
 ## Ashton
 
 The lowest ring, where everyone arrives. It spills out over **forty-two great bridges** into the sunken land around the walls, though only about fifteen are in steady use: some have collapsed, some are packed with housing, some are tolled by guilds, and one has declared itself an independent kingdom.
@@ -43,6 +57,49 @@ The lowest ring, where everyone arrives. It spills out over **forty-two great br
 - **House of Cats**: a block-sized tavern, bathhouse and moneylender that never closes, run by a feared Madame and guarded by the **Black Cat** mercenaries.
 - **Ghost Market**: a tunnel market that rings the district under the streets; the city's fence for stolen goods.
 - **Hall of the Mighty**: a god's corpse slumped over the wall, where Ashton's **High Council** (anyone who fits inside) argues and brawls around the clock and decides nothing.
+
+### Ashton on the official map
+
+The creator's official map describes **Ashton, or Ash Town**, as "named for the dust from the millions of boots that pass through its streets". It is the **first ring of Throne** and the lowest point of the Red City. It fills the first circle and spills out over its great bridges into the waters below. It is the first stop for everyone travelling through Throne, and **most of the Red City's population lives, eats and toils here**. "Predictably, it is a massive slum, though the food is the best in the city."
+
+- **27 sub-districts.** Large dividing walls split Ashton into 27 sub-districts. Each has its own culinary specialty, and some have their own dialect.
+- **The undercity.** Ashton burrows deep into the core of Throne's walls and halls. The resulting undercity is many times the size of the city above, and its deeps "quickly become dark and inhospitable to most".
+- **Gates and towers:**
+    - The **Gate to Old King's Road**, guarded by six angel Knights of the Great and Holy Root.
+    - The **Gate of Apes**.
+    - The **Old Watch Tower**.
+    - The **Tower of Lights**.
+    - The **Tower of Prim**.
+- **The House of Cats**: the city's largest and oldest drinking house, always open.
+- **The Hall of the Mighty**.
+- **Temples and worship:**
+    - The **Way Temple**, and ancient **Atru temples built during the First Conquest** along the **Broken Kings Path**.
+    - A **Lesser Temple of the Eye Revealed**, a red pyramid.
+    - The **Temple of YS-Petra**.
+    - **Statues of the Seven** stand all over the city, "worshipped as the new gods".
+- **The Old Monk's Tower.** The Old Monk guards the green space in the **17th district**. He is one of the last living practitioners of **Ki Rata**, lives alone in his tower, and many come to him for advice.
+- **Ashton's Air Spire** takes in thousands of ships a day. Most don't dock here but moor illegally elsewhere in the city.
+- **Rail.** The **Grand Dragon Bank Rail Company** runs a single line along Throne's outer wall. A mercenary guild mans each car, extorting the passengers and protecting them from the very real threat of train robbery.
+- **The Ring of Power**, where the brutal sport of **pankration** is practised. Pankration is illegal within the city walls.
+- **Other places:**
+    - The **Corpse of Un-Hadra, Titan of Yegrin**.
+    - **Xe Tao Road**, a popular nightlife and noodle spot.
+    - The **Embassy to the Celestial Empire** of Solomon David.
+    - The **Xixo Vong Home Hive**.
+    - The **X'ip Kiiro Street Station and Cable Company**.
+    - A **Way Station**.
+    - A ship tethered to the **Daku Yuze Department Store**.
+    - The route **Cio and Allison** took through the district.
+- **A migratory worker cult** of the undercity, rarely seen outside the industrial district of Furnace.
+- **Outer Ashton** is "a shantytown larger than most nations" and the holding place for "those too poor or not lucky enough to live within the city walls proper". The law has a meagre grasp there and life is harsh. It keeps growing, "and many say it will spill over the walls into the city eventually".
+
+!!! warning "The official map disagrees with Broken Worlds"
+
+    - **Bridges.** The map gives Throne **sixteen active bridges**. *Broken Worlds* gives Ashton forty-two, of which about fifteen are in steady use. The two may agree if the rest are the collapsed and blocked ones.
+    - **Dragonsgate's guards.** The map has fanatic warrior monks; *Broken Worlds* has the **Guardant Dragon**, an order of Geas Knights.
+    - **The rail line.** The map's line belongs to the **Grand Dragon Bank Rail Company**; *Broken Worlds* says the **Silver Spike** guild built it with money from Mammon's bank.
+    - **The Ghost Market.** The map has an open-air market of the dead in Saint's Circle in the Shades. *Broken Worlds* has a tunnel market under Ashton's streets, where stolen goods are fenced.
+    - **27 divisions.** The map has Ashton alone split into 27 sub-districts. *Broken Worlds* has the whole Red City divided into 27 rings.
 
 ## Old King's Road
 

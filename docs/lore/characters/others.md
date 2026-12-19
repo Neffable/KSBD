@@ -20,7 +20,7 @@ Jadis's abusive demiurge father. She killed him and took his Key ([TV Tropes: De
 
 ### 10 Vigilant Gaze Purges the Horizon
 
-Leads the angels gathered at **Koss's Workshop**, the Concordance's seat in the Void. A Root traditionalist who nonetheless sympathizes with White Chain, and calls her "sister". His true form is griffin-like and his Fierce Horse Soul makes him a strong fighter; he is also famously long-winded. He carried Nyave out to sea ([TV Tropes: Angels][tvtangels]; [Fandom: 10 Vigilant Gaze][f-vigilant]).
+Leads the angels gathered at **Koss's Workshop**, the angels' Concordance; the official Throne map puts it out on the disc. A Root traditionalist who nonetheless sympathizes with White Chain, and calls her "sister". His true form is griffin-like and his Fierce Horse Soul makes him a strong fighter; he is also famously long-winded. He carried Nyave out to sea ([TV Tropes: Angels][tvtangels]; [Fandom: 10 Vigilant Gaze][f-vigilant]).
 
 ### 12 Questioning Fate
 
