@@ -85,7 +85,45 @@ nav:
       - Beasts of the Wheel: lore/bestiary.md
       - History: lore/history.md
       - The Seven Black Kings: lore/seven.md
-      - Characters: lore/characters.md
+      - Characters:
+          - lore/characters/index.md
+          - The party:
+              - Allison Ruth: lore/characters/allison.md
+              - Cio: lore/characters/cio.md
+              - 82 White Chain: lore/characters/white-chain.md
+              - Maya: lore/characters/maya.md
+              - Nyave: lore/characters/nyave.md
+              - Princess: lore/characters/princess.md
+              - Zaid: lore/characters/zaid.md
+              - Zoss: lore/characters/zoss.md
+          - The Seven:
+              - Jagganoth: lore/characters/jagganoth.md
+              - Mottom: lore/characters/mottom.md
+              - Incubus: lore/characters/incubus.md
+              - Mammon: lore/characters/mammon.md
+              - Solomon David: lore/characters/solomon-david.md
+              - Jadis: lore/characters/jadis.md
+              - Gog-Agog: lore/characters/gog-agog.md
+          - Former demiurges:
+              - Hastet Om: lore/characters/hastet-om.md
+              - Jantris: lore/characters/jantris.md
+          - Throne:
+              - Himself: lore/characters/himself.md
+              - Praman Nand: lore/characters/praman-nand.md
+              - Omun Vash: lore/characters/omun-vash.md
+              - '000001': lore/characters/000001.md
+          - Angels:
+              - 1 Metatron: lore/characters/metatron.md
+              - 2 Michael: lore/characters/michael.md
+              - 6 Juggernaut Star: lore/characters/juggernaut-star.md
+              - 23 Liminal Blossom: lore/characters/liminal-blossom.md
+          - Authors:
+              - Au Vam: lore/characters/au-vam.md
+              - Meti: lore/characters/meti.md
+              - Musko Reeve: lore/characters/musko-reeve.md
+              - Thulsa Drulle: lore/characters/thulsa-drulle.md
+              - Payapop Pritrum: lore/characters/payapop-pritrum.md
+          - More people: lore/characters/others.md
       - Factions: lore/factions.md
       - Powers: lore/powers.md
       - Scripture: lore/scripture.md
@@ -102,5 +140,6 @@ nav:
           - Broken Worlds: lore/research/broken-worlds.md
           - In-world books: lore/research/books.md
           - Au Vam's 15 Ways of Ruling: lore/research/au-vam.md
+          - In-world authors: lore/research/authors.md
   - Rules:
       - rules/index.md

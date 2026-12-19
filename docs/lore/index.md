@@ -17,7 +17,7 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 | [Beasts of the Wheel](bestiary.md) | Creatures of Throne and the wider Wheel |
 | [History](history.md) | The ages, the Discordance and what came after |
 | [The Seven Black Kings](seven.md) | Each of the Seven: Key, seat, domain, sin and status |
-| [Characters](characters.md) | Allison, Cio, White Chain, Maya, Zoss and the supporting cast |
+| [Characters](characters/index.md) | A page for each person: the party, the Seven, angels, Throne's powers and the in-world authors |
 | [Factions](factions.md) | Guilds, knightly orders, angel hosts, the Pursuers and priesthoods |
 | [Powers](powers.md) | The Art, Atum, the Keys and martial arts |
 | [Scripture](scripture.md) | Quotable lines for flavor text, and Au Vam's *15 Ways of Ruling* |

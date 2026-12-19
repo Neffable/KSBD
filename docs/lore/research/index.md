@@ -18,5 +18,6 @@ These are the research notes the lore pages were built from. Each one is organiz
 | [Broken Worlds](broken-worlds.md) | A lore digest of the creator's 2017 RPG: history, the Art, Throne's districts, gods, servant races, devils, angels and beasts |
 | [In-world books](books.md) | Every book and text the comic quotes in its epigraphs, with rough citation counts |
 | [Au Vam's 15 Ways of Ruling](au-vam.md) | The in-world book of kingship maxims and the comic's other Au Vam quotes |
+| [In-world authors](authors.md) | The epigraphs of Meti, Musko Reeve, Thulsa Drulle and Payapop Pritrum, with comic pages |
 
 Quotes in these notes came through a summarizing fetch tool. Check them against the comic pages before printing them.
