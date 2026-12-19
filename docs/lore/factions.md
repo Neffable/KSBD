@@ -51,3 +51,29 @@ The angels' Concordance gathers at **Koss's Workshop**. The **Concordant Knights
 **Monks of the Silent Voice.** The pacifist order that taught Solomon. He killed them for refusing to fight Yemmod (KoS 4-43–45). One "Old Monk" survives in Ashton ([Fandom: Monks of the Silent Voice](https://killsixbilliondemons.fandom.com/wiki/Monks_of_the_Silent_Voice,_Masters_of_Ki_Rata)).
 
 **Dead Men.** The Jantris/Yaun tradition initiates orphans with the words "You are already a dead man … Dead men have no families" [B4] ([Liturgy archive: Yaun](https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html)).
+
+## Guilds and orders from Broken Worlds [BW]
+
+*Broken Worlds* names many more of Throne's organizations. Where they are based is on the [Districts of Throne](places/districts.md) page.
+
+| Name | Kind | What they do |
+|---|---|---|
+| **Guardant Dragon** | Geas Knights | Hold Dragonsgate open forever and cut down anyone who tries to take it |
+| **Twenty Five Purities** | Monks | Guard the Font of Ovis, the source of Throne's water |
+| **Sharp and Relentless Star Society** | Religious order | The Penitents of Furnace, who worship suffering and work for free |
+| **Hunger Ledger** and the **Hunger Barons** | Bank | Trade food for indentured labor in the Shades |
+| **Butchers' Guild**, **Undying Lords**, **Legion Barons of the Dead** | Guilds of the dead | Throne's butchers, run by self-aware dead from the Hollows |
+| **Organ Traders**, **Patkun** gamblers, **Gutternight** gang | Criminal guilds | Rule parts of the Shades; the Gutternight sell a narcotic they claim is holy water |
+| **Silver Spike** | Rail guild | Built and runs Ashton's armored light rail, with money from Mammon's bank |
+| **Black Cat** mercenaries | Mercenaries | Guard the House of Cats |
+| **Black Iron Ink** | Press guild | Print *The Spoke* under the gold devil **Ferlinto Queziz** |
+| **Wavering Thread** | Information brokers | Sell secrets on Old King's Road, at a steep price |
+| **Moisture Guild** | Forecasters | Predict the mists |
+| **Luminary Scholar Society** | Historians | Study the city's past |
+| **Fragrant Flower Guilds** | Seven guilds | Protect the workers of Spires' red-light district |
+| **Spire Lords** | Guild bosses | Rule Spires through a feudal web of fealty |
+| **Hunter Schools** | Assassin schools | The Cat, Scorpion, Panther and other schools hidden in Spires |
+| **Church of YS-Yorma** | Priesthood | Keeps the Shades' lamp-oil wells |
+| **High Council of Ashton** | Open assembly | Anyone who fits in the Hall of the Mighty; decides nothing |
+| **Beggars' guild** | Guild | Helps its own, everywhere, always slightly dirty |
+| **Temple of the Eye Revealed** | Cult of Jadis | Masked acolytes, powerful across the city |

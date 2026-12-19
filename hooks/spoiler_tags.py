@@ -1,17 +1,23 @@
 """Render book tags like [B4] or [B3–B6, heavy spoilers] as styled badges.
 
 Tags from Book 4 onward get a "late" style so readers can spot late-story spoilers.
+[BW] marks lore that comes only from Broken Worlds, the creator's 2017 RPG.
 """
 import re
 
 from markdown.extensions.toc import slugify
 
-TAG = re.compile(r"\[B([1-6])(?:[–-]B?([1-6]))?(, heavy spoilers)?\](?!\()")
+TAG = re.compile(r"\[B(?:([1-6])(?:[–-]B?([1-6]))?(, heavy spoilers)?|(W))\](?!\()")
 FENCE = re.compile(r"^(```|~~~)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 
 
 def _badge(m):
+    if m.group(4):
+        return (
+            '<span class="book-tag book-tag--bw" '
+            'title="From Broken Worlds, the creator\'s 2017 RPG">BW</span>'
+        )
     first = int(m.group(1))
     last = int(m.group(2) or first)
     late = max(first, last) >= 4

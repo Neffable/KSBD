@@ -37,6 +37,17 @@ Sources: [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne).
 
 **Gates.** The only attested gate terms are the "West Dragon Gate" and "the Dragon's Gate of throne" [B6] ([Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)).
 
+## The disc, the water and the sun [BW]
+
+*Broken Worlds* adds the physical detail the comic leaves out:
+
+- **A floating disc.** Throne sits on a disc of almost indestructible stone-like material from the gods' time, floating in the void. Expeditions to its underside find smugglers' colonies lashed on with ropes, a god's corpse punched through from above, house-sized crustaceans and ancient ruins.
+- **Carved from gods.** The city is carved out of the gods' petrified corpses, and the reddish stone gives the Red City its name. Corpses range from mountain-sized to human-sized and many have local shrines. **Godstone** and god-bone are prized as relics and building material, and space is running out.
+- **The water.** Water pours from the **Font of Ovis** at the city's center and falls off the disc's edge into the void. It was once said to heal; now it is foul with pollution. The monks of the **Twenty Five Purities** guard the Font, and rumors of other pure fonts are everywhere.
+- **The sun and the day.** Koss's broken sun hangs dim and close. Throne keeps a **28-hour day**, and scholars think the sun once circled over and under the disc. The disc doesn't turn, but it wobbles slightly over a century.
+- **The mists.** Throne has no weather, but on some days mists rise from the polluted water with strange or dangerous effects. The **Moisture Guild** forecasts them.
+- **The seven Grand Districts.** The rings above are the seven Grand Districts of the Red City, subdivided into 27 rings in all. The [Districts of Throne](districts.md) page describes each one.
+
 ## Government, law, economy and technology
 
 **Who rules.** The Seven "black kings from seven towers" rule in name but barely govern. **World-spanning criminal guilds run Throne** in their place ([Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne)).
@@ -46,5 +57,9 @@ Sources: [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne).
 **Technology.** Higher technology exists across the multiverse but is **forbidden in Throne as a means of control**, a deliberate "Medieval Stasis". Meanwhile the outer worlds field nuclear-scale weapons ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
 **Money.** Mammon's **Bank of the Grand Dragon** issues the **Guilder**, "the dominant coinage on Throne and most of the multiverse". **Black Glass** works as a high-value bounty currency: Praman Nand offers it for Allison's return ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Hell 71](https://killsixbilliondemons.fandom.com/wiki/Hell_71)).
+
+!!! warning "Broken Worlds disagrees"
+
+    *Broken Worlds* says Throne has **no universal currency**: guilds coin their own money, food, dice or hair change hands, and the Dragon Guilder is out of reach of ordinary people. The later sources make the Guilder Throne's dominant coin. A table can use both: the Guilder for guild business, everything else on the street.
 
 **Insurance and debt.** Both exist: the Yamga's captain retired at 40 on an insurance payout ([Fandom: Yamga](https://killsixbilliondemons.fandom.com/wiki/Yamga)).

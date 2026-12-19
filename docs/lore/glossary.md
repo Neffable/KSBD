@@ -34,6 +34,10 @@ A being's refined soul flame, visible as a halo, an aura or, in masters, a flame
 
 A high-value bounty currency. Praman Nand offers it for Allison's return. See [Throne](places/throne.md#government-law-economy-and-technology).
 
+### Bound Shade { data-aliases="Bound Shades|Bound Shade" }
+
+The fading remnant of a soul lashed to a corpse or a clay or ash body. Mindless menial workers, mostly butchers. From *Broken Worlds*. See [Peoples](peoples.md#the-dead).
+
 ## C
 
 ### Concordance { data-aliases="Concordance" }
@@ -49,6 +53,10 @@ A status, not a species: any Inheritor except an angel who wields a Key, becomin
 ### Devil drive { data-aliases="devil drives|devil drive" }
 
 A carved box, altered by the Art and powered by bound devils, that carries ships across the Void between worlds. See [The Wheel](wheel.md#travel-spokes-keys-and-devil-drives).
+
+### Devil's Kiss { data-aliases="Devil's Kiss" }
+
+The growth left on someone who takes the Black Flame from a devil, by contract or by eating devil flesh. It can spread until it consumes them. From *Broken Worlds*. See [Powers](powers.md#the-art-in-broken-worlds).
 
 ### Devils { data-aliases="Devils|devils" }
 
@@ -68,11 +76,37 @@ The meeting in Book 5 where Jagganoth broke the Pact of the Seven-Part World and
 
 The highest devil mask rank: single-named, extremely rare devils that need great wealth and sacrifice to sustain. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
+### Eidolons { data-aliases="Eidolons|Eidolon|eidolons|eidolon" }
+
+Koss's forge-servants, made from the shards of the one tear he cried: a soulfire glyph inside a crystal head. From *Broken Worlds*. See [Peoples](peoples.md#servant-races-in-broken-worlds).
+
 ### The Eternal Recurrence { data-aliases="Eternal Recurrence" }
 
 The near-endless time loop the late books reveal the multiverse is caught in. Who drives it is disputed. A heavy spoiler. See [Cosmology](cosmology.md#the-eternal-recurrence).
 
+## F
+
+### First Conquest { data-aliases="First Conquest" }
+
+Zoss's break-in to empty Throne, where he shattered the Prime Angels and took the secrets of divinity from Metatron. See [History](history.md#the-broken-worlds-account).
+
+### Font of Ovis { data-aliases="Font of Ovis" }
+
+The spring at Throne's center that feeds all its water, guarded by the Twenty Five Purities monks. From *Broken Worlds*. See [Throne](places/throne.md#the-disc-the-water-and-the-sun).
+
 ## G
+
+### Glyphosphere { data-aliases="Glyphosphere" }
+
+Mammon's citywide message system: words spoken into glowing runes fly off as a bird or beast to their recipient. From *Broken Worlds*. See [Powers](powers.md#the-art-in-broken-worlds).
+
+### Goblins { data-aliases="Goblins|goblins|Goblin|goblin" }
+
+The most numerous Servants: eyeless, ageless canal-keepers who smell emotions and whose clans founded the first guilds. See [Peoples](peoples.md#servants-and-their-kin).
+
+### Godstone { data-aliases="Godstone" }
+
+The red stone of the gods' petrified corpses, from which Throne is carved. From *Broken Worlds*. See [Throne](places/throne.md#the-disc-the-water-and-the-sun).
 
 ### Guilder { data-aliases="Guilder" }
 
@@ -92,11 +126,19 @@ A visible ring of atum that marks a being's power, not its goodness. See [Powers
 
 A god's corpse put to bad uses. Throne has many, and they work as a repeatable dungeon type. See [The Hells](places/hells.md).
 
+### Heretic's Court { data-aliases="Heretic's Court" }
+
+The council of ebon devils that guards Himself and rules devilkind. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
+
 ### Himself { data-aliases="Himself" }
 
 The Ruler of Devils, pure ego, imprisoned in a black iron coffin and guarded by the Heretic's Court. Throne's syndicates need his approval for major crimes. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
 ## I
+
+### Infinite Mothers { data-aliases="Infinite Mothers" }
+
+A reclusive, all-female insectile servant race of master assassins. From *Broken Worlds*. See [Peoples](peoples.md#servant-races-in-broken-worlds).
 
 ### Inheritors { data-aliases="Inheritors|Inheritor" }
 
@@ -120,11 +162,19 @@ Allison's Key, "the most powerful artifact in the multiverse", given to her as Z
 
 "The most dangerous Fist Art in the multiverse": focusing all force onto one point. Taught by the Monks of the Silent Voice and used by Solomon. See [Powers](powers.md#martial-arts).
 
+### Kind People { data-aliases="Kind People" }
+
+Mammon's servant race, made as porters and guards; their own castes revile anyone who becomes a master. See [Peoples](peoples.md#servants-and-their-kin).
+
 ### Koss { data-aliases="Koss" }
 
 The smith-god and "caretaker of heaven". He drew the four flames, made the Servants and the angels, and built Throne's sun. See [Cosmology](cosmology.md#the-old-devils-tale-four-flames-four-kinds-of-soul).
 
 ## L
+
+### Legion { data-aliases="Legions|Legion" }
+
+A self-aware dead soul kindled from several dying souls. Legions run Throne's Butchers' Guild. From *Broken Worlds*. See [Peoples](peoples.md#the-dead).
 
 ### The Liturgy { data-aliases="the Liturgy|Liturgy" }
 
@@ -135,6 +185,10 @@ Atru's scripture: the Psalms, Spasms, Song of Maybe and the epigraphs that open 
 ### Mask { data-aliases="masks|mask" }
 
 What gives a devil sentience, memory and a personality. Its color marks the devil's rank. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
+
+### Mechanicals { data-aliases="mechanicals|Mechanicals" }
+
+The demiurges' families, servants and retainers, the first commoners of Throne. From *Broken Worlds*. See [History](history.md#the-broken-worlds-account).
 
 ## O
 
@@ -156,7 +210,21 @@ Mottom's one-word spell, a pointed word that releases a blast of kinetic force a
 
 About 108 bounty hunters, a number set by a Jadis prophecy, who hunt Allison's party. See [Factions](factions.md).
 
+## R
+
+### The Red City { data-aliases="the Red City|Red City" }
+
+Another name for Throne, from the red stone of the gods' corpses; strictly, the walled core of seven Grand Districts. See [Districts of Throne](places/districts.md).
+
+### The Rootless { data-aliases="Rootless" }
+
+Wandering clones budded from splinters of the Great Dark Root that once tended the gods' gardens. From *Broken Worlds*. See [Peoples](peoples.md#servant-races-in-broken-worlds).
+
 ## S
+
+### Second Conquest { data-aliases="Second Conquest" }
+
+The demiurges' linking of every world to Throne through the Magus Gates, which led to the Universal War. From *Broken Worlds*. See [History](history.md#the-broken-worlds-account).
 
 ### Servants { data-aliases="Servants|servants|Sustainers" }
 
@@ -183,6 +251,10 @@ Zoss's prophesied heir, who will rule creation and overthrow the Seven. Allison 
 ### Throne { data-aliases="Throne" }
 
 The city at the hub of the Wheel, built on the petrified corpses of the gods. See [Throne](places/throne.md).
+
+### Traveling Hours { data-aliases="Traveling Hours" }
+
+The two hours of each day when Old King's Road clears its market and traffic flows clockwise around Throne. From *Broken Worlds*. See [Districts of Throne](places/districts.md#old-kings-road).
 
 ## U
 

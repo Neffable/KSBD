@@ -12,8 +12,9 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 |---|---|
 | [Cosmology and faith](cosmology.md) | YISUN, the gods and their deaths, the four flames, Atru and the Liturgy, death and the Void, the Eternal Recurrence |
 | [The Wheel](wheel.md) | The shape of the multiverse, and travel by spokes, Keys and devil drives |
-| [Place guide](places/index.md) | Throne and its rings, the Hells, and the realms beyond Throne |
-| [Peoples](peoples.md) | The four orders of Inheritors: humans, devils, angels, servants and their kin; what a demiurge is |
+| [Place guide](places/index.md) | Throne and its rings, the districts in detail, the Hells, and the realms beyond Throne |
+| [Peoples](peoples.md) | The four orders of Inheritors: humans, devils, angels, servants and their kin; the dead; what a demiurge is |
+| [Beasts of the Wheel](bestiary.md) | Creatures of Throne and the wider Wheel |
 | [History](history.md) | The ages, the Discordance and what came after |
 | [The Seven Black Kings](seven.md) | Each of the Seven: Key, seat, domain, sin and status |
 | [Characters](characters.md) | Allison, Cio, White Chain, Maya, Zoss and the supporting cast |
@@ -22,7 +23,7 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 | [Scripture](scripture.md) | Quotable lines for flavor text, and Au Vam's *15 Ways of Ruling* |
 | [Glossary](glossary.md) | Short definitions of the setting's terms and names, linked from every page |
 | [Canon gaps](canon-gaps.md) | What still needs checking, and where the sources disagree |
-| [Sources](research/index.md) | The research notes these pages were built from |
+| [Sources](research/index.md) | The research notes these pages were built from, including a digest of *Broken Worlds* |
 
 **Running a game?** Start with the [Place guide](places/index.md), [The Seven Black Kings](seven.md) and [Factions](factions.md), and keep the [Glossary](glossary.md) open.
 
@@ -31,6 +32,7 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 - **Spoiler tags.** [B1]–[B6] give the book where a fact first appears: B1 *Kill Six Billion Demons*, B2 *Wielder of Names*, B3 *Seeker of Thrones*, B4 *King of Swords*, B5 *Breaker of Infinities*, B6 *Wheel Smashing Lord* ([Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)). Anything tagged [B4] or later is a late-story spoiler, and those tags are shown in red.
 - **Page references.** Book 1's URL slugs run "ksbd-1" to "ksbd-5" by chapter, so "KSBD 3:42" means Book 1, chapter 3, page 42, not Book 3 ([Liturgy archive](https://ksbd-liturgy-cef94d.gitlab.io)).
 - **Sources.** Most sources are secondary: the fandom wiki (mostly current only to Books 1–4), TV Tropes, and the fan-compiled Liturgy archive, which collects the comic's epigraphs with the author's permission. The official site could only be reached through a summarizing fetch tool, so check quotes against the comic pages before printing them.
+- **BW tags.** A blue BW badge marks lore that comes only from *Broken Worlds*, the creator's own 2017 RPG. It is the creator's writing, but it predates most of the comic, so where it disagrees with the comic the comic wins. Clashes are flagged in "Broken Worlds disagrees" boxes and listed on [Canon gaps](canon-gaps.md).
 - **Labels.** "Canon" means the comic, the official liturgy, or author statements as reported by the wiki. "Fan speculation" is always labelled.
 
 ## The big picture

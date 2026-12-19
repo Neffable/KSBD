@@ -85,6 +85,17 @@ The wiki is inconsistent about Green's place in the order (an early Tumblr post 
 
 Sources: [Fandom: Himself](https://killsixbilliondemons.fandom.com/wiki/Himself); [TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons).
 
+### Devils in Broken Worlds [BW]
+
+- **Pale devils** bleed silver or pale green. Their blood makes a healing liquor that risks mutation. A pale that learns its secret names can turn blue or red, which is bad news for its summoner.
+- **Blue devils** feed on words and stories, so never tell an imp a secret. Almost all appear female. Their hair is said to cure madness.
+- **Red devil liquor** multiplies the drinker's strength, but it is corrosive, and heavy users are consumed by the Hot Black Flame.
+- **Verdant devils** are ranked third most powerful, below gilded and ebon. Flocks of them roost in the heights of Spires.
+- **Gilded devils** cannot enter a home uninvited and cannot stand birdsong, so wise dealers keep caged birds.
+- **Ebon devils** number "a few score" at most. Seven of them rule devilkind from the **Heretic's Court** on crimson thrones, "in imitation of the Seven": **Izzicob, Carnifex, Loabarrisleb, Thrax, Moab, Tawmga and Void**. Yabalchoath was the last to challenge them, and lost everything.
+- **Demi-imps** are red or green devils that went too long without a pact and shrank, on their way to becoming blue.
+- **Bound into armor.** Devils can be bound into animate armor instead of a mask, making unstable assassins, or into engines.
+
 ## Angels: controlled nuclear explosions in armored shells
 
 Angels are "controlled nuclear explosions housed in an armored shell". Koss built them to guard against rebellious servants, and the Old Law was "beaten into them" ([Fandom: Angels](https://killsixbilliondemons.fandom.com/wiki/Angels); [Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
@@ -115,6 +126,14 @@ Angels are "controlled nuclear explosions housed in an armored shell". Koss buil
 
 **Gender.** Angels are genderless, though often masculine in manner. Angels who take a gender are reportedly banished to the Void ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
+### The three paths of the angels [BW]
+
+*Broken Worlds* describes the orders the comic names (see [Factions](factions.md)) from the angels' side:
+
+- **Root Knights** keep to the Old Law as Throne's peacekeepers. Their ancient armor was made as a compact with the demiurges, and it is so cold to the touch that people call them "**heat eaters**". Their numbers are dwindling.
+- **Petal Knights** embraced the corrupt world after the angels failed to keep the peace in the Universal War. They work as mercenaries and assassins. Their armor has turned almost biological, and their flames have darkened until they can look nearly human.
+- **Thorn Knights** follow Metatron and would purge Throne of mortals. Their armor is **living Puresilver exhaled from Metatron's breath**. They ride the bound souls of sinners as steeds across the gaps between worlds, have no faces in their true forms, and are rumored to lose their free will over time.
+
 ## Servants and their kin
 
 **Servants** were born from the cool white flame. Koss worked UN's flame "a year and a day" and split it with a bronze chisel. They are native to Throne and were exiled when the gods died ([Fandom: Servants](https://killsixbilliondemons.fandom.com/wiki/Servants)). They "built the universe but did not perceive it", do not die of old age, and reincarnate ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
@@ -134,6 +153,27 @@ Sub-races:
 **"Vatra" is a practice, not a species.** It means a forbidden practitioner of both White and Red Art (see Powers) ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
 **Tellans, Tongues and Teeth** are named as peoples with different traditions for learning the Art ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)).
+
+### Servant races in Broken Worlds [BW]
+
+*Broken Worlds* says Koss made "hundreds of races" of Servants, each for one job. It describes five:
+
+- **Eidolons**: Koss's forge-servants, made from the ten thousand shards of the only tear he ever cried. An eidolon's true self is a glyph of soulfire inside a crystal head; its stone body can be replaced. Some crystals hold two or three souls.
+- **Goblins**: the most numerous servants, made to keep Throne's canals and sewers. Their clans founded the first guilds. They are ageless and eyeless, lay eggs, have three sexes (asking which is taboo), and smell emotions, which makes them feared hagglers.
+- **Infinite Mothers**: an all-female insectile race made to tend Throne's highest towers. Reclusive, xenophobic master assassins who disguise their faces with shifting head-plates. They breed by mating with males of other races, who do not survive.
+- **The Kind People**: reptilian quadrupeds made as porters and guards, with two pairs of eyes and mouthparts that work as hands. Their castes rank by whom they serve, and a Kind Person who seeks to be a master is cast out, which is why **their own people revile Mammon**. Others call them "Dragons of the West".
+- **The Rootless**: Koss grew the **Great Dark Root** from divine flame to tend the gods' gardens. When the gods left, it tore itself apart and scattered across the Wheel. Each splinter buds a hundred or so sentient clones, who shape their bodies with iron bands and wander, searching for something none of them can name.
+
+!!! warning "Broken Worlds disagrees"
+
+    *Broken Worlds* makes the Kind People **reptilian**; later sources call Mammon's race insectoid.
+
+### The dead [BW]
+
+Throne's dead do its butchery, which most of its cultures consider taboo:
+
+- **Bound Shades** are fading remnants of a soul lashed to a corpse or a body of clay or ash. They lose their minds over time and are fit only for menial work.
+- **Legions** are new soul flames kindled from the heat of several dying souls: weak and strange, but self-aware. They founded the **Butchers' Guild** and the **Undying Lords**, and the **Legion Barons of the Dead** shepherd the dead from the **Hollows** in the Shades.
 
 ## Demiurge is a status, not a species
 

@@ -36,6 +36,19 @@ title: Canon gaps
 - **Who drives the time loop.** Zoss (TV Tropes) versus Metatron (Jagganoth's belief, via a low-confidence review). How Gog-Agog remembers the resets, and what each reset preserves, are not stated in the sources reached.
 - **The "I"-shaped Wheel and "everyone is YISUN".** Fan readings, not confirmed text.
 
+**Broken Worlds versus the other sources** [BW]
+
+*Broken Worlds* (2017) is the creator's own writing but predates most of the comic. Where it clashes:
+
+- **Kind People.** Reptilian quadrupeds there; insectoid per TV Tropes.
+- **Vattra.** Devil-empowered sorcerers there; someone who practises both White and Red Art per the wiki.
+- **Currency.** No universal currency there, and the Dragon Guilder is rare; the dominant coin per later sources.
+- **Magus Gates.** Physical stone gates plus keys built in the Second Conquest there; Keys forged from God's voices, one per demiurge, in later canon.
+- **Heretic's Court.** Seven ruling ebon devils in one passage, thirteen guardians of Himself in another.
+- **Number of demiurges** before the war: tens of thousands or hundreds of thousands, in two places in the same book.
+- **Meti.** A class mantra names "Meti, the Bloody" alongside the gods; in the comic Meti is a human swordswoman.
+- **Zoss** simply "fled" the war there; the comic's later books give a very different account of his choice.
+
 **Book 5–6 events**
 
 - **The Discordance.** The fandom wiki has Mottom decapitating Gog-Agog; TV Tropes has Jagganoth killing Mottom. The fusion of Allison, Cio and White Chain, Incubus stabbing Jagganoth, and Nyave's wounding come only from a garbled fan review.
