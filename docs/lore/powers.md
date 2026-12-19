@@ -112,7 +112,18 @@ Killing a holder also passes on their domain: Mottom inherited the Tree of Woe a
 
 Fans argue his DIAMOND word amplifies the art; that is speculation ([KoS 10-136](https://killsixbilliondemons.com/?p=2890)).
 
-**Hunter Schools** [BW]. *Broken Worlds* places secret assassin schools in Spires: the Cat, Scorpion and Panther schools, and its Hunter class also learns Spider, Toad and Wolf techniques. Their "Shadow Arts" are never explained to outsiders.
+**Hunter Schools** [BW]. *Broken Worlds* places secret assassin schools in Spires. Each refines one part of killing: Viper (poison), Fox (mimicry), Spider (climbing), Bat (gliding), Lizard (camouflage), Centipede (any-limb dexterity), Scorpion (traps), Moth (weightlessness), Panther (silence), Predator Wasp (seeing through a marked victim's eyes), Toad (weapons grown in the flesh), Wolf (pack bonds) and Cat. Their "Shadow Arts" are never explained to outsiders, and their assassins can link heartbeats with a target to track them anywhere.
+
+**Styles named in Broken Worlds** [BW]. The book's common empty-hand styles are Pattram Sword Hand, 49 Empty Palms and Ki Rata, and schools take animal names (horse, mantis, phoenix, dragon, tiger, rabbit). Rarer arts include:
+
+- **Twenty Five Purities Path**: study of a rare manual of the 25 ways to perfect the soul, kept by ascetics and monasteries. Its students cannot be poisoned or mind-controlled.
+- **Diamond Soul**: learned from shards of the **Worldstone**, a vast gem shattered 30,000 years ago.
+- **Medicine Palm**: an ancient order of travelling doctors on the King's Road, who heal by realigning the Atum and study the **Blood Flower Manual**.
+- **Head of John**: a showy headbutting style with three studs in the forehead. While one stud holds, the head cannot be cut off, can live a year and a day alone, and can take over any body it is attached to.
+- **Murderous Blade**: a forbidden style that drinks the enemy's Atum and must be fed blood.
+- **Flying Snow**, **Five Elements Internal Technique**, **Pilgrim Fist** and **Bearer of Legend**: grace learned from the wind, elemental resistance through aligned Atum, a wandering order of pilgrims and merchants, and weapons or limbs carrying someone else's famous power.
+
+See the [Broken Worlds source note](research/broken-worlds.md#martial-schools-and-styles-pp-5861-7281).
 
 **Other named techniques.** Juggernaut Star uses the **Patram Sword Hand** ([TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)). "Empty Palm Vanquishes the Wicked!" is called as a named attack, user unstated ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
