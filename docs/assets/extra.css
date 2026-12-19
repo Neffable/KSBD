@@ -32,3 +32,17 @@
   --md-footer-bg-color: #1a1414;
   --md-footer-bg-color--dark: #0d0a0a;
 }
+
+.md-typeset a.glossary-term {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+.md-typeset a.glossary-term:hover {
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset :is(h1, h2, h3, h4) .book-tag {
+  font-size: 0.55em;
+  vertical-align: 0.3em;
+}

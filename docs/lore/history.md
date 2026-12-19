@@ -1,10 +1,10 @@
 ---
-title: History and the Seven
+title: History
 ---
 
-# History and the Seven: from divine suicide to the Discordance
+# History: from divine suicide to the Discordance
 
-### The ages
+## The ages
 
 | Era | What happened | Key sources |
 |---|---|---|
@@ -22,45 +22,11 @@ The **Shattering** "broke the long compact the angels had with the races of the 
 
 **Maya** is one of eight known survivors of the demiurge war ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
-### The Seven Black Kings
+## The Seven Black Kings
 
-Each of the Seven is coded by color and deadly sin. Each holds 111,111 of God's voices fused into **one Key that carries one word of YISUN's name** ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
+After the Universal War, the seven surviving demiurges swore the **Pact of the Seven-Part World** and split the Wheel between them. Who they are, what they hold and what became of them is on [The Seven Black Kings](seven.md) page.
 
-| Demiurge | Color / Sin | Word | Throne seat | Origin | Status |
-|---|---|---|---|---|---|
-| **Jagganoth** (Yaun Ten Jantris) | Red / Wrath | "Blade" (from the epithet "Bearer of the word Blade") | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
-| **Mottom** (Nadia Om) | Orange / Gluttony | GLORY | Alím | Farm girl who killed her demiurge husband, Hastet Om | [B5] killed |
-| **Incubus** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] disputed |
-| **Mammon** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
-| **Solomon David** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
-| **Jadis** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Unknown |
-| **Gog-Agog** | Green / Envy | Not found | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
-
-Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
-
-**Jagganoth.** "The most feared of the Seven", about 30 feet tall. He is immortal through **nails forged from angel feathers** driven into his flesh, and he is as strong as the other six combined. He believes the only end to the cycle is to "burn everything to the ground and start anew". The **Knights Belligerent** worship him. His origin, "The Tale of Yaun", opens Book 5 [B5] ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth)).
-
-**Mottom.** She rules by tribute, slavery and sacrifice. She keeps her youth with peaches from the **Tree of Woe**, the corpse of the husband she killed and inherited along with his Key. Her one-word spell PERISH kills most people. Her Key connects to Allison's universe, which she has never opened ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
-
-**Incubus.** He offers deals that plant a fragment of himself inside people, and he hands out Keys to ambitious mortals who end as "hollowed-out wretches". He killed Meti, Maya's teacher. He conspired with Jagganoth: "You and I will bring a reckoning to them" ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
-
-**Mammon.** The only non-human of the Seven, described as a giant dragon. He is now blind and senile, counting coins forever in the vault Ynamon, guarded by about 10,000 ranked "martyr" priests ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
-
-**Solomon David.** "Just, even-handed and incredibly brutal." His creed: "I am my own justification. So say I. This is the law of kings." His tournament grants a wish to anyone who draws one drop of his blood. He idolizes Zoss ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
-
-**Jadis.** Once the Archmage and the second most powerful demiurge. After learning the **Shape of the Universe**, she sealed herself in a glass prism. She is omniscient, believes free will is an illusion, acts only as she has prophesied, and wishes to die. Her prophecies set the Pursuers' number at about 108 and foretell a "Third Conquest" that brings Jagganoth down ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth)).
-
-**Gog-Agog.** She forgets names and mimics whoever spoke last. Anyone who eats one of her worms becomes part of her. She controls Throne's entertainment industry and carries a scythe from the Universal War ([Fandom: Gog-Agog](https://killsixbilliondemons.fandom.com/wiki/Gog-Agog); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
-
-**Former demiurges:**
-
-- **Hastet Om**: Mottom's husband, now the Tree of Woe.
-- **Yemmod**: destroyed Rayuba; killed by Solomon.
-- **Janus**: Jadis's father.
-
-Sources: [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
-
-### The Discordance [B5, heavy spoilers]
+## The Discordance [B5, heavy spoilers]
 
 What TV Tropes reports ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)):
 
@@ -78,7 +44,7 @@ A low-confidence fan review adds three more events ([Top Level Canon](https://ww
 - Incubus stabs Jagganoth in the heart.
 - Nyave is wounded and carried off.
 
-### After the Pact [B6]
+## After the Pact [B6]
 
 - **Solomon's Key.** Solomon secretly gave his Key to **White Chain**. His empire fell into civil war, and he refuses to take the Key back ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 - **Page 6-196** (August 2026). The caption reads "she is, in fact, capable of being Serious". **Readers interpret** this as Gog-Agog dropping her jester act and rebuilding herself as a vast worm body, with Metatron in danger ([KSBD 6-196](https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/)).

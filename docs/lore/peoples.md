@@ -4,7 +4,7 @@ title: Peoples
 
 # Peoples: four flames, and the temperaments they set
 
-### The four orders of Inheritors
+## The four orders of Inheritors
 
 The wiki sorts the Wheel's major races into four orders, each made from one of the Flames of Creation ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)):
 
@@ -24,7 +24,7 @@ Gog-Agog's TV Tropes entry says only humans, servants ("Preservers"), angels and
 
 **Design reading:** temperature works as a temperament axis. The colder the flame, the more rigid the being; the hotter, the more raw ego and appetite.
 
-### Humans: mortality is power
+## Humans: mortality is power
 
 Aesma made humans out of jealousy, "mortal through her ignorance". TV Tropes calls them a "shoddy, talentless rush-job". Yet they have "the Gift of Death, which gives their lives more meaning than the gods'" ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors); [TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons)).
 
@@ -44,7 +44,7 @@ Angels, by contrast, cannot master **Want** enough to use a Key ([TV Tropes: Dem
 
 2 Michael believes "humanity's free will corrupted the world" ([TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)).
 
-### Devils: identity is a mask, power is losing names
+## Devils: identity is a mask, power is losing names
 
 Devils are "children of black YIS, the Hot Black Flame". In the Void they are mindless monstrosities. **A carefully crafted mask** gives a devil sentience, memory, personality and the ability to enter Throne or any world. Demiurges who broke the firmament "subdued and masked the unbound devils… stealing their secrets." Unbound devils also fuel engines and **Devil Liquor** ([Fandom: Devils](https://killsixbilliondemons.fandom.com/wiki/Devils)).
 
@@ -85,7 +85,7 @@ The wiki is inconsistent about Green's place in the order (an early Tumblr post 
 
 Sources: [Fandom: Himself](https://killsixbilliondemons.fandom.com/wiki/Himself); [TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons).
 
-### Angels: controlled nuclear explosions in armored shells
+## Angels: controlled nuclear explosions in armored shells
 
 Angels are "controlled nuclear explosions housed in an armored shell". Koss built them to guard against rebellious servants, and the Old Law was "beaten into them" ([Fandom: Angels](https://killsixbilliondemons.fandom.com/wiki/Angels); [Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
 
@@ -115,7 +115,7 @@ Angels are "controlled nuclear explosions housed in an armored shell". Koss buil
 
 **Gender.** Angels are genderless, though often masculine in manner. Angels who take a gender are reportedly banished to the Void ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
-### Servants and their kin
+## Servants and their kin
 
 **Servants** were born from the cool white flame. Koss worked UN's flame "a year and a day" and split it with a bronze chisel. They are native to Throne and were exiled when the gods died ([Fandom: Servants](https://killsixbilliondemons.fandom.com/wiki/Servants)). They "built the universe but did not perceive it", do not die of old age, and reincarnate ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
 
@@ -135,7 +135,7 @@ Sub-races:
 
 **Tellans, Tongues and Teeth** are named as peoples with different traditions for learning the Art ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)).
 
-### Demiurge is a status, not a species
+## Demiurge is a status, not a species
 
 A **demiurge** is an Inheritor of any order except angels who wields a Key: a physical god and reality-warper limited only by "how determined they are to change something".
 

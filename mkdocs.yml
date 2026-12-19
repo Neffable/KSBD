@@ -36,6 +36,9 @@ theme:
     - toc.follow
     - content.action.edit
 
+validation:
+  anchors: warn
+
 extra:
   generator: false
 
@@ -45,6 +48,7 @@ extra_css:
 hooks:
   - hooks/spoiler_tags.py
   - hooks/citations.py
+  - hooks/glossary_links.py
 
 plugins:
   - search
@@ -70,15 +74,22 @@ nav:
   - Lore:
       - lore/index.md
       - Cosmology and faith: lore/cosmology.md
-      - The Wheel and Throne: lore/wheel-and-throne.md
+      - The Wheel: lore/wheel.md
+      - Places:
+          - lore/places/index.md
+          - Throne: lore/places/throne.md
+          - The Hells: lore/places/hells.md
+          - Realms beyond Throne: lore/places/realms.md
       - Peoples: lore/peoples.md
-      - History and the Seven: lore/history.md
+      - History: lore/history.md
+      - The Seven Black Kings: lore/seven.md
       - Characters: lore/characters.md
       - Factions: lore/factions.md
       - Powers: lore/powers.md
       - Scripture: lore/scripture.md
+      - Glossary: lore/glossary.md
       - Canon gaps: lore/canon-gaps.md
-      - Research notes:
+      - Sources:
           - lore/research/index.md
           - Cosmology and religion: lore/research/cosmology.md
           - Geography and places: lore/research/geography.md

@@ -7,12 +7,15 @@ The knowledge base website is published at https://neffable.github.io/KSBD/.
 ## Contents
 
 - `docs/`: the website source.
-  - `docs/lore/`: the lore section, one page per topic. These pages are the living version of the lore bible: edit them here.
-  - `docs/lore/research/`: pages that pull in the topic research notes from `research/notes/`.
+  - `docs/lore/`: the lore section, one page per topic, plus `places/` (the place guide), `seven.md` (the Seven Black Kings) and `glossary.md`. These pages are the living version of the lore bible: edit them here.
+  - `docs/lore/research/`: the "Sources" pages, which pull in the research notes from `research/notes/`. They are left out of site search.
   - `docs/rules/`: placeholder for the TTRPG rules.
 - `research/lore-bible.md`: the original single-file lore bible the lore pages were split from, kept as a research snapshot.
 - `research/notes/`: the topic research notes, with inline sources. The site shows these directly, so edit them here.
-- `mkdocs.yml`, `hooks/`: site configuration. Book tags such as `[B4]` are turned into badges, and tags from Book 4 onward are shown in red as late-story spoilers.
+- `mkdocs.yml`, `hooks/`: site configuration.
+  - `spoiler_tags.py`: book tags such as `[B4]` become badges, red from Book 4 onward.
+  - `citations.py`: source citations and outside links are kept in the Markdown but hidden on the site.
+  - `glossary_links.py`: the first mention of each glossary term on a page links to its entry. To add a term, add a `### Term { data-aliases="Term|terms" }` entry to `docs/lore/glossary.md`.
 
 The comic is unfinished (Book 6 is still updating), so late-story lore may change.
 

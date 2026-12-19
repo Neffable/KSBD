@@ -4,7 +4,7 @@ title: Powers
 
 # Powers: three roads to godhood
 
-### The Art: making lies true
+## The Art: making lies true
 
 The Art is will-driven reality editing. The practitioner hones their will into a "cutting edge" and speaks a lie to the universe convincingly enough that it becomes true. The textbook example is saying "This is not an apple" while insisting it is a plum ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)).
 
@@ -34,7 +34,7 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 
 **Names as power.** Zoss says of Allison: "By names she cuts the world as she pleases, and she cuts herself into greater forms still." Cio: "Speak with a key, will with a key, and thy voice will align with that of the divine." ([TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)).
 
-### Atum: the soul's flame, made visible
+## Atum: the soul's flame, made visible
 
 **Atum** is each being's "refined soul flame or essence", distinct from the Great Flames of the gods and YISUN's Flame Immortal. Many believe the line between atum and the oversoul is an illusion ([Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)).
 
@@ -52,7 +52,7 @@ How strong atum shows, from weakest to strongest:
 
 **No numeric scale.** Canon gives no numeric atum scale. The devil-mask and angel-phase ladders are the nearest ready-made tiers.
 
-### Keys: borrowed divinity
+## Keys: borrowed divinity
 
 **Origin.** Zoss made the **Magus Keys** from the voices of God and divided them among his followers. The first-generation demiurges mastered Division without Keys. The younger ones "could not master Division on their own" ([TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)).
 
@@ -77,7 +77,7 @@ Killing a holder also passes on their domain: Mottom inherited the Tree of Woe a
 
 **Prophecy.** The Successor "will wield the terrible blade of Want, and the pillars of heaven will quake with his coming" ([TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)).
 
-### Martial arts
+## Martial arts
 
 **The Art of Cutting** (Meti → Maya).
 

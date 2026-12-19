@@ -4,7 +4,7 @@ title: Cosmology and faith
 
 # Cosmology and faith: a God who died so the world could lie
 
-### YISUN and the First Division
+## YISUN and the First Division
 
 **YISUN** is the supreme God of the omniverse. YISUN is said to have "always existed and never existed", to be neither good nor evil, and is usually shown as a teacher whose lessons are deliberately incoherent ([Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)). Scripture calls YISUN "the supreme king" and in the same breath "the weakest thing there is and the smallest crawling thing", and says YISUN "once told four lies" ([Liturgy](https://killsixbilliondemons.com/liturgy/)). The Psalms also give YISUN "nine hundred and ninety nine thousand names" ([Liturgy archive: Psalms](https://ksbd-liturgy-cef94d.gitlab.io/Psalms.html)).
 
@@ -12,7 +12,7 @@ Creation began with a suicide. "Tired of a meaningless, circular existence," YIS
 
 Scripture will not call this a beginning. "YISUN said: let there not be a genesis, for beginnings are false and I am a consummate liar," and "the circular suicide of God is the perfection of matter" (Psalms Book I, I.1–I.2) ([Liturgy](https://killsixbilliondemons.com/liturgy/)). **Division**, "the greatest violence", is therefore a sacred symbol ([Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)).
 
-### The gods, their deaths, and the four orders of Inheritors
+## The gods, their deaths, and the four orders of Inheritors
 
 The gods ruled and warred from Throne for eons. Then they made the **four orders of Inheritors** and destroyed themselves, or "simply left". Their bodies are still there: they form Throne's landmass and drift in the Void ([Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)).
 
@@ -35,7 +35,7 @@ Sources: [Liturgy archive](https://ksbd-liturgy-cef94d.gitlab.io); [Aesma and th
 
 The *Song of Maybe* records the gods' twilight: "During the last years of the Gods, when Un-Medam died … Nobody could lift the staff" ([Liturgy archive: Song of Maybe](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html)).
 
-### The Old Devil's Tale: four flames, four kinds of soul [B1]
+## The Old Devil's Tale: four flames, four kinds of soul [B1]
 
 A devil's story on page KSBD 5-86 explains where souls come from, and it is the best framework for designing ancestries. Koss went to "the edge of the world", where the bodies of father UN and mother YS lay, and drew four flames:
 
@@ -55,7 +55,7 @@ Sources: [KSBD 5-86](https://killsixbilliondemons.com/comic/ksbd-5-86/); [Liturg
 
 The design point: **every soul is literally a fragment of God's fire.** The wiki's synthesis of the four orders is on the [Peoples](peoples.md#the-four-orders-of-inheritors) page.
 
-### Atru: a faith without ethics
+## Atru: a faith without ethics
 
 **Atru** (also ATUN/ATYN) is Throne's dominant religion and claims "several billion" adherents. It is **monolatrous**: many gods exist, but YISUN is supreme. It is "a way of life" more than a creed, and it has **no code of ethics**. Different prayers lead to opposite conclusions about how to behave, so believers pick the prayers that fit their temperament ([Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)).
 
@@ -78,7 +78,7 @@ Sources: [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru). TV T
 
 Sources: [Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
 
-### The Liturgy as a usable canon
+## The Liturgy as a usable canon
 
 The official [/liturgy/](https://killsixbilliondemons.com/liturgy/) page holds **Psalms, Book I**, in three parts:
 
@@ -106,7 +106,7 @@ The rest of the corpus is scattered through the comic as page epigraphs. The fan
 
 Named priesthoods are limited to the **Priests of the Count** (Mammon's cult) and the **Priest of YS-Het**. YS-Het's temple stands "close to the West Dragon Gate at the lowest ring of throne (in Ashton)" and still invokes the Old Law [B6] ([Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)). No formal hierarchy for Atru as a whole is attested. **Design takeaway:** run Atru as a menu of contradictory prayers that characters adopt to justify their own path, not as a church with dogma.
 
-### Death, souls and the Void
+## Death, souls and the Void
 
 The sources describe no systematic afterlife for mortals. What canon does establish:
 
@@ -117,7 +117,7 @@ The sources describe no systematic afterlife for mortals. What canon does establ
 - **Animals' souls disperse.** Their soul-flame is so weak that it "disperse[s] immediately upon entering the Void" ([Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)).
 - **Masters of Royalty may outlast death.** The wiki notes that Zoss keeps appearing to Allison after being beheaded, which suggests death may be "trivial" to masters of Royalty ([Fandom: Zoss](https://killsixbilliondemons.fandom.com/wiki/Zoss)).
 
-### The Eternal Recurrence [B3–B6, heavy spoilers]
+## The Eternal Recurrence [B3–B6, heavy spoilers]
 
 The late books reveal that the multiverse is caught in a near-endless time loop.
 

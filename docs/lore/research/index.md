@@ -1,10 +1,12 @@
 ---
-title: Research notes
+title: Sources
+search:
+  exclude: true
 ---
 
-# Research notes
+# Sources
 
-These are the topic notes the lore pages were built from. Each one is organized as questions, with a short takeaway, cited findings, inferences and gaps, and every claim links to its source. They are pulled straight from `research/notes/` in the repository, so editing a note there updates its page here.
+These are the research notes the lore pages were built from. Each one is organized as questions, with a short takeaway, cited findings, inferences and gaps, and every claim links to its source. They are pulled straight from `research/notes/` in the repository, so editing a note there updates its page here. They are left out of the site search, so searches land on the lore pages.
 
 | Note | Covers |
 |---|---|

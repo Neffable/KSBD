@@ -4,8 +4,11 @@ Tags from Book 4 onward get a "late" style so readers can spot late-story spoile
 """
 import re
 
+from markdown.extensions.toc import slugify
+
 TAG = re.compile(r"\[B([1-6])(?:[–-]B?([1-6]))?(, heavy spoilers)?\](?!\()")
 FENCE = re.compile(r"^(```|~~~)")
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 
 
 def _badge(m):
@@ -22,5 +25,17 @@ def on_page_markdown(markdown, **kwargs):
     for line in markdown.split("\n"):
         if FENCE.match(line.strip()):
             in_fence = not in_fence
-        out.append(line if in_fence else TAG.sub(_badge, line))
+        if in_fence:
+            out.append(line)
+            continue
+        heading = HEADING.match(line)
+        if heading and TAG.search(line) and "{" not in line:
+            # Keep the tag out of the anchor and the table of contents.
+            level, text = heading.groups()
+            plain = re.sub(r"\s+", " ", TAG.sub("", text)).strip()
+            line = (
+                f"{level} {TAG.sub(_badge, text)} "
+                f'{{ #{slugify(plain, "-")} data-toc-label="{plain}" }}'
+            )
+        out.append(TAG.sub(_badge, line))
     return "\n".join(out)
