@@ -62,4 +62,6 @@ Sources: [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne).
 
     *Broken Worlds* says Throne has **no universal currency**: guilds coin their own money, food, dice or hair change hands, and the Dragon Guilder is out of reach of ordinary people. The later sources make the Guilder Throne's dominant coin. A table can use both: the Guilder for guild business, everything else on the street.
 
+**Getting around** [BW]. Throne has rickshaws, palanquins for the nobly born, buses and trains, caravans, beasts of burden (bound shades among them), riding animals that are "usually not a horse", and fast but dangerous **sky-ships**. Flying devils give rides for "the promise of a good time or a deplorable favor". Travel on the **King's Road** needs a writ naming where you board and where you get off; it guarantees passage, not safety.
+
 **Insurance and debt.** Both exist: the Yamga's captain retired at 40 on an insurance payout ([Fandom: Yamga](https://killsixbilliondemons.fandom.com/wiki/Yamga)).

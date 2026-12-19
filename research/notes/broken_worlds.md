@@ -163,6 +163,118 @@ The innermost district, a few miles across, where YISUN is said to have committe
 
 The **Rog** (crocodile-dog, often a guard animal), **gutlicker** (bat-like proboscis feeder), **bone worms** (parasites of the gods' corpses), **flayer** (wears its victims' skins), **flinderfish** (invasive walking piranha of Throne's waters), **halitoad** (paralyzing gas), **puppet wasps** (hives that ride victims through a spine in the neck), **tarry bird** (stunning screech), **canallan** (reptile-swine of the canals), **gossip dog** (pig with a human face that mimics voices), **mind jacker** (absorbs a victim's consciousness; its vomit is a drug) and **swallower** (digests prey whole over a week). **Giants** wander the Disc as mercenaries.
 
+## Lore inside the rules chapters (pp. 16–109)
+
+The first pass set pages 16–109 and the play sheets aside as rules. They still carry setting material, gathered here without the mechanics.
+
+### The soul and the self (pp. 16–17)
+
+- **The Atum** is each person's refined soul flame, as against the Great Flames of the gods and the **Flame Immortal** of YISUN. Many in Throne believe the split between the Atum and the oversoul is an illusion, and that they are one.
+- **Medicine in Throne** maps the Atum flowing through channels, or **meridians**, in the body. Knowing how it flows, blocks and aligns is the root of martial arts schools across the multiverse.
+- **Burning Will and Flaw.** The book frames every hero around a single driving desire and a flaw built into their character (anger, pride, self-doubt, zealotry, vanity, jealousy and so on). It is a rules hook, but it matches the comic's idea that will is power.
+
+### Peoples, as the play sheets see them (pp. 16, 35–65)
+
+- **Servants** are not one race but many species, each made by the gods for a purpose, which is why they make fine craftsmen and workers. Servant characters tend to have guild contracts, school backing or a nose for profit.
+- **Angels** are spirits of eternal fire bound to the Void who use stone bodies to touch the world. Most keep the Old Law; there are rogues and fanatics. An outcast on the path of Petals is "reviled by other angels". Some angels are old enough to have witnessed almost any historical event.
+- **Devils** are dark-fire spirits pulled from the Void as human creations, each with a mask and several names. They are capricious and love chaos. The sheets give them a hunter's gift for darkness, a nose for blood, and a habit of winning drinking contests.
+- **Angels age into crystal** (p. 108): young bodies are liquid or vapor, old ones solid crystal, slower but "tremendous juggernauts of strength".
+
+### Who heroes are in Throne: the nine archetypes (pp. 34–65)
+
+Each play sheet sketches a type of person the setting expects. Each is tied to a god's mantra.
+
+| Archetype | Patron mantra | Who they are |
+|---|---|---|
+| **The Fated** | Prim, the Loyal | Someone dragged into destiny who means to seize it: "the red fist of destiny" |
+| **The Master** | Hansa, the Wise | A senior teacher of a respected school of martial, scholarly and artistic pursuits (tea, chess, poetry, calligraphy), whose school sends support and whose reputation opens doors |
+| **The Beggar** | Pedam, the Wanderer | A drunken wanderer who fights with ladders and wine jars, knows every folk tale, and blends in as a local anywhere. Styles: Red Staff Dog Boxing, Sparrow Mocks Dogs, Raining Wine |
+| **The Fury** | Meti, the Bloody | A scarred berserker whose war cry is "Feast! Maggots of the Divine Corpse!" |
+| **The Law** | Het, the Watchful | An enforcer of the Old Law, a "complex, quasi-religious system of iron-clad laws that governed the old world", who speaks for some named authority |
+| **The Boss** | The Beast-Headed God | A gang boss with ten to fifteen undisciplined but loving lackeys and one main racket |
+| **The Refined** | Pravi, the Exquisite | A noble court sorcerer, always the best dressed, who works by illusion and transformation |
+| **The Hunter** | Ovis, the Empty One | An assassin trained by a secret school of Shadow Arts |
+| **The Hunger** | Kaon, the Greedy | A dread sorcerer whose power comes from a pact with a patron: a devil, a master or a ruler |
+
+### Sorcery (pp. 62–65)
+
+- **Dread Sorcery** works the Art by speaking words of power and lying to the universe through an **implement** (bells, a blade, a mirror). Its common forms are **pyromancy** (paper charms, bolts of fire, floating blades, lightning), **binding shades** (calling a dead soul from the Void to answer one question) and the **Red Word**, a curse that dooms its target.
+- **The Black Flame** knows everything and answers truthfully, but "draws disaster" to whoever asks.
+- **Scrying** needs a mirror and something of the target's. **Geomancy** covers dark rituals that always work, at a price.
+- **Societies of sorcerers** answer their members' questions within their expertise.
+- **A House Removed.** A sorcerer can cut a small piece off the Wheel for themselves: a house floating in the void, reached through any door with a forged key.
+- **Division.** The art of cutting "a fiery path of nothing" across the universe to travel instantly. It is "extremely rare and coveted by the rulers of the universe".
+- A sample scholar's subject: *Daemonica Maleficum: The Orders and Features of Daemons*.
+
+### Martial schools and styles (pp. 58–61, 72–81)
+
+- **Common empty-hand styles:** Pattram Sword Hand, 49 Empty Palms and Ki Rata. Common school styles are named after animals: horse, mantis, phoenix, dragon, tiger and rabbit (p. 105).
+- **The Shadow Arts schools** each refine one part of the art of killing: **Viper** (poisons), **Fox** (perfect mimicry of voices), **Spider** (climbing sheer walls), **Bat** (gliding in darkness), **Lizard** (instant camouflage), **Centipede** (dexterity with any limb), **Scorpion** (traps), **Moth** (weightless movement), **Panther** (silence), **Predator Wasp** (marks that let you see through a victim's eyes), **Toad** (flesh-crafted weapons grown in the body) and **Wolf** (pack bonds). A related technique is the **Silver Blades of Ovis**, which becomes **Ovis' Five-Way Sword**. Assassins can also **synchronize Atum**, linking heartbeats with a target to sense them at any distance.
+- **Advanced styles** (pp. 78–81):
+    - **Bearer of Legend**: a weapon or limb holding ancient, famous power that was not originally yours, and that powerful groups will contest.
+    - **Demon Flips the Cart**: unholy strength that burns twice the normal food.
+    - **Diamond Soul**: learned by communing with a shard of the **Worldstone**, a gem of incredible size shattered 30,000 years ago. It hardens body and mind into gem.
+    - **Five Elements Internal Technique**: aligning the Atum to shrug off fire, earth, water, wood or metal.
+    - **Flying Snow**: grace learned by listening to the wind; slow, graceful flight.
+    - **Head of John**: an ostentatious headbutting style. Three metal studs are set in the forehead. While one stud is intact the head cannot be cut off and can live a year and a day without a body, and in three days it can take over any body it is attached to.
+    - **Howl of the Cursed**: a monstrous transformation curse.
+    - **Medicine Palm**: an ancient order of travelling doctors on the King's Road who study the **Blood Flower Manual**, a medical text for all the races of the multiverse.
+    - **Murderous Blade**: a forbidden style that drinks the enemy's Atum and must be fed blood.
+    - **Pilgrim Fist**: a wandering order of pilgrims, troubadours and merchants with road-weary contacts everywhere.
+    - **Rider of the Endless Path**: a rider whose mount might be a motorbike, a bound shade, a monster, a car or a warhorse.
+    - **Shivering Arrow**: arrows ritually purified with a victim's name, which seek that person.
+    - **Twenty Five Purities Path**: study of the **Twenty Five Purities Manual**, which describes the 25 ways to hone and perfect the soul. It is rare and usually found at an ascetic's cell or monastery. A finished student is immune to mind control, poison and disease, and can see where anyone who has not read it is most vulnerable.
+    - **Vertigo Bullet**: close-range gunfighting.
+
+### Daily life and the market (pp. 67–77)
+
+- **Prices are set in Throne**, the "core market"; outworld prices run higher.
+- **Services you can buy:** public bathhouses; salons, cafés and tea houses; street doctors and guild-certified doctors; couriers; watchmen; courtesans; pages; personal servants; slaves; and assassinations.
+- **The King's Road** winds through the multiverse. Passage needs a writ naming where you board and where you get off. The writ guarantees passage, not safety.
+- **Slavery is legal in Throne**, though it has many opponents, and may be illegal on some outer worlds. A freed slave becomes, in the book's phrase, an illiterate servant.
+- **Intoxicants** include **White Sand** and **Black Glass**. Precious metals include gold and silver, and rarer **Adamantine** and **Orichalcum**.
+- **Transport:**
+    - Rickshaws "pulled by someone unfortunate".
+    - Palanquins for the nobly born.
+    - Buses and trains (the definition "can get very broad in Throne").
+    - Caravans through the multiverse.
+    - Beasts of burden, including bound shades.
+    - Riding animals ("usually not a horse").
+    - Ships, and fast but dangerous **sky-ships**: aircraft, ships or dirigibles.
+    - Flying devils, who often carry passengers "for the promise of a good time or a deplorable favor".
+- **Weapons:**
+    - Black-powder guns are a common sight in Throne.
+    - Chains and whips are favored by the under-gangs.
+    - The rare **Cwellan** shoots razor-edged metal disks.
+    - Fine weapons "exist in the world as the sources of myth and legend".
+- **Followers and hirelings** (pp. 82–83): guides, love interests, merchants, sages, thieves, chroniclers, courtiers, guards and martial artists. An **angel** follower demands that the Law be upheld; a **devil** follower demands debauchery and excess.
+
+### Threats and enemies (pp. 93–109)
+
+The GM chapter shows what the book thinks Throne's villains look like. In its words, the setting is "based on Wuxia and ancient mythology".
+
+- **Tyrants** are kings, warlords, land barons who hold whole city blocks, slavers and guild princes. "The Red City is chock full of such Tyrants", district lords who fight brutal street wars.
+- **Brokers** are courtiers, lords and sorcerers, often serving one of the Seven or a great trade guild, or crime lords in the lower Shades. **Mammon's Grand Dragon bank is infamous for employing powdered, foppish nobles as clerks.**
+- **Cults** chase forbidden power. They are popular in the upper city and "extremely common in the district of Sanctum".
+- **Wrecking Balls** are usually ultra-powerful rogue martial artists.
+- **Monstrosities** include rogue devils, cannibals and mad kings. Throne's records are full of heroes facing demons "with very little more than a walking stick and a barrel of wine".
+- **Gangs** are "incredibly common", and the typical Throne gang is a trade guild. The book's example is an **Axe Gang** in black clothes and top hats.
+- **Everyday people of Throne** (pp. 104–108):
+    - **Bound shades** are a common sight as porters, guards and pack animals.
+    - Assassin races include the **Infinite Mothers**, the **serpent men** and the **Teeth Keepers**.
+    - The demiurges, the noble houses and the guild princes of the Red City keep large courts of intriguers.
+    - Madmen are common in the Red City: "There are too many ruinous powers around to resist worshipping at least one of them."
+    - Guild bosses go by titles like **Fancy Boy, Master, Queen and Baroness**.
+    - Guilds hire **ogres, big goblins and troggs** as enforcers.
+    - **Giants** wander the Disc as dim, good-natured mercenaries.
+    - Ancient martial masters live in mountain hermitages.
+    - The ancient families of the Wheel serve the demiurges or rule whole worlds.
+- **Angels as foes** (p. 108):
+    - **Petal Knights** are hedonistic rogue mercenaries and feared assassins.
+    - **Thorn Knights** ride the dead as steeds, in spined silver armor, on a crusade to rid Throne of all life.
+    - Of the angels who do not await reincarnation, only the **Knights of the Holy Root** still keep their first purpose, guarding Throne and its people.
+    - The **Prime Angels**, "last guardians of an empty heaven", were walking mountains of fire and stone.
+
 ## Adventure seed: the Palace of Night (pp. 154–161)
 
 A sample adventure. The noble **Ras Supharna**, scion of an old merchant guild, hires the party in the **House of the Blade Lotus** café on **Blackstone Passage** to raid the **Palace of Night**, a high-class salon and smugglers' den on Throne's dark side run by **the Exquisite Parkhassian**. Supharna has a secret, ugly side business and a master of their own. Useful as a template for a first session.

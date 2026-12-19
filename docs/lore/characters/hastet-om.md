@@ -4,24 +4,25 @@ title: Hastet Om
 
 # Hastet Om
 
-A former demiurge, Mottom's husband, and now the **Tree of Woe**: a corpse-tree that drinks the blood of young women ([TV Tropes: The Seven][tvt7]).
+A former demiurge and God-King, Mottom's husband, and now the **Tree of Woe**, the corpse-tree whose fruit kept her young ([Fandom: Hastet Om][f-hastet]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance
 
 - **Kind:** Human demiurge (former)
-- **Spouse:** [Mottom](mottom.md), who killed him
-- **Status:** Dead, but his corpse lives on as the Tree; Allison destroyed it [B2]
+- **Spouse:** [Nadia Om, Mottom](mottom.md), who killed him
+- **Status:** Dead, but still awake in his corpse; Allison destroyed the tree [B2]
 
 ## Story
 
-- **The husband.** He took the farm girl Nadia as a wife against her will and kept a harem of young women.
-- **Killed in his sleep.** Nadia killed him, plucked his Key from his head and became Mottom. With the Key she inherited his corpse, which became the Tree of Woe.
-- **The Tree.** Mottom sacrificed maidens to it, a hundred per visit from worlds such as Mykos, and ate its peaches to stay young. A statue of her holding his head overlooks her palace entrance.
-- **Destroyed.** Allison destroyed the tree after saving Nyave, and Zoss appeared behind it [B2].
+- **The husband.** He took the young Nadia as a wife for her blonde hair and treated her as a jewel rather than a person, with years of abuse. His appetite for mistresses was endless and brutal.
+- **Killed.** She stabbed him in the eye, took his Key, and buried him in the garden. Three days later she heard him from the ground, begging for more wives.
+- **The tree.** His corpse grew a gnarled white tree whose peaches reverse ageing, but it fruits only on the blood of young women. Mottom's endless conquests fed it. A statue of her holding his head overlooks her palace.
+- **Destroyed.** Mottom showed him to Allison, still lustful in death, and begged her to take her place. Allison destroyed the tree [B2].
 
-## Why he matters
+## What others say
 
-Hastet Om is the clearest example of how a Key changes hands: kill the holder, take the Key from the skull, and inherit what came with it.
+"A man who picks his wives as though selecting beautiful flowers from a field. And he rips their petals off just as fast." (Au Vam)
+
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven
@@ -54,3 +55,28 @@ Hastet Om is the clearest example of how a Key changes hands: kill the holder, t
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya
+[f-nyave]: https://killsixbilliondemons.fandom.com/wiki/Nyave_Anyadis
+[f-zaid]: https://killsixbilliondemons.fandom.com/wiki/Zaid
+[f-princess]: https://killsixbilliondemons.fandom.com/wiki/Princess_Jack_Moonshine
+[f-whitechain]: https://killsixbilliondemons.fandom.com/wiki/82_White_Chain_Born_in_Emptiness_Returns_to_Subdue_Evil
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-incubus]: https://killsixbilliondemons.fandom.com/wiki/Incubus
+[f-solomon]: https://killsixbilliondemons.fandom.com/wiki/Solomon_David
+[f-nadia]: https://killsixbilliondemons.fandom.com/wiki/Nadia_Om
+[f-mammon]: https://killsixbilliondemons.fandom.com/wiki/Mammon
+[f-jadis]: https://killsixbilliondemons.fandom.com/wiki/Jadis
+[f-000001]: https://killsixbilliondemons.fandom.com/wiki/000001
+[f-michael]: https://killsixbilliondemons.fandom.com/wiki/2_Michael
+[f-metatron]: https://killsixbilliondemons.fandom.com/wiki/Metatron_1
+[f-juggernaut]: https://killsixbilliondemons.fandom.com/wiki/6_Juggernaut_Star_Scours_the_Universe
+[f-liminal]: https://killsixbilliondemons.fandom.com/wiki/23_Liminal_Blossom_Punctures_the_Heart_of_the_Unrepentant,_Deliciously
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
+[f-jantris]: https://killsixbilliondemons.fandom.com/wiki/Jantris
+[f-hastet]: https://killsixbilliondemons.fandom.com/wiki/Hastet_Om
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
+[f-praman]: https://killsixbilliondemons.fandom.com/wiki/Praman_Nand
+[f-omun]: https://killsixbilliondemons.fandom.com/wiki/Omun_Vash

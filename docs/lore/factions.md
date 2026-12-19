@@ -76,4 +76,9 @@ The angels' Concordance gathers at **Koss's Workshop**. The **Concordant Knights
 | **Church of YS-Yorma** | Priesthood | Keeps the Shades' lamp-oil wells |
 | **High Council of Ashton** | Open assembly | Anyone who fits in the Hall of the Mighty; decides nothing |
 | **Beggars' guild** | Guild | Helps its own, everywhere, always slightly dirty |
+| **Medicine Palm** | Travelling doctors | An ancient order that walks the King's Road healing all races by the *Blood Flower Manual* |
+| **Pilgrim Fist** | Wandering martial order | Pilgrims, troubadours and merchants with contacts on every road |
+| **Shadow Arts schools** | Assassin schools | Viper, Fox, Spider, Bat, Lizard, Centipede, Scorpion, Moth, Panther, Predator Wasp, Toad and Wolf; see [Powers](powers.md#martial-arts) |
+| **Societies of sorcerers** | Scholarly circles | Answer their members' questions within their field |
+| **Axe Gang** | Gang (example) | Clean-cut thugs in black clothes and top hats who fight with axes |
 | **Temple of the Eye Revealed** | Cult of Jadis | Masked acolytes, powerful across the city |

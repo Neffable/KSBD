@@ -4,7 +4,7 @@ title: Meti
 
 # Meti
 
-**Meti ten Ryo**, the **Sword Saint**: a legendary swordswoman of the Yellow City who lived in a barrel in a marketplace, wrote that swords are ugly and swordsmen are idiots, and took only one student, [Maya](maya.md). Incubus killed her ([TV Tropes characters][tvt]; [Liturgy archive: Meti][lit-meti]).
+**Meti ten Ryo**, the **Sword Saint**: a legendary swordswoman of the Yellow City who lived in a barrel in a marketplace, wrote that swords are ugly and swordsmen are idiots, and took only one student, [Maya](maya.md). Her death is disputed: the comic blames Incubus, but the wiki notes it is unclear who killed her ([TV Tropes characters][tvt]; [Fandom: Meti][f-meti]; [Liturgy archive: Meti][lit-meti]).
 
 ## At a glance
 
@@ -14,13 +14,18 @@ title: Meti
 - **Student:** Mathangi, that is, [Maya](maya.md)
 - **Art:** The principal Art of Cutting
 - **Work:** *Meti's Sword Manual*
-- **Killed by:** [Incubus](incubus.md)
+- **Death:** Disputed; [Incubus](incubus.md) is usually blamed
 
 ## Life
 
-- **A prodigy.** She trained from age thirteen and was nearly unbeatable by sixteen. She served in the Middle Army's third legion.
+- **A prodigy.** She trained from age thirteen and was nearly unbeatable by sixteen. She served in the Middle Army's third legion, under Au Vam's general Ryo ten Ryam.
+- **Ryo.** When her teacher made advances on her, she mutilated him, and left.
+- **The Colossus of Pardos.** She fought it and broke it in 140 places.
+- **Ranked with Intra.** She is counted, with the sword-saint Intra, among the greatest swordsmen who ever lived ([Fandom: Meti][f-meti]).
 - **Royalty, once.** The archive says she was royalty. She signed herself "of no house but myself" and lived in a barrel.
-- **Old and bitter.** Her manual's preface presents her as a bitter master of 108 who was nearly beaten to pieces, and suggests readers take up farming instead.
+- **The jar.** In old age she lived in a jar (the archive says barrel) in a Yellow City market. She met Maya there in the 33rd year of the Second Conquest, and Maya fed her.
+- **Death as the question.** Her first test for Maya was: "What do you think about death?"
+- **Old and bitter.** She finished her manual at 108. Its preface presents her as a bitter master of 108 who was nearly beaten to pieces, and suggests readers take up farming instead.
 - **Dogs and rats.** She preferred dogs to men, and was fond of rats for the same reasons. She despised bows, guns and slings.
 - **Driftwood.** She once fought off a band of skilled assassins with driftwood, then "had clams for dinner" (KoS 10-158).
 - **Her corpse.** She told her student to feed her body to dogs, since she would be "insensate".

@@ -4,24 +4,28 @@ title: Jantris
 
 # Jantris
 
-A demiurge and "Star Warrior" of the age before the Pact, teacher of the boy Yaun, who became [Jagganoth](jagganoth.md). He founded the tradition of the **Dead Men** ([Fandom: Jagganoth][f-jagg]; [TV Tropes: Demiurges][tvtdemi]).
+**Jantris ten Kaul**, Lord of the Storm: a demiurge of the Universal War, master of the fortress **Gamion**, "tallest of the dead men", leader of the mercenary **Dead Men**, and the master Jagganoth was named for ([Fandom: Jantris][f-jantris]; [TV Tropes: Demiurges][tvtdemi]).
 
 ## At a glance
 
-- **Also called:** Jantris, Dead Man
-- **Kind:** Human demiurge (former)
-- **Student:** Yaun, who took his name as Yaun Ten Jantris
-- **Status:** Not among the Seven; his fate is not covered by the sources
+- **Also called:** Jantris ten Kaul ("student of Kaul"); Jantris, Dead Man; Lord of the Storm; a "Star Warrior"
+- **Kind:** Human demiurge
+- **Student:** Yaun, who became [Jagganoth](jagganoth.md)
+- **Killed by:** [Maya](maya.md)
 
-## Who he was
+## Story
 
-- **Ten thousand Keys.** He claimed ten thousand Keys by killing fellow demiurges, one of the largest hoards recorded ([TV Tropes: Demiurges][tvtdemi]).
-- **The Dead Men.** He took in orphans and initiated them with the words "You are already a dead man … Dead men have no families" (KoS 9-93 to 10-143) [B4] ([Liturgy archive: Yaun][lit-yaun]).
-- **Epigraphs.** The comic quotes him in his own right as "Jantris, Dead Man".
+- **The Dead Men.** He led a hugely successful mercenary company in the Universal War. On one raid they press-ganged a boy named Yaun, whom Jantris trained himself; the boy became Yaun Ten Jantris. His Key was "culled from ten thousand warriors": he killed many demiurges for it.
+- **Blood alchemy.** As the war turned, he feared death, holed up in Gamion, and extended his life with blood magic paid for by his own people. That turned Yaun against him.
+- **The end.** He called on two hired swordsmen, Black Cloud and Pale Bolt, to defend Gamion. They were Maya and Incubus. Yaun persuaded them he deserved to die, and Maya killed him and took his Key.
+- He fought with a vorpal sword art.
 
-## The name
+## His words
 
-"Yaun Ten Jantris" follows the same naming as Meti's sword lineage, where "X ten Y" means "X, student of Y".
+- "Listen to me, my son, and listen to me well. The strongest man in the world is only meat after all. To surpass him, you must merely become the strongest butcher."
+- "Nothing but total victory will suffice."
+- The Dead Men's initiation: "You are already a dead man … Dead men have no families" [B4] ([Liturgy archive: Yaun][lit-yaun]).
+
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven
@@ -54,3 +58,28 @@ A demiurge and "Star Warrior" of the age before the Pact, teacher of the boy Yau
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya
+[f-nyave]: https://killsixbilliondemons.fandom.com/wiki/Nyave_Anyadis
+[f-zaid]: https://killsixbilliondemons.fandom.com/wiki/Zaid
+[f-princess]: https://killsixbilliondemons.fandom.com/wiki/Princess_Jack_Moonshine
+[f-whitechain]: https://killsixbilliondemons.fandom.com/wiki/82_White_Chain_Born_in_Emptiness_Returns_to_Subdue_Evil
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-incubus]: https://killsixbilliondemons.fandom.com/wiki/Incubus
+[f-solomon]: https://killsixbilliondemons.fandom.com/wiki/Solomon_David
+[f-nadia]: https://killsixbilliondemons.fandom.com/wiki/Nadia_Om
+[f-mammon]: https://killsixbilliondemons.fandom.com/wiki/Mammon
+[f-jadis]: https://killsixbilliondemons.fandom.com/wiki/Jadis
+[f-000001]: https://killsixbilliondemons.fandom.com/wiki/000001
+[f-michael]: https://killsixbilliondemons.fandom.com/wiki/2_Michael
+[f-metatron]: https://killsixbilliondemons.fandom.com/wiki/Metatron_1
+[f-juggernaut]: https://killsixbilliondemons.fandom.com/wiki/6_Juggernaut_Star_Scours_the_Universe
+[f-liminal]: https://killsixbilliondemons.fandom.com/wiki/23_Liminal_Blossom_Punctures_the_Heart_of_the_Unrepentant,_Deliciously
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
+[f-jantris]: https://killsixbilliondemons.fandom.com/wiki/Jantris
+[f-hastet]: https://killsixbilliondemons.fandom.com/wiki/Hastet_Om
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
+[f-praman]: https://killsixbilliondemons.fandom.com/wiki/Praman_Nand
+[f-omun]: https://killsixbilliondemons.fandom.com/wiki/Omun_Vash
