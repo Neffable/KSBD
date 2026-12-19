@@ -11,15 +11,20 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 | Page | What it covers |
 |---|---|
 | [Cosmology and faith](cosmology.md) | YISUN, the gods and their deaths, the four flames, Atru and the Liturgy, death and the Void, the Eternal Recurrence |
-| [The Wheel and Throne](wheel-and-throne.md) | The shape of the multiverse, Throne's districts, the hells, law and economy, travel, realms beyond Throne |
+| [The Wheel](wheel.md) | The shape of the multiverse, and travel by spokes, Keys and devil drives |
+| [Place guide](places/index.md) | Throne and its rings, the Hells, and the realms beyond Throne |
 | [Peoples](peoples.md) | The four orders of Inheritors: humans, devils, angels, servants and their kin; what a demiurge is |
-| [History and the Seven](history.md) | The ages, the Seven Black Kings, the Discordance and what came after |
+| [History](history.md) | The ages, the Discordance and what came after |
+| [The Seven Black Kings](seven.md) | Each of the Seven: Key, seat, domain, sin and status |
 | [Characters](characters.md) | Allison, Cio, White Chain, Maya, Zoss and the supporting cast |
-| [Factions](factions.md) | Guilds, angel hosts, priesthoods and knightly orders |
+| [Factions](factions.md) | Guilds, knightly orders, angel hosts, the Pursuers and priesthoods |
 | [Powers](powers.md) | The Art, Atum, the Keys and martial arts |
 | [Scripture](scripture.md) | Quotable lines for flavor text, and Au Vam's *15 Ways of Ruling* |
+| [Glossary](glossary.md) | Short definitions of the setting's terms and names, linked from every page |
 | [Canon gaps](canon-gaps.md) | What still needs checking, and where the sources disagree |
-| [Research notes](research/index.md) | The topic notes these pages were built from, with every source inline |
+| [Sources](research/index.md) | The research notes these pages were built from |
+
+**Running a game?** Start with the [Place guide](places/index.md), [The Seven Black Kings](seven.md) and [Factions](factions.md), and keep the [Glossary](glossary.md) open.
 
 ## How to read the lore pages
 
