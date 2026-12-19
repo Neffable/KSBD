@@ -33,7 +33,7 @@ title: Maya
 
 ## The sword lineage
 
-The "X ten Y" naming seems to mean "X, student of Y". Read that way, Maya stands at the end of a chain of masters: **Ryam ten Gälde** (the Sword Hermit) → **Ryo ten Ryam** → **Meti ten Ryo** → **Mathangi ten Meti**. This is our reading of the names, not something the comic states. See [Meti](meti.md).
+In these names "X ten Y" means "X, student of Y", and Maya stands at the end of a chain of sword masters: **Ryam ten Gälde** (the Sword Hermit) → **Ryo ten Ryam** → **Meti ten Ryo** → **Mathangi ten Meti**. See [Meti](meti.md).
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven

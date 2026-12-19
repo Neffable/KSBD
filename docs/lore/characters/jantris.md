@@ -21,7 +21,7 @@ A demiurge and "Star Warrior" of the age before the Pact, teacher of the boy Yau
 
 ## The name
 
-"Yaun Ten Jantris" fits the pattern "X ten Y", "X, student of Y", seen in Meti's sword lineage. That reading is ours.
+"Yaun Ten Jantris" follows the same naming as Meti's sword lineage, where "X ten Y" means "X, student of Y".
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven

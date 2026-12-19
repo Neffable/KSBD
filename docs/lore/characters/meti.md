@@ -41,7 +41,7 @@ The manual moves from chores to killing to kingship. A selection:
 
 ## The lineage
 
-"X ten Y" seems to mean "X, student of Y". Read that way, the chain runs **Ryam ten Gälde** (the Sword Hermit) → **Ryo ten Ryam** → **Meti ten Ryo** → **Mathangi ten Meti** (Maya). Ryo's own lesson, quoted in the comic, is that "a sword is not subtle", and his last technique "doesn't have a name". The chain is our reading of the names. See [More people](others.md#ryo-ten-ryam).
+In these names "X ten Y" means "X, student of Y", and the sword lineage runs **Ryam ten Gälde** (the Sword Hermit) → **Ryo ten Ryam** → **Meti ten Ryo** → **Mathangi ten Meti** (Maya). Ryo's own lesson, quoted in the comic, is that "a sword is not subtle", and his last technique "doesn't have a name". See [More people](others.md#ryo-ten-ryam).
 
 The full list of her epigraphs is in the [authors source note](../research/authors.md#meti-meti-ten-ryo-sword-saint).
 
