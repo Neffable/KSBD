@@ -1,11 +1,11 @@
-# KSBD Peoples, Species and Kinds of Beings (for playable ancestries / NPC types)
+# KSBD Peoples, Species and Kinds of Beings
 
 Source notes: The Fandom wiki and TV Tropes copies served to this researcher were **stored (cached) copies of unknown date**, so they may lag the current comic (Book 6 is updating as of Dec 2026). Several Fandom pages (Humans, Soul_Flame, Ciocie_Cioelle) and the TV Tropes main work page returned errors and could not be read. The official site's /liturgy/ and /wiki/ pages hold the in-universe scripture plus reader comments; they contain **no species taxonomy**. Book abbreviations used by the comic's page slugs: Book 1 = *Kill Six Billion Demons*, Book 2 = *Wielder of Names* (WoN), Book 3 = *Seeker of Thrones* (SoT), Book 4 = *King of Swords* (KoS), later books include *Wheel Smashing Lord* ([site nav](https://killsixbilliondemons.com/wiki/)). SPOILER markers: [B2], [B3], etc. show the earliest book where I could tie a fact to a page; [B?] means the source gave no page.
 
 ## Q1. The cosmological frame: the four Inheritor orders and their soul flames
 
 ### Takeaway
-The current canon groups the Wheel's major sentient races into four "orders of Inheritors", each made from one of the Flames of Creation, from coldest to hottest: Angels (Protectors, cold white), Servants (Sustainers, cool white), Humans (Perceivers, warm black), Devils (Destroyers, hot black). An older, superseded scheme exists. Which flame a race comes from sets its temperament. That makes it the natural "ancestry" axis for an RPG.
+The current canon groups the Wheel's major sentient races into four "orders of Inheritors", each made from one of the Flames of Creation, from coldest to hottest: Angels (Protectors, cold white), Servants (Sustainers, cool white), Humans (Perceivers, warm black), Devils (Destroyers, hot black). An older, superseded scheme exists. Which flame a race comes from sets its temperament.
 
 ### Cited Findings
 - There are four orders of Inheritors, "the major races of the Wheel", made from the Flames of Creation, mostly by the gods: Sustainers ("Servants"), Protectors ("Angels"), Perceivers ("Humans") and Destroyers ("Devils") — [Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)
@@ -21,7 +21,7 @@ The current canon groups the Wheel's major sentient races into four "orders of I
 - Angels were made from the "rigid" Cold White Flame, which gave them a strong sense of self and willpower. The wiki gives no citation for this — [Fandom: Angels](https://killsixbilliondemons.fandom.com/wiki/Angels)
 
 ### Inferences
-- Temperature works as a personality axis: cold = rigid, lawful, unchanging (angels); hot = raw ego and appetite (devils); the two middle flames are the "inhabitants" (servants sustain, humans perceive). For an RPG, the flame could be the ancestry's core trait or alignment-equivalent.
+- Temperature works as a personality axis: cold = rigid, lawful, unchanging (angels); hot = raw ego and appetite (devils); the two middle flames are the "inhabitants" (servants sustain, humans perceive).
 - The fact that devils were "made by no god" while the other three were crafted makes devils the setting's outsiders. They needed demiurges and humans to give them form (see Q3).
 
 ### Gaps
@@ -58,7 +58,6 @@ Humans are the mortal, warm-black-flame order made by Aesma. Their defining trai
 
 ### Inferences
 - "Mutability" is the inverse of angelic rigidity. Humans can want, change and will reality, and Keys run on that want/will. This explains why humans dominate the demiurge ranks. No source I could read used the word "mutability" explicitly, so treat this as a synthesis.
-- For an RPG, humans would get the strongest Will/Key affinity, short lives, fast breeding and no reincarnation. Their souls are prized by devils (see Q3), which gives a built-in hook.
 
 ### Gaps
 - The Fandom "Humans" page failed to load. I could not find a primary comic page that explicitly states "humans are mutable" or explains the human soul's metaphysics. I recall later books (KoS / Book 5+) discussing this, but could not verify it.
@@ -141,11 +140,6 @@ Devils are formless chaos-spawn of YIS's hot black flame from the Void. They gai
 - Devils were in the second generation of demiurges, but "none survived the Universal War" — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 
 ### Inferences
-- RPG hooks:
-    - A devil ancestry could have a mask (its identity and life), a name count tied to tier, so shedding names is advancement and gaining names is a curse, a hunger for souls or offerings, and possession.
-    - Death that is not final, since a devil can return if its mask survives or is rebuilt, though usually at a lower tier.
-    - Contractual obligations that, if broken, unbind the devil.
-- Red devils' payment needs and Ebon devils' sacrifice upkeep suggest an "upkeep" mechanic.
 
 ### Gaps
 - **Black Speech:** no readable source covered the devils' language. Only the "Night Curse" proverb surfaced.
@@ -215,7 +209,6 @@ Angels are "controlled nuclear explosions housed in an armored shell", made from
     - — [TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)
 
 ### Inferences
-- RPG hooks: an angel ancestry with a hard "cannot lie", where the shell cracks and takes damage; reincarnation with memory loss and a rising number as the cost of death; maturity by state of matter as a level track; and a faction choice of Thorn, Root or Petal.
 - Death by explosion is a built-in hazard (a "death burst").
 
 ### Gaps
@@ -270,8 +263,6 @@ Servants are the cool-white-flame "builders" who are ageless but slow-breeding. 
 - The Liturgy scripture refers to YISUN, kings such as UN-Payam, and "demigods" such as Pavreem Varim Ashta, a "demigod and slaver of thirty million worlds" (the latter phrase comes from a reader-comment story, not canon) — [KSBD Liturgy](https://killsixbilliondemons.com/liturgy/)
 
 ### Inferences
-- For an RPG, servants are a broad "umbrella ancestry" with sub-races: goblins (fast-breeding, ageless laborers), Kind People (insectoid, grow with age), ape-folk and spirits. Fish-people, kappa-like beings and the Vatra may also belong here, but that placement is unconfirmed.
-- Demiurge should be a template or prestige status (holding a Key, a power-halo, will-limited), not an ancestry.
 
 ### Gaps
 - No race-level lore was found for the Vatra, fish-people or "godlings". I could not confirm which Inheritor order the Vatra, fish-people or kappa-folk belong to.

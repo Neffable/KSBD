@@ -150,7 +150,7 @@ A former demiurge, Mottom's husband, whose corpse became the Tree of Woe. See [H
 
 ### Hell { data-aliases="Hells|Hell" }
 
-A god's corpse put to bad uses. Throne has many, and they work as a repeatable dungeon type. See [The Hells](places/hells.md).
+A god's corpse put to bad uses. Throne has many. See [The Hells](places/hells.md).
 
 ### Heretic's Court { data-aliases="Heretic's Court" }
 

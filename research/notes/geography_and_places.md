@@ -1,4 +1,4 @@
-# Kill Six Billion Demons: Geography and Places (Gazetteer for an RPG Lore Bible)
+# Kill Six Billion Demons: Geography and Places
 
 **Method and source caveats (read first):**
 
@@ -70,9 +70,7 @@ Throne, the "Red City," is the center of the omniverse, "a tower within a wheel.
 - The angel 2 Michael guarded Throne for "over thirty kalpa." — [TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 
 ### Inferences
-- Throne is well suited to a hex crawl or point crawl organized by ring, with "inner = holier and more powerful" and "outer = poorer and more criminal." The ring order and Ashton's monk support this, though no source describes the social stratification ring by ring.
-- Sunside and shadeside make natural regional splits: permanent day and permanent night markets, different criminal territories (the "Shadeside Rim").
-- "Hells" are a repeatable location type: numbered god-corpse slums or guild halls.
+- "Hells" recur across Throne: numbered god-corpse slums or guild halls.
 
 ### Gaps
 - I could not retrieve per-ring descriptions (Ashton, Old King's Road, Furnace, Spires, Palaces, Sanctum, Sacred Spoke), Edge Falls, Charnel, Court of Worms, Al'Mumit, Lethyx or Alím. The fandom articles exist but failed to load.
@@ -102,7 +100,6 @@ Throne sits in an "infinite nothing," the Void. Spokes or roads connect it to th
 
 ### Inferences
 - Since ship engines consume devils, devil-trafficking is likely an industry. No source states this directly.
-- For an RPG: Keys act as rare plot-level teleporters, while devil-drive ships are the common way to travel the Void.
 
 ### Gaps
 - I found no retrieved source on "King's Gates" as fixed infrastructure, on "floating stones," or on the mechanics of the Old King's Road as a travel route. The Godship and The Void fandom articles failed to load.
@@ -118,7 +115,7 @@ The best-documented places are Mammon's infinite fortress-bank **Yre**, Mottom's
 
 - Yre is Mammon's priest court and the headquarters of the **Bank of the Grand Dragon**. It is spatially infinite inside, mostly death traps, and guarded by the Priests of the Count under "000001." It protects Mammon from the rest of the Seven. Mammon seldom leaves the central vault, **Ynamon**, and secluded himself there after the Universal War (SoT 2-9). — [Fandom: Yre](https://killsixbilliondemons.fandom.com/wiki/Yre)
 - TV Tropes describes it as "the Infinite Bank of Yre, built into the head of a huge god's corpse," whose bank "controls the multiverse's economy." — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
-- Sections of the fortress (a ready-made dungeon), with source citations:
+- Sections of the fortress, with source citations:
     1. **Mimic Rooms:** furniture, tiles and coins are mimics that copy objects repeatedly.
     2. **Face Door:** a screaming head raises the alarm and opens only if a victim is fed to it.
     3. **Infinite Labyrinth:** many floors, with a grid-like top level open to the sky. A silver coin found in a cylindrical building is the key to the next section.
@@ -178,8 +175,6 @@ The best-documented places are Mammon's infinite fortress-bank **Yre**, Mottom's
 - The **Yellow City**, the **Blue City** and the other Orbital Cities, along with Throne's moon, were lost in the demiurges' war. — [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne)
 
 ### Inferences
-- Yre is ready-made for a heist adventure. After Book 3 it should be treated as damaged or rebuilding.
-- Solomon's empire and Mottom's tribute worlds are contrasting templates for outer worlds: a brutal but prosperous, orderly empire versus an extractive, sacrificial one.
 
 ### Gaps
 - I found nothing on **Jadis's realm** (TV Tropes mentions only her glass prism and followers).
@@ -203,7 +198,6 @@ Throne is held in deliberate "Medieval Stasis": higher technology is banned ther
 - Magic-tech: the Art alters objects to ignore natural law, as in devil drives. — [Fandom: Yamga](https://killsixbilliondemons.fandom.com/wiki/Yamga)
 
 ### Inferences
-- An RPG economy could run on Guilders as the standard coin, Black Glass as a high-value bounty currency, devils as fuel, and Keys as priceless items.
 
 ### Gaps
 - I found no cited source for a "slavery guild" by name.

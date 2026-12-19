@@ -33,9 +33,7 @@ The treatise walks up the devil colors from weakest to strongest, in Book 2's op
 
 He adds that "the Devyl is gyven as much to merryment as he is to slaughter" (WoN 2-26).
 
-## For the game
-
-Drulle's table is the in-world version of the devil tiers on [Peoples](../peoples.md), and a natural voice for a summoning chapter.
+Drulle's table is the in-world version of the devil tiers on [Peoples](../peoples.md).
 
 The full list is in the [authors source note](../research/authors.md#thulsa-drulle).
 

@@ -21,9 +21,7 @@ title: Payapop Pritrum
 - **Time.** Archivists insist a certain historical period never happened. He suspects someone tampered with time, and finds that "so very convenient I am inclined to believe it" (SoT 5-53).
 - **Travel.** He has eaten the Six Color stew at the temple of YS-Het, and reports it was one color.
 
-## For the game
-
-Pritrum is the natural narrator for lore handouts: a well-read outsider who has been everywhere and approved of nothing. See [The Library](../library.md#histories-and-treatises).
+His treatises are listed in [The Library](../library.md#histories-and-treatises).
 
 The full list is in the [authors source note](../research/authors.md#payapop-pritrum-also-pritram-preem).
 

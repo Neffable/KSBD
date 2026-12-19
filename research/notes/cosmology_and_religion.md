@@ -55,7 +55,7 @@ YISUN is the supreme, paradoxical, self-annihilated God of the omniverse. YISUN'
 - Aesma stole the chisel and struck the warm black flame. The embers became the race of Men, and "she had forged impermanent beings – the first mortals, and in doing so had inadvertently created the Gift of Death." Mortals later "tamed that Hot, Black Flame, and in doing so, brought the first of our kin into the world." The narrator is a devil, so this implies devils come from the hungry black flame — [Liturgy archive: Devils, entry 3](https://ksbd-liturgy-cef94d.gitlab.io/Devils.html); [KSBD 5-86](https://killsixbilliondemons.com/comic/ksbd-5-86/)
 
 ### Inferences
-- The tale gives a ready "four flames" system for an RPG: angels (cool white, lawful), mortals (warm black, impermanent), devils (hot black, hungry) and the cold white flame of UN's eye, an unused, unexplained fourth. All souls are literally fragments of YISUN's "Flame Immortal".
+- The tale sets out four flames: angels (cool white, lawful), mortals (warm black, impermanent), devils (hot black, hungry) and the cold white flame of UN's eye, an unused, unexplained fourth. All souls are literally fragments of YISUN's "Flame Immortal".
 - The many conflicting creation accounts (777,777 gods → universes vs. gods' suicide → universes; YIS/UN vs. YS/UN) seem to be deliberate in-world mythic inconsistency, which fits Atru's "YISUN is a liar".
 
 ### Gaps
@@ -129,8 +129,7 @@ Atru (also ATUN/ATYN) is Throne's dominant religion, with "several billion" adhe
 20. "Of nothing he was / And nothing he is now" — 3rd Middle Hym, prayer of the Mendicant Knights ([Liturgy archive: Song of Maybe](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html))
 
 ### Inferences
-- For game design, Atru works best as a menu of contradictory prayers and koans that characters adopt to justify their own path (the wiki says believers choose prayers by disposition), rather than as a church with dogma.
-- The ego, "I", has a double status: it is God's name, so self-love is worship, and it is the "grand enemy", so self-destruction is liberation. This could drive both a "Royalty" (self-assertion) mechanic and an ascetic or self-negating path.
+- The ego, "I", has a double status: it is God's name, so self-love is worship, and it is the "grand enemy", so self-destruction is liberation.
 
 ### Gaps
 - I couldn't find a formal clerical hierarchy, temple system or sect schisms within Atru beyond the orders named above.
@@ -158,8 +157,7 @@ The Void (the "Void Between Worlds") is the cold, dark expanse outside or betwee
 - The Prayer for Victory implies the dead can "rise again" unless prevented by "the lord of the Bright House" [B3] — [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)
 
 ### Inferences
-- For the RPG, a "flame" soul model is well grounded: there are four flame types, and devils and angels return from the Void rather than dying. For mortals, the afterlife can be left mysterious, which matches the canon.
-- Zoss appears to Allison repeatedly after being beheaded. The wiki says this suggests death may be "trivial" to masters of Royalty — [Fandom: Zoss](https://killsixbilliondemons.fandom.com/wiki/Zoss). An RPG could treat high Royalty as transcending death.
+- Zoss appears to Allison repeatedly after being beheaded. The wiki says this suggests death may be "trivial" to masters of Royalty — [Fandom: Zoss](https://killsixbilliondemons.fandom.com/wiki/Zoss).
 
 ### Gaps
 - I found no source for a mortal afterlife, a judgment or a reincarnation cycle for humans.
@@ -186,7 +184,6 @@ Late-book material, roughly Books 4–6, establishes that the multiverse is caug
 
 ### Inferences
 - Gog-Agog's worm origin, her title "Lord of Infinity", her memory loss and her identity mimicry fit the idea that she persists across resets in some form while her identity erodes. This is a reasonable reading, but I couldn't confirm the in-comic mechanism.
-- RPG hook: campaigns can be framed as one "Turn" or "cycle", with the ending question being whether the heir breaks or remakes the Wheel. Book 6's title, *Wheel Smashing Lord*, suggests that "breaking the Wheel" is the story's ultimate direction (inference from the title).
 
 ### Gaps
 - I couldn't retrieve the primary comic text of the Book 5–6 scenes where the recurrence is explained: the number of resets, what is preserved, and the exact way Gog-Agog knows. Fact-check those against Breaker of Infinities ch. 2 and Wheel Smashing Lord ch. 3 directly.
@@ -209,7 +206,6 @@ Alongside Atru, the setting has martial creeds (Knights Belligerent, Sword Law, 
 - **Zoss's royal philosophy:** "A true ruler is the Wielder Of Names." / "The Power will not take an irresolute wielder." (Wielder of Names 5-95). "Take care of slaying dragons, Alice – Lest ye become one." (Seeker of Thrones 9-101). "Relinquish your foolish notions of control." (King of Swords 10-140) — [Fandom: Zoss](https://killsixbilliondemons.fandom.com/wiki/Zoss)
 
 ### Inferences
-- An RPG could offer creeds as character "faiths", each with a defining scripture line: Atru-mystic (paradox/Royalty), Knight Belligerent (strength-as-God), Dead Man (self-annihilation), Concordant (penitent violence), and a demiurge cult (sovereignty).
 
 ### Gaps
 - I found no sourced material on the **Ki Rata** monks' philosophy. That name didn't appear in any source I could reach. It should be verified before use and may belong to another researcher's scope.

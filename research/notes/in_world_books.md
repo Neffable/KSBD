@@ -33,7 +33,3 @@ Kill Six Billion Demons opens many pages with epigraphs (and puts more in alt te
 - *Invocation of the Torn Goddess* (a prayer); *Song of Many*.
 
 Many other epigraphs cite a person (for example Au Vam's speeches, Ogdo the Tellar historian, Olov the Lunar Monarchist) or a genre ("Old devil's tale", "Children's rhyme", "Common guild prayer") rather than a titled book.
-
-## For the game
-
-These give a ready-made in-world library: scripture (Psalms, Spasms, Song of Maybe), martial manuals (Hands and Feet, Meti, 49 Empty Palms) that could be learnable technique books, scholarly treatises (Payapop Pritrum) for lore handouts, and a field guide (*Pilgrim's Guide to Throne*) that would suit a GM section's voice.

@@ -8,7 +8,7 @@ The Seven rule 111,111 universes each from their seats in Throne. These are the 
 
 ## Yre, the Fractal Treasure Fortress [B2–B3]
 
-Mammon's priest court and the headquarters of the Bank, built into a god's head. It is **spatially infinite inside** and guarded by the Priests of the Count under 000001. Its sections run in order like a ready-made heist dungeon:
+Mammon's priest court and the headquarters of the Bank, built into a god's head. It is **spatially infinite inside** and guarded by the Priests of the Count under 000001. Its sections, in order:
 
 1. **Mimic Rooms**, where furniture and coins copy objects.
 2. **Face Door**, which opens only when fed a victim.

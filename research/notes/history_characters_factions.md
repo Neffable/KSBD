@@ -96,13 +96,6 @@ Details of the loops/resets and of Book 6 are only partly sourced.
 ### Inferences
 - Read together, the Zoss wheel monologue, his "already killed once," and Jagganoth's fragmentary memories of earlier timelines suggest a repeating cycle. Each conqueror who "masters the wheel" seems to re-lock it, and Allison's arc (the title "Wheel Smashing Lord") is about breaking it. The cycle's mechanism and its author (Zoss, Metatron or YISUN) are not fully confirmed in my sources.
 - In Book 6 White Chain appears to hold Solomon's Key and so be a demiurge. The current arc seems to be a confrontation among angels (Metatron, 2 Michael, Thorn Angels) around a "Trial."
-- For a game, the cleanest eras are:
-    1. Age of Gods;
-    2. Interregnum / Prime Angels;
-    3. Zoss's reign;
-    4. Universal War;
-    5. the Pact era (the default play era);
-    6. post-Discordance collapse (Book 5–6 state).
 
 ### Gaps
 - I found no source for the exact sequence of Book 5 events, or for the end of the Discordance (whether Jagganoth is sealed, escaped or "ascended", and what form he took).
@@ -184,8 +177,6 @@ Sources for the table: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki
 - **"King of Swords"** is the title of Book 4, in which Zoss's monologue appears ("He that masters the wheel cannot break it," 10-141) — [Fandom: Zoss](https://killsixbilliondemons.fandom.com/wiki/Zoss)
 
 ### Inferences
-- Each demiurge is built on a deadly sin plus a color plus a word. This makes them easy to run in a game as patrons or antagonists, each with a culture of servants: Belligerent Knights for Jagganoth, Count priests for Mammon, prophecy-relayers for Jadis, worm-hosts for Gog-Agog, dream-implants for Incubus, and the Celestial Empire for Solomon.
-- After the Discordance, the deaths of Mammon and Mottom leave power vacuums: 222,222 universes, the Bank of Yre, and Mottom's palace-city. Solomon's collapsed empire is another. These make good campaign hooks.
 
 ### Gaps
 - Not found: the Keys' words for Jadis and Gog-Agog. Jagganoth's word is given only as the epithet "Blade," which needs confirming against the comic.
@@ -302,8 +293,7 @@ Throne is run in practice by criminal-syndicate guilds, because the Seven barely
 - The House of Cockroaches is in Hell 71 — [Fandom: Allison](https://killsixbilliondemons.fandom.com/wiki/Allison)
 
 ### Inferences
-- For a game, the guild layer (Gilded Cage, Golden Pearl, Ink Makers, Haberdashers, Wax Drippers, Hearth Stokers) is the street-level power. The knightly orders work as character archetypes or backgrounds. The angel orders (Thorn = Metatron's purge faction, Root = order-first traditionalists, Petal = rogues) are a three-way factional split inside heaven's police. The Pursuers are a ready-made rival roster of 108.
-- An unofficial fan-made "KSBD TTRPG Core Rulebook" (177 pp.) appears on Scribd ([Scribd](https://www.scribd.com/document/551454803/Ksbd-Ttrpg-Core-Rulebook)). It was not reviewed, but may be useful as a reference for adapting the setting to a game.
+- An unofficial fan-made "KSBD TTRPG Core Rulebook" (177 pp.) appears on Scribd ([Scribd](https://www.scribd.com/document/551454803/Ksbd-Ttrpg-Core-Rulebook)). It was not reviewed.
 
 ### Gaps
 - **Badstar** and the **Retroactive Record Monks:** I found no sourced information in this session.
