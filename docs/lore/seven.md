@@ -12,13 +12,13 @@ Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Boo
 
 | Demiurge | Color / Sin | Word | Throne seat | Origin | Status |
 |---|---|---|---|---|---|
-| **Jagganoth** (Yaun Ten Jantris) | Red / Wrath | "Blade" (from the epithet "Bearer of the word Blade") | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
-| **Mottom** (Nadia Om) | Orange / Gluttony | GLORY | Alím | Farm girl who killed her demiurge husband, Hastet Om | [B5] killed |
-| **Incubus** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] disputed |
-| **Mammon** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
-| **Solomon David** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
-| **Jadis** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Unknown |
-| **Gog-Agog** | Green / Envy | Not found | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
+| **[Jagganoth](characters/jagganoth.md)** (Yaun Ten Jantris) | Red / Wrath | "Blade" (from the epithet "Bearer of the word Blade") | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
+| **[Mottom](characters/mottom.md)** (Nadia Om) | Orange / Gluttony | GLORY | Alím | Farm girl who killed her demiurge husband, Hastet Om | [B5] killed |
+| **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] disputed |
+| **[Mammon](characters/mammon.md)** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
+| **[Solomon David](characters/solomon-david.md)** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
+| **[Jadis](characters/jadis.md)** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Unknown |
+| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | Not found | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
 
 Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
 
@@ -27,6 +27,8 @@ Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Character
     The Seven once lived in Sanctum, and some ripped their towers out of the ground when they left after the war. Today **each of them watches sealed Sacred Spoke, planning to claim it one day**. Temples across Throne worship them as the only living gods.
 
 ## Jagganoth
+
+Full page: [Jagganoth](characters/jagganoth.md).
 
 - **Also called:** Yaun Ten Jantris; the "Destroyer of the Seven-Part World"
 - **Color and sin:** Red, Wrath
@@ -40,6 +42,8 @@ Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Character
 
 ## Mottom
 
+Full page: [Mottom](characters/mottom.md).
+
 - **Also called:** Nadia Om
 - **Color and sin:** Orange, Gluttony
 - **Word:** GLORY
@@ -52,6 +56,8 @@ She rules by tribute, slavery and sacrifice. She keeps her youth with peaches fr
 
 ## Incubus
 
+Full page: [Incubus](characters/incubus.md).
+
 - **Color and sin:** Pink, Lust
 - **Word:** FLAME
 - **Seat in Throne:** The Spire of Lethyx, a realm of "brutal anarchy"
@@ -61,6 +67,8 @@ She rules by tribute, slavery and sacrifice. She keeps her youth with peaches fr
 He offers deals that plant a fragment of himself inside people, and he hands out Keys to ambitious mortals who end as "hollowed-out wretches". He killed Meti, Maya's teacher. He conspired with Jagganoth: "You and I will bring a reckoning to them" ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
 ## Mammon
+
+Full page: [Mammon](characters/mammon.md).
 
 - **Color and sin:** Gold, Greed
 - **Word:** TOWER
@@ -76,6 +84,8 @@ The only non-human of the Seven, described as a giant dragon. He is now blind an
 
 ## Solomon David
 
+Full page: [Solomon David](characters/solomon-david.md).
+
 - **Color and sin:** Purple, Pride
 - **Word:** DIAMOND
 - **Seat in Throne:** The Celestial Hall
@@ -86,6 +96,8 @@ The only non-human of the Seven, described as a giant dragon. He is now blind an
 "Just, even-handed and incredibly brutal." His creed: "I am my own justification. So say I. This is the law of kings." His tournament grants a wish to anyone who draws one drop of his blood. He idolizes Zoss ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
 ## Jadis
+
+Full page: [Jadis](characters/jadis.md).
 
 - **Color and sin:** Blue, Sloth
 - **Word:** Not found in the sources
@@ -98,6 +110,8 @@ Once the Archmage and the second most powerful demiurge. After learning the **Sh
 - **In Broken Worlds** [BW]: Jadis's **Temple of the Eye Revealed** is one of the most powerful cults in Throne; its masked acolytes are given a wide berth in Sanctum.
 
 ## Gog-Agog
+
+Full page: [Gog-Agog](characters/gog-agog.md).
 
 - **Color and sin:** Green, Envy
 - **Word:** Not found in the sources
@@ -114,8 +128,8 @@ She forgets names and mimics whoever spoke last. Anyone who eats one of her worm
 
 Demiurges who held Keys before the Seven, or lost them along the way:
 
-- **Hastet Om**: Mottom's husband, now the Tree of Woe.
-- **Yemmod**: destroyed Rayuba; killed by Solomon.
-- **Janus**: Jadis's father.
+- **[Hastet Om](characters/hastet-om.md)**: Mottom's husband, now the Tree of Woe.
+- **[Yemmod](characters/others.md#yemmod)**: destroyed Rayuba; killed by Solomon.
+- **[Janus](characters/others.md#janus)**: Jadis's father.
 
 Sources: [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).

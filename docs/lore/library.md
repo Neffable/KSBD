@@ -15,10 +15,10 @@ The holy texts of [Atru](cosmology.md#atru-a-faith-without-ethics). The comic's 
 | Book | Attributed to | What it is | Cited |
 |---|---|---|---|
 | ***The Song of Maybe*** | No author; hymns "transcribed from UM" | Atru hymns and histories, including the gods' last years | 20+ |
-| ***Psalms*** | YISUN, by implication ("YISUN's 33rd psalm"); one psalm is "often attributed to the goddess Prim"; a translation by Amkrator Vesh dates to about 500 SC | The core scripture. Book I has three parts: Royalty, The King in the Tower, and The Grand Enemy Called I | about 19 |
+| ***Psalms*** | YISUN, by implication ("YISUN's 33rd psalm"); one psalm is "often attributed to the goddess Prim"; a translation by [Amkrator Vesh](characters/others.md#amkrator-vesh) dates to about 500 SC | The core scripture. Book I has three parts: Royalty, The King in the Tower, and The Grand Enemy Called I | about 19 |
 | ***Spasms*** | No author | Short koans and dialogues with YISUN, cited by verse ("Spasms 31:12") | about 9 |
 
-**Shorter religious texts:** *Invocation of the Torn Goddess*, a prayer; *Song of Many*; and *Sign of Kings*, by **Barnas, Priest of YS-Het** (about 250 SC).
+**Shorter religious texts:** *Invocation of the Torn Goddess*, a prayer; *Song of Many*; and *Sign of Kings*, by **[Barnas](characters/others.md#barnas), Priest of YS-Het** (about 250 SC).
 
 ## Martial manuals
 
@@ -26,9 +26,9 @@ These suit a game well: each could be a book of techniques that a character find
 
 | Book | Author | What it is | Cited |
 |---|---|---|---|
-| ***Manual of Hands and Feet*** | **Musko Reeve**, a famed martial artist "said to be master of almost every single style" | Internal and external fighting styles and the masters who made them | about 17 |
-| ***Meti's Sword Manual*** | **Meti**, "of no house but myself" | Meti's teachings on the sword and the Art of Cutting. It concludes that once you have built a house you need no sword | about 6 |
-| ***49 Empty Palms*** | **Zao Xu**, Horse Style Master | Martial manual | 1–2 |
+| ***Manual of Hands and Feet*** | **[Musko Reeve](characters/musko-reeve.md)**, a famed martial artist "said to be master of almost every single style" | Internal and external fighting styles and the masters who made them | about 17 |
+| ***Meti's Sword Manual*** | **[Meti](characters/meti.md)**, "of no house but myself" | Meti's teachings on the sword and the Art of Cutting. It concludes that once you have built a house you need no sword | about 6 |
+| ***49 Empty Palms*** | **[Zao Xu](characters/others.md#zao-xu)**, Horse Style Master | Martial manual | 1–2 |
 | ***Eight Hundred Manual*** | Unknown | Martial manual | 1–2 |
 | ***Six Purities Path*** | Unknown, a manuscript of about 250 SC | Cultivation or martial text | 1–2 |
 | ***Twenty Five Purities Manual*** | Unknown | Cultivation or martial text. *Broken Worlds* names the Twenty Five Purities as the monks who guard the Font of Ovis [BW] | 1–2 |
@@ -39,17 +39,17 @@ These suit a game well: each could be a book of techniques that a character find
 | Book | Author | What it is | Cited |
 |---|---|---|---|
 | **The Yellow City histories**: *Histories of the Yellow City* (volumes 4 and 32), *Chronicles*, *Annals*, *Account from the Yellow City* | Court historians of Vesh | The history of the Yellow City and its ruler Au Vam | about 7 |
-| ***Treatise on the Host***, ***5th Treatise on Aeons – what to expect of the Pact***, ***On the New Gods***, and a foreword to ***Seat of the Gods*** | **Preem Payapop Pritrum** (also spelled Pritram), a scholar | Treatises on the angels, the Pact of the Seven-Part World and the Seven | about 5 in all |
-| ***Daemoniac Maleficum*** | **Thulsa Drulle** | A treatise on devils, the source of the line that ebon devils number "but a few Dozen in all of Creation" | 6 |
+| ***Treatise on the Host***, ***5th Treatise on Aeons – what to expect of the Pact***, ***On the New Gods***, and a foreword to ***Seat of the Gods*** | **[Preem Payapop Pritrum](characters/payapop-pritrum.md)** (also spelled Pritram), a scholar | Treatises on the angels, the Pact of the Seven-Part World and the Seven, plus memoirs and private notes | about 5 by title, over 20 in all |
+| ***Daemoniac Maleficum*** | **[Thulsa Drulle](characters/thulsa-drulle.md)** | A treatise on devils, the source of the line that ebon devils number "but a few Dozen in all of Creation" | 6 |
 | ***15 Ways of Ruling*** | **Au Vam**, Pankrator of the Yellow City | Advice on kingship; see [below](#15-ways-of-ruling) | 3 |
-| ***Blue Record*** | **Yua Yua Lo**, Lunar Monk | Notes | 1–2 |
-| ***The Magnificent Beast*** | **Pree Parzy de Peroxes** (260 SC) | Unknown | 1–2 |
+| ***Blue Record*** | **[Yua Yua Lo](characters/others.md#yua-yua-lo)**, Lunar Monk | Notes | 1–2 |
+| ***The Magnificent Beast*** | **[Pree Parzy de Peroxes](characters/others.md#pree-parzy-de-peroxes)** (260 SC) | Unknown | 1–2 |
 
 ## Stories and plays
 
 | Book | What it is | Cited |
 |---|---|---|
-| ***Tales of the Silver Prince*** | A story cycle about Prince Kassardis and his three wives, used for Book 3's epigraphs | about 12 |
+| ***Tales of the Silver Prince*** | A story cycle about [Prince Kassardis](characters/others.md#prince-kassardis) and his three wives, used for Book 3's epigraphs | about 12 |
 | ***Enyis and the Boar King*** | A play, quoted from Act 2, scene 3, where "the blind antiquarian" speaks | 1–2 |
 
 The comic also tells long fables in its epigraphs without naming a book, such as the cycles of Aesma, Hansa, and Prim Masters the Road. They are listed under [The Liturgy as a usable canon](cosmology.md#the-liturgy-as-a-usable-canon).
@@ -65,12 +65,12 @@ The comic also tells long fables in its epigraphs without naming a book, such as
 
 Many epigraphs quote a person or a genre rather than a titled book:
 
-- **People:** Au Vam's speeches and proclamations; **Ogdo**, Tellar Historian; **Olov**, Lunar Monarchist; Ryam ten Gälde, Sword Hermit; Jantris, Dead Man.
+- **People:** [Au Vam](characters/au-vam.md)'s speeches and proclamations; **[Ogdo](characters/others.md#ogdo)**, Tellar Historian; **[Olov](characters/others.md#olov)**, Lunar Monarchist; [Ryam ten Gälde](characters/others.md#ryam-ten-galde), Sword Hermit; [Jantris](characters/jantris.md), Dead Man.
 - **Genres:** "Old devil's tale", "Children's rhyme", "Common guild prayer", folk sayings and proverbs.
 
 ## 15 Ways of Ruling
 
-***15 Ways of Ruling*** (also cited as *Fifteen ways of ruling*, dated DE 1559) is a book of advice on kingship by **Au Vam**, Pankrator of Vesh, the Yellow City, which was one of Throne's orbital cities until it was lost in the demiurges' war. Other entries call him "God-King" and "the Diktate".
+***15 Ways of Ruling*** (also cited as *Fifteen ways of ruling*, dated DE 1559) is a book of advice on kingship by **[Au Vam](characters/au-vam.md)**, Pankrator of Vesh, the Yellow City, which was one of Throne's orbital cities until it was lost in the demiurges' war. Other entries call him "God-King" and "the Diktate".
 
 **The comic never lists all fifteen ways.** Only three epigraphs name the book:
 
@@ -91,7 +91,7 @@ His many other maxims, from speeches, proclamations and histories, read as the s
 
 **His kin.** Au Vam warns again and again about his "kin", marked by "the terrible star on their brow", whose chariot wheels grind men's bones. It reads as a warning about demiurges or Key-holders, since Keys sit in the skull, but the text never says so.
 
-The full list of his maxims, with comic pages and ideas for using them in play, is in the [Au Vam source note](research/au-vam.md).
+His [character page](characters/au-vam.md) collects the rest of his maxims. The full list, with comic pages and ideas for using them in play, is in the [Au Vam source note](research/au-vam.md).
 
 ## Using the library in play
 

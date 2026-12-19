@@ -4,13 +4,23 @@ title: Glossary
 
 # Glossary
 
-Short definitions of the setting's terms and names, in alphabetical order. Each entry points to the page that covers it in full. Across the lore pages, the first mention of a glossary term on each page links here.
+Short definitions of the setting's terms and names, in alphabetical order. Each entry points to the page that covers it in full, and people link to their [character pages](characters/index.md). Across the lore pages, the first mention of a glossary term on each page links here, and the first mention of a person links to their character page.
+
+## 0–9
+
+### 000001 { data-aliases="000001" data-page="characters/000001.md" }
+
+The first-ranked Priest of the Count, Mammon's right hand. See [000001](characters/000001.md).
 
 ## A
 
 ### Aesma { data-aliases="Aesma" }
 
 A small, greedy disciple of YISUN. She stole Koss's chisel, struck the warm black flame and made the first mortals, creating the Gift of Death by accident. See [Cosmology](cosmology.md#the-old-devils-tale-four-flames-four-kinds-of-soul).
+
+### Allison Ruth { data-aliases="Allison Ruth|Allison" data-page="characters/allison.md" }
+
+A Los Angeles sorority girl with Zoss's Key of Kings in her skull, and the comic's protagonist. See [Allison Ruth](characters/allison.md).
 
 ### Angels { data-aliases="Angels|angels|Aeons|Aeon" }
 
@@ -28,9 +38,9 @@ Throne's dominant religion. Many gods exist but YISUN is supreme, and the faith 
 
 A being's refined soul flame, visible as a halo, an aura or, in masters, a flame across the body. Cultivated through breath control. See [Powers](powers.md#atum-the-souls-flame-made-visible).
 
-### Au Vam { data-aliases="Au Vam" }
+### Au Vam { data-aliases="Au Vam" data-page="characters/au-vam.md" }
 
-Pankrator of Vesh, the lost Yellow City, and author of *15 Ways of Ruling*. His maxims on kingship open many chapters of the comic. See [The Library](library.md#15-ways-of-ruling).
+Pankrator of Vesh, the lost Yellow City, and author of *15 Ways of Ruling*. His maxims on kingship open many chapters of the comic. See [Au Vam](characters/au-vam.md) and [The Library](library.md#15-ways-of-ruling).
 
 ## B
 
@@ -43,6 +53,10 @@ A high-value bounty currency. Praman Nand offers it for Allison's return. See [T
 The fading remnant of a soul lashed to a corpse or a clay or ash body. Mindless menial workers, mostly butchers. From *Broken Worlds*. See [Peoples](peoples.md#the-dead).
 
 ## C
+
+### Cio { data-aliases="Cio|Yabalchoath" data-page="characters/cio.md" }
+
+A Blue-mask devil bookkeeper for the Gilded Cage, once the Ebon thief-queen and demiurge Yabalchoath. See [Cio](characters/cio.md).
 
 ### Concordance { data-aliases="Concordance" }
 
@@ -112,6 +126,10 @@ The most numerous Servants: eyeless, ageless canal-keepers who smell emotions an
 
 The red stone of the gods' petrified corpses, from which Throne is carved. From *Broken Worlds*. See [Throne](places/throne.md#the-disc-the-water-and-the-sun).
 
+### Gog-Agog { data-aliases="Gog-Agog" data-page="characters/gog-agog.md" }
+
+The Green demiurge of Envy, a mass of worms who runs Throne's entertainment. See [Gog-Agog](characters/gog-agog.md).
+
 ### Guilder { data-aliases="Guilder" }
 
 The coin of Mammon's Bank of the Grand Dragon, "the dominant coinage on Throne and most of the multiverse". See [Throne](places/throne.md#government-law-economy-and-technology).
@@ -126,6 +144,10 @@ The world-spanning criminal organizations that actually run Throne, such as the 
 
 A visible ring of atum that marks a being's power, not its goodness. See [Powers](powers.md#atum-the-souls-flame-made-visible).
 
+### Hastet Om { data-aliases="Hastet Om" data-page="characters/hastet-om.md" }
+
+A former demiurge, Mottom's husband, whose corpse became the Tree of Woe. See [Hastet Om](characters/hastet-om.md).
+
 ### Hell { data-aliases="Hells|Hell" }
 
 A god's corpse put to bad uses. Throne has many, and they work as a repeatable dungeon type. See [The Hells](places/hells.md).
@@ -134,11 +156,15 @@ A god's corpse put to bad uses. Throne has many, and they work as a repeatable d
 
 The council of ebon devils that guards Himself and rules devilkind. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
-### Himself { data-aliases="Himself" }
+### Himself { data-aliases="Himself" data-page="characters/himself.md" }
 
-The Ruler of Devils, pure ego, imprisoned in a black iron coffin and guarded by the Heretic's Court. Throne's syndicates need his approval for major crimes. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
+The Ruler of Devils, pure ego, imprisoned in a black iron coffin and guarded by the Heretic's Court. Throne's syndicates need his approval for major crimes. See [Himself](characters/himself.md) and [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
 ## I
+
+### Incubus { data-aliases="Incubus" data-page="characters/incubus.md" }
+
+The Pink demiurge of Lust, a dream-walker who plants pieces of himself in those he bargains with. See [Incubus](characters/incubus.md).
 
 ### Infinite Mothers { data-aliases="Infinite Mothers" }
 
@@ -147,6 +173,24 @@ A reclusive, all-female insectile servant race of master assassins. From *Broken
 ### Inheritors { data-aliases="Inheritors|Inheritor" }
 
 The four orders the gods made before they died: angels, servants, humans and devils, each born from one of the Flames of Creation. See [Peoples](peoples.md#the-four-orders-of-inheritors).
+
+## J
+
+### Jadis { data-aliases="Jadis" data-page="characters/jadis.md" }
+
+The Blue demiurge of Sloth, an all-seeing Archmage sealed in a glass prism. See [Jadis](characters/jadis.md).
+
+### Jagganoth { data-aliases="Jagganoth|Yaun Ten Jantris|Red God" data-page="characters/jagganoth.md" }
+
+The Red demiurge of Wrath, born Yaun, who broke the Pact at the Discordance. See [Jagganoth](characters/jagganoth.md).
+
+### Jantris { data-aliases="Jantris" data-page="characters/jantris.md" }
+
+A former demiurge and Star Warrior who held ten thousand Keys and trained Jagganoth. See [Jantris](characters/jantris.md).
+
+### Juggernaut Star { data-aliases="6 Juggernaut Star|Juggernaut Star" data-page="characters/juggernaut-star.md" }
+
+6 Juggernaut Star, leader of the Thorn Knights. See [Juggernaut Star](characters/juggernaut-star.md).
 
 ## K
 
@@ -180,27 +224,57 @@ The smith-god and "caretaker of heaven". He drew the four flames, made the Serva
 
 A self-aware dead soul kindled from several dying souls. Legions run Throne's Butchers' Guild. From *Broken Worlds*. See [Peoples](peoples.md#the-dead).
 
+### Liminal Blossom { data-aliases="23 Liminal Blossom|Liminal Blossom" data-page="characters/liminal-blossom.md" }
+
+23 Liminal Blossom, a rogue Petal angel working for Omun Vash. See [Liminal Blossom](characters/liminal-blossom.md).
+
 ### The Liturgy { data-aliases="the Liturgy|Liturgy" }
 
 Atru's scripture: the Psalms, Spasms, Song of Maybe and the epigraphs that open the comic's pages. See [Cosmology](cosmology.md#the-liturgy-as-a-usable-canon) and [Scripture](scripture.md).
 
 ## M
 
+### Mammon { data-aliases="Mammon" data-page="characters/mammon.md" }
+
+The Gold demiurge of Greed, a dragon who runs the Bank of the Grand Dragon from his vault in Yre. See [Mammon](characters/mammon.md).
+
 ### Mask { data-aliases="masks|mask" }
 
 What gives a devil sentience, memory and a personality. Its color marks the devil's rank. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
+
+### Maya { data-aliases="Maya|Mathangi" data-page="characters/maya.md" }
+
+Mathangi Ten Meti Mantra, a drunken Mendicant Knight, former conqueror and Meti's only student. See [Maya](characters/maya.md).
 
 ### Mechanicals { data-aliases="mechanicals|Mechanicals" }
 
 The demiurges' families, servants and retainers, the first commoners of Throne. From *Broken Worlds*. See [History](history.md#the-broken-worlds-account).
 
-### Meti { data-aliases="Meti" }
+### Metatron { data-aliases="1 Metatron|Metatron" data-page="characters/metatron.md" }
 
-A legendary swordswoman who lived in a barrel, Maya's teacher, and author of *Meti's Sword Manual*. See [Characters](characters.md) and [The Library](library.md#martial-manuals).
+1 Metatron, the last Prime Angel and founder of the Thorn Knights, immobilized since Zoss's attack. See [Metatron](characters/metatron.md).
 
-### Musko Reeve { data-aliases="Musko Reeve" }
+### Meti { data-aliases="Meti" data-page="characters/meti.md" }
 
-A famed martial artist said to master almost every style; author of the *Manual of Hands and Feet*. See [The Library](library.md#martial-manuals).
+The Sword Saint: a legendary swordswoman who lived in a barrel, Maya's teacher, and author of *Meti's Sword Manual*. See [Meti](characters/meti.md) and [The Library](library.md#martial-manuals).
+
+### Michael { data-aliases="2 Michael" data-page="characters/michael.md" }
+
+2 Michael, First Among the Secondborn, leader of the Root Knights and White Chain's teacher. See [Michael](characters/michael.md).
+
+### Mottom { data-aliases="Mottom|Nadia Om" data-page="characters/mottom.md" }
+
+Nadia Om, the Orange demiurge of Gluttony, who killed her husband Hastet Om for his Key. See [Mottom](characters/mottom.md).
+
+### Musko Reeve { data-aliases="Musko Reeve" data-page="characters/musko-reeve.md" }
+
+A famed martial artist said to master almost every style; author of the *Manual of Hands and Feet*. See [Musko Reeve](characters/musko-reeve.md) and [The Library](library.md#martial-manuals).
+
+## N
+
+### Nyave { data-aliases="Nyave" data-page="characters/nyave.md" }
+
+Nyave Anyadis of Mykos, saved from Mottom's sacrifice; the party's pilot and engineer. See [Nyave](characters/nyave.md).
 
 ## O
 
@@ -208,19 +282,31 @@ A famed martial artist said to master almost every style; author of the *Manual 
 
 The code beaten into the angels. Each angel's name is a fragment of one of its verses, and angels cannot rebel against it. See [Peoples](peoples.md#angels-controlled-nuclear-explosions-in-armored-shells).
 
+### Omun Vash { data-aliases="Omun Vash" data-page="characters/omun-vash.md" }
+
+An eyeless goblin, guildmaster of the Golden Pearl. See [Omun Vash](characters/omun-vash.md).
+
 ## P
 
 ### The Pact of the Seven-Part World { data-aliases="Pact of the Seven-Part World|the Pact" }
 
 The agreement that split the Wheel among the Seven, 111,111 universes each, with none to meddle in another's domain. Broken at the Discordance. See [The Seven Black Kings](seven.md).
 
-### Payapop Pritrum { data-aliases="Preem Payapop Pritrum|Payapop Pritrum" }
+### Payapop Pritrum { data-aliases="Preem Payapop Pritrum|Payapop Pritrum" data-page="characters/payapop-pritrum.md" }
 
-A scholar whose treatises cover the angels, the Pact and the Seven. See [The Library](library.md#histories-and-treatises).
+A scholar whose treatises cover the angels, the Pact and the Seven. See [Payapop Pritrum](characters/payapop-pritrum.md) and [The Library](library.md#histories-and-treatises).
 
 ### PERISH { data-aliases="PERISH" }
 
 Mottom's one-word spell, a pointed word that releases a blast of kinetic force and kills most people. See [Powers](powers.md#the-art-making-lies-true).
+
+### Praman Nand { data-aliases="Praman Nand|Lord Androsphinx" data-page="characters/praman-nand.md" }
+
+Lord Androsphinx, the Gold devil who rules Hell 71 and leads the Gilded Cage. See [Praman Nand](characters/praman-nand.md).
+
+### Princess { data-aliases="Princess|Vladok" data-page="characters/princess.md" }
+
+The Ebon devil Vladok, rebound by Allison as a blue imp with an absurdly long name. See [Princess](characters/princess.md).
 
 ### Psalms { data-aliases="Psalms" }
 
@@ -258,6 +344,10 @@ The seven demiurges who rule the Wheel under the Pact: Jagganoth, Mottom, Incubu
 
 The two halves of Throne, fixed because Throne's broken sun no longer moves. See [Throne](places/throne.md#geography).
 
+### Solomon David { data-aliases="Solomon David|Solomon" data-page="characters/solomon-david.md" }
+
+The Purple demiurge of Pride, Star Emperor of the Celestial Empire and master of Ki Rata. See [Solomon David](characters/solomon-david.md).
+
 ### The Song of Maybe { data-aliases="Song of Maybe" }
 
 Atru's book of hymns and histories, the comic's most quoted text. See [The Library](library.md#scripture).
@@ -272,7 +362,7 @@ The routes that branch from Throne to every universe on the Wheel. See [The Whee
 
 ### The Successor { data-aliases="Successor" }
 
-Zoss's prophesied heir, who will rule creation and overthrow the Seven. Allison is named as the Successor. See [Characters](characters.md).
+Zoss's prophesied heir, who will rule creation and overthrow the Seven. [Allison](characters/allison.md) is named as the Successor.
 
 ## T
 
@@ -280,9 +370,9 @@ Zoss's prophesied heir, who will rule creation and overthrow the Seven. Allison 
 
 The city at the hub of the Wheel, built on the petrified corpses of the gods. See [Throne](places/throne.md).
 
-### Thulsa Drulle { data-aliases="Thulsa Drulle" }
+### Thulsa Drulle { data-aliases="Thulsa Drulle" data-page="characters/thulsa-drulle.md" }
 
-Author of *Daemoniac Maleficum*, the treatise on devils. See [The Library](library.md#histories-and-treatises).
+A summoner and author of *Daemoniac Maleficum*, the treatise on devils. See [Thulsa Drulle](characters/thulsa-drulle.md) and [The Library](library.md#histories-and-treatises).
 
 ### Traveling Hours { data-aliases="Traveling Hours" }
 
@@ -314,6 +404,10 @@ The ambition a Key needs. Angels supposedly cannot master it. The Successor "wil
 
 The omniverse: 777,777 universes connected by spokes to Throne at the hub. Its turning measures time. See [The Wheel](wheel.md).
 
+### White Chain { data-aliases="82 White Chain|White Chain" data-page="characters/white-chain.md" }
+
+82 White Chain, an exiled angel peacekeeper who later holds Solomon David's Key. See [White Chain](characters/white-chain.md).
+
 ## Y
 
 ### The Yellow City { data-aliases="Yellow City" }
@@ -330,6 +424,10 @@ The supreme God, "the unparalleled master of the fundamental art of lying", whos
 
 ## Z
 
-### Zoss { data-aliases="Zoss" }
+### Zaid { data-aliases="Zaid" data-page="characters/zaid.md" }
 
-The Conquering King, first demiurge and maker of the Magus Keys. He named Allison his heir. See [Characters](characters.md) and [History](history.md#the-ages).
+Allison's boyfriend, meant to receive the Key of Kings, kidnapped to Throne instead. See [Zaid](characters/zaid.md).
+
+### Zoss { data-aliases="Zoss" data-page="characters/zoss.md" }
+
+The Conquering King, first demiurge and maker of the Magus Keys. He named Allison his heir. See [Zoss](characters/zoss.md) and [History](history.md#the-ages).
