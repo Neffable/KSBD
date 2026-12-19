@@ -23,7 +23,7 @@ The **Ruler of Devils**: a being of pure ego, imprisoned in a **black iron coffi
 
 ## In the story
 
-He approves Allison and Cio's break-in at Yre as a wager: if Allison fails, the Court may kill Cio. The wiki notes this is not a true devil's pact [B3].
+He approves Allison and Cio's break-in at Yre as a wager: if Allison fails, the Court may kill Cio. The wiki notes this is not a true devil's pact [B3]. Since Cio does die [B5], the wiki suggests readers "spare a thought" for whatever the Court made of the bet.
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven

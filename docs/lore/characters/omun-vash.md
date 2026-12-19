@@ -4,21 +4,21 @@ title: Omun Vash
 
 # Omun Vash
 
-An eyeless **goblin** who navigates by smell and runs the **Golden Pearl**, the pleasure guild. His cartel is the first gang Allison runs into in Throne [B1] ([TV Tropes: Throne][tvtthrone]; [Fandom: Servants][f-servants]).
+**Yat Omun Vash Kon Drostok**, Preem Vash: an eyeless goblin who navigates by smell and is guildmaster of the **Golden Pearl Pleasure Guild**. His den is the first place Allison lands in Throne [B1] ([Fandom: Omun Vash][f-omun]; [TV Tropes: Throne][tvtthrone]).
 
 ## At a glance
 
 - **Kind:** Goblin (a Servant people: quick to breed, unlimited lifespan)
-- **Guild:** The [Golden Pearl](../factions.md): pimping, slavery and drugs
-- **Enforcers:** [23 Liminal Blossom](liminal-blossom.md), a rogue angel, and a red devil
-- **Lair:** Below Hell 71
+- **Guild:** The [Golden Pearl](../factions.md): nominally prostitution, really much worse
+- **Muscle:** [23 Liminal Blossom](liminal-blossom.md); later a red devil called **KILL BOSS**
+- **Owns:** A slow but reliable airship
 - **Status:** Active
 
-## Who he is
+## Story
 
-- **Untouchable.** Only the drug trade is actually illegal in Throne. The Concordant Knights have jailed him again and again, but he bribes his way out and the charges never stick.
-- **First enemy.** White Chain saves Allison from his cartel in Book 1 [B1].
-- **Why goblins run the guilds.** Goblins breed fast and never die of age, which is why they dominate Throne's guild life. Omun Vash is the type.
+- **Book 1** [B1]. White Chain raids his den for smuggling and slavery. Allison falls in and saves her, and Vash escapes. At Hell 71 he and Liminal Blossom try to carry Allison off, and he escapes the guild war in red smoke.
+- **Book 4** [B4]. Allison raids the Golden Pearl alone a year later. Vash knows her by her smell and sets KILL BOSS on her, who quits once White Chain arrives ("not paid enough"). They arrest Vash, and the Root Knights at the Judicator tower let him go, because Throne's law has decayed. The charges never stick.
+
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven
@@ -51,3 +51,28 @@ An eyeless **goblin** who navigates by smell and runs the **Golden Pearl**, the 
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya
+[f-nyave]: https://killsixbilliondemons.fandom.com/wiki/Nyave_Anyadis
+[f-zaid]: https://killsixbilliondemons.fandom.com/wiki/Zaid
+[f-princess]: https://killsixbilliondemons.fandom.com/wiki/Princess_Jack_Moonshine
+[f-whitechain]: https://killsixbilliondemons.fandom.com/wiki/82_White_Chain_Born_in_Emptiness_Returns_to_Subdue_Evil
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-incubus]: https://killsixbilliondemons.fandom.com/wiki/Incubus
+[f-solomon]: https://killsixbilliondemons.fandom.com/wiki/Solomon_David
+[f-nadia]: https://killsixbilliondemons.fandom.com/wiki/Nadia_Om
+[f-mammon]: https://killsixbilliondemons.fandom.com/wiki/Mammon
+[f-jadis]: https://killsixbilliondemons.fandom.com/wiki/Jadis
+[f-000001]: https://killsixbilliondemons.fandom.com/wiki/000001
+[f-michael]: https://killsixbilliondemons.fandom.com/wiki/2_Michael
+[f-metatron]: https://killsixbilliondemons.fandom.com/wiki/Metatron_1
+[f-juggernaut]: https://killsixbilliondemons.fandom.com/wiki/6_Juggernaut_Star_Scours_the_Universe
+[f-liminal]: https://killsixbilliondemons.fandom.com/wiki/23_Liminal_Blossom_Punctures_the_Heart_of_the_Unrepentant,_Deliciously
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
+[f-jantris]: https://killsixbilliondemons.fandom.com/wiki/Jantris
+[f-hastet]: https://killsixbilliondemons.fandom.com/wiki/Hastet_Om
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
+[f-praman]: https://killsixbilliondemons.fandom.com/wiki/Praman_Nand
+[f-omun]: https://killsixbilliondemons.fandom.com/wiki/Omun_Vash

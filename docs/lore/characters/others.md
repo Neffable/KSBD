@@ -10,7 +10,7 @@ Everyone else the sources name, with what little is known. People with enough ma
 
 ### Yemmod
 
-The demiurge who besieged **Rayuba**, killed its people and destroyed its sun. Solomon David killed him, took his Key and rebuilt the world. The Monks of the Silent Voice refused to fight him, which is why Solomon later killed them ([Fandom: Rayuba][f-rayuba]). See [Solomon David](solomon-david.md).
+The **storm-crowned** demiurge, called "the defiler", who pillaged **Lam the Blue City** and fought with the spear **Amija**. He besieged **Rayuba**, killed its people and destroyed its sun. One account in the *Song of Maybe* places him beside Umman Ap, with the sword-saint Intra drunk ([Fandom: Yemmod][f-yemmod]). Solomon David killed him, took his Key and rebuilt the world. The Monks of the Silent Voice refused to fight him, which is why Solomon later killed them ([Fandom: Rayuba][f-rayuba]). See [Solomon David](solomon-david.md).
 
 ### Janus
 
@@ -20,7 +20,7 @@ Jadis's abusive demiurge father. She killed him and took his Key ([TV Tropes: De
 
 ### 10 Vigilant Gaze Purges the Horizon
 
-Leads the angels gathered at **Koss's Workshop**, the Concordance's seat in the Void. A Root traditionalist who nonetheless sympathizes with White Chain ([TV Tropes: Angels][tvtangels]).
+Leads the angels gathered at **Koss's Workshop**, the Concordance's seat in the Void. A Root traditionalist who nonetheless sympathizes with White Chain, and calls her "sister". His true form is griffin-like and his Fierce Horse Soul makes him a strong fighter; he is also famously long-winded. He carried Nyave out to sea ([TV Tropes: Angels][tvtangels]; [Fandom: 10 Vigilant Gaze][f-vigilant]).
 
 ### 12 Questioning Fate
 
@@ -30,7 +30,11 @@ An angel named in the cast lists, with no further detail in the sources.
 
 ### Lucky Felicia
 
-A gunslinger on a heist team. Her flintlock bullets are not puresilver, so they do nothing to devils; her rifle is loaded with puresilver, which does ([TV Tropes: Throne][tvtthrone]).
+One of the ten thieves of the Yre heist [B3]. She saved Cio and Nyave and walked away with gold. Her flintlock bullets are not puresilver, so they do nothing to devils; her rifle is loaded with puresilver, which does ([TV Tropes: Throne][tvtthrone]; [Fandom: Lucky Felicia][f-felicia]).
+
+### Oscar (Dhuutholmel)
+
+A crimson devil, spiritual grandson of Vladok (so kin to Princess), and Cio's ex. He runs the gang **Badstar** in the Lower Shades. He supplied devils and armor for the Yre heist, then betrayed the crew, shot the other devils, and was thrown overboard [B3] ([Fandom: Dhuutholmel][f-oscar]).
 
 ### The Pursuers
 
@@ -75,11 +79,11 @@ The authors with the most quotes have their own pages: [Au Vam](au-vam.md), [Met
 
 ### Ryo ten Ryam
 
-Meti's teacher. His lessons: "a sword is not subtle" (SoT 3-19), and his ultimate technique, made only for killing, "doesn't have a name" (WSL 1-15) [B6] ([Liturgy archive: Meti][lit-meti]).
+Meti's teacher, general of the Middle Army under Au Vam, King of Vesh, and author of the **Sword Law**. When he made advances on Meti she mutilated him ([Fandom: Ryo ten Ryam][f-ryo]). His lessons: "a sword is not subtle" (SoT 3-19), and his ultimate technique, made only for killing, "doesn't have a name" (WSL 1-15) [B6] ([Liturgy archive: Meti][lit-meti]).
 
 ### Ryam ten Gälde
 
-The **Sword Hermit**, quoted in his own epigraph series. He was the teacher of Ryo ten Ryam, and so the head of the sword lineage that runs through Meti to Maya.
+The **Sword Hermit**, quoted in his own epigraph series. He was the teacher of Ryo ten Ryam, and so the head of the sword lineage that runs through Meti to Maya. His own teacher was **Gälde ten Bilong**, one step further back ([Fandom: Ryo ten Ryam][f-ryo]).
 
 ### Zao Xu
 

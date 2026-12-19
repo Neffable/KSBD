@@ -4,21 +4,32 @@ title: 1 Metatron
 
 # 1 Metatron
 
-The last of the original **Prime Angels**, bearer of the secret names of YISUN, founder of the Thorn Knights, and immobilized since Zoss's attack ([TV Tropes: Angels][tvtangels]).
+**God's Scribe**, the Undying: a Prime Angel and the only Neutron angel, the oldest living being in creation and the last living link to true divinity. He is probably the most powerful being in existence, and he lies motionless in the Void ([Fandom: Metatron][f-metatron]; [TV Tropes: Angels][tvtangels]).
 
 ## At a glance
 
-- **Kind:** Angel, Neutron stage (the only one shown)
-- **Order:** Founder of the Thorn Knights; second-in-command [6 Juggernaut Star](juggernaut-star.md)
-- **Status:** Immobilized and near death; in danger in Book 6 [B6]
+- **Kind:** Prime Angel, Neutron stage
+- **Role:** YISUN's scribe; holder of all the secret names of God and every syllable of Royalty
+- **Founded:** The Holy Thorn Knights
+- **Allies:** [2 Michael](michael.md); [6 Juggernaut Star](juggernaut-star.md) calls itself his slave
+- **Status:** Active; crippled but lucid; in danger in Book 6 [B6]
 
-## Who he is
+## Appearance
 
-- **The scribe.** When Zoss breached heaven he shattered the Primes and hunted them into the Void, sparing only Metatron, from whom he wrung the secrets of divinity [BW]. Fans say Zoss got the names of God from him, but that is fan claim only.
-- **Bound by Law.** He could destroy Throne with a word, but the Old Law forbids him to use his power that way.
-- **The Thorns.** He made the Thorn Knights to "sterilize" existence. Their armor is living Puresilver exhaled from his breath [BW]. 2 Michael says he has since changed his mind.
-- **The loops.** A fan review of Book 5 says Jagganoth blames him, not Zoss, for resetting the timeline; low confidence [B5].
-- **Book 6.** Readers describe him as in danger when Gog-Agog takes her "Serious" form [B6].
+A bald, winged, statue-like figure lying at the edge of a field of dead Prime Angels waiting to be reborn, beside the platform where the Thorns meet. Cracks across his stony body spill feathers and eyes. He can move his head and eyes and speak, and could probably move if he chose. He breathes out **living puresilver**, from which the Thorn Knights' armor is made.
+
+## History
+
+- Made by Koss with the other angels in the age of the gods. Even then he held great authority. He is the only angel who remembers the gods, and he has **never died**.
+- **Zoss.** When Zoss shattered the Primes and hunted their souls into the Void, he spared Metatron and **tortured the 777,777 names of God out of him** to make the Keys of Kings. Jagganoth disputes this: he says Metatron gave the names freely [B5].
+- **The Thorns.** Crippled, he founded the Thorn Knights to sterilize Throne. He later decided that was wrong, and now means to make Zaid the Successor, a single new ruler worthy of YISUN's place.
+- He could wipe Throne of life with one word, but the Old Law forbids it.
+
+## In the story
+
+- He speaks to White Chain and offers her a Thorn body. She refuses, and later says his voice was so loud it "obliterated thought"; she can't remember what he said, only that it was true [B2].
+- Jagganoth names him as the real enemy: the angel who gave him his "holy mission" and the iron feathers, and who he believes enslaves the world [B5].
+
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven
@@ -51,3 +62,28 @@ The last of the original **Prime Angels**, bearer of the secret names of YISUN, 
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya
+[f-nyave]: https://killsixbilliondemons.fandom.com/wiki/Nyave_Anyadis
+[f-zaid]: https://killsixbilliondemons.fandom.com/wiki/Zaid
+[f-princess]: https://killsixbilliondemons.fandom.com/wiki/Princess_Jack_Moonshine
+[f-whitechain]: https://killsixbilliondemons.fandom.com/wiki/82_White_Chain_Born_in_Emptiness_Returns_to_Subdue_Evil
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-incubus]: https://killsixbilliondemons.fandom.com/wiki/Incubus
+[f-solomon]: https://killsixbilliondemons.fandom.com/wiki/Solomon_David
+[f-nadia]: https://killsixbilliondemons.fandom.com/wiki/Nadia_Om
+[f-mammon]: https://killsixbilliondemons.fandom.com/wiki/Mammon
+[f-jadis]: https://killsixbilliondemons.fandom.com/wiki/Jadis
+[f-000001]: https://killsixbilliondemons.fandom.com/wiki/000001
+[f-michael]: https://killsixbilliondemons.fandom.com/wiki/2_Michael
+[f-metatron]: https://killsixbilliondemons.fandom.com/wiki/Metatron_1
+[f-juggernaut]: https://killsixbilliondemons.fandom.com/wiki/6_Juggernaut_Star_Scours_the_Universe
+[f-liminal]: https://killsixbilliondemons.fandom.com/wiki/23_Liminal_Blossom_Punctures_the_Heart_of_the_Unrepentant,_Deliciously
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
+[f-jantris]: https://killsixbilliondemons.fandom.com/wiki/Jantris
+[f-hastet]: https://killsixbilliondemons.fandom.com/wiki/Hastet_Om
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
+[f-praman]: https://killsixbilliondemons.fandom.com/wiki/Praman_Nand
+[f-omun]: https://killsixbilliondemons.fandom.com/wiki/Omun_Vash

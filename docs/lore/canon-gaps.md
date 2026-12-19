@@ -51,8 +51,8 @@ title: Canon gaps
 
 **Book 5–6 events**
 
-- **The Discordance.** The fandom wiki has Mottom decapitating Gog-Agog; TV Tropes has Jagganoth killing Mottom. The fusion of Allison, Cio and White Chain, Incubus stabbing Jagganoth, and Nyave's wounding come only from a garbled fan review.
-- **Statuses after the Discordance.** Incubus (killed by Maya per TV Tropes, but readers discuss him in B6), Jadis, and Jagganoth (sealed, escaped or transformed) are unconfirmed.
+- **The Discordance.** *Resolved:* the full wiki articles place Mottom's beheading of Gog-Agog at the first Concordance, not the Discordance, and confirm Jagganoth kills both Mottom and Mammon there. The fusion of Allison, Cio and White Chain, Incubus stabbing Jagganoth, and Nyave's wounding come only from a garbled fan review.
+- **Statuses after the Discordance.** *Mostly resolved by the full wiki:* Incubus survives and leads the invasion of Throne (TV Tropes was wrong that Maya kills him); Jagganoth was sealed by Solomon's Technique of Relief and is due out within ten days in Book 6; Jadis is active. Cio dies in Book 5 and returns as the devil Nukoku.
 - **Book 6 plot.** Everything past Solomon giving his Key to White Chain rests on reader readings of pages 6-196 and 6-209. Whether Allison and Zaid are present in the current arc is unknown.
 - **Page counts.** The archive lists 143 Book 6 pages, while page slugs run to 6-209. The numbering scheme needs checking.
 

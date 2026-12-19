@@ -14,10 +14,10 @@ Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Boo
 |---|---|---|---|---|---|
 | **[Jagganoth](characters/jagganoth.md)** (Yaun Ten Jantris) | Red / Wrath | "Blade" (from the epithet "Bearer of the word Blade") | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
 | **[Mottom](characters/mottom.md)** (Nadia Om) | Orange / Gluttony | GLORY | Alím | Farm girl who killed her demiurge husband, Hastet Om | [B5] killed |
-| **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] disputed |
+| **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] active; leads Jagganoth's invasion of Throne |
 | **[Mammon](characters/mammon.md)** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
 | **[Solomon David](characters/solomon-david.md)** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
-| **[Jadis](characters/jadis.md)** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Unknown |
+| **[Jadis](characters/jadis.md)** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
 | **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | Not found | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
 
 Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
@@ -62,9 +62,9 @@ Full page: [Incubus](characters/incubus.md).
 - **Word:** FLAME
 - **Seat in Throne:** The Spire of Lethyx, a realm of "brutal anarchy"
 - **Origin:** Starving war refugee; dream-walker and swordsman
-- **Status:** Disputed: TV Tropes says Maya kills him, but readers discuss him in Book 6 [B5–B6]
+- **Status:** Active; he survives the Discordance and leads Jagganoth's invasion of Throne [B5–B6] ([Fandom: Incubus](https://killsixbilliondemons.fandom.com/wiki/Incubus))
 
-He offers deals that plant a fragment of himself inside people, and he hands out Keys to ambitious mortals who end as "hollowed-out wretches". He killed Meti, Maya's teacher. He conspired with Jagganoth: "You and I will bring a reckoning to them" ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
+He offers deals that plant a fragment of himself inside people, and he hands out Keys to ambitious mortals who end as "hollowed-out wretches". Maya blames him for the death of Meti, their shared teacher, though he says Maya beheaded her; he took Maya's Key and throne. He conspired with Jagganoth: "You and I will bring a reckoning to them" ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
 ## Mammon
 

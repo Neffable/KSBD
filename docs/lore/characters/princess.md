@@ -4,24 +4,33 @@ title: Princess
 
 # Princess
 
-The devil once called **Vladok**: a male Ebon devil who lost a drinking contest to Allison and was rebound as **Princess**, a female blue imp with an absurdly long name [B2] ([TV Tropes characters][tvt]).
+Once **Vladok**, an Ebon devil who bet against Allison and lost everything. Rebound as a tiny blue devil with an absurdly long name, Princess follows Allison to win back her power, sheds names as she goes, and by Book 6 is a Gold devil and the Prime Imperial Guard of the Celestial Republic ([Fandom: Princess][f-princess]; [TV Tropes characters][tvt]).
 
 ## At a glance
 
-- **Also called:** Vladok (before the rebinding); the fan sources mention "Princess Jack Moonshine", which we could not confirm
-- **Kind:** Devil, Blue mask (Ebon before)
-- **Companions:** [Allison](allison.md), [Cio](cio.md)
+- **Full name at rebinding:** "Princess Mamoru Moonshine Jagermeister Jack Jack Daniels Timothy Tim Bill Freddy Mercury Blueberry Luna, Esquire"
+- **Name now:** Princess Jack Daniels
+- **Kind:** Devil: Ebon (as Vladok) → Blue → Red → Gold
+- **Work:** Prime Imperial Guard of the Celestial Republic [B6]
+- **Family:** Vladok is the "grandfather", in a spiritual sense, of the crimson devil Oscar
+- **Friends:** Allison, White Chain, Nyave, and especially 10 Vigilant Gaze
 - **Status:** Active
 
 ## Story
 
-- **Vladok.** His binding contract required him to escort Allison. She beat him at drinking, helped by her sorority past, and the loss broke his binding, so he reverted to raw chaos [B2].
-- **Rebound.** Allison bound the chaos again with a new mask and a long new name. Because every name a devil carries makes it weaker, the "Overly Long Name" turned one of the strongest kinds of devil into one of the weakest.
-- **Ship thief.** With Cio, Princess steals the **Yamga** from Mottom's fleet [B2] ([Fandom: Yamga][f-yamga]).
+- **Vladok** [B2]. He agrees to take Allison to Mottom's floating palace if she will stake her Key on a drinking contest. She wins, he cries cheating, and breaking the contract leaves him an unbound devil. Allison and some devil-binders re-mask him with that ridiculous name, which drops him all the way to a weak Blue devil.
+- **The deal** [B3]. Princess says she will follow Allison until Allison restores the power she had as Vladok, and that she is useful in a fight. She steals the Yamga with Cio and Nyave. In Mammon's vault she remembers part of herself as Vladok, sheds names to survive, and becomes a **Red** devil.
+- **The tournament** [B4]. She helps Nyave lure and bluff the guards.
+- **Gold** [B6]. During the three-year gap she rises to a **Gold** devil, Princess Jack Daniels.
+
+## Appearance
+
+Vladok looks like a short, hairy old man until he unfolds into a tall, lanky, skeletal devil whose "hair" is beard and fur at the wrists and ankles, with a long-nosed, two-horned mask. As a Blue devil Princess is tiny, with a huge mane and a spiked tail. As a Red she is tall and bright blue, with white hair, a third eye and eyes across her chest. As a Gold she is slim and grey, with two golden horns, floating grey dreadlocks and a purple rope harness.
 
 ## Why Princess matters
 
-Princess is the setting's plainest proof that **names are power**: the same devil, given more names, is a lesser being. Au Vam's maxim fits: "it is a fool that mistakes a princess for a weakling."
+Princess is the setting's plainest proof that **names are power**: the same devil, given more names, is a lesser being, and climbs back up by shedding them. Au Vam's maxim fits: "it is a fool that mistakes a princess for a weakling."
+
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven
@@ -54,3 +63,28 @@ Princess is the setting's plainest proof that **names are power**: the same devi
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya
+[f-nyave]: https://killsixbilliondemons.fandom.com/wiki/Nyave_Anyadis
+[f-zaid]: https://killsixbilliondemons.fandom.com/wiki/Zaid
+[f-princess]: https://killsixbilliondemons.fandom.com/wiki/Princess_Jack_Moonshine
+[f-whitechain]: https://killsixbilliondemons.fandom.com/wiki/82_White_Chain_Born_in_Emptiness_Returns_to_Subdue_Evil
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-incubus]: https://killsixbilliondemons.fandom.com/wiki/Incubus
+[f-solomon]: https://killsixbilliondemons.fandom.com/wiki/Solomon_David
+[f-nadia]: https://killsixbilliondemons.fandom.com/wiki/Nadia_Om
+[f-mammon]: https://killsixbilliondemons.fandom.com/wiki/Mammon
+[f-jadis]: https://killsixbilliondemons.fandom.com/wiki/Jadis
+[f-000001]: https://killsixbilliondemons.fandom.com/wiki/000001
+[f-michael]: https://killsixbilliondemons.fandom.com/wiki/2_Michael
+[f-metatron]: https://killsixbilliondemons.fandom.com/wiki/Metatron_1
+[f-juggernaut]: https://killsixbilliondemons.fandom.com/wiki/6_Juggernaut_Star_Scours_the_Universe
+[f-liminal]: https://killsixbilliondemons.fandom.com/wiki/23_Liminal_Blossom_Punctures_the_Heart_of_the_Unrepentant,_Deliciously
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
+[f-jantris]: https://killsixbilliondemons.fandom.com/wiki/Jantris
+[f-hastet]: https://killsixbilliondemons.fandom.com/wiki/Hastet_Om
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
+[f-praman]: https://killsixbilliondemons.fandom.com/wiki/Praman_Nand
+[f-omun]: https://killsixbilliondemons.fandom.com/wiki/Omun_Vash

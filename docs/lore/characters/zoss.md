@@ -8,7 +8,7 @@ The **Conquering King**, the **Ruling King**, the **Angel-Breaker**: the first d
 
 ## At a glance
 
-- **Also called:** the Conquering King; the Ruling King; Angel-Breaker; King
+- **Also called:** the Conquering King; the Ruling King; Angel-Breaker; King; Master of the Universe; King of Kings; "Zayus Patrom, father of lightning"
 - **Kind:** Human (a "dark sorcerer" in *Broken Worlds*)
 - **Key:** The Key of Kings, now Allison's
 - **Heir:** [Allison](allison.md)

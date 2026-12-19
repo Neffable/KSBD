@@ -13,7 +13,7 @@ Each page lists who the person is, then their story in book order. Book tags mar
 | Character | Who they are |
 |---|---|
 | [Allison Ruth](allison.md) | A sorority girl from Los Angeles with Zoss's Key of Kings in her skull |
-| [Cio](cio.md) | A Blue-mask devil bookkeeper, once the Ebon thief-queen Yabalchoath |
+| [Cio](cio.md) | A Blue-mask devil bookkeeper, once the Ebon thief-queen Yabalchoath; killed and reborn as Nukoku [B5–B6] |
 | [82 White Chain](white-chain.md) | An exiled angel peacekeeper who ends up holding a demiurge's Key |
 | [Maya](maya.md) | A drunken Mendicant Knight, former conqueror and Meti's only student |
 | [Nyave](nyave.md) | Saved from Mottom's sacrifice; the party's pilot and engineer |
@@ -40,7 +40,7 @@ The [Seven Black Kings](../seven.md) page compares them side by side.
 | Demiurge | Who they were |
 |---|---|
 | [Hastet Om](hastet-om.md) | Mottom's husband, now the Tree of Woe |
-| [Jantris](jantris.md) | Star Warrior, holder of ten thousand Keys, Jagganoth's master |
+| [Jantris](jantris.md) | Lord of the Storm, leader of the Dead Men, Jagganoth's master; killed by Maya |
 | [Yemmod](others.md#yemmod) | Burned Rayuba; killed by Solomon |
 | [Janus](others.md#janus) | Jadis's father; killed by her |
 
@@ -51,7 +51,7 @@ The [Seven Black Kings](../seven.md) page compares them side by side.
 | [Himself](himself.md) | The imprisoned Ruler of Devils, still the final word on crime |
 | [Praman Nand](praman-nand.md) | Lord Androsphinx, Gold devil, master of the Gilded Cage and Hell 71 |
 | [Omun Vash](omun-vash.md) | Eyeless goblin boss of the Golden Pearl |
-| [000001](000001.md) | First of Mammon's martyr-priests |
+| [000001](000001.md) | Mammon's High Priestess and only Emissary |
 | [The Pursuers](others.md#the-pursuers) | About 108 bounty hunters on the party's trail |
 
 ## Angels

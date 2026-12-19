@@ -4,26 +4,33 @@ title: 2 Michael
 
 # 2 Michael
 
-"First Among the Secondborn": the oldest incarnated angel, leader of the traditionalist **Root Knights**, and White Chain's teacher ([TV Tropes: Angels][tvtangels]).
+**First Among the Secondborn**, Wielder of the White Flame: a Prime Angel, the only Prime to reincarnate after Zoss killed them, and the de facto leader of angel-kind ([Fandom: 2 Michael][f-michael]; [TV Tropes: Angels][tvtangels]).
 
 ## At a glance
 
-- **Kind:** Angel
-- **Incarnation:** 2nd (he has died once)
-- **Order:** Root Knights, the Traditionalists
+- **Kind:** Prime Angel, Crystal stage
+- **Incarnation:** 2nd
+- **Leads:** The Concordance of Angels and the Concordant Harmonies
 - **Student:** [82 White Chain](white-chain.md)
-- **Status:** Impaled in the "Trial" chapter, per readers [B6]
+- **Ally:** [Metatron](metatron.md)
+- **Status:** Active; impaled in the "Trial" chapter, per readers [B6]
 
-## Who he is
+## Appearance
 
-- **Guardian.** He guarded Throne for "over thirty kalpa" and descends from the angels who held it before Zoss's victory.
-- **Scarred.** Spears from the demiurge war still run through his chest.
-- **Order at any cost.** He believes in order above everything, and that "humanity's free will corrupted the world".
-- **On Metatron.** He reports that Metatron no longer wants to sterilize existence.
+His armor is lean and humanoid, with skin grooved like tree bark, loose robes and a cross-shaped sword. **Three spears** run through his torso, from the day humans broke the Compact in the Universal War, and they pierce his true form too; he cannot pull them out. In the Void he is a huge four-winged bird with the same face, still speared.
 
-## Book 6
+## History and beliefs
 
-The chapter "Trial" cites "the ancient practice of judging an angel's guilt through impalement". Readers read page 6-209 as showing 2 Michael impaled by arrows [B6] ([KSBD 6-209][ksbd-6-209]).
+- He guarded Throne for **thirty kalpa** until Zoss came. Killed with the other Primes, he was the first to come back, and so became the angels' leader.
+- Cunning and wise, a harsh master who dislikes needless violence. He thinks little of humans and believes the world corrupts.
+- He calls the Thorns' plan to purge Throne unrealistic. He is a **royalist**: he wants an heir of Zoss, controlled by the angels, to defeat the Seven. That heir, he believes, is Zaid.
+
+## In the story
+
+- **Banishing White Chain** [B2]. He lectures her, flies into a rage when she contradicts him, orders her helmet off, and at the sight of her human face banishes her to the Void. It is a ruse: in the Void he gives her a mission with the Thorns to deliver the Master Key to Zaid, and to kill Allison if needed.
+- **The host** [B4]. Juggernaut Star says he is gathering the angelic host for the end of the age.
+- **Trial** [B6]. The chapter cites "the ancient practice of judging an angel's guilt through impalement"; readers see him impaled by arrows on page 6-209 ([KSBD 6-209][ksbd-6-209]).
+
 
 [tvt]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons
 [tvt7]: https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven
@@ -56,3 +63,28 @@ The chapter "Trial" cites "the ancient practice of judging an angel's guilt thro
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-maya]: https://killsixbilliondemons.fandom.com/wiki/Maya
+[f-nyave]: https://killsixbilliondemons.fandom.com/wiki/Nyave_Anyadis
+[f-zaid]: https://killsixbilliondemons.fandom.com/wiki/Zaid
+[f-princess]: https://killsixbilliondemons.fandom.com/wiki/Princess_Jack_Moonshine
+[f-whitechain]: https://killsixbilliondemons.fandom.com/wiki/82_White_Chain_Born_in_Emptiness_Returns_to_Subdue_Evil
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-incubus]: https://killsixbilliondemons.fandom.com/wiki/Incubus
+[f-solomon]: https://killsixbilliondemons.fandom.com/wiki/Solomon_David
+[f-nadia]: https://killsixbilliondemons.fandom.com/wiki/Nadia_Om
+[f-mammon]: https://killsixbilliondemons.fandom.com/wiki/Mammon
+[f-jadis]: https://killsixbilliondemons.fandom.com/wiki/Jadis
+[f-000001]: https://killsixbilliondemons.fandom.com/wiki/000001
+[f-michael]: https://killsixbilliondemons.fandom.com/wiki/2_Michael
+[f-metatron]: https://killsixbilliondemons.fandom.com/wiki/Metatron_1
+[f-juggernaut]: https://killsixbilliondemons.fandom.com/wiki/6_Juggernaut_Star_Scours_the_Universe
+[f-liminal]: https://killsixbilliondemons.fandom.com/wiki/23_Liminal_Blossom_Punctures_the_Heart_of_the_Unrepentant,_Deliciously
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod
+[f-jantris]: https://killsixbilliondemons.fandom.com/wiki/Jantris
+[f-hastet]: https://killsixbilliondemons.fandom.com/wiki/Hastet_Om
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
+[f-praman]: https://killsixbilliondemons.fandom.com/wiki/Praman_Nand
+[f-omun]: https://killsixbilliondemons.fandom.com/wiki/Omun_Vash
