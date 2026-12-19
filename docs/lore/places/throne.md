@@ -39,6 +39,11 @@ Sources: [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne).
 
 ## The official map of Throne
 
+<figure markdown="span">
+  [![Official map of Throne, the Red City](../../assets/maps/throne.jpg){ loading=lazy }](../../assets/maps/throne.jpg "Open the full-size map")
+  <figcaption>Throne, the Red City: "Glory to the Divine Corpse". Map by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>. Click to open full size.</figcaption>
+</figure>
+
 The creator's official overview map, titled **"Throne, the Red City: Glory to the Divine Corpse"**, shows the whole disc. Its captions:
 
 - Throne was **"raised by the gods themselves, then carved from their petrified corpses"**, and is home to **800 million souls**, matching the wiki's figure.

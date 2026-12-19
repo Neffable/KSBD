@@ -35,7 +35,7 @@ A lightless, gangster-run shantytown on the dark side of the central mound, belo
 
 ### The Shades on the official map
 
-The creator's official map of Ashton, Outer Ashton and the Shades describes the Shades this way. The sun is broken and never moves, so one part of the city is thrown into perpetual shadow. The city's filth, "human or otherwise", collects there. There is "no law or mercy", very little light, and "the sun has not touched this place for tens of thousands of years". It is mostly "a reeking pit" where "business of very particular types" is done, and "the Shades is not a place for human life". Places the map labels:
+The creator's official map of Ashton, Outer Ashton and the Shades ([shown under Ashton](#ashton-on-the-official-map)) describes the Shades this way. The sun is broken and never moves, so one part of the city is thrown into perpetual shadow. The city's filth, "human or otherwise", collects there. There is "no law or mercy", very little light, and "the sun has not touched this place for tens of thousands of years". It is mostly "a reeking pit" where "business of very particular types" is done, and "the Shades is not a place for human life". Places the map labels:
 
 - **The Flesh Hook**: the largest slave market in Throne, whose roots "spread throughout the whole city".
 - **The Shades Guildsmoot.** Most of Throne's guilds keep their houses in the upper district of Spires. Those that work outside even Throne's standards of decency meet here instead, and **set the rates on spice, glass and flesh**.
@@ -59,6 +59,11 @@ The lowest ring, where everyone arrives. It spills out over **forty-two great br
 - **Hall of the Mighty**: a god's corpse slumped over the wall, where Ashton's **High Council** (anyone who fits inside) argues and brawls around the clock and decides nothing.
 
 ### Ashton on the official map
+
+<figure markdown="span">
+  [![Official map of Ashton, Outer Ashton and the Shades](../../assets/maps/ashton-and-the-shades.jpg){ loading=lazy }](../../assets/maps/ashton-and-the-shades.jpg "Open the full-size map")
+  <figcaption>Ashton, Outer Ashton and the Shades. Map by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>. Click to open full size.</figcaption>
+</figure>
 
 The creator's official map describes **Ashton, or Ash Town**, as "named for the dust from the millions of boots that pass through its streets". It is the **first ring of Throne** and the lowest point of the Red City. It fills the first circle and spills out over its great bridges into the waters below. It is the first stop for everyone travelling through Throne, and **most of the Red City's population lives, eats and toils here**. "Predictably, it is a massive slum, though the food is the best in the city."
 
