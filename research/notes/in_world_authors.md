@@ -6,7 +6,7 @@ Source: the fan Liturgy archive's series pages (https://ksbd-liturgy-cef94d.gitl
 
 Who she is, per the archive: a swordswoman and "Sword Saint" who trained from age 13 and served in the Middle Army's third legion. She studied under **Ryo ten Ryam** and mastered the "principal art of Cutting". She is blunt and irreverent and prefers dogs (and rats) to people. Her manual's argument gives her age as 108. She is signed "of the Yellow City" and is said to have been royalty. Her one student is **Mathangi**, that is, Maya (Mathangi Ten Meti Mantra).
 
-Naming note (inference): "X ten Y" reads as "X, student of Y". That gives a sword lineage of Ryam ten Gälde (the "Sword Hermit") → Ryo ten Ryam → Meti ten Ryo → Mathangi ten Meti (Maya). The archive does not state this chain outright.
+Naming note: "X ten Y" means "X, student of Y". That gives a sword lineage of Ryam ten Gälde (the "Sword Hermit") → Ryo ten Ryam → Meti ten Ryo → Mathangi ten Meti (Maya). The archive does not state this chain outright; Ethan confirmed the lineage on 2026-12-19.
 
 | Page | Source line | Paraphrase | Short quote |
 |---|---|---|---|

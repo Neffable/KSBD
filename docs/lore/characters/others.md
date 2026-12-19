@@ -79,7 +79,7 @@ Meti's teacher. His lessons: "a sword is not subtle" (SoT 3-19), and his ultimat
 
 ### Ryam ten Gälde
 
-The **Sword Hermit**, quoted in his own epigraph series. By the "X ten Y" naming he would be Ryo's teacher, which is our reading, not the comic's statement.
+The **Sword Hermit**, quoted in his own epigraph series. He was the teacher of Ryo ten Ryam, and so the head of the sword lineage that runs through Meti to Maya.
 
 ### Zao Xu
 
