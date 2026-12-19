@@ -31,7 +31,7 @@ title: Canon gaps
 - **Superseded lore.** An older four-flame scheme exists alongside the current one.
 - **Devil mask ranks.** The wiki is inconsistent about Green's place.
 - **Concordant Knights.** Defunct (wiki) versus active police (TV Tropes).
-- **Concordance location.** Whether the Concordance in Sacred Spoke (KoS 5-47) is the demiurges' or the angels' (whose seat is Koss's Workshop) is unclear.
+- **Concordance location.** *Resolved by the official Throne map:* the Concordance of the Demiurges stands with the Tower of Zoss at the top of the Red City, and the Concordance of Angels is Koss' Workshop, out on the disc. The map puts the Workshop on Throne, while one roster entry places it in the Void.
 - **Shell-cracking.** Sources frame "angels crack when they lie" as popular belief plus one incident, not a stated rule.
 - **Who drives the time loop.** Zoss (TV Tropes) versus Metatron (Jagganoth's belief, via a low-confidence review). How Gog-Agog remembers the resets, and what each reset preserves, are not stated in the sources reached.
 - **The "I"-shaped Wheel and "everyone is YISUN".** Fan readings, not confirmed text.
@@ -49,6 +49,16 @@ title: Canon gaps
 - **Meti.** A class mantra names "Meti, the Bloody" alongside the gods; in the comic Meti is a human swordswoman.
 - **Zoss** simply "fled" the war there; the comic's later books give a very different account of his choice.
 
+**The official maps versus Broken Worlds**
+
+The creator's official maps of Throne and of Ashton, Outer Ashton and the Shades disagree with *Broken Worlds* on a few points. The details are on [Districts of Throne](places/districts.md#ashton-on-the-official-map).
+
+- **Bridges.** Sixteen active bridges (map) versus forty-two, about fifteen in use (*Broken Worlds*).
+- **Dragonsgate's guards.** Fanatic warrior monks (map) versus the Guardant Dragon, Geas Knights (*Broken Worlds*).
+- **Ashton's rail line.** The Grand Dragon Bank Rail Company (map) versus the Silver Spike guild (*Broken Worlds*).
+- **The Ghost Market.** An open-air market of the dead in the Shades (map) versus a fence's tunnel market under Ashton (*Broken Worlds*).
+- **The 27 divisions.** Ashton's sub-districts (map) versus the whole Red City's rings (*Broken Worlds*).
+
 **Book 5–6 events**
 
 - **The Discordance.** *Resolved:* the full wiki articles place Mottom's beheading of Gog-Agog at the first Concordance, not the Discordance, and confirm Jagganoth kills both Mottom and Mammon there. The fusion of Allison, Cio and White Chain, Incubus stabbing Jagganoth, and Nyave's wounding come only from a garbled fan review.
@@ -58,7 +68,7 @@ title: Canon gaps
 
 **Setting gaps**
 
-- No descriptions of the six outer rings, Al'Mumit, the Court of Worms, Charnel, Edge Falls, or Jadis's realm.
+- No descriptions of the six rings past Ashton, Al'Mumit, the Court of Worms, Charnel, Edge Falls, the Shallows, or Jadis's realm. The official Throne map shows where they are, but says little more.
 - No mortal afterlife.
 - No details of how the tech ban is enforced.
 - No exchange rates.

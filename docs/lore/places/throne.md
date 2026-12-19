@@ -20,7 +20,7 @@ Throne is the hub of the Wheel: the city every spoke leads back to, built on the
 
 | # | Ring | Attested details |
 |---|---|---|
-| 1 | **Ashton** | Lowest ring. Has the West Dragon Gate and the temple of YS-Het [B6], and is home to an "Old Monk" of the Silent Voice (SoT 5-43). |
+| 1 | **Ashton** | Lowest ring, and home to most of the Red City's people (official map). Has the West Dragon Gate and the temple of YS-Het [B6], and is home to an "Old Monk" of the Silent Voice (SoT 5-43). See [Ashton on the official map](districts.md#ashton-on-the-official-map). |
 | 2 | **Old King's Road** | Named only. The Liturgy mentions a "king's road" in the Red City. |
 | 3 | **Furnace** | Named only. |
 | 4 | **Spires** | "Midway up the seven rings" (KoS 3-30). |
@@ -36,6 +36,25 @@ Throne is the hub of the Wheel: the city every spoke leads back to, built on the
 Sources: [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne).
 
 **Gates.** The only attested gate terms are the "West Dragon Gate" and "the Dragon's Gate of throne" [B6] ([Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)).
+
+## The official map of Throne
+
+The creator's official overview map, titled **"Throne, the Red City: Glory to the Divine Corpse"**, shows the whole disc. Its captions:
+
+- Throne was **"raised by the gods themselves, then carved from their petrified corpses"**, and is home to **800 million souls**, matching the wiki's figure.
+- **The Red City** is a vast walled mound at the center. The **Tower of Zoss** and the **Concordance of the Demiurges** stand on its summit.
+- **The sacred waters** of the city pour continually into emptiness, and "once had healing properties". This is the first source besides *Broken Worlds* for the polluted water.
+- **The sun.** Throne's single sun "was forged by the craft-god Koss".
+- **Koss' Workshop**, labelled the **Concordance of Angels**, sits out on the disc, away from the Red City. That settles which Concordance stands where: the demiurges' Concordance is in the Red City, and the angels meet at Koss' Workshop, which the map puts on Throne itself rather than in the Void.
+- **The seats of the Seven**, each marked with its demiurge's sigil:
+    - **Lethyx**, Spire of Incubus: a lone tower near the Rim.
+    - **Al'Mumit**, fortress of Jagganoth: a huge squat drum-shaped fortress.
+    - **Yre**, Priest Court of Mammon: a glowing funnel.
+    - **The Court of Worms**, lair of Gog-Agog: a green-lit mound.
+    - **Alím**, Mottom's **summer palace**. The map is the only source that calls it a summer palace.
+    - **The Celestial Hall** of Solomon David: a great dark cube.
+    - **The Temple-Ziggurat of Jadis**: a blue pyramid.
+- **Other places on the disc:** the Rim (along the edge), Edge Falls, the Watchers, Aesma's Spine, the Shades, Ogam's Mistake, the Narrows, Charnel, and the **Shallows**. The Shallows is new: no other source names it.
 
 ## The disc, the water and the sun [BW]
 
