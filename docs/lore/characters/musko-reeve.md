@@ -32,9 +32,7 @@ A famous martial artist "said to be master of almost every single style", and au
 | Angel war arts | Made against stone, fire and darkness; "I shudder to think what horrors they would wreak upon flesh". | WSL 6-185 |
 | The Red God | Rumoured to be a master of death poetry. | BoI 2-45 |
 
-## For the game
-
-His manual is a ready-made catalogue of techniques, each with a rumour, a cost and a wry footnote. See [The Library](../library.md#martial-manuals).
+His manual is a catalogue of techniques, each with a rumour, a cost and a wry footnote. See [The Library](../library.md#martial-manuals).
 
 The full list of his epigraphs is in the [authors source note](../research/authors.md#musko-reeve).
 

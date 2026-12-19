@@ -30,7 +30,6 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Spells need a voice.** Muting Mottom stops PERISH.
 - **Strong targets resist.** PERISH fails outright against Jagganoth and only delays Gog-Agog ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 - **No backlash is described.** The wiki explicitly describes none.
-- **Angels likely can't use it.** They cannot lie, which by design inference would close the Art to them.
 
 **Names as power.** Zoss says of Allison: "By names she cuts the world as she pleases, and she cuts herself into greater forms still." Cio: "Speak with a key, will with a key, and thy voice will align with that of the divine." ([TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)).
 
@@ -47,7 +46,7 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 
 !!! warning "Broken Worlds disagrees"
 
-    In *Broken Worlds*, **Vattra** ("the Marked") are sorcerers who got their power from devils, and are looked down on by the other three kinds. The wiki defines a vatra as someone who practises both White and Red Art. The two can coexist: a table could treat the Marked as the usual way someone ends up crossing the arts.
+    In *Broken Worlds*, **Vattra** ("the Marked") are sorcerers who got their power from devils, and are looked down on by the other three kinds. The wiki defines a vatra as someone who practises both White and Red Art.
 
 ## Atum: the soul's flame, made visible
 
@@ -65,7 +64,7 @@ How strong atum shows, from weakest to strongest:
 
 **Corruption.** Incubus uses corrupted atum and blood alchemy ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)).
 
-**No numeric scale.** Canon gives no numeric atum scale. The devil-mask and angel-phase ladders are the nearest ready-made tiers.
+**No numeric scale.** Canon gives no numeric atum scale. The devil-mask and angel-phase ladders are the nearest tiers it does give.
 
 ## Keys: borrowed divinity
 
@@ -127,10 +126,3 @@ See the [Broken Worlds source note](research/broken-worlds.md#martial-schools-an
 
 **Other named techniques.** Juggernaut Star uses the **Patram Sword Hand** ([TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)). "Empty Palm Vanquishes the Wicked!" is called as a named attack, user unstated ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
-**Design reading: three advancement tracks.**
-
-- **Will / Art**: lie convincingly.
-- **Atum / Breath**: cultivate the soul-flame.
-- **Keys / Voices**: seize borrowed authority.
-
-Canon keeps setting the earned paths against the granted one, and lets cleverness topple giants.

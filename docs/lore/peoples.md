@@ -22,8 +22,6 @@ Gog-Agog's TV Tropes entry says only humans, servants ("Preservers"), angels and
 - **Angels' flame.** The wiki table says angels come from the cold white flame. The Old Devil's Tale says Koss made the Aeons by smothering the *cool* white shards after the Servants rebelled, and discarded the cold white flame from UN's eye.
 - **An older scheme.** Superseded early lore paired the "black daughters of YIS" with people and the "white sons of UN" with angels. The wiki keeps it on record, noting the setting's love of contradictions that are true at the same time ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)).
 
-**Design reading:** temperature works as a temperament axis. The colder the flame, the more rigid the being; the hotter, the more raw ego and appetite.
-
 ## Humans: mortality is power
 
 Aesma made humans out of jealousy, "mortal through her ignorance". TV Tropes calls them a "shoddy, talentless rush-job". Yet they have "the Gift of Death, which gives their lives more meaning than the gods'" ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors); [TV Tropes characters](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemons)).

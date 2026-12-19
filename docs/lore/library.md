@@ -4,7 +4,7 @@ title: The Library
 
 # The Library: books of the Wheel
 
-Many pages of the comic open with an epigraph from a book that exists only in the setting, and more hide in the alt text. Together they make a ready-made in-world library: scripture, martial manuals, court histories and scholarly treatises. This page lists them, roughly in order of how often the comic quotes them.
+Many pages of the comic open with an epigraph from a book that exists only in the setting, and more hide in the alt text. Together they make an in-world library: scripture, martial manuals, court histories and scholarly treatises. This page lists them, roughly in order of how often the comic quotes them.
 
 Counts are approximate. They come from a fan archive of the epigraphs that was read through a summarizing tool, and some archive pages were cut off. For quotable lines, see [Scripture](scripture.md).
 
@@ -21,8 +21,6 @@ The holy texts of [Atru](cosmology.md#atru-a-faith-without-ethics). The comic's 
 **Shorter religious texts:** *Invocation of the Torn Goddess*, a prayer; *Song of Many*; and *Sign of Kings*, by **[Barnas](characters/others.md#barnas), Priest of YS-Het** (about 250 SC).
 
 ## Martial manuals
-
-These suit a game well: each could be a book of techniques that a character finds, studies and learns from.
 
 | Book | Author | What it is | Cited |
 |---|---|---|---|
@@ -56,7 +54,7 @@ The comic also tells long fables in its epigraphs without naming a book, such as
 
 ## Guides, codices and inscriptions
 
-- ***Pilgrim's Guide to Throne***: a travel guide to the city. Its voice would suit a GM's section of the game.
+- ***Pilgrim's Guide to Throne***: a travel guide to the city.
 - ***Void Trader's manual***: a merchant's handbook, quoted from an early printing.
 - ***Codex of the Rising King*** and ***Sable Eye Codex***: the second appears only in alt text.
 - **Concordance inscriptions**: *Stele 14 (Public Bathing rules)*, and carvings on the demiurges' speaking-house and the Angelic Concordance. *Broken Worlds* quotes the inscription over the Concordance's arch, which calls the demiurges "world straddlers" whose "stride is shod with fire" [BW].
@@ -91,14 +89,8 @@ His many other maxims, from speeches, proclamations and histories, read as the s
 
 **His kin.** Au Vam warns again and again about his "kin", marked by "the terrible star on their brow", whose chariot wheels grind men's bones. It reads as a warning about demiurges or Key-holders, since Keys sit in the skull, but the text never says so.
 
-His [character page](characters/au-vam.md) collects the rest of his maxims. The full list, with comic pages and ideas for using them in play, is in the [Au Vam source note](research/au-vam.md).
+His [character page](characters/au-vam.md) collects the rest of his maxims. The full list with comic pages is in the [Au Vam source note](research/au-vam.md).
 
-## Using the library in play
-
-- **Technique books.** The martial manuals can be found, studied and learned from, with a named master behind each style.
-- **Handouts.** Payapop Pritrum's treatises and the Yellow City histories make good in-world lore handouts.
-- **Chapter epigraphs.** The comic opens chapters with these quotes, and a game book can do the same.
-- **A GM's voice.** *Pilgrim's Guide to Throne* is a natural frame for a guide to the city.
-- **Rulership.** Au Vam's maxims can be principles a ruler follows for an advantage and breaks at a cost.
+## Sources
 
 The full list behind this page is in the [In-world books source note](research/books.md).

@@ -49,13 +49,3 @@ These three are the only mentions of the book by name. All three were confirmed 
 | The people | Common blood outweighs royal blood. | "Nobility is a sickly stream to its tremendous ocean." | [WSL 6-195](https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-195/) |
 
 Related Yellow City entries in the same series: Ogdo, Tellar Historian, on the pillar of four thousand names that set the succession (when the names ran out "there were no more men worthy in the city"), and Olov, Lunar Monarchist, on kings declining from moving mountains to "scarcely move a pebble".
-
-## Ideas for the game
-
-- **Rulership play:** The maxims are a ready-made rulebook voice for a domain or faction layer, such as holding a guild, a ward of Throne, or a universe. Each maxim can be a principle a ruler follows for a bonus and breaks at a cost.
-- **The fool councilor:** A named advisor whose only job is to puncture plans, giving a mechanical "reality check" before big schemes.
-- **Three tongues:** Iron, silk, and lead as three social approaches (the text names them but the summary doesn't define lead, so check the page before fixing their meanings).
-- **The star on the brow:** In-world folk fear of key-holders and demiurges. Player characters who gain a Key become people the cities bar from their gates.
-- **Kindness as cruelty, fear that devours, passion that burns out:** Hooks for mercy, fear, and burnout mechanics or character drives.
-- **Declining kings:** Olov's lament supports a campaign framing where power in the Wheel is waning and whoever rises next matters.
-- **Chapter epigraphs:** Abbadon opens chapters with these, and a game book can do the same.

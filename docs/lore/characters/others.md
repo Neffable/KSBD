@@ -135,7 +135,7 @@ A gentle six-limbed giant with market stalls lashed to his back: the most famous
 
 ### Ras Supharna
 
-A noble scion of an old merchant guild who hires adventurers at the House of the Blade Lotus café on Blackstone Passage. Supharna has an ugly side business and a master of their own.
+A noble scion of an old merchant guild who hires mercenaries at the House of the Blade Lotus café on Blackstone Passage. Supharna has an ugly side business and a master of their own.
 
 ### The Exquisite Parkhassian
 

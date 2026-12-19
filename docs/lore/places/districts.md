@@ -4,7 +4,7 @@ title: Districts of Throne
 
 # Districts of Throne [BW]
 
-Almost everything on this page comes from *Broken Worlds*, the creator's 2017 RPG, which describes Throne in far more detail than the comic does. It was written early, as a GM's toolkit, so treat it as a strong default rather than settled canon. The [Broken Worlds source note](../research/broken-worlds.md) has the full detail with page numbers.
+Almost everything on this page comes from *Broken Worlds*, the creator's 2017 RPG, which describes Throne in far more detail than the comic does. It was written early, so where the comic disagrees, the comic wins. The [Broken Worlds source note](../research/broken-worlds.md) has the full detail with page numbers.
 
 ## Layout
 

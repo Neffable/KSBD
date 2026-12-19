@@ -12,6 +12,7 @@ The knowledge base website is published at https://neffable.github.io/KSBD/.
   - `docs/rules/`: placeholder for the TTRPG rules.
 - `research/lore-bible.md`: the original single-file lore bible the lore pages were split from, kept as a research snapshot.
 - `research/notes/`: the topic research notes, with inline sources. The site shows these directly, so edit them here.
+- `research/design-notes.md`: game-design ideas for the future rules. Not published: the lore site is purely informational, so design suggestions go here, not in `docs/` or `research/notes/`.
 - `mkdocs.yml`, `hooks/`: site configuration.
   - `spoiler_tags.py`: book tags such as `[B4]` become badges, red from Book 4 onward.
   - `citations.py`: source citations and outside links are kept in the Markdown but hidden on the site.

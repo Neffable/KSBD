@@ -1,6 +1,6 @@
 # KSBD Power Systems: Magic, Atum, Keys, Martial Arts, Artifacts, and Power Scaling
 
-Research notes for TTRPG mechanics design. Scope: Kill Six Billion Demons (KSBD) by Abbadon (Tom Parkinson-Morgan, credited as "Tom Bloom" in the brief). Status: unfinished. The official archive lists six books: Book 1 *Kill Six Billion Demons* (5 ch, 92 pp), Book 2 *Wielder of Names* (6 ch, 120 pp), Book 3 *Seeker of Thrones* (11 ch, 147 pp), Book 4 *King of Swords* (10 ch, 170 pp), Book 5 *Breaker of Infinities* (4 ch, 123 pp), and Book 6 *Wheel Smashing Lord* (6 ch, 143 pp so far, with text archives running to December 2026) — [KSBD Liturgy/archive page](https://killsixbilliondemons.com/liturgy/). Wikipedia says updates are in "what the author considers the final book" — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons).
+Research notes. Scope: Kill Six Billion Demons (KSBD) by Abbadon (Tom Parkinson-Morgan, credited as "Tom Bloom" in the brief). Status: unfinished. The official archive lists six books: Book 1 *Kill Six Billion Demons* (5 ch, 92 pp), Book 2 *Wielder of Names* (6 ch, 120 pp), Book 3 *Seeker of Thrones* (11 ch, 147 pp), Book 4 *King of Swords* (10 ch, 170 pp), Book 5 *Breaker of Infinities* (4 ch, 123 pp), and Book 6 *Wheel Smashing Lord* (6 ch, 143 pp so far, with text archives running to December 2026) — [KSBD Liturgy/archive page](https://killsixbilliondemons.com/liturgy/). Wikipedia says updates are in "what the author considers the final book" — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons).
 
 **SPOILER NOTE:** Items tagged [B3]+, [B4]+, [B5]+ or [B6] come from that book or later.
 
@@ -33,7 +33,7 @@ Using White and Red together marks one as a *vatra*, and that is forbidden. Lear
     - Visual: often white lightning or blade-like streaks.
     - Named techniques: **Annihilation** (destroy a target by force of will) and **Teleportation** (the user's essence separates from the body and leaves a "shade" behind). — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Red Art / Dominion (matter).**
-    - Turns existing material into something else. Materials that are closer are easier: iron to gold is easier than water to gold. This works as a canon difficulty scale.
+    - Turns existing material into something else. Materials that are closer are easier: iron to gold is easier than water to gold.
     - **Paper soldiers:** a short chant becomes a red strand threaded through a stack of paper men. They grow and fling enemies outward, and can be steered to cleave a target or form a wall.
     - **SILENCE:** a command that forces the target's hands over its mouth and binds it shut [B3, *Seeker of Thrones* 5-48]. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Paper magic.** Cio's first demonstration of "proper magic" is a paper-soldier incantation, done by sewing words into paper figures [B1]. — [TV Tropes main page](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
@@ -51,14 +51,11 @@ Using White and Red together marks one as a *vatra*, and that is forbidden. Lear
 - **Angels cannot lie.** Lying fractures their shell and causes pain. — [TV Tropes main page](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 
 ### Inferences
-- The Art rewards conviction and plausibility. A natural mechanic is a will check modified by how far the lie strays from the truth, following the canon gradient (iron to gold easier than water to gold).
-- Because angels cannot lie, they likely cannot practise the Art the normal way. This is a design hook: angels get martial arts and holy fire instead of sorcery.
-- PERISH failing on Jagganoth and only delaying Gog-Agog suggests the Art is resisted by the target's own strength of being (will or atum). An opposed-roll or "resistance tier" mechanic fits.
 - The cost of silencing a caster (muting Mottom stops PERISH) shows that spoken components are a real, exploitable weakness.
 
 ### Gaps
 - **Rhyme as a component:** not found in any source fetched. I could not confirm it.
-- **Backlash and costs:** the fandom page explicitly does not describe backlash for the Art. No canon cost mechanic was found beyond needing confidence and will.
+- **Backlash and costs:** the fandom page explicitly does not describe backlash for the Art. No canon cost was found beyond needing confidence and will.
 - **Mixed arts beyond Red-White:** I found no further detail.
 
 ---
@@ -87,8 +84,6 @@ Atum is each being's refined soul flame. Strong atum shows as a halo, aura or "a
     - **Cosmic scale:** 777,777 worlds (and keys) in the Wheel. Each of the Seven holds 111,111. — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
 
 ### Inferences
-- Atum maps naturally to a "soul pool" stat with visible tells: no aura, then halo, then body-flame, then golden animus. Breath technique works as the skill that controls it.
-- Vacus Needles suggest canon ways to suppress or block atum, which a game could use as status effects.
 
 ### Gaps
 - No canon numeric measurement or formal rank system for atum was found.
@@ -129,8 +124,6 @@ Keys are made from the voices of God. Zoss made them and divided them among his 
 - **Puresilver as a counter.** Lucky Felicia's flintlock bullets are not puresilver, so they don't work on devils. Her rifle is loaded with puresilver, which does. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 
 ### Inferences
-- Keys can be designed as a "borrowed mastery" item. They grant Division-tier effects (teleport, space-time folding) without the skill, scale with how many voices are fused (one key vs 111,111 vs 777,777), and transfer on death by extraction from the skull. That creates strong PvP and plot incentives.
-- "Losing control of the power makes a Demiurge vulnerable" can become a backlash or overload mechanic.
 - Since the first generation mastered Division without keys, a skilled enough practitioner can match key-holders. This is a canonical path for "earned" vs "granted" power.
 
 ### Gaps
@@ -171,8 +164,7 @@ Patram Sword Hand, Demon Flips the Cart and the 80,000 blows could not be source
 - **Zoss.** "Shock and Awe" white lightning, time-control powers, and he keeps reality in a time loop. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges). Quotes: "The King of Swords must cast aside his blade and let his burden be taken by another" and "He that masters the wheel cannot break it." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)
 
 ### Inferences
-- **Cutting vs Sword Law:** Cutting is the precise, will-imposing "division" school. Sword Law is a strength-worship creed of self-overcoming. This suggests two martial "paths" that map to the White Art (Cutting/Division) and to raw strength or form (Sword Law, "God of Shapes"). The mapping is interpretive.
-- Meti's manual implies mastery means transcending the weapon (the sword becomes unnecessary). A late-tier martial feature could let a character "cut without a blade," as Maya does.
+- **Cutting vs Sword Law:** Cutting is the precise, will-imposing "division" school. Sword Law is a strength-worship creed of self-overcoming.
 - Ki Rata's breath-based time-stop and agelessness tie martial mastery directly to atum and breath control.
 
 ### Gaps (UNVERIFIED items, from my background knowledge; check before use)
@@ -210,10 +202,9 @@ The words of four of the Seven are confirmed: GLORY, FLAME, TOWER and DIAMOND.
 - **Technology ban.** Higher technology exists across the multiverse but is banned in Throne as a means of control. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 
 ### Inferences
-- The Blade of Want as "prophesied weapon of the successor" suggests a signature, desire-powered weapon tied to the Key of Kings holder.
 
 ### Gaps
-- **Blade of Want mechanics** (how Allison gets it and what it does): not sourced. My UNVERIFIED recollection is that it is a blade Allison manifests from her own desire.
+- **Blade of Want details** (how Allison gets it and what it does): not sourced. My UNVERIFIED recollection is that it is a blade Allison manifests from her own desire.
 - **Devil drives, floating stones:** no sources found.
 - **Zoss's spear:** name and powers unknown.
 - **Words of Gog-Agog, Jagganoth and the 7th Demiurge:** not found.
@@ -247,12 +238,7 @@ Allison's arc mixes both. She has the key but initially cannot use it, wins earl
 - **Zoss** was "the first Physical God to claim" God-Emperor status. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 
 ### Inferences
-- A suitable growth model has three tracks:
-    - **Will/Art** (lie convincingly)
-    - **Atum/Breath** (soul flame and martial cultivation)
-    - **Keys/Voices** (borrowed divine authority)
 - Demiurgehood is reached by mastering Division alone (first generation) or by holding keys (younger generation).
-- Canon repeatedly shows mundane skills and conviction beating raw power (the drinking contest, slapping Mottom without the key). This argues for mechanics that let low-tier characters use cleverness against high-tier foes.
 
 ### Gaps
 - **Detailed Allison progression in Books 4–6** (training under Solomon David as her "teacher" in the Ring tournament, Blade of Want usage, whether she gains a Word or demiurge status): the Allison TV Tropes page and fandom page failed to load. This needs a follow-up pass, ideally reading comic pages directly.

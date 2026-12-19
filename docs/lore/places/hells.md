@@ -2,7 +2,7 @@
 title: The Hells
 ---
 
-# The Hells: a repeatable dungeon type
+# The Hells: the corpses of gods
 
 The author defines a **Hell** as a god's corpse put to bad uses, and there are many of them (KSBD 4-56) ([Fandom: Hell 71](https://killsixbilliondemons.fandom.com/wiki/Hell_71)). **Hell 71**, the petrified god **Un-Yam**, is the headquarters of the Gilded Cage guild. It is also the stage for Book 1's climax:
 

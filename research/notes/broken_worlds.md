@@ -9,7 +9,7 @@ Source: *Broken Worlds: The Kill Six Billion Demons Roleplaying Game*, by Tom Pa
 - **It is the creator's own writing**, so it carries more weight than the fan wiki or TV Tropes for anything the comic leaves unsaid.
 - **It is early.** It came out in December 2017, before most of the later books were written and before the comic's big late reveals. Where it disagrees with the later comic, the comic wins.
 - **The author has since disowned the game** as "a bad pbta hack". That judgment is about the rules, not the lore, but treat the lore as an early draft of the setting.
-- **The book invites GMs to change things** (p. 9), and much of the Throne material is written as adventure hooks and rumor tables, not as fixed fact.
+- **The book invites GMs to change things** (p. 9), and much of the Throne material is written as sample scenarios and rumor tables, not as fixed fact.
 
 On the lore pages, anything that comes only from this book is tagged **BW**.
 
@@ -45,7 +45,7 @@ On the lore pages, anything that comes only from this book is tagged **BW**.
 
 - Throne is a city of about 800 million on **a disc floating in the void**, lit by a dead sun. The disc is an almost indestructible stone-like material from the gods' time. Its underside is explored by expeditions and holds smugglers' colonies, a god's corpse punched through the disc, house-sized crustaceans and old ruins.
 - The current city is **carved out of the petrified corpses of the gods**, whose reddish stone gives the Red City its name. Corpses range from mountain-sized to human-sized, and many have local shrines. God-bones are prized as relics, building material and living space. The book calls the material **Godstone** (p. 143).
-- **Water** pours from the **Font of Ovis** at the center and spills off the disc's edge in waterfalls into the void. It was once said to heal; now it is badly polluted. The monks of the **Twenty Five Purities** guard the Font. Rumors of other pure fonts are a GM table.
+- **Water** pours from the **Font of Ovis** at the center and spills off the disc's edge in waterfalls into the void. It was once said to heal; now it is badly polluted. The monks of the **Twenty Five Purities** guard the Font. The book lists rumors of other pure fonts.
 - **The sun** was forged by Koss and broken in some forgotten catastrophe. It hangs dim and close. Scholars think Throne once had a **28-hour day**; the disc does not rotate but oscillates slightly over a century.
 - **Climate.** Warm, humid and polluted, with no natural weather. On some days **the mists** rise from the water below, with dangerous or bizarre effects that the **Moisture Guild** forecasts.
 - **Surviving god-built structures** include the workshop of Koss, now the Concordance of Angels, and the core around the Concordance of Demiurges.
@@ -171,7 +171,7 @@ The first pass set pages 16–109 and the play sheets aside as rules. They still
 
 - **The Atum** is each person's refined soul flame, as against the Great Flames of the gods and the **Flame Immortal** of YISUN. Many in Throne believe the split between the Atum and the oversoul is an illusion, and that they are one.
 - **Medicine in Throne** maps the Atum flowing through channels, or **meridians**, in the body. Knowing how it flows, blocks and aligns is the root of martial arts schools across the multiverse.
-- **Burning Will and Flaw.** The book frames every hero around a single driving desire and a flaw built into their character (anger, pride, self-doubt, zealotry, vanity, jealousy and so on). It is a rules hook, but it matches the comic's idea that will is power.
+- **Burning Will and Flaw.** The book frames every hero around a single driving desire and a flaw built into their character (anger, pride, self-doubt, zealotry, vanity, jealousy and so on). It matches the comic's idea that will is power.
 
 ### Peoples, as the play sheets see them (pp. 16, 35–65)
 
@@ -182,7 +182,7 @@ The first pass set pages 16–109 and the play sheets aside as rules. They still
 
 ### Who heroes are in Throne: the nine archetypes (pp. 34–65)
 
-Each play sheet sketches a type of person the setting expects. Each is tied to a god's mantra.
+Each play sheet sketches a type of person found in Throne, tied to a god's mantra.
 
 | Archetype | Patron mantra | Who they are |
 |---|---|---|
@@ -251,7 +251,7 @@ Each play sheet sketches a type of person the setting expects. Each is tied to a
 
 ### Threats and enemies (pp. 93–109)
 
-The GM chapter shows what the book thinks Throne's villains look like. In its words, the setting is "based on Wuxia and ancient mythology".
+The book's chapter on villains shows what it thinks Throne's villains look like. In its words, the setting is "based on Wuxia and ancient mythology".
 
 - **Tyrants** are kings, warlords, land barons who hold whole city blocks, slavers and guild princes. "The Red City is chock full of such Tyrants", district lords who fight brutal street wars.
 - **Brokers** are courtiers, lords and sorcerers, often serving one of the Seven or a great trade guild, or crime lords in the lower Shades. **Mammon's Grand Dragon bank is infamous for employing powdered, foppish nobles as clerks.**
@@ -275,9 +275,9 @@ The GM chapter shows what the book thinks Throne's villains look like. In its wo
     - Of the angels who do not await reincarnation, only the **Knights of the Holy Root** still keep their first purpose, guarding Throne and its people.
     - The **Prime Angels**, "last guardians of an empty heaven", were walking mountains of fire and stone.
 
-## Adventure seed: the Palace of Night (pp. 154–161)
+## The Palace of Night (pp. 154–161)
 
-A sample adventure. The noble **Ras Supharna**, scion of an old merchant guild, hires the party in the **House of the Blade Lotus** café on **Blackstone Passage** to raid the **Palace of Night**, a high-class salon and smugglers' den on Throne's dark side run by **the Exquisite Parkhassian**. Supharna has a secret, ugly side business and a master of their own. Useful as a template for a first session.
+The noble **Ras Supharna**, scion of an old merchant guild, hires a band of mercenaries in the **House of the Blade Lotus** café on **Blackstone Passage** to raid the **Palace of Night**, a high-class salon and smugglers' den on Throne's dark side run by **the Exquisite Parkhassian**. Supharna has a secret, ugly side business and a master of their own.
 
 ## Where it disagrees with the comic and the other sources
 

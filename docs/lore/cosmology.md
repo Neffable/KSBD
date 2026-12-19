@@ -21,8 +21,6 @@ The sources disagree on where the 777,777 universes came from:
 - TV Tropes: each god made a universe.
 - The wiki: the gods' departure itself created the universes.
 
-The setting likes contradictory scripture, so a game can present both as rival theologies rather than choosing one.
-
 Named gods and godlings in the scripture:
 
 - **Aesma**: a small, greedy disciple of YISUN.
@@ -61,7 +59,7 @@ The *Song of Maybe* records the gods' twilight: "During the last years of the Go
 
 ## The Old Devil's Tale: four flames, four kinds of soul [B1]
 
-A devil's story on page KSBD 5-86 explains where souls come from, and it is the best framework for designing ancestries. Koss went to "the edge of the world", where the bodies of father UN and mother YS lay, and drew four flames:
+A devil's story on page KSBD 5-86 explains where souls come from. Koss went to "the edge of the world", where the bodies of father UN and mother YS lay, and drew four flames:
 
 1. A cold white flame from UN's eye, which he discarded.
 2. A hot, hungry black flame from YS's tongue, which he discarded.
@@ -77,7 +75,7 @@ What came of each:
 
 Sources: [KSBD 5-86](https://killsixbilliondemons.com/comic/ksbd-5-86/); [Liturgy archive: Devils](https://ksbd-liturgy-cef94d.gitlab.io/Devils.html).
 
-The design point: **every soul is literally a fragment of God's fire.** The wiki's synthesis of the four orders is on the [Peoples](peoples.md#the-four-orders-of-inheritors) page.
+In this account **every soul is literally a fragment of God's fire.** The wiki's synthesis of the four orders is on the [Peoples](peoples.md#the-four-orders-of-inheritors) page.
 
 ## Atru: a faith without ethics
 
@@ -93,7 +91,7 @@ Sources: [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru). TV T
 
 **No temples to YISUN** [BW]. *Broken Worlds* adds that Atru builds no temples to YISUN, since YISUN is everything that exists and doesn't. Worshipping any god is worshipping YISUN, and even atheism counts as devotion to the part of YISUN that does not exist. It also says Atru is Throne's main faith "but not by a large margin": thousands of outworld religions have temples in the city, and the faiths blur together.
 
-**The ego problem.** At the centre of the theology is a deliberate contradiction. "The true name of God is I" and "Love of self is the true exercise of the God called I" (Psalms I.3, I.6). Yet the third section of the Psalms is titled **"The Grand Enemy Called I"** and commands "Destroy the grand enemy called 'I'" ([Liturgy](https://killsixbilliondemons.com/liturgy/)). Self-assertion is worship, and self-annihilation is liberation. That gives a game two opposed spiritual paths, both of them orthodox. The wiki reads the secret name "I" as meaning that all beings are parts of YISUN and the individual self is "the ultimate lie" ([Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)). TV Tropes' WMG page lists "everyone is YISUN" as confirmed, but treat that as **strong fan reading, not explicit canon**.
+**The ego problem.** At the centre of the theology is a deliberate contradiction. "The true name of God is I" and "Love of self is the true exercise of the God called I" (Psalms I.3, I.6). Yet the third section of the Psalms is titled **"The Grand Enemy Called I"** and commands "Destroy the grand enemy called 'I'" ([Liturgy](https://killsixbilliondemons.com/liturgy/)). Self-assertion is worship, and self-annihilation is liberation. So the faith holds two opposed spiritual paths, both of them orthodox. The wiki reads the secret name "I" as meaning that all beings are parts of YISUN and the individual self is "the ultimate lie" ([Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)). TV Tropes' WMG page lists "everyone is YISUN" as confirmed, but treat that as **strong fan reading, not explicit canon**.
 
 **Calendar and time.**
 
@@ -130,7 +128,7 @@ The rest of the corpus is scattered through the comic as page epigraphs. The fan
 - **Prayer for Victory** [B3]: "The lord of the Bright House shall not enable them to rise again."
 - **Prayer of the Traveler** [B3]: "Bless this earthly passage."
 
-Named priesthoods are limited to the **Priests of the Count** (Mammon's cult) and the **Priest of YS-Het**. YS-Het's temple stands "close to the West Dragon Gate at the lowest ring of throne (in Ashton)" and still invokes the Old Law [B6] ([Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)). No formal hierarchy for Atru as a whole is attested. **Design takeaway:** run Atru as a menu of contradictory prayers that characters adopt to justify their own path, not as a church with dogma.
+Named priesthoods are limited to the **Priests of the Count** (Mammon's cult) and the **Priest of YS-Het**. YS-Het's temple stands "close to the West Dragon Gate at the lowest ring of throne (in Ashton)" and still invokes the Old Law [B6] ([Liturgy archive: Throne](https://ksbd-liturgy-cef94d.gitlab.io/Throne.html)). No formal hierarchy for Atru as a whole is attested.
 
 ## Death, souls and the Void
 
@@ -160,5 +158,3 @@ The late books reveal that the multiverse is caught in a near-endless time loop.
 - Zoss "exists outside causality".
 
 These come from reader discussion on Breaker of Infinities 2-46 ([BoI 2-46 comments](https://killsixbilliondemons.com/comic/breaker-of-infinities-2-46/comment-page-4/)).
-
-**Design hook.** A campaign can be framed as one Turn of the Wheel. The final question is whether the heir re-locks the cycle or breaks it, which is what the title *Wheel Smashing Lord* points toward. That reading comes from the title, not the text.
