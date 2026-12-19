@@ -29,4 +29,4 @@ Quotes came through a summarizing fetch tool; check them against the comic page 
 
 ## Au Vam's *15 Ways of Ruling*
 
-Au Vam, Pankrator of Vesh, the Yellow City, is the in-world author of *15 Ways of Ruling*, a book of kingship advice the comic quotes as chapter epigraphs from Book 1 through Book 6. The comic never lists all fifteen ways: only three epigraphs are cited to the book directly, and the rest of his maxims come from speeches, proclamations and histories. The full set of quotes, and ideas for using them in play, are in the [Au Vam research note](research/au-vam.md).
+Au Vam, Pankrator of Vesh, the Yellow City, is the in-world author of *15 Ways of Ruling*, a book of kingship advice the comic quotes as chapter epigraphs from Book 1 through Book 6. The comic never lists all fifteen ways: only three epigraphs are cited to the book directly, and the rest of his maxims come from speeches, proclamations and histories. The full set of quotes, and ideas for using them in play, are in the [Au Vam research note](research/au-vam.md). For every book the comic quotes, see [The Library](library.md).

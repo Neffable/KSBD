@@ -89,6 +89,7 @@ nav:
       - Factions: lore/factions.md
       - Powers: lore/powers.md
       - Scripture: lore/scripture.md
+      - The Library: lore/library.md
       - Glossary: lore/glossary.md
       - Canon gaps: lore/canon-gaps.md
       - Sources:
@@ -99,6 +100,7 @@ nav:
           - History, characters and factions: lore/research/history.md
           - Powers and magic: lore/research/powers.md
           - Broken Worlds: lore/research/broken-worlds.md
+          - In-world books: lore/research/books.md
           - Au Vam's 15 Ways of Ruling: lore/research/au-vam.md
   - Rules:
       - rules/index.md

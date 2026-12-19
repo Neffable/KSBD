@@ -28,6 +28,10 @@ Throne's dominant religion. Many gods exist but YISUN is supreme, and the faith 
 
 A being's refined soul flame, visible as a halo, an aura or, in masters, a flame across the body. Cultivated through breath control. See [Powers](powers.md#atum-the-souls-flame-made-visible).
 
+### Au Vam { data-aliases="Au Vam" }
+
+Pankrator of Vesh, the lost Yellow City, and author of *15 Ways of Ruling*. His maxims on kingship open many chapters of the comic. See [The Library](library.md#15-ways-of-ruling).
+
 ## B
 
 ### Black Glass { data-aliases="Black Glass" }
@@ -190,6 +194,14 @@ What gives a devil sentience, memory and a personality. Its color marks the devi
 
 The demiurges' families, servants and retainers, the first commoners of Throne. From *Broken Worlds*. See [History](history.md#the-broken-worlds-account).
 
+### Meti { data-aliases="Meti" }
+
+A legendary swordswoman who lived in a barrel, Maya's teacher, and author of *Meti's Sword Manual*. See [Characters](characters.md) and [The Library](library.md#martial-manuals).
+
+### Musko Reeve { data-aliases="Musko Reeve" }
+
+A famed martial artist said to master almost every style; author of the *Manual of Hands and Feet*. See [The Library](library.md#martial-manuals).
+
 ## O
 
 ### The Old Law { data-aliases="Old Law" }
@@ -202,9 +214,17 @@ The code beaten into the angels. Each angel's name is a fragment of one of its v
 
 The agreement that split the Wheel among the Seven, 111,111 universes each, with none to meddle in another's domain. Broken at the Discordance. See [The Seven Black Kings](seven.md).
 
+### Payapop Pritrum { data-aliases="Preem Payapop Pritrum|Payapop Pritrum" }
+
+A scholar whose treatises cover the angels, the Pact and the Seven. See [The Library](library.md#histories-and-treatises).
+
 ### PERISH { data-aliases="PERISH" }
 
 Mottom's one-word spell, a pointed word that releases a blast of kinetic force and kills most people. See [Powers](powers.md#the-art-making-lies-true).
+
+### Psalms { data-aliases="Psalms" }
+
+The core scripture of Atru, credited to YISUN. See [The Library](library.md#scripture).
 
 ### The Pursuers { data-aliases="Pursuers" }
 
@@ -238,6 +258,14 @@ The seven demiurges who rule the Wheel under the Pact: Jagganoth, Mottom, Incubu
 
 The two halves of Throne, fixed because Throne's broken sun no longer moves. See [Throne](places/throne.md#geography).
 
+### The Song of Maybe { data-aliases="Song of Maybe" }
+
+Atru's book of hymns and histories, the comic's most quoted text. See [The Library](library.md#scripture).
+
+### Spasms { data-aliases="Spasms" }
+
+Short Atru koans and dialogues with YISUN. See [The Library](library.md#scripture).
+
 ### Spokes { data-aliases="spokes" }
 
 The routes that branch from Throne to every universe on the Wheel. See [The Wheel](wheel.md#travel-spokes-keys-and-devil-drives).
@@ -251,6 +279,10 @@ Zoss's prophesied heir, who will rule creation and overthrow the Seven. Allison 
 ### Throne { data-aliases="Throne" }
 
 The city at the hub of the Wheel, built on the petrified corpses of the gods. See [Throne](places/throne.md).
+
+### Thulsa Drulle { data-aliases="Thulsa Drulle" }
+
+Author of *Daemoniac Maleficum*, the treatise on devils. See [The Library](library.md#histories-and-treatises).
 
 ### Traveling Hours { data-aliases="Traveling Hours" }
 
@@ -283,6 +315,10 @@ The ambition a Key needs. Angels supposedly cannot master it. The Successor "wil
 The omniverse: 777,777 universes connected by spokes to Throne at the hub. Its turning measures time. See [The Wheel](wheel.md).
 
 ## Y
+
+### The Yellow City { data-aliases="Yellow City" }
+
+Vesh, one of Throne's orbital cities, ruled by Au Vam and lost in the demiurges' war. See [The Library](library.md#15-ways-of-ruling).
 
 ### YIS and UN { data-aliases="YIS|UN" }
 
