@@ -11,11 +11,13 @@ Source: the fan Liturgy archive's "Au Vam" series (https://ksbd-liturgy-cef94d.g
 
 ## Cited directly to *15 Ways of Ruling*
 
+These three are the only mentions of the book by name. All three were confirmed against the comic site on 2026-12-19 (a search of the comic site and the fan Liturgy archive found no others).
+
 | # | Maxim | Short quote | Comic page |
 |---|---|---|---|
-| 1 | Keep a fool on your council who mocks your plans. | "there is no greater councilor than one who will clearly speak truth to folly" | [magus-gatekings-door](https://killsixbilliondemons.com/comic/magus-gatekings-door/) |
-| 2 | The angel as judge: stern, stone-handed, unrelenting. | "his gavel is a fist of stone encasing a terrible and unforgiving fire" | [WoN 3-58](https://killsixbilliondemons.com/comic/wielder-of-names-3-58/) |
-| 3 | Shun splendor; keep treasuries modest and holdfasts full of plain, sturdy men. | "Do not surround yourself with splendor." | [WoN 4-61](https://killsixbilliondemons.com/comic/wielder-of-names-4-61/) |
+| 1 | Keep a fool on your council who mocks your plans. | "there is no greater councilor than one who will clearly speak truth to folly" | [Book 1, KSBD 3-46 (Magus Gate/King's Door)](https://killsixbilliondemons.com/comic/magus-gatekings-door/) |
+| 2 | The angel as judge: stern, stone-handed, unrelenting. | "his gavel is a fist of stone encasing a terrible and unforgiving fire" | [Book 2, WoN 3-58](https://killsixbilliondemons.com/comic/wielder-of-names-3-58/) |
+| 3 | Shun splendor; keep treasuries modest and holdfasts full of plain, sturdy men. | "Do not surround yourself with splendor." | [Book 2, WoN 4-61](https://killsixbilliondemons.com/comic/wielder-of-names-4-61/) |
 
 ## Other maxims of Au Vam (same voice, other citations)
 
