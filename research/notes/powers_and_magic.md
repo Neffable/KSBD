@@ -5,6 +5,7 @@ Research notes for TTRPG mechanics design. Scope: Kill Six Billion Demons (KSBD)
 **SPOILER NOTE:** Items tagged [B3]+, [B4]+, [B5]+ or [B6] come from that book or later.
 
 **Research-process caveats:**
+
 - Many fandom wiki pages (Key, Allison Ruth) and the Onyx Path forum thread on adapting KSBD to Exalted returned client errors. I could not fetch them.
 - The fetch tool summarises pages, so most findings are paraphrases, not verbatim text.
 - The fandom wiki often cites footnotes without book or page numbers.
@@ -16,6 +17,7 @@ Research notes for TTRPG mechanics design. Scope: Kill Six Billion Demons (KSBD)
 
 ### Takeaway
 The Art is will-driven reality editing. The practitioner sharpens their will into a "cutting edge" and speaks a lie to the universe convincingly enough that it becomes true. Canon divides it into colors:
+
 - **White** (Division): self, perception, space-time.
 - **Red** (Dominion): transmuting matter.
 - **Red-White:** affecting other beings.
@@ -27,22 +29,22 @@ Using White and Red together marks one as a *vatra*, and that is forbidden. Lear
 - **Core mechanism.** The Art is magic done by lying to the universe until the lie becomes true. The user refines their will into a "cutting edge" and speaks aloud. Changing the world takes "a powerful and confident will." The canonical example is saying "This is not an apple" while claiming it is a plum. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - The official Liturgy page refers to "the fundamental art of lying." — [KSBD Liturgy](https://killsixbilliondemons.com/liturgy/)
 - **White Art / Division (self, perception, space-time).**
-  - Uses: cutting things, divining hidden knowledge, moving at imperceptible speed, tracking beings across dimensions.
-  - Visual: often white lightning or blade-like streaks.
-  - Named techniques: **Annihilation** (destroy a target by force of will) and **Teleportation** (the user's essence separates from the body and leaves a "shade" behind). — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
+    - Uses: cutting things, divining hidden knowledge, moving at imperceptible speed, tracking beings across dimensions.
+    - Visual: often white lightning or blade-like streaks.
+    - Named techniques: **Annihilation** (destroy a target by force of will) and **Teleportation** (the user's essence separates from the body and leaves a "shade" behind). — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Red Art / Dominion (matter).**
-  - Turns existing material into something else. Materials that are closer are easier: iron to gold is easier than water to gold. This works as a canon difficulty scale.
-  - **Paper soldiers:** a short chant becomes a red strand threaded through a stack of paper men. They grow and fling enemies outward, and can be steered to cleave a target or form a wall.
-  - **SILENCE:** a command that forces the target's hands over its mouth and binds it shut [B3, *Seeker of Thrones* 5-48]. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
+    - Turns existing material into something else. Materials that are closer are easier: iron to gold is easier than water to gold. This works as a canon difficulty scale.
+    - **Paper soldiers:** a short chant becomes a red strand threaded through a stack of paper men. They grow and fling enemies outward, and can be steered to cleave a target or form a wall.
+    - **SILENCE:** a command that forces the target's hands over its mouth and binds it shut [B3, *Seeker of Thrones* 5-48]. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Paper magic.** Cio's first demonstration of "proper magic" is a paper-soldier incantation, done by sewing words into paper figures [B1]. — [TV Tropes main page](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 - **Red-White Art (affecting others' bodies or minds).** Example: **Perish**, a word spoken while pointing that releases a blast of kinetic force. Shapeshifting and Floating Boats are listed as "techniques of unknown origin." — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Mottom's PERISH [B2].** The one-word spell kills most people but needs a voice, so muting her stops it. It fails against Jagganoth and only delays Gog-Agog. She can also dissolve people into petals with a whispered word. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 - **Black Art (creation from nothing).** Said to be usable to "kindle the Flame Immortal and create life." No chapter is cited. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art). Eris-Lo Kai is a vatra who practises forbidden "Black Magic" and has a reflecting mirror and a third eye. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 - **Vatra and prohibition.** White Chain worries Allison may be a *vatra*, a practitioner of both the White Art of Division and the Red Art of Dominion. That combination is forbidden [B1]. — [TV Tropes main page](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons). The wiki also says vatra study Division. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Who learns it and how.** Learning takes "anywhere from a single month to a thousand years." Teaching varies by people:
-  - Tellans learn through folk legend and hearsay.
-  - Tongues learn through solitary ascetic study.
-  - Teeth learn through rigorous training for war or administration. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
+    - Tellans learn through folk legend and hearsay.
+    - Tongues learn through solitary ascetic study.
+    - Teeth learn through rigorous training for war or administration. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **Speaking with a key.** Cio: "Speak with a key, will with a key, and thy voice will align with that of the divine." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)
 - **Names.** Zoss of Allison: "By names she cuts the world as she pleases, and she cuts herself into greater forms still." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons). Book 2 is titled *Wielder of Names*. — [KSBD archive](https://killsixbilliondemons.com/liturgy/)
 - **Devils and names.** Binding a devil needs a mask and a name, and the more names a demon has, the weaker it is. Mask colors rank devils from weakest to strongest: white, blue, red, green, gold, black. Losing a mask, for example by breaking a contract, reverts a devil to mindless chaos. Cio was once a high-ranked Ebon (black-mask) devil and is now blue-mask. — [TV Tropes main page](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons). Devils feed people the Black Flame in exchange for contracts, debts and mask repairs. — [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
@@ -69,20 +71,20 @@ Atum is each being's refined soul flame. Strong atum shows as a halo, aura or "a
 ### Cited Findings
 - **Definition.** Atum is each individual's "refined soul flame or essence," distinct from the Great Flames of the Gods and the Flame Immortal of YISUN. Many believe the separation between atum and the oversoul is illusory. — [Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)
 - **Display.**
-  - A bright atum shows as an aura or ring of light, called a halo or animus.
-  - In cultivated warriors and sages it burns as a physical, smokeless flame across the body.
-  - The First Conquest sage-kings had golden animus that burned without harming their skin or clothes.
-  - YISUN's aura, "The Song of Maybe," legendarily burns at 700 million degrees. — [Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum). The wiki has an image file titled "AtumDisplayed." — [Fandom file](https://killsixbilliondemons.fandom.com/wiki/File:AtumDisplayed.jpeg)
+    - A bright atum shows as an aura or ring of light, called a halo or animus.
+    - In cultivated warriors and sages it burns as a physical, smokeless flame across the body.
+    - The First Conquest sage-kings had golden animus that burned without harming their skin or clothes.
+    - YISUN's aura, "The Song of Maybe," legendarily burns at 700 million degrees. — [Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum). The wiki has an image file titled "AtumDisplayed." — [Fandom file](https://killsixbilliondemons.fandom.com/wiki/File:AtumDisplayed.jpeg)
 - **Weak atum.** Animals have atum, but it is so weak that it "disperse[s] immediately upon entering the Void." — [Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)
 - **Martial cultivation.**
-  - Martial schools study how atum flows through meridians, how it can be blocked (for example by **Vacus Needles**), and how to align it to unlock potential.
-  - Breath control governs atum. High breath control gives a strong constitution and allows feats such as turning blades away from the skin. — [Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)
-  - Solomon David's Ki Rata includes breathing techniques that halt aging. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
+    - Martial schools study how atum flows through meridians, how it can be blocked (for example by **Vacus Needles**), and how to align it to unlock potential.
+    - Breath control governs atum. High breath control gives a strong constitution and allows feats such as turning blades away from the skin. — [Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)
+    - Solomon David's Ki Rata includes breathing techniques that halt aging. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
 - **Corrupted atum.** Incubus uses Dark Arts, corrupted atum and blood alchemy. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
 - **Canon ladders usable as tiers.**
-  - **Devil masks:** white < blue < red < green < gold < black. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
-  - **Angel ages:** Plasma → Vapour → Liquid → Solid → Crystal → Neutron. The only Neutron angel seen is 1 Metatron. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
-  - **Cosmic scale:** 777,777 worlds (and keys) in the Wheel. Each of the Seven holds 111,111. — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
+    - **Devil masks:** white < blue < red < green < gold < black. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
+    - **Angel ages:** Plasma → Vapour → Liquid → Solid → Crystal → Neutron. The only Neutron angel seen is 1 Metatron. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
+    - **Cosmic scale:** 777,777 worlds (and keys) in the Wheel. Each of the Seven holds 111,111. — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
 
 ### Inferences
 - Atum maps naturally to a "soul pool" stat with visible tells: no aura, then halo, then body-flame, then golden animus. Breath technique works as the skill that controls it.
@@ -101,27 +103,27 @@ Keys are made from the voices of God. Zoss made them and divided them among his 
 
 ### Cited Findings
 - **Origin and function.** Zoss created Magus Keys from the voices of God and divided them among his followers.
-  - The first generation of Demiurges mastered time and space through the Art of Division without a key. The younger ones "could not master Division on their own" and used keys to do it.
-  - Keys act as "a tuning fork for God's voices," making Demiurges reality warpers. Their power "flows from their Magus Keys," and a Demiurge who loses control of it becomes vulnerable.
-  - All Demiurges can fold space-time with their keys to teleport. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
+    - The first generation of Demiurges mastered time and space through the Art of Division without a key. The younger ones "could not master Division on their own" and used keys to do it.
+    - Keys act as "a tuning fork for God's voices," making Demiurges reality warpers. Their power "flows from their Magus Keys," and a Demiurge who loses control of it becomes vulnerable.
+    - All Demiurges can fold space-time with their keys to teleport. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 - **Allison's key [B1].** The Key of Kings (also called a Magus Gate) was shoved into Allison's skull. It took her to Throne and granted other abilities she does not know how to use. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons). Wikipedia calls it "the most powerful artifact in the multiverse." She was forcibly given it in place of her boyfriend, Zaid. — [Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)
 - **Successorship.** Zoss gave Allison the Key of Kings and named her his successor. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 - **The Seven's keys and words.** Each of the Seven holds 111,111 of God's voices, combined into one key carrying one word of YISUN's name. Known words:
-  - Mottom: GLORY
-  - Incubus: FLAME
-  - Mammon: TOWER
-  - Solomon David: DIAMOND
-  - (Source: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven).) Mottom "bears the Word Glory" and uses it to float her city and move between dimensions. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone). Comment-section analysis suggests Solomon's Ki Rata is "enhanced by his Diamond word" (fan reading). — [KSBD King of Swords 10-136 (Ki Rata) comments](https://killsixbilliondemons.com/?p=2890)
+    - Mottom: GLORY
+    - Incubus: FLAME
+    - Mammon: TOWER
+    - Solomon David: DIAMOND
+    - (Source: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven).) Mottom "bears the Word Glory" and uses it to float her city and move between dimensions. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone). Comment-section analysis suggests Solomon's Ki Rata is "enhanced by his Diamond word" (fan reading). — [KSBD King of Swords 10-136 (Ki Rata) comments](https://killsixbilliondemons.com/?p=2890)
 - **How keys change hands.** The Seven won their keys by killing rivals.
-  - Mammon bought his. [B3]
-  - Incubus got his when Maya gave hers up.
-  - Solomon gave his key to White Chain after losing a tournament. [B4]+
-  - (Source: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven).) Other transfers:
-  - Nadia Om (Mottom) killed Hastet Om and plucked his key from his head. [B2]
-  - Solomon David killed Yemmod and took his key.
-  - Jantris claimed ten thousand keys by killing fellow Demiurges.
-  - The Ebon devil Yabalchoath stole a Magus Key from one of the Seven and became a Demiurge. [B3]
-  - (Source: [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).) Cio is implied to have stolen a key in her past. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
+    - Mammon bought his. [B3]
+    - Incubus got his when Maya gave hers up.
+    - Solomon gave his key to White Chain after losing a tournament. [B4]+
+    - (Source: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven).) Other transfers:
+    - Nadia Om (Mottom) killed Hastet Om and plucked his key from his head. [B2]
+    - Solomon David killed Yemmod and took his key.
+    - Jantris claimed ten thousand keys by killing fellow Demiurges.
+    - The Ebon devil Yabalchoath stole a Magus Key from one of the Seven and became a Demiurge. [B3]
+    - (Source: [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).) Cio is implied to have stolen a key in her past. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 - **Keys as weapon-manifestation.** 000001 (Priest of the Count) wields a flaming Axe of Judication and a flaming katana, manifested from her Key of Kings. Mammon has a Key of Kings in his head. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 - **Inheritance of domain.** On killing Hastet Om, Mottom also inherited his Tree of Woe, which sustains her youth. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 - **Puresilver as a counter.** Lucky Felicia's flintlock bullets are not puresilver, so they don't work on devils. Her rifle is loaded with puresilver, which does. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
@@ -142,6 +144,7 @@ Keys are made from the voices of God. Zoss made them and divided them among his 
 
 ### Takeaway
 Canon fetched here confirms three schools:
+
 - **The Art of Cutting** (Meti ten Ryo → Maya): division, culminating in the bladeless Maybe Sword.
 - **Sword Law:** the creed of the Knights Belligerent, Jagganoth's worshippers. Strength is God.
 - **Ki Rata** (Solomon David): maximum force focused onto a single point. It includes breathing that halts aging and produces time-stop effects.
@@ -150,17 +153,17 @@ Patram Sword Hand, Demon Flips the Cart and the 80,000 blows could not be source
 
 ### Cited Findings
 - **Art of Cutting.**
-  - Maya studied under Meti ten Ryo in the "Principle Art of Cutting" and is called Meti's only student.
-  - Her Maybe Sword has no blade, or only an inch of one, yet cuts buildings. She wills a "Maybe Cut" whose outcome the target must enforce.
-  - Her cut can "divide an angel, everything in the room behind it, and the room itself," and she parries bullets by cutting them.
-  - As a child she wanted to learn Sword Law. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
+    - Maya studied under Meti ten Ryo in the "Principle Art of Cutting" and is called Meti's only student.
+    - Her Maybe Sword has no blade, or only an inch of one, yet cuts buildings. She wills a "Maybe Cut" whose outcome the target must enforce.
+    - Her cut can "divide an angel, everything in the room behind it, and the room itself," and she parries bullets by cutting them.
+    - As a child she wanted to learn Sword Law. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 - **Meti on the sword.** "Look carefully. Observe how it is used for the same purpose a man might use an especially sharp rock." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons). Meti's Sword Manual is a subverted "wax on, wax off" text: it teaches daily-life skills and ends by saying sword-masters need no sword once they have built a house. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 - **Sword Law.** Mantra of the Knights Belligerent: "Strength is my God, The God of Shapes, If my God should fail me, I will kill him too." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons). The Knights Belligerent worship Jagganoth. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 - **Ki Rata.**
-  - Described as the most dangerous or strongest martial art in the setting. Its core tenet is focusing maximum force onto a single point. Solomon can shatter stone or vaporise bone with a finger tap.
-  - He produces a "time stands still" effect through breathing and gained immortality through breathing exercises. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
-  - Even depowered, he can shape air with a gesture. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
-  - **[B4] Ki Rata page (King of Swords 10-136):** Solomon cuts a huge swath through a tournament crowd and every attacker dies while he stays unmarked. The epigraph is a Psalms line about "drawing the nonshape" and dispelling notions of reality. Commenters argue this was a crude, mid-tier Ki Rata boosted by his DIAMOND word (fan speculation). — [KSBD comic 10-136](https://killsixbilliondemons.com/?p=2890)
+    - Described as the most dangerous or strongest martial art in the setting. Its core tenet is focusing maximum force onto a single point. Solomon can shatter stone or vaporise bone with a finger tap.
+    - He produces a "time stands still" effect through breathing and gained immortality through breathing exercises. — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone); [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
+    - Even depowered, he can shape air with a gesture. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven)
+    - **[B4] Ki Rata page (King of Swords 10-136):** Solomon cuts a huge swath through a tournament crowd and every attacker dies while he stays unmarked. The epigraph is a Psalms line about "drawing the nonshape" and dispelling notions of reality. Commenters argue this was a crude, mid-tier Ki Rata boosted by his DIAMOND word (fan speculation). — [KSBD comic 10-136](https://killsixbilliondemons.com/?p=2890)
 - **Calling attacks.** "Empty Palm Vanquishes the Wicked!" appears as a named attack. TV Tropes does not say who uses it. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 - **Incubus.** He is a swordsman with flawed skill. The stars in his forehead are nails for the "Head of John" style, though he is not shown using it. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 - **Angels.** They are a fired shell around "a controlled nuclear explosion," skilled in "millennia old martial arts." — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
@@ -183,6 +186,7 @@ Patram Sword Hand, Demon Flips the Cart and the 80,000 blows could not be source
 
 ### Takeaway
 The confirmed artifacts are:
+
 - the Key of Kings and the Magus Keys
 - the Blade of Want (prophesied)
 - the Maybe Sword
@@ -199,9 +203,9 @@ The words of four of the Seven are confirmed: GLORY, FLAME, TOWER and DIAMOND.
 - **Maybe Sword** (Maya): see section 4.
 - **Mottom's wand** extends energy lashes. She uses plant control and the Tree of Woe's peaches to speed her aging or restore her youth. Allison destroyed the tree [B2]. — [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
 - **Other confirmed items.** — [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)
-  - Jagganoth's angel-feather nails.
-  - Gog-Agog's scythe from the Universal War, and her worms: anyone who eats one becomes an extension of her.
-  - Mammon's vault defense, the Prison of Air [B3].
+    - Jagganoth's angel-feather nails.
+    - Gog-Agog's scythe from the Universal War, and her worms: anyone who eats one becomes an extension of her.
+    - Mammon's vault defense, the Prison of Air [B3].
 - **Blue Demon Liquor.** It heals and lets drinkers understand demonic speech, but causes horns and a gestating demon that must be eaten to keep the effects. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 - **Technology ban.** Higher technology exists across the multiverse but is banned in Throne as a means of control. — [TV Tropes main](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)
 
@@ -220,6 +224,7 @@ The words of four of the Seven are confirmed: GLORY, FLAME, TOWER and DIAMOND.
 
 ### Takeaway
 Canon offers two routes to power:
+
 1. **Granted or seized:** take a key, usually by killing its holder.
 2. **Earned:** master Division, Cutting or Ki Rata through will, breath and training. The first-generation Demiurges did this without keys.
 
@@ -234,18 +239,18 @@ Allison's arc mixes both. She has the key but initially cannot use it, wins earl
 - **Allison quotes:** "...but I've got scars now. And I've been listening to my damn teacher." "You really think a normal girl from Los Angeles can't slay a dragon?" "No. I choose king." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)
 - **Zoss's warning:** "Take care of slaying dragons, Alice - lest ye become one." — [TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)
 - **Major later events** (book attributions per TV Tropes):
-  - [B5]: Mammon's death and Jagganoth's rampage.
-  - "Discordance of the Demiurges" arc: the Seven fight Jagganoth, Gog-Agog betrays them, and Incubus tries to kill Allison.
-  - [B6]: Maya flashback; Solomon's regrown hair.
-  - (Source: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven).) TV Tropes lists "Discordance of the Demiurges" as a separate title, but the official archive shows only six books. — [KSBD archive](https://killsixbilliondemons.com/liturgy/)
+    - [B5]: Mammon's death and Jagganoth's rampage.
+    - "Discordance of the Demiurges" arc: the Seven fight Jagganoth, Gog-Agog betrays them, and Incubus tries to kill Allison.
+    - [B6]: Maya flashback; Solomon's regrown hair.
+    - (Source: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven).) TV Tropes lists "Discordance of the Demiurges" as a separate title, but the official archive shows only six books. — [KSBD archive](https://killsixbilliondemons.com/liturgy/)
 - **Ascension examples:** the devil Yabalchoath becomes a Demiurge by stealing a key; Mammon was a former Servant who became a Demiurge. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 - **Zoss** was "the first Physical God to claim" God-Emperor status. — [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges)
 
 ### Inferences
 - A suitable growth model has three tracks:
-  - **Will/Art** (lie convincingly)
-  - **Atum/Breath** (soul flame and martial cultivation)
-  - **Keys/Voices** (borrowed divine authority)
+    - **Will/Art** (lie convincingly)
+    - **Atum/Breath** (soul flame and martial cultivation)
+    - **Keys/Voices** (borrowed divine authority)
 - Demiurgehood is reached by mastering Division alone (first generation) or by holding keys (younger generation).
 - Canon repeatedly shows mundane skills and conviction beating raw power (the drinking contest, slapping Mottom without the key). This argues for mechanics that let low-tier characters use cleverness against high-tier foes.
 
