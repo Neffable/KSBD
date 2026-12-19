@@ -78,9 +78,11 @@ nav:
       - Places:
           - lore/places/index.md
           - Throne: lore/places/throne.md
+          - Districts of Throne: lore/places/districts.md
           - The Hells: lore/places/hells.md
           - Realms beyond Throne: lore/places/realms.md
       - Peoples: lore/peoples.md
+      - Beasts of the Wheel: lore/bestiary.md
       - History: lore/history.md
       - The Seven Black Kings: lore/seven.md
       - Characters: lore/characters.md
@@ -96,6 +98,7 @@ nav:
           - Peoples and beings: lore/research/peoples.md
           - History, characters and factions: lore/research/history.md
           - Powers and magic: lore/research/powers.md
+          - Broken Worlds: lore/research/broken-worlds.md
           - Au Vam's 15 Ways of Ruling: lore/research/au-vam.md
   - Rules:
       - rules/index.md

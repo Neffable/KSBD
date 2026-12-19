@@ -35,6 +35,30 @@ Sources: [Liturgy archive](https://ksbd-liturgy-cef94d.gitlab.io); [Aesma and th
 
 The *Song of Maybe* records the gods' twilight: "During the last years of the Gods, when Un-Medam died … Nobody could lift the staff" ([Liturgy archive: Song of Maybe](https://ksbd-liturgy-cef94d.gitlab.io/Song-of-Maybe.html)).
 
+### Gods of Throne [BW]
+
+*Broken Worlds* says half the gods came from YS's Black Flame and half from UN's White Flame, and gives each god's parent as a prefix: **YS-** or **UN-**. It names more gods than the comic, most of them through their temples in Throne:
+
+| God | Known as | Notes |
+|---|---|---|
+| **YS-Aesma** | The idiot-trickster | Patron of idiots and schemers; also worshipped as the **bloody-eyed god**, blinded by seeing the universe's true shape |
+| **UN-Hansa** | The Wise | Father of YS-Prim |
+| **YS-Prim** | The Loyal | Hansa's daughter |
+| **YS-Het** | The Watchful | Peacekeeper and demon slayer; her temple by Sanctum's gate is popular with watchmen and angels |
+| **UN-Intra** | The Sword God | Lord of swords and war; some say he was a demiurge, not a god |
+| **UN-Koss** | The craftsman | Made the Servants, the angels, the eidolons and the sun |
+| **UN-Sivran** | God of Conquest | Hereditary priests with ceremonial swords |
+| **UN-Kaon** | The Greedy, god of offerings | Teaches that offerings reach YISUN, to enrich himself |
+| **UN-Ovis** | The Empty One, hollow god of secrets | His temple is an empty square; the Font of Ovis waters Throne |
+| **YS-Pravi** | The Exquisite, cleft goddess of love | Her priests argue forever over romantic versus carnal love |
+| **UN-Selat** | The limbless idiot god | Writhes in suffering; worshipped by the Penitents of Furnace |
+| **UN-Yaram Perator** | The Any-Faced God | So plain that every visitor sees their own god in him |
+| **YS-Myra** | The Stinking Goddess | Saint of the poor, in the Shades |
+| **YS-Yorma** | The Holy Brand | Her church keeps the Shades' lamp oil |
+| **YS-Kora** | Mad goddess of colors | Her priests tend the Path of Banners |
+| **Pedam** | The Wanderer | |
+| **The Beast-Headed God** | Mother of demons | Goddess of fertility and of cancer |
+
 ## The Old Devil's Tale: four flames, four kinds of soul [B1]
 
 A devil's story on page KSBD 5-86 explains where souls come from, and it is the best framework for designing ancestries. Koss went to "the edge of the world", where the bodies of father UN and mother YS lay, and drew four flames:
@@ -66,6 +90,8 @@ Its sacred symbols:
 - **The Plum**: beauty and paradox.
 
 Sources: [Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru). TV Tropes calls the faith a blend of Hinduism, Zen Buddhism and Valentinian Gnosticism that praises violence, deception, ignorance and want ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
+
+**No temples to YISUN** [BW]. *Broken Worlds* adds that Atru builds no temples to YISUN, since YISUN is everything that exists and doesn't. Worshipping any god is worshipping YISUN, and even atheism counts as devotion to the part of YISUN that does not exist. It also says Atru is Throne's main faith "but not by a large margin": thousands of outworld religions have temples in the city, and the faiths blur together.
 
 **The ego problem.** At the centre of the theology is a deliberate contradiction. "The true name of God is I" and "Love of self is the true exercise of the God called I" (Psalms I.3, I.6). Yet the third section of the Psalms is titled **"The Grand Enemy Called I"** and commands "Destroy the grand enemy called 'I'" ([Liturgy](https://killsixbilliondemons.com/liturgy/)). Self-assertion is worship, and self-annihilation is liberation. That gives a game two opposed spiritual paths, both of them orthodox. The wiki reads the secret name "I" as meaning that all beings are parts of YISUN and the individual self is "the ultimate lie" ([Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)). TV Tropes' WMG page lists "everyone is YISUN" as confirmed, but treat that as **strong fan reading, not explicit canon**.
 

@@ -46,3 +46,7 @@
   font-size: 0.55em;
   vertical-align: 0.3em;
 }
+
+.book-tag--bw {
+  background: #2f5d7c;
+}

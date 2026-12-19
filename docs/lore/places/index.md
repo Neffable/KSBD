@@ -13,6 +13,9 @@ Where things are on the Wheel. The [Wheel](../wheel.md) page covers the shape of
 | **Sacred Spoke** | Throne's innermost ring | The Tower of Zoss and the Concordance of the Demiurges | [Throne](throne.md#geography) |
 | **Ashton** | Throne's lowest ring | The West Dragon Gate and the temple of YS-Het | [Throne](throne.md#geography) |
 | **The Seven's seats** | Throne | Al'Mumit, Alím, Yre, Lethyx, the Celestial Hall, the Temple-Ziggurat, the Court of Worms | [The Seven Black Kings](../seven.md) |
+| **The seven Grand Districts** | Throne | Each ring in detail: Ashton, Old King's Road, Furnace, Spires, Palaces, Sanctum, Sacred Spoke | [Districts of Throne](districts.md) |
+| **The Shades** | Outside the walls, shade side | Lightless slum: the Flesh Hook slave market and the prison of Himself | [Districts of Throne](districts.md#the-shades) |
+| **Old King's Road market** | Throne's second ring | The largest market in the multiverse, and neutral ground for the guilds | [Districts of Throne](districts.md#old-kings-road) |
 | **The Hells** | Throne | Gods' corpses put to bad uses; a repeatable dungeon type | [The Hells](hells.md) |
 | **Hell 71** | Throne | The petrified god Un-Yam; base of the Gilded Cage guild | [The Hells](hells.md) |
 | **Yre** | Mammon's domain | The Fractal Treasure Fortress, infinite inside, home of the Bank | [Realms beyond Throne](realms.md#yre-the-fractal-treasure-fortress) |

@@ -22,6 +22,10 @@ Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Boo
 
 Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
 
+!!! note "From Broken Worlds"
+
+    The Seven once lived in Sanctum, and some ripped their towers out of the ground when they left after the war. Today **each of them watches sealed Sacred Spoke, planning to claim it one day**. Temples across Throne worship them as the only living gods.
+
 ## Jagganoth
 
 - **Also called:** Yaun Ten Jantris; the "Destroyer of the Seven-Part World"
@@ -68,6 +72,8 @@ He offers deals that plant a fragment of himself inside people, and he hands out
 
 The only non-human of the Seven, described as a giant dragon. He is now blind and senile, counting coins forever in the vault Ynamon, guarded by about 10,000 ranked "martyr" priests ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
+- **In Broken Worlds** [BW]: Mammon's **Grand Dragon bank** funded Ashton's light rail, his **Glyphosphere** carries messages across Throne, and his own people, the Kind People, revile him for making himself a master.
+
 ## Solomon David
 
 - **Color and sin:** Purple, Pride
@@ -89,6 +95,8 @@ The only non-human of the Seven, described as a giant dragon. He is now blind an
 
 Once the Archmage and the second most powerful demiurge. After learning the **Shape of the Universe**, she sealed herself in a glass prism. She is omniscient, believes free will is an illusion, acts only as she has prophesied, and wishes to die. Her prophecies set the Pursuers' number at about 108 and foretell a "Third Conquest" that brings Jagganoth down ([TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth)).
 
+- **In Broken Worlds** [BW]: Jadis's **Temple of the Eye Revealed** is one of the most powerful cults in Throne; its masked acolytes are given a wide berth in Sanctum.
+
 ## Gog-Agog
 
 - **Color and sin:** Green, Envy
@@ -99,6 +107,8 @@ Once the Archmage and the second most powerful demiurge. After learning the **Sh
 - **Status:** Active in Book 6, in a "Serious" form [B6]
 
 She forgets names and mimics whoever spoke last. Anyone who eats one of her worms becomes part of her. She controls Throne's entertainment industry and carries a scythe from the Universal War ([Fandom: Gog-Agog](https://killsixbilliondemons.fandom.com/wiki/Gog-Agog); [TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
+
+- **In Broken Worlds** [BW]: Gog-Agog backs the **Night District** of Palaces, Throne's neon entertainment street.
 
 ## Former demiurges
 

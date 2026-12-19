@@ -34,6 +34,21 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 
 **Names as power.** Zoss says of Allison: "By names she cuts the world as she pleases, and she cuts herself into greater forms still." Cio: "Speak with a key, will with a key, and thy voice will align with that of the divine." ([TV Tropes Quotes](https://tvtropes.org/pmwiki/pmwiki.php/Quotes/KillSixBillionDemons)).
 
+### The Art in Broken Worlds [BW]
+
+*Broken Worlds* fills in how the Art works day to day:
+
+- **Contests of will.** Any use of the Art can be opposed by an equal will, including a target's will not to die. A sword in someone's hand carries their will, so it is far harder to change than a bullet in flight, which is why swords beat guns against a real sorcerer.
+- **Implements.** Most sorcerers focus through an object: a bell, charm, mirror or sword. Casting without one is very rare.
+- **Gags.** The Art needs clear speech, so sorcerers are restrained with gags, and punished by having their tongues torn out.
+- **Rarity.** There are "hundreds of schools of sorcery, but very few real sorcerers". White Art is the hardest; its rumored ultimate use, turning back time, has never been seen.
+- **The Devil's Kiss.** The easy road to power is devils: taking the Black Flame by contract or by eating devil flesh. It leaves a growth, a small part of the body turned devil, that can spread until it consumes the user.
+- **Everyday magic.** Ordinary people learn single words, such as one that turns a wall into a door, and use paper messengers. Mammon's **Glyphosphere**, Throne's largest magical construct, turns words spoken into glowing runes into a bird or beast that carries the message anywhere in the city.
+
+!!! warning "Broken Worlds disagrees"
+
+    In *Broken Worlds*, **Vattra** ("the Marked") are sorcerers who got their power from devils, and are looked down on by the other three kinds. The wiki defines a vatra as someone who practises both White and Red Art. The two can coexist: a table could treat the Marked as the usual way someone ends up crossing the arts.
+
 ## Atum: the soul's flame, made visible
 
 **Atum** is each being's "refined soul flame or essence", distinct from the Great Flames of the gods and YISUN's Flame Immortal. Many believe the line between atum and the oversoul is an illusion ([Fandom: Atum](https://killsixbilliondemons.fandom.com/wiki/Atum)).
@@ -96,6 +111,8 @@ Killing a holder also passes on their domain: Mottom inherited the Tree of Woe a
 - **SLAYER OF IMMORTALS** is its forbidden finishing move.
 
 Fans argue his DIAMOND word amplifies the art; that is speculation ([KoS 10-136](https://killsixbilliondemons.com/?p=2890)).
+
+**Hunter Schools** [BW]. *Broken Worlds* places secret assassin schools in Spires: the Cat, Scorpion and Panther schools, and its Hunter class also learns Spider, Toad and Wolf techniques. Their "Shadow Arts" are never explained to outsiders.
 
 **Other named techniques.** Juggernaut Star uses the **Patram Sword Hand** ([TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)). "Empty Palm Vanquishes the Wicked!" is called as a named attack, user unstated ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 

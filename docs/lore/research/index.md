@@ -15,6 +15,7 @@ These are the research notes the lore pages were built from. Each one is organiz
 | [Peoples and beings](peoples.md) | The four Inheritor orders, humans, devils, angels, servants and their kin |
 | [History, characters and factions](history.md) | Timeline, the Seven and former demiurges, the main cast, factions |
 | [Powers and magic](powers.md) | The Art, Atum, Keys, martial arts, artifacts, power growth |
+| [Broken Worlds](broken-worlds.md) | A lore digest of the creator's 2017 RPG: history, the Art, Throne's districts, gods, servant races, devils, angels and beasts |
 | [Au Vam's 15 Ways of Ruling](au-vam.md) | The in-world book of kingship maxims and the comic's other Au Vam quotes |
 
 Quotes in these notes came through a summarizing fetch tool. Check them against the comic pages before printing them.

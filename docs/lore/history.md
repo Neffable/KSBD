@@ -22,6 +22,16 @@ The **Shattering** "broke the long compact the angels had with the races of the 
 
 **Maya** is one of eight known survivors of the demiurge war ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
+## The Broken Worlds account [BW]
+
+*Broken Worlds* tells the demiurges' rise and fall in more detail than the comic. It was written early, so treat it as a default, not as canon:
+
+1. **The First Conquest.** Zoss, a "dark sorcerer", broke into Throne hoping to meet God. He shattered the Prime Angels, chased their true forms into the Void and killed them again, sparing only the scribe **Metatron**, from whom he wrung the secrets of divinity.
+2. **The golden age.** Other sages and sorcerer-kings followed Zoss and became the Demiurges. They rebuilt Throne as a city of reason and science, re-bound the angels into new armor as peacekeepers, and **summoned devils for the first time**. They governed as a democracy of equals in the **Concordance of the Demiurges**, under Zoss. Their families and servants, the **mechanicals**, traded on Old King's Road, since the Old Law forbade the demiurges to trade.
+3. **The Second Conquest.** The demiurges linked every world to Throne with **Magus Gates**: stone gates that tuned each world's god-voice, and keys to open them, so that anyone could pass. Some meant to uplift the worlds; others meant to rule them.
+4. **The Universal War.** The war lasted centuries and burned whole worlds. The first blows were struck on the floor of the Concordance. Zoss fled, and of "tens of thousands" of demiurges only seven survived.
+5. **The Pact.** None of the Seven could beat the other six, so they split the universe seven ways. Throne became neutral ground, and the guilds filled the gap the Seven left.
+
 ## The Seven Black Kings
 
 After the Universal War, the seven surviving demiurges swore the **Pact of the Seven-Part World** and split the Wheel between them. Who they are, what they hold and what became of them is on [The Seven Black Kings](seven.md) page.
