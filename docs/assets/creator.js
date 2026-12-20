@@ -866,7 +866,7 @@
     }).join("") + (S.treeView !== "list" ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree.") + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
+      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree.") + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     v += '<div class="kc-tgrid b' + t.branches.length + '"><div></div>';
@@ -890,6 +890,7 @@
   // The tree as a map: the same layout as the rules-page diagram (worked out
   // at build time by hooks/tree_layout.py), with live states. Tap a node to
   // select it; the card under the map reads it out and learns or forgets it.
+  var mapCard = "";
   var selNode = null;
   function treeMap(t, free) {
     var L = t.layout, h = "";
@@ -931,9 +932,11 @@
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
     var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">Forget it</button>"
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
-    h += '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
+    var card = '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
-      '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>" + "</div>";
+      '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
+    mapCard = card;  // also shown in the page's right column on wide screens
+    h += card + "</div>";
     var keys = t.branches.map(function (br, bi) { return '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>' + esc(br.name) + " keystone (" + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; }).join("");
     return h + '<div class="kc-mkeys">' + keys + "</div>";
   }
