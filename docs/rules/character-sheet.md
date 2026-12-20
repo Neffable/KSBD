@@ -23,7 +23,7 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 <div class="f w2"><span class="line"></span><span class="lbl">Origin</span></div><div class="f w2"><span class="line"></span><span class="lbl">Nature</span></div><div class="f w2"><span class="line"></span><span class="lbl">Path</span></div><div class="f w2"><span class="line"></span><span class="lbl">Discipline</span></div>
 </div>
 <div class="row">
-<div class="f w4"><span class="line"></span><span class="lbl">Creed / convictions</span></div><div class="f w3"><span class="line"></span><span class="lbl">Lineage (X ten Y)</span></div>
+<div class="f w4"><span class="line"></span><span class="lbl">Creed</span></div><div class="f w3"><span class="line"></span><span class="lbl">Lineage (X ten Y)</span></div>
 </div>
 <h3>Combat</h3>
 <div class="stats">
@@ -49,6 +49,7 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 <li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge − Armor. Crit 20+: +Tier. Miss: −1 Flame.</li>
 <li>One Press and one Strike (or gambit) a turn. One technique per attack.</li>
 <li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>
+<li><b>Declare</b> a Strike: hit +Tier damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>
 </ul>
 </div>
 </div>
@@ -88,7 +89,7 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 <h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · pick one talent each</span></h4>
 <div class="abil">
 <div class="ah">Ability</div><div class="ah">Talent</div><div class="ah">Notes</div>
-<div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>
+<div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>
 </div>
 <h3>Trees and XP <span class="hint">node or ability 3 XP · row N needs Tier N · climb at 9 / 18 / 30 / 42 XP spent + a story milestone</span></h3>
 <div class="row"><div class="f w1"><span class="line"></span><span class="lbl">XP earned</span></div><div class="f w1"><span class="line"></span><span class="lbl">XP spent</span></div><div class="f w1"><span class="line"></span><span class="lbl">Unspent</span></div><div class="f w4"><span class="line"></span><span class="lbl">Manuals / teachers</span></div></div>
@@ -98,14 +99,21 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 </div>
 <div class="two">
 <div class="panel">
-<h4>Merits</h4>
-<span class="wl"></span><span class="wl"></span><span class="wl"></span>
-<h4>Debts and contracts</h4>
-<span class="wl"></span><span class="wl"></span>
+<h4>Actions <span class="hint">roll d6 per dot · 6 success · 4–5 with a cost · 1–3 it goes wrong</span></h4>
+<div class="acts"><div class="act"><span class="an">Force</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Finesse</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Endure</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Sneak</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Travel</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Sense</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Study</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Sway</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Command</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Make</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+<h4>Convictions</h4>
+<div class="lr"><span class="k">Major</span><span class="line"></span></div>
+<div class="lr"><span class="k">Minor</span><span class="line"></span></div>
+<div class="lr"><span class="k">Minor</span><span class="line"></span></div>
 </div>
 <div class="panel">
-<h4>Notes</h4>
-<span class="wl"></span><span class="wl"></span><span class="wl"></span><span class="wl"></span><span class="wl"></span><span class="wl"></span>
+<h4>Merits</h4>
+<span class="wl"></span><span class="wl"></span>
+<h4>Debt <span class="hint">limit 3 + Tier</span></h4>
+<div class="lr"><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="hint">owed to:</span></div>
+<span class="wl"></span>
+<h4>Key <span class="hint">rank = Tier (human +1)</span></h4>
+<div class="row"><div class="f w3"><span class="line"></span><span class="lbl">Key</span></div><div class="f w1"><span class="line"></span><span class="lbl">Voices</span></div><div class="f w3"><span class="line"></span><span class="lbl">Domain</span></div></div>
 </div>
 </div>
 </section>

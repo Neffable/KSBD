@@ -10,11 +10,7 @@ title: Characters
 
 Six layers, each simple on its own. Depth comes from how they combine.
 
-1. **Origin** (by flame, from the Old Devil's Tale): Human, Devil, Angel, Servant-peoples, and later more. Each gives **two Advantages**, a **passive Halo effect**, and a **Nature**, its version of Exalted's Great Curse. Examples:
-    - *Human* (Will): +1 boon when using the Art; can take Keys without the usual cost. Nature: Hubris.
-    - *Devil* (hot black): a mask instead of a body; return after defeat if the mask survives, at a cost. **Names** act as a power limiter: shedding a name is how a devil advances a Tier. Nature: Appetite.
-    - *Angel* (white): cannot lie, so cannot use the Art directly; gets holy fire and martial techniques instead. Reincarnates on death with hazy memory. Nature: Law.
-    - Any Origin can swap its Nature for **the Fated** (see below).
+1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages**, a **passive Halo effect**, a **Nature** (its version of Exalted's Great Curse) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
 2. **Path** (ICON class, four roles, renamed for the setting's powers):
 
     | Path | Role | Base Def / HP | Path mechanic |
@@ -30,4 +26,13 @@ Six layers, each simple on its own. Depth comes from how they combine.
 6. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and don't count), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
 
 
-Outside combat, characters keep Exalted's **Merits** (allies, backing, artifacts, devils on contract) and **Intimacies**. The narrative skill system is a separate question (see [Open questions](design-status.md#open-questions)).
+Outside combat, every character also has ten **actions**, three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
+
+## Making a character
+
+1. Pick an **Origin** and, if you like, swap its Nature for the Fated.
+2. Pick a **Path** and a **Discipline**: take its Tier I rung (core trait and 2 abilities).
+3. Spend **6 XP** on tree nodes or Discipline abilities (see [Experience](trees.md#experience-growing-between-tiers)).
+4. Rate your **actions** (6 dots), write **Convictions** (one Major, two Minor), pick a **Creed**, and take 3 points of **Merits**.
+5. Work out your numbers: Defense, Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier), Vigor max (a quarter of HP).
+6. Choose your **loadout**: six active abilities, a Form and your Signature.
