@@ -145,10 +145,10 @@ Halo is a 0–10 track for how brightly your atum is burning. It rises by 1 each
 | 0 | Unlit | — |
 | 1–2 | Spark: eyes or brand glow | Origin passive only |
 | 3–5 | Halo: a ring or aura of light | Your **Discipline's active effect** turns on |
-| 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth. You may use your **Signature** (ICON's limit break). Using it drops Halo to 0. |
+| 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth. You may use your **Signature** (ICON's limit break), which drops Halo to 0, and your **big powers**: capstones and Tier IV actives that work once a fight or once a story (these don't lower Halo). |
 | 10 | Golden or iconic | As 6–9, but using your Signature drops Halo only to 5. |
 
-This replaces ICON's resolve pools. The upside: a fight visibly heats up, and the Signature comes out when the fight earns it (usually once a fight, around round 3) rather than on a round count.
+This replaces ICON's resolve pools. The upside: a fight visibly heats up, and the Signature and the big Tier IV and V powers come out when the fight earns them (around round 2 or 3) rather than in the first turn.
 
 ## Defeat and injury
 

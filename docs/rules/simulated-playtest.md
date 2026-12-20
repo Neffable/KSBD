@@ -52,8 +52,9 @@ Ethan picked four of the round 1 [proposals](#proposals), and they are now in th
 - **Signatures at Halo 6** (body-flame). Using one at Halo 10 drops Halo to 5 instead of 0.
 - **Outliers**: *Fold Away* costs 2 Flame (1 with its mastery). *SHATTER* divides its damage between the foes it catches. *Grit Teeth*'s mastery takes off Tier + 2, not twice Tier. Extra Strikes (*Ten Thousand Lines*, *Terrible Sight*) don't repeat first-Strike or per-Press riders. A Scar is once a session. *The Word Unresisted* commands only lower-Tier foes.
 - **Foes fight a full party**: a quarter more HP, +Tier to attack rolls and +3 × Tier damage (see [Foes and encounters](foes.md#building-a-foe)).
+- **Big powers need Halo 6**: capstones, and Tier IV actives that work once a fight or once a story, wait until body-flame (proposal 5, added after the first run of round 2).
 
-The script plays the new rules the same way as before. A player goes all in when the hit looks about 70% likely and otherwise holds one Flame back, and uses the Signature as soon as Halo reaches 6, unless a plain Strike would finish the target. For Scars, a session is taken to be about two fights, so each character has an unused Scar in half of their fights.
+The script plays the new rules the same way as before. A player goes all in when the hit looks about 70% likely and otherwise holds one Flame back, and uses the Signature as soon as Halo reaches 6, unless a plain Strike would finish the target or a big power is still unused (those come first, since the Signature drops Halo to 0). For Scars, a session is taken to be about two fights, so each character has an unused Scar in half of their fights.
 
 ### Battle log: Fire over Hell 71 (custom builds, Tier III, Deadly)
 
@@ -274,27 +275,27 @@ Each cell is 400 fights under the current rules: how often the party won, averag
 | Thorn on the King's Road | IV | Standard | 100%, 3.0r, 77% | 100%, 3.4r, 83% |
 | The satrap's court | IV | Hard | 94%, 4.5r, 39% | 90%, 5.0r, 44% |
 | The vault of Ynamon | IV | Deadly | 48%, 4.6r, 7% | 20%, 4.7r, 6% |
-| Audience with the Court | V | Standard | 100%, 1.3r, 96% | 100%, 3.3r, 65% |
-| The Republic's last guard | V | Hard | 100%, 1.9r, 95% | 100%, 3.7r, 82% |
-| Tea with Juggernaut Star | V | Deadly | 84%, 1.8r, 45% | 46%, 3.6r, 15% |
+| Audience with the Court | V | Standard | 100%, 2.5r, 67% | 99%, 3.3r, 60% |
+| The Republic's last guard | V | Hard | 100%, 3.0r, 62% | 100%, 3.7r, 72% |
+| Tea with Juggernaut Star | V | Deadly | 48%, 2.6r, 15% | 46%, 3.5r, 14% |
 
-**What this says**: Standard fights are still won every time, in 2.4 to 3.4 rounds. Hard fights land at 62 to 100% (templates 93% on average, custom builds 84%) and Deadly fights at 20 to 84% (templates 70%, custom builds 42%), mostly in 4 to 5 rounds. That's the target, with three exceptions listed under [what still feels off](#what-still-feels-off).
+**What this says**: Standard fights are still won every time, in 2.4 to 3.4 rounds. Hard fights land at 62 to 100% (templates 93% on average, custom builds 84%) and Deadly fights at 20 to 78% (templates 61%, custom builds 42%), mostly in 4 to 5 rounds. Tier V fights now last 2.5 to 3.7 rounds. That's the target, with three exceptions listed under [what still feels off](#what-still-feels-off).
 
 ### How many choices a turn involves now
 
 | Per turn, round 1 rules → now | Tier I | Tier III | Tier V |
 | --- | --- | --- | --- |
-| Legal options on your turn | 5.3 → **4.2** | 11.2 → **7.0** | 15.3 → **9.5** |
+| Legal options on your turn | 5.3 → **4.2** | 11.2 → **7.0** | 15.3 → **9.2** |
 | ...shared gambits you can afford | 1.7 → 0.6 | 5.3 → 1.0 | 6.9 → 1.0 |
-| ...loadout techniques you can afford | 1.6 | 3.3 | 5.6 |
-| Rules events on your turn | 1.0 | 1.4 | 1.9 |
-| Characters with an interrupt ready, per enemy Strike | 1.5 → 1.3 | 2.0 → 1.6 | 2.1 → 1.7 |
-| Signatures per fight, whole party | 0 → 0.4 | 0.05 → 0.5 | 0.07 → 1.0 |
-| Strikes that go all in (Declared) | 33% → 52% | 41% → 44% | 26% → 32% |
+| ...loadout techniques you can afford | 1.6 | 3.3 | 5.5 |
+| Rules events on your turn | 1.0 | 1.4 | 1.8 |
+| Characters with an interrupt ready, per enemy Strike | 1.5 → 1.3 | 2.0 → 1.6 | 2.1 → 1.6 |
+| Signatures per fight, whole party | 0 → 0.4 | 0.05 → 0.5 | 0.07 → 0.7 |
+| Strikes that go all in (Declared) | 33% → 52% | 41% → 44% | 26% → 35% |
 
 - **A Tier V turn went from about 15 options to about 9.** Almost all of the cut is the shared gambits. What's left is Press, Strike, Feint and the six-slot loadout.
 - **All in is more common at Tier I** because a character whose Flame only just covers Guard has to wager all of it. That's a forced Declare, not a decision.
-- **Signatures now happen**: about one a fight for a Tier V party, and up to 1.7 for the custom party, whose Halo-Bearer and Belligerent Knight feed Halo.
+- **Signatures now happen**: 0.4 to 1.3 a fight for most parties. The custom party gets the most (its Halo-Bearer and Belligerent Knight feed Halo). The Tier V templates now spend their Halo 6 on capstones first, so their Signatures are rare again (0.07 a fight).
 
 ### What each change did
 
@@ -302,30 +303,32 @@ Hard and Deadly win rates, with one old rule put back at a time (400 fights for 
 
 | Rules | Templates, Hard | Templates, Deadly | Custom, Hard | Custom, Deadly | Rounds, Hard / Deadly |
 | --- | --- | --- | --- | --- | --- |
-| **Current rules** | **93%** | **70%** | **84%** | **42%** | **4.6 / 4.1** |
-| Old: one interrupt every turn | 94% | 70% | 90% | 66% | 4.5 / 4.1 |
-| Old: Signature at Halo 10 | 92% | 71% | 83% | 39% | 4.6 / 4.0 |
-| Old: seven shared gambits | 92% | 66% | 84% | 40% | 4.6 / 4.1 |
-| Old: Declare is a choice | 92% | 72% | 80% | 41% | 4.7 / 4.0 |
-| Old: outliers unfixed | 97% | 76% | 84% | 46% | 4.4 / 3.9 |
-| Old: a Scar every fight | 99% | 88% | 93% | 65% | 4.4 / 4.2 |
-| Old: foes as in their stat blocks | 100% | 100% | 100% | 100% | 3.5 / 3.1 |
+| **Current rules** | **93%** | **61%** | **84%** | **42%** | **4.7 / 4.2** |
+| Old: one interrupt every turn | 94% | 64% | 90% | 65% | 4.6 / 4.2 |
+| Old: Signature at Halo 10 | 92% | 61% | 83% | 39% | 4.7 / 4.1 |
+| Old: seven shared gambits | 92% | 57% | 84% | 40% | 4.7 / 4.2 |
+| Old: Declare is a choice | 92% | 62% | 80% | 40% | 4.8 / 4.1 |
+| Old: outliers unfixed | 97% | 68% | 84% | 46% | 4.5 / 4.0 |
+| No Halo gate on big powers | 93% | 70% | 84% | 42% | 4.6 / 4.1 |
+| Old: a Scar every fight | 99% | 81% | 93% | 65% | 4.5 / 4.3 |
+| Old: foes as in their stat blocks | 100% | 100% | 100% | 100% | 3.6 / 3.2 |
 | All of round 1's rules | 100% | 100% | 100% | 100% | 3.5 / 2.9 |
-| No Scars at all | 83% | 48% | 70% | 20% | 4.6 / 3.6 |
-| GM focuses the most hurt character | 85% | 63% | 78% | 39% | 4.9 / 4.3 |
+| No Scars at all | 83% | 37% | 70% | 20% | 4.7 / 3.7 |
+| GM focuses the most hurt character | 85% | 54% | 78% | 38% | 5.0 / 4.5 |
 
 - **The foe retune does the heavy lifting.** Without it, nothing else moves the win rates off 100%.
-- **One interrupt a round** matters most for the custom party (Deadly 66% to 42%): *Grit Teeth* and *Shelter in Light* used to fire in every enemy turn.
-- **Scars are now the biggest single dial.** A Scar every fight would put Deadly back at 65 to 88%; no Scars drops it to 20 to 48%. Once a session sits in between, and where exactly depends on how many fights a session has.
+- **One interrupt a round** matters most for the custom party (Deadly 65% to 42%): *Grit Teeth* and *Shelter in Light* used to fire in every enemy turn.
+- **Scars are now the biggest single dial.** A Scar every fight would put Deadly back at 65 to 81%; no Scars drops it to 20 to 37%. Once a session sits in between, and where exactly depends on how many fights a session has.
 - **Feint only, automatic Declare and Halo 6 barely move win rates** (within 4 points). They are speed changes: they cut options and make Signatures happen.
+- **The Halo gate** only changes Tier V for the templates, where it matters: their fights go from 1.3 to 1.9 rounds to 2.5 to 3.0, and *Tea with Juggernaut Star* from 84% to 48%. Without the gate, their Deadly average is 70%; with it, 61%.
 
 ### What still feels off
 
-- **Tier V templates still win in round 1 or 2.** Their opening stacks three capstones, *Aguray Mat* and *Hasten*, so even the retuned foes rarely act. Proposal 5 (Halo-gate the Tier IV and V nukes) is still open and would fix it.
+- **Tier V is still the shortest Tier**: 2.5 to 3.7 rounds, against 4 to 5 below it. The Halo gate moved the capstones to round 2, which is where most of them now land.
 - **The vault of Ynamon** is the hardest Deadly fight: 48% for the templates and 20% for the custom builds. It may want one fewer foe.
 - **Praman Nand's daughters** (Tier I, Hard) runs long, 5 to 7 rounds: two Defense 10 skirmishers are hard to hit at Tier I.
 - **Scars once a session** make a fight's danger depend on where it falls in the session. A table should watch this one; a fixed number of Scars per story is the other option.
-- **Still open from round 1**: proposals 5 (Halo-gate nukes), 9 (a floor on Guard) and 10 (statuses on Legends), and the [rules gaps](#rules-gaps-and-unclear-wording) below.
+- **Still open from round 1**: proposals 9 (a floor on Guard) and 10 (statuses on Legends), and the [rules gaps](#rules-gaps-and-unclear-wording) below.
 
 ## Round 1 battle logs
 
@@ -890,7 +893,7 @@ Ethan's top goal is fast turns with little decision paralysis. The script counts
 
 ## Proposals
 
-These change the design, so they were for Ethan to decide. He picked 1 to 4; those, 6 (as the full-party foe rule), 7 and the first half of 8 are now in the rules (see [Round 2](#round-2-after-the-changes)). 5, 9 and 10 are still open.
+These change the design, so they were for Ethan to decide. He picked 1 to 4, then 5; those, 6 (as the full-party foe rule), 7 and the first half of 8 are now in the rules (see [Round 2](#round-2-after-the-changes)). 9 and 10 are still open.
 
 1. **One interrupt per round, not per turn.** It halves off-turn decisions, matches the "once a round" wording on most interrupts, and reins in Fold Away, Grit Teeth and Shelter in Light in one move.
 2. **Cut the universal gambits to Feint.** Move Disarm, Hook, Shove, Sweep, Find the flaw and Silence into trees and Disciplines (several already have their own versions). A Tier V turn drops from about 15 options to about 9.

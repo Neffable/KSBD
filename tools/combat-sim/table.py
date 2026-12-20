@@ -49,6 +49,7 @@ RULES = dict(
     scar_ready=0.5,         # chance the Scar is still unused this session (1.0 = old once-a-fight rule)
     gambits='feint',        # 'feint': Feint is the only shared gambit (current); 'all': the old list of seven
     declare='allin',        # 'allin': a Strike that wagers all your Flame is Declared (current); 'choice': old rule
+    nuke_halo=6,            # Halo needed for capstones and Tier IV once-a-fight actives (0 = no gate)
     outliers='fixed',       # 'fixed': Fold Away 2 Flame, SHATTER splits, Grit Teeth mastery Tier+2,
                             #          extra Strikes skip riders; 'old': as in the first playtest
     foe_moves=True,         # foes use the moves in their stat blocks
@@ -593,6 +594,15 @@ class Fight:
         if t.phase >= 2 and getattr(t, 'phase_guard', 0):
             g -= t.phase_guard
         return max(0, g)
+
+    def lit(self, u):
+        """Capstones and Tier IV once-a-fight actives need Halo (body-flame)."""
+        return u.halo >= self.R['nuke_halo']
+
+    def nukes_left(self, u):
+        keys = [('What They Would Wreak', 'wtww'), ('Ten Thousand Places', 'ttp'), ('Royalty Has No Steps', 'rhns'),
+                ('The Beetle Cuts the Lion', 'beetle'), ('Terrible Sight', 'ts'), ('Aguray Mat', 'am')]
+        return self.R['nuke_halo'] > 0 and any(u.has(k) and not u.once[o] for k, o in keys)
 
     def gain_halo(self, u, n=1):
         if u.side != 'pc':
@@ -1598,7 +1608,7 @@ class Fight:
             acts -= 1
             t = u.oath
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
-        if u.halo >= self.R['signature_halo'] and acts > 0 and not easy:  # save it if a plain Strike finishes the job
+        if u.halo >= self.R['signature_halo'] and acts > 0 and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
                 struck = True
@@ -1764,7 +1774,7 @@ class Fight:
         if u.has('Bladeless Capstone'):
             dec = dec or not t.mob
         # Signature-strength techniques once a fight
-        if u.has('What They Would Wreak') and not u.once['wtww'] and t.kind in ('Legend', 'elite') and u.F >= g:
+        if u.has('What They Would Wreak') and self.lit(u) and not u.once['wtww'] and t.kind in ('Legend', 'elite') and u.F >= g:
             u.once['wtww'] = 1
             use(u, 'What They Would Wreak (capstone)')
             self.L(f'    {u.name} unleashes What They Would Wreak Upon Flesh.')
@@ -1772,7 +1782,7 @@ class Fight:
             if r and t.alive():
                 self.status(t, 'Stunned')
             return
-        if u.has('Ten Thousand Places') and 'Ten Thousand Places' in u.loadout and not u.once['ttp'] and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2 and u.F >= g:
+        if u.has('Ten Thousand Places') and 'Ten Thousand Places' in u.loadout and self.lit(u) and not u.once['ttp'] and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2 and u.F >= g:
             u.once['ttp'] = 1
             use(u, 'Ten Thousand Places')
             r = self.strike(u, t, declare=dec, label='Ten Thousand Places')
@@ -1788,7 +1798,7 @@ class Fight:
             use(u, 'Twin Soul Form')
             self.strike(u, t, label='Twin Soul Form', twin=True, declare=dec)
             return
-        if u.has('Royalty Has No Steps') and not u.once['rhns'] and u.F >= 6:
+        if u.has('Royalty Has No Steps') and self.lit(u) and not u.once['rhns'] and u.F >= 6:
             u.once['rhns'] = 1
             use(u, 'Royalty Has No Steps (capstone)')
             self.L(f'    {u.name}: Royalty Has No Steps. The cut keeps going.')
@@ -1797,7 +1807,7 @@ class Fight:
             u.F = max(u.F, w)
             u.extra_turn = True
             return
-        if u.has('The Beetle Cuts the Lion') and not u.once['beetle'] and t.kind in ('Legend', 'elite') and u.F >= 3:
+        if u.has('The Beetle Cuts the Lion') and self.lit(u) and not u.once['beetle'] and t.kind in ('Legend', 'elite') and u.F >= 3:
             u.once['beetle'] = 1
             use(u, 'The Beetle Cuts the Lion')
             self.strike(u, t, label='The Beetle Cuts the Lion', exposed=True, declare=dec)
@@ -1821,7 +1831,7 @@ class Fight:
             if self.strike(u, t, label='Cleave Bone', declare=dec):
                 self.status(t, 'Weakened')
             return
-        if u.has('Terrible Sight') and not u.once['ts'] and 'Terrible Sight' in u.loadout and (t.mob or t.HP <= u.F + u.Edge + 4):
+        if u.has('Terrible Sight') and self.lit(u) and not u.once['ts'] and 'Terrible Sight' in u.loadout and (t.mob or t.HP <= u.F + u.Edge + 4):
             u.once['ts'] = 1
             use(u, 'Terrible Sight')
             r = self.strike(u, t, label='Terrible Sight', declare=dec)
@@ -1998,7 +2008,7 @@ class Fight:
             use(u, 'Blossoming Fire')
             self.L(f'    {u.name}: Blossoming Fire. Allies at Close take half damage until their next turn.')
             return True
-        if u.has('Aguray Mat') and 'Aguray Mat' in u.loadout and not u.once['am'] and len([e for e in self.enemies(u) if band(e, u) <= 1]) >= 2:
+        if u.has('Aguray Mat') and 'Aguray Mat' in u.loadout and self.lit(u) and not u.once['am'] and len([e for e in self.enemies(u) if band(e, u) <= 1]) >= 2:
             u.once['am'] = 1
             use(u, 'Aguray Mat')
             self.L(f'    {u.name}: Aguray Mat, a flower of holy fire.')
@@ -2028,7 +2038,7 @@ class Fight:
             self.L(f'    {u.name}: Shield Wall, allies at Close +1 Defense and +1 Armor.')
             return True
         # White Hand
-        if u.has('Hasten') and 'Hasten' in u.loadout and u.once['hasten'] < (2 if u.has('Borrowed Hours') else 1):
+        if u.has('Hasten') and 'Hasten' in u.loadout and self.lit(u) and u.once['hasten'] < (2 if u.has('Borrowed Hours') else 1):
             best = max([p for p in self.pcs if p.alive() and p is not u], key=lambda p: p.F, default=None)
             if best is not None and best.F >= 6:
                 u.once['hasten'] += 1
@@ -2400,9 +2410,10 @@ VARIANTS = {
     'old: Declare is a choice': dict(declare='choice'),
     'old: outliers unfixed': dict(outliers='old'),
     'old: Scar every fight': dict(scar_ready=1.0),
+    'no Halo gate on big powers': dict(nuke_halo=0),
     'old: stat-block foes': dict(foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
     'first playtest rules': dict(pc_interrupts='turn', signature_halo=10, gambits='all', declare='choice',
-                                 outliers='old', scar_ready=1.0, foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
+                                 outliers='old', scar_ready=1.0, nuke_halo=0, foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
     'no Scars': dict(scar=False),
     'GM focuses the most hurt': dict(gm='focus'),
 }
