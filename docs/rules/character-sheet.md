@@ -61,7 +61,7 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 <div class="slot"><span class="n">1</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">2</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">3</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">4</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">5</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">6</span><span class="line"></span><span class="src">tree / Discipline</span></div>
 </div>
 <div class="row"><div class="f w3"><span class="line"></span><span class="lbl">Form (one stance)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Signature</span></div></div>
-<div class="gambits"><b>Gambits:</b> Feint 2 (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 2) · Find the flaw 3 (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div>
+<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> Feint 2 (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 1 band) · Find the flaw 3 (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div>
 </section>
 
 <section class="page">

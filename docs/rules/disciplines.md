@@ -31,11 +31,11 @@ Design decision: Art has four Disciplines, one per colour of the Art that player
 **Wall of Throne** *(absorbs the Law: keeper of the Old Law in a corrupt city)*
 
 - *Tenets*: write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**: you may Strike them at Guard − 2.
-- *Plant the Staff* (interrupt): take a Strike meant for an adjacent ally.
-- Halo active, *Burning Emblem*: allies adjacent to you gain +1 Armor.
-- Signature, *Pillar of Basalt*: until your next turn, no foe can move into or through spaces within 2 of you, and Strikes on allies within 2 hit you instead, at half damage.
+- *Plant the Staff* (interrupt): take a Strike meant for an ally at Close to you.
+- Halo active, *Burning Emblem*: allies at Close to you gain +1 Armor.
+- Signature, *Pillar of Basalt*: until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.
 
-**Juggernaut**: unchanged from the first draft (rushes, shoves and collisions).
+**Juggernaut**: unchanged from the first draft (charges, pushes and smashing foes into hazards).
 
 **The Boss** *(new: a gang leader who fights with their crew)*
 
@@ -55,8 +55,8 @@ Design decision: Art has four Disciplines, one per colour of the Art that player
 - *Quarry*: mark one foe per fight. You always know where it is, and it can't hide from you.
 - *Shadow School*: choose one school at creation, and learn others as abilities. *Moth* (weightless movement, walk on water), *Panther* (silent; stealth on the move), *Wasp* (brand a foe by touch and see through its eyes), *Scorpion* (lay traps before a fight), *Toad* (hidden body-weapons), *Wolf* (a pack-mate ally).
 - *Unseen Blade*: a foe that hasn't noticed you counts as Exposed to your first Strike.
-- Halo active, *Shadow-Step*: once a round, teleport to any space adjacent to your Quarry.
-- Signature, *The Empty One Watches*: vanish from the map. At the start of your next turn, appear adjacent to your Quarry and Strike, counting your wagered Flame twice.
+- Halo active, *Shadow-Step*: once a round, teleport to Close with your Quarry.
+- Signature, *The Empty One Watches*: vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice.
 
 ## Breath
 
@@ -97,37 +97,37 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 **White Hand** *(White: Division)*
 
-- *Imperceptible Speed*: once a round, after any ally acts, move 2 spaces.
-- *Fold Space*: teleport as your standard move (range equal to your speed).
+- *Imperceptible Speed*: once a round, after any ally acts, move one band (ignoring Withdraw).
+- *Fold Space*: your free move can be a teleport, up to Medium.
 - *Divination*: at the start of a fight, ask the GM which foe is most dangerous and which is weakest.
-- Halo active, *Shade Left Behind*: when you teleport, you leave a shade in the space you left. You can swap places with it as an interrupt.
+- Halo active, *Shade Left Behind*: when you teleport, you leave a shade where you were. As an interrupt, swap back to the shade's position.
 - Signature, *Cut the Moment*: take a full extra turn immediately after this one.
 
 **Red Hand** *(Red: Dominion)*
 
-- *Transmute*: once a turn, change one space of terrain within range 4 (difficult, dangerous, an object, or clear it).
+- *Transmute*: once a turn, add or remove one feature of the scene (cover, high ground, difficult, hazard) up to Medium away.
 - *Paper Soldiers*: summon up to two paper soldiers. They act on your turn, take one hit each, and can Press (their hits give you the Flame).
 - *Iron to Gold*: changing things close to what they already are is cheap; your terrain changes cost no Will if you keep them in the same material family.
-- Halo active, *Living Ground*: terrain you've changed deals 2 damage to foes who enter it.
-- Signature, *Remake the Field*: rewrite every space within 4 of you, and up to three foes in that area are Immobile.
+- Halo active, *Living Ground*: features you've made also count as hazards for foes (2 damage).
+- Signature, *Remake the Field*: rewrite every feature at Short or closer, and up to three foes there are Immobile.
 
 **Word-Smith** *(Red-White: force)*
 
-- *Words of Power*: you know three Words. Each is a short-range Strike or gambit that uses your Will die as extra Edge (PERISH: force damage; BIND: Immobile; FALL: Prone).
-- *Ringing Voice*: your Words reach range 5 and ignore cover.
+- *Words of Power*: you know three Words. Each is a Strike or gambit that reaches Short and that uses your Will die as extra Edge (PERISH: force damage; BIND: Immobile; FALL: Prone).
+- *Ringing Voice*: your Words reach Long and ignore cover.
 - *Echo*: a Word that misses still deals your Tier in damage.
-- Halo active, *Thunderous*: your Words also push the target 2 spaces.
-- Signature, *The Great Word*: a Word that hits every foe in line of sight, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
+- Halo active, *Thunderous*: your Words also push the target one band.
+- Signature, *The Great Word*: a Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
 
 **The Refined** *(Red-White: mind; absorbs the Hunger's pacts)*
 
-- *Platinum Silk*: fine clothing gives Armor 1 and works as a reach-2 weapon. In shabby clothes you take a curse on everything.
+- *Platinum Silk*: fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything.
 - *Double*: summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame.
 - *Exquisite*: Feint costs you 1 less Flame, and the Exposed you create lasts until the end of the round.
 - *Pact*: you have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. In a fight, once per fight, call on the pact to refill your Will die; the GM gains a Doom point.
 - *Bend the Mind* (gambit, 3 Flame): the target gains Hatred of a creature you choose, or is Pacified.
 - Halo active, *Writhing Shadow*: anyone who strikes one of your illusions is Dazed.
-- Signature, *House of Smoke*: for one round, rearrange terrain within 5 spaces as an illusion, and every foe inside is Pacified. At the end of the round, as many changes as your Will die shows become real.
+- Signature, *House of Smoke*: for one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real.
 
 ## The Fated: a Nature anyone can take
 
@@ -135,6 +135,6 @@ The Fated doesn't fit one Path, so it becomes a **Nature** that any character ca
 
 - *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
 - *Heirloom*: start with 1 extra tree point for a named heirloom style. Someone powerful contests your claim to it.
-- *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every adjacent foe.
+- *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every foe at Close.
 - *Chosen*: a Fated character can claim a Key one Tier early, at Tier IV.
 - The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.

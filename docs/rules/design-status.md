@@ -10,7 +10,7 @@ title: Design status
 
 ## Open questions
 
-1. **Grid or zones?** This draft assumes ICON's grid, kept small (8×8 to 10×10) for speed. Exalted's range bands would be faster still but cost ICON's positional abilities.
+1. ~~**Grid or zones?**~~ **Decided:** Exalted's range bands, no grid. See [Range bands](combat.md#range-bands-exalted).
 2. **Five Tiers or three?** Five fits Exalted's Essence and the atum tells. Three (Heroic, Exalted, Demigod) would be quicker to balance.
 3. **How much narrative system?** Options: ICON's ten actions, Exalted's three approaches with Abilities, or a very light skill list since combat is the focus.
 4. **Is the Art a Path or spread across all of them?** Here it's a Path (the Wright slot). An alternative is to make it a Style-like layer anyone can learn.
