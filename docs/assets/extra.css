@@ -269,8 +269,10 @@
   body:has(.ksbd-sheet) .md-content__inner::before { display: none; }
   .ksbd-sheet { font-size: 7.6pt; line-height: 1.25; }
   .ksbd-sheet .page { margin: 0; break-after: page; border-width: 1.5pt; padding: 0.6rem 0.8rem; }
-  .ksbd-sheet .line, .ksbd-sheet .wl { min-height: 0.95rem; height: auto; }
-  .ksbd-sheet .wl { height: 1rem; }
+  .ksbd-sheet .line, .ksbd-sheet .wl { min-height: 0.85rem; height: auto; }
+  .ksbd-sheet .tree-grid { gap: 0.12rem 0.3rem; }
+  .ksbd-sheet .tree-form { margin: 0.2rem 0; }
+  .ksbd-sheet .wl { height: 0.9rem; }
   .ksbd-sheet h3, .ksbd-sheet h4 { margin: 0.4rem 0 0.2rem; }
   .ksbd-sheet .page:last-child { break-after: auto; }
   .ksbd-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -281,4 +283,11 @@
   .ksbd-sheet .loadout { grid-template-columns: 1fr 1fr; }
   .ksbd-sheet .row { flex-wrap: wrap; }
   .ksbd-sheet .track .tl { font-size: 0.4rem; }
+}
+.ksbd-sheet .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.8rem; }
+.ksbd-sheet .act { display: flex; align-items: center; gap: 0.2rem; }
+.ksbd-sheet .act .an { flex: 1; font-weight: 700; }
+.ksbd-sheet .dot {
+  display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%;
+  border: 1.5px solid var(--cs-ink); background: #fff;
 }

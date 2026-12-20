@@ -136,5 +136,5 @@ The Fated doesn't fit one Path, so it becomes a **Nature** that any character ca
 - *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
 - *Heirloom*: start with one free node in a named heirloom style. Someone powerful contests your claim to it.
 - *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every foe at Close.
-- *Chosen*: a Fated character can claim a Key one Tier early, at Tier IV.
+- *Chosen*: once per story, the GM must give you a real chance to claim a Key or a relic tied to your destiny.
 - The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.

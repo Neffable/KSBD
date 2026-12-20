@@ -131,13 +131,29 @@ This replaces ICON's resolve pools. The upside: a fight visibly heats up, and th
 - Once per fight, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
 - **Rescue**: an ally at Close spends 1 action and 3 Flame to bring you back at a quarter HP.
 
-## Stunts (Exalted)
+## Convictions in a fight
 
-Describe an action with real flair or use the terrain well, and the GM gives **+1 Flame**, at most once per character per round. That's the only stunt reward, so it costs no table time.
+Acting on one of your [Convictions](beyond-combat.md#convictions) gives **+1 Flame**, at most once per character per round. This replaces Exalted's stunt award: Flame comes from what you believe, not just from flair.
+
+## Declare
+
+Will decides fights in KSBD. Before a Strike, you may **Declare** it: say out loud what your will makes true ("this blow ends him").
+
+- **Hit**: add your Tier to the damage again.
+- **Miss**: lose **all** your Flame, not just 1.
+- Characters with the Royalty Creed get 2 Flame back when a Declared Strike hits (see [Creeds](beyond-combat.md#creeds)).
+
+## Clash of wills
+
+When a Strike is aimed at you and you have Flame, you may spend your interrupt to **clash** (Exalted's clash, decided by will). Both sides add **Flame + Tier**; the clasher must also wager at least the attacker's Guard in Flame.
+
+- The higher total wins; ties go to the defender.
+- The winner's Strike lands as normal against the loser. The loser's wagered Flame is spent for nothing.
+- One clash per round, and a clash can't itself be clashed. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).
 
 ## The speed budget
 
-Per attack: one d20, compare to Defense, add flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts. That's one fewer than ICON and three fewer than Exalted.
+Per attack: one d20, compare to Defense, add flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow). That's one fewer than ICON and three fewer than Exalted.
 
 
 ## A sample turn

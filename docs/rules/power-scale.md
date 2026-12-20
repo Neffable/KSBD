@@ -16,9 +16,9 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 | II | **Haloed** | Halo | Masters, knight-captains, red devils | 4 | 1 |
 | III | **Flame-bodied** | Body-flame | Sect heads, angel captains, rare ebon devils | 5 | 2 |
 | IV | **Golden** | Golden animus | Sage-kings, legendary angels and devils | 6 | 3 |
-| V | **Demigod** | Iconic, Key-bearer | Key holders below the Seven; the Seven themselves are Legends beyond the scale | 7 | 4 |
+| V | **Demigod** | Iconic | The strongest Key-holders below the Seven; the Seven themselves are Legends beyond the scale | 7 | 4 |
 
-**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, and the right to buy the next row of every tree with XP. Climbing needs both an XP threshold and a story milestone (see [Experience](trees.md#experience-growing-between-tiers)). At **Tier V** a character can hold a **Key**: an *Authority* slot with Division-scale powers (teleport, folding space, commanding a realm's rules) whose strength grows with the number of voices fused into it. That makes Keys the Demigod tier's defining toy, which is where the lore puts them.
+**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, and the right to buy the next row of every tree with XP. Climbing needs both an XP threshold and a story milestone (see [Experience](trees.md#experience-growing-between-tiers)). Design decision: **five Tiers**, as listed above. A **Key** can arrive at any Tier as a story event, and its Authority grows with your Tier (see [Keys](keys.md)).
 
 ## How Tiers interact in a fight
 

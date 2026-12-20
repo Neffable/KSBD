@@ -1,0 +1,91 @@
+---
+title: Beyond combat
+---
+
+# Beyond combat
+
+!!! warning "Draft"
+
+    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
+
+Design decision: rules outside combat stay **light, in the style of ICON's narrative play**. Combat is the focus of this game, so everything else uses one quick roll, a few beliefs, and a handful of resources. Your combat build and your out-of-combat abilities are separate: a deadly swordsman can be hopeless at court.
+
+## Actions
+
+Every character rates ten **actions** from 0 to 4 dots.
+
+| Action | Covers |
+| --- | --- |
+| **Force** | Breaking, lifting, smashing, intimidating by sheer presence |
+| **Finesse** | Precision, balance, sleight of hand, delicate work |
+| **Endure** | Pain, hunger, heat, cold, poison, long labour |
+| **Sneak** | Moving unseen, hiding, ambushes, slipping away |
+| **Travel** | Climbing, running, riding, piloting devil-drive ships, finding the way |
+| **Sense** | Noticing, tracking, feeling atum or the Art at work |
+| **Study** | Research, lore, scripture, medicine, reading a person's lies |
+| **Sway** | Persuading, deceiving, bargaining, charming |
+| **Command** | Leading, ordering, running a guild or a gang |
+| **Make** | Crafting, repairing, binding devils into engines, alchemy |
+
+**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 at creation; only one action can ever reach 4. Each Tier gives 1 more dot.
+
+### The action roll
+
+Roll a d6 for each dot (with 0 dots, roll two and take the lower). Read the **highest** die.
+
+| Highest | Result |
+| --- | --- |
+| **6** | Success. Two or more 6s: a critical, with something extra. |
+| **4–5** | Success with a cost: harm, lost time, a complication, a Debt. |
+| **1–3** | It goes wrong, and the GM says how. |
+
+- **Help**: an ally with a dot in the action can add 1 die, and shares any cost.
+- **Push**: before rolling, take 1 damage per Tier (or 1 Debt) to add a die.
+- **Magic is never its own action.** A teleport is Travel, a scrying is Sense, a lie made true outside combat is Sway with the Art (Art characters add their Will die as an extra die).
+
+## Convictions
+
+Convictions are your character's beliefs and attachments, replacing Exalted's Intimacies. Write **one Major and two Minor**. Each is a person, place or principle ("I will see Throne burn", "My student comes first").
+
+- **In a fight**: acting on a Conviction gives **+1 Flame**, at most once per round. This replaces the generic stunt award.
+- **In a scene**: anyone trying to sway you against a Conviction takes a curse (Major: two curses). Appeals that line up with one get a boon.
+- **Against them**: acting against your Major Conviction lets your Nature take over the scene (see [Origins](origins.md#how-a-nature-works)).
+- **XP**: acting on one when it costs you something earns XP (see [Experience](trees.md#experience-growing-between-tiers)).
+- Change a Minor Conviction whenever the story supports it; change the Major one at a Tier climb.
+
+## Creeds
+
+A Creed is the philosophy your character lives by, drawn from the setting's faiths. Choose one. It sets **how you earn your Creed XP** and gives a small edge in a fight.
+
+| Creed | Belief | Earn XP by | In a fight |
+| --- | --- | --- | --- |
+| **Royalty** (Atru, self-assertion) | The self is God; impose it on the world | Getting your way against a stronger will | Declared Strikes (see [Combat](combat.md#declare)) that hit give back 2 Flame |
+| **Dead Man** (self-annihilation) | Destroy the grand enemy called "I" | Giving something up for nothing in return | Gain 1 Flame whenever you give Flame away or take a hit for an ally |
+| **Knight Belligerent** | Strength is the only god | Winning a fight you could have avoided | +1 Edge against foes of a higher Tier |
+| **Concordant** (penitent violence) | Every blow is a debt repaid | Making amends for harm you've done | When you defeat a foe, an ally of yours removes a status |
+| **Atru Mystic** (paradox) | Truth is two things at once | Holding to two opposed choices and paying for both | Once per fight, roll an attack twice and keep either |
+| **Demiurge cult** | Serve one of the Seven | Advancing your patron's sin or Word | At Tier IV–V, a patron pact (Signature upgrade themed to the patron's Word) |
+
+## Debt and contracts
+
+Debt is power borrowed against the future. Creditors include devils, the Bank, a patron, a guild or a crime boss.
+
+- **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node now (even without the XP). Note who you owe.
+- **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a Scar. Paying clears it.
+- **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off.
+- **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 Edge, but you count as a devil for anything that hurts devils. Three growths and the devil owns you.
+- **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
+
+## Merits
+
+Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifact, Command, Contacts, Followers, Influence, Resources**, and **Devil Bound** (a devil serving you under contract). Each is rated 1–3.
+
+- **Using one**: add its rating as dice to an action roll it fits.
+- **At creation**: 3 points of Merits. More come from the story, not XP.
+- The GM can threaten or complicate a Merit, but not just take it away.
+
+## Recovery
+
+- **Short rest** (a scene of rest): HP climbs to the next quarter of your bar.
+- **Long rest** (a night somewhere safe): full HP, and all Wounds clear.
+- **Scars**: clear one at each Tier climb, or by a story of its own.
