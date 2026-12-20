@@ -49,6 +49,10 @@ Seo and Ves were rebuilt when the Art trees became [Words of the Art](art.md) (s
 
 Seo (White) lost some power at Tiers II to IV: the White tree's always-on passives (*From Nowhere*'s Armor piercing, *First to Move*) have no match among the Words, which put their depth into spells instead. Ves (Red-White) gained some, mostly because the Word-Smith's Cut spells now add the Will die without spending it. Options per turn barely moved (about +0.3). The vault of Ynamon is still the harshest encounter.
 
+**Art balance pass** (2,000 fights per line): within each colour, the weak spells got a reliable effect and the ones that auto-won got a roll or a once-a-fight limit (*Fold Aside*, *Paper Screen*, *The Long Second*). Space and Self deepened gained a small always-on edge to stand in for the old White passives. Templates moved back to Raid on the Golden Pearl 64%, Fire over Hell 71 71% and the vault of Ynamon 56%; the custom party's Tea with Juggernaut Star stayed at 63%.
+
+**Martial style pass:** repeatable area Strikes now deal half damage to each foe (a general rule in Combat; *Cleaving Line*, *Empty Palm Vanquishes the Wicked*, *Whiskers Blown Off*, *Scatter the Field* and *Breaking Wave* say so), and *Adamant* no longer breaks the Armor cap. Across styles (`builds.py`, a party of four of one style, Deadly at Tier III / V): Pattram Sword Hand 76% / 84%, Ki Rata 68% / 89% and Head of John 73% / 78% lead; Murderous Blade 41% / 46% trails; the bare engine is 23% / 29%.
+
 ## How the simulation plays
 
 - **Players**: each character follows a short priority list built from their sheet: use the Signature when Halo allows; rescue a fallen ally; use a support technique when it's worth an action; Strike once Flame covers Guard (or the target is Exposed), with the best technique on the list; otherwise a gambit from the loadout, then a Press. Declare (in round 2, go all in) when the hit chance is about 70% or better. Interrupts fire when they would help. It's a sensible player, not a perfect one.

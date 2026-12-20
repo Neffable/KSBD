@@ -150,7 +150,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Wheel of Steel** | Upgrade of *Wide Arc* | Wide Arc | Wide Arc also pushes each foe it hits one band. |
 | II | **Shape of Ryam** | Passive | Wide Arc + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your area Strikes ignore 1 Armor and can be Declared. |
 | II | **Crowd Is a Wall** | Passive | Wide Arc or Wide Stance | +1 Defense for each foe at Close beyond the first (max +2). |
-| III | **Cleaving Line** | Active | Break the Ground or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave). |
+| III | **Cleaving Line** | Active | Break the Ground or Wheel of Steel | A Strike against every foe at one band from you, up to Short (Wave), each for half damage. |
 | III | **Shape and Weight** | Passive | Break the Ground + Hungry for Blood | Features you remove with Break the Ground become hazards. |
 | III | **Grass Before the Scythe** | Upgrade of *Wide Arc* | Wheel of Steel | Wide Arc deals full damage to mobs. |
 | IV | **God of Shapes** | Passive | Cleaving Line or Shape and Weight | Your area Strikes deal full damage instead of half. |
@@ -358,7 +358,7 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 | III | **Burning Finger** | Active | Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
 | III | **Earth Trigram** | Passive | Restraint + Knees and Jabs | When Restraint gives you Flame, you also get +1 Defense until your next turn. |
 | III | **Teacher's Bruise** | Passive | Restraint | Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon. |
-| IV | **Empty Palm Vanquishes the Wicked** | Active | Burning Finger or Earth Trigram | A Strike with a sonic boom: it hits as a Burst, and all foes in it are Dazed. |
+| IV | **Empty Palm Vanquishes the Wicked** | Active | Burning Finger or Earth Trigram | A Strike with a sonic boom: it hits as a Burst, each foe for half damage, and all foes in it are Dazed. |
 
 **Capstone (Tier V, two keystones):** **The First Palm**: the style the god Ovis taught the angels. Your unarmed Strikes reach Long, and once a fight you can Strike every foe within Medium (Field) at full damage.
 
@@ -828,7 +828,7 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Taking damage doesn't break your draw. |
 | II | **Aim Into the Wound** | Passive | Hold the Draw | Each extra action spent drawing also gives +1 to hit (max +2). |
 | II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see. |
-| III | **Whiskers Blown Off** | Active | Through Stone | A drawn Strike that also hits everything in a line to the target (Wave). |
+| III | **Whiskers Blown Off** | Active | Through Stone | A drawn Strike that also hits everything in a line to the target (Wave) for half damage. |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
 | IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. |
 | IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, after drawing for two full turns, a drawn Strike at Extreme or beyond counts as a crit if it hits. If it drops the foe, start a fresh draw on another foe for free. |
@@ -1079,7 +1079,7 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | --- | --- | --- | --- | --- |
 | I | **Death Poetry** | Passive | Form | When you drop a foe, gain 2 Flame and 1 Halo. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
-| II | **Scatter the Field** | Active | Death Poetry | A Strike in a Sweep area. |
+| II | **Scatter the Field** | Active | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
 | II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
 | II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | +1 to hit against mobs. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |
@@ -1178,7 +1178,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | II | **Hardness** | Passive | Facets | You can't be pushed while in Gem Skin. |
 | II | **Gem Weight** | Passive | Facets | +1 HP per Tier. |
 | II | **No Pain in Stone** | Upgrade of *Gem Skin* | Facets | In Gem Skin, you ignore Wound penalties. |
-| III | **Adamant** | Passive | Hardness | Gem Skin gives +4 Armor. |
+| III | **Adamant** | Passive | Hardness | In Gem Skin, your Armor can't be ignored or lowered. |
 | III | **Stone That Listens** | Passive | Hardness + Stone ([Words of the Art](art.md#stone)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
 | III | **Ancient as Stone** | Passive | Hardness + Constitution ([Fierce Horse Soul](#fierce-horse-soul)) | +1 Armor while you haven't moved this turn. |
 | IV | **Unbreakable** | Interrupt | Adamant or Stone That Listens | Once a fight, take no damage from a hit. |
@@ -1365,7 +1365,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Breaking Wave** | Active | Form | A Strike in a Sweep area. |
+| I | **Breaking Wave** | Active | Form | A Strike in a Sweep area, each foe for half damage. |
 | I | **High Tide** | Upgrade of *Rising Tide* | Form | Each Press you hit this turn also adds +1 Edge to your next Strike (max Tier). |
 | II | **Undertow** | Passive | Breaking Wave | Foes hit by your Areas are pulled one band toward you. |
 | II | **Second Wave** | Upgrade of *Breaking Wave* | Breaking Wave | Breaking Wave deals full damage to one foe you choose and half to the rest. |
