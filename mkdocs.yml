@@ -171,6 +171,7 @@ nav:
       - Disciplines: rules/disciplines.md
       - Trees and ladders: rules/trees.md
       - Power scale: rules/power-scale.md
+      - Character sheet: rules/character-sheet.md
       - Design status: rules/design-status.md
   - Developer resources:
       - dev/index.md
