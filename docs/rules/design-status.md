@@ -38,8 +38,7 @@ The theme gaps found in the first draft are now part of the rules:
 
 ## Still to build
 
-1. Full Discipline ability lists, with talents and masteries
-2. Enemies and encounter rules
-3. Mock fights to tune the numbers
+1. Enemies and encounter rules
+2. Mock fights to tune the numbers
 
-Done: every martial style tree is on [Martial style trees](styles.md), the three Art colour trees are on [Art trees](art-trees.md), and the shared status list is in [Combat](combat.md#statuses).
+Done: every martial style tree is on [Martial style trees](styles.md), the three Art colour trees are on [Art trees](art-trees.md), the shared status list is in [Combat](combat.md#statuses), and all sixteen Disciplines have full ladders and ability lists on [Disciplines](disciplines.md).
