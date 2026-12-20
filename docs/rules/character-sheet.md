@@ -1,0 +1,113 @@
+---
+title: Character sheet
+hide:
+  - toc
+---
+
+# Character sheet
+
+!!! warning "Draft"
+
+    This sheet follows the draft rules and will change with them.
+
+To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd+P). It prints on two pages, A4 or US Letter, in light colours whatever theme you're browsing in. The [Combat](combat.md), [Characters](characters.md), [Disciplines](disciplines.md) and [Trees and ladders](trees.md) pages explain each box.
+
+<div class="ksbd-sheet" markdown="0">
+
+<section class="page">
+<header class="sheet-head"><div class="title">Kill Six Billion Demons</div><div class="subtitle">Character sheet · draft rules</div></header>
+<div class="row">
+<div class="f w3"><span class="line"></span><span class="lbl">Name</span></div><div class="f w2"><span class="line"></span><span class="lbl">Player</span></div><div class="f w1"><span class="line"></span><span class="lbl">Tier (I–V)</span></div>
+</div>
+<div class="row">
+<div class="f w2"><span class="line"></span><span class="lbl">Origin</span></div><div class="f w2"><span class="line"></span><span class="lbl">Nature</span></div><div class="f w2"><span class="line"></span><span class="lbl">Path</span></div><div class="f w2"><span class="line"></span><span class="lbl">Discipline</span></div>
+</div>
+<div class="row">
+<div class="f w4"><span class="line"></span><span class="lbl">Creed / convictions</span></div><div class="f w3"><span class="line"></span><span class="lbl">Lineage (X ten Y)</span></div>
+</div>
+<h3>Combat</h3>
+<div class="stats">
+<div class="stat"><span class="val"></span><span class="lbl">Defense</span><span class="sub">Path base</span></div><div class="stat"><span class="val"></span><span class="lbl">Guard</span><span class="sub">2 + Tier + armour</span></div><div class="stat"><span class="val"></span><span class="lbl">Edge</span><span class="sub">Tier + weapon</span></div><div class="stat"><span class="val"></span><span class="lbl">Armor</span></div><div class="stat"><span class="val"></span><span class="lbl">Max HP</span><span class="sub">Path + 4 × Tier</span></div><div class="stat"><span class="val"></span><span class="lbl">Bloodied</span><span class="sub">half HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Vigor max</span><span class="sub">¼ HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Will die</span><span class="sub">Art: d6 · others: d4</span></div>
+</div>
+<div class="two">
+<div class="panel">
+<h4>Health</h4>
+<div class="row"><div class="f w1"><span class="line"></span><span class="lbl">Current HP</span></div><div class="f w1"><span class="line"></span><span class="lbl">Vigor</span></div></div>
+<div class="lr"><span class="k">Wounds</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="hint">each locks ¼ HP · 4 = out of the story</span></div>
+<div class="lr"><span class="k">Scar</span><span class="box"></span><span class="hint">once a fight: stay at 1 HP, take a lasting cost</span></div>
+<div class="lr"><span class="k">Interrupts</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="hint">one per turn, refresh on your turn</span></div>
+<h4>Scars carried</h4>
+<span class="wl"></span><span class="wl"></span><span class="wl"></span>
+</div>
+<div class="panel">
+<h4>Statuses</h4>
+<div class="chips"><span class="chip"><span class="box"></span>Dazed</span><span class="chip"><span class="box"></span>Weakened</span><span class="chip"><span class="box"></span>Vulnerable</span><span class="chip"><span class="box"></span>Sealed</span><span class="chip"><span class="box"></span>Stunned</span><span class="chip"><span class="box"></span>Blind</span><span class="chip"><span class="box"></span>Immobile</span><span class="chip"><span class="box"></span>Prone</span><span class="chip"><span class="box"></span>Pacified</span><span class="chip"><span class="box"></span>Hatred of</span><span class="chip"><span class="box"></span>Exposed</span><span class="chip"><span class="box"></span>Slashed</span></div>
+<h4>Turn</h4>
+<ul class="ref">
+<li>Start: <b>+1 Flame</b>. Then 1 move + 2 actions.</li>
+<li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>
+<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge − Armor. Crit 20+: +Tier. Miss: −1 Flame.</li>
+<li>One Press and one Strike (or gambit) a turn. One technique per attack.</li>
+<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>
+</ul>
+</div>
+</div>
+<h4>Flame <span class="hint">starts at Tier − 1 · cap 10 · lost after the fight</span></h4>
+<div class="track"><div class="tc"><span class="num">0</span><span class="box"></span></div><div class="tc"><span class="num">1</span><span class="box"></span></div><div class="tc"><span class="num">2</span><span class="box"></span></div><div class="tc"><span class="num">3</span><span class="box"></span></div><div class="tc"><span class="num">4</span><span class="box"></span></div><div class="tc"><span class="num">5</span><span class="box"></span></div><div class="tc"><span class="num">6</span><span class="box"></span></div><div class="tc"><span class="num">7</span><span class="box"></span></div><div class="tc"><span class="num">8</span><span class="box"></span></div><div class="tc"><span class="num">9</span><span class="box"></span></div><div class="tc"><span class="num">10</span><span class="box"></span></div></div>
+<h4>Halo <span class="hint">3+: Discipline active effect · 10: Signature, then drop to 0</span></h4>
+<div class="track"><div class="tc"><span class="num">0</span><span class="box"></span><span class=tl>Unlit</span></div><div class="tc"><span class="num">1</span><span class="box"></span><span class=tl>Spark</span></div><div class="tc"><span class="num">2</span><span class="box"></span></div><div class="tc"><span class="num">3</span><span class="box"></span><span class=tl>Halo</span></div><div class="tc"><span class="num">4</span><span class="box"></span></div><div class="tc"><span class="num">5</span><span class="box"></span></div><div class="tc"><span class="num">6</span><span class="box"></span><span class=tl>Body-flame</span></div><div class="tc"><span class="num">7</span><span class="box"></span></div><div class="tc"><span class="num">8</span><span class="box"></span></div><div class="tc"><span class="num">9</span><span class="box"></span></div><div class="tc"><span class="num">10</span><span class="box"></span><span class=tl>Golden</span></div></div>
+<h3>Loadout <span class="hint">chosen between fights</span></h3>
+<div class="loadout">
+<div class="slot"><span class="n">1</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">2</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">3</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">4</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">5</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">6</span><span class="line"></span><span class="src">tree / Discipline</span></div>
+</div>
+<div class="row"><div class="f w3"><span class="line"></span><span class="lbl">Form (one stance)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Signature</span></div></div>
+<div class="gambits"><b>Gambits:</b> Feint 2 (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 2) · Find the flaw 3 (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div>
+</section>
+
+<section class="page">
+<header class="sheet-head small"><div class="title">Build</div><div class="subtitle">Origin · Discipline · Trees</div></header>
+<div class="two">
+<div class="panel">
+<h4>Origin</h4>
+<div class="f w6"><span class="line"></span><span class="lbl">Advantage</span></div><div class="f w6"><span class="line"></span><span class="lbl">Advantage</span></div><div class="f w6"><span class="line"></span><span class="lbl">Passive Halo effect</span></div>
+<h4>Nature</h4>
+<span class="wl"></span><span class="wl"></span>
+</div>
+<div class="panel">
+<h4>Discipline ladder</h4>
+<div class="ladder">
+<div class="rung"><span class="box"></span><b>I</b> Core trait <span class="line"></span></div>
+<div class="rung"><span class="box"></span><b>II</b> Trait upgrade <span class="line"></span></div>
+<div class="rung"><span class="box"></span><b>III</b> Halo upgrade <span class="line"></span></div>
+<div class="rung"><span class="box"></span><b>IV</b> Mastery <span class="line"></span></div>
+<div class="rung"><span class="box"></span><b>V</b> Ultimate <span class="line"></span></div>
+</div>
+<div class="f w6"><span class="line"></span><span class="lbl">Halo active effect (3+)</span></div>
+</div>
+</div>
+<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier · pick one talent each</span></h4>
+<div class="abil">
+<div class="ah">Ability</div><div class="ah">Talent</div><div class="ah">Notes</div>
+<div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>
+</div>
+<h3>Trees <span class="hint">tree points: 2 + 2 per Tier + 1 per major milestone · row N needs Tier N</span></h3>
+<div class="row"><div class="f w1"><span class="line"></span><span class="lbl">Points earned</span></div><div class="f w1"><span class="line"></span><span class="lbl">Spent</span></div><div class="f w4"><span class="line"></span><span class="lbl">Manuals / teachers</span></div></div>
+<div class="two">
+<div class="tree"><div class="tree-head"><span class="line"></span><span class="lbl">Main tree (style or Art colour)</span></div><div class="tree-form"><span class="box"></span> Form <span class="line grow"></span></div><div class="tree-grid"><div></div><div class="th">Branch 1 <span class="line"></span></div><div class="th">Branch 2 <span class="line"></span></div><div class="th">Branch 3 <span class="line"></span></div><div class="tier">I</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">II</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">III</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">IV</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">Bonus</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div></div><div class="tree-form"><span class="box"></span> Capstone (Tier V) <span class="line grow"></span></div></div>
+<div class="tree"><div class="tree-head"><span class="line"></span><span class="lbl">Second tree</span></div><div class="tree-form"><span class="box"></span> Form <span class="line grow"></span></div><div class="tree-grid"><div></div><div class="th">Branch 1 <span class="line"></span></div><div class="th">Branch 2 <span class="line"></span></div><div class="th">Branch 3 <span class="line"></span></div><div class="tier">I</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">II</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">III</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">IV</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="tier">Bonus</div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div><div class="node"><span class="box"></span><span class="line"></span></div></div><div class="tree-form"><span class="box"></span> Capstone (Tier V) <span class="line grow"></span></div></div>
+</div>
+<div class="two">
+<div class="panel">
+<h4>Merits</h4>
+<span class="wl"></span><span class="wl"></span><span class="wl"></span>
+<h4>Debts and contracts</h4>
+<span class="wl"></span><span class="wl"></span>
+</div>
+<div class="panel">
+<h4>Notes</h4>
+<span class="wl"></span><span class="wl"></span><span class="wl"></span><span class="wl"></span><span class="wl"></span><span class="wl"></span>
+</div>
+</div>
+</section>
+
+</div>

@@ -19,6 +19,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Disciplines](disciplines.md) | The class-like options inside each Path, and the Fated |
 | [Trees and ladders](trees.md) | How advancement is built: martial style trees, Art trees, Discipline ladders |
 | [Power scale](power-scale.md) | The five Tiers from Heroic to Demigod, and foes |
+| [Character sheet](character-sheet.md) | A printable two-page sheet for the draft rules |
 | [Design status](design-status.md) | Open questions, theme gaps and next steps |
 
 ## The short version
