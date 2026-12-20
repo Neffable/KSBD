@@ -73,9 +73,46 @@ Read each cell as average rounds, how often the party won, and the party's HP le
 
 Each cell is from 1,500 simulated fights. Even with a whole party on one spread, a Deadly fight's odds move by about 12 points either way, less than the gap between a Hard and a Deadly fight. A mixed party lands closer to the baseline. Might is the strongest pick and Grace the weakest in this bare engine; Defense also stops status attacks and gambits, which the engine leaves out. If table play agrees that Grace lags, the first fix is to give it a second number.
 
+## Tree builds
+
+After the tree redesign, a second script, `tools/combat-sim/builds.py`, adds real tree builds to the bare engine. Each build is a party of four built the same way, with the nodes a character can afford at that Tier (about 7 nodes at Tier III, about 13 at Tier V, the rest of the XP going to Discipline abilities). Only the flat, always-on part of each node is modelled: Edge, Armor, Defense, HP, starting Flame, damage and Flame riders, and the built-in costs of Pattram's round-4 curse and Single Point's self-damage. Each cell is the win rate from 1,500 fights, with the average number of rounds in brackets.
+
+**Tier III**
+
+| Build | Hard: 2 elites + 2 standard | Hard: Legend alone | Deadly: Legend + 1 standard |
+| --- | --- | --- | --- |
+| Bare engine | 43% (5.6r) | 67% (4.2r) | 22% (5.0r) |
+| Cutting | 62% (5.0r) | 85% (3.4r) | 44% (4.5r) |
+| Sword Law | 73% (4.9r) | 90% (3.3r) | 54% (4.6r) |
+| Pattram Sword Hand | 91% (3.9r) | 96% (2.8r) | 79% (3.7r) |
+| Ki Rata | 72% (4.7r) | 95% (2.7r) | 67% (3.9r) |
+| Murderous Blade | 74% (4.9r) | 72% (4.1r) | 42% (4.8r) |
+| Krayu Mat | 61% (5.7r) | 90% (3.6r) | 54% (4.8r) |
+| Head of John | 87% (5.6r) | 96% (3.8r) | 73% (5.1r) |
+
+**Tier V**
+
+| Build | Hard: 2 elites + 2 standard | Hard: Legend alone | Deadly: Legend + 1 standard |
+| --- | --- | --- | --- |
+| Bare engine | 37% (5.9r) | 75% (4.1r) | 29% (5.1r) |
+| Cutting | 67% (5.6r) | 94% (3.2r) | 67% (4.7r) |
+| Sword Law | 70% (5.1r) | 93% (3.2r) | 61% (4.6r) |
+| Pattram Sword Hand | 85% (4.5r) | 100% (2.4r) | 85% (4.0r) |
+| Ki Rata | 87% (4.2r) | 99% (2.0r) | 89% (3.2r) |
+| Murderous Blade | 61% (5.6r) | 80% (4.0r) | 47% (5.0r) |
+| Krayu Mat | 63% (6.3r) | 94% (3.7r) | 66% (5.0r) |
+| Head of John | 84% (6.1r) | 98% (3.7r) | 76% (5.2r) |
+
+What this showed, and what changed:
+
+- **HP nodes were too strong.** In this engine an extra 2 HP per Tier on every character moved a Deadly fight by 25 to 30 points, more than any damage node. Every "+2 HP per Tier" tree node is now "+1 HP per Tier" (Old Shell, Ancient Hide, Train Until You Vomit, Steaming Body, Starve Untroubled, Gem Weight, Mendicant's Body). The same bonus on the Kind Person Origin and the Iron Body talent is unchanged for now.
+- **Some new riders stacked too well.** These were cut back: *All or Nothing* (now +2 damage, and only on a Declared all-in Strike), *Three Blows* and *Exhausted Killer* (+2, not +Tier), *Predator's Hunger* (+1 to hit, not Edge), *First Touch* (+1), *First Blood* (+1 starting Flame, +2 with its upgrade), *A Few Serious Blows* (+2, or +Tier against a higher-Tier foe), and *Older Than Gods* (now extends Primal Movement to every Legend instead of adding Edge).
+- **Read the spread with care.** Trees whose nodes are mostly flat numbers (Pattram, Ki Rata, Head of John) look strongest here, because the script can credit them in full. Trees built on movement, statuses, gambits and areas (Cutting's Severance, Murderous Blade's drain, Krayu Mat's protection, and most of the Art) look weaker than they are, because it can't. The result to trust is that no build now wins more than about 85–90% of Deadly fights, and that nothing else stands out the way the uncut Pattram build did (it won 99%).
+- Every build sits well above the bare engine. That's expected, since the bare engine was always meant as a floor. If table play finds fights too easy, raise encounter budgets before cutting tree nodes.
+
 ## Still to test
 
-- A second simulation round that adds Declare, Halo and Signatures, and one representative tree for each Path.
+- A simulation round that adds Declare, Halo and Signatures, plus the situational tree nodes (statuses, movement, gambits) that the tree-build script leaves out.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.

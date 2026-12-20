@@ -7,9 +7,13 @@ title: Martial style trees
 !!! warning "Draft"
     These rules are a draft and will change after playtesting.
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches of eight to eleven nodes that split and rejoin, and a Tier V capstone. Most trees also have one or two nodes that need a node from another style or an Art colour.
+Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of eight to twelve nodes that split and rejoin, and a Tier V capstone. Most trees also have one or two nodes that need a node from another style or an Art colour.
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round, and *upgrades* add to the technique they name and never take a slot. Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses).
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs.
+
+**Stances.** Pankrash Circle Fighting, Sword Souls and Diamond Soul each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, switching between a tree's two Forms takes one action. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. A stance doesn't take a loadout slot.
+
+**Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
 Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
@@ -47,6 +51,10 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks.
 
+??? info "Tree diagram"
+
+    ![The Art of Cutting tree diagram](tree-diagrams/the-art-of-cutting.svg){ loading=lazy }
+
 **Branch: Division** (damage). Keystone **Ten Thousand Lines** adds to the Form: ignore 2 Armor instead of 1.
 
 | Tier | Node | Type | Needs | Effect |
@@ -55,7 +63,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Edge of Intent** | Upgrade of *First Cut* | Form | A Declared Strike made in this Form ignores 1 more Armor. |
 | II | **Through the Guard** | Active | Clean Line | Once a fight, Strike at the target's Guard − 2. |
 | II | **Ryam's Lesson** | Passive | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
-| II | **All or Nothing** | Passive | Clean Line | When you wager all your Flame on a Strike, it deals +Tier damage. If it misses, you lose all your Flame. |
+| II | **All or Nothing** | Passive | Clean Line | When you Declare a Strike and wager all your Flame on it, it deals +2 damage. |
 | III | **Divide the Many** | Passive | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
@@ -100,6 +108,10 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 **Needs:** A sword or heavy blade. Taught by Ryo ten Ryam's line or the Belligerent Knights.
 
 **Form (root):** **Law of Shape**: your Strikes push the target one band. You can't use Withdraw while in this Form: you never step back.
+
+??? info "Tree diagram"
+
+    ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy }
 
 **Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword** adds to the Form: +1 Edge more.
 
@@ -156,6 +168,10 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
 **Form (root):** **The Circle**: your first attack each round against a foe who has attacked you gets +1 boon. Any weapon you hold, or none, deals the same damage.
 
+??? info "Tree diagram"
+
+    ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy }
+
 **Branch: The Idiot's Blow** (surprise). Keystone **The Beetle Cuts the Lion** adds to the Form: Artless Strike costs 1.
 
 | Tier | Node | Type | Needs | Effect |
@@ -193,10 +209,12 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 | I | **Lord Intra's Circle** | Upgrade of *The Circle* | Form | The Circle's boon also works against a foe who attacked an ally at Close to you. |
 | II | **Stagger Aside** | Interrupt | One More Cup | When hit, roll a d6; on 5–6 it's a miss instead. |
 | II | **Bottomless Cup** | Upgrade of *One More Cup* | One More Cup | One More Cup works every fight instead of once a session. The curse still applies. |
+| II | **Lam Tavern Stance** | Stance | One More Cup | A second Form: you sway like a drunk at closing time. Attacks against you take a curse, and you can't Withdraw. Your Strikes deal the same damage with any weapon or none, as in The Circle. |
 | III | **Loose Wrists** | Passive | Stagger Aside | Your misses still deal your Tier in damage. |
 | III | **Drunken Throw** | Passive | Stagger Aside + Pankration Hold | When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold (no roll, no Flame). |
 | III | **Fall Down Laughing** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, gain 2 Flame. |
 | III | **Lean Back, Swing Forward** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, your next attack against that foe gets +1 boon. |
+| III | **Spilled Cup, Full Cup** | Upgrade of *Lam Tavern Stance* | Lam Tavern Stance | In Lam Tavern Stance, the first attack that misses you each round gives you 1 Flame. |
 | IV | **Continuous Motion** | Passive | Loose Wrists or Fall Down Laughing | After a Strike that hits, gain 2 Flame. |
 
 **Capstone (Tier V, two keystones):** **Royalty Has No Steps**: once a fight, take a full turn after every turn of yours this round (a continuous cutting motion). During it, every Strike you make costs no Flame and is wagered at your full Flame.
@@ -211,6 +229,10 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 **Form (root):** **Single Point**: your unarmed Strikes gain +1 Edge per Press you hit this turn. If you Strike with 8+ Flame, take 2 damage yourself.
 
+??? info "Tree diagram"
+
+    ![Ki Rata tree diagram](tree-diagrams/ki-rata.svg){ loading=lazy }
+
 **Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: the self-damage at 8+ Flame is gone.
 
 | Tier | Node | Type | Needs | Effect |
@@ -218,7 +240,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | I | **One-Point Blow** | Active | Form | A Strike that ignores Armor. |
 | II | **Two-Point Blow** | Active | One-Point Blow | A Strike that reaches Short (air pressure from a flicked finger). |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
-| II | **First Touch** | Passive | One-Point Blow | Your Strikes deal +Tier damage to a foe that hasn't acted yet this round. |
+| II | **First Touch** | Passive | One-Point Blow | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame, add your Tier to the damage again. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
@@ -265,6 +287,10 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 **Needs:** Unarmed. Cold atum: humans and devils pay 4 XP a node instead of 3.
 
 **Form (root):** **Aligned Meridians**: your unarmed Strikes reach Short and deal +1 damage to anything bigger than you (devils unbound, monsters, Legends).
+
+??? info "Tree diagram"
+
+    ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy }
 
 **Branch: Palm** (force at range). Keystone **YISUN's Open Palm** adds to the Form: strikes reach Medium.
 
@@ -320,6 +346,10 @@ The oldest martial art in existence: the primal killing movements of angels made
 
 **Form (root):** **Resplendent Soul**: your Strikes count as divine (ignore Armor) against devils and anything of black flame.
 
+??? info "Tree diagram"
+
+    ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy }
+
 **Branch: Resplendent Soul Fist** (killing). Keystone **Ten Thousand Places** adds to the Form: divine against everything, not just black flame.
 
 | Tier | Node | Type | Needs | Effect |
@@ -327,7 +357,7 @@ The oldest martial art in existence: the primal killing movements of angels made
 | I | **Primal Movement** | Passive | Form | +1 Edge against foes bigger than you or of a higher Tier. |
 | I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art. |
 | II | **Twin Soul Form** | Active | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
-| II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement gives +2 Edge against Legends. |
+| II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
 | II | **One Down, Next** | Passive | Primal Movement | Once a turn, when you drop a foe, Rush another foe for free. |
 | III | **Made Against Giants** | Passive | Twin Soul Form | Your Strikes ignore Scale. |
 | III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
@@ -352,7 +382,7 @@ The oldest martial art in existence: the primal killing movements of angels made
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Old Shell** | Passive | Form | +2 HP per Tier. |
+| I | **Old Shell** | Passive | Form | +1 HP per Tier. |
 | I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
 | II | **Remembered Lives** | Passive | Old Shell | Once a fight, use a technique from any martial tree you owned in a past incarnation (ask the GM). |
 | II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
@@ -373,6 +403,10 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 **Needs:** Any Origin; most practitioners are angels. Taught by the angelic orders.
 
 **Form (root):** **Pursuit Stance**: your free move can always close to Close with your target, ignoring difficult features.
+
+??? info "Tree diagram"
+
+    ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy }
 
 **Branch: Unlimited Chariot** (movement). Keystone **Horizon Gaze** adds to the Form: +1 Defense.
 
@@ -408,7 +442,7 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 | --- | --- | --- | --- | --- |
 | I | **Constitution** | Passive | Form | +1 Armor. |
 | II | **Hardship** | Passive | Constitution | You ignore Wound penalties and the first status each fight. |
-| II | **Ancient Hide** | Upgrade of *Constitution* | Constitution | +2 HP per Tier. |
+| II | **Ancient Hide** | Upgrade of *Constitution* | Constitution | +1 HP per Tier. |
 | II | **Breath Mends Body** | Passive | Constitution | Once a fight, at the start of your turn, regain HP equal to your Tier × 2 if you didn't attack on your last turn. |
 | III | **Store the Breath** | Passive | Hardship | Each round you don't Strike, put 1 Flame in a store (max your Tier × 2). Release it all into one Strike. |
 | III | **Patience of Ages** | Upgrade of *Hardship* | Hardship | Hardship ignores the first two statuses each fight. |
@@ -428,6 +462,10 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Form (root):** **Sword Hand**: your unarmed Strikes count as edged weapons and deal +1 Edge. From round 4 on, take a curse on all attacks unless you've dropped a foe.
 
+??? info "Tree diagram"
+
+    ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy }
+
 **Branch: Edge of the Hand** (cutting). Keystone **Sever Rock** adds to the Form: ignore 2 Armor.
 
 | Tier | Node | Type | Needs | Effect |
@@ -446,14 +484,14 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **First Blood** | Passive | Form | +2 starting Flame. |
+| I | **First Blood** | Passive | Form | +1 starting Flame. |
 | I | **Low Oak Opening** | Upgrade of *Sword Hand* | Form | In rounds 1–3, your unarmed Strikes get +1 to hit. |
-| II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight gets +Tier damage. |
-| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +3 starting Flame if you Strike on your first turn. |
+| II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +2 damage, or +Tier against a foe of a higher Tier. |
+| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
 | III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame and clears the round-4 curse. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
-| III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +Tier damage instead of +1. |
+| III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
 | IV | **Terrible Sight** | Active | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike again at another foe in reach. |
 | IV | **No One Left Standing** | Upgrade of *Terrible Sight* | Terrible Sight | Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all. |
 
@@ -461,13 +499,13 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Train Until You Vomit** | Passive | Form | +2 HP per Tier. |
+| I | **Train Until You Vomit** | Passive | Form | +1 HP per Tier. |
 | II | **Ruined Body** | Passive | Train Until You Vomit | You can't be Weakened. |
 | II | **Vomit Again** | Upgrade of *Train Until You Vomit* | Train Until You Vomit | +1 Armor while bloodied. |
 | II | **Iron Skull Drills** | Passive | Train Until You Vomit + Impervious ([Head of John](#head-of-john)) | Unarmed attacks deal 1 less damage to you. |
 | III | **Last Strength** | Interrupt | Ruined Body or Vomit Again | Once a fight, when you'd be defeated, make a Strike first. |
-| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +Tier damage and the round-4 curse doesn't apply. |
-| III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your unarmed Strikes get +1 Edge. |
+| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +2 damage and the round-4 curse doesn't apply. |
+| III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your unarmed Strikes get +1 to hit. |
 | IV | **Three Monks** | Passive | Last Strength or Exhausted Killer | You may ignore the round-4 curse for the rest of the fight by taking 1 Debt to your school. |
 
 **Capstone (Tier V, two keystones):** **Evil School**: once a fight, for the rest of the round every unarmed Strike you make ignores Guard and drops any foe it leaves bloodied. Afterwards you're Stunned and take a Scar.
@@ -481,6 +519,10 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 **Needs:** Unarmed. Reviled: knights of the old orders may treat a known student as an enemy.
 
 **Form (root):** **Beneath My Feet**: your Presses with kicks get +1 to hit. Once a turn, a Strike made with your hands after two Press hits gets +Tier damage.
+
+??? info "Tree diagram"
+
+    ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy }
 
 **Branch: Faster Than the Eye** (speed). Keystone **Rain of Heels** adds to the Form: +1 to hit becomes +2.
 
@@ -536,6 +578,10 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 
 **Form (root):** **Studded Skull**: +1 Armor. You can't be beheaded or killed by a single blow while you have HP left; a hit that would take you from full to zero leaves you at 1.
 
+??? info "Tree diagram"
+
+    ![Head of John tree diagram](tree-diagrams/head-of-john.svg){ loading=lazy }
+
 **Branch: First Stud: The Head** (attack). Keystone **Forehead Beam** adds to the Form: Headbutt costs no action once a turn.
 
 | Tier | Node | Type | Needs | Effect |
@@ -590,6 +636,10 @@ Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush
 
 **Form (root):** **Kindled Flesh**: +2 Edge on unarmed Strikes and thrown objects. Each fight you start Hungry (skipped your meals), gain +1 Flame a round and lose 1 HP a round.
 
+??? info "Tree diagram"
+
+    ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy }
+
 **Branch: Lift the Cart** (strength). Keystone **Throw the Ship** adds to the Form: +1 more Edge.
 
 | Tier | Node | Type | Needs | Effect |
@@ -608,7 +658,7 @@ Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Steaming Body** | Passive | Form | +2 HP per Tier. |
+| I | **Steaming Body** | Passive | Form | +1 HP per Tier. |
 | I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | If you ate your full meals before the fight, start it with +1 Flame. |
 | II | **Clog the Bridge** | Passive | Steaming Body | Foes can't move past you at Close without your leave. |
 | II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | A foe that Presses you from Close takes 1 damage. |
@@ -643,6 +693,10 @@ The body grows so light it ignores the ground. Balance on a leaf, run on water, 
 **Needs:** Learned over years by listening to the wind; the root costs 6 XP.
 
 **Form (root):** **Light Body**: difficult features never slow you, and you can stand on water, branches, banners or falling debris.
+
+??? info "Tree diagram"
+
+    ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy }
 
 **Branch: Leaf Balance** (evasion). Keystone **Snowfall** adds to the Form: +1 more Defense.
 
@@ -698,6 +752,10 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 
 **Form (root):** **Drawn Breath**: your bow Strikes reach Long. If you spend an action drawing, your next Strike gets +2 Edge and reaches Extreme.
 
+??? info "Tree diagram"
+
+    ![Shivering Arrow tree diagram](tree-diagrams/shivering-arrow.svg){ loading=lazy }
+
 **Branch: The Long Draw** (damage). Keystone **Fifteen Miles** adds to the Form: drawing costs no action once a fight.
 
 | Tier | Node | Type | Needs | Effect |
@@ -748,9 +806,13 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 
 Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an awareness of your own flaws that breaks most who walk it.
 
-**Needs:** One of the eighty-eight copies of the manual. **Madness**: each keystone you learn gives you a Flaw of self-loathing for perfection.
+**Needs:** One of the eighty-eight copies of the manual. **Madness**: each keystone you learn gives you a Flaw of self-loathing for perfection. This tree has four branches, and its capstone needs three keystones: three Flaws before the last purity.
 
 **Form (root):** **First Purity**: immune to poison, disease and ageing. +1 Armor.
+
+??? info "Tree diagram"
+
+    ![Twenty Five Purities Path tree diagram](tree-diagrams/twenty-five-purities-path.svg){ loading=lazy }
 
 **Branch: Purity of Flesh** (toughness). Keystone **Pure Vessel** adds to the Form: +1 more Armor.
 
@@ -761,7 +823,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **Skin Turns Fists** | Upgrade of *Skin Turns Blades* | Skin Turns Blades | Skin Turns Blades also works against unarmed attacks. |
 | II | **Cold Breath** | Passive | Skin Turns Blades | Hazards of heat and cold don't hurt you, and you take no damage for ending your turn in a hazard. |
 | II | **Kettle Body** | Passive | Skin Turns Blades | +1 Armor against hazards and the Art. |
-| III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep; +2 HP per Tier. |
+| III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep; +1 HP per Tier. |
 | III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | You can't be Poisoned or Weakened. |
 | IV | **Pure Vessel** | Interrupt | Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
 | IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Pure Vessel can be used twice a fight. |
@@ -794,7 +856,21 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
 | IV | **Twenty Five Cuts** | Active | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
 
-**Capstone (Tier V, two keystones):** **Yebn Bal Pura's Last Purity**: you are immune to every status. Once a story, survive anything at 1 HP. Each time you use it, gain a Scar from self-mutilation.
+**Branch: Purity of Water** (breath). Keystone **The Font Within** adds to the Form: at the start of each of your turns, regain 1 vigor.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Still Water** | Passive | Form | Once a fight, when you spend a turn without attacking, gain 2 Flame. |
+| II | **Three Nights of Typhoon** | Passive | Still Water | Each round you don't move, +1 Armor (max +2), lost when you move. |
+| II | **Guardian of the Font** | Passive | Still Water | Allies at Close to you can't be Poisoned or Weakened. |
+| II | **Deeper Water** | Upgrade of *Still Water* | Still Water | Still Water also clears one status from you. |
+| III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | When a foe misses you, gain 1 Flame (once a round). |
+| III | **Water Finds the Flaw** | Passive | Guardian of the Font + See the Flaw | See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon. |
+| III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | The Armor stays until you're pushed, not until you move. |
+| IV | **The Font Within** | Interrupt | Breath Between Purities or Water Finds the Flaw or Unmoved Monk | Once a fight, when you'd be bloodied, regain HP equal to twice your Tier instead. |
+| IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | The Font Within also restores your Flame to its starting amount. |
+
+**Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity**: you are immune to every status. Once a story, survive anything at 1 HP. Each time you use it, gain a Scar from self-mutilation.
 
 ## The Shadow Arts
 
@@ -802,9 +878,13 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 
 Move unseen, use any tool, poison anything. Each school obsesses over one technique; a student may study several.
 
-**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. Each branch is a school's totem technique.
+**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. Each branch gathers the totem techniques of a few schools. This tree has four branches; the capstone still needs any two keystones.
 
 **Form (root):** **Clan Initiate**: at the start of a fight you may begin Concealed. Your first Strike from concealment ignores Guard.
+
+??? info "Tree diagram"
+
+    ![The Shadow Arts tree diagram](tree-diagrams/the-shadow-arts.svg){ loading=lazy }
 
 **Branch: The Unseen (Lizard, Bat, Spider)** (stealth). Keystone **Fox Voice** adds to the Form: concealment also gives +1 Defense.
 
@@ -849,6 +929,23 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 | IV | **Stone Beetle Skin** | Interrupt | Wolf Pair or Knives From Nowhere or Thrown Knives | Once a round, turn a missile or bullet away (it misses). |
 | IV | **Body of Shadow** | Upgrade of *Stone Beetle Skin* | Stone Beetle Skin | Stone Beetle Skin also turns away a melee Strike, once a fight. |
 
+**Branch: The Hunt (Scorpion, Panther, Moth, Predator Wasp)** (the mark). Keystone **Wasp's Eye** adds to the Form: your first Strike from concealment each fight also ignores Armor against a Marked foe.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Mark the Quarry** | Passive | Form | At the start of a fight, name one foe as Marked. You always know where it is, and your first attack against it each round gets +1 to hit. |
+| I | **Panther Silence** | Passive | Form | You make no sound. Foes don't notice you until you attack, and becoming Concealed never needs cover at Close. |
+| II | **Scorpion Wire** | Active | Mark the Quarry | Set a trap at a band up to Short. The first foe to enter or leave that band is Immobile until it spends an action. |
+| II | **Moth Step** | Passive | Panther Silence | You walk on water, take no damage from falls, and difficult features never slow you. |
+| II | **Two Marks** | Upgrade of *Mark the Quarry* | Mark the Quarry | When your Marked foe drops, Mark another foe at once. |
+| II | **Stinging Wire** | Upgrade of *Scorpion Wire* | Scorpion Wire | Scorpion Wire also makes the foe Poisoned. |
+| III | **Synchronized Heart** | Passive | Mark the Quarry + Panther Silence | Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you. |
+| III | **Tripwire Garden** | Upgrade of *Scorpion Wire* | Scorpion Wire | You can keep two traps set at once. |
+| III | **Weightless Drop** | Passive | Moth Step + Spider Climb | Descending onto a foe from high ground or a wall makes your Strike ignore Guard. |
+| III | **Silver Blades of Ovis** | Passive | Synchronized Heart or Two Marks | Your Strikes against a Marked foe that hasn't acted yet this fight deal +Tier damage. |
+| IV | **Wasp's Eye** | Active | Silver Blades of Ovis or Tripwire Garden or Weightless Drop | Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist). |
+| IV | **Five-Way Sword** | Upgrade of *Silver Blades of Ovis* | Silver Blades of Ovis | Silver Blades of Ovis also works against a Marked foe that is alone at its band, whether it has acted or not. |
+
 **Capstone (Tier V, two keystones):** **The Thirteenth School**: once a fight, vanish and reappear at Close to any foe: Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again.
 
 ## Sword Souls
@@ -861,6 +958,10 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 
 **Form (root):** **Orbiting Blades**: at the end of your turn, foes at Close take damage equal to your Tier. Your Strikes reach Short.
 
+??? info "Tree diagram"
+
+    ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy }
+
 **Branch: Blood Draining** (control of blades). Keystone **Crushing Weight** adds to the Form: orbit damage reaches Short.
 
 | Tier | Node | Type | Needs | Effect |
@@ -870,9 +971,11 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | II | **Wider Orbit** | Upgrade of *Orbiting Blades* | Many Edges | Orbit damage also hits foes at Short that attacked you this round. |
 | II | **Lesson of the Law** | Passive | Many Edges + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | II | **Blades Already Drawn** | Passive | Many Edges | Start each fight with +2 Flame. |
+| II | **Crown of Blades** | Stance | Many Edges | A second Form: the blades rise and wheel overhead. Your Strikes reach Medium, and at the end of your turn one foe at Short or Medium of your choice takes damage equal to your Tier (instead of the foes at Close). |
 | III | **Drive Into the Sea** | Active | Turn Back the Parry or Lesson of the Law | A Strike that pushes the target two bands; into a hazard it takes Edge damage again. |
 | III | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two blades instead of three. |
 | III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
+| III | **Falling Crown** | Upgrade of *Crown of Blades* | Crown of Blades | In Crown of Blades, your area Strikes reach Long. |
 | IV | **Crushing Weight** | Active | Drive Into the Sea or Thousand Edges | The blades pin the target: it's Immobile and Vulnerable. |
 
 **Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
@@ -914,6 +1017,10 @@ Re-align the Atum with precise presses of the fingers. The same touch that heals
 **Needs:** A copy of the Blood Flower Manual or a doctor of the order to teach you.
 
 **Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1.
+
+??? info "Tree diagram"
+
+    ![Medicine Palm tree diagram](tree-diagrams/medicine-palm.svg){ loading=lazy }
 
 **Branch: Blood Flower Manual** (healing). Keystone **Last Press** adds to the Form: Healing Press also gives 1 Flame.
 
@@ -969,6 +1076,10 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 
 **Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. Entering or leaving the stance is free once a turn.
 
+??? info "Tree diagram"
+
+    ![Diamond Soul tree diagram](tree-diagrams/diamond-soul.svg){ loading=lazy }
+
 **Branch: Worldstone Body** (toughness). Keystone **Unbreakable** adds to the Form: +1 Armor out of the stance too.
 
 | Tier | Node | Type | Needs | Effect |
@@ -976,7 +1087,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | I | **Facets** | Passive | Form | Crits against you count as normal hits. |
 | I | **Quick Crystal** | Upgrade of *Gem Skin* | Form | You can also enter Gem Skin as your interrupt, out of turn. |
 | II | **Hardness** | Passive | Facets | You can't be pushed while in Gem Skin. |
-| II | **Gem Weight** | Passive | Facets | +2 HP per Tier. |
+| II | **Gem Weight** | Passive | Facets | +1 HP per Tier. |
 | II | **No Pain in Stone** | Upgrade of *Gem Skin* | Facets | In Gem Skin, you ignore Wound penalties. |
 | III | **Adamant** | Passive | Hardness | Gem Skin gives +4 Armor. |
 | III | **Stone That Listens** | Passive | Hardness + Like to Like ([Red Art: Dominion](art-trees.md#red-art-dominion)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
@@ -1008,6 +1119,8 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | III | **Stored Force** | Passive | Glittering Guard | Each round in Gem Skin adds 1 to the next Shatter Out (max Tier). |
 | III | **Diamond Edge** | Passive | Glittering Guard + Hardness | Allies at Close to you can't be pushed while you're in Gem Skin. |
 | III | **Shard Rain** | Upgrade of *Shatter Out* | Sharp Release | After Shatter Out, you re-enter Gem Skin for free at the end of your turn. |
+| III | **Razor Facets** | Stance | Shatter Out | A second Form: your gem skin cracks into cutting edges. +1 Armor. Your Strikes at Close deal +Tier damage, and a foe that Strikes you from Close takes 1 damage. You can't use Gem Skin while in it. |
+| IV | **Thousand Facets** | Upgrade of *Razor Facets* | Razor Facets | In Razor Facets, a foe that Strikes you from Close takes damage equal to your Tier instead. |
 | IV | **Shard Burst** | Active | Stored Force or Shard Rain or Diamond Edge | Shatter Out hits as a Burst. |
 | IV | **Ground Gives Way** | Upgrade of *Shard Burst* | Shard Burst | Shard Burst knocks every foe it hits Prone. |
 
@@ -1022,6 +1135,10 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 **Needs:** Join the wandering order of pilgrims, troubadours and merchants.
 
 **Form (root):** **Road Stance**: +1 Defense and +1 Armor while you have not moved this turn.
+
+??? info "Tree diagram"
+
+    ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy }
 
 **Branch: Road Hardiness** (healing). Keystone **Walk It Off** adds to the Form: Second Wind can be used twice.
 
@@ -1077,6 +1194,10 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 
 **Form (root):** **Drinking Edge**: when your Strike deals damage, regain vigor equal to half of it.
 
+??? info "Tree diagram"
+
+    ![Murderous Blade tree diagram](tree-diagrams/murderous-blade.svg){ loading=lazy }
+
 **Branch: Drain the Flame** (drain). Keystone **Fading Flame** adds to the Form: Drinking Edge heals HP, not vigor.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1131,6 +1252,10 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
 **Form (root):** **Rising Tide**: each Press you hit this turn adds +1 to the push distance of your next Strike (Strikes push 0 bands normally).
 
+??? info "Tree diagram"
+
+    ![Invincible Heavy Crashing Wave tree diagram](tree-diagrams/invincible-heavy-crashing-wave.svg){ loading=lazy }
+
 **Branch: Wave** (areas). Keystone **Tsunami** adds to the Form: Breaking Wave also pushes one band.
 
 | Tier | Node | Type | Needs | Effect |
@@ -1149,7 +1274,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Mendicant's Body** | Passive | Form | +2 HP per Tier. |
+| I | **Mendicant's Body** | Passive | Form | +1 HP per Tier. |
 | I | **Mendicant's Vow** | Passive | Form | +1 Guard while you carry nothing of value but your weapon (GM's call). |
 | II | **Many Against One** | Passive | Mendicant's Body | +1 Defense for each foe at Close beyond the first. |
 | II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | At the start of your turn, gain 1 Flame for every two foes at Close to you. |

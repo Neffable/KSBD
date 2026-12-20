@@ -187,6 +187,7 @@
 .kc-interrupt { color: var(--kc-red); }
 .kc-passive, .kc-form { color: var(--kc-muted); }
 .kc-capstone { color: var(--kc-gold); }
+.kc-stance { color: var(--kc-accent); border-style: dashed; }
 
 /* Abilities */
 .kc-abils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
@@ -225,6 +226,7 @@
 .kc-needs b { color: var(--kc-text); text-transform: uppercase; font-size: 0.56rem; letter-spacing: 0.06em; margin-right: 0.3rem; }
 .kc-diagram { display: flex; flex-direction: column; gap: 0.5rem; }
 .kc-tgrid { display: grid; grid-template-columns: 1.6rem repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.6rem; position: relative; }
+.kc-tgrid.b4 { grid-template-columns: 1.6rem repeat(4, minmax(0, 1fr)); gap: 0.5rem 0.45rem; }
 .kc-bh { display: flex; flex-direction: column; font-size: 0.72rem; padding: 0.2rem 0 0.1rem; border-bottom: 2px solid var(--kc-line-2); }
 .kc-bh span { font-size: 0.6rem; color: var(--kc-muted); }
 .kc-bh.done { border-bottom-color: var(--kc-accent); color: var(--kc-accent); }
@@ -350,6 +352,7 @@
   .kc-slots { grid-template-columns: 1fr 1fr; }
   .kc-feat { grid-template-columns: 1fr; gap: 0.1rem; }
   .kc-tgrid { grid-template-columns: 1.3rem repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+  .kc-tgrid.b4 { grid-template-columns: 1.3rem repeat(4, minmax(0, 1fr)); }
   .kc-node { padding: 0.35rem; }
   .kc-node-t, .kc-node-n, .kc-node-k .kc-flame { display: none; }
   .kc-node b { font-size: 0.64rem; }

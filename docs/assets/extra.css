@@ -247,6 +247,7 @@
 .ksbd-sheet .tree-head .line { display: block; width: 100%; }
 .ksbd-sheet .tree-form { display: flex; align-items: flex-end; gap: 0.2rem; margin: 0.3rem 0; font-weight: 700; }
 .ksbd-sheet .tree-grid { display: grid; grid-template-columns: 2rem 1fr 1fr 1fr; gap: 0.2rem 0.3rem; align-items: end; }
+.ksbd-sheet .tree-grid.b4 { grid-template-columns: 2rem 1fr 1fr 1fr 1fr; }
 .ksbd-sheet .tree-grid .th { font-size: 0.5rem; font-weight: 700; color: var(--cs-teal); display: flex; flex-direction: column; }
 .ksbd-sheet .tree-grid .tier { font-weight: 700; color: var(--cs-red); font-size: 0.55rem; }
 .ksbd-sheet .tree-grid .node { display: flex; align-items: flex-end; gap: 0.1rem; }
