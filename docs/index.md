@@ -27,7 +27,7 @@ A knowledge base for a fan tabletop roleplaying game set in the world of *Kill S
 
     ---
 
-    Rules from other tabletop games, summarised for study before the KSBD system is designed: *Broken Worlds*, the creator's own 2017 KSBD game, and his later game *ICON*.
+    Rules from other tabletop games, summarised for study before the KSBD system is designed: *Broken Worlds*, the creator's own 2017 KSBD game, his later game *ICON*, and *Exalted: Essence*.
 
 </div>
 

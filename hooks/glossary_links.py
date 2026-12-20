@@ -24,7 +24,7 @@ GLOSSARY_URL = "lore/glossary/"
 SKIP_PAGES = {GLOSSARY_SRC, "lore/index.md", "lore/research/index.md"}
 # Developer resources for games set outside KSBD. Their words (Guilder,
 # Incubus, Shadow Arts...) mean something else there, so leave them unlinked.
-SKIP_PREFIXES = ("dev/icon/",)
+SKIP_PREFIXES = ("dev/icon/", "dev/exalted-essence/")
 ENTRY = re.compile(
     r'^### (.+?) \{ data-aliases="([^"]+)"(?: data-page="([^"]+)")? \}\n\n(.+?)(?=\n\n|\Z)', re.M | re.S
 )

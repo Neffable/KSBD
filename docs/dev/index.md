@@ -26,6 +26,12 @@ Reference material for designing the KSBD rules. Before writing a system of our 
 
     The creator's later fantasy game (playtest 1.5, 2023). Light d6 narrative play in the style of *Blades in the Dark*, plus d20 grid tactics with jobs, limit breaks and four foe classes.
 
+-   :material-white-balance-sunny: **[Exalted Essence](exalted-essence/index.md)**
+
+    ---
+
+    A condensed, standalone version of *Exalted* Third Edition. A d10 dice pool, ten kinds of demigod, combat built on Power, and ventures for long projects.
+
 </div>
 
 More systems will be added here.
