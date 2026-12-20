@@ -110,9 +110,40 @@ What this showed, and what changed:
 - **Read the spread with care.** Trees whose nodes are mostly flat numbers (Pattram, Ki Rata, Head of John) look strongest here, because the script can credit them in full. Trees built on movement, statuses, gambits and areas (Cutting's Severance, Murderous Blade's drain, Krayu Mat's protection, and most of the Art) look weaker than they are, because it can't. The result to trust is that no build now wins more than about 85–90% of Deadly fights, and that nothing else stands out the way the uncut Pattram build did (it won 99%).
 - Every build sits well above the bare engine. That's expected, since the bare engine was always meant as a floor. If table play finds fights too easy, raise encounter budgets before cutting tree nodes.
 
+## Tree builds, round 2: statuses, interrupts and support
+
+The script now also models statuses on foes (Exposed, Stunned, Weakened, Vulnerable, Poisoned with its purge action, Dazed), gambits from trees, an interrupt (Stagger Aside), vigor (capped at a quarter of HP) and healing. That lets it test four trees whose value isn't in flat numbers: Pankrash (Artless Strike, Stagger Aside, The Circle), Medicine Palm (Healing Press, Two Hands, Wrong Meridian), Pilgrim Fist (Road Stance, Dance at the Crossroads) and The Shadow Arts (the ambush, Coated Edge, Paralysing Dose). Support trees are also tested as one character with the build plus three bare characters, which is closer to a real party.
+
+Tier III, whole party with the build (win % and mean rounds):
+
+| Build | Hard: 2 elites + 2 standard | Hard: Legend alone | Deadly: Legend + 1 standard |
+| --- | --- | --- | --- |
+| Bare engine | 43% (5.6r) | 67% (4.2r) | 24% (5.0r) |
+| Pankrash | 83% (5.1r) | 91% (3.6r) | 65% (4.8r) |
+| Medicine Palm | 48% (8.3r) | 85% (5.8r) | 30% (7.5r) |
+| Pilgrim Fist | 80% (5.7r) | 92% (3.7r) | 64% (5.0r) |
+| The Shadow Arts | 63% (5.6r) | 88% (3.7r) | 44% (5.1r) |
+
+One character with the build, three bare:
+
+| Build | Tier III Hard | Tier III Deadly | Tier V Hard | Tier V Deadly |
+| --- | --- | --- | --- | --- |
+| Bare engine | 41% | 23% | 36% | 31% |
+| Medicine Palm | 54% | 37% | 63% | 59% |
+| Pilgrim Fist | 54% | 33% | 41% | 37% |
+| Pankrash | 56% | 30% | 55% | 50% |
+| The Shadow Arts | 52% | 36% | 51% | 51% |
+
+What this showed, and what changed:
+
+- **Artless Strike didn't work as written.** It made a foe Exposed "to your next Strike this turn", but a gambit takes the place of your Strike, so there was no Strike left to use it. Pankrash scored below the bare engine. It's now a gambit that *is* a Strike: pay 3 Flame on top of your wager, and the Strike has no Guard requirement and ignores Scale. Its keystone lowers the cost to 2 (it was 2, then 1). With that, Pankrash sits with the strong flat-number trees.
+- **Healing Press with Two Hands was the strongest support.** A healer reaching two allies a turn added about 30 points to a Tier V party. Two Hands is now Tier III, and the second ally regains half as much. A party of four healers is slow (8 rounds at Tier III), which is fine since nobody builds one.
+- **Pilgrim Fist and The Shadow Arts are in the pack.** Pilgrim Fist's support (one Flame to allies at the start) is modest at Tier V; watch it at the table. The Shadow Arts gets most of its value from the opening ambush and poison.
+- Sealed, Immobile, Prone and movement still aren't modelled, because the script's foes have no interrupts, Art or positioning.
+
 ## Still to test
 
-- A simulation round that adds Declare, Halo and Signatures, plus the situational tree nodes (statuses, movement, gambits) that the tree-build script leaves out.
+- A simulation round that adds Declare, Halo and Signatures, plus movement, positioning and foe interrupts, which the tree-build script still leaves out.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.

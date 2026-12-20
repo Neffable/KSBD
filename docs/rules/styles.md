@@ -176,11 +176,11 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
     ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy }
 
-**Branch: The Idiot's Blow** (surprise). Keystone **The Beetle Cuts the Lion** adds to the Form: Artless Strike costs 1.
+**Branch: The Idiot's Blow** (surprise). Keystone **The Beetle Cuts the Lion** adds to the Form: Artless Strike costs 2.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Artless Strike** | Gambit (2 Flame) | Form | The target is Exposed to your next Strike this turn. |
+| I | **Artless Strike** | Gambit (3 Flame) | Form | The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored, as if the target were Exposed. |
 | I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier. There's nothing in your movements for them to read. |
 | II | **Dedicated to Foolishness** | Passive | Artless Strike or No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
 | II | **Again, Stupidly** | Upgrade of *Artless Strike* | Artless Strike | If Artless Strike misses, you lose no Flame. |
@@ -1073,12 +1073,12 @@ Re-align the Atum with precise presses of the fingers. The same touch that heals
 | I | **Set the Bone** | Active | Form | An ally at Close clears one status or a Wound penalty until the end of the fight. |
 | I | **Doctor's Eye** | Passive | Form | You know every ally's HP and statuses at a glance, and once a fight a foe's too. |
 | II | **Herb Lore** | Passive | Set the Bone or Doctor's Eye | Allies you treat between fights regain 2 extra HP each. |
-| II | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | Healing Press can be used on two different allies at Close each turn. |
 | II | **Physician, Heal Yourself** | Passive | Set the Bone | Once a fight, use Healing Press on yourself. |
 | II | **Pure Physician** | Passive | Set the Bone + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | An ally you use Set the Bone on can't be Poisoned or Dazed until the end of the round. |
 | III | **Re-align** | Active | Herb Lore or Two Hands | An ally at Close regains HP equal to your Tier × 2. |
 | III | **Knit the Meridians** | Passive | Herb Lore + Knit ([Red-White Art: Bodies and Minds](art-trees.md#red-white-art-bodies-and-minds)) | Your Re-align and Knit also clear one status. |
 | III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone also gives the ally 1 Flame. |
+| III | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | Healing Press can also reach a second ally at Close, who regains half as much. |
 | IV | **Last Press** | Interrupt | Re-align or Knit the Meridians or Set It Right | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. |
 | IV | **Pressed Back to Life** | Upgrade of *Last Press* | Last Press | The ally also regains HP equal to your Tier. |
 

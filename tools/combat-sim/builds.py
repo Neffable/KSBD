@@ -60,6 +60,25 @@ BUILDS = {
     #      Skull Like a Stone, Thick Skull, Uncomfortable in Cold.
     # V adds No Blade Cuts It (keystone, +1 Armor) and the Third Stud branch.
     'Head of John': lambda T: dict(armor=1 + (T >= 5), armor_bloodied=1, halve=1),
+    # Second round: builds whose value is in statuses, interrupts and support.
+    # III: The Circle, Artless Strike, No Form at All, One More Cup, Stagger
+    #      Aside, Pankration Hold, Fall Down Laughing.
+    # V adds The Beetle Cuts the Lion (keystone: Artless Strike costs 2),
+    #      Continuous Motion (keystone: 2 Flame after a hit), Lean Back.
+    'Pankrash': lambda T: dict(circle=True, artless=2 if T >= 5 else 3, stagger=5, stagger_flame=2, hit_flame=2 if T >= 5 else 0),
+    # III: Healing Press, Set the Bone, Two Hands, Wrong Meridian, Long Ache,
+    #      Blood Runs Backward, Calm Hands.  V adds Last Press (keystone),
+    #      Close the Channel, Stop the Heart (keystone).
+    'Medicine Palm': lambda T: dict(heal=T + 1, heal_two=True, gambit=(2, 'Weakened', 2), gambit_dmg=T, heal_flame=T >= 5),
+    # III: Road Stance, Heal on the Road, Planted Feet, Bad Roads Make Hard
+    #      Feet, Useful News, Dance at the Crossroads, Know the Style.
+    # V adds Walk It Off (keystone), Warned in Time (keystone, +1 Guard).
+    'Pilgrim Fist': lambda T: {'def': 1, 'armor': 1, 'armor_bloodied': 1, 'party_flame0': 1, 'know_style': 1},
+    # III: Clan Initiate, Coated Edge, Slow Rot, Two Venoms, Lizard Skin,
+    #      Lizard Patience, Paralysing Dose.  V adds Black Lotus (keystone:
+    #      poison deals Tier), Screaming Dose, Mark the Quarry, Silver Blades.
+    'Shadow Arts': lambda T: dict(ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
+                                  gambit=(2, 'Stunned', 1) if T >= 3 else None, gambit_need='Poisoned'),
 }
 
 
@@ -69,12 +88,13 @@ def pc(path, T, cfg, mods):
     c.m = m
     c.Edge += m.get('edge', 0)
     c.Armor = min(3, c.Armor + m.get('armor', 0))
-    c.Def += m.get('def', 0)
+    c.Def += m.get('def', 0) + m.get('know_style', 0)
     c.HP = c.maxHP = c.maxHP + m.get('hp_t', 0) * T
-    c.F += m.get('flame0', 0)
+    c.F += m.get('flame0', 0) + m.get('party_flame0', 0)
     c.first_done = False
     c.halves = m.get('halve', 0)
     c.drops = 0
+    c.st = {}
     return c
 
 
@@ -87,10 +107,26 @@ def take(t, d):
     if m is not None and t.halves and d >= 6:
         t.halves -= 1
         d //= 2
+    v = getattr(t, 'vig', 0)
+    if v:
+        soak = min(v, d); t.vig = v - soak; d -= soak
     t.HP -= d
 
 
 ROUND = [1]
+
+
+def has(c, s):
+    return getattr(c, 'st', {}).get(s, 0) > 0
+
+
+def tick(c):
+    """Statuses last until the end of the bearer's next turn."""
+    for k in list(c.st):
+        if k != 'Poisoned':
+            c.st[k] -= 1
+            if c.st[k] <= 0:
+                del c.st[k]
 
 
 def turn(a, allies, enemies, cfg, foes_acted):
@@ -99,6 +135,27 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if not tgts:
         return
     m = getattr(a, 'm', {})
+    acts = 2
+    if has(a, 'Poisoned'):
+        a.HP -= a.st['Poisoned']  # 1, or the poisoner's Tier with Black Lotus
+        acts -= a.st.get('purge', 1)  # an action to purge it (two with Two Venoms)
+        a.st.pop('Poisoned'); a.st.pop('purge', None)
+        if not a.alive():
+            return
+    if has(a, 'Stunned'):
+        acts = 0
+    elif has(a, 'Dazed'):
+        acts = min(acts, 1)
+    if m.get('heal'):
+        # Healing Press: the Press action goes to an ally at Close (no roll).
+        hurt = sorted([p for p in allies if p.alive() and getattr(p, 'vig', 0) < p.maxHP // 4 and p.HP < p.maxHP], key=lambda p: p.HP / p.maxHP)
+        for k, p in enumerate(hurt[:2 if m.get('heal_two') else 1]):
+            amt = m['heal'] if k == 0 else m['heal'] // 2  # Two Hands: the second ally gets half
+            p.vig = min(p.maxHP // 4, getattr(p, 'vig', 0) + amt)  # vigor, capped at a quarter of HP
+        if hurt:
+            a.pressed_ally = True
+            if m.get('heal_flame'):
+                a.F = min(10, a.F + 1)
     if a.side == 'pc':
         t = min(tgts, key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
     else:
@@ -108,16 +165,48 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale = 0
     if m.get('r4curse') and ROUND[0] >= 4 and not a.drops:
         scale -= 1  # Sword Hand: a curse from round 4 until you drop a foe
-    acts = 2
-    pressed = struck = False
+    pressed = getattr(a, 'pressed_ally', False)
+    a.pressed_ally = False
+    if pressed:
+        acts -= 1
+    struck = False
     press_hits = 0
     armor_t = getattr(t, 'Armor', 0)
     if getattr(t, 'm', None) is not None and t.HP <= t.maxHP // 2:
         armor_t = min(3, armor_t + t.m.get('armor_bloodied', 0))
     while acts > 0 and t.alive():
-        if not struck and a.F >= t.guard and (pressed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
+        exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
+        g = m.get('gambit')
+        if (not struck and g and t.mob is None and not has(t, g[1]) and a.F >= g[0] and a.F < t.guard and not exposed
+                and (not m.get('gambit_need') or has(t, m['gambit_need']))):
+            r = roll(scale + sim.attack_bonus(a))
+            a.F -= g[0]
+            if r >= t.Def:
+                t.st[g[1]] = g[2]
+                if m.get('gambit_dmg'):
+                    take(t, m['gambit_dmg'])
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
+        if (not struck and m.get('artless') and t.mob is None and not exposed and pressed and
+                a.F >= m['artless'] + 1 and a.F < t.guard):
+            # Artless Strike: pay the cost and Strike as if the target were Exposed.
+            a.F -= m['artless']
+            exposed = True
+        if not struck and (a.F >= t.guard or (exposed and a.F >= 1)) and (pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
+            if exposed:
+                scale = max(scale, 0)
+                t.st.pop('Exposed', None)
             bl = t.mob is None and t.HP <= t.maxHP // 2
             r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0)
+            tm = getattr(t, 'm', None) or {}
+            if r >= t.Def and tm.get('stagger') and getattr(t, 'intr_round', 0) != ROUND[0]:
+                t.intr_round = ROUND[0]  # Stagger Aside: one interrupt a round
+                if random.randint(1, 6) >= tm['stagger']:
+                    r = -1
+                    t.F = min(10, t.F + tm.get('stagger_flame', 0))
             if r >= t.Def:
                 d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if r >= 20 else 0)
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
@@ -136,12 +225,22 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.HP -= 2  # Single Point: Striking with 8+ Flame hurts you
                 if m.get('edge_legend') and t.mob is None and t.T >= a.T and t.turns > 2:
                     d += m['edge_legend']
-                d -= max(0, armor_t - m.get('pen', 0))
+                if has(t, 'Vulnerable'):
+                    d += 2
+                if has(a, 'Weakened'):
+                    d //= 2
+                pen = m.get('pen', 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
+                d -= max(0, armor_t - pen)
                 d = max(1, d)
                 before = t.alive()
                 take(t, d)
                 if m.get('vigor_drink'):
                     a.HP = min(a.maxHP, a.HP + d // 4)  # vigor is capped at a quarter of HP
+                if m.get('poison') and t.alive() and t.mob is None:
+                    t.st['Poisoned'] = m['poison']
+                    t.st['purge'] = 2 if m.get('two_venoms') else 1
+                if m.get('hit_flame'):
+                    a.F_next = m['hit_flame']
                 if before and not t.alive():
                     a.drops += 1
                     a.F_next = m.get('drop_flame', 0)
@@ -153,7 +252,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             struck = True
             a.first_done = True
         elif not pressed:
-            r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'press_hit', 0)
+            # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
+            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0)) + getattr(a, 'press_hit', 0)
             if r >= t.Def:
                 a.F += 2 + m.get('press_flame', 0)
                 press_hits += 1
@@ -175,6 +275,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         else:
             break
         acts -= 1
+    if hasattr(a, 'st'):
+        tick(a)
 
 
 def fight_b(pcs, foes, cfg, maxr=15):
@@ -198,14 +300,18 @@ def fight_b(pcs, foes, cfg, maxr=15):
     return maxr, None
 
 
-def run(T, enc, build, N):
+def run(T, enc, build, N, mixed=False):
+    """mixed: one character with the build and three bare ones (support builds)."""
     W = 0
     R = []
     for _ in range(N):
-        pcs = [pc(p, T, TUNED, BUILDS[build](T)) for p in PATHS]
+        pcs = [pc(p, T, TUNED, BUILDS[build](T) if (i == 0 or not mixed) else {}) for i, p in enumerate(PATHS)]
+        if mixed and BUILDS[build](T).get('party_flame0'):
+            for p in pcs[1:]:
+                p.F += 1  # Dance at the Crossroads reaches allies at Close
         foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in enc]
         for f in foes:
-            f.m, f.drops, f.first_done, f.halves = {}, 0, True, 0
+            f.m, f.drops, f.first_done, f.halves, f.st = {}, 0, True, 0, {}
         r, w = fight_b(pcs, foes, TUNED)
         W += w is True
         R.append(r)
@@ -219,3 +325,7 @@ if __name__ == '__main__':
         for b in BUILDS:
             cells = [run(T, ENCOUNTERS[e], b, 1500) for e in pick]
             print(f'{b:28s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
+        print('  one of the build + three bare characters:')
+        for b in ('Bare engine', 'Medicine Palm', 'Pilgrim Fist', 'Pankrash', 'Shadow Arts'):
+            cells = [run(T, ENCOUNTERS[e], b, 1500, mixed=True) for e in pick]
+            print(f'  {b:26s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
