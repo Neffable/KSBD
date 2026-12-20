@@ -22,6 +22,53 @@ The **Shattering** "broke the long compact the angels had with the races of the 
 
 **Maya** is one of eight known survivors of the demiurge war ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
+## Dating and reliability
+
+- **Calendars.** Years are counted **S.C.**, "after the Second Conquest", which began when the demiurges left Throne to rule their home worlds. Year 0 S.C. may be almost 2,000 years ago, though an earlier hint puts the Universal War 3,000 to 4,000 years back. The comic never settles it. The standard long unit of time is the **kalpa**, from the Sanskrit *kāla*, "time", and historical dates also use the labels BDO, DE, DS and RE. The Gun Witches were founded in **R.E. 3440** ([Fandom: History of the world](https://killsixbilliondemons.fandom.com/wiki/History_of_the_world); [Fandom: Second Conquest](https://killsixbilliondemons.fandom.com/wiki/Second_Conquest)).
+- **Turns.** A Turn is one rotation of the Wheel around Throne. A thousand Turns is a little over three years (KoS 8-78) ([Fandom: Ring of Power](https://killsixbilliondemons.fandom.com/wiki/Ring_of_Power)).
+- **An unreliable narrator.** Much of the history comes from White Chain, and the creator has said their account may not be entirely right. The Prim stories, for example, show Prim meeting beings who should only exist after the gods died. That may also be one more of Atru's paradoxes, since other tales have YISUN talking with the gods born from YISUN's own death ([Fandom: History of the world](https://killsixbilliondemons.fandom.com/wiki/History_of_the_world)).
+
+## The order of events
+
+The wiki's timeline, which fills in some steps the table leaves out ([Fandom: History of the world](https://killsixbilliondemons.fandom.com/wiki/History_of_the_world); [Fandom: First Conquest](https://killsixbilliondemons.fandom.com/wiki/First_Conquest); [Fandom: Second Conquest](https://killsixbilliondemons.fandom.com/wiki/Second_Conquest)):
+
+1. YISUN, tired of a circular existence, commits holy suicide: the First Division. YIS and UN are born, war for seven years, then make love for seven hours, and the Multiplicity of gods is born. Atru grows up as a loose set of beliefs about YISUN.
+2. The gods raise Throne and forge the four orders of Inheritors, and destroy themselves in forging the multiverse. The Inheritors spread through the Wheel. Throne stagnates; the last gods die out and the Prime Angels grow swollen, undisturbed.
+3. **The First Conquest.** Zoss finds a fragment of the Universal Song and takes Throne as the "Ruling King", then kills the remaining Prime Angels and becomes the "Conquering King". More demiurges follow.
+4. **The golden age.** The demiurges bring order and prosperity. They forge a new pact with the aeons, learn to make pacts with devils, and create the **Concordant Knights** to uphold the law. The Belligerent, Peregrine, Mendicant and Geas Knights are founded.
+5. **The Second Conquest.** The demiurges learn to make the Magus Gates and King's Doors and build the King's Road. Most return to their home worlds to rule them, Throne opens to everyone, and the S.C. count begins.
+6. **The Universal War.** Corruption spreads; the war halts the conquest. Zoss is overthrown, most demiurges die, and the Concordant Knights are dissolved. Seven survive.
+7. **The Pact.** The Wheel is carved into seven parts of 111,111 universes. The Thorn Knights break away as an independent group of angels, and the angels found the **Concordant Harmonies** as peacekeepers.
+8. Zoss appears on Earth and the Key passes to Allison. The Seven meet in the Void, and Jadis foretells a coming **Third Conquest**.
+
+## The Universal War in the sources
+
+- **How long.** Mottom says it lasted "a Thousand Years" before "we Seven sorry souls left to lord it over Creation" reached a balance in which "each of us was able to squash any other. So there has been peace" (WoN 4-75).
+- **Why.** Most scholars in the setting blame corruption after the Second Conquest and the Magus Gates. Once Throne opened, many seized power and became demiurges "of a lesser power and mental purity". The angels' heavy losses caused a schism that still divides them. White Chain: "At first, they pretended their war was civilized. But then their singular hunger for dominion consumed them. And they went mad. Worlds BURNED" (KSBD 3-47).
+- **Who fought.** Besides the future Seven, the wiki names the Concordant Knights, and Maya with the Middle Army.
+- **Accounts.** From the Yellow City: "flesh became more valuable than gold. Men swarmed over the city like locusts, eating shoes, grass, carrion, dung. Strength became the only currency" (KoS 6-52). A ritual warning of the priests of the Azure Palace: "When the gods clash the sky is red with their lightnings" (SoT 9-120) ([Fandom: Universal War](https://killsixbilliondemons.fandom.com/wiki/Universal_War)).
+
+## The Pact of the Seven-Part World
+
+The Pact is not a peace treaty: each of the Seven knows war could break out at any time. Unconquered Realms are still assigned to someone; Allison's Earth is said to be Mottom's. Zoss handing his Master Key to Allison threatens the Pact, because it is stronger than any of theirs (KSBD 3-48) ([Fandom: Pact of the Seven Part World](https://killsixbilliondemons.fandom.com/wiki/Pact_of_the_Seven_Part_World)).
+
+Solomon, to five of the others: "I owe you no oaths. You are my enemies... I hold you all to the pact you made here... If one of our number turn against the others, he must be cut down with all necessary force... And if you are called on, YOU WILL COME" (KoS 5-50). The martial artist Musko Reeve: the masters of the world meet only "to discuss the terms of our enslavement, or absolute apocalypse" (BoI 1-2).
+
+## Battles and contests
+
+- **The Battle of Hell 71** [B1] began about three days after the Key reached Throne. Number 1 leaked news of it, Omun Vash grabbed Allison, and reports spread on the Glyphosphere. An unknown fighter murdered a bystander and the hall erupted. At least nineteen guilds, orders and independents fought: the Accountants, Bone Pickers, Burnishers, Wax Drippers, Flesh Cutters, Gilded Cage, Glass Polishers, Golden Pearl, Haberdashers, Hearth Stokers, Ink Drippers and Threshers guilds; the Geas, Mendicant and Peregrine Knights; the Gun Witches; the Sisters of Infinite Repose; the Third Infinitive Recursive Bank; and the Undying Lords, with White Chain for the Concordant Harmonies. Prime angels were used outside. It was never resolved: Praman Nand called a ceasefire and poured fire into the crowd ([Fandom: Battle of Hell 71](https://killsixbilliondemons.fandom.com/wiki/Battle_of_Hell_71); [Fandom: Guild War](https://killsixbilliondemons.fandom.com/wiki/Guild_War)).
+- **The War of the Teacups** [B2] broke out in Mottom's palace after Allison slapped Mottom and burned the Tree of Woe. Palace troops fought the Pursuers, the Pursuers fought each other, and the angels Juggernaut Star and White Chain arrived last. Maya, though she travelled with the Pursuers, defended Allison and struck down Juggernaut Star ([Fandom: War of the Teacups](https://killsixbilliondemons.fandom.com/wiki/War_of_the_Teacups)).
+- **The Ring of Power** [B4] is Solomon's tournament on Rayuba, first called the "Circle of Strength". Whoever draws one drop of his blood gets their heart's desire; in truth he is looking for a worthy heir ([Fandom: Ring of Power](https://killsixbilliondemons.fandom.com/wiki/Ring_of_Power)).
+    - It is held every thousand Turns, just over three years, and lasts three days. Allison enters the 313th, which has over a thousand fighters. The arena must be rebuilt each time because of the forces unleashed.
+    - A fighter loses by leaving the circle, yielding or dying. Each ring has Imperial Clerks keeping score, a Referee, a Ring Warden against early fighting and interference, and a Priest of Atru for the dead. It is broadcast.
+    - Gog-Agog became host after she was caught eating a third of the contestants because she "felt left out". An attempt to purge her from Rayuba failed, and an accord followed (KoS 8-78).
+    - The commentary: every warrior thinks they have a chance at their drop of blood, but the line of contenders has stretched "over many times the natural lifespans of wiser and saner men" (KoS 10-133).
+
+## Conquests still to come
+
+- **The Third Conquest** is Jadis's prophecy that the Successor will kill the Seven. In-world texts dated after it exist: a meta-historian of the **Retroactive Record Monks**, writing "circa 35 Third Conquest", complains that the only detailed chronicle of the **Rising King** is "embellished" (SoT 1-7), and an unknown witness describes the rising king's armies under "a thousand thousand banners" bearing the word **YSUN** (BoI 2-65–67) ([Fandom: Third Conquest](https://killsixbilliondemons.fandom.com/wiki/Third_Conquest)).
+- **The Fourth Conquest** is known from one quotation, the *Chronicle of the Fourth Conquest*: "There was one who came with the broken sun in her brow, and her blood was like molten gold". She stole "the secret fire" from the Red Gods and was ruined by it, then crouched in the shadow of a swollen, bloodthirsty enemy, waiting to fell him with a single blow (SoT 10-122). It appears beside Maya, and the wiki reads it as her story, with Incubus as the enemy, though that is unconfirmed ([Fandom: Fourth Conquest](https://killsixbilliondemons.fandom.com/wiki/Fourth_Conquest)).
+
 ## The Broken Worlds account [BW]
 
 *Broken Worlds* tells the demiurges' rise and fall in more detail than the comic. It was written early, so treat it as a default, not as canon:

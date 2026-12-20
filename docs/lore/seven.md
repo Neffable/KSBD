@@ -4,7 +4,7 @@ title: The Seven Black Kings
 
 # The Seven Black Kings
 
-The Seven are the demiurges who survived the Universal War and swore the **Pact of the Seven-Part World**. Each rules 111,111 universes and keeps a seat in Throne, and none meddles in another's domain. Each is coded by a color and a deadly sin, and each holds 111,111 of God's voices fused into **one Key that carries one word of YISUN's name**. They rule in name, but barely govern: the [guilds](factions.md) run Throne's streets.
+The Seven are the demiurges who survived the Universal War and swore the **Pact of the Seven-Part World**. Each rules 111,111 universes and keeps a seat in Throne, and none meddles in another's domain. Each is coded by a color (fans also pair each with a deadly sin), and each holds 111,111 of God's voices fused into **one Key that carries one word of YISUN's name**. They rule in name, but barely govern: the [guilds](factions.md) run Throne's streets.
 
 Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Book 5. Everything after that is a late-story spoiler; see [History](history.md#the-discordance) for how it unfolds.
 
@@ -17,10 +17,22 @@ Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Boo
 | **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] active; leads Jagganoth's invasion of Throne |
 | **[Mammon](characters/mammon.md)** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
 | **[Solomon David](characters/solomon-david.md)** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
-| **[Jadis](characters/jadis.md)** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
-| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | Not found | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
+| **[Jadis](characters/jadis.md)** | Blue / Sloth | MIND (per the wiki's Royalty article) | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
+| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | BEAST (per the wiki's Royalty article) | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
 
 Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
+
+!!! warning "The deadly sins are a fan reading"
+
+    The colors are consistent in the comic: Mammon gold, Jadis blue, Jagganoth red, Incubus pinkish-white, Mottom orange, Solomon David purple and Gog-Agog green. The sin for each comes from early fan readings, and the creator has **not confirmed** it. Fans have proposed other arrangements, for example swapping Lust and Envy between Incubus and Gog-Agog, or one that makes Jadis Pride, Jagganoth Gluttony and Mottom Fear ([Fandom: The Seven](https://killsixbilliondemons.fandom.com/wiki/The_Seven)).
+
+## More about the Seven
+
+- **Other names.** The Big Seven, the Black Emperors or Black Kings, the New Gods or New Pantheon, the Seven Lords of Infinity and the Seven Sovereigns.
+- **What escapes them.** Two places lie outside their rule: the Unconquered Realms, which they have not yet reached, and Throne itself, which none of them has managed to claim.
+- **The rogue clause.** The Pact says that any of the Seven who goes rogue and betrays the others will be cut down by the rest with all necessary force. It does not say how the Unconquered Realms, Throne or the Void are divided.
+- **How hard they rule.** Mottom's conquest and looting never stop: armies pass through the gates and take everything of value, people included. Solomon's empire is the exception, with strict laws and subjects treated as citizens. In Mottom's words, "I do not RULE, I FEED. For every world I tear apart, a hundred of my guilds and petty kings pick apart the bones and demand further nourishment."
+- **Inspiration.** The Seven draw on ideas of lesser divinity, above all the seven Gnostic archons who rule the world under Yaldabaoth. Their names nod to real concepts: Jagganoth to Jagannath (his prototype was "God Eater, Tyrant-King of the Juggernauts"), Gog-Agog to Gog and Magog, Solomon David to two kings of Israel, and Mammon to greed. Before the roster was final, the creator posted a demiurge called **Savvy Jack**, later dropped ([Fandom: The Seven](https://killsixbilliondemons.fandom.com/wiki/The_Seven)).
 
 !!! note "From Broken Worlds"
 
