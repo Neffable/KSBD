@@ -37,10 +37,11 @@ The Art of division: separating here from there, now from then, the self from th
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Quickened** | Passive | Form | +1 Defense on any turn you've teleported. |
+| I | **Moment Stretched** | Passive | Form | Once a fight, take your turn first in a round, before anyone else. |
 | II | **Stolen Instant** | Interrupt | Quickened | Once a round, after a foe acts, take one action now (costs your Will die). |
 | II | **Quicker** | Upgrade of *Quickened* | Quickened | Quickened also gives +1 to hit on that turn. |
 | II | **Step and Cut** | Passive | Quickened + Half-Step ([The Art of Cutting](styles.md#the-art-of-cutting)) | After you teleport, your next Strike this turn ignores 1 Armor. |
-| II | **First to Move** | Passive | Quickened | Start each fight with +1 Flame, and you act first on your side in the first round. |
+| II | **First to Move** | Passive | Quickened or Moment Stretched | Start each fight with +1 Flame, and you act first on your side in the first round. |
 | III | **Slow Them** | Passive | Stolen Instant | Foes you hit with a Press can't use interrupts until your next turn. |
 | III | **Two Instants** | Upgrade of *Stolen Instant* | Stolen Instant | Once a fight, Stolen Instant costs no Will die. |
 | IV | **Hasten** | Active | Slow Them or Two Instants | You or an ally within Short takes a full extra turn after this one (once a fight). |
@@ -65,7 +66,8 @@ The Art of division: separating here from there, now from then, the self from th
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Divination** | Passive | Form | At the start of a fight, the GM names the most dangerous foe and its weakest defence. |
-| II | **Far-Seeing** | Passive | Divination | You ignore concealment and see through walls up to Short. |
+| I | **Thin Veil** | Passive | Form | You see invisible and spirit creatures, and the White Art's folds and doors. |
+| II | **Far-Seeing** | Passive | Divination or Thin Veil | You ignore concealment and see through walls up to Short. |
 | II | **Second Sight** | Upgrade of *Divination* | Divination | Divination names the two most dangerous foes. |
 | II | **From Nowhere** | Passive | Divination | Your attacks against a foe that can't see you get +1 boon. |
 | III | **Foreseen** | Interrupt | Far-Seeing | Once a round, add your Will die to your Defense against one attack. |
@@ -95,9 +97,10 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Like to Like** | Passive | Form | Changes within one material family (stone to stone, metal to metal) cost no Will. |
+| I | **Know the Grain** | Passive | Form | You know what anything within Short is made of and where it's weakest. |
 | II | **Iron to Glass** | Active | Like to Like | The target's armour turns brittle: its Armor drops to 0 until the end of the fight (clash of wills to resist). |
 | II | **Wide Command** | Upgrade of *Command Matter* | Like to Like | A hazard you make with Command Matter deals your Tier in damage. |
-| II | **Brittle Iron** | Passive | Like to Like | Once a fight, Command Matter can break a foe's weapon within Medium: it's Weakened until it finds another (clash of wills to resist). |
+| II | **Brittle Iron** | Passive | Like to Like or Know the Grain | Once a fight, Command Matter can break a foe's weapon within Medium: it's Weakened until it finds another (clash of wills to resist). |
 | III | **Ground Opens** | Active | Iron to Glass | A Burst area at Medium becomes a hazard and everyone in it is Prone. |
 | III | **Glass to Sand** | Upgrade of *Iron to Glass* | Iron to Glass | The target of Iron to Glass is also Vulnerable until the end of its next turn. |
 | III | **Gem and Clay** | Passive | Iron to Glass + Facets ([Diamond Soul](styles.md#diamond-soul)) | Once a fight, Command Matter can harden your own skin: +2 Armor until your next turn. |
@@ -123,7 +126,8 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Still the Air** | Gambit (3 Flame) | Form | The target is Sealed (no voice, no Art). |
-| II | **Hush** | Passive | Still the Air | Foes within Short take a curse on clashes of wills against you. |
+| I | **Quiet Room** | Passive | Form | Sound doesn't carry from your band unless you allow it. |
+| II | **Hush** | Passive | Still the Air or Quiet Room | Foes within Short take a curse on clashes of wills against you. |
 | II | **Heavy Silence** | Upgrade of *Still the Air* | Still the Air | Still the Air lasts two rounds. |
 | II | **Silence Burns** | Passive | Still the Air | A foe you've Sealed takes damage equal to your Tier at the start of each of its turns. |
 | III | **Unmake the Word** | Interrupt | Hush | Once a round, cancel an Art power used within Medium by spending your Will die (the caster clashes wills to resist). |
@@ -153,7 +157,8 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **PERISH** | Active | Form | A Strike that reaches Short with your Will die as extra Edge. |
-| II | **BIND** / **FALL** | Active | PERISH | Gambits (3 Flame) that reach Short: Immobile, or Prone and Dazed. |
+| I | **Hard Consonant** | Upgrade of *Voice of Command* | Form | Voice of Command also adds your Will die to a clash of wills against a foe you've hit with a Word this fight. |
+| II | **BIND** / **FALL** | Active | PERISH or Hard Consonant | Gambits (3 Flame) that reach Short: Immobile, or Prone and Dazed. |
 | II | **PERISH, LOUDER** | Upgrade of *PERISH* | PERISH | PERISH reaches Medium. |
 | II | **Sharp Voice** | Upgrade of *PERISH* | PERISH | PERISH ignores 1 Armor. |
 | III | **Ringing Voice** | Passive | BIND / FALL | Your Words reach Long and ignore cover. |
@@ -181,9 +186,10 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Knit** | Active | Form | An ally within Short regains HP equal to your Will die + Tier. |
+| I | **Read the Body** | Passive | Form | Once a fight, learn a creature's HP, Armor and what would heal or harm it most. |
 | II | **Wither** | Gambit (2 Flame) | Knit | The target is Weakened. |
 | II | **Knit Deep** | Upgrade of *Knit* | Knit | Knit also gives vigor equal to your Will die. |
-| II | **Knit Thyself** | Passive | Knit | Once a fight, use Knit on yourself without spending an action. |
+| II | **Knit Thyself** | Passive | Knit or Read the Body | Once a fight, use Knit on yourself without spending an action. |
 | III | **Reshaped** | Passive | Wither | Change your own face and build at will; +1 Armor from hardened skin. |
 | III | **Flesh Obeys the Word** | Passive | Wither + PERISH | PERISH against a Weakened target adds your Will die to the damage again. |
 | III | **Doctor's Hands** | Passive | Knit + Healing Press ([Medicine Palm](styles.md#medicine-palm)) | Once a round, you can use Knit as your interrupt when an ally within Short is hit. |

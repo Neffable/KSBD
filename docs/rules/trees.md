@@ -16,8 +16,8 @@ Design decision (signature styles, December 2026): a single skeleton for all 24 
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree 29–40 nodes: Form + 3 branches (4 in two styles) of 8–12 nodes + capstone | Tier per node | XP |
-| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 29 nodes | Tier per node | XP |
+| **Martial style** | Full tree | 30–45 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone | Tier per node | XP |
+| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 31 nodes | Tier per node | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
 | **Loadout** | A cap, not a tree | 6 active abilities + 1 Form + Signature | — | Chosen between fights |
 
@@ -114,7 +114,7 @@ The full trees are on [Art trees](art-trees.md).
 ```
 
 - **Root: the Form.** Learning a style gives its **Form**, a stance (ICON: one stance at a time). You can fight in the style from day one.
-- **Three branches** (four in The Shadow Arts and Twenty Five Purities), each with a theme (attack, defence, movement, control; each style picks its own) and 8 to 12 nodes. A branch can have one, two or three entry points at Tier I, splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
+- **Three branches** (four in The Shadow Arts and Twenty Five Purities), each with a theme (attack, defence, movement, control; each style picks its own) and 9 to 13 nodes. A branch has at least two entry points at Tier I (so a new character has real choices), splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
 - **Node types.** *Active* nodes, *gambits* and *interrupts* take a loadout slot. *Passive* nodes are always on while you're in the Form. *Upgrades* add to a technique you own and never take a slot. A *stance* is a second Form for its tree: choose it instead of the root between fights, or spend an action to switch in a fight; while in it, the root's effect, its upgrades and the keystone bonuses are set aside. About a third of every tree is upgrades, and most nodes added in the redesign are upgrades or passives, so the six-slot loadout stays as tight as before: a bigger tree means more choices at creation, not more choices per turn.
 - **Bridges.** Each tree has at least one node that needs nodes from two of its branches, and one or two nodes that need a node from another tree: a sister style, a rival school, or an Art colour.
 - **Keystones.** Each branch ends in one Tier IV **keystone**. Owning it adds the branch's bonus to the Form itself, Exalted-upgrade style: a master's stance is visibly stronger than a student's.
