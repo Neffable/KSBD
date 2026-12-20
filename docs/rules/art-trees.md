@@ -101,6 +101,7 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | II | **Iron to Glass** | Active | Like to Like | The target's armour turns brittle: its Armor drops to 0 until the end of the fight (clash of wills to resist). |
 | II | **Wide Command** | Upgrade of *Command Matter* | Like to Like | A hazard you make with Command Matter deals your Tier in damage. |
 | II | **Brittle Iron** | Passive | Like to Like or Know the Grain | Once a fight, Command Matter can break a foe's weapon within Medium: it's Weakened until it finds another (clash of wills to resist). |
+| II | **Weightless Burden** | Passive | Like to Like + One Finger ([Demon Flips the Cart](styles.md#demon-flips-the-cart)) | An object you've touched with Command Matter weighs nothing to you: thrown objects reach Long. |
 | III | **Ground Opens** | Active | Iron to Glass | A Burst area at Medium becomes a hazard and everyone in it is Prone. |
 | III | **Glass to Sand** | Upgrade of *Iron to Glass* | Iron to Glass | The target of Iron to Glass is also Vulnerable until the end of its next turn. |
 | III | **Gem and Clay** | Passive | Iron to Glass + Facets ([Diamond Soul](styles.md#diamond-soul)) | Once a fight, Command Matter can harden your own skin: +2 Armor until your next turn. |
@@ -161,6 +162,7 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | II | **BIND** / **FALL** | Active | PERISH or Hard Consonant | Gambits (3 Flame) that reach Short: Immobile, or Prone and Dazed. |
 | II | **PERISH, LOUDER** | Upgrade of *PERISH* | PERISH | PERISH reaches Medium. |
 | II | **Sharp Voice** | Upgrade of *PERISH* | PERISH | PERISH ignores 1 Armor. |
+| II | **The Silent Word** | Passive | PERISH + Monk's Silence ([Ki Rata](styles.md#ki-rata)) | Once a fight, speak a Word without a voice: it works even while you're Sealed or gagged. |
 | III | **Ringing Voice** | Passive | BIND / FALL | Your Words reach Long and ignore cover. |
 | III | **KNEEL** | Upgrade of *BIND / FALL* | BIND / FALL | You can also speak KNEEL (3 Flame): Pacified and Prone. |
 | III | **Word of Matter** | Passive | BIND / FALL + Still the Air ([Red Art: Dominion](#red-art-dominion)) | **Makes you a vatra.** Your Words also destroy one feature at the target's band. |
