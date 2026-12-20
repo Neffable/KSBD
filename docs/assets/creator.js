@@ -846,11 +846,20 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick it on the Loadout step.' +
+      (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
+    v += '<div class="kc-vtoggle">' + [["map", "Tree"], ["list", "List"]].map(function (o) {
+      return '<button type="button" class="kc-chip' + ((S.treeView || "map") === o[0] ? " on" : "") + '"' + attrs("treeview", o[0]) + ">" + o[1] + "</button>";
+    }).join("") + (S.treeView !== "list" ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
+    if (S.treeView !== "list") {
+      v += treeMap(t, free) + "</div>";
+      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it below the tree.") + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
+    }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     v += '<div class="kc-tgrid b' + t.branches.length + '"><div></div>';
     t.branches.forEach(function (b, bi) {
@@ -867,12 +876,75 @@
     v += '<div class="kc-rt"><span>+</span></div>';
     t.branches.forEach(function (br, bi) { v += '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>Keystone bonus (' + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; });
     v += "</div>" + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick it on the Loadout step.' +
-      (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
 
-  function nodeBtn(t, id, free, cls) {
+  // The tree as a map: the same layout as the rules-page diagram (worked out
+  // at build time by hooks/tree_layout.py), with live states. Tap a node to
+  // select it; the card under the map reads it out and learns or forgets it.
+  var selNode = null;
+  function treeMap(t, free) {
+    var L = t.layout, h = "";
+    if (!selNode || selNode.t !== t.name) selNode = { t: t.name, id: "root" };
+    var svg = '<svg class="kc-medges" width="' + L.w + '" height="' + L.h + '" viewBox="0 0 ' + L.w + " " + L.h + '" aria-hidden="true">';
+    L.rows.forEach(function (r, i) {
+      if (i % 2 === 0) svg += '<rect class="band" x="2" y="' + (r[1] - 12) + '" width="' + (L.w - 4) + '" height="' + (r[2] + 24) + '" rx="6"/>';
+      svg += '<text class="tier' + (r[0] > S.tier ? " lock" : "") + '" x="8" y="' + (r[1] + 16) + '">' + ROMAN[r[0]] + "</text>";
+    });
+    var cb = L.boxes.cap;
+    svg += '<text class="tier gold" x="8" y="' + (cb[1] + 16) + '">V</text>';
+    function ownedKey(k) { return k === "root" ? has(t.name, "root") : has(t.name, k); }
+    L.edges.forEach(function (e) {
+      var lit = ownedKey(e[0]) && ownedKey(e[1]);
+      svg += '<path class="' + (e[3] ? "gold" : "") + (e[2] || e[3] ? " dash" : "") + (lit ? " lit" : "") + '" d="' + e[4] + '"/>';
+    });
+    svg += "</svg>";
+    h += '<div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
+    L.heads.forEach(function (hd, bi) {
+      h += '<div class="kc-mhead' + (keystoneOwned(t.name, bi) ? " done" : "") + '" style="left:' + hd[1] + "px;top:" + hd[2] + 'px">' + esc(hd[0]) + "</div>";
+    });
+    Object.keys(L.boxes).forEach(function (k) {
+      var b = L.boxes[k], q = nodeState(t, k, free), n = q.n;
+      var cls = k === "root" ? " root" : k === "cap" ? " cap" : n.keystone ? " key" : n.type === "Stance" ? " stance" : n.type === "Upgrade" ? " upg" : "";
+      var sel = selNode.id === k ? " sel" : "";
+      var cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
+      h += '<button type="button" class="kc-mnode ' + q.state + cls + sel + '" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"' +
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
+        '<span class="k">' + esc(k === "root" ? "Form" : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
+        "<b>" + esc(n.name) + "</b>" + (cross ? '<span class="x">+ another tree</span>' : "") + "</button>";
+    });
+    Object.keys(L.chips).forEach(function (k) {
+      var c = L.chips[k], q = nodeState(t, k, free), n = q.n;
+      h += '<button type="button" class="kc-mchip ' + q.state + (selNode.id === k ? " sel" : "") + '" style="left:' + c[0] + "px;top:" + c[1] + "px;width:" + c[2] + "px;height:" + c[3] + 'px"' +
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">+ ' + esc(n.name) + "</button>";
+    });
+    h += "</div></div>";
+    // the selected node, read out in full
+    var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
+    var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">Forget it</button>"
+      : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
+    h += '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
+      "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
+      '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
+    var keys = t.branches.map(function (br, bi) { return '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>' + esc(br.name) + " keystone (" + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; }).join("");
+    return h + '<div class="kc-mkeys">' + keys + "</div>";
+  }
+  function fitMaps() {
+    Array.prototype.forEach.call(root.querySelectorAll(".kc-map"), function (m) {
+      var inner = m.firstChild, w = +m.getAttribute("data-w"), hh = +m.getAttribute("data-h");
+      var s = m.classList.contains("fit") ? Math.min(1, (m.clientWidth - 2) / w) : 1;
+      inner.style.transform = s < 1 ? "scale(" + s + ")" : "";
+      m.style.height = s < 1 ? Math.ceil(hh * s) + 2 + "px" : "";
+      var sel = m.querySelector(".sel");
+      if (s >= 1 && sel) {  // keep the selected node in view
+        m.scrollLeft = Math.max(0, sel.offsetLeft + sel.offsetWidth / 2 - m.clientWidth / 2);
+        if (sel.offsetTop > m.clientHeight - 80) m.scrollTop = sel.offsetTop - m.clientHeight / 3;
+      }
+    });
+  }
+  window.addEventListener("resize", function () { fitMaps(); });
+
+  function nodeState(t, id, free) {
     var n = nodeInfo(t.name, id), own = has(t.name, id), gate = own ? "" : nodeGate(t.name, id);
     var cost = nodeCost(t.name, id, free);
     if (!own && !gate) gate = xpBlock(cost, "This node");
@@ -886,6 +958,10 @@
     }
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
     var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    return { n: n, own: own, gate: gate, lock: lock, cost: cost, kind: kind, needs: needs, state: state, foot: foot };
+  }
+  function nodeBtn(t, id, free, cls) {
+    var q = nodeState(t, id, free), n = q.n, own = q.own, gate = q.gate, lock = q.lock, kind = q.kind, needs = q.needs, state = q.state, foot = q.foot;
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
       '><span class="kc-node-k">' + typeBadge(kind) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + "</b>" +
       (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + esc(n.text) +
@@ -1585,6 +1661,7 @@
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");
     root.classList.toggle("kc-wide", S.tab === "trees");
     root.classList.toggle("kc-playing", S.tab === "play");
+    fitMaps();
   }
 
   function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); }
@@ -1644,6 +1721,9 @@
       case "both": S.abilities[v].both = !S.abilities[v].both; break;
       case "mastery": S.mastery = S.mastery === v ? "" : v; break;
       case "view": viewTree = v; break;
+      case "sel": selNode = { t: el.getAttribute("data-t"), id: v }; break;
+      case "treeview": S.treeView = v; break;
+      case "mapfit": S.mapFit = !S.mapFit; break;
       case "node": {
         var t = el.getAttribute("data-t");
         if (has(t, v)) { S.nodes[t].splice(S.nodes[t].indexOf(v), 1); prune(t); }

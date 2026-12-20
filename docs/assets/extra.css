@@ -297,3 +297,10 @@
 .ksbd-sheet .attr { display: flex; align-items: center; gap: 0.2rem; }
 .ksbd-sheet .attr .an { width: 3.6rem; font-weight: 700; }
 .ksbd-sheet .attr .ae { flex: 1; font-size: 0.5rem; color: var(--cs-rule); margin-left: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Tree diagrams on the rules pages: natural size, scroll sideways when wider than the page */
+.md-typeset p:has(> img.ktree) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.md-typeset img.ktree { max-width: none; height: auto; }
+@media screen and (min-width: 60em) {
+  .md-typeset img.ktree { max-width: 100%; }
+}

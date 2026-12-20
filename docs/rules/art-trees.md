@@ -1,4 +1,6 @@
 ---
+hide:
+  - toc
 title: Art trees
 ---
 
@@ -29,9 +31,11 @@ The Art of division: separating here from there, now from then, the self from th
 
 **Form (root):** **Divided Self**: once a turn, spend your Will die to teleport one band per point shown (max Medium), ignoring Withdraw and features.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![White Art: Division tree diagram](tree-diagrams/white-art-division.svg){ loading=lazy }
+    ![White Art: Division tree diagram](tree-diagrams/white-art-division.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/white-art-division.svg).
 
 **Branch: Speed** (time). Keystone **Hasten** adds to the Form: Divided Self is free once a round (no Will spent).
 
@@ -91,9 +95,11 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 
 **Form (root):** **Command Matter**: once a turn, add or remove one feature (cover, high ground, difficult, hazard) at a band up to Medium. Spending your Will die makes it two features.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Red Art: Dominion tree diagram](tree-diagrams/red-art-dominion.svg){ loading=lazy }
+    ![Red Art: Dominion tree diagram](tree-diagrams/red-art-dominion.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/red-art-dominion.svg).
 
 **Branch: Transmutation** (reshaping). Keystone **Living Stone** adds to the Form: Command Matter reaches Long.
 
@@ -154,9 +160,11 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 
 **Form (root):** **Voice of Command**: your Art powers aimed at a creature add your Will die to hit. A target of a higher Tier resists with a curse per Tier of difference.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Red-White Art: Bodies and Minds tree diagram](tree-diagrams/red-white-art-bodies-and-minds.svg){ loading=lazy }
+    ![Red-White Art: Bodies and Minds tree diagram](tree-diagrams/red-white-art-bodies-and-minds.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/red-white-art-bodies-and-minds.svg).
 
 **Branch: Force** (Words of power). Keystone **SHATTER** adds to the Form: your Words push the target one band.
 
