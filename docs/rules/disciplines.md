@@ -35,6 +35,8 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ## Iron
 
+**Plays like:** Stand in front, soak the hits and punish whoever lands them. Lowest Defense, most HP and built-in Armor.
+
 **Heroics** (Iron's Path mechanic): each Iron Discipline names a trigger. Once a round when it happens, gain 1 Flame and +1 Edge on your next Strike.
 
 ### Belligerent Knight
@@ -119,6 +121,8 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Swarm** | Passive | Foes at Close to two or more lackeys take a curse on attacks. | Those foes also can't Withdraw | Those foes also have −1 Guard | They take two curses instead of one |
 
 ## Edge
+
+**Plays like:** Fast, slippery and deadly against wounded foes. Highest Defense and lowest HP.
 
 **Finishing Blow** (Edge's Path mechanic): a Strike against a bloodied foe gets an extra effect set by your Discipline. An exceed on a Press gives you +1 more Flame.
 
@@ -205,6 +209,8 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ## Breath
 
+**Plays like:** Feed your allies Flame and vigor and clear their statuses, while still holding your own in a fight.
+
 **Kindle** (Breath's Path mechanic, 1 action): spend Flame to give that much to an ally within Medium, or give vigor equal to twice the Flame spent, or clear one status for 2 Flame. Your Discipline adds a rider.
 
 ### Halo-Bearer
@@ -289,6 +295,8 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Renowned** | Passive | Out of combat, your name opens doors at any school or court. | Rivals send challenges you can use | Students come to you | An order of your own |
 
 ## Art
+
+**Plays like:** Bend the world with a Will die that grows every turn. Fragile, but your spells reshape the fight.
 
 Each Art Discipline is tied to one colour of the Art. Red-White, the Art that works on other beings' bodies and minds, splits into a loud force caster and a quiet mind caster.
 

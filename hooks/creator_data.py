@@ -62,6 +62,55 @@ def bullets(body):
     return [m.group(1) for m in re.finditer(r"^- (.+)$", body, flags=re.M)]
 
 
+STAT = {"Defense": "def", "Armor": "armor", "Guard": "guard", "Edge": "edge"}
+CONDITIONAL = re.compile(
+    r"\b(while|when|if|on any|against|after|for each|per |with|at |until|during|out of|in |once|unless|every)\b", re.I)
+
+
+def stat_bonus(text):
+    """Flat, always-on stat bonuses written into a technique's text.
+
+    Only clauses that are nothing but a bonus count ("+1 Armor.", "+2 HP per
+    Tier.", "+1 Defense and +1 interrupt"); anything with a condition (while
+    bloodied, against Areas, per band...) is left for the player to apply.
+    Returns e.g. {"armor": 1} or {"armor": 2, "replace": True}, or None.
+    """
+    out = {}
+    for clause in re.split(r"(?<=\.)\s+|;\s+", text.strip()):
+        c = clause.strip().rstrip(".")
+        c = re.sub(r"^(You also gain|You also get|You gain|You get|Also|The bonus becomes)\s+", "", c, flags=re.I)
+        if re.fullmatch(r"\+(\d+) HP per Tier", c):
+            out["hpPerTier"] = out.get("hpPerTier", 0) + int(c[1:].split()[0])
+            continue
+        m = re.match(r"\+(\d+) (Defense|Armor|Guard|Edge)\b(.*)$", c)
+        if not m:
+            continue
+        rest = m.group(3)
+        cond = None
+        if re.fullmatch(r" while unarmoured( instead)?", rest):
+            cond, rest = "unarmoured", rest.replace(" while unarmoured", "")
+        rest = re.sub(r"\s+against everything$", " instead", rest)
+        replace = rest.endswith(" instead")
+        rest = re.sub(r" instead$", "", rest)
+        m2 = re.match(r"^ and \+(\d+) (Defense|Armor|Guard|Edge|interrupts?)\b(.*)$", rest)
+        extra = None
+        if m2:
+            extra, rest = (m2.group(1), m2.group(2)), m2.group(3)
+        rest = re.sub(r"^ (more|from hardened skin)$", "", rest)
+        rest = re.sub(r"^ and you [^.]*$", "", rest)
+        if rest.strip() or CONDITIONAL.search(rest):
+            continue
+        key = STAT[m.group(2)]
+        out[key] = out.get(key, 0) + int(m.group(1))
+        if extra and extra[1] in STAT:
+            out[STAT[extra[1]]] = out.get(STAT[extra[1]], 0) + int(extra[0])
+        if replace:
+            out["replace"] = True
+        if cond:
+            out["cond"] = cond
+    return out or None
+
+
 def roman(s):
     return {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5}[s]
 
@@ -114,6 +163,8 @@ def parse_origins(docs):
             continue
         name, flame = m.group(1), m.group(2)
         o = {"name": name.replace(" peoples", ""), "flame": flame, "advantages": [], "extras": []}
+        pm = re.search(r"^\*\*Plays like:\*\*\s*(.*)$", body, flags=re.M)
+        o["plays"] = plain(pm.group(1)) if pm else ""
         intro = body.strip().split("\n\n")[0]
         o["blurb"] = plain(intro) if not intro.startswith(("-", "|")) else ""
         for b in bullets(body):
@@ -168,17 +219,21 @@ def _feature(b, label):
 
 def parse_disciplines(docs):
     text = read(docs, "disciplines.md")
-    discs, colours = [], {}
+    discs, colours, plays = [], {}, {}
     for path_name, body in sections(text, 2):
         if path_name not in ("Iron", "Edge", "Breath", "Art"):
             continue
+        pm = re.search(r"^\*\*Plays like:\*\*\s*(.*)$", body, flags=re.M)
+        plays[path_name] = plain(pm.group(1)) if pm else ""
         if path_name == "Art":
             for row in table(body)[1:]:
                 colours[plain(row[0])] = plain(row[1])
         for name, dbody in sections(body, 3):
             d = {"name": name, "path": path_name, "extras": []}
             paras = [p.strip() for p in dbody.strip().split("\n\n")]
-            d["flavour"] = plain(paras[0])
+            fm = re.match(r"\*(.+?)\*\s*(.*)$", paras[0], flags=re.S)
+            d["flavour"] = plain(fm.group(1)) if fm else ""
+            d["plays"] = plain(fm.group(2)) if fm else plain(paras[0])
             for b in bullets(dbody):
                 for key, label in (("core", "Core trait"), ("halo", "Halo active"), ("signature", "Signature")):
                     f = _feature(b, label)
@@ -197,7 +252,10 @@ def parse_disciplines(docs):
             _need(rows and rows[0][0] == "Ability", "disciplines.md", f"the ability table of {name}")
             d["abilities"] = [
                 {"name": plain(r[0]), "type": plain(r[1]), "text": plain(r[2]),
-                 "talents": [plain(r[3]), plain(r[4])], "mastery": plain(r[5])}
+                 "talents": [plain(r[3]), plain(r[4])], "mastery": plain(r[5]),
+                 "bonus": stat_bonus(plain(r[2])) if plain(r[1]) == "Passive" else None,
+                 "talentBonus": [stat_bonus(plain(r[3])), stat_bonus(plain(r[4]))] if plain(r[1]) == "Passive" else [None, None],
+                 "masteryBonus": stat_bonus(plain(r[5])) if plain(r[1]) == "Passive" else None}
                 for r in rows[1:]
             ]
             for key in ("core", "halo", "signature", "rider"):
@@ -219,7 +277,7 @@ def parse_disciplines(docs):
                     fated.append({"name": "Cost", "text": plain(re.sub(r"^The cost[^:]*:\s*", "", b))})
     _need(len(discs) == 16, "disciplines.md", "all sixteen Disciplines")
     _need(fated, "disciplines.md", "the Fated")
-    return discs, fated
+    return discs, fated, plays
 
 
 # ---------------------------------------------------------------- Trees
@@ -230,8 +288,9 @@ NODE = re.compile(r"^\*(\w+)\.\*\s+(.+?)(?:\s\((\d+) Flame\))?:\s+(.*)$")
 def _node(cell, where):
     m = NODE.match(cell)
     _need(m, where, f"tree node '{cell[:40]}'")
-    return {"type": m.group(1), "name": plain(m.group(2)), "cost": int(m.group(3)) if m.group(3) else None,
-            "text": plain(m.group(4))}
+    kind, text = m.group(1), plain(m.group(4))
+    return {"type": kind, "name": plain(m.group(2)), "cost": int(m.group(3)) if m.group(3) else None,
+            "text": text, "bonus": stat_bonus(text) if kind == "Passive" else None}
 
 
 def parse_trees(docs, fname, kind):
@@ -247,6 +306,7 @@ def parse_trees(docs, fname, kind):
         nm = re.search(r"^\*\*Needs:\*\*\s*(.*)$", body, flags=re.M)
         t["needs"] = plain(nm.group(1)) if nm else ""
         t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
+        t["form"]["bonus"] = stat_bonus(t["form"]["text"])
         rows = table(body)
         _need(len(rows) == 6, fname, f"the node table of {head}")
         branches = []
@@ -262,6 +322,7 @@ def parse_trees(docs, fname, kind):
         _need(rows[5][0] == "**Branch bonus**", fname, f"the branch bonuses of {head}")
         for i, cell in enumerate(rows[5][1:]):
             branches[i]["bonus"] = plain(cell)
+            branches[i]["statBonus"] = stat_bonus(plain(cell))
         t["branches"] = branches
         cm = re.search(r"^\*\*Capstone \(Tier V[^)]*\):\*\*\s+\*\*(.+?)\*\*:\s*(.*)$", body, flags=re.M)
         _need(cm, fname, f"the capstone of {head}")
@@ -344,14 +405,17 @@ def parse_xp(docs):
 
 
 def build(docs):
-    discs, fated = parse_disciplines(docs)
+    discs, fated, plays = parse_disciplines(docs)
+    paths = parse_paths(docs)
+    for p in paths:
+        p["plays"] = plays.get(p["name"], "")
     actions, creeds, merits = parse_beyond(docs)
     styles = parse_trees(docs, "styles.md", "style")
     art = parse_trees(docs, "art-trees.md", "art")
     _need(len(styles) >= 20, "styles.md", "the martial style trees")
     _need(len(art) == 3, "art-trees.md", "the three Art trees")
     return {
-        "paths": parse_paths(docs),
+        "paths": paths,
         "origins": parse_origins(docs),
         "disciplines": discs,
         "fated": fated,

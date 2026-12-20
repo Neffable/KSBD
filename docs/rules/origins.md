@@ -20,6 +20,8 @@ A Nature is the worst side of your flame. It **takes over a scene** when you act
 
 Mortal, short-lived, fast-breeding and strong-willed. The people the gods made to perceive, and the ones devils most want to own.
 
+**Plays like:** An all-rounder with an iron will: the best Origin for the Art and for Keys, and hard to bend, but death is final.
+
 - **Advantage, Strong Will**: +1 boon when you use the Art, and on any roll to resist mind control, fear or another's Art.
 - **Advantage, Keybearer's Mind**: a human holding a Key counts as one Tier higher for its Authority (see [Keys](keys.md)).
 - **Passive Halo, Defiance**: once per fight, when an effect would make you Exposed, ignore it.
@@ -30,6 +32,8 @@ Mortal, short-lived, fast-breeding and strong-willed. The people the gods made t
 ## Devil (hot black flame)
 
 Formless chaos given identity by a **mask** and limited by its **names**. A devil's mask colour is its rank.
+
+**Plays like:** A hard-hitting survivor who comes back from death a Tier lower, always hungry for payment and deals.
 
 - **Advantage, Masked**: you have no true body to break. Your mask is your life. Statuses that need flesh (Slashed, Blind from wounds) can be ignored once per fight.
 - **Advantage, Many Names**: you start with several names. Your **mask colour tracks your Tier**: pale or white at I, blue at II, red at III, a rare high red or near-ebon at IV, **Ebon** (a single name) at V. To climb a Tier, a devil must also **shed a name**, usually by a deed in the story.
@@ -44,6 +48,8 @@ Formless chaos given identity by a **mask** and limited by its **names**. A devi
 
 Rigid, lawful, reincarnating. Each angel's name is a verse of the Old Law, and the number before it counts their deaths.
 
+**Plays like:** An honest, unbreakable holy warrior: no Art, but a free martial style and Strikes that can ignore Armor.
+
 - **Advantage, Cannot Lie**: you can't speak a falsehood. If you try, your shell **cracks**: take damage equal to your Tier and gain Vulnerable until the end of the scene. In return, anyone who knows what you are believes what you say.
 - **Advantage, Holy Fire**: angels can't use the Art (it's lying to the world), but you may buy one extra martial style root for free, and your Strikes can count as divine (they ignore Armor) once per fight.
 - **Passive Halo, Radiance**: foes at Close to you can't gain stealth or concealment.
@@ -55,6 +61,8 @@ Rigid, lawful, reincarnating. Each angel's name is a verse of the Old Law, and t
 ## Servant peoples (cool white flame)
 
 Ageless builders made to sustain the gods' works. Pick one people.
+
+**Plays like:** A tough, ageless specialist: a goblin who smells feelings, a Kind Person who can't be moved, or a shape-shifting Rootless.
 
 | People | Advantage | Passive Halo |
 | --- | --- | --- |
