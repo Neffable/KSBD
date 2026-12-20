@@ -178,3 +178,13 @@ nav:
           - Equipment: dev/broken-worlds/equipment.md
           - Optional rules: dev/broken-worlds/optional-rules.md
           - GM toolkit: dev/broken-worlds/gm-toolkit.md
+      - ICON:
+          - dev/icon/index.md
+          - Narrative play: dev/icon/narrative-play.md
+          - Characters: dev/icon/characters.md
+          - Bonds: dev/icon/bonds.md
+          - Expeditions and camp: dev/icon/expeditions.md
+          - Tactical combat: dev/icon/tactical-combat.md
+          - Jobs and relics: dev/icon/jobs.md
+          - Expedition types: dev/icon/expedition-types.md
+          - GM toolkit: dev/icon/gm-toolkit.md

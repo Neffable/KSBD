@@ -20,6 +20,12 @@ Reference material for designing the KSBD rules. Before writing a system of our 
 
     The creator's own 2017 *Kill Six Billion Demons* roleplaying game, built on Powered by the Apocalypse. Two-dice moves, power and break dice, nine playbooks.
 
+-   :material-shield-sword: **[ICON](icon/index.md)**
+
+    ---
+
+    The creator's later fantasy game (playtest 1.5, 2023). Light d6 narrative play in the style of *Blades in the Dark*, plus d20 grid tactics with jobs, limit breaks and four foe classes.
+
 </div>
 
 More systems will be added here.
@@ -34,6 +40,7 @@ Each system gets its own folder, with the same pages wherever the game allows:
 - **Moves or actions**: what players roll, and when.
 - **Combat and harm**: damage, defence, death and conditions.
 - **Classes**: the character types on offer.
+- **Game structure**: downtime, travel and campaign loops, where the game has them.
 - **Equipment**, **optional rules** and **GM tools**, where the game has them.
 
 Every write-up is a summary in our own words. Paid books are not copied; quotes are kept short.

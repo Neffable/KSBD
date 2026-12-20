@@ -22,6 +22,9 @@ GLOSSARY_SRC = "lore/glossary.md"
 GLOSSARY_URL = "lore/glossary/"
 # Overview pages that are mostly link tables; glossary links there are noise.
 SKIP_PAGES = {GLOSSARY_SRC, "lore/index.md", "lore/research/index.md"}
+# Developer resources for games set outside KSBD. Their words (Guilder,
+# Incubus, Shadow Arts...) mean something else there, so leave them unlinked.
+SKIP_PREFIXES = ("dev/icon/",)
 ENTRY = re.compile(
     r'^### (.+?) \{ data-aliases="([^"]+)"(?: data-page="([^"]+)")? \}\n\n(.+?)(?=\n\n|\Z)', re.M | re.S
 )
@@ -63,7 +66,7 @@ def on_config(config, **kwargs):
 
 def on_page_content(content, page, **kwargs):
     src = page.file.src_uri
-    if _pattern is None or src in SKIP_PAGES:
+    if _pattern is None or src in SKIP_PAGES or src.startswith(SKIP_PREFIXES):
         return content
     # Work with root-anchored paths so relpath never falls back to the build
     # machine's working directory (the home page's url is "", which used to
