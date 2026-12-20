@@ -59,19 +59,21 @@ Read each cell as average rounds, how often the party won, and the party's HP le
 
 ## Attribute spreads
 
-[Attributes](characters.md#attributes) change Max HP (Might), Defense (Grace) and Flame at the start of a fight (Wits). The same engine was run with every player character on the same Body spread, the most lopsided case. Gambit costs, Halo and Vigor (the Spirit group's numbers) aren't in the engine.
+[Attributes](characters.md#attributes) change Max HP (Might), Defense (Grace) and Flame at the start of a fight (Wits). Each spread below was run with every player character on the same Body spread, the most lopsided case, in the tree-build engine with no tree nodes. Gambit costs, Halo and Vigor (the Spirit group's numbers) aren't in it.
 
-| Body spread (Might, Grace, Wits) | Deadly fight won, Tier I | Deadly fight won, Tier III |
-| --- | --- | --- |
-| 2, 2, 2 (baseline) | 46% | 61% |
-| 3, 1, 2 | 58% | 68% |
-| 3, 2, 1 | 53% | 63% |
-| 2, 3, 1 | 44% | 56% |
-| 2, 1, 3 | 51% | 58% |
-| 1, 2, 3 | 39% | 48% |
-| 1, 3, 2 | 34% | 52% |
+The first run, with Might at ±2 HP, suggested Grace was the weak pick. A second run raised one Attribute at a time from the 2, 2, 2 baseline and showed something else: Grace and Wits were worth about the same (about 8 points of win odds per dot, averaged over Hard and Deadly fights at Tiers I and III), and Might was worth almost twice as much (about 14). So Might was cut to **±1 Max HP**, and Grace was left alone. With that change, all three are worth about 7 to 8 points a dot.
 
-Each cell is from 1,500 simulated fights. Even with a whole party on one spread, a Deadly fight's odds move by about 12 points either way, less than the gap between a Hard and a Deadly fight. A mixed party lands closer to the baseline. Might is the strongest pick and Grace the weakest in this bare engine; Defense also stops status attacks and gambits, which the engine leaves out. If table play agrees that Grace lags, the first fix is to give it a second number.
+| Body spread (Might, Grace, Wits) | Deadly, Tier I (old rule) | Deadly, Tier III (old rule) | Deadly, Tier I (new rule) | Deadly, Tier III (new rule) |
+| --- | --- | --- | --- | --- |
+| 2, 2, 2 (baseline) | 16% | 21% | 14% | 22% |
+| 3, 1, 2 | 23% | 28% | 15% | 23% |
+| 3, 2, 1 | 25% | 26% | 17% | 20% |
+| 2, 3, 1 | 18% | 23% | 17% | 21% |
+| 2, 1, 3 | 16% | 21% | 16% | 20% |
+| 1, 2, 3 | 10% | 16% | 15% | 20% |
+| 1, 3, 2 | 10% | 18% | 15% | 25% |
+
+Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-rule cells from 2,000. Under the old rule a whole party's spread moved Deadly odds from 10% to 25%; under the new one every spread lands within a few points of the baseline, which is about the noise in a run this size. Rerun it with `python3 tools/combat-sim/builds.py attributes`. Defense also stops gambits, which foes don't use in this engine, so if anything Grace is still a touch underrated here.
 
 ## Tree builds
 

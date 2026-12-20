@@ -2,7 +2,7 @@
 
 Not published on the site. This lists the tree nodes added in December 2026 whose *effect* was adapted from an Exalted Third Edition Charm (core book, Dragon-Blooded, Lunars, Miracles of the Solar Exalted). Only the mechanical idea is borrowed: every node has its own name and its own wording, fitted to KSBD's Flame, Guard and range-band rules.
 
-Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (core, Dragon-Blooded and Lunar styles). The site's Ability Charm pages list names and prerequisites only, so the few nodes based on non-martial Charms (Resistance, Integrity, Archery, Brawl, Miracles) are loose adaptations of what those Charms are known for, not checked against the book text.
+Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (core, Dragon-Blooded and Lunar styles). The nodes based on non-martial Charms (Resistance, Integrity, Archery, Brawl, Miracles) were first written from memory. They were checked against the book text in December 2026: thirteen had drifted from what the Charm does and were rewritten to follow it (still in our own words), and three were renamed to fit (Nothing Holds Me became Ox in the Arms, Refusal Feeds Me became Bent to My Shape, Current Takes Two became Tide Pulls In). Endless Folds never matched its listed source and is now marked as our own design.
 
 | Tree | Node | Adapted from |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Head of John | Skull Like a Stone | Stone Dragon's Skin (Earth Dragon) |
 | Head of John | Hear the Heartbeat | Hearing the Heart's Song (Silver-Voiced Nightingale) |
 | Head of John | Same Rhythm Twice | Harmony in Opposition Stance (Silver-Voiced Nightingale) |
-| Demon Flips the Cart | Nothing Holds Me | Oaken Thew Exertion (Dragon-Blooded Brawl) |
+| Demon Flips the Cart | Ox in the Arms | Oaken Thew Exertion (Dragon-Blooded Brawl), checked |
 | Demon Flips the Cart | Landslide | Avalanche Method (Earth Dragon) |
 | Demon Flips the Cart | Heat Haze | Overwhelming Fire Majesty Stance (Fire Dragon) |
 | Demon Flips the Cart | Burn the Miss | Flame-Flicker Stance (Fire Dragon) |
@@ -79,15 +79,15 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Flying Snow | Fall on Them | Raptor's Fatal Descent (Falcon) |
 | Flying Snow | Buried | Doom Plummets Down (Falcon) |
 | Shivering Arrow | Aim Into the Wound | Kiss of the Sun Concentration (Righteous Devil) |
-| Shivering Arrow | Over the Horizon | Horizon-Spanning Arc (Dragon-Blooded Archery) |
-| Shivering Arrow | No Wall Between Us | Unobstructed Hunter's Aim (Dragon-Blooded Archery) |
-| Shivering Arrow | Nowhere to Hide | Hanging Judgment Arc (Miracles of the Solar Exalted) |
-| Shivering Arrow | Thorned Arrow | Arrow Thorn Technique (Dragon-Blooded Archery) |
-| Shivering Arrow | Locust Rain | Seven-Year Swarm Volley (Dragon-Blooded Archery) |
-| Twenty Five Purities Path | Kettle Body | Iron Kettle Body (Solar Resistance) |
-| Twenty Five Purities Path | Vessel Without Crack | Spirit-Strengthens-Skin (Solar Resistance) |
-| Twenty Five Purities Path | Mind Like a Closed Gate | Integrity-Protecting Prana (Solar Integrity) |
-| Twenty Five Purities Path | Refusal Feeds Me | Destiny-Manifesting Method (Solar Integrity) |
+| Shivering Arrow | Over the Horizon | Horizon-Spanning Arc (Dragon-Blooded Archery), checked |
+| Shivering Arrow | No Wall Between Us | Unobstructed Hunter's Aim (Dragon-Blooded Archery), checked |
+| Shivering Arrow | Nowhere to Hide | Hanging Judgment Arc (Miracles of the Solar Exalted), checked |
+| Shivering Arrow | Thorned Arrow | Arrow Thorn Technique (Dragon-Blooded Archery), checked |
+| Shivering Arrow | Locust Rain | Seven-Year Swarm Volley (Dragon-Blooded Archery), checked |
+| Twenty Five Purities Path | Kettle Body | Iron Kettle Body (Solar Resistance), checked |
+| Twenty Five Purities Path | Vessel Without Crack | Spirit Strengthens the Skin (Solar Resistance), checked |
+| Twenty Five Purities Path | Mind Like a Closed Gate | Integrity-Protecting Prana (Solar Integrity), checked |
+| Twenty Five Purities Path | Bent to My Shape | Destiny-Manifesting Method (Solar Integrity), checked |
 | Twenty Five Purities Path | Flaw Remembered | Soul-Marking Style (Wood Dragon) |
 | Twenty Five Purities Path | See the Death Coming | Death-Pattern-Sensing Attitude (Wood Dragon) |
 | The Shadow Arts | Only Shadows | Nothing But Shadows (Ebon Shadow) |
@@ -131,18 +131,18 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Invincible Heavy Crashing Wave | Shout That Moves the Sea | Tsunami-Force Shout (Water Dragon) |
 | Invincible Heavy Crashing Wave | Water Gives Way | Flowing Water Defense (Water Dragon) |
 | Invincible Heavy Crashing Wave | Deep Water | Bottomless Depths Defense (Water Dragon) |
-| Invincible Heavy Crashing Wave | Current Takes Two | Currents Sweep to Sea (Dragon-Blooded Brawl) |
+| Invincible Heavy Crashing Wave | Tide Pulls In | Currents Sweep to Sea (Dragon-Blooded Brawl), checked |
 | Invincible Heavy Crashing Wave | Breakers | Crashing Wave Style (Water Dragon) |
 | White Art: Division | First to Move | Flash-Fire Technique (Fire Dragon) |
 | White Art: Division | Borrowed Hours | Consuming Might of the Fire Dragon (Fire Dragon) |
 | White Art: Division | Cut and Gone | Wind Dragon Speed (Air Dragon) |
 | White Art: Division | Lightning Line | Lightning Strike Style (Air Dragon) |
-| White Art: Division | From Nowhere | Death From Nowhere (Dragon-Blooded Archery) |
+| White Art: Division | From Nowhere | Death From Nowhere (Dragon-Blooded Archery), checked |
 | White Art: Division | Already Elsewhere | Elusive Flicker Evasion (Ebon Shadow) |
 | Red Art: Dominion | Brittle Iron | Shattering Fist Strike (Earth Dragon) |
 | Red Art: Dominion | Swallowing Ground | Hungry Earth Strike (Earth Dragon) |
-| Red Art: Dominion | Lacquered Paper | Arbor Sentinel Technique (Dragon-Blooded Archery) |
-| Red Art: Dominion | Endless Folds | Seven-Year Swarm Volley (Dragon-Blooded Archery) |
+| Red Art: Dominion | Lacquered Paper | Arbor Sentinel Technique (Dragon-Blooded Archery), checked |
+| Red Art: Dominion | Endless Folds | Our own design (first listed as Seven-Year Swarm Volley, which it doesn't resemble) |
 | Red Art: Dominion | Silence Burns | Burning Judgment Halo (Righteous Devil) |
 | Red Art: Dominion | Space Held Still | Ghost-Restraining Whirlpool (Water Dragon) |
 | Red-White Art: Bodies and Minds | Sharp Voice | Voice of the Night Bird (Silver-Voiced Nightingale) |

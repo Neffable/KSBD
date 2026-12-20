@@ -72,7 +72,7 @@ The Art of division: separating here from there, now from then, the self from th
 | I | **Thin Veil** | Passive | Form | You see invisible and spirit creatures, and the White Art's folds and doors. |
 | II | **Far-Seeing** | Passive | Divination or Thin Veil | You ignore concealment and see through walls up to Short. |
 | II | **Second Sight** | Upgrade of *Divination* | Divination | Divination names the two most dangerous foes. |
-| II | **From Nowhere** | Passive | Divination | Your attacks against a foe that can't see you get +1 boon. |
+| II | **From Nowhere** | Passive | Divination | Your attacks arrive weightless as a ghost: they ignore 1 Armor, or all Armor against the foe Divination named. |
 | III | **Foreseen** | Interrupt | Far-Seeing | Once a round, add your Will die to your Defense against one attack. |
 | III | **Seen and Struck** | Passive | Far-Seeing + Fold | Your Art powers ignore cover and concealment. |
 | III | **Colour Bleed** | Passive | Far-Seeing + Hush ([Red Art: Dominion](#red-art-dominion)) | **Makes you a vatra.** Foes you can see take a curse on clashes of will against you. |
@@ -120,7 +120,7 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | II | **Paper Armour** | Stance | Fold Soldiers or Ready Paper | A second Form: instead of reshaping the field, you fold matter around yourself. +1 Armor, and once a turn, when you're hit, spend your Will die to reduce the damage by the number shown. |
 | II | **Ink Discipline** | Passive | Fold Soldiers | Your soldiers can Strike, wagering your Flame. |
 | II | **Stiff Paper** | Upgrade of *Fold Soldiers* | Fold Soldiers | Your soldiers take two hits each. |
-| II | **Lacquered Paper** | Passive | Fold Soldiers | Your soldiers get +1 Defense. |
+| II | **Lacquered Paper** | Active | Fold Soldiers | Fold a lacquered paper tower rooted where you stand: you have cover, and your paper and thrown weapons never run out. It ends if you leave your band. |
 | III | **Lacquered Folds** | Upgrade of *Paper Armour* | Paper Armour | In Paper Armour, each paper soldier at Close to you also gives you +1 Defense. |
 | III | **Paper Wall** | Active | Ink Discipline or Stiff Paper | Your soldiers become cover for allies at their band, and take hits meant for them. |
 | III | **Ink Blades** | Upgrade of *Ink Discipline* | Ink Discipline | Your soldiers' Strikes ignore 1 Armor. |

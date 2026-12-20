@@ -672,7 +672,7 @@ Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush
 | II | **Hurl a Man** | Active | One Finger | A Strike that pushes the target three bands (Extreme if it was at Long). |
 | II | **Pick Up the Wall** | Upgrade of *One Finger* | One Finger | Thrown objects reach Medium. |
 | II | **Lift From the Ring** | Passive | One Finger + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Strike against a foe you're holding pushes it two bands when you let go. |
-| II | **Nothing Holds Me** | Passive | One Finger or Load Bearer | Holds, pins and grabs on you end at the start of your turn. |
+| II | **Ox in the Arms** | Passive | One Finger or Load Bearer | Your unarmed Strikes and thrown objects deal +1 damage (+2 from Tier III), and Hook costs you 1 less Flame. |
 | II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed. |
 | III | **House-Sized Boulder** | Passive | Hurl a Man | Thrown objects hit as a Burst. |
 | III | **Man Into Men** | Upgrade of *Hurl a Man* | Hurl a Man | A foe hurled into another foe deals your Edge to both. |
@@ -799,7 +799,7 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | III | **Whiskers Blown Off** | Active | Through Stone | A drawn Strike that also hits everything in a line to the target (Wave). |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
 | IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. |
-| IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, a drawn Strike at Extreme or beyond can't be clashed. |
+| IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, after drawing for two full turns, a drawn Strike at Extreme or beyond counts as a crit if it hits. If it drops the foe, start a fresh draw on another foe for free. |
 
 **Branch: Right and Proper** (judgment). Keystone **Seeking Flight** adds to the Form: Meditate First also adds +2 damage.
 
@@ -809,11 +809,11 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | I | **Peregrine's Oath** | Passive | Form | You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries. |
 | II | **Named Arrow** | Active | Meditate First | In a rest, purify one arrow speaking a name; it can't miss that creature. |
 | II | **Judge Twice** | Upgrade of *Meditate First* | Meditate First | You can name two foes. |
-| II | **No Wall Between Us** | Passive | Meditate First or Peregrine's Oath | Cover doesn't halve your bow damage against a foe you've named. |
+| II | **No Wall Between Us** | Passive | Meditate First or Peregrine's Oath | You aim by the life in things: darkness, smoke and fog never curse your bow attacks against a living or undead foe. |
 | III | **Tyrant's Bane** | Passive | Named Arrow or Judge Twice | +Tier damage against foes who abuse those under their power. |
 | III | **Name Carved Deep** | Upgrade of *Named Arrow* | Named Arrow | A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame. |
 | III | **Warden of the King's Road** | Passive | Meditate First + Useful News ([Pilgrim Fist](#pilgrim-fist)) | In a fight on a road, you and your allies choose your starting bands. |
-| III | **Nowhere to Hide** | Upgrade of *Tyrant's Bane* | Tyrant's Bane | A foe you hit with Tyrant's Bane can't become Concealed for the rest of the fight. |
+| III | **Nowhere to Hide** | Interrupt | Tyrant's Bane | When a fight starts, loose an arrow high over one band with no foe in it. The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane. If no one enters, it falls harmlessly when the fight ends. |
 | IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep | Your arrows bend around cover and concealment. |
 
 **Branch: Road Warden** (skirmish). Keystone **Volley** adds to the Form: +1 Defense.
@@ -824,12 +824,12 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | I | **Light Quiver** | Passive | Form | Drawing and nocking never takes an action, and your bow Strikes at Short take no penalty. |
 | II | **Pin** | Interrupt | Quick Shot or Light Quiver | Once a round, when a foe moves, shoot it: it's Immobile. |
 | II | **Two Arrows** | Upgrade of *Quick Shot* | Quick Shot | A Quick Shot that hits lowers the target's Guard by 2 instead of 1. |
-| II | **Thorned Arrow** | Upgrade of *Pin* | Pin | A foe you Pin also takes damage equal to your Tier. |
+| II | **Thorned Arrow** | Passive | Quick Shot or Light Quiver | Your bow Strikes deal +1 damage, or +Tier if you drew before the shot. |
 | III | **Walk the Road** | Passive | Pin or Two Arrows | +1 Defense at Medium or further. |
 | III | **Shot From the Branch** | Passive | Quick Shot + On One Leaf ([Flying Snow](#flying-snow)) | Quick Shot's move ignores Withdraw and can end on high ground. |
 | III | **Hold the Road** | Passive | Pin + Hold the Draw | Using Pin doesn't spend or break your draw. |
 | IV | **Volley** | Active | Walk the Road or Hold the Road | A Strike against every foe in a Field area at Long, half damage each. |
-| IV | **Locust Rain** | Upgrade of *Volley* | Volley | Volley deals full damage to mobs. |
+| IV | **Locust Rain** | Upgrade of *Volley* | Volley | Instead of a Volley, make three Strikes at different foes, splitting the Flame you wager evenly between them (each share must still meet its target's Guard). Afterwards your Flame drops to 0, even if they all missed. |
 
 **Capstone (Tier V, two keystones):** **The Valley Rejoices**: once a story, a drawn Strike at a named foe anywhere in the world you have seen. It can't be clashed, blocked or turned, and it deals damage equal to your max HP.
 
@@ -856,11 +856,11 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **Through the Typhoon** | Passive | Skin Turns Blades | You ignore hazards and push effects. |
 | II | **Skin Turns Fists** | Upgrade of *Skin Turns Blades* | Skin Turns Blades | Skin Turns Blades also works against unarmed attacks. |
 | II | **Cold Breath** | Passive | Skin Turns Blades or Bare Feet on Stone | Hazards of heat and cold don't hurt you, and you take no damage for ending your turn in a hazard. |
-| II | **Kettle Body** | Passive | Skin Turns Blades | +1 Armor against hazards and the Art. |
+| II | **Kettle Body** | Interrupt | Skin Turns Blades | Once a fight, before an attack on you is rolled, halve the damage of every hit on you until your next turn. A foe that misses you in that time loses 1 Flame. |
 | III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep; +1 HP per Tier. |
 | III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | You can't be Poisoned or Weakened. |
 | IV | **Pure Vessel** | Interrupt | Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
-| IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Pure Vessel can be used twice a fight. |
+| IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit. |
 
 **Branch: Purity of Mind** (will). Keystone **Refuse** adds to the Form: immune to Pacified and Hatred.
 
@@ -870,12 +870,12 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | I | **Empty Bowl** | Passive | Form | Once a fight, ignore a curse on one roll. |
 | II | **No Illusion** | Passive | Unclouded | You see through illusions and concealment. |
 | II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be given Hatred. |
-| II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Once a story, ignore any power that would change your mind, your Creed or a Conviction. |
+| II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have. |
 | III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
 | III | **Clear as Stone** | Passive | No Illusion + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
 | III | **Through Every Veil** | Upgrade of *No Illusion* | No Illusion | You also see Concealed creatures and know a disguised one's true face. |
 | IV | **Refuse** | Interrupt | Perfect Will or Clear as Stone or Through Every Veil | Once a fight, ignore the effect of the Art on you. |
-| IV | **Refusal Feeds Me** | Upgrade of *Refuse* | Refuse | When you use Refuse, gain Flame equal to your Tier. |
+| IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. |
 
 **Branch: Purity of Sight** (insight). Keystone **Twenty Five Cuts** adds to the Form: Strike the Imperfection costs 1 less.
 
@@ -1351,7 +1351,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | I | **Feet Like Roots** | Passive | Form | You can't be pushed while you haven't moved this turn. |
 | II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. |
 | II | **Unstoppable Push** | Upgrade of *Driving Force* | Driving Force | Your pushes ignore Scale. |
-| II | **Current Takes Two** | Passive | Driving Force or Feet Like Roots | When you push a foe, you can drag a second foe at Close to it along too. |
+| II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Needs water in the scene (a pool, a cistern, rain). A lash of it grabs a foe at Short: pull it to Close and it's Immobile. |
 | III | **Roll Them Back** | Active | Cliff Edge | Push every foe at Close one band. |
 | III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Elite foes your Areas push off a drop are also out of the fight (not Legends). |
 | III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard deals your Tier + 2 damage. |

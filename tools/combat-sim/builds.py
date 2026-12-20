@@ -6,7 +6,8 @@ riders, Flame riders) to a whole party built the same way, and compares each
 build's odds with the bare party. A build far above the others points at
 nodes that stack too well.
 
-Run: python3 tools/combat-sim/builds.py
+Run: python3 tools/combat-sim/builds.py             (tree builds)
+     python3 tools/combat-sim/builds.py attributes  (Body spreads)
 """
 import random
 import statistics as st
@@ -318,7 +319,44 @@ def run(T, enc, build, N, mixed=False):
     return W / N, st.mean(R)
 
 
+MIGHT_HP = 1  # Max HP per point of Might shift (was 2 until the attribute rerun)
+
+
+def spread_pc(path, T, spread):
+    """A bare character with a Body spread (Might, Grace, Wits)."""
+    mi, gr, wi = (x - 2 for x in spread)
+    c = pc(path, T, TUNED, {})
+    c.HP = c.maxHP = c.maxHP + MIGHT_HP * mi
+    c.Def += gr
+    f = T - 1 + wi
+    c.F = f if f >= 0 else -TUNED['fpt'](T)  # Low Wits: no Flame on the first turn
+    return c
+
+
+def run_spread(T, enc, spread, N):
+    W = 0
+    for _ in range(N):
+        pcs = [spread_pc(p, T, spread) for p in PATHS]
+        foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in enc]
+        for f in foes:
+            f.m, f.drops, f.first_done, f.halves, f.st = {}, 0, True, 0, {}
+        W += fight_b(pcs, foes, TUNED)[1] is True
+    return W / N
+
+
+def attributes():
+    pick = ['Hard: 2 elites + 2 standard', 'Deadly: Legend + 1 standard']
+    print('Body spread   ' + '  '.join(f'T{T} {e.split(":")[0]}' for T in (1, 3) for e in pick))
+    for s in [(2, 2, 2), (3, 1, 2), (3, 2, 1), (2, 3, 1), (2, 1, 3), (1, 2, 3), (1, 3, 2),
+              (3, 2, 2), (2, 3, 2), (2, 2, 3), (1, 2, 2), (2, 1, 2), (2, 2, 1)]:
+        print(f'{str(s):13s} ' + '  '.join(f'{run_spread(T, ENCOUNTERS[e], s, 2000):7.0%}' for T in (1, 3) for e in pick))
+
+
 if __name__ == '__main__':
+    import sys
+    if sys.argv[1:] == ['attributes']:
+        attributes()
+        sys.exit()
     pick = ['Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
     for T in (3, 5):
         print(f'== Tier {T}  (win % / rounds)   ' + ' | '.join(pick))
