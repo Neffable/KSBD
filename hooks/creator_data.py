@@ -548,6 +548,27 @@ def on_config(config, **kwargs):
     _data = build(config["docs_dir"])
     for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
+    _check_diagrams(config)
+
+
+def _check_diagrams(config):
+    """Warn when a tree diagram no longer matches its rules page."""
+    import importlib.util
+    import logging
+    import os
+
+    script = os.path.join(os.path.dirname(config["config_file_path"]), "tools", "tree-diagrams", "make.py")
+    spec = importlib.util.spec_from_file_location("tree_diagrams", script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    stale = []
+    for rel, svg in mod.render(config["docs_dir"]).items():
+        path = os.path.join(config["docs_dir"], rel)
+        if not os.path.exists(path) or open(path, encoding="utf-8").read() != svg:
+            stale.append(rel)
+    if stale:
+        logging.getLogger("mkdocs.hooks.creator_data").warning(
+            "Tree diagrams out of date (%s): run python3 tools/tree-diagrams/make.py", ", ".join(stale))
 
 
 def on_post_page(output, page, **kwargs):

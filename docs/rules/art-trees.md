@@ -9,7 +9,7 @@ title: Art trees
 
 The Art has one tree for each colour that players can learn, built like a martial style. See [The Art Disciplines](disciplines.md#art) for the Will die, opposed will and the vatra rules, and the lore of [the Art](../lore/powers.md#the-art-making-lies-true).
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this colour can use (cost in brackets), *interrupts* use your one interrupt a round, and *upgrades* add to the technique they name and never take a slot. Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses).
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this colour can use (cost in brackets), *interrupts* use your one interrupt a round, and *upgrades* add to the technique they name and never take a slot. Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs.
 
 - An **Art Path** character gets the root of their Discipline's colour free.
 - Anyone else buys a colour's root for 6 XP and gains a d4 Will die. Angels can't learn the Art.
@@ -27,6 +27,10 @@ The Art of division: separating here from there, now from then, the self from th
 **Needs:** An Art Path character with the White Hand gets the root free. Anyone else: 6 XP, gives a d4 Will die. Not angels.
 
 **Form (root):** **Divided Self**: once a turn, spend your Will die to teleport one band per point shown (max Medium), ignoring Withdraw and features.
+
+??? info "Tree diagram"
+
+    ![White Art: Division tree diagram](tree-diagrams/white-art-division.svg){ loading=lazy }
 
 **Branch: Speed** (time). Keystone **Hasten** adds to the Form: Divided Self is free once a round (no Will spent).
 
@@ -82,6 +86,10 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 
 **Form (root):** **Command Matter**: once a turn, add or remove one feature (cover, high ground, difficult, hazard) at a band up to Medium. Spending your Will die makes it two features.
 
+??? info "Tree diagram"
+
+    ![Red Art: Dominion tree diagram](tree-diagrams/red-art-dominion.svg){ loading=lazy }
+
 **Branch: Transmutation** (reshaping). Keystone **Living Stone** adds to the Form: Command Matter reaches Long.
 
 | Tier | Node | Type | Needs | Effect |
@@ -135,6 +143,10 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 **Needs:** An Art Path character with the Word-Smith or the Refined gets the root free. Anyone else: 6 XP, gives a d4 Will die. Not angels.
 
 **Form (root):** **Voice of Command**: your Art powers aimed at a creature add your Will die to hit. A target of a higher Tier resists with a curse per Tier of difference.
+
+??? info "Tree diagram"
+
+    ![Red-White Art: Bodies and Minds tree diagram](tree-diagrams/red-white-art-bodies-and-minds.svg){ loading=lazy }
 
 **Branch: Force** (Words of power). Keystone **SHATTER** adds to the Form: your Words push the target one band.
 
