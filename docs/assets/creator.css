@@ -361,3 +361,39 @@
   #ksbd-creator .kc-sheet { display: block !important; margin: 0; }
   .ksbd-sheet .ref-page { break-after: auto; }
 }
+
+/* Quick start, look and story, level-up and share bars */
+.kc-tpl .kc-card-t { color: var(--kc-gold); }
+.kc-lore { font-size: 0.66rem; color: var(--kc-muted); font-style: italic; margin: 0 0 0.4rem; }
+.kc-look { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.9rem; align-items: start; }
+.kc-look-pic { display: flex; flex-direction: column; gap: 0.35rem; align-items: stretch; }
+.kc-portrait { width: 8rem; height: 10rem; object-fit: cover; border-radius: var(--kc-radius); border: 1px solid var(--kc-line-2); background: var(--md-default-bg-color); }
+.kc-portrait.kc-empty { display: grid; place-items: center; font-size: 0.62rem; color: var(--kc-muted); }
+.kc-btn.kc-small { padding: 0.3rem 0.6rem; font-size: 0.64rem; }
+.kc-aside > .kc-btn.kc-small { width: 100%; }
+.kc-bars:empty { display: none; }
+.kc-advbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.8rem; margin-bottom: 0.8rem; padding: 0.7rem 0.9rem;
+  border: 1px solid var(--kc-gold); border-radius: var(--kc-radius); background: rgba(212, 168, 74, 0.1);
+}
+.kc-inbar { border-color: var(--kc-accent); background: var(--kc-accent-bg); }
+.kc-adv-t { display: flex; flex-direction: column; flex: 1; min-width: 12rem; font-size: 0.74rem; }
+.kc-adv-t span { font-size: 0.66rem; color: var(--kc-muted); }
+.kc-adv-add { display: flex; gap: 0.35rem; align-items: center; }
+#ksbd-creator .kc-adv-add input[type=number] { width: 3.6rem; }
+#ksbd-creator .kc-adv-add input:not([type=number]) { width: 11rem; }
+.kc-advlog { margin-top: -0.4rem; }
+.kc-node.own.fixed { box-shadow: none; }
+.kc-node.own.fixed .kc-node-f { color: var(--kc-muted); }
+.kc-share { margin: -0.3rem 0 0.8rem; }
+@media screen and (max-width: 44em) {
+  .kc-look { grid-template-columns: 1fr; }
+  .kc-adv-add { flex-wrap: wrap; }
+}
+
+/* Page 3 look block on the printed sheet */
+.ksbd-sheet .ref-page .look { display: flex; gap: 0.7rem; align-items: flex-start; margin-bottom: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--cs-teal); }
+.ksbd-sheet .ref-page .look img { width: 4.6rem; height: 5.8rem; object-fit: cover; border: 1.5px solid var(--cs-red); border-radius: 3px; flex: none; }
+.ksbd-sheet .ref-page .look-name { font-weight: 700; color: var(--cs-red); font-size: 0.8rem; }
+.ksbd-sheet .ref-page .look p { margin: 0.1rem 0; }
+.ksbd-sheet .ref-page .look-app { font-style: italic; }

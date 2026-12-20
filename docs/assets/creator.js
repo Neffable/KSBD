@@ -46,7 +46,8 @@
       weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
       armour: "None", relicArmour: false, relicName: "", consumables: [],
       key: { has: false, name: "", voices: "", domain: "" },
-      loadout: [], notes: "", override: false
+      loadout: [], notes: "", override: false,
+      portrait: "", appearance: "", background: "", adv: null
     };
   }
 
@@ -198,7 +199,7 @@
     return cost > left ? what + " costs " + cost + " XP and you have " + Math.max(0, left) + " left. Raise XP earned, or turn on GM override." : "";
   }
   function abilityBlock(a) {
-    if (S.abilities[a.name]) return "";
+    if (S.abilities[a.name]) return lockedWhy("ability", a.name);
     var free = freeAbilities(), taken = takenAbilities().length;
     if (taken < free) return "";
     var why = xpBlock(3, "Another ability");
@@ -210,22 +211,68 @@
   function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
   function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
 
+  // Flat bonuses from techniques (parsed from the rules text by the build hook).
+  // Discipline passives always count; a tree's Form, passives and finished
+  // branch bonuses count only while that tree is your current Form.
+  function techBonuses() {
+    var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
+    function add(b, name) {
+      if (!b) return;
+      if (b.cond === "unarmoured" && S.armour !== "None") return;
+      Object.keys(tot).forEach(function (k) { if (b[k]) { tot[k] += b[k]; src[k].push("+" + b[k] + " " + name); } });
+    }
+    function merge(base, more) {
+      if (!more) return base;
+      if (!base) return more.replace ? null : more;
+      var out = Object.assign({}, base);
+      Object.keys(more).forEach(function (k) {
+        if (k === "replace" || k === "cond") return;
+        out[k] = more.replace ? more[k] : (out[k] || 0) + more[k];
+      });
+      return out;
+    }
+    takenAbilities().forEach(function (a) {
+      var m = S.abilities[a.name], b = a.bonus;
+      (a.talentBonus || []).forEach(function (tb, i) { if (m.both || m.talent === i) b = merge(b, tb); });
+      if (S.mastery === a.name) b = merge(b, a.masteryBonus);
+      add(b, a.name);
+    });
+    var d = disc(S), cm = /gives Armor (\d)/.exec(d.core.text);
+    if (cm) {
+      var um = S.tier >= 2 && /^Armor (\d)/.exec(d.core.upgrade || "");
+      add({ armor: +(um ? um[1] : cm[1]) }, d.core.name);
+    }
+    if (S.form && tree(S.form)) {
+      var t = tree(S.form);
+      add(t.form.bonus, t.form.name);
+      t.branches.forEach(function (br, bi) {
+        br.nodes.forEach(function (n, i) { if (has(S.form, bi + "-" + i)) add(n.bonus, n.name); });
+        if (branchDone(S.form, bi)) add(br.statBonus, br.name + " branch");
+      });
+    }
+    return { tot: tot, src: src };
+  }
+
   function stats() {
-    var p = path(S), sz = weaponSize(), aw = armourWeight(), kr = keyRank();
+    var p = path(S), sz = weaponSize(), aw = armourWeight(), kr = keyRank(), tb = techBonuses();
     var kind = S.origin === "Servant" && S.people === "Kind Person";
     var notes = {};
     var def = p.defense + sz.defense + (hasTag("Shield") ? 1 : 0);
     notes.def = p.name + " " + p.defense + (sz.defense ? ", " + sz.name.toLowerCase() + " weapon " + sz.defense : "") + (hasTag("Shield") ? ", shield +1" : "");
-    var armor = p.armor + (kind ? 1 : 0);
+    def += tb.tot.def;
+    var armor = p.armor + (kind ? 1 : 0) + tb.tot.armor;
     notes.armor = (p.armor ? p.name + " " + p.armor : "") + (kind ? (p.armor ? ", " : "") + "Kind Person +1" : "");
-    if (armor > 3) armor = 3;
+    if (armor > 3) { armor = 3; tb.src.armor.push("capped at 3"); }
     var guard = 2 + S.tier + aw.guard + (S.relicArmour ? 1 : 0) + (kr >= 3 ? 1 : 0);
     notes.guard = "2 + Tier " + S.tier + " + " + aw.name.toLowerCase() + " armour " + aw.guard + (S.relicArmour ? " + relic 1" : "") + (kr >= 3 ? " + Key 1" : "");
-    var edge = S.tier + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
+    guard += tb.tot.guard;
+    var edge = tb.tot.edge + S.tier + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
     notes.edge = "Tier " + S.tier + " + " + sz.name.toLowerCase() + " " + sz.edge +
       (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
-    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr;
+    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier;
     notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "");
+    ["def", "armor", "guard", "edge"].forEach(function (k) { if (tb.src[k].length) notes[k] += (notes[k] ? ", " : "") + tb.src[k].join(", "); });
+    if (tb.src.hpPerTier.length) notes.hp += ", " + tb.src.hpPerTier.map(function (x) { return x + " (per Tier)"; }).join(", ");
     var will = "—";
     var artRoot = artColours().length > 0;
     if (S.path === "Art") will = isVatra() ? "2 × d6" : "d6";
@@ -234,7 +281,7 @@
       def: def, armor: armor, guard: guard, edge: edge, hp: hp,
       bloodied: Math.floor(hp / 2), vigor: Math.floor(hp / 4), will: will,
       flameStart: S.tier - 1, flameTurn: S.tier >= 5 ? 3 : S.tier >= 3 ? 2 : 1,
-      haloStart: kr >= 3 ? 3 : kr ? 1 : 0, keyRank: kr, hit: sz.hit, notes: notes
+      haloStart: kr >= 3 ? 3 : kr ? 1 : 0, keyRank: kr, hit: sz.hit, notes: notes, tech: tb
     };
   }
 
@@ -345,6 +392,196 @@
   }
   function counter(n, of, word) { return '<span class="kc-pill' + (n === of ? " ok" : n > of ? " over" : "") + '">' + n + " / " + of + (word ? " " + word : "") + "</span>"; }
 
+  // ------------------------------------------------------------ quick start
+  var TEMPLATES = [
+    { title: "Maya-style Cutter", pitch: "A sword-saint in the making: one perfect cut, and a blade that can't be stopped.",
+      origin: "Human", path: "Edge", discipline: "Cutter", abilities: ["Draw and Cut", "Parting Cut"],
+      nodes: { "The Art of Cutting": ["root", "0-0"] }, weapon: { name: "Broken heirloom jian", size: "Medium", tags: ["Balanced", "Piercing"] }, armour: "None",
+      actions: { Finesse: 3, Sense: 2, Travel: 1 }, merits: { Artifact: 2, Contacts: 1 }, creed: "Royalty", convictions: ["I will master the cut", "My teacher's line", "Never kneel"] },
+    { title: "Iron Monk brawler", pitch: "A drunken street fighter whose bottle, fists and furniture all hit like hammers.",
+      origin: "Human", path: "Breath", discipline: "Iron Monk", abilities: ["Bottle to the Head", "Iron Body"],
+      nodes: { "Pankrash Circle Fighting": ["root", "2-0"] }, weapon: { name: "Fists and a wine jug", size: "Light", tags: [] }, armour: "None",
+      actions: { Force: 3, Endure: 2, Sway: 1 }, merits: { Allies: 2, Contacts: 1 }, creed: "Dead Man", convictions: ["The poor of my ward", "Wine before war", "Never strike first"] },
+    { title: "Devil gang boss", pitch: "A masked devil with a crew of lackeys who pile onto whoever looks at the boss wrong.",
+      origin: "Devil", path: "Iron", discipline: "The Boss", abilities: ["Get Him!", "Make an Example"],
+      nodes: { "Pankrash Circle Fighting": ["root", "0-0"] }, weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
+      actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 1 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
+    { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
+      origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment"],
+      nodes: { "Krayu Mat and Aguray Mat": ["root", "0-0", "2-0"] }, weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
+      actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, creed: "Concordant", convictions: ["The Old Law", "Protect the innocent", "Devils lie"] },
+    { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
+      origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away"],
+      nodes: { "White Art: Division": ["root", "0-0", "2-0"] }, weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
+      actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 2, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
+    { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
+      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Hamstring"],
+      nodes: { "The Shadow Arts": ["root", "0-0"] }, weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
+      actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2, Resources: 1 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
+  ];
+
+  function applyTemplate(t) {
+    var keep = { tier: 1, player: S.player };
+    S = Object.assign(blank(), keep, {
+      name: "", origin: t.origin, people: t.people || "", order: t.order || "", path: t.path, discipline: t.discipline,
+      armour: t.armour, creed: t.creed, convictions: t.convictions.slice(), merits: Object.assign({}, t.merits), tab: "origin"
+    });
+    t.abilities.forEach(function (a) { S.abilities[a] = { talent: 0, both: false }; });
+    Object.keys(t.nodes).forEach(function (n) { S.nodes[n] = t.nodes[n].slice(); });
+    S.weapon = Object.assign(blank().weapon, t.weapon, { tags: t.weapon.tags.slice() });
+    D.actions.forEach(function (a) { S.actions[a.name] = t.actions[a.name] || 0; });
+    normalize();
+    autoLoadout();
+  }
+
+  function autoLoadout() {
+    var c = loadoutCandidates();
+    S.loadout = c.slice(0, LOADOUT_MAX).map(function (q) { return q.id; });
+    var forms = formOptions();
+    if (forms.length && forms.indexOf(S.form) < 0) S.form = forms[0];
+  }
+
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function shuffle(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  var NAME_A = ["Ash", "Vo", "Mer", "Kai", "Tul", "Sa", "Ren", "Iro", "Zan", "Pel", "Oru", "Dha", "Lin", "Quo", "Ves", "Ama", "Gor", "Hesh", "Nim", "Tala"];
+  var NAME_B = ["ra", "ten", "mo", "ish", "ul", "ka", "van", "dre", "sha", "o", "ri", "eth", "um", "ai", "ok"];
+  var CONVICTIONS = ["My sworn sister", "The ward that raised me", "Revenge on the one who broke my sword", "Gold before glory", "Never again a slave",
+    "Protect the weak", "Find the Key that calls to me", "My teacher's honour", "The Old Law", "See Throne burn", "My crew", "Wine, song and good company"];
+
+  function randomCharacter() {
+    var tier = S.tier, player = S.player;
+    S = Object.assign(blank(), { tier: tier, player: player, tab: "origin" });
+    var o = pick(D.origins);
+    S.origin = o.name;
+    if (o.peoples) S.people = pick(o.peoples).name;
+    if (o.orders) S.order = pick(o.orders).name;
+    S.path = pick(D.paths.filter(function (p) { return !pathBlock(p.name); })).name;
+    S.discipline = pick(discsFor(S.path)).name;
+    normalize();
+    shuffle(disc(S).abilities).slice(0, freeAbilities()).forEach(function (a) { S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; });
+    if (S.tier >= 4) S.mastery = takenAbilities()[0].name;
+    // Spend XP on one tree (the Art colour for Art Paths), in valid order.
+    var trees = D.trees.filter(function (t) { return !treeBlock(t) && (S.path === "Art" ? (t.freeFor || []).indexOf(S.discipline) >= 0 : t.kind === "style"); });
+    var t = pick(trees).name, guard = 0;
+    if (!nodeGate(t, "root") && !xpBlock(nodeCost(t, "root", freeRootTree()), "")) owned(t).push("root");
+    while (guard++ < 40) {
+      var free = freeRootTree();
+      var opts = ["cap"].concat([0, 1, 2].map(function (b) { for (var i = 0; i < 4; i++) if (!has(t, b + "-" + i)) return b + "-" + i; return null; }))
+        .filter(function (id) { return id && !has(t, id) && !nodeGate(t, id) && !xpBlock(nodeCost(t, id, free), ""); });
+      if (!opts.length) break;
+      owned(t).push(pick(opts));
+    }
+    if (!S.nodes[t] || !S.nodes[t].length) delete S.nodes[t];
+    // Leftover XP buys extra Discipline abilities.
+    shuffle(disc(S).abilities).forEach(function (a) {
+      if (!S.abilities[a.name] && !abilityBlock(a)) S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false };
+    });
+    // Actions: spread the dots, none above 3.
+    var dots = actionCap().total, acts = shuffle(D.actions);
+    for (var k = 0; k < dots; k++) {
+      var a = acts[k % 4];
+      if (S.actions[a.name] < 3) S.actions[a.name]++; else S.actions[acts[4].name]++;
+    }
+    for (var m = 0; m < MERIT_POINTS; m++) { var mm = pick(D.merits.slice(0, 8)); S.merits[mm] = Math.min(3, (S.merits[mm] || 0) + 1); }
+    S.creed = pick(D.creeds).name;
+    S.convictions = shuffle(CONVICTIONS).slice(0, 3);
+    var size = pick(D.equipment.sizes);
+    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank"; })).slice(0, Math.random() < 0.5 ? 1 : 2), relic: false };
+    S.armour = pick(D.equipment.armour).name;
+    S.name = pick(NAME_A) + pick(NAME_B);
+    normalize();
+    autoLoadout();
+  }
+
+  // ------------------------------------------------------------ level-up
+  function snapshot() {
+    var ab = {};
+    Object.keys(S.abilities).forEach(function (a) { ab[a] = { both: !!S.abilities[a].both, talent: S.abilities[a].talent }; });
+    var nodes = {};
+    Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
+    return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery };
+  }
+  function lockedWhy(kind, a, b) {
+    if (!S.adv) return "";
+    var base = S.adv.base, msg = "Bought before this level-up, so it stays. Turn on GM override to change it.";
+    if (S.override) return "";
+    if (kind === "ability") return base.abilities[a] ? msg : "";
+    if (kind === "both") return base.abilities[a] && base.abilities[a].both ? msg : "";
+    if (kind === "talent") return base.abilities[a] ? msg : "";
+    if (kind === "node") return (base.nodes[a] || []).indexOf(b) >= 0 ? msg : "";
+    if (kind === "core") return "Origin, Path and Discipline are fixed in level-up mode. Turn on GM override to change them.";
+    return "";
+  }
+  function climbWhy() {
+    if (S.tier >= 5) return "Tier V is the top of the scale.";
+    var need = D.xp.thresholds[S.tier], spent = xp().spent;
+    if (!S.override && spent < need) return "Tier " + ROMAN[S.tier + 1] + " needs " + need + " XP spent in total (you've spent " + spent + "), plus a story milestone.";
+    return "";
+  }
+  function advBar() {
+    if (!S.adv) return "";
+    var x = xp(), cw = climbWhy();
+    var h = '<div class="kc-advbar"><div class="kc-adv-t"><b>Level-up mode</b><span>' + (x.budget - x.spent) + " XP to spend · earlier purchases are locked</span></div>" +
+      '<div class="kc-adv-add"><input type="number" min="1" max="50" value="3" data-k="advAmount" aria-label="XP to add"><input data-k="advNote" placeholder="What for (optional)"><button type="button" class="kc-btn"' + attrs("advadd") + ">Add XP</button></div>" +
+      '<button type="button" class="kc-btn' + (cw ? " no" : " primary") + '"' + attrs("climb") + blocked(cw) + ">Climb to Tier " + ROMAN[Math.min(5, S.tier + 1)] + "</button>" +
+      '<button type="button" class="kc-btn"' + attrs("advdone") + ">Finish level-up</button></div>";
+    if (S.adv.log.length) h += '<p class="kc-hint kc-advlog">This session: ' + esc(S.adv.log.map(function (l) { return l.text; }).join(" · ")) + "</p>";
+    return h;
+  }
+
+  // ------------------------------------------------------------ share links
+  function b64url(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64url(str) { var s = atob(str.replace(/-/g, "+").replace(/_/g, "/")); var out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+  function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+  function shareData() { var d = Object.assign({}, S); delete d.tab; delete d.portrait; delete d.adv; return d; }
+  function encodeBuild() {
+    var bytes = new TextEncoder().encode(JSON.stringify(shareData()));
+    if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
+    return Promise.resolve("j" + b64url(bytes));
+  }
+  function decodeBuild(code) {
+    var bytes = unb64url(code.slice(1));
+    var p = code[0] === "z" ? streamBytes(bytes, new DecompressionStream("deflate-raw")) : Promise.resolve(bytes);
+    return p.then(function (b) { var d = JSON.parse(new TextDecoder().decode(b)); if (!d || d.v !== 1) throw new Error("bad"); return d; });
+  }
+  function shareLink() {
+    return encodeBuild().then(function (code) { return location.href.split("#")[0] + "#b=" + code; });
+  }
+  var incoming = null;
+  function checkIncoming() {
+    var m = /[#&]b=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (!m) return;
+    decodeBuild(m[1]).then(function (d) { incoming = d; render(); })
+      .catch(function () { incoming = { bad: true }; render(); });
+  }
+  function incomingBar() {
+    if (!incoming) return "";
+    if (incoming.bad) return '<div class="kc-advbar kc-inbar"><div class="kc-adv-t"><b>That share link is damaged</b><span>Ask for it again.</span></div><button type="button" class="kc-btn"' + attrs("inkeep") + ">Dismiss</button></div>";
+    var d = incoming;
+    return '<div class="kc-advbar kc-inbar"><div class="kc-adv-t"><b>Shared character: ' + esc(d.name || "Unnamed") + "</b><span>Tier " + ROMAN[d.tier] + " " + esc(d.origin) + " · " + esc(d.discipline) +
+      ". Opening it replaces the build in this browser.</span></div>" +
+      '<button type="button" class="kc-btn primary"' + attrs("inopen") + ">Open it</button><button type=\"button\" class=\"kc-btn\"" + attrs("inkeep") + ">Keep mine</button></div>";
+  }
+
+  // ------------------------------------------------------------ portrait
+  function loadPortrait(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 360, sc = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        S.portrait = c.toDataURL("image/jpeg", 0.82);
+        render();
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
   // ------------------------------------------------------------ steps
   var STEPS = [
     { id: "origin", label: "Origin", hint: "Who you are: Tier, people and Nature." },
@@ -372,18 +609,30 @@
   // ------------------------------------------------------------ panels
   function panelOrigin() {
     var o = origin(S), f = originFeatures();
-    var h = section("Name", "", '<div class="kc-grid2"><label class="kc-field"><span>Character</span><input data-k="name" value="' + esc(S.name) + '" placeholder="Who are they?"></label>' +
+    var h = "";
+    if (!S.adv) {
+      var qs = '<div class="kc-cards kc-cards3">';
+      TEMPLATES.forEach(function (t, i) {
+        qs += '<button type="button" class="kc-card kc-tpl"' + attrs("template", i) + '><span class="kc-card-t">' + esc(t.title) + '</span><span class="kc-card-s">' + esc(t.origin + " · " + t.discipline) + '</span><span class="kc-card-b">' + esc(t.pitch) + "</span></button>";
+      });
+      qs += '</div><div class="kc-row"><button type="button" class="kc-btn"' + attrs("random") + ">Random character</button>" +
+        '<span class="kc-hint">Rolls a complete Tier ' + ROMAN[S.tier] + ' character: handy for NPCs and one-shots. A template or random roll replaces the current build.</span></div>';
+      h += section("Quick start", "or build from scratch below", qs);
+    }
+    h += section("Name", "", '<div class="kc-grid2"><label class="kc-field"><span>Character</span><input data-k="name" value="' + esc(S.name) + '" placeholder="Who are they?"></label>' +
       '<label class="kc-field"><span>Player</span><input data-k="player" value="' + esc(S.player) + '"></label></div>');
+    h += section("Look and story", "printed on page 3", lookPanel());
     var tiers = [];
     for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
-    h += section("Tier", "", seg(tiers, S.tier, "tier") +
+    h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
       '<p class="kc-hint">Start at Tier I. A higher Tier gives the XP spent to reach it; going back down drops nodes the character can no longer hold.</p>');
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
-      cards += '<button type="button" class="kc-card' + (S.origin === x.name ? " on" : "") + '"' + attrs("origin", x.name) + '><span class="kc-card-t">' + esc(x.name) + '</span><span class="kc-card-s">' + esc(x.flame) + '</span><span class="kc-card-b">' + esc(x.blurb) + "</span></button>";
+      var lw = S.origin !== x.name ? lockedWhy("core") : "";
+      cards += '<button type="button" class="kc-card' + (S.origin === x.name ? " on" : "") + (lw ? " no" : "") + '"' + attrs("origin", x.name) + blocked(lw) + '><span class="kc-card-t">' + esc(x.name) + '</span><span class="kc-card-s">' + esc(x.flame) + '</span><span class="kc-card-b">' + esc(x.plays || x.blurb) + "</span></button>";
     });
     cards += "</div>";
-    var det = '<div class="kc-detail">';
+    var det = '<div class="kc-detail">' + (o.plays ? '<p class="kc-lore">' + esc(o.blurb) + "</p>" : "");
     if (o.peoples) det += '<div class="kc-row"><span class="kc-row-k">People</span>' + seg(o.peoples.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.people, "people") + "</div>";
     if (o.orders) det += '<div class="kc-row"><span class="kc-row-k">Order</span>' + seg(o.orders.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.order, "order") + '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
     f.adv.forEach(function (a) { det += feat("Advantage", a.name, a.text); });
@@ -407,20 +656,31 @@
     return h;
   }
 
+  function lookPanel() {
+    var pic = S.portrait ? '<img class="kc-portrait" src="' + esc(S.portrait) + '" alt="Portrait">' : '<div class="kc-portrait kc-empty">No portrait</div>';
+    return '<div class="kc-look">' + '<div class="kc-look-pic">' + pic + '<label class="kc-btn kc-small">' + (S.portrait ? "Change" : "Add portrait") +
+      '<input type="file" accept="image/*" data-act="portrait" hidden></label>' + (S.portrait ? '<button type="button" class="kc-btn kc-small"' + attrs("noportrait") + ">Remove</button>" : "") + "</div>" +
+      '<div class="kc-look-text"><label class="kc-field"><span>Appearance</span><input data-k="appearance" value="' + esc(S.appearance) + '" placeholder="Scarred, tall, a red mask, a broken sword on the back…"></label>' +
+      '<label class="kc-field"><span>Background</span><textarea data-k="background" rows="3" placeholder="Where they come from, who they lost, what they want.">' + esc(S.background) + "</textarea></label>" +
+      '<p class="kc-hint">The portrait stays in this browser and in downloaded build files. It isn\'t uploaded anywhere and isn\'t included in share links.</p></div></div>';
+  }
+
   function panelDiscipline() {
     var h = "", d = disc(S);
     var cards = '<div class="kc-cards kc-cards4">';
     D.paths.forEach(function (p) {
       var pb = pathBlock(p.name);
-      cards += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + '"' + attrs("path", p.name) + (pb ? ' disabled title="' + esc(pb) + '"' : "") +
+      pb = pb || (S.path !== p.name ? lockedWhy("core") : "");
+      cards += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + (pb ? " no" : "") + '"' + attrs("path", p.name) + blocked(pb) +
         '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") +
-        '</span><span class="kc-card-b">' + esc(p.role) + '</span><span class="kc-card-s">' + esc(pb || p.mechanic) + "</span></button>";
+        '</span><span class="kc-card-b">' + esc(p.plays || p.role) + '</span><span class="kc-card-s">' + esc(pb || p.role) + "</span></button>";
     });
     h += section("Path", esc(S.path), cards + "</div>");
     cards = '<div class="kc-cards kc-cards4">';
     discsFor(S.path).forEach(function (x) {
-      cards += '<button type="button" class="kc-card' + (S.discipline === x.name ? " on" : "") + '"' + attrs("discipline", x.name) + '><span class="kc-card-t">' + esc(x.name) + "</span>" +
-        (x.colour ? '<span class="kc-card-s">' + esc(x.colour) + " Art</span>" : "") + '<span class="kc-card-b">' + esc(x.flavour) + "</span></button>";
+      var dw = S.discipline !== x.name ? lockedWhy("core") : "";
+      cards += '<button type="button" class="kc-card' + (S.discipline === x.name ? " on" : "") + (dw ? " no" : "") + '"' + attrs("discipline", x.name) + blocked(dw) + '><span class="kc-card-t">' + esc(x.name) + "</span>" +
+        (x.colour ? '<span class="kc-card-s">' + esc(x.colour) + " Art</span>" : "") + '<span class="kc-card-b">' + esc(x.plays) + '</span><span class="kc-card-s">' + esc(x.flavour) + "</span></button>";
     });
     cards += "</div>";
     var det = '<div class="kc-detail">' + feat(d.rider.name, "", d.rider.text) +
@@ -438,12 +698,13 @@
       ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
       a.talents.forEach(function (t, i) {
         var on = mine && (mine.both || mine.talent === i);
-        ab += '<button type="button" class="kc-talent' + (on ? " on" : "") + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? "" : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span>" + esc(t) + "</button>";
+        var tw = mine && !on ? lockedWhy("talent", a.name) : "";
+        ab += '<button type="button" class="kc-talent' + (on ? " on" : "") + (tw ? " no" : "") + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? blocked(tw) : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span>" + esc(t) + "</button>";
       });
       if (mine) {
         var other = a.talents[mine.talent ? 0 : 1];
         ab += '<div class="kc-abil-x">' + chip(mine.both, "both", a.name, mine.both ? "Knows both talents · 3 XP" : "Also learn talent " + (mine.talent ? "A" : "B") + " · 3 XP",
-          "Learn the other talent as well: " + other, mine.both ? "" : xpBlock(3, "The second talent"));
+          "Learn the other talent as well: " + other, mine.both ? lockedWhy("both", a.name) : xpBlock(3, "The second talent"));
         if (S.tier >= 4) ab += chip(S.mastery === a.name, "mastery", a.name, "Mastery", a.mastery);
         ab += "</div>";
         if (S.mastery === a.name) ab += '<p class="kc-up">Mastery: ' + esc(a.mastery) + "</p>";
@@ -499,10 +760,11 @@
     var n = nodeInfo(t.name, id), own = has(t.name, id), gate = own ? "" : nodeGate(t.name, id);
     var cost = nodeCost(t.name, id, free);
     if (!own && !gate) gate = xpBlock(cost, "This node");
+    var lock = own ? lockedWhy("node", t.name, id) : "";
     var kind = id === "root" ? "Form" : id === "cap" ? "Capstone" : n.type;
-    var state = own ? "own" : gate ? "locked" : "open";
-    var foot = own ? "Learned" : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
-    return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate) +
+    var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
+    var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
       '><span class="kc-node-k">' + typeBadge(kind) + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + '</b><span class="kc-node-t">' + esc(n.text) +
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
@@ -616,9 +878,12 @@
 
   function panelSheet() {
     return '<div class="kc-toolbar"><button type="button" class="kc-btn primary"' + attrs("print") + ">Print or save as PDF</button>" +
+      '<button type="button" class="kc-btn"' + attrs("share") + ">Copy share link</button>" +
       '<button type="button" class="kc-btn"' + attrs("export") + ">Download build</button>" +
       '<label class="kc-btn">Load build<input type="file" accept=".json,application/json" data-act="import" hidden></label>' +
+      (S.adv ? "" : '<button type="button" class="kc-btn"' + attrs("advstart") + ">Level up</button>") +
       '<button type="button" class="kc-btn danger"' + attrs("reset") + ">Start over</button></div>" +
+      '<div class="kc-share" hidden><input readonly aria-label="Share link"><p class="kc-hint">Send this link to your GM. It holds the whole build except the portrait.</p></div>' +
       todoList() + '<label class="kc-field"><span>Notes (printed on page 3)</span><textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
   }
 
@@ -709,7 +974,12 @@
     h += "</div></div></section>";
 
     // Page 3: what everything does
-    h += '<section class="page ref-page"><header class="sheet-head small"><div class="title">Techniques</div><div class="subtitle">what your choices do</div></header><div class="cols">';
+    h += '<section class="page ref-page"><header class="sheet-head small"><div class="title">Techniques</div><div class="subtitle">what your choices do</div></header>';
+    if (S.portrait || S.appearance || S.background) {
+      h += '<div class="look">' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "") + '<div><div class="look-name">' + esc(S.name || "Unnamed") + "</div>" +
+        (S.appearance ? '<p class="look-app">' + esc(S.appearance) + "</p>" : "") + (S.background ? '<p class="look-bg">' + esc(S.background) + "</p>" : "") + "</div></div>";
+    }
+    h += '<div class="cols">';
     function card(title, sub, text) { return '<div class="rc"><b>' + esc(title) + "</b>" + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
     h += "<h4>Origin: " + esc(originLbl) + "</h4>";
     of.adv.forEach(function (a) { h += card(a.name, "Advantage", a.text); });
@@ -780,7 +1050,7 @@
   // ------------------------------------------------------------ render
   var stepper, aside, panel, sheet;
   function shell() {
-    root.innerHTML = '<div class="kc-ui"><nav class="kc-steps" aria-label="Steps"></nav><div class="kc-body"><div class="kc-main"><div class="kc-panel"></div><div class="kc-nav"></div></div>' +
+    root.innerHTML = '<div class="kc-ui"><div class="kc-bars"></div><nav class="kc-steps" aria-label="Steps"></nav><div class="kc-body"><div class="kc-main"><div class="kc-panel"></div><div class="kc-nav"></div></div>' +
       '<aside class="kc-aside" aria-live="polite"></aside></div></div><div class="ksbd-sheet kc-sheet"></div>';
     stepper = root.querySelector(".kc-steps"); aside = root.querySelector(".kc-aside"); panel = root.querySelector(".kc-panel"); sheet = root.querySelector(".kc-sheet");
   }
@@ -805,6 +1075,7 @@
     h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
       '<div class="kc-meter' + (x.spent > x.budget ? " over" : "") + '"><span style="width:' + pct + '%"></span></div>' +
       '<label class="kc-xprow kc-small"><span>XP earned</span><input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label></div>';
+    if (!S.adv) h += '<button type="button" class="kc-btn kc-small"' + attrs("advstart") + ' title="Add XP and buy upgrades for this character, keeping what it already has">Level up this character</button>';
     h += '<div class="kc-gm">' + toggle(S.override, "override", null, "GM override") + '<span class="kc-hint">' + (S.override ? "Rules limits are off: XP, free picks and caps." : "Lets the GM break XP and pick limits.") + "</span></div>";
     h += todoList();
     aside.innerHTML = h;
@@ -831,6 +1102,7 @@
     var fn = { origin: panelOrigin, discipline: panelDiscipline, trees: panelTrees, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet }[S.tab] || panelOrigin;
     var s = STEPS[stepIndex()];
     panel.innerHTML = '<header class="kc-phead"><h2>' + esc(s.label) + "</h2><p>" + esc(s.hint) + "</p></header>" + fn();
+    root.querySelector(".kc-bars").innerHTML = incomingBar() + advBar();
     sheet.innerHTML = sheetHTML();
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");
     root.classList.toggle("kc-wide", S.tab === "trees");
@@ -838,6 +1110,7 @@
 
   function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); }
   function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); }
+  function sheetOnly() { save(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
   function flip(list, v, max) {
@@ -852,7 +1125,33 @@
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
     switch (a) {
       case "tab": S.tab = v; break;
-      case "tier": S.tier = +v; break;
+      case "tier": if (S.adv && !S.override) { flash(el, "In level-up mode, use Climb to Tier in the bar above."); return; } S.tier = +v; break;
+      case "template": applyTemplate(TEMPLATES[+v]); break;
+      case "random": randomCharacter(); break;
+      case "noportrait": S.portrait = ""; break;
+      case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
+      case "advdone": S.adv = null; break;
+      case "advadd": {
+        var amt = Math.max(0, Math.min(99, parseInt(root.querySelector("[data-k=advAmount]").value, 10) || 0));
+        if (!amt) return;
+        var note = root.querySelector("[data-k=advNote]").value.trim();
+        S.xpEarned = xp().budget + amt;
+        S.adv.log.push({ text: "+" + amt + " XP" + (note ? " (" + note + ")" : "") });
+        break;
+      }
+      case "climb": S.tier = Math.min(5, S.tier + 1); S.adv.log.push({ text: "climbed to Tier " + ROMAN[S.tier] }); break;
+      case "share": {
+        var bx = root.querySelector(".kc-share"), inp = bx.querySelector("input");
+        shareLink().then(function (url) {
+          bx.hidden = false; inp.value = url; inp.select();
+          var done = function () { flash(el, "Link copied. It's " + url.length + " characters long."); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { flash(el, "Copy the link from the box below."); });
+          else flash(el, "Copy the link from the box below.");
+        });
+        return;
+      }
+      case "inopen": S = Object.assign(blank(), incoming, { tab: "sheet" }); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
+      case "inkeep": incoming = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "origin": S.origin = v; break;
       case "people": S.people = v; break;
       case "order": S.order = v; break;
@@ -926,6 +1225,7 @@
         S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, 2);
       }
     } else if (a === "import") { importBuild(el.files[0]); return; }
+    else if (a === "portrait") { loadPortrait(el.files[0]); return; }
     else if (k === "heirloom") S.heirloom = el.value;
     else if (k === "xpEarned") S.xpEarned = el.value === "" ? null : Math.max(0, +el.value);
     else return;
@@ -934,7 +1234,8 @@
 
   root.addEventListener("input", function (e) {
     var el = e.target, k = el.getAttribute("data-k");
-    var text = { name: 1, player: 1, destiny: 1, lineage: 1, lineageNode: 1, meritNotes: 1, notes: 1, relicName: 1 };
+    var text = { name: 1, player: 1, destiny: 1, lineage: 1, lineageNode: 1, meritNotes: 1, notes: 1, relicName: 1, appearance: 1, background: 1 };
+    if (k === "advAmount" || k === "advNote") return;
     if (text[k]) S[k] = el.value;
     else if (k === "conv") S.convictions[+el.getAttribute("data-i")] = el.value;
     else if (k === "wname") S.weapon.name = el.value;
@@ -989,4 +1290,6 @@
 
   shell();
   render();
+  checkIncoming();
+  window.addEventListener("hashchange", checkIncoming);
 })();
