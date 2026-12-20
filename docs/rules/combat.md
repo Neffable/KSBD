@@ -12,7 +12,55 @@ title: Combat
 
 - A player character always acts first. Then sides alternate one character at a time. When one side runs out, the other finishes.
 - **Slow turn**: you may pass and act at the end of the round instead. Some techniques have stronger *charge* effects on a slow turn.
-- On your turn: **one move** (free) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt** per turn, yours or anyone else's.
+- On your turn: **one move** (free, one range band) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt** per turn, yours or anyone else's.
+
+## Range bands (Exalted)
+
+Design decision: there's no grid. Distance uses Exalted's abstract range bands, so fights need no map and no counting.
+
+| Band | Meaning | What reaches |
+| --- | --- | --- |
+| **Close** | Within arm's reach | Melee weapons and unarmed attacks |
+| **Short** | A few quick steps away | Reach weapons, thrown weapons, most Words and spells |
+| **Medium** | Shouting distance | Thrown weapons at most; bows, guns, spells |
+| **Long** | Within sight | Bows, guns and long-range spells only |
+| **Extreme** | Too far to touch without magic | Key powers and a few capstones |
+
+Distance is always between two characters (or a character and a feature). Keep it light: a sketch with the two sides facing each other, or index cards for places in the scene (a rooftop, an alley, a bridge), is plenty.
+
+**Moving**
+
+- **Move** (your free move): change your band by one toward or away from one character.
+- **Sprint** (1 action): move one more band.
+- **Withdraw**: if a foe is at Close with you, moving away costs 1 action instead of your free move. Teleporting and *slip* effects ignore this.
+- **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
+- **Rush** (1 action): move one band toward a foe and, if that puts you at Close, Press them as part of the same action.
+
+**Push and pull**
+
+- A **push** moves the target one band away from you; a **pull** moves it one band closer.
+- Pushing a foe into a **hazard** (fire, a drop, a spike wall) deals 2 damage, or the hazard's own damage if it's worse. This replaces ICON's collisions.
+
+**Areas**
+
+| Area | Who it hits |
+| --- | --- |
+| **Burst** | The target and everyone at Close to it |
+| **Sweep** | Every foe at Close to you |
+| **Wave** | Every foe at one band you choose from you, up to the ability's range |
+| **Field** | Everyone at Short or closer to you |
+
+**Features of the scene**
+
+The GM names a few features at the start of a fight and says which band they're at (relative to the party). Some abilities add or remove them.
+
+| Feature | Effect |
+| --- | --- |
+| **Cover** | Halves damage from attacks made from Short or further away |
+| **High ground** | +1 boon on attacks against foes below you |
+| **Difficult** | Moving into or out of it takes your Sprint as well as your move |
+| **Hazard** | Deals damage when you're pushed into it or end your turn in it |
+| **Concealment** | Attacks against you from Medium or further take a curse |
 
 ## Flame (Exalted's Power, made faster)
 
@@ -55,8 +103,8 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | --- | --- | --- |
 | Disarm | 3 | Weakened until they spend an action to recover |
 | Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn |
-| Hook | 3 | Immobile until the end of their next turn |
-| Shove | 3 | Push 2 spaces; collide deals 2 |
+| Hook | 3 | Immobile (can't change band) until the end of their next turn |
+| Shove | 3 | Push 1 band; into a hazard, 2 damage |
 | Sweep | 4 | Prone and Dazed |
 | Find the flaw | 3 | Vulnerable for 2 rounds |
 | Silence | 4 | Sealed; also blocks the Art (spells need a voice) |
@@ -81,7 +129,7 @@ This replaces ICON's resolve pools. The upside: a fight visibly heats up, and th
 
 - At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your HP until a long rest (ICON). Four Wounds and the character is out of the story.
 - Once per fight, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
-- **Rescue**: an adjacent ally spends 1 action and 3 Flame to bring you back at a quarter HP.
+- **Rescue**: an ally at Close spends 1 action and 3 Flame to bring you back at a quarter HP.
 
 ## Stunts (Exalted)
 

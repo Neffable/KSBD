@@ -40,5 +40,5 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | Escalation you can see | Limit breaks | Anima levels and iconic effects (here **Halo**) | ICON's party/personal resolve |
 | Build depth | Classes, jobs, talents, masteries, loadout limit | Charm modes per Exalt type, martial arts styles, Merits, Great Curse | Motes as a second combat currency |
 | Power scale | Chapter gating (I–III) | Essence 1–5 and threat-by-Essence tables | — |
-| Battlefield | Grid, terrain, statuses | Gambits (priced special attacks), battle groups | Range bands (kept as an optional variant) |
+| Battlefield | Statuses, push and pull, area effects | Range bands, cover and scene features, gambits, battle groups | ICON's grid and square-counting |
 | Bosses | Legends with phases, one turn per player | Battle groups with rout checks | — |

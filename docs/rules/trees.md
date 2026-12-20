@@ -86,13 +86,13 @@ The Art uses the same tree shape as a martial style, with one tree for each colo
 | | Branch 1: *Division* (damage) | Branch 2: *Imperceptible Step* (movement) | Branch 3: *Severance* (control) |
 | --- | --- | --- | --- |
 | **Form** | *First Cut* stance: your Strikes ignore 1 Armor | | |
-| Tier I | **Clean Line**: a Strike that hits deals +1 damage per Press you hit this turn | **Half-Step**: after a Press, teleport 1 space | **Cut the Thread**: gambit, 2 Flame, ends one stance or mark on the target |
-| Tier II | **Through the Guard**: once a fight, Strike at Guard − 2 | **Afterimage**: interrupt, when missed, leave a shade and swap places with it | **Sever Reach**: your Strikes reach 2 spaces |
-| Tier III | **Divide the Many**: a Strike also hits a second adjacent foe for half | **Between Moments**: once a round, act out of turn order after an ally | **Cut the Word**: gambit, the target is Sealed and can't use the Art |
+| Tier I | **Clean Line**: a Strike that hits deals +1 damage per Press you hit this turn | **Half-Step**: after a Press, move one band, ignoring Withdraw | **Cut the Thread**: gambit, 2 Flame, ends one stance or mark on the target |
+| Tier II | **Through the Guard**: once a fight, Strike at Guard − 2 | **Afterimage**: interrupt, when missed, leave a shade behind and move one band away | **Sever Reach**: your Strikes reach Short |
+| Tier III | **Divide the Many**: a Strike also hits a second foe at Close to the target, for half | **Between Moments**: once a round, act out of turn order after an ally | **Cut the Word**: gambit, the target is Sealed and can't use the Art |
 | Tier IV | **Ten Thousand Lines**: on a crit, Strike again for free | **Imperceptible**: you can't be targeted by interrupts during your turn | **Sever Fate**: the target can't gain Flame until your next turn |
 | Branch bonus to Form | Ignore 2 Armor | +2 Defense | Gambits cost 1 less |
-| **Capstone** (Tier V) | **Bladeless Cut**: your Strikes reach anywhere in line of sight, with or without a sword | | |
+| **Capstone** (Tier V) | **Bladeless Cut**: your Strikes reach any foe you can see, out to Extreme, with or without a sword | | |
 
-**Second sketch: Sword Law** (the "God of Shapes" counterpart, built on force and form rather than division). Form *Law of Shape*: your Strikes push the target 1 space. Branches: *Weight* (raw damage and collisions), *Shape* (terrain-breaking areas), *Command* (forcing foes into your stance's rules, via Hatred and Pacified). Capstone: a strike that remakes the battlefield's terrain.
+**Second sketch: Sword Law** (the "God of Shapes" counterpart, built on force and form rather than division). Form *Law of Shape*: your Strikes push the target one band. Branches: *Weight* (raw damage and smashing foes into hazards), *Shape* (areas that break the scene's features), *Command* (forcing foes into your stance's rules, via Hatred and Pacified). Capstone: a strike that remakes the battlefield's terrain.
 
 Other trees to write: *Hands and Feet* (unarmed), *49 Empty Palms* (defence and counters), plus a devil style and an angel style.
