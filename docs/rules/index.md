@@ -17,7 +17,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Combat](combat.md) | Turns, Flame, Press and Strike, gambits, statuses, Halo, defeat, and a sample turn |
 | [Characters](characters.md) | Making a character: the six layers and the loadout |
 | [Origins](origins.md) | Human, Devil, Angel and the Servant peoples, with Natures and death rules |
-| [Disciplines](disciplines.md) | The class-like options inside each Path, and the Fated |
+| [Disciplines](disciplines.md) | The sixteen Disciplines with ladders, abilities, talents and masteries, and the Fated |
 | [Trees and ladders](trees.md) | How advancement works: XP, climbing Tiers, martial style trees, Art trees, Discipline ladders |
 | [Martial style trees](styles.md) | All 21 martial art styles as full ability trees |
 | [Art trees](art-trees.md) | The White, Red and Red-White Art trees |
