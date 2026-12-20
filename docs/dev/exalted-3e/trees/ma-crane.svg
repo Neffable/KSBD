@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="809pt" height="203pt"
+ viewBox="0.00 0.00 809.00 203.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 199)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>empoweringjusticeredirection</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-151.5C121,-151.5 12,-151.5 12,-151.5 6,-151.5 0,-145.5 0,-139.5 0,-139.5 0,-113.5 0,-113.5 0,-107.5 6,-101.5 12,-101.5 12,-101.5 121,-101.5 121,-101.5 127,-101.5 133,-107.5 133,-113.5 133,-113.5 133,-139.5 133,-139.5 133,-145.5 127,-151.5 121,-151.5"/>
+<text text-anchor="start" x="28.5" y="-139.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Empowering</text>
+<text text-anchor="start" x="45.5" y="-128.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Justice</text>
+<text text-anchor="start" x="31" y="-117.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Redirection</text>
+<text text-anchor="start" x="9" y="-108.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>craneform</title>
+<path fill="#25453f" stroke="#8a7f76" d="M290,-115.5C290,-115.5 181,-115.5 181,-115.5 175,-115.5 169,-109.5 169,-103.5 169,-103.5 169,-91.5 169,-91.5 169,-85.5 175,-79.5 181,-79.5 181,-79.5 290,-79.5 290,-79.5 296,-79.5 302,-85.5 302,-91.5 302,-91.5 302,-103.5 302,-103.5 302,-109.5 296,-115.5 290,-115.5"/>
+<path fill="none" stroke="#8a7f76" d="M294,-119.5C294,-119.5 177,-119.5 177,-119.5 171,-119.5 165,-113.5 165,-107.5 165,-107.5 165,-87.5 165,-87.5 165,-81.5 171,-75.5 177,-75.5 177,-75.5 294,-75.5 294,-75.5 300,-75.5 306,-81.5 306,-87.5 306,-87.5 306,-107.5 306,-107.5 306,-113.5 300,-119.5 294,-119.5"/>
+<text text-anchor="start" x="200" y="-99.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crane Form</text>
+<text text-anchor="start" x="178" y="-90.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>empoweringjusticeredirection&#45;&gt;craneform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-115.12C141.49,-113.65 150.21,-112.14 158.82,-110.64"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.21,-112.71 164.76,-109.61 158.49,-108.57 159.21,-112.71"/>
+</g>
+
+<g id="node2" class="node">
+<title>flutteringcryofwarning</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-88C121,-88 12,-88 12,-88 6,-88 0,-82 0,-76 0,-76 0,-61 0,-61 0,-55 6,-49 12,-49 12,-49 121,-49 121,-49 127,-49 133,-55 133,-61 133,-61 133,-76 133,-76 133,-82 127,-88 121,-88"/>
+<text text-anchor="start" x="15.5" y="-76.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fluttering Cry of</text>
+<text text-anchor="start" x="40.5" y="-65.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Warning</text>
+<text text-anchor="start" x="9" y="-55.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>flutteringcryofwarning&#45;&gt;craneform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-79.88C141.49,-81.35 150.21,-82.86 158.82,-84.36"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.49,-86.43 164.76,-85.39 159.21,-82.29 158.49,-86.43"/>
+</g>
+
+<g id="node4" class="node">
+<title>crossedwingsdenial</title>
+<path fill="#25453f" stroke="#8a7f76" d="M459,-146C459,-146 350,-146 350,-146 344,-146 338,-140 338,-134 338,-134 338,-119 338,-119 338,-113 344,-107 350,-107 350,-107 459,-107 459,-107 465,-107 471,-113 471,-119 471,-119 471,-134 471,-134 471,-140 465,-146 459,-146"/>
+<text text-anchor="start" x="359" y="-134.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crossed Wings</text>
+<text text-anchor="start" x="384.5" y="-123.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Denial</text>
+<text text-anchor="start" x="347" y="-113.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>craneform&#45;&gt;crossedwingsdenial</title>
+<path fill="none" stroke="#9a8f86" d="M306.36,-109.63C314.69,-111.08 323.21,-112.56 331.57,-114.01"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="331.66,-116.16 337.93,-115.11 332.38,-112.02 331.66,-116.16"/>
+</g>
+
+<g id="node7" class="node">
+<title>humblingenlightenmentcommentary</title>
+<path fill="#25453f" stroke="#8a7f76" d="M459,-93.5C459,-93.5 350,-93.5 350,-93.5 344,-93.5 338,-87.5 338,-81.5 338,-81.5 338,-55.5 338,-55.5 338,-49.5 344,-43.5 350,-43.5 350,-43.5 459,-43.5 459,-43.5 465,-43.5 471,-49.5 471,-55.5 471,-55.5 471,-81.5 471,-81.5 471,-87.5 465,-93.5 459,-93.5"/>
+<text text-anchor="start" x="375.5" y="-81.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Humbling</text>
+<text text-anchor="start" x="359.5" y="-70.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enlightenment</text>
+<text text-anchor="start" x="365" y="-59.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Commentary</text>
+<text text-anchor="start" x="347" y="-50.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>craneform&#45;&gt;humblingenlightenmentcommentary</title>
+<path fill="none" stroke="#9a8f86" d="M306.36,-85.37C314.69,-83.92 323.21,-82.44 331.57,-80.99"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="332.38,-82.98 337.93,-79.89 331.66,-78.84 332.38,-82.98"/>
+</g>
+
+<g id="node5" class="node">
+<title>featherstirredarrowdeflection</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M624,-195C624,-195 515,-195 515,-195 509,-195 503,-189 503,-183 503,-183 503,-168 503,-168 503,-162 509,-156 515,-156 515,-156 624,-156 624,-156 630,-156 636,-162 636,-168 636,-168 636,-183 636,-183 636,-189 630,-195 624,-195"/>
+<text text-anchor="start" x="522" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Feather&#45;Stirred</text>
+<text text-anchor="start" x="517.5" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Arrow Deflection</text>
+<text text-anchor="start" x="512" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>crossedwingsdenial&#45;&gt;featherstirredarrowdeflection</title>
+<path fill="none" stroke="#9a8f86" d="M470.39,-146.01C479.35,-148.7 488.59,-151.48 497.64,-154.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="497.22,-156.26 503.57,-155.98 498.43,-152.24 497.22,-156.26"/>
+</g>
+
+<g id="node6" class="node">
+<title>wingsspreadtosky</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M624,-143C624,-143 515,-143 515,-143 509,-143 503,-137 503,-131 503,-131 503,-116 503,-116 503,-110 509,-104 515,-104 515,-104 624,-104 624,-104 630,-104 636,-110 636,-116 636,-116 636,-131 636,-131 636,-137 630,-143 624,-143"/>
+<text text-anchor="start" x="518.5" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wings Spread to</text>
+<text text-anchor="start" x="557.5" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sky</text>
+<text text-anchor="start" x="512" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>crossedwingsdenial&#45;&gt;wingsspreadtosky</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-125.29C479.64,-125.14 488.17,-124.98 496.57,-124.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="497,-126.92 502.96,-124.71 496.92,-122.72 497,-126.92"/>
+</g>
+
+<g id="node10" class="node">
+<title>wisdomofthecelestialcrane</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M789,-117C789,-117 680,-117 680,-117 674,-117 668,-111 668,-105 668,-105 668,-90 668,-90 668,-84 674,-78 680,-78 680,-78 789,-78 789,-78 795,-78 801,-84 801,-90 801,-90 801,-105 801,-105 801,-111 795,-117 789,-117"/>
+<text text-anchor="start" x="690" y="-105.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wisdom of the</text>
+<text text-anchor="start" x="687.5" y="-94.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial Crane</text>
+<text text-anchor="start" x="677" y="-84.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 4</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>featherstirredarrowdeflection&#45;&gt;wisdomofthecelestialcrane</title>
+<path fill="none" stroke="#9a8f86" d="M621.52,-155.9C626.44,-153.81 631.34,-151.66 636,-149.5 655.24,-140.58 676.05,-129.67 693.48,-120.15"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="694.53,-121.97 698.78,-117.24 692.51,-118.29 694.53,-121.97"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>wingsspreadtosky&#45;&gt;wisdomofthecelestialcrane</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-113C644.64,-111.67 653.17,-110.31 661.57,-108.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="662.36,-110.97 667.96,-107.95 661.7,-106.83 662.36,-110.97"/>
+</g>
+
+<g id="node8" class="node">
+<title>kindlysifusquill</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-91C624,-91 515,-91 515,-91 509,-91 503,-85 503,-79 503,-79 503,-64 503,-64 503,-58 509,-52 515,-52 515,-52 624,-52 624,-52 630,-52 636,-58 636,-64 636,-64 636,-79 636,-79 636,-85 630,-91 624,-91"/>
+<text text-anchor="start" x="531.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Kindly Sifu&#39;s</text>
+<text text-anchor="start" x="555.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Quill</text>
+<text text-anchor="start" x="512" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>humblingenlightenmentcommentary&#45;&gt;kindlysifusquill</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-69.71C479.64,-69.86 488.17,-70.02 496.57,-70.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.92,-72.28 502.96,-70.29 497,-68.08 496.92,-72.28"/>
+</g>
+
+<g id="node9" class="node">
+<title>mournfulcranescry</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-39C624,-39 515,-39 515,-39 509,-39 503,-33 503,-27 503,-27 503,-12 503,-12 503,-6 509,0 515,0 515,0 624,0 624,0 630,0 636,-6 636,-12 636,-12 636,-27 636,-27 636,-33 630,-39 624,-39"/>
+<text text-anchor="start" x="517" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mournful Crane&#39;s</text>
+<text text-anchor="start" x="558.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cry</text>
+<text text-anchor="start" x="512" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>humblingenlightenmentcommentary&#45;&gt;mournfulcranescry</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-48.71C479.94,-46.12 488.8,-43.46 497.5,-40.84"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="498.34,-42.78 503.49,-39.04 497.13,-38.76 498.34,-42.78"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>kindlysifusquill&#45;&gt;wisdomofthecelestialcrane</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-82C644.64,-83.33 653.17,-84.69 661.57,-86.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.7,-88.17 667.96,-87.05 662.36,-84.03 661.7,-88.17"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>mournfulcranescry&#45;&gt;wisdomofthecelestialcrane</title>
+<path fill="none" stroke="#9a8f86" d="M621.52,-39.1C626.44,-41.19 631.34,-43.34 636,-45.5 655.24,-54.42 676.05,-65.33 693.48,-74.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="692.51,-76.71 698.78,-77.76 694.53,-73.03 692.51,-76.71"/>
+</g>
+</g>
+</svg>

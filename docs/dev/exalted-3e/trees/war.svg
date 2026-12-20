@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="732pt" height="325pt"
+ viewBox="0.00 0.00 732.00 324.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 320.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>wargoddescendent</title>
+<path fill="#20343a" stroke="#8a7f76" d="M88,-227C88,-227 12,-227 12,-227 6,-227 0,-221 0,-215 0,-215 0,-200 0,-200 0,-194 6,-188 12,-188 12,-188 88,-188 88,-188 94,-188 100,-194 100,-200 100,-200 100,-215 100,-215 100,-221 94,-227 88,-227"/>
+<text text-anchor="start" x="23.5" y="-215.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">War God</text>
+<text text-anchor="start" x="13.5" y="-204.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Descendent</text>
+<text text-anchor="start" x="9" y="-194.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 1 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>immortalcommanderspresence</title>
+<path fill="#20343a" stroke="#8a7f76" d="M234,-316.5C234,-316.5 156,-316.5 156,-316.5 150,-316.5 144,-310.5 144,-304.5 144,-304.5 144,-278.5 144,-278.5 144,-272.5 150,-266.5 156,-266.5 156,-266.5 234,-266.5 234,-266.5 240,-266.5 246,-272.5 246,-278.5 246,-278.5 246,-304.5 246,-304.5 246,-310.5 240,-316.5 234,-316.5"/>
+<text text-anchor="start" x="167" y="-304.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immortal</text>
+<text text-anchor="start" x="153" y="-293.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Commander&#39;s</text>
+<text text-anchor="start" x="166" y="-282.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Presence</text>
+<text text-anchor="start" x="154" y="-273.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 2 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>wargoddescendent&#45;&gt;immortalcommanderspresence</title>
+<path fill="none" stroke="#9a8f86" d="M80.21,-227.2C95.44,-237.22 114.49,-249.39 132,-259.5 134.24,-260.79 136.54,-262.1 138.87,-263.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="138.1,-265.36 144.36,-266.41 140.12,-261.68 138.1,-265.36"/>
+</g>
+
+<g id="node3" class="node">
+<title>leagueofironpreparation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M236,-253C236,-253 154,-253 154,-253 148,-253 142,-247 142,-241 142,-241 142,-226 142,-226 142,-220 148,-214 154,-214 154,-214 236,-214 236,-214 242,-214 248,-220 248,-226 248,-226 248,-241 248,-241 248,-247 242,-253 236,-253"/>
+<text text-anchor="start" x="151" y="-241.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">League of Iron</text>
+<text text-anchor="start" x="158.5" y="-230.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Preparation</text>
+<text text-anchor="start" x="154" y="-220.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>wargoddescendent&#45;&gt;leagueofironpreparation</title>
+<path fill="none" stroke="#9a8f86" d="M100.21,-216.45C111.63,-218.52 123.9,-220.75 135.67,-222.89"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="135.49,-225 141.77,-224 136.24,-220.86 135.49,-225"/>
+</g>
+
+<g id="node4" class="node">
+<title>routstemminggesture</title>
+<path fill="#20343a" stroke="#8a7f76" d="M240,-201C240,-201 150,-201 150,-201 144,-201 138,-195 138,-189 138,-189 138,-174 138,-174 138,-168 144,-162 150,-162 150,-162 240,-162 240,-162 246,-162 252,-168 252,-174 252,-174 252,-189 252,-189 252,-195 246,-201 240,-201"/>
+<text text-anchor="start" x="147" y="-189.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rout&#45;Stemming</text>
+<text text-anchor="start" x="170.5" y="-178.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gesture</text>
+<text text-anchor="start" x="154" y="-168.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 3 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>wargoddescendent&#45;&gt;routstemminggesture</title>
+<path fill="none" stroke="#9a8f86" d="M100.21,-198.55C110.34,-196.71 121.14,-194.75 131.66,-192.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="132.29,-194.85 137.82,-191.71 131.54,-190.72 132.29,-194.85"/>
+</g>
+
+<g id="node5" class="node">
+<title>holisticbattleunderstanding</title>
+<path fill="#20343a" stroke="#8a7f76" d="M237.5,-146C237.5,-146 152.5,-146 152.5,-146 146.5,-146 140.5,-140 140.5,-134 140.5,-134 140.5,-119 140.5,-119 140.5,-113 146.5,-107 152.5,-107 152.5,-107 237.5,-107 237.5,-107 243.5,-107 249.5,-113 249.5,-119 249.5,-119 249.5,-134 249.5,-134 249.5,-140 243.5,-146 237.5,-146"/>
+<text text-anchor="start" x="151" y="-134.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Holistic Battle</text>
+<text text-anchor="start" x="149.5" y="-123.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Understanding</text>
+<text text-anchor="start" x="154" y="-113.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 2 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>wargoddescendent&#45;&gt;holisticbattleunderstanding</title>
+<path fill="none" stroke="#9a8f86" d="M79.67,-187.77C94.92,-177.62 114.15,-165.35 132,-155.5 136.1,-153.24 140.4,-150.99 144.75,-148.8"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="145.83,-150.61 150.27,-146.06 143.96,-146.84 145.83,-150.61"/>
+</g>
+
+<g id="node7" class="node">
+<title>tigerwarriortrainingtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M388,-269.5C388,-269.5 312,-269.5 312,-269.5 306,-269.5 300,-263.5 300,-257.5 300,-257.5 300,-231.5 300,-231.5 300,-225.5 306,-219.5 312,-219.5 312,-219.5 388,-219.5 388,-219.5 394,-219.5 400,-225.5 400,-231.5 400,-231.5 400,-257.5 400,-257.5 400,-263.5 394,-269.5 388,-269.5"/>
+<text text-anchor="start" x="309" y="-257.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tiger Warrior</text>
+<text text-anchor="start" x="325.5" y="-246.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Training</text>
+<text text-anchor="start" x="319" y="-235.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="309" y="-226.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 4 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>leagueofironpreparation&#45;&gt;tigerwarriortrainingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M248.23,-237.25C262.85,-238.31 278.78,-239.45 293.58,-240.52"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="293.71,-242.63 299.85,-240.97 294.01,-238.44 293.71,-242.63"/>
+</g>
+
+<g id="node8" class="node">
+<title>magnanimityoftheunstoppableicon</title>
+<path fill="#25453f" stroke="#8a7f76" d="M398,-206.5C398,-206.5 302,-206.5 302,-206.5 296,-206.5 290,-200.5 290,-194.5 290,-194.5 290,-168.5 290,-168.5 290,-162.5 296,-156.5 302,-156.5 302,-156.5 398,-156.5 398,-156.5 404,-156.5 410,-162.5 410,-168.5 410,-168.5 410,-194.5 410,-194.5 410,-200.5 404,-206.5 398,-206.5"/>
+<text text-anchor="start" x="301.5" y="-194.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Magnanimity of</text>
+<text text-anchor="start" x="299" y="-183.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">the Unstoppable</text>
+<text text-anchor="start" x="337" y="-172.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Icon</text>
+<text text-anchor="start" x="309" y="-163.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>routstemminggesture&#45;&gt;magnanimityoftheunstoppableicon</title>
+<path fill="none" stroke="#9a8f86" d="M252.1,-181.5C262.37,-181.5 273.16,-181.5 283.67,-181.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="283.82,-183.6 289.82,-181.5 283.82,-179.4 283.82,-183.6"/>
+</g>
+
+<g id="node9" class="node">
+<title>redoubtraisinggesture</title>
+<path fill="#25453f" stroke="#8a7f76" d="M397.5,-143C397.5,-143 302.5,-143 302.5,-143 296.5,-143 290.5,-137 290.5,-131 290.5,-131 290.5,-116 290.5,-116 290.5,-110 296.5,-104 302.5,-104 302.5,-104 397.5,-104 397.5,-104 403.5,-104 409.5,-110 409.5,-116 409.5,-116 409.5,-131 409.5,-131 409.5,-137 403.5,-143 397.5,-143"/>
+<text text-anchor="start" x="299.5" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Redoubt&#45;Raising</text>
+<text text-anchor="start" x="325.5" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gesture</text>
+<text text-anchor="start" x="309" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 3 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>holisticbattleunderstanding&#45;&gt;redoubtraisinggesture</title>
+<path fill="none" stroke="#9a8f86" d="M249.51,-125.45C260.74,-125.23 272.7,-125 284.28,-124.77"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="284.34,-126.87 290.3,-124.65 284.26,-122.67 284.34,-126.87"/>
+</g>
+
+<g id="node6" class="node">
+<title>idealbattleknowledgeprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M246,-68C246,-68 144,-68 144,-68 138,-68 132,-62 132,-56 132,-56 132,-41 132,-41 132,-35 138,-29 144,-29 144,-29 246,-29 246,-29 252,-29 258,-35 258,-41 258,-41 258,-56 258,-56 258,-62 252,-68 246,-68"/>
+<text text-anchor="start" x="159" y="-56.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ideal Battle</text>
+<text text-anchor="start" x="141" y="-45.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Knowledge Prana</text>
+<text text-anchor="start" x="154" y="-35.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 2 · Essence 1</text>
+</g>
+
+<g id="node11" class="node">
+<title>immortalwarlordstactic</title>
+<path fill="#25453f" stroke="#8a7f76" d="M396.5,-91C396.5,-91 303.5,-91 303.5,-91 297.5,-91 291.5,-85 291.5,-79 291.5,-79 291.5,-64 291.5,-64 291.5,-58 297.5,-52 303.5,-52 303.5,-52 396.5,-52 396.5,-52 402.5,-52 408.5,-58 408.5,-64 408.5,-64 408.5,-79 408.5,-79 408.5,-85 402.5,-91 396.5,-91"/>
+<text text-anchor="start" x="322" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immortal</text>
+<text text-anchor="start" x="300.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Warlord&#39;s Tactic</text>
+<text text-anchor="start" x="309" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 4 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>idealbattleknowledgeprana&#45;&gt;immortalwarlordstactic</title>
+<path fill="none" stroke="#9a8f86" d="M258.23,-57.85C267.1,-59.19 276.24,-60.56 285.15,-61.9"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="285.02,-64.01 291.27,-62.82 285.65,-59.85 285.02,-64.01"/>
+</g>
+
+<g id="node12" class="node">
+<title>battlepathascendant</title>
+<path fill="#25453f" stroke="#8a7f76" d="M388,-39C388,-39 312,-39 312,-39 306,-39 300,-33 300,-27 300,-27 300,-12 300,-12 300,-6 306,0 312,0 312,0 388,0 388,0 394,0 400,-6 400,-12 400,-12 400,-27 400,-27 400,-33 394,-39 388,-39"/>
+<text text-anchor="start" x="315" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Battle Path</text>
+<text text-anchor="start" x="317.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ascendant</text>
+<text text-anchor="start" x="309" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 4 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>idealbattleknowledgeprana&#45;&gt;battlepathascendant</title>
+<path fill="none" stroke="#9a8f86" d="M258.23,-36.7C270.07,-34.46 282.38,-32.13 293.97,-29.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="294.45,-31.98 299.96,-28.8 293.67,-27.85 294.45,-31.98"/>
+</g>
+
+<g id="node13" class="node">
+<title>marchofthereturner</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M541.5,-201C541.5,-201 465.5,-201 465.5,-201 459.5,-201 453.5,-195 453.5,-189 453.5,-189 453.5,-174 453.5,-174 453.5,-168 459.5,-162 465.5,-162 465.5,-162 541.5,-162 541.5,-162 547.5,-162 553.5,-168 553.5,-174 553.5,-174 553.5,-189 553.5,-189 553.5,-195 547.5,-201 541.5,-201"/>
+<text text-anchor="start" x="464" y="-189.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">March of the</text>
+<text text-anchor="start" x="476" y="-178.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Returner</text>
+<text text-anchor="start" x="462.5" y="-168.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 5 · Essence 3</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>magnanimityoftheunstoppableicon&#45;&gt;marchofthereturner</title>
+<path fill="none" stroke="#9a8f86" d="M410.01,-181.5C422.18,-181.5 434.95,-181.5 446.99,-181.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="447.21,-183.6 453.21,-181.5 447.21,-179.4 447.21,-183.6"/>
+</g>
+
+<g id="node10" class="node">
+<title>generaloftheallseeingsun</title>
+<path fill="#25453f" stroke="#8a7f76" d="M545.5,-120C545.5,-120 461.5,-120 461.5,-120 455.5,-120 449.5,-114 449.5,-108 449.5,-108 449.5,-93 449.5,-93 449.5,-87 455.5,-81 461.5,-81 461.5,-81 545.5,-81 545.5,-81 551.5,-81 557.5,-87 557.5,-93 557.5,-93 557.5,-108 557.5,-108 557.5,-114 551.5,-120 545.5,-120"/>
+<text text-anchor="start" x="459.5" y="-108.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">General of the</text>
+<text text-anchor="start" x="458.5" y="-97.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">All&#45;Seeing Sun</text>
+<text text-anchor="start" x="462.5" y="-87.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 4 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>redoubtraisinggesture&#45;&gt;generaloftheallseeingsun</title>
+<path fill="none" stroke="#9a8f86" d="M409.57,-114.61C420.53,-112.94 432,-111.2 442.99,-109.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="443.42,-111.59 449.04,-108.62 442.79,-107.44 443.42,-111.59"/>
+</g>
+
+<g id="node15" class="node">
+<title>fourgloriesmeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M698.5,-120C698.5,-120 622.5,-120 622.5,-120 616.5,-120 610.5,-114 610.5,-108 610.5,-108 610.5,-93 610.5,-93 610.5,-87 616.5,-81 622.5,-81 622.5,-81 698.5,-81 698.5,-81 704.5,-81 710.5,-87 710.5,-93 710.5,-93 710.5,-108 710.5,-108 710.5,-114 704.5,-120 698.5,-120"/>
+<text text-anchor="start" x="623" y="-108.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Four Glories</text>
+<text text-anchor="start" x="627" y="-97.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="619.5" y="-87.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 5 · Essence 3</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>generaloftheallseeingsun&#45;&gt;fourgloriesmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M557.84,-100.5C572.78,-100.5 589.06,-100.5 604.11,-100.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="604.49,-102.6 610.49,-100.5 604.49,-98.4 604.49,-102.6"/>
+</g>
+
+<g id="node17" class="node">
+<title>battlevisionarysforesight</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M698.5,-61.5C698.5,-61.5 622.5,-61.5 622.5,-61.5 616.5,-61.5 610.5,-55.5 610.5,-49.5 610.5,-49.5 610.5,-23.5 610.5,-23.5 610.5,-17.5 616.5,-11.5 622.5,-11.5 622.5,-11.5 698.5,-11.5 698.5,-11.5 704.5,-11.5 710.5,-17.5 710.5,-23.5 710.5,-23.5 710.5,-49.5 710.5,-49.5 710.5,-55.5 704.5,-61.5 698.5,-61.5"/>
+<text text-anchor="start" x="639" y="-49.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Battle&#45;</text>
+<text text-anchor="start" x="626.5" y="-38.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Visionary&#39;s</text>
+<text text-anchor="start" x="631.5" y="-27.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Foresight</text>
+<text text-anchor="start" x="619.5" y="-18.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 5 · Essence 3</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>generaloftheallseeingsun&#45;&gt;battlevisionarysforesight</title>
+<path fill="none" stroke="#9a8f86" d="M551.85,-80.95C568.48,-74.08 587.32,-66.3 604.53,-59.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="605.55,-61.05 610.3,-56.82 603.95,-57.16 605.55,-61.05"/>
+</g>
+
+<g id="node16" class="node">
+<title>transcendentwarlordsgenius</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M553,-45C553,-45 454,-45 454,-45 448,-45 442,-39 442,-33 442,-33 442,-18 442,-18 442,-12 448,-6 454,-6 454,-6 553,-6 553,-6 559,-6 565,-12 565,-18 565,-18 565,-33 565,-33 565,-39 559,-45 553,-45"/>
+<text text-anchor="start" x="462" y="-33.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Transcendent</text>
+<text text-anchor="start" x="451" y="-22.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Warlord&#39;s Genius</text>
+<text text-anchor="start" x="462.5" y="-12.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>battlepathascendant&#45;&gt;transcendentwarlordsgenius</title>
+<path fill="none" stroke="#9a8f86" d="M400.19,-21.45C411.52,-21.9 423.76,-22.38 435.69,-22.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="435.83,-24.96 441.9,-23.1 435.99,-20.76 435.83,-24.96"/>
+</g>
+
+<g id="node14" class="node">
+<title>supremacyofthedivinearmy</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M712,-201C712,-201 609,-201 609,-201 603,-201 597,-195 597,-189 597,-189 597,-174 597,-174 597,-168 603,-162 609,-162 609,-162 712,-162 712,-162 718,-162 724,-168 724,-174 724,-174 724,-189 724,-189 724,-195 718,-201 712,-201"/>
+<text text-anchor="start" x="606" y="-189.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Supremacy of the</text>
+<text text-anchor="start" x="622.5" y="-178.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Divine Army</text>
+<text text-anchor="start" x="619.5" y="-168.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">War 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>marchofthereturner&#45;&gt;supremacyofthedivinearmy</title>
+<path fill="none" stroke="#9a8f86" d="M553.54,-181.5C565.36,-181.5 578.2,-181.5 590.73,-181.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="590.85,-183.6 596.85,-181.5 590.85,-179.4 590.85,-183.6"/>
+</g>
+
+<g id="edge16" class="edge">
+<title>transcendentwarlordsgenius&#45;&gt;battlevisionarysforesight</title>
+<path fill="none" stroke="#9a8f86" d="M565.32,-29.82C578.14,-30.73 591.61,-31.68 604.22,-32.58"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="604.2,-34.68 610.34,-33.01 604.5,-30.49 604.2,-34.68"/>
+</g>
+</g>
+</svg>

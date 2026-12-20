@@ -1,0 +1,726 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1678pt" height="743pt"
+ viewBox="0.00 0.00 1678.00 743.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 739)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>wylddispellingprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M399,-507C399,-507 308,-507 308,-507 302,-507 296,-501 296,-495 296,-495 296,-480 296,-480 296,-474 302,-468 308,-468 308,-468 399,-468 399,-468 405,-468 411,-474 411,-480 411,-480 411,-495 411,-495 411,-501 405,-507 399,-507"/>
+<text text-anchor="start" x="305" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wyld&#45;Dispelling</text>
+<text text-anchor="start" x="335" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="312" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>chaosrepellingpattern</title>
+<path fill="#20343a" stroke="#8a7f76" d="M552,-507C552,-507 458,-507 458,-507 452,-507 446,-501 446,-495 446,-495 446,-480 446,-480 446,-474 452,-468 458,-468 458,-468 552,-468 552,-468 558,-468 564,-474 564,-480 564,-480 564,-495 564,-495 564,-501 558,-507 552,-507"/>
+<text text-anchor="start" x="455" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Chaos&#45;Repelling</text>
+<text text-anchor="start" x="482" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Pattern</text>
+<text text-anchor="start" x="463.5" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>wylddispellingprana&#45;&gt;chaosrepellingpattern</title>
+<path fill="none" stroke="#9a8f86" d="M411.02,-487.5C420.38,-487.5 430.15,-487.5 439.68,-487.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="439.91,-489.6 445.91,-487.5 439.91,-485.4 439.91,-489.6"/>
+</g>
+
+<g id="node29" class="node">
+<title>wyldshapingtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M700,-579C700,-579 621,-579 621,-579 615,-579 609,-573 609,-567 609,-567 609,-552 609,-552 609,-546 615,-540 621,-540 621,-540 700,-540 700,-540 706,-540 712,-546 712,-552 712,-552 712,-567 712,-567 712,-573 706,-579 700,-579"/>
+<text text-anchor="start" x="618" y="-567.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wyld&#45;Shaping</text>
+<text text-anchor="start" x="629.5" y="-556.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="619" y="-546.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>chaosrepellingpattern&#45;&gt;wyldshapingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M542.44,-507C558.68,-515.47 578.14,-525.3 596,-533.5 598.76,-534.77 601.61,-536.04 604.49,-537.31"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="604.1,-539.43 610.44,-539.89 605.77,-535.58 604.1,-539.43"/>
+</g>
+
+<g id="node37" class="node">
+<title>willshatteringillusion</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1365,-453C1365,-453 1277,-453 1277,-453 1271,-453 1265,-447 1265,-441 1265,-441 1265,-426 1265,-426 1265,-420 1271,-414 1277,-414 1277,-414 1365,-414 1365,-414 1371,-414 1377,-420 1377,-426 1377,-426 1377,-441 1377,-441 1377,-447 1371,-453 1365,-453"/>
+<text text-anchor="start" x="1274" y="-441.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Will&#45;Shattering</text>
+<text text-anchor="start" x="1298.5" y="-430.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Illusion</text>
+<text text-anchor="start" x="1279.5" y="-420.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>chaosrepellingpattern&#45;&gt;willshatteringillusion</title>
+<path fill="none" stroke="#9a8f86" d="M564.11,-481.88C630.34,-475.96 741.86,-467.5 838,-467.5 838,-467.5 838,-467.5 1017.5,-467.5 1101.42,-467.5 1197.62,-454.42 1258.58,-444.48"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1259.15,-446.52 1264.73,-443.47 1258.47,-442.37 1259.15,-446.52"/>
+</g>
+
+<g id="node3" class="node">
+<title>harmoniousacademicmethodology</title>
+<path fill="#20343a" stroke="#8a7f76" d="M89,-206.5C89,-206.5 12,-206.5 12,-206.5 6,-206.5 0,-200.5 0,-194.5 0,-194.5 0,-168.5 0,-168.5 0,-162.5 6,-156.5 12,-156.5 12,-156.5 89,-156.5 89,-156.5 95,-156.5 101,-162.5 101,-168.5 101,-168.5 101,-194.5 101,-194.5 101,-200.5 95,-206.5 89,-206.5"/>
+<text text-anchor="start" x="13.5" y="-194.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Harmonious</text>
+<text text-anchor="start" x="20.5" y="-183.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Academic</text>
+<text text-anchor="start" x="10" y="-172.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Methodology</text>
+<text text-anchor="start" x="9" y="-163.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 3 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>firstknowledgesgrace</title>
+<path fill="#20343a" stroke="#8a7f76" d="M249,-172C249,-172 145,-172 145,-172 139,-172 133,-166 133,-160 133,-160 133,-145 133,-145 133,-139 139,-133 145,-133 145,-133 249,-133 249,-133 255,-133 261,-139 261,-145 261,-145 261,-160 261,-160 261,-166 255,-172 249,-172"/>
+<text text-anchor="start" x="142" y="-160.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">First Knowledge&#39;s</text>
+<text text-anchor="start" x="178.5" y="-149.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Grace</text>
+<text text-anchor="start" x="155.5" y="-139.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>harmoniousacademicmethodology&#45;&gt;firstknowledgesgrace</title>
+<path fill="none" stroke="#9a8f86" d="M101.23,-171.52C109.52,-169.86 118.25,-168.1 126.92,-166.36"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="127.44,-168.4 132.91,-165.16 126.61,-164.28 127.44,-168.4"/>
+</g>
+
+<g id="node10" class="node">
+<title>bottomlesswellspringapproach</title>
+<path fill="#25453f" stroke="#8a7f76" d="M235.5,-261.5C235.5,-261.5 158.5,-261.5 158.5,-261.5 152.5,-261.5 146.5,-255.5 146.5,-249.5 146.5,-249.5 146.5,-223.5 146.5,-223.5 146.5,-217.5 152.5,-211.5 158.5,-211.5 158.5,-211.5 235.5,-211.5 235.5,-211.5 241.5,-211.5 247.5,-217.5 247.5,-223.5 247.5,-223.5 247.5,-249.5 247.5,-249.5 247.5,-255.5 241.5,-261.5 235.5,-261.5"/>
+<text text-anchor="start" x="162" y="-249.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bottomless</text>
+<text text-anchor="start" x="164" y="-238.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wellspring</text>
+<text text-anchor="start" x="168" y="-227.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="155.5" y="-218.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>harmoniousacademicmethodology&#45;&gt;bottomlesswellspringapproach</title>
+<path fill="none" stroke="#9a8f86" d="M101.23,-200.43C113.83,-205.22 127.45,-210.41 140.32,-215.31"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="139.83,-217.37 146.18,-217.54 141.32,-213.44 139.83,-217.37"/>
+</g>
+
+<g id="node5" class="node">
+<title>flowingmindprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M392,-120C392,-120 315,-120 315,-120 309,-120 303,-114 303,-108 303,-108 303,-93 303,-93 303,-87 309,-81 315,-81 315,-81 392,-81 392,-81 398,-81 404,-87 404,-93 404,-93 404,-108 404,-108 404,-114 398,-120 392,-120"/>
+<text text-anchor="start" x="312.5" y="-108.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flowing Mind</text>
+<text text-anchor="start" x="335" y="-97.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="312" y="-87.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>firstknowledgesgrace&#45;&gt;flowingmindprana</title>
+<path fill="none" stroke="#9a8f86" d="M255.97,-132.99C269.34,-128.49 283.52,-123.72 296.79,-119.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="297.8,-121.13 302.81,-117.22 296.46,-117.15 297.8,-121.13"/>
+</g>
+
+<g id="node8" class="node">
+<title>hiddenwisdombestowal</title>
+<path fill="#25453f" stroke="#8a7f76" d="M550,-39C550,-39 460,-39 460,-39 454,-39 448,-33 448,-27 448,-27 448,-12 448,-12 448,-6 454,0 460,0 460,0 550,0 550,0 556,0 562,-6 562,-12 562,-12 562,-27 562,-27 562,-33 556,-39 550,-39"/>
+<text text-anchor="start" x="457" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hidden Wisdom</text>
+<text text-anchor="start" x="476" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bestowal</text>
+<text text-anchor="start" x="463.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>flowingmindprana&#45;&gt;hiddenwisdombestowal</title>
+<path fill="none" stroke="#9a8f86" d="M384.89,-80.98C402.45,-70.02 425.14,-56.4 446,-45.5 448.31,-44.29 450.69,-43.09 453.1,-41.89"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="454.31,-43.64 458.78,-39.13 452.47,-39.87 454.31,-43.64"/>
+</g>
+
+<g id="node9" class="node">
+<title>tirelesslearnermethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M552,-91C552,-91 458,-91 458,-91 452,-91 446,-85 446,-79 446,-79 446,-64 446,-64 446,-58 452,-52 458,-52 458,-52 552,-52 552,-52 558,-52 564,-58 564,-64 564,-64 564,-79 564,-79 564,-85 558,-91 552,-91"/>
+<text text-anchor="start" x="455" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tireless Learner</text>
+<text text-anchor="start" x="481.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="463.5" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>flowingmindprana&#45;&gt;tirelesslearnermethod</title>
+<path fill="none" stroke="#9a8f86" d="M404.28,-90.84C415.64,-88.64 427.86,-86.27 439.73,-83.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="440.4,-85.98 445.89,-82.77 439.6,-81.85 440.4,-85.98"/>
+</g>
+
+<g id="node15" class="node">
+<title>legendaryscholarscurriculum</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M543.5,-154.5C543.5,-154.5 466.5,-154.5 466.5,-154.5 460.5,-154.5 454.5,-148.5 454.5,-142.5 454.5,-142.5 454.5,-116.5 454.5,-116.5 454.5,-110.5 460.5,-104.5 466.5,-104.5 466.5,-104.5 543.5,-104.5 543.5,-104.5 549.5,-104.5 555.5,-110.5 555.5,-116.5 555.5,-116.5 555.5,-142.5 555.5,-142.5 555.5,-148.5 549.5,-154.5 543.5,-154.5"/>
+<text text-anchor="start" x="472.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Legendary</text>
+<text text-anchor="start" x="476.5" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Scholar&#39;s</text>
+<text text-anchor="start" x="471.5" y="-120.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Curriculum</text>
+<text text-anchor="start" x="463.5" y="-111.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>flowingmindprana&#45;&gt;legendaryscholarscurriculum</title>
+<path fill="none" stroke="#9a8f86" d="M404.28,-110.16C418.4,-112.9 433.87,-115.9 448.31,-118.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="448.15,-120.8 454.44,-119.89 448.95,-116.68 448.15,-120.8"/>
+</g>
+
+<g id="node6" class="node">
+<title>essencelendingmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M402,-230C402,-230 305,-230 305,-230 299,-230 293,-224 293,-218 293,-218 293,-203 293,-203 293,-197 299,-191 305,-191 305,-191 402,-191 402,-191 408,-191 414,-197 414,-203 414,-203 414,-218 414,-218 414,-224 408,-230 402,-230"/>
+<text text-anchor="start" x="302" y="-218.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence&#45;Lending</text>
+<text text-anchor="start" x="330" y="-207.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="312" y="-197.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 1 · Essence 1</text>
+</g>
+
+<g id="node7" class="node">
+<title>willbolsteringmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M547.5,-230C547.5,-230 462.5,-230 462.5,-230 456.5,-230 450.5,-224 450.5,-218 450.5,-218 450.5,-203 450.5,-203 450.5,-197 456.5,-191 462.5,-191 462.5,-191 547.5,-191 547.5,-191 553.5,-191 559.5,-197 559.5,-203 559.5,-203 559.5,-218 559.5,-218 559.5,-224 553.5,-230 547.5,-230"/>
+<text text-anchor="start" x="459.5" y="-218.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Will&#45;Bolstering</text>
+<text text-anchor="start" x="481.5" y="-207.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="463.5" y="-197.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 2 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>essencelendingmethod&#45;&gt;willbolsteringmethod</title>
+<path fill="none" stroke="#9a8f86" d="M414.02,-210.5C424,-210.5 434.35,-210.5 444.34,-210.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="444.5,-212.6 450.5,-210.5 444.5,-208.4 444.5,-212.6"/>
+</g>
+
+<g id="node13" class="node">
+<title>woundacceptingtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M711.5,-241C711.5,-241 609.5,-241 609.5,-241 603.5,-241 597.5,-235 597.5,-229 597.5,-229 597.5,-214 597.5,-214 597.5,-208 603.5,-202 609.5,-202 609.5,-202 711.5,-202 711.5,-202 717.5,-202 723.5,-208 723.5,-214 723.5,-214 723.5,-229 723.5,-229 723.5,-235 717.5,-241 711.5,-241"/>
+<text text-anchor="start" x="606.5" y="-229.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wound&#45;Accepting</text>
+<text text-anchor="start" x="629.5" y="-218.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="619" y="-208.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 4 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>willbolsteringmethod&#45;&gt;woundacceptingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M559.69,-214.35C569.88,-215.08 580.67,-215.85 591.24,-216.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="591.29,-218.72 597.43,-217.05 591.59,-214.53 591.29,-218.72"/>
+</g>
+
+<g id="node14" class="node">
+<title>essencefonttechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M699,-189C699,-189 622,-189 622,-189 616,-189 610,-183 610,-177 610,-177 610,-162 610,-162 610,-156 616,-150 622,-150 622,-150 699,-150 699,-150 705,-150 711,-156 711,-162 711,-162 711,-177 711,-177 711,-183 705,-189 699,-189"/>
+<text text-anchor="start" x="619.5" y="-177.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence Font</text>
+<text text-anchor="start" x="629.5" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="619" y="-156.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 4 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>willbolsteringmethod&#45;&gt;essencefonttechnique</title>
+<path fill="none" stroke="#9a8f86" d="M559.69,-196.16C573.98,-192.34 589.46,-188.21 603.86,-184.36"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="604.7,-186.31 609.96,-182.73 603.62,-182.25 604.7,-186.31"/>
+</g>
+
+<g id="node11" class="node">
+<title>loreinducingconcentration</title>
+<path fill="#25453f" stroke="#8a7f76" d="M394.5,-319C394.5,-319 312.5,-319 312.5,-319 306.5,-319 300.5,-313 300.5,-307 300.5,-307 300.5,-292 300.5,-292 300.5,-286 306.5,-280 312.5,-280 312.5,-280 394.5,-280 394.5,-280 400.5,-280 406.5,-286 406.5,-292 406.5,-292 406.5,-307 406.5,-307 406.5,-313 400.5,-319 394.5,-319"/>
+<text text-anchor="start" x="311.5" y="-307.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Lore&#45;Inducing</text>
+<text text-anchor="start" x="309.5" y="-296.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Concentration</text>
+<text text-anchor="start" x="312" y="-286.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>bottomlesswellspringapproach&#45;&gt;loreinducingconcentration</title>
+<path fill="none" stroke="#9a8f86" d="M247.74,-256.78C264.06,-263.44 282.27,-270.86 298.88,-277.63"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="298.09,-279.58 304.44,-279.9 299.68,-275.69 298.09,-279.58"/>
+</g>
+
+<g id="node12" class="node">
+<title>truthrenderinggaze</title>
+<path fill="#25453f" stroke="#8a7f76" d="M551.5,-345C551.5,-345 458.5,-345 458.5,-345 452.5,-345 446.5,-339 446.5,-333 446.5,-333 446.5,-318 446.5,-318 446.5,-312 452.5,-306 458.5,-306 458.5,-306 551.5,-306 551.5,-306 557.5,-306 563.5,-312 563.5,-318 563.5,-318 563.5,-333 563.5,-333 563.5,-339 557.5,-345 551.5,-345"/>
+<text text-anchor="start" x="455.5" y="-333.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Truth&#45;Rendering</text>
+<text text-anchor="start" x="489.5" y="-322.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gaze</text>
+<text text-anchor="start" x="463.5" y="-312.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>loreinducingconcentration&#45;&gt;truthrenderinggaze</title>
+<path fill="none" stroke="#9a8f86" d="M406.79,-308.59C417.59,-310.47 429.08,-312.47 440.23,-314.41"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="440.12,-316.52 446.39,-315.48 440.84,-312.38 440.12,-316.52"/>
+</g>
+
+<g id="node17" class="node">
+<title>sacredrelicunderstanding</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M703,-345C703,-345 618,-345 618,-345 612,-345 606,-339 606,-333 606,-333 606,-318 606,-318 606,-312 612,-306 618,-306 618,-306 703,-306 703,-306 709,-306 715,-312 715,-318 715,-318 715,-333 715,-333 715,-339 709,-345 703,-345"/>
+<text text-anchor="start" x="622" y="-333.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sacred Relic</text>
+<text text-anchor="start" x="615" y="-322.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Understanding</text>
+<text text-anchor="start" x="619" y="-312.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>truthrenderinggaze&#45;&gt;sacredrelicunderstanding</title>
+<path fill="none" stroke="#9a8f86" d="M563.59,-325.5C575.4,-325.5 587.86,-325.5 599.74,-325.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="599.89,-327.6 605.89,-325.5 599.89,-323.4 599.89,-327.6"/>
+</g>
+
+<g id="node19" class="node">
+<title>heaventurningcalculations</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M705,-293C705,-293 616,-293 616,-293 610,-293 604,-287 604,-281 604,-281 604,-266 604,-266 604,-260 610,-254 616,-254 616,-254 705,-254 705,-254 711,-254 717,-260 717,-266 717,-266 717,-281 717,-281 717,-287 711,-293 705,-293"/>
+<text text-anchor="start" x="613" y="-281.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heaven&#45;Turning</text>
+<text text-anchor="start" x="622.5" y="-270.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Calculations</text>
+<text text-anchor="start" x="619" y="-260.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>truthrenderinggaze&#45;&gt;heaventurningcalculations</title>
+<path fill="none" stroke="#9a8f86" d="M563.59,-305.99C574.82,-302.19 586.64,-298.18 597.99,-294.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="598.86,-296.26 603.87,-292.34 597.52,-292.28 598.86,-296.26"/>
+</g>
+
+<g id="edge29" class="edge">
+<title>truthrenderinggaze&#45;&gt;wyldshapingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M514.43,-345.25C536.46,-396.82 594.18,-531.72 596,-533.5 598.39,-535.85 601.03,-537.99 603.82,-539.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="602.81,-541.8 609,-543.28 605.08,-538.27 602.81,-541.8"/>
+</g>
+
+<g id="node36" class="node">
+<title>prophetofseventeencycles</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M713,-447C713,-447 608,-447 608,-447 602,-447 596,-441 596,-435 596,-435 596,-420 596,-420 596,-414 602,-408 608,-408 608,-408 713,-408 713,-408 719,-408 725,-414 725,-420 725,-420 725,-435 725,-435 725,-441 719,-447 713,-447"/>
+<text text-anchor="start" x="628" y="-435.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prophet of</text>
+<text text-anchor="start" x="605" y="-424.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seventeen Cycles</text>
+<text text-anchor="start" x="619" y="-414.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge38" class="edge">
+<title>truthrenderinggaze&#45;&gt;prophetofseventeencycles</title>
+<path fill="none" stroke="#9a8f86" d="M525.67,-345.29C543.02,-361.93 569.59,-385.49 596,-401.5 598,-402.71 600.07,-403.89 602.19,-405.04"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="601.58,-407.09 607.87,-407.99 603.51,-403.36 601.58,-407.09"/>
+</g>
+
+<g id="node20" class="node">
+<title>injuryforcingtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M878.5,-291C878.5,-291 799.5,-291 799.5,-291 793.5,-291 787.5,-285 787.5,-279 787.5,-279 787.5,-264 787.5,-264 787.5,-258 793.5,-252 799.5,-252 799.5,-252 878.5,-252 878.5,-252 884.5,-252 890.5,-258 890.5,-264 890.5,-264 890.5,-279 890.5,-279 890.5,-285 884.5,-291 878.5,-291"/>
+<text text-anchor="start" x="796.5" y="-279.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Injury&#45;Forcing</text>
+<text text-anchor="start" x="808" y="-268.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="797.5" y="-258.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>woundacceptingtechnique&#45;&gt;injuryforcingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M723.73,-239.13C742.45,-244.43 762.89,-250.22 781.25,-255.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="781.04,-257.55 787.38,-257.16 782.18,-253.51 781.04,-257.55"/>
+</g>
+
+<g id="node24" class="node">
+<title>immanentsolarglory</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M885,-189C885,-189 793,-189 793,-189 787,-189 781,-183 781,-177 781,-177 781,-162 781,-162 781,-156 787,-150 793,-150 793,-150 885,-150 885,-150 891,-150 897,-156 897,-162 897,-162 897,-177 897,-177 897,-183 891,-189 885,-189"/>
+<text text-anchor="start" x="790" y="-177.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immanent Solar</text>
+<text text-anchor="start" x="822" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Glory</text>
+<text text-anchor="start" x="797.5" y="-156.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>essencefonttechnique&#45;&gt;immanentsolarglory</title>
+<path fill="none" stroke="#9a8f86" d="M711.13,-169.5C730.9,-169.5 753.89,-169.5 774.82,-169.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="774.96,-171.6 780.96,-169.5 774.96,-167.4 774.96,-171.6"/>
+</g>
+
+<g id="node35" class="node">
+<title>powerawardingprana</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M887,-137C887,-137 791,-137 791,-137 785,-137 779,-131 779,-125 779,-125 779,-110 779,-110 779,-104 785,-98 791,-98 791,-98 887,-98 887,-98 893,-98 899,-104 899,-110 899,-110 899,-125 899,-125 899,-131 893,-137 887,-137"/>
+<text text-anchor="start" x="788" y="-125.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Power&#45;Awarding</text>
+<text text-anchor="start" x="820.5" y="-114.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="797.5" y="-104.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>essencefonttechnique&#45;&gt;powerawardingprana</title>
+<path fill="none" stroke="#9a8f86" d="M711.13,-154.88C730.25,-149.24 752.38,-142.73 772.75,-136.72"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="773.57,-138.67 778.73,-134.96 772.38,-134.64 773.57,-138.67"/>
+</g>
+
+<g id="node16" class="node">
+<title>selfsamemasterinstructor</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M710,-137C710,-137 611,-137 611,-137 605,-137 599,-131 599,-125 599,-125 599,-110 599,-110 599,-104 605,-98 611,-98 611,-98 710,-98 710,-98 716,-98 722,-104 722,-110 722,-110 722,-125 722,-125 722,-131 716,-137 710,-137"/>
+<text text-anchor="start" x="608" y="-125.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Selfsame Master</text>
+<text text-anchor="start" x="630" y="-114.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Instructor</text>
+<text text-anchor="start" x="619" y="-104.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>legendaryscholarscurriculum&#45;&gt;selfsamemasterinstructor</title>
+<path fill="none" stroke="#9a8f86" d="M555.84,-125.6C567.65,-124.68 580.43,-123.68 592.86,-122.71"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="593.11,-124.8 598.92,-122.24 592.78,-120.61 593.11,-124.8"/>
+</g>
+
+<g id="edge37" class="edge">
+<title>selfsamemasterinstructor&#45;&gt;powerawardingprana</title>
+<path fill="none" stroke="#9a8f86" d="M722.24,-117.5C738.58,-117.5 756.32,-117.5 772.89,-117.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="772.94,-119.6 778.94,-117.5 772.94,-115.4 772.94,-119.6"/>
+</g>
+
+<g id="node18" class="node">
+<title>wakethesleeper</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M890.5,-353.5C890.5,-353.5 787.5,-353.5 787.5,-353.5 781.5,-353.5 775.5,-347.5 775.5,-341.5 775.5,-341.5 775.5,-329.5 775.5,-329.5 775.5,-323.5 781.5,-317.5 787.5,-317.5 787.5,-317.5 890.5,-317.5 890.5,-317.5 896.5,-317.5 902.5,-323.5 902.5,-329.5 902.5,-329.5 902.5,-341.5 902.5,-341.5 902.5,-347.5 896.5,-353.5 890.5,-353.5"/>
+<text text-anchor="start" x="784.5" y="-337.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wake the Sleeper</text>
+<text text-anchor="start" x="797.5" y="-328.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>sacredrelicunderstanding&#45;&gt;wakethesleeper</title>
+<path fill="none" stroke="#9a8f86" d="M715.41,-328.55C732.45,-329.52 751.5,-330.6 769.42,-331.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="769.33,-333.71 775.44,-331.96 769.57,-329.52 769.33,-333.71"/>
+</g>
+
+<g id="node21" class="node">
+<title>essencedrainingtouch</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1067,-318C1067,-318 966,-318 966,-318 960,-318 954,-312 954,-306 954,-306 954,-291 954,-291 954,-285 960,-279 966,-279 966,-279 1067,-279 1067,-279 1073,-279 1079,-285 1079,-291 1079,-291 1079,-306 1079,-306 1079,-312 1073,-318 1067,-318"/>
+<text text-anchor="start" x="963" y="-306.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence&#45;Draining</text>
+<text text-anchor="start" x="998.5" y="-295.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch</text>
+<text text-anchor="start" x="975" y="-285.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>injuryforcingtechnique&#45;&gt;essencedrainingtouch</title>
+<path fill="none" stroke="#9a8f86" d="M890.76,-279.31C908.5,-282.04 928.7,-285.15 947.61,-288.05"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="947.71,-290.2 953.96,-289.03 948.35,-286.04 947.71,-290.2"/>
+</g>
+
+<g id="node22" class="node">
+<title>essencetwiningmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1219.5,-318C1219.5,-318 1125.5,-318 1125.5,-318 1119.5,-318 1113.5,-312 1113.5,-306 1113.5,-306 1113.5,-291 1113.5,-291 1113.5,-285 1119.5,-279 1125.5,-279 1125.5,-279 1219.5,-279 1219.5,-279 1225.5,-279 1231.5,-285 1231.5,-291 1231.5,-291 1231.5,-306 1231.5,-306 1231.5,-312 1225.5,-318 1219.5,-318"/>
+<text text-anchor="start" x="1122.5" y="-306.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence&#45;Twining</text>
+<text text-anchor="start" x="1149" y="-295.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="1131" y="-285.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>essencedrainingtouch&#45;&gt;essencetwiningmethod</title>
+<path fill="none" stroke="#9a8f86" d="M1079.25,-298.5C1088.45,-298.5 1097.95,-298.5 1107.2,-298.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1107.23,-300.6 1113.23,-298.5 1107.23,-296.4 1107.23,-300.6"/>
+</g>
+
+<g id="node23" class="node">
+<title>forcedrainingwhisper</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1215,-420C1215,-420 1130,-420 1130,-420 1124,-420 1118,-414 1118,-408 1118,-408 1118,-393 1118,-393 1118,-387 1124,-381 1130,-381 1130,-381 1215,-381 1215,-381 1221,-381 1227,-387 1227,-393 1227,-393 1227,-408 1227,-408 1227,-414 1221,-420 1215,-420"/>
+<text text-anchor="start" x="1127" y="-408.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Force&#45;Draining</text>
+<text text-anchor="start" x="1147" y="-397.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Whisper</text>
+<text text-anchor="start" x="1131" y="-387.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>essencedrainingtouch&#45;&gt;forcedrainingwhisper</title>
+<path fill="none" stroke="#9a8f86" d="M1047.19,-318.17C1072.76,-335.1 1109.68,-359.56 1136.65,-377.41"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1135.74,-379.33 1141.9,-380.89 1138.06,-375.83 1135.74,-379.33"/>
+</g>
+
+<g id="edge40" class="edge">
+<title>forcedrainingwhisper&#45;&gt;willshatteringillusion</title>
+<path fill="none" stroke="#9a8f86" d="M1227.22,-412.6C1237.46,-414.91 1248.25,-417.34 1258.7,-419.69"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1258.5,-421.8 1264.81,-421.07 1259.42,-417.7 1258.5,-421.8"/>
+</g>
+
+<g id="node25" class="node">
+<title>flowingessenceconversion</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1065,-189C1065,-189 968,-189 968,-189 962,-189 956,-183 956,-177 956,-177 956,-162 956,-162 956,-156 962,-150 968,-150 968,-150 1065,-150 1065,-150 1071,-150 1077,-156 1077,-162 1077,-162 1077,-177 1077,-177 1077,-183 1071,-189 1065,-189"/>
+<text text-anchor="start" x="965" y="-177.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flowing Essence</text>
+<text text-anchor="start" x="981.5" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Conversion</text>
+<text text-anchor="start" x="975" y="-156.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>immanentsolarglory&#45;&gt;flowingessenceconversion</title>
+<path fill="none" stroke="#9a8f86" d="M897.47,-169.5C914.11,-169.5 932.42,-169.5 949.55,-169.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="949.8,-171.6 955.8,-169.5 949.8,-167.4 949.8,-171.6"/>
+</g>
+
+<g id="node26" class="node">
+<title>powerrestoringinvocation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1221,-215C1221,-215 1124,-215 1124,-215 1118,-215 1112,-209 1112,-203 1112,-203 1112,-188 1112,-188 1112,-182 1118,-176 1124,-176 1124,-176 1221,-176 1221,-176 1227,-176 1233,-182 1233,-188 1233,-188 1233,-203 1233,-203 1233,-209 1227,-215 1221,-215"/>
+<text text-anchor="start" x="1121" y="-203.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Power&#45;Restoring</text>
+<text text-anchor="start" x="1140" y="-192.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invocation</text>
+<text text-anchor="start" x="1131" y="-182.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>flowingessenceconversion&#45;&gt;powerrestoringinvocation</title>
+<path fill="none" stroke="#9a8f86" d="M1077.04,-179.55C1086.5,-181.15 1096.34,-182.81 1105.93,-184.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1105.6,-186.5 1111.86,-185.43 1106.3,-182.36 1105.6,-186.5"/>
+</g>
+
+<g id="node27" class="node">
+<title>surgingessenceflow</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1220.5,-163C1220.5,-163 1124.5,-163 1124.5,-163 1118.5,-163 1112.5,-157 1112.5,-151 1112.5,-151 1112.5,-136 1112.5,-136 1112.5,-130 1118.5,-124 1124.5,-124 1124.5,-124 1220.5,-124 1220.5,-124 1226.5,-124 1232.5,-130 1232.5,-136 1232.5,-136 1232.5,-151 1232.5,-151 1232.5,-157 1226.5,-163 1220.5,-163"/>
+<text text-anchor="start" x="1121.5" y="-151.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Surging Essence</text>
+<text text-anchor="start" x="1157.5" y="-140.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flow</text>
+<text text-anchor="start" x="1131" y="-130.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>flowingessenceconversion&#45;&gt;surgingessenceflow</title>
+<path fill="none" stroke="#9a8f86" d="M1077.04,-159.45C1086.64,-157.83 1096.63,-156.14 1106.35,-154.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1106.8,-156.55 1112.37,-153.48 1106.11,-152.41 1106.8,-156.55"/>
+</g>
+
+<g id="node38" class="node">
+<title>surginginnerfire</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1498,-215C1498,-215 1421,-215 1421,-215 1415,-215 1409,-209 1409,-203 1409,-203 1409,-188 1409,-188 1409,-182 1415,-176 1421,-176 1421,-176 1498,-176 1498,-176 1504,-176 1510,-182 1510,-188 1510,-188 1510,-203 1510,-203 1510,-209 1504,-215 1498,-215"/>
+<text text-anchor="start" x="1418" y="-203.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Surging Inner</text>
+<text text-anchor="start" x="1447" y="-192.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fire</text>
+<text text-anchor="start" x="1418" y="-182.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge41" class="edge">
+<title>powerrestoringinvocation&#45;&gt;surginginnerfire</title>
+<path fill="none" stroke="#9a8f86" d="M1233.25,-195.5C1283.18,-195.5 1353.86,-195.5 1402.67,-195.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1402.8,-197.6 1408.8,-195.5 1402.8,-193.4 1402.8,-197.6"/>
+</g>
+
+<g id="node39" class="node">
+<title>sealofinfinitewisdom</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1363.5,-163C1363.5,-163 1278.5,-163 1278.5,-163 1272.5,-163 1266.5,-157 1266.5,-151 1266.5,-151 1266.5,-136 1266.5,-136 1266.5,-130 1272.5,-124 1278.5,-124 1278.5,-124 1363.5,-124 1363.5,-124 1369.5,-124 1375.5,-130 1375.5,-136 1375.5,-136 1375.5,-151 1375.5,-151 1375.5,-157 1369.5,-163 1363.5,-163"/>
+<text text-anchor="start" x="1275.5" y="-151.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seal of Infinite</text>
+<text text-anchor="start" x="1296.5" y="-140.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wisdom</text>
+<text text-anchor="start" x="1279.5" y="-130.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge42" class="edge">
+<title>surgingessenceflow&#45;&gt;sealofinfinitewisdom</title>
+<path fill="none" stroke="#9a8f86" d="M1232.66,-143.5C1241.7,-143.5 1251.03,-143.5 1260.08,-143.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1260.29,-145.6 1266.29,-143.5 1260.29,-141.4 1260.29,-145.6"/>
+</g>
+
+<g id="node28" class="node">
+<title>orderaffirmingblow</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M549.5,-579C549.5,-579 460.5,-579 460.5,-579 454.5,-579 448.5,-573 448.5,-567 448.5,-567 448.5,-552 448.5,-552 448.5,-546 454.5,-540 460.5,-540 460.5,-540 549.5,-540 549.5,-540 555.5,-540 561.5,-546 561.5,-552 561.5,-552 561.5,-567 561.5,-567 561.5,-573 555.5,-579 549.5,-579"/>
+<text text-anchor="start" x="457.5" y="-567.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Order&#45;Affirming</text>
+<text text-anchor="start" x="489.5" y="-556.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blow</text>
+<text text-anchor="start" x="463.5" y="-546.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>orderaffirmingblow&#45;&gt;wyldshapingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M561.85,-559.5C575.16,-559.5 589.37,-559.5 602.72,-559.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="602.78,-561.6 608.78,-559.5 602.78,-557.4 602.78,-561.6"/>
+</g>
+
+<g id="node30" class="node">
+<title>heroinductionmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M881.5,-683C881.5,-683 796.5,-683 796.5,-683 790.5,-683 784.5,-677 784.5,-671 784.5,-671 784.5,-656 784.5,-656 784.5,-650 790.5,-644 796.5,-644 796.5,-644 881.5,-644 881.5,-644 887.5,-644 893.5,-650 893.5,-656 893.5,-656 893.5,-671 893.5,-671 893.5,-677 887.5,-683 881.5,-683"/>
+<text text-anchor="start" x="793.5" y="-671.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hero&#45;Induction</text>
+<text text-anchor="start" x="815.5" y="-660.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="797.5" y="-650.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>wyldshapingtechnique&#45;&gt;heroinductionmethod</title>
+<path fill="none" stroke="#9a8f86" d="M681.11,-579.28C699.36,-596.73 728.03,-621.76 757,-637.5 763.72,-641.15 771.04,-644.39 778.44,-647.23"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="777.74,-649.22 784.1,-649.33 779.2,-645.28 777.74,-649.22"/>
+</g>
+
+<g id="node31" class="node">
+<title>wyldcauldronmastery</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M881,-631C881,-631 797,-631 797,-631 791,-631 785,-625 785,-619 785,-619 785,-604 785,-604 785,-598 791,-592 797,-592 797,-592 881,-592 881,-592 887,-592 893,-598 893,-604 893,-604 893,-619 893,-619 893,-625 887,-631 881,-631"/>
+<text text-anchor="start" x="794" y="-619.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wyld Cauldron</text>
+<text text-anchor="start" x="813" y="-608.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mastery</text>
+<text text-anchor="start" x="797.5" y="-598.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>wyldshapingtechnique&#45;&gt;wyldcauldronmastery</title>
+<path fill="none" stroke="#9a8f86" d="M712.08,-574.4C733.02,-580.57 757.46,-587.77 779.2,-594.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="778.61,-596.19 784.95,-595.87 779.79,-592.16 778.61,-596.19"/>
+</g>
+
+<g id="node32" class="node">
+<title>wyldcalledweapon</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M877.5,-579C877.5,-579 800.5,-579 800.5,-579 794.5,-579 788.5,-573 788.5,-567 788.5,-567 788.5,-552 788.5,-552 788.5,-546 794.5,-540 800.5,-540 800.5,-540 877.5,-540 877.5,-540 883.5,-540 889.5,-546 889.5,-552 889.5,-552 889.5,-567 889.5,-567 889.5,-573 883.5,-579 877.5,-579"/>
+<text text-anchor="start" x="802" y="-567.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wyld&#45;Called</text>
+<text text-anchor="start" x="814" y="-556.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Weapon</text>
+<text text-anchor="start" x="797.5" y="-546.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>wyldshapingtechnique&#45;&gt;wyldcalledweapon</title>
+<path fill="none" stroke="#9a8f86" d="M712.08,-559.5C733.96,-559.5 759.64,-559.5 782.09,-559.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="782.33,-561.6 788.33,-559.5 782.33,-557.4 782.33,-561.6"/>
+</g>
+
+<g id="node33" class="node">
+<title>wyldforgingfocus</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M877.5,-735C877.5,-735 800.5,-735 800.5,-735 794.5,-735 788.5,-729 788.5,-723 788.5,-723 788.5,-708 788.5,-708 788.5,-702 794.5,-696 800.5,-696 800.5,-696 877.5,-696 877.5,-696 883.5,-696 889.5,-702 889.5,-708 889.5,-708 889.5,-723 889.5,-723 889.5,-729 883.5,-735 877.5,-735"/>
+<text text-anchor="start" x="798" y="-723.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wyld&#45;Forging</text>
+<text text-anchor="start" x="821" y="-712.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Focus</text>
+<text text-anchor="start" x="797.5" y="-702.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 3</text>
+</g>
+
+<g id="edge33" class="edge">
+<title>wyldshapingtechnique&#45;&gt;wyldforgingfocus</title>
+<path fill="none" stroke="#9a8f86" d="M670.94,-579.28C685.49,-607.74 716.09,-660.05 757,-689.5 764.57,-694.95 773.34,-699.29 782.25,-702.74"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="781.76,-704.8 788.11,-704.89 783.2,-700.86 781.76,-704.8"/>
+</g>
+
+<g id="node34" class="node">
+<title>tomerearinggesture</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M909,-527C909,-527 769,-527 769,-527 763,-527 757,-521 757,-515 757,-515 757,-500 757,-500 757,-494 763,-488 769,-488 769,-488 909,-488 909,-488 915,-488 921,-494 921,-500 921,-500 921,-515 921,-515 921,-521 915,-527 909,-527"/>
+<text text-anchor="start" x="796.5" y="-515.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tome&#45;Rearing</text>
+<text text-anchor="start" x="814.5" y="-504.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gesture</text>
+<text text-anchor="start" x="766" y="-494.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5, Linguistics 5 · Essence 3</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>wyldshapingtechnique&#45;&gt;tomerearinggesture</title>
+<path fill="none" stroke="#9a8f86" d="M712.08,-544.6C728.73,-539.69 747.6,-534.13 765.55,-528.84"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="766.44,-530.77 771.6,-527.06 765.26,-526.74 766.44,-530.77"/>
+</g>
+
+<g id="node40" class="node">
+<title>sevenfoldsavantmantle</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1068,-631C1068,-631 965,-631 965,-631 959,-631 953,-625 953,-619 953,-619 953,-604 953,-604 953,-598 959,-592 965,-592 965,-592 1068,-592 1068,-592 1074,-592 1080,-598 1080,-604 1080,-604 1080,-619 1080,-619 1080,-625 1074,-631 1068,-631"/>
+<text text-anchor="start" x="962" y="-619.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sevenfold Savant</text>
+<text text-anchor="start" x="995" y="-608.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mantle</text>
+<text text-anchor="start" x="975" y="-598.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge43" class="edge">
+<title>wyldcauldronmastery&#45;&gt;sevenfoldsavantmantle</title>
+<path fill="none" stroke="#9a8f86" d="M893.13,-611.5C910.08,-611.5 929.08,-611.5 946.97,-611.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="946.98,-613.6 952.98,-611.5 946.98,-609.4 946.98,-613.6"/>
+</g>
+
+<g id="node42" class="node">
+<title>manseraisingmethod</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1059,-579C1059,-579 974,-579 974,-579 968,-579 962,-573 962,-567 962,-567 962,-552 962,-552 962,-546 968,-540 974,-540 974,-540 1059,-540 1059,-540 1065,-540 1071,-546 1071,-552 1071,-552 1071,-567 1071,-567 1071,-573 1065,-579 1059,-579"/>
+<text text-anchor="start" x="971" y="-567.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Manse&#45;Raising</text>
+<text text-anchor="start" x="993" y="-556.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="975" y="-546.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge45" class="edge">
+<title>wyldcalledweapon&#45;&gt;manseraisingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M889.82,-559.5C910.3,-559.5 934.19,-559.5 955.6,-559.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="955.87,-561.6 961.87,-559.5 955.87,-557.4 955.87,-561.6"/>
+</g>
+
+<g id="node43" class="node">
+<title>demiurgicsuspiration</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1055,-735C1055,-735 978,-735 978,-735 972,-735 966,-729 966,-723 966,-723 966,-708 966,-708 966,-702 972,-696 978,-696 978,-696 1055,-696 1055,-696 1061,-696 1067,-702 1067,-708 1067,-708 1067,-723 1067,-723 1067,-729 1061,-735 1055,-735"/>
+<text text-anchor="start" x="985" y="-723.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Demiurgic</text>
+<text text-anchor="start" x="981" y="-712.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Suspiration</text>
+<text text-anchor="start" x="975" y="-702.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge46" class="edge">
+<title>wyldforgingfocus&#45;&gt;demiurgicsuspiration</title>
+<path fill="none" stroke="#9a8f86" d="M889.82,-715.5C911.59,-715.5 937.21,-715.5 959.63,-715.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="959.86,-717.6 965.86,-715.5 959.86,-713.4 959.86,-717.6"/>
+</g>
+
+<g id="node44" class="node">
+<title>godkingsshrikedogstarruminations</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M890.5,-427.5C890.5,-427.5 787.5,-427.5 787.5,-427.5 781.5,-427.5 775.5,-421.5 775.5,-415.5 775.5,-415.5 775.5,-389.5 775.5,-389.5 775.5,-383.5 781.5,-377.5 787.5,-377.5 787.5,-377.5 890.5,-377.5 890.5,-377.5 896.5,-377.5 902.5,-383.5 902.5,-389.5 902.5,-389.5 902.5,-415.5 902.5,-415.5 902.5,-421.5 896.5,-427.5 890.5,-427.5"/>
+<text text-anchor="start" x="784.5" y="-415.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">God&#45;King&#39;s Shrike</text>
+<text text-anchor="start" x="811.5" y="-404.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">(Dogstar</text>
+<text text-anchor="start" x="798" y="-393.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ruminations)</text>
+<text text-anchor="start" x="797.5" y="-384.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 5</text>
+</g>
+
+<g id="edge47" class="edge">
+<title>prophetofseventeencycles&#45;&gt;godkingsshrikedogstarruminations</title>
+<path fill="none" stroke="#9a8f86" d="M725.22,-418.47C739.48,-416.46 754.66,-414.3 769.11,-412.26"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="769.61,-414.31 775.26,-411.39 769.02,-410.15 769.61,-414.31"/>
+</g>
+
+<g id="node46" class="node">
+<title>unstoppablemagnusapproach</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1658,-189C1658,-189 1554,-189 1554,-189 1548,-189 1542,-183 1542,-177 1542,-177 1542,-162 1542,-162 1542,-156 1548,-150 1554,-150 1554,-150 1658,-150 1658,-150 1664,-150 1670,-156 1670,-162 1670,-162 1670,-177 1670,-177 1670,-183 1664,-189 1658,-189"/>
+<text text-anchor="start" x="1567" y="-177.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unstoppable</text>
+<text text-anchor="start" x="1551" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Magnus Approach</text>
+<text text-anchor="start" x="1564.5" y="-156.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 5</text>
+</g>
+
+<g id="edge51" class="edge">
+<title>surginginnerfire&#45;&gt;unstoppablemagnusapproach</title>
+<path fill="none" stroke="#9a8f86" d="M1510.23,-186.55C1518.52,-185.06 1527.25,-183.49 1535.92,-181.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1536.37,-183.98 1541.91,-180.85 1535.63,-179.85 1536.37,-183.98"/>
+</g>
+
+<g id="node45" class="node">
+<title>incalculableflowingmind</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1498,-163C1498,-163 1421,-163 1421,-163 1415,-163 1409,-157 1409,-151 1409,-151 1409,-136 1409,-136 1409,-130 1415,-124 1421,-124 1421,-124 1498,-124 1498,-124 1504,-124 1510,-130 1510,-136 1510,-136 1510,-151 1510,-151 1510,-157 1504,-163 1498,-163"/>
+<text text-anchor="start" x="1422.5" y="-151.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Incalculable</text>
+<text text-anchor="start" x="1418.5" y="-140.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flowing Mind</text>
+<text text-anchor="start" x="1418" y="-130.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 5</text>
+</g>
+
+<g id="edge49" class="edge">
+<title>sealofinfinitewisdom&#45;&gt;incalculableflowingmind</title>
+<path fill="none" stroke="#9a8f86" d="M1375.56,-143.5C1384.42,-143.5 1393.62,-143.5 1402.54,-143.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1402.66,-145.6 1408.66,-143.5 1402.66,-141.4 1402.66,-145.6"/>
+</g>
+
+<g id="node41" class="node">
+<title>powerbeyondreason</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1214,-631C1214,-631 1131,-631 1131,-631 1125,-631 1119,-625 1119,-619 1119,-619 1119,-604 1119,-604 1119,-598 1125,-592 1131,-592 1131,-592 1214,-592 1214,-592 1220,-592 1226,-598 1226,-604 1226,-604 1226,-619 1226,-619 1226,-625 1220,-631 1214,-631"/>
+<text text-anchor="start" x="1128" y="-619.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Power Beyond</text>
+<text text-anchor="start" x="1149.5" y="-608.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reason</text>
+<text text-anchor="start" x="1131" y="-598.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 4</text>
+</g>
+
+<g id="edge44" class="edge">
+<title>sevenfoldsavantmantle&#45;&gt;powerbeyondreason</title>
+<path fill="none" stroke="#9a8f86" d="M1080.14,-611.5C1090.86,-611.5 1101.96,-611.5 1112.58,-611.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1112.77,-613.6 1118.77,-611.5 1112.77,-609.4 1112.77,-613.6"/>
+</g>
+
+<g id="node47" class="node">
+<title>savantofnineglories</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1215,-735C1215,-735 1130,-735 1130,-735 1124,-735 1118,-729 1118,-723 1118,-723 1118,-708 1118,-708 1118,-702 1124,-696 1130,-696 1130,-696 1215,-696 1215,-696 1221,-696 1227,-702 1227,-708 1227,-708 1227,-723 1227,-723 1227,-729 1221,-735 1215,-735"/>
+<text text-anchor="start" x="1127" y="-723.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Savant of Nine</text>
+<text text-anchor="start" x="1150.5" y="-712.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Glories</text>
+<text text-anchor="start" x="1131" y="-702.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Lore 5 · Essence 5</text>
+</g>
+
+<g id="edge52" class="edge">
+<title>demiurgicsuspiration&#45;&gt;savantofnineglories</title>
+<path fill="none" stroke="#9a8f86" d="M1067.07,-715.5C1081.23,-715.5 1096.81,-715.5 1111.52,-715.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1111.76,-717.6 1117.76,-715.5 1111.76,-713.4 1111.76,-717.6"/>
+</g>
+
+<g id="edge50" class="edge">
+<title>incalculableflowingmind&#45;&gt;unstoppablemagnusapproach</title>
+<path fill="none" stroke="#9a8f86" d="M1510.23,-152.45C1518.52,-153.94 1527.25,-155.51 1535.92,-157.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1535.63,-159.15 1541.91,-158.15 1536.37,-155.02 1535.63,-159.15"/>
+</g>
+
+<g id="node48" class="node">
+<title>n_any</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="681.5,-394.5 633.5,-394.5 633.5,-358.5 687.5,-358.5 687.5,-388.5 681.5,-394.5"/>
+<polyline fill="none" stroke="#8a7f76" points="681.5,-394.5 681.5,-388.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="687.5,-388.5 681.5,-388.5 "/>
+<text text-anchor="middle" x="660.5" y="-374" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>n_any&#45;&gt;wakethesleeper</title>
+<path fill="none" stroke="#9a8f86" d="M687.54,-370.45C709.03,-365.46 740.52,-358.14 769.15,-351.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="769.84,-353.49 775.21,-350.08 768.89,-349.4 769.84,-353.49"/>
+</g>
+
+<g id="edge48" class="edge">
+<title>n_any&#45;&gt;godkingsshrikedogstarruminations</title>
+<path fill="none" stroke="#9a8f86" d="M687.54,-380.34C709.03,-383.5 740.52,-388.14 769.15,-392.36"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="768.97,-394.45 775.21,-393.25 769.58,-390.3 768.97,-394.45"/>
+</g>
+
+<g id="node49" class="node">
+<title>n_anytwo</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="528,-291.5 476,-291.5 476,-255.5 534,-255.5 534,-285.5 528,-291.5"/>
+<polyline fill="none" stroke="#8a7f76" points="528,-291.5 528,-285.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="534,-285.5 528,-285.5 "/>
+<text text-anchor="middle" x="505" y="-271" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any two</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>n_anytwo&#45;&gt;heaventurningcalculations</title>
+<path fill="none" stroke="#9a8f86" d="M534.15,-273.5C551.95,-273.5 575.68,-273.5 597.7,-273.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="597.86,-275.6 603.86,-273.5 597.86,-271.4 597.86,-275.6"/>
+</g>
+
+<g id="node50" class="node">
+<title>mindscribingmethod</title>
+<path fill="#2b2b2b" stroke="#8a7f76" stroke-dasharray="5,2" d="M698.5,-527C698.5,-527 622.5,-527 622.5,-527 616.5,-527 610.5,-521 610.5,-515 610.5,-515 610.5,-500 610.5,-500 610.5,-494 616.5,-488 622.5,-488 622.5,-488 698.5,-488 698.5,-488 704.5,-488 710.5,-494 710.5,-500 710.5,-500 710.5,-515 710.5,-515 710.5,-521 704.5,-527 698.5,-527"/>
+<text text-anchor="start" x="623.5" y="-515.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#f1e9dc">Mind&#45;Scribing</text>
+<text text-anchor="start" x="639.5" y="-504.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="619.5" y="-494.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Linguistics Charm</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>mindscribingmethod&#45;&gt;tomerearinggesture</title>
+<path fill="none" stroke="#9a8f86" d="M710.67,-507.5C723.14,-507.5 736.91,-507.5 750.66,-507.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="750.97,-509.6 756.97,-507.5 750.97,-505.4 750.97,-509.6"/>
+</g>
+</g>
+</svg>

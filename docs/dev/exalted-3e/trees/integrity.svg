@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1087pt" height="964pt"
+ viewBox="0.00 0.00 1087.00 964.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 960)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>enduringmentaltoughness</title>
+<path fill="#20343a" stroke="#8a7f76" d="M274,-650C274,-650 177,-650 177,-650 171,-650 165,-644 165,-638 165,-638 165,-623 165,-623 165,-617 171,-611 177,-611 177,-611 274,-611 274,-611 280,-611 286,-617 286,-623 286,-623 286,-638 286,-638 286,-644 280,-650 274,-650"/>
+<text text-anchor="start" x="175" y="-638.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enduring Mental</text>
+<text text-anchor="start" x="193" y="-627.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Toughness</text>
+<text text-anchor="start" x="174" y="-617.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 1 · Essence 1</text>
+</g>
+
+<g id="node6" class="node">
+<title>spiritmaintainingmaneuver</title>
+<path fill="#25453f" stroke="#8a7f76" d="M434.5,-655.5C434.5,-655.5 337.5,-655.5 337.5,-655.5 331.5,-655.5 325.5,-649.5 325.5,-643.5 325.5,-643.5 325.5,-617.5 325.5,-617.5 325.5,-611.5 331.5,-605.5 337.5,-605.5 337.5,-605.5 434.5,-605.5 434.5,-605.5 440.5,-605.5 446.5,-611.5 446.5,-617.5 446.5,-617.5 446.5,-643.5 446.5,-643.5 446.5,-649.5 440.5,-655.5 434.5,-655.5"/>
+<text text-anchor="start" x="366.5" y="-643.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit&#45;</text>
+<text text-anchor="start" x="349.5" y="-632.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Maintaining</text>
+<text text-anchor="start" x="355" y="-621.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Maneuver</text>
+<text text-anchor="start" x="334.5" y="-612.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 3 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>enduringmentaltoughness&#45;&gt;spiritmaintainingmaneuver</title>
+<path fill="none" stroke="#9a8f86" d="M286.42,-630.5C297.15,-630.5 308.38,-630.5 319.25,-630.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.26,-632.6 325.26,-630.5 319.26,-628.4 319.26,-632.6"/>
+</g>
+
+<g id="node2" class="node">
+<title>stubbornboardefense</title>
+<path fill="#20343a" stroke="#8a7f76" d="M274,-320C274,-320 177,-320 177,-320 171,-320 165,-314 165,-308 165,-308 165,-293 165,-293 165,-287 171,-281 177,-281 177,-281 274,-281 274,-281 280,-281 286,-287 286,-293 286,-293 286,-308 286,-308 286,-314 280,-320 274,-320"/>
+<text text-anchor="start" x="181" y="-308.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stubborn Boar</text>
+<text text-anchor="start" x="200" y="-297.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="174" y="-287.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 2 · Essence 1</text>
+</g>
+
+<g id="node7" class="node">
+<title>undyingsolarresolve</title>
+<path fill="#25453f" stroke="#8a7f76" d="M434.5,-456C434.5,-456 337.5,-456 337.5,-456 331.5,-456 325.5,-450 325.5,-444 325.5,-444 325.5,-429 325.5,-429 325.5,-423 331.5,-417 337.5,-417 337.5,-417 434.5,-417 434.5,-417 440.5,-417 446.5,-423 446.5,-429 446.5,-429 446.5,-444 446.5,-444 446.5,-450 440.5,-456 434.5,-456"/>
+<text text-anchor="start" x="342.5" y="-444.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Undying Solar</text>
+<text text-anchor="start" x="361.5" y="-433.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Resolve</text>
+<text text-anchor="start" x="334.5" y="-423.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 4 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>stubbornboardefense&#45;&gt;undyingsolarresolve</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M240,-320.12C257.18,-343.91 288.89,-383.96 324,-409.5 326.05,-410.99 328.21,-412.43 330.42,-413.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="329.45,-415.68 335.69,-416.92 331.59,-412.06 329.45,-415.68"/>
+</g>
+
+<g id="node8" class="node">
+<title>temptationresistingstance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M435,-305C435,-305 337,-305 337,-305 331,-305 325,-299 325,-293 325,-293 325,-278 325,-278 325,-272 331,-266 337,-266 337,-266 435,-266 435,-266 441,-266 447,-272 447,-278 447,-278 447,-293 447,-293 447,-299 441,-305 435,-305"/>
+<text text-anchor="start" x="349" y="-293.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Temptation&#45;</text>
+<text text-anchor="start" x="334" y="-282.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Resisting Stance</text>
+<text text-anchor="start" x="334.5" y="-272.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 3 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>stubbornboardefense&#45;&gt;temptationresistingstance</title>
+<path fill="none" stroke="#9a8f86" d="M286.42,-294.83C296.97,-293.83 308.01,-292.79 318.73,-291.77"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.22,-293.83 324.99,-291.18 318.82,-289.65 319.22,-293.83"/>
+</g>
+
+<g id="node12" class="node">
+<title>steelheartstance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M434.5,-253C434.5,-253 337.5,-253 337.5,-253 331.5,-253 325.5,-247 325.5,-241 325.5,-241 325.5,-226 325.5,-226 325.5,-220 331.5,-214 337.5,-214 337.5,-214 434.5,-214 434.5,-214 440.5,-214 446.5,-220 446.5,-226 446.5,-226 446.5,-241 446.5,-241 446.5,-247 440.5,-253 434.5,-253"/>
+<text text-anchor="start" x="350.5" y="-241.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Steel Heart</text>
+<text text-anchor="start" x="364.5" y="-230.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="334.5" y="-220.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 4 · Essence 2</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>stubbornboardefense&#45;&gt;steelheartstance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M272.77,-280.94C291.57,-272.99 313.38,-263.78 332.75,-255.59"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="333.96,-257.35 338.67,-253.08 332.33,-253.49 333.96,-257.35"/>
+</g>
+
+<g id="node3" class="node">
+<title>integrityprotectingprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M113,-799C113,-799 14,-799 14,-799 8,-799 2,-793 2,-787 2,-787 2,-772 2,-772 2,-766 8,-760 14,-760 14,-760 113,-760 113,-760 119,-760 125,-766 125,-772 125,-772 125,-787 125,-787 125,-793 119,-799 113,-799"/>
+<text text-anchor="start" x="34.5" y="-787.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Integrity&#45;</text>
+<text text-anchor="start" x="11" y="-776.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Protecting Prana</text>
+<text text-anchor="start" x="12" y="-766.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 3 · Essence 1</text>
+</g>
+
+<g id="node15" class="node">
+<title>accordoftheunbreakablespirit</title>
+<path fill="#25453f" stroke="#8a7f76" d="M274,-753.5C274,-753.5 177,-753.5 177,-753.5 171,-753.5 165,-747.5 165,-741.5 165,-741.5 165,-715.5 165,-715.5 165,-709.5 171,-703.5 177,-703.5 177,-703.5 274,-703.5 274,-703.5 280,-703.5 286,-709.5 286,-715.5 286,-715.5 286,-741.5 286,-741.5 286,-747.5 280,-753.5 274,-753.5"/>
+<text text-anchor="start" x="184.5" y="-741.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Accord of the</text>
+<text text-anchor="start" x="186" y="-730.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbreakable</text>
+<text text-anchor="start" x="208.5" y="-719.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="174" y="-710.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>integrityprotectingprana&#45;&gt;accordoftheunbreakablespirit</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M125.45,-760.07C136.43,-756.57 147.91,-752.91 159.02,-749.37"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.7,-751.36 164.78,-747.54 158.43,-747.36 159.7,-751.36"/>
+</g>
+
+<g id="node4" class="node">
+<title>destinymanifestingmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M274,-855.5C274,-855.5 177,-855.5 177,-855.5 171,-855.5 165,-849.5 165,-843.5 165,-843.5 165,-817.5 165,-817.5 165,-811.5 171,-805.5 177,-805.5 177,-805.5 274,-805.5 274,-805.5 280,-805.5 286,-811.5 286,-817.5 286,-817.5 286,-843.5 286,-843.5 286,-849.5 280,-855.5 274,-855.5"/>
+<text text-anchor="start" x="199.5" y="-843.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Destiny&#45;</text>
+<text text-anchor="start" x="189" y="-832.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Manifesting</text>
+<text text-anchor="start" x="202" y="-821.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="174" y="-812.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 1 · Essence 1</text>
+</g>
+
+<g id="node5" class="node">
+<title>legendsoulrevival</title>
+<path fill="#20343a" stroke="#8a7f76" d="M434.5,-876C434.5,-876 337.5,-876 337.5,-876 331.5,-876 325.5,-870 325.5,-864 325.5,-864 325.5,-849 325.5,-849 325.5,-843 331.5,-837 337.5,-837 337.5,-837 434.5,-837 434.5,-837 440.5,-837 446.5,-843 446.5,-849 446.5,-849 446.5,-864 446.5,-864 446.5,-870 440.5,-876 434.5,-876"/>
+<text text-anchor="start" x="348" y="-864.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Legend&#45;Soul</text>
+<text text-anchor="start" x="363" y="-853.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Revival</text>
+<text text-anchor="start" x="334.5" y="-843.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 3 · Essence 1</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>destinymanifestingmethod&#45;&gt;legendsoulrevival</title>
+<path fill="none" stroke="#9a8f86" d="M286.42,-840.33C297.15,-842.09 308.38,-843.93 319.25,-845.72"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319,-847.8 325.26,-846.7 319.68,-843.66 319,-847.8"/>
+</g>
+
+<g id="node16" class="node">
+<title>phoenixrenewaltactic</title>
+<path fill="#25453f" stroke="#8a7f76" d="M436,-824C436,-824 336,-824 336,-824 330,-824 324,-818 324,-812 324,-812 324,-797 324,-797 324,-791 330,-785 336,-785 336,-785 436,-785 436,-785 442,-785 448,-791 448,-797 448,-797 448,-812 448,-812 448,-818 442,-824 436,-824"/>
+<text text-anchor="start" x="333" y="-812.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Phoenix Renewal</text>
+<text text-anchor="start" x="367.5" y="-801.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tactic</text>
+<text text-anchor="start" x="334.5" y="-791.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>destinymanifestingmethod&#45;&gt;phoenixrenewaltactic</title>
+<path fill="none" stroke="#9a8f86" d="M286.42,-820.67C296.68,-818.99 307.4,-817.23 317.83,-815.52"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.36,-817.56 323.94,-814.52 317.68,-813.42 318.36,-817.56"/>
+</g>
+
+<g id="node19" class="node">
+<title>spirittemperingpractice</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M592.5,-559C592.5,-559 495.5,-559 495.5,-559 489.5,-559 483.5,-553 483.5,-547 483.5,-547 483.5,-532 483.5,-532 483.5,-526 489.5,-520 495.5,-520 495.5,-520 592.5,-520 592.5,-520 598.5,-520 604.5,-526 604.5,-532 604.5,-532 604.5,-547 604.5,-547 604.5,-553 598.5,-559 592.5,-559"/>
+<text text-anchor="start" x="493.5" y="-547.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit&#45;Tempering</text>
+<text text-anchor="start" x="518" y="-536.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Practice</text>
+<text text-anchor="start" x="492.5" y="-526.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>spiritmaintainingmaneuver&#45;&gt;spirittemperingpractice</title>
+<path fill="none" stroke="#9a8f86" d="M419.44,-605.2C436.81,-592.34 458.92,-577.04 480,-565.5 482.28,-564.25 484.63,-563.03 487.02,-561.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="488.18,-563.6 492.67,-559.1 486.35,-559.82 488.18,-563.6"/>
+</g>
+
+<g id="node21" class="node">
+<title>transcendentherosmeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M596,-661C596,-661 492,-661 492,-661 486,-661 480,-655 480,-649 480,-649 480,-634 480,-634 480,-628 486,-622 492,-622 492,-622 596,-622 596,-622 602,-622 608,-628 608,-634 608,-634 608,-649 608,-649 608,-655 602,-661 596,-661"/>
+<text text-anchor="start" x="502.5" y="-649.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Transcendent</text>
+<text text-anchor="start" x="489" y="-638.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hero&#39;s Meditation</text>
+<text text-anchor="start" x="492.5" y="-628.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>spiritmaintainingmaneuver&#45;&gt;transcendentherosmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M446.87,-634.72C455.66,-635.34 464.79,-635.98 473.75,-636.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="473.8,-638.73 479.93,-637.05 474.09,-634.54 473.8,-638.73"/>
+</g>
+
+<g id="node22" class="node">
+<title>righteoussouljudgment</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M592.5,-411C592.5,-411 495.5,-411 495.5,-411 489.5,-411 483.5,-405 483.5,-399 483.5,-399 483.5,-384 483.5,-384 483.5,-378 489.5,-372 495.5,-372 495.5,-372 592.5,-372 592.5,-372 598.5,-372 604.5,-378 604.5,-384 604.5,-384 604.5,-399 604.5,-399 604.5,-405 598.5,-411 592.5,-411"/>
+<text text-anchor="start" x="497.5" y="-399.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Righteous Soul</text>
+<text text-anchor="start" x="515" y="-388.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Judgment</text>
+<text text-anchor="start" x="492.5" y="-378.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge37" class="edge">
+<title>undyingsolarresolve&#45;&gt;righteoussouljudgment</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M446.87,-419.23C456.85,-416.35 467.25,-413.35 477.37,-410.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="478.11,-412.4 483.29,-408.72 476.95,-408.37 478.11,-412.4"/>
+</g>
+
+<g id="node9" class="node">
+<title>mindcleansingprana</title>
+<path fill="#25453f" stroke="#8a7f76" d="M592.5,-195C592.5,-195 495.5,-195 495.5,-195 489.5,-195 483.5,-189 483.5,-183 483.5,-183 483.5,-168 483.5,-168 483.5,-162 489.5,-156 495.5,-156 495.5,-156 592.5,-156 592.5,-156 598.5,-156 604.5,-162 604.5,-168 604.5,-168 604.5,-183 604.5,-183 604.5,-189 598.5,-195 592.5,-195"/>
+<text text-anchor="start" x="496.5" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mind&#45;Cleansing</text>
+<text text-anchor="start" x="525.5" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="492.5" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 4 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>temptationresistingstance&#45;&gt;mindcleansingprana</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M436.64,-265.97C440.56,-263.94 444.4,-261.78 448,-259.5 474.94,-242.48 501.78,-217.86 520.03,-199.67"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="521.74,-200.92 524.48,-195.19 518.76,-197.96 521.74,-200.92"/>
+</g>
+
+<g id="node10" class="node">
+<title>clearminddiscipline</title>
+<path fill="#25453f" stroke="#8a7f76" d="M753.5,-141C753.5,-141 656.5,-141 656.5,-141 650.5,-141 644.5,-135 644.5,-129 644.5,-129 644.5,-114 644.5,-114 644.5,-108 650.5,-102 656.5,-102 656.5,-102 753.5,-102 753.5,-102 759.5,-102 765.5,-108 765.5,-114 765.5,-114 765.5,-129 765.5,-129 765.5,-135 759.5,-141 753.5,-141"/>
+<text text-anchor="start" x="671.5" y="-129.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Clear Mind</text>
+<text text-anchor="start" x="674.5" y="-118.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="653.5" y="-108.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>mindcleansingprana&#45;&gt;clearminddiscipline</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M602.85,-155.85C615.17,-151.67 628.24,-147.23 640.75,-142.98"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="641.45,-144.96 646.46,-141.04 640.1,-140.98 641.45,-144.96"/>
+</g>
+
+<g id="node11" class="node">
+<title>energyrestorationprana</title>
+<path fill="#25453f" stroke="#8a7f76" d="M758,-39C758,-39 652,-39 652,-39 646,-39 640,-33 640,-27 640,-27 640,-12 640,-12 640,-6 646,0 652,0 652,0 758,0 758,0 764,0 770,-6 770,-12 770,-12 770,-27 770,-27 770,-33 764,-39 758,-39"/>
+<text text-anchor="start" x="683.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Energy</text>
+<text text-anchor="start" x="649" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Restoration Prana</text>
+<text text-anchor="start" x="653.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>mindcleansingprana&#45;&gt;energyrestorationprana</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M596.15,-155.9C600.52,-152.87 604.57,-149.42 608,-145.5 638.7,-110.36 608.28,-79.73 640,-45.5 640.66,-44.79 641.35,-44.09 642.05,-43.41"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="643.78,-44.7 646.98,-39.21 641.05,-41.51 643.78,-44.7"/>
+</g>
+
+<g id="node23" class="node">
+<title>barqueoftranscendentvision</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M753.5,-204.5C753.5,-204.5 656.5,-204.5 656.5,-204.5 650.5,-204.5 644.5,-198.5 644.5,-192.5 644.5,-192.5 644.5,-166.5 644.5,-166.5 644.5,-160.5 650.5,-154.5 656.5,-154.5 656.5,-154.5 753.5,-154.5 753.5,-154.5 759.5,-154.5 765.5,-160.5 765.5,-166.5 765.5,-166.5 765.5,-192.5 765.5,-192.5 765.5,-198.5 759.5,-204.5 753.5,-204.5"/>
+<text text-anchor="start" x="675" y="-192.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Barque of</text>
+<text text-anchor="start" x="663.5" y="-181.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Transcendent</text>
+<text text-anchor="start" x="686" y="-170.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vision</text>
+<text text-anchor="start" x="653.5" y="-161.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge40" class="edge">
+<title>mindcleansingprana&#45;&gt;barqueoftranscendentvision</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M604.66,-177C615.59,-177.28 627.05,-177.56 638.15,-177.84"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.22,-179.95 644.27,-178 638.33,-175.75 638.22,-179.95"/>
+</g>
+
+<g id="node29" class="node">
+<title>inviolableessencemerging</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1067,-65C1067,-65 967,-65 967,-65 961,-65 955,-59 955,-53 955,-53 955,-38 955,-38 955,-32 961,-26 967,-26 967,-26 1067,-26 1067,-26 1073,-26 1079,-32 1079,-38 1079,-38 1079,-53 1079,-53 1079,-59 1073,-65 1067,-65"/>
+<text text-anchor="start" x="986.5" y="-53.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inviolable</text>
+<text text-anchor="start" x="964" y="-42.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence&#45;Merging</text>
+<text text-anchor="start" x="965.5" y="-32.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 4</text>
+</g>
+
+<g id="edge52" class="edge">
+<title>energyrestorationprana&#45;&gt;inviolableessencemerging</title>
+<path fill="none" stroke="#9a8f86" d="M770.23,-24.89C822.4,-29.26 895.75,-35.41 948.72,-39.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="948.6,-41.95 954.75,-40.36 948.95,-37.77 948.6,-41.95"/>
+</g>
+
+<g id="node13" class="node">
+<title>righteousliondefense</title>
+<path fill="#25453f" stroke="#8a7f76" d="M592.5,-309C592.5,-309 495.5,-309 495.5,-309 489.5,-309 483.5,-303 483.5,-297 483.5,-297 483.5,-282 483.5,-282 483.5,-276 489.5,-270 495.5,-270 495.5,-270 592.5,-270 592.5,-270 598.5,-270 604.5,-276 604.5,-282 604.5,-282 604.5,-297 604.5,-297 604.5,-303 598.5,-309 592.5,-309"/>
+<text text-anchor="start" x="498.5" y="-297.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Righteous Lion</text>
+<text text-anchor="start" x="518.5" y="-286.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="492.5" y="-276.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>steelheartstance&#45;&gt;righteousliondefense</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M441.56,-253.09C454.86,-257.86 469.16,-262.99 482.71,-267.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="482.11,-269.87 488.47,-269.92 483.53,-265.92 482.11,-269.87"/>
+</g>
+
+<g id="node14" class="node">
+<title>watchfuleyesofheaven</title>
+<path fill="#25453f" stroke="#8a7f76" d="M754,-257C754,-257 656,-257 656,-257 650,-257 644,-251 644,-245 644,-245 644,-230 644,-230 644,-224 650,-218 656,-218 656,-218 754,-218 754,-218 760,-218 766,-224 766,-230 766,-230 766,-245 766,-245 766,-251 760,-257 754,-257"/>
+<text text-anchor="start" x="653" y="-245.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Watchful Eyes of</text>
+<text text-anchor="start" x="681.5" y="-234.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heaven</text>
+<text text-anchor="start" x="653.5" y="-224.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>righteousliondefense&#45;&gt;watchfuleyesofheaven</title>
+<path fill="none" stroke="#9a8f86" d="M604.66,-269.99C615.69,-266.38 627.26,-262.6 638.46,-258.94"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="639.22,-260.89 644.27,-257.03 637.92,-256.9 639.22,-260.89"/>
+</g>
+
+<g id="node24" class="node">
+<title>unhesitatingdedication</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M753.5,-309C753.5,-309 656.5,-309 656.5,-309 650.5,-309 644.5,-303 644.5,-297 644.5,-297 644.5,-282 644.5,-282 644.5,-276 650.5,-270 656.5,-270 656.5,-270 753.5,-270 753.5,-270 759.5,-270 765.5,-276 765.5,-282 765.5,-282 765.5,-297 765.5,-297 765.5,-303 759.5,-309 753.5,-309"/>
+<text text-anchor="start" x="665.5" y="-297.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unhesitating</text>
+<text text-anchor="start" x="671.5" y="-286.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dedication</text>
+<text text-anchor="start" x="653.5" y="-276.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge42" class="edge">
+<title>righteousliondefense&#45;&gt;unhesitatingdedication</title>
+<path fill="none" stroke="#9a8f86" d="M604.66,-289.5C615.59,-289.5 627.05,-289.5 638.15,-289.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.27,-291.6 644.27,-289.5 638.27,-287.4 638.27,-291.6"/>
+</g>
+
+<g id="node25" class="node">
+<title>invinciblesolaraegis</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M753.5,-361C753.5,-361 656.5,-361 656.5,-361 650.5,-361 644.5,-355 644.5,-349 644.5,-349 644.5,-334 644.5,-334 644.5,-328 650.5,-322 656.5,-322 656.5,-322 753.5,-322 753.5,-322 759.5,-322 765.5,-328 765.5,-334 765.5,-334 765.5,-349 765.5,-349 765.5,-355 759.5,-361 753.5,-361"/>
+<text text-anchor="start" x="657" y="-349.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invincible Solar</text>
+<text text-anchor="start" x="688" y="-338.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aegis</text>
+<text text-anchor="start" x="653.5" y="-328.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge43" class="edge">
+<title>righteousliondefense&#45;&gt;invinciblesolaraegis</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M604.66,-309.01C615.69,-312.62 627.26,-316.4 638.46,-320.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="637.92,-322.1 644.27,-321.97 639.22,-318.11 637.92,-322.1"/>
+</g>
+
+<g id="node17" class="node">
+<title>sunkingradiance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M280,-556.5C280,-556.5 171,-556.5 171,-556.5 165,-556.5 159,-550.5 159,-544.5 159,-544.5 159,-532.5 159,-532.5 159,-526.5 165,-520.5 171,-520.5 171,-520.5 280,-520.5 280,-520.5 286,-520.5 292,-526.5 292,-532.5 292,-532.5 292,-544.5 292,-544.5 292,-550.5 286,-556.5 280,-556.5"/>
+<text text-anchor="start" x="168" y="-540.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sun King Radiance</text>
+<text text-anchor="start" x="174" y="-531.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="node18" class="node">
+<title>soulnourishingtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M434.5,-558C434.5,-558 337.5,-558 337.5,-558 331.5,-558 325.5,-552 325.5,-546 325.5,-546 325.5,-531 325.5,-531 325.5,-525 331.5,-519 337.5,-519 337.5,-519 434.5,-519 434.5,-519 440.5,-519 446.5,-525 446.5,-531 446.5,-531 446.5,-546 446.5,-546 446.5,-552 440.5,-558 434.5,-558"/>
+<text text-anchor="start" x="337" y="-546.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#45;Nourishing</text>
+<text text-anchor="start" x="355" y="-535.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="334.5" y="-525.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 2</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>sunkingradiance&#45;&gt;soulnourishingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M292.34,-538.5C301.26,-538.5 310.4,-538.5 319.32,-538.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.44,-540.6 325.44,-538.5 319.44,-536.4 319.44,-540.6"/>
+</g>
+
+<g id="node26" class="node">
+<title>eminentparagonapproach</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M593.5,-507C593.5,-507 494.5,-507 494.5,-507 488.5,-507 482.5,-501 482.5,-495 482.5,-495 482.5,-480 482.5,-480 482.5,-474 488.5,-468 494.5,-468 494.5,-468 593.5,-468 593.5,-468 599.5,-468 605.5,-474 605.5,-480 605.5,-480 605.5,-495 605.5,-495 605.5,-501 599.5,-507 593.5,-507"/>
+<text text-anchor="start" x="491.5" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eminent Paragon</text>
+<text text-anchor="start" x="515" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="492.5" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge45" class="edge">
+<title>soulnourishingtechnique&#45;&gt;eminentparagonapproach</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M446.87,-518.93C456.85,-515.66 467.25,-512.26 477.37,-508.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="478.24,-510.88 483.29,-507.02 476.94,-506.89 478.24,-510.88"/>
+</g>
+
+<g id="node20" class="node">
+<title>empoweredsoultechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M753.5,-610C753.5,-610 656.5,-610 656.5,-610 650.5,-610 644.5,-604 644.5,-598 644.5,-598 644.5,-583 644.5,-583 644.5,-577 650.5,-571 656.5,-571 656.5,-571 753.5,-571 753.5,-571 759.5,-571 765.5,-577 765.5,-583 765.5,-583 765.5,-598 765.5,-598 765.5,-604 759.5,-610 753.5,-610"/>
+<text text-anchor="start" x="653.5" y="-598.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Empowered Soul</text>
+<text text-anchor="start" x="674" y="-587.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="653.5" y="-577.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge33" class="edge">
+<title>spirittemperingpractice&#45;&gt;empoweredsoultechnique</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M604.66,-558.64C615.69,-562.17 627.26,-565.89 638.46,-569.48"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="637.92,-571.51 644.27,-571.34 639.2,-567.51 637.92,-571.51"/>
+</g>
+
+<g id="node28" class="node">
+<title>bodyrestoringbenison</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M911,-90C911,-90 814,-90 814,-90 808,-90 802,-84 802,-78 802,-78 802,-63 802,-63 802,-57 808,-51 814,-51 814,-51 911,-51 911,-51 917,-51 923,-57 923,-63 923,-63 923,-78 923,-78 923,-84 917,-90 911,-90"/>
+<text text-anchor="start" x="815" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Body&#45;Restoring</text>
+<text text-anchor="start" x="838" y="-67.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Benison</text>
+<text text-anchor="start" x="811" y="-57.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 4</text>
+</g>
+
+<g id="edge49" class="edge">
+<title>barqueoftranscendentvision&#45;&gt;bodyrestoringbenison</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M758.62,-154.47C762.53,-152.22 766.37,-149.89 770,-147.5 793.94,-131.76 818.67,-110.61 836.37,-94.46"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="838.17,-95.65 841.17,-90.04 835.33,-92.56 838.17,-95.65"/>
+</g>
+
+<g id="node27" class="node">
+<title>divinemantle</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M274,-904.5C274,-904.5 177,-904.5 177,-904.5 171,-904.5 165,-898.5 165,-892.5 165,-892.5 165,-880.5 165,-880.5 165,-874.5 171,-868.5 177,-868.5 177,-868.5 274,-868.5 274,-868.5 280,-868.5 286,-874.5 286,-880.5 286,-880.5 286,-892.5 286,-892.5 286,-898.5 280,-904.5 274,-904.5"/>
+<text text-anchor="start" x="182.5" y="-888.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Divine Mantle</text>
+<text text-anchor="start" x="174" y="-879.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Integrity 5 · Essence 3</text>
+</g>
+
+<g id="edge51" class="edge">
+<title>bodyrestoringbenison&#45;&gt;inviolableessencemerging</title>
+<path fill="none" stroke="#9a8f86" d="M923.33,-60.69C931.58,-59.34 940.09,-57.94 948.47,-56.57"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="949.25,-58.57 954.83,-55.53 948.57,-54.43 949.25,-58.57"/>
+</g>
+
+<g id="node30" class="node">
+<title>n_none</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="84.5,-599.5 36.5,-599.5 36.5,-563.5 90.5,-563.5 90.5,-593.5 84.5,-599.5"/>
+<polyline fill="none" stroke="#8a7f76" points="84.5,-599.5 84.5,-593.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="90.5,-593.5 84.5,-593.5 "/>
+<text text-anchor="middle" x="63.5" y="-579" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">None</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>n_none&#45;&gt;enduringmentaltoughness</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M90.56,-589.48C109.17,-595.18 135.07,-603.11 159.14,-610.48"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.53,-612.49 164.89,-612.24 159.76,-608.48 158.53,-612.49"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>n_none&#45;&gt;stubbornboardefense</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M90.68,-576.97C103.39,-573.46 117.85,-567.28 127,-556.5 169.7,-506.18 134.82,-472.91 159,-411.5 171.37,-380.08 191.92,-347.14 206.7,-325.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="208.48,-326.5 210.14,-320.37 205.01,-324.13 208.48,-326.5"/>
+</g>
+
+<g id="node31" class="node">
+<title>n_any5presenceresistance</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="105.5,-648.5 15.5,-648.5 15.5,-612.5 111.5,-612.5 111.5,-642.5 105.5,-648.5"/>
+<polyline fill="none" stroke="#8a7f76" points="105.5,-648.5 105.5,-642.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="111.5,-642.5 105.5,-642.5 "/>
+<text text-anchor="middle" x="63.5" y="-633.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 5 Presence,</text>
+<text text-anchor="middle" x="63.5" y="-622.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Resistance,</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>n_any5presenceresistance&#45;&gt;enduringmentaltoughness</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M111.64,-630.5C126.37,-630.5 142.9,-630.5 158.67,-630.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.9,-632.6 164.9,-630.5 158.9,-628.4 158.9,-632.6"/>
+</g>
+
+<g id="node32" class="node">
+<title>n_socializecharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="109,-697.5 12,-697.5 12,-661.5 115,-661.5 115,-691.5 109,-697.5"/>
+<polyline fill="none" stroke="#8a7f76" points="109,-697.5 109,-691.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="115,-691.5 109,-691.5 "/>
+<text text-anchor="middle" x="63.5" y="-677" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Socialize Charms</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>n_socializecharms&#45;&gt;enduringmentaltoughness</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M115.12,-664C129.11,-659.71 144.48,-655.01 159.17,-650.51"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.86,-652.49 164.98,-648.73 158.63,-648.48 159.86,-652.49"/>
+</g>
+
+<g id="edge27" class="edge">
+<title>n_socializecharms&#45;&gt;accordoftheunbreakablespirit</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M115.12,-695C129.11,-699.29 144.48,-703.99 159.17,-708.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.63,-710.52 164.98,-710.27 159.86,-706.51 158.63,-710.52"/>
+</g>
+
+<g id="edge30" class="edge">
+<title>n_socializecharms&#45;&gt;sunkingradiance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M115.21,-662.5C119.4,-660.14 123.4,-657.48 127,-654.5 147.33,-637.69 142.5,-625.09 159,-604.5 171.41,-589.02 187,-573.19 199.86,-560.91"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="201.54,-562.21 204.46,-556.56 198.66,-559.16 201.54,-562.21"/>
+</g>
+
+<g id="edge35" class="edge">
+<title>n_socializecharms&#45;&gt;empoweredsoultechnique</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M115.32,-682.5C232.53,-688.75 518.53,-700.06 608,-667.5 637.43,-656.79 664.63,-633.1 682.51,-614.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="684.21,-616.07 686.85,-610.28 681.18,-613.16 684.21,-616.07"/>
+</g>
+
+<g id="node33" class="node">
+<title>n_any3bureaucracypresence</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="113.5,-323.5 7.5,-323.5 7.5,-287.5 119.5,-287.5 119.5,-317.5 113.5,-323.5"/>
+<polyline fill="none" stroke="#8a7f76" points="113.5,-323.5 113.5,-317.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="119.5,-317.5 113.5,-317.5 "/>
+<text text-anchor="middle" x="63.5" y="-308.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 3 Bureaucracy,</text>
+<text text-anchor="middle" x="63.5" y="-297.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Presence,</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>n_any3bureaucracypresence&#45;&gt;stubbornboardefense</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M119.56,-303.78C132.15,-303.39 145.65,-302.96 158.63,-302.56"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.03,-304.65 164.96,-302.36 158.9,-300.45 159.03,-304.65"/>
+</g>
+
+<g id="node34" class="node">
+<title>n_warcharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="96.5,-274.5 24.5,-274.5 24.5,-238.5 102.5,-238.5 102.5,-268.5 96.5,-274.5"/>
+<polyline fill="none" stroke="#8a7f76" points="96.5,-274.5 96.5,-268.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="102.5,-268.5 96.5,-268.5 "/>
+<text text-anchor="middle" x="63.5" y="-254" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">War Charms</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>n_warcharms&#45;&gt;stubbornboardefense</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M102.82,-267.04C119.66,-271.67 139.92,-277.24 159.04,-282.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.58,-284.55 164.93,-284.12 159.7,-280.5 158.58,-284.55"/>
+</g>
+
+<g id="edge21" class="edge">
+<title>n_warcharms&#45;&gt;steelheartstance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M102.77,-254.55C148,-252.16 225.53,-247.76 292,-242.5 300.89,-241.8 310.25,-240.98 319.46,-240.13"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.71,-242.22 325.49,-239.57 319.32,-238.04 319.71,-242.22"/>
+</g>
+
+<g id="node35" class="node">
+<title>n_tencharmsfromanyoneability</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="119,-848.5 2,-848.5 2,-812.5 125,-812.5 125,-842.5 119,-848.5"/>
+<polyline fill="none" stroke="#8a7f76" points="119,-848.5 119,-842.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="125,-842.5 119,-842.5 "/>
+<text text-anchor="middle" x="63.5" y="-833.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Ten Charms from any</text>
+<text text-anchor="middle" x="63.5" y="-822.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">one Ability</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>n_tencharmsfromanyoneability&#45;&gt;destinymanifestingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M125.45,-830.5C136.32,-830.5 147.7,-830.5 158.71,-830.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.78,-832.6 164.78,-830.5 158.78,-828.4 158.78,-832.6"/>
+</g>
+
+<g id="node36" class="node">
+<title>n_any8</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="246.5,-454.5 198.5,-454.5 198.5,-418.5 252.5,-418.5 252.5,-448.5 246.5,-454.5"/>
+<polyline fill="none" stroke="#8a7f76" points="246.5,-454.5 246.5,-448.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="252.5,-448.5 246.5,-448.5 "/>
+<text text-anchor="middle" x="225.5" y="-434" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 8</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>n_any8&#45;&gt;undyingsolarresolve</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M252.67,-436.5C270.75,-436.5 295.65,-436.5 318.98,-436.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.19,-438.6 325.19,-436.5 319.19,-434.4 319.19,-438.6"/>
+</g>
+
+<g id="node37" class="node">
+<title>n_any6martialartscharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="433,-193.5 333,-193.5 333,-157.5 439,-157.5 439,-187.5 433,-193.5"/>
+<polyline fill="none" stroke="#8a7f76" points="433,-193.5 433,-187.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="439,-187.5 433,-187.5 "/>
+<text text-anchor="middle" x="386" y="-178.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 6 Martial Arts</text>
+<text text-anchor="middle" x="386" y="-167.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Charms</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>n_any6martialartscharms&#45;&gt;mindcleansingprana</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M439.38,-175.5C451.55,-175.5 464.66,-175.5 477.32,-175.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="477.49,-177.6 483.49,-175.5 477.49,-173.4 477.49,-177.6"/>
+</g>
+
+<g id="node38" class="node">
+<title>n_any3</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="565,-139.5 517,-139.5 517,-103.5 571,-103.5 571,-133.5 565,-139.5"/>
+<polyline fill="none" stroke="#8a7f76" points="565,-139.5 565,-133.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="571,-133.5 565,-133.5 "/>
+<text text-anchor="middle" x="544" y="-119" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>n_any3&#45;&gt;clearminddiscipline</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M571.26,-121.5C589.47,-121.5 614.6,-121.5 638.09,-121.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.34,-123.6 644.34,-121.5 638.34,-119.4 638.34,-123.6"/>
+</g>
+
+<g id="edge18" class="edge">
+<title>n_any3&#45;&gt;energyrestorationprana</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M564.15,-103.4C582.52,-86.74 611.58,-62.17 640,-45.5 642.15,-44.24 644.38,-43.01 646.65,-41.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="647.62,-43.68 652.03,-39.1 645.73,-39.93 647.62,-43.68"/>
+</g>
+
+<g id="edge41" class="edge">
+<title>n_any3&#45;&gt;barqueoftranscendentvision</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M571.26,-131.08C589.63,-137.78 615.02,-147.04 638.69,-155.67"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="637.98,-157.65 644.34,-157.74 639.42,-153.71 637.98,-157.65"/>
+</g>
+
+<g id="node39" class="node">
+<title>n_any4archerybrawlmeleethrown</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="281,-236.5 164,-236.5 164,-200.5 287,-200.5 287,-230.5 281,-236.5"/>
+<polyline fill="none" stroke="#8a7f76" points="281,-236.5 281,-230.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="287,-230.5 281,-230.5 "/>
+<text text-anchor="middle" x="225.5" y="-221.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 4 Archery, Brawl,</text>
+<text text-anchor="middle" x="225.5" y="-210.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Melee, Thrown,</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>n_any4archerybrawlmeleethrown&#45;&gt;steelheartstance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M287.33,-224.26C297.76,-225.24 308.65,-226.27 319.21,-227.27"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.21,-229.38 325.38,-227.86 319.61,-225.2 319.21,-229.38"/>
+</g>
+
+<g id="node40" class="node">
+<title>n_any5charms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="423,-505.5 343,-505.5 343,-469.5 429,-469.5 429,-499.5 423,-505.5"/>
+<polyline fill="none" stroke="#8a7f76" points="423,-505.5 423,-499.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="429,-499.5 423,-499.5 "/>
+<text text-anchor="middle" x="386" y="-485" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 5 Charms</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>n_any5charms&#45;&gt;righteousliondefense</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M429.28,-476.5C436.35,-473.02 443,-468.46 448,-462.5 490.98,-411.28 437.09,-366.77 480,-315.5 480.62,-314.76 481.26,-314.05 481.92,-313.35"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="483.61,-314.65 486.6,-309.04 480.76,-311.56 483.61,-314.65"/>
+</g>
+
+<g id="edge46" class="edge">
+<title>n_any5charms&#45;&gt;eminentparagonapproach</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M429.22,-487.5C443.63,-487.5 460.14,-487.5 476.02,-487.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.3,-489.6 482.3,-487.5 476.3,-485.4 476.3,-489.6"/>
+</g>
+
+<g id="node41" class="node">
+<title>n_any3bureaucracyperformance</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="113.5,-746.5 7.5,-746.5 7.5,-710.5 119.5,-710.5 119.5,-740.5 113.5,-746.5"/>
+<polyline fill="none" stroke="#8a7f76" points="113.5,-746.5 113.5,-740.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="119.5,-740.5 113.5,-740.5 "/>
+<text text-anchor="middle" x="63.5" y="-731.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 3 Bureaucracy,</text>
+<text text-anchor="middle" x="63.5" y="-720.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Performance,</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>n_any3bureaucracyperformance&#45;&gt;accordoftheunbreakablespirit</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M119.56,-728.5C132.15,-728.5 145.65,-728.5 158.63,-728.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.96,-730.6 164.96,-728.5 158.96,-726.4 158.96,-730.6"/>
+</g>
+
+<g id="node42" class="node">
+<title>n_anyfiveperformancepresence</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="121,-550.5 0,-550.5 0,-514.5 127,-514.5 127,-544.5 121,-550.5"/>
+<polyline fill="none" stroke="#8a7f76" points="121,-550.5 121,-544.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="127,-544.5 121,-544.5 "/>
+<text text-anchor="middle" x="63.5" y="-535.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any five Performance,</text>
+<text text-anchor="middle" x="63.5" y="-524.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Presence,</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>n_anyfiveperformancepresence&#45;&gt;sunkingradiance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M127.28,-534.85C135.51,-535.16 144,-535.48 152.37,-535.8"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="152.67,-537.91 158.74,-536.03 152.82,-533.71 152.67,-537.91"/>
+</g>
+
+<g id="node43" class="node">
+<title>n_any5lorepresence</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="599.5,-608.5 482.5,-608.5 482.5,-572.5 605.5,-572.5 605.5,-602.5 599.5,-608.5"/>
+<polyline fill="none" stroke="#8a7f76" points="599.5,-608.5 599.5,-602.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="605.5,-602.5 599.5,-602.5 "/>
+<text text-anchor="middle" x="544" y="-588" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 5 Lore, Presence,</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>n_any5lorepresence&#45;&gt;empoweredsoultechnique</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M605.56,-590.5C616.2,-590.5 627.32,-590.5 638.09,-590.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.39,-592.6 644.39,-590.5 638.39,-588.4 638.39,-592.6"/>
+</g>
+
+<g id="node44" class="node">
+<title>n_any5athleticsresistance</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="427,-403.5 339,-403.5 339,-367.5 433,-367.5 433,-397.5 427,-403.5"/>
+<polyline fill="none" stroke="#8a7f76" points="427,-403.5 427,-397.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="433,-397.5 427,-397.5 "/>
+<text text-anchor="middle" x="386" y="-388.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 5 Athletics,</text>
+<text text-anchor="middle" x="386" y="-377.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Resistance,</text>
+</g>
+
+<g id="edge38" class="edge">
+<title>n_any5athleticsresistance&#45;&gt;righteoussouljudgment</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M433.38,-387.28C447.14,-387.81 462.47,-388.4 477.2,-388.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="477.4,-391.08 483.47,-389.21 477.56,-386.88 477.4,-391.08"/>
+</g>
+
+<g id="node45" class="node">
+<title>n_survivalcharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="429.5,-354.5 336.5,-354.5 336.5,-318.5 435.5,-318.5 435.5,-348.5 429.5,-354.5"/>
+<polyline fill="none" stroke="#8a7f76" points="429.5,-354.5 429.5,-348.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="435.5,-348.5 429.5,-348.5 "/>
+<text text-anchor="middle" x="386" y="-334" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Survival Charms</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>n_survivalcharms&#45;&gt;righteoussouljudgment</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M435.5,-353.6C450.03,-358.72 466.16,-364.41 481.42,-369.79"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.08,-371.9 487.44,-371.91 482.48,-367.93 481.08,-371.9"/>
+</g>
+
+<g id="node46" class="node">
+<title>n_any6</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="565,-358.5 517,-358.5 517,-322.5 571,-322.5 571,-352.5 565,-358.5"/>
+<polyline fill="none" stroke="#8a7f76" points="565,-358.5 565,-352.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="571,-352.5 565,-352.5 "/>
+<text text-anchor="middle" x="544" y="-338" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 6</text>
+</g>
+
+<g id="edge44" class="edge">
+<title>n_any6&#45;&gt;invinciblesolaraegis</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M571.26,-340.67C589.47,-340.78 614.6,-340.94 638.09,-341.09"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.33,-343.19 644.34,-341.12 638.35,-338.99 638.33,-343.19"/>
+</g>
+
+<g id="node47" class="node">
+<title>n_eminentparagonapproachinvinciblesolaraeg</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="116.5,-956 4.5,-956 4.5,-915 122.5,-915 122.5,-950 116.5,-956"/>
+<polyline fill="none" stroke="#8a7f76" points="116.5,-956 116.5,-950 "/>
+<polyline fill="none" stroke="#8a7f76" points="122.5,-950 116.5,-950 "/>
+<text text-anchor="middle" x="63.5" y="-944" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Eminent Paragon</text>
+<text text-anchor="middle" x="63.5" y="-933" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Approach, Invincible</text>
+<text text-anchor="middle" x="63.5" y="-922" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Solar Aegis</text>
+</g>
+
+<g id="edge47" class="edge">
+<title>n_eminentparagonapproachinvinciblesolaraeg&#45;&gt;divinemantle</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M122.72,-917.67C134.69,-914 147.38,-910.12 159.58,-906.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.4,-908.33 165.52,-904.56 159.17,-904.31 160.4,-908.33"/>
+</g>
+
+<g id="node48" class="node">
+<title>n_any15castecharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="119,-901.5 2,-901.5 2,-865.5 125,-865.5 125,-895.5 119,-901.5"/>
+<polyline fill="none" stroke="#8a7f76" points="119,-901.5 119,-895.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="125,-895.5 119,-895.5 "/>
+<text text-anchor="middle" x="63.5" y="-881" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 15 Caste Charms</text>
+</g>
+
+<g id="edge48" class="edge">
+<title>n_any15castecharms&#45;&gt;divinemantle</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M125.45,-884.64C136.32,-884.85 147.7,-885.06 158.71,-885.27"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.74,-887.37 164.78,-885.38 158.82,-883.17 158.74,-887.37"/>
+</g>
+
+<g id="node49" class="node">
+<title>n_any5martialartscharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="752,-88.5 652,-88.5 652,-52.5 758,-52.5 758,-82.5 752,-88.5"/>
+<polyline fill="none" stroke="#8a7f76" points="752,-88.5 752,-82.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="758,-82.5 752,-82.5 "/>
+<text text-anchor="middle" x="705" y="-73.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">any 5 Martial Arts</text>
+<text text-anchor="middle" x="705" y="-62.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Charms</text>
+</g>
+
+<g id="edge50" class="edge">
+<title>n_any5martialartscharms&#45;&gt;bodyrestoringbenison</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M758.21,-70.5C770.27,-70.5 783.25,-70.5 795.79,-70.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="795.91,-72.6 801.91,-70.5 795.91,-68.4 795.91,-72.6"/>
+</g>
+</g>
+</svg>

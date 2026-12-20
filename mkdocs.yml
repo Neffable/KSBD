@@ -199,3 +199,10 @@ nav:
           - Charms and sorcery: dev/exalted-essence/charms-and-sorcery.md
           - Storyteller toolkit: dev/exalted-essence/storyteller-toolkit.md
           - Panoply: dev/exalted-essence/panoply.md
+      - Exalted 3e Charm trees:
+          - dev/exalted-3e/index.md
+          - Combat Abilities: dev/exalted-3e/combat.md
+          - Body, senses and travel: dev/exalted-3e/body-and-travel.md
+          - Social Abilities: dev/exalted-3e/social.md
+          - Knowledge and making: dev/exalted-3e/knowledge-and-craft.md
+          - Martial arts styles: dev/exalted-3e/martial-arts.md

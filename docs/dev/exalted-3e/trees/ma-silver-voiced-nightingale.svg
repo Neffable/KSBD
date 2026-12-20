@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="977pt" height="151pt"
+ viewBox="0.00 0.00 977.00 151.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 147)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>voiceofthenightbird</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-91C121,-91 12,-91 12,-91 6,-91 0,-85 0,-79 0,-79 0,-64 0,-64 0,-58 6,-52 12,-52 12,-52 121,-52 121,-52 127,-52 133,-58 133,-64 133,-64 133,-79 133,-79 133,-85 127,-91 121,-91"/>
+<text text-anchor="start" x="29.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Voice of the</text>
+<text text-anchor="start" x="35.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Night Bird</text>
+<text text-anchor="start" x="9" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>inspiringbattlehymn</title>
+<path fill="#20343a" stroke="#8a7f76" d="M286,-117C286,-117 177,-117 177,-117 171,-117 165,-111 165,-105 165,-105 165,-90 165,-90 165,-84 171,-78 177,-78 177,-78 286,-78 286,-78 292,-78 298,-84 298,-90 298,-90 298,-105 298,-105 298,-111 292,-117 286,-117"/>
+<text text-anchor="start" x="184" y="-105.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inspiring Battle</text>
+<text text-anchor="start" x="213.5" y="-94.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hymn</text>
+<text text-anchor="start" x="174" y="-84.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>voiceofthenightbird&#45;&gt;inspiringbattlehymn</title>
+<path fill="none" stroke="#9a8f86" d="M133.33,-82C141.64,-83.33 150.17,-84.69 158.57,-86.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.7,-88.17 164.96,-87.05 159.36,-84.03 158.7,-88.17"/>
+</g>
+
+<g id="node3" class="node">
+<title>terrifyingbattleshriek</title>
+<path fill="#20343a" stroke="#8a7f76" d="M286,-65C286,-65 177,-65 177,-65 171,-65 165,-59 165,-53 165,-53 165,-38 165,-38 165,-32 171,-26 177,-26 177,-26 286,-26 286,-26 292,-26 298,-32 298,-38 298,-38 298,-53 298,-53 298,-59 292,-65 286,-65"/>
+<text text-anchor="start" x="181.5" y="-53.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Terrifying Battle</text>
+<text text-anchor="start" x="211.5" y="-42.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shriek</text>
+<text text-anchor="start" x="174" y="-32.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>voiceofthenightbird&#45;&gt;terrifyingbattleshriek</title>
+<path fill="none" stroke="#9a8f86" d="M133.33,-61C141.64,-59.67 150.17,-58.31 158.57,-56.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.36,-58.97 164.96,-55.95 158.7,-54.83 159.36,-58.97"/>
+</g>
+
+<g id="node4" class="node">
+<title>silvervoicednightingaleform</title>
+<path fill="#20343a" stroke="#8a7f76" d="M455,-91C455,-91 346,-91 346,-91 340,-91 334,-85 334,-79 334,-79 334,-64 334,-64 334,-58 340,-52 346,-52 346,-52 455,-52 455,-52 461,-52 467,-58 467,-64 467,-64 467,-79 467,-79 467,-85 461,-91 455,-91"/>
+<path fill="none" stroke="#8a7f76" d="M459,-95C459,-95 342,-95 342,-95 336,-95 330,-89 330,-83 330,-83 330,-60 330,-60 330,-54 336,-48 342,-48 342,-48 459,-48 459,-48 465,-48 471,-54 471,-60 471,-60 471,-83 471,-83 471,-89 465,-95 459,-95"/>
+<text text-anchor="start" x="359.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Silver&#45;Voiced</text>
+<text text-anchor="start" x="347.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Nightingale Form</text>
+<text text-anchor="start" x="343" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>inspiringbattlehymn&#45;&gt;silvervoicednightingaleform</title>
+<path fill="none" stroke="#9a8f86" d="M298.02,-87.3C306.49,-85.98 315.21,-84.62 323.82,-83.28"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="324.15,-85.36 329.76,-82.36 323.51,-81.21 324.15,-85.36"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>terrifyingbattleshriek&#45;&gt;silvervoicednightingaleform</title>
+<path fill="none" stroke="#9a8f86" d="M298.02,-55.7C306.49,-57.02 315.21,-58.38 323.82,-59.72"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="323.51,-61.79 329.76,-60.64 324.15,-57.64 323.51,-61.79"/>
+</g>
+
+<g id="node5" class="node">
+<title>hearingtheheartssong</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-143C624,-143 515,-143 515,-143 509,-143 503,-137 503,-131 503,-131 503,-116 503,-116 503,-110 509,-104 515,-104 515,-104 624,-104 624,-104 630,-104 636,-110 636,-116 636,-116 636,-131 636,-131 636,-137 630,-143 624,-143"/>
+<text text-anchor="start" x="533" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hearing the</text>
+<text text-anchor="start" x="530" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heart&#39;s Song</text>
+<text text-anchor="start" x="512" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>silvervoicednightingaleform&#45;&gt;hearingtheheartssong</title>
+<path fill="none" stroke="#9a8f86" d="M471.36,-93.25C480.83,-96.2 490.54,-99.23 499.99,-102.17"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.49,-104.21 505.84,-103.99 500.74,-100.2 499.49,-104.21"/>
+</g>
+
+<g id="node7" class="node">
+<title>hauntingheartrendingmelody</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-91C624,-91 515,-91 515,-91 509,-91 503,-85 503,-79 503,-79 503,-64 503,-64 503,-58 509,-52 515,-52 515,-52 624,-52 624,-52 630,-52 636,-58 636,-64 636,-64 636,-79 636,-79 636,-85 630,-91 624,-91"/>
+<text text-anchor="start" x="520" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Haunting Heart&#45;</text>
+<text text-anchor="start" x="520" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rending Melody</text>
+<text text-anchor="start" x="512" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>silvervoicednightingaleform&#45;&gt;hauntingheartrendingmelody</title>
+<path fill="none" stroke="#9a8f86" d="M471.36,-71.5C479.69,-71.5 488.21,-71.5 496.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.93,-73.6 502.93,-71.5 496.93,-69.4 496.93,-73.6"/>
+</g>
+
+<g id="node9" class="node">
+<title>flashingbladeharmony</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-39C624,-39 515,-39 515,-39 509,-39 503,-33 503,-27 503,-27 503,-12 503,-12 503,-6 509,0 515,0 515,0 624,0 624,0 630,0 636,-6 636,-12 636,-12 636,-27 636,-27 636,-33 630,-39 624,-39"/>
+<text text-anchor="start" x="524" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flashing Blade</text>
+<text text-anchor="start" x="541.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Harmony</text>
+<text text-anchor="start" x="512" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>silvervoicednightingaleform&#45;&gt;flashingbladeharmony</title>
+<path fill="none" stroke="#9a8f86" d="M471.36,-49.75C480.83,-46.8 490.54,-43.77 499.99,-40.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.74,-42.8 505.84,-39.01 499.49,-38.79 500.74,-42.8"/>
+</g>
+
+<g id="node6" class="node">
+<title>harmonyinoppositionstance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M789,-143C789,-143 680,-143 680,-143 674,-143 668,-137 668,-131 668,-131 668,-116 668,-116 668,-110 674,-104 680,-104 680,-104 789,-104 789,-104 795,-104 801,-110 801,-116 801,-116 801,-131 801,-131 801,-137 795,-143 789,-143"/>
+<text text-anchor="start" x="699" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Harmony in</text>
+<text text-anchor="start" x="678" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Opposition Stance</text>
+<text text-anchor="start" x="677" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>hearingtheheartssong&#45;&gt;harmonyinoppositionstance</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-123.5C644.64,-123.5 653.17,-123.5 661.57,-123.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.96,-125.6 667.96,-123.5 661.96,-121.4 661.96,-125.6"/>
+</g>
+
+<g id="node11" class="node">
+<title>shatteringdiscordcacophony</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M957,-91C957,-91 845,-91 845,-91 839,-91 833,-85 833,-79 833,-79 833,-64 833,-64 833,-58 839,-52 845,-52 845,-52 957,-52 957,-52 963,-52 969,-58 969,-64 969,-64 969,-79 969,-79 969,-85 963,-91 957,-91"/>
+<text text-anchor="start" x="868" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shattering</text>
+<text text-anchor="start" x="842" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discord Cacophony</text>
+<text text-anchor="start" x="843.5" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>harmonyinoppositionstance&#45;&gt;shatteringdiscordcacophony</title>
+<path fill="none" stroke="#9a8f86" d="M797.22,-103.99C808.63,-100.38 820.61,-96.6 832.19,-92.94"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="833.12,-94.84 838.21,-91.03 831.85,-90.84 833.12,-94.84"/>
+</g>
+
+<g id="node8" class="node">
+<title>resoundingsongbirdscry</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M789,-91C789,-91 680,-91 680,-91 674,-91 668,-85 668,-79 668,-79 668,-64 668,-64 668,-58 674,-52 680,-52 680,-52 789,-52 789,-52 795,-52 801,-58 801,-64 801,-64 801,-79 801,-79 801,-85 795,-91 789,-91"/>
+<text text-anchor="start" x="698.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Resounding</text>
+<text text-anchor="start" x="689.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Songbird&#39;s Cry</text>
+<text text-anchor="start" x="677" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>hauntingheartrendingmelody&#45;&gt;resoundingsongbirdscry</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-71.5C644.64,-71.5 653.17,-71.5 661.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.96,-73.6 667.96,-71.5 661.96,-69.4 661.96,-73.6"/>
+</g>
+
+<g id="edge13" class="edge">
+<title>resoundingsongbirdscry&#45;&gt;shatteringdiscordcacophony</title>
+<path fill="none" stroke="#9a8f86" d="M801.46,-71.5C809.72,-71.5 818.21,-71.5 826.58,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="826.95,-73.6 832.95,-71.5 826.95,-69.4 826.95,-73.6"/>
+</g>
+
+<g id="node10" class="node">
+<title>ariaofvictory</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M789,-38.5C789,-38.5 680,-38.5 680,-38.5 674,-38.5 668,-32.5 668,-26.5 668,-26.5 668,-14.5 668,-14.5 668,-8.5 674,-2.5 680,-2.5 680,-2.5 789,-2.5 789,-2.5 795,-2.5 801,-8.5 801,-14.5 801,-14.5 801,-26.5 801,-26.5 801,-32.5 795,-38.5 789,-38.5"/>
+<text text-anchor="start" x="690" y="-22.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aria of Victory</text>
+<text text-anchor="start" x="677" y="-13.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>flashingbladeharmony&#45;&gt;ariaofvictory</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-19.9C644.64,-19.95 653.17,-20.01 661.57,-20.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.94,-22.16 667.96,-20.1 661.97,-17.96 661.94,-22.16"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>ariaofvictory&#45;&gt;shatteringdiscordcacophony</title>
+<path fill="none" stroke="#9a8f86" d="M793.96,-38.62C805.94,-42.34 818.66,-46.28 830.98,-50.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="830.63,-52.19 836.99,-51.96 831.88,-48.18 830.63,-52.19"/>
+</g>
+</g>
+</svg>

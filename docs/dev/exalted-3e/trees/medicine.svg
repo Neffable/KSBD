@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="937pt" height="409pt"
+ viewBox="0.00 0.00 937.00 408.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 404.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>ailmentrectifyingmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M438,-154.5C438,-154.5 331,-154.5 331,-154.5 325,-154.5 319,-148.5 319,-142.5 319,-142.5 319,-127.5 319,-127.5 319,-121.5 325,-115.5 331,-115.5 331,-115.5 438,-115.5 438,-115.5 444,-115.5 450,-121.5 450,-127.5 450,-127.5 450,-142.5 450,-142.5 450,-148.5 444,-154.5 438,-154.5"/>
+<text text-anchor="start" x="358.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ailment&#45;</text>
+<text text-anchor="start" x="328" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rectifying Method</text>
+<text text-anchor="start" x="332.5" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 1 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>plaguebanishingincitation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M597.5,-154.5C597.5,-154.5 496.5,-154.5 496.5,-154.5 490.5,-154.5 484.5,-148.5 484.5,-142.5 484.5,-142.5 484.5,-127.5 484.5,-127.5 484.5,-121.5 490.5,-115.5 496.5,-115.5 496.5,-115.5 597.5,-115.5 597.5,-115.5 603.5,-115.5 609.5,-121.5 609.5,-127.5 609.5,-127.5 609.5,-142.5 609.5,-142.5 609.5,-148.5 603.5,-154.5 597.5,-154.5"/>
+<text text-anchor="start" x="493.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Plague&#45;Banishing</text>
+<text text-anchor="start" x="517.5" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Incitation</text>
+<text text-anchor="start" x="495" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>ailmentrectifyingmethod&#45;&gt;plaguebanishingincitation</title>
+<path fill="none" stroke="#9a8f86" d="M450.32,-135C459.53,-135 469.01,-135 478.27,-135"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="478.32,-137.1 484.32,-135 478.32,-132.9 478.32,-137.1"/>
+</g>
+
+<g id="node6" class="node">
+<title>contagioncuringtouch</title>
+<path fill="#25453f" stroke="#8a7f76" d="M757.5,-154.5C757.5,-154.5 656.5,-154.5 656.5,-154.5 650.5,-154.5 644.5,-148.5 644.5,-142.5 644.5,-142.5 644.5,-127.5 644.5,-127.5 644.5,-121.5 650.5,-115.5 656.5,-115.5 656.5,-115.5 757.5,-115.5 757.5,-115.5 763.5,-115.5 769.5,-121.5 769.5,-127.5 769.5,-127.5 769.5,-142.5 769.5,-142.5 769.5,-148.5 763.5,-154.5 757.5,-154.5"/>
+<text text-anchor="start" x="653.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Contagion&#45;Curing</text>
+<text text-anchor="start" x="689" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch</text>
+<text text-anchor="start" x="655" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 4 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>plaguebanishingincitation&#45;&gt;contagioncuringtouch</title>
+<path fill="none" stroke="#9a8f86" d="M609.54,-135C618.92,-135 628.65,-135 638.16,-135"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.37,-137.1 644.37,-135 638.37,-132.9 638.37,-137.1"/>
+</g>
+
+<g id="node3" class="node">
+<title>woundmendingcaretechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M110,-73.5C110,-73.5 12,-73.5 12,-73.5 6,-73.5 0,-67.5 0,-61.5 0,-61.5 0,-46.5 0,-46.5 0,-40.5 6,-34.5 12,-34.5 12,-34.5 110,-34.5 110,-34.5 116,-34.5 122,-40.5 122,-46.5 122,-46.5 122,-61.5 122,-61.5 122,-67.5 116,-73.5 110,-73.5"/>
+<text text-anchor="start" x="11" y="-61.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wound&#45;Mending</text>
+<text text-anchor="start" x="14" y="-50.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Care Technique</text>
+<text text-anchor="start" x="9" y="-41.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 3 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>woundcleansingmeditation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M271,-73.5C271,-73.5 170,-73.5 170,-73.5 164,-73.5 158,-67.5 158,-61.5 158,-61.5 158,-46.5 158,-46.5 158,-40.5 164,-34.5 170,-34.5 170,-34.5 271,-34.5 271,-34.5 277,-34.5 283,-40.5 283,-46.5 283,-46.5 283,-61.5 283,-61.5 283,-67.5 277,-73.5 271,-73.5"/>
+<text text-anchor="start" x="167" y="-61.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wound&#45;Cleansing</text>
+<text text-anchor="start" x="187" y="-50.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="168.5" y="-41.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>woundmendingcaretechnique&#45;&gt;woundcleansingmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M122.44,-54C132.07,-54 142.08,-54 151.86,-54"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="151.92,-56.1 157.92,-54 151.92,-51.9 151.92,-56.1"/>
+</g>
+
+<g id="node7" class="node">
+<title>instanttreatmentmethodology</title>
+<path fill="#25453f" stroke="#8a7f76" d="M437,-73.5C437,-73.5 332,-73.5 332,-73.5 326,-73.5 320,-67.5 320,-61.5 320,-61.5 320,-46.5 320,-46.5 320,-40.5 326,-34.5 332,-34.5 332,-34.5 437,-34.5 437,-34.5 443,-34.5 449,-40.5 449,-46.5 449,-46.5 449,-61.5 449,-61.5 449,-67.5 443,-73.5 437,-73.5"/>
+<text text-anchor="start" x="329" y="-61.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Instant Treatment</text>
+<text text-anchor="start" x="344" y="-50.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Methodology</text>
+<text text-anchor="start" x="332.5" y="-41.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 4 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>woundcleansingmeditation&#45;&gt;instanttreatmentmethodology</title>
+<path fill="none" stroke="#9a8f86" d="M283.21,-54C293.13,-54 303.46,-54 313.56,-54"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="313.81,-56.1 319.81,-54 313.81,-51.9 313.81,-56.1"/>
+</g>
+
+<g id="node5" class="node">
+<title>flawlessdiagnosistechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M110,-276C110,-276 12,-276 12,-276 6,-276 0,-270 0,-264 0,-264 0,-238 0,-238 0,-232 6,-226 12,-226 12,-226 110,-226 110,-226 116,-226 122,-232 122,-238 122,-238 122,-264 122,-264 122,-270 116,-276 110,-276"/>
+<text text-anchor="start" x="33.5" y="-264.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flawless</text>
+<text text-anchor="start" x="30.5" y="-253.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Diagnosis</text>
+<text text-anchor="start" x="30" y="-242.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="9" y="-232.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 1 · Essence 1</text>
+</g>
+
+<g id="node9" class="node">
+<title>touchofblissfulrelease</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269.5,-270.5C269.5,-270.5 171.5,-270.5 171.5,-270.5 165.5,-270.5 159.5,-264.5 159.5,-258.5 159.5,-258.5 159.5,-243.5 159.5,-243.5 159.5,-237.5 165.5,-231.5 171.5,-231.5 171.5,-231.5 269.5,-231.5 269.5,-231.5 275.5,-231.5 281.5,-237.5 281.5,-243.5 281.5,-243.5 281.5,-258.5 281.5,-258.5 281.5,-264.5 275.5,-270.5 269.5,-270.5"/>
+<text text-anchor="start" x="170.5" y="-258.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch of Blissful</text>
+<text text-anchor="start" x="196" y="-247.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Release</text>
+<text text-anchor="start" x="168.5" y="-238.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 3 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>flawlessdiagnosistechnique&#45;&gt;touchofblissfulrelease</title>
+<path fill="none" stroke="#9a8f86" d="M122.44,-251C132.6,-251 143.18,-251 153.46,-251"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="153.48,-253.1 159.48,-251 153.48,-248.9 153.48,-253.1"/>
+</g>
+
+<g id="node15" class="node">
+<title>healingtrancemeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M914.5,-99.5C914.5,-99.5 816.5,-99.5 816.5,-99.5 810.5,-99.5 804.5,-93.5 804.5,-87.5 804.5,-87.5 804.5,-72.5 804.5,-72.5 804.5,-66.5 810.5,-60.5 816.5,-60.5 816.5,-60.5 914.5,-60.5 914.5,-60.5 920.5,-60.5 926.5,-66.5 926.5,-72.5 926.5,-72.5 926.5,-87.5 926.5,-87.5 926.5,-93.5 920.5,-99.5 914.5,-99.5"/>
+<text text-anchor="start" x="820" y="-87.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Healing Trance</text>
+<text text-anchor="start" x="832" y="-76.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="813.5" y="-67.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>contagioncuringtouch&#45;&gt;healingtrancemeditation</title>
+<path fill="none" stroke="#9a8f86" d="M763.62,-115.45C776.34,-110.98 789.94,-106.2 802.9,-101.65"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="803.83,-103.55 808.8,-99.58 802.44,-99.58 803.83,-103.55"/>
+</g>
+
+<g id="node8" class="node">
+<title>woundbanishingstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M597.5,-99.5C597.5,-99.5 496.5,-99.5 496.5,-99.5 490.5,-99.5 484.5,-93.5 484.5,-87.5 484.5,-87.5 484.5,-72.5 484.5,-72.5 484.5,-66.5 490.5,-60.5 496.5,-60.5 496.5,-60.5 597.5,-60.5 597.5,-60.5 603.5,-60.5 609.5,-66.5 609.5,-72.5 609.5,-72.5 609.5,-87.5 609.5,-87.5 609.5,-93.5 603.5,-99.5 597.5,-99.5"/>
+<text text-anchor="start" x="493.5" y="-87.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wound&#45;Banishing</text>
+<text text-anchor="start" x="528.5" y="-76.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="495" y="-67.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>instanttreatmentmethodology&#45;&gt;woundbanishingstrike</title>
+<path fill="none" stroke="#9a8f86" d="M449.4,-64.35C458.95,-65.9 468.83,-67.5 478.46,-69.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="478.16,-71.14 484.42,-70.02 478.83,-66.99 478.16,-71.14"/>
+</g>
+
+<g id="node12" class="node">
+<title>anointmentofmiraculoushealth</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M600,-47.5C600,-47.5 494,-47.5 494,-47.5 488,-47.5 482,-41.5 482,-35.5 482,-35.5 482,-20.5 482,-20.5 482,-14.5 488,-8.5 494,-8.5 494,-8.5 600,-8.5 600,-8.5 606,-8.5 612,-14.5 612,-20.5 612,-20.5 612,-35.5 612,-35.5 612,-41.5 606,-47.5 600,-47.5"/>
+<text text-anchor="start" x="503" y="-35.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Anointment of</text>
+<text text-anchor="start" x="491" y="-24.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Miraculous Health</text>
+<text text-anchor="start" x="495" y="-15.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>instanttreatmentmethodology&#45;&gt;anointmentofmiraculoushealth</title>
+<path fill="none" stroke="#9a8f86" d="M449.4,-43.65C458.06,-42.25 466.99,-40.8 475.76,-39.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.21,-41.43 481.8,-38.4 475.54,-37.29 476.21,-41.43"/>
+</g>
+
+<g id="node10" class="node">
+<title>feitofimpartednature</title>
+<path fill="#25453f" stroke="#8a7f76" d="M433.5,-322.5C433.5,-322.5 335.5,-322.5 335.5,-322.5 329.5,-322.5 323.5,-316.5 323.5,-310.5 323.5,-310.5 323.5,-295.5 323.5,-295.5 323.5,-289.5 329.5,-283.5 335.5,-283.5 335.5,-283.5 433.5,-283.5 433.5,-283.5 439.5,-283.5 445.5,-289.5 445.5,-295.5 445.5,-295.5 445.5,-310.5 445.5,-310.5 445.5,-316.5 439.5,-322.5 433.5,-322.5"/>
+<text text-anchor="start" x="335" y="-310.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Feit of Imparted</text>
+<text text-anchor="start" x="363" y="-299.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Nature</text>
+<text text-anchor="start" x="332.5" y="-290.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>touchofblissfulrelease&#45;&gt;feitofimpartednature</title>
+<path fill="none" stroke="#9a8f86" d="M281.82,-270.36C293.5,-274.11 305.78,-278.05 317.62,-281.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="317.04,-283.87 323.4,-283.71 318.33,-279.87 317.04,-283.87"/>
+</g>
+
+<g id="node11" class="node">
+<title>bodypurifyingadmonitions</title>
+<path fill="#25453f" stroke="#8a7f76" d="M433.5,-270.5C433.5,-270.5 335.5,-270.5 335.5,-270.5 329.5,-270.5 323.5,-264.5 323.5,-258.5 323.5,-258.5 323.5,-243.5 323.5,-243.5 323.5,-237.5 329.5,-231.5 335.5,-231.5 335.5,-231.5 433.5,-231.5 433.5,-231.5 439.5,-231.5 445.5,-237.5 445.5,-243.5 445.5,-243.5 445.5,-258.5 445.5,-258.5 445.5,-264.5 439.5,-270.5 433.5,-270.5"/>
+<text text-anchor="start" x="339" y="-258.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Body&#45;Purifying</text>
+<text text-anchor="start" x="346" y="-247.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Admonitions</text>
+<text text-anchor="start" x="332.5" y="-238.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>touchofblissfulrelease&#45;&gt;bodypurifyingadmonitions</title>
+<path fill="none" stroke="#9a8f86" d="M281.82,-251C293.39,-251 305.56,-251 317.3,-251"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="317.4,-253.1 323.4,-251 317.4,-248.9 317.4,-253.1"/>
+</g>
+
+<g id="node17" class="node">
+<title>anodyneofcelestialdreaming</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M433.5,-218C433.5,-218 335.5,-218 335.5,-218 329.5,-218 323.5,-212 323.5,-206 323.5,-206 323.5,-180 323.5,-180 323.5,-174 329.5,-168 335.5,-168 335.5,-168 433.5,-168 433.5,-168 439.5,-168 445.5,-174 445.5,-180 445.5,-180 445.5,-206 445.5,-206 445.5,-212 439.5,-218 433.5,-218"/>
+<text text-anchor="start" x="349.5" y="-206.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Anodyne of</text>
+<text text-anchor="start" x="357" y="-195.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial</text>
+<text text-anchor="start" x="354.5" y="-184.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dreaming</text>
+<text text-anchor="start" x="332.5" y="-174.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 3</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>touchofblissfulrelease&#45;&gt;anodyneofcelestialdreaming</title>
+<path fill="none" stroke="#9a8f86" d="M276.35,-231.36C289.6,-226.62 303.9,-221.5 317.6,-216.59"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.49,-218.51 323.43,-214.51 317.07,-214.55 318.49,-218.51"/>
+</g>
+
+<g id="node16" class="node">
+<title>lifeexchangingprana</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M596,-322.5C596,-322.5 498,-322.5 498,-322.5 492,-322.5 486,-316.5 486,-310.5 486,-310.5 486,-295.5 486,-295.5 486,-289.5 492,-283.5 498,-283.5 498,-283.5 596,-283.5 596,-283.5 602,-283.5 608,-289.5 608,-295.5 608,-295.5 608,-310.5 608,-310.5 608,-316.5 602,-322.5 596,-322.5"/>
+<text text-anchor="start" x="498.5" y="-310.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Life&#45;Exchanging</text>
+<text text-anchor="start" x="528.5" y="-299.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="495" y="-290.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>feitofimpartednature&#45;&gt;lifeexchangingprana</title>
+<path fill="none" stroke="#9a8f86" d="M445.72,-303C456.83,-303 468.48,-303 479.76,-303"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="479.98,-305.1 485.98,-303 479.98,-300.9 479.98,-305.1"/>
+</g>
+
+<g id="node13" class="node">
+<title>bodysculptingessencemethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M756,-102.5C756,-102.5 658,-102.5 658,-102.5 652,-102.5 646,-96.5 646,-90.5 646,-90.5 646,-75.5 646,-75.5 646,-69.5 652,-63.5 658,-63.5 658,-63.5 756,-63.5 756,-63.5 762,-63.5 768,-69.5 768,-75.5 768,-75.5 768,-90.5 768,-90.5 768,-96.5 762,-102.5 756,-102.5"/>
+<text text-anchor="start" x="660" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Body&#45;Sculpting</text>
+<text text-anchor="start" x="656.5" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence Method</text>
+<text text-anchor="start" x="655" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 3</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>anointmentofmiraculoushealth&#45;&gt;bodysculptingessencemethod</title>
+<path fill="none" stroke="#9a8f86" d="M604.15,-47.55C617,-52.02 630.72,-56.8 643.8,-61.35"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="643.41,-63.44 649.77,-63.42 644.79,-59.47 643.41,-63.44"/>
+</g>
+
+<g id="node14" class="node">
+<title>wholenessrestoringmeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M756,-50C756,-50 658,-50 658,-50 652,-50 646,-44 646,-38 646,-38 646,-12 646,-12 646,-6 652,0 658,0 658,0 756,0 756,0 762,0 768,-6 768,-12 768,-12 768,-38 768,-38 768,-44 762,-50 756,-50"/>
+<text text-anchor="start" x="671" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wholeness&#45;</text>
+<text text-anchor="start" x="677" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Restoring</text>
+<text text-anchor="start" x="673.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="655" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 3</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>anointmentofmiraculoushealth&#45;&gt;wholenessrestoringmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M612.26,-26.78C621.29,-26.61 630.58,-26.43 639.64,-26.26"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="639.91,-28.36 645.87,-26.14 639.83,-24.16 639.91,-28.36"/>
+</g>
+
+<g id="edge13" class="edge">
+<title>wholenessrestoringmeditation&#45;&gt;healingtrancemeditation</title>
+<path fill="none" stroke="#9a8f86" d="M768.06,-46.11C779.51,-50.13 791.51,-54.35 803.01,-58.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="802.61,-60.48 808.97,-60.48 804,-56.51 802.61,-60.48"/>
+</g>
+
+<g id="node18" class="node">
+<title>masterchirurgeonmeditation</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M275,-374.5C275,-374.5 166,-374.5 166,-374.5 160,-374.5 154,-368.5 154,-362.5 154,-362.5 154,-347.5 154,-347.5 154,-341.5 160,-335.5 166,-335.5 166,-335.5 275,-335.5 275,-335.5 281,-335.5 287,-341.5 287,-347.5 287,-347.5 287,-362.5 287,-362.5 287,-368.5 281,-374.5 275,-374.5"/>
+<text text-anchor="start" x="163" y="-362.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Master Chirurgeon</text>
+<text text-anchor="start" x="187" y="-351.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="168.5" y="-342.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 4</text>
+</g>
+
+<g id="node19" class="node">
+<title>benisonofcelestialhealing</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M434,-374.5C434,-374.5 335,-374.5 335,-374.5 329,-374.5 323,-368.5 323,-362.5 323,-362.5 323,-347.5 323,-347.5 323,-341.5 329,-335.5 335,-335.5 335,-335.5 434,-335.5 434,-335.5 440,-335.5 446,-341.5 446,-347.5 446,-347.5 446,-362.5 446,-362.5 446,-368.5 440,-374.5 434,-374.5"/>
+<text text-anchor="start" x="352" y="-362.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Benison of</text>
+<text text-anchor="start" x="332" y="-351.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial Healing</text>
+<text text-anchor="start" x="332.5" y="-342.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 4</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>masterchirurgeonmeditation&#45;&gt;benisonofcelestialhealing</title>
+<path fill="none" stroke="#9a8f86" d="M287.39,-355C297.11,-355 307.13,-355 316.87,-355"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="316.89,-357.1 322.89,-355 316.89,-352.9 316.89,-357.1"/>
+</g>
+
+<g id="node20" class="node">
+<title>lifesculptinghandstechnique</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M596,-374.5C596,-374.5 498,-374.5 498,-374.5 492,-374.5 486,-368.5 486,-362.5 486,-362.5 486,-347.5 486,-347.5 486,-341.5 492,-335.5 498,-335.5 498,-335.5 596,-335.5 596,-335.5 602,-335.5 608,-341.5 608,-347.5 608,-347.5 608,-362.5 608,-362.5 608,-368.5 602,-374.5 596,-374.5"/>
+<text text-anchor="start" x="504.5" y="-362.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Life&#45;Sculpting</text>
+<text text-anchor="start" x="495" y="-351.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hands Technique</text>
+<text text-anchor="start" x="495" y="-342.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 4</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>benisonofcelestialhealing&#45;&gt;lifesculptinghandstechnique</title>
+<path fill="none" stroke="#9a8f86" d="M446.18,-355C457.11,-355 468.57,-355 479.65,-355"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="479.77,-357.1 485.77,-355 479.77,-352.9 479.77,-357.1"/>
+</g>
+
+<g id="node21" class="node">
+<title>healersunerringhands</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M758,-374.5C758,-374.5 656,-374.5 656,-374.5 650,-374.5 644,-368.5 644,-362.5 644,-362.5 644,-347.5 644,-347.5 644,-341.5 650,-335.5 656,-335.5 656,-335.5 758,-335.5 758,-335.5 764,-335.5 770,-341.5 770,-347.5 770,-347.5 770,-362.5 770,-362.5 770,-368.5 764,-374.5 758,-374.5"/>
+<text text-anchor="start" x="653" y="-362.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Healer&#39;s Unerring</text>
+<text text-anchor="start" x="687.5" y="-351.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hands</text>
+<text text-anchor="start" x="655" y="-342.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 4</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>lifesculptinghandstechnique&#45;&gt;healersunerringhands</title>
+<path fill="none" stroke="#9a8f86" d="M608.18,-355C617.86,-355 627.94,-355 637.79,-355"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="637.89,-357.1 643.89,-355 637.89,-352.9 637.89,-357.1"/>
+</g>
+
+<g id="node22" class="node">
+<title>immaculatesolarphysician</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M917,-400.5C917,-400.5 814,-400.5 814,-400.5 808,-400.5 802,-394.5 802,-388.5 802,-388.5 802,-373.5 802,-373.5 802,-367.5 808,-361.5 814,-361.5 814,-361.5 917,-361.5 917,-361.5 923,-361.5 929,-367.5 929,-373.5 929,-373.5 929,-388.5 929,-388.5 929,-394.5 923,-400.5 917,-400.5"/>
+<text text-anchor="start" x="811" y="-388.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immaculate Solar</text>
+<text text-anchor="start" x="835.5" y="-377.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Physician</text>
+<text text-anchor="start" x="813.5" y="-368.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 5</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>healersunerringhands&#45;&gt;immaculatesolarphysician</title>
+<path fill="none" stroke="#9a8f86" d="M770.3,-365.35C778.59,-366.73 787.13,-368.15 795.52,-369.54"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="795.64,-371.69 801.9,-370.6 796.33,-367.55 795.64,-371.69"/>
+</g>
+
+<g id="node23" class="node">
+<title>perfectcelestialchirurgeon</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M914.5,-348.5C914.5,-348.5 816.5,-348.5 816.5,-348.5 810.5,-348.5 804.5,-342.5 804.5,-336.5 804.5,-336.5 804.5,-321.5 804.5,-321.5 804.5,-315.5 810.5,-309.5 816.5,-309.5 816.5,-309.5 914.5,-309.5 914.5,-309.5 920.5,-309.5 926.5,-315.5 926.5,-321.5 926.5,-321.5 926.5,-336.5 926.5,-336.5 926.5,-342.5 920.5,-348.5 914.5,-348.5"/>
+<text text-anchor="start" x="814" y="-336.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfect Celestial</text>
+<text text-anchor="start" x="831.5" y="-325.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Chirurgeon</text>
+<text text-anchor="start" x="813.5" y="-316.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Medicine 5 · Essence 5</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>healersunerringhands&#45;&gt;perfectcelestialchirurgeon</title>
+<path fill="none" stroke="#9a8f86" d="M770.3,-344.65C779.53,-343.12 789.07,-341.53 798.38,-339.99"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="798.88,-342.03 804.45,-338.98 798.19,-337.89 798.88,-342.03"/>
+</g>
+
+<g id="node24" class="node">
+<title>n_anymedicinecharm</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="115,-373 1,-373 1,-337 121,-337 121,-367 115,-373"/>
+<polyline fill="none" stroke="#8a7f76" points="115,-373 115,-367 "/>
+<polyline fill="none" stroke="#8a7f76" points="121,-367 115,-367 "/>
+<text text-anchor="middle" x="61" y="-352.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any Medicine Charm</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>n_anymedicinecharm&#45;&gt;masterchirurgeonmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M121.1,-355C129.82,-355 138.89,-355 147.83,-355"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="148,-357.1 154,-355 148,-352.9 148,-357.1"/>
+</g>
+</g>
+</svg>

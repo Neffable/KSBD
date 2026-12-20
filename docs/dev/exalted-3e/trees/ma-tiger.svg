@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="809pt" height="212pt"
+ viewBox="0.00 0.00 809.00 211.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 207.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>crimsonleapingcattechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-179.5C121,-179.5 12,-179.5 12,-179.5 6,-179.5 0,-173.5 0,-167.5 0,-167.5 0,-152.5 0,-152.5 0,-146.5 6,-140.5 12,-140.5 12,-140.5 121,-140.5 121,-140.5 127,-140.5 133,-146.5 133,-152.5 133,-152.5 133,-167.5 133,-167.5 133,-173.5 127,-179.5 121,-179.5"/>
+<text text-anchor="start" x="15" y="-167.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crimson Leaping</text>
+<text text-anchor="start" x="23" y="-156.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cat Technique</text>
+<text text-anchor="start" x="9" y="-147.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>tigerform</title>
+<path fill="#20343a" stroke="#8a7f76" d="M290,-152C290,-152 181,-152 181,-152 175,-152 169,-146 169,-140 169,-140 169,-128 169,-128 169,-122 175,-116 181,-116 181,-116 290,-116 290,-116 296,-116 302,-122 302,-128 302,-128 302,-140 302,-140 302,-146 296,-152 290,-152"/>
+<path fill="none" stroke="#8a7f76" d="M294,-156C294,-156 177,-156 177,-156 171,-156 165,-150 165,-144 165,-144 165,-124 165,-124 165,-118 171,-112 177,-112 177,-112 294,-112 294,-112 300,-112 306,-118 306,-124 306,-124 306,-144 306,-144 306,-150 300,-156 294,-156"/>
+<text text-anchor="start" x="202" y="-136.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tiger Form</text>
+<text text-anchor="start" x="178" y="-126.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>crimsonleapingcattechnique&#45;&gt;tigerform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-149.8C141.49,-148.48 150.21,-147.12 158.82,-145.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.15,-147.86 164.76,-144.86 158.51,-143.71 159.15,-147.86"/>
+</g>
+
+<g id="node2" class="node">
+<title>strikingfuryclaws</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-127.5C121,-127.5 12,-127.5 12,-127.5 6,-127.5 0,-121.5 0,-115.5 0,-115.5 0,-100.5 0,-100.5 0,-94.5 6,-88.5 12,-88.5 12,-88.5 121,-88.5 121,-88.5 127,-88.5 133,-94.5 133,-100.5 133,-100.5 133,-115.5 133,-115.5 133,-121.5 127,-127.5 121,-127.5"/>
+<text text-anchor="start" x="26.5" y="-115.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Striking Fury</text>
+<text text-anchor="start" x="48" y="-104.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Claws</text>
+<text text-anchor="start" x="9" y="-95.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>strikingfuryclaws&#45;&gt;tigerform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-118.2C141.49,-119.52 150.21,-120.88 158.82,-122.22"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.51,-124.29 164.76,-123.14 159.15,-120.14 158.51,-124.29"/>
+</g>
+
+<g id="node4" class="node">
+<title>celestialtigerhide</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-203.5C624,-203.5 515,-203.5 515,-203.5 509,-203.5 503,-197.5 503,-191.5 503,-191.5 503,-176.5 503,-176.5 503,-170.5 509,-164.5 515,-164.5 515,-164.5 624,-164.5 624,-164.5 630,-164.5 636,-170.5 636,-176.5 636,-176.5 636,-191.5 636,-191.5 636,-197.5 630,-203.5 624,-203.5"/>
+<text text-anchor="start" x="524.5" y="-191.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial Tiger</text>
+<text text-anchor="start" x="555.5" y="-180.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hide</text>
+<text text-anchor="start" x="512" y="-171.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>tigerform&#45;&gt;celestialtigerhide</title>
+<path fill="none" stroke="#9a8f86" d="M306.13,-152.45C316.76,-154.89 327.63,-157.17 338,-159 390.73,-168.31 450.9,-174.7 496.54,-178.68"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.44,-180.78 502.6,-179.2 496.8,-176.6 496.44,-180.78"/>
+</g>
+
+<g id="node5" class="node">
+<title>ironclawgrip</title>
+<path fill="#25453f" stroke="#8a7f76" d="M459,-152C459,-152 350,-152 350,-152 344,-152 338,-146 338,-140 338,-140 338,-128 338,-128 338,-122 344,-116 350,-116 350,-116 459,-116 459,-116 465,-116 471,-122 471,-128 471,-128 471,-140 471,-140 471,-146 465,-152 459,-152"/>
+<text text-anchor="start" x="360.5" y="-136.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Claw Grip</text>
+<text text-anchor="start" x="347" y="-126.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>tigerform&#45;&gt;ironclawgrip</title>
+<path fill="none" stroke="#9a8f86" d="M306.36,-134C314.69,-134 323.21,-134 331.57,-134"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="331.93,-136.1 337.93,-134 331.93,-131.9 331.93,-136.1"/>
+</g>
+
+<g id="node7" class="node">
+<title>ragingtigerpounce</title>
+<path fill="#25453f" stroke="#8a7f76" d="M459,-102.5C459,-102.5 350,-102.5 350,-102.5 344,-102.5 338,-96.5 338,-90.5 338,-90.5 338,-75.5 338,-75.5 338,-69.5 344,-63.5 350,-63.5 350,-63.5 459,-63.5 459,-63.5 465,-63.5 471,-69.5 471,-75.5 471,-75.5 471,-90.5 471,-90.5 471,-96.5 465,-102.5 459,-102.5"/>
+<text text-anchor="start" x="365.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Raging Tiger</text>
+<text text-anchor="start" x="381.5" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Pounce</text>
+<text text-anchor="start" x="347" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>tigerform&#45;&gt;ragingtigerpounce</title>
+<path fill="none" stroke="#9a8f86" d="M306.36,-112.67C315.37,-109.91 324.61,-107.09 333.63,-104.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="334.39,-106.3 339.52,-102.54 333.17,-102.28 334.39,-106.3"/>
+</g>
+
+<g id="node11" class="node">
+<title>angrypredatorfrenzy</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M789,-125.5C789,-125.5 680,-125.5 680,-125.5 674,-125.5 668,-119.5 668,-113.5 668,-113.5 668,-98.5 668,-98.5 668,-92.5 674,-86.5 680,-86.5 680,-86.5 789,-86.5 789,-86.5 795,-86.5 801,-92.5 801,-98.5 801,-98.5 801,-113.5 801,-113.5 801,-119.5 795,-125.5 789,-125.5"/>
+<text text-anchor="start" x="687.5" y="-113.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Angry Predator</text>
+<text text-anchor="start" x="713.5" y="-102.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Frenzy</text>
+<text text-anchor="start" x="677" y="-93.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>celestialtigerhide&#45;&gt;angrypredatorfrenzy</title>
+<path fill="none" stroke="#9a8f86" d="M621.52,-164.4C626.44,-162.31 631.34,-160.16 636,-158 655.24,-149.08 676.05,-138.17 693.48,-128.65"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="694.53,-130.47 698.78,-125.74 692.51,-126.79 694.53,-130.47"/>
+</g>
+
+<g id="node6" class="node">
+<title>preymaimingfrenzy</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M624,-151.5C624,-151.5 515,-151.5 515,-151.5 509,-151.5 503,-145.5 503,-139.5 503,-139.5 503,-124.5 503,-124.5 503,-118.5 509,-112.5 515,-112.5 515,-112.5 624,-112.5 624,-112.5 630,-112.5 636,-118.5 636,-124.5 636,-124.5 636,-139.5 636,-139.5 636,-145.5 630,-151.5 624,-151.5"/>
+<text text-anchor="start" x="526.5" y="-139.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prey&#45;Maiming</text>
+<text text-anchor="start" x="548.5" y="-128.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Frenzy</text>
+<text text-anchor="start" x="512" y="-119.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>ironclawgrip&#45;&gt;preymaimingfrenzy</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-133.19C479.64,-133.09 488.17,-132.99 496.57,-132.88"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.98,-134.98 502.96,-132.8 496.93,-130.78 496.98,-134.98"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>preymaimingfrenzy&#45;&gt;angrypredatorfrenzy</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-121.5C644.64,-120.17 653.17,-118.81 661.57,-117.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="662.36,-119.47 667.96,-116.45 661.7,-115.33 662.36,-119.47"/>
+</g>
+
+<g id="node8" class="node">
+<title>spineshatteringbite</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M624,-99.5C624,-99.5 515,-99.5 515,-99.5 509,-99.5 503,-93.5 503,-87.5 503,-87.5 503,-72.5 503,-72.5 503,-66.5 509,-60.5 515,-60.5 515,-60.5 624,-60.5 624,-60.5 630,-60.5 636,-66.5 636,-72.5 636,-72.5 636,-87.5 636,-87.5 636,-93.5 630,-99.5 624,-99.5"/>
+<text text-anchor="start" x="517" y="-87.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spine&#45;Shattering</text>
+<text text-anchor="start" x="557" y="-76.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bite</text>
+<text text-anchor="start" x="512" y="-67.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>ragingtigerpounce&#45;&gt;spineshatteringbite</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-81.79C479.64,-81.64 488.17,-81.48 496.57,-81.32"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="497,-83.42 502.96,-81.21 496.92,-79.22 497,-83.42"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>spineshatteringbite&#45;&gt;angrypredatorfrenzy</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-90.5C644.64,-91.83 653.17,-93.19 661.57,-94.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.7,-96.67 667.96,-95.55 662.36,-92.53 661.7,-96.67"/>
+</g>
+
+<g id="node9" class="node">
+<title>stalkingcatmovementmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M459,-50C459,-50 350,-50 350,-50 344,-50 338,-44 338,-38 338,-38 338,-12 338,-12 338,-6 344,0 350,0 350,0 459,0 459,0 465,0 471,-6 471,-12 471,-12 471,-38 471,-38 471,-44 465,-50 459,-50"/>
+<text text-anchor="start" x="366.5" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stalking Cat</text>
+<text text-anchor="start" x="371.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Movement</text>
+<text text-anchor="start" x="371" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="347" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="node10" class="node">
+<title>leapfromcloakingshadows</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M624,-46.5C624,-46.5 515,-46.5 515,-46.5 509,-46.5 503,-40.5 503,-34.5 503,-34.5 503,-19.5 503,-19.5 503,-13.5 509,-7.5 515,-7.5 515,-7.5 624,-7.5 624,-7.5 630,-7.5 636,-13.5 636,-19.5 636,-19.5 636,-34.5 636,-34.5 636,-40.5 630,-46.5 624,-46.5"/>
+<text text-anchor="start" x="537.5" y="-34.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Leap From</text>
+<text text-anchor="start" x="513" y="-23.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cloaking Shadows</text>
+<text text-anchor="start" x="512" y="-14.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>stalkingcatmovementmeditation&#45;&gt;leapfromcloakingshadows</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-25.81C479.64,-25.91 488.17,-26.01 496.57,-26.12"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.93,-28.22 502.96,-26.2 496.98,-24.02 496.93,-28.22"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>leapfromcloakingshadows&#45;&gt;angrypredatorfrenzy</title>
+<path fill="none" stroke="#9a8f86" d="M619.38,-46.52C625.02,-48.96 630.66,-51.48 636,-54 655.19,-63.04 675.99,-73.97 693.43,-83.48"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="692.45,-85.34 698.73,-86.38 694.47,-81.65 692.45,-85.34"/>
+</g>
+</g>
+</svg>

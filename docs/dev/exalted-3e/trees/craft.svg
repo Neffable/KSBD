@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1907pt" height="843pt"
+ viewBox="0.00 0.00 1907.00 843.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 839)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>tirelessworkhorsemethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M455,-564C455,-564 343,-564 343,-564 337,-564 331,-558 331,-552 331,-552 331,-537 331,-537 331,-531 337,-525 343,-525 343,-525 455,-525 455,-525 461,-525 467,-531 467,-537 467,-537 467,-552 467,-552 467,-558 461,-564 455,-564"/>
+<text text-anchor="start" x="374.5" y="-552.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tireless</text>
+<text text-anchor="start" x="340" y="-541.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Workhorse Method</text>
+<text text-anchor="start" x="356" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>efficientcraftsmantechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M604.5,-569.5C604.5,-569.5 524.5,-569.5 524.5,-569.5 518.5,-569.5 512.5,-563.5 512.5,-557.5 512.5,-557.5 512.5,-531.5 512.5,-531.5 512.5,-525.5 518.5,-519.5 524.5,-519.5 524.5,-519.5 604.5,-519.5 604.5,-519.5 610.5,-519.5 616.5,-525.5 616.5,-531.5 616.5,-531.5 616.5,-557.5 616.5,-557.5 616.5,-563.5 610.5,-569.5 604.5,-569.5"/>
+<text text-anchor="start" x="539" y="-557.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Efficient</text>
+<text text-anchor="start" x="532.5" y="-546.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Craftsman</text>
+<text text-anchor="start" x="533.5" y="-535.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="521.5" y="-526.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>tirelessworkhorsemethod&#45;&gt;efficientcraftsmantechnique</title>
+<path fill="none" stroke="#9a8f86" d="M467.45,-544.5C480.37,-544.5 493.79,-544.5 506.36,-544.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.45,-546.6 512.45,-544.5 506.45,-542.4 506.45,-546.6"/>
+</g>
+
+<g id="node6" class="node">
+<title>agesechoingwisdom</title>
+<path fill="#25453f" stroke="#8a7f76" d="M767,-509C767,-509 687,-509 687,-509 681,-509 675,-503 675,-497 675,-497 675,-482 675,-482 675,-476 681,-470 687,-470 687,-470 767,-470 767,-470 773,-470 779,-476 779,-482 779,-482 779,-497 779,-497 779,-503 773,-509 767,-509"/>
+<text text-anchor="start" x="685.5" y="-497.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ages&#45;Echoing</text>
+<text text-anchor="start" x="702.5" y="-486.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wisdom</text>
+<text text-anchor="start" x="684" y="-476.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>efficientcraftsmantechnique&#45;&gt;agesechoingwisdom</title>
+<path fill="none" stroke="#9a8f86" d="M616.72,-526.95C633.46,-521.21 652.13,-514.81 669.25,-508.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="669.99,-510.91 674.99,-506.98 668.63,-506.94 669.99,-510.91"/>
+</g>
+
+<g id="node3" class="node">
+<title>areteshiftingprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M439.5,-480C439.5,-480 358.5,-480 358.5,-480 352.5,-480 346.5,-474 346.5,-468 346.5,-468 346.5,-453 346.5,-453 346.5,-447 352.5,-441 358.5,-441 358.5,-441 439.5,-441 439.5,-441 445.5,-441 451.5,-447 451.5,-453 451.5,-453 451.5,-468 451.5,-468 451.5,-474 445.5,-480 439.5,-480"/>
+<text text-anchor="start" x="355.5" y="-468.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Arete&#45;Shifting</text>
+<text text-anchor="start" x="380.5" y="-457.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="356" y="-447.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 4 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>supremecelestialfocus</title>
+<path fill="#25453f" stroke="#8a7f76" d="M618,-454C618,-454 511,-454 511,-454 505,-454 499,-448 499,-442 499,-442 499,-427 499,-427 499,-421 505,-415 511,-415 511,-415 618,-415 618,-415 624,-415 630,-421 630,-427 630,-427 630,-442 630,-442 630,-448 624,-454 618,-454"/>
+<text text-anchor="start" x="508" y="-442.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Supreme Celestial</text>
+<text text-anchor="start" x="546.5" y="-431.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Focus</text>
+<text text-anchor="start" x="521.5" y="-421.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>areteshiftingprana&#45;&gt;supremecelestialfocus</title>
+<path fill="none" stroke="#9a8f86" d="M451.73,-452.27C464.71,-450.21 478.87,-447.96 492.6,-445.77"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="493.28,-447.79 498.88,-444.78 492.63,-443.64 493.28,-447.79"/>
+</g>
+
+<g id="node5" class="node">
+<title>sublimetransference</title>
+<path fill="#25453f" stroke="#8a7f76" d="M604.5,-506C604.5,-506 524.5,-506 524.5,-506 518.5,-506 512.5,-500 512.5,-494 512.5,-494 512.5,-479 512.5,-479 512.5,-473 518.5,-467 524.5,-467 524.5,-467 604.5,-467 604.5,-467 610.5,-467 616.5,-473 616.5,-479 616.5,-479 616.5,-494 616.5,-494 616.5,-500 610.5,-506 604.5,-506"/>
+<text text-anchor="start" x="539.5" y="-494.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sublime</text>
+<text text-anchor="start" x="524.5" y="-483.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Transference</text>
+<text text-anchor="start" x="521.5" y="-473.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>areteshiftingprana&#45;&gt;sublimetransference</title>
+<path fill="none" stroke="#9a8f86" d="M451.73,-468.73C469.13,-471.49 488.64,-474.6 506.42,-477.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.13,-479.5 512.38,-478.37 506.79,-475.36 506.13,-479.5"/>
+</g>
+
+<g id="node25" class="node">
+<title>supremeperfectionofcraft</title>
+<path fill="#25453f" stroke="#8a7f76" d="M767,-410.5C767,-410.5 687,-410.5 687,-410.5 681,-410.5 675,-404.5 675,-398.5 675,-398.5 675,-372.5 675,-372.5 675,-366.5 681,-360.5 687,-360.5 687,-360.5 767,-360.5 767,-360.5 773,-360.5 779,-366.5 779,-372.5 779,-372.5 779,-398.5 779,-398.5 779,-404.5 773,-410.5 767,-410.5"/>
+<text text-anchor="start" x="699.5" y="-398.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Supreme</text>
+<text text-anchor="start" x="687" y="-387.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfection of</text>
+<text text-anchor="start" x="711.5" y="-376.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Craft</text>
+<text text-anchor="start" x="684" y="-367.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>supremecelestialfocus&#45;&gt;supremeperfectionofcraft</title>
+<path fill="none" stroke="#9a8f86" d="M629.4,-414.99C642.51,-410.99 656.23,-406.8 669.08,-402.88"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="669.79,-404.86 674.92,-401.09 668.57,-400.84 669.79,-404.86"/>
+</g>
+
+<g id="edge5" class="edge">
+<title>sublimetransference&#45;&gt;agesechoingwisdom</title>
+<path fill="none" stroke="#9a8f86" d="M616.72,-487.46C633.31,-487.77 651.81,-488.11 668.8,-488.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="668.95,-490.53 674.99,-488.55 669.03,-486.33 668.95,-490.53"/>
+</g>
+
+<g id="node7" class="node">
+<title>dragonsoulemergence</title>
+<path fill="#25453f" stroke="#8a7f76" d="M928,-512C928,-512 848,-512 848,-512 842,-512 836,-506 836,-500 836,-500 836,-485 836,-485 836,-479 842,-473 848,-473 848,-473 928,-473 928,-473 934,-473 940,-479 940,-485 940,-485 940,-500 940,-500 940,-506 934,-512 928,-512"/>
+<text text-anchor="start" x="850" y="-500.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dragon Soul</text>
+<text text-anchor="start" x="853.5" y="-489.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Emergence</text>
+<text text-anchor="start" x="845" y="-479.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>agesechoingwisdom&#45;&gt;dragonsoulemergence</title>
+<path fill="none" stroke="#9a8f86" d="M779.18,-490.47C795.35,-490.77 813.32,-491.11 829.88,-491.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="829.87,-493.52 835.91,-491.54 829.95,-489.32 829.87,-493.52"/>
+</g>
+
+<g id="node11" class="node">
+<title>summitpiercingtouch</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M936.5,-460C936.5,-460 839.5,-460 839.5,-460 833.5,-460 827.5,-454 827.5,-448 827.5,-448 827.5,-433 827.5,-433 827.5,-427 833.5,-421 839.5,-421 839.5,-421 936.5,-421 936.5,-421 942.5,-421 948.5,-427 948.5,-433 948.5,-433 948.5,-448 948.5,-448 948.5,-454 942.5,-460 936.5,-460"/>
+<text text-anchor="start" x="836.5" y="-448.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Summit&#45;Piercing</text>
+<text text-anchor="start" x="870" y="-437.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch</text>
+<text text-anchor="start" x="845" y="-427.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>agesechoingwisdom&#45;&gt;summitpiercingtouch</title>
+<path fill="none" stroke="#9a8f86" d="M779.18,-473.73C792.61,-469.59 807.27,-465.07 821.34,-460.74"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="822.21,-462.66 827.33,-458.89 820.97,-458.65 822.21,-462.66"/>
+</g>
+
+<g id="node8" class="node">
+<title>copperspiderconception</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1078,-512C1078,-512 996,-512 996,-512 990,-512 984,-506 984,-500 984,-500 984,-485 984,-485 984,-479 990,-473 996,-473 996,-473 1078,-473 1078,-473 1084,-473 1090,-479 1090,-485 1090,-485 1090,-500 1090,-500 1090,-506 1084,-512 1078,-512"/>
+<text text-anchor="start" x="993" y="-500.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Copper Spider</text>
+<text text-anchor="start" x="1002" y="-489.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Conception</text>
+<text text-anchor="start" x="994" y="-479.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>dragonsoulemergence&#45;&gt;copperspiderconception</title>
+<path fill="none" stroke="#9a8f86" d="M940,-492.5C952.12,-492.5 965.13,-492.5 977.55,-492.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="977.59,-494.6 983.59,-492.5 977.59,-490.4 977.59,-494.6"/>
+</g>
+
+<g id="node9" class="node">
+<title>clayandbreathpractice</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1239,-512C1239,-512 1147,-512 1147,-512 1141,-512 1135,-506 1135,-500 1135,-500 1135,-485 1135,-485 1135,-479 1141,-473 1147,-473 1147,-473 1239,-473 1239,-473 1245,-473 1251,-479 1251,-485 1251,-485 1251,-500 1251,-500 1251,-506 1245,-512 1239,-512"/>
+<text text-anchor="start" x="1144" y="-500.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Clay and Breath</text>
+<text text-anchor="start" x="1167" y="-489.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Practice</text>
+<text text-anchor="start" x="1150" y="-479.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>copperspiderconception&#45;&gt;clayandbreathpractice</title>
+<path fill="none" stroke="#9a8f86" d="M1090.14,-492.5C1102.51,-492.5 1115.84,-492.5 1128.65,-492.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1128.9,-494.6 1134.9,-492.5 1128.9,-490.4 1128.9,-494.6"/>
+</g>
+
+<g id="node10" class="node">
+<title>spiritgatheringindustry</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1402,-512C1402,-512 1308,-512 1308,-512 1302,-512 1296,-506 1296,-500 1296,-500 1296,-485 1296,-485 1296,-479 1302,-473 1308,-473 1308,-473 1402,-473 1402,-473 1408,-473 1414,-479 1414,-485 1414,-485 1414,-500 1414,-500 1414,-506 1408,-512 1402,-512"/>
+<text text-anchor="start" x="1305" y="-500.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit&#45;Gathering</text>
+<text text-anchor="start" x="1329" y="-489.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Industry</text>
+<text text-anchor="start" x="1312" y="-479.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>clayandbreathpractice&#45;&gt;spiritgatheringindustry</title>
+<path fill="none" stroke="#9a8f86" d="M1251.31,-492.5C1263.72,-492.5 1276.92,-492.5 1289.58,-492.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1289.74,-494.6 1295.74,-492.5 1289.74,-490.4 1289.74,-494.6"/>
+</g>
+
+<g id="node13" class="node">
+<title>unwindinggyremeditation</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1554.5,-538C1554.5,-538 1462.5,-538 1462.5,-538 1456.5,-538 1450.5,-532 1450.5,-526 1450.5,-526 1450.5,-511 1450.5,-511 1450.5,-505 1456.5,-499 1462.5,-499 1462.5,-499 1554.5,-499 1554.5,-499 1560.5,-499 1566.5,-505 1566.5,-511 1566.5,-511 1566.5,-526 1566.5,-526 1566.5,-532 1560.5,-538 1554.5,-538"/>
+<text text-anchor="start" x="1459.5" y="-526.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unwinding Gyre</text>
+<text text-anchor="start" x="1475" y="-515.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="1465.5" y="-505.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 4</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>spiritgatheringindustry&#45;&gt;unwindinggyremeditation</title>
+<path fill="none" stroke="#9a8f86" d="M1414.14,-502.48C1423.95,-504.16 1434.18,-505.92 1444.12,-507.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1444,-509.73 1450.26,-508.68 1444.71,-505.59 1444,-509.73"/>
+</g>
+
+<g id="node14" class="node">
+<title>godforgewithin</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1559,-485.5C1559,-485.5 1458,-485.5 1458,-485.5 1452,-485.5 1446,-479.5 1446,-473.5 1446,-473.5 1446,-461.5 1446,-461.5 1446,-455.5 1452,-449.5 1458,-449.5 1458,-449.5 1559,-449.5 1559,-449.5 1565,-449.5 1571,-455.5 1571,-461.5 1571,-461.5 1571,-473.5 1571,-473.5 1571,-479.5 1565,-485.5 1559,-485.5"/>
+<text text-anchor="start" x="1455" y="-469.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">God&#45;Forge Within</text>
+<text text-anchor="start" x="1465.5" y="-460.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 4</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>spiritgatheringindustry&#45;&gt;godforgewithin</title>
+<path fill="none" stroke="#9a8f86" d="M1414.14,-482.91C1422.62,-481.51 1431.4,-480.06 1440.04,-478.63"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1440.42,-480.7 1446,-477.65 1439.73,-476.55 1440.42,-480.7"/>
+</g>
+
+<g id="node12" class="node">
+<title>vicemiracletechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1077,-435C1077,-435 997,-435 997,-435 991,-435 985,-429 985,-423 985,-423 985,-408 985,-408 985,-402 991,-396 997,-396 997,-396 1077,-396 1077,-396 1083,-396 1089,-402 1089,-408 1089,-408 1089,-423 1089,-423 1089,-429 1083,-435 1077,-435"/>
+<text text-anchor="start" x="998.5" y="-423.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vice&#45;Miracle</text>
+<text text-anchor="start" x="1006" y="-412.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="994" y="-402.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>summitpiercingtouch&#45;&gt;vicemiracletechnique</title>
+<path fill="none" stroke="#9a8f86" d="M948.79,-430.33C958.66,-428.65 968.88,-426.91 978.69,-425.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="979.18,-427.29 984.74,-424.22 978.47,-423.15 979.18,-427.29"/>
+</g>
+
+<g id="node18" class="node">
+<title>wonderforginggenius</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1707,-435C1707,-435 1615,-435 1615,-435 1609,-435 1603,-429 1603,-423 1603,-423 1603,-408 1603,-408 1603,-402 1609,-396 1615,-396 1615,-396 1707,-396 1707,-396 1713,-396 1719,-402 1719,-408 1719,-408 1719,-423 1719,-423 1719,-429 1713,-435 1707,-435"/>
+<text text-anchor="start" x="1612" y="-423.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wonder&#45;Forging</text>
+<text text-anchor="start" x="1639.5" y="-412.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Genius</text>
+<text text-anchor="start" x="1618" y="-402.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 5</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>vicemiracletechnique&#45;&gt;wonderforginggenius</title>
+<path fill="none" stroke="#9a8f86" d="M1089.17,-415.5C1202.19,-415.5 1472.9,-415.5 1596.51,-415.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1596.64,-417.6 1602.64,-415.5 1596.64,-413.4 1596.64,-417.6"/>
+</g>
+
+<g id="node28" class="node">
+<title>wordsasworkshopmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1252,-308C1252,-308 1134,-308 1134,-308 1128,-308 1122,-302 1122,-296 1122,-296 1122,-281 1122,-281 1122,-275 1128,-269 1134,-269 1134,-269 1252,-269 1252,-269 1258,-269 1264,-275 1264,-281 1264,-281 1264,-296 1264,-296 1264,-302 1258,-308 1252,-308"/>
+<text text-anchor="start" x="1131" y="-296.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Words&#45;as&#45;Workshop</text>
+<text text-anchor="start" x="1169.5" y="-285.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="1150" y="-275.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>vicemiracletechnique&#45;&gt;wordsasworkshopmethod</title>
+<path fill="none" stroke="#9a8f86" d="M1061.73,-395.93C1089.08,-373.37 1134.04,-336.3 1163.33,-312.15"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1164.96,-313.53 1168.25,-308.09 1162.28,-310.28 1164.96,-313.53"/>
+</g>
+
+<g id="node15" class="node">
+<title>exegesisofthedistilledform</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1705,-539C1705,-539 1617,-539 1617,-539 1611,-539 1605,-533 1605,-527 1605,-527 1605,-512 1605,-512 1605,-506 1611,-500 1617,-500 1617,-500 1705,-500 1705,-500 1711,-500 1717,-506 1717,-512 1717,-512 1717,-527 1717,-527 1717,-533 1711,-539 1705,-539"/>
+<text text-anchor="start" x="1614" y="-527.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Exegesis of the</text>
+<text text-anchor="start" x="1618" y="-516.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Distilled Form</text>
+<text text-anchor="start" x="1618" y="-506.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 5</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>unwindinggyremeditation&#45;&gt;exegesisofthedistilledform</title>
+<path fill="none" stroke="#9a8f86" d="M1566.83,-518.88C1577.24,-518.95 1588.15,-519.02 1598.67,-519.09"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1598.81,-521.19 1604.82,-519.13 1598.83,-516.99 1598.81,-521.19"/>
+</g>
+
+<g id="node17" class="node">
+<title>sunhearttenacity</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1701,-487C1701,-487 1621,-487 1621,-487 1615,-487 1609,-481 1609,-475 1609,-475 1609,-460 1609,-460 1609,-454 1615,-448 1621,-448 1621,-448 1701,-448 1701,-448 1707,-448 1713,-454 1713,-460 1713,-460 1713,-475 1713,-475 1713,-481 1707,-487 1701,-487"/>
+<text text-anchor="start" x="1629.5" y="-475.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sun&#45;Heart</text>
+<text text-anchor="start" x="1635" y="-464.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tenacity</text>
+<text text-anchor="start" x="1618" y="-454.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 5</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>godforgewithin&#45;&gt;sunhearttenacity</title>
+<path fill="none" stroke="#9a8f86" d="M1571.15,-467.5C1581.6,-467.5 1592.41,-467.5 1602.74,-467.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1602.76,-469.6 1608.76,-467.5 1602.76,-465.4 1602.76,-469.6"/>
+</g>
+
+<g id="edge17" class="edge">
+<title>godforgewithin&#45;&gt;wonderforginggenius</title>
+<path fill="none" stroke="#9a8f86" d="M1561.72,-449.46C1573.32,-445.45 1585.72,-441.16 1597.68,-437.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1598.53,-438.96 1603.51,-435.02 1597.16,-434.99 1598.53,-438.96"/>
+</g>
+
+<g id="node16" class="node">
+<title>spiritstokingelevation</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1865,-539C1865,-539 1785,-539 1785,-539 1779,-539 1773,-533 1773,-527 1773,-527 1773,-512 1773,-512 1773,-506 1779,-500 1785,-500 1785,-500 1865,-500 1865,-500 1871,-500 1877,-506 1877,-512 1877,-512 1877,-527 1877,-527 1877,-533 1871,-539 1865,-539"/>
+<text text-anchor="start" x="1782" y="-527.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit&#45;Stoking</text>
+<text text-anchor="start" x="1796" y="-516.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Elevation</text>
+<text text-anchor="start" x="1782" y="-506.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 5</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>exegesisofthedistilledform&#45;&gt;spiritstokingelevation</title>
+<path fill="none" stroke="#9a8f86" d="M1717.3,-519.5C1733.16,-519.5 1750.49,-519.5 1766.48,-519.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1766.77,-521.6 1772.77,-519.5 1766.77,-517.4 1766.77,-521.6"/>
+</g>
+
+<g id="node19" class="node">
+<title>dualmagnusprana</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1887,-407.5C1887,-407.5 1763,-407.5 1763,-407.5 1757,-407.5 1751,-401.5 1751,-395.5 1751,-395.5 1751,-383.5 1751,-383.5 1751,-377.5 1757,-371.5 1763,-371.5 1763,-371.5 1887,-371.5 1887,-371.5 1893,-371.5 1899,-377.5 1899,-383.5 1899,-383.5 1899,-395.5 1899,-395.5 1899,-401.5 1893,-407.5 1887,-407.5"/>
+<text text-anchor="start" x="1765" y="-391.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dual Magnus Prana</text>
+<text text-anchor="start" x="1760" y="-382.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5, Occult 3 · Essence 5</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>wonderforginggenius&#45;&gt;dualmagnusprana</title>
+<path fill="none" stroke="#9a8f86" d="M1719.12,-406.33C1727.48,-404.99 1736.22,-403.59 1744.92,-402.19"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1745.35,-404.25 1750.94,-401.23 1744.68,-400.1 1745.35,-404.25"/>
+</g>
+
+<g id="node20" class="node">
+<title>brassscalesfalling</title>
+<path fill="#20343a" stroke="#8a7f76" d="M107.5,-402C107.5,-402 27.5,-402 27.5,-402 21.5,-402 15.5,-396 15.5,-390 15.5,-390 15.5,-375 15.5,-375 15.5,-369 21.5,-363 27.5,-363 27.5,-363 107.5,-363 107.5,-363 113.5,-363 119.5,-369 119.5,-375 119.5,-375 119.5,-390 119.5,-390 119.5,-396 113.5,-402 107.5,-402"/>
+<text text-anchor="start" x="28" y="-390.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Brass Scales</text>
+<text text-anchor="start" x="47" y="-379.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Falling</text>
+<text text-anchor="start" x="24.5" y="-369.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 1</text>
+</g>
+
+<g id="node21" class="node">
+<title>redanvilsringing</title>
+<path fill="#20343a" stroke="#8a7f76" d="M273,-402C273,-402 193,-402 193,-402 187,-402 181,-396 181,-390 181,-390 181,-375 181,-375 181,-369 187,-363 193,-363 193,-363 273,-363 273,-363 279,-363 285,-369 285,-375 285,-375 285,-390 285,-390 285,-396 279,-402 273,-402"/>
+<text text-anchor="start" x="200.5" y="-390.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Red Anvils</text>
+<text text-anchor="start" x="210" y="-379.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ringing</text>
+<text text-anchor="start" x="190" y="-369.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 4 · Essence 1</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>brassscalesfalling&#45;&gt;redanvilsringing</title>
+<path fill="none" stroke="#9a8f86" d="M119.78,-382.5C137.28,-382.5 156.96,-382.5 174.89,-382.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="174.9,-384.6 180.9,-382.5 174.9,-380.4 174.9,-384.6"/>
+</g>
+
+<g id="node22" class="node">
+<title>chainsfallaway</title>
+<path fill="#20343a" stroke="#8a7f76" d="M448,-400.5C448,-400.5 350,-400.5 350,-400.5 344,-400.5 338,-394.5 338,-388.5 338,-388.5 338,-376.5 338,-376.5 338,-370.5 344,-364.5 350,-364.5 350,-364.5 448,-364.5 448,-364.5 454,-364.5 460,-370.5 460,-376.5 460,-376.5 460,-388.5 460,-388.5 460,-394.5 454,-400.5 448,-400.5"/>
+<text text-anchor="start" x="347" y="-384.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Chains Fall Away</text>
+<text text-anchor="start" x="356" y="-375.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 1</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>redanvilsringing&#45;&gt;chainsfallaway</title>
+<path fill="none" stroke="#9a8f86" d="M285.44,-382.5C300.12,-382.5 316.32,-382.5 331.75,-382.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="331.85,-384.6 337.85,-382.5 331.85,-380.4 331.85,-384.6"/>
+</g>
+
+<g id="node24" class="node">
+<title>peerlessparagonofcraft</title>
+<path fill="#20343a" stroke="#8a7f76" d="M615.5,-402C615.5,-402 513.5,-402 513.5,-402 507.5,-402 501.5,-396 501.5,-390 501.5,-390 501.5,-375 501.5,-375 501.5,-369 507.5,-363 513.5,-363 513.5,-363 615.5,-363 615.5,-363 621.5,-363 627.5,-369 627.5,-375 627.5,-375 627.5,-390 627.5,-390 627.5,-396 621.5,-402 615.5,-402"/>
+<text text-anchor="start" x="510.5" y="-390.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Peerless Paragon</text>
+<text text-anchor="start" x="541" y="-379.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">of Craft</text>
+<text text-anchor="start" x="521.5" y="-369.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 1</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>chainsfallaway&#45;&gt;peerlessparagonofcraft</title>
+<path fill="none" stroke="#9a8f86" d="M460.42,-382.5C471.8,-382.5 483.79,-382.5 495.39,-382.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="495.42,-384.6 501.42,-382.5 495.42,-380.4 495.42,-384.6"/>
+</g>
+
+<g id="node23" class="node">
+<title>craftsmanneedsnotools</title>
+<path fill="#20343a" stroke="#8a7f76" d="M449,-266C449,-266 349,-266 349,-266 343,-266 337,-260 337,-254 337,-254 337,-239 337,-239 337,-233 343,-227 349,-227 349,-227 449,-227 449,-227 455,-227 461,-233 461,-239 461,-239 461,-254 461,-254 461,-260 455,-266 449,-266"/>
+<text text-anchor="start" x="346" y="-254.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Craftsman Needs</text>
+<text text-anchor="start" x="373" y="-243.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">No Tools</text>
+<text text-anchor="start" x="356" y="-233.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 1</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>craftsmanneedsnotools&#45;&gt;peerlessparagonofcraft</title>
+<path fill="none" stroke="#9a8f86" d="M413.69,-266.23C431.12,-290.12 463.29,-330.28 499,-355.5 501.12,-357 503.33,-358.43 505.61,-359.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="504.79,-361.75 511.04,-362.9 506.87,-358.1 504.79,-361.75"/>
+</g>
+
+<g id="node26" class="node">
+<title>thousandforgehands</title>
+<path fill="#25453f" stroke="#8a7f76" d="M611,-286C611,-286 518,-286 518,-286 512,-286 506,-280 506,-274 506,-274 506,-259 506,-259 506,-253 512,-247 518,-247 518,-247 611,-247 611,-247 617,-247 623,-253 623,-259 623,-259 623,-274 623,-274 623,-280 617,-286 611,-286"/>
+<text text-anchor="start" x="515" y="-274.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Thousand&#45;Forge</text>
+<text text-anchor="start" x="545" y="-263.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hands</text>
+<text text-anchor="start" x="521.5" y="-253.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>craftsmanneedsnotools&#45;&gt;thousandforgehands</title>
+<path fill="none" stroke="#9a8f86" d="M461.35,-254C473.88,-255.54 487.1,-257.16 499.72,-258.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.66,-260.81 505.87,-259.45 500.17,-256.64 499.66,-260.81"/>
+</g>
+
+<g id="edge29" class="edge">
+<title>craftsmanneedsnotools&#45;&gt;wordsasworkshopmethod</title>
+<path fill="none" stroke="#9a8f86" d="M461.22,-240.5C526.68,-234.61 633.57,-226.5 726,-226.5 726,-226.5 726,-226.5 889,-226.5 972.36,-226.5 1066.04,-249.3 1126.87,-267.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1126.31,-269.27 1132.66,-268.97 1127.5,-265.24 1126.31,-269.27"/>
+</g>
+
+<g id="node29" class="node">
+<title>shatteringgrasp</title>
+<path fill="#20343a" stroke="#8a7f76" d="M614.5,-206.5C614.5,-206.5 514.5,-206.5 514.5,-206.5 508.5,-206.5 502.5,-200.5 502.5,-194.5 502.5,-194.5 502.5,-182.5 502.5,-182.5 502.5,-176.5 508.5,-170.5 514.5,-170.5 514.5,-170.5 614.5,-170.5 614.5,-170.5 620.5,-170.5 626.5,-176.5 626.5,-182.5 626.5,-182.5 626.5,-194.5 626.5,-194.5 626.5,-200.5 620.5,-206.5 614.5,-206.5"/>
+<text text-anchor="start" x="511.5" y="-190.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shattering Grasp</text>
+<text text-anchor="start" x="521.5" y="-181.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 1</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>craftsmanneedsnotools&#45;&gt;shatteringgrasp</title>
+<path fill="none" stroke="#9a8f86" d="M455.35,-226.86C471.86,-221.01 489.96,-214.59 506.57,-208.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="507.66,-210.54 512.61,-206.55 506.25,-206.58 507.66,-210.54"/>
+</g>
+
+<g id="node30" class="node">
+<title>durabilityenhancingtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M604.5,-349.5C604.5,-349.5 524.5,-349.5 524.5,-349.5 518.5,-349.5 512.5,-343.5 512.5,-337.5 512.5,-337.5 512.5,-311.5 512.5,-311.5 512.5,-305.5 518.5,-299.5 524.5,-299.5 524.5,-299.5 604.5,-299.5 604.5,-299.5 610.5,-299.5 616.5,-305.5 616.5,-311.5 616.5,-311.5 616.5,-337.5 616.5,-337.5 616.5,-343.5 610.5,-349.5 604.5,-349.5"/>
+<text text-anchor="start" x="531.5" y="-337.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Durability&#45;</text>
+<text text-anchor="start" x="532.5" y="-326.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enhancing</text>
+<text text-anchor="start" x="533.5" y="-315.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="521.5" y="-306.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 1</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>craftsmanneedsnotools&#45;&gt;durabilityenhancingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M441.26,-266.18C461.14,-275.67 485.3,-287.19 506.88,-297.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="505.98,-299.39 512.3,-300.07 507.79,-295.6 505.98,-299.39"/>
+</g>
+
+<g id="node37" class="node">
+<title>designbeyondlimit</title>
+<path fill="#25453f" stroke="#8a7f76" d="M607.5,-150C607.5,-150 521.5,-150 521.5,-150 515.5,-150 509.5,-144 509.5,-138 509.5,-138 509.5,-123 509.5,-123 509.5,-117 515.5,-111 521.5,-111 521.5,-111 607.5,-111 607.5,-111 613.5,-111 619.5,-117 619.5,-123 619.5,-123 619.5,-138 619.5,-138 619.5,-144 613.5,-150 607.5,-150"/>
+<text text-anchor="start" x="518.5" y="-138.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Design Beyond</text>
+<text text-anchor="start" x="549" y="-127.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Limit</text>
+<text text-anchor="start" x="521.5" y="-117.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 4 · Essence 2</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>craftsmanneedsnotools&#45;&gt;designbeyondlimit</title>
+<path fill="none" stroke="#9a8f86" d="M420.54,-226.9C439.84,-209.08 470.02,-182.71 499,-163.5 504.46,-159.88 510.36,-156.37 516.31,-153.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="517.5,-154.82 521.77,-150.11 515.5,-151.13 517.5,-154.82"/>
+</g>
+
+<g id="edge25" class="edge">
+<title>peerlessparagonofcraft&#45;&gt;supremeperfectionofcraft</title>
+<path fill="none" stroke="#9a8f86" d="M627.55,-383.66C641.09,-383.91 655.36,-384.18 668.71,-384.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="668.73,-386.53 674.77,-384.54 668.81,-382.33 668.73,-386.53"/>
+</g>
+
+<g id="node27" class="node">
+<title>divinetranscendenceofcraft</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M939,-407.5C939,-407.5 837,-407.5 837,-407.5 831,-407.5 825,-401.5 825,-395.5 825,-395.5 825,-369.5 825,-369.5 825,-363.5 831,-357.5 837,-357.5 837,-357.5 939,-357.5 939,-357.5 945,-357.5 951,-363.5 951,-369.5 951,-369.5 951,-395.5 951,-395.5 951,-401.5 945,-407.5 939,-407.5"/>
+<text text-anchor="start" x="868" y="-395.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Divine</text>
+<text text-anchor="start" x="834" y="-384.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Transcendence of</text>
+<text text-anchor="start" x="872.5" y="-373.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Craft</text>
+<text text-anchor="start" x="845" y="-364.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>supremeperfectionofcraft&#45;&gt;divinetranscendenceofcraft</title>
+<path fill="none" stroke="#9a8f86" d="M779.18,-384.53C791.78,-384.3 805.47,-384.04 818.73,-383.79"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="818.83,-385.89 824.79,-383.67 818.75,-381.69 818.83,-385.89"/>
+</g>
+
+<g id="node34" class="node">
+<title>objectstrengtheningtouch</title>
+<path fill="#25453f" stroke="#8a7f76" d="M768,-347.5C768,-347.5 686,-347.5 686,-347.5 680,-347.5 674,-341.5 674,-335.5 674,-335.5 674,-309.5 674,-309.5 674,-303.5 680,-297.5 686,-297.5 686,-297.5 768,-297.5 768,-297.5 774,-297.5 780,-303.5 780,-309.5 780,-309.5 780,-335.5 780,-335.5 780,-341.5 774,-347.5 768,-347.5"/>
+<text text-anchor="start" x="704.5" y="-335.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Object&#45;</text>
+<text text-anchor="start" x="683" y="-324.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strengthening</text>
+<text text-anchor="start" x="709" y="-313.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch</text>
+<text text-anchor="start" x="684" y="-304.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>durabilityenhancingtechnique&#45;&gt;objectstrengtheningtouch</title>
+<path fill="none" stroke="#9a8f86" d="M616.72,-323.86C632.98,-323.66 651.08,-323.43 667.79,-323.23"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="667.91,-325.32 673.88,-323.15 667.86,-321.12 667.91,-325.32"/>
+</g>
+
+<g id="node31" class="node">
+<title>crackmendingtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M442.5,-121C442.5,-121 355.5,-121 355.5,-121 349.5,-121 343.5,-115 343.5,-109 343.5,-109 343.5,-94 343.5,-94 343.5,-88 349.5,-82 355.5,-82 355.5,-82 442.5,-82 442.5,-82 448.5,-82 454.5,-88 454.5,-94 454.5,-94 454.5,-109 454.5,-109 454.5,-115 448.5,-121 442.5,-121"/>
+<text text-anchor="start" x="352.5" y="-109.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crack&#45;Mending</text>
+<text text-anchor="start" x="368" y="-98.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="356" y="-88.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 1</text>
+</g>
+
+<g id="node32" class="node">
+<title>timehealsnothing</title>
+<path fill="#20343a" stroke="#8a7f76" d="M604.5,-91C604.5,-91 524.5,-91 524.5,-91 518.5,-91 512.5,-85 512.5,-79 512.5,-79 512.5,-64 512.5,-64 512.5,-58 518.5,-52 524.5,-52 524.5,-52 604.5,-52 604.5,-52 610.5,-52 616.5,-58 616.5,-64 616.5,-64 616.5,-79 616.5,-79 616.5,-85 610.5,-91 604.5,-91"/>
+<text text-anchor="start" x="530" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Time Heals</text>
+<text text-anchor="start" x="540" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Nothing</text>
+<text text-anchor="start" x="521.5" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 1</text>
+</g>
+
+<g id="edge33" class="edge">
+<title>crackmendingtechnique&#45;&gt;timehealsnothing</title>
+<path fill="none" stroke="#9a8f86" d="M454.9,-91.43C471.42,-88.39 489.59,-85.06 506.27,-82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.81,-84.04 512.34,-80.89 506.05,-79.91 506.81,-84.04"/>
+</g>
+
+<g id="edge38" class="edge">
+<title>crackmendingtechnique&#45;&gt;designbeyondlimit</title>
+<path fill="none" stroke="#9a8f86" d="M454.9,-111.24C470.38,-113.98 487.3,-116.98 503.08,-119.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="503.03,-121.91 509.3,-120.89 503.76,-117.77 503.03,-121.91"/>
+</g>
+
+<g id="node33" class="node">
+<title>blooddiamondsweat</title>
+<path fill="#20343a" stroke="#8a7f76" d="M770.5,-91C770.5,-91 683.5,-91 683.5,-91 677.5,-91 671.5,-85 671.5,-79 671.5,-79 671.5,-64 671.5,-64 671.5,-58 677.5,-52 683.5,-52 683.5,-52 770.5,-52 770.5,-52 776.5,-52 782.5,-58 782.5,-64 782.5,-64 782.5,-79 782.5,-79 782.5,-85 776.5,-91 770.5,-91"/>
+<text text-anchor="start" x="680.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blood Diamond</text>
+<text text-anchor="start" x="707" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sweat</text>
+<text text-anchor="start" x="684" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 1</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>timehealsnothing&#45;&gt;blooddiamondsweat</title>
+<path fill="none" stroke="#9a8f86" d="M616.72,-71.5C632.11,-71.5 649.15,-71.5 665.1,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="665.38,-73.6 671.38,-71.5 665.38,-69.4 665.38,-73.6"/>
+</g>
+
+<g id="node36" class="node">
+<title>breachhealingmethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M771,-39C771,-39 683,-39 683,-39 677,-39 671,-33 671,-27 671,-27 671,-12 671,-12 671,-6 677,0 683,0 683,0 771,0 771,0 777,0 783,-6 783,-12 783,-12 783,-27 783,-27 783,-33 777,-39 771,-39"/>
+<text text-anchor="start" x="680" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Breach&#45;Healing</text>
+<text text-anchor="start" x="703.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="684" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge37" class="edge">
+<title>timehealsnothing&#45;&gt;breachhealingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M616.72,-54.9C632.09,-49.93 649.09,-44.42 665.01,-39.26"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="665.76,-41.22 670.82,-37.38 664.47,-37.23 665.76,-41.22"/>
+</g>
+
+<g id="node35" class="node">
+<title>chaosresistancepreparation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M940,-342C940,-342 836,-342 836,-342 830,-342 824,-336 824,-330 824,-330 824,-315 824,-315 824,-309 830,-303 836,-303 836,-303 940,-303 940,-303 946,-303 952,-309 952,-315 952,-315 952,-330 952,-330 952,-336 946,-342 940,-342"/>
+<text text-anchor="start" x="833" y="-330.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Chaos&#45;Resistance</text>
+<text text-anchor="start" x="851.5" y="-319.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Preparation</text>
+<text text-anchor="start" x="845" y="-309.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 2</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>objectstrengtheningtouch&#45;&gt;chaosresistancepreparation</title>
+<path fill="none" stroke="#9a8f86" d="M780.06,-322.5C792.05,-322.5 804.98,-322.5 817.58,-322.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="817.72,-324.6 823.72,-322.5 817.72,-320.4 817.72,-324.6"/>
+</g>
+
+<g id="node38" class="node">
+<title>theartofpermanence</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1077,-342C1077,-342 997,-342 997,-342 991,-342 985,-336 985,-330 985,-330 985,-315 985,-315 985,-309 991,-303 997,-303 997,-303 1077,-303 1077,-303 1083,-303 1089,-309 1089,-315 1089,-315 1089,-330 1089,-330 1089,-336 1083,-342 1077,-342"/>
+<text text-anchor="start" x="1006.5" y="-330.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">The Art of</text>
+<text text-anchor="start" x="998.5" y="-319.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Permanence</text>
+<text text-anchor="start" x="994" y="-309.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge40" class="edge">
+<title>chaosresistancepreparation&#45;&gt;theartofpermanence</title>
+<path fill="none" stroke="#9a8f86" d="M952.19,-322.5C960.96,-322.5 969.93,-322.5 978.58,-322.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="978.82,-324.6 984.82,-322.5 978.82,-320.4 978.82,-324.6"/>
+</g>
+
+<g id="node39" class="node">
+<title>realizingtheformsupernal</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M930,-39C930,-39 846,-39 846,-39 840,-39 834,-33 834,-27 834,-27 834,-12 834,-12 834,-6 840,0 846,0 846,0 930,0 930,0 936,0 942,-6 942,-12 942,-12 942,-27 942,-27 942,-33 936,-39 930,-39"/>
+<text text-anchor="start" x="847.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Realizing the</text>
+<text text-anchor="start" x="843" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Form Supernal</text>
+<text text-anchor="start" x="845" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge41" class="edge">
+<title>breachhealingmethod&#45;&gt;realizingtheformsupernal</title>
+<path fill="none" stroke="#9a8f86" d="M783.16,-19.5C797.53,-19.5 813.06,-19.5 827.63,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="827.81,-21.6 833.81,-19.5 827.81,-17.4 827.81,-21.6"/>
+</g>
+
+<g id="node40" class="node">
+<title>celestialreforgingtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M767,-206.5C767,-206.5 687,-206.5 687,-206.5 681,-206.5 675,-200.5 675,-194.5 675,-194.5 675,-168.5 675,-168.5 675,-162.5 681,-156.5 687,-156.5 687,-156.5 767,-156.5 767,-156.5 773,-156.5 779,-162.5 779,-168.5 779,-168.5 779,-194.5 779,-194.5 779,-200.5 773,-206.5 767,-206.5"/>
+<text text-anchor="start" x="699.5" y="-194.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial</text>
+<text text-anchor="start" x="697" y="-183.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reforging</text>
+<text text-anchor="start" x="696" y="-172.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="684" y="-163.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge42" class="edge">
+<title>designbeyondlimit&#45;&gt;celestialreforgingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M619.84,-147.77C635.71,-152.81 653.1,-158.34 669.13,-163.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="668.61,-165.47 674.97,-165.28 669.89,-161.47 668.61,-165.47"/>
+</g>
+
+<g id="node41" class="node">
+<title>heroforginggodweapon</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M780,-143C780,-143 674,-143 674,-143 668,-143 662,-137 662,-131 662,-131 662,-116 662,-116 662,-110 668,-104 674,-104 674,-104 780,-104 780,-104 786,-104 792,-110 792,-116 792,-116 792,-131 792,-131 792,-137 786,-143 780,-143"/>
+<text text-anchor="start" x="671" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hero&#45;Forging God&#45;</text>
+<text text-anchor="start" x="702" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Weapon</text>
+<text text-anchor="start" x="684" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge43" class="edge">
+<title>designbeyondlimit&#45;&gt;heroforginggodweapon</title>
+<path fill="none" stroke="#9a8f86" d="M619.84,-128.13C631.3,-127.63 643.55,-127.1 655.51,-126.57"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="655.83,-128.66 661.73,-126.3 655.64,-124.47 655.83,-128.66"/>
+</g>
+
+<g id="node42" class="node">
+<title>soulforgetempering</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M928,-143C928,-143 848,-143 848,-143 842,-143 836,-137 836,-131 836,-131 836,-116 836,-116 836,-110 842,-104 848,-104 848,-104 928,-104 928,-104 934,-104 940,-110 940,-116 940,-116 940,-131 940,-131 940,-137 934,-143 928,-143"/>
+<text text-anchor="start" x="854.5" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#45;Forge</text>
+<text text-anchor="start" x="856" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tempering</text>
+<text text-anchor="start" x="845" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 4</text>
+</g>
+
+<g id="edge44" class="edge">
+<title>heroforginggodweapon&#45;&gt;soulforgetempering</title>
+<path fill="none" stroke="#9a8f86" d="M792.21,-123.5C804.54,-123.5 817.38,-123.5 829.49,-123.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="829.74,-125.6 835.74,-123.5 829.74,-121.4 829.74,-125.6"/>
+</g>
+
+<g id="node43" class="node">
+<title>flawlesshandiworkmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M123,-757C123,-757 12,-757 12,-757 6,-757 0,-751 0,-745 0,-745 0,-730 0,-730 0,-724 6,-718 12,-718 12,-718 123,-718 123,-718 129,-718 135,-724 135,-730 135,-730 135,-745 135,-745 135,-751 129,-757 123,-757"/>
+<text text-anchor="start" x="40" y="-745.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flawless</text>
+<text text-anchor="start" x="9" y="-734.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Handiwork Method</text>
+<text text-anchor="start" x="24.5" y="-724.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 1 · Essence 1</text>
+</g>
+
+<g id="node44" class="node">
+<title>triumphforgingeye</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-835C280,-835 186,-835 186,-835 180,-835 174,-829 174,-823 174,-823 174,-808 174,-808 174,-802 180,-796 186,-796 186,-796 280,-796 280,-796 286,-796 292,-802 292,-808 292,-808 292,-823 292,-823 292,-829 286,-835 280,-835"/>
+<text text-anchor="start" x="183" y="-823.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Triumph&#45;Forging</text>
+<text text-anchor="start" x="221.5" y="-812.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eye</text>
+<text text-anchor="start" x="190" y="-802.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 2 · Essence 1</text>
+</g>
+
+<g id="edge45" class="edge">
+<title>flawlesshandiworkmethod&#45;&gt;triumphforgingeye</title>
+<path fill="none" stroke="#9a8f86" d="M103.61,-757.19C122.21,-767.32 145.59,-779.6 167,-789.5 169.75,-790.77 172.58,-792.04 175.45,-793.3"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="175.05,-795.41 181.39,-795.86 176.71,-791.56 175.05,-795.41"/>
+</g>
+
+<g id="node45" class="node">
+<title>suprememasterworkfocus</title>
+<path fill="#20343a" stroke="#8a7f76" d="M287,-783C287,-783 179,-783 179,-783 173,-783 167,-777 167,-771 167,-771 167,-756 167,-756 167,-750 173,-744 179,-744 179,-744 287,-744 287,-744 293,-744 299,-750 299,-756 299,-756 299,-771 299,-771 299,-777 293,-783 287,-783"/>
+<text text-anchor="start" x="205.5" y="-771.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Supreme</text>
+<text text-anchor="start" x="176" y="-760.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Masterwork Focus</text>
+<text text-anchor="start" x="190" y="-750.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 1</text>
+</g>
+
+<g id="edge46" class="edge">
+<title>flawlesshandiworkmethod&#45;&gt;suprememasterworkfocus</title>
+<path fill="none" stroke="#9a8f86" d="M135,-748.08C143.55,-749.43 152.33,-750.83 160.95,-752.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.63,-754.28 166.88,-753.14 161.29,-750.13 160.63,-754.28"/>
+</g>
+
+<g id="node46" class="node">
+<title>brightforgingprana</title>
+<path fill="#25453f" stroke="#8a7f76" d="M274,-731C274,-731 192,-731 192,-731 186,-731 180,-725 180,-719 180,-719 180,-704 180,-704 180,-698 186,-692 192,-692 192,-692 274,-692 274,-692 280,-692 286,-698 286,-704 286,-704 286,-719 286,-719 286,-725 280,-731 274,-731"/>
+<text text-anchor="start" x="189" y="-719.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bright&#45;Forging</text>
+<text text-anchor="start" x="214.5" y="-708.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="190" y="-698.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 2</text>
+</g>
+
+<g id="edge47" class="edge">
+<title>flawlesshandiworkmethod&#45;&gt;brightforgingprana</title>
+<path fill="none" stroke="#9a8f86" d="M135,-726.92C147.84,-724.88 161.2,-722.76 173.75,-720.76"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="174.25,-722.81 179.85,-719.79 173.59,-718.66 174.25,-722.81"/>
+</g>
+
+<g id="node47" class="node">
+<title>experientialconjuringoftruevoid</title>
+<path fill="#25453f" stroke="#8a7f76" d="M282.5,-678.5C282.5,-678.5 183.5,-678.5 183.5,-678.5 177.5,-678.5 171.5,-672.5 171.5,-666.5 171.5,-666.5 171.5,-640.5 171.5,-640.5 171.5,-634.5 177.5,-628.5 183.5,-628.5 183.5,-628.5 282.5,-628.5 282.5,-628.5 288.5,-628.5 294.5,-634.5 294.5,-640.5 294.5,-640.5 294.5,-666.5 294.5,-666.5 294.5,-672.5 288.5,-678.5 282.5,-678.5"/>
+<text text-anchor="start" x="196" y="-666.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Experiential</text>
+<text text-anchor="start" x="180.5" y="-655.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Conjuring of True</text>
+<text text-anchor="start" x="219" y="-644.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Void</text>
+<text text-anchor="start" x="190" y="-635.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 3 · Essence 2</text>
+</g>
+
+<g id="edge48" class="edge">
+<title>flawlesshandiworkmethod&#45;&gt;experientialconjuringoftruevoid</title>
+<path fill="none" stroke="#9a8f86" d="M104.86,-717.99C123.39,-708.13 146.33,-696.04 167,-685.5 169.66,-684.14 172.39,-682.76 175.15,-681.37"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="176.42,-683.09 180.84,-678.52 174.53,-679.33 176.42,-683.09"/>
+</g>
+
+<g id="node48" class="node">
+<title>unbrokenimagefocus</title>
+<path fill="#25453f" stroke="#8a7f76" d="M446,-622C446,-622 352,-622 352,-622 346,-622 340,-616 340,-610 340,-610 340,-595 340,-595 340,-589 346,-583 352,-583 352,-583 446,-583 446,-583 452,-583 458,-589 458,-595 458,-595 458,-610 458,-610 458,-616 452,-622 446,-622"/>
+<text text-anchor="start" x="349" y="-610.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbroken Image</text>
+<text text-anchor="start" x="381" y="-599.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Focus</text>
+<text text-anchor="start" x="356" y="-589.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 4 · Essence 2</text>
+</g>
+
+<g id="edge49" class="edge">
+<title>experientialconjuringoftruevoid&#45;&gt;unbrokenimagefocus</title>
+<path fill="none" stroke="#9a8f86" d="M294.6,-634.65C307.42,-630.67 320.99,-626.45 333.93,-622.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="334.72,-624.38 339.83,-620.59 333.48,-620.37 334.72,-624.38"/>
+</g>
+
+<g id="node49" class="node">
+<title>firstmovementofthedemiurge</title>
+<path fill="#25453f" stroke="#8a7f76" d="M453,-724C453,-724 345,-724 345,-724 339,-724 333,-718 333,-712 333,-712 333,-697 333,-697 333,-691 339,-685 345,-685 345,-685 453,-685 453,-685 459,-685 465,-691 465,-697 465,-697 465,-712 465,-712 465,-718 459,-724 453,-724"/>
+<text text-anchor="start" x="342" y="-712.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">First Movement of</text>
+<text text-anchor="start" x="357" y="-701.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">the Demiurge</text>
+<text text-anchor="start" x="356" y="-691.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 4 · Essence 2</text>
+</g>
+
+<g id="edge50" class="edge">
+<title>experientialconjuringoftruevoid&#45;&gt;firstmovementofthedemiurge</title>
+<path fill="none" stroke="#9a8f86" d="M294.6,-672.35C305.87,-675.85 317.71,-679.53 329.21,-683.11"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.82,-685.19 335.18,-684.96 330.07,-681.18 328.82,-685.19"/>
+</g>
+
+<g id="node50" class="node">
+<title>essenceforgingkata</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M612,-622C612,-622 517,-622 517,-622 511,-622 505,-616 505,-610 505,-610 505,-595 505,-595 505,-589 511,-583 517,-583 517,-583 612,-583 612,-583 618,-583 624,-589 624,-595 624,-595 624,-610 624,-610 624,-616 618,-622 612,-622"/>
+<text text-anchor="start" x="514" y="-610.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence&#45;Forging</text>
+<text text-anchor="start" x="550" y="-599.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Kata</text>
+<text text-anchor="start" x="521.5" y="-589.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge51" class="edge">
+<title>unbrokenimagefocus&#45;&gt;essenceforgingkata</title>
+<path fill="none" stroke="#9a8f86" d="M458.1,-602.5C471.24,-602.5 485.26,-602.5 498.65,-602.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="498.76,-604.6 504.76,-602.5 498.76,-600.4 498.76,-604.6"/>
+</g>
+
+<g id="node53" class="node">
+<title>divineinspirationtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M604.5,-729.5C604.5,-729.5 524.5,-729.5 524.5,-729.5 518.5,-729.5 512.5,-723.5 512.5,-717.5 512.5,-717.5 512.5,-691.5 512.5,-691.5 512.5,-685.5 518.5,-679.5 524.5,-679.5 524.5,-679.5 604.5,-679.5 604.5,-679.5 610.5,-679.5 616.5,-685.5 616.5,-691.5 616.5,-691.5 616.5,-717.5 616.5,-717.5 616.5,-723.5 610.5,-729.5 604.5,-729.5"/>
+<text text-anchor="start" x="544.5" y="-717.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Divine</text>
+<text text-anchor="start" x="531" y="-706.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inspiration</text>
+<text text-anchor="start" x="533.5" y="-695.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="521.5" y="-686.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge55" class="edge">
+<title>firstmovementofthedemiurge&#45;&gt;divineinspirationtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M465.09,-704.5C478.76,-704.5 493.08,-704.5 506.43,-704.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.48,-706.6 512.48,-704.5 506.48,-702.4 506.48,-706.6"/>
+</g>
+
+<g id="node51" class="node">
+<title>mindexpandingmeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M773,-620C773,-620 681,-620 681,-620 675,-620 669,-614 669,-608 669,-608 669,-593 669,-593 669,-587 675,-581 681,-581 681,-581 773,-581 773,-581 779,-581 785,-587 785,-593 785,-593 785,-608 785,-608 785,-614 779,-620 773,-620"/>
+<text text-anchor="start" x="678" y="-608.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mind&#45;Expanding</text>
+<text text-anchor="start" x="693.5" y="-597.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="684" y="-587.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge52" class="edge">
+<title>essenceforgingkata&#45;&gt;mindexpandingmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M624.35,-601.77C636.81,-601.61 650.01,-601.45 662.62,-601.29"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="662.79,-603.39 668.76,-601.21 662.73,-599.19 662.79,-603.39"/>
+</g>
+
+<g id="node52" class="node">
+<title>inspirationrenewingvision</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M775,-672C775,-672 679,-672 679,-672 673,-672 667,-666 667,-660 667,-660 667,-645 667,-645 667,-639 673,-633 679,-633 679,-633 775,-633 775,-633 781,-633 787,-639 787,-645 787,-645 787,-660 787,-660 787,-666 781,-672 775,-672"/>
+<text text-anchor="start" x="691.5" y="-660.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inspiration&#45;</text>
+<text text-anchor="start" x="676" y="-649.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Renewing Vision</text>
+<text text-anchor="start" x="684" y="-639.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 3</text>
+</g>
+
+<g id="edge53" class="edge">
+<title>essenceforgingkata&#45;&gt;inspirationrenewingvision</title>
+<path fill="none" stroke="#9a8f86" d="M624.35,-620.83C636.27,-624.55 648.87,-628.47 660.98,-632.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="660.53,-634.3 666.89,-634.08 661.78,-630.29 660.53,-634.3"/>
+</g>
+
+<g id="node54" class="node">
+<title>horizonunveilinginsight</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M940,-672C940,-672 836,-672 836,-672 830,-672 824,-666 824,-660 824,-660 824,-645 824,-645 824,-639 830,-633 836,-633 836,-633 940,-633 940,-633 946,-633 952,-639 952,-645 952,-645 952,-660 952,-660 952,-666 946,-672 940,-672"/>
+<text text-anchor="start" x="833" y="-660.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Horizon&#45;Unveiling</text>
+<text text-anchor="start" x="866.5" y="-649.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Insight</text>
+<text text-anchor="start" x="845" y="-639.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 4</text>
+</g>
+
+<g id="edge57" class="edge">
+<title>inspirationrenewingvision&#45;&gt;horizonunveilinginsight</title>
+<path fill="none" stroke="#9a8f86" d="M787.21,-652.5C797.08,-652.5 807.39,-652.5 817.49,-652.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="817.75,-654.6 823.75,-652.5 817.75,-650.4 817.75,-654.6"/>
+</g>
+
+<g id="node55" class="node">
+<title>holisticmiracleunderstanding</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M772.5,-724C772.5,-724 681.5,-724 681.5,-724 675.5,-724 669.5,-718 669.5,-712 669.5,-712 669.5,-697 669.5,-697 669.5,-691 675.5,-685 681.5,-685 681.5,-685 772.5,-685 772.5,-685 778.5,-685 784.5,-691 784.5,-697 784.5,-697 784.5,-712 784.5,-712 784.5,-718 778.5,-724 772.5,-724"/>
+<text text-anchor="start" x="678.5" y="-712.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Holistic Miracle</text>
+<text text-anchor="start" x="681.5" y="-701.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Understanding</text>
+<text text-anchor="start" x="684" y="-691.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Craft 5 · Essence 4</text>
+</g>
+
+<g id="edge58" class="edge">
+<title>divineinspirationtechnique&#45;&gt;holisticmiracleunderstanding</title>
+<path fill="none" stroke="#9a8f86" d="M616.72,-704.5C631.55,-704.5 647.89,-704.5 663.33,-704.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="663.42,-706.6 669.42,-704.5 663.42,-702.4 663.42,-706.6"/>
+</g>
+
+<g id="node56" class="node">
+<title>terrestrialcirclesorcery</title>
+<path fill="#2b2b2b" stroke="#8a7f76" stroke-dasharray="5,2" d="M1696.5,-383C1696.5,-383 1625.5,-383 1625.5,-383 1619.5,-383 1613.5,-377 1613.5,-371 1613.5,-371 1613.5,-356 1613.5,-356 1613.5,-350 1619.5,-344 1625.5,-344 1625.5,-344 1696.5,-344 1696.5,-344 1702.5,-344 1708.5,-350 1708.5,-356 1708.5,-356 1708.5,-371 1708.5,-371 1708.5,-377 1702.5,-383 1696.5,-383"/>
+<text text-anchor="start" x="1633.5" y="-371.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#f1e9dc">Terrestrial</text>
+<text text-anchor="start" x="1622.5" y="-360.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#f1e9dc">Circle Sorcery</text>
+<text text-anchor="start" x="1629.5" y="-350.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Occult Charm</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>terrestrialcirclesorcery&#45;&gt;dualmagnusprana</title>
+<path fill="none" stroke="#9a8f86" d="M1708.86,-371.02C1720.18,-372.84 1732.59,-374.83 1744.95,-376.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1744.74,-378.91 1751,-377.78 1745.41,-374.76 1744.74,-378.91"/>
+</g>
+
+<g id="node57" class="node">
+<title>n_suprememasterworkfocusx2</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="454.5,-671.5 337.5,-671.5 337.5,-635.5 460.5,-635.5 460.5,-665.5 454.5,-671.5"/>
+<polyline fill="none" stroke="#8a7f76" points="454.5,-671.5 454.5,-665.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="460.5,-665.5 454.5,-665.5 "/>
+<text text-anchor="middle" x="399" y="-656.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Supreme Masterwork</text>
+<text text-anchor="middle" x="399" y="-645.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Focus (x2)</text>
+</g>
+
+<g id="edge54" class="edge">
+<title>n_suprememasterworkfocusx2&#45;&gt;inspirationrenewingvision</title>
+<path fill="none" stroke="#9a8f86" d="M460.55,-653.31C517.41,-653.14 602.22,-652.88 660.6,-652.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="660.88,-654.8 666.87,-652.68 660.86,-650.6 660.88,-654.8"/>
+</g>
+
+<g id="edge56" class="edge">
+<title>n_suprememasterworkfocusx2&#45;&gt;divineinspirationtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M458.1,-671.62C473.74,-676.5 490.65,-681.77 506.24,-686.64"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.02,-688.77 512.37,-688.55 507.27,-684.76 506.02,-688.77"/>
+</g>
+</g>
+</svg>

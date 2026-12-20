@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="773pt" height="419pt"
+ viewBox="0.00 0.00 773.00 418.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 414.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>listenerswayingargument</title>
+<path fill="#20343a" stroke="#8a7f76" d="M113,-308.5C113,-308.5 12,-308.5 12,-308.5 6,-308.5 0,-302.5 0,-296.5 0,-296.5 0,-281.5 0,-281.5 0,-275.5 6,-269.5 12,-269.5 12,-269.5 113,-269.5 113,-269.5 119,-269.5 125,-275.5 125,-281.5 125,-281.5 125,-296.5 125,-296.5 125,-302.5 119,-308.5 113,-308.5"/>
+<text text-anchor="start" x="9" y="-296.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Listener&#45;Swaying</text>
+<text text-anchor="start" x="32" y="-285.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Argument</text>
+<text text-anchor="start" x="10" y="-276.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 3 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>excellentfriendapproach</title>
+<path fill="#20343a" stroke="#8a7f76" d="M268,-250.5C268,-250.5 169,-250.5 169,-250.5 163,-250.5 157,-244.5 157,-238.5 157,-238.5 157,-223.5 157,-223.5 157,-217.5 163,-211.5 169,-211.5 169,-211.5 268,-211.5 268,-211.5 274,-211.5 280,-217.5 280,-223.5 280,-223.5 280,-238.5 280,-238.5 280,-244.5 274,-250.5 268,-250.5"/>
+<text text-anchor="start" x="169" y="-238.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Excellent Friend</text>
+<text text-anchor="start" x="189.5" y="-227.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="166" y="-218.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>listenerswayingargument&#45;&gt;excellentfriendapproach</title>
+<path fill="none" stroke="#9a8f86" d="M115.64,-269.36C129.89,-264 145.41,-258.15 159.95,-252.68"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.8,-254.6 165.68,-250.52 159.32,-250.67 160.8,-254.6"/>
+</g>
+
+<g id="node5" class="node">
+<title>impassioneddiscoursetechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M268,-314C268,-314 169,-314 169,-314 163,-314 157,-308 157,-302 157,-302 157,-276 157,-276 157,-270 163,-264 169,-264 169,-264 268,-264 268,-264 274,-264 280,-270 280,-276 280,-276 280,-302 280,-302 280,-308 274,-314 268,-314"/>
+<text text-anchor="start" x="179.5" y="-302.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Impassioned</text>
+<text text-anchor="start" x="188" y="-291.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discourse</text>
+<text text-anchor="start" x="187.5" y="-280.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="166" y="-270.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 4 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>listenerswayingargument&#45;&gt;impassioneddiscoursetechnique</title>
+<path fill="none" stroke="#9a8f86" d="M125.25,-289C133.59,-289 142.17,-289 150.59,-289"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="150.99,-291.1 156.99,-289 150.99,-286.9 150.99,-291.1"/>
+</g>
+
+<g id="node9" class="node">
+<title>threefoldmagneticardor</title>
+<path fill="#25453f" stroke="#8a7f76" d="M268,-366.5C268,-366.5 169,-366.5 169,-366.5 163,-366.5 157,-360.5 157,-354.5 157,-354.5 157,-339.5 157,-339.5 157,-333.5 163,-327.5 169,-327.5 169,-327.5 268,-327.5 268,-327.5 274,-327.5 280,-333.5 280,-339.5 280,-339.5 280,-354.5 280,-354.5 280,-360.5 274,-366.5 268,-366.5"/>
+<text text-anchor="start" x="189" y="-354.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Threefold</text>
+<text text-anchor="start" x="171" y="-343.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Magnetic Ardor</text>
+<text text-anchor="start" x="166" y="-334.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 4 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>listenerswayingargument&#45;&gt;threefoldmagneticardor</title>
+<path fill="none" stroke="#9a8f86" d="M115.64,-308.64C129.89,-314 145.41,-319.85 159.95,-325.32"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.32,-327.33 165.68,-327.48 160.8,-323.4 159.32,-327.33"/>
+</g>
+
+<g id="node2" class="node">
+<title>harmoniouspresencemeditation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M112,-256C112,-256 13,-256 13,-256 7,-256 1,-250 1,-244 1,-244 1,-218 1,-218 1,-212 7,-206 13,-206 13,-206 112,-206 112,-206 118,-206 124,-212 124,-218 124,-218 124,-244 124,-244 124,-250 118,-256 112,-256"/>
+<text text-anchor="start" x="25.5" y="-244.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Harmonious</text>
+<text text-anchor="start" x="33.5" y="-233.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Presence</text>
+<text text-anchor="start" x="29" y="-222.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="10" y="-212.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 2 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>harmoniouspresencemeditation&#45;&gt;excellentfriendapproach</title>
+<path fill="none" stroke="#9a8f86" d="M124.36,-231C133.04,-231 142,-231 150.78,-231"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="150.83,-233.1 156.83,-231 150.83,-228.9 150.83,-233.1"/>
+</g>
+
+<g id="node7" class="node">
+<title>majesticradiantpresence</title>
+<path fill="#25453f" stroke="#8a7f76" d="M268,-176.5C268,-176.5 169,-176.5 169,-176.5 163,-176.5 157,-170.5 157,-164.5 157,-164.5 157,-149.5 157,-149.5 157,-143.5 163,-137.5 169,-137.5 169,-137.5 268,-137.5 268,-137.5 274,-137.5 280,-143.5 280,-149.5 280,-149.5 280,-164.5 280,-164.5 280,-170.5 274,-176.5 268,-176.5"/>
+<text text-anchor="start" x="166.5" y="-164.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Majestic Radiant</text>
+<text text-anchor="start" x="189.5" y="-153.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Presence</text>
+<text text-anchor="start" x="166" y="-144.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 4 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>harmoniouspresencemeditation&#45;&gt;majesticradiantpresence</title>
+<path fill="none" stroke="#9a8f86" d="M115.64,-205.95C133.51,-197.36 153.39,-187.81 170.8,-179.44"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="172.11,-181.14 176.61,-176.65 170.29,-177.35 172.11,-181.14"/>
+</g>
+
+<g id="edge7" class="edge">
+<title>harmoniouspresencemeditation&#45;&gt;threefoldmagneticardor</title>
+<path fill="none" stroke="#9a8f86" d="M116.92,-256.11C119.78,-258.27 122.5,-260.56 125,-263 146.07,-283.56 135.18,-301.23 157,-321 158.03,-321.94 159.1,-322.84 160.21,-323.72"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.15,-325.55 165.24,-327.37 161.62,-322.15 159.15,-325.55"/>
+</g>
+
+<g id="node4" class="node">
+<title>tigersdreadsymmetry</title>
+<path fill="#20343a" stroke="#8a7f76" d="M112,-360.5C112,-360.5 13,-360.5 13,-360.5 7,-360.5 1,-354.5 1,-348.5 1,-348.5 1,-333.5 1,-333.5 1,-327.5 7,-321.5 13,-321.5 13,-321.5 112,-321.5 112,-321.5 118,-321.5 124,-327.5 124,-333.5 124,-333.5 124,-348.5 124,-348.5 124,-354.5 118,-360.5 112,-360.5"/>
+<text text-anchor="start" x="21.5" y="-348.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tiger&#39;s Dread</text>
+<text text-anchor="start" x="30.5" y="-337.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Symmetry</text>
+<text text-anchor="start" x="10" y="-328.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 3 · Essence 1</text>
+</g>
+
+<g id="node6" class="node">
+<title>empoweringshout</title>
+<path fill="#25453f" stroke="#8a7f76" d="M434.5,-358C434.5,-358 324.5,-358 324.5,-358 318.5,-358 312.5,-352 312.5,-346 312.5,-346 312.5,-334 312.5,-334 312.5,-328 318.5,-322 324.5,-322 324.5,-322 434.5,-322 434.5,-322 440.5,-322 446.5,-328 446.5,-334 446.5,-334 446.5,-346 446.5,-346 446.5,-352 440.5,-358 434.5,-358"/>
+<text text-anchor="start" x="321.5" y="-342.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Empowering Shout</text>
+<text text-anchor="start" x="327" y="-332.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>impassioneddiscoursetechnique&#45;&gt;empoweringshout</title>
+<path fill="none" stroke="#9a8f86" d="M280.06,-308.43C291.98,-312.25 304.5,-316.26 316.46,-320.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="315.93,-322.14 322.29,-321.97 317.22,-318.14 315.93,-322.14"/>
+</g>
+
+<g id="node11" class="node">
+<title>enemycastigatingsolarjudgment</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M435,-308.5C435,-308.5 324,-308.5 324,-308.5 318,-308.5 312,-302.5 312,-296.5 312,-296.5 312,-281.5 312,-281.5 312,-275.5 318,-269.5 324,-269.5 324,-269.5 435,-269.5 435,-269.5 441,-269.5 447,-275.5 447,-281.5 447,-281.5 447,-296.5 447,-296.5 447,-302.5 441,-308.5 435,-308.5"/>
+<text text-anchor="start" x="321" y="-296.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enemy&#45;Castigating</text>
+<text text-anchor="start" x="332.5" y="-285.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Solar Judgment</text>
+<text text-anchor="start" x="327" y="-276.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>impassioneddiscoursetechnique&#45;&gt;enemycastigatingsolarjudgment</title>
+<path fill="none" stroke="#9a8f86" d="M280.06,-289C288.32,-289 296.86,-289 305.3,-289"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="305.74,-291.1 311.74,-289 305.74,-286.9 305.74,-291.1"/>
+</g>
+
+<g id="node12" class="node">
+<title>fulminatingword</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M431,-204C431,-204 328,-204 328,-204 322,-204 316,-198 316,-192 316,-192 316,-180 316,-180 316,-174 322,-168 328,-168 328,-168 431,-168 431,-168 437,-168 443,-174 443,-180 443,-180 443,-192 443,-192 443,-198 437,-204 431,-204"/>
+<text text-anchor="start" x="325" y="-188.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fulminating Word</text>
+<text text-anchor="start" x="327" y="-178.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>impassioneddiscoursetechnique&#45;&gt;fulminatingword</title>
+<path fill="none" stroke="#9a8f86" d="M271.16,-263.95C274.27,-261.76 277.24,-259.44 280,-257 298.65,-240.49 292.35,-226.29 312,-211 313.61,-209.75 315.28,-208.56 317.01,-207.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.31,-209.09 322.34,-204.17 316.13,-205.5 318.31,-209.09"/>
+</g>
+
+<g id="node23" class="node">
+<title>favorconferringprana</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M594,-354.5C594,-354.5 495,-354.5 495,-354.5 489,-354.5 483,-348.5 483,-342.5 483,-342.5 483,-327.5 483,-327.5 483,-321.5 489,-315.5 495,-315.5 495,-315.5 594,-315.5 594,-315.5 600,-315.5 606,-321.5 606,-327.5 606,-327.5 606,-342.5 606,-342.5 606,-348.5 600,-354.5 594,-354.5"/>
+<text text-anchor="start" x="492.5" y="-342.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Favor&#45;Conferring</text>
+<text text-anchor="start" x="526" y="-331.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="492" y="-322.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 4</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>empoweringshout&#45;&gt;favorconferringprana</title>
+<path fill="none" stroke="#9a8f86" d="M446.8,-337.97C456.65,-337.66 466.81,-337.35 476.68,-337.05"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.84,-339.15 482.78,-336.86 476.71,-334.95 476.84,-339.15"/>
+</g>
+
+<g id="node8" class="node">
+<title>underlingpromotingtouch</title>
+<path fill="#25453f" stroke="#8a7f76" d="M429,-256.5C429,-256.5 330,-256.5 330,-256.5 324,-256.5 318,-250.5 318,-244.5 318,-244.5 318,-229.5 318,-229.5 318,-223.5 324,-217.5 330,-217.5 330,-217.5 429,-217.5 429,-217.5 435,-217.5 441,-223.5 441,-229.5 441,-229.5 441,-244.5 441,-244.5 441,-250.5 435,-256.5 429,-256.5"/>
+<text text-anchor="start" x="347.5" y="-244.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Underling&#45;</text>
+<text text-anchor="start" x="328" y="-233.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Promoting Touch</text>
+<text text-anchor="start" x="327" y="-224.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>majesticradiantpresence&#45;&gt;underlingpromotingtouch</title>
+<path fill="none" stroke="#9a8f86" d="M251.46,-176.73C269.02,-187.21 291.36,-199.96 312,-210 315.38,-211.65 318.89,-213.28 322.45,-214.88"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="321.74,-216.86 328.07,-217.37 323.44,-213.02 321.74,-216.86"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>majesticradiantpresence&#45;&gt;enemycastigatingsolarjudgment</title>
+<path fill="none" stroke="#9a8f86" d="M248.94,-176.64C259.55,-184.63 271.08,-194.46 280,-205 299.01,-227.48 289.86,-243.59 312,-263 313.06,-263.93 314.16,-264.83 315.29,-265.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="314.31,-267.57 320.42,-269.31 316.72,-264.14 314.31,-267.57"/>
+</g>
+
+<g id="node13" class="node">
+<title>authorityradiatingstance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M429.5,-154.5C429.5,-154.5 329.5,-154.5 329.5,-154.5 323.5,-154.5 317.5,-148.5 317.5,-142.5 317.5,-142.5 317.5,-127.5 317.5,-127.5 317.5,-121.5 323.5,-115.5 329.5,-115.5 329.5,-115.5 429.5,-115.5 429.5,-115.5 435.5,-115.5 441.5,-121.5 441.5,-127.5 441.5,-127.5 441.5,-142.5 441.5,-142.5 441.5,-148.5 435.5,-154.5 429.5,-154.5"/>
+<text text-anchor="start" x="348" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Authority&#45;</text>
+<text text-anchor="start" x="326.5" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Radiating Stance</text>
+<text text-anchor="start" x="327" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>majesticradiantpresence&#45;&gt;authorityradiatingstance</title>
+<path fill="none" stroke="#9a8f86" d="M280.06,-148.62C290.26,-147.21 300.9,-145.74 311.26,-144.3"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="311.66,-146.37 317.31,-143.47 311.08,-142.21 311.66,-146.37"/>
+</g>
+
+<g id="node14" class="node">
+<title>terrifyingapparitionofglory</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M429,-50C429,-50 330,-50 330,-50 324,-50 318,-44 318,-38 318,-38 318,-12 318,-12 318,-6 324,0 330,0 330,0 429,0 429,0 435,0 441,-6 441,-12 441,-12 441,-38 441,-38 441,-44 435,-50 429,-50"/>
+<text text-anchor="start" x="350" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Terrifying</text>
+<text text-anchor="start" x="339.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Apparition of</text>
+<text text-anchor="start" x="362.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Glory</text>
+<text text-anchor="start" x="327" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>majesticradiantpresence&#45;&gt;terrifyingapparitionofglory</title>
+<path fill="none" stroke="#9a8f86" d="M234.05,-137.26C250.91,-115.45 280.43,-80.33 312,-57 313.65,-55.78 315.35,-54.59 317.09,-53.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.5,-55.02 322.43,-50.03 316.24,-51.48 318.5,-55.02"/>
+</g>
+
+<g id="node15" class="node">
+<title>blazinggloriousicon</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M429,-102.5C429,-102.5 330,-102.5 330,-102.5 324,-102.5 318,-96.5 318,-90.5 318,-90.5 318,-75.5 318,-75.5 318,-69.5 324,-63.5 330,-63.5 330,-63.5 429,-63.5 429,-63.5 435,-63.5 441,-69.5 441,-75.5 441,-75.5 441,-90.5 441,-90.5 441,-96.5 435,-102.5 429,-102.5"/>
+<text text-anchor="start" x="329.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blazing Glorious</text>
+<text text-anchor="start" x="366.5" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Icon</text>
+<text text-anchor="start" x="327" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>majesticradiantpresence&#45;&gt;blazinggloriousicon</title>
+<path fill="none" stroke="#9a8f86" d="M255.09,-137.41C272.1,-128.33 292.89,-117.67 312,-109 314.96,-107.66 318.02,-106.31 321.12,-104.99"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="322.01,-106.89 326.72,-102.62 320.38,-103.02 322.01,-106.89"/>
+</g>
+
+<g id="node18" class="node">
+<title>worshipfullackeyacquisition</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M598,-248.5C598,-248.5 491,-248.5 491,-248.5 485,-248.5 479,-242.5 479,-236.5 479,-236.5 479,-221.5 479,-221.5 479,-215.5 485,-209.5 491,-209.5 491,-209.5 598,-209.5 598,-209.5 604,-209.5 610,-215.5 610,-221.5 610,-221.5 610,-236.5 610,-236.5 610,-242.5 604,-248.5 598,-248.5"/>
+<text text-anchor="start" x="488" y="-236.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Worshipful Lackey</text>
+<text text-anchor="start" x="510" y="-225.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Acquisition</text>
+<text text-anchor="start" x="492" y="-216.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>underlingpromotingtouch&#45;&gt;worshipfullackeyacquisition</title>
+<path fill="none" stroke="#9a8f86" d="M441.2,-234.02C451.49,-233.52 462.25,-232.99 472.77,-232.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="473.04,-234.56 478.93,-232.17 472.84,-230.37 473.04,-234.56"/>
+</g>
+
+<g id="node19" class="node">
+<title>prophetupliftingevocation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M594.5,-300.5C594.5,-300.5 494.5,-300.5 494.5,-300.5 488.5,-300.5 482.5,-294.5 482.5,-288.5 482.5,-288.5 482.5,-273.5 482.5,-273.5 482.5,-267.5 488.5,-261.5 494.5,-261.5 494.5,-261.5 594.5,-261.5 594.5,-261.5 600.5,-261.5 606.5,-267.5 606.5,-273.5 606.5,-273.5 606.5,-288.5 606.5,-288.5 606.5,-294.5 600.5,-300.5 594.5,-300.5"/>
+<text text-anchor="start" x="491.5" y="-288.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prophet&#45;Uplifting</text>
+<text text-anchor="start" x="514" y="-277.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Evocation</text>
+<text text-anchor="start" x="492" y="-268.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>underlingpromotingtouch&#45;&gt;prophetupliftingevocation</title>
+<path fill="none" stroke="#9a8f86" d="M441.2,-253.38C452.68,-256.48 464.76,-259.74 476.42,-262.89"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.14,-264.99 482.48,-264.53 477.24,-260.94 476.14,-264.99"/>
+</g>
+
+<g id="edge26" class="edge">
+<title>underlingpromotingtouch&#45;&gt;favorconferringprana</title>
+<path fill="none" stroke="#9a8f86" d="M437.26,-256.51C440.68,-258.49 443.96,-260.65 447,-263 466.14,-277.77 460.13,-291.88 479,-307 481.26,-308.81 483.66,-310.53 486.15,-312.16"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="485.16,-314.01 491.37,-315.36 487.35,-310.43 485.16,-314.01"/>
+</g>
+
+<g id="node10" class="node">
+<title>awakenedcarnaldemiurge</title>
+<path fill="#25453f" stroke="#8a7f76" d="M430,-410.5C430,-410.5 329,-410.5 329,-410.5 323,-410.5 317,-404.5 317,-398.5 317,-398.5 317,-383.5 317,-383.5 317,-377.5 323,-371.5 329,-371.5 329,-371.5 430,-371.5 430,-371.5 436,-371.5 442,-377.5 442,-383.5 442,-383.5 442,-398.5 442,-398.5 442,-404.5 436,-410.5 430,-410.5"/>
+<text text-anchor="start" x="326" y="-398.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Awakened Carnal</text>
+<text text-anchor="start" x="349.5" y="-387.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Demiurge</text>
+<text text-anchor="start" x="327" y="-378.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>threefoldmagneticardor&#45;&gt;awakenedcarnaldemiurge</title>
+<path fill="none" stroke="#9a8f86" d="M280.06,-363.76C290.12,-366.54 300.59,-369.44 310.81,-372.27"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="310.44,-374.35 316.79,-373.92 311.56,-370.3 310.44,-374.35"/>
+</g>
+
+<g id="node21" class="node">
+<title>roselippedseductionstyle</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M594,-410.5C594,-410.5 495,-410.5 495,-410.5 489,-410.5 483,-404.5 483,-398.5 483,-398.5 483,-383.5 483,-383.5 483,-377.5 489,-371.5 495,-371.5 495,-371.5 594,-371.5 594,-371.5 600,-371.5 606,-377.5 606,-383.5 606,-383.5 606,-398.5 606,-398.5 606,-404.5 600,-410.5 594,-410.5"/>
+<text text-anchor="start" x="506.5" y="-398.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rose&#45;Lipped</text>
+<text text-anchor="start" x="495.5" y="-387.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seduction Style</text>
+<text text-anchor="start" x="492" y="-378.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>awakenedcarnaldemiurge&#45;&gt;roselippedseductionstyle</title>
+<path fill="none" stroke="#9a8f86" d="M442.12,-391C453.38,-391 465.18,-391 476.58,-391"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.87,-393.1 482.87,-391 476.87,-388.9 476.87,-393.1"/>
+</g>
+
+<g id="node17" class="node">
+<title>hypnotictonguetechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M753,-153.5C753,-153.5 654,-153.5 654,-153.5 648,-153.5 642,-147.5 642,-141.5 642,-141.5 642,-126.5 642,-126.5 642,-120.5 648,-114.5 654,-114.5 654,-114.5 753,-114.5 753,-114.5 759,-114.5 765,-120.5 765,-126.5 765,-126.5 765,-141.5 765,-141.5 765,-147.5 759,-153.5 753,-153.5"/>
+<text text-anchor="start" x="652" y="-141.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hypnotic Tongue</text>
+<text text-anchor="start" x="672.5" y="-130.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="651" y="-121.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>fulminatingword&#45;&gt;hypnotictonguetechnique</title>
+<path fill="none" stroke="#9a8f86" d="M443.36,-183.16C489.77,-180.23 554.29,-174.4 610,-163 619.92,-160.97 630.29,-158.29 640.35,-155.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="641.07,-157.36 646.23,-153.64 639.88,-153.33 641.07,-157.36"/>
+</g>
+
+<g id="node22" class="node">
+<title>crownedkingofeternity</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M594,-156.5C594,-156.5 495,-156.5 495,-156.5 489,-156.5 483,-150.5 483,-144.5 483,-144.5 483,-129.5 483,-129.5 483,-123.5 489,-117.5 495,-117.5 495,-117.5 594,-117.5 594,-117.5 600,-117.5 606,-123.5 606,-129.5 606,-129.5 606,-144.5 606,-144.5 606,-150.5 600,-156.5 594,-156.5"/>
+<text text-anchor="start" x="494" y="-144.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crowned King of</text>
+<text text-anchor="start" x="519.5" y="-133.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eternity</text>
+<text text-anchor="start" x="492" y="-124.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 4</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>fulminatingword&#45;&gt;crownedkingofeternity</title>
+<path fill="none" stroke="#9a8f86" d="M440.73,-167.89C452.58,-164.33 465.07,-160.58 477.1,-156.96"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="477.83,-158.93 482.97,-155.2 476.62,-154.91 477.83,-158.93"/>
+</g>
+
+<g id="edge23" class="edge">
+<title>authorityradiatingstance&#45;&gt;crownedkingofeternity</title>
+<path fill="none" stroke="#9a8f86" d="M441.66,-135.75C453.12,-135.89 465.16,-136.04 476.78,-136.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.79,-138.28 482.81,-136.26 476.84,-134.08 476.79,-138.28"/>
+</g>
+
+<g id="node24" class="node">
+<title>countenanceofvastwrath</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M594,-44.5C594,-44.5 495,-44.5 495,-44.5 489,-44.5 483,-38.5 483,-32.5 483,-32.5 483,-17.5 483,-17.5 483,-11.5 489,-5.5 495,-5.5 495,-5.5 594,-5.5 594,-5.5 600,-5.5 606,-11.5 606,-17.5 606,-17.5 606,-32.5 606,-32.5 606,-38.5 600,-44.5 594,-44.5"/>
+<text text-anchor="start" x="496" y="-32.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Countenance of</text>
+<text text-anchor="start" x="509.5" y="-21.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vast Wrath</text>
+<text text-anchor="start" x="492" y="-12.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 4</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>terrifyingapparitionofglory&#45;&gt;countenanceofvastwrath</title>
+<path fill="none" stroke="#9a8f86" d="M441.2,-25C452.76,-25 464.92,-25 476.66,-25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.75,-27.1 482.75,-25 476.75,-22.9 476.75,-27.1"/>
+</g>
+
+<g id="node16" class="node">
+<title>mindwipinggaze</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M597,-104C597,-104 492,-104 492,-104 486,-104 480,-98 480,-92 480,-92 480,-80 480,-80 480,-74 486,-68 492,-68 492,-68 597,-68 597,-68 603,-68 609,-74 609,-80 609,-80 609,-92 609,-92 609,-98 603,-104 597,-104"/>
+<text text-anchor="start" x="489" y="-88.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mind&#45;Wiping Gaze</text>
+<text text-anchor="start" x="492" y="-78.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>blazinggloriousicon&#45;&gt;mindwipinggaze</title>
+<path fill="none" stroke="#9a8f86" d="M441.2,-84.12C451.71,-84.31 462.73,-84.51 473.47,-84.71"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="473.72,-86.82 479.75,-84.83 473.79,-82.62 473.72,-86.82"/>
+</g>
+
+<g id="edge17" class="edge">
+<title>mindwipinggaze&#45;&gt;hypnotictonguetechnique</title>
+<path fill="none" stroke="#9a8f86" d="M604.41,-104.01C614.76,-107.17 625.6,-110.49 636.13,-113.71"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="635.6,-115.74 641.95,-115.49 636.83,-111.73 635.6,-115.74"/>
+</g>
+
+<g id="node20" class="node">
+<title>sheddinginfiniteradiance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M753,-300.5C753,-300.5 654,-300.5 654,-300.5 648,-300.5 642,-294.5 642,-288.5 642,-288.5 642,-273.5 642,-273.5 642,-267.5 648,-261.5 654,-261.5 654,-261.5 753,-261.5 753,-261.5 759,-261.5 765,-267.5 765,-273.5 765,-273.5 765,-288.5 765,-288.5 765,-294.5 759,-300.5 753,-300.5"/>
+<text text-anchor="start" x="651" y="-288.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shedding Infinite</text>
+<text text-anchor="start" x="675" y="-277.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Radiance</text>
+<text text-anchor="start" x="651" y="-268.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Presence 5 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>prophetupliftingevocation&#45;&gt;sheddinginfiniteradiance</title>
+<path fill="none" stroke="#9a8f86" d="M606.65,-281C616.11,-281 625.93,-281 635.52,-281"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="635.78,-283.1 641.78,-281 635.78,-278.9 635.78,-283.1"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,659 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1273pt" height="748pt"
+ viewBox="0.00 0.00 1273.00 748.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 744)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>fistsofirontechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M105.5,-66C105.5,-66 22.5,-66 22.5,-66 16.5,-66 10.5,-60 10.5,-54 10.5,-54 10.5,-39 10.5,-39 10.5,-33 16.5,-27 22.5,-27 22.5,-27 105.5,-27 105.5,-27 111.5,-27 117.5,-33 117.5,-39 117.5,-39 117.5,-54 117.5,-54 117.5,-60 111.5,-66 105.5,-66"/>
+<text text-anchor="start" x="27" y="-54.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fists of Iron</text>
+<text text-anchor="start" x="33" y="-43.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="19.5" y="-33.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 1 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>ironbattlefocus</title>
+<path fill="#20343a" stroke="#8a7f76" d="M277.5,-88.5C277.5,-88.5 178.5,-88.5 178.5,-88.5 172.5,-88.5 166.5,-82.5 166.5,-76.5 166.5,-76.5 166.5,-64.5 166.5,-64.5 166.5,-58.5 172.5,-52.5 178.5,-52.5 178.5,-52.5 277.5,-52.5 277.5,-52.5 283.5,-52.5 289.5,-58.5 289.5,-64.5 289.5,-64.5 289.5,-76.5 289.5,-76.5 289.5,-82.5 283.5,-88.5 277.5,-88.5"/>
+<text text-anchor="start" x="175.5" y="-72.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Battle Focus</text>
+<text text-anchor="start" x="183.5" y="-63.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>fistsofirontechnique&#45;&gt;ironbattlefocus</title>
+<path fill="none" stroke="#9a8f86" d="M117.6,-54.29C131.18,-56.3 145.98,-58.5 160.18,-60.6"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.98,-62.69 166.22,-61.5 160.6,-58.54 159.98,-62.69"/>
+</g>
+
+<g id="node14" class="node">
+<title>oxstunningblow</title>
+<path fill="#25453f" stroke="#8a7f76" d="M279.5,-39.5C279.5,-39.5 176.5,-39.5 176.5,-39.5 170.5,-39.5 164.5,-33.5 164.5,-27.5 164.5,-27.5 164.5,-15.5 164.5,-15.5 164.5,-9.5 170.5,-3.5 176.5,-3.5 176.5,-3.5 279.5,-3.5 279.5,-3.5 285.5,-3.5 291.5,-9.5 291.5,-15.5 291.5,-15.5 291.5,-27.5 291.5,-27.5 291.5,-33.5 285.5,-39.5 279.5,-39.5"/>
+<text text-anchor="start" x="173.5" y="-23.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ox&#45;Stunning Blow</text>
+<text text-anchor="start" x="183.5" y="-14.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>fistsofirontechnique&#45;&gt;oxstunningblow</title>
+<path fill="none" stroke="#9a8f86" d="M117.6,-38.38C130.5,-36.39 144.5,-34.23 158.04,-32.14"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.61,-34.18 164.22,-31.19 157.97,-30.03 158.61,-34.18"/>
+</g>
+
+<g id="node12" class="node">
+<title>recklessfurydiscard</title>
+<path fill="#25453f" stroke="#8a7f76" d="M438.5,-91C438.5,-91 355.5,-91 355.5,-91 349.5,-91 343.5,-85 343.5,-79 343.5,-79 343.5,-64 343.5,-64 343.5,-58 349.5,-52 355.5,-52 355.5,-52 438.5,-52 438.5,-52 444.5,-52 450.5,-58 450.5,-64 450.5,-64 450.5,-79 450.5,-79 450.5,-85 444.5,-91 438.5,-91"/>
+<text text-anchor="start" x="354" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reckless Fury</text>
+<text text-anchor="start" x="373.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discard</text>
+<text text-anchor="start" x="352.5" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>ironbattlefocus&#45;&gt;recklessfurydiscard</title>
+<path fill="none" stroke="#9a8f86" d="M289.76,-70.86C305.24,-70.96 321.85,-71.06 337.23,-71.15"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.27,-73.25 343.28,-71.18 337.29,-69.05 337.27,-73.25"/>
+</g>
+
+<g id="node3" class="node">
+<title>ferociousjab</title>
+<path fill="#20343a" stroke="#8a7f76" d="M105.5,-531.5C105.5,-531.5 22.5,-531.5 22.5,-531.5 16.5,-531.5 10.5,-525.5 10.5,-519.5 10.5,-519.5 10.5,-507.5 10.5,-507.5 10.5,-501.5 16.5,-495.5 22.5,-495.5 22.5,-495.5 105.5,-495.5 105.5,-495.5 111.5,-495.5 117.5,-501.5 117.5,-507.5 117.5,-507.5 117.5,-519.5 117.5,-519.5 117.5,-525.5 111.5,-531.5 105.5,-531.5"/>
+<text text-anchor="start" x="23" y="-515.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ferocious Jab</text>
+<text text-anchor="start" x="19.5" y="-506.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>windandstonesdefense</title>
+<path fill="#20343a" stroke="#8a7f76" d="M277,-611C277,-611 179,-611 179,-611 173,-611 167,-605 167,-599 167,-599 167,-584 167,-584 167,-578 173,-572 179,-572 179,-572 277,-572 277,-572 283,-572 289,-578 289,-584 289,-584 289,-599 289,-599 289,-605 283,-611 277,-611"/>
+<text text-anchor="start" x="176" y="-599.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wind and Stones</text>
+<text text-anchor="start" x="202.5" y="-588.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="183.5" y="-578.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>ferociousjab&#45;&gt;windandstonesdefense</title>
+<path fill="none" stroke="#9a8f86" d="M95.71,-531.64C114.06,-542.14 138.01,-555.27 160,-565.5 162.75,-566.78 165.59,-568.05 168.47,-569.31"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.08,-571.43 174.42,-571.85 169.73,-567.56 168.08,-571.43"/>
+</g>
+
+<g id="node5" class="node">
+<title>heaventhunderhammer</title>
+<path fill="#20343a" stroke="#8a7f76" d="M275.5,-455C275.5,-455 180.5,-455 180.5,-455 174.5,-455 168.5,-449 168.5,-443 168.5,-443 168.5,-428 168.5,-428 168.5,-422 174.5,-416 180.5,-416 180.5,-416 275.5,-416 275.5,-416 281.5,-416 287.5,-422 287.5,-428 287.5,-428 287.5,-443 287.5,-443 287.5,-449 281.5,-455 275.5,-455"/>
+<text text-anchor="start" x="177.5" y="-443.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heaven Thunder</text>
+<text text-anchor="start" x="202" y="-432.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hammer</text>
+<text text-anchor="start" x="183.5" y="-422.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>ferociousjab&#45;&gt;heaventhunderhammer</title>
+<path fill="none" stroke="#9a8f86" d="M95.71,-495.36C114.06,-484.86 138.01,-471.73 160,-461.5 162.75,-460.22 165.59,-458.95 168.47,-457.69"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.73,-459.44 174.42,-455.15 168.08,-455.57 169.73,-459.44"/>
+</g>
+
+<g id="node15" class="node">
+<title>burningfistburial</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269.5,-559C269.5,-559 186.5,-559 186.5,-559 180.5,-559 174.5,-553 174.5,-547 174.5,-547 174.5,-532 174.5,-532 174.5,-526 180.5,-520 186.5,-520 186.5,-520 269.5,-520 269.5,-520 275.5,-520 281.5,-526 281.5,-532 281.5,-532 281.5,-547 281.5,-547 281.5,-553 275.5,-559 269.5,-559"/>
+<text text-anchor="start" x="190.5" y="-547.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Burning Fist</text>
+<text text-anchor="start" x="209.5" y="-536.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Burial</text>
+<text text-anchor="start" x="183.5" y="-526.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>ferociousjab&#45;&gt;burningfistburial</title>
+<path fill="none" stroke="#9a8f86" d="M117.6,-521.94C133.81,-524.54 151.75,-527.42 168.34,-530.09"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.13,-532.18 174.39,-531.06 168.8,-528.03 168.13,-532.18"/>
+</g>
+
+<g id="node16" class="node">
+<title>forcerendingstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269.5,-507C269.5,-507 186.5,-507 186.5,-507 180.5,-507 174.5,-501 174.5,-495 174.5,-495 174.5,-480 174.5,-480 174.5,-474 180.5,-468 186.5,-468 186.5,-468 269.5,-468 269.5,-468 275.5,-468 281.5,-474 281.5,-480 281.5,-480 281.5,-495 281.5,-495 281.5,-501 275.5,-507 269.5,-507"/>
+<text text-anchor="start" x="184" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Force&#45;Rending</text>
+<text text-anchor="start" x="209.5" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="183.5" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>ferociousjab&#45;&gt;forcerendingstrike</title>
+<path fill="none" stroke="#9a8f86" d="M117.6,-505.06C133.81,-502.46 151.75,-499.58 168.34,-496.91"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.8,-498.97 174.39,-495.94 168.13,-494.82 168.8,-498.97"/>
+</g>
+
+<g id="node17" class="node">
+<title>bladerebukingwrath</title>
+<path fill="#25453f" stroke="#8a7f76" d="M442.5,-611C442.5,-611 351.5,-611 351.5,-611 345.5,-611 339.5,-605 339.5,-599 339.5,-599 339.5,-584 339.5,-584 339.5,-578 345.5,-572 351.5,-572 351.5,-572 442.5,-572 442.5,-572 448.5,-572 454.5,-578 454.5,-584 454.5,-584 454.5,-599 454.5,-599 454.5,-605 448.5,-611 442.5,-611"/>
+<text text-anchor="start" x="348.5" y="-599.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blade&#45;Rebuking</text>
+<text text-anchor="start" x="378" y="-588.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wrath</text>
+<text text-anchor="start" x="352.5" y="-578.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>windandstonesdefense&#45;&gt;bladerebukingwrath</title>
+<path fill="none" stroke="#9a8f86" d="M289.29,-591.5C303.6,-591.5 318.89,-591.5 333.3,-591.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="333.42,-593.6 339.42,-591.5 333.42,-589.4 333.42,-593.6"/>
+</g>
+
+<g id="node18" class="node">
+<title>sledgehammerfistpunch</title>
+<path fill="#25453f" stroke="#8a7f76" d="M454,-455C454,-455 340,-455 340,-455 334,-455 328,-449 328,-443 328,-443 328,-428 328,-428 328,-422 334,-416 340,-416 340,-416 454,-416 454,-416 460,-416 466,-422 466,-428 466,-428 466,-443 466,-443 466,-449 460,-455 454,-455"/>
+<text text-anchor="start" x="337" y="-443.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sledgehammer Fist</text>
+<text text-anchor="start" x="378" y="-432.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Punch</text>
+<text text-anchor="start" x="352.5" y="-422.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>heaventhunderhammer&#45;&gt;sledgehammerfistpunch</title>
+<path fill="none" stroke="#9a8f86" d="M287.88,-435.5C298.81,-435.5 310.37,-435.5 321.69,-435.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="321.95,-437.6 327.95,-435.5 321.95,-433.4 321.95,-437.6"/>
+</g>
+
+<g id="node36" class="node">
+<title>lightningstrikestwice</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M446.5,-403C446.5,-403 347.5,-403 347.5,-403 341.5,-403 335.5,-397 335.5,-391 335.5,-391 335.5,-376 335.5,-376 335.5,-370 341.5,-364 347.5,-364 347.5,-364 446.5,-364 446.5,-364 452.5,-364 458.5,-370 458.5,-376 458.5,-376 458.5,-391 458.5,-391 458.5,-397 452.5,-403 446.5,-403"/>
+<text text-anchor="start" x="344.5" y="-391.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Lightning Strikes</text>
+<text text-anchor="start" x="379.5" y="-380.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Twice</text>
+<text text-anchor="start" x="352.5" y="-370.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>heaventhunderhammer&#45;&gt;lightningstrikestwice</title>
+<path fill="none" stroke="#9a8f86" d="M287.88,-417.17C301.35,-412.97 315.77,-408.48 329.54,-404.19"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="330.29,-406.16 335.4,-402.37 329.04,-402.15 330.29,-406.16"/>
+</g>
+
+<g id="node6" class="node">
+<title>viciouslunge</title>
+<path fill="#20343a" stroke="#8a7f76" d="M105.5,-271.5C105.5,-271.5 22.5,-271.5 22.5,-271.5 16.5,-271.5 10.5,-265.5 10.5,-259.5 10.5,-259.5 10.5,-247.5 10.5,-247.5 10.5,-241.5 16.5,-235.5 22.5,-235.5 22.5,-235.5 105.5,-235.5 105.5,-235.5 111.5,-235.5 117.5,-241.5 117.5,-247.5 117.5,-247.5 117.5,-259.5 117.5,-259.5 117.5,-265.5 111.5,-271.5 105.5,-271.5"/>
+<text text-anchor="start" x="21.5" y="-255.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vicious Lunge</text>
+<text text-anchor="start" x="19.5" y="-246.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 1</text>
+</g>
+
+<g id="node7" class="node">
+<title>unbreakablegrasp</title>
+<path fill="#20343a" stroke="#8a7f76" d="M284,-246.5C284,-246.5 172,-246.5 172,-246.5 166,-246.5 160,-240.5 160,-234.5 160,-234.5 160,-222.5 160,-222.5 160,-216.5 166,-210.5 172,-210.5 172,-210.5 284,-210.5 284,-210.5 290,-210.5 296,-216.5 296,-222.5 296,-222.5 296,-234.5 296,-234.5 296,-240.5 290,-246.5 284,-246.5"/>
+<text text-anchor="start" x="169" y="-230.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbreakable Grasp</text>
+<text text-anchor="start" x="183.5" y="-221.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>viciouslunge&#45;&gt;unbreakablegrasp</title>
+<path fill="none" stroke="#9a8f86" d="M117.6,-245.38C129.19,-243.59 141.67,-241.67 153.91,-239.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="154.28,-241.85 159.89,-238.86 153.64,-237.7 154.28,-241.85"/>
+</g>
+
+<g id="node8" class="node">
+<title>devilstranglingattitude</title>
+<path fill="#20343a" stroke="#8a7f76" d="M275,-196C275,-196 181,-196 181,-196 175,-196 169,-190 169,-184 169,-184 169,-169 169,-169 169,-163 175,-157 181,-157 181,-157 275,-157 275,-157 281,-157 287,-163 287,-169 287,-169 287,-184 287,-184 287,-190 281,-196 275,-196"/>
+<text text-anchor="start" x="178" y="-184.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Devil&#45;Strangling</text>
+<text text-anchor="start" x="202.5" y="-173.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attitude</text>
+<text text-anchor="start" x="183.5" y="-163.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>viciouslunge&#45;&gt;devilstranglingattitude</title>
+<path fill="none" stroke="#9a8f86" d="M97.56,-235.31C115.72,-225.44 138.86,-213.29 160,-203.5 163.59,-201.84 167.32,-200.17 171.09,-198.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="171.95,-200.45 176.64,-196.15 170.3,-196.59 171.95,-200.45"/>
+</g>
+
+<g id="node9" class="node">
+<title>crashingwavethrow</title>
+<path fill="#20343a" stroke="#8a7f76" d="M271.5,-351C271.5,-351 184.5,-351 184.5,-351 178.5,-351 172.5,-345 172.5,-339 172.5,-339 172.5,-324 172.5,-324 172.5,-318 178.5,-312 184.5,-312 184.5,-312 271.5,-312 271.5,-312 277.5,-312 283.5,-318 283.5,-324 283.5,-324 283.5,-339 283.5,-339 283.5,-345 277.5,-351 271.5,-351"/>
+<text text-anchor="start" x="181.5" y="-339.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crashing Wave</text>
+<text text-anchor="start" x="208.5" y="-328.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Throw</text>
+<text text-anchor="start" x="183.5" y="-318.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>viciouslunge&#45;&gt;crashingwavethrow</title>
+<path fill="none" stroke="#9a8f86" d="M95.71,-271.64C114.06,-282.14 138.01,-295.27 160,-305.5 162.75,-306.78 165.59,-308.05 168.47,-309.31"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.08,-311.43 174.42,-311.85 169.73,-307.56 168.08,-311.43"/>
+</g>
+
+<g id="node19" class="node">
+<title>oakcurlingclinch</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269.5,-299C269.5,-299 186.5,-299 186.5,-299 180.5,-299 174.5,-293 174.5,-287 174.5,-287 174.5,-272 174.5,-272 174.5,-266 180.5,-260 186.5,-260 186.5,-260 269.5,-260 269.5,-260 275.5,-260 281.5,-266 281.5,-272 281.5,-272 281.5,-287 281.5,-287 281.5,-293 275.5,-299 269.5,-299"/>
+<text text-anchor="start" x="191.5" y="-287.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Oak&#45;Curling</text>
+<text text-anchor="start" x="209" y="-276.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Clinch</text>
+<text text-anchor="start" x="183.5" y="-266.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>viciouslunge&#45;&gt;oakcurlingclinch</title>
+<path fill="none" stroke="#9a8f86" d="M117.6,-261.94C133.81,-264.54 151.75,-267.42 168.34,-270.09"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.13,-272.18 174.39,-271.06 168.8,-268.03 168.13,-272.18"/>
+</g>
+
+<g id="node20" class="node">
+<title>burningproofofauthority</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-247C444,-247 350,-247 350,-247 344,-247 338,-241 338,-235 338,-235 338,-220 338,-220 338,-214 344,-208 350,-208 350,-208 444,-208 444,-208 450,-208 456,-214 456,-220 456,-220 456,-235 456,-235 456,-241 450,-247 444,-247"/>
+<text text-anchor="start" x="347" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Burning Proof of</text>
+<text text-anchor="start" x="368" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Authority</text>
+<text text-anchor="start" x="352.5" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 2</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>unbreakablegrasp&#45;&gt;burningproofofauthority</title>
+<path fill="none" stroke="#9a8f86" d="M296.44,-228.1C308.16,-228.03 320.32,-227.95 331.94,-227.88"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="331.98,-229.98 337.97,-227.85 331.95,-225.78 331.98,-229.98"/>
+</g>
+
+<g id="node32" class="node">
+<title>dragoncoiltechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M438.5,-195C438.5,-195 355.5,-195 355.5,-195 349.5,-195 343.5,-189 343.5,-183 343.5,-183 343.5,-168 343.5,-168 343.5,-162 349.5,-156 355.5,-156 355.5,-156 438.5,-156 438.5,-156 444.5,-156 450.5,-162 450.5,-168 450.5,-168 450.5,-183 450.5,-183 450.5,-189 444.5,-195 438.5,-195"/>
+<text text-anchor="start" x="361" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dragon Coil</text>
+<text text-anchor="start" x="366" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="352.5" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>devilstranglingattitude&#45;&gt;dragoncoiltechnique</title>
+<path fill="none" stroke="#9a8f86" d="M287.41,-176.15C303.52,-176.05 321,-175.95 337.13,-175.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.5,-177.95 343.48,-175.81 337.47,-173.75 337.5,-177.95"/>
+</g>
+
+<g id="node35" class="node">
+<title>shockwavetechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M438.5,-351C438.5,-351 355.5,-351 355.5,-351 349.5,-351 343.5,-345 343.5,-339 343.5,-339 343.5,-324 343.5,-324 343.5,-318 349.5,-312 355.5,-312 355.5,-312 438.5,-312 438.5,-312 444.5,-312 450.5,-318 450.5,-324 450.5,-324 450.5,-339 450.5,-339 450.5,-345 444.5,-351 438.5,-351"/>
+<text text-anchor="start" x="361.5" y="-339.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shockwave</text>
+<text text-anchor="start" x="366" y="-328.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="352.5" y="-318.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>crashingwavethrow&#45;&gt;shockwavetechnique</title>
+<path fill="none" stroke="#9a8f86" d="M283.68,-331.5C300.8,-331.5 319.75,-331.5 337.14,-331.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.47,-333.6 343.47,-331.5 337.47,-329.4 337.47,-333.6"/>
+</g>
+
+<g id="edge33" class="edge">
+<title>crashingwavethrow&#45;&gt;lightningstrikestwice</title>
+<path fill="none" stroke="#9a8f86" d="M283.68,-348.53C298.29,-353.08 314.25,-358.04 329.42,-362.77"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="329.07,-364.86 335.42,-364.64 330.32,-360.85 329.07,-364.86"/>
+</g>
+
+<g id="node10" class="node">
+<title>thunderclaprushattack</title>
+<path fill="#20343a" stroke="#8a7f76" d="M116,-688C116,-688 12,-688 12,-688 6,-688 0,-682 0,-676 0,-676 0,-661 0,-661 0,-655 6,-649 12,-649 12,-649 116,-649 116,-649 122,-649 128,-655 128,-661 128,-661 128,-676 128,-676 128,-682 122,-688 116,-688"/>
+<text text-anchor="start" x="9" y="-676.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Thunderclap Rush</text>
+<text text-anchor="start" x="43.5" y="-665.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="19.5" y="-655.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 3 · Essence 1</text>
+</g>
+
+<g id="node11" class="node">
+<title>fallinghammerstrike</title>
+<path fill="#20343a" stroke="#8a7f76" d="M273.5,-688C273.5,-688 182.5,-688 182.5,-688 176.5,-688 170.5,-682 170.5,-676 170.5,-676 170.5,-661 170.5,-661 170.5,-655 176.5,-649 182.5,-649 182.5,-649 273.5,-649 273.5,-649 279.5,-649 285.5,-655 285.5,-661 285.5,-661 285.5,-676 285.5,-676 285.5,-682 279.5,-688 273.5,-688"/>
+<text text-anchor="start" x="179.5" y="-676.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Falling Hammer</text>
+<text text-anchor="start" x="209.5" y="-665.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="183.5" y="-655.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 4 · Essence 1</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>thunderclaprushattack&#45;&gt;fallinghammerstrike</title>
+<path fill="none" stroke="#9a8f86" d="M128.1,-668.5C139.98,-668.5 152.39,-668.5 164.26,-668.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="164.41,-670.6 170.41,-668.5 164.41,-666.4 164.41,-670.6"/>
+</g>
+
+<g id="node21" class="node">
+<title>hammeronirontechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M443.5,-726C443.5,-726 350.5,-726 350.5,-726 344.5,-726 338.5,-720 338.5,-714 338.5,-714 338.5,-699 338.5,-699 338.5,-693 344.5,-687 350.5,-687 350.5,-687 443.5,-687 443.5,-687 449.5,-687 455.5,-693 455.5,-699 455.5,-699 455.5,-714 455.5,-714 455.5,-720 449.5,-726 443.5,-726"/>
+<text text-anchor="start" x="347.5" y="-714.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hammer on Iron</text>
+<text text-anchor="start" x="366" y="-703.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="352.5" y="-693.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 2</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>fallinghammerstrike&#45;&gt;hammeronirontechnique</title>
+<path fill="none" stroke="#9a8f86" d="M285.54,-681.37C300.58,-684.79 316.92,-688.51 332.31,-692.01"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="332.07,-694.11 338.38,-693.39 333,-690.01 332.07,-694.11"/>
+</g>
+
+<g id="node22" class="node">
+<title>onewithviolence</title>
+<path fill="#25453f" stroke="#8a7f76" d="M450.5,-673.5C450.5,-673.5 343.5,-673.5 343.5,-673.5 337.5,-673.5 331.5,-667.5 331.5,-661.5 331.5,-661.5 331.5,-649.5 331.5,-649.5 331.5,-643.5 337.5,-637.5 343.5,-637.5 343.5,-637.5 450.5,-637.5 450.5,-637.5 456.5,-637.5 462.5,-643.5 462.5,-649.5 462.5,-649.5 462.5,-661.5 462.5,-661.5 462.5,-667.5 456.5,-673.5 450.5,-673.5"/>
+<text text-anchor="start" x="340.5" y="-657.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">One With Violence</text>
+<text text-anchor="start" x="352.5" y="-648.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 2</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>fallinghammerstrike&#45;&gt;onewithviolence</title>
+<path fill="none" stroke="#9a8f86" d="M285.54,-664.1C298.34,-663.1 312.09,-662.03 325.39,-661"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.64,-663.08 331.46,-660.52 325.32,-658.9 325.64,-663.08"/>
+</g>
+
+<g id="node13" class="node">
+<title>solarcrosscounter</title>
+<path fill="#25453f" stroke="#8a7f76" d="M607.5,-143C607.5,-143 524.5,-143 524.5,-143 518.5,-143 512.5,-137 512.5,-131 512.5,-131 512.5,-116 512.5,-116 512.5,-110 518.5,-104 524.5,-104 524.5,-104 607.5,-104 607.5,-104 613.5,-104 619.5,-110 619.5,-116 619.5,-116 619.5,-131 619.5,-131 619.5,-137 613.5,-143 607.5,-143"/>
+<text text-anchor="start" x="528" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Solar Cross&#45;</text>
+<text text-anchor="start" x="541.5" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Counter</text>
+<text text-anchor="start" x="521.5" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>recklessfurydiscard&#45;&gt;solarcrosscounter</title>
+<path fill="none" stroke="#9a8f86" d="M450.84,-87.95C468.44,-93.43 488.15,-99.57 506.17,-105.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="505.86,-107.29 512.22,-107.06 507.11,-103.28 505.86,-107.29"/>
+</g>
+
+<g id="node23" class="node">
+<title>dancingwithstrifetechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M613,-91C613,-91 519,-91 519,-91 513,-91 507,-85 507,-79 507,-79 507,-64 507,-64 507,-58 513,-52 519,-52 519,-52 613,-52 613,-52 619,-52 625,-58 625,-64 625,-64 625,-79 625,-79 625,-85 619,-91 613,-91"/>
+<text text-anchor="start" x="525" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dancing With</text>
+<text text-anchor="start" x="516" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strife Technique</text>
+<text text-anchor="start" x="521.5" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>recklessfurydiscard&#45;&gt;dancingwithstrifetechnique</title>
+<path fill="none" stroke="#9a8f86" d="M450.84,-71.5C466.67,-71.5 484.21,-71.5 500.69,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.71,-73.6 506.71,-71.5 500.71,-69.4 500.71,-73.6"/>
+</g>
+
+<g id="node24" class="node">
+<title>knockoutblow</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M439.5,-38.5C439.5,-38.5 354.5,-38.5 354.5,-38.5 348.5,-38.5 342.5,-32.5 342.5,-26.5 342.5,-26.5 342.5,-14.5 342.5,-14.5 342.5,-8.5 348.5,-2.5 354.5,-2.5 354.5,-2.5 439.5,-2.5 439.5,-2.5 445.5,-2.5 451.5,-8.5 451.5,-14.5 451.5,-14.5 451.5,-26.5 451.5,-26.5 451.5,-32.5 445.5,-38.5 439.5,-38.5"/>
+<text text-anchor="start" x="351.5" y="-22.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Knockout Blow</text>
+<text text-anchor="start" x="352.5" y="-13.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>oxstunningblow&#45;&gt;knockoutblow</title>
+<path fill="none" stroke="#9a8f86" d="M291.66,-21.12C306.24,-21.04 321.72,-20.94 336.17,-20.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="336.31,-22.96 342.29,-20.82 336.28,-18.76 336.31,-22.96"/>
+</g>
+
+<g id="node26" class="node">
+<title>adamantinefistsofbattle</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M448,-559C448,-559 346,-559 346,-559 340,-559 334,-553 334,-547 334,-547 334,-532 334,-532 334,-526 340,-520 346,-520 346,-520 448,-520 448,-520 454,-520 460,-526 460,-532 460,-532 460,-547 460,-547 460,-553 454,-559 448,-559"/>
+<text text-anchor="start" x="343" y="-547.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Adamantine Fists</text>
+<text text-anchor="start" x="370" y="-536.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">of Battle</text>
+<text text-anchor="start" x="352.5" y="-526.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>burningfistburial&#45;&gt;adamantinefistsofbattle</title>
+<path fill="none" stroke="#9a8f86" d="M281.84,-539.5C296.43,-539.5 312.48,-539.5 327.81,-539.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="327.87,-541.6 333.87,-539.5 327.87,-537.4 327.87,-541.6"/>
+</g>
+
+<g id="node27" class="node">
+<title>interceptingfurysmite</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M447,-507C447,-507 347,-507 347,-507 341,-507 335,-501 335,-495 335,-495 335,-480 335,-480 335,-474 341,-468 347,-468 347,-468 447,-468 447,-468 453,-468 459,-474 459,-480 459,-480 459,-495 459,-495 459,-501 453,-507 447,-507"/>
+<text text-anchor="start" x="344" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Intercepting Fury</text>
+<text text-anchor="start" x="378.5" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Smite</text>
+<text text-anchor="start" x="352.5" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>forcerendingstrike&#45;&gt;interceptingfurysmite</title>
+<path fill="none" stroke="#9a8f86" d="M281.84,-487.5C296.69,-487.5 313.04,-487.5 328.61,-487.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.76,-489.6 334.76,-487.5 328.76,-485.4 328.76,-489.6"/>
+</g>
+
+<g id="node29" class="node">
+<title>riverbindingwrath</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M438.5,-299C438.5,-299 355.5,-299 355.5,-299 349.5,-299 343.5,-293 343.5,-287 343.5,-287 343.5,-272 343.5,-272 343.5,-266 349.5,-260 355.5,-260 355.5,-260 438.5,-260 438.5,-260 444.5,-260 450.5,-266 450.5,-272 450.5,-272 450.5,-287 450.5,-287 450.5,-293 444.5,-299 438.5,-299"/>
+<text text-anchor="start" x="355.5" y="-287.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">River&#45;Binding</text>
+<text text-anchor="start" x="378" y="-276.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wrath</text>
+<text text-anchor="start" x="352.5" y="-266.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>oakcurlingclinch&#45;&gt;riverbindingwrath</title>
+<path fill="none" stroke="#9a8f86" d="M281.84,-279.5C299.44,-279.5 319.15,-279.5 337.17,-279.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.22,-281.6 343.22,-279.5 337.22,-277.4 337.22,-281.6"/>
+</g>
+
+<g id="node31" class="node">
+<title>rapturouscradle</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M616.5,-245.5C616.5,-245.5 515.5,-245.5 515.5,-245.5 509.5,-245.5 503.5,-239.5 503.5,-233.5 503.5,-233.5 503.5,-221.5 503.5,-221.5 503.5,-215.5 509.5,-209.5 515.5,-209.5 515.5,-209.5 616.5,-209.5 616.5,-209.5 622.5,-209.5 628.5,-215.5 628.5,-221.5 628.5,-221.5 628.5,-233.5 628.5,-233.5 628.5,-239.5 622.5,-245.5 616.5,-245.5"/>
+<text text-anchor="start" x="512.5" y="-229.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rapturous Cradle</text>
+<text text-anchor="start" x="521.5" y="-220.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>burningproofofauthority&#45;&gt;rapturouscradle</title>
+<path fill="none" stroke="#9a8f86" d="M456.41,-227.5C469.54,-227.5 483.59,-227.5 497.07,-227.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="497.22,-229.6 503.22,-227.5 497.22,-225.4 497.22,-229.6"/>
+</g>
+
+<g id="node37" class="node">
+<title>fivefoldfuryonslaught</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M607.5,-726C607.5,-726 524.5,-726 524.5,-726 518.5,-726 512.5,-720 512.5,-714 512.5,-714 512.5,-699 512.5,-699 512.5,-693 518.5,-687 524.5,-687 524.5,-687 607.5,-687 607.5,-687 613.5,-687 619.5,-693 619.5,-699 619.5,-699 619.5,-714 619.5,-714 619.5,-720 613.5,-726 607.5,-726"/>
+<text text-anchor="start" x="525.5" y="-714.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fivefold Fury</text>
+<text text-anchor="start" x="534.5" y="-703.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Onslaught</text>
+<text text-anchor="start" x="521.5" y="-693.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>hammeronirontechnique&#45;&gt;fivefoldfuryonslaught</title>
+<path fill="none" stroke="#9a8f86" d="M455.94,-706.5C472.16,-706.5 489.8,-706.5 506.07,-706.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.47,-708.6 512.47,-706.5 506.47,-704.4 506.47,-708.6"/>
+</g>
+
+<g id="node38" class="node">
+<title>strivingaftershockmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M622,-674C622,-674 510,-674 510,-674 504,-674 498,-668 498,-662 498,-662 498,-647 498,-647 498,-641 504,-635 510,-635 510,-635 622,-635 622,-635 628,-635 634,-641 634,-647 634,-647 634,-662 634,-662 634,-668 628,-674 622,-674"/>
+<text text-anchor="start" x="541.5" y="-662.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Striving</text>
+<text text-anchor="start" x="507" y="-651.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aftershock Method</text>
+<text text-anchor="start" x="521.5" y="-641.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>onewithviolence&#45;&gt;strivingaftershockmethod</title>
+<path fill="none" stroke="#9a8f86" d="M462.57,-655.11C472.14,-655.06 482.07,-655 491.81,-654.94"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="491.86,-657.04 497.84,-654.9 491.83,-652.84 491.86,-657.04"/>
+</g>
+
+<g id="node25" class="node">
+<title>canceltheapocalypse</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M607.5,-39C607.5,-39 524.5,-39 524.5,-39 518.5,-39 512.5,-33 512.5,-27 512.5,-27 512.5,-12 512.5,-12 512.5,-6 518.5,0 524.5,0 524.5,0 607.5,0 607.5,0 613.5,0 619.5,-6 619.5,-12 619.5,-12 619.5,-27 619.5,-27 619.5,-33 613.5,-39 607.5,-39"/>
+<text text-anchor="start" x="533" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cancel the</text>
+<text text-anchor="start" x="530.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Apocalypse</text>
+<text text-anchor="start" x="521.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>knockoutblow&#45;&gt;canceltheapocalypse</title>
+<path fill="none" stroke="#9a8f86" d="M451.76,-20.18C469.08,-20.07 488.37,-19.96 506.05,-19.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="506.5,-21.95 512.48,-19.81 506.47,-17.75 506.5,-21.95"/>
+</g>
+
+<g id="node41" class="node">
+<title>incarnatedfuryattack</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M611.5,-559C611.5,-559 520.5,-559 520.5,-559 514.5,-559 508.5,-553 508.5,-547 508.5,-547 508.5,-532 508.5,-532 508.5,-526 514.5,-520 520.5,-520 520.5,-520 611.5,-520 611.5,-520 617.5,-520 623.5,-526 623.5,-532 623.5,-532 623.5,-547 623.5,-547 623.5,-553 617.5,-559 611.5,-559"/>
+<text text-anchor="start" x="517.5" y="-547.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Incarnated Fury</text>
+<text text-anchor="start" x="545.5" y="-536.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="521.5" y="-526.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 4</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>adamantinefistsofbattle&#45;&gt;incarnatedfuryattack</title>
+<path fill="none" stroke="#9a8f86" d="M460.18,-539.5C473.86,-539.5 488.34,-539.5 502.05,-539.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="502.28,-541.6 508.28,-539.5 502.28,-537.4 502.28,-541.6"/>
+</g>
+
+<g id="node28" class="node">
+<title>fireeatingfist</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M610.5,-505.5C610.5,-505.5 521.5,-505.5 521.5,-505.5 515.5,-505.5 509.5,-499.5 509.5,-493.5 509.5,-493.5 509.5,-481.5 509.5,-481.5 509.5,-475.5 515.5,-469.5 521.5,-469.5 521.5,-469.5 610.5,-469.5 610.5,-469.5 616.5,-469.5 622.5,-475.5 622.5,-481.5 622.5,-481.5 622.5,-493.5 622.5,-493.5 622.5,-499.5 616.5,-505.5 610.5,-505.5"/>
+<text text-anchor="start" x="518.5" y="-489.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fire&#45;Eating Fist</text>
+<text text-anchor="start" x="521.5" y="-480.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>interceptingfurysmite&#45;&gt;fireeatingfist</title>
+<path fill="none" stroke="#9a8f86" d="M459.24,-487.5C473.57,-487.5 488.85,-487.5 503.21,-487.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="503.3,-489.6 509.3,-487.5 503.3,-485.4 503.3,-489.6"/>
+</g>
+
+<g id="node30" class="node">
+<title>wickeddissolvedust</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M613.5,-378C613.5,-378 518.5,-378 518.5,-378 512.5,-378 506.5,-372 506.5,-366 506.5,-366 506.5,-351 506.5,-351 506.5,-345 512.5,-339 518.5,-339 518.5,-339 613.5,-339 613.5,-339 619.5,-339 625.5,-345 625.5,-351 625.5,-351 625.5,-366 625.5,-366 625.5,-372 619.5,-378 613.5,-378"/>
+<text text-anchor="start" x="515.5" y="-366.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wicked Dissolve</text>
+<text text-anchor="start" x="551.5" y="-355.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dust</text>
+<text text-anchor="start" x="521.5" y="-345.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>interceptingfurysmite&#45;&gt;wickeddissolvedust</title>
+<path fill="none" stroke="#9a8f86" d="M454.99,-467.93C458.81,-465.95 462.52,-463.8 466,-461.5 498.62,-439.88 528.64,-405.79 546.87,-382.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="548.53,-384.1 550.58,-378.08 545.22,-381.5 548.53,-384.1"/>
+</g>
+
+<g id="node46" class="node">
+<title>apocalypseflareattack</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M786,-507C786,-507 686,-507 686,-507 680,-507 674,-501 674,-495 674,-495 674,-480 674,-480 674,-474 680,-468 686,-468 686,-468 786,-468 786,-468 792,-468 798,-474 798,-480 798,-480 798,-495 798,-495 798,-501 792,-507 786,-507"/>
+<text text-anchor="start" x="683" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Apocalypse Flare</text>
+<text text-anchor="start" x="715.5" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="691.5" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 5</text>
+</g>
+
+<g id="edge44" class="edge">
+<title>fireeatingfist&#45;&gt;apocalypseflareattack</title>
+<path fill="none" stroke="#9a8f86" d="M622.94,-487.5C637.22,-487.5 652.73,-487.5 667.52,-487.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="667.81,-489.6 673.81,-487.5 667.81,-485.4 667.81,-489.6"/>
+</g>
+
+<g id="edge26" class="edge">
+<title>riverbindingwrath&#45;&gt;wickeddissolvedust</title>
+<path fill="none" stroke="#9a8f86" d="M450.62,-298.86C455.85,-301.01 461.06,-303.24 466,-305.5 485.93,-314.6 507.44,-325.92 525.3,-335.77"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="524.45,-337.7 530.72,-338.77 526.49,-334.02 524.45,-337.7"/>
+</g>
+
+<g id="node33" class="node">
+<title>tencalamitiestechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M608.5,-195C608.5,-195 523.5,-195 523.5,-195 517.5,-195 511.5,-189 511.5,-183 511.5,-183 511.5,-168 511.5,-168 511.5,-162 517.5,-156 523.5,-156 523.5,-156 608.5,-156 608.5,-156 614.5,-156 620.5,-162 620.5,-168 620.5,-168 620.5,-183 620.5,-183 620.5,-189 614.5,-195 608.5,-195"/>
+<text text-anchor="start" x="520.5" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ten Calamities</text>
+<text text-anchor="start" x="535" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="521.5" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>dragoncoiltechnique&#45;&gt;tencalamitiestechnique</title>
+<path fill="none" stroke="#9a8f86" d="M450.84,-175.5C468.03,-175.5 487.24,-175.5 504.92,-175.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="505.36,-177.6 511.36,-175.5 505.36,-173.4 505.36,-177.6"/>
+</g>
+
+<g id="node34" class="node">
+<title>titanstraighteningmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M777.5,-171.5C777.5,-171.5 694.5,-171.5 694.5,-171.5 688.5,-171.5 682.5,-165.5 682.5,-159.5 682.5,-159.5 682.5,-133.5 682.5,-133.5 682.5,-127.5 688.5,-121.5 694.5,-121.5 694.5,-121.5 777.5,-121.5 777.5,-121.5 783.5,-121.5 789.5,-127.5 789.5,-133.5 789.5,-133.5 789.5,-159.5 789.5,-159.5 789.5,-165.5 783.5,-171.5 777.5,-171.5"/>
+<text text-anchor="start" x="717.5" y="-159.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Titan&#45;</text>
+<text text-anchor="start" x="693.5" y="-148.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Straightening</text>
+<text text-anchor="start" x="712.5" y="-137.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="691.5" y="-128.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>tencalamitiestechnique&#45;&gt;titanstraighteningmethod</title>
+<path fill="none" stroke="#9a8f86" d="M620.62,-166.24C638.39,-163.18 658.26,-159.75 676.39,-156.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="676.91,-158.66 682.46,-155.57 676.19,-154.52 676.91,-158.66"/>
+</g>
+
+<g id="node43" class="node">
+<title>ragingwrathrepeated</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M777.5,-224C777.5,-224 694.5,-224 694.5,-224 688.5,-224 682.5,-218 682.5,-212 682.5,-212 682.5,-197 682.5,-197 682.5,-191 688.5,-185 694.5,-185 694.5,-185 777.5,-185 777.5,-185 783.5,-185 789.5,-191 789.5,-197 789.5,-197 789.5,-212 789.5,-212 789.5,-218 783.5,-224 777.5,-224"/>
+<text text-anchor="start" x="694" y="-212.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Raging Wrath</text>
+<text text-anchor="start" x="706.5" y="-201.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Repeated</text>
+<text text-anchor="start" x="691.5" y="-191.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 4</text>
+</g>
+
+<g id="edge41" class="edge">
+<title>tencalamitiestechnique&#45;&gt;ragingwrathrepeated</title>
+<path fill="none" stroke="#9a8f86" d="M620.62,-184.76C638.39,-187.82 658.26,-191.25 676.39,-194.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="676.19,-196.48 682.46,-195.43 676.91,-192.34 676.19,-196.48"/>
+</g>
+
+<g id="node44" class="node">
+<title>rampageberserkerattack</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M794,-726C794,-726 678,-726 678,-726 672,-726 666,-720 666,-714 666,-714 666,-699 666,-699 666,-693 672,-687 678,-687 678,-687 794,-687 794,-687 800,-687 806,-693 806,-699 806,-699 806,-714 806,-714 806,-720 800,-726 794,-726"/>
+<text text-anchor="start" x="675" y="-714.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rampage&#45;Berserker</text>
+<text text-anchor="start" x="715.5" y="-703.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="691.5" y="-693.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 4</text>
+</g>
+
+<g id="edge42" class="edge">
+<title>fivefoldfuryonslaught&#45;&gt;rampageberserkerattack</title>
+<path fill="none" stroke="#9a8f86" d="M619.7,-706.5C632.38,-706.5 646.17,-706.5 659.67,-706.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="659.84,-708.6 665.84,-706.5 659.84,-704.4 659.84,-708.6"/>
+</g>
+
+<g id="node39" class="node">
+<title>superiorviolentknowledge</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M783,-674C783,-674 689,-674 689,-674 683,-674 677,-668 677,-662 677,-662 677,-647 677,-647 677,-641 683,-635 689,-635 689,-635 783,-635 783,-635 789,-635 795,-641 795,-647 795,-647 795,-662 795,-662 795,-668 789,-674 783,-674"/>
+<text text-anchor="start" x="686" y="-662.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Superior Violent</text>
+<text text-anchor="start" x="702" y="-651.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Knowledge</text>
+<text text-anchor="start" x="691.5" y="-641.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge37" class="edge">
+<title>strivingaftershockmethod&#45;&gt;superiorviolentknowledge</title>
+<path fill="none" stroke="#9a8f86" d="M634.36,-654.5C646.34,-654.5 658.78,-654.5 670.66,-654.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="670.82,-656.6 676.82,-654.5 670.82,-652.4 670.82,-656.6"/>
+</g>
+
+<g id="node40" class="node">
+<title>inevitablevictorymeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M933,-679.5C933,-679.5 850,-679.5 850,-679.5 844,-679.5 838,-673.5 838,-667.5 838,-667.5 838,-641.5 838,-641.5 838,-635.5 844,-629.5 850,-629.5 850,-629.5 933,-629.5 933,-629.5 939,-629.5 945,-635.5 945,-641.5 945,-641.5 945,-667.5 945,-667.5 945,-673.5 939,-679.5 933,-679.5"/>
+<text text-anchor="start" x="860.5" y="-667.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inevitable</text>
+<text text-anchor="start" x="869" y="-656.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Victory</text>
+<text text-anchor="start" x="858" y="-645.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="847" y="-636.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 3</text>
+</g>
+
+<g id="edge38" class="edge">
+<title>superiorviolentknowledge&#45;&gt;inevitablevictorymeditation</title>
+<path fill="none" stroke="#9a8f86" d="M795.03,-654.5C807.03,-654.5 819.68,-654.5 831.71,-654.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="831.94,-656.6 837.94,-654.5 831.94,-652.4 831.94,-656.6"/>
+</g>
+
+<g id="node45" class="node">
+<title>supremacyofwarmeditation</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1097,-674C1097,-674 989,-674 989,-674 983,-674 977,-668 977,-662 977,-662 977,-647 977,-647 977,-641 983,-635 989,-635 989,-635 1097,-635 1097,-635 1103,-635 1109,-641 1109,-647 1109,-647 1109,-662 1109,-662 1109,-668 1103,-674 1097,-674"/>
+<text text-anchor="start" x="986" y="-662.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Supremacy of War</text>
+<text text-anchor="start" x="1009.5" y="-651.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="998.5" y="-641.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 4</text>
+</g>
+
+<g id="edge43" class="edge">
+<title>inevitablevictorymeditation&#45;&gt;supremacyofwarmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M945.21,-654.5C953.46,-654.5 962.11,-654.5 970.69,-654.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="970.93,-656.6 976.93,-654.5 970.93,-652.4 970.93,-656.6"/>
+</g>
+
+<g id="node42" class="node">
+<title>orichalcumfistsofbattle</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M276.5,-740C276.5,-740 179.5,-740 179.5,-740 173.5,-740 167.5,-734 167.5,-728 167.5,-728 167.5,-713 167.5,-713 167.5,-707 173.5,-701 179.5,-701 179.5,-701 276.5,-701 276.5,-701 282.5,-701 288.5,-707 288.5,-713 288.5,-713 288.5,-728 288.5,-728 288.5,-734 282.5,-740 276.5,-740"/>
+<text text-anchor="start" x="176.5" y="-728.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Orichalcum Fists</text>
+<text text-anchor="start" x="201" y="-717.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">of Battle</text>
+<text text-anchor="start" x="183.5" y="-707.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 4</text>
+</g>
+
+<g id="node47" class="node">
+<title>ascendantbattlevisage</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1253,-674C1253,-674 1153,-674 1153,-674 1147,-674 1141,-668 1141,-662 1141,-662 1141,-647 1141,-647 1141,-641 1147,-635 1153,-635 1153,-635 1253,-635 1253,-635 1259,-635 1265,-641 1265,-647 1265,-647 1265,-662 1265,-662 1265,-668 1259,-674 1253,-674"/>
+<text text-anchor="start" x="1150" y="-662.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ascendant Battle</text>
+<text text-anchor="start" x="1182" y="-651.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Visage</text>
+<text text-anchor="start" x="1158.5" y="-641.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Brawl 5 · Essence 5</text>
+</g>
+
+<g id="edge45" class="edge">
+<title>supremacyofwarmeditation&#45;&gt;ascendantbattlevisage</title>
+<path fill="none" stroke="#9a8f86" d="M1109.18,-654.5C1117.51,-654.5 1126.05,-654.5 1134.42,-654.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1134.78,-656.6 1140.78,-654.5 1134.78,-652.4 1134.78,-656.6"/>
+</g>
+
+<g id="node48" class="node">
+<title>n_adamantinefistsofbattlex2</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="116,-738.5 6,-738.5 6,-702.5 122,-702.5 122,-732.5 116,-738.5"/>
+<polyline fill="none" stroke="#8a7f76" points="116,-738.5 116,-732.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="122,-732.5 116,-732.5 "/>
+<text text-anchor="middle" x="64" y="-723.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Adamantine Fists of</text>
+<text text-anchor="middle" x="64" y="-712.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Battle (x2)</text>
+</g>
+
+<g id="edge40" class="edge">
+<title>n_adamantinefistsofbattlex2&#45;&gt;orichalcumfistsofbattle</title>
+<path fill="none" stroke="#9a8f86" d="M122.12,-720.5C134.72,-720.5 148.17,-720.5 161.09,-720.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="161.38,-722.6 167.38,-720.5 161.38,-718.4 161.38,-722.6"/>
+</g>
+</g>
+</svg>

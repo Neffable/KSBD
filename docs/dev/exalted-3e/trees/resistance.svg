@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="970pt" height="457pt"
+ viewBox="0.00 0.00 970.00 456.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 452.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>durabilityofoakmeditation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M120.5,-61C120.5,-61 14.5,-61 14.5,-61 8.5,-61 2.5,-55 2.5,-49 2.5,-49 2.5,-34 2.5,-34 2.5,-28 8.5,-22 14.5,-22 14.5,-22 120.5,-22 120.5,-22 126.5,-22 132.5,-28 132.5,-34 132.5,-34 132.5,-49 132.5,-49 132.5,-55 126.5,-61 120.5,-61"/>
+<text text-anchor="start" x="15" y="-49.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Durability of Oak</text>
+<text text-anchor="start" x="34" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="11.5" y="-28.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>spiritstrengthenstheskin</title>
+<path fill="#20343a" stroke="#8a7f76" d="M293.5,-66.5C293.5,-66.5 187.5,-66.5 187.5,-66.5 181.5,-66.5 175.5,-60.5 175.5,-54.5 175.5,-54.5 175.5,-28.5 175.5,-28.5 175.5,-22.5 181.5,-16.5 187.5,-16.5 187.5,-16.5 293.5,-16.5 293.5,-16.5 299.5,-16.5 305.5,-22.5 305.5,-28.5 305.5,-28.5 305.5,-54.5 305.5,-54.5 305.5,-60.5 299.5,-66.5 293.5,-66.5"/>
+<text text-anchor="start" x="223.5" y="-54.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="190.5" y="-43.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strengthens the</text>
+<text text-anchor="start" x="226.5" y="-32.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Skin</text>
+<text text-anchor="start" x="184.5" y="-23.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 2 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>durabilityofoakmeditation&#45;&gt;spiritstrengthenstheskin</title>
+<path fill="none" stroke="#9a8f86" d="M132.66,-41.5C144.52,-41.5 156.97,-41.5 169.01,-41.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.26,-43.6 175.26,-41.5 169.26,-39.4 169.26,-43.6"/>
+</g>
+
+<g id="node3" class="node">
+<title>ironskinconcentration</title>
+<path fill="#20343a" stroke="#8a7f76" d="M464,-61C464,-61 358,-61 358,-61 352,-61 346,-55 346,-49 346,-49 346,-34 346,-34 346,-28 352,-22 358,-22 358,-22 464,-22 464,-22 470,-22 476,-28 476,-34 476,-34 476,-49 476,-49 476,-55 470,-61 464,-61"/>
+<text text-anchor="start" x="383.5" y="-49.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Skin</text>
+<text text-anchor="start" x="367" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Concentration</text>
+<text text-anchor="start" x="355" y="-28.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>spiritstrengthenstheskin&#45;&gt;ironskinconcentration</title>
+<path fill="none" stroke="#9a8f86" d="M305.68,-41.5C316.83,-41.5 328.47,-41.5 339.76,-41.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="340,-43.6 346,-41.5 340,-39.4 340,-43.6"/>
+</g>
+
+<g id="node11" class="node">
+<title>diamondbodyprana</title>
+<path fill="#25453f" stroke="#8a7f76" d="M626,-90C626,-90 520,-90 520,-90 514,-90 508,-84 508,-78 508,-78 508,-63 508,-63 508,-57 514,-51 520,-51 520,-51 626,-51 626,-51 632,-51 638,-57 638,-63 638,-63 638,-78 638,-78 638,-84 632,-90 626,-90"/>
+<text text-anchor="start" x="528" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Diamond&#45;Body</text>
+<text text-anchor="start" x="554.5" y="-67.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="517" y="-57.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>ironskinconcentration&#45;&gt;diamondbodyprana</title>
+<path fill="none" stroke="#9a8f86" d="M476.16,-53.13C484.47,-54.64 493.02,-56.19 501.43,-57.71"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="501.55,-59.87 507.83,-58.87 502.3,-55.73 501.55,-59.87"/>
+</g>
+
+<g id="node12" class="node">
+<title>ironkettlebody</title>
+<path fill="#25453f" stroke="#8a7f76" d="M626,-37.5C626,-37.5 520,-37.5 520,-37.5 514,-37.5 508,-31.5 508,-25.5 508,-25.5 508,-13.5 508,-13.5 508,-7.5 514,-1.5 520,-1.5 520,-1.5 626,-1.5 626,-1.5 632,-1.5 638,-7.5 638,-13.5 638,-13.5 638,-25.5 638,-25.5 638,-31.5 632,-37.5 626,-37.5"/>
+<text text-anchor="start" x="523" y="-21.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Kettle Body</text>
+<text text-anchor="start" x="517" y="-12.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>ironskinconcentration&#45;&gt;ironkettlebody</title>
+<path fill="none" stroke="#9a8f86" d="M476.16,-32.68C484.47,-31.54 493.02,-30.36 501.43,-29.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="502.17,-31.22 507.83,-28.32 501.6,-27.06 502.17,-31.22"/>
+</g>
+
+<g id="node4" class="node">
+<title>oxbodytechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M123,-154.5C123,-154.5 12,-154.5 12,-154.5 6,-154.5 0,-148.5 0,-142.5 0,-142.5 0,-130.5 0,-130.5 0,-124.5 6,-118.5 12,-118.5 12,-118.5 123,-118.5 123,-118.5 129,-118.5 135,-124.5 135,-130.5 135,-130.5 135,-142.5 135,-142.5 135,-148.5 129,-154.5 123,-154.5"/>
+<text text-anchor="start" x="9" y="-138.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ox&#45;Body Technique</text>
+<text text-anchor="start" x="11.5" y="-129.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 1 · Essence 1</text>
+</g>
+
+<g id="node5" class="node">
+<title>bodymendingmeditation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M293.5,-182C293.5,-182 187.5,-182 187.5,-182 181.5,-182 175.5,-176 175.5,-170 175.5,-170 175.5,-155 175.5,-155 175.5,-149 181.5,-143 187.5,-143 187.5,-143 293.5,-143 293.5,-143 299.5,-143 305.5,-149 305.5,-155 305.5,-155 305.5,-170 305.5,-170 305.5,-176 299.5,-182 293.5,-182"/>
+<text text-anchor="start" x="196.5" y="-170.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Body&#45;Mending</text>
+<text text-anchor="start" x="207" y="-159.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="184.5" y="-149.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 2 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>oxbodytechnique&#45;&gt;bodymendingmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M135.1,-146.63C146.26,-148.32 157.87,-150.09 169.12,-151.8"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.07,-153.92 175.32,-152.74 169.71,-149.76 169.07,-153.92"/>
+</g>
+
+<g id="node6" class="node">
+<title>frontlinewarriorsstamina</title>
+<path fill="#20343a" stroke="#8a7f76" d="M293.5,-130C293.5,-130 187.5,-130 187.5,-130 181.5,-130 175.5,-124 175.5,-118 175.5,-118 175.5,-103 175.5,-103 175.5,-97 181.5,-91 187.5,-91 187.5,-91 293.5,-91 293.5,-91 299.5,-91 305.5,-97 305.5,-103 305.5,-103 305.5,-118 305.5,-118 305.5,-124 299.5,-130 293.5,-130"/>
+<text text-anchor="start" x="209" y="-118.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Front&#45;Line</text>
+<text text-anchor="start" x="184.5" y="-107.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Warrior&#39;s Stamina</text>
+<text text-anchor="start" x="184.5" y="-97.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 3 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>oxbodytechnique&#45;&gt;frontlinewarriorsstamina</title>
+<path fill="none" stroke="#9a8f86" d="M135.1,-126.37C146.26,-124.68 157.87,-122.91 169.12,-121.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.71,-123.24 175.32,-120.26 169.07,-119.08 169.71,-123.24"/>
+</g>
+
+<g id="node14" class="node">
+<title>tigerwarriorsendurance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M464,-142C464,-142 358,-142 358,-142 352,-142 346,-136 346,-130 346,-130 346,-115 346,-115 346,-109 352,-103 358,-103 358,-103 464,-103 464,-103 470,-103 476,-109 476,-115 476,-115 476,-130 476,-130 476,-136 470,-142 464,-142"/>
+<text text-anchor="start" x="365" y="-130.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tiger Warrior&#39;s</text>
+<text text-anchor="start" x="378.5" y="-119.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Endurance</text>
+<text text-anchor="start" x="355" y="-109.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>bodymendingmeditation&#45;&gt;tigerwarriorsendurance</title>
+<path fill="none" stroke="#9a8f86" d="M305.68,-147.26C316.93,-144.59 328.68,-141.8 340.07,-139.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="340.64,-141.12 346,-137.69 339.67,-137.04 340.64,-141.12"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>frontlinewarriorsstamina&#45;&gt;tigerwarriorsendurance</title>
+<path fill="none" stroke="#9a8f86" d="M305.68,-115.07C316.83,-115.86 328.47,-116.69 339.76,-117.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="339.86,-119.61 346,-117.94 340.16,-115.42 339.86,-119.61"/>
+</g>
+
+<g id="node7" class="node">
+<title>whirlwindarmordonningprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M120.5,-260C120.5,-260 14.5,-260 14.5,-260 8.5,-260 2.5,-254 2.5,-248 2.5,-248 2.5,-233 2.5,-233 2.5,-227 8.5,-221 14.5,-221 14.5,-221 120.5,-221 120.5,-221 126.5,-221 132.5,-227 132.5,-233 132.5,-233 132.5,-248 132.5,-248 132.5,-254 126.5,-260 120.5,-260"/>
+<text text-anchor="start" x="13.5" y="-248.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Whirlwind Armor&#45;</text>
+<text text-anchor="start" x="22" y="-237.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Donning Prana</text>
+<text text-anchor="start" x="11.5" y="-227.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 1 · Essence 1</text>
+</g>
+
+<g id="node8" class="node">
+<title>armoredscoutsinvigoration</title>
+<path fill="#20343a" stroke="#8a7f76" d="M293.5,-286C293.5,-286 187.5,-286 187.5,-286 181.5,-286 175.5,-280 175.5,-274 175.5,-274 175.5,-259 175.5,-259 175.5,-253 181.5,-247 187.5,-247 187.5,-247 293.5,-247 293.5,-247 299.5,-247 305.5,-253 305.5,-259 305.5,-259 305.5,-274 305.5,-274 305.5,-280 299.5,-286 293.5,-286"/>
+<text text-anchor="start" x="189.5" y="-274.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Armored Scout&#39;s</text>
+<text text-anchor="start" x="203" y="-263.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invigoration</text>
+<text text-anchor="start" x="184.5" y="-253.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 3 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>whirlwindarmordonningprana&#45;&gt;armoredscoutsinvigoration</title>
+<path fill="none" stroke="#9a8f86" d="M132.66,-250.26C144.52,-252.06 156.97,-253.95 169.01,-255.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.02,-257.91 175.26,-256.73 169.65,-253.76 169.02,-257.91"/>
+</g>
+
+<g id="node15" class="node">
+<title>hauberksummoninggesture</title>
+<path fill="#25453f" stroke="#8a7f76" d="M302,-234C302,-234 179,-234 179,-234 173,-234 167,-228 167,-222 167,-222 167,-207 167,-207 167,-201 173,-195 179,-195 179,-195 302,-195 302,-195 308,-195 314,-201 314,-207 314,-207 314,-222 314,-222 314,-228 308,-234 302,-234"/>
+<text text-anchor="start" x="176" y="-222.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hauberk&#45;Summoning</text>
+<text text-anchor="start" x="216" y="-211.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gesture</text>
+<text text-anchor="start" x="184.5" y="-201.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 3 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>whirlwindarmordonningprana&#45;&gt;hauberksummoninggesture</title>
+<path fill="none" stroke="#9a8f86" d="M132.66,-230.74C141.83,-229.35 151.36,-227.9 160.77,-226.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="161.32,-228.51 166.94,-225.53 160.69,-224.36 161.32,-228.51"/>
+</g>
+
+<g id="node9" class="node">
+<title>poisonresistingmeditation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M120.5,-338C120.5,-338 14.5,-338 14.5,-338 8.5,-338 2.5,-332 2.5,-326 2.5,-326 2.5,-311 2.5,-311 2.5,-305 8.5,-299 14.5,-299 14.5,-299 120.5,-299 120.5,-299 126.5,-299 132.5,-305 132.5,-311 132.5,-311 132.5,-326 132.5,-326 132.5,-332 126.5,-338 120.5,-338"/>
+<text text-anchor="start" x="16" y="-326.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Poison&#45;Resisting</text>
+<text text-anchor="start" x="34" y="-315.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="11.5" y="-305.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 3 · Essence 1</text>
+</g>
+
+<g id="node16" class="node">
+<title>illnessresistingmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M293.5,-338C293.5,-338 187.5,-338 187.5,-338 181.5,-338 175.5,-332 175.5,-326 175.5,-326 175.5,-311 175.5,-311 175.5,-305 181.5,-299 187.5,-299 187.5,-299 293.5,-299 293.5,-299 299.5,-299 305.5,-305 305.5,-311 305.5,-311 305.5,-326 305.5,-326 305.5,-332 299.5,-338 293.5,-338"/>
+<text text-anchor="start" x="189.5" y="-326.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Illness&#45;Resisting</text>
+<text text-anchor="start" x="207" y="-315.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="184.5" y="-305.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 4 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>poisonresistingmeditation&#45;&gt;illnessresistingmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M132.66,-318.5C144.52,-318.5 156.97,-318.5 169.01,-318.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.26,-320.6 175.26,-318.5 169.26,-316.4 169.26,-320.6"/>
+</g>
+
+<g id="node10" class="node">
+<title>essencegatheringtemper</title>
+<path fill="#20343a" stroke="#8a7f76" d="M122.5,-419C122.5,-419 12.5,-419 12.5,-419 6.5,-419 0.5,-413 0.5,-407 0.5,-407 0.5,-392 0.5,-392 0.5,-386 6.5,-380 12.5,-380 12.5,-380 122.5,-380 122.5,-380 128.5,-380 134.5,-386 134.5,-392 134.5,-392 134.5,-407 134.5,-407 134.5,-413 128.5,-419 122.5,-419"/>
+<text text-anchor="start" x="9.5" y="-407.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence&#45;Gathering</text>
+<text text-anchor="start" x="44.5" y="-396.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Temper</text>
+<text text-anchor="start" x="11.5" y="-386.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 3 · Essence 1</text>
+</g>
+
+<g id="node17" class="node">
+<title>willpowerenhancingspirit</title>
+<path fill="#25453f" stroke="#8a7f76" d="M293.5,-419C293.5,-419 187.5,-419 187.5,-419 181.5,-419 175.5,-413 175.5,-407 175.5,-407 175.5,-392 175.5,-392 175.5,-386 181.5,-380 187.5,-380 187.5,-380 293.5,-380 293.5,-380 299.5,-380 305.5,-386 305.5,-392 305.5,-392 305.5,-407 305.5,-407 305.5,-413 299.5,-419 293.5,-419"/>
+<text text-anchor="start" x="207" y="-407.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Willpower&#45;</text>
+<text text-anchor="start" x="190" y="-396.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enhancing Spirit</text>
+<text text-anchor="start" x="184.5" y="-386.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 4 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>essencegatheringtemper&#45;&gt;willpowerenhancingspirit</title>
+<path fill="none" stroke="#9a8f86" d="M134.61,-399.5C145.87,-399.5 157.61,-399.5 168.98,-399.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.25,-401.6 175.25,-399.5 169.25,-397.4 169.25,-401.6"/>
+</g>
+
+<g id="node13" class="node">
+<title>adamantskintechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M788,-65C788,-65 682,-65 682,-65 676,-65 670,-59 670,-53 670,-53 670,-38 670,-38 670,-32 676,-26 682,-26 682,-26 788,-26 788,-26 794,-26 800,-32 800,-38 800,-38 800,-53 800,-53 800,-59 794,-65 788,-65"/>
+<text text-anchor="start" x="692" y="-53.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Adamant Skin</text>
+<text text-anchor="start" x="704" y="-42.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="679" y="-32.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>diamondbodyprana&#45;&gt;adamantskintechnique</title>
+<path fill="none" stroke="#9a8f86" d="M638.16,-60.48C646.47,-59.18 655.02,-57.84 663.43,-56.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="664.23,-58.53 669.83,-55.53 663.58,-54.38 664.23,-58.53"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>ironkettlebody&#45;&gt;adamantskintechnique</title>
+<path fill="none" stroke="#9a8f86" d="M638.16,-29.93C646.47,-31.28 655.02,-32.67 663.43,-34.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="663.57,-36.18 669.83,-35.07 664.24,-32.04 663.57,-36.18"/>
+</g>
+
+<g id="node21" class="node">
+<title>ruinabasingshrug</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M950,-91C950,-91 844,-91 844,-91 838,-91 832,-85 832,-79 832,-79 832,-64 832,-64 832,-58 838,-52 844,-52 844,-52 950,-52 950,-52 956,-52 962,-58 962,-64 962,-64 962,-79 962,-79 962,-85 956,-91 950,-91"/>
+<text text-anchor="start" x="856.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ruin&#45;Abasing</text>
+<text text-anchor="start" x="878.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shrug</text>
+<text text-anchor="start" x="841" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 3</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>adamantskintechnique&#45;&gt;ruinabasingshrug</title>
+<path fill="none" stroke="#9a8f86" d="M800.16,-55.93C808.47,-57.28 817.02,-58.67 825.43,-60.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="825.57,-62.18 831.83,-61.07 826.24,-58.04 825.57,-62.18"/>
+</g>
+
+<g id="node26" class="node">
+<title>aegisofinvinciblemight</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M950,-39C950,-39 844,-39 844,-39 838,-39 832,-33 832,-27 832,-27 832,-12 832,-12 832,-6 838,0 844,0 844,0 950,0 950,0 956,0 962,-6 962,-12 962,-12 962,-27 962,-27 962,-33 956,-39 950,-39"/>
+<text text-anchor="start" x="872" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aegis of</text>
+<text text-anchor="start" x="847.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invincible Might</text>
+<text text-anchor="start" x="841" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 5</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>adamantskintechnique&#45;&gt;aegisofinvinciblemight</title>
+<path fill="none" stroke="#9a8f86" d="M800.16,-35.07C808.47,-33.72 817.02,-32.33 825.43,-30.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="826.24,-32.96 831.83,-29.93 825.57,-28.82 826.24,-32.96"/>
+</g>
+
+<g id="node19" class="node">
+<title>woundknittingexercise</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M626,-142C626,-142 520,-142 520,-142 514,-142 508,-136 508,-130 508,-130 508,-115 508,-115 508,-109 514,-103 520,-103 520,-103 626,-103 626,-103 632,-103 638,-109 638,-115 638,-115 638,-130 638,-130 638,-136 632,-142 626,-142"/>
+<text text-anchor="start" x="525" y="-130.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wound&#45;Knitting</text>
+<text text-anchor="start" x="547" y="-119.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Exercise</text>
+<text text-anchor="start" x="517" y="-109.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>tigerwarriorsendurance&#45;&gt;woundknittingexercise</title>
+<path fill="none" stroke="#9a8f86" d="M476.16,-122.5C484.47,-122.5 493.02,-122.5 501.43,-122.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="501.83,-124.6 507.83,-122.5 501.83,-120.4 501.83,-124.6"/>
+</g>
+
+<g id="node22" class="node">
+<title>glorioussolarplate</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M464,-234C464,-234 358,-234 358,-234 352,-234 346,-228 346,-222 346,-222 346,-207 346,-207 346,-201 352,-195 358,-195 358,-195 464,-195 464,-195 470,-195 476,-201 476,-207 476,-207 476,-222 476,-222 476,-228 470,-234 464,-234"/>
+<text text-anchor="start" x="367" y="-222.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Glorious Solar</text>
+<text text-anchor="start" x="394.5" y="-211.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Plate</text>
+<text text-anchor="start" x="355" y="-201.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 4 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>hauberksummoninggesture&#45;&gt;glorioussolarplate</title>
+<path fill="none" stroke="#9a8f86" d="M314.43,-214.5C322.79,-214.5 331.31,-214.5 339.63,-214.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="339.96,-216.6 345.96,-214.5 339.96,-212.4 339.96,-216.6"/>
+</g>
+
+<g id="node23" class="node">
+<title>immunitytoeverythingtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M464,-343.5C464,-343.5 358,-343.5 358,-343.5 352,-343.5 346,-337.5 346,-331.5 346,-331.5 346,-305.5 346,-305.5 346,-299.5 352,-293.5 358,-293.5 358,-293.5 464,-293.5 464,-293.5 470,-293.5 476,-299.5 476,-305.5 476,-305.5 476,-331.5 476,-331.5 476,-337.5 470,-343.5 464,-343.5"/>
+<text text-anchor="start" x="373.5" y="-331.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immunity to</text>
+<text text-anchor="start" x="377.5" y="-320.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Everything</text>
+<text text-anchor="start" x="380" y="-309.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="355" y="-300.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>illnessresistingmeditation&#45;&gt;immunitytoeverythingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M305.68,-318.5C316.83,-318.5 328.47,-318.5 339.76,-318.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="340,-320.6 346,-318.5 340,-316.4 340,-320.6"/>
+</g>
+
+<g id="node18" class="node">
+<title>battlefuryfocus</title>
+<path fill="#25453f" stroke="#8a7f76" d="M464,-441.5C464,-441.5 358,-441.5 358,-441.5 352,-441.5 346,-435.5 346,-429.5 346,-429.5 346,-417.5 346,-417.5 346,-411.5 352,-405.5 358,-405.5 358,-405.5 464,-405.5 464,-405.5 470,-405.5 476,-411.5 476,-417.5 476,-417.5 476,-429.5 476,-429.5 476,-435.5 470,-441.5 464,-441.5"/>
+<text text-anchor="start" x="357" y="-425.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Battle Fury Focus</text>
+<text text-anchor="start" x="355" y="-416.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>willpowerenhancingspirit&#45;&gt;battlefuryfocus</title>
+<path fill="none" stroke="#9a8f86" d="M305.68,-408.64C316.83,-410.23 328.47,-411.89 339.76,-413.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="339.76,-415.62 346,-414.38 340.35,-411.46 339.76,-415.62"/>
+</g>
+
+<g id="node24" class="node">
+<title>furyfedardor</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M464,-392.5C464,-392.5 358,-392.5 358,-392.5 352,-392.5 346,-386.5 346,-380.5 346,-380.5 346,-368.5 346,-368.5 346,-362.5 352,-356.5 358,-356.5 358,-356.5 464,-356.5 464,-356.5 470,-356.5 476,-362.5 476,-368.5 476,-368.5 476,-380.5 476,-380.5 476,-386.5 470,-392.5 464,-392.5"/>
+<text text-anchor="start" x="365.5" y="-376.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fury&#45;Fed Ardor</text>
+<text text-anchor="start" x="355" y="-367.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>willpowerenhancingspirit&#45;&gt;furyfedardor</title>
+<path fill="none" stroke="#9a8f86" d="M305.68,-389.98C316.83,-388.32 328.47,-386.6 339.76,-384.92"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="340.37,-386.95 346,-384 339.75,-382.8 340.37,-386.95"/>
+</g>
+
+<g id="node25" class="node">
+<title>bloodthirstysworddancerspirit</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M626,-448.5C626,-448.5 520,-448.5 520,-448.5 514,-448.5 508,-442.5 508,-436.5 508,-436.5 508,-410.5 508,-410.5 508,-404.5 514,-398.5 520,-398.5 520,-398.5 626,-398.5 626,-398.5 632,-398.5 638,-404.5 638,-410.5 638,-410.5 638,-436.5 638,-436.5 638,-442.5 632,-448.5 626,-448.5"/>
+<text text-anchor="start" x="535" y="-436.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bloodthirsty</text>
+<text text-anchor="start" x="529" y="-425.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sword&#45;Dancer</text>
+<text text-anchor="start" x="556" y="-414.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="517" y="-405.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>battlefuryfocus&#45;&gt;bloodthirstysworddancerspirit</title>
+<path fill="none" stroke="#9a8f86" d="M476.16,-423.5C484.47,-423.5 493.02,-423.5 501.43,-423.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="501.83,-425.6 507.83,-423.5 501.83,-421.4 501.83,-425.6"/>
+</g>
+
+<g id="node20" class="node">
+<title>unbreakablewarriorsmastery</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M788,-142C788,-142 682,-142 682,-142 676,-142 670,-136 670,-130 670,-130 670,-115 670,-115 670,-109 676,-103 682,-103 682,-103 788,-103 788,-103 794,-103 800,-109 800,-115 800,-115 800,-130 800,-130 800,-136 794,-142 788,-142"/>
+<text text-anchor="start" x="695.5" y="-130.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbreakable</text>
+<text text-anchor="start" x="679" y="-119.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Warrior&#39;s Mastery</text>
+<text text-anchor="start" x="679" y="-109.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Resistance 5 · Essence 3</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>woundknittingexercise&#45;&gt;unbreakablewarriorsmastery</title>
+<path fill="none" stroke="#9a8f86" d="M638.16,-122.5C646.47,-122.5 655.02,-122.5 663.43,-122.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="663.83,-124.6 669.83,-122.5 663.83,-120.4 663.83,-124.6"/>
+</g>
+</g>
+</svg>

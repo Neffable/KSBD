@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="945pt" height="328pt"
+ viewBox="0.00 0.00 945.00 328.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 324)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>perfectshadowstillness</title>
+<path fill="#20343a" stroke="#8a7f76" d="M111,-315C111,-315 19,-315 19,-315 13,-315 7,-309 7,-303 7,-303 7,-288 7,-288 7,-282 13,-276 19,-276 19,-276 111,-276 111,-276 117,-276 123,-282 123,-288 123,-288 123,-303 123,-303 123,-309 117,-315 111,-315"/>
+<text text-anchor="start" x="16" y="-303.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfect Shadow</text>
+<text text-anchor="start" x="38" y="-292.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stillness</text>
+<text text-anchor="start" x="16.5" y="-282.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>invisiblestatuespirit</title>
+<path fill="#20343a" stroke="#8a7f76" d="M266.5,-315C266.5,-315 175.5,-315 175.5,-315 169.5,-315 163.5,-309 163.5,-303 163.5,-303 163.5,-288 163.5,-288 163.5,-282 169.5,-276 175.5,-276 175.5,-276 266.5,-276 266.5,-276 272.5,-276 278.5,-282 278.5,-288 278.5,-288 278.5,-303 278.5,-303 278.5,-309 272.5,-315 266.5,-315"/>
+<text text-anchor="start" x="172.5" y="-303.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invisible Statue</text>
+<text text-anchor="start" x="204" y="-292.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="172.5" y="-282.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>perfectshadowstillness&#45;&gt;invisiblestatuespirit</title>
+<path fill="none" stroke="#9a8f86" d="M123.34,-295.5C134.38,-295.5 146,-295.5 157.2,-295.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="157.38,-297.6 163.38,-295.5 157.38,-293.4 157.38,-297.6"/>
+</g>
+
+<g id="node7" class="node">
+<title>blurredformstyle</title>
+<path fill="#25453f" stroke="#8a7f76" d="M425,-315C425,-315 334,-315 334,-315 328,-315 322,-309 322,-303 322,-303 322,-288 322,-288 322,-282 328,-276 334,-276 334,-276 425,-276 425,-276 431,-276 437,-282 437,-288 437,-288 437,-303 437,-303 437,-309 431,-315 425,-315"/>
+<text text-anchor="start" x="339.5" y="-303.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blurred Form</text>
+<text text-anchor="start" x="363" y="-292.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Style</text>
+<text text-anchor="start" x="331" y="-282.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 4 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>invisiblestatuespirit&#45;&gt;blurredformstyle</title>
+<path fill="none" stroke="#9a8f86" d="M278.5,-295.5C290.61,-295.5 303.48,-295.5 315.82,-295.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="315.82,-297.6 321.82,-295.5 315.82,-293.4 315.82,-297.6"/>
+</g>
+
+<g id="node3" class="node">
+<title>easilyoverlookedpresencemethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M118,-249C118,-249 12,-249 12,-249 6,-249 0,-243 0,-237 0,-237 0,-222 0,-222 0,-216 6,-210 12,-210 12,-210 118,-210 118,-210 124,-210 130,-216 130,-222 130,-222 130,-237 130,-237 130,-243 124,-249 118,-249"/>
+<text text-anchor="start" x="9" y="-237.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Easily&#45;Overlooked</text>
+<text text-anchor="start" x="11" y="-226.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Presence Method</text>
+<text text-anchor="start" x="16.5" y="-216.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 3 · Essence 1</text>
+</g>
+
+<g id="node8" class="node">
+<title>mentalinvisibilitytechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M266.5,-254.5C266.5,-254.5 175.5,-254.5 175.5,-254.5 169.5,-254.5 163.5,-248.5 163.5,-242.5 163.5,-242.5 163.5,-216.5 163.5,-216.5 163.5,-210.5 169.5,-204.5 175.5,-204.5 175.5,-204.5 266.5,-204.5 266.5,-204.5 272.5,-204.5 278.5,-210.5 278.5,-216.5 278.5,-216.5 278.5,-242.5 278.5,-242.5 278.5,-248.5 272.5,-254.5 266.5,-254.5"/>
+<text text-anchor="start" x="199.5" y="-242.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mental</text>
+<text text-anchor="start" x="188.5" y="-231.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invisibility</text>
+<text text-anchor="start" x="190" y="-220.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="172.5" y="-211.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 4 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>easilyoverlookedpresencemethod&#45;&gt;mentalinvisibilitytechnique</title>
+<path fill="none" stroke="#9a8f86" d="M130.42,-229.5C139.26,-229.5 148.32,-229.5 157.14,-229.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="157.19,-231.6 163.19,-229.5 157.19,-227.4 157.19,-231.6"/>
+</g>
+
+<g id="node4" class="node">
+<title>blindingbattlefeint</title>
+<path fill="#20343a" stroke="#8a7f76" d="M110.5,-101C110.5,-101 19.5,-101 19.5,-101 13.5,-101 7.5,-95 7.5,-89 7.5,-89 7.5,-74 7.5,-74 7.5,-68 13.5,-62 19.5,-62 19.5,-62 110.5,-62 110.5,-62 116.5,-62 122.5,-68 122.5,-74 122.5,-74 122.5,-89 122.5,-89 122.5,-95 116.5,-101 110.5,-101"/>
+<text text-anchor="start" x="19.5" y="-89.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blinding Battle</text>
+<text text-anchor="start" x="49.5" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Feint</text>
+<text text-anchor="start" x="16.5" y="-68.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 3 · Essence 1</text>
+</g>
+
+<g id="node5" class="node">
+<title>stalkingwolfattitude</title>
+<path fill="#20343a" stroke="#8a7f76" d="M266.5,-178C266.5,-178 175.5,-178 175.5,-178 169.5,-178 163.5,-172 163.5,-166 163.5,-166 163.5,-151 163.5,-151 163.5,-145 169.5,-139 175.5,-139 175.5,-139 266.5,-139 266.5,-139 272.5,-139 278.5,-145 278.5,-151 278.5,-151 278.5,-166 278.5,-166 278.5,-172 272.5,-178 266.5,-178"/>
+<text text-anchor="start" x="179.5" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stalking Wolf</text>
+<text text-anchor="start" x="195.5" y="-155.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attitude</text>
+<text text-anchor="start" x="172.5" y="-145.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 4 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>blindingbattlefeint&#45;&gt;stalkingwolfattitude</title>
+<path fill="none" stroke="#9a8f86" d="M105.26,-101.13C126.62,-111.81 153.13,-125.06 175.28,-136.14"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="174.51,-138.1 180.81,-138.91 176.39,-134.34 174.51,-138.1"/>
+</g>
+
+<g id="node6" class="node">
+<title>guardianfogapproach</title>
+<path fill="#20343a" stroke="#8a7f76" d="M266.5,-101C266.5,-101 175.5,-101 175.5,-101 169.5,-101 163.5,-95 163.5,-89 163.5,-89 163.5,-74 163.5,-74 163.5,-68 169.5,-62 175.5,-62 175.5,-62 266.5,-62 266.5,-62 272.5,-62 278.5,-68 278.5,-74 278.5,-74 278.5,-89 278.5,-89 278.5,-95 272.5,-101 266.5,-101"/>
+<text text-anchor="start" x="180" y="-89.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Guardian Fog</text>
+<text text-anchor="start" x="192" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="172.5" y="-68.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 3 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>blindingbattlefeint&#45;&gt;guardianfogapproach</title>
+<path fill="none" stroke="#9a8f86" d="M122.91,-81.5C134.04,-81.5 145.78,-81.5 157.09,-81.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="157.33,-83.6 163.33,-81.5 157.33,-79.4 157.33,-83.6"/>
+</g>
+
+<g id="node9" class="node">
+<title>shadowvictorsrepose</title>
+<path fill="#25453f" stroke="#8a7f76" d="M268,-49C268,-49 174,-49 174,-49 168,-49 162,-43 162,-37 162,-37 162,-22 162,-22 162,-16 168,-10 174,-10 174,-10 268,-10 268,-10 274,-10 280,-16 280,-22 280,-22 280,-37 280,-37 280,-43 274,-49 268,-49"/>
+<text text-anchor="start" x="171" y="-37.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow Victor&#39;s</text>
+<text text-anchor="start" x="198" y="-26.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Repose</text>
+<text text-anchor="start" x="172.5" y="-16.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>blindingbattlefeint&#45;&gt;shadowvictorsrepose</title>
+<path fill="none" stroke="#9a8f86" d="M122.91,-62.28C133.78,-58.61 145.22,-54.75 156.29,-51.01"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="157.03,-52.98 162.04,-49.07 155.68,-49 157.03,-52.98"/>
+</g>
+
+<g id="node11" class="node">
+<title>hiddensnakerecoil</title>
+<path fill="#25453f" stroke="#8a7f76" d="M425,-188C425,-188 334,-188 334,-188 328,-188 322,-182 322,-176 322,-176 322,-161 322,-161 322,-155 328,-149 334,-149 334,-149 425,-149 425,-149 431,-149 437,-155 437,-161 437,-161 437,-176 437,-176 437,-182 431,-188 425,-188"/>
+<text text-anchor="start" x="337" y="-176.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hidden Snake</text>
+<text text-anchor="start" x="360.5" y="-165.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Recoil</text>
+<text text-anchor="start" x="331" y="-155.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>stalkingwolfattitude&#45;&gt;hiddensnakerecoil</title>
+<path fill="none" stroke="#9a8f86" d="M278.5,-162.11C290.61,-162.88 303.48,-163.71 315.82,-164.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="315.7,-166.59 321.82,-164.88 315.97,-162.4 315.7,-166.59"/>
+</g>
+
+<g id="node12" class="node">
+<title>darksentinelsway</title>
+<path fill="#25453f" stroke="#8a7f76" d="M425,-101C425,-101 334,-101 334,-101 328,-101 322,-95 322,-89 322,-89 322,-74 322,-74 322,-68 328,-62 334,-62 334,-62 425,-62 425,-62 431,-62 437,-68 437,-74 437,-74 437,-89 437,-89 437,-95 431,-101 425,-101"/>
+<text text-anchor="start" x="332.5" y="-89.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dark Sentinel&#39;s</text>
+<text text-anchor="start" x="366" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Way</text>
+<text text-anchor="start" x="331" y="-68.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 4 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>guardianfogapproach&#45;&gt;darksentinelsway</title>
+<path fill="none" stroke="#9a8f86" d="M278.5,-81.5C290.61,-81.5 303.48,-81.5 315.82,-81.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="315.82,-83.6 321.82,-81.5 315.82,-79.4 315.82,-83.6"/>
+</g>
+
+<g id="node14" class="node">
+<title>sunswallowingpractice</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M594.5,-320C594.5,-320 502.5,-320 502.5,-320 496.5,-320 490.5,-314 490.5,-308 490.5,-308 490.5,-293 490.5,-293 490.5,-287 496.5,-281 502.5,-281 502.5,-281 594.5,-281 594.5,-281 600.5,-281 606.5,-287 606.5,-293 606.5,-293 606.5,-308 606.5,-308 606.5,-314 600.5,-320 594.5,-320"/>
+<text text-anchor="start" x="499.5" y="-308.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sun Swallowing</text>
+<text text-anchor="start" x="522.5" y="-297.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Practice</text>
+<text text-anchor="start" x="500" y="-287.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>blurredformstyle&#45;&gt;sunswallowingpractice</title>
+<path fill="none" stroke="#9a8f86" d="M437.04,-297.19C452.24,-297.65 468.78,-298.14 484.32,-298.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.39,-300.71 490.45,-298.79 484.52,-296.51 484.39,-300.71"/>
+</g>
+
+<g id="node16" class="node">
+<title>soundandscentbanishingattitude</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M597.5,-267.5C597.5,-267.5 499.5,-267.5 499.5,-267.5 493.5,-267.5 487.5,-261.5 487.5,-255.5 487.5,-255.5 487.5,-229.5 487.5,-229.5 487.5,-223.5 493.5,-217.5 499.5,-217.5 499.5,-217.5 597.5,-217.5 597.5,-217.5 603.5,-217.5 609.5,-223.5 609.5,-229.5 609.5,-229.5 609.5,-255.5 609.5,-255.5 609.5,-261.5 603.5,-267.5 597.5,-267.5"/>
+<text text-anchor="start" x="496.5" y="-255.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sound and Scent</text>
+<text text-anchor="start" x="518" y="-244.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Banishing</text>
+<text text-anchor="start" x="523" y="-233.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attitude</text>
+<text text-anchor="start" x="500" y="-224.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>blurredformstyle&#45;&gt;soundandscentbanishingattitude</title>
+<path fill="none" stroke="#9a8f86" d="M437.04,-277.56C451.32,-273.02 466.79,-268.12 481.49,-263.45"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="482.22,-265.42 487.31,-261.6 480.95,-261.42 482.22,-265.42"/>
+</g>
+
+<g id="node15" class="node">
+<title>vanishingfrommindseyemethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M435,-249C435,-249 324,-249 324,-249 318,-249 312,-243 312,-237 312,-237 312,-222 312,-222 312,-216 318,-210 324,-210 324,-210 435,-210 435,-210 441,-210 447,-216 447,-222 447,-222 447,-237 447,-237 447,-243 441,-249 435,-249"/>
+<text text-anchor="start" x="332" y="-237.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vanishing From</text>
+<text text-anchor="start" x="321" y="-226.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mind&#39;s Eye Method</text>
+<text text-anchor="start" x="331" y="-216.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>mentalinvisibilitytechnique&#45;&gt;vanishingfrommindseyemethod</title>
+<path fill="none" stroke="#9a8f86" d="M278.5,-229.5C287.41,-229.5 296.72,-229.5 305.93,-229.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="305.96,-231.6 311.96,-229.5 305.96,-227.4 305.96,-231.6"/>
+</g>
+
+<g id="node10" class="node">
+<title>flasheyedkillersinsight</title>
+<path fill="#25453f" stroke="#8a7f76" d="M425,-46C425,-46 334,-46 334,-46 328,-46 322,-40 322,-34 322,-34 322,-19 322,-19 322,-13 328,-7 334,-7 334,-7 425,-7 425,-7 431,-7 437,-13 437,-19 437,-19 437,-34 437,-34 437,-40 431,-46 425,-46"/>
+<text text-anchor="start" x="345.5" y="-34.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flash&#45;Eyed</text>
+<text text-anchor="start" x="335.5" y="-23.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Killer&#39;s Insight</text>
+<text text-anchor="start" x="331" y="-13.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>shadowvictorsrepose&#45;&gt;flasheyedkillersinsight</title>
+<path fill="none" stroke="#9a8f86" d="M280.27,-28.38C291.89,-28.16 304.14,-27.93 315.9,-27.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="316.04,-29.8 322,-27.58 315.96,-25.6 316.04,-29.8"/>
+</g>
+
+<g id="node18" class="node">
+<title>mindshroudmeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M594,-39C594,-39 503,-39 503,-39 497,-39 491,-33 491,-27 491,-27 491,-12 491,-12 491,-6 497,0 503,0 503,0 594,0 594,0 600,0 606,-6 606,-12 606,-12 606,-27 606,-27 606,-33 600,-39 594,-39"/>
+<text text-anchor="start" x="509.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mind Shroud</text>
+<text text-anchor="start" x="515" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="500" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>flasheyedkillersinsight&#45;&gt;mindshroudmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M437.04,-24.13C452.33,-23.49 468.96,-22.79 484.58,-22.14"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.83,-24.23 490.74,-21.88 484.65,-20.03 484.83,-24.23"/>
+</g>
+
+<g id="node22" class="node">
+<title>falseimagefeint</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M600,-204.5C600,-204.5 497,-204.5 497,-204.5 491,-204.5 485,-198.5 485,-192.5 485,-192.5 485,-180.5 485,-180.5 485,-174.5 491,-168.5 497,-168.5 497,-168.5 600,-168.5 600,-168.5 606,-168.5 612,-174.5 612,-180.5 612,-180.5 612,-192.5 612,-192.5 612,-198.5 606,-204.5 600,-204.5"/>
+<text text-anchor="start" x="494" y="-188.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">False Image Feint</text>
+<text text-anchor="start" x="500" y="-179.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 4</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>hiddensnakerecoil&#45;&gt;falseimagefeint</title>
+<path fill="none" stroke="#9a8f86" d="M437.04,-174.59C450.41,-176.04 464.82,-177.59 478.68,-179.08"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="478.81,-181.21 485,-179.76 479.26,-177.03 478.81,-181.21"/>
+</g>
+
+<g id="node13" class="node">
+<title>smokeandshadowcover</title>
+<path fill="#25453f" stroke="#8a7f76" d="M606,-155C606,-155 491,-155 491,-155 485,-155 479,-149 479,-143 479,-143 479,-128 479,-128 479,-122 485,-116 491,-116 491,-116 606,-116 606,-116 612,-116 618,-122 618,-128 618,-128 618,-143 618,-143 618,-149 612,-155 606,-155"/>
+<text text-anchor="start" x="488" y="-143.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Smoke and Shadow</text>
+<text text-anchor="start" x="530" y="-132.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cover</text>
+<text text-anchor="start" x="500" y="-122.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>darksentinelsway&#45;&gt;smokeandshadowcover</title>
+<path fill="none" stroke="#9a8f86" d="M437.04,-99.78C451.24,-104.37 466.61,-109.34 481.24,-114.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="480.66,-116.09 487.02,-115.94 481.95,-112.1 480.66,-116.09"/>
+</g>
+
+<g id="node19" class="node">
+<title>shadowreplacementtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M594,-102.5C594,-102.5 503,-102.5 503,-102.5 497,-102.5 491,-96.5 491,-90.5 491,-90.5 491,-64.5 491,-64.5 491,-58.5 497,-52.5 503,-52.5 503,-52.5 594,-52.5 594,-52.5 600,-52.5 606,-58.5 606,-64.5 606,-64.5 606,-90.5 606,-90.5 606,-96.5 600,-102.5 594,-102.5"/>
+<text text-anchor="start" x="524" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow</text>
+<text text-anchor="start" x="508" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Replacement</text>
+<text text-anchor="start" x="517.5" y="-68.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="500" y="-59.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>darksentinelsway&#45;&gt;shadowreplacementtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M437.04,-80.15C452.33,-79.78 468.96,-79.38 484.58,-79.01"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.79,-81.1 490.74,-78.86 484.69,-76.9 484.79,-81.1"/>
+</g>
+
+<g id="node20" class="node">
+<title>shadowcrossingleaptechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M763,-155C763,-155 662,-155 662,-155 656,-155 650,-149 650,-143 650,-143 650,-128 650,-128 650,-122 656,-116 662,-116 662,-116 763,-116 763,-116 769,-116 775,-122 775,-128 775,-128 775,-143 775,-143 775,-149 769,-155 763,-155"/>
+<text text-anchor="start" x="659" y="-143.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow&#45;Crossing</text>
+<text text-anchor="start" x="665" y="-132.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Leap Technique</text>
+<text text-anchor="start" x="664" y="-122.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>smokeandshadowcover&#45;&gt;shadowcrossingleaptechnique</title>
+<path fill="none" stroke="#9a8f86" d="M618.2,-135.5C626.59,-135.5 635.15,-135.5 643.52,-135.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="643.88,-137.6 649.88,-135.5 643.88,-133.4 643.88,-137.6"/>
+</g>
+
+<g id="edge14" class="edge">
+<title>vanishingfrommindseyemethod&#45;&gt;soundandscentbanishingattitude</title>
+<path fill="none" stroke="#9a8f86" d="M447.46,-234.71C458.56,-235.58 470.07,-236.47 481.16,-237.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.13,-239.44 487.27,-237.81 481.45,-235.25 481.13,-239.44"/>
+</g>
+
+<g id="edge21" class="edge">
+<title>vanishingfrommindseyemethod&#45;&gt;falseimagefeint</title>
+<path fill="none" stroke="#9a8f86" d="M447.46,-212.26C457.78,-209.6 468.45,-206.86 478.8,-204.19"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="479.57,-206.16 484.86,-202.63 478.52,-202.09 479.57,-206.16"/>
+</g>
+
+<g id="node17" class="node">
+<title>tenwhisperssilencemeditation</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M758,-297.5C758,-297.5 667,-297.5 667,-297.5 661,-297.5 655,-291.5 655,-285.5 655,-285.5 655,-259.5 655,-259.5 655,-253.5 661,-247.5 667,-247.5 667,-247.5 758,-247.5 758,-247.5 764,-247.5 770,-253.5 770,-259.5 770,-259.5 770,-285.5 770,-285.5 770,-291.5 764,-297.5 758,-297.5"/>
+<text text-anchor="start" x="671.5" y="-285.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ten Whispers</text>
+<text text-anchor="start" x="689.5" y="-274.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Silence</text>
+<text text-anchor="start" x="679" y="-263.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="664" y="-254.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 3</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>soundandscentbanishingattitude&#45;&gt;tenwhisperssilencemeditation</title>
+<path fill="none" stroke="#9a8f86" d="M609.82,-253.67C622.5,-256.02 635.9,-258.5 648.67,-260.87"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="648.6,-262.99 654.88,-262.02 649.37,-258.86 648.6,-262.99"/>
+</g>
+
+<g id="node21" class="node">
+<title>fivefoldshadowburial</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M761,-234C761,-234 664,-234 664,-234 658,-234 652,-228 652,-222 652,-222 652,-207 652,-207 652,-201 658,-195 664,-195 664,-195 761,-195 761,-195 767,-195 773,-201 773,-207 773,-207 773,-222 773,-222 773,-228 767,-234 761,-234"/>
+<text text-anchor="start" x="661" y="-222.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fivefold Shadow</text>
+<text text-anchor="start" x="694" y="-211.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Burial</text>
+<text text-anchor="start" x="664" y="-201.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 4</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>soundandscentbanishingattitude&#45;&gt;fivefoldshadowburial</title>
+<path fill="none" stroke="#9a8f86" d="M609.82,-232.07C621.54,-230.05 633.88,-227.92 645.77,-225.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="646.38,-227.89 651.94,-224.8 645.67,-223.75 646.38,-227.89"/>
+</g>
+
+<g id="node23" class="node">
+<title>flashingnocturneprana</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M925,-155C925,-155 819,-155 819,-155 813,-155 807,-149 807,-143 807,-143 807,-128 807,-128 807,-122 813,-116 819,-116 819,-116 925,-116 925,-116 931,-116 937,-122 937,-128 937,-128 937,-143 937,-143 937,-149 931,-155 925,-155"/>
+<text text-anchor="start" x="816" y="-143.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flashing Nocturne</text>
+<text text-anchor="start" x="853.5" y="-132.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="823.5" y="-122.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Stealth 5 · Essence 4</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>shadowcrossingleaptechnique&#45;&gt;flashingnocturneprana</title>
+<path fill="none" stroke="#9a8f86" d="M775.3,-135.5C783.54,-135.5 792.04,-135.5 800.41,-135.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="800.79,-137.6 806.79,-135.5 800.79,-133.4 800.79,-137.6"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,543 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1039pt" height="663pt"
+ viewBox="0.00 0.00 1039.00 663.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 659)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>excellentstrike</title>
+<path fill="#20343a" stroke="#8a7f76" d="M106,-193.5C106,-193.5 15,-193.5 15,-193.5 9,-193.5 3,-187.5 3,-181.5 3,-181.5 3,-169.5 3,-169.5 3,-163.5 9,-157.5 15,-157.5 15,-157.5 106,-157.5 106,-157.5 112,-157.5 118,-163.5 118,-169.5 118,-169.5 118,-181.5 118,-181.5 118,-187.5 112,-193.5 106,-193.5"/>
+<text text-anchor="start" x="12" y="-177.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Excellent Strike</text>
+<text text-anchor="start" x="15.5" y="-168.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>fireandstonesstrike</title>
+<path fill="#20343a" stroke="#8a7f76" d="M262.5,-195C262.5,-195 171.5,-195 171.5,-195 165.5,-195 159.5,-189 159.5,-183 159.5,-183 159.5,-168 159.5,-168 159.5,-162 165.5,-156 171.5,-156 171.5,-156 262.5,-156 262.5,-156 268.5,-156 274.5,-162 274.5,-168 274.5,-168 274.5,-183 274.5,-183 274.5,-189 268.5,-195 262.5,-195"/>
+<text text-anchor="start" x="168.5" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fire and Stones</text>
+<text text-anchor="start" x="198.5" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="172" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>excellentstrike&#45;&gt;fireandstonesstrike</title>
+<path fill="none" stroke="#9a8f86" d="M118.15,-175.5C129.59,-175.5 141.68,-175.5 153.32,-175.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="153.35,-177.6 159.35,-175.5 153.35,-173.4 153.35,-177.6"/>
+</g>
+
+<g id="node3" class="node">
+<title>oneweapontwoblows</title>
+<path fill="#20343a" stroke="#8a7f76" d="M269,-272C269,-272 165,-272 165,-272 159,-272 153,-266 153,-260 153,-260 153,-245 153,-245 153,-239 159,-233 165,-233 165,-233 269,-233 269,-233 275,-233 281,-239 281,-245 281,-245 281,-260 281,-260 281,-266 275,-272 269,-272"/>
+<text text-anchor="start" x="162" y="-260.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">One Weapon, Two</text>
+<text text-anchor="start" x="198.5" y="-249.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blows</text>
+<text text-anchor="start" x="172" y="-239.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 2 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>excellentstrike&#45;&gt;oneweapontwoblows</title>
+<path fill="none" stroke="#9a8f86" d="M97.72,-193.55C119.69,-204.5 147.88,-218.55 171.24,-230.19"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="170.45,-232.14 176.76,-232.94 172.32,-228.39 170.45,-232.14"/>
+</g>
+
+<g id="node22" class="node">
+<title>ironraptortechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M259,-143C259,-143 175,-143 175,-143 169,-143 163,-137 163,-131 163,-131 163,-116 163,-116 163,-110 169,-104 175,-104 175,-104 259,-104 259,-104 265,-104 271,-110 271,-116 271,-116 271,-131 271,-131 271,-137 265,-143 259,-143"/>
+<text text-anchor="start" x="182" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Raptor</text>
+<text text-anchor="start" x="186" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="172" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 2</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>excellentstrike&#45;&gt;ironraptortechnique</title>
+<path fill="none" stroke="#9a8f86" d="M115.1,-157.46C128.6,-152.92 143.17,-148.01 156.92,-143.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="157.74,-145.33 162.75,-141.42 156.4,-141.35 157.74,-145.33"/>
+</g>
+
+<g id="node23" class="node">
+<title>sandstormwindattack</title>
+<path fill="#25453f" stroke="#8a7f76" d="M265,-91C265,-91 169,-91 169,-91 163,-91 157,-85 157,-79 157,-79 157,-64 157,-64 157,-58 163,-52 169,-52 169,-52 265,-52 265,-52 271,-52 277,-58 277,-64 277,-64 277,-79 277,-79 277,-85 271,-91 265,-91"/>
+<text text-anchor="start" x="166" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sandstorm&#45;Wind</text>
+<text text-anchor="start" x="196.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="172" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 2</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>excellentstrike&#45;&gt;sandstormwindattack</title>
+<path fill="none" stroke="#9a8f86" d="M79.42,-157.2C96.96,-140.06 125.04,-114.59 153,-97.5 154.98,-96.29 157.04,-95.11 159.13,-93.96"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.42,-95.66 164.77,-91.01 158.48,-91.93 160.42,-95.66"/>
+</g>
+
+<g id="node28" class="node">
+<title>perfectstrikediscipline</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M259,-330C259,-330 175,-330 175,-330 169,-330 163,-324 163,-318 163,-318 163,-303 163,-303 163,-297 169,-291 175,-291 175,-291 259,-291 259,-291 265,-291 271,-297 271,-303 271,-303 271,-318 271,-318 271,-324 265,-330 259,-330"/>
+<text text-anchor="start" x="174" y="-318.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfect Strike</text>
+<text text-anchor="start" x="186.5" y="-307.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="172" y="-297.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>excellentstrike&#45;&gt;perfectstrikediscipline</title>
+<path fill="none" stroke="#9a8f86" d="M74.35,-193.76C90.67,-215.95 120.62,-253.51 153,-278.5 157.28,-281.8 161.95,-284.92 166.76,-287.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="165.76,-289.66 172.01,-290.86 167.87,-286.03 165.76,-289.66"/>
+</g>
+
+<g id="node12" class="node">
+<title>risingsunslash</title>
+<path fill="#25453f" stroke="#8a7f76" d="M429.5,-186.5C429.5,-186.5 332.5,-186.5 332.5,-186.5 326.5,-186.5 320.5,-180.5 320.5,-174.5 320.5,-174.5 320.5,-162.5 320.5,-162.5 320.5,-156.5 326.5,-150.5 332.5,-150.5 332.5,-150.5 429.5,-150.5 429.5,-150.5 435.5,-150.5 441.5,-156.5 441.5,-162.5 441.5,-162.5 441.5,-174.5 441.5,-174.5 441.5,-180.5 435.5,-186.5 429.5,-186.5"/>
+<text text-anchor="start" x="329.5" y="-170.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rising Sun Slash</text>
+<text text-anchor="start" x="336" y="-161.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>fireandstonesstrike&#45;&gt;risingsunslash</title>
+<path fill="none" stroke="#9a8f86" d="M274.66,-173.05C287.48,-172.5 301.19,-171.91 314.35,-171.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="314.44,-173.43 320.35,-171.08 314.26,-169.24 314.44,-173.43"/>
+</g>
+
+<g id="node4" class="node">
+<title>peonyblossomtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M425,-239C425,-239 337,-239 337,-239 331,-239 325,-233 325,-227 325,-227 325,-212 325,-212 325,-206 331,-200 337,-200 337,-200 425,-200 425,-200 431,-200 437,-206 437,-212 437,-212 437,-227 437,-227 437,-233 431,-239 425,-239"/>
+<text text-anchor="start" x="334" y="-227.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Peony Blossom</text>
+<text text-anchor="start" x="350" y="-216.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="336" y="-206.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 3 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>oneweapontwoblows&#45;&gt;peonyblossomtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M281.1,-239.65C293.54,-237.11 306.58,-234.46 318.96,-231.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="319.51,-233.96 324.97,-230.71 318.67,-229.85 319.51,-233.96"/>
+</g>
+
+<g id="node13" class="node">
+<title>agiledragonflyblade</title>
+<path fill="#25453f" stroke="#8a7f76" d="M425.5,-291C425.5,-291 336.5,-291 336.5,-291 330.5,-291 324.5,-285 324.5,-279 324.5,-279 324.5,-264 324.5,-264 324.5,-258 330.5,-252 336.5,-252 336.5,-252 425.5,-252 425.5,-252 431.5,-252 437.5,-258 437.5,-264 437.5,-264 437.5,-279 437.5,-279 437.5,-285 431.5,-291 425.5,-291"/>
+<text text-anchor="start" x="333.5" y="-279.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Agile Dragonfly</text>
+<text text-anchor="start" x="363.5" y="-268.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blade</text>
+<text text-anchor="start" x="336" y="-258.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>oneweapontwoblows&#45;&gt;agiledragonflyblade</title>
+<path fill="none" stroke="#9a8f86" d="M281.1,-259.9C293.28,-261.33 306.03,-262.82 318.17,-264.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.25,-266.37 324.45,-264.99 318.74,-262.2 318.25,-266.37"/>
+</g>
+
+<g id="node29" class="node">
+<title>flashingedgeofdawn</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M429,-343C429,-343 333,-343 333,-343 327,-343 321,-337 321,-331 321,-331 321,-316 321,-316 321,-310 327,-304 333,-304 333,-304 429,-304 429,-304 435,-304 441,-310 441,-316 441,-316 441,-331 441,-331 441,-337 435,-343 429,-343"/>
+<text text-anchor="start" x="330" y="-331.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flashing Edge of</text>
+<text text-anchor="start" x="363.5" y="-320.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dawn</text>
+<text text-anchor="start" x="336" y="-310.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>oneweapontwoblows&#45;&gt;flashingedgeofdawn</title>
+<path fill="none" stroke="#9a8f86" d="M257.92,-272.2C274.79,-280.31 294.73,-289.64 313,-297.5 316.08,-298.83 319.25,-300.16 322.46,-301.48"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="321.92,-303.53 328.27,-303.86 323.51,-299.64 321.92,-303.53"/>
+</g>
+
+<g id="node14" class="node">
+<title>ironwhirlwindattack</title>
+<path fill="#25453f" stroke="#8a7f76" d="M579,-247C579,-247 495,-247 495,-247 489,-247 483,-241 483,-235 483,-235 483,-220 483,-220 483,-214 489,-208 495,-208 495,-208 579,-208 579,-208 585,-208 591,-214 591,-220 591,-220 591,-235 591,-235 591,-241 585,-247 579,-247"/>
+<text text-anchor="start" x="492" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Whirlwind</text>
+<text text-anchor="start" x="516.5" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="492" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>peonyblossomtechnique&#45;&gt;ironwhirlwindattack</title>
+<path fill="none" stroke="#9a8f86" d="M437.16,-222.37C449.92,-223.03 463.55,-223.74 476.48,-224.41"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.67,-226.52 482.77,-224.73 476.89,-222.33 476.67,-226.52"/>
+</g>
+
+<g id="node5" class="node">
+<title>dippingswallowdefense</title>
+<path fill="#20343a" stroke="#8a7f76" d="M109,-473C109,-473 12,-473 12,-473 6,-473 0,-467 0,-461 0,-461 0,-446 0,-446 0,-440 6,-434 12,-434 12,-434 109,-434 109,-434 115,-434 121,-440 121,-446 121,-446 121,-461 121,-461 121,-467 115,-473 109,-473"/>
+<text text-anchor="start" x="9" y="-461.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dipping Swallow</text>
+<text text-anchor="start" x="35" y="-450.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="15.5" y="-440.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 1 · Essence 1</text>
+</g>
+
+<g id="node6" class="node">
+<title>bulwarkstance</title>
+<path fill="#20343a" stroke="#8a7f76" d="M262.5,-601.5C262.5,-601.5 171.5,-601.5 171.5,-601.5 165.5,-601.5 159.5,-595.5 159.5,-589.5 159.5,-589.5 159.5,-577.5 159.5,-577.5 159.5,-571.5 165.5,-565.5 171.5,-565.5 171.5,-565.5 262.5,-565.5 262.5,-565.5 268.5,-565.5 274.5,-571.5 274.5,-577.5 274.5,-577.5 274.5,-589.5 274.5,-589.5 274.5,-595.5 268.5,-601.5 262.5,-601.5"/>
+<text text-anchor="start" x="168.5" y="-585.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bulwark Stance</text>
+<text text-anchor="start" x="172" y="-576.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 3 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>dippingswallowdefense&#45;&gt;bulwarkstance</title>
+<path fill="none" stroke="#9a8f86" d="M84.97,-473.24C113.05,-496.88 159.98,-536.36 189.39,-561.11"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="188.37,-563 194.31,-565.25 191.08,-559.78 188.37,-563"/>
+</g>
+
+<g id="node7" class="node">
+<title>warlionstance</title>
+<path fill="#20343a" stroke="#8a7f76" d="M264.5,-471.5C264.5,-471.5 169.5,-471.5 169.5,-471.5 163.5,-471.5 157.5,-465.5 157.5,-459.5 157.5,-459.5 157.5,-447.5 157.5,-447.5 157.5,-441.5 163.5,-435.5 169.5,-435.5 169.5,-435.5 264.5,-435.5 264.5,-435.5 270.5,-435.5 276.5,-441.5 276.5,-447.5 276.5,-447.5 276.5,-459.5 276.5,-459.5 276.5,-465.5 270.5,-471.5 264.5,-471.5"/>
+<text text-anchor="start" x="166.5" y="-455.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">War Lion Stance</text>
+<text text-anchor="start" x="172" y="-446.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>dippingswallowdefense&#45;&gt;warlionstance</title>
+<path fill="none" stroke="#9a8f86" d="M121.23,-453.5C131.08,-453.5 141.32,-453.5 151.28,-453.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="151.44,-455.6 157.44,-453.5 151.44,-451.4 151.44,-455.6"/>
+</g>
+
+<g id="node9" class="node">
+<title>solarcounterattack</title>
+<path fill="#20343a" stroke="#8a7f76" d="M259,-395C259,-395 175,-395 175,-395 169,-395 163,-389 163,-383 163,-383 163,-368 163,-368 163,-362 169,-356 175,-356 175,-356 259,-356 259,-356 265,-356 271,-362 271,-368 271,-368 271,-383 271,-383 271,-389 265,-395 259,-395"/>
+<text text-anchor="start" x="200.5" y="-383.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Solar</text>
+<text text-anchor="start" x="172.5" y="-372.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Counterattack</text>
+<text text-anchor="start" x="172" y="-362.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 1</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>dippingswallowdefense&#45;&gt;solarcounterattack</title>
+<path fill="none" stroke="#9a8f86" d="M100.49,-433.82C122.16,-422.88 149.21,-409.22 171.68,-397.87"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="172.88,-399.62 177.29,-395.04 170.99,-395.87 172.88,-399.62"/>
+</g>
+
+<g id="node17" class="node">
+<title>hailshatteringpractice</title>
+<path fill="#25453f" stroke="#8a7f76" d="M261,-524C261,-524 173,-524 173,-524 167,-524 161,-518 161,-512 161,-512 161,-497 161,-497 161,-491 167,-485 173,-485 173,-485 261,-485 261,-485 267,-485 273,-491 273,-497 273,-497 273,-512 273,-512 273,-518 267,-524 261,-524"/>
+<text text-anchor="start" x="170" y="-512.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hail&#45;Shattering</text>
+<text text-anchor="start" x="191" y="-501.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Practice</text>
+<text text-anchor="start" x="172" y="-491.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 3 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>dippingswallowdefense&#45;&gt;hailshatteringpractice</title>
+<path fill="none" stroke="#9a8f86" d="M120.79,-473.07C132.02,-476.78 143.79,-480.66 155.07,-484.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="154.57,-486.43 160.92,-486.32 155.88,-482.44 154.57,-486.43"/>
+</g>
+
+<g id="edge27" class="edge">
+<title>dippingswallowdefense&#45;&gt;perfectstrikediscipline</title>
+<path fill="none" stroke="#9a8f86" d="M75.87,-433.93C92.74,-411.79 122.33,-375.43 153,-349.5 159.78,-343.76 167.49,-338.29 175.13,-333.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="176.45,-334.99 180.4,-330.01 174.21,-331.44 176.45,-334.99"/>
+</g>
+
+<g id="node15" class="node">
+<title>fivefoldbulwarkstance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M430,-655C430,-655 332,-655 332,-655 326,-655 320,-649 320,-643 320,-643 320,-628 320,-628 320,-622 326,-616 332,-616 332,-616 430,-616 430,-616 436,-616 442,-622 442,-628 442,-628 442,-643 442,-643 442,-649 436,-655 430,-655"/>
+<text text-anchor="start" x="329" y="-643.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fivefold Bulwark</text>
+<text text-anchor="start" x="359.5" y="-632.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="336" y="-622.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>bulwarkstance&#45;&gt;fivefoldbulwarkstance</title>
+<path fill="none" stroke="#9a8f86" d="M274.21,-601.54C286.96,-605.64 300.63,-610.02 313.76,-614.24"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="313.4,-616.33 319.75,-616.16 314.68,-612.33 313.4,-616.33"/>
+</g>
+
+<g id="node16" class="node">
+<title>heavenlyguardiandefense</title>
+<path fill="#25453f" stroke="#8a7f76" d="M437,-603C437,-603 325,-603 325,-603 319,-603 313,-597 313,-591 313,-591 313,-576 313,-576 313,-570 319,-564 325,-564 325,-564 437,-564 437,-564 443,-564 449,-570 449,-576 449,-576 449,-591 449,-591 449,-597 443,-603 437,-603"/>
+<text text-anchor="start" x="322" y="-591.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heavenly Guardian</text>
+<text text-anchor="start" x="355.5" y="-580.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="336" y="-570.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>bulwarkstance&#45;&gt;heavenlyguardiandefense</title>
+<path fill="none" stroke="#9a8f86" d="M274.66,-583.5C284.96,-583.5 295.83,-583.5 306.53,-583.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="306.8,-585.6 312.8,-583.5 306.8,-581.4 306.8,-585.6"/>
+</g>
+
+<g id="node8" class="node">
+<title>guardbreakingtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M426.5,-499C426.5,-499 335.5,-499 335.5,-499 329.5,-499 323.5,-493 323.5,-487 323.5,-487 323.5,-472 323.5,-472 323.5,-466 329.5,-460 335.5,-460 335.5,-460 426.5,-460 426.5,-460 432.5,-460 438.5,-466 438.5,-472 438.5,-472 438.5,-487 438.5,-487 438.5,-493 432.5,-499 426.5,-499"/>
+<text text-anchor="start" x="332.5" y="-487.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Guard&#45;Breaking</text>
+<text text-anchor="start" x="350" y="-476.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="336" y="-466.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>warlionstance&#45;&gt;guardbreakingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M276.94,-462.96C290.05,-465.06 303.98,-467.3 317.23,-469.43"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="317.01,-471.52 323.26,-470.39 317.67,-467.37 317.01,-471.52"/>
+</g>
+
+<g id="node18" class="node">
+<title>calmandreadyfocus</title>
+<path fill="#25453f" stroke="#8a7f76" d="M428,-447C428,-447 334,-447 334,-447 328,-447 322,-441 322,-435 322,-435 322,-420 322,-420 322,-414 328,-408 334,-408 334,-408 428,-408 428,-408 434,-408 440,-414 440,-420 440,-420 440,-435 440,-435 440,-441 434,-447 428,-447"/>
+<text text-anchor="start" x="331" y="-435.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Calm and Ready</text>
+<text text-anchor="start" x="363" y="-424.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Focus</text>
+<text text-anchor="start" x="336" y="-414.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>warlionstance&#45;&gt;calmandreadyfocus</title>
+<path fill="none" stroke="#9a8f86" d="M276.94,-444.04C289.54,-442.02 302.9,-439.87 315.69,-437.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="316.32,-439.85 321.91,-436.82 315.66,-435.7 316.32,-439.85"/>
+</g>
+
+<g id="node19" class="node">
+<title>unassailableguardianposture</title>
+<path fill="#25453f" stroke="#8a7f76" d="M432,-551C432,-551 330,-551 330,-551 324,-551 318,-545 318,-539 318,-539 318,-524 318,-524 318,-518 324,-512 330,-512 330,-512 432,-512 432,-512 438,-512 444,-518 444,-524 444,-524 444,-539 444,-539 444,-545 438,-551 432,-551"/>
+<text text-anchor="start" x="341.5" y="-539.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unassailable</text>
+<text text-anchor="start" x="327" y="-528.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Guardian Posture</text>
+<text text-anchor="start" x="336" y="-518.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 2</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>warlionstance&#45;&gt;unassailableguardianposture</title>
+<path fill="none" stroke="#9a8f86" d="M267.91,-471.54C272.43,-473.7 276.86,-476.02 281,-478.5 296.97,-488.06 297,-496 313,-505.5 315.17,-506.79 317.42,-508.04 319.72,-509.24"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.86,-511.16 325.16,-511.98 320.74,-507.41 318.86,-511.16"/>
+</g>
+
+<g id="node20" class="node">
+<title>readyineightdirectionsstance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M433,-395C433,-395 329,-395 329,-395 323,-395 317,-389 317,-383 317,-383 317,-368 317,-368 317,-362 323,-356 329,-356 329,-356 433,-356 433,-356 439,-356 445,-362 445,-368 445,-368 445,-383 445,-383 445,-389 439,-395 433,-395"/>
+<text text-anchor="start" x="336.5" y="-383.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ready in Eight</text>
+<text text-anchor="start" x="326" y="-372.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Directions Stance</text>
+<text text-anchor="start" x="336" y="-362.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 2</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>solarcounterattack&#45;&gt;readyineightdirectionsstance</title>
+<path fill="none" stroke="#9a8f86" d="M271.04,-375.5C283.77,-375.5 297.54,-375.5 310.87,-375.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="310.96,-377.6 316.96,-375.5 310.96,-373.4 310.96,-377.6"/>
+</g>
+
+<g id="edge30" class="edge">
+<title>solarcounterattack&#45;&gt;flashingedgeofdawn</title>
+<path fill="none" stroke="#9a8f86" d="M271.04,-358.47C285.14,-353.95 300.52,-349.01 315.16,-344.31"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="315.88,-346.29 320.95,-342.45 314.6,-342.29 315.88,-346.29"/>
+</g>
+
+<g id="node10" class="node">
+<title>calltheblade</title>
+<path fill="#20343a" stroke="#8a7f76" d="M102.5,-89.5C102.5,-89.5 18.5,-89.5 18.5,-89.5 12.5,-89.5 6.5,-83.5 6.5,-77.5 6.5,-77.5 6.5,-65.5 6.5,-65.5 6.5,-59.5 12.5,-53.5 18.5,-53.5 18.5,-53.5 102.5,-53.5 102.5,-53.5 108.5,-53.5 114.5,-59.5 114.5,-65.5 114.5,-65.5 114.5,-77.5 114.5,-77.5 114.5,-83.5 108.5,-89.5 102.5,-89.5"/>
+<text text-anchor="start" x="17.5" y="-73.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Call the Blade</text>
+<text text-anchor="start" x="15.5" y="-64.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 1 · Essence 1</text>
+</g>
+
+<g id="node11" class="node">
+<title>summoningtheloyalsteel</title>
+<path fill="#20343a" stroke="#8a7f76" d="M262.5,-39C262.5,-39 171.5,-39 171.5,-39 165.5,-39 159.5,-33 159.5,-27 159.5,-27 159.5,-12 159.5,-12 159.5,-6 165.5,0 171.5,0 171.5,0 262.5,0 262.5,0 268.5,0 274.5,-6 274.5,-12 274.5,-12 274.5,-27 274.5,-27 274.5,-33 268.5,-39 262.5,-39"/>
+<text text-anchor="start" x="168.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Summoning the</text>
+<text text-anchor="start" x="182" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Loyal Steel</text>
+<text text-anchor="start" x="172" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 3 · Essence 1</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>calltheblade&#45;&gt;summoningtheloyalsteel</title>
+<path fill="none" stroke="#9a8f86" d="M114.67,-53.6C127.16,-49.4 140.58,-44.88 153.44,-40.56"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="154.29,-42.49 159.3,-38.58 152.95,-38.51 154.29,-42.49"/>
+</g>
+
+<g id="edge19" class="edge">
+<title>calltheblade&#45;&gt;ironraptortechnique</title>
+<path fill="none" stroke="#9a8f86" d="M114.67,-89.4C128.34,-94 143.13,-98.97 157.08,-103.67"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="156.64,-105.74 162.99,-105.66 157.98,-101.76 156.64,-105.74"/>
+</g>
+
+<g id="edge21" class="edge">
+<title>calltheblade&#45;&gt;sandstormwindattack</title>
+<path fill="none" stroke="#9a8f86" d="M114.67,-71.5C126.27,-71.5 138.67,-71.5 150.67,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="150.91,-73.6 156.91,-71.5 150.91,-69.4 150.91,-73.6"/>
+</g>
+
+<g id="node21" class="node">
+<title>glorioussolarsaber</title>
+<path fill="#25453f" stroke="#8a7f76" d="M423,-39C423,-39 339,-39 339,-39 333,-39 327,-33 327,-27 327,-27 327,-12 327,-12 327,-6 333,0 339,0 339,0 423,0 423,0 429,0 435,-6 435,-12 435,-12 435,-27 435,-27 435,-33 429,-39 423,-39"/>
+<text text-anchor="start" x="337" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Glorious Solar</text>
+<text text-anchor="start" x="362.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Saber</text>
+<text text-anchor="start" x="336" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 3 · Essence 2</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>summoningtheloyalsteel&#45;&gt;glorioussolarsaber</title>
+<path fill="none" stroke="#9a8f86" d="M274.66,-19.5C289.51,-19.5 305.56,-19.5 320.55,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.91,-21.6 326.91,-19.5 320.91,-17.4 320.91,-21.6"/>
+</g>
+
+<g id="node25" class="node">
+<title>foecleavingfocus</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M579,-195C579,-195 495,-195 495,-195 489,-195 483,-189 483,-183 483,-183 483,-168 483,-168 483,-162 489,-156 495,-156 495,-156 579,-156 579,-156 585,-156 591,-162 591,-168 591,-168 591,-183 591,-183 591,-189 585,-195 579,-195"/>
+<text text-anchor="start" x="497" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Foe&#45;Cleaving</text>
+<text text-anchor="start" x="519" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Focus</text>
+<text text-anchor="start" x="492" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>risingsunslash&#45;&gt;foecleavingfocus</title>
+<path fill="none" stroke="#9a8f86" d="M441.54,-171.21C452.97,-171.73 464.93,-172.27 476.36,-172.79"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.56,-174.9 482.65,-173.08 476.75,-170.7 476.56,-174.9"/>
+</g>
+
+<g id="node26" class="node">
+<title>hungrytigertechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M579,-143C579,-143 495,-143 495,-143 489,-143 483,-137 483,-131 483,-131 483,-116 483,-116 483,-110 489,-104 495,-104 495,-104 579,-104 579,-104 585,-104 591,-110 591,-116 591,-116 591,-131 591,-131 591,-137 585,-143 579,-143"/>
+<text text-anchor="start" x="497" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hungry Tiger</text>
+<text text-anchor="start" x="506" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="492" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>risingsunslash&#45;&gt;hungrytigertechnique</title>
+<path fill="none" stroke="#9a8f86" d="M441.54,-151.1C453.07,-147.73 465.16,-144.2 476.68,-140.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="477.48,-142.79 482.65,-139.09 476.3,-138.76 477.48,-142.79"/>
+</g>
+
+<g id="node27" class="node">
+<title>invinciblefuryofthedawn</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M729,-247C729,-247 644,-247 644,-247 638,-247 632,-241 632,-235 632,-235 632,-220 632,-220 632,-214 638,-208 644,-208 644,-208 729,-208 729,-208 735,-208 741,-214 741,-220 741,-220 741,-235 741,-235 741,-241 735,-247 729,-247"/>
+<text text-anchor="start" x="641" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invincible Fury</text>
+<text text-anchor="start" x="649" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">of the Dawn</text>
+<text text-anchor="start" x="641.5" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>ironwhirlwindattack&#45;&gt;invinciblefuryofthedawn</title>
+<path fill="none" stroke="#9a8f86" d="M591.25,-227.5C602.39,-227.5 614.21,-227.5 625.57,-227.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="625.83,-229.6 631.83,-227.5 625.83,-225.4 625.83,-229.6"/>
+</g>
+
+<g id="node38" class="node">
+<title>protectionofcelestialbliss</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M579,-603C579,-603 495,-603 495,-603 489,-603 483,-597 483,-591 483,-591 483,-576 483,-576 483,-570 489,-564 495,-564 495,-564 579,-564 579,-564 585,-564 591,-570 591,-576 591,-576 591,-591 591,-591 591,-597 585,-603 579,-603"/>
+<text text-anchor="start" x="496.5" y="-591.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Protection of</text>
+<text text-anchor="start" x="493" y="-580.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial Bliss</text>
+<text text-anchor="start" x="492" y="-570.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 5</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>heavenlyguardiandefense&#45;&gt;protectionofcelestialbliss</title>
+<path fill="none" stroke="#9a8f86" d="M449.1,-583.5C458.19,-583.5 467.46,-583.5 476.41,-583.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.54,-585.6 482.54,-583.5 476.54,-581.4 476.54,-585.6"/>
+</g>
+
+<g id="node32" class="node">
+<title>immortalbladetriumphant</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M581,-39C581,-39 493,-39 493,-39 487,-39 481,-33 481,-27 481,-27 481,-12 481,-12 481,-6 487,0 493,0 493,0 581,0 581,0 587,0 593,-6 593,-12 593,-12 593,-27 593,-27 593,-33 587,-39 581,-39"/>
+<text text-anchor="start" x="490" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immortal Blade</text>
+<text text-anchor="start" x="502" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Triumphant</text>
+<text text-anchor="start" x="492" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge33" class="edge">
+<title>glorioussolarsaber&#45;&gt;immortalbladetriumphant</title>
+<path fill="none" stroke="#9a8f86" d="M435.43,-19.5C448.05,-19.5 461.6,-19.5 474.54,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="474.83,-21.6 480.83,-19.5 474.83,-17.4 474.83,-21.6"/>
+</g>
+
+<g id="node24" class="node">
+<title>edgeofmorningsunlight</title>
+<path fill="#25453f" stroke="#8a7f76" d="M428,-91C428,-91 334,-91 334,-91 328,-91 322,-85 322,-79 322,-79 322,-64 322,-64 322,-58 328,-52 334,-52 334,-52 428,-52 428,-52 434,-52 440,-58 440,-64 440,-64 440,-79 440,-79 440,-85 434,-91 428,-91"/>
+<text text-anchor="start" x="331" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Edge of Morning</text>
+<text text-anchor="start" x="355" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sunlight</text>
+<text text-anchor="start" x="336" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 4 · Essence 2</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>sandstormwindattack&#45;&gt;edgeofmorningsunlight</title>
+<path fill="none" stroke="#9a8f86" d="M277.4,-71.5C289.9,-71.5 303.13,-71.5 315.79,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="315.96,-73.6 321.96,-71.5 315.96,-69.4 315.96,-73.6"/>
+</g>
+
+<g id="node33" class="node">
+<title>coronaofradiance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M579,-91C579,-91 495,-91 495,-91 489,-91 483,-85 483,-79 483,-79 483,-64 483,-64 483,-58 489,-52 495,-52 495,-52 579,-52 579,-52 585,-52 591,-58 591,-64 591,-64 591,-79 591,-79 591,-85 585,-91 579,-91"/>
+<text text-anchor="start" x="507" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Corona of</text>
+<text text-anchor="start" x="508.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Radiance</text>
+<text text-anchor="start" x="492" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>edgeofmorningsunlight&#45;&gt;coronaofradiance</title>
+<path fill="none" stroke="#9a8f86" d="M440.22,-71.5C452.12,-71.5 464.65,-71.5 476.58,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.77,-73.6 482.77,-71.5 476.77,-69.4 476.77,-73.6"/>
+</g>
+
+<g id="node36" class="node">
+<title>heavenswordflash</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M876,-247C876,-247 792,-247 792,-247 786,-247 780,-241 780,-235 780,-235 780,-220 780,-220 780,-214 786,-208 792,-208 792,-208 876,-208 876,-208 882,-208 888,-214 888,-220 888,-220 888,-235 888,-235 888,-241 882,-247 876,-247"/>
+<text text-anchor="start" x="789" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heaven Sword</text>
+<text text-anchor="start" x="817" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flash</text>
+<text text-anchor="start" x="789" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 4</text>
+</g>
+
+<g id="edge37" class="edge">
+<title>invinciblefuryofthedawn&#45;&gt;heavenswordflash</title>
+<path fill="none" stroke="#9a8f86" d="M741.27,-227.5C751.82,-227.5 762.95,-227.5 773.68,-227.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="773.94,-229.6 779.94,-227.5 773.94,-225.4 773.94,-229.6"/>
+</g>
+
+<g id="node30" class="node">
+<title>ferventblow</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M579,-341.5C579,-341.5 495,-341.5 495,-341.5 489,-341.5 483,-335.5 483,-329.5 483,-329.5 483,-317.5 483,-317.5 483,-311.5 489,-305.5 495,-305.5 495,-305.5 579,-305.5 579,-305.5 585,-305.5 591,-311.5 591,-317.5 591,-317.5 591,-329.5 591,-329.5 591,-335.5 585,-341.5 579,-341.5"/>
+<text text-anchor="start" x="496" y="-325.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fervent Blow</text>
+<text text-anchor="start" x="492" y="-316.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>flashingedgeofdawn&#45;&gt;ferventblow</title>
+<path fill="none" stroke="#9a8f86" d="M441.1,-323.5C452.8,-323.5 465.09,-323.5 476.79,-323.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.85,-325.6 482.85,-323.5 476.85,-321.4 476.85,-325.6"/>
+</g>
+
+<g id="node31" class="node">
+<title>overandundermethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M732.5,-343C732.5,-343 640.5,-343 640.5,-343 634.5,-343 628.5,-337 628.5,-331 628.5,-331 628.5,-316 628.5,-316 628.5,-310 634.5,-304 640.5,-304 640.5,-304 732.5,-304 732.5,-304 738.5,-304 744.5,-310 744.5,-316 744.5,-316 744.5,-331 744.5,-331 744.5,-337 738.5,-343 732.5,-343"/>
+<text text-anchor="start" x="637.5" y="-331.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Over&#45;and&#45;Under</text>
+<text text-anchor="start" x="663" y="-320.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="641.5" y="-310.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>ferventblow&#45;&gt;overandundermethod</title>
+<path fill="none" stroke="#9a8f86" d="M591.25,-323.5C601.32,-323.5 611.95,-323.5 622.29,-323.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="622.34,-325.6 628.34,-323.5 622.34,-321.4 622.34,-325.6"/>
+</g>
+
+<g id="node34" class="node">
+<title>sharplightofjudgmentstance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M736,-117C736,-117 637,-117 637,-117 631,-117 625,-111 625,-105 625,-105 625,-90 625,-90 625,-84 631,-78 637,-78 637,-78 736,-78 736,-78 742,-78 748,-84 748,-90 748,-90 748,-105 748,-105 748,-111 742,-117 736,-117"/>
+<text text-anchor="start" x="643" y="-105.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sharp Light of</text>
+<text text-anchor="start" x="634" y="-94.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Judgment Stance</text>
+<text text-anchor="start" x="641.5" y="-84.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>coronaofradiance&#45;&gt;sharplightofjudgmentstance</title>
+<path fill="none" stroke="#9a8f86" d="M591.25,-80.89C600.19,-82.46 609.56,-84.11 618.78,-85.74"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="618.54,-87.83 624.81,-86.8 619.27,-83.69 618.54,-87.83"/>
+</g>
+
+<g id="node35" class="node">
+<title>blazingsolarbolt</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M728.5,-65C728.5,-65 644.5,-65 644.5,-65 638.5,-65 632.5,-59 632.5,-53 632.5,-53 632.5,-38 632.5,-38 632.5,-32 638.5,-26 644.5,-26 644.5,-26 728.5,-26 728.5,-26 734.5,-26 740.5,-32 740.5,-38 740.5,-38 740.5,-53 740.5,-53 740.5,-59 734.5,-65 728.5,-65"/>
+<text text-anchor="start" x="645.5" y="-53.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blazing Solar</text>
+<text text-anchor="start" x="674" y="-42.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bolt</text>
+<text text-anchor="start" x="641.5" y="-32.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 3</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>coronaofradiance&#45;&gt;blazingsolarbolt</title>
+<path fill="none" stroke="#9a8f86" d="M591.25,-62.11C602.63,-60.11 614.73,-57.98 626.32,-55.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="626.78,-57.98 632.33,-54.87 626.05,-53.85 626.78,-57.98"/>
+</g>
+
+<g id="node37" class="node">
+<title>circleofbrightreaving</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1019,-247C1019,-247 932,-247 932,-247 926,-247 920,-241 920,-235 920,-235 920,-220 920,-220 920,-214 926,-208 932,-208 932,-208 1019,-208 1019,-208 1025,-208 1031,-214 1031,-220 1031,-220 1031,-235 1031,-235 1031,-241 1025,-247 1019,-247"/>
+<text text-anchor="start" x="929" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Circle of Bright</text>
+<text text-anchor="start" x="950.5" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reaving</text>
+<text text-anchor="start" x="930.5" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Melee 5 · Essence 5</text>
+</g>
+
+<g id="edge38" class="edge">
+<title>heavenswordflash&#45;&gt;circleofbrightreaving</title>
+<path fill="none" stroke="#9a8f86" d="M888.14,-227.5C896.36,-227.5 904.91,-227.5 913.29,-227.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="913.66,-229.6 919.66,-227.5 913.66,-225.4 913.66,-229.6"/>
+</g>
+</g>
+</svg>

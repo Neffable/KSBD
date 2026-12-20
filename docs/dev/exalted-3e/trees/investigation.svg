@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1360pt" height="248pt"
+ viewBox="0.00 0.00 1360.00 248.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 244)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>watchmansinfallibleeye</title>
+<path fill="#20343a" stroke="#8a7f76" d="M129,-177.5C129,-177.5 12,-177.5 12,-177.5 6,-177.5 0,-171.5 0,-165.5 0,-165.5 0,-150.5 0,-150.5 0,-144.5 6,-138.5 12,-138.5 12,-138.5 129,-138.5 129,-138.5 135,-138.5 141,-144.5 141,-150.5 141,-150.5 141,-165.5 141,-165.5 141,-171.5 135,-177.5 129,-177.5"/>
+<text text-anchor="start" x="32.5" y="-165.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Watchman&#39;s</text>
+<text text-anchor="start" x="30.5" y="-154.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Infallible Eye</text>
+<text text-anchor="start" x="9" y="-145.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 1 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>inquisitorsunfailingnotice</title>
+<path fill="#20343a" stroke="#8a7f76" d="M302,-206.5C302,-206.5 185,-206.5 185,-206.5 179,-206.5 173,-200.5 173,-194.5 173,-194.5 173,-179.5 173,-179.5 173,-173.5 179,-167.5 185,-167.5 185,-167.5 302,-167.5 302,-167.5 308,-167.5 314,-173.5 314,-179.5 314,-179.5 314,-194.5 314,-194.5 314,-200.5 308,-206.5 302,-206.5"/>
+<text text-anchor="start" x="209" y="-194.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inquisitor&#39;s</text>
+<text text-anchor="start" x="194" y="-183.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unfailing Notice</text>
+<text text-anchor="start" x="182" y="-174.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 2 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>watchmansinfallibleeye&#45;&gt;inquisitorsunfailingnotice</title>
+<path fill="none" stroke="#9a8f86" d="M141.05,-169.8C149.38,-171.21 157.91,-172.65 166.33,-174.08"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="166.47,-176.24 172.73,-175.17 167.17,-172.09 166.47,-176.24"/>
+</g>
+
+<g id="node3" class="node">
+<title>craftyobservationmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M302,-154C302,-154 185,-154 185,-154 179,-154 173,-148 173,-142 173,-142 173,-116 173,-116 173,-110 179,-104 185,-104 185,-104 302,-104 302,-104 308,-104 314,-110 314,-116 314,-116 314,-142 314,-142 314,-148 308,-154 302,-154"/>
+<text text-anchor="start" x="224" y="-142.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crafty</text>
+<text text-anchor="start" x="205.5" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Observation</text>
+<text text-anchor="start" x="220" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="182" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>watchmansinfallibleeye&#45;&gt;craftyobservationmethod</title>
+<path fill="none" stroke="#9a8f86" d="M141.05,-146.2C149.38,-144.79 157.91,-143.35 166.33,-141.92"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="167.17,-143.91 172.73,-140.83 166.47,-139.76 167.17,-143.91"/>
+</g>
+
+<g id="node4" class="node">
+<title>divineinductiontechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M475,-220.5C475,-220.5 358,-220.5 358,-220.5 352,-220.5 346,-214.5 346,-208.5 346,-208.5 346,-193.5 346,-193.5 346,-187.5 352,-181.5 358,-181.5 358,-181.5 475,-181.5 475,-181.5 481,-181.5 487,-187.5 487,-193.5 487,-193.5 487,-208.5 487,-208.5 487,-214.5 481,-220.5 475,-220.5"/>
+<text text-anchor="start" x="366.5" y="-208.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Divine Induction</text>
+<text text-anchor="start" x="385.5" y="-197.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="355" y="-188.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 4 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>craftyobservationmethod&#45;&gt;divineinductiontechnique</title>
+<path fill="none" stroke="#9a8f86" d="M304.31,-154.18C323.51,-162.27 344.62,-171.15 363.24,-178.99"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="362.58,-181 368.93,-181.39 364.21,-177.13 362.58,-181"/>
+</g>
+
+<g id="node5" class="node">
+<title>evidencediscerningmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M475,-148.5C475,-148.5 358,-148.5 358,-148.5 352,-148.5 346,-142.5 346,-136.5 346,-136.5 346,-121.5 346,-121.5 346,-115.5 352,-109.5 358,-109.5 358,-109.5 475,-109.5 475,-109.5 481,-109.5 487,-115.5 487,-121.5 487,-121.5 487,-136.5 487,-136.5 487,-142.5 481,-148.5 475,-148.5"/>
+<text text-anchor="start" x="386" y="-136.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Evidence&#45;</text>
+<text text-anchor="start" x="358.5" y="-125.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discerning Method</text>
+<text text-anchor="start" x="355" y="-116.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>craftyobservationmethod&#45;&gt;evidencediscerningmethod</title>
+<path fill="none" stroke="#9a8f86" d="M314.05,-129C322.38,-129 330.91,-129 339.33,-129"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="339.73,-131.1 345.73,-129 339.73,-126.9 339.73,-131.1"/>
+</g>
+
+<g id="node6" class="node">
+<title>judgeseartechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M475,-96.5C475,-96.5 358,-96.5 358,-96.5 352,-96.5 346,-90.5 346,-84.5 346,-84.5 346,-69.5 346,-69.5 346,-63.5 352,-57.5 358,-57.5 358,-57.5 475,-57.5 475,-57.5 481,-57.5 487,-63.5 487,-69.5 487,-69.5 487,-84.5 487,-84.5 487,-90.5 481,-96.5 475,-96.5"/>
+<text text-anchor="start" x="382.5" y="-84.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Judge&#39;s Ear</text>
+<text text-anchor="start" x="385.5" y="-73.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="355" y="-64.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 4 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>craftyobservationmethod&#45;&gt;judgeseartechnique</title>
+<path fill="none" stroke="#9a8f86" d="M314.05,-107.85C324.33,-104.72 334.93,-101.5 345.23,-98.37"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="346.12,-100.29 351.25,-96.54 344.9,-96.28 346.12,-100.29"/>
+</g>
+
+<g id="node7" class="node">
+<title>miraculousstunninginsight</title>
+<path fill="#25453f" stroke="#8a7f76" d="M648,-234.5C648,-234.5 531,-234.5 531,-234.5 525,-234.5 519,-228.5 519,-222.5 519,-222.5 519,-207.5 519,-207.5 519,-201.5 525,-195.5 531,-195.5 531,-195.5 648,-195.5 648,-195.5 654,-195.5 660,-201.5 660,-207.5 660,-207.5 660,-222.5 660,-222.5 660,-228.5 654,-234.5 648,-234.5"/>
+<text text-anchor="start" x="555.5" y="-222.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Miraculous</text>
+<text text-anchor="start" x="539" y="-211.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stunning Insight</text>
+<text text-anchor="start" x="528" y="-202.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>divineinductiontechnique&#45;&gt;miraculousstunninginsight</title>
+<path fill="none" stroke="#9a8f86" d="M487.05,-206.69C495.38,-207.38 503.91,-208.07 512.33,-208.76"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="512.58,-210.89 518.73,-209.29 512.92,-206.71 512.58,-210.89"/>
+</g>
+
+<g id="node8" class="node">
+<title>watchfuljusticiarseye</title>
+<path fill="#25453f" stroke="#8a7f76" d="M648,-182.5C648,-182.5 531,-182.5 531,-182.5 525,-182.5 519,-176.5 519,-170.5 519,-170.5 519,-155.5 519,-155.5 519,-149.5 525,-143.5 531,-143.5 531,-143.5 648,-143.5 648,-143.5 654,-143.5 660,-149.5 660,-155.5 660,-155.5 660,-170.5 660,-170.5 660,-176.5 654,-182.5 648,-182.5"/>
+<text text-anchor="start" x="562" y="-170.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Watchful</text>
+<text text-anchor="start" x="546" y="-159.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Justiciar&#39;s Eye</text>
+<text text-anchor="start" x="528" y="-150.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>evidencediscerningmethod&#45;&gt;watchfuljusticiarseye</title>
+<path fill="none" stroke="#9a8f86" d="M487.05,-142.83C495.54,-144.52 504.25,-146.25 512.82,-147.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="512.44,-150.02 518.73,-149.13 513.26,-145.9 512.44,-150.02"/>
+</g>
+
+<g id="node11" class="node">
+<title>evidencerestoringprana</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1167,-145.5C1167,-145.5 1050,-145.5 1050,-145.5 1044,-145.5 1038,-139.5 1038,-133.5 1038,-133.5 1038,-118.5 1038,-118.5 1038,-112.5 1044,-106.5 1050,-106.5 1050,-106.5 1167,-106.5 1167,-106.5 1173,-106.5 1179,-112.5 1179,-118.5 1179,-118.5 1179,-133.5 1179,-133.5 1179,-139.5 1173,-145.5 1167,-145.5"/>
+<text text-anchor="start" x="1078" y="-133.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Evidence&#45;</text>
+<text text-anchor="start" x="1058.5" y="-122.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Restoring Prana</text>
+<text text-anchor="start" x="1047" y="-113.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 3</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>evidencediscerningmethod&#45;&gt;evidencerestoringprana</title>
+<path fill="none" stroke="#9a8f86" d="M487.14,-128.7C617.32,-128.13 896.58,-126.92 1031.48,-126.33"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1031.8,-128.43 1037.79,-126.3 1031.78,-124.23 1031.8,-128.43"/>
+</g>
+
+<g id="node12" class="node">
+<title>tenmagistrateeyes</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M648,-102.5C648,-102.5 531,-102.5 531,-102.5 525,-102.5 519,-96.5 519,-90.5 519,-90.5 519,-75.5 519,-75.5 519,-69.5 525,-63.5 531,-63.5 531,-63.5 648,-63.5 648,-63.5 654,-63.5 660,-69.5 660,-75.5 660,-75.5 660,-90.5 660,-90.5 660,-96.5 654,-102.5 648,-102.5"/>
+<text text-anchor="start" x="543" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ten Magistrate</text>
+<text text-anchor="start" x="574.5" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eyes</text>
+<text text-anchor="start" x="528" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 3</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>evidencediscerningmethod&#45;&gt;tenmagistrateeyes</title>
+<path fill="none" stroke="#9a8f86" d="M487.05,-110.29C495.54,-108.01 504.25,-105.66 512.82,-103.36"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="513.48,-105.35 518.73,-101.77 512.39,-101.3 513.48,-105.35"/>
+</g>
+
+<g id="node9" class="node">
+<title>irresistiblequestioningtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M648,-50C648,-50 531,-50 531,-50 525,-50 519,-44 519,-38 519,-38 519,-12 519,-12 519,-6 525,0 531,0 531,0 648,0 648,0 654,0 660,-6 660,-12 660,-12 660,-38 660,-38 660,-44 654,-50 648,-50"/>
+<text text-anchor="start" x="556" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Irresistible</text>
+<text text-anchor="start" x="552.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Questioning</text>
+<text text-anchor="start" x="558.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="528" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>judgeseartechnique&#45;&gt;irresistiblequestioningtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M481.66,-57.49C491.9,-54.38 502.57,-51.13 513.03,-47.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="513.69,-49.94 518.82,-46.19 512.47,-45.92 513.69,-49.94"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>judgeseartechnique&#45;&gt;tenmagistrateeyes</title>
+<path fill="none" stroke="#9a8f86" d="M487.05,-79.44C495.38,-79.73 503.91,-80.03 512.33,-80.33"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="512.66,-82.44 518.73,-80.55 512.81,-78.24 512.66,-82.44"/>
+</g>
+
+<g id="node10" class="node">
+<title>dauntlessinquisitorattitude</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M821,-240C821,-240 704,-240 704,-240 698,-240 692,-234 692,-228 692,-228 692,-202 692,-202 692,-196 698,-190 704,-190 704,-190 821,-190 821,-190 827,-190 833,-196 833,-202 833,-202 833,-228 833,-228 833,-234 827,-240 821,-240"/>
+<text text-anchor="start" x="731.5" y="-228.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dauntless</text>
+<text text-anchor="start" x="733" y="-217.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inquisitor</text>
+<text text-anchor="start" x="737" y="-206.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attitude</text>
+<text text-anchor="start" x="701" y="-196.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>miraculousstunninginsight&#45;&gt;dauntlessinquisitorattitude</title>
+<path fill="none" stroke="#9a8f86" d="M660.05,-215C668.38,-215 676.91,-215 685.33,-215"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="685.73,-217.1 691.73,-215 685.73,-212.9 685.73,-217.1"/>
+</g>
+
+<g id="node15" class="node">
+<title>judgegeneralsstance</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M994,-234.5C994,-234.5 877,-234.5 877,-234.5 871,-234.5 865,-228.5 865,-222.5 865,-222.5 865,-207.5 865,-207.5 865,-201.5 871,-195.5 877,-195.5 877,-195.5 994,-195.5 994,-195.5 1000,-195.5 1006,-201.5 1006,-207.5 1006,-207.5 1006,-222.5 1006,-222.5 1006,-228.5 1000,-234.5 994,-234.5"/>
+<text text-anchor="start" x="887" y="-222.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Judge&#45;General&#39;s</text>
+<text text-anchor="start" x="914" y="-211.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="874" y="-202.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 4</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>dauntlessinquisitorattitude&#45;&gt;judgegeneralsstance</title>
+<path fill="none" stroke="#9a8f86" d="M833.05,-215C841.38,-215 849.91,-215 858.33,-215"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="858.73,-217.1 864.73,-215 858.73,-212.9 858.73,-217.1"/>
+</g>
+
+<g id="node17" class="node">
+<title>mindmansemeditation</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1340,-119.5C1340,-119.5 1223,-119.5 1223,-119.5 1217,-119.5 1211,-113.5 1211,-107.5 1211,-107.5 1211,-92.5 1211,-92.5 1211,-86.5 1217,-80.5 1223,-80.5 1223,-80.5 1340,-80.5 1340,-80.5 1346,-80.5 1352,-86.5 1352,-92.5 1352,-92.5 1352,-107.5 1352,-107.5 1352,-113.5 1346,-119.5 1340,-119.5"/>
+<text text-anchor="start" x="1244" y="-107.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mind Manse</text>
+<text text-anchor="start" x="1248" y="-96.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="1220" y="-87.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 5</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>evidencerestoringprana&#45;&gt;mindmansemeditation</title>
+<path fill="none" stroke="#9a8f86" d="M1179.05,-115.42C1187.38,-114.16 1195.91,-112.86 1204.33,-111.58"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1205.12,-113.59 1210.73,-110.61 1204.48,-109.43 1205.12,-113.59"/>
+</g>
+
+<g id="node13" class="node">
+<title>unknownwisdomepiphany</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M821,-101.5C821,-101.5 704,-101.5 704,-101.5 698,-101.5 692,-95.5 692,-89.5 692,-89.5 692,-74.5 692,-74.5 692,-68.5 698,-62.5 704,-62.5 704,-62.5 821,-62.5 821,-62.5 827,-62.5 833,-68.5 833,-74.5 833,-74.5 833,-89.5 833,-89.5 833,-95.5 827,-101.5 821,-101.5"/>
+<text text-anchor="start" x="707.5" y="-89.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unknown Wisdom</text>
+<text text-anchor="start" x="734" y="-78.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Epiphany</text>
+<text text-anchor="start" x="701" y="-69.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 3</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>tenmagistrateeyes&#45;&gt;unknownwisdomepiphany</title>
+<path fill="none" stroke="#9a8f86" d="M660.05,-82.59C668.38,-82.54 676.91,-82.49 685.33,-82.45"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="685.74,-84.54 691.73,-82.41 685.72,-80.34 685.74,-84.54"/>
+</g>
+
+<g id="node14" class="node">
+<title>enlightenedtouchinsight</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M994,-99.5C994,-99.5 877,-99.5 877,-99.5 871,-99.5 865,-93.5 865,-87.5 865,-87.5 865,-72.5 865,-72.5 865,-66.5 871,-60.5 877,-60.5 877,-60.5 994,-60.5 994,-60.5 1000,-60.5 1006,-66.5 1006,-72.5 1006,-72.5 1006,-87.5 1006,-87.5 1006,-93.5 1000,-99.5 994,-99.5"/>
+<text text-anchor="start" x="879.5" y="-87.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enlightened Touch</text>
+<text text-anchor="start" x="914" y="-76.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Insight</text>
+<text text-anchor="start" x="874" y="-67.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>unknownwisdomepiphany&#45;&gt;enlightenedtouchinsight</title>
+<path fill="none" stroke="#9a8f86" d="M833.05,-81.19C841.38,-81.09 849.91,-80.99 858.33,-80.89"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="858.76,-82.99 864.73,-80.82 858.71,-78.79 858.76,-82.99"/>
+</g>
+
+<g id="node16" class="node">
+<title>empathicrecalldiscipline</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1167,-93.5C1167,-93.5 1050,-93.5 1050,-93.5 1044,-93.5 1038,-87.5 1038,-81.5 1038,-81.5 1038,-66.5 1038,-66.5 1038,-60.5 1044,-54.5 1050,-54.5 1050,-54.5 1167,-54.5 1167,-54.5 1173,-54.5 1179,-60.5 1179,-66.5 1179,-66.5 1179,-81.5 1179,-81.5 1179,-87.5 1173,-93.5 1167,-93.5"/>
+<text text-anchor="start" x="1059" y="-81.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Empathic Recall</text>
+<text text-anchor="start" x="1078" y="-70.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="1047" y="-61.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Investigation 5 · Essence 4</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>enlightenedtouchinsight&#45;&gt;empathicrecalldiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M1006.05,-77.56C1014.38,-77.27 1022.91,-76.97 1031.33,-76.67"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1031.81,-78.76 1037.73,-76.45 1031.66,-74.56 1031.81,-78.76"/>
+</g>
+
+<g id="edge17" class="edge">
+<title>empathicrecalldiscipline&#45;&gt;mindmansemeditation</title>
+<path fill="none" stroke="#9a8f86" d="M1179.05,-84.58C1187.38,-85.84 1195.91,-87.14 1204.33,-88.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1204.48,-90.57 1210.73,-89.39 1205.12,-86.41 1204.48,-90.57"/>
+</g>
+</g>
+</svg>

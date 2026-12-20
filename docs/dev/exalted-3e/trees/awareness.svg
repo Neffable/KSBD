@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="791pt" height="531pt"
+ viewBox="0.00 0.00 791.00 531.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 527)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>sensoryacuityprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M118,-335.5C118,-335.5 12,-335.5 12,-335.5 6,-335.5 0,-329.5 0,-323.5 0,-323.5 0,-308.5 0,-308.5 0,-302.5 6,-296.5 12,-296.5 12,-296.5 118,-296.5 118,-296.5 124,-296.5 130,-302.5 130,-308.5 130,-308.5 130,-323.5 130,-323.5 130,-329.5 124,-335.5 118,-335.5"/>
+<text text-anchor="start" x="18" y="-323.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sensory Acuity</text>
+<text text-anchor="start" x="46.5" y="-312.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="9" y="-303.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>surpriseanticipationmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-425C280,-425 174,-425 174,-425 168,-425 162,-419 162,-413 162,-413 162,-387 162,-387 162,-381 168,-375 174,-375 174,-375 280,-375 280,-375 286,-375 292,-381 292,-387 292,-387 292,-413 292,-413 292,-419 286,-425 280,-425"/>
+<text text-anchor="start" x="201" y="-413.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Surprise</text>
+<text text-anchor="start" x="189.5" y="-402.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Anticipation</text>
+<text text-anchor="start" x="203.5" y="-391.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="171" y="-381.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>sensoryacuityprana&#45;&gt;surpriseanticipationmethod</title>
+<path fill="none" stroke="#9a8f86" d="M101.41,-335.54C119.47,-345.41 141.83,-357.5 162,-368 164.55,-369.33 167.17,-370.68 169.81,-372.04"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.97,-373.96 175.27,-374.82 170.88,-370.22 168.97,-373.96"/>
+</g>
+
+<g id="node3" class="node">
+<title>keensighttechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-361.5C280,-361.5 174,-361.5 174,-361.5 168,-361.5 162,-355.5 162,-349.5 162,-349.5 162,-334.5 162,-334.5 162,-328.5 168,-322.5 174,-322.5 174,-322.5 280,-322.5 280,-322.5 286,-322.5 292,-328.5 292,-334.5 292,-334.5 292,-349.5 292,-349.5 292,-355.5 286,-361.5 280,-361.5"/>
+<text text-anchor="start" x="193.5" y="-349.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Keen Sight</text>
+<text text-anchor="start" x="196" y="-338.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="171" y="-329.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>sensoryacuityprana&#45;&gt;keensighttechnique</title>
+<path fill="none" stroke="#9a8f86" d="M130.16,-326.43C138.47,-327.78 147.02,-329.17 155.43,-330.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="155.57,-332.68 161.83,-331.57 156.24,-328.54 155.57,-332.68"/>
+</g>
+
+<g id="node5" class="node">
+<title>keentasteandsmelltechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-283.5C280,-283.5 174,-283.5 174,-283.5 168,-283.5 162,-277.5 162,-271.5 162,-271.5 162,-256.5 162,-256.5 162,-250.5 168,-244.5 174,-244.5 174,-244.5 280,-244.5 280,-244.5 286,-244.5 292,-250.5 292,-256.5 292,-256.5 292,-271.5 292,-271.5 292,-277.5 286,-283.5 280,-283.5"/>
+<text text-anchor="start" x="180" y="-271.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Keen Taste and</text>
+<text text-anchor="start" x="177" y="-260.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Smell Technique</text>
+<text text-anchor="start" x="171" y="-251.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>sensoryacuityprana&#45;&gt;keentasteandsmelltechnique</title>
+<path fill="none" stroke="#9a8f86" d="M126.03,-296.49C137.13,-292.88 148.78,-289.1 160.05,-285.44"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.84,-287.39 165.9,-283.53 159.54,-283.39 160.84,-287.39"/>
+</g>
+
+<g id="node8" class="node">
+<title>keenhearingandtouchtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-128.5C280,-128.5 174,-128.5 174,-128.5 168,-128.5 162,-122.5 162,-116.5 162,-116.5 162,-101.5 162,-101.5 162,-95.5 168,-89.5 174,-89.5 174,-89.5 280,-89.5 280,-89.5 286,-89.5 292,-95.5 292,-101.5 292,-101.5 292,-116.5 292,-116.5 292,-122.5 286,-128.5 280,-128.5"/>
+<text text-anchor="start" x="172.5" y="-116.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Keen Hearing and</text>
+<text text-anchor="start" x="176.5" y="-105.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch Technique</text>
+<text text-anchor="start" x="171" y="-96.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>sensoryacuityprana&#45;&gt;keenhearingandtouchtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M81.34,-296.15C110.73,-258.13 174.89,-175.13 206.96,-133.64"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="208.7,-134.82 210.7,-128.79 205.37,-132.25 208.7,-134.82"/>
+</g>
+
+<g id="node4" class="node">
+<title>unswervingeyemethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M444.5,-426.5C444.5,-426.5 338.5,-426.5 338.5,-426.5 332.5,-426.5 326.5,-420.5 326.5,-414.5 326.5,-414.5 326.5,-399.5 326.5,-399.5 326.5,-393.5 332.5,-387.5 338.5,-387.5 338.5,-387.5 444.5,-387.5 444.5,-387.5 450.5,-387.5 456.5,-393.5 456.5,-399.5 456.5,-399.5 456.5,-414.5 456.5,-414.5 456.5,-420.5 450.5,-426.5 444.5,-426.5"/>
+<text text-anchor="start" x="341.5" y="-414.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unswerving Eye</text>
+<text text-anchor="start" x="368" y="-403.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="335.5" y="-394.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 4 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>keensighttechnique&#45;&gt;unswervingeyemethod</title>
+<path fill="none" stroke="#9a8f86" d="M276.11,-361.55C299.41,-371.02 322.68,-380.48 324,-381 327.48,-382.39 331.06,-383.81 334.67,-385.23"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="334.01,-387.23 340.36,-387.48 335.55,-383.32 334.01,-387.23"/>
+</g>
+
+<g id="node17" class="node">
+<title>unsurpassedsightdiscipline</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M446.5,-374.5C446.5,-374.5 336.5,-374.5 336.5,-374.5 330.5,-374.5 324.5,-368.5 324.5,-362.5 324.5,-362.5 324.5,-347.5 324.5,-347.5 324.5,-341.5 330.5,-335.5 336.5,-335.5 336.5,-335.5 446.5,-335.5 446.5,-335.5 452.5,-335.5 458.5,-341.5 458.5,-347.5 458.5,-347.5 458.5,-362.5 458.5,-362.5 458.5,-368.5 452.5,-374.5 446.5,-374.5"/>
+<text text-anchor="start" x="333.5" y="-362.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unsurpassed Sight</text>
+<text text-anchor="start" x="361" y="-351.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="335.5" y="-342.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 3</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>keensighttechnique&#45;&gt;unsurpassedsightdiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M292.22,-347.14C300.8,-347.82 309.64,-348.53 318.35,-349.23"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.19,-351.32 324.34,-349.71 318.53,-347.14 318.19,-351.32"/>
+</g>
+
+<g id="node12" class="node">
+<title>innereyefocus</title>
+<path fill="#25453f" stroke="#8a7f76" d="M609,-425C609,-425 503,-425 503,-425 497,-425 491,-419 491,-413 491,-413 491,-401 491,-401 491,-395 497,-389 503,-389 503,-389 609,-389 609,-389 615,-389 621,-395 621,-401 621,-401 621,-413 621,-413 621,-419 615,-425 609,-425"/>
+<text text-anchor="start" x="507.5" y="-409.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inner Eye Focus</text>
+<text text-anchor="start" x="500" y="-399.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>unswervingeyemethod&#45;&gt;innereyefocus</title>
+<path fill="none" stroke="#9a8f86" d="M456.72,-407C465.97,-407 475.52,-407 484.87,-407"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.98,-409.1 490.98,-407 484.98,-404.9 484.98,-409.1"/>
+</g>
+
+<g id="node6" class="node">
+<title>geniuspalatesummation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M444.5,-322.5C444.5,-322.5 338.5,-322.5 338.5,-322.5 332.5,-322.5 326.5,-316.5 326.5,-310.5 326.5,-310.5 326.5,-295.5 326.5,-295.5 326.5,-289.5 332.5,-283.5 338.5,-283.5 338.5,-283.5 444.5,-283.5 444.5,-283.5 450.5,-283.5 456.5,-289.5 456.5,-295.5 456.5,-295.5 456.5,-310.5 456.5,-310.5 456.5,-316.5 450.5,-322.5 444.5,-322.5"/>
+<text text-anchor="start" x="349" y="-310.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Genius Palate</text>
+<text text-anchor="start" x="356.5" y="-299.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Summation</text>
+<text text-anchor="start" x="335.5" y="-290.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>keentasteandsmelltechnique&#45;&gt;geniuspalatesummation</title>
+<path fill="none" stroke="#9a8f86" d="M292.22,-279.41C301.55,-281.65 311.2,-283.97 320.63,-286.23"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.15,-288.28 326.48,-287.63 321.13,-284.19 320.15,-288.28"/>
+</g>
+
+<g id="node7" class="node">
+<title>foescentingmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M444.5,-270.5C444.5,-270.5 338.5,-270.5 338.5,-270.5 332.5,-270.5 326.5,-264.5 326.5,-258.5 326.5,-258.5 326.5,-243.5 326.5,-243.5 326.5,-237.5 332.5,-231.5 338.5,-231.5 338.5,-231.5 444.5,-231.5 444.5,-231.5 450.5,-231.5 456.5,-237.5 456.5,-243.5 456.5,-243.5 456.5,-258.5 456.5,-258.5 456.5,-264.5 450.5,-270.5 444.5,-270.5"/>
+<text text-anchor="start" x="351" y="-258.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Foe&#45;Scenting</text>
+<text text-anchor="start" x="368" y="-247.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="335.5" y="-238.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 4 · Essence 1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>keentasteandsmelltechnique&#45;&gt;foescentingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M292.22,-258.86C301.47,-258.12 311.02,-257.36 320.37,-256.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.66,-258.69 326.48,-256.12 320.33,-254.51 320.66,-258.69"/>
+</g>
+
+<g id="node19" class="node">
+<title>unsurpassedtasteandsmelldiscipline</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M447,-218C447,-218 336,-218 336,-218 330,-218 324,-212 324,-206 324,-206 324,-180 324,-180 324,-174 330,-168 336,-168 336,-168 447,-168 447,-168 453,-168 459,-174 459,-180 459,-180 459,-206 459,-206 459,-212 453,-218 447,-218"/>
+<text text-anchor="start" x="333" y="-206.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unsurpassed Taste</text>
+<text text-anchor="start" x="361" y="-195.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">and Smell</text>
+<text text-anchor="start" x="361" y="-184.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="335.5" y="-174.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>keentasteandsmelltechnique&#45;&gt;unsurpassedtasteandsmelldiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M272.83,-244.41C289.69,-237.05 309.18,-228.53 327.4,-220.57"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.35,-222.45 333,-218.12 326.66,-218.6 328.35,-222.45"/>
+</g>
+
+<g id="node13" class="node">
+<title>scenthoningprana</title>
+<path fill="#25453f" stroke="#8a7f76" d="M609,-270.5C609,-270.5 503,-270.5 503,-270.5 497,-270.5 491,-264.5 491,-258.5 491,-258.5 491,-243.5 491,-243.5 491,-237.5 497,-231.5 503,-231.5 503,-231.5 609,-231.5 609,-231.5 615,-231.5 621,-237.5 621,-243.5 621,-243.5 621,-258.5 621,-258.5 621,-264.5 615,-270.5 609,-270.5"/>
+<text text-anchor="start" x="514.5" y="-258.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Scent&#45;Honing</text>
+<text text-anchor="start" x="537.5" y="-247.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="500" y="-238.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>foescentingmethod&#45;&gt;scenthoningprana</title>
+<path fill="none" stroke="#9a8f86" d="M456.72,-251C465.97,-251 475.52,-251 484.87,-251"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.98,-253.1 490.98,-251 484.98,-248.9 484.98,-253.1"/>
+</g>
+
+<g id="node9" class="node">
+<title>studiedearespial</title>
+<path fill="#20343a" stroke="#8a7f76" d="M444.5,-154.5C444.5,-154.5 338.5,-154.5 338.5,-154.5 332.5,-154.5 326.5,-148.5 326.5,-142.5 326.5,-142.5 326.5,-127.5 326.5,-127.5 326.5,-121.5 332.5,-115.5 338.5,-115.5 338.5,-115.5 444.5,-115.5 444.5,-115.5 450.5,-115.5 456.5,-121.5 456.5,-127.5 456.5,-127.5 456.5,-142.5 456.5,-142.5 456.5,-148.5 450.5,-154.5 444.5,-154.5"/>
+<text text-anchor="start" x="355.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Studied Ear</text>
+<text text-anchor="start" x="373" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Espial</text>
+<text text-anchor="start" x="335.5" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>keenhearingandtouchtechnique&#45;&gt;studiedearespial</title>
+<path fill="none" stroke="#9a8f86" d="M292.22,-119.28C301.47,-120.75 311.02,-122.28 320.37,-123.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.22,-125.88 326.48,-124.76 320.88,-121.73 320.22,-125.88"/>
+</g>
+
+<g id="node10" class="node">
+<title>eyelessharbingerawareness</title>
+<path fill="#20343a" stroke="#8a7f76" d="M444.5,-102.5C444.5,-102.5 338.5,-102.5 338.5,-102.5 332.5,-102.5 326.5,-96.5 326.5,-90.5 326.5,-90.5 326.5,-75.5 326.5,-75.5 326.5,-69.5 332.5,-63.5 338.5,-63.5 338.5,-63.5 444.5,-63.5 444.5,-63.5 450.5,-63.5 456.5,-69.5 456.5,-75.5 456.5,-75.5 456.5,-90.5 456.5,-90.5 456.5,-96.5 450.5,-102.5 444.5,-102.5"/>
+<text text-anchor="start" x="335.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eyeless Harbinger</text>
+<text text-anchor="start" x="357.5" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Awareness</text>
+<text text-anchor="start" x="335.5" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 3 · Essence 1</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>keenhearingandtouchtechnique&#45;&gt;eyelessharbingerawareness</title>
+<path fill="none" stroke="#9a8f86" d="M292.22,-98.72C301.47,-97.25 311.02,-95.72 320.37,-94.22"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.88,-96.27 326.48,-93.24 320.22,-92.12 320.88,-96.27"/>
+</g>
+
+<g id="node20" class="node">
+<title>unsurpassedhearingandtouchdiscipline</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M445.5,-50C445.5,-50 337.5,-50 337.5,-50 331.5,-50 325.5,-44 325.5,-38 325.5,-38 325.5,-12 325.5,-12 325.5,-6 331.5,0 337.5,0 337.5,0 445.5,0 445.5,0 451.5,0 457.5,-6 457.5,-12 457.5,-12 457.5,-38 457.5,-38 457.5,-44 451.5,-50 445.5,-50"/>
+<text text-anchor="start" x="351.5" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unsurpassed</text>
+<text text-anchor="start" x="334.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hearing and Touch</text>
+<text text-anchor="start" x="361" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="335.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>keenhearingandtouchtechnique&#45;&gt;unsurpassedhearingandtouchdiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M263.35,-89.33C281.39,-79.42 303.75,-67.35 324,-57 326.64,-55.65 329.35,-54.28 332.09,-52.91"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="333.31,-54.65 337.75,-50.1 331.44,-50.89 333.31,-54.65"/>
+</g>
+
+<g id="node14" class="node">
+<title>knowingbeyondsilence</title>
+<path fill="#25453f" stroke="#8a7f76" d="M609,-154.5C609,-154.5 503,-154.5 503,-154.5 497,-154.5 491,-148.5 491,-142.5 491,-142.5 491,-127.5 491,-127.5 491,-121.5 497,-115.5 503,-115.5 503,-115.5 609,-115.5 609,-115.5 615,-115.5 621,-121.5 621,-127.5 621,-127.5 621,-142.5 621,-142.5 621,-148.5 615,-154.5 609,-154.5"/>
+<text text-anchor="start" x="504.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Knowing Beyond</text>
+<text text-anchor="start" x="533" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Silence</text>
+<text text-anchor="start" x="500" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 4 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>studiedearespial&#45;&gt;knowingbeyondsilence</title>
+<path fill="none" stroke="#9a8f86" d="M456.72,-135C465.97,-135 475.52,-135 484.87,-135"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.98,-137.1 490.98,-135 484.98,-132.9 484.98,-137.1"/>
+</g>
+
+<g id="node15" class="node">
+<title>livingpulseperception</title>
+<path fill="#25453f" stroke="#8a7f76" d="M609,-102.5C609,-102.5 503,-102.5 503,-102.5 497,-102.5 491,-96.5 491,-90.5 491,-90.5 491,-75.5 491,-75.5 491,-69.5 497,-63.5 503,-63.5 503,-63.5 609,-63.5 609,-63.5 615,-63.5 621,-69.5 621,-75.5 621,-75.5 621,-90.5 621,-90.5 621,-96.5 615,-102.5 609,-102.5"/>
+<text text-anchor="start" x="518.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Living Pulse</text>
+<text text-anchor="start" x="522.5" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perception</text>
+<text text-anchor="start" x="500" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 4 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>eyelessharbingerawareness&#45;&gt;livingpulseperception</title>
+<path fill="none" stroke="#9a8f86" d="M456.72,-83C465.97,-83 475.52,-83 484.87,-83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.98,-85.1 490.98,-83 484.98,-80.9 484.98,-85.1"/>
+</g>
+
+<g id="node11" class="node">
+<title>awakeningeye</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-474C280,-474 174,-474 174,-474 168,-474 162,-468 162,-462 162,-462 162,-450 162,-450 162,-444 168,-438 174,-438 174,-438 280,-438 280,-438 286,-438 292,-444 292,-450 292,-450 292,-462 292,-462 292,-468 286,-474 280,-474"/>
+<text text-anchor="start" x="180" y="-458.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Awakening Eye</text>
+<text text-anchor="start" x="171" y="-448.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 4 · Essence 1</text>
+</g>
+
+<g id="node22" class="node">
+<title>eyeoftheunconqueredsun</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M444.5,-501.5C444.5,-501.5 338.5,-501.5 338.5,-501.5 332.5,-501.5 326.5,-495.5 326.5,-489.5 326.5,-489.5 326.5,-474.5 326.5,-474.5 326.5,-468.5 332.5,-462.5 338.5,-462.5 338.5,-462.5 444.5,-462.5 444.5,-462.5 450.5,-462.5 456.5,-468.5 456.5,-474.5 456.5,-474.5 456.5,-489.5 456.5,-489.5 456.5,-495.5 450.5,-501.5 444.5,-501.5"/>
+<text text-anchor="start" x="360" y="-489.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eye of the</text>
+<text text-anchor="start" x="337" y="-478.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unconquered Sun</text>
+<text text-anchor="start" x="335.5" y="-469.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 4</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>awakeningeye&#45;&gt;eyeoftheunconqueredsun</title>
+<path fill="none" stroke="#9a8f86" d="M292.22,-466.28C301.47,-467.75 311.02,-469.28 320.37,-470.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.22,-472.88 326.48,-471.76 320.88,-468.73 320.22,-472.88"/>
+</g>
+
+<g id="node18" class="node">
+<title>blink</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M771,-425C771,-425 665,-425 665,-425 659,-425 653,-419 653,-413 653,-413 653,-401 653,-401 653,-395 659,-389 665,-389 665,-389 771,-389 771,-389 777,-389 783,-395 783,-401 783,-401 783,-413 783,-413 783,-419 777,-425 771,-425"/>
+<text text-anchor="start" x="702.5" y="-409.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blink</text>
+<text text-anchor="start" x="662" y="-399.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 3</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>innereyefocus&#45;&gt;blink</title>
+<path fill="none" stroke="#9a8f86" d="M621.16,-407C629.47,-407 638.02,-407 646.43,-407"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="646.83,-409.1 652.83,-407 646.83,-404.9 646.83,-409.1"/>
+</g>
+
+<g id="node16" class="node">
+<title>rouseddragondetection</title>
+<path fill="#25453f" stroke="#8a7f76" d="M771,-128.5C771,-128.5 665,-128.5 665,-128.5 659,-128.5 653,-122.5 653,-116.5 653,-116.5 653,-101.5 653,-101.5 653,-95.5 659,-89.5 665,-89.5 665,-89.5 771,-89.5 771,-89.5 777,-89.5 783,-95.5 783,-101.5 783,-101.5 783,-116.5 783,-116.5 783,-122.5 777,-128.5 771,-128.5"/>
+<text text-anchor="start" x="671" y="-116.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Roused Dragon</text>
+<text text-anchor="start" x="687.5" y="-105.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Detection</text>
+<text text-anchor="start" x="662" y="-96.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>knowingbeyondsilence&#45;&gt;rouseddragondetection</title>
+<path fill="none" stroke="#9a8f86" d="M621.16,-124.57C629.47,-123.22 638.02,-121.83 646.43,-120.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="647.24,-122.46 652.83,-119.43 646.57,-118.32 647.24,-122.46"/>
+</g>
+
+<g id="edge16" class="edge">
+<title>livingpulseperception&#45;&gt;rouseddragondetection</title>
+<path fill="none" stroke="#9a8f86" d="M621.16,-93.43C629.47,-94.78 638.02,-96.17 646.43,-97.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="646.57,-99.68 652.83,-98.57 647.24,-95.54 646.57,-99.68"/>
+</g>
+
+<g id="node21" class="node">
+<title>dedicatedunerringear</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M609,-44.5C609,-44.5 503,-44.5 503,-44.5 497,-44.5 491,-38.5 491,-32.5 491,-32.5 491,-17.5 491,-17.5 491,-11.5 497,-5.5 503,-5.5 503,-5.5 609,-5.5 609,-5.5 615,-5.5 621,-11.5 621,-17.5 621,-17.5 621,-32.5 621,-32.5 621,-38.5 615,-44.5 609,-44.5"/>
+<text text-anchor="start" x="524.5" y="-32.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dedicated</text>
+<text text-anchor="start" x="517" y="-21.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unerring Ear</text>
+<text text-anchor="start" x="500" y="-12.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Awareness 5 · Essence 4</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>unsurpassedhearingandtouchdiscipline&#45;&gt;dedicatedunerringear</title>
+<path fill="none" stroke="#9a8f86" d="M457.66,-25C466.55,-25 475.72,-25 484.7,-25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.89,-27.1 490.89,-25 484.89,-22.9 484.89,-27.1"/>
+</g>
+
+<g id="node23" class="node">
+<title>n_anytwokeensensetechniques</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="121.5,-474 2.5,-474 2.5,-438 127.5,-438 127.5,-468 121.5,-474"/>
+<polyline fill="none" stroke="#8a7f76" points="121.5,-474 121.5,-468 "/>
+<polyline fill="none" stroke="#8a7f76" points="127.5,-468 121.5,-468 "/>
+<text text-anchor="middle" x="65" y="-459" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any two Keen (Sense)</text>
+<text text-anchor="middle" x="65" y="-448" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Techniques</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>n_anytwokeensensetechniques&#45;&gt;awakeningeye</title>
+<path fill="none" stroke="#9a8f86" d="M127.86,-456C137.02,-456 146.52,-456 155.83,-456"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="155.92,-458.1 161.92,-456 155.92,-453.9 155.92,-458.1"/>
+</g>
+
+<g id="node24" class="node">
+<title>n_any3nonexcellencyawarenesscharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="283,-523 165,-523 165,-487 289,-487 289,-517 283,-523"/>
+<polyline fill="none" stroke="#8a7f76" points="283,-523 283,-517 "/>
+<polyline fill="none" stroke="#8a7f76" points="289,-517 283,-517 "/>
+<text text-anchor="middle" x="227" y="-508" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any 3 non&#45;Excellency</text>
+<text text-anchor="middle" x="227" y="-497" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Awareness Charms</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>n_any3nonexcellencyawarenesscharms&#45;&gt;eyeoftheunconqueredsun</title>
+<path fill="none" stroke="#9a8f86" d="M289.43,-496.3C299.5,-494.88 310,-493.39 320.26,-491.94"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="320.63,-494.01 326.27,-491.09 320.04,-489.85 320.63,-494.01"/>
+</g>
+</g>
+</svg>

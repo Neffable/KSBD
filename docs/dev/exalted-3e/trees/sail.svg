@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="772pt" height="843pt"
+ viewBox="0.00 0.00 772.00 842.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 838.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>saltydogmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M117,-495C117,-495 12,-495 12,-495 6,-495 0,-489 0,-483 0,-483 0,-471 0,-471 0,-465 6,-459 12,-459 12,-459 117,-459 117,-459 123,-459 129,-465 129,-471 129,-471 129,-483 129,-483 129,-489 123,-495 117,-495"/>
+<text text-anchor="start" x="9" y="-479.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Salty Dog Method</text>
+<text text-anchor="start" x="24.5" y="-469.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 3 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>shipwrecksurvivingstamina</title>
+<path fill="#20343a" stroke="#8a7f76" d="M281,-574.5C281,-574.5 173,-574.5 173,-574.5 167,-574.5 161,-568.5 161,-562.5 161,-562.5 161,-547.5 161,-547.5 161,-541.5 167,-535.5 173,-535.5 173,-535.5 281,-535.5 281,-535.5 287,-535.5 293,-541.5 293,-547.5 293,-547.5 293,-562.5 293,-562.5 293,-568.5 287,-574.5 281,-574.5"/>
+<text text-anchor="start" x="192" y="-562.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shipwreck&#45;</text>
+<text text-anchor="start" x="170" y="-551.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Surviving Stamina</text>
+<text text-anchor="start" x="187" y="-542.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>saltydogmethod&#45;&gt;shipwrecksurvivingstamina</title>
+<path fill="none" stroke="#9a8f86" d="M96.42,-495.04C114.88,-505.51 138.96,-518.64 161,-529 163.74,-530.29 166.57,-531.57 169.43,-532.84"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.02,-534.95 175.36,-535.42 170.7,-531.1 169.02,-534.95"/>
+</g>
+
+<g id="node3" class="node">
+<title>fathomsfedspirit</title>
+<path fill="#20343a" stroke="#8a7f76" d="M264,-522.5C264,-522.5 190,-522.5 190,-522.5 184,-522.5 178,-516.5 178,-510.5 178,-510.5 178,-495.5 178,-495.5 178,-489.5 184,-483.5 190,-483.5 190,-483.5 264,-483.5 264,-483.5 270,-483.5 276,-489.5 276,-495.5 276,-495.5 276,-510.5 276,-510.5 276,-516.5 270,-522.5 264,-522.5"/>
+<text text-anchor="start" x="187.5" y="-510.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fathoms&#45;Fed</text>
+<text text-anchor="start" x="210" y="-499.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="187" y="-490.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>saltydogmethod&#45;&gt;fathomsfedspirit</title>
+<path fill="none" stroke="#9a8f86" d="M129.4,-487.35C143.34,-489.61 157.98,-491.98 171.52,-494.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="171.4,-496.28 177.66,-495.17 172.07,-492.14 171.4,-496.28"/>
+</g>
+
+<g id="node4" class="node">
+<title>perfectreckoningtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280,-470.5C280,-470.5 174,-470.5 174,-470.5 168,-470.5 162,-464.5 162,-458.5 162,-458.5 162,-443.5 162,-443.5 162,-437.5 168,-431.5 174,-431.5 174,-431.5 280,-431.5 280,-431.5 286,-431.5 292,-437.5 292,-443.5 292,-443.5 292,-458.5 292,-458.5 292,-464.5 286,-470.5 280,-470.5"/>
+<text text-anchor="start" x="171" y="-458.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfect Reckoning</text>
+<text text-anchor="start" x="196" y="-447.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="187" y="-438.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 3 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>saltydogmethod&#45;&gt;perfectreckoningtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M129.4,-466.65C138.06,-465.25 146.99,-463.8 155.76,-462.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="156.21,-464.43 161.8,-461.4 155.54,-460.29 156.21,-464.43"/>
+</g>
+
+<g id="node14" class="node">
+<title>shipimperiledvigor</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269,-626.5C269,-626.5 185,-626.5 185,-626.5 179,-626.5 173,-620.5 173,-614.5 173,-614.5 173,-599.5 173,-599.5 173,-593.5 179,-587.5 185,-587.5 185,-587.5 269,-587.5 269,-587.5 275,-587.5 281,-593.5 281,-599.5 281,-599.5 281,-614.5 281,-614.5 281,-620.5 275,-626.5 269,-626.5"/>
+<text text-anchor="start" x="182" y="-614.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Imperiled</text>
+<text text-anchor="start" x="210.5" y="-603.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vigor</text>
+<text text-anchor="start" x="187" y="-594.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 4 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>saltydogmethod&#45;&gt;shipimperiledvigor</title>
+<path fill="none" stroke="#9a8f86" d="M78.1,-495.11C94.76,-517.88 126.1,-556.91 161,-581 163.08,-582.44 165.25,-583.81 167.49,-585.13"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="166.54,-587 172.81,-588.08 168.58,-583.33 166.54,-587"/>
+</g>
+
+<g id="node21" class="node">
+<title>indomitablevoyagersperseverance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M266.5,-366C266.5,-366 187.5,-366 187.5,-366 181.5,-366 175.5,-360 175.5,-354 175.5,-354 175.5,-328 175.5,-328 175.5,-322 181.5,-316 187.5,-316 187.5,-316 266.5,-316 266.5,-316 272.5,-316 278.5,-322 278.5,-328 278.5,-328 278.5,-354 278.5,-354 278.5,-360 272.5,-366 266.5,-366"/>
+<text text-anchor="start" x="190.5" y="-354.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Indomitable</text>
+<text text-anchor="start" x="196.5" y="-343.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Voyager&#39;s</text>
+<text text-anchor="start" x="184.5" y="-332.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perseverance</text>
+<text text-anchor="start" x="187" y="-322.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>saltydogmethod&#45;&gt;indomitablevoyagersperseverance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M78.7,-458.92C95.74,-436.53 127.25,-398.27 161,-373 163.77,-370.93 166.69,-368.93 169.71,-367.02"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="171.18,-368.58 175.21,-363.66 169,-364.99 171.18,-368.58"/>
+</g>
+
+<g id="node23" class="node">
+<title>winddefyingcoursetechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M278.5,-418.5C278.5,-418.5 175.5,-418.5 175.5,-418.5 169.5,-418.5 163.5,-412.5 163.5,-406.5 163.5,-406.5 163.5,-391.5 163.5,-391.5 163.5,-385.5 169.5,-379.5 175.5,-379.5 175.5,-379.5 278.5,-379.5 278.5,-379.5 284.5,-379.5 290.5,-385.5 290.5,-391.5 290.5,-391.5 290.5,-406.5 290.5,-406.5 290.5,-412.5 284.5,-418.5 278.5,-418.5"/>
+<text text-anchor="start" x="185.5" y="-406.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wind&#45;Defying</text>
+<text text-anchor="start" x="172.5" y="-395.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Course Technique</text>
+<text text-anchor="start" x="187" y="-386.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>saltydogmethod&#45;&gt;winddefyingcoursetechnique</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M96.42,-458.96C114.88,-448.49 138.96,-435.36 161,-425 163.74,-423.71 166.57,-422.43 169.43,-421.16"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="170.7,-422.9 175.36,-418.58 169.02,-419.05 170.7,-422.9"/>
+</g>
+
+<g id="node15" class="node">
+<title>weatheranticipatingintuition</title>
+<path fill="#25453f" stroke="#8a7f76" d="M427.5,-481C427.5,-481 353.5,-481 353.5,-481 347.5,-481 341.5,-475 341.5,-469 341.5,-469 341.5,-443 341.5,-443 341.5,-437 347.5,-431 353.5,-431 353.5,-431 427.5,-431 427.5,-431 433.5,-431 439.5,-437 439.5,-443 439.5,-443 439.5,-469 439.5,-469 439.5,-475 433.5,-481 427.5,-481"/>
+<text text-anchor="start" x="361.5" y="-469.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Weather&#45;</text>
+<text text-anchor="start" x="353" y="-458.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Anticipating</text>
+<text text-anchor="start" x="364.5" y="-447.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Intuition</text>
+<text text-anchor="start" x="350.5" y="-437.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 4 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>perfectreckoningtechnique&#45;&gt;weatheranticipatingintuition</title>
+<path fill="none" stroke="#9a8f86" d="M292.29,-452.99C306.48,-453.43 321.38,-453.89 335.13,-454.32"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.3,-456.42 341.36,-454.51 335.43,-452.22 335.3,-456.42"/>
+</g>
+
+<g id="node5" class="node">
+<title>shipclaimingstance</title>
+<path fill="#20343a" stroke="#8a7f76" d="M104,-730.5C104,-730.5 25,-730.5 25,-730.5 19,-730.5 13,-724.5 13,-718.5 13,-718.5 13,-703.5 13,-703.5 13,-697.5 19,-691.5 25,-691.5 25,-691.5 104,-691.5 104,-691.5 110,-691.5 116,-697.5 116,-703.5 116,-703.5 116,-718.5 116,-718.5 116,-724.5 110,-730.5 104,-730.5"/>
+<text text-anchor="start" x="22" y="-718.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Claiming</text>
+<text text-anchor="start" x="43" y="-707.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="24.5" y="-698.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 3 · Essence 1</text>
+</g>
+
+<g id="node6" class="node">
+<title>shipsleekingtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M266.5,-782.5C266.5,-782.5 187.5,-782.5 187.5,-782.5 181.5,-782.5 175.5,-776.5 175.5,-770.5 175.5,-770.5 175.5,-755.5 175.5,-755.5 175.5,-749.5 181.5,-743.5 187.5,-743.5 187.5,-743.5 266.5,-743.5 266.5,-743.5 272.5,-743.5 278.5,-749.5 278.5,-755.5 278.5,-755.5 278.5,-770.5 278.5,-770.5 278.5,-776.5 272.5,-782.5 266.5,-782.5"/>
+<text text-anchor="start" x="184.5" y="-770.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Sleeking</text>
+<text text-anchor="start" x="196" y="-759.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="187" y="-750.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 3 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>shipclaimingstance&#45;&gt;shipsleekingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M116.28,-727.45C133.2,-732.93 152.14,-739.07 169.46,-744.68"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.92,-746.71 175.27,-746.56 170.21,-742.72 168.92,-746.71"/>
+</g>
+
+<g id="node7" class="node">
+<title>orichalcumlettersofmarque</title>
+<path fill="#20343a" stroke="#8a7f76" d="M279.5,-730.5C279.5,-730.5 174.5,-730.5 174.5,-730.5 168.5,-730.5 162.5,-724.5 162.5,-718.5 162.5,-718.5 162.5,-703.5 162.5,-703.5 162.5,-697.5 168.5,-691.5 174.5,-691.5 174.5,-691.5 279.5,-691.5 279.5,-691.5 285.5,-691.5 291.5,-697.5 291.5,-703.5 291.5,-703.5 291.5,-718.5 291.5,-718.5 291.5,-724.5 285.5,-730.5 279.5,-730.5"/>
+<text text-anchor="start" x="192" y="-718.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Orichalcum</text>
+<text text-anchor="start" x="171.5" y="-707.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Letters of Marque</text>
+<text text-anchor="start" x="187" y="-698.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>shipclaimingstance&#45;&gt;orichalcumlettersofmarque</title>
+<path fill="none" stroke="#9a8f86" d="M116.28,-711C128.95,-711 142.75,-711 156.15,-711"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="156.28,-713.1 162.28,-711 156.28,-708.9 156.28,-713.1"/>
+</g>
+
+<g id="node18" class="node">
+<title>hullpreservingtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M272,-678.5C272,-678.5 182,-678.5 182,-678.5 176,-678.5 170,-672.5 170,-666.5 170,-666.5 170,-651.5 170,-651.5 170,-645.5 176,-639.5 182,-639.5 182,-639.5 272,-639.5 272,-639.5 278,-639.5 284,-645.5 284,-651.5 284,-651.5 284,-666.5 284,-666.5 284,-672.5 278,-678.5 272,-678.5"/>
+<text text-anchor="start" x="179" y="-666.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hull&#45;Preserving</text>
+<text text-anchor="start" x="196" y="-655.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="187" y="-646.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>shipclaimingstance&#45;&gt;hullpreservingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M116.28,-694.55C131.5,-689.62 148.35,-684.16 164.19,-679.02"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="164.92,-681 169.98,-677.15 163.62,-677 164.92,-681"/>
+</g>
+
+<g id="node16" class="node">
+<title>tidecuttingessenceinfusion</title>
+<path fill="#25453f" stroke="#8a7f76" d="M439,-834.5C439,-834.5 342,-834.5 342,-834.5 336,-834.5 330,-828.5 330,-822.5 330,-822.5 330,-807.5 330,-807.5 330,-801.5 336,-795.5 342,-795.5 342,-795.5 439,-795.5 439,-795.5 445,-795.5 451,-801.5 451,-807.5 451,-807.5 451,-822.5 451,-822.5 451,-828.5 445,-834.5 439,-834.5"/>
+<text text-anchor="start" x="352.5" y="-822.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tide&#45;Cutting</text>
+<text text-anchor="start" x="339" y="-811.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence Infusion</text>
+<text text-anchor="start" x="350.5" y="-802.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 4 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>shipsleekingtechnique&#45;&gt;tidecuttingessenceinfusion</title>
+<path fill="none" stroke="#9a8f86" d="M278.66,-779.31C293.03,-783.94 308.89,-789.04 324,-793.91"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="323.62,-796 329.98,-795.84 324.91,-792 323.62,-796"/>
+</g>
+
+<g id="node17" class="node">
+<title>waveridingdiscipline</title>
+<path fill="#25453f" stroke="#8a7f76" d="M427.5,-782.5C427.5,-782.5 353.5,-782.5 353.5,-782.5 347.5,-782.5 341.5,-776.5 341.5,-770.5 341.5,-770.5 341.5,-755.5 341.5,-755.5 341.5,-749.5 347.5,-743.5 353.5,-743.5 353.5,-743.5 427.5,-743.5 427.5,-743.5 433.5,-743.5 439.5,-749.5 439.5,-755.5 439.5,-755.5 439.5,-770.5 439.5,-770.5 439.5,-776.5 433.5,-782.5 427.5,-782.5"/>
+<text text-anchor="start" x="351.5" y="-770.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wave&#45;Riding</text>
+<text text-anchor="start" x="360" y="-759.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="350.5" y="-750.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 4 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>shipsleekingtechnique&#45;&gt;waveridingdiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M278.66,-763C296.61,-763 316.88,-763 335.12,-763"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.23,-765.1 341.23,-763 335.23,-760.9 335.23,-765.1"/>
+</g>
+
+<g id="node8" class="node">
+<title>immortalmarinersadvantage</title>
+<path fill="#20343a" stroke="#8a7f76" d="M101.5,-366C101.5,-366 27.5,-366 27.5,-366 21.5,-366 15.5,-360 15.5,-354 15.5,-354 15.5,-328 15.5,-328 15.5,-322 21.5,-316 27.5,-316 27.5,-316 101.5,-316 101.5,-316 107.5,-316 113.5,-322 113.5,-328 113.5,-328 113.5,-354 113.5,-354 113.5,-360 107.5,-366 101.5,-366"/>
+<text text-anchor="start" x="36.5" y="-354.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Immortal</text>
+<text text-anchor="start" x="35.5" y="-343.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mariner&#39;s</text>
+<text text-anchor="start" x="31" y="-332.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Advantage</text>
+<text text-anchor="start" x="24.5" y="-322.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="node9" class="node">
+<title>legendarycaptainssignature</title>
+<path fill="#20343a" stroke="#8a7f76" d="M264,-212C264,-212 190,-212 190,-212 184,-212 178,-206 178,-200 178,-200 178,-174 178,-174 178,-168 184,-162 190,-162 190,-162 264,-162 264,-162 270,-162 276,-168 276,-174 276,-174 276,-200 276,-200 276,-206 270,-212 264,-212"/>
+<text text-anchor="start" x="194.5" y="-200.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Legendary</text>
+<text text-anchor="start" x="198" y="-189.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Captain&#39;s</text>
+<text text-anchor="start" x="196.5" y="-178.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Signature</text>
+<text text-anchor="start" x="187" y="-168.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>immortalmarinersadvantage&#45;&gt;legendarycaptainssignature</title>
+<path fill="none" stroke="#9a8f86" d="M91.64,-315.91C119.97,-288.73 165.14,-245.39 195.18,-216.57"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="196.99,-217.74 199.87,-212.07 194.08,-214.71 196.99,-217.74"/>
+</g>
+
+<g id="edge18" class="edge">
+<title>immortalmarinersadvantage&#45;&gt;indomitablevoyagersperseverance</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M113.66,-341C131.16,-341 151.1,-341 169.28,-341"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.37,-343.1 175.37,-341 169.37,-338.9 169.37,-343.1"/>
+</g>
+
+<g id="edge21" class="edge">
+<title>immortalmarinersadvantage&#45;&gt;winddefyingcoursetechnique</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M113.66,-358.4C130.16,-364.37 148.84,-371.12 166.16,-377.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="165.62,-379.41 171.98,-379.48 167.05,-375.46 165.62,-379.41"/>
+</g>
+
+<g id="node10" class="node">
+<title>seaambushtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M427.5,-206.5C427.5,-206.5 353.5,-206.5 353.5,-206.5 347.5,-206.5 341.5,-200.5 341.5,-194.5 341.5,-194.5 341.5,-179.5 341.5,-179.5 341.5,-173.5 347.5,-167.5 353.5,-167.5 353.5,-167.5 427.5,-167.5 427.5,-167.5 433.5,-167.5 439.5,-173.5 439.5,-179.5 439.5,-179.5 439.5,-194.5 439.5,-194.5 439.5,-200.5 433.5,-206.5 427.5,-206.5"/>
+<text text-anchor="start" x="352.5" y="-194.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sea Ambush</text>
+<text text-anchor="start" x="359.5" y="-183.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="350.5" y="-174.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>legendarycaptainssignature&#45;&gt;seaambushtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M276.02,-187C294.56,-187 315.88,-187 335,-187"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.39,-189.1 341.39,-187 335.39,-184.9 335.39,-189.1"/>
+</g>
+
+<g id="node11" class="node">
+<title>decksweepingfusillade</title>
+<path fill="#20343a" stroke="#8a7f76" d="M435.5,-154.5C435.5,-154.5 345.5,-154.5 345.5,-154.5 339.5,-154.5 333.5,-148.5 333.5,-142.5 333.5,-142.5 333.5,-127.5 333.5,-127.5 333.5,-121.5 339.5,-115.5 345.5,-115.5 345.5,-115.5 435.5,-115.5 435.5,-115.5 441.5,-115.5 447.5,-121.5 447.5,-127.5 447.5,-127.5 447.5,-142.5 447.5,-142.5 447.5,-148.5 441.5,-154.5 435.5,-154.5"/>
+<text text-anchor="start" x="342.5" y="-142.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Deck&#45;Sweeping</text>
+<text text-anchor="start" x="363" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fusillade</text>
+<text text-anchor="start" x="350.5" y="-122.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>legendarycaptainssignature&#45;&gt;decksweepingfusillade</title>
+<path fill="none" stroke="#9a8f86" d="M276.02,-171.54C292.22,-166.32 310.55,-160.42 327.67,-154.91"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.36,-156.89 333.42,-153.06 327.07,-152.9 328.36,-156.89"/>
+</g>
+
+<g id="node12" class="node">
+<title>shipbreakermethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M427.5,-102.5C427.5,-102.5 353.5,-102.5 353.5,-102.5 347.5,-102.5 341.5,-96.5 341.5,-90.5 341.5,-90.5 341.5,-75.5 341.5,-75.5 341.5,-69.5 347.5,-63.5 353.5,-63.5 353.5,-63.5 427.5,-63.5 427.5,-63.5 433.5,-63.5 439.5,-69.5 439.5,-75.5 439.5,-75.5 439.5,-90.5 439.5,-90.5 439.5,-96.5 433.5,-102.5 427.5,-102.5"/>
+<text text-anchor="start" x="350.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Breaker</text>
+<text text-anchor="start" x="367" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="350.5" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>legendarycaptainssignature&#45;&gt;shipbreakermethod</title>
+<path fill="none" stroke="#9a8f86" d="M254.84,-161.81C273.48,-145.26 299.46,-123.97 325,-109 328.43,-106.99 332.04,-105.07 335.74,-103.24"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="336.68,-105.12 341.2,-100.64 334.88,-101.33 336.68,-105.12"/>
+</g>
+
+<g id="node13" class="node">
+<title>superiorpositioningtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M427.5,-50C427.5,-50 353.5,-50 353.5,-50 347.5,-50 341.5,-44 341.5,-38 341.5,-38 341.5,-12 341.5,-12 341.5,-6 347.5,0 353.5,0 353.5,0 427.5,0 427.5,0 433.5,0 439.5,-6 439.5,-12 439.5,-12 439.5,-38 439.5,-38 439.5,-44 433.5,-50 427.5,-50"/>
+<text text-anchor="start" x="364" y="-38.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Superior</text>
+<text text-anchor="start" x="355.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Positioning</text>
+<text text-anchor="start" x="359.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="350.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 1</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>legendarycaptainssignature&#45;&gt;superiorpositioningtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M241.78,-161.96C258.43,-133.54 288.78,-87.21 325,-57 328.43,-54.14 332.16,-51.45 336.04,-48.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.4,-50.58 341.41,-45.64 335.2,-47 337.4,-50.58"/>
+</g>
+
+<g id="node25" class="node">
+<title>implacableseawolfspirit</title>
+<path fill="#25453f" stroke="#8a7f76" d="M434.5,-310.5C434.5,-310.5 346.5,-310.5 346.5,-310.5 340.5,-310.5 334.5,-304.5 334.5,-298.5 334.5,-298.5 334.5,-283.5 334.5,-283.5 334.5,-277.5 340.5,-271.5 346.5,-271.5 346.5,-271.5 434.5,-271.5 434.5,-271.5 440.5,-271.5 446.5,-277.5 446.5,-283.5 446.5,-283.5 446.5,-298.5 446.5,-298.5 446.5,-304.5 440.5,-310.5 434.5,-310.5"/>
+<text text-anchor="start" x="343.5" y="-298.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Implacable Sea</text>
+<text text-anchor="start" x="357.5" y="-287.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wolf Spirit</text>
+<text text-anchor="start" x="350.5" y="-278.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>legendarycaptainssignature&#45;&gt;implacableseawolfspirit</title>
+<path fill="none" stroke="#9a8f86" d="M254.84,-212.19C273.48,-228.74 299.46,-250.03 325,-265 327.17,-266.27 329.41,-267.51 331.7,-268.71"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="330.81,-270.61 337.11,-271.43 332.7,-266.86 330.81,-270.61"/>
+</g>
+
+<g id="node35" class="node">
+<title>invincibleadmiralmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M436.5,-258.5C436.5,-258.5 344.5,-258.5 344.5,-258.5 338.5,-258.5 332.5,-252.5 332.5,-246.5 332.5,-246.5 332.5,-231.5 332.5,-231.5 332.5,-225.5 338.5,-219.5 344.5,-219.5 344.5,-219.5 436.5,-219.5 436.5,-219.5 442.5,-219.5 448.5,-225.5 448.5,-231.5 448.5,-231.5 448.5,-246.5 448.5,-246.5 448.5,-252.5 442.5,-258.5 436.5,-258.5"/>
+<text text-anchor="start" x="360.5" y="-246.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invincible</text>
+<text text-anchor="start" x="341.5" y="-235.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Admiral Method</text>
+<text text-anchor="start" x="350.5" y="-226.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>legendarycaptainssignature&#45;&gt;invincibleadmiralmethod</title>
+<path fill="none" stroke="#9a8f86" d="M276.02,-202.46C291.75,-207.53 309.48,-213.24 326.17,-218.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.91,-220.73 332.26,-220.57 327.2,-216.73 325.91,-220.73"/>
+</g>
+
+<g id="node26" class="node">
+<title>deadlyichneumonassault</title>
+<path fill="#25453f" stroke="#8a7f76" d="M610,-102.5C610,-102.5 502,-102.5 502,-102.5 496,-102.5 490,-96.5 490,-90.5 490,-90.5 490,-75.5 490,-75.5 490,-69.5 496,-63.5 502,-63.5 502,-63.5 610,-63.5 610,-63.5 616,-63.5 622,-69.5 622,-75.5 622,-75.5 622,-90.5 622,-90.5 622,-96.5 616,-102.5 610,-102.5"/>
+<text text-anchor="start" x="499" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Deadly Ichneumon</text>
+<text text-anchor="start" x="533" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Assault</text>
+<text text-anchor="start" x="516" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>shipbreakermethod&#45;&gt;deadlyichneumonassault</title>
+<path fill="none" stroke="#9a8f86" d="M439.67,-83C453.44,-83 468.74,-83 483.58,-83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="483.9,-85.1 489.9,-83 483.9,-80.9 483.9,-85.1"/>
+</g>
+
+<g id="node28" class="node">
+<title>seaserpentflash</title>
+<path fill="#25453f" stroke="#8a7f76" d="M609.5,-43C609.5,-43 502.5,-43 502.5,-43 496.5,-43 490.5,-37 490.5,-31 490.5,-31 490.5,-19 490.5,-19 490.5,-13 496.5,-7 502.5,-7 502.5,-7 609.5,-7 609.5,-7 615.5,-7 621.5,-13 621.5,-19 621.5,-19 621.5,-31 621.5,-31 621.5,-37 615.5,-43 609.5,-43"/>
+<text text-anchor="start" x="499.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sea Serpent Flash</text>
+<text text-anchor="start" x="516" y="-17.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>superiorpositioningtechnique&#45;&gt;seaserpentflash</title>
+<path fill="none" stroke="#9a8f86" d="M439.67,-25C453.52,-25 468.92,-25 483.84,-25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.2,-27.1 490.2,-25 484.2,-22.9 484.2,-27.1"/>
+</g>
+
+<g id="node29" class="node">
+<title>tidecarriedomens</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M593,-475.5C593,-475.5 519,-475.5 519,-475.5 513,-475.5 507,-469.5 507,-463.5 507,-463.5 507,-448.5 507,-448.5 507,-442.5 513,-436.5 519,-436.5 519,-436.5 593,-436.5 593,-436.5 599,-436.5 605,-442.5 605,-448.5 605,-448.5 605,-463.5 605,-463.5 605,-469.5 599,-475.5 593,-475.5"/>
+<text text-anchor="start" x="518" y="-463.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tide&#45;Carried</text>
+<text text-anchor="start" x="534.5" y="-452.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Omens</text>
+<text text-anchor="start" x="516" y="-443.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>weatheranticipatingintuition&#45;&gt;tidecarriedomens</title>
+<path fill="none" stroke="#9a8f86" d="M439.67,-456C458.88,-456 481.08,-456 500.84,-456"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.89,-458.1 506.89,-456 500.89,-453.9 500.89,-458.1"/>
+</g>
+
+<g id="node19" class="node">
+<title>hulltamingtransfusion</title>
+<path fill="#25453f" stroke="#8a7f76" d="M427.5,-730.5C427.5,-730.5 353.5,-730.5 353.5,-730.5 347.5,-730.5 341.5,-724.5 341.5,-718.5 341.5,-718.5 341.5,-703.5 341.5,-703.5 341.5,-697.5 347.5,-691.5 353.5,-691.5 353.5,-691.5 427.5,-691.5 427.5,-691.5 433.5,-691.5 439.5,-697.5 439.5,-703.5 439.5,-703.5 439.5,-718.5 439.5,-718.5 439.5,-724.5 433.5,-730.5 427.5,-730.5"/>
+<text text-anchor="start" x="355" y="-718.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hull&#45;Taming</text>
+<text text-anchor="start" x="355" y="-707.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Transfusion</text>
+<text text-anchor="start" x="350.5" y="-698.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>hullpreservingtechnique&#45;&gt;hulltamingtransfusion</title>
+<path fill="none" stroke="#9a8f86" d="M284.03,-677.04C300.67,-682.4 318.85,-688.25 335.36,-693.57"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.01,-695.66 341.36,-695.5 336.29,-691.66 335.01,-695.66"/>
+</g>
+
+<g id="node20" class="node">
+<title>shipleaveningmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M435,-678.5C435,-678.5 346,-678.5 346,-678.5 340,-678.5 334,-672.5 334,-666.5 334,-666.5 334,-651.5 334,-651.5 334,-645.5 340,-639.5 346,-639.5 346,-639.5 435,-639.5 435,-639.5 441,-639.5 447,-645.5 447,-651.5 447,-651.5 447,-666.5 447,-666.5 447,-672.5 441,-678.5 435,-678.5"/>
+<text text-anchor="start" x="343" y="-666.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Leavening</text>
+<text text-anchor="start" x="357" y="-655.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="350.5" y="-646.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>hullpreservingtechnique&#45;&gt;shipleaveningmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M284.03,-659C298.14,-659 313.37,-659 327.74,-659"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="327.84,-661.1 333.84,-659 327.84,-656.9 327.84,-661.1"/>
+</g>
+
+<g id="node30" class="node">
+<title>chaoscuttinggalley</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M431.5,-626.5C431.5,-626.5 349.5,-626.5 349.5,-626.5 343.5,-626.5 337.5,-620.5 337.5,-614.5 337.5,-614.5 337.5,-599.5 337.5,-599.5 337.5,-593.5 343.5,-587.5 349.5,-587.5 349.5,-587.5 431.5,-587.5 431.5,-587.5 437.5,-587.5 443.5,-593.5 443.5,-599.5 443.5,-599.5 443.5,-614.5 443.5,-614.5 443.5,-620.5 437.5,-626.5 431.5,-626.5"/>
+<text text-anchor="start" x="346.5" y="-614.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Chaos&#45;Cutting</text>
+<text text-anchor="start" x="370.5" y="-603.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Galley</text>
+<text text-anchor="start" x="350.5" y="-594.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>hullpreservingtechnique&#45;&gt;chaoscuttinggalley</title>
+<path fill="none" stroke="#9a8f86" d="M284.03,-640.96C299.31,-636.04 315.9,-630.7 331.3,-625.74"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="332.3,-627.62 337.36,-623.79 331.01,-623.63 332.3,-627.62"/>
+</g>
+
+<g id="node31" class="node">
+<title>bloodandsaltbondage</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M598,-730.5C598,-730.5 514,-730.5 514,-730.5 508,-730.5 502,-724.5 502,-718.5 502,-718.5 502,-703.5 502,-703.5 502,-697.5 508,-691.5 514,-691.5 514,-691.5 598,-691.5 598,-691.5 604,-691.5 610,-697.5 610,-703.5 610,-703.5 610,-718.5 610,-718.5 610,-724.5 604,-730.5 598,-730.5"/>
+<text text-anchor="start" x="511" y="-718.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blood and Salt</text>
+<text text-anchor="start" x="529" y="-707.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bondage</text>
+<text text-anchor="start" x="516" y="-698.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>hulltamingtransfusion&#45;&gt;bloodandsaltbondage</title>
+<path fill="none" stroke="#9a8f86" d="M439.67,-711C457.19,-711 477.2,-711 495.58,-711"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="495.74,-713.1 501.74,-711 495.74,-708.9 495.74,-713.1"/>
+</g>
+
+<g id="node32" class="node">
+<title>shipsustainingspirit</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M601.5,-678.5C601.5,-678.5 510.5,-678.5 510.5,-678.5 504.5,-678.5 498.5,-672.5 498.5,-666.5 498.5,-666.5 498.5,-651.5 498.5,-651.5 498.5,-645.5 504.5,-639.5 510.5,-639.5 510.5,-639.5 601.5,-639.5 601.5,-639.5 607.5,-639.5 613.5,-645.5 613.5,-651.5 613.5,-651.5 613.5,-666.5 613.5,-666.5 613.5,-672.5 607.5,-678.5 601.5,-678.5"/>
+<text text-anchor="start" x="507.5" y="-666.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Sustaining</text>
+<text text-anchor="start" x="539" y="-655.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="516" y="-646.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>shipleaveningmeditation&#45;&gt;shipsustainingspirit</title>
+<path fill="none" stroke="#9a8f86" d="M447.31,-659C461.72,-659 477.33,-659 492.07,-659"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="492.33,-661.1 498.33,-659 492.33,-656.9 492.33,-661.1"/>
+</g>
+
+<g id="node22" class="node">
+<title>oceanconqueringavatar</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-362.5C444,-362.5 337,-362.5 337,-362.5 331,-362.5 325,-356.5 325,-350.5 325,-350.5 325,-335.5 325,-335.5 325,-329.5 331,-323.5 337,-323.5 337,-323.5 444,-323.5 444,-323.5 450,-323.5 456,-329.5 456,-335.5 456,-335.5 456,-350.5 456,-350.5 456,-356.5 450,-362.5 444,-362.5"/>
+<text text-anchor="start" x="334" y="-350.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ocean&#45;Conquering</text>
+<text text-anchor="start" x="369.5" y="-339.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Avatar</text>
+<text text-anchor="start" x="350.5" y="-330.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>indomitablevoyagersperseverance&#45;&gt;oceanconqueringavatar</title>
+<path fill="none" stroke="#9a8f86" d="M278.66,-341.63C291.33,-341.78 305.16,-341.96 318.62,-342.12"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.74,-344.22 324.77,-342.2 318.8,-340.02 318.74,-344.22"/>
+</g>
+
+<g id="node24" class="node">
+<title>currentcuttingtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M436,-417.5C436,-417.5 345,-417.5 345,-417.5 339,-417.5 333,-411.5 333,-405.5 333,-405.5 333,-390.5 333,-390.5 333,-384.5 339,-378.5 345,-378.5 345,-378.5 436,-378.5 436,-378.5 442,-378.5 448,-384.5 448,-390.5 448,-390.5 448,-405.5 448,-405.5 448,-411.5 442,-417.5 436,-417.5"/>
+<text text-anchor="start" x="342" y="-405.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Current&#45;Cutting</text>
+<text text-anchor="start" x="359.5" y="-394.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="350.5" y="-385.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>winddefyingcoursetechnique&#45;&gt;currentcuttingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M290.9,-398.61C302.67,-398.54 314.97,-398.46 326.73,-398.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="326.84,-400.49 332.82,-398.35 326.81,-396.29 326.84,-400.49"/>
+</g>
+
+<g id="node34" class="node">
+<title>stormweatheringessenceinfusion</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M609.5,-417.5C609.5,-417.5 502.5,-417.5 502.5,-417.5 496.5,-417.5 490.5,-411.5 490.5,-405.5 490.5,-405.5 490.5,-390.5 490.5,-390.5 490.5,-384.5 496.5,-378.5 502.5,-378.5 502.5,-378.5 609.5,-378.5 609.5,-378.5 615.5,-378.5 621.5,-384.5 621.5,-390.5 621.5,-390.5 621.5,-405.5 621.5,-405.5 621.5,-411.5 615.5,-417.5 609.5,-417.5"/>
+<text text-anchor="start" x="499.5" y="-405.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Storm&#45;Weathering</text>
+<text text-anchor="start" x="504.5" y="-394.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence Infusion</text>
+<text text-anchor="start" x="516" y="-385.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>currentcuttingtechnique&#45;&gt;stormweatheringessenceinfusion</title>
+<path fill="none" stroke="#9a8f86" d="M448.23,-398C459.77,-398 472.05,-398 484.02,-398"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="484.25,-400.1 490.25,-398 484.25,-395.9 484.25,-400.1"/>
+</g>
+
+<g id="node37" class="node">
+<title>shiprollingjuggernautmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M612,-313.5C612,-313.5 500,-313.5 500,-313.5 494,-313.5 488,-307.5 488,-301.5 488,-301.5 488,-286.5 488,-286.5 488,-280.5 494,-274.5 500,-274.5 500,-274.5 612,-274.5 612,-274.5 618,-274.5 624,-280.5 624,-286.5 624,-286.5 624,-301.5 624,-301.5 624,-307.5 618,-313.5 612,-313.5"/>
+<text text-anchor="start" x="519" y="-301.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Rolling</text>
+<text text-anchor="start" x="497" y="-290.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Juggernaut Method</text>
+<text text-anchor="start" x="516" y="-281.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge37" class="edge">
+<title>implacableseawolfspirit&#45;&gt;shiprollingjuggernautmethod</title>
+<path fill="none" stroke="#9a8f86" d="M446.85,-292.02C458.06,-292.22 470,-292.44 481.71,-292.66"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.77,-294.76 487.81,-292.77 481.84,-290.56 481.77,-294.76"/>
+</g>
+
+<g id="node27" class="node">
+<title>railstormingfervor</title>
+<path fill="#25453f" stroke="#8a7f76" d="M749.5,-102.5C749.5,-102.5 670.5,-102.5 670.5,-102.5 664.5,-102.5 658.5,-96.5 658.5,-90.5 658.5,-90.5 658.5,-75.5 658.5,-75.5 658.5,-69.5 664.5,-63.5 670.5,-63.5 670.5,-63.5 749.5,-63.5 749.5,-63.5 755.5,-63.5 761.5,-69.5 761.5,-75.5 761.5,-75.5 761.5,-90.5 761.5,-90.5 761.5,-96.5 755.5,-102.5 749.5,-102.5"/>
+<text text-anchor="start" x="667.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rail&#45;Storming</text>
+<text text-anchor="start" x="690" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fervor</text>
+<text text-anchor="start" x="670" y="-70.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 2</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>deadlyichneumonassault&#45;&gt;railstormingfervor</title>
+<path fill="none" stroke="#9a8f86" d="M622.34,-83C632.34,-83 642.58,-83 652.37,-83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="652.4,-85.1 658.4,-83 652.4,-80.9 652.4,-85.1"/>
+</g>
+
+<g id="node33" class="node">
+<title>burninganimasails</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M752,-704.5C752,-704.5 668,-704.5 668,-704.5 662,-704.5 656,-698.5 656,-692.5 656,-692.5 656,-677.5 656,-677.5 656,-671.5 662,-665.5 668,-665.5 668,-665.5 752,-665.5 752,-665.5 758,-665.5 764,-671.5 764,-677.5 764,-677.5 764,-692.5 764,-692.5 764,-698.5 758,-704.5 752,-704.5"/>
+<text text-anchor="start" x="665" y="-692.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Burning Anima</text>
+<text text-anchor="start" x="694.5" y="-681.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sails</text>
+<text text-anchor="start" x="670" y="-672.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>bloodandsaltbondage&#45;&gt;burninganimasails</title>
+<path fill="none" stroke="#9a8f86" d="M610.16,-701.91C623.01,-699.71 636.81,-697.35 649.91,-695.11"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="650.31,-697.17 655.87,-694.09 649.6,-693.03 650.31,-697.17"/>
+</g>
+
+<g id="edge33" class="edge">
+<title>shipsustainingspirit&#45;&gt;burninganimasails</title>
+<path fill="none" stroke="#9a8f86" d="M613.6,-668.68C625.39,-670.7 637.84,-672.83 649.72,-674.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="649.61,-676.97 655.88,-675.91 650.32,-672.83 649.61,-676.97"/>
+</g>
+
+<g id="node36" class="node">
+<title>seadeviltrainingtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M593,-261C593,-261 519,-261 519,-261 513,-261 507,-255 507,-249 507,-249 507,-223 507,-223 507,-217 513,-211 519,-211 519,-211 593,-211 593,-211 599,-211 605,-217 605,-223 605,-223 605,-249 605,-249 605,-255 599,-261 593,-261"/>
+<text text-anchor="start" x="526.5" y="-249.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sea Devil</text>
+<text text-anchor="start" x="531.5" y="-238.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Training</text>
+<text text-anchor="start" x="525" y="-227.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="516" y="-217.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>invincibleadmiralmethod&#45;&gt;seadeviltrainingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M448.68,-237.95C465.58,-237.64 484.02,-237.3 500.72,-237"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.83,-239.09 506.79,-236.88 500.76,-234.9 500.83,-239.09"/>
+</g>
+
+<g id="node38" class="node">
+<title>shiprazingrenewal</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M747,-313.5C747,-313.5 673,-313.5 673,-313.5 667,-313.5 661,-307.5 661,-301.5 661,-301.5 661,-286.5 661,-286.5 661,-280.5 667,-274.5 673,-274.5 673,-274.5 747,-274.5 747,-274.5 753,-274.5 759,-280.5 759,-286.5 759,-286.5 759,-301.5 759,-301.5 759,-307.5 753,-313.5 747,-313.5"/>
+<text text-anchor="start" x="673.5" y="-301.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ship&#45;Razing</text>
+<text text-anchor="start" x="683.5" y="-290.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Renewal</text>
+<text text-anchor="start" x="670" y="-281.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="edge38" class="edge">
+<title>shiprollingjuggernautmethod&#45;&gt;shiprazingrenewal</title>
+<path fill="none" stroke="#9a8f86" d="M624.11,-294C634.39,-294 644.88,-294 654.83,-294"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="654.95,-296.1 660.95,-294 654.95,-291.9 654.95,-296.1"/>
+</g>
+
+<g id="node39" class="node">
+<title>blackfathomsblessed</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M269.5,-834.5C269.5,-834.5 184.5,-834.5 184.5,-834.5 178.5,-834.5 172.5,-828.5 172.5,-822.5 172.5,-822.5 172.5,-807.5 172.5,-807.5 172.5,-801.5 178.5,-795.5 184.5,-795.5 184.5,-795.5 269.5,-795.5 269.5,-795.5 275.5,-795.5 281.5,-801.5 281.5,-807.5 281.5,-807.5 281.5,-822.5 281.5,-822.5 281.5,-828.5 275.5,-834.5 269.5,-834.5"/>
+<text text-anchor="start" x="181.5" y="-822.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Black Fathoms</text>
+<text text-anchor="start" x="202.5" y="-811.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blessed</text>
+<text text-anchor="start" x="187" y="-802.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Sail 5 · Essence 3</text>
+</g>
+
+<g id="node40" class="node">
+<title>n_anytensailcharms</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="117.5,-833 5.5,-833 5.5,-797 123.5,-797 123.5,-827 117.5,-833"/>
+<polyline fill="none" stroke="#8a7f76" points="117.5,-833 117.5,-827 "/>
+<polyline fill="none" stroke="#8a7f76" points="123.5,-827 117.5,-827 "/>
+<text text-anchor="middle" x="64.5" y="-812.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any ten Sail Charms</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>n_anytensailcharms&#45;&gt;blackfathomsblessed</title>
+<path fill="none" stroke="#9a8f86" d="M123.9,-815C137.66,-815 152.34,-815 166.16,-815"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="166.44,-817.1 172.44,-815 166.44,-812.9 166.44,-817.1"/>
+</g>
+</g>
+</svg>

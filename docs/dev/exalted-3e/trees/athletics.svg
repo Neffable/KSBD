@@ -1,0 +1,461 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="938pt" height="530pt"
+ viewBox="0.00 0.00 938.00 530.08" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 526.08)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>gracefulcranestance</title>
+<path fill="#20343a" stroke="#8a7f76" d="M112.5,-326C112.5,-326 15.5,-326 15.5,-326 9.5,-326 3.5,-320 3.5,-314 3.5,-314 3.5,-299 3.5,-299 3.5,-293 9.5,-287 15.5,-287 15.5,-287 112.5,-287 112.5,-287 118.5,-287 124.5,-293 124.5,-299 124.5,-299 124.5,-314 124.5,-314 124.5,-320 118.5,-326 112.5,-326"/>
+<text text-anchor="start" x="18" y="-314.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Graceful Crane</text>
+<text text-anchor="start" x="42.5" y="-303.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="12.5" y="-293.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 1 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>foevaultingmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M269,-274C269,-274 172,-274 172,-274 166,-274 160,-268 160,-262 160,-262 160,-247 160,-247 160,-241 166,-235 172,-235 172,-235 269,-235 269,-235 275,-235 281,-241 281,-247 281,-247 281,-262 281,-262 281,-268 275,-274 269,-274"/>
+<text text-anchor="start" x="182" y="-262.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Foe&#45;Vaulting</text>
+<text text-anchor="start" x="197" y="-251.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="169" y="-241.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 2 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>gracefulcranestance&#45;&gt;foevaultingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M122.97,-286.99C133.59,-283.41 144.73,-279.67 155.51,-276.04"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="156.45,-277.94 161.46,-274.03 155.11,-273.96 156.45,-277.94"/>
+</g>
+
+<g id="node10" class="node">
+<title>featherfootstyle</title>
+<path fill="#20343a" stroke="#8a7f76" d="M269,-378C269,-378 172,-378 172,-378 166,-378 160,-372 160,-366 160,-366 160,-351 160,-351 160,-345 166,-339 172,-339 172,-339 269,-339 269,-339 275,-339 281,-345 281,-351 281,-351 281,-366 281,-366 281,-372 275,-378 269,-378"/>
+<text text-anchor="start" x="181" y="-366.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Feather Foot</text>
+<text text-anchor="start" x="204" y="-355.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Style</text>
+<text text-anchor="start" x="169" y="-345.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 1</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>gracefulcranestance&#45;&gt;featherfootstyle</title>
+<path fill="none" stroke="#9a8f86" d="M122.97,-326.01C133.59,-329.59 144.73,-333.33 155.51,-336.96"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="155.11,-339.04 161.46,-338.97 156.45,-335.06 155.11,-339.04"/>
+</g>
+
+<g id="node13" class="node">
+<title>leapingtigerattack</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269,-326C269,-326 172,-326 172,-326 166,-326 160,-320 160,-314 160,-314 160,-299 160,-299 160,-293 166,-287 172,-287 172,-287 269,-287 269,-287 275,-287 281,-293 281,-299 281,-299 281,-314 281,-314 281,-320 275,-326 269,-326"/>
+<text text-anchor="start" x="178.5" y="-314.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Leaping Tiger</text>
+<text text-anchor="start" x="200" y="-303.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack</text>
+<text text-anchor="start" x="169" y="-293.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>gracefulcranestance&#45;&gt;leapingtigerattack</title>
+<path fill="none" stroke="#9a8f86" d="M124.73,-306.5C134.21,-306.5 144.05,-306.5 153.66,-306.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="153.93,-308.6 159.93,-306.5 153.93,-304.4 153.93,-308.6"/>
+</g>
+
+<g id="node2" class="node">
+<title>monkeyleaptechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M112.5,-222C112.5,-222 15.5,-222 15.5,-222 9.5,-222 3.5,-216 3.5,-210 3.5,-210 3.5,-195 3.5,-195 3.5,-189 9.5,-183 15.5,-183 15.5,-183 112.5,-183 112.5,-183 118.5,-183 124.5,-189 124.5,-195 124.5,-195 124.5,-210 124.5,-210 124.5,-216 118.5,-222 112.5,-222"/>
+<text text-anchor="start" x="23" y="-210.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Monkey Leap</text>
+<text text-anchor="start" x="33" y="-199.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="12.5" y="-189.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 2 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>soaringcraneleap</title>
+<path fill="#20343a" stroke="#8a7f76" d="M269,-222C269,-222 172,-222 172,-222 166,-222 160,-216 160,-210 160,-210 160,-195 160,-195 160,-189 166,-183 172,-183 172,-183 269,-183 269,-183 275,-183 281,-189 281,-195 281,-195 281,-210 281,-210 281,-216 275,-222 269,-222"/>
+<text text-anchor="start" x="176.5" y="-210.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soaring Crane</text>
+<text text-anchor="start" x="205.5" y="-199.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Leap</text>
+<text text-anchor="start" x="169" y="-189.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>monkeyleaptechnique&#45;&gt;soaringcraneleap</title>
+<path fill="none" stroke="#9a8f86" d="M124.73,-202.5C134.21,-202.5 144.05,-202.5 153.66,-202.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="153.93,-204.6 159.93,-202.5 153.93,-200.4 153.93,-204.6"/>
+</g>
+
+<g id="edge3" class="edge">
+<title>monkeyleaptechnique&#45;&gt;foevaultingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M122.97,-222.01C133.59,-225.59 144.73,-229.33 155.51,-232.96"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="155.11,-235.04 161.46,-234.97 156.45,-231.06 155.11,-235.04"/>
+</g>
+
+<g id="node9" class="node">
+<title>thunderboltattackprana</title>
+<path fill="#20343a" stroke="#8a7f76" d="M269,-170C269,-170 172,-170 172,-170 166,-170 160,-164 160,-158 160,-158 160,-143 160,-143 160,-137 166,-131 172,-131 172,-131 269,-131 269,-131 275,-131 281,-137 281,-143 281,-143 281,-158 281,-158 281,-164 275,-170 269,-170"/>
+<text text-anchor="start" x="183" y="-158.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Thunderbolt</text>
+<text text-anchor="start" x="180" y="-147.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attack Prana</text>
+<text text-anchor="start" x="169" y="-137.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 1</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>monkeyleaptechnique&#45;&gt;thunderboltattackprana</title>
+<path fill="none" stroke="#9a8f86" d="M122.97,-182.99C133.59,-179.41 144.73,-175.67 155.51,-172.04"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="156.45,-173.94 161.46,-170.03 155.11,-169.96 156.45,-173.94"/>
+</g>
+
+<g id="node12" class="node">
+<title>unboundeagleapproach</title>
+<path fill="#25453f" stroke="#8a7f76" d="M426.5,-250C426.5,-250 329.5,-250 329.5,-250 323.5,-250 317.5,-244 317.5,-238 317.5,-238 317.5,-223 317.5,-223 317.5,-217 323.5,-211 329.5,-211 329.5,-211 426.5,-211 426.5,-211 432.5,-211 438.5,-217 438.5,-223 438.5,-223 438.5,-238 438.5,-238 438.5,-244 432.5,-250 426.5,-250"/>
+<text text-anchor="start" x="332" y="-238.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbound Eagle</text>
+<text text-anchor="start" x="349" y="-227.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="326.5" y="-217.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 4 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>soaringcraneleap&#45;&gt;unboundeagleapproach</title>
+<path fill="none" stroke="#9a8f86" d="M281.18,-213.25C291.03,-215.02 301.3,-216.87 311.3,-218.67"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="311.21,-220.79 317.48,-219.78 311.95,-216.65 311.21,-220.79"/>
+</g>
+
+<g id="node5" class="node">
+<title>lightningspeed</title>
+<path fill="#20343a" stroke="#8a7f76" d="M112.5,-428.5C112.5,-428.5 15.5,-428.5 15.5,-428.5 9.5,-428.5 3.5,-422.5 3.5,-416.5 3.5,-416.5 3.5,-404.5 3.5,-404.5 3.5,-398.5 9.5,-392.5 15.5,-392.5 15.5,-392.5 112.5,-392.5 112.5,-392.5 118.5,-392.5 124.5,-398.5 124.5,-404.5 124.5,-404.5 124.5,-416.5 124.5,-416.5 124.5,-422.5 118.5,-428.5 112.5,-428.5"/>
+<text text-anchor="start" x="14" y="-412.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Lightning Speed</text>
+<text text-anchor="start" x="12.5" y="-403.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 1</text>
+</g>
+
+<g id="node6" class="node">
+<title>winningstridediscipline</title>
+<path fill="#20343a" stroke="#8a7f76" d="M269,-430C269,-430 172,-430 172,-430 166,-430 160,-424 160,-418 160,-418 160,-403 160,-403 160,-397 166,-391 172,-391 172,-391 269,-391 269,-391 275,-391 281,-397 281,-403 281,-403 281,-418 281,-418 281,-424 275,-430 269,-430"/>
+<text text-anchor="start" x="175" y="-418.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Winning Stride</text>
+<text text-anchor="start" x="190" y="-407.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="169" y="-397.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 4 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>lightningspeed&#45;&gt;winningstridediscipline</title>
+<path fill="none" stroke="#9a8f86" d="M124.73,-410.5C134.21,-410.5 144.05,-410.5 153.66,-410.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="153.93,-412.6 159.93,-410.5 153.93,-408.4 153.93,-412.6"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>lightningspeed&#45;&gt;featherfootstyle</title>
+<path fill="none" stroke="#9a8f86" d="M118.6,-392.46C130.51,-388.45 143.25,-384.16 155.53,-380.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="156.5,-381.92 161.51,-378.02 155.16,-377.94 156.5,-381.92"/>
+</g>
+
+<g id="edge13" class="edge">
+<title>lightningspeed&#45;&gt;leapingtigerattack</title>
+<path fill="none" stroke="#9a8f86" d="M83.82,-392.38C102.17,-375.37 131.43,-350 160,-332.5 161.94,-331.31 163.94,-330.15 165.99,-329.01"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="167.18,-330.76 171.49,-326.08 165.21,-327.05 167.18,-330.76"/>
+</g>
+
+<g id="node14" class="node">
+<title>racingharemethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269,-510C269,-510 172,-510 172,-510 166,-510 160,-504 160,-498 160,-498 160,-483 160,-483 160,-477 166,-471 172,-471 172,-471 269,-471 269,-471 275,-471 281,-477 281,-483 281,-483 281,-498 281,-498 281,-504 275,-510 269,-510"/>
+<text text-anchor="start" x="183" y="-498.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Racing Hare</text>
+<text text-anchor="start" x="197" y="-487.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="169" y="-477.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 4 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>lightningspeed&#45;&gt;racingharemethod</title>
+<path fill="none" stroke="#9a8f86" d="M99.22,-428.7C117.26,-438.24 139.79,-450.09 160,-460.5 164.83,-462.99 169.9,-465.58 174.95,-468.14"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="174.1,-470.07 180.4,-470.91 176,-466.32 174.1,-470.07"/>
+</g>
+
+<g id="node15" class="node">
+<title>onrushburstmethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M756,-463C756,-463 659,-463 659,-463 653,-463 647,-457 647,-451 647,-451 647,-436 647,-436 647,-430 653,-424 659,-424 659,-424 756,-424 756,-424 762,-424 768,-430 768,-436 768,-436 768,-451 768,-451 768,-457 762,-463 756,-463"/>
+<text text-anchor="start" x="667" y="-451.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Onrush Burst</text>
+<text text-anchor="start" x="684" y="-440.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="656" y="-430.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>lightningspeed&#45;&gt;onrushburstmethod</title>
+<path fill="none" stroke="#9a8f86" d="M121.78,-428.56C134.25,-431.82 147.47,-434.73 160,-436.5 332.04,-460.74 537.55,-453.89 640.65,-448.02"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="640.82,-450.11 646.68,-447.67 640.57,-445.92 640.82,-450.11"/>
+</g>
+
+<g id="node16" class="node">
+<title>aretedrivenmarathonstride</title>
+<path fill="#25453f" stroke="#8a7f76" d="M426.5,-430C426.5,-430 329.5,-430 329.5,-430 323.5,-430 317.5,-424 317.5,-418 317.5,-418 317.5,-403 317.5,-403 317.5,-397 323.5,-391 329.5,-391 329.5,-391 426.5,-391 426.5,-391 432.5,-391 438.5,-397 438.5,-403 438.5,-403 438.5,-418 438.5,-418 438.5,-424 432.5,-430 426.5,-430"/>
+<text text-anchor="start" x="338.5" y="-418.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Arete&#45;Driven</text>
+<text text-anchor="start" x="327.5" y="-407.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Marathon Stride</text>
+<text text-anchor="start" x="326.5" y="-397.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 2</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>winningstridediscipline&#45;&gt;aretedrivenmarathonstride</title>
+<path fill="none" stroke="#9a8f86" d="M281.18,-410.5C291.03,-410.5 301.3,-410.5 311.3,-410.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="311.48,-412.6 317.48,-410.5 311.48,-408.4 311.48,-412.6"/>
+</g>
+
+<g id="node7" class="node">
+<title>increasingstrengthexercise</title>
+<path fill="#20343a" stroke="#8a7f76" d="M116,-110C116,-110 12,-110 12,-110 6,-110 0,-104 0,-98 0,-98 0,-83 0,-83 0,-77 6,-71 12,-71 12,-71 116,-71 116,-71 122,-71 128,-77 128,-83 128,-83 128,-98 128,-98 128,-104 122,-110 116,-110"/>
+<text text-anchor="start" x="32" y="-98.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Increasing</text>
+<text text-anchor="start" x="9" y="-87.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strength Exercise</text>
+<text text-anchor="start" x="12.5" y="-77.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 1</text>
+</g>
+
+<g id="node8" class="node">
+<title>tenoxmeditation</title>
+<path fill="#20343a" stroke="#8a7f76" d="M431,-299.5C431,-299.5 325,-299.5 325,-299.5 319,-299.5 313,-293.5 313,-287.5 313,-287.5 313,-275.5 313,-275.5 313,-269.5 319,-263.5 325,-263.5 325,-263.5 431,-263.5 431,-263.5 437,-263.5 443,-269.5 443,-275.5 443,-275.5 443,-287.5 443,-287.5 443,-293.5 437,-299.5 431,-299.5"/>
+<text text-anchor="start" x="322" y="-283.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ten Ox Meditation</text>
+<text text-anchor="start" x="326.5" y="-274.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>increasingstrengthexercise&#45;&gt;tenoxmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M128.07,-96.86C187.74,-103.43 269.8,-114.18 281,-124.5 325.39,-165.41 273.28,-211.04 313,-256.5 313.82,-257.44 314.69,-258.35 315.59,-259.22"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="314.44,-261 320.36,-263.32 317.17,-257.82 314.44,-261"/>
+</g>
+
+<g id="edge6" class="edge">
+<title>increasingstrengthexercise&#45;&gt;thunderboltattackprana</title>
+<path fill="none" stroke="#9a8f86" d="M115.59,-110.15C130.87,-116.08 147.74,-122.63 163.37,-128.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="162.71,-130.7 169.06,-130.91 164.23,-126.78 162.71,-130.7"/>
+</g>
+
+<g id="node17" class="node">
+<title>armoreatingstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269,-90C269,-90 172,-90 172,-90 166,-90 160,-84 160,-78 160,-78 160,-63 160,-63 160,-57 166,-51 172,-51 172,-51 269,-51 269,-51 275,-51 281,-57 281,-63 281,-63 281,-78 281,-78 281,-84 275,-90 269,-90"/>
+<text text-anchor="start" x="179.5" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Armor&#45;Eating</text>
+<text text-anchor="start" x="202" y="-67.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="169" y="-57.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 3 · Essence 2</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>increasingstrengthexercise&#45;&gt;armoreatingstrike</title>
+<path fill="none" stroke="#9a8f86" d="M128.29,-82.31C136.52,-81.24 144.97,-80.15 153.26,-79.08"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="153.87,-81.11 159.55,-78.26 153.33,-76.95 153.87,-81.11"/>
+</g>
+
+<g id="node18" class="node">
+<title>thundersmight</title>
+<path fill="#25453f" stroke="#8a7f76" d="M269,-37.5C269,-37.5 172,-37.5 172,-37.5 166,-37.5 160,-31.5 160,-25.5 160,-25.5 160,-13.5 160,-13.5 160,-7.5 166,-1.5 172,-1.5 172,-1.5 269,-1.5 269,-1.5 275,-1.5 281,-7.5 281,-13.5 281,-13.5 281,-25.5 281,-25.5 281,-31.5 275,-37.5 269,-37.5"/>
+<text text-anchor="start" x="170.5" y="-21.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Thunder&#39;s Might</text>
+<text text-anchor="start" x="169" y="-12.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 2</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>increasingstrengthexercise&#45;&gt;thundersmight</title>
+<path fill="none" stroke="#9a8f86" d="M104.53,-70.78C121.51,-62.46 141.63,-52.8 160,-44.5 163.35,-42.99 166.82,-41.45 170.32,-39.92"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="171.17,-41.84 175.84,-37.53 169.5,-37.99 171.17,-41.84"/>
+</g>
+
+<g id="node26" class="node">
+<title>triumphforgedgodbody</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M590.5,-302C590.5,-302 493.5,-302 493.5,-302 487.5,-302 481.5,-296 481.5,-290 481.5,-290 481.5,-275 481.5,-275 481.5,-269 487.5,-263 493.5,-263 493.5,-263 590.5,-263 590.5,-263 596.5,-263 602.5,-269 602.5,-275 602.5,-275 602.5,-290 602.5,-290 602.5,-296 596.5,-302 590.5,-302"/>
+<text text-anchor="start" x="494" y="-290.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Triumph&#45;Forged</text>
+<text text-anchor="start" x="512" y="-279.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">God&#45;Body</text>
+<text text-anchor="start" x="490.5" y="-269.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>tenoxmeditation&#45;&gt;triumphforgedgodbody</title>
+<path fill="none" stroke="#9a8f86" d="M443.03,-281.9C453.6,-281.96 464.57,-282.03 475.19,-282.09"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="475.38,-284.19 481.39,-282.13 475.41,-279.99 475.38,-284.19"/>
+</g>
+
+<g id="node11" class="node">
+<title>spiderfootstyle</title>
+<path fill="#20343a" stroke="#8a7f76" d="M428.5,-376.5C428.5,-376.5 327.5,-376.5 327.5,-376.5 321.5,-376.5 315.5,-370.5 315.5,-364.5 315.5,-364.5 315.5,-352.5 315.5,-352.5 315.5,-346.5 321.5,-340.5 327.5,-340.5 327.5,-340.5 428.5,-340.5 428.5,-340.5 434.5,-340.5 440.5,-346.5 440.5,-352.5 440.5,-352.5 440.5,-364.5 440.5,-364.5 440.5,-370.5 434.5,-376.5 428.5,-376.5"/>
+<text text-anchor="start" x="324.5" y="-360.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spider Foot Style</text>
+<text text-anchor="start" x="326.5" y="-351.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 4 · Essence 1</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>featherfootstyle&#45;&gt;spiderfootstyle</title>
+<path fill="none" stroke="#9a8f86" d="M281.18,-358.5C290.38,-358.5 299.94,-358.5 309.3,-358.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="309.42,-360.6 315.42,-358.5 309.42,-356.4 309.42,-360.6"/>
+</g>
+
+<g id="node19" class="node">
+<title>mountaincrossingleaptechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M597,-250C597,-250 487,-250 487,-250 481,-250 475,-244 475,-238 475,-238 475,-223 475,-223 475,-217 481,-211 487,-211 487,-211 597,-211 597,-211 603,-211 609,-217 609,-223 609,-223 609,-238 609,-238 609,-244 603,-250 597,-250"/>
+<text text-anchor="start" x="484" y="-238.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mountain&#45;Crossing</text>
+<text text-anchor="start" x="494.5" y="-227.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Leap Technique</text>
+<text text-anchor="start" x="490.5" y="-217.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>unboundeagleapproach&#45;&gt;mountaincrossingleaptechnique</title>
+<path fill="none" stroke="#9a8f86" d="M438.86,-230.5C448.57,-230.5 458.7,-230.5 468.67,-230.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="468.84,-232.6 474.84,-230.5 468.84,-228.4 468.84,-232.6"/>
+</g>
+
+<g id="edge29" class="edge">
+<title>unboundeagleapproach&#45;&gt;triumphforgedgodbody</title>
+<path fill="none" stroke="#9a8f86" d="M438.86,-249.72C450.79,-253.54 463.38,-257.58 475.48,-261.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="475.03,-263.53 481.38,-263.36 476.31,-259.53 475.03,-263.53"/>
+</g>
+
+<g id="node21" class="node">
+<title>demonwastingrush</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M426.5,-510C426.5,-510 329.5,-510 329.5,-510 323.5,-510 317.5,-504 317.5,-498 317.5,-498 317.5,-483 317.5,-483 317.5,-477 323.5,-471 329.5,-471 329.5,-471 426.5,-471 426.5,-471 432.5,-471 438.5,-477 438.5,-483 438.5,-483 438.5,-498 438.5,-498 438.5,-504 432.5,-510 426.5,-510"/>
+<text text-anchor="start" x="329.5" y="-498.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Demon&#45;Wasting</text>
+<text text-anchor="start" x="362.5" y="-487.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rush</text>
+<text text-anchor="start" x="326.5" y="-477.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>racingharemethod&#45;&gt;demonwastingrush</title>
+<path fill="none" stroke="#9a8f86" d="M281.18,-490.5C291.03,-490.5 301.3,-490.5 311.3,-490.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="311.48,-492.6 317.48,-490.5 311.48,-488.4 311.48,-492.6"/>
+</g>
+
+<g id="node23" class="node">
+<title>godspeedsteps</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M590.5,-512.5C590.5,-512.5 493.5,-512.5 493.5,-512.5 487.5,-512.5 481.5,-506.5 481.5,-500.5 481.5,-500.5 481.5,-488.5 481.5,-488.5 481.5,-482.5 487.5,-476.5 493.5,-476.5 493.5,-476.5 590.5,-476.5 590.5,-476.5 596.5,-476.5 602.5,-482.5 602.5,-488.5 602.5,-488.5 602.5,-500.5 602.5,-500.5 602.5,-506.5 596.5,-512.5 590.5,-512.5"/>
+<text text-anchor="start" x="492" y="-496.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Godspeed Steps</text>
+<text text-anchor="start" x="490.5" y="-487.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>racingharemethod&#45;&gt;godspeedsteps</title>
+<path fill="none" stroke="#9a8f86" d="M281.04,-509.98C291.58,-512.69 302.53,-515.04 313,-516.5 370.23,-524.47 385.57,-522.87 443,-516.5 453.6,-515.32 464.73,-513.45 475.53,-511.29"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.04,-513.33 481.5,-510.06 475.2,-509.22 476.04,-513.33"/>
+</g>
+
+<g id="node28" class="node">
+<title>bonfireanimawings</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M916.5,-356C916.5,-356 819.5,-356 819.5,-356 813.5,-356 807.5,-350 807.5,-344 807.5,-344 807.5,-329 807.5,-329 807.5,-323 813.5,-317 819.5,-317 819.5,-317 916.5,-317 916.5,-317 922.5,-317 928.5,-323 928.5,-329 928.5,-329 928.5,-344 928.5,-344 928.5,-350 922.5,-356 916.5,-356"/>
+<text text-anchor="start" x="824.5" y="-344.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bonfire Anima</text>
+<text text-anchor="start" x="849" y="-333.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wings</text>
+<text text-anchor="start" x="816.5" y="-323.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 4</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>onrushburstmethod&#45;&gt;bonfireanimawings</title>
+<path fill="none" stroke="#9a8f86" d="M737.57,-423.87C764.49,-405.7 804.54,-378.66 832.95,-359.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="834.32,-361.1 838.11,-356 831.97,-357.62 834.32,-361.1"/>
+</g>
+
+<g id="node22" class="node">
+<title>hurricanespiritspeed</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M590.5,-430C590.5,-430 493.5,-430 493.5,-430 487.5,-430 481.5,-424 481.5,-418 481.5,-418 481.5,-403 481.5,-403 481.5,-397 487.5,-391 493.5,-391 493.5,-391 590.5,-391 590.5,-391 596.5,-391 602.5,-397 602.5,-403 602.5,-403 602.5,-418 602.5,-418 602.5,-424 596.5,-430 590.5,-430"/>
+<text text-anchor="start" x="493" y="-418.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hurricane Spirit</text>
+<text text-anchor="start" x="522.5" y="-407.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Speed</text>
+<text text-anchor="start" x="490.5" y="-397.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>aretedrivenmarathonstride&#45;&gt;hurricanespiritspeed</title>
+<path fill="none" stroke="#9a8f86" d="M438.86,-410.5C450.68,-410.5 463.15,-410.5 475.15,-410.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="475.38,-412.6 481.38,-410.5 475.38,-408.4 475.38,-412.6"/>
+</g>
+
+<g id="edge23" class="edge">
+<title>aretedrivenmarathonstride&#45;&gt;godspeedsteps</title>
+<path fill="none" stroke="#9a8f86" d="M416.98,-430.19C442.13,-443.23 475.06,-460.31 500.67,-473.59"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.73,-475.47 506.02,-476.36 501.66,-471.74 499.73,-475.47"/>
+</g>
+
+<g id="edge27" class="edge">
+<title>aretedrivenmarathonstride&#45;&gt;triumphforgedgodbody</title>
+<path fill="none" stroke="#9a8f86" d="M430.63,-390.91C434.93,-388.63 439.12,-386.16 443,-383.5 474.31,-362.09 503.69,-329.5 521.96,-307.16"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="523.77,-308.27 525.91,-302.28 520.51,-305.62 523.77,-308.27"/>
+</g>
+
+<g id="node24" class="node">
+<title>powersuffusingformtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M426.5,-39C426.5,-39 329.5,-39 329.5,-39 323.5,-39 317.5,-33 317.5,-27 317.5,-27 317.5,-12 317.5,-12 317.5,-6 323.5,0 329.5,0 329.5,0 426.5,0 426.5,0 432.5,0 438.5,-6 438.5,-12 438.5,-12 438.5,-27 438.5,-27 438.5,-33 432.5,-39 426.5,-39"/>
+<text text-anchor="start" x="327.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Power Suffusing</text>
+<text text-anchor="start" x="329.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Form Technique</text>
+<text text-anchor="start" x="326.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>thundersmight&#45;&gt;powersuffusingformtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M281.18,-19.5C291.03,-19.5 301.3,-19.5 311.3,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="311.48,-21.6 317.48,-19.5 311.48,-17.4 311.48,-21.6"/>
+</g>
+
+<g id="node20" class="node">
+<title>eaglewingstyle</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M757,-301.5C757,-301.5 658,-301.5 658,-301.5 652,-301.5 646,-295.5 646,-289.5 646,-289.5 646,-277.5 646,-277.5 646,-271.5 652,-265.5 658,-265.5 658,-265.5 757,-265.5 757,-265.5 763,-265.5 769,-271.5 769,-277.5 769,-277.5 769,-289.5 769,-289.5 769,-295.5 763,-301.5 757,-301.5"/>
+<text text-anchor="start" x="655" y="-285.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eagle&#45;Wing Style</text>
+<text text-anchor="start" x="656" y="-276.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>mountaincrossingleaptechnique&#45;&gt;eaglewingstyle</title>
+<path fill="none" stroke="#9a8f86" d="M603.42,-250.08C617.03,-254.5 631.49,-259.18 645.14,-263.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="644.58,-265.63 650.93,-265.49 645.87,-261.64 644.58,-265.63"/>
+</g>
+
+<g id="edge31" class="edge">
+<title>eaglewingstyle&#45;&gt;bonfireanimawings</title>
+<path fill="none" stroke="#9a8f86" d="M762.6,-301.59C775.44,-305.88 789.25,-310.5 802.49,-314.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="802.18,-317.04 808.53,-316.95 803.51,-313.05 802.18,-317.04"/>
+</g>
+
+<g id="node27" class="node">
+<title>oneextrastep</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M756,-512.5C756,-512.5 659,-512.5 659,-512.5 653,-512.5 647,-506.5 647,-500.5 647,-500.5 647,-488.5 647,-488.5 647,-482.5 653,-476.5 659,-476.5 659,-476.5 756,-476.5 756,-476.5 762,-476.5 768,-482.5 768,-488.5 768,-488.5 768,-500.5 768,-500.5 768,-506.5 762,-512.5 756,-512.5"/>
+<text text-anchor="start" x="661" y="-496.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">One Extra Step</text>
+<text text-anchor="start" x="656" y="-487.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 4</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>godspeedsteps&#45;&gt;oneextrastep</title>
+<path fill="none" stroke="#9a8f86" d="M602.95,-494.5C615.25,-494.5 628.26,-494.5 640.74,-494.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="640.83,-496.6 646.83,-494.5 640.83,-492.4 640.83,-496.6"/>
+</g>
+
+<g id="node25" class="node">
+<title>legionaurochsmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M590.5,-39C590.5,-39 493.5,-39 493.5,-39 487.5,-39 481.5,-33 481.5,-27 481.5,-27 481.5,-12 481.5,-12 481.5,-6 487.5,0 493.5,0 493.5,0 590.5,0 590.5,0 596.5,0 602.5,-6 602.5,-12 602.5,-12 602.5,-27 602.5,-27 602.5,-33 596.5,-39 590.5,-39"/>
+<text text-anchor="start" x="495" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Legion Aurochs</text>
+<text text-anchor="start" x="518.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="490.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 3</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>powersuffusingformtechnique&#45;&gt;legionaurochsmethod</title>
+<path fill="none" stroke="#9a8f86" d="M438.86,-19.5C450.68,-19.5 463.15,-19.5 475.15,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="475.38,-21.6 481.38,-19.5 475.38,-17.4 475.38,-21.6"/>
+</g>
+
+<g id="node29" class="node">
+<title>aegisofunstoppableforce</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M762,-39C762,-39 653,-39 653,-39 647,-39 641,-33 641,-27 641,-27 641,-12 641,-12 641,-6 647,0 653,0 653,0 762,0 762,0 768,0 774,-6 774,-12 774,-12 774,-27 774,-27 774,-33 768,-39 762,-39"/>
+<text text-anchor="start" x="682.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aegis of</text>
+<text text-anchor="start" x="650" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unstoppable Force</text>
+<text text-anchor="start" x="656" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 4</text>
+</g>
+
+<g id="edge33" class="edge">
+<title>legionaurochsmethod&#45;&gt;aegisofunstoppableforce</title>
+<path fill="none" stroke="#9a8f86" d="M602.95,-19.5C613.24,-19.5 624.02,-19.5 634.58,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="634.77,-21.6 640.77,-19.5 634.77,-17.4 634.77,-21.6"/>
+</g>
+
+<g id="node30" class="node">
+<title>livingwindapproach</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M916.5,-514C916.5,-514 819.5,-514 819.5,-514 813.5,-514 807.5,-508 807.5,-502 807.5,-502 807.5,-487 807.5,-487 807.5,-481 813.5,-475 819.5,-475 819.5,-475 916.5,-475 916.5,-475 922.5,-475 928.5,-481 928.5,-487 928.5,-487 928.5,-502 928.5,-502 928.5,-508 922.5,-514 916.5,-514"/>
+<text text-anchor="start" x="832" y="-502.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Living Wind</text>
+<text text-anchor="start" x="839" y="-491.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="816.5" y="-481.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 5</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>oneextrastep&#45;&gt;livingwindapproach</title>
+<path fill="none" stroke="#9a8f86" d="M768.42,-494.5C779.15,-494.5 790.38,-494.5 801.25,-494.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="801.26,-496.6 807.26,-494.5 801.26,-492.4 801.26,-496.6"/>
+</g>
+
+<g id="node31" class="node">
+<title>nineaeonsthew</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M918,-37.5C918,-37.5 818,-37.5 818,-37.5 812,-37.5 806,-31.5 806,-25.5 806,-25.5 806,-13.5 806,-13.5 806,-7.5 812,-1.5 818,-1.5 818,-1.5 918,-1.5 918,-1.5 924,-1.5 930,-7.5 930,-13.5 930,-13.5 930,-25.5 930,-25.5 930,-31.5 924,-37.5 918,-37.5"/>
+<text text-anchor="start" x="815" y="-21.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Nine Aeons Thew</text>
+<text text-anchor="start" x="816.5" y="-12.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Athletics 5 · Essence 5</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>aegisofunstoppableforce&#45;&gt;nineaeonsthew</title>
+<path fill="none" stroke="#9a8f86" d="M774.34,-19.5C782.68,-19.5 791.22,-19.5 799.58,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="799.93,-21.6 805.93,-19.5 799.93,-17.4 799.93,-21.6"/>
+</g>
+</g>
+</svg>

@@ -32,6 +32,12 @@ Reference material for designing the KSBD rules. Before writing a system of our 
 
     A condensed, standalone version of *Exalted* Third Edition. A d10 dice pool, ten kinds of demigod, combat built on Power, and ventures for long projects.
 
+-   :material-graph-outline: **[Exalted 3e Charm trees](exalted-3e/index.md)**
+
+    ---
+
+    A map of how the full *Exalted* Third Edition builds its Charm trees: every Solar Ability tree and all eleven martial arts styles, as diagrams and tables.
+
 </div>
 
 More systems will be added here.
