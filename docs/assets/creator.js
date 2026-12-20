@@ -731,7 +731,7 @@
     }
     h += section("Name", "", '<div class="kc-grid2"><label class="kc-field"><span>Character</span><input data-k="name" value="' + esc(S.name) + '" placeholder="Who are they?"></label>' +
       '<label class="kc-field"><span>Player</span><input data-k="player" value="' + esc(S.player) + '"></label></div>');
-    h += section("Look and story", "printed on page 3", lookPanel());
+    h += section("Look and story", "printed on page 4", lookPanel());
     var tiers = [];
     for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
     h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
@@ -1045,7 +1045,25 @@
       '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot; passives are always on, and upgrades ride along with the technique they improve. Tap to add or remove, and change it between fights.</p>' +
       (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
     h += section("Signature", "Halo 10", feat("Signature", d.signature.name, d.signature.text));
+    h += section("Your turn at a glance", "printed on the sheet", turnGlance());
     return h;
+  }
+
+  function turnGlance() {
+    var tp = turnPlan(), h = '<div class="kc-turn">';
+    function grp(title, hint, list, full) {
+      if (!list.length) return "";
+      return '<div class="kc-turn-g"><h4>' + esc(title) + (hint ? " <span>" + esc(hint) + "</span>" : "") + "</h4><ul>" + list.map(function (it) {
+        return "<li><b>" + esc(it.name) + "</b>" + (full && it.text ? " " + esc(short(it.text, 110)) : "") + "</li>";
+      }).join("") + "</ul></div>";
+    }
+    h += grp("At the start of a fight", "", tp.opening, true);
+    h += grp("Each turn, pick from", "plus Press, Strike and the basic gambits", tp.actions, true);
+    h += grp("On other turns, watch for", "one interrupt a turn", tp.watch, true);
+    h += grp("Once a fight: tick when used", "", tp.once, false);
+    h += grp("When bloodied", "", tp.bloodied, true);
+    h += grp("Always on", "nothing to decide", tp.always, false);
+    return h + "</div>" + '<p class="kc-hint">This sorts your Form, passives and loadout by when they matter. Fewer lines here means a faster turn.</p>';
   }
 
   function panelSheet() {
@@ -1056,8 +1074,68 @@
       (S.adv ? "" : '<button type="button" class="kc-btn"' + attrs("advstart") + ">Level up</button>") +
       '<button type="button" class="kc-btn danger"' + attrs("reset") + ">Start over</button></div>" +
       '<div class="kc-share" hidden><input readonly aria-label="Share link"><p class="kc-hint">Send this link to your GM. It holds the whole build except the portrait.</p></div>' +
-      todoList() + '<label class="kc-field"><span>Notes (printed on page 3)</span><textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
+      todoList() + '<label class="kc-field"><span>Notes (printed on page 4)</span><textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
   }
+
+
+  // ------------------------------------------------------------ your turn
+  // Sorts what this build brings to a fight by when it matters, so a player
+  // reads one short card instead of every technique: what to do at the start,
+  // what to pick from each turn, what to watch for on others' turns, and what
+  // to tick off once used.
+  var RX_ONCE = /once a (fight|story|session)/i;
+  var RX_OPEN = /start of (a|each|the) fight|start each fight|begin (a|each) fight|first round|(first|opening) (Strike|attack|Press|turn)[^.]*(each|this|a) fight/i;
+  function turnPlan() {
+    var out = { opening: [], actions: [], watch: [], once: [], bloodied: [], always: [] };
+    var d = disc(S);
+    if (!d) return out;
+    function put(name, sub, text, type) {
+      var it = { name: name, sub: sub, text: text, once: RX_ONCE.test(text) };
+      if (type === "Interrupt") out.watch.push(it);
+      else if (type === "Active" || type === "Gambit" || type === "Capstone") out.actions.push(it);
+      else if (RX_OPEN.test(text)) out.opening.push(it);
+      else if (it.once) out.once.push(it);
+      else if (/bloodied/i.test(text)) out.bloodied.push(it);
+      else out.always.push(it);
+      if (it.once && (type === "Interrupt" || type === "Active" || type === "Gambit" || type === "Capstone")) out.once.push({ name: name, sub: "", text: "", ref: true });
+    }
+    function upsOf(t, id) {
+      return (S.nodes[t] || []).map(function (u) { return nodeOf(t, u); }).filter(function (x) { return x && x.upgrades === id; });
+    }
+    function withUps(text, ups) { return text + ups.map(function (u) { return " + " + u.name + ": " + u.text; }).join(""); }
+    var cands = loadoutCandidates();
+    S.loadout.forEach(function (id) {
+      var c = cands.filter(function (q) { return q.id === id; })[0];
+      if (!c) return;
+      if (id.indexOf("d:") === 0) {
+        var a = byName(d.abilities, c.name), m = S.abilities[a.name] || {};
+        var tal = m.both ? a.talents.join("; ") : a.talents[m.talent || 0];
+        put(a.name, a.type + " · " + S.discipline, a.text + " Talent: " + tal + "." + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), a.type);
+      } else {
+        var m2 = /^t:(.+):([^:]+)$/.exec(id), t = m2[1], n = nodeInfo(t, m2[2]);
+        put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type);
+      }
+    });
+    if (S.form && tree(formTree(S.form))) {
+      var ft = formTree(S.form), tr = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
+      var formText = withUps(fi.text, upsOf(ft, st || "root"));
+      if (!st) tr.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) formText += " + " + br.name + " keystone: " + br.bonus; });
+      put(fi.name, (st ? "Stance" : "Form") + " · " + ft, formText, "Form");
+      (S.nodes[ft] || []).forEach(function (id) {
+        var n = nodeOf(ft, id);
+        if (!n || n.type !== "Passive") return;
+        put(n.name, "Passive · " + ft, withUps(n.text, upsOf(ft, id)), "Passive");
+      });
+    }
+    put(d.core.name, "Core trait · " + S.discipline, d.core.text + (S.tier >= 2 && d.core.upgrade ? " " + d.core.upgrade : ""), "Passive");
+    takenAbilities().forEach(function (a) {
+      if (a.type !== "Passive") return;
+      var m = S.abilities[a.name];
+      put(a.name, "Passive · " + S.discipline, a.text + " " + (m.both ? a.talents.join("; ") : a.talents[m.talent]) + "." + (S.mastery === a.name ? " " + a.mastery + "." : ""), "Passive");
+    });
+    return out;
+  }
+  function short(text, n) { n = n || 150; return text.length > n ? text.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : text; }
 
   // ------------------------------------------------------------ the sheet
   function L(v) { return '<span class="line">' + esc(v) + "</span>"; }
@@ -1105,7 +1183,24 @@
     h += '</div><div class="row">' + F(3, S.form ? formInfo(S.form).name + " (" + formTree(S.form) + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
     h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> Feint ' + st.feint + " (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 1 band) · Find the flaw " + st.flaw + " (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div></section>";
 
-    // Page 2: build
+    // Page 2: your turn
+    var tp = turnPlan();
+    function tgrp(title, hint, list, ticks) {
+      if (!list.length) return "";
+      return "<h4>" + esc(title) + (hint ? ' <span class="hint">' + esc(hint) + "</span>" : "") + "</h4>" + list.map(function (it) {
+        return '<div class="rc">' + (ticks ? '<span class="box"></span> ' : "") + "<b>" + esc(it.name) + "</b>" + (it.sub ? ' <span class="rs">' + esc(it.sub) + "</span>" : "") + (it.text ? " " + esc(short(it.text, 220)) : "") + "</div>";
+      }).join("");
+    }
+    h += '<section class="page ref-page turn-page"><header class="sheet-head small"><div class="title">Your turn</div><div class="subtitle">what this build does, in the order you need it</div></header><div class="cols">';
+    h += tgrp("1. At the start of a fight", "", tp.opening, false);
+    h += tgrp("2. Each turn", "+" + st.flameTurn + " Flame, then 1 move and 2 actions: Press, then Strike or a gambit, or one of these", tp.actions, false);
+    h += tgrp("3. On other turns", "one interrupt a turn", tp.watch, false);
+    h += tgrp("4. Once a fight", "tick when used, clear after the fight", tp.once.map(function (it) { return it.ref ? { name: it.name, sub: "see above", text: "" } : it; }), true);
+    h += tgrp("When bloodied (" + st.bloodied + " HP or less)", "", tp.bloodied, false);
+    h += tgrp("Always on", "these just apply: nothing to decide", tp.always, false);
+    h += "</div></section>";
+
+    // Page 3: build
     h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Trees") + "</div></header>";
     h += '<div class="two"><div class="panel"><h4>Origin</h4>';
     of.adv.forEach(function (a) { h += F(6, a.name, "Advantage"); });
@@ -1155,7 +1250,7 @@
     h += '<h4>Key <span class="hint">rank = Tier (human +1)</span></h4><div class="row">' + F(3, S.key.has ? S.key.name + " (rank " + ROMAN[st.keyRank] + ")" : "", "Key") + F(1, S.key.has ? S.key.voices : "", "Voices") + F(3, S.key.has ? S.key.domain : "", "Domain") + "</div>";
     h += "</div></div></section>";
 
-    // Page 3: what everything does
+    // Page 4: what everything does
     h += '<section class="page ref-page"><header class="sheet-head small"><div class="title">Techniques</div><div class="subtitle">what your choices do</div></header>';
     if (S.portrait || S.appearance || S.background) {
       h += '<div class="look">' + (S.portrait ? '<img src="' + esc(S.portrait) + '" alt="">' : "") + '<div><div class="look-name">' + esc(S.name || "Unnamed") + "</div>" +

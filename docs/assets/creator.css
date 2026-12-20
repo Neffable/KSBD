@@ -385,6 +385,7 @@
   .kc-ui, body:has(#ksbd-creator) .md-typeset > noscript { display: none !important; }
   #ksbd-creator .kc-sheet { display: block !important; margin: 0; }
   .ksbd-sheet .ref-page { break-after: auto; }
+  .ksbd-sheet .ref-page.turn-page { break-after: page; }
 }
 
 /* Quick start, look and story, level-up and share bars */
@@ -422,3 +423,12 @@
 .ksbd-sheet .ref-page .look-name { font-weight: 700; color: var(--cs-red); font-size: 0.8rem; }
 .ksbd-sheet .ref-page .look p { margin: 0.1rem 0; }
 .ksbd-sheet .ref-page .look-app { font-style: italic; }
+
+/* Your turn at a glance */
+.kc-turn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 1rem; }
+.kc-turn-g h4 { margin: 0.2rem 0 0.15rem; font-size: 0.7rem; color: var(--kc-accent); }
+.kc-turn-g h4 span { color: var(--kc-muted); font-weight: 400; }
+.kc-turn-g ul { margin: 0; padding-left: 1rem; font-size: 0.68rem; }
+.kc-turn-g li { margin: 0 0 0.15rem; }
+@media (max-width: 760px) { .kc-turn { grid-template-columns: 1fr; } }
+.ksbd-sheet .turn-page .rc .box { display: inline-block; vertical-align: -0.1rem; }
