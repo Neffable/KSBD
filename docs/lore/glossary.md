@@ -455,7 +455,7 @@ The routes that branch from Throne to every universe on the Wheel. See [The Whee
 
 ### The Successor { data-aliases="Successor" }
 
-Zoss's prophesied heir, who will rule creation and overthrow the Seven. [Allison](characters/allison.md) is named as the Successor.
+Zoss's prophesied heir, also called the **Rising King** and "Kill Six Billion Demons", who will ignite the Third Conquest and destroy the Seven. [Allison](characters/allison.md) is named as the Successor, though the Seven, Metatron and 2 Michael believe it is Zaid. See [Cosmology](cosmology.md#the-successor-prophecy).
 
 ### Sword Law { data-aliases="Sword Law" data-page="martial-arts/sword-law.md" }
 
@@ -484,6 +484,10 @@ A summoner and author of *Daemoniac Maleficum*, the treatise on devils. See [Thu
 The two hours of each day when Old King's Road clears its market and traffic flows clockwise around Throne. From *Broken Worlds*. See [Districts of Throne](places/districts.md#old-kings-road).
 
 ## U
+
+### Universal Metaconstant { data-aliases="Universal Metaconstant|U.M." }
+
+The spoken language of Throne, usually shortened to **U.M.**; the devils' Black Speech comes from it. The creator says it has an alphabet only in the "low speech", seen untranslated in places in the comic. Transliterated words are written in capitals and spellings vary: Aesma, Asma and Ashma are one name, and ATUN ("praise") is also ATYN. Fans have worked out much of the script from names written in it, such as YS-UN for YISUN and MO-MO-N for Mammon ([Fandom: Universal Metaconstant](https://killsixbilliondemons.fandom.com/wiki/Universal_Metaconstant)).
 
 ### The Universal War { data-aliases="Universal War" }
 

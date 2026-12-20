@@ -17,8 +17,8 @@ Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Boo
 | **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] active; leads Jagganoth's invasion of Throne |
 | **[Mammon](characters/mammon.md)** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
 | **[Solomon David](characters/solomon-david.md)** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
-| **[Jadis](characters/jadis.md)** | Blue / Sloth | Not found | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
-| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | Not found | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
+| **[Jadis](characters/jadis.md)** | Blue / Sloth | MIND (per the wiki's Royalty article) | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
+| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | BEAST (per the wiki's Royalty article) | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
 
 Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
 

@@ -51,11 +51,21 @@ A children's rhyme names the four orders: "What makes a knight? A shining blade,
 
 **Orders of witches.** The **Blade Witches** are the third order of witches and the **Gun Witches** the fourth, founded in R.E. 3440 and by far the most feared. Gun Witches are not true sorcerers, though some techniques use the Art. They train in extreme gun-based martial arts, and one can juggle her guns while firing. Their headquarters is shaped like a gun, possibly the corpse of the Gun God ([Fandom: Gun Witches](https://killsixbilliondemons.fandom.com/wiki/Gun_Witches); [Fandom: Blade Witches](https://killsixbilliondemons.fandom.com/wiki/Blade_Witches)).
 
+**Emissaries.** An emissary is a high-ranking servant to whom one of the Seven lends the power of their Key. The Seven do not lend out actual Keys; emissaries draw power from the demiurge directly, since spare Keys are absorbed into other Keys. Jagganoth and Gog-Agog have none, while Solomon has many, among them **Emissary Saharus**. 000001 is Mammon's only emissary, and Allison later becomes Incubus's ([Fandom: Emissary](https://killsixbilliondemons.fandom.com/wiki/Emissary)).
+
 **Angelic orders.** After the Universal War shattered the Concordance, the angels split three ways ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors); [TV Tropes: Angels](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsAngels)):
 
 - **Thorn Knights**: founded by Metatron to "sterilize" existence; TV Tropes calls the Path of Thorns evil. Per 2 Michael, Metatron has since changed his mind.
 - **Root Knights**: traditionalists such as 2 Michael and 10 Vigilant Gaze.
 - **Petal Knights**: rogues, some selling their services to criminals.
+
+More on each ([Fandom: Holy Thorn Knights](https://killsixbilliondemons.fandom.com/wiki/Holy_Thorn_Knights); [Fandom: Petal Knights](https://killsixbilliondemons.fandom.com/wiki/Petal_Knights); [Fandom: Concordant Knights](https://killsixbilliondemons.fandom.com/wiki/Concordant_Knights); [Fandom: Concordant Harmonies](https://killsixbilliondemons.fandom.com/wiki/Concordant_Harmonies)):
+
+- **The Shattering.** Payapop Pritrum's *5th Treatise on Aeons* says the oldest, holiest warrior monks of the Concordant Knights were shattered in the war and will not reincarnate for millennia, leaving many young angels still in their vapour or liquid phases. Seeing the burning universe and the rule of the Seven, many lost faith in protecting reality, and some decided it was better purged through bloodshed.
+- **The Holy Thorn Knights** believe Servants, humans and devils have ruined Throne, and want to return it to the empty silence before Zoss. They seek to close the King's Doors, and ride the Void and the King's Road "atop steeds of glass and fire". They beheaded Zoss and took Zaid. **6 Juggernaut Star**, master of Pattram Sword Hand, who rides a bio-organic motorcycle, leads or speaks for them under Metatron.
+- **The Petal Knights** forsook the law and their brothers to pursue life's pleasures. 23 Liminal Blossom is probably one, and 33 Judicious Rains was one, working as a guild enforcer.
+- **The comb of Prim.** Concordant Knights and Harmonies alike wear a comb-shaped badge. 10 Vigilant Gaze explains it to White Chain: "The Oath is to preserve and glorify the works of God, not to covet or control them! To defend the weak and powerless, not terrify them! It represents gentleness" (KoS 9-121). It recalls the Spasms parable in which Prim gives a cruel angel her delicate jewelled comb to guard, so that he cannot flog anyone without breaking it, and "for the first time ever, began to think". White Chain still thinks of themself as a Concordant Knight.
+- **Relentless.** Payapop Pritram tells of an angel who tracked a jewel thief for nearly thirty years without stopping, then arrested him in his hammock, took thirty minutes to wash, and went straight back on patrol (KoS 8-76). The Concordant Knights' proverb: "He who drinks oceans of blood shall never cease bleeding from the mouth."
 
 The angels' Concordance gathers at **Koss's Workshop**. The **Concordant Harmonies** act as Throne's police: they repeatedly jail Omun Vash and cracked down on Yabalchoath. They are not knights in name. The **Concordant Knights** were a separate angelic order and are now defunct ([Fandom: Knights](https://killsixbilliondemons.fandom.com/wiki/Knights)).
 
@@ -75,6 +85,12 @@ The angels' Concordance gathers at **Koss's Workshop**. The **Concordant Harmoni
 - Their creed: "Uphold the Dragon! Recite the Count! Excise the Weakness from flesh!" Their war cry: "IA! IA! Sharpen your chain-blades! Pity the Dragon and Venerate the Count!" (SoT 8-97).
 
 **Monks of the Silent Voice.** The pacifist order that taught Solomon. He killed them for refusing to fight Yemmod (KoS 4-43–45). One "Old Monk" survives in Ashton ([Fandom: Monks of the Silent Voice](https://killsixbilliondemons.fandom.com/wiki/Monks_of_the_Silent_Voice,_Masters_of_Ki_Rata)).
+
+**Monks of the Silent Voice, more.** For ages they chose very carefully whom to train, knowing how dangerous Ki Rata is. Incubus says Solomon killed the whole order once he had mastered it ([Fandom: Monks of the Silent Voice, Masters of Ki Rata](https://killsixbilliondemons.fandom.com/wiki/Monks_of_the_Silent_Voice,_Masters_of_Ki_Rata)).
+
+**Badstar** is Oscar's blatantly unsubtle devil gang in the Lower Shades. Its slogan is "Money and Power Through Homicide!", and its members wear coats with "{EVIL}" on them; Oscar wears it on his trousers, with "BAD MAN" on his coat. White Chain: "The scum of scum. Not even the guilds deal with them" ([Fandom: Badstar](https://killsixbilliondemons.fandom.com/wiki/Badstar)).
+
+**The Thieves of Yre** [B3] were the crew Allison gathered to break into Yre for Zaid, recruited by Oscar on Cio's instructions: Allison, Cio, Princess, Oscar, the painter **Xand** and the bodyguard **Nxor**, the masked two-sword **Cat Master** who follows cats around traps, **Suuze** the acrobat, **1-11** the mechanical specialist, **Charon**, "Shepherd of the Dead", who guided them through the first passages, and **Lucky Felicia**, the only other human, a lock-picker brought "to Open the Door". Several of the devils came from a fan design contest ([Fandom: Thieves of Yre](https://killsixbilliondemons.fandom.com/wiki/Thieves_of_Yre)).
 
 **Dead Men.** The Jantris/Yaun tradition initiates orphans with the words "You are already a dead man … Dead men have no families" [B4] ([Liturgy archive: Yaun](https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html)).
 

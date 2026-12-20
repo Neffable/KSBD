@@ -17,7 +17,7 @@ The Art is will-driven reality editing. The practitioner hones their will into a
 
 Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art).
 
-**Vatra.** Practicing both White and Red makes one a **vatra**, which is forbidden. White Chain fears that Allison is one [B1] ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
+**Vatra.** TV Tropes reads a **vatra** as someone who practises both White and Red, which is forbidden. The wiki's full article defines vatra (or vattra, "the Marked") as the commonest and least respected sorcerers, who mostly get their power from devils in exchange for contracts, debts or mask repairs. The contract shows as a **Devil's Kiss**, a burning brand made from a parasitic piece of the Black Flame; if the devil breaks the contract, both mask and kiss break and the devil goes unbound. White Chain suspects Allison of being one, though she has no Devil's Kisses [B1]. Known vatra include Eris-Lo Kai, three magisters met in the Void, and Janus and Jadis [B5] ([Fandom: Vatra](https://killsixbilliondemons.fandom.com/wiki/Vatra);  ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
 
 **Learning.** Learning the Art takes "anywhere from a single month to a thousand years". Peoples teach it differently ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)):
 
