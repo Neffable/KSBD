@@ -67,3 +67,13 @@ The [character creator](creator.md) walks through these steps, checks the number
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence).
 7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
 8. Choose your **loadout**: six active abilities, a Form and your Signature. Interrupts don't need a slot.
+
+### Starting above Tier I
+
+The GM picks the Tier the game starts at. Tier I is the default. A group that wants to begin as seasoned fighters, or to drop into the story nearer its height, can start higher. Make the character at Tier I as above, then climb to the starting Tier on paper:
+
+- **XP**: instead of 12, spend the total it takes to reach that Tier: **15** for Tier II, **24** for III, **36** for IV, **48** for V. The usual limits hold: a node's Tier can't be above yours, and you can buy at most one Attribute dot per Tier.
+- **Each Tier climbed** gives what a climb in play gives: the Tier's numbers, the next Discipline rung, an action dot and a specialty.
+- **Action cap**: no action above 3, whatever the starting Tier. An action reaches 4 only in play, so a new character is broad rather than peaked.
+
+The [character creator](creator.md) does this when you pick a Tier: it sets the XP to that Tier's total and applies the cap.
