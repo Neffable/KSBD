@@ -4,17 +4,40 @@ title: Rules
 
 # Rules
 
-!!! note "Coming later"
+!!! warning "Draft"
 
-    The TTRPG rules have not been written yet. This section will hold the core system, character creation, powers and the GM's guide once they are designed.
+    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-Design questions still open:
+This is the working draft of the KSBD tabletop rules. The game centres on combat, with three goals: **fast combat**, **deep character construction**, and a **power scale from Heroic to Demigod**. It gets there by merging two games studied in [Developer resources](../dev/index.md): *ICON 1.5* and *Exalted: Essence*. All rules here are original wording.
 
-- Which base engine to build on.
-- How power tiers map to play (mask colors, states of matter, halos).
-- Which era of the setting a campaign starts in.
-- Whether the game is for personal use or a free release.
+## Pages
 
-Until then, the [Lore](../lore/index.md) section has the setting material the rules will draw on.
+| Page | What's in it |
+| --- | --- |
+| [Combat](combat.md) | Turns, Flame, Press and Strike, gambits, Halo, defeat, and a sample turn |
+| [Characters](characters.md) | Origins, Paths, modes and the loadout |
+| [Disciplines](disciplines.md) | The class-like options inside each Path, and the Fated |
+| [Trees and ladders](trees.md) | How advancement is built: martial style trees, Art trees, Discipline ladders |
+| [Power scale](power-scale.md) | The five Tiers from Heroic to Demigod, and foes |
+| [Design status](design-status.md) | Open questions, theme gaps and next steps |
 
-To study how other games handle these questions first, see [Developer resources](../dev/index.md), which covers the creator's 2017 game *Broken Worlds* his later game *ICON*, *Exalted: Essence*, and the Charm trees of *Exalted* Third Edition.
+## The short version
+
+- **ICON is the chassis.** Its turn structure, d20 attack roll, alternating initiative, two-action turns, six-ability loadout, statuses and foe types (mob, elite, legend) are what make it fast and tactical. We keep all of that.
+- **Exalted supplies the engine and the ladder.** Its *Power* momentum (withering attacks build it, decisive attacks spend it), *Hardness* (you need enough momentum to really hurt someone), *anima* (visible escalation), *Essence* tiers, *Charm modes*, *martial arts styles* (rebuilt here as ability trees) and *gambits* are what give it scale and depth. We bolt those onto the chassis, but strip out Exalted's dice pools, motes and eight-step attack sequence, which are what make it slow.
+- **The rule that holds it together: deep build, shallow turn.** Almost all the complexity is spent at character creation and between fights. At the table, a turn is one move, two actions and usually one d20 roll per attack, with no damage roll.
+
+## What each game contributes
+
+| Need | From ICON | From Exalted Essence | Dropped |
+| --- | --- | --- | --- |
+| Fast turns | Move + 2 actions; one attack ability per turn; no repeats | Flat damage (no pool to roll) | Exalted's dice pools, 8 attack steps, flurry penalties |
+| No wasted turns | Fray: an attack does something even on a miss | Withering attacks always build toward something | — |
+| Initiative | Players always go first, sides alternate, slow turns | — | Join Battle roll |
+| Momentum | — | Power (here **Flame**), cap 10, transferable | — |
+| Damage gate | — | Hardness (here **Guard**): a decisive hit needs enough momentum | Soak + damage roll (folded into flat Armor) |
+| Escalation you can see | Limit breaks | Anima levels and iconic effects (here **Halo**) | ICON's party/personal resolve |
+| Build depth | Classes, jobs, talents, masteries, loadout limit | Charm modes per Exalt type, martial arts styles, Merits, Great Curse | Motes as a second combat currency |
+| Power scale | Chapter gating (I–III) | Essence 1–5 and threat-by-Essence tables | — |
+| Battlefield | Grid, terrain, statuses | Gambits (priced special attacks), battle groups | Range bands (kept as an optional variant) |
+| Bosses | Legends with phases, one turn per player | Battle groups with rout checks | — |
