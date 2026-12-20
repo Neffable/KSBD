@@ -254,6 +254,16 @@
 .kc-node.locked .kc-node-f { color: var(--kc-muted); font-weight: 400; }
 .kc-node.kc-span { padding: 0.6rem 0.75rem; }
 .kc-node.kc-span b { font-size: 0.85rem; }
+.kc-cell { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.kc-cell:empty { border-left: 2px dotted var(--kc-line); margin-left: 50%; }
+.kc-tgrid .kc-cell .kc-node + .kc-node::before { display: none; }
+.kc-node.kc-key { border-width: 2px; }
+.kc-keytag { font-size: 0.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--kc-gold); margin-right: auto; }
+.kc-node-u { font-size: 0.6rem; color: var(--kc-muted); margin-top: -0.2rem; font-style: italic; }
+.kc-node-n { font-size: 0.58rem; color: var(--kc-muted); }
+.kc-node-n::before { content: "Needs "; font-weight: 700; text-transform: uppercase; font-size: 0.5rem; letter-spacing: 0.05em; }
+.kc-node-n .kc-x { color: var(--kc-gold); font-style: normal; }
+.kc-upgrade { color: #8fb3d9; }
 .kc-bonus { font-size: 0.62rem; padding: 0.35rem 0.5rem; border: 1px dashed var(--kc-line-2); border-radius: 4px; color: var(--kc-muted); line-height: 1.35; }
 .kc-bonus span { display: block; font-size: 0.52rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
 .kc-bonus.on { border-style: solid; border-color: var(--kc-accent); color: var(--kc-text); }
@@ -341,7 +351,7 @@
   .kc-feat { grid-template-columns: 1fr; gap: 0.1rem; }
   .kc-tgrid { grid-template-columns: 1.3rem repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
   .kc-node { padding: 0.35rem; }
-  .kc-node-t, .kc-node-k .kc-flame { display: none; }
+  .kc-node-t, .kc-node-n, .kc-node-k .kc-flame { display: none; }
   .kc-node b { font-size: 0.64rem; }
   .kc-dh { display: none; }
   .kc-dotrow { grid-template-columns: 5rem auto; }

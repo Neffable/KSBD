@@ -66,8 +66,15 @@
   // ------------------------------------------------------------ tree rules
   function owned(t) { return S.nodes[t] || (S.nodes[t] = []); }
   function has(t, id) { return (S.nodes[t] || []).indexOf(id) >= 0; }
-  function branchDone(t, b) { return has(t, b + "-3"); }
-  function branchesDone(t) { return [0, 1, 2].filter(function (b) { return branchDone(t, b); }).length; }
+  function nodeOf(t, id) { var tr = tree(t); return tr ? tr.nodes.filter(function (n) { return n.name === id; })[0] : null; }
+  // A branch's keystone (its Tier IV node) adds the branch bonus to the Form.
+  function keystoneOwned(t, b) { return has(t, tree(t).branches[b].keystone); }
+  function keystones(t) { return [0, 1, 2].filter(function (b) { return keystoneOwned(t, b); }).length; }
+  function needOk(t, a) { return has(a.t || t, a.n); }
+  function needLabel(a) {
+    if (a.n === "root") return a.t ? tree(a.t).form.name + " (" + a.t + ")" : "the Form";
+    return a.n + (a.t ? " (" + a.t + ")" : "");
+  }
 
   function treeBlock(t) {
     // Why this character can't learn tree t at all, or "".
@@ -88,11 +95,14 @@
     if (!has(t, "root")) return "Learn the Form first.";
     if (id === "cap") {
       if (S.tier < 5) return "The capstone needs Tier V.";
-      return branchesDone(t) < 2 ? "Finish two branches first." : "";
+      return keystones(t) < 2 ? "Needs two keystones." : "";
     }
-    var b = +id[0], i = +id[2], n = tr.branches[b].nodes[i];
+    var n = nodeOf(t, id);
+    if (!n) return "This node isn't in the tree any more.";
     if (n.tier > S.tier) return "Needs Tier " + ROMAN[n.tier] + ".";
-    if (i > 0 && !has(t, b + "-" + (i - 1))) return "Buy the branch in order.";
+    for (var g = 0; g < n.needs.length; g++) {
+      if (!n.needs[g].some(function (a) { return needOk(t, a); })) return "Needs " + n.needs[g].map(needLabel).join(" or ") + ".";
+    }
     return "";
   }
 
@@ -122,16 +132,28 @@
     return (r.nodeCostFor && r.nodeCostFor[S.origin]) || 3;
   }
 
-  function prune(t) {
-    // Drop nodes whose prerequisites are gone, repeating until stable.
+  function prune() {
+    // Drop nodes whose prerequisites are gone, repeating until stable. Some
+    // nodes need a node from another tree, so every tree is checked each pass.
     var changed = true;
     while (changed) {
       changed = false;
-      owned(t).slice().forEach(function (id) {
-        if (nodeGate(t, id)) { S.nodes[t].splice(S.nodes[t].indexOf(id), 1); changed = true; }
+      Object.keys(S.nodes).forEach(function (t) {
+        if (!tree(t)) { delete S.nodes[t]; return; }
+        owned(t).slice().forEach(function (id) {
+          if (nodeGate(t, id)) { S.nodes[t].splice(S.nodes[t].indexOf(id), 1); changed = true; }
+        });
+        if (!S.nodes[t].length) delete S.nodes[t];
       });
     }
-    if (!S.nodes[t].length) delete S.nodes[t];
+  }
+
+  function migrateNodes(nodes) {
+    // Builds saved before the tree redesign name nodes "branch-row" ("0-2").
+    Object.keys(nodes || {}).forEach(function (t) {
+      var map = (D.legacyNodes || {})[t] || {};
+      nodes[t] = nodes[t].map(function (id) { return /^\d-\d$/.test(id) && map[id] ? map[id] : id; });
+    });
   }
 
   function normalize() {
@@ -145,7 +167,13 @@
     var d = disc(S);
     Object.keys(S.abilities).forEach(function (a) { if (!byName(d.abilities, a)) delete S.abilities[a]; });
     if (S.tier < 4 || !S.abilities[S.mastery]) S.mastery = "";
-    Object.keys(S.nodes).forEach(function (t) { if (tree(t)) prune(t); else delete S.nodes[t]; });
+    migrateNodes(S.nodes);
+    if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
+    S.loadout = S.loadout.map(function (id) {
+      var m = /^t:(.+):(\d-\d)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
+      return map && map[m[2]] ? "t:" + m[1] + ":" + map[m[2]] : id;
+    });
+    prune();
     if (S.heirloom && (!tree(S.heirloom) || tree(S.heirloom).kind !== "style")) S.heirloom = "";
     var forms = formOptions();
     if (forms.indexOf(S.form) < 0) S.form = forms[0] || "";
@@ -245,8 +273,9 @@
   function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
 
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
-  // Discipline passives always count; a tree's Form, passives and finished
-  // branch bonuses count only while that tree is your current Form.
+  // Discipline passives always count; a tree's Form, passives, upgrades of
+  // the Form or a passive, and keystone bonuses count only while that tree is
+  // your current Form.
   function techBonuses() {
     var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
     function add(b, name) {
@@ -278,10 +307,8 @@
     if (S.form && tree(S.form)) {
       var t = tree(S.form);
       add(t.form.bonus, t.form.name);
-      t.branches.forEach(function (br, bi) {
-        br.nodes.forEach(function (n, i) { if (has(S.form, bi + "-" + i)) add(n.bonus, n.name); });
-        if (branchDone(S.form, bi)) add(br.statBonus, br.name + " branch");
-      });
+      t.nodes.forEach(function (n) { if (has(S.form, n.name)) add(n.bonus, n.name); });
+      t.branches.forEach(function (br, bi) { if (keystoneOwned(S.form, bi)) add(br.statBonus, br.name + " keystone"); });
     }
     return { tot: tot, src: src };
   }
@@ -345,8 +372,8 @@
     var tr = tree(t);
     if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text, tier: (tr.rules && tr.rules.rootTier) || 1 };
     if (id === "cap") return { name: tr.capstone.name, type: "Capstone", text: tr.capstone.text, tier: 5 };
-    var b = tr.branches[+id[0]], n = b.nodes[+id[2]];
-    return Object.assign({ branch: b.name }, n);
+    var n = nodeOf(t, id);
+    return Object.assign({}, n, { branch: tr.branches[n.branch].name, upgradesName: n.upgrades === "root" ? tr.form.name : n.upgrades });
   }
 
   function loadoutCandidates() {
@@ -361,7 +388,10 @@
       S.nodes[t].forEach(function (id) {
         if (id === "root") return;
         var n = nodeInfo(t, id);
-        if (SLOT_TYPES[n.type] || n.type === "Capstone") out.push({ id: "t:" + t + ":" + id, name: n.name, type: n.type, src: t });
+        if (SLOT_TYPES[n.type] || n.type === "Capstone") {
+          var ups = S.nodes[t].filter(function (u) { var x = nodeOf(t, u); return x && x.upgrades === id; });
+          out.push({ id: "t:" + t + ":" + id, name: n.name, type: n.type, src: t + (ups.length ? " · upgraded: " + ups.join(", ") : "") });
+        }
       });
     });
     return out;
@@ -443,27 +473,27 @@
   var TEMPLATES = [
     { title: "Maya-style Cutter", pitch: "A sword-saint in the making: one perfect cut, and a blade that can't be stopped.",
       origin: "Human", path: "Edge", discipline: "Cutter", abilities: ["Draw and Cut", "Parting Cut"],
-      nodes: { "The Art of Cutting": ["root", "0-0", "1-0", "2-0"] }, attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Finesse", "swordplay drills"], ["Sense", "reading an opponent"]], weapon: { name: "Broken heirloom jian", size: "Medium", tags: ["Balanced", "Piercing"] }, armour: "None",
+      nodes: { "The Art of Cutting": ["root", "Clean Line", "Edge of Intent", "Half-Step"] }, attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Finesse", "swordplay drills"], ["Sense", "reading an opponent"]], weapon: { name: "Broken heirloom jian", size: "Medium", tags: ["Balanced", "Piercing"] }, armour: "None",
       actions: { Finesse: 3, Sense: 2, Travel: 1 }, merits: { Artifact: 2, Contacts: 1 }, creed: "Royalty", convictions: ["I will master the cut", "My teacher's line", "Never kneel"] },
     { title: "Iron Monk brawler", pitch: "A drunken street fighter whose bottle, fists and furniture all hit like hammers.",
       origin: "Human", path: "Breath", discipline: "Iron Monk", abilities: ["Bottle to the Head", "Iron Body"],
-      nodes: { "Pankrash Circle Fighting": ["root", "0-0", "1-0", "2-0"] }, attributes: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 }, specialties: [["Endure", "holding my drink"], ["Sway", "tavern talk"]], weapon: { name: "Fists and a wine jug", size: "Light", tags: [] }, armour: "None",
+      nodes: { "Pankrash Circle Fighting": ["root", "Lord Intra's Circle", "One More Cup", "Pankration Hold"] }, attributes: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 }, specialties: [["Endure", "holding my drink"], ["Sway", "tavern talk"]], weapon: { name: "Fists and a wine jug", size: "Light", tags: [] }, armour: "None",
       actions: { Force: 3, Endure: 2, Sway: 1 }, merits: { Allies: 2, Contacts: 2 }, creed: "Dead Man", convictions: ["The poor of my ward", "Wine before war", "Never strike first"] },
     { title: "Devil gang boss", pitch: "A masked devil with a crew of lackeys who pile onto whoever looks at the boss wrong.",
       origin: "Devil", path: "Iron", discipline: "The Boss", abilities: ["Get Him!", "Make an Example"],
-      nodes: { "Pankrash Circle Fighting": ["root", "0-0", "1-0", "2-0"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
+      nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Artless Strike", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 2 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
-      nodes: { "Krayu Mat and Aguray Mat": ["root", "0-0", "1-0", "2-0"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
+      nodes: { "Krayu Mat and Aguray Mat": ["root", "Petal Shield", "Old Shell", "Law in the Bones"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 2, Guile: 1, Resolve: 3 }, specialties: [["Study", "the Old Law"], ["Sense", "devils in disguise"]], weapon: { name: "Knight's spear", size: "Medium", tags: ["Reach", "Piercing"] }, armour: "Heavy",
       actions: { Force: 2, Endure: 2, Study: 2 }, merits: { Backing: 2, Influence: 1 }, creed: "Concordant", convictions: ["The Old Law", "Protect the innocent", "Devils lie"] },
     { title: "White Hand sorcerer", pitch: "A slippery mage of division who blinks across the field and steals moments.",
       origin: "Human", path: "Art", discipline: "White Hand", abilities: ["Blink Strike", "Fold Away", "Haste"],
-      nodes: { "White Art: Division": ["root", "0-0", "1-0", "2-0"] }, attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
+      nodes: { "White Art: Division": ["root", "Fold", "Short Hop", "Divination"] }, attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
       origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Hamstring"],
-      nodes: { "The Shadow Arts": ["root", "0-0", "1-0", "2-0"] }, attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
+      nodes: { "The Shadow Arts": ["root", "Lizard Skin", "Coated Edge", "Centipede Grip"] }, attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];
 
@@ -515,7 +545,7 @@
     if (!nodeGate(t, "root") && !xpBlock(nodeCost(t, "root", freeRootTree()), "")) owned(t).push("root");
     while (guard++ < 40) {
       var free = freeRootTree();
-      var opts = ["cap"].concat([0, 1, 2].map(function (b) { for (var i = 0; i < 4; i++) if (!has(t, b + "-" + i)) return b + "-" + i; return null; }))
+      var opts = ["cap"].concat(tree(t).nodes.map(function (n) { return n.name; }))
         .filter(function (id) { return id && !has(t, id) && !nodeGate(t, id) && !xpBlock(nodeCost(t, id, free), ""); });
       if (!opts.length) break;
       owned(t).push(pick(opts));
@@ -796,22 +826,26 @@
 
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
-      '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / 14 nodes</span></header>";
+      '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     v += '<div class="kc-tgrid"><div></div>';
     t.branches.forEach(function (b, bi) {
-      v += '<div class="kc-bh' + (branchDone(t.name, bi) ? " done" : "") + '"><b>' + esc(b.name) + "</b>" + (b.theme ? "<span>" + esc(b.theme) + "</span>" : "") + "</div>";
+      v += '<div class="kc-bh' + (keystoneOwned(t.name, bi) ? " done" : "") + '"><b>' + esc(b.name) + "</b>" + (b.theme ? "<span>" + esc(b.theme) + "</span>" : "") + "</div>";
     });
-    for (var i = 0; i < 4; i++) {
-      v += '<div class="kc-rt' + (i + 1 > S.tier ? " lock" : "") + '"><span>' + ROMAN[i + 1] + "</span></div>";
-      for (var b = 0; b < 3; b++) v += nodeBtn(t, b + "-" + i, free, "");
+    function cell(b, i) {
+      return '<div class="kc-cell">' + t.nodes.filter(function (n) { return n.branch === b && n.tier === i; })
+        .map(function (n) { return nodeBtn(t, n.name, free, n.keystone ? "kc-key" : ""); }).join("") + "</div>";
+    }
+    for (var i = 1; i <= 4; i++) {
+      v += '<div class="kc-rt' + (i > S.tier ? " lock" : "") + '"><span>' + ROMAN[i] + "</span></div>";
+      for (var b = 0; b < 3; b++) v += cell(b, i);
     }
     v += '<div class="kc-rt"><span>+</span></div>';
-    t.branches.forEach(function (br, bi) { v += '<div class="kc-bonus' + (branchDone(t.name, bi) ? " on" : "") + '"><span>Branch bonus</span>' + esc(br.bonus) + "</div>"; });
+    t.branches.forEach(function (br, bi) { v += '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>Keystone bonus (' + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; });
     v += "</div>" + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. Rows need the matching Tier, each branch is bought from the bottom up, and the capstone needs Tier V and two finished branches.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
@@ -822,10 +856,17 @@
     if (!own && !gate) gate = xpBlock(cost, "This node");
     var lock = own ? lockedWhy("node", t.name, id) : "";
     var kind = id === "root" ? "Form" : id === "cap" ? "Capstone" : n.type;
+    var needs = "";
+    if (n.needs && !(n.needs.length === 1 && n.needs[0].length === 1 && n.needs[0][0].n === "root" && !n.needs[0][0].t)) {
+      needs = '<span class="kc-node-n">' + n.needs.map(function (g) {
+        return g.map(function (a) { var l = esc(needLabel(a)); return (a.t ? '<i class="kc-x">' + l + "</i>" : l); }).join(" or ");
+      }).join(" + ") + "</span>";
+    }
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
-    var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
-      '><span class="kc-node-k">' + typeBadge(kind) + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + '</b><span class="kc-node-t">' + esc(n.text) +
+      '><span class="kc-node-k">' + typeBadge(kind) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + "</b>" +
+      (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + esc(n.text) +
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
 
@@ -981,7 +1022,7 @@
     c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type), q.src, on ? "" : limitWhy(S.loadout.length, LOADOUT_MAX, "active abilities in your loadout")); });
     pool += "</div>";
     h += section("Active abilities", counter(S.loadout.length, LOADOUT_MAX, "slots"), slots +
-      '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot; passives are always on. Tap to add or remove, and change it between fights.</p>' +
+      '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot; passives are always on, and upgrades ride along with the technique they improve. Tap to add or remove, and change it between fights.</p>' +
       (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
     h += section("Signature", "Halo 10", feat("Signature", d.signature.name, d.signature.text));
     return h;
@@ -1063,7 +1104,7 @@
       h += '<div class="ac">' + L(a ? a.name + " (" + a.type + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node 3 XP · Attribute dot ' + ATTR_COST + ' XP · row N needs Tier N · climb at ' + D.xp.thresholds.slice(1).join(" / ") + " XP spent + a story milestone</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node 3 XP · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at ' + D.xp.thresholds.slice(1).join(" / ") + " XP spent + a story milestone</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(S.form) < 0 && shown.length) shown[shown.length - 1] = S.form;
@@ -1125,11 +1166,11 @@
     Object.keys(S.nodes).forEach(function (t) {
       var tr = tree(t);
       h += "<h4>" + esc(t) + (S.form === t ? " (current Form)" : "") + "</h4>";
-      S.nodes[t].slice().sort(nodeOrder).forEach(function (id) {
+      S.nodes[t].slice().sort(nodeOrder(t)).forEach(function (id) {
         var n = nodeInfo(t, id);
-        h += card(n.name, n.type + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text);
+        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text);
       });
-      tr.branches.forEach(function (b, bi) { if (branchDone(t, bi)) h += card(b.name + " finished", "Form bonus", b.bonus); });
+      tr.branches.forEach(function (b, bi) { if (keystoneOwned(t, bi)) h += card(b.name + " keystone", "Form bonus", b.bonus); });
     });
     if (S.weapon.tags.length || S.consumables.length) {
       h += "<h4>Gear</h4>";
@@ -1143,25 +1184,31 @@
     return h;
   }
 
-  function nodeOrder(a, b) {
-    function k(id) { return id === "root" ? -1 : id === "cap" ? 99 : (+id[2]) * 3 + (+id[0]); }
-    return k(a) - k(b);
+  function nodeOrder(t) {
+    return function (a, b) {
+      function k(id) { if (id === "root") return -1; if (id === "cap") return 999; var n = nodeOf(t, id); return n ? n.tier * 10 + n.branch : 998; }
+      return k(a) - k(b);
+    };
   }
 
   function sheetTree(t, label) {
+    // Tier rows by branch columns; each cell lists the nodes owned there
+    // (a blank line if none), so the printed sheet works for any build.
     var h = '<div class="tree"><div class="tree-head">' + L(t || "") + '<span class="lbl">' + esc(label) + "</span></div>";
     var tr = t && tree(t);
-    function cell(id) {
-      if (!tr) return '<div class="node"><span class="box"></span><span class="line"></span></div>';
-      var n = nodeInfo(t, id), o = has(t, id);
-      return '<div class="node' + (o ? " own" : "") + '"><span class="box' + (o ? " x" : "") + '"></span><span class="line nm">' + esc(n.name) + "</span></div>";
+    function cell(b, i) {
+      var own = tr ? tr.nodes.filter(function (n) { return n.branch === b && n.tier === i && has(t, n.name); }) : [];
+      if (!own.length) return '<div class="node node2"><span class="box"></span><span class="line"></span></div>';
+      return '<div class="node node2 own">' + own.map(function (n) {
+        return '<span class="box x"></span><span class="line nm">' + esc(n.name) + (n.keystone ? " ◆" : "") + "</span>";
+      }).join("") + "</div>";
     }
     h += '<div class="tree-form"><span class="box' + (tr && has(t, "root") ? " x" : "") + '"></span> Form <span class="line grow">' + esc(tr ? tr.form.name : "") + "</span></div>";
     h += '<div class="tree-grid"><div></div>';
     for (var b = 0; b < 3; b++) h += '<div class="th">' + esc(tr ? tr.branches[b].name : "Branch " + (b + 1)) + "</div>";
-    for (var i = 0; i < 4; i++) {
-      h += '<div class="tier">' + ROMAN[i + 1] + "</div>";
-      for (b = 0; b < 3; b++) h += cell(b + "-" + i);
+    for (var i = 1; i <= 4; i++) {
+      h += '<div class="tier">' + ROMAN[i] + "</div>";
+      for (b = 0; b < 3; b++) h += cell(b, i);
     }
     h += "</div>";
     h += '<div class="tree-form"><span class="box' + (tr && has(t, "cap") ? " x" : "") + '"></span> Capstone (Tier V) <span class="line grow">' + esc(tr ? tr.capstone.name : "") + "</span></div></div>";
