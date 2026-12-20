@@ -1,0 +1,198 @@
+---
+title: Foes and encounters
+---
+
+# Foes and encounters
+
+!!! warning "Draft"
+
+    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
+
+Foes use the same engine as player characters: Press and Strike, Flame, Guard, Edge and the [status list](combat.md#statuses). They are simpler to run. A foe has no tree, no Discipline ladder and no loadout, only a handful of named moves. This page covers how to build foes, how to build a fight, and a set of sample foes from the lore.
+
+## Foe types
+
+| Type | Bodies | Turns | What makes it different |
+| --- | --- | --- | --- |
+| **Mob** | 3–8 bodies, one stat block | 1 a round | Damage removes bodies, not HP. Fights as one creature that grows weaker as it shrinks |
+| **Standard** | 1 | 1 a round | A full foe, roughly a player character's match at its Tier |
+| **Elite** | 1 | 2 a round | Double HP, one interrupt a round, a stronger move list |
+| **Legend** | 1 | 1 per player character | Phases, one interrupt per player character, clears a status each round |
+
+**Mobs** (ICON's mob, Exalted's battle group)
+
+- A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). A Press that hits on an exceed (15+) also removes one body.
+- The mob makes one attack a turn. It gets **+1 boon** for every three bodies left, and its Strikes deal **+1 damage** for every two.
+- Areas (Burst, Sweep, Wave, Field) hit a mob at full damage and remove an extra body.
+- When a mob first drops to half its bodies, it **routs** (flees or surrenders) unless it has a leader in the scene or is mindless.
+- A mob is never Exposed by a Feint, but it can be made Immobile, Prone or Dazed as a whole.
+
+**Elites** act twice a round, at two different points in the foes' turn order. Each turn is a free move plus two actions, as normal. They hold one interrupt a round.
+
+**Legends** (the Seven, demiurges, demigods and the worst things in the Wheel)
+
+- One turn for each player character, spread through the round. They hold one interrupt per player character.
+- **Phases**: a Legend changes when it becomes bloodied and again at a quarter HP. Each phase swaps in new moves, clears every status on it, and often changes the battlefield.
+- At the start of each of its turns, it may clear one status or mark on itself.
+- Head on, a Legend of a higher Tier than the party is close to unbeatable. The way through is making it **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)): a true name, a broken contract, a stolen Key, a plan set up out of combat.
+
+## Building a foe
+
+Start from the foe's Tier and type, then pick a role.
+
+| Stat | Standard foe | Elite | Legend | Mob |
+| --- | --- | --- | --- | --- |
+| **Defense** | 8 (role ±2) | 8 (role ±2) | 9 | 7 |
+| **Guard** | 2 + Tier | 3 + Tier | 4 + Tier | 1 + Tier |
+| **Edge** | Tier + 1 | Tier + 2 | Tier + 3 | Tier |
+| **Armor** | 0–1 | 1 | 2 | 0 |
+| **HP** | 6 + 4 × Tier | 12 + 8 × Tier | (6 + 4 × Tier) × player characters | Threshold Tier + 2, 3–8 bodies |
+| **Starting Flame** | Tier − 1 | Tier | Tier + 1 | 0 |
+| **Moves** | 2 | 3–4 | 2–3 per phase, plus a Signature | 1 |
+
+Foes gain Flame exactly as player characters do: +1 at the start of each turn, +2 for a Press that hits, +1 for one that misses. They don't build Halo. An elite or Legend may have a **Signature** that it uses once a fight, when the GM chooses, usually when it becomes bloodied.
+
+**Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
+
+| Role | Adjust | Typical moves |
+| --- | --- | --- |
+| **Brute** | Defense −2, HP +50%, Edge +1 | Big Strikes, pushes, Areas at Close |
+| **Skirmisher** | Defense +2, HP −25% | Moves before and after attacking, Withdraw for free |
+| **Artillery** | Defense −1, attacks reach Long | Areas at range, Blinded, Prone |
+| **Controller** | — | Gambits: Immobile, Sealed, Dazed, Hatred |
+| **Leader** | — | Gives allies Flame or actions; mobs it leads never rout |
+| **Defender** | Armor +1, Guard +1 | Takes hits for allies, punishes attackers |
+
+**Moves.** A move is an action, a gambit, an interrupt or a passive, written like a tree node. Borrow freely from the [martial style trees](styles.md), [Art trees](art-trees.md) and [Disciplines](disciplines.md): a Belligerent Knight foe can simply use *Bloody Charge* and *Roar*.
+
+**Tier shifting.** A foe two or more Tiers below the party runs as a mob member automatically. A foe two or more Tiers above runs as a Legend. One stat block then serves the whole campaign.
+
+## Faction templates
+
+A template turns any foe into a member of a faction. Add it on top of a stat block.
+
+| Template | Adds |
+| --- | --- |
+| **Belligerent Knight** | +1 Edge. *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs |
+| **Root Knight** (angel) | Divine Strikes against devils. *Old Law*: gains Hatred of anyone who breaks the law in front of it. Reincarnates if slain |
+| **Thorn Knight** (angel) | +1 Armor. *Sterilize*: its Strikes leave the target Poisoned. Prefers Areas |
+| **Petal Knight** (angel) | Skirmisher. Will take a bribe in place of a fight (out of combat, Debt) |
+| **Concordant Knight** (angel police) | Defender. *Arrest*: gambit, 3 Flame, Immobile and Sealed |
+| **Guild enforcer** | Comes with a Lackeys mob. *Paid Up*: the GM gains 1 Doom when it enters the fight |
+| **Devil gang** | +2 HP per Tier. *Black Flame*: once a fight, a Burst of black fire at Close |
+| **Priest of the Count** | Controller. *Number Called*: a foe it names loses 2 Flame. Promotes the next priest when slain (another enters next round) |
+| **Pursuer** (bounty hunter) | Elite. Knows one target's weakness: that target is Exposed to its first Strike |
+| **Paper construct** (Red Art) | Mob. Immune to Poisoned and Blinded; burns: Areas remove two extra bodies |
+| **Void thing** | +1 Tier for Scale. Empty Palms Strikes deal +2 damage to it |
+
+## Doom
+
+The GM has a **Doom** pool, which some player options feed (a vatra using both colours, a Refined calling on a pact). The GM also gains 1 Doom at the start of a fight for every Legend in it.
+
+Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or bring a mob's routed bodies back as reinforcements. Doom empties at the end of the session.
+
+## Building a fight
+
+**Budget.** Count the party's player characters. Each foe costs points, at the party's Tier:
+
+| Foe | Cost |
+| --- | --- |
+| Mob of 3–5 bodies | 1 |
+| Mob of 6–8 bodies | 2 |
+| Standard | 1 |
+| Elite | 2 |
+| Legend | as many as there are player characters, plus 2 |
+| Each Tier above the party | double the cost |
+| Each Tier below the party | half the cost (a foe two below becomes a mob member) |
+
+| Fight | Budget |
+| --- | --- |
+| **Easy** (a warm-up, a skirmish on the way) | player characters − 1 |
+| **Standard** | player characters |
+| **Hard** | player characters + 2 |
+| **Deadly** (a Legend, a final battle) | player characters × 2 |
+
+Design decision: a fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
+
+**Make the field matter.** Every fight should have at least two features (see [Range bands](combat.md)) and, ideally, a goal other than killing everyone: hold a door, grab a relic, get a hostage out, survive until the Key turns. A goal gives Edge characters and the Art something to do besides Strike, and makes Exposed a plan rather than a die roll.
+
+**Ending a fight early.** Foes are people, devils and angels with their own wants. Most surrender or flee when bloodied and outmatched. A surrendered foe can become Debt, a contact, a Merit or a later enemy.
+
+## Sample foes
+
+Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (or threshold and bodies).
+
+**Gutlicker swarm** *(Tier I mob, skirmisher)*. Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 6 bodies.
+
+- *Proboscis*: its Strikes leave the target Poisoned.
+- Pale carrion feeders of Throne's alleys. They flee from fire and light: a Halo of 3+ makes them take a curse on attacks.
+
+**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 15.
+
+- *Crocodile Jaws*: a Strike at Close; on a hit the target is Immobile while the rog holds on.
+- *Death Roll*: gambit, 3 Flame, the held target is Prone and takes the rog's Edge.
+
+**Guild thugs** *(Tier I mob)*. Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 5 bodies.
+
+- *Pile On*: +1 boon against a target another foe attacked this round.
+- Routs at half unless their enforcer is standing.
+
+**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, Edge 3, Armor 0, HP 17.
+
+- *Knuckle Iron*: a Strike with +1 Edge that pushes one band.
+- *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
+
+**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 21.
+
+- *Bloody Charge*: Rush, then Strike with +1 Edge.
+- *Roar*: every foe within Short gains Hatred of it.
+- *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs.
+
+**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, Edge 4, Armor 2, HP 28.
+
+- *Krayu Mat Form*: its Strikes ignore Armor against devils.
+- *Twin Soul Form*: a Strike that rolls twice and keeps the better.
+- *Shield the Innocent*: interrupt, take a Strike meant for a bystander or ally at Close.
+- Reincarnates if slain, and remembers who killed it.
+
+**Priests of the Count** *(Tier II mob, controller; Priest of the Count template)*. Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 6 bodies.
+
+- *Number Called*: a foe it names loses 2 Flame.
+- *Recount*: when a body falls, the next priest takes its number; once a fight, return one body.
+
+**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 14.
+
+- *Spine in the Neck*: gambit, 3 Flame, the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
+- *Ridden*: one puppeted body (a Tier I mob of 3) fights for it.
+
+**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 5, Armor 1, HP 27.
+
+- *Bounty Known*: its first Strike against its named target treats the target as Exposed.
+- *Mirror Ward*: once a round, an attack that misses it is turned back on the attacker at half damage.
+- *Three Ways Out*: interrupt, when bloodied, move two bands and become Concealed.
+
+**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 14.
+
+- *Wears a Face*: starts Concealed among a crowd, disguised as someone the party knows.
+- *Flay*: a Strike that also leaves the target Vulnerable for the fight.
+- *Skin-Sensitive*: Areas and fire deal +2 damage to it.
+
+**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, Edge 6, Armor 2, HP 44.
+
+- *Sterilizing Light*: a Strike in a Wave out to Long; everyone hit is Poisoned.
+- *Thorn Hedge*: once a round, turn a band within Medium into a hazard.
+- *Path of Thorns*: when bloodied, gains 4 Flame and every foe within Short is Blinded.
+
+**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 8, Armor 2, HP (33 × player characters).
+
+- **Phase 1, Hungering**: *Many Mouths* (a Strike in a Sweep around it), *Swallow* (gambit, 4 Flame, a target at Close is Immobile and takes its Edge each round until freed).
+- **Phase 2, Bloodied: Unchained**: its Guard drops by 2, but it gets +2 Edge, and every Strike pushes two bands.
+- **Phase 3, Quarter HP: Falling Apart**: at the end of each of its turns, every creature within Short takes damage equal to its Tier. Breaking its binding name (a goal set up out of combat) makes it Exposed.
+- *Signature, The Mouth Opens*: once a fight, a Field area at Medium: Strike damage at its full Flame to everyone in it.
+
+**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, Edge 8, Armor 2, HP (26 × player characters).
+
+- **Phase 1, Ambassador**: *Word of the Master* (an Art power: every foe within Long loses 2 Flame), *Key Shard* (Authority as a rank V Key holder; see [Keys](keys.md)).
+- **Phase 2, Bloodied: Wrath**: draws a weapon of its master's style and uses that style's capstone once.
+- **Phase 3, Quarter HP: Last Message**: it tries to escape to its master; if it gets away, the party has a Legend-sized enemy for the rest of the story.
+- Built to be beaten by a plan, not by trading blows: forged orders, a broken treaty or a stolen seal make it Exposed.
