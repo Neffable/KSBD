@@ -23,6 +23,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Art trees](art-trees.md) | The White, Red and Red-White Art trees |
 | [Power scale](power-scale.md) | The five Tiers from Heroic to Demigod, and foes |
 | [Foes and encounters](foes.md) | Mobs, elites and Legends, building foes and fights, Doom, and sample foes |
+| [Equipment](equipment.md) | Weapon sizes and tags, armour, relics and consumables |
 | [Keys](keys.md) | Authority, Voices, Overload and Domains |
 | [Beyond combat](beyond-combat.md) | Actions, Convictions, Creeds, Debt, Merits and recovery |
 | [Mock fights](playtest.md) | Simulated fights used to tune the numbers, and what changed |

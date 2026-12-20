@@ -90,7 +90,7 @@ There is no damage roll. A typical turn is Press, then Strike if the Press got y
 | --- | --- | --- |
 | **Defense** | Target number for attacks. Set by Path, barely moved by Tier. | 6–10 |
 | **Guard** | Minimum Flame to Strike you. 2 + Tier + armour (0–2). | Heroic 3–5, Demigod 7–9 |
-| **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses. | 1–7 |
+| **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). | 1–7 |
 | **Armor** | Subtracted from every instance of damage (ICON). | 0–2 |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |

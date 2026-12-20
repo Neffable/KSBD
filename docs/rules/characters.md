@@ -34,5 +34,5 @@ Outside combat, every character also has ten **actions**, three **Convictions**,
 2. Pick a **Path** and a **Discipline**: take its Tier I rung (core trait and 2 abilities).
 3. Spend **6 XP** on tree nodes or Discipline abilities (see [Experience](trees.md#experience-growing-between-tiers)).
 4. Rate your **actions** (6 dots), write **Convictions** (one Major, two Minor), pick a **Creed**, and take 3 points of **Merits**.
-5. Work out your numbers: Defense, Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier), Vigor max (a quarter of HP).
+5. Choose [equipment](equipment.md), then work out your numbers: Defense, Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier), Vigor max (a quarter of HP).
 6. Choose your **loadout**: six active abilities, a Form and your Signature.
