@@ -28,7 +28,7 @@ Design decision: Art has four Disciplines, one per colour of the Art that player
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
 - **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
 - Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
-- More abilities from the list cost 3 XP each (see [Trees and ladders](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives don't.
+- More abilities from the list cost 3 XP each (see [Trees and ladders](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a turn).
 
 Design decision: each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out.
 

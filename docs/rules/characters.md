@@ -24,7 +24,7 @@ Seven layers, each simple on its own. Depth comes from how they combine.
 4. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md) and [Trees and ladders](trees.md) below.
 5. **Trees**: each martial art style is its own ability tree, open to any Path, and the Art has one tree per colour. See [Trees and ladders](trees.md) below.
 6. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
-7. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and don't count), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
+7. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and interrupts are an action type everyone has, so neither counts), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
 
 
 Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
@@ -66,4 +66,4 @@ The [character creator](creator.md) walks through these steps, checks the number
 5. Spend **12 XP** on tree nodes, Discipline abilities or an Attribute dot (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence).
 7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
-8. Choose your **loadout**: six active abilities, a Form and your Signature.
+8. Choose your **loadout**: six active abilities, a Form and your Signature. Interrupts don't need a slot.
