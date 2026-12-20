@@ -7,8 +7,8 @@ title: Canon gaps
 **Naming and terminology**
 
 - **Ki Rata.** One researcher found no source for it at all. Another confirmed that it is a martial art ("Fist Art"), not a place or an order. The order is the **Monks / Order of the Silent Voice**, and the wiki article is titled "Monks of the Silent Voice, Masters of Ki Rata". Do not write "Ki Rata monks" as an order name without checking.
-- **Magus vs. Magnus Gate.** The wiki spells it "Magnus"; TV Tropes spells it "Magus".
-- **Master Key.** No source describes it. It may be a fan label for the Key of Kings.
+- **Magus Gate.** The wiki's Key of Kings article now spells it "Magus Gate", matching TV Tropes.
+- **Master Key.** Resolved: the wiki names Zoss's original Key the Master Key or One Power, now Allison's (WoN 2-20). See [Powers](powers.md#keys-borrowed-divinity).
 - **Gate of Gates.** Unattested. Use "Dragon Gate" and "Sacred Spoke".
 - **Black Speech** (the devils' language). No source covers it. Only Blue Devil Liquor (understanding demonic speech) and the "Night Curse" proverb surfaced.
 - **Badstar, the Retroactive Record monks, the "Hidden Elf Village", and Princess's full name "Princess Jack Moonshine".** All unsourced.

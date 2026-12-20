@@ -220,11 +220,11 @@ An immense span of time. 2 Michael guarded empty Throne for "over thirty kalpa".
 
 ### Key { data-aliases="Keys|Key|Magus Keys|Magus Key" }
 
-A Magus Key: Zoss's fusion of God's voices, "a tuning fork" that makes its holder a demiurge. Keys sit in the skull and usually pass on by killing the holder. See [Powers](powers.md#keys-borrowed-divinity).
+A Key of Kings or Magus Gate: forged by Zoss from the names of God, "a tuning fork" that makes its holder a demiurge. Keys are worn in the forehead and usually pass on by killing the holder. See [Powers](powers.md#keys-borrowed-divinity).
 
 ### Key of Kings { data-aliases="Key of Kings" }
 
-Allison's Key, "the most powerful artifact in the multiverse", given to her as Zoss's heir. See [Powers](powers.md#keys-borrowed-divinity).
+The full name of every Key, also called a Magus Gate. Allison holds Zoss's original, the Master Key or One Power. See [Powers](powers.md#keys-borrowed-divinity).
 
 ### Ki Rata { data-aliases="Ki Rata" data-page="martial-arts/ki-rata.md" }
 
