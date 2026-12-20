@@ -17,6 +17,7 @@ The Art has one tree for each colour that players can learn, built like a martia
 - Nodes in martial styles that need an Art node (Cutting's *Sever the Distance*, Flying Snow's *Fold the Wind*, and others) don't make you a vatra on their own. You still need that Art colour's root.
 - Design decision: the Black Art has no tree. It stays with villains, legends and the Seven.
 - Art powers need a voice: Sealed shuts every node in these trees off.
+- Like the signature martial styles, the colours break the common shape: the White Art has a stance (*The Still Point*), the Red Art has a stance (*Paper Armour*), and Red-White has a fourth branch (*Pacts*, the Refined's bargains, which use the [Debt](beyond-combat.md#debt-and-contracts) rules). See [stances](styles.md#martial-style-trees) on the styles page.
 
 ## White Art: Division
 
@@ -42,6 +43,8 @@ The Art of division: separating here from there, now from then, the self from th
 | II | **Quicker** | Upgrade of *Quickened* | Quickened | Quickened also gives +1 to hit on that turn. |
 | II | **Step and Cut** | Passive | Quickened + Half-Step ([The Art of Cutting](styles.md#the-art-of-cutting)) | After you teleport, your next Strike this turn ignores 1 Armor. |
 | II | **First to Move** | Passive | Quickened or Moment Stretched | Start each fight with +1 Flame, and you act first on your side in the first round. |
+| II | **The Still Point** | Stance | Quickened or Moment Stretched | A second Form: you stand a hair outside time instead of moving through space. +1 Defense, and once a turn, when an attack hits you, spend your Will die to make the attacker roll again and keep the lower. |
+| III | **Stiller** | Upgrade of *The Still Point* | The Still Point | In The Still Point, a foe whose attack you make roll again also loses its interrupt until the end of its next turn. |
 | III | **Slow Them** | Passive | Stolen Instant | Foes you hit with a Press can't use interrupts until your next turn. |
 | III | **Two Instants** | Upgrade of *Stolen Instant* | Stolen Instant | Once a fight, Stolen Instant costs no Will die. |
 | IV | **Hasten** | Active | Slow Them or Two Instants | You or an ally within Short takes a full extra turn after this one (once a fight). |
@@ -101,6 +104,7 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | II | **Iron to Glass** | Active | Like to Like | The target's armour turns brittle: its Armor drops to 0 until the end of the fight (clash of wills to resist). |
 | II | **Wide Command** | Upgrade of *Command Matter* | Like to Like | A hazard you make with Command Matter deals your Tier in damage. |
 | II | **Brittle Iron** | Passive | Like to Like or Know the Grain | Once a fight, Command Matter can break a foe's weapon within Medium: it's Weakened until it finds another (clash of wills to resist). |
+| II | **Weightless Burden** | Passive | Like to Like + One Finger ([Demon Flips the Cart](styles.md#demon-flips-the-cart)) | An object you've touched with Command Matter weighs nothing to you: thrown objects reach Long. |
 | III | **Ground Opens** | Active | Iron to Glass | A Burst area at Medium becomes a hazard and everyone in it is Prone. |
 | III | **Glass to Sand** | Upgrade of *Iron to Glass* | Iron to Glass | The target of Iron to Glass is also Vulnerable until the end of its next turn. |
 | III | **Gem and Clay** | Passive | Iron to Glass + Facets ([Diamond Soul](styles.md#diamond-soul)) | Once a fight, Command Matter can harden your own skin: +2 Armor until your next turn. |
@@ -113,9 +117,11 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | --- | --- | --- | --- | --- |
 | I | **Fold Soldiers** | Active | Form | Summon two paper soldiers (one hit each); they act on your turn and can Press, giving you the Flame. |
 | I | **Ready Paper** | Passive | Form | Soldiers you summon can Rush on the turn they appear. |
+| II | **Paper Armour** | Stance | Fold Soldiers or Ready Paper | A second Form: instead of reshaping the field, you fold matter around yourself. +1 Armor, and once a turn, when you're hit, spend your Will die to reduce the damage by the number shown. |
 | II | **Ink Discipline** | Passive | Fold Soldiers | Your soldiers can Strike, wagering your Flame. |
 | II | **Stiff Paper** | Upgrade of *Fold Soldiers* | Fold Soldiers | Your soldiers take two hits each. |
 | II | **Lacquered Paper** | Passive | Fold Soldiers | Your soldiers get +1 Defense. |
+| III | **Lacquered Folds** | Upgrade of *Paper Armour* | Paper Armour | In Paper Armour, each paper soldier at Close to you also gives you +1 Defense. |
 | III | **Paper Wall** | Active | Ink Discipline or Stiff Paper | Your soldiers become cover for allies at their band, and take hits meant for them. |
 | III | **Ink Blades** | Upgrade of *Ink Discipline* | Ink Discipline | Your soldiers' Strikes ignore 1 Armor. |
 | IV | **Paper Host** | Active | Paper Wall or Ink Blades | Once a fight, fold a battle group of soldiers (an ICON mob at your Tier). |
@@ -142,7 +148,7 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 
 *Force, mind and flesh.*
 
-The Art that works on other beings: the loud force of Words of power, the quiet bending of minds, and the reshaping of flesh.
+The Art that works on other beings: the loud force of Words of power, the quiet bending of minds, the reshaping of flesh, and the bargains the Refined strike (this tree has a fourth branch, Pacts).
 
 **Needs:** An Art Path character with the Word-Smith or the Refined gets the root free. Anyone else: 6 XP, gives a d4 Will die. Not angels.
 
@@ -161,6 +167,7 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | II | **BIND** / **FALL** | Active | PERISH or Hard Consonant | Gambits (3 Flame) that reach Short: Immobile, or Prone and Dazed. |
 | II | **PERISH, LOUDER** | Upgrade of *PERISH* | PERISH | PERISH reaches Medium. |
 | II | **Sharp Voice** | Upgrade of *PERISH* | PERISH | PERISH ignores 1 Armor. |
+| II | **The Silent Word** | Passive | PERISH + Monk's Silence ([Ki Rata](styles.md#ki-rata)) | Once a fight, speak a Word without a voice: it works even while you're Sealed or gagged. |
 | III | **Ringing Voice** | Passive | BIND / FALL | Your Words reach Long and ignore cover. |
 | III | **KNEEL** | Upgrade of *BIND / FALL* | BIND / FALL | You can also speak KNEEL (3 Flame): Pacified and Prone. |
 | III | **Word of Matter** | Passive | BIND / FALL + Still the Air ([Red Art: Dominion](#red-art-dominion)) | **Makes you a vatra.** Your Words also destroy one feature at the target's band. |
@@ -195,5 +202,20 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | III | **Doctor's Hands** | Passive | Knit + Healing Press ([Medicine Palm](styles.md#medicine-palm)) | Once a round, you can use Knit as your interrupt when an ally within Short is hit. |
 | IV | **Unmake the Body** | Gambit (4 Flame) | Reshaped or Flesh Obeys the Word or Doctor's Hands | The target is Stunned and Vulnerable. |
 | IV | **Unmake the Soul** | Upgrade of *Unmake the Body* | Unmake the Body | Unmake the Body also deals damage equal to your Will die + Tier. |
+
+**Branch: Pacts** (bargains). Keystone **The Long Contract** adds to the Form: once a fight, Voice of Command can add your Will die twice.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Name Your Price** | Passive | Form | Once a session, learn what a creature you've spoken with would take in exchange for a favour. |
+| I | **Borrowed Light** | Passive | Form | When you Borrow (take 1 Debt), also gain 2 vigor. |
+| II | **Binding Terms** | Gambit (3 Flame) | Name Your Price or Borrowed Light | Name one thing the target must not do (attack a named ally, leave its band, use the Art). If it does it before the end of its next turn, it takes damage equal to your Will die + Tier. |
+| II | **Fine Print** | Upgrade of *Binding Terms* | Binding Terms | Binding Terms lasts until the end of the fight, but only one at a time. |
+| II | **Patron's Favour** | Passive | Borrowed Light | Once a fight, Borrow without taking Debt; the GM notes that your patron is owed a service instead. |
+| III | **Witnessed Oath** | Passive | Binding Terms + Lovely and Terrible | Allies who see a foe break your Binding Terms gain 1 Flame. |
+| III | **Collector's Eye** | Passive | Patron's Favour or Fine Print | You always know how much Debt a creature owes, and to whom. Against a foe in debt to anyone, your Words get +1 to hit. |
+| III | **Debt Transfer** | Interrupt | Collector's Eye | Once a fight, when a foe hits an ally, move 1 of that ally's Debt onto the foe: it takes a curse on attacks until the end of the fight. |
+| IV | **The Long Contract** | Active | Witnessed Oath or Debt Transfer | A foe of your Tier or lower that you've hit with Binding Terms this fight must make a clash of wills or stop fighting until it's attacked. |
+| IV | **Iron Clause** | Upgrade of *The Long Contract* | The Long Contract | A foe that loses The Long Contract's clash also owes you 1 Debt. |
 
 **Capstone (Tier V, two keystones):** **The Word Unresisted**: once a story, speak a Word no lesser will can resist. Every foe in the scene of your Tier or lower obeys it (DIE, KNEEL or FLEE) and higher-Tier foes take your max HP in damage.
