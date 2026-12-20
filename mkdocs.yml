@@ -166,3 +166,15 @@ nav:
           - In-world authors: lore/research/authors.md
   - Rules:
       - rules/index.md
+  - Developer resources:
+      - dev/index.md
+      - Broken Worlds:
+          - dev/broken-worlds/index.md
+          - Core rules: dev/broken-worlds/core-rules.md
+          - Characters: dev/broken-worlds/characters.md
+          - Basic moves: dev/broken-worlds/moves.md
+          - Combat and harm: dev/broken-worlds/combat.md
+          - Playbooks: dev/broken-worlds/playbooks.md
+          - Equipment: dev/broken-worlds/equipment.md
+          - Optional rules: dev/broken-worlds/optional-rules.md
+          - GM toolkit: dev/broken-worlds/gm-toolkit.md

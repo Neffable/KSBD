@@ -1,0 +1,39 @@
+---
+title: Developer resources
+---
+
+# Developer resources
+
+Reference material for designing the KSBD rules. Before writing a system of our own, this section collects the rules of other tabletop games so they can be studied and compared.
+
+!!! note "These are not the KSBD rules"
+
+    Nothing here is part of this game's system. Each write-up explains how another game works, in our own words, so it can be studied. The KSBD rules will go in the [Rules](../rules/index.md) section once they are designed.
+
+## Systems
+
+<div class="grid cards" markdown>
+
+-   :material-fire: **[Broken Worlds](broken-worlds/index.md)**
+
+    ---
+
+    The creator's own 2017 *Kill Six Billion Demons* roleplaying game, built on Powered by the Apocalypse. Two-dice moves, power and break dice, nine playbooks.
+
+</div>
+
+More systems will be added here.
+
+## How the write-ups are organised
+
+Each system gets its own folder, with the same pages wherever the game allows:
+
+- **Overview**: what the game is, its core loop, and anything odd in the source text.
+- **Core rules**: dice, results and the main currencies.
+- **Characters**: stats, creation and advancement.
+- **Moves or actions**: what players roll, and when.
+- **Combat and harm**: damage, defence, death and conditions.
+- **Classes**: the character types on offer.
+- **Equipment**, **optional rules** and **GM tools**, where the game has them.
+
+Every write-up is a summary in our own words. Paid books are not copied; quotes are kept short.
