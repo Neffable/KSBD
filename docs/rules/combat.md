@@ -111,6 +111,28 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 
 Techniques can create new gambits or make these cheaper.
 
+## Statuses
+
+One list of conditions serves every gambit, technique and tree node. A status lasts until the end of the target's next turn unless its source says otherwise.
+
+| Status | Effect |
+| --- | --- |
+| **Blinded** | Can't see past Close; a curse on attacks |
+| **Concealed** | Counts as standing in Concealment wherever you are; ends when you attack |
+| **Dazed** | Only one action on your turn (the free move still works) |
+| **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
+| **Hatred** | A curse on attacks that don't target the creature you hate |
+| **Immobile** | Can't change band, even when pushed |
+| **Pacified** | A curse on Strikes and gambits, and you can't Declare |
+| **Poisoned** | Take 1 damage at the start of each of your turns until you spend an action to purge it |
+| **Prone** | Attacks against you from Close get +1 boon; standing up uses your free move |
+| **Sealed** | No interrupts and no Art (spells need a voice) |
+| **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
+| **Vulnerable** | Take +2 damage from every hit |
+| **Weakened** | Your Strikes deal half damage |
+
+Design decision: these are ICON's statuses, trimmed and renamed where needed. Bigger foes shrug them off faster (see [Power scale](power-scale.md)).
+
 ## Halo (Exalted's anima, ICON's limit break)
 
 Halo is a 0–10 track for how brightly your atum is burning. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It drops to 0 after the fight. The steps reuse the lore's atum tells:

@@ -89,6 +89,8 @@ The Art uses the same tree shape as a martial style, with one tree for each colo
 - Anyone else can buy an Art tree's root for 6 XP. It gives a smaller Will die (d4) if they don't already have one. Angels can't, since they cannot lie.
 - Buying nodes from **two colour trees** makes you a **vatra** (see the [Art Disciplines](disciplines.md#art)).
 
+The full trees are on [Art trees](art-trees.md).
+
 ## Martial styles as trees
 
 **Shape of a tree**
@@ -132,4 +134,4 @@ The Art uses the same tree shape as a martial style, with one tree for each colo
 
 **Second sketch: Sword Law** (the "God of Shapes" counterpart, built on force and form rather than division). Form *Law of Shape*: your Strikes push the target one band. Branches: *Weight* (raw damage and smashing foes into hazards), *Shape* (areas that break the scene's features), *Command* (forcing foes into your stance's rules, via Hatred and Pacified). Capstone: a strike that remakes the battlefield's terrain.
 
-Other trees to write: *Hands and Feet* (unarmed), *49 Empty Palms* (defence and counters), plus a devil style and an angel style.
+All 21 styles, including Cutting and Sword Law in full, are written out on [Martial style trees](styles.md).
