@@ -382,7 +382,9 @@ def parse_equipment(docs):
 def parse_beyond(docs):
     text = read(docs, "beyond-combat.md")
     secs = dict(sections(text, 2))
-    actions = [{"name": plain(a), "text": plain(c)} for a, c in table(secs["Actions"])[1:]]
+    rows = table(secs["Actions"])
+    _need(rows and rows[0][:3] == ["Action", "Covers", "Usual Attribute"], "beyond-combat.md", "the action table")
+    actions = [{"name": plain(a), "text": plain(c), "attribute": plain(u)} for a, c, u in rows[1:]]
     creeds = []
     for c, belief, xp, fight in table(secs["Creeds"])[1:]:
         cm = re.match(r"\*\*(.+?)\*\*\s*(?:\((.+)\))?", c)
@@ -392,7 +394,20 @@ def parse_beyond(docs):
     _need(mm, "beyond-combat.md", "the Merit list")
     merits = [plain(x) for x in mm.group(1).split(",")] + [plain(mm.group(2))]
     _need(len(actions) == 10 and creeds, "beyond-combat.md", "actions and Creeds")
+    names = [a["name"] for a in parse_attributes(docs)]
+    for a in actions:
+        _need(a["attribute"] in names, "beyond-combat.md", f"a known usual Attribute for {a['name']}")
     return actions, creeds, merits
+
+
+def parse_attributes(docs):
+    body = dict(sections(read(docs, "characters.md"), 2)).get("Attributes", "")
+    rows = table(body)
+    _need(rows and rows[0][:4] == ["Attribute", "Group", "Covers", "Sheet numbers (per point of shift)"],
+          "characters.md", "the Attribute table")
+    attrs = [{"name": plain(a), "group": plain(g), "text": plain(c), "effect": plain(e)} for a, g, c, e in rows[1:]]
+    _need(len(attrs) == 6 and {a["group"] for a in attrs} == {"Body", "Spirit"}, "characters.md", "six Attributes in Body and Spirit")
+    return attrs
 
 
 def parse_xp(docs):
@@ -421,6 +436,7 @@ def build(docs):
         "fated": fated,
         "trees": styles + art,
         "equipment": parse_equipment(docs),
+        "attributes": parse_attributes(docs),
         "actions": actions,
         "creeds": creeds,
         "merits": merits,

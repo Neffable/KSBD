@@ -260,6 +260,17 @@
 .kc-bonus.on span { color: var(--kc-accent); }
 
 /* Dots */
+.kc-attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.kc-attr { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.65rem; background: var(--kc-surface-2); border: 1px solid var(--kc-line); border-radius: var(--kc-radius); }
+.kc-attr-h { display: flex; justify-content: space-between; align-items: baseline; }
+.kc-attr-h b { font-size: 0.82rem; }
+.kc-shift { font-size: 0.72rem; font-weight: 700; color: var(--kc-muted); font-variant-numeric: tabular-nums; }
+.kc-shift.up { color: var(--kc-accent); }
+.kc-shift.down { color: var(--kc-red); }
+.kc-attr-e { font-size: 0.62rem; color: var(--kc-gold); line-height: 1.35; }
+.kc-tiles-wide { grid-template-columns: repeat(4, 1fr); }
+.kc-spec { display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem; margin: 0 0 0.4rem; }
+.kc-spec.over { opacity: 0.55; }
 .kc-dotgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.15rem 1.2rem; }
 .kc-dotgrid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kc-dotrow { display: grid; grid-template-columns: 4.6rem auto 1fr; align-items: center; gap: 0.6rem; padding: 0.25rem 0; border-bottom: 1px solid var(--kc-line); }
@@ -324,7 +335,8 @@
   .kc-step { padding: 0.4rem; }
   .kc-step-l { display: none; }
   .kc-step.on .kc-step-l { display: inline; }
-  .kc-cards4, .kc-cards3, .kc-abils, .kc-dotgrid, .kc-dotgrid3, .kc-grid2, .kc-grid3 { grid-template-columns: 1fr; }
+  .kc-cards4, .kc-cards3, .kc-abils, .kc-dotgrid, .kc-dotgrid3, .kc-grid2, .kc-grid3, .kc-attrs { grid-template-columns: 1fr; }
+  .kc-spec { grid-template-columns: 6.5rem 1fr; }
   .kc-slots { grid-template-columns: 1fr 1fr; }
   .kc-feat { grid-template-columns: 1fr; gap: 0.1rem; }
   .kc-tgrid { grid-template-columns: 1.3rem repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
@@ -335,7 +347,7 @@
   .kc-dotrow { grid-template-columns: 5rem auto; }
   .kc-tiles b { font-size: 0.9rem; }
   .kc-aside { padding: 0.7rem; gap: 0.5rem; }
-  .kc-tile:nth-child(n+5), .kc-aside label.kc-xprow { display: none; }
+  .kc-aside .kc-tile:nth-child(n+5), .kc-aside label.kc-xprow { display: none; }
 }
 
 /* Values the creator writes onto the sheet */

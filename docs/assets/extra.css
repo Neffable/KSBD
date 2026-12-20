@@ -291,3 +291,7 @@
   display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%;
   border: 1.5px solid var(--cs-ink); background: #fff;
 }
+.ksbd-sheet .attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2rem 0.8rem; }
+.ksbd-sheet .attr { display: flex; align-items: center; gap: 0.2rem; }
+.ksbd-sheet .attr .an { width: 3.6rem; font-weight: 700; }
+.ksbd-sheet .attr .ae { flex: 1; font-size: 0.5rem; color: var(--cs-rule); margin-left: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

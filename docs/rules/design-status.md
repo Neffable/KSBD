@@ -16,7 +16,9 @@ Every open question in the first draft now has a decision. Each one is marked on
 | --- | --- | --- |
 | Grid or range bands? | Exalted's range bands, no grid | [Combat](combat.md#range-bands-exalted) |
 | Five Tiers or three? | Five Tiers | [Power scale](power-scale.md) |
-| How much system outside combat? | Light, in the style of ICON: ten actions and one d6 roll | [Beyond combat](beyond-combat.md) |
+| How much system outside combat? | Light, in the style of ICON: ten actions and one d6 roll, with Attributes and specialties adding dice | [Beyond combat](beyond-combat.md) |
+| Attributes and Abilities? | Six Attributes in two even groups (Body, Spirit) that feed action rolls and a few sheet numbers but never add a choice in a turn; actions are the Abilities, with specialties | [Characters](characters.md#attributes) |
+| How much XP at creation? | 12 XP (was 6); Tier thresholds moved up by 6 to 15 / 24 / 36 / 48 | [Trees and ladders](trees.md#experience-growing-between-tiers) |
 | Is the Art a Path? | Yes (the Art Path), but its colour trees are open to anyone for XP | [Trees and ladders](trees.md#art-trees-one-per-colour) |
 | A shared party resource? | No. Teamwork comes from Kindle (Flame sharing), focused Presses and Exposed | [Combat](combat.md) |
 | When do characters grow? | Every session, with XP; Tiers are milestones | [Trees and ladders](trees.md#experience-growing-between-tiers) |
