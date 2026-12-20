@@ -176,3 +176,8 @@ The seven Ebon devils who rule devilkind from crimson thrones "in imitation of t
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-felicia]: https://killsixbilliondemons.fandom.com/wiki/Lucky_Felicia
+[f-oscar]: https://killsixbilliondemons.fandom.com/wiki/Dhuutholmel
+[f-ryo]: https://killsixbilliondemons.fandom.com/wiki/Ryo_ten_Ryam
+[f-vigilant]: https://killsixbilliondemons.fandom.com/wiki/10_Vigilant_Gaze_Purges_the_Horizon
+[f-yemmod]: https://killsixbilliondemons.fandom.com/wiki/Yemmod

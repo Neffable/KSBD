@@ -65,7 +65,11 @@ def on_page_content(content, page, **kwargs):
     src = page.file.src_uri
     if _pattern is None or src in SKIP_PAGES:
         return content
-    page_dir = page.url if page.url.endswith("/") else posixpath.dirname(page.url) + "/"
+    # Work with root-anchored paths so relpath never falls back to the build
+    # machine's working directory (the home page's url is "", which used to
+    # turn into "/" and produce links like /home/runner/work/...).
+    page_url = "/" + page.url.lstrip("/")
+    page_dir = page_url if page_url.endswith("/") else posixpath.dirname(page_url) + "/"
     done = set()
     out, skip = [], 0
 
@@ -76,7 +80,7 @@ def on_page_content(content, page, **kwargs):
             return alias
         done.add(key)
         path, _, frag = url.partition("#")
-        href = posixpath.relpath(path, page_dir or ".") + "/"
+        href = posixpath.relpath("/" + path, page_dir) + "/"
         if frag:
             href += "#" + frag
         return (

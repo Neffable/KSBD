@@ -81,3 +81,4 @@ The full list of her epigraphs is in the [authors source note](../research/autho
 [lit-yaun]: https://ksbd-liturgy-cef94d.gitlab.io/Yaun--the-dead.html
 [ksbd-6-196]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-196/
 [ksbd-6-209]: https://killsixbilliondemons.com/comic/wheel-smashing-lord-6-209/
+[f-meti]: https://killsixbilliondemons.fandom.com/wiki/Meti
