@@ -943,6 +943,8 @@
   function fitMaps() {
     Array.prototype.forEach.call(root.querySelectorAll(".kc-map"), function (m) {
       var inner = m.firstChild, w = +m.getAttribute("data-w"), hh = +m.getAttribute("data-h");
+      // the page and the tree panel grow only as wide as this tree needs (creator.css)
+      document.documentElement.style.setProperty("--kc-mapw", w + "px");
       var s = m.classList.contains("fit") ? Math.min(1, (m.clientWidth - 2) / w) : 1;
       inner.style.transform = s < 1 ? "scale(" + s + ")" : "";
       m.style.height = s < 1 ? Math.ceil(hh * s) + 2 + "px" : "";
