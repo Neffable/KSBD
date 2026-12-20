@@ -23,6 +23,12 @@ A knowledge base for a fan tabletop roleplaying game set in the world of *Kill S
 
     The game system. Not written yet.
 
+-   :material-toolbox: **[Developer resources](dev/index.md)**
+
+    ---
+
+    Rules from other tabletop games, summarised for study before the KSBD system is designed. Starting with *Broken Worlds*, the creator's own 2017 KSBD game.
+
 </div>
 
 !!! warning "Spoilers"
