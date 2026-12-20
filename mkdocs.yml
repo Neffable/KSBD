@@ -176,6 +176,15 @@ nav:
       - Art trees: rules/art-trees.md
       - Power scale: rules/power-scale.md
       - Foes and encounters: rules/foes.md
+      - Enemy compendium:
+          - rules/compendium/index.md
+          - Streets of Throne: rules/compendium/streets.md
+          - Devils: rules/compendium/devils.md
+          - Angels: rules/compendium/angels.md
+          - Orders, cults and schools: rules/compendium/orders.md
+          - Realms beyond Throne: rules/compendium/realms.md
+          - Named characters: rules/compendium/legends.md
+          - Sample encounters: rules/compendium/encounters.md
       - Equipment: rules/equipment.md
       - Keys: rules/keys.md
       - Beyond combat: rules/beyond-combat.md

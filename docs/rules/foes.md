@@ -8,7 +8,7 @@ title: Foes and encounters
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-Foes use the same engine as player characters: Press and Strike, Flame, Guard, Edge and the [status list](combat.md#statuses). They are simpler to run. A foe has no tree, no Discipline ladder and no loadout, only a handful of named moves. This page covers how to build foes, how to build a fight, and a set of sample foes from the lore.
+Foes use the same engine as player characters: Press and Strike, Flame, Guard, Edge and the [status list](combat.md#statuses). They are simpler to run. A foe has no tree, no Discipline ladder and no loadout, only a handful of named moves. This page covers how to build foes, how to build a fight, and a set of sample foes from the lore. Ready-to-run foes for every Tier are in the [enemy compendium](compendium/index.md).
 
 ## Foe types
 
@@ -56,7 +56,7 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 
 | Role | Adjust | Typical moves |
 | --- | --- | --- |
-| **Brute** | Defense −2, HP +50%, Edge +1 | Big Strikes, pushes, Areas at Close |
+| **Brute** | Defense −2, HP +50% (+25% for a Legend), Edge +1 | Big Strikes, pushes, Areas at Close |
 | **Skirmisher** | Defense +2, HP −25% | Moves before and after attacking, Withdraw for free |
 | **Artillery** | Defense −1, attacks reach Long | Areas at range, Blinded, Prone |
 | **Controller** | — | Gambits: Immobile, Sealed, Dazed, Hatred |
@@ -122,6 +122,8 @@ What counts most is how many turns the foes get. The [mock fights](playtest.md) 
 
 ## Sample foes
 
+The full [enemy compendium](compendium/index.md) has over a hundred more stat blocks, grouped by place and faction, with [sample encounters](compendium/encounters.md) for every Tier. The samples below are the ones the rest of the rules refer to.
+
 Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (or threshold and bodies).
 
 **Gutlicker swarm** *(Tier I mob, skirmisher)*. Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 6 bodies.
@@ -185,7 +187,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Thorn Hedge*: once a round, turn a band within Medium into a hazard.
 - *Path of Thorns*: when bloodied, gains 4 Flame and every foe within Short is Blinded.
 
-**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 7, Armor 2, HP (20 × player characters).
+**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 7, Armor 2, HP (17 × player characters).
 
 - **Phase 1, Hungering**: *Many Mouths* (a Strike in a Sweep around it), *Swallow* (gambit, 4 Flame, a target at Close is Immobile and takes its Edge each round until freed).
 - **Phase 2, Bloodied: Unchained**: its Guard drops by 2, but it gets +2 Edge, and every Strike pushes two bands.
