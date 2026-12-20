@@ -118,8 +118,9 @@ Six layers, each simple on its own. Depth comes from how they combine.
 
 1. **Origin** (by flame, from the Old Devil's Tale): Human, Devil, Angel, Servant-peoples, and later more. Each gives **two Advantages**, a **passive Halo effect**, and a **Nature**, its version of Exalted's Great Curse. Examples:
     - *Human* (Will): +1 boon when using the Art; can take Keys without the usual cost. Nature: Hubris.
-    - *Devil* (hot black): a mask instead of a body; return after defeat if the mask survives, at a cost. **Names** act as a power limiter: shedding a name is how a devil advances a Tier. Nature: Hunger.
+    - *Devil* (hot black): a mask instead of a body; return after defeat if the mask survives, at a cost. **Names** act as a power limiter: shedding a name is how a devil advances a Tier. Nature: Appetite.
     - *Angel* (white): cannot lie, so cannot use the Art directly; gets holy fire and martial techniques instead. Reincarnates on death with hazy memory. Nature: Law.
+    - Any Origin can swap its Nature for **the Fated** (see below).
 2. **Path** (ICON class, four roles, renamed for the setting's powers):
 
     | Path | Role | Base Def / HP | Path mechanic |
@@ -129,14 +130,112 @@ Six layers, each simple on its own. Depth comes from how they combine.
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 14 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
     | **Art** | Sorcerer of the White or Red Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
-3. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. A few sketches:
-    - Iron: *Belligerent Knight* (gains Flame when hit), *Wall of Throne* (protects allies, vigilance), *Juggernaut* (rushes and collisions).
-    - Edge: *Cutter* (White-Art-touched swordsman; Signature cuts at range "without a blade"), *Shadeside Knife* (stealth and teleport), *Duellist* (counters).
-    - Breath: *Halo-Bearer* (shares Flame and vigor), *Atru Mystic* (paradox prayers as blessings), *Iron Monk* (unarmed, fights with own atum).
-    - Art: *White Hand* (Division: speed, teleport, perception), *Red Hand* (Dominion: paper soldiers, transmuting terrain), *Word-Smith* (single words of power, PERISH-style blasts).
+3. **Discipline** (ICON job): four or five per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. See [Disciplines by Path](#disciplines-by-path) below.
 4. **Styles** (Exalted martial arts, rebuilt as trees): each martial art is its own ability tree, open to any Path. See [Martial styles as trees](#martial-styles-as-trees) below.
 5. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
 6. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and don't count), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
+
+### Disciplines by Path
+
+Ethan's call (2026-12-20): the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, five become new Disciplines, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 10). Talents, masteries and the full ability lists come later.
+
+| Path | Disciplines | From Broken Worlds |
+| --- | --- | --- |
+| Iron | Belligerent Knight, Wall of Throne, Juggernaut, **The Boss** | Fury → Belligerent Knight; Law → Wall of Throne; Boss (new) |
+| Edge | Cutter, Shadeside Knife, Duellist, **The Hunter** | Hunter (new) |
+| Breath | Halo-Bearer, Atru Mystic, Iron Monk, **The Master** | Beggar → Iron Monk; Master (new) |
+| Art | White Hand, Red Hand, Word-Smith, **The Refined**, **The Hunger** | Refined (new); Hunger (new) |
+
+Art ends up with five. If that's one too many, Word-Smith (words of power) folds neatly into the Hunger or the Red Hand.
+
+#### Iron
+
+**Belligerent Knight** *(absorbs the Fury: scarred, raging, blood-soaked)*
+
+- *Fed by Wounds*: when a Strike damages you, gain 2 Flame.
+- *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3). Scars become a badge, not only a cost.
+- Halo active, *Battle Trance*: +2 Edge on your Strikes, but you take +1 damage from every hit.
+- Signature, *Heaven-Reaching Blow*: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.
+
+**Wall of Throne** *(absorbs the Law: keeper of the Old Law in a corrupt city)*
+
+- *Tenets*: write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**: you may Strike them at Guard − 2.
+- *Plant the Staff* (interrupt): take a Strike meant for an adjacent ally.
+- Halo active, *Burning Emblem*: allies adjacent to you gain +1 Armor.
+- Signature, *Pillar of Basalt*: until your next turn, no foe can move into or through spaces within 2 of you, and Strikes on allies within 2 hit you instead, at half damage.
+
+**Juggernaut**: unchanged from the first draft (rushes, shoves and collisions).
+
+**The Boss** *(new: a gang leader who fights with their crew)*
+
+- *The Crew*: you come with a **Lackeys** mob that acts on your turn and is yours alone. Lost lackeys come back between fights.
+- *Make an Example*: spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically.
+- *Meat Shield* (interrupt): a lackey takes a Strike meant for you.
+- Halo active, *Loyalty*: each lackey Press that hits gives you 1 Flame as well.
+- Signature, *That's Our Boss!*: the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
+- The Boss could also work as a Discipline in any Path (a sorcerer with a gang, a monk with disciples). Iron is the default because the Boss leads from the front.
+
+#### Edge
+
+**Cutter**, **Shadeside Knife** and **Duellist**: unchanged from the first draft.
+
+**The Hunter** *(new: an assassin of the shadow schools)*
+
+- *Quarry*: mark one foe per fight. You always know where it is, and it can't hide from you.
+- *Shadow School*: choose one school at creation, and learn others as abilities. *Moth* (weightless movement, walk on water), *Panther* (silent; stealth on the move), *Wasp* (brand a foe by touch and see through its eyes), *Scorpion* (lay traps before a fight), *Toad* (hidden body-weapons), *Wolf* (a pack-mate ally).
+- *Unseen Blade*: a foe that hasn't noticed you counts as Exposed to your first Strike.
+- Halo active, *Shadow-Step*: once a round, teleport to any space adjacent to your Quarry.
+- Signature, *The Empty One Watches*: vanish from the map. At the start of your next turn, appear adjacent to your Quarry and Strike, counting your wagered Flame twice.
+
+#### Breath
+
+**Halo-Bearer** and **Atru Mystic**: unchanged from the first draft.
+
+**Iron Monk** *(absorbs the Beggar: a drunken, mocking street fighter)*
+
+- *Anything Is a Weapon*: improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you.
+- *Mockery* (gambit, 2 Flame): the target is Dazed and gains Hatred of you.
+- *Street Friends*: outside combat, the poor of any city help you, at a price to someone powerful.
+- Halo active, *Drunken Flow*: every attack that misses you gives you +1 Defense until your next turn.
+- Signature, *Sparrow Pecks the Ox*: a Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned.
+
+**The Master** *(new: a renowned, impatient teacher of a school)*
+
+- *Student*: choose one ally as your student. *Instruct* (1 action): name a foe and an approach. Your student's next attack following it gets +1 boon and +1 Flame.
+- *Swat Flies* (interrupt, Tier uses per fight): turn a hit from a foe of your Tier or lower into a miss.
+- *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](#martial-styles-as-trees)).
+- Halo active, *Rooted Mountain*: you can't be moved, and gambits against you automatically fail.
+- Signature, *Sublime Parry*: until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage.
+
+#### Art
+
+**White Hand**, **Red Hand** and **Word-Smith**: unchanged from the first draft.
+
+**The Refined** *(new: a flawless courtier who kills beautifully, with illusion sorcery)*
+
+- *Platinum Silk*: fine clothing gives Armor 1 and works as a reach-2 weapon. In shabby clothes you take a curse on everything.
+- *Double*: summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame.
+- *Exquisite*: Feint costs you 1 less Flame, and the Exposed you create lasts until the end of the round.
+- Halo active, *Writhing Shadow*: anyone who strikes one of your illusions is Dazed.
+- Signature, *House of Smoke*: for one round, rearrange terrain within 5 spaces as an illusion. At the end of the round, as many changes as your Will die shows become real.
+
+**The Hunger** *(new: a sorcerer bound by a pact)*
+
+- *Pact*: a patron (devil, master or ruler) grants a favour each session while pleased, and asks one when displeased.
+- *Greedy Word*: when you spend Will, roll a d6. On 5–6 you keep the Will. On 1–4 the GM gains a **Doom** point, which they can spend to give a foe 2 Flame or an extra interrupt.
+- *Devouring Flame*: defeating a foe restores HP equal to twice its Tier, or 1 Halo.
+- Halo active, *Overcharge*: your spells hit one extra target, but cost you 2 HP.
+- Signature, *Spin the Wheel and Laugh at God*: rewind the fight to the start of your previous turn (HP, Flame and positions), keeping only your own memory. The patron's price comes due as a Scar.
+
+#### The Fated: a Nature anyone can take
+
+The Fated doesn't fit one Path, so it becomes a **Nature** that any character can take instead of their Origin's usual one. It covers the hero of destiny, and the person a Key is waiting for.
+
+- *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
+- *Heirloom*: start with 1 extra Style point in a named heirloom style. Someone powerful contests your claim to it.
+- *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every adjacent foe.
+- *Chosen*: a Fated character can claim a Key one Tier early, at Tier IV.
+- The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.
 
 ### Martial styles as trees
 
@@ -238,5 +337,5 @@ Each step is one roll and some addition. The tension (when do I cash in?) comes 
 ## 8. Suggested next steps
 
 1. Prototype the math: run a few mock fights (Tier I vs Tier I, Tier I vs Tier III, Tier V vs a Legend) in a spreadsheet to tune Flame gain, Guard and HP.
-2. Write one complete Discipline per Path and finish the Cutting and Sword Law trees.
+2. Write full ability lists, talents and masteries for the Disciplines (start with one per Path) and finish the Cutting and Sword Law trees.
 3. Write a one-page quick-reference to test whether a turn really fits in under a minute.
