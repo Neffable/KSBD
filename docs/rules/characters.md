@@ -22,7 +22,7 @@ Seven layers, each simple on its own. Depth comes from how they combine.
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
 4. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md) and [Trees and ladders](trees.md) below.
-5. **Trees**: each martial art style is its own ability tree, open to any Path, and the Art has one tree per colour. See [Trees and ladders](trees.md) below.
+5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Trees and ladders](trees.md) below.
 6. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
 7. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and interrupts are an action type everyone has, so neither counts), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
 

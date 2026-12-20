@@ -18,9 +18,9 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Characters](characters.md) | Making a character: the seven layers, Attributes and the loadout |
 | [Origins](origins.md) | Human, Devil, Angel and the Servant peoples, with Natures and death rules |
 | [Disciplines](disciplines.md) | The sixteen Disciplines with ladders, abilities, talents and masteries, and the Fated |
-| [Trees and ladders](trees.md) | How advancement works: XP, climbing Tiers, martial style trees, Art trees, Discipline ladders |
+| [Trees and ladders](trees.md) | How advancement works: XP, climbing Tiers, martial style trees, the Art, Discipline ladders |
 | [Martial style trees](styles.md) | All 21 martial art styles as full ability trees |
-| [Art trees](art-trees.md) | The White, Red and Red-White Art trees |
+| [Words of the Art](art.md) | Sorcery: verbs and subjects that combine into spells, prepared before a fight, and slow workings cast outside it |
 | [Power scale](power-scale.md) | The five Tiers from Heroic to Demigod, and foes |
 | [Foes and encounters](foes.md) | Mobs, elites and Legends, building foes and fights, Doom, and sample foes |
 | [Enemy compendium](compendium/index.md) | Over a hundred ready-to-run foes by place and faction, named characters up to the Seven, and sample encounters for every Tier |

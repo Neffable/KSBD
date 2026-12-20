@@ -1,0 +1,302 @@
+---
+title: Words of the Art
+---
+
+# Words of the Art
+
+!!! warning "Draft"
+
+    These rules are a draft and will change after playtesting.
+
+The Art is "the Art of Lying to the Face of God": a sorcerer hones their will to a cutting edge and speaks a lie convincingly enough that it becomes true (see [the Art](../lore/powers.md#the-art-making-lies-true) in the lore). So the Art isn't learned as a tree of techniques. It's learned as a language. You learn **verbs** (what the Art does: Cut, Bind, Turn, Shape, Open, Unmake) and **subjects** (what it works on: Space, Stone, Flesh, Mind and others) one at a time, and every verb you know works with every subject you know. Bind and Steel together is *Iron Fetters*; Cut and Flesh is the Word **PERISH**.
+
+Design decision (December 2026): Ethan felt that sorcery shouldn't be a tree. The Art trees were replaced by Words of the Art. Building a sorcerer is still deep (18 Words, 18 deepenings and 15 workings to choose from), but turns stay fast: before a fight you **prepare** a few spells in your loadout, and on your turn you pick from those, never from the whole grid. The slow, grand sorcery of the comic, such as reshaping a room, binding a devil or opening a door between worlds, lives in **workings**, which are cast outside combat over minutes or hours.
+
+## How the Art works
+
+**Opening the Art**
+
+- An **Art Path** character has the Art open from the start, and learns one subject of their Discipline's colour free.
+- Anyone else opens the Art for **6 XP**: they gain a d4 Will die and learn one subject of one colour. Angels can't learn the Art, since they cannot lie.
+- Your Will die, opposed will and the vatra rules are on [The Art Disciplines](disciplines.md#art).
+
+**Words**
+
+- Each verb and each subject is a **Word**, bought for **3 XP** in downtime like a tree node. A Word's Tier is the lowest Tier that can learn it, and it needs a teacher or a written grammar.
+- **Verbs have no colour**: Cut works on Space as well as on Flesh. **Subjects have a colour**: White (the self, space, time and sight), Red (matter) or Red-White (other beings' bodies, minds and souls).
+- You may learn the subjects of your own colour (your Discipline's, or the colour you opened the Art with). Learning a subject of a **second colour makes you a vatra**, which is forbidden (see [vatra](disciplines.md#art)). There's no Word for nothing: the Black Art has no subjects, and stays with villains, legends and the Seven.
+- **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot.
+- Every subject you know also gives its *Known* line, a small gift that's always on, mostly outside fights.
+
+**Spells**
+
+- A **spell** is a verb you know with a subject you know. Its effect is in the subject's table under [Spells](#spells). Knowing two verbs and three subjects gives you six spells.
+- The verb sets what kind of action the spell is: **Cut** spells are Strikes (you wager Flame against Guard as usual), **Bind** spells are gambits (3 Flame), **Shape** and **Open** spells are actives, **Turn** spells are interrupts, and **Unmake** spells are big actives (4 Flame, once a fight).
+- A spell aimed at a foe rolls d20 against its Defense like any attack, unless it says otherwise. A target of a higher Tier resists: a curse per Tier of difference. Spells reach Short unless they say otherwise.
+- Spells need a voice: a Sealed or gagged sorcerer can't cast.
+- **Big powers need Halo**: Unmake spells are Tier IV actives that work once a fight, so they need Halo 6 or more and don't lower your Halo (see [Combat](combat.md#halo-exalteds-anima-icons-limit-break)).
+
+**Preparing spells (the loadout)**
+
+- Before a fight, put the spells you want into your [loadout](trees.md). Cut, Bind, Shape, Open and Unmake spells each take one of the six slots, shared with your Discipline abilities and tree actives.
+- **Turn spells** are interrupts, so like a tree's interrupts they take no slot: every Turn spell whose subject has the colour of your current Form is ready. You still use one interrupt a round.
+- Outside a fight, you can cast any spell you know, with an action roll if the GM asks for one ("Magic is never its own action": a teleport is Travel, a scrying is Sense; see [the action roll](beyond-combat.md#the-action-roll)).
+
+**Forms of the Art**
+
+Knowing any subject of a colour gives you that colour's Form, which you can stand in between fights like a martial style's Form. A sorcerer who knows subjects of two colours (a vatra) has two Forms to pick from.
+
+| Colour | Form | Effect |
+| --- | --- | --- |
+| White (Division) | **Divided Self** | Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw and features. |
+| Red (Dominion) | **Command Matter** | Once a turn, add or remove one feature (cover, high ground, difficult, hazard) at a band up to Medium. Spending your Will die makes it two features. |
+| Red-White (bodies and minds) | **Voice of Command** | Your spells aimed at a creature add your Will die to hit. A target of a higher Tier resists with a curse per Tier of difference. |
+
+**A Tier I sorcerer, worked.** A White Hand starts with the Art open and one free White subject: she takes **Space**. With her 12 XP she buys the verbs **Cut**, **Bind** and **Turn** and a second subject, **Self**. Three verbs and two subjects make six spells: *Distance Cut*, *Knot of Distance*, *Fold Aside*, *Blade of the Self*, *Shared Stillness* and *Like Water*. She prepares *Distance Cut*, *Blade of the Self* and *Knot of Distance* next to her Discipline's *Blink Strike* and *Haste*. Her two Turn spells, *Fold Aside* and *Like Water*, are ready without slots while she stands in *Divided Self*. On her turn she picks from five prepared actions and one interrupt, never from the whole grid. At Tier II, learning **Open** adds two spells at once (*Doorway* and *Step Between*), and learning **Sight** adds three.
+
+## Verbs
+
+| Verb | Tier | Type | What it does | Deepened |
+| --- | --- | --- | --- | --- |
+| **Cut** | I | Active | A Strike made with the Art. Spend your Will die to add it to Edge. | Your Cut spells reach one band further and ignore 1 Armor. |
+| **Bind** | I | Gambit (3 Flame) | A gambit made with the Art. On a hit, the target suffers the spell's binding until the end of its next turn. | Your Bind spells cost 2 Flame. |
+| **Turn** | I | Interrupt | Your interrupt, used when the spell says (usually when you or an ally within Short is attacked). Spend your Will die for the effect. | Your Turn spells reach allies within Medium, and once a fight one costs no Will die. |
+| **Shape** | I | Active | Change the scene, a body or an object. Some Shape spells do more if you spend your Will die. | Changes your Shape spells make to the scene last until the end of the fight, and the spells reach one band further. |
+| **Open** | II | Active | Make a way: a door, a passage, a revelation. | After you cast an Open spell, your free move this turn can be a teleport of one band. |
+| **Unmake** | IV | Active (4 Flame) | The Word at its most terrible. Once a fight; needs Halo 6 and doesn't lower it. | You can cast Unmake spells twice a fight (a different spell each time). |
+
+## Subjects
+
+| Subject | Colour | Tier | Known | Deepened |
+| --- | --- | --- | --- | --- |
+| **Self** | White | I | You always know where you are and the way out, even in folded space. | +1 Defense on any turn you cast a Self spell. |
+| **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | Your teleports, and your Space spells, reach one band further. |
+| **Sight** | White | II | You see invisible and spirit creatures and the Art's folds, and illusions fail when you look closely. | At the start of a fight, the GM names the most dangerous foe and its weakest defence. |
+| **Time** | White | III | You can't be surprised, and you always know the hour. | Once a fight, take your turn first in a round, before anyone else. |
+| **Stone** | Red | I | You know what anything within Short is made of and where it's weakest. | Features your Stone spells make are also hazards that deal your Tier in damage. |
+| **Steel** | Red | I | You can tell what metal someone carries at Short, and a lock opens for you with a minute's work. | A foe you've hit with a Steel spell this fight takes a curse on Strikes against you. |
+| **Paper** | Red | I | You can fold a paper messenger that flies a short message to anyone you know in the same city. | Your paper soldiers take two hits each. |
+| **Air** | Red | II | Sound doesn't carry from your band unless you let it, and you can light or snuff any fire you see. | A foe you've Sealed takes your Tier in damage at the start of each of its turns. |
+| **Flesh** | Red-White | I | During a short rest, an ally you tend heals one more quarter of their HP. | Your Flesh spells add your Tier to the damage they deal and the HP they heal. |
+| **Mind** | Red-White | I | You can wear any face and voice for a scene. | +1 to your total in clashes of wills. |
+| **Heart** | Red-White | II | You can tell what a creature you've spoken with wants most, and what it fears. | Hatred and Pacified from your spells last one round longer. |
+| **Soul** | Red-White | III | You see a creature's atum: its Tier, whether it holds a Key, and how much Debt it owes and to whom. | Against a foe that owes Debt to anyone, your spells get +1 boon. |
+
+## Spells
+
+Each subject's table gives the spell for every verb. A spell's Tier is the higher of its two Words' Tiers, so you can cast any spell whose Words you know.
+
+### Self
+
+*White, Tier I. The self divided from the world: speed, untouchability, the shade left behind.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Blade of the Self** | Teleport to Close with a foe within Short, then Strike it. |
+| Bind | **Shared Stillness** | Your stillness spreads to the target: it's Dazed. |
+| Turn | **Like Water** | When you're attacked, the blow slides off you: add your Will die to your Defense. If it misses, move one band. Only for yourself. |
+| Shape | **Greater Form** | You align your atum: until your next turn, +1 Defense, your free move is two bands and you ignore difficult features. Spend your Will die to also gain vigor equal to it. |
+| Open | **Step Between** | Teleport up to Medium, ignoring Withdraw. Spend your Will die to reach Long and take an ally at Close with you. |
+| Unmake | **No One There** | Until the start of your next turn you can't be targeted or harmed. Then appear at any band within Long; your next Strike this fight counts as Declared without going all in. |
+
+### Space
+
+*White, Tier I. Dividing here from there.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Distance Cut** | A Strike that divides the space between you: it reaches Medium and ignores cover. |
+| Bind | **Knot of Distance** | The space around the target knots: it's Immobile and can't teleport. |
+| Turn | **Fold Aside** | When you or an ally within Short is attacked, teleport them one band away before it lands. If that takes them out of the attack's reach it misses; otherwise add your Will die to their Defense. |
+| Shape | **Fold** | Swap the places of two creatures within Medium (an unwilling foe resists with a clash of wills). |
+| Open | **Doorway** | You and every ally at Close to you teleport up to Medium. Spend your Will die to reach Long. |
+| Unmake | **Annihilation** | You erase the space a foe stands in: it takes twice your Tier plus your Will die in damage, ignoring Armor and Guard. |
+
+### Sight
+
+*White, Tier II. Divination, seeing through walls and across worlds.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Seen and Struck** | A Strike at any foe you can see within Long, ignoring cover and Concealment. |
+| Bind | **Blind Eye** | The target is Blinded. |
+| Turn | **Foreseen** | When you or an ally within Short is attacked, you saw it coming: add your Will die to their Defense, and the attacker loses its interrupt until its next turn. |
+| Shape | **False Light** | You bend what eyes see: you or an ally within Short is Concealed until it attacks. |
+| Open | **Read the Weave** | Learn one foe's Signature and every interrupt it holds; your side's next attack against it gets +1 boon. |
+| Unmake | **Eyes Shut** | Every foe at Short or closer is Blinded, and none of them can use interrupts until the end of the round. |
+
+### Time
+
+*White, Tier III. The White Art's hardest height, whose rumoured end, turning back time, has never been seen.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Moment's Edge** | A Strike that lands a moment before it's made: foes can't use interrupts or clash against it. Spend your Will die to make it count as Declared without going all in. |
+| Bind | **Held Instant** | The target is Dazed and can't use interrupts. |
+| Turn | **Stolen Instant** | When a foe within Short starts an action, you or an ally within Short takes one action first. |
+| Shape | **Quicken** | An ally within Short takes one action now. Spend your Will die to make it two allies. |
+| Open | **The Long Second** | You open a gap in time: every ally within Short takes one action now. |
+| Unmake | **Unhappen** | Undo the last action a foe took this round: its effects never happened, and the Flame it spent is lost. |
+
+### Stone
+
+*Red, Tier I. Earth, floors, walls and the ground underfoot.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Rising Spike** | A Strike from the ground that reaches Medium. On a hit the target is Prone. |
+| Bind | **Stone Grip** | The ground takes the target's feet: it's Immobile and Prone. |
+| Turn | **Rising Wall** | When you or an ally within Short is attacked from Short or further, stone rises in the way: they have cover against it. Against a Close attack, add your Will die to their Defense instead. |
+| Shape | **Reshape Ground** | Add or remove one feature (cover, high ground, difficult, hazard) at a band within Medium. Spend your Will die for two features. |
+| Open | **Ground Opens** | A Burst area within Medium becomes difficult and everyone in it is Prone. |
+| Unmake | **Fall of Stone** | A Burst area within Medium collapses: everyone in it takes your Tier plus your Will die in damage, ignoring Armor, and is Prone and Immobile. |
+
+### Steel
+
+*Red, Tier I. Metal: blades, armour, chains and locks. A sword carries its wielder's will, which makes it harder to change than a bullet in flight.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Animate Blade** | A nearby blade leaps at the target: a Strike that reaches Medium, with +1 boon if the target holds a metal weapon. |
+| Bind | **Iron Fetters** | The target's metal binds it: it's Immobile, and if it wears armour it's also Dazed. |
+| Turn | **Bend Away** | When you or an ally within Short is attacked with a weapon, it bends aside. A bullet, bolt or arrow simply misses; against a held weapon, add your Will die to their Defense. |
+| Shape | **Arm the Hand** | Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 Edge. |
+| Open | **Open the Shell** | The target's armour opens like a door: the next hit it takes ignores its Armor, and it's Vulnerable until the end of its next turn. |
+| Unmake | **Iron to Dust** | The target's weapons and armour crumble: its Armor is 0 and it's Weakened for the rest of the fight (it can take up another weapon with an action). |
+
+### Paper
+
+*Red, Tier I. Words sewn into paper: Cio's soldiers, birds and spinning walls of razor paper.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Razor Paper** | A spinning wall of razor paper: one Strike against every foe at Close to you (Sweep). |
+| Bind | **Paper Shackles** | Paper wraps the target's limbs: it's Immobile, and its next attack takes a curse. |
+| Turn | **Paper Screen** | When you or an ally within Short is hit, a screen of folded paper takes it: reduce the damage by your Will die. If you have a paper soldier, it can take the whole hit instead and is destroyed. |
+| Shape | **Fold Soldiers** | Summon two paper soldiers (one hit each); they act on your turn and can Press, giving you the Flame. |
+| Open | **Paper Bird** | A great paper bird carries you or an ally at Close up to Medium, over drops and walls, ignoring Withdraw and difficult features. |
+| Unmake | **Unfolding** | All your paper unfolds into blades at once: every foe at Short or closer takes your Tier plus your Will die in damage, and each of your paper soldiers makes a Strike. |
+
+### Air
+
+*Red, Tier II. Breath, sound and fire. Igniting the air is pyromancy, the Red Art's harmful face.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Ignite the Air** | The air at a band within Short catches fire: Strike one foe there, and every other foe at that band takes your Tier in damage. |
+| Bind | **Hush** | The compulsion called SILENCE: the target's own hands bind themselves over its mouth. It's Sealed. |
+| Turn | **Gust** | When you or an ally within Short is attacked, a wall of wind rises: a ranged attack misses; against a Close attack, push the attacker one band first (it misses if that takes the target out of reach). |
+| Shape | **Smoke and Dust** | Fill a band within Medium with smoke: it becomes Concealment, and foes in it are Blinded while they stay. Spend your Will die for two bands. |
+| Open | **Clear the Air** | Smoke, gas and Concealment at a band within Medium blow away, and allies there end Poisoned and Blinded. |
+| Unmake | **Airless** | The air leaves a Burst area within Short: everyone in it is Sealed and Dazed and takes your Tier plus your Will die in damage. |
+
+### Flesh
+
+*Red-White, Tier I. Bodies: the Word that kills, the touch that heals, skin turned to iron.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **PERISH** | The pointed Word: a blast of kinetic force, a Strike that pushes the target one band on a hit. |
+| Bind | **FALL** | The target is Prone and Dazed. |
+| Turn | **Iron Skin** | When you or an ally within Short is hit, their skin turns to iron for the blow: reduce the damage by your Will die. |
+| Shape | **Knit** | An ally within Short regains HP equal to your Will die + Tier. |
+| Open | **Read the Body** | Learn a creature's HP, Armor and what would harm it most; your side's attacks against it ignore 1 Armor until your next turn. |
+| Unmake | **Unmake the Body** | The target is Stunned and Vulnerable, and takes your Tier plus your Will die in damage. |
+
+### Mind
+
+*Red-White, Tier I. Thought and the senses: illusions, false faces, a will bent aside.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Mind Spike** | A Strike against the mind that ignores cover. On a hit the target loses its interrupt until its next turn. |
+| Bind | **Lull** | The target is Pacified. |
+| Turn | **Mirror Image** | When you or an ally within Short is attacked, the blow falls on an illusion: add your Will die to their Defense, and if it misses, the attacker loses 1 Flame. |
+| Shape | **Phantasm** | An illusion (a wall, a beast, a crowd) at a band within Medium: foes there take a curse on attacks until one of them spends an action to see through it. |
+| Open | **Open Mind** | Every ally within Short shares your sight and thoughts: each gains 1 Flame, and Pacified and Hatred end on them. |
+| Unmake | **House of Mirrors** | Every foe at Short or closer attacks the nearest creature instead of its chosen target until your next turn, and loses 1 Flame. |
+
+### Heart
+
+*Red-White, Tier II. Feeling: fear, hatred, love and courage, as the Refined play them.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Dread Word** | A Strike that fills the target with fear: on a hit it can't move closer to you until the end of its next turn. |
+| Bind | **Hate** | The target gains Hatred of a creature you name. |
+| Turn | **Lovely and Terrible** | When a foe attacks you or an ally within Short, it falters at your beauty or horror: subtract your Will die from its roll. If it misses, it can't attack the same target on its next turn. |
+| Shape | **Kindle Courage** | Every ally within Short gains 1 Flame and ends Pacified. |
+| Open | **Name Your Price** | Learn what the target wants most: until the end of the fight, your side's Feints against it cost 1 less Flame. |
+| Unmake | **Break the Spirit** | Every foe at Short or closer of your Tier or lower makes a clash of wills against you or stops fighting until it's attacked; the rest are Pacified. |
+
+### Soul
+
+*Red-White, Tier III. Atum, oaths and debts: the Refined's pacts and the binding of devils.*
+
+| Verb | Spell | Effect |
+| --- | --- | --- |
+| Cut | **Burn the Atum** | A Strike at the soul: it ignores Armor, and on a hit the target loses Halo equal to your Will die. |
+| Bind | **Binding Terms** | Name one thing the target must not do (attack a named ally, leave its band, use the Art). If it does before the end of its next turn, it takes damage equal to your Will die + Tier. |
+| Turn | **Debt Transfer** | When a foe hits an ally within Short, move 1 of that ally's Debt onto the foe: it takes a curse on attacks until the end of the fight. |
+| Shape | **Rekindle** | An ally within Short gains 2 Flame and 2 Halo. |
+| Open | **Read the Contract** | Learn the terms of every contract and binding on the target; until the end of the fight your side can force a breach (see [Debt and contracts](beyond-combat.md#debt-and-contracts)) for 1 less Flame. |
+| Unmake | **Unbind** | Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame. |
+
+## Workings
+
+Workings are the slow, grand sorcery of the comic, cast outside combat. Each is learned on its own for **3 XP**, and needs its Circle's Tier and the Words it names (knowing them is enough; it can make you a vatra if they're of two colours).
+
+| Circle | Tier | Scale |
+| --- | --- | --- |
+| **First Circle** | I | A room, a person, a message, a day |
+| **Second Circle** | III | A building, a devil, a soul, a crew |
+| **Third Circle** | V | A street, a world's door, a life, the hour itself |
+
+**Casting a working**
+
+1. It takes the time listed, with your full attention. You can't cast one in a fight.
+2. Pay its **Price**. You always pay it, whatever the roll.
+3. Make the action roll it names, adding your Will die as an extra die if you have one. A **6** works. A **5** works, and the GM adds a complication. **1–4** fails, and its **backfire** happens.
+
+### First Circle
+
+| Working | Words | Time | Roll | Effect | Price |
+| --- | --- | --- | --- | --- | --- |
+| **Wall into Door** | Open + Stone | A minute | Make | A wall, floor or locked door you touch becomes an open doorway for a scene. | It's loud as a gong. Backfire: the wall comes down on you (twice your Tier in damage). |
+| **Scrying** | Open + Sight | An hour | Sense | See and hear a place you've been, or a person whose true name you know, for a few minutes. | A night's sleep (no long rest tonight). Backfire: something looks back, and knows you and where you are. |
+| **Mend the Wound** | Shape + Flesh | An hour | Study | Clear one Wound now instead of at a long rest. | Your blood: 1 damage per Tier. Backfire: the wound festers, and the patient starts the next fight Poisoned. |
+| **Glamour** | Shape + Mind | Ten minutes | Sway | An illusion that lasts a day: a disguise for up to five people, or a false room, sign or face. A touch or a clash of wills sees through it. | A lie spoken aloud that you must keep. Backfire: the illusion shows something true you wanted hidden. |
+| **Ward of Folds** | Turn + Space | An hour | Make | Seal a building for a day: nothing teleports in or out, and scrying into it fails. | Chalk, salt and silver (Resources 1, or 1 Debt). Backfire: the ward shuts you in instead. |
+
+### Second Circle
+
+| Working | Words | Time | Roll | Effect | Price |
+| --- | --- | --- | --- | --- | --- |
+| **Reshape a Room** | Shape + Stone | An hour | Make | Rewrite a room or a small building (walls, doors, stairs, windows) as you choose, for good. In a fight there, you set its features. | A curse on every roll until your next long rest. Backfire: the building settles wrong and part of it collapses. |
+| **Bind a Devil** | Bind + Soul | A night, with a mask | Command | Bind a devil to serve under a contract you write: Devil Bound 2 (see [Merits](beyond-combat.md#merits)) for a story. | 1 Debt to the devil. Backfire: it goes free, knows your name, and you owe it 2 Debt. |
+| **Read a Soul** | Open + Soul | An hour, while the subject sleeps or is held | Study | Learn the subject's true name, its Creed and Convictions, and every contract it's bound by. | You dream its dreams: a curse on rolls the next day. Backfire: its soul reads yours as well. |
+| **Floating Box** | Shape + Air | Three days | Make | Carve a floating box that ignores the pull of the world: enough to lift a skiff, or with ten of them, a ship. | Rare woods and guild fees (Resources 2). Backfire: it fails at the worst moment, in the air. |
+| **Iron Skin of the War** | Shape + Flesh + Steel | An hour | Endure | Up to five allies' skin turns to iron for a day: +1 Armor (3 at most). | Each takes 1 damage per Tier as the iron peels off. Backfire: one ally's skin stays iron (a Scar). |
+
+### Third Circle
+
+| Working | Words | Time | Roll | Effect | Price |
+| --- | --- | --- | --- | --- | --- |
+| **Door Between Worlds** | Open + Space | Hours | Travel | Open a way to another universe you have a name, map or token for. It stays open an hour. | 1 Debt, or the GM gains a Doom point for something that comes through later. Backfire: the door opens somewhere else. |
+| **Remake a Street** | Shape + Stone | An hour | Make | Rewrite the matter of a whole street, ship or palace, for good. | A curse on every roll until your next long rest, and the place's owners will know. Backfire: it shifts at random, and the GM says what it becomes. |
+| **Turn a Body** | Unmake + Flesh | Ten minutes, while the target is held | Force | Turn a being of a lower Tier into a tree, a beast or a drift of petals, for good, as Mottom does. | The GM gains a Doom point, and it's murder in most cities. Backfire: the change stops halfway, and what's left hates you. |
+| **The Long Contract** | Bind + Heart | A day of talks | Sway | Bind a household, crew or guild of up to a hundred to an oath you write. Whoever breaks it owes you 1 Debt and knows it. | You're bound too: break your side and owe 2 Debt to each of them. Backfire: the oath binds you alone. |
+| **Turn Back the Hour** | Unmake + Time | A scene of chanting | Endure | Once a story, undo the last scene: it never happened, and only you remember it. The White Art's rumoured height, never seen. | A Scar, and the GM gains three Doom points. Backfire: you're unmade from the hour instead, gone for a scene, and back with a Scar. |
+
+## Words in the martial styles
+
+A few martial style nodes need a Word instead of a tree node (written "Word (Words of the Art)" in their Needs). Knowing the Word is enough, whichever Form you're in. Learning it still needs the Art open, but it doesn't make you a vatra on its own.
+
+| Node | Style | Needs the Word |
+| --- | --- | --- |
+| *Sever the Distance* | [The Art of Cutting](styles.md#the-art-of-cutting) | Space |
+| *Fold the Wind* | [Flying Snow](styles.md#flying-snow) | Self |
+| *Arrow Through the Fold* | [Shivering Arrow](styles.md#shivering-arrow) | Space |
+| *Borrowed Face* | [The Shadow Arts](styles.md#the-shadow-arts) | Mind |
+| *Knit the Meridians* | [Medicine Palm](styles.md#medicine-palm) | Flesh |
+| *Stone That Listens* | [Diamond Soul](styles.md#diamond-soul) | Stone |

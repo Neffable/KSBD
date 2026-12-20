@@ -2,7 +2,7 @@
 
 Reads the trees the same way the character creator does (hooks/creator_data.py),
 so a diagram always matches its rules page. Run from the repo root after
-editing styles.md or art-trees.md:
+editing styles.md:
 
     python3 tools/tree-diagrams/make.py
 
