@@ -7,9 +7,13 @@ title: Martial style trees
 !!! warning "Draft"
     These rules are a draft and will change after playtesting.
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches of eight to eleven nodes that split and rejoin, and a Tier V capstone. Most trees also have one or two nodes that need a node from another style or an Art colour.
+Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of eight to twelve nodes that split and rejoin, and a Tier V capstone. Most trees also have one or two nodes that need a node from another style or an Art colour.
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round, and *upgrades* add to the technique they name and never take a slot. Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses).
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses).
+
+**Stances.** Pankrash Circle Fighting, Sword Souls and Diamond Soul each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, switching between a tree's two Forms takes one action. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. A stance doesn't take a loadout slot.
+
+**Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
 Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
@@ -193,10 +197,12 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 | I | **Lord Intra's Circle** | Upgrade of *The Circle* | Form | The Circle's boon also works against a foe who attacked an ally at Close to you. |
 | II | **Stagger Aside** | Interrupt | One More Cup | When hit, roll a d6; on 5–6 it's a miss instead. |
 | II | **Bottomless Cup** | Upgrade of *One More Cup* | One More Cup | One More Cup works every fight instead of once a session. The curse still applies. |
+| II | **Lam Tavern Stance** | Stance | One More Cup | A second Form: you sway like a drunk at closing time. Attacks against you take a curse, and you can't Withdraw. Your Strikes deal the same damage with any weapon or none, as in The Circle. |
 | III | **Loose Wrists** | Passive | Stagger Aside | Your misses still deal your Tier in damage. |
 | III | **Drunken Throw** | Passive | Stagger Aside + Pankration Hold | When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold (no roll, no Flame). |
 | III | **Fall Down Laughing** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, gain 2 Flame. |
 | III | **Lean Back, Swing Forward** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, your next attack against that foe gets +1 boon. |
+| III | **Spilled Cup, Full Cup** | Upgrade of *Lam Tavern Stance* | Lam Tavern Stance | In Lam Tavern Stance, the first attack that misses you each round gives you 1 Flame. |
 | IV | **Continuous Motion** | Passive | Loose Wrists or Fall Down Laughing | After a Strike that hits, gain 2 Flame. |
 
 **Capstone (Tier V, two keystones):** **Royalty Has No Steps**: once a fight, take a full turn after every turn of yours this round (a continuous cutting motion). During it, every Strike you make costs no Flame and is wagered at your full Flame.
@@ -748,7 +754,7 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 
 Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an awareness of your own flaws that breaks most who walk it.
 
-**Needs:** One of the eighty-eight copies of the manual. **Madness**: each keystone you learn gives you a Flaw of self-loathing for perfection.
+**Needs:** One of the eighty-eight copies of the manual. **Madness**: each keystone you learn gives you a Flaw of self-loathing for perfection. This tree has four branches, and its capstone needs three keystones: three Flaws before the last purity.
 
 **Form (root):** **First Purity**: immune to poison, disease and ageing. +1 Armor.
 
@@ -794,7 +800,21 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
 | IV | **Twenty Five Cuts** | Active | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
 
-**Capstone (Tier V, two keystones):** **Yebn Bal Pura's Last Purity**: you are immune to every status. Once a story, survive anything at 1 HP. Each time you use it, gain a Scar from self-mutilation.
+**Branch: Purity of Water** (breath). Keystone **The Font Within** adds to the Form: at the start of each of your turns, regain 1 vigor.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Still Water** | Passive | Form | Once a fight, when you spend a turn without attacking, gain 2 Flame. |
+| II | **Three Nights of Typhoon** | Passive | Still Water | Each round you don't move, +1 Armor (max +2), lost when you move. |
+| II | **Guardian of the Font** | Passive | Still Water | Allies at Close to you can't be Poisoned or Weakened. |
+| II | **Deeper Water** | Upgrade of *Still Water* | Still Water | Still Water also clears one status from you. |
+| III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | When a foe misses you, gain 1 Flame (once a round). |
+| III | **Water Finds the Flaw** | Passive | Guardian of the Font + See the Flaw | See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon. |
+| III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | The Armor stays until you're pushed, not until you move. |
+| IV | **The Font Within** | Interrupt | Breath Between Purities or Water Finds the Flaw or Unmoved Monk | Once a fight, when you'd be bloodied, regain HP equal to twice your Tier instead. |
+| IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | The Font Within also restores your Flame to its starting amount. |
+
+**Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity**: you are immune to every status. Once a story, survive anything at 1 HP. Each time you use it, gain a Scar from self-mutilation.
 
 ## The Shadow Arts
 
@@ -802,7 +822,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 
 Move unseen, use any tool, poison anything. Each school obsesses over one technique; a student may study several.
 
-**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. Each branch is a school's totem technique.
+**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. Each branch gathers the totem techniques of a few schools. This tree has four branches; the capstone still needs any two keystones.
 
 **Form (root):** **Clan Initiate**: at the start of a fight you may begin Concealed. Your first Strike from concealment ignores Guard.
 
@@ -849,6 +869,23 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 | IV | **Stone Beetle Skin** | Interrupt | Wolf Pair or Knives From Nowhere or Thrown Knives | Once a round, turn a missile or bullet away (it misses). |
 | IV | **Body of Shadow** | Upgrade of *Stone Beetle Skin* | Stone Beetle Skin | Stone Beetle Skin also turns away a melee Strike, once a fight. |
 
+**Branch: The Hunt (Scorpion, Panther, Moth, Predator Wasp)** (the mark). Keystone **Wasp's Eye** adds to the Form: your first Strike from concealment each fight also ignores Armor against a Marked foe.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Mark the Quarry** | Passive | Form | At the start of a fight, name one foe as Marked. You always know where it is, and your first attack against it each round gets +1 to hit. |
+| I | **Panther Silence** | Passive | Form | You make no sound. Foes don't notice you until you attack, and becoming Concealed never needs cover at Close. |
+| II | **Scorpion Wire** | Active | Mark the Quarry | Set a trap at a band up to Short. The first foe to enter or leave that band is Immobile until it spends an action. |
+| II | **Moth Step** | Passive | Panther Silence | You walk on water, take no damage from falls, and difficult features never slow you. |
+| II | **Two Marks** | Upgrade of *Mark the Quarry* | Mark the Quarry | When your Marked foe drops, Mark another foe at once. |
+| II | **Stinging Wire** | Upgrade of *Scorpion Wire* | Scorpion Wire | Scorpion Wire also makes the foe Poisoned. |
+| III | **Synchronized Heart** | Passive | Mark the Quarry + Panther Silence | Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you. |
+| III | **Tripwire Garden** | Upgrade of *Scorpion Wire* | Scorpion Wire | You can keep two traps set at once. |
+| III | **Weightless Drop** | Passive | Moth Step + Spider Climb | Descending onto a foe from high ground or a wall makes your Strike ignore Guard. |
+| III | **Silver Blades of Ovis** | Passive | Synchronized Heart or Two Marks | Your Strikes against a Marked foe that hasn't acted yet this fight deal +Tier damage. |
+| IV | **Wasp's Eye** | Active | Silver Blades of Ovis or Tripwire Garden or Weightless Drop | Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist). |
+| IV | **Five-Way Sword** | Upgrade of *Silver Blades of Ovis* | Silver Blades of Ovis | Silver Blades of Ovis also works against a Marked foe that is alone at its band, whether it has acted or not. |
+
 **Capstone (Tier V, two keystones):** **The Thirteenth School**: once a fight, vanish and reappear at Close to any foe: Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again.
 
 ## Sword Souls
@@ -870,9 +907,11 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | II | **Wider Orbit** | Upgrade of *Orbiting Blades* | Many Edges | Orbit damage also hits foes at Short that attacked you this round. |
 | II | **Lesson of the Law** | Passive | Many Edges + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | II | **Blades Already Drawn** | Passive | Many Edges | Start each fight with +2 Flame. |
+| II | **Crown of Blades** | Stance | Many Edges | A second Form: the blades rise and wheel overhead. Your Strikes reach Medium, and at the end of your turn one foe at Short or Medium of your choice takes damage equal to your Tier (instead of the foes at Close). |
 | III | **Drive Into the Sea** | Active | Turn Back the Parry or Lesson of the Law | A Strike that pushes the target two bands; into a hazard it takes Edge damage again. |
 | III | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two blades instead of three. |
 | III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
+| III | **Falling Crown** | Upgrade of *Crown of Blades* | Crown of Blades | In Crown of Blades, your area Strikes reach Long. |
 | IV | **Crushing Weight** | Active | Drive Into the Sea or Thousand Edges | The blades pin the target: it's Immobile and Vulnerable. |
 
 **Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
@@ -1008,6 +1047,8 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | III | **Stored Force** | Passive | Glittering Guard | Each round in Gem Skin adds 1 to the next Shatter Out (max Tier). |
 | III | **Diamond Edge** | Passive | Glittering Guard + Hardness | Allies at Close to you can't be pushed while you're in Gem Skin. |
 | III | **Shard Rain** | Upgrade of *Shatter Out* | Sharp Release | After Shatter Out, you re-enter Gem Skin for free at the end of your turn. |
+| III | **Razor Facets** | Stance | Shatter Out | A second Form: your gem skin cracks into cutting edges. +1 Armor. Your Strikes at Close deal +Tier damage, and a foe that Strikes you from Close takes 1 damage. You can't use Gem Skin while in it. |
+| IV | **Thousand Facets** | Upgrade of *Razor Facets* | Razor Facets | In Razor Facets, a foe that Strikes you from Close takes damage equal to your Tier instead. |
 | IV | **Shard Burst** | Active | Stored Force or Shard Rain or Diamond Edge | Shatter Out hits as a Burst. |
 | IV | **Ground Gives Way** | Upgrade of *Shard Burst* | Shard Burst | Shard Burst knocks every foe it hits Prone. |
 

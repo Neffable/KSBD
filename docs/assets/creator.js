@@ -69,7 +69,14 @@
   function nodeOf(t, id) { var tr = tree(t); return tr ? tr.nodes.filter(function (n) { return n.name === id; })[0] : null; }
   // A branch's keystone (its Tier IV node) adds the branch bonus to the Form.
   function keystoneOwned(t, b) { return has(t, tree(t).branches[b].keystone); }
-  function keystones(t) { return [0, 1, 2].filter(function (b) { return keystoneOwned(t, b); }).length; }
+  function keystones(t) { return tree(t).branches.filter(function (br, b) { return keystoneOwned(t, b); }).length; }
+  // A Form choice is a tree name, or "Tree::Stance" for a Stance node (a second Form of that tree).
+  function formTree(f) { return (f || "").split("::")[0]; }
+  function formStance(f) { return (f || "").split("::")[1] || ""; }
+  function formInfo(f) {
+    var tr = tree(formTree(f)), st = formStance(f), n = st && nodeOf(tr.name, st);
+    return n ? { name: n.name, text: n.text, bonus: n.bonus } : { name: tr.form.name, text: tr.form.text, bonus: tr.form.bonus };
+  }
   function needOk(t, a) { return has(a.t || t, a.n); }
   function needLabel(a) {
     if (a.n === "root") return a.t ? tree(a.t).form.name + " (" + a.t + ")" : "the Form";
@@ -95,7 +102,8 @@
     if (!has(t, "root")) return "Learn the Form first.";
     if (id === "cap") {
       if (S.tier < 5) return "The capstone needs Tier V.";
-      return keystones(t) < 2 ? "Needs two keystones." : "";
+      var need = tr.capstone.keys || 2;
+      return keystones(t) < need ? "Needs " + ["", "one", "two", "three", "four"][need] + " keystones." : "";
     }
     var n = nodeOf(t, id);
     if (!n) return "This node isn't in the tree any more.";
@@ -304,11 +312,17 @@
       var um = S.tier >= 2 && /^Armor (\d)/.exec(d.core.upgrade || "");
       add({ armor: +(um ? um[1] : cm[1]) }, d.core.name);
     }
-    if (S.form && tree(S.form)) {
-      var t = tree(S.form);
-      add(t.form.bonus, t.form.name);
-      t.nodes.forEach(function (n) { if (has(S.form, n.name)) add(n.bonus, n.name); });
-      t.branches.forEach(function (br, bi) { if (keystoneOwned(S.form, bi)) add(br.statBonus, br.name + " keystone"); });
+    if (S.form && tree(formTree(S.form))) {
+      // A stance swaps out the root Form, the upgrades of the root and the
+      // keystone bonuses (which add to the root) for its own effect and upgrades.
+      var ft = formTree(S.form), t = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
+      add(fi.bonus, fi.name);
+      t.nodes.forEach(function (n) {
+        if (!has(ft, n.name) || n.type === "Stance") return;
+        if (n.stanceOf ? n.stanceOf !== st : (st && n.upgrades === "root")) return;
+        add(n.bonus, n.name);
+      });
+      if (!st) t.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) add(br.statBonus, br.name + " keystone"); });
     }
     return { tot: tot, src: src };
   }
@@ -397,7 +411,13 @@
     return out;
   }
   function formOptions() {
-    return Object.keys(S.nodes).filter(function (t) { return tree(t) && has(t, "root"); });
+    var out = [];
+    Object.keys(S.nodes).forEach(function (t) {
+      if (!tree(t) || !has(t, "root")) return;
+      out.push(t);
+      tree(t).nodes.forEach(function (n) { if (n.type === "Stance" && has(t, n.name)) out.push(t + "::" + n.name); });
+    });
+    return out;
   }
 
   // ------------------------------------------------------------ checks
@@ -830,7 +850,7 @@
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
-    v += '<div class="kc-tgrid"><div></div>';
+    v += '<div class="kc-tgrid b' + t.branches.length + '"><div></div>';
     t.branches.forEach(function (b, bi) {
       v += '<div class="kc-bh' + (keystoneOwned(t.name, bi) ? " done" : "") + '"><b>' + esc(b.name) + "</b>" + (b.theme ? "<span>" + esc(b.theme) + "</span>" : "") + "</div>";
     });
@@ -840,12 +860,12 @@
     }
     for (var i = 1; i <= 4; i++) {
       v += '<div class="kc-rt' + (i > S.tier ? " lock" : "") + '"><span>' + ROMAN[i] + "</span></div>";
-      for (var b = 0; b < 3; b++) v += cell(b, i);
+      for (var b = 0; b < t.branches.length; b++) v += cell(b, i);
     }
     v += '<div class="kc-rt"><span>+</span></div>';
     t.branches.forEach(function (br, bi) { v += '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>Keystone bonus (' + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; });
     v += "</div>" + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick it on the Loadout step.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
@@ -863,7 +883,7 @@
       }).join(" + ") + "</span>";
     }
     var state = own ? "own" + (lock ? " fixed" : "") : gate ? "locked" : "open";
-    var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    var foot = own ? (lock ? "Learned earlier" : S.adv ? "Learned now" : "Learned") : gate ? (/XP and you have/.test(gate) ? "Not enough XP (" + cost + ")" : /^Needs (?!Tier|two|three)/.test(gate) && needs ? "Missing a prerequisite" : gate) : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
       '><span class="kc-node-k">' + typeBadge(kind) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + "</b>" +
       (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + esc(n.text) +
@@ -1009,8 +1029,8 @@
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
     if (!forms.length) h += section("Form", "", '<p class="kc-warn">No Form yet. Learn a martial style or Art root on the Trees step.</p>');
-    else h += section("Form", "one stance at a time", seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(tree(f).form.name) + "</b><span>" + esc(f) + "</span>" }; }), S.form, "form") +
-      (S.form ? feat("Form", tree(S.form).form.name, tree(S.form).form.text) : ""));
+    else h += section("Form", "one stance at a time", seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formTree(f)) + (formStance(f) ? " · stance" : "") + "</span>" }; }), S.form, "form") +
+      (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text) : ""));
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
       var id = S.loadout[i], x = id && c.filter(function (q) { return q.id === id; })[0];
@@ -1082,7 +1102,7 @@
       var id = S.loadout[i], c = id && cands.filter(function (q) { return q.id === id; })[0];
       h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
-    h += '</div><div class="row">' + F(3, S.form ? tree(S.form).form.name + " (" + S.form + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
+    h += '</div><div class="row">' + F(3, S.form ? formInfo(S.form).name + " (" + formTree(S.form) + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
     h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> Feint ' + st.feint + " (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 1 band) · Find the flaw " + st.flaw + " (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div></section>";
 
     // Page 2: build
@@ -1107,7 +1127,7 @@
     h += '<h3>Trees and XP <span class="hint">node 3 XP · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at ' + D.xp.thresholds.slice(1).join(" / ") + " XP spent + a story milestone</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
-    if (S.form && shown.indexOf(S.form) < 0 && shown.length) shown[shown.length - 1] = S.form;
+    if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
     h += '<div class="two">' + sheetTree(shown[0], "Main tree (style or Art colour)") + sheetTree(shown[1], "Second tree") + "</div>";
     h += '<h3>Attributes <span class="hint">shift = rating − 2 · effects per point of shift</span></h3><div class="attrs">';
     D.attributes.forEach(function (at) {
@@ -1165,7 +1185,7 @@
     });
     Object.keys(S.nodes).forEach(function (t) {
       var tr = tree(t);
-      h += "<h4>" + esc(t) + (S.form === t ? " (current Form)" : "") + "</h4>";
+      h += "<h4>" + esc(t) + (formTree(S.form) === t ? " (current Form" + (formStance(S.form) ? ": " + formStance(S.form) : "") + ")" : "") + "</h4>";
       S.nodes[t].slice().sort(nodeOrder(t)).forEach(function (id) {
         var n = nodeInfo(t, id);
         h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text);
@@ -1204,11 +1224,12 @@
       }).join("") + "</div>";
     }
     h += '<div class="tree-form"><span class="box' + (tr && has(t, "root") ? " x" : "") + '"></span> Form <span class="line grow">' + esc(tr ? tr.form.name : "") + "</span></div>";
-    h += '<div class="tree-grid"><div></div>';
-    for (var b = 0; b < 3; b++) h += '<div class="th">' + esc(tr ? tr.branches[b].name : "Branch " + (b + 1)) + "</div>";
+    var nb = tr ? tr.branches.length : 3;
+    h += '<div class="tree-grid b' + nb + '"><div></div>';
+    for (var b = 0; b < nb; b++) h += '<div class="th">' + esc(tr ? tr.branches[b].name : "Branch " + (b + 1)) + "</div>";
     for (var i = 1; i <= 4; i++) {
       h += '<div class="tier">' + ROMAN[i] + "</div>";
-      for (b = 0; b < 3; b++) h += cell(b, i);
+      for (b = 0; b < nb; b++) h += cell(b, i);
     }
     h += "</div>";
     h += '<div class="tree-form"><span class="box' + (tr && has(t, "cap") ? " x" : "") + '"></span> Capstone (Tier V) <span class="line grow">' + esc(tr ? tr.capstone.name : "") + "</span></div></div>";

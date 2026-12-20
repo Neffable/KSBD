@@ -282,7 +282,8 @@ def parse_disciplines(docs):
 
 # ---------------------------------------------------------------- Trees
 
-TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade")
+TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Stance")
+COUNTS = {"two": 2, "three": 3, "four": 4}
 BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\* adds to the Form: (.+?)\.?$", re.M)
 
 
@@ -300,7 +301,7 @@ def _needs(cell):
 
 
 def parse_trees(docs, fname, kind):
-    """A tree: a Form (root), three branches of nodes each listed in a table
+    """A tree: a Form (root), three or four branches of nodes each listed in a table
     (Tier | Node | Type | Needs | Effect) under a 'Branch:' line naming its
     keystone, and a Tier V capstone. Node names are the ids."""
     text = read(docs, fname)
@@ -318,10 +319,10 @@ def parse_trees(docs, fname, kind):
         t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
         t["form"]["bonus"] = stat_bonus(t["form"]["text"])
         heads = list(BRANCH.finditer(body))
-        _need(len(heads) == 3, where, "three 'Branch:' lines")
+        _need(len(heads) in (3, 4), where, "three or four 'Branch:' lines")
         branches, nodes = [], []
         for bi, bm in enumerate(heads):
-            stop = heads[bi + 1].start() if bi < 2 else len(body)
+            stop = heads[bi + 1].start() if bi + 1 < len(heads) else len(body)
             rows = table(body[bm.end():stop])
             _need(rows and rows[0] == ["Tier", "Node", "Type", "Needs", "Effect"], where, f"the node table of branch {bm.group(1)}")
             br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)),
@@ -337,9 +338,10 @@ def parse_trees(docs, fname, kind):
                 nodes.append(n)
             branches.append(br)
         t["branches"], t["nodes"] = branches, nodes
-        cm = re.search(r"^\*\*Capstone \(Tier V[^)]*\):\*\*\s+\*\*(.+?)\*\*:\s*(.*)$", body, flags=re.M)
-        _need(cm, where, "the capstone")
-        t["capstone"] = {"name": plain(cm.group(1)), "text": plain(cm.group(2))}
+        cm = re.search(r"^\*\*Capstone \(Tier V, (\w+) keystones\):\*\*\s+\*\*(.+?)\*\*:\s*(.*)$", body, flags=re.M)
+        _need(cm and cm.group(1) in COUNTS, where, "the capstone")
+        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(3)), "keys": COUNTS[cm.group(1)]}
+        _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # Entry rules written into the Needs line.
         needs = t["needs"]
         rules = {}
@@ -414,9 +416,11 @@ def link_trees(trees, fname_of):
                 _need(target == "root" or target in _ancestors(t, n), where, f"{n['name']} needing the technique it upgrades")
                 n["upgrades"] = target
                 kind = "Passive" if target == "root" else next(x["type"] for x in t["nodes"] if x["name"] == target)
-                n["bonus"] = stat_bonus(n["text"]) if kind == "Passive" else None
+                n["bonus"] = stat_bonus(n["text"]) if kind in ("Passive", "Stance") else None
+                if kind == "Stance":
+                    n["stanceOf"] = target  # counts only while you stand in that stance
             else:
-                n["bonus"] = stat_bonus(n["text"]) if n["type"] == "Passive" else None
+                n["bonus"] = stat_bonus(n["text"]) if n["type"] in ("Passive", "Stance") else None
         for bi, br in enumerate(t["branches"]):
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
