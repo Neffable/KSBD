@@ -513,7 +513,8 @@
 .kc-rres p { margin: 0.25rem 0 0 !important; font-size: 0.8rem; }
 .kc-rres .kc-plbl { margin-left: 0.5rem; }
 
-/* Trees: the map view (layout from hooks/tree_layout.py) */
+/* Trees: the map view (fonts in px: the boxes have fixed pixel sizes, and Material
+   raises the root font size on wide screens)  (layout from hooks/tree_layout.py) */
 .kc-vtoggle { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
 .kc-map { position: relative; overflow: auto; border: 1px solid var(--kc-line); border-radius: var(--kc-radius); background: var(--md-default-bg-color); max-height: 78vh; -webkit-overflow-scrolling: touch; }
 .kc-map.fit { overflow: hidden; max-height: none; }
@@ -527,13 +528,13 @@
 .kc-medges .tier { font: 700 15px var(--md-text-font-family, sans-serif); fill: var(--kc-red); }
 .kc-medges .tier.lock { fill: var(--kc-muted); }
 .kc-medges .tier.gold { fill: var(--kc-gold); }
-.kc-mhead { position: absolute; transform: translateX(-50%); white-space: nowrap; padding: 0.12rem 0.6rem; border-radius: 1rem; font-size: 0.64rem; font-weight: 700; color: var(--kc-accent); background: var(--md-default-bg-color); border: 1px solid var(--kc-line-2); z-index: 2; }
+.kc-mhead { position: absolute; transform: translateX(-50%); white-space: nowrap; padding: 0.12rem 0.6rem; border-radius: 1rem; font-size: 12.8px; font-weight: 700; color: var(--kc-accent); background: var(--md-default-bg-color); border: 1px solid var(--kc-line-2); z-index: 2; }
 .kc-mhead.done { border-color: var(--kc-accent); }
-#ksbd-creator .kc-mnode { position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.05rem; padding: 6px 8px; text-align: left; overflow: hidden;
-  background: var(--kc-surface-2); background: color-mix(in srgb, var(--md-default-bg-color) 88%, var(--kc-text)); border: 1px solid var(--kc-line-2); border-radius: 7px; z-index: 1; font-size: 0.6rem; line-height: 1.2; }
-#ksbd-creator .kc-mnode .k { font-size: 0.46rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-#ksbd-creator .kc-mnode b { font-size: 0.62rem; line-height: 1.2; }
-#ksbd-creator .kc-mnode .x { font-size: 0.48rem; color: var(--kc-gold); }
+#ksbd-creator .kc-mnode { position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.05rem; padding: 5px 7px 4px; text-align: left; overflow: hidden;
+  background: var(--kc-surface-2); background: color-mix(in srgb, var(--md-default-bg-color) 88%, var(--kc-text)); border: 1px solid var(--kc-line-2); border-radius: 7px; z-index: 1; font-size: 12px; line-height: 1.2; }
+#ksbd-creator .kc-mnode .k { font-size: 9.2px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#ksbd-creator .kc-mnode b { font-size: 11.6px; letter-spacing: -0.01em; line-height: 1.2; }
+#ksbd-creator .kc-mnode .x { font-size: 9.6px; color: var(--kc-gold); }
 #ksbd-creator .kc-mnode.upg { border-style: dashed; }
 #ksbd-creator .kc-mnode.key, #ksbd-creator .kc-mnode.cap { border: 2px solid var(--kc-gold); }
 #ksbd-creator .kc-mnode.key .k, #ksbd-creator .kc-mnode.cap .k { color: var(--kc-gold); }
@@ -543,7 +544,7 @@
 #ksbd-creator .kc-mnode.own { background: var(--kc-accent-bg); background: color-mix(in srgb, var(--md-default-bg-color) 78%, var(--kc-accent)); border-color: var(--kc-accent); }
 #ksbd-creator .kc-mnode.own b::before { content: "✓ "; color: var(--kc-accent); }
 #ksbd-creator .kc-mnode.sel { outline: 3px solid var(--kc-red); outline-offset: 2px; z-index: 3; }
-#ksbd-creator .kc-mchip { position: absolute; z-index: 2; padding: 0 5px; text-align: left; font-size: 0.5rem; line-height: 11px; border: 1px dashed var(--kc-line-2); border-radius: 4px; background: var(--md-default-bg-color); color: var(--kc-muted); overflow: hidden; }
+#ksbd-creator .kc-mchip { position: absolute; z-index: 2; padding: 0 4px; text-align: left; font-size: 9.6px; letter-spacing: -0.01em; line-height: 11px; border: 1px dashed var(--kc-line-2); border-radius: 4px; background: var(--md-default-bg-color); color: var(--kc-muted); overflow: hidden; }
 #ksbd-creator .kc-mchip.own { border-style: solid; border-color: var(--kc-accent); color: var(--kc-accent); font-weight: 700; }
 #ksbd-creator .kc-mchip.locked { opacity: 0.6; }
 #ksbd-creator .kc-mchip.sel { outline: 2px solid var(--kc-red); outline-offset: 1px; z-index: 3; }
@@ -563,8 +564,9 @@
    tree panel into its own column at the page's right edge, and the page widens */
 .kc-mside { display: none; }
 @media screen and (min-width: 60em) {
-  body:has(.kc-trees.side) .md-grid { max-width: none; }
-  .kc-trees.side { grid-template-columns: 11rem minmax(0, 1fr) 13.5rem; }
+  /* widen the page only as far as the tree needs: tree list + map + panel padding + card + gaps */
+  body:has(.kc-trees.side) .md-grid { max-width: max(61rem, calc(var(--kc-mapw, 900px) + 30rem)); }
+  .kc-trees.side { grid-template-columns: 11rem minmax(0, calc(var(--kc-mapw, 900px) + 1.7rem + 14px)) 13.5rem; justify-content: start; }
   .kc-trees.side .kc-mwrap > .kc-msel { display: none; }
   .kc-mside { display: block; position: sticky; top: 3.4rem; }
   .kc-mside .kc-msel { margin-top: 0; max-height: calc(100vh - 4.5rem); overflow-y: auto; }
