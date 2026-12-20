@@ -60,6 +60,7 @@ RULES = dict(
     foe_edge=0,             # flat bonus on foe Strike damage (budget tests)
     foe_edge_T=3,           # foes add Tier x this to Strike damage (foes.md: three times their Tier)
     foe_hit_big=0,          # extra attack bonus for elites and Legends only (budget tests)
+    sheathe=True,           # The Art of Cutting's sheathe nodes (Blade at Rest, Return to the Scabbard, Cut Before the Bow)
 )
 
 
@@ -261,13 +262,16 @@ def cutter(T):
     u = base_pc('Mathra', 'Edge', T, (1, 3, 2, 2, 1, 3), 'medium', 'none')
     u.disc = 'Cutter'
     give(u, 'First Cut', 'Clean Line', 'Edge of Intent', 'Half-Step', 'Draw and Cut', 'Parting Cut', 'One Cut',
-         'Balanced', 'Piercing')
+         'Balanced', 'Piercing', 'Blade at Rest')
     u.loadout = ['Draw and Cut']
     if T >= 3:
         give(u, 'Through the Guard', 'All or Nothing', 'Divide the Many', 'Ahead of the Blade', 'Read the Line',
              'Cut the Arrow')
         u.loadout += ['Through the Guard']
+        give(u, 'Return to the Scabbard')
+        u.loadout += ['Return to the Scabbard']
     if T >= 5:
+        give(u, 'Cut Before the Bow', 'Never Fully Drawn')
         give(u, 'Guard Means Nothing', 'Ten Thousand Lines', 'Unbroken Stream', 'Afterimage', 'Between Moments',
              'The Shade Cuts', 'Imperceptible', 'Bladeless Capstone', 'Still Mind', 'Edge Sense',
              'Draw and Cut mastery')
@@ -987,6 +991,13 @@ class Fight:
             ex = True
             a.unseen_now = True
             use(a, 'Unseen Blade')
+        if a.side == 'pc' and self.R['sheathe'] and a.has('Blade at Rest') and not a.once['bar'] and label not in EXTRA_STRIKES:
+            a.once['bar'] = 1  # the draw-cut: +Tier damage if the target hasn't acted yet, else +1 boon
+            if not getattr(t, 'acted', True):
+                a.bar_dmg = True
+            else:
+                boons += 1
+            use(a, 'Blade at Rest')
         if a.has('Clan Initiate') and a.S('Concealed') and not a.once['ci']:
             ignore_guard = True
             a.once['ci'] = 1
@@ -1201,6 +1212,10 @@ class Fight:
             d += a.T
             notes.append('One Cut')
             use(a, 'One Cut')
+        if getattr(a, 'bar_dmg', False):
+            a.bar_dmg = False
+            d += a.T
+            notes.append('Blade at Rest')
         if a.path == 'Edge' and t.bloodied():
             if a.disc == 'Cutter':
                 d += a.T
@@ -1397,6 +1412,9 @@ class Fight:
             u.moved = True  # standing uses the free move
         else:
             u.moved = False
+        if getattr(u, 'opener', False):  # Cut Before the Bow spent one of the first turn's actions
+            u.opener = False
+            acts -= 1
         return acts
 
     def end_turn(self, u):
@@ -1607,6 +1625,18 @@ class Fight:
             use(u, 'Belligerent Oath')
             acts -= 1
             t = u.oath
+        # Return to the Scabbard: spend an action to make the next Strike a "first Strike" again
+        if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
+                and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
+                and (u.once['onecut'] or u.once['bar'] or u.once['afsb']) and u.F >= self.guard_vs(u, t) + 1
+                and t.HP > u.F + u.Edge):
+            u.once['rts'] += 1
+            for k in ('onecut', 'bar', 'afsb'):
+                u.once[k] = 0
+            u.first_strike_done = False
+            self.L(f'    {u.name} sheathes the blade: Return to the Scabbard.')
+            use(u, 'Return to the Scabbard')
+            acts -= 1
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
         if u.halo >= self.R['signature_halo'] and acts > 0 and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
@@ -2279,6 +2309,19 @@ class Fight:
             f.oath = None
             f.acted = False
         self.L('Positions: the party at band 0; ' + ', '.join(f'{f.name} at {f.pos}' for f in self.foes) + '.')
+        for p in self.pcs:  # Cut Before the Bow: move one band and Strike before the first round
+            p.opener = False
+            if self.R['sheathe'] and p.has('Cut Before the Bow') and p.alive():
+                t = self.pick_target(p)
+                for _ in range(2):
+                    if t is not None and band(p, t) > p.reach:
+                        self.move_toward(p, t)
+                if t is not None and band(p, t) <= p.reach and p.F >= max(1, self.guard_vs(p, t) - 2):
+                    p.pressed, p.press_hits, p.press_target = False, 0, None
+                    self.L(f'  {p.name}: Cut Before the Bow.')
+                    use(p, 'Cut Before the Bow')
+                    self.do_strike(p, t, 1)
+                    p.opener = True
         for r in range(1, maxr + 1):
             self.round = r
             for f in self.foes:

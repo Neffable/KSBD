@@ -14,6 +14,7 @@ title: Combat
 - **Slow turn**: you may pass and act at the end of the round instead. Some techniques have stronger *charge* effects on a slow turn.
 - On your turn: **one move** (free, one range band) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt per round**, yours or anyone else's; it comes back at the start of your turn. The interrupt is an action type everyone has: every interrupt you own from your Discipline and your current Form's tree is ready without taking a loadout slot, and you still pick only one per round.
 - **Extra Strikes.** A Strike that a technique gives you outside your two actions (*Ten Thousand Lines*, *Terrible Sight* and the like) is a plain Strike: riders that count your first Strike, your Presses this turn or a foe falling (*One Cut*, *Clean Line*, *A Few Serious Blows*) don't apply to it again.
+- **Sheathing.** A sheathe (*Return to the Scabbard* in [The Art of Cutting](styles.md#the-art-of-cutting)) resets every rider that counts your first attack or first Strike of the fight (*One Cut*, *A Few Serious Blows*, *Thought Is Slower*, *Blade at Rest* and the like): your next attack and your next Strike count as your first again. Riders that work once per foe or once a round aren't affected.
 
 ## Range bands (Exalted)
 
