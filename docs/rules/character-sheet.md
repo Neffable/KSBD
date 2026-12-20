@@ -44,7 +44,7 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 <div class="chips"><span class="chip"><span class="box"></span>Dazed</span><span class="chip"><span class="box"></span>Weakened</span><span class="chip"><span class="box"></span>Vulnerable</span><span class="chip"><span class="box"></span>Sealed</span><span class="chip"><span class="box"></span>Stunned</span><span class="chip"><span class="box"></span>Blind</span><span class="chip"><span class="box"></span>Immobile</span><span class="chip"><span class="box"></span>Prone</span><span class="chip"><span class="box"></span>Pacified</span><span class="chip"><span class="box"></span>Hatred of</span><span class="chip"><span class="box"></span>Exposed</span><span class="chip"><span class="box"></span>Slashed</span></div>
 <h4>Turn</h4>
 <ul class="ref">
-<li>Start: <b>+1 Flame</b>. Then 1 move + 2 actions.</li>
+<li>Start: <b>+1 Flame</b> (Tier III–IV +2, V +3). Then 1 move + 2 actions.</li>
 <li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>
 <li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge − Armor. Crit 20+: +Tier. Miss: −1 Flame.</li>
 <li>One Press and one Strike (or gambit) a turn. One technique per attack.</li>

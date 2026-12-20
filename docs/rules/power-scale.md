@@ -30,7 +30,7 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 ## Foes
 
 - **Mob** (ICON mob plus Exalted battle group): one stat block, several bodies. Each Strike drops members by its damage over a threshold; at half strength it makes a rout check unless led or mindless.
-- **Elite**: double HP and two turns a round.
+- **Elite**: half again the HP and two turns a round.
 - **Legend**: one turn per player character, phases that change its moves, and clears one status or mark per round. Demigod antagonists and the Seven live here.
 - **Faction templates** (ICON): a template turns any basic foe into a member of a faction (Belligerent Knights, Count priests, the Thorn, devil gangs), so the GM writes fewer stat blocks.
 
