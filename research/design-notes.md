@@ -2,6 +2,8 @@
 
 Game-design ideas taken out of the lore knowledge base. The site is purely informational, so suggestions about how to use the lore in a game live here instead. This file is not published on the site.
 
+The proposed combat core (ICON merged with Exalted Essence) is in [combat-core-proposal.md](combat-core-proposal.md).
+
 ## From the lore pages
 
 - Temperature works as a temperament axis: the colder the flame, the more rigid the being; the hotter, the more raw ego and appetite.
