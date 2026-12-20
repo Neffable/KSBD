@@ -64,7 +64,7 @@ The GM names a few features at the start of a fight and says which band they're 
 
 ## Flame (Exalted's Power, made faster)
 
-Flame is your momentum in this fight. It starts at **Tier − 1**, rises by **1 at the start of each of your turns** (so nobody is ever stuck at zero), and caps at **10**. Flame over the cap turns into Halo at 2 for 1. It is lost at the end of the fight.
+Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the start of each of your turns by **1 at Tiers I–II, 2 at Tiers III–IV and 3 at Tier V** (so nobody is ever stuck at zero, and Flame keeps pace with rising Guard), and caps at **10**. Flame over the cap turns into Halo at 2 for 1. It is lost at the end of the fight.
 
 ## The two attacks
 

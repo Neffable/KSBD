@@ -16,18 +16,18 @@ Foes use the same engine as player characters: Press and Strike, Flame, Guard, E
 | --- | --- | --- | --- |
 | **Mob** | 3–8 bodies, one stat block | 1 a round | Damage removes bodies, not HP. Fights as one creature that grows weaker as it shrinks |
 | **Standard** | 1 | 1 a round | A full foe, roughly a player character's match at its Tier |
-| **Elite** | 1 | 2 a round | Double HP, one interrupt a round, a stronger move list |
+| **Elite** | 1 | 2 a round | Half again the HP, one interrupt a round, a stronger move list |
 | **Legend** | 1 | 1 per player character | Phases, one interrupt per player character, clears a status each round |
 
 **Mobs** (ICON's mob, Exalted's battle group)
 
 - A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). A Press that hits on an exceed (15+) also removes one body.
-- The mob makes one attack a turn. It gets **+1 boon** for every three bodies left, and its Strikes deal **+1 damage** for every two.
+- The mob makes one attack a turn. While it has six or more bodies it gets **+1 boon**, and its Strikes deal **+1 damage** for every three bodies left.
 - Areas (Burst, Sweep, Wave, Field) hit a mob at full damage and remove an extra body.
 - When a mob first drops to half its bodies, it **routs** (flees or surrenders) unless it has a leader in the scene or is mindless.
 - A mob is never Exposed by a Feint, but it can be made Immobile, Prone or Dazed as a whole.
 
-**Elites** act twice a round, at two different points in the foes' turn order. Each turn is a free move plus two actions, as normal. They hold one interrupt a round.
+**Elites** act twice a round, at two different points in the foes' turn order, with half again a standard foe's HP. Each turn is a free move plus two actions, as normal. They hold one interrupt a round.
 
 **Legends** (the Seven, demiurges, demigods and the worst things in the Wheel)
 
@@ -44,13 +44,13 @@ Start from the foe's Tier and type, then pick a role.
 | --- | --- | --- | --- | --- |
 | **Defense** | 8 (role ±2) | 8 (role ±2) | 9 | 7 |
 | **Guard** | 2 + Tier | 3 + Tier | 4 + Tier | 1 + Tier |
-| **Edge** | Tier + 1 | Tier + 2 | Tier + 3 | Tier |
+| **Edge** | Tier + 1 | Tier + 1 | Tier + 2 | Tier |
 | **Armor** | 0–1 | 1 | 2 | 0 |
-| **HP** | 6 + 4 × Tier | 12 + 8 × Tier | (6 + 4 × Tier) × player characters | Threshold Tier + 2, 3–8 bodies |
+| **HP** | 6 + 3 × Tier | (6 + 3 × Tier) × 1.5 | (6 + 3 × Tier) × ¾ × player characters | Threshold Tier + 2, 3–8 bodies |
 | **Starting Flame** | Tier − 1 | Tier | Tier + 1 | 0 |
 | **Moves** | 2 | 3–4 | 2–3 per phase, plus a Signature | 1 |
 
-Foes gain Flame exactly as player characters do: +1 at the start of each turn, +2 for a Press that hits, +1 for one that misses. They don't build Halo. An elite or Legend may have a **Signature** that it uses once a fight, when the GM chooses, usually when it becomes bloodied.
+Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, +2 for a Press that hits, +1 for one that misses. They don't build Halo. An elite or Legend may have a **Signature** that it uses once a fight, when the GM chooses, usually when it becomes bloodied.
 
 **Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
 
@@ -109,10 +109,12 @@ Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or
 | --- | --- |
 | **Easy** (a warm-up, a skirmish on the way) | player characters − 1 |
 | **Standard** | player characters |
-| **Hard** | player characters + 2 |
-| **Deadly** (a Legend, a final battle) | player characters × 2 |
+| **Hard** (a Legend alone fits here) | player characters + 2 |
+| **Deadly** (a Legend with help, a final battle) | player characters + 3 |
 
 Design decision: a fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
+
+What counts most is how many turns the foes get. The [mock fights](playtest.md) showed that more than one standard foe per player character drags a fight past five rounds and hits much harder than its budget suggests. Spend the rest of a big budget on mobs or elites.
 
 **Make the field matter.** Every fight should have at least two features (see [Range bands](combat.md)) and, ideally, a goal other than killing everyone: hold a door, grab a relic, get a hostage out, survive until the Key turns. A goal gives Edge characters and the Art something to do besides Strike, and makes Exposed a plan rather than a die roll.
 
@@ -127,7 +129,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Proboscis*: its Strikes leave the target Poisoned.
 - Pale carrion feeders of Throne's alleys. They flee from fire and light: a Halo of 3+ makes them take a curse on attacks.
 
-**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 15.
+**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 14.
 
 - *Crocodile Jaws*: a Strike at Close; on a hit the target is Immobile while the rog holds on.
 - *Death Roll*: gambit, 3 Flame, the held target is Prone and takes the rog's Edge.
@@ -137,18 +139,18 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Pile On*: +1 boon against a target another foe attacked this round.
 - Routs at half unless their enforcer is standing.
 
-**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, Edge 3, Armor 0, HP 17.
+**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, Edge 3, Armor 0, HP 16.
 
 - *Knuckle Iron*: a Strike with +1 Edge that pushes one band.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
 
-**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 21.
+**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 18.
 
 - *Bloody Charge*: Rush, then Strike with +1 Edge.
 - *Roar*: every foe within Short gains Hatred of it.
 - *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs.
 
-**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, Edge 4, Armor 2, HP 28.
+**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, Edge 3, Armor 2, HP 18.
 
 - *Krayu Mat Form*: its Strikes ignore Armor against devils.
 - *Twin Soul Form*: a Strike that rolls twice and keeps the better.
@@ -160,37 +162,37 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Number Called*: a foe it names loses 2 Flame.
 - *Recount*: when a body falls, the next priest takes its number; once a fight, return one body.
 
-**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 14.
+**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 12.
 
 - *Spine in the Neck*: gambit, 3 Flame, the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
 - *Ridden*: one puppeted body (a Tier I mob of 3) fights for it.
 
-**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 5, Armor 1, HP 27.
+**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 4, Armor 1, HP 17.
 
 - *Bounty Known*: its first Strike against its named target treats the target as Exposed.
 - *Mirror Ward*: once a round, an attack that misses it is turned back on the attacker at half damage.
 - *Three Ways Out*: interrupt, when bloodied, move two bands and become Concealed.
 
-**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 14.
+**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 11.
 
 - *Wears a Face*: starts Concealed among a crowd, disguised as someone the party knows.
 - *Flay*: a Strike that also leaves the target Vulnerable for the fight.
 - *Skin-Sensitive*: Areas and fire deal +2 damage to it.
 
-**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, Edge 6, Armor 2, HP 44.
+**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, Edge 5, Armor 2, HP 27.
 
 - *Sterilizing Light*: a Strike in a Wave out to Long; everyone hit is Poisoned.
 - *Thorn Hedge*: once a round, turn a band within Medium into a hazard.
 - *Path of Thorns*: when bloodied, gains 4 Flame and every foe within Short is Blinded.
 
-**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 8, Armor 2, HP (33 × player characters).
+**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 7, Armor 2, HP (20 × player characters).
 
 - **Phase 1, Hungering**: *Many Mouths* (a Strike in a Sweep around it), *Swallow* (gambit, 4 Flame, a target at Close is Immobile and takes its Edge each round until freed).
 - **Phase 2, Bloodied: Unchained**: its Guard drops by 2, but it gets +2 Edge, and every Strike pushes two bands.
 - **Phase 3, Quarter HP: Falling Apart**: at the end of each of its turns, every creature within Short takes damage equal to its Tier. Breaking its binding name (a goal set up out of combat) makes it Exposed.
 - *Signature, The Mouth Opens*: once a fight, a Field area at Medium: Strike damage at its full Flame to everyone in it.
 
-**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, Edge 8, Armor 2, HP (26 × player characters).
+**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, Edge 7, Armor 2, HP (16 × player characters).
 
 - **Phase 1, Ambassador**: *Word of the Master* (an Art power: every foe within Long loses 2 Flame), *Key Shard* (Authority as a rank V Key holder; see [Keys](keys.md)).
 - **Phase 2, Bloodied: Wrath**: draws a weapon of its master's style and uses that style's capstone once.

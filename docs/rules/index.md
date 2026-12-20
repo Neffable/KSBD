@@ -25,6 +25,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Foes and encounters](foes.md) | Mobs, elites and Legends, building foes and fights, Doom, and sample foes |
 | [Keys](keys.md) | Authority, Voices, Overload and Domains |
 | [Beyond combat](beyond-combat.md) | Actions, Convictions, Creeds, Debt, Merits and recovery |
+| [Mock fights](playtest.md) | Simulated fights used to tune the numbers, and what changed |
 | [Character sheet](character-sheet.md) | A printable two-page sheet for the draft rules |
 | [Design status](design-status.md) | Decisions made, theme systems and what's still to build |
 

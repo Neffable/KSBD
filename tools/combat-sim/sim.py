@@ -1,0 +1,113 @@
+"""Monte Carlo mock fights for the KSBD draft rules (docs/rules/playtest.md).
+
+Bare engine only: Press, Strike, Flame, Guard, Edge, Armor, Scale, mobs, elites
+and Legends. Abilities, Halo, Signatures, Declare and movement are left out.
+Run: python3 tools/combat-sim/sim.py
+"""
+import random, statistics as st
+PATHS={'Iron':(6,14,2),'Edge':(10,10,0),'Breath':(8,14,0),'Art':(7,12,0)}
+def roll(net):
+    r=random.randint(1,20)
+    if net>0: r+=max(random.randint(1,6) for _ in range(net))
+    if net<0: r-=max(random.randint(1,6) for _ in range(-net))
+    return r
+class C:
+    def __init__(s,name,side,T,Def,HP,Armor,Guard,Edge,flame,turns=1,mob=None,role=''):
+        s.name=name;s.side=side;s.T=T;s.Def=Def;s.HP=s.maxHP=HP;s.Armor=Armor;s.G=Guard;s.press=0
+        s.Edge=Edge;s.F=flame;s.turns=turns;s.mob=mob;s.path=role
+    @property
+    def guard(s): return max(0,s.G-s.press)
+    def alive(s): return (s.mob>0) if s.mob is not None else s.HP>0
+def pc(path,T,cfg):
+    d,hp,ar=PATHS[path]
+    hp=hp+cfg['pc_hp_per_tier']*T
+    g=2+T+(2 if path=='Iron' else (1 if path=='Breath' else 0))
+    return C(path,'pc',T,d,hp,ar,g,T+1+(1 if path=='Edge' else 0),T-1,role=path)
+def foe(kind,T,cfg,role='',n=5,players=4):
+    adj={'brute':(-2,1.5,1,0,0),'skirm':(2,.75,0,0,0),'def':(0,1,0,1,1),'':(0,1,0,0,0)}[role]
+    if kind=='mob':
+        c=C('mob','foe',T,7,0,0,1+T,T,0,mob=n); c.thr=T+2; return c
+    if kind=='std': return C('std','foe',T,8+adj[0],round((cfg['std_hp']+cfg.get('fhpt',4)*T)*adj[1]),0+adj[3],2+T+adj[4],T+1+adj[2],T-1)
+    if kind=='elite': return C('elite','foe',T,8+adj[0],round((cfg['std_hp']+cfg.get('fhpt',4)*T)*cfg.get('elite_mult',2)*adj[1]),1+adj[3],3+T+adj[4],T+cfg.get('elite_edge',2)+adj[2],T,turns=2)
+    if kind=='legend': return C('legend','foe',T,9+adj[0],round((cfg['std_hp']+cfg.get('fhpt',4)*T)*players*adj[1]*cfg['leg_mult']),2+adj[3],4+T,T+cfg.get('leg_edge',3)+adj[2],T+1,turns=players)
+def attack_bonus(a):
+    if a.mob is not None: return 1 if a.mob>=6 else 0
+    return 0
+def dmg_bonus(a): return a.mob//3 if a.mob is not None else 0
+def take(t,d,aT,area=False):
+    if t.mob is not None:
+        k=max(1,d//t.thr); t.mob=max(0,t.mob-k); return
+    t.HP-=d
+def turn(a,allies,enemies,cfg):
+    a.F=min(10,a.F+cfg.get('fpt',lambda T:1)(a.T))
+    tgts=[e for e in enemies if e.alive()]
+    if not tgts: return
+    if a.side=='pc':
+        t=min(tgts,key=lambda e:(e.mob is None, e.guard if e.mob is None else 0))  # mobs first, then lowest guard
+        if any(e.mob is None for e in tgts) and cfg.get('focus_big'): t=min([e for e in tgts if e.mob is None],key=lambda e:e.HP)
+    else:
+        t=random.choice(tgts)
+    scale=max(-3,min(3,a.T-t.T))
+    acts=2;pressed=False;struck=False
+    while acts>0 and t.alive():
+        if not struck and a.F>=t.guard and (pressed or a.F>=t.guard+cfg['press_first_margin'] or t.mob is not None):
+            r=roll(scale+attack_bonus(a))
+            if r>=t.Def:
+                d=a.F+a.Edge-t.Armor+dmg_bonus(a)+(a.T if r>=20 else 0)
+                d=max(1,d); take(t,d,a.T); t.press=0; a.F=0
+            else: a.F=max(0,a.F-1)
+            struck=True
+        elif not pressed:
+            r=roll(scale+attack_bonus(a))
+            if r>=t.Def:
+                a.F+=2
+                if r>=15: a.F+=1; t.F=max(0,t.F-1)
+                if a.path=='Edge' and r>=15: a.F+=1
+                if t.mob is None: t.press+=1
+                elif r>=15: t.mob-=1
+            else: a.F+=1
+            a.F=min(10,a.F); pressed=True
+        else: break
+        acts-=1
+def fight(pcs,foes,cfg,maxr=15):
+    for r in range(1,maxr+1):
+        for p in pcs:
+            if p.alive(): turn(p,pcs,foes,cfg)
+        if not any(f.alive() for f in foes): return r,True
+        for f in foes:
+            for _ in range(f.turns):
+                if f.alive(): turn(f,foes,pcs,cfg)
+        if not any(p.alive() for p in pcs): return r,False
+    return maxr,None
+def run(T,enc,cfg,N=2000):
+    R=[];W=0;down=[];hpl=[]
+    for _ in range(N):
+        pcs=[pc(p,T,cfg) for p in PATHS]
+        foes=[foe(*e[:1],T+e[1],cfg,*e[2:]) for e in enc]
+        r,w=fight(pcs,foes,cfg); R.append(r); W+= (w is True)
+        down.append(sum(not p.alive() for p in pcs)); hpl.append(sum(max(0,p.HP) for p in pcs)/sum(p.maxHP for p in pcs))
+    return st.mean(R),W/N,st.mean(down),st.mean(hpl)
+
+
+TUNED = dict(pc_hp_per_tier=4, std_hp=6, fhpt=3, elite_mult=1.5, elite_edge=1,
+             leg_mult=.75, leg_edge=2, press_first_margin=2,
+             fpt=lambda T: 1 + (T - 1) // 2)
+OLD = dict(pc_hp_per_tier=4, std_hp=6, fhpt=4, elite_mult=2, elite_edge=2,
+           leg_mult=1, leg_edge=3, press_first_margin=2, fpt=lambda T: 1)
+ENCOUNTERS = {
+    'Standard: 4 standard': [('std', 0)] * 4,
+    'Standard: 2 elites': [('elite', 0)] * 2,
+    'Standard: 2 mobs of 5 + 2 standard': [('mob', 0, '', 5)] * 2 + [('std', 0)] * 2,
+    'Hard: 2 elites + 2 standard': [('elite', 0)] * 2 + [('std', 0)] * 2,
+    'Hard: Legend alone': [('legend', 0)],
+    'Deadly: Legend + 1 standard': [('legend', 0), ('std', 0)],
+    'Hopeless: Legend one Tier up': [('legend', 1)],
+}
+
+if __name__ == '__main__':
+    for label, cfg in (('Old numbers', OLD), ('Tuned numbers', TUNED)):
+        print('==', label)
+        for T in (1, 3, 5):
+            for name, enc in ENCOUNTERS.items():
+                r, w, d, h = run(T, enc, cfg, 2000)
+                print(f'Tier {T}  {name:38s} rounds {r:4.1f}  win {w:4.0%}  party HP left {h:4.0%}')
