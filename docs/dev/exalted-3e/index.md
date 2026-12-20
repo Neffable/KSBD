@@ -4,13 +4,27 @@ title: Exalted 3e
 
 # Exalted Third Edition: Charm trees
 
-*Exalted* Third Edition (Onyx Path, 2016) is the full game that [Exalted: Essence](../exalted-essence/index.md) condenses. This section does not summarise the whole book. It maps how its **Charm trees** are built: the Solar Charms for each Ability, and the martial arts styles. The aim is to study tree design, since each KSBD martial style is meant to be its own tree.
+*Exalted* Third Edition (Onyx Path, 2016) is the full game that [Exalted: Essence](../exalted-essence/index.md) condenses. This section does not summarise the books. It maps how their **Charm trees** are built: the Solar Charms for each Ability, the martial arts styles, and the trees in four supplements. The aim is to study tree design, since each KSBD martial style is meant to be its own tree.
+
+## Books mapped
+
+| Book | What it adds | Trees |
+| --- | --- | --- |
+| Core book (this page and the five below) | Solar Charms for all 25 Abilities, and 11 martial arts styles | 776 Charms, 108 martial arts Charms |
+| [Dragon-Blooded](dragon-blooded/index.md) | Elemental Charms for all 25 Abilities, 8 martial arts styles including the five Immaculate Dragon styles, and heirloom Evocations | 533 Charms, 87 martial arts Charms, 64 Evocations |
+| [Lunars](lunars/index.md) | Charms grouped by Attribute instead of Ability, Universal shapeshifting Charms, 4 martial arts styles, and moonsilver Evocations | 655 Charms, 39 martial arts Charms, 74 Evocations |
+| [Miracles of the Solar Exalted](miracles/index.md) | New Solar Charms that hang off the core trees | 83 Charms |
+| [Arms of the Chosen](arms-of-the-chosen/index.md) | Evocation trees for 60 named artifacts, hearthstones and warstriders | 380 Evocations |
+
+For a quick comparison: Solar trees are deep, with a few roots each and "any N Charms" requirements near the top. Dragon-Blooded trees are wide and shallow, with about four in ten Charms needing no other Charm and an element layered across every tree. Lunar trees follow Attributes and are the biggest of all. Evocation trees are small, closed and tied to one object.
+
+The rest of this page covers the core book.
 
 !!! note "Reference only"
 
     This is a structural map of a commercial game. It lists Charm names, minimums, types and prerequisites, which are game facts, and gives one-line notes in our own words for the martial arts. No Charm text is copied. Exalted's setting has nothing to do with the Throne, so its words are not linked to the lore glossary.
 
-## Pages
+## Core book pages
 
 | Page | Covers |
 | --- | --- |

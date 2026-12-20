@@ -223,3 +223,25 @@ nav:
           - Social Abilities: dev/exalted-3e/social.md
           - Knowledge and making: dev/exalted-3e/knowledge-and-craft.md
           - Martial arts styles: dev/exalted-3e/martial-arts.md
+          - Dragon-Blooded:
+              - dev/exalted-3e/dragon-blooded/index.md
+              - Combat Abilities: dev/exalted-3e/dragon-blooded/combat.md
+              - Body, senses and travel: dev/exalted-3e/dragon-blooded/body-and-travel.md
+              - Social Abilities: dev/exalted-3e/dragon-blooded/social.md
+              - Knowledge and making: dev/exalted-3e/dragon-blooded/knowledge-and-craft.md
+              - Martial arts styles: dev/exalted-3e/dragon-blooded/martial-arts.md
+              - Heirloom Evocations: dev/exalted-3e/dragon-blooded/evocations.md
+          - Lunars:
+              - dev/exalted-3e/lunars/index.md
+              - Physical Attributes: dev/exalted-3e/lunars/physical.md
+              - Social Attributes: dev/exalted-3e/lunars/social.md
+              - Mental Attributes: dev/exalted-3e/lunars/mental.md
+              - Martial arts styles: dev/exalted-3e/lunars/martial-arts.md
+              - Moonsilver Evocations: dev/exalted-3e/lunars/evocations.md
+          - Miracles of the Solar Exalted: dev/exalted-3e/miracles/index.md
+          - Arms of the Chosen:
+              - dev/exalted-3e/arms-of-the-chosen/index.md
+              - Weapons: dev/exalted-3e/arms-of-the-chosen/weapons.md
+              - Armour: dev/exalted-3e/arms-of-the-chosen/armor.md
+              - Wonders and hearthstones: dev/exalted-3e/arms-of-the-chosen/wonders.md
+              - Warstriders: dev/exalted-3e/arms-of-the-chosen/warstriders.md

@@ -36,7 +36,7 @@ Reference material for designing the KSBD rules. Before writing a system of our 
 
     ---
 
-    A map of how the full *Exalted* Third Edition builds its Charm trees: every Solar Ability tree and all eleven martial arts styles, as diagrams and tables.
+    A map of how the full *Exalted* Third Edition builds its Charm trees: every Solar Ability tree and all eleven martial arts styles, plus the Dragon-Blooded, Lunar, *Miracles* and *Arms of the Chosen* trees, as diagrams and tables.
 
 </div>
 
