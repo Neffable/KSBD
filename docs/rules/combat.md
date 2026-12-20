@@ -12,7 +12,7 @@ title: Combat
 
 - A player character always acts first. Then sides alternate one character at a time. When one side runs out, the other finishes.
 - **Slow turn**: you may pass and act at the end of the round instead. Some techniques have stronger *charge* effects on a slow turn.
-- On your turn: **one move** (free, one range band) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt** per turn, yours or anyone else's.
+- On your turn: **one move** (free, one range band) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt** per turn, yours or anyone else's. The interrupt is an action type everyone has: every interrupt you own from your Discipline and your current Form's tree is ready without taking a loadout slot, and you still pick only one per turn.
 
 ## Range bands (Exalted)
 

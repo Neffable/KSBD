@@ -12,7 +12,7 @@
   var STORE = "ksbd-creator-v1";
   var ROMAN = ["", "I", "II", "III", "IV", "V"];
   var TIER_NAMES = ["", "Heroic", "Haloed", "Flame-bodied", "Golden", "Demigod"];
-  var SLOT_TYPES = { Active: 1, Gambit: 1, Interrupt: 1 };
+  var SLOT_TYPES = { Active: 1, Gambit: 1 };  // interrupts are an action type everyone has: no slot
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
@@ -1044,7 +1044,7 @@
     c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type), q.src, on ? "" : limitWhy(S.loadout.length, LOADOUT_MAX, "active abilities in your loadout")); });
     pool += "</div>";
     h += section("Active abilities", counter(S.loadout.length, LOADOUT_MAX, "slots"), slots +
-      '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot; passives are always on, and upgrades ride along with the technique they improve. Tap to add or remove, and change it between fights.</p>' +
+      '<p class="kc-hint">Actives and gambits from your Discipline and trees take a slot. Passives are always on, interrupts from your Discipline and current Form are always ready (one a turn), and upgrades ride along with the technique they improve. Tap to add or remove, and change it between fights.</p>' +
       (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
     h += section("Signature", "Halo 10", feat("Signature", d.signature.name, d.signature.text));
     h += section("Your turn at a glance", "printed on the sheet", turnGlance());
@@ -1125,15 +1125,15 @@
       put(fi.name, (st ? "Stance" : "Form") + " · " + ft, formText, "Form");
       (S.nodes[ft] || []).forEach(function (id) {
         var n = nodeOf(ft, id);
-        if (!n || n.type !== "Passive") return;
-        put(n.name, "Passive · " + ft, withUps(n.text, upsOf(ft, id)), "Passive");
+        if (!n || (n.type !== "Passive" && n.type !== "Interrupt")) return;
+        put(n.name, n.type + " · " + ft, withUps(n.text, upsOf(ft, id)), n.type);
       });
     }
     put(d.core.name, "Core trait · " + S.discipline, d.core.text + (S.tier >= 2 && d.core.upgrade ? " " + d.core.upgrade : ""), "Passive");
     takenAbilities().forEach(function (a) {
-      if (a.type !== "Passive") return;
+      if (a.type !== "Passive" && a.type !== "Interrupt") return;
       var m = S.abilities[a.name];
-      put(a.name, "Passive · " + S.discipline, a.text + " " + (m.both ? a.talents.join("; ") : a.talents[m.talent]) + "." + (S.mastery === a.name ? " " + a.mastery + "." : ""), "Passive");
+      put(a.name, a.type + " · " + S.discipline, a.text + " " + (m.both ? a.talents.join("; ") : a.talents[m.talent]) + "." + (S.mastery === a.name ? " " + a.mastery + "." : ""), a.type);
     });
     return out;
   }
