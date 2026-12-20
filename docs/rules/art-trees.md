@@ -36,9 +36,11 @@ The Art of division: separating here from there, now from then, the self from th
 | II | **Stolen Instant** | Interrupt | Quickened | Once a round, after a foe acts, take one action now (costs your Will die). |
 | II | **Quicker** | Upgrade of *Quickened* | Quickened | Quickened also gives +1 to hit on that turn. |
 | II | **Step and Cut** | Passive | Quickened + Half-Step ([The Art of Cutting](styles.md#the-art-of-cutting)) | After you teleport, your next Strike this turn ignores 1 Armor. |
+| II | **First to Move** | Passive | Quickened | Start each fight with +1 Flame, and you act first on your side in the first round. |
 | III | **Slow Them** | Passive | Stolen Instant | Foes you hit with a Press can't use interrupts until your next turn. |
 | III | **Two Instants** | Upgrade of *Stolen Instant* | Stolen Instant | Once a fight, Stolen Instant costs no Will die. |
 | IV | **Hasten** | Active | Slow Them or Two Instants | You or an ally within Short takes a full extra turn after this one (once a fight). |
+| IV | **Borrowed Hours** | Upgrade of *Hasten* | Hasten | Hasten can be used twice a fight. |
 
 **Branch: Space** (distance). Keystone **Distance Cut** adds to the Form: Divided Self reaches Long.
 
@@ -48,9 +50,11 @@ The Art of division: separating here from there, now from then, the self from th
 | I | **Short Hop** | Upgrade of *Divided Self* | Form | After you teleport with Divided Self, no interrupts can be used against you until your turn ends. |
 | II | **Doorway** | Passive | Fold | Allies at Close to you can teleport with you. |
 | II | **Fold Twice** | Upgrade of *Fold* | Fold | Fold reaches Long. |
+| II | **Cut and Gone** | Passive | Fold | After a Strike, teleport one band for free. |
 | III | **Pocket** | Gambit (3 Flame) | Doorway or Fold Twice | The target is cut off into folded space: it can't attack or be attacked by anyone but you until its next turn. |
 | III | **Open Door** | Upgrade of *Doorway* | Doorway | Allies who teleport with you gain 1 Flame. |
 | IV | **Distance Cut** | Active | Pocket or Open Door | A Strike made at Close that lands on a foe anywhere within Long. |
+| IV | **Lightning Line** | Upgrade of *Distance Cut* | Distance Cut | Distance Cut reaches Extreme. |
 
 **Branch: Sight** (perception). Keystone **Read the Weave** adds to the Form: +1 Defense.
 
@@ -59,9 +63,11 @@ The Art of division: separating here from there, now from then, the self from th
 | I | **Divination** | Passive | Form | At the start of a fight, the GM names the most dangerous foe and its weakest defence. |
 | II | **Far-Seeing** | Passive | Divination | You ignore concealment and see through walls up to Short. |
 | II | **Second Sight** | Upgrade of *Divination* | Divination | Divination names the two most dangerous foes. |
+| II | **From Nowhere** | Passive | Divination | Your attacks against a foe that can't see you get +1 boon. |
 | III | **Foreseen** | Interrupt | Far-Seeing | Once a round, add your Will die to your Defense against one attack. |
 | III | **Seen and Struck** | Passive | Far-Seeing + Fold | Your Art powers ignore cover and concealment. |
 | III | **Colour Bleed** | Passive | Far-Seeing + Hush ([Red Art: Dominion](#red-art-dominion)) | **Makes you a vatra.** Foes you can see take a curse on clashes of will against you. |
+| III | **Already Elsewhere** | Upgrade of *Foreseen* | Foreseen | The attack you use Foreseen against also rolls twice and keeps the worse. |
 | IV | **Read the Weave** | Passive | Foreseen or Seen and Struck or Colour Bleed | Once a fight, learn a foe's Signature and every interrupt it holds. |
 
 **Capstone (Tier V, two keystones):** **Turn Back the Moment**: the White Art's rumoured height. Once a story, undo the last round: everyone returns to where they stood with the HP, Flame and statuses they had at its start, except you, who remember.
@@ -83,10 +89,12 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | I | **Like to Like** | Passive | Form | Changes within one material family (stone to stone, metal to metal) cost no Will. |
 | II | **Iron to Glass** | Active | Like to Like | The target's armour turns brittle: its Armor drops to 0 until the end of the fight (clash of wills to resist). |
 | II | **Wide Command** | Upgrade of *Command Matter* | Like to Like | A hazard you make with Command Matter deals your Tier in damage. |
+| II | **Brittle Iron** | Passive | Like to Like | Once a fight, Command Matter can break a foe's weapon within Medium: it's Weakened until it finds another (clash of wills to resist). |
 | III | **Ground Opens** | Active | Iron to Glass | A Burst area at Medium becomes a hazard and everyone in it is Prone. |
 | III | **Glass to Sand** | Upgrade of *Iron to Glass* | Iron to Glass | The target of Iron to Glass is also Vulnerable until the end of its next turn. |
 | III | **Gem and Clay** | Passive | Iron to Glass + Facets ([Diamond Soul](styles.md#diamond-soul)) | Once a fight, Command Matter can harden your own skin: +2 Armor until your next turn. |
 | IV | **Living Stone** | Passive | Ground Opens or Glass to Sand or Gem and Clay | Features you make act as allies: once a round, one of them Presses a foe at its band (your bonus). |
+| IV | **Swallowing Ground** | Upgrade of *Living Stone* | Living Stone | A foe Living Stone hits is also Prone. |
 
 **Branch: Paper Soldiers** (summoning). Keystone **Paper Host** adds to the Form: Fold Soldiers makes three.
 
@@ -96,9 +104,11 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | I | **Ready Paper** | Passive | Form | Soldiers you summon can Rush on the turn they appear. |
 | II | **Ink Discipline** | Passive | Fold Soldiers | Your soldiers can Strike, wagering your Flame. |
 | II | **Stiff Paper** | Upgrade of *Fold Soldiers* | Fold Soldiers | Your soldiers take two hits each. |
+| II | **Lacquered Paper** | Passive | Fold Soldiers | Your soldiers get +1 Defense. |
 | III | **Paper Wall** | Active | Ink Discipline or Stiff Paper | Your soldiers become cover for allies at their band, and take hits meant for them. |
 | III | **Ink Blades** | Upgrade of *Ink Discipline* | Ink Discipline | Your soldiers' Strikes ignore 1 Armor. |
 | IV | **Paper Host** | Active | Paper Wall or Ink Blades | Once a fight, fold a battle group of soldiers (an ICON mob at your Tier). |
+| IV | **Endless Folds** | Upgrade of *Paper Host* | Paper Host | Paper Host's battle group has one extra body per Tier. |
 
 **Branch: Silence** (suppression). Keystone **Silent Zone** adds to the Form: Still the Air costs 1 less.
 
@@ -107,9 +117,11 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | I | **Still the Air** | Gambit (3 Flame) | Form | The target is Sealed (no voice, no Art). |
 | II | **Hush** | Passive | Still the Air | Foes within Short take a curse on clashes of wills against you. |
 | II | **Heavy Silence** | Upgrade of *Still the Air* | Still the Air | Still the Air lasts two rounds. |
+| II | **Silence Burns** | Passive | Still the Air | A foe you've Sealed takes damage equal to your Tier at the start of each of its turns. |
 | III | **Unmake the Word** | Interrupt | Hush | Once a round, cancel an Art power used within Medium by spending your Will die (the caster clashes wills to resist). |
 | III | **Silent Ground** | Passive | Hush + Like to Like | Foes standing in a feature you made take a curse on clashes of will. |
 | III | **Severed Sound** | Passive | Hush + Divination ([White Art: Division](#white-art-division)) | **Makes you a vatra.** Foes within Medium can't Declare Strikes against you. |
+| III | **Space Held Still** | Upgrade of *Hush* | Hush | Foes within Short of you can't teleport. |
 | IV | **Silent Zone** | Active | Unmake the Word or Silent Ground or Severed Sound | A Field area where no one can use the Art or Declare until your next turn. |
 
 **Capstone (Tier V, two keystones):** **Remake the Place**: once a story, rewrite the matter of a whole place you stand in (a building, a street, a ship). In a fight every band changes as you choose and all foes are Immobile for a round.
@@ -131,9 +143,11 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | I | **PERISH** | Active | Form | A Strike that reaches Short with your Will die as extra Edge. |
 | II | **BIND** / **FALL** | Active | PERISH | Gambits (3 Flame) that reach Short: Immobile, or Prone and Dazed. |
 | II | **PERISH, LOUDER** | Upgrade of *PERISH* | PERISH | PERISH reaches Medium. |
+| II | **Sharp Voice** | Upgrade of *PERISH* | PERISH | PERISH ignores 1 Armor. |
 | III | **Ringing Voice** | Passive | BIND / FALL | Your Words reach Long and ignore cover. |
 | III | **KNEEL** | Upgrade of *BIND / FALL* | BIND / FALL | You can also speak KNEEL (3 Flame): Pacified and Prone. |
 | III | **Word of Matter** | Passive | BIND / FALL + Still the Air ([Red Art: Dominion](#red-art-dominion)) | **Makes you a vatra.** Your Words also destroy one feature at the target's band. |
+| III | **Back Away** | Passive | BIND / FALL | A foe hit by one of your Words can't move closer to you until the end of its next turn. |
 | IV | **SHATTER** | Active | Ringing Voice or KNEEL or Word of Matter | A Word in a Burst area, full damage to each foe. |
 
 **Branch: Mind** (illusion and charm). Keystone **House of Mirrors** adds to the Form: +1 to clashes of wills.
@@ -144,9 +158,11 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | I | **Soft Voice** | Upgrade of *Voice of Command* | Form | You also add your Will die to clashes of will. |
 | II | **Bend the Will** | Gambit (3 Flame) | False Face | The target gains Hatred of a creature you name, or is Pacified. |
 | II | **Many Faces** | Upgrade of *False Face* | False Face | False Face's hesitation works twice a fight. |
+| II | **Lovely and Terrible** | Passive | False Face | Foes who haven't attacked you yet this fight take a curse to attack you. |
 | III | **Double** | Passive | Bend the Will or Many Faces | An illusory double stands at your band; attacks against you take a curse until one hits. |
 | III | **Rooted Thought** | Upgrade of *Bend the Will* | Bend the Will | The Hatred or Pacified from Bend the Will lasts two rounds. |
 | IV | **House of Mirrors** | Active | Double or Rooted Thought | Every foe at Short or closer attacks the nearest creature instead of its chosen target, until your next turn. |
+| IV | **Lost in the Glass** | Upgrade of *House of Mirrors* | House of Mirrors | Foes caught in House of Mirrors also lose 1 Flame. |
 
 **Branch: Flesh** (bodies). Keystone **Unmake the Body** adds to the Form: Knit also clears a status.
 
@@ -155,9 +171,11 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | I | **Knit** | Active | Form | An ally within Short regains HP equal to your Will die + Tier. |
 | II | **Wither** | Gambit (2 Flame) | Knit | The target is Weakened. |
 | II | **Knit Deep** | Upgrade of *Knit* | Knit | Knit also gives vigor equal to your Will die. |
+| II | **Knit Thyself** | Passive | Knit | Once a fight, use Knit on yourself without spending an action. |
 | III | **Reshaped** | Passive | Wither | Change your own face and build at will; +1 Armor from hardened skin. |
 | III | **Flesh Obeys the Word** | Passive | Wither + PERISH | PERISH against a Weakened target adds your Will die to the damage again. |
 | III | **Doctor's Hands** | Passive | Knit + Healing Press ([Medicine Palm](styles.md#medicine-palm)) | Once a round, you can use Knit as your interrupt when an ally within Short is hit. |
 | IV | **Unmake the Body** | Gambit (4 Flame) | Reshaped or Flesh Obeys the Word or Doctor's Hands | The target is Stunned and Vulnerable. |
+| IV | **Unmake the Soul** | Upgrade of *Unmake the Body* | Unmake the Body | Unmake the Body also deals damage equal to your Will die + Tier. |
 
 **Capstone (Tier V, two keystones):** **The Word Unresisted**: once a story, speak a Word no lesser will can resist. Every foe in the scene of your Tier or lower obeys it (DIE, KNEEL or FLEE) and higher-Tier foes take your max HP in damage.
