@@ -10,6 +10,8 @@ Styles that are only named, or that have too little lore for a page of their own
 
 - **Invincible Heavy Crashing Wave.** The technique the Mendicant Knight **Weishu Haoyang** used in 530 S.C. to hurl Kin Kiran and her 130 acolytes off a mountain (KoS 2-14). See [Leisure Kicks](leisure-kicks.md).
 - **Long Boxing.** Kin Kiran's original order.
+- **Unfolding Death.** The fighting art the Xixo Vong demiurge X!ii X!ipp taught her daughters, turning their linked clutch-minds into a weapon. White Crest clutch-sisters, bred in clutches of thirty-six, think as one and use each other's bodies as shield, weapon and scaffold. See [Peoples](../peoples.md#servants-and-their-kin) ([Fandom: Xixo Vong](https://killsixbilliondemons.fandom.com/wiki/Xixo_Vong)).
+- **Ovis' Palm.** An Empty Palms technique devised by the god Ovis, credited as the founder of all martial arts. White Chain uses it in the Ring of Power (KoS 9-110). See [Empty Palms](empty-palms.md) ([Fandom: Manual of Hands and Feet](https://killsixbilliondemons.fandom.com/wiki/Manual_of_Hands_and_Feet); [Fandom: Ovis](https://killsixbilliondemons.fandom.com/wiki/Ovis)).
 - **Ecstasy Dart** and **Hundred Wind Ghost Blade.** Named by Musko Reeve as infamous and reviled, alongside Leisure Kicks (KoS 2-24).
 - **Horse Style.** The style of **Zao Xu**, Horse Style Master and author of *49 Empty Palms* ([More people](../characters/others.md#zao-xu)).
 - **Animal styles.** Common school styles are horse, mantis, phoenix, dragon, tiger and rabbit (*Broken Worlds*, p. 105) [BW].

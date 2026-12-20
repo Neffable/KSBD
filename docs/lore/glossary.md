@@ -393,6 +393,10 @@ Mottom's one-word spell, a pointed word that releases a blast of kinetic force a
 
 Lord Androsphinx, the Gold devil who rules Hell 71 and leads the Gilded Cage. See [Praman Nand](characters/praman-nand.md).
 
+### Pree and Preem { data-aliases="Preem|Pree" }
+
+Honorifics in Universal Metaconstant. The creator says **Preem**, short for "Supreme", marks a person of status, usually a man; **Pree** is the female form, also used for familiarity or endearment, and **Pre** is a diminutive used mostly as an endearment ([Fandom: The Concordance](https://killsixbilliondemons.fandom.com/wiki/The_Concordance)).
+
 ### Princess { data-aliases="Princess|Vladok" data-page="characters/princess.md" }
 
 The Ebon devil Vladok, rebound by Allison as a blue imp with an absurdly long name. See [Princess](characters/princess.md).
