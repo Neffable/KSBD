@@ -1,0 +1,866 @@
+/* Character creator for the KSBD draft rules (rules/creator.md).
+   All options come from the JSON block that hooks/creator_data.py builds out
+   of the rules pages. No network, no libraries: the build is saved in this
+   browser's localStorage and can be exported or imported as a JSON file. */
+(function () {
+  "use strict";
+
+  var root = document.getElementById("ksbd-creator");
+  var blob = document.getElementById("ksbd-creator-data");
+  if (!root || !blob) return;
+  var D = JSON.parse(blob.textContent);
+  var STORE = "ksbd-creator-v1";
+  var ROMAN = ["", "I", "II", "III", "IV", "V"];
+  var TIER_NAMES = ["", "Heroic", "Haloed", "Flame-bodied", "Golden", "Demigod"];
+  var SLOT_TYPES = { Active: 1, Gambit: 1, Interrupt: 1 };
+  var LOADOUT_MAX = 6;
+  var MERIT_POINTS = 3;
+  var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
+
+  // ------------------------------------------------------------ lookups
+  function byName(list, name) {
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+    return null;
+  }
+  function path(s) { return byName(D.paths, s.path); }
+  function pathBlock(p) { return p === "Art" && S.origin === "Angel" ? "Angels can't use the Art." : ""; }
+  function origin(s) { return byName(D.origins, s.origin); }
+  function disc(s) { return byName(D.disciplines, s.discipline); }
+  function tree(name) { return byName(D.trees, name); }
+  function discsFor(p) { return D.disciplines.filter(function (d) { return d.path === p; }); }
+
+  // ------------------------------------------------------------ state
+  function blank() {
+    var acts = {};
+    D.actions.forEach(function (a) { acts[a.name] = 0; });
+    var first = discsFor(D.paths[0].name)[0];
+    return {
+      v: 1, tab: "origin",
+      name: "", player: "", tier: 1, xpEarned: null,
+      origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
+      path: D.paths[0].name, discipline: first.name,
+      abilities: {}, mastery: "",
+      nodes: {}, form: "",
+      lineage: "", lineageNode: "",
+      actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "",
+      weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
+      armour: "None", relicArmour: false, relicName: "", consumables: [],
+      key: { has: false, name: "", voices: "", domain: "" },
+      loadout: [], notes: ""
+    };
+  }
+
+  var S;
+  try { S = JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
+  if (!S || S.v !== 1) S = blank();
+  S = Object.assign(blank(), S);
+  normalize();
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+
+  // ------------------------------------------------------------ tree rules
+  function owned(t) { return S.nodes[t] || (S.nodes[t] = []); }
+  function has(t, id) { return (S.nodes[t] || []).indexOf(id) >= 0; }
+  function branchDone(t, b) { return has(t, b + "-3"); }
+  function branchesDone(t) { return [0, 1, 2].filter(function (b) { return branchDone(t, b); }).length; }
+
+  function treeBlock(t) {
+    // Why this character can't learn tree t at all, or "".
+    var r = t.rules || {};
+    if (r.origins && r.origins.indexOf(S.origin) < 0) return "Only " + r.origins.join(" and ").toLowerCase() + "s can learn it.";
+    if (r.notOrigins && r.notOrigins.indexOf(S.origin) >= 0) return "Angels can't use the Art.";
+    return "";
+  }
+
+  function nodeGate(t, id) {
+    // Why node id of tree t can't be bought now, or "".
+    var tr = tree(t), block = treeBlock(tr);
+    if (block) return block;
+    if (id === "root") {
+      var rt = (tr.rules && tr.rules.rootTier) || 1;
+      return S.tier < rt ? "The root needs Tier " + ROMAN[rt] + "." : "";
+    }
+    if (!has(t, "root")) return "Learn the Form first.";
+    if (id === "cap") {
+      if (S.tier < 5) return "The capstone needs Tier V.";
+      return branchesDone(t) < 2 ? "Finish two branches first." : "";
+    }
+    var b = +id[0], i = +id[2], n = tr.branches[b].nodes[i];
+    if (n.tier > S.tier) return "Needs Tier " + ROMAN[n.tier] + ".";
+    if (i > 0 && !has(t, b + "-" + (i - 1))) return "Buy the branch in order.";
+    return "";
+  }
+
+  function freeRootTree() {
+    // Trees whose root costs nothing: the Art colour of an Art Discipline,
+    // the angel's free style root (Holy Fire), the Fated heirloom.
+    var free = {};
+    if (S.path === "Art") D.trees.forEach(function (t) {
+      if (t.kind === "art" && (t.freeFor || []).indexOf(S.discipline) >= 0) free[t.name] = "free with " + S.discipline;
+    });
+    if (S.fated && S.heirloom) free[S.heirloom] = free[S.heirloom] || "free: Heirloom";
+    if (S.origin === "Angel") {
+      var styles = Object.keys(S.nodes).filter(function (n) {
+        var t = tree(n); return t && t.kind === "style" && has(n, "root") && !free[n];
+      });
+      if (styles.length) free[styles[0]] = "free: Holy Fire";
+    }
+    return free;
+  }
+
+  function nodeCost(t, id, free) {
+    var tr = tree(t), r = tr.rules || {};
+    if (id === "root") {
+      if (free[t]) return 0;
+      return r.rootCost || 3;
+    }
+    return (r.nodeCostFor && r.nodeCostFor[S.origin]) || 3;
+  }
+
+  function prune(t) {
+    // Drop nodes whose prerequisites are gone, repeating until stable.
+    var changed = true;
+    while (changed) {
+      changed = false;
+      owned(t).slice().forEach(function (id) {
+        if (nodeGate(t, id)) { S.nodes[t].splice(S.nodes[t].indexOf(id), 1); changed = true; }
+      });
+    }
+    if (!S.nodes[t].length) delete S.nodes[t];
+  }
+
+  function normalize() {
+    if (!path(S) || pathBlock(S.path)) { S.path = D.paths[0].name; S.discipline = ""; }
+    if (!disc(S) || disc(S).path !== S.path) { S.discipline = discsFor(S.path)[0].name; S.abilities = {}; }
+    if (!origin(S)) S.origin = D.origins[0].name;
+    var o = origin(S);
+    if (o.peoples && !byName(o.peoples, S.people)) S.people = o.peoples[0].name;
+    if (o.orders && !byName(o.orders, S.order)) S.order = o.orders[0].name;
+    S.tier = Math.min(5, Math.max(1, +S.tier || 1));
+    var d = disc(S);
+    Object.keys(S.abilities).forEach(function (a) { if (!byName(d.abilities, a)) delete S.abilities[a]; });
+    if (S.tier < 4 || !S.abilities[S.mastery]) S.mastery = "";
+    Object.keys(S.nodes).forEach(function (t) { if (tree(t)) prune(t); else delete S.nodes[t]; });
+    if (S.heirloom && (!tree(S.heirloom) || tree(S.heirloom).kind !== "style")) S.heirloom = "";
+    var forms = formOptions();
+    if (forms.indexOf(S.form) < 0) S.form = forms[0] || "";
+    var cands = loadoutCandidates().map(function (c) { return c.id; });
+    S.loadout = S.loadout.filter(function (id) { return cands.indexOf(id) >= 0; }).slice(0, LOADOUT_MAX);
+    var maxTags = S.weapon.relic && artifactRating() >= 2 ? 3 : 2;
+    S.weapon.tags = S.weapon.tags.slice(0, maxTags);
+    if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
+    S.consumables = S.consumables.slice(0, 3);
+    // Actions: respect the caps if Tier went down.
+    var cap = actionCap();
+    D.actions.forEach(function (a) { S.actions[a.name] = Math.min(+S.actions[a.name] || 0, 4); });
+    while (actionDots() > cap.total) {
+      var top = D.actions.slice().sort(function (a, b) { return S.actions[b.name] - S.actions[a.name]; })[0];
+      S.actions[top.name]--;
+    }
+    if (S.tier < 2) D.actions.forEach(function (a) { if (S.actions[a.name] > 3) S.actions[a.name] = 3; });
+  }
+
+  // ------------------------------------------------------------ numbers
+  function artifactRating() { return +(S.merits.Artifact || 0); }
+  function actionDots() { return D.actions.reduce(function (n, a) { return n + (+S.actions[a.name] || 0); }, 0); }
+  function actionCap() { return { total: 6 + (S.tier - 1) }; }
+  function meritPoints() { return Object.keys(S.merits).reduce(function (n, k) { return n + (+S.merits[k] || 0); }, 0); }
+  function takenAbilities() { return disc(S).abilities.filter(function (a) { return S.abilities[a.name]; }); }
+  function freeAbilities() { return S.tier + 1; }
+  function keyRank() { return S.key.has ? Math.min(5, S.tier + (S.origin === "Human" ? 1 : 0)) : 0; }
+  function artColours() {
+    return Object.keys(S.nodes).filter(function (t) { return tree(t).kind === "art" && has(t, "root"); })
+      .map(function (t) { return tree(t).colour; });
+  }
+  function isVatra() { return artColours().length >= 2; }
+
+  function xp() {
+    var free = freeRootTree(), spent = 0, lines = [];
+    var extra = Math.max(0, takenAbilities().length - freeAbilities());
+    if (extra) { spent += 3 * extra; lines.push(extra + " extra Discipline abilit" + (extra > 1 ? "ies" : "y") + ": " + 3 * extra); }
+    var both = takenAbilities().filter(function (a) { return S.abilities[a.name].both; }).length;
+    if (both) { spent += 3 * both; lines.push(both + " second talent" + (both > 1 ? "s" : "") + ": " + 3 * both); }
+    Object.keys(S.nodes).forEach(function (t) {
+      var c = 0;
+      S.nodes[t].forEach(function (id) { c += nodeCost(t, id, free); });
+      spent += c;
+      lines.push(t + " (" + S.nodes[t].length + " node" + (S.nodes[t].length > 1 ? "s" : "") + "): " + c);
+    });
+    var budget = S.xpEarned == null || S.xpEarned === "" ? defaultXp() : +S.xpEarned;
+    return { spent: spent, budget: budget, lines: lines, free: free };
+  }
+  function defaultXp() { return S.tier === 1 ? D.xp.creation : D.xp.thresholds[S.tier - 1]; }
+
+  function weaponSize() { return byName(D.equipment.sizes, S.weapon.size) || D.equipment.sizes[1]; }
+  function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
+  function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
+
+  function stats() {
+    var p = path(S), sz = weaponSize(), aw = armourWeight(), kr = keyRank();
+    var kind = S.origin === "Servant" && S.people === "Kind Person";
+    var notes = {};
+    var def = p.defense + sz.defense + (hasTag("Shield") ? 1 : 0);
+    notes.def = p.name + " " + p.defense + (sz.defense ? ", " + sz.name.toLowerCase() + " weapon " + sz.defense : "") + (hasTag("Shield") ? ", shield +1" : "");
+    var armor = p.armor + (kind ? 1 : 0);
+    notes.armor = (p.armor ? p.name + " " + p.armor : "") + (kind ? (p.armor ? ", " : "") + "Kind Person +1" : "");
+    if (armor > 3) armor = 3;
+    var guard = 2 + S.tier + aw.guard + (S.relicArmour ? 1 : 0) + (kr >= 3 ? 1 : 0);
+    notes.guard = "2 + Tier " + S.tier + " + " + aw.name.toLowerCase() + " armour " + aw.guard + (S.relicArmour ? " + relic 1" : "") + (kr >= 3 ? " + Key 1" : "");
+    var edge = S.tier + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
+    notes.edge = "Tier " + S.tier + " + " + sz.name.toLowerCase() + " " + sz.edge +
+      (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
+    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr;
+    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "");
+    var will = "—";
+    var artRoot = artColours().length > 0;
+    if (S.path === "Art") will = isVatra() ? "2 × d6" : "d6";
+    else if (artRoot) will = isVatra() ? "2 × d4" : "d4";
+    return {
+      def: def, armor: armor, guard: guard, edge: edge, hp: hp,
+      bloodied: Math.floor(hp / 2), vigor: Math.floor(hp / 4), will: will,
+      flameStart: S.tier - 1, flameTurn: S.tier >= 5 ? 3 : S.tier >= 3 ? 2 : 1,
+      haloStart: kr >= 3 ? 3 : kr ? 1 : 0, keyRank: kr, hit: sz.hit, notes: notes
+    };
+  }
+
+  function nature() {
+    if (S.fated) return { name: "The Fated", text: D.fated.map(function (f) { return f.name + ": " + f.text; }).join(" ") };
+    return origin(S).nature;
+  }
+
+  function originFeatures() {
+    var o = origin(S), adv = o.advantages.slice(), halo = o.halo;
+    if (o.peoples) {
+      var pp = byName(o.peoples, S.people);
+      adv = [pp.advantage].concat(adv);
+      halo = pp.halo;
+    }
+    return { adv: adv, halo: halo };
+  }
+
+  // ------------------------------------------------------------ owned techniques
+  function nodeInfo(t, id) {
+    var tr = tree(t);
+    if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text, tier: (tr.rules && tr.rules.rootTier) || 1 };
+    if (id === "cap") return { name: tr.capstone.name, type: "Capstone", text: tr.capstone.text, tier: 5 };
+    var b = tr.branches[+id[0]], n = b.nodes[+id[2]];
+    return Object.assign({ branch: b.name }, n);
+  }
+
+  function loadoutCandidates() {
+    var out = [];
+    var d = disc(S);
+    if (!d) return out;
+    takenAbilities().forEach(function (a) {
+      if (SLOT_TYPES[a.type]) out.push({ id: "d:" + a.name, name: a.name, type: a.type, src: S.discipline });
+    });
+    Object.keys(S.nodes).forEach(function (t) {
+      if (!tree(t)) return;
+      S.nodes[t].forEach(function (id) {
+        if (id === "root") return;
+        var n = nodeInfo(t, id);
+        if (SLOT_TYPES[n.type] || n.type === "Capstone") out.push({ id: "t:" + t + ":" + id, name: n.name, type: n.type, src: t });
+      });
+    });
+    return out;
+  }
+  function formOptions() {
+    return Object.keys(S.nodes).filter(function (t) { return tree(t) && has(t, "root"); });
+  }
+
+  // ------------------------------------------------------------ checks
+  function checks() {
+    var w = [], x = xp(), st = stats();
+    if (x.spent > x.budget) w.push(["bad", "You've spent " + x.spent + " XP but only have " + x.budget + "."]);
+    if (S.tier > 1 && x.spent < D.xp.thresholds[S.tier - 1])
+      w.push(["warn", "Reaching Tier " + ROMAN[S.tier] + " takes " + D.xp.thresholds[S.tier - 1] + " XP spent in total; this build has spent " + x.spent + "."]);
+    if (x.spent < x.budget) w.push(["todo", (x.budget - x.spent) + " XP left to spend."]);
+    var ta = takenAbilities().length, fa = freeAbilities();
+    if (ta < fa) w.push(["todo", "Pick " + (fa - ta) + " more free Discipline abilit" + (fa - ta > 1 ? "ies" : "y") + "."]);
+    if (S.tier >= 4 && !S.mastery && ta) w.push(["todo", "Choose which Discipline ability gets its mastery (rung 4)."]);
+    var dots = actionDots(), cap = actionCap().total;
+    if (dots < cap) w.push(["todo", "Place " + (cap - dots) + " more action dot" + (cap - dots > 1 ? "s" : "") + "."]);
+    var mp = meritPoints();
+    if (mp < MERIT_POINTS) w.push(["todo", "Spend " + (MERIT_POINTS - mp) + " more Merit point" + (MERIT_POINTS - mp > 1 ? "s" : "") + "."]);
+    if (mp > MERIT_POINTS) w.push(["warn", "Merits come to " + mp + " points; creation gives " + MERIT_POINTS + " (more come from the story)."]);
+    if (!S.creed) w.push(["todo", "Pick a Creed."]);
+    if (!S.convictions[0]) w.push(["todo", "Write a Major Conviction."]);
+    if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style or Art tree root)."]);
+    if (isVatra()) w.push(["warn", "Nodes in two Art colours make you a vatra: a second Will die, and a Taboo."]);
+    if (S.fated && !S.heirloom) w.push(["todo", "Name the Fated's heirloom style."]);
+    if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
+    var cands = loadoutCandidates().length;
+    if (cands && S.loadout.length < Math.min(LOADOUT_MAX, cands)) w.push(["todo", "Fill your loadout (" + S.loadout.length + " of " + Math.min(LOADOUT_MAX, cands) + ")."]);
+    if (!S.name) w.push(["todo", "Give your character a name."]);
+    return w;
+  }
+
+  // ------------------------------------------------------------ html helpers
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function opt(value, label, sel) { return '<option value="' + esc(value) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
+  function feature(label, f, extra) {
+    return '<p class="kc-feat"><b>' + esc(label) + (f.name ? ", " + esc(f.name) : "") + ":</b> " + esc(f.text) + (extra || "") + "</p>";
+  }
+
+  // ------------------------------------------------------------ panels
+  var TABS = [
+    ["origin", "1. Origin"], ["discipline", "2. Path and Discipline"], ["trees", "3. Trees"],
+    ["life", "4. Actions and beliefs"], ["gear", "5. Gear and Key"], ["loadout", "6. Loadout"], ["sheet", "7. Sheet"]
+  ];
+
+  function panelOrigin() {
+    var h = '<div class="kc-grid2"><label class="kc-field">Character name<input data-k="name" value="' + esc(S.name) + '"></label>' +
+      '<label class="kc-field">Player<input data-k="player" value="' + esc(S.player) + '"></label></div>';
+    h += '<h3>Tier</h3><div class="kc-seg">';
+    for (var t = 1; t <= 5; t++) h += '<button type="button" data-act="tier" data-v="' + t + '" class="' + (S.tier === t ? "on" : "") + '"><b>' + ROMAN[t] + "</b> " + TIER_NAMES[t] + "</button>";
+    h += '</div><p class="kc-hint">New characters start at Tier I. Higher Tiers give the XP a character would have spent to get there (see Experience on the Trees and ladders page). Lowering the Tier removes tree nodes the character can no longer hold.</p>';
+    h += "<h3>Origin</h3><div class=\"kc-cards\">";
+    D.origins.forEach(function (o) {
+      h += '<button type="button" class="kc-card' + (S.origin === o.name ? " on" : "") + '" data-act="origin" data-v="' + esc(o.name) + '"><b>' + esc(o.name) + '</b><span class="kc-sub">' + esc(o.flame) + "</span><span>" + esc(o.blurb) + "</span></button>";
+    });
+    h += "</div>";
+    var o = origin(S), f = originFeatures();
+    h += '<div class="kc-detail">';
+    if (o.peoples) {
+      h += '<h4>People</h4><div class="kc-seg">';
+      o.peoples.forEach(function (p) { h += '<button type="button" data-act="people" data-v="' + esc(p.name) + '" class="' + (S.people === p.name ? "on" : "") + '">' + esc(p.name) + "</button>"; });
+      h += "</div>";
+    }
+    if (o.orders) {
+      h += '<h4>Order</h4><div class="kc-seg">';
+      o.orders.forEach(function (p) { h += '<button type="button" data-act="order" data-v="' + esc(p.name) + '" class="' + (S.order === p.name ? "on" : "") + '" title="' + esc(p.text) + '">' + esc(p.name) + "</button>"; });
+      h += '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
+    }
+    f.adv.forEach(function (a) { h += feature("Advantage", a); });
+    h += feature("Passive Halo", f.halo);
+    if (!S.fated) h += feature("Nature", o.nature);
+    if (o.death) h += feature("Death", { text: o.death });
+    o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { h += feature(e.name, e); });
+    if (S.origin === "Devil") h += '<p class="kc-feat"><b>Mask at Tier ' + ROMAN[S.tier] + ":</b> " + esc(MASKS[S.tier]) + ".</p>";
+    h += "</div>";
+    h += '<h3>Nature</h3><label class="kc-check"><input type="checkbox" data-k="fated"' + (S.fated ? " checked" : "") + "> Swap the Nature for <b>the Fated</b></label>";
+    if (S.fated) {
+      h += '<div class="kc-detail">';
+      D.fated.forEach(function (x) { h += feature(x.name, x); });
+      h += '<label class="kc-field">My destiny is to…<input data-k="destiny" value="' + esc(S.destiny) + '"></label>';
+      h += '<label class="kc-field">Heirloom style (its Form is free)<select data-k="heirloom">' + opt("", "Choose a style", !S.heirloom);
+      D.trees.filter(function (t) { return t.kind === "style" && !treeBlock(t); }).forEach(function (t) { h += opt(t.name, t.name, S.heirloom === t.name); });
+      h += "</select></label></div>";
+    }
+    return h;
+  }
+
+  function panelDiscipline() {
+    var h = '<h3>Path</h3><div class="kc-cards">';
+    D.paths.forEach(function (p) {
+      var pb = pathBlock(p.name);
+      h += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + (pb ? " locked" : "") + '" data-act="path" data-v="' + esc(p.name) + '"' + (pb ? ' disabled title="' + esc(pb) + '"' : "") + '><b>' + esc(p.name) + '</b><span class="kc-sub">Defense ' + p.defense + " · HP " + p.hp + (p.armor ? " · Armor " + p.armor : "") + "</span><span>" + esc(p.role) + "</span><span class=\"kc-sub\">" + esc(pb || p.mechanic) + "</span></button>";
+    });
+    h += "</div><h3>Discipline</h3><div class=\"kc-cards\">";
+    discsFor(S.path).forEach(function (d) {
+      h += '<button type="button" class="kc-card' + (S.discipline === d.name ? " on" : "") + '" data-act="discipline" data-v="' + esc(d.name) + '"><b>' + esc(d.name) + "</b>" + (d.colour ? '<span class="kc-sub">' + esc(d.colour) + " Art</span>" : "") + "<span>" + esc(d.flavour) + "</span></button>";
+    });
+    h += "</div>";
+    var d = disc(S);
+    h += '<div class="kc-detail">' + feature(d.rider.name, d.rider);
+    h += feature("Core trait", d.core, S.tier >= 2 && d.core.upgrade ? ' <span class="kc-up">Rung 2: ' + esc(d.core.upgrade) + "</span>" : "");
+    d.extras.forEach(function (e) { h += feature(e.name, e); });
+    h += feature("Halo active (3+)", d.halo, S.tier >= 3 && d.halo.upgrade ? ' <span class="kc-up">Rung 3: ' + esc(d.halo.upgrade) + "</span>" : "");
+    h += feature("Signature (Halo 10)", d.signature, S.tier >= 5 && d.signature.upgrade ? ' <span class="kc-up">Ultimate: ' + esc(d.signature.upgrade) + "</span>" : "");
+    h += "</div>";
+    var fa = freeAbilities(), ta = takenAbilities().length;
+    h += "<h3>Abilities <span class=\"kc-count\">" + ta + " taken · " + fa + " free at Tier " + ROMAN[S.tier] + ", then 3 XP each</span></h3>";
+    h += '<p class="kc-hint">Pick one talent for each ability. The other talent costs 3 XP more.' + (S.tier >= 4 ? " At Tier IV, one ability also gets its mastery." : "") + "</p>";
+    h += '<div class="kc-abils">';
+    d.abilities.forEach(function (a) {
+      var mine = S.abilities[a.name];
+      h += '<div class="kc-abil' + (mine ? " on" : "") + '">';
+      h += '<label class="kc-check"><input type="checkbox" data-act="ability" data-v="' + esc(a.name) + '"' + (mine ? " checked" : "") + "> <b>" + esc(a.name) + '</b> <span class="kc-type kc-' + esc(a.type.toLowerCase()) + '">' + esc(a.type) + "</span></label>";
+      h += "<p>" + esc(a.text) + "</p>";
+      if (mine) {
+        h += '<div class="kc-talents">';
+        a.talents.forEach(function (t, i) {
+          h += '<label class="kc-radio"><input type="radio" name="tal-' + esc(a.name) + '" data-act="talent" data-a="' + esc(a.name) + '" data-v="' + i + '"' + (mine.talent === i || mine.both ? " checked" : "") + (mine.both ? " disabled" : "") + "> " + esc(t) + "</label>";
+        });
+        h += '<label class="kc-check kc-small"><input type="checkbox" data-act="both" data-v="' + esc(a.name) + '"' + (mine.both ? " checked" : "") + "> Both talents (+3 XP)</label>";
+        if (S.tier >= 4) h += '<label class="kc-radio kc-small"><input type="radio" name="mastery" data-act="mastery" data-v="' + esc(a.name) + '"' + (S.mastery === a.name ? " checked" : "") + "> Mastery: " + esc(a.mastery) + "</label>";
+        h += "</div>";
+      } else {
+        h += '<p class="kc-hint">Talents: ' + esc(a.talents[0]) + " / " + esc(a.talents[1]) + "</p>";
+      }
+      h += "</div>";
+    });
+    h += "</div>";
+    return h;
+  }
+
+  var viewTree = null;
+  function panelTrees() {
+    var x = xp(), free = x.free;
+    if (!viewTree || !tree(viewTree)) viewTree = Object.keys(S.nodes)[0] || (S.path === "Art" ? Object.keys(free)[0] : null) || D.trees[0].name;
+    var h = '<p class="kc-hint">Every node costs 3 XP; a Form (root) costs 3 unless the tree says otherwise. A row needs the matching Tier, branches are bought in order, and the Tier V capstone needs two finished branches. Click a node to learn or forget it.</p>';
+    var mine = Object.keys(S.nodes);
+    if (mine.length) {
+      h += '<div class="kc-chips">';
+      mine.forEach(function (t) { h += '<button type="button" class="kc-chip' + (t === viewTree ? " on" : "") + '" data-act="view" data-v="' + esc(t) + '">' + esc(t) + " · " + S.nodes[t].length + "</button>"; });
+      h += "</div>";
+    }
+    h += '<label class="kc-field">Browse a tree<select data-act="view-select">';
+    h += '<optgroup label="Martial styles">';
+    D.trees.forEach(function (t) { if (t.kind === "style") h += opt(t.name, t.name + (treeBlock(t) ? " (not for you)" : ""), t.name === viewTree); });
+    h += '</optgroup><optgroup label="The Art">';
+    D.trees.forEach(function (t) { if (t.kind === "art") h += opt(t.name, t.name + (treeBlock(t) ? " (not for you)" : ""), t.name === viewTree); });
+    h += "</optgroup></select></label>";
+    var t = tree(viewTree), block = treeBlock(t);
+    h += '<div class="kc-tree"><div class="kc-tree-head"><b>' + esc(t.name) + "</b> <span class=\"kc-sub\">" + esc(t.tagline) + "</span>";
+    if (t.needs) h += '<p class="kc-hint"><b>Needs:</b> ' + esc(t.needs) + "</p>";
+    if (block) h += '<p class="kc-warn">' + esc(block) + "</p>";
+    h += "</div>";
+    h += nodeBtn(t, "root", free, "kc-wide");
+    h += '<div class="kc-tgrid"><div></div>';
+    t.branches.forEach(function (b, bi) { h += '<div class="kc-bh"><b>' + esc(b.name) + "</b>" + (b.theme ? " <span>(" + esc(b.theme) + ")</span>" : "") + "</div>"; });
+    for (var i = 0; i < 4; i++) {
+      h += '<div class="kc-rt">' + ROMAN[i + 1] + "</div>";
+      for (var b = 0; b < 3; b++) h += nodeBtn(t, b + "-" + i, free, "");
+    }
+    h += '<div class="kc-rt">Bonus</div>';
+    t.branches.forEach(function (br, bi) { h += '<div class="kc-bonus' + (branchDone(t.name, bi) ? " on" : "") + '">' + esc(br.bonus) + "</div>"; });
+    h += "</div>" + nodeBtn(t, "cap", free, "kc-wide") + "</div>";
+    if (x.lines.length) h += '<p class="kc-hint">XP: ' + esc(x.lines.join(" · ")) + "</p>";
+    return h;
+  }
+
+  function nodeBtn(t, id, free, cls) {
+    var n = nodeInfo(t.name, id), own = has(t.name, id), gate = own ? "" : nodeGate(t.name, id);
+    var cost = nodeCost(t.name, id, free);
+    var label = id === "root" ? "Form" : id === "cap" ? "Capstone · Tier V" : n.type + (n.cost ? " · " + n.cost + " Flame" : "");
+    var costTxt = cost === 0 ? (free[t.name] || "free") : cost + " XP";
+    return '<button type="button" class="kc-node ' + cls + (own ? " own" : gate ? " locked" : " open") + '" data-act="node" data-t="' + esc(t.name) + '" data-v="' + id + '"' +
+      (gate ? ' title="' + esc(gate) + '"' : "") + "><span class=\"kc-nl\">" + esc(label) + '</span><b>' + esc(n.name) + "</b><span>" + esc(n.text) + '</span><span class="kc-nc">' +
+      (own ? "✓ learned" : gate ? esc(gate) : esc(costTxt)) + "</span></button>";
+  }
+
+  function panelLife() {
+    var cap = actionCap().total, dots = actionDots();
+    var h = "<h3>Actions <span class=\"kc-count\">" + dots + " of " + cap + " dots</span></h3>";
+    h += '<p class="kc-hint">At creation: 1 dot from your people, 2 from your Path\'s training, 3 anywhere; no action above 3. Each Tier above I adds a dot, and one action may reach 4.</p><div class="kc-acts">';
+    D.actions.forEach(function (a) {
+      var v = S.actions[a.name] || 0;
+      h += '<div class="kc-act"><span class="kc-an" title="' + esc(a.text) + '">' + esc(a.name) + '</span><span class="kc-dots">';
+      for (var i = 1; i <= 4; i++) h += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + '" data-act="dot" data-a="' + esc(a.name) + '" data-v="' + i + '"></button>';
+      h += '</span><span class="kc-hint">' + esc(a.text) + "</span></div>";
+    });
+    h += "</div><h3>Convictions</h3>";
+    ["Major", "Minor", "Minor"].forEach(function (l, i) {
+      h += '<label class="kc-field">' + l + '<input data-k="conv" data-i="' + i + '" value="' + esc(S.convictions[i]) + '" placeholder="A person, place or principle"></label>';
+    });
+    h += "<h3>Creed</h3><div class=\"kc-cards\">";
+    D.creeds.forEach(function (c) {
+      h += '<button type="button" class="kc-card' + (S.creed === c.name ? " on" : "") + '" data-act="creed" data-v="' + esc(c.name) + '"><b>' + esc(c.name) + "</b>" + (c.faith ? '<span class="kc-sub">' + esc(c.faith) + "</span>" : "") + "<span>" + esc(c.belief) + '</span><span class="kc-sub">XP: ' + esc(c.xp) + '</span><span class="kc-sub">Fight: ' + esc(c.fight) + "</span></button>";
+    });
+    h += "</div><h3>Merits <span class=\"kc-count\">" + meritPoints() + " of " + MERIT_POINTS + " points</span></h3><div class=\"kc-merits\">";
+    D.merits.forEach(function (m) {
+      var v = +(S.merits[m] || 0);
+      h += '<div class="kc-act"><span class="kc-an">' + esc(m) + '</span><span class="kc-dots">';
+      for (var i = 1; i <= 3; i++) h += '<button type="button" aria-label="' + esc(m) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + '" data-act="merit" data-a="' + esc(m) + '" data-v="' + i + '"></button>';
+      h += "</span></div>";
+    });
+    h += '</div><label class="kc-field">Merit details (who your allies are, what your artifact is…)<textarea data-k="meritNotes" rows="2">' + esc(S.meritNotes) + "</textarea></label>";
+    h += '<h3>Lineage</h3><div class="kc-grid2"><label class="kc-field">Lineage (X ten Y)<input data-k="lineage" value="' + esc(S.lineage) + '" placeholder="e.g. Mathangi ten Meti"></label>' +
+      '<label class="kc-field">Free lineage node, if any<input data-k="lineageNode" value="' + esc(S.lineageNode) + '"></label></div>';
+    return h;
+  }
+
+  function panelGear() {
+    var E = D.equipment, art = artifactRating(), maxTags = S.weapon.relic ? 3 : 2;
+    var h = "<h3>Weapon</h3>";
+    h += '<label class="kc-field">Start from a sample<select data-act="sample">' + opt("", "Choose a sample weapon", true);
+    E.samples.forEach(function (s, i) { h += opt(i, s.name + " (" + s.size + "; " + s.tags.join(", ") + ")", false); });
+    h += "</select></label>";
+    h += '<label class="kc-field">Weapon name<input data-k="wname" value="' + esc(S.weapon.name) + '"></label>';
+    h += '<div class="kc-seg">';
+    E.sizes.forEach(function (z) { h += '<button type="button" data-act="size" data-v="' + esc(z.name) + '" class="' + (S.weapon.size === z.name ? "on" : "") + '" title="' + esc(z.examples) + '"><b>' + esc(z.name) + "</b> Edge +" + z.edge + (z.tradeoff !== "—" ? " · " + esc(z.tradeoff) : "") + "</button>"; });
+    h += '</div><label class="kc-check"><input type="checkbox" data-k="ranged"' + (S.weapon.ranged ? " checked" : "") + "> Ranged (reaches " + (S.weapon.size === "Light" ? "Medium" : "Long") + "; can't attack at Close without Point-Blank)</label>";
+    if (art >= 2) h += '<label class="kc-check"><input type="checkbox" data-k="wrelic"' + (S.weapon.relic ? " checked" : "") + "> It's a relic (Artifact " + art + "): +1 Edge and a third tag</label>";
+    h += "<h4>Tags <span class=\"kc-count\">" + S.weapon.tags.length + " of " + maxTags + "</span></h4><div class=\"kc-tags\">";
+    E.tags.forEach(function (t) {
+      var on = hasTag(t.name), full = !on && S.weapon.tags.length >= maxTags;
+      h += '<label class="kc-check' + (full ? " kc-dim" : "") + '"><input type="checkbox" data-act="tag" data-v="' + esc(t.name) + '"' + (on ? " checked" : "") + (full ? " disabled" : "") + "> <b>" + esc(t.name) + "</b> <span>" + esc(t.text) + "</span></label>";
+    });
+    h += "</div><h3>Armour</h3><div class=\"kc-seg\">";
+    E.armour.forEach(function (a) { h += '<button type="button" data-act="armour" data-v="' + esc(a.name) + '" class="' + (S.armour === a.name ? "on" : "") + '" title="' + esc(a.examples) + '"><b>' + esc(a.name) + "</b> Guard +" + a.guard + "</button>"; });
+    h += "</div>";
+    var aw = armourWeight();
+    h += '<p class="kc-hint">' + esc(aw.examples) + (aw.cost ? ". " + esc(aw.cost) + "." : ".") + "</p>";
+    if (art >= 2) h += '<label class="kc-check"><input type="checkbox" data-k="arelic"' + (S.relicArmour ? " checked" : "") + "> The armour is a relic: +1 Guard</label>";
+    if (art >= 1) h += '<label class="kc-field">Artifact or relic name and powers<input data-k="relicName" value="' + esc(S.relicName) + '"></label>';
+    h += "<h3>Consumables <span class=\"kc-count\">" + S.consumables.length + " of 3</span></h3><div class=\"kc-tags\">";
+    E.consumables.forEach(function (c) {
+      var on = S.consumables.indexOf(c.name) >= 0, full = !on && S.consumables.length >= 3;
+      h += '<label class="kc-check' + (full ? " kc-dim" : "") + '"><input type="checkbox" data-act="cons" data-v="' + esc(c.name) + '"' + (on ? " checked" : "") + (full ? " disabled" : "") + "> <b>" + esc(c.name) + "</b> <span>" + esc(c.text) + "</span></label>";
+    });
+    h += "</div><h3>Key</h3>";
+    h += '<label class="kc-check"><input type="checkbox" data-k="key"' + (S.key.has ? " checked" : "") + "> This character holds a Key (a story event, at any Tier)</label>";
+    if (S.key.has) {
+      h += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + (S.origin === "Human" ? " (humans count one higher)" : "") + ": +2 HP per rank, and you start fights at Halo " + stats().haloStart + ".</p>";
+      h += '<div class="kc-grid2"><label class="kc-field">Key<input data-k="kname" value="' + esc(S.key.name) + '"></label><label class="kc-field">Voices<input data-k="kvoices" value="' + esc(S.key.voices) + '"></label></div>';
+      h += '<label class="kc-field">Domain<input data-k="kdomain" value="' + esc(S.key.domain) + '"></label>';
+    }
+    return h;
+  }
+
+  function panelLoadout() {
+    var c = loadoutCandidates(), forms = formOptions(), d = disc(S);
+    var h = "<h3>Form <span class=\"kc-count\">one stance</span></h3>";
+    if (!forms.length) h += '<p class="kc-hint">You haven\'t learned a Form yet. Buy a martial style or Art root on the Trees step.</p>';
+    else {
+      h += '<div class="kc-seg">';
+      forms.forEach(function (f) { h += '<button type="button" data-act="form" data-v="' + esc(f) + '" class="' + (S.form === f ? "on" : "") + '"><b>' + esc(tree(f).form.name) + "</b> · " + esc(f) + "</button>"; });
+      h += "</div>";
+    }
+    h += "<h3>Signature</h3><p><b>" + esc(d.signature.name) + "</b>: " + esc(d.signature.text) + "</p>";
+    h += "<h3>Active abilities <span class=\"kc-count\">" + S.loadout.length + " of " + LOADOUT_MAX + "</span></h3>";
+    h += '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot. Passives are always on and don\'t count. Change the loadout between fights.</p>';
+    if (!c.length) h += '<p class="kc-hint">Nothing to slot yet: take Discipline abilities or tree nodes that aren\'t passive.</p>';
+    h += '<div class="kc-tags">';
+    c.forEach(function (x) {
+      var on = S.loadout.indexOf(x.id) >= 0, full = !on && S.loadout.length >= LOADOUT_MAX;
+      h += '<label class="kc-check' + (full ? " kc-dim" : "") + '"><input type="checkbox" data-act="slot" data-v="' + esc(x.id) + '"' + (on ? " checked" : "") + (full ? " disabled" : "") + "> <b>" + esc(x.name) + '</b> <span class="kc-type kc-' + esc(x.type.toLowerCase()) + '">' + esc(x.type) + "</span> <span>" + esc(x.src) + "</span></label>";
+    });
+    h += "</div>";
+    return h;
+  }
+
+  function panelSheet() {
+    var h = '<div class="kc-toolbar"><button type="button" class="md-button md-button--primary" data-act="print">Print or save as PDF</button>' +
+      '<button type="button" class="md-button" data-act="export">Download build (.json)</button>' +
+      '<label class="md-button kc-file">Load build<input type="file" accept=".json,application/json" data-act="import"></label>' +
+      '<button type="button" class="md-button" data-act="reset">Start over</button></div>';
+    h += '<label class="kc-field">Notes for page 3<textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
+    return h;
+  }
+
+  // ------------------------------------------------------------ the sheet
+  function L(v) { return '<span class="line">' + esc(v) + "</span>"; }
+  function F(w, v, lbl) { return '<div class="f w' + w + '">' + L(v) + '<span class="lbl">' + esc(lbl) + "</span></div>"; }
+  function boxes(n, filled) { var s = ""; for (var i = 0; i < n; i++) s += '<span class="box' + (i < (filled || 0) ? " x" : "") + '"></span>'; return s; }
+
+  function sheetHTML() {
+    var st = stats(), o = origin(S), p = path(S), d = disc(S), x = xp(), nat = nature(), of = originFeatures();
+    var originLbl = S.origin + (S.people && o.peoples ? " (" + S.people + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
+    var creed = byName(D.creeds, S.creed);
+    var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.relic ? " · relic" : "");
+    var armourTxt = S.armour + " armour" + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
+    var h = '<section class="page"><header class="sheet-head"><div class="title">Kill Six Billion Demons</div><div class="subtitle">Character sheet · draft rules</div></header>';
+    h += '<div class="row">' + F(3, S.name, "Name") + F(2, S.player, "Player") + F(1, ROMAN[S.tier] + " · " + TIER_NAMES[S.tier], "Tier (I–V)") + "</div>";
+    h += '<div class="row">' + F(2, originLbl, "Origin") + F(2, nat.name, "Nature") + F(2, S.path, "Path") + F(2, S.discipline, "Discipline") + "</div>";
+    h += '<div class="row">' + F(4, S.creed, "Creed") + F(3, S.lineage, "Lineage (X ten Y)") + "</div>";
+    h += "<h3>Combat</h3>";
+    h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
+    function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
+    h += '<div class="stats">' + stat(st.def, "Defense", st.hit ? "+1 to hit (light)" : "Path base") + stat(st.guard, "Guard", "2 + Tier + armour") + stat(st.edge, "Edge", "Tier + weapon") +
+      stat(st.armor, "Armor", "max 3") + stat(st.hp, "Max HP", "Path + 4 × Tier") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art root") + "</div>";
+    h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
+    h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
+    h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a fight: stay at 1 HP, take a lasting cost</span></div>';
+    h += '<div class="lr"><span class="k">Interrupts</span>' + boxes(3) + '<span class="hint">one per turn, refresh on your turn</span></div>';
+    h += '<h4>Scars carried</h4><span class="wl"></span><span class="wl"></span></div>';
+    h += '<div class="panel"><h4>Statuses</h4><div class="chips">';
+    ["Dazed", "Weakened", "Vulnerable", "Sealed", "Stunned", "Blind", "Immobile", "Prone", "Pacified", "Hatred of", "Exposed", "Slashed"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
+    h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
+      "<li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>" +
+      "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
+      "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
+      "<li><b>Declare</b> a Strike: hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li></ul></div></div>";
+    h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
+    for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
+    h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (Key) · " : "") + "3+: " + esc(d.halo.name) + " · 10: " + esc(d.signature.name) + ", then drop to 0</span></h4><div class=\"track\">";
+    var tl = { 0: "Unlit", 1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden" };
+    for (i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.haloStart && st.haloStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span>' + (tl[i] ? '<span class="tl">' + tl[i] + "</span>" : "") + "</div>";
+    h += '</div><h3>Loadout <span class="hint">chosen between fights</span></h3><div class="loadout">';
+    var cands = loadoutCandidates();
+    for (i = 0; i < LOADOUT_MAX; i++) {
+      var id = S.loadout[i], c = id && cands.filter(function (q) { return q.id === id; })[0];
+      h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + " · " + c.src : "tree / Discipline") + "</span></div>";
+    }
+    h += '</div><div class="row">' + F(3, S.form ? tree(S.form).form.name + " (" + S.form + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
+    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> Feint 2 (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 1 band) · Find the flaw 3 (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div></section>';
+
+    // Page 2: build
+    h += '<section class="page"><header class="sheet-head small"><div class="title">Build</div><div class="subtitle">' + esc(S.name || "Origin · Discipline · Trees") + "</div></header>";
+    h += '<div class="two"><div class="panel"><h4>Origin</h4>';
+    of.adv.forEach(function (a) { h += F(6, a.name, "Advantage"); });
+    h += F(6, of.halo.name, "Passive Halo effect") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
+    h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
+    var rungs = [["I", "Core trait", d.core.name], ["II", "Trait upgrade", d.core.name + "+"], ["III", "Halo upgrade", d.halo.name + "+"], ["IV", "Mastery", S.mastery], ["V", "Ultimate", d.signature.name + " Ultimate"]];
+    rungs.forEach(function (r, i) {
+      h += '<div class="rung"><span class="box' + (S.tier > i ? " x" : "") + '"></span><b>' + r[0] + "</b> " + r[1] + " " + L(S.tier > i ? r[2] : "") + "</div>";
+    });
+    h += "</div>" + F(6, d.halo.name, "Halo active effect (3+)") + "</div></div>";
+    h += '<h4>Discipline abilities <span class="hint">' + freeAbilities() + " free at Tier " + ROMAN[S.tier] + ", more for 3 XP each</span></h4>";
+    h += '<div class="abil"><div class="ah">Ability</div><div class="ah">Talent</div><div class="ah">Notes</div>';
+    var tk = takenAbilities();
+    for (i = 0; i < Math.max(5, tk.length); i++) {
+      var a = tk[i], m = a && S.abilities[a.name];
+      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
+    }
+    h += "</div>";
+    h += '<h3>Trees and XP <span class="hint">node 3 XP · row N needs Tier N · climb at ' + D.xp.thresholds.slice(1).join(" / ") + " XP spent + a story milestone</span></h3>";
+    h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
+    var shown = Object.keys(S.nodes).sort(function (a, b) { return S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
+    if (S.form && shown.indexOf(S.form) < 0 && shown.length) shown[shown.length - 1] = S.form;
+    h += '<div class="two">' + sheetTree(shown[0], "Main tree (style or Art colour)") + sheetTree(shown[1], "Second tree") + "</div>";
+    h += '<div class="two"><div class="panel"><h4>Actions <span class="hint">roll d6 per dot · 6 success · 4–5 with a cost · 1–3 it goes wrong</span></h4><div class="acts">';
+    D.actions.forEach(function (ac) {
+      h += '<div class="act"><span class="an">' + esc(ac.name) + "</span>";
+      for (var j = 1; j <= 4; j++) h += '<span class="dot' + (j <= (S.actions[ac.name] || 0) ? " x" : "") + '"></span>';
+      h += "</div>";
+    });
+    h += "</div><h4>Convictions</h4>";
+    ["Major", "Minor", "Minor"].forEach(function (l, j) { h += '<div class="lr"><span class="k">' + l + "</span>" + L(S.convictions[j]) + "</div>"; });
+    h += '</div><div class="panel"><h4>Merits</h4>';
+    var ms = D.merits.filter(function (mm) { return +(S.merits[mm] || 0) > 0; });
+    h += '<p class="fill">' + esc(ms.map(function (mm) { return mm + " " + S.merits[mm]; }).join(", ")) + "</p>";
+    if (S.meritNotes) h += '<p class="fill small">' + esc(S.meritNotes) + "</p>"; else h += '<span class="wl"></span>';
+    h += '<h4>Debt <span class="hint">limit ' + (3 + S.tier) + "</span></h4><div class=\"lr\">" + boxes(3 + S.tier) + '<span class="hint">owed to:</span></div><span class="wl"></span>';
+    h += '<h4>Key <span class="hint">rank = Tier (human +1)</span></h4><div class="row">' + F(3, S.key.has ? S.key.name + " (rank " + ROMAN[st.keyRank] + ")" : "", "Key") + F(1, S.key.has ? S.key.voices : "", "Voices") + F(3, S.key.has ? S.key.domain : "", "Domain") + "</div>";
+    h += "</div></div></section>";
+
+    // Page 3: what everything does
+    h += '<section class="page ref-page"><header class="sheet-head small"><div class="title">Techniques</div><div class="subtitle">what your choices do</div></header><div class="cols">';
+    function card(title, sub, text) { return '<div class="rc"><b>' + esc(title) + "</b>" + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
+    h += "<h4>Origin: " + esc(originLbl) + "</h4>";
+    of.adv.forEach(function (a) { h += card(a.name, "Advantage", a.text); });
+    h += card(of.halo.name, "Passive Halo", of.halo.text);
+    if (o.orders) h += card(S.order, "Order", byName(o.orders, S.order).text);
+    if (S.fated) D.fated.forEach(function (f) { h += card(f.name, "The Fated", f.text); });
+    else h += card(nat.name, "Nature", nat.text);
+    if (o.death) h += card("Death", "", o.death);
+    o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { h += card(e.name, "", e.text); });
+    h += "<h4>" + esc(S.path) + " · " + esc(d.name) + "</h4>";
+    h += card(p.mechanic, "Path", p.mechanicText);
+    h += card(d.rider.name, "", d.rider.text);
+    h += card(d.core.name, "Core trait", d.core.text + (S.tier >= 2 && d.core.upgrade ? " Rung 2: " + d.core.upgrade : ""));
+    d.extras.forEach(function (e) { h += card(e.name, "", e.text); });
+    h += card(d.halo.name, "Halo active 3+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""));
+    h += card(d.signature.name, "Signature", d.signature.text + (S.tier >= 5 && d.signature.upgrade ? " Ultimate: " + d.signature.upgrade : ""));
+    tk.forEach(function (a) {
+      var m = S.abilities[a.name];
+      var tal = m.both ? " Talents: " + a.talents[0] + "; " + a.talents[1] + "." : " Talent: " + a.talents[m.talent] + ".";
+      h += card(a.name, a.type, a.text + tal + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""));
+    });
+    Object.keys(S.nodes).forEach(function (t) {
+      var tr = tree(t);
+      h += "<h4>" + esc(t) + (S.form === t ? " (current Form)" : "") + "</h4>";
+      S.nodes[t].slice().sort(nodeOrder).forEach(function (id) {
+        var n = nodeInfo(t, id);
+        h += card(n.name, n.type + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text);
+      });
+      tr.branches.forEach(function (b, bi) { if (branchDone(t, bi)) h += card(b.name + " finished", "Form bonus", b.bonus); });
+    });
+    if (S.weapon.tags.length || S.consumables.length) {
+      h += "<h4>Gear</h4>";
+      S.weapon.tags.forEach(function (t) { var g = byName(D.equipment.tags, t); h += card(t, "Tag", g.text); });
+      S.consumables.forEach(function (t) { var g = byName(D.equipment.consumables, t); h += card(t, "Consumable", g.text); });
+    }
+    if (creed) { h += "<h4>Creed</h4>" + card(creed.name, creed.faith, creed.belief + ". Earn XP by: " + creed.xp + ". In a fight: " + creed.fight + "."); }
+    if (S.lineageNode) h += card(S.lineageNode, "Lineage node", S.lineage);
+    if (S.notes) h += "<h4>Notes</h4><p>" + esc(S.notes) + "</p>";
+    h += "</div></section>";
+    return h;
+  }
+
+  function nodeOrder(a, b) {
+    function k(id) { return id === "root" ? -1 : id === "cap" ? 99 : (+id[2]) * 3 + (+id[0]); }
+    return k(a) - k(b);
+  }
+
+  function sheetTree(t, label) {
+    var h = '<div class="tree"><div class="tree-head">' + L(t || "") + '<span class="lbl">' + esc(label) + "</span></div>";
+    var tr = t && tree(t);
+    function cell(id) {
+      if (!tr) return '<div class="node"><span class="box"></span><span class="line"></span></div>';
+      var n = nodeInfo(t, id), o = has(t, id);
+      return '<div class="node' + (o ? " own" : "") + '"><span class="box' + (o ? " x" : "") + '"></span><span class="line nm">' + esc(n.name) + "</span></div>";
+    }
+    h += '<div class="tree-form"><span class="box' + (tr && has(t, "root") ? " x" : "") + '"></span> Form <span class="line grow">' + esc(tr ? tr.form.name : "") + "</span></div>";
+    h += '<div class="tree-grid"><div></div>';
+    for (var b = 0; b < 3; b++) h += '<div class="th">' + esc(tr ? tr.branches[b].name : "Branch " + (b + 1)) + "</div>";
+    for (var i = 0; i < 4; i++) {
+      h += '<div class="tier">' + ROMAN[i + 1] + "</div>";
+      for (b = 0; b < 3; b++) h += cell(b + "-" + i);
+    }
+    h += "</div>";
+    h += '<div class="tree-form"><span class="box' + (tr && has(t, "cap") ? " x" : "") + '"></span> Capstone (Tier V) <span class="line grow">' + esc(tr ? tr.capstone.name : "") + "</span></div></div>";
+    return h;
+  }
+
+  // ------------------------------------------------------------ render
+  var ui, bar, panel, sheet;
+  function shell() {
+    root.innerHTML = '<div class="kc-ui"><nav class="kc-tabs" role="tablist"></nav><div class="kc-bar" aria-live="polite"></div><div class="kc-panel"></div></div><div class="ksbd-sheet kc-sheet" markdown="0"></div>';
+    ui = root.querySelector(".kc-ui"); bar = root.querySelector(".kc-bar"); panel = root.querySelector(".kc-panel"); sheet = root.querySelector(".kc-sheet");
+  }
+
+  function renderTabs() {
+    var h = "";
+    TABS.forEach(function (t) { h += '<button type="button" role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '">' + esc(t[1]) + "</button>"; });
+    root.querySelector(".kc-tabs").innerHTML = h;
+  }
+
+  function renderBar() {
+    var x = xp(), st = stats(), w = checks();
+    var h = '<div class="kc-sum"><span><b>' + esc(S.name || "Unnamed") + "</b> · Tier " + ROMAN[S.tier] + " " + esc(S.origin) + " · " + esc(S.discipline) + "</span>" +
+      '<span class="' + (x.spent > x.budget ? "kc-over" : "") + '">XP <b>' + x.spent + "</b> / " + x.budget + "</span>" +
+      "<span>HP <b>" + st.hp + "</b> · Def <b>" + st.def + "</b> · Guard <b>" + st.guard + "</b> · Edge <b>" + st.edge + "</b> · Armor <b>" + st.armor + "</b></span>" +
+      '<label class="kc-xp">XP earned <input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label></div>';
+    if (w.length) {
+      h += '<details class="kc-checks"' + (S.tab === "sheet" ? " open" : "") + "><summary>" + w.filter(function (q) { return q[0] !== "todo"; }).length + " warnings · " + w.filter(function (q) { return q[0] === "todo"; }).length + " to do</summary><ul>";
+      w.forEach(function (q) { h += '<li class="kc-' + q[0] + '">' + esc(q[1]) + "</li>"; });
+      h += "</ul></details>";
+    }
+    bar.innerHTML = h;
+  }
+
+  function renderPanel() {
+    var fn = { origin: panelOrigin, discipline: panelDiscipline, trees: panelTrees, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet }[S.tab] || panelOrigin;
+    panel.innerHTML = fn();
+    sheet.innerHTML = sheetHTML();
+    root.classList.toggle("kc-on-sheet", S.tab === "sheet");
+  }
+
+  function render() { normalize(); save(); renderTabs(); renderBar(); renderPanel(); }
+  function soft() { save(); renderBar(); sheet.innerHTML = sheetHTML(); }
+
+  // ------------------------------------------------------------ events
+  function toggle(list, v, max) {
+    var i = list.indexOf(v);
+    if (i >= 0) list.splice(i, 1); else if (max == null || list.length < max) list.push(v);
+  }
+
+  root.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-act]");
+    if (!el || el.tagName === "INPUT" || el.tagName === "SELECT") return;
+    var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
+    switch (a) {
+      case "tab": S.tab = v; break;
+      case "tier": S.tier = +v; break;
+      case "origin": S.origin = v; break;
+      case "people": S.people = v; break;
+      case "order": S.order = v; break;
+      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.mastery = ""; } break;
+      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.mastery = ""; } break;
+      case "view": viewTree = v; break;
+      case "node": {
+        var t = el.getAttribute("data-t");
+        if (has(t, v)) { S.nodes[t].splice(S.nodes[t].indexOf(v), 1); prune(t); }
+        else if (!nodeGate(t, v)) owned(t).push(v);
+        break;
+      }
+      case "dot": {
+        var an = el.getAttribute("data-a"), n = +v, cur = S.actions[an] || 0, nv = cur === n ? n - 1 : n;
+        var others = actionDots() - cur, fours = D.actions.filter(function (q) { return q.name !== an && S.actions[q.name] >= 4; }).length;
+        if (nv > 3 && (S.tier < 2 || fours)) nv = 3;
+        nv = Math.min(nv, actionCap().total - others);
+        S.actions[an] = Math.max(0, nv);
+        break;
+      }
+      case "merit": {
+        var mn = el.getAttribute("data-a"), mv = +v, mc = +(S.merits[mn] || 0);
+        S.merits[mn] = mc === mv ? mv - 1 : mv;
+        if (!S.merits[mn]) delete S.merits[mn];
+        break;
+      }
+      case "creed": S.creed = S.creed === v ? "" : v; break;
+      case "size": S.weapon.size = v; break;
+      case "armour": S.armour = v; break;
+      case "form": S.form = v; break;
+      case "print": S.tab = "sheet"; render(); window.print(); return;
+      case "export": exportBuild(); return;
+      case "reset":
+        if (el.getAttribute("data-confirm") === "1") { S = blank(); S.tab = "origin"; viewTree = null; break; }
+        el.setAttribute("data-confirm", "1"); el.textContent = "Click again to clear this build"; return;
+      default: return;
+    }
+    render();
+    if (a === "tab") root.scrollIntoView({ block: "start" });
+  });
+
+  root.addEventListener("change", function (e) {
+    var el = e.target, a = el.getAttribute("data-act"), k = el.getAttribute("data-k"), v = el.getAttribute("data-v");
+    if (a === "ability") {
+      if (el.checked) S.abilities[v] = { talent: 0, both: false }; else delete S.abilities[v];
+    } else if (a === "talent") S.abilities[el.getAttribute("data-a")].talent = +v;
+    else if (a === "both") S.abilities[v].both = el.checked;
+    else if (a === "mastery") S.mastery = v;
+    else if (a === "tag") toggle(S.weapon.tags, v, S.weapon.relic ? 3 : 2);
+    else if (a === "cons") toggle(S.consumables, v, 3);
+    else if (a === "slot") toggle(S.loadout, v, LOADOUT_MAX);
+    else if (a === "view-select") viewTree = el.value;
+    else if (a === "sample") {
+      var s = D.equipment.samples[+el.value];
+      if (s) {
+        S.weapon.name = s.name;
+        S.weapon.size = s.size.split(" ")[0];
+        S.weapon.ranged = /ranged/i.test(s.size);
+        S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, 2);
+      }
+    } else if (a === "import") { importBuild(el.files[0]); return; }
+    else if (k === "fated") S.fated = el.checked;
+    else if (k === "heirloom") S.heirloom = el.value;
+    else if (k === "ranged") S.weapon.ranged = el.checked;
+    else if (k === "wrelic") S.weapon.relic = el.checked;
+    else if (k === "arelic") S.relicArmour = el.checked;
+    else if (k === "key") S.key.has = el.checked;
+    else if (k === "xpEarned") { S.xpEarned = el.value === "" ? null : Math.max(0, +el.value); }
+    else return;
+    render();
+  });
+
+  root.addEventListener("input", function (e) {
+    var el = e.target, k = el.getAttribute("data-k");
+    var text = { name: 1, player: 1, destiny: 1, lineage: 1, lineageNode: 1, meritNotes: 1, notes: 1, relicName: 1 };
+    if (text[k]) S[k] = el.value;
+    else if (k === "conv") S.convictions[+el.getAttribute("data-i")] = el.value;
+    else if (k === "wname") S.weapon.name = el.value;
+    else if (k === "kname") S.key.name = el.value;
+    else if (k === "kvoices") S.key.voices = el.value;
+    else if (k === "kdomain") S.key.domain = el.value;
+    else return;
+    soft();
+  });
+
+  function exportBuild() {
+    var data = Object.assign({}, S); delete data.tab;
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = (S.name || "ksbd-character").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function importBuild(file) {
+    if (!file) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var data = JSON.parse(r.result);
+        if (!data || data.v !== 1) throw new Error("not a build");
+        S = Object.assign(blank(), data, { tab: "sheet" });
+        viewTree = null;
+      } catch (err) {
+        panel.insertAdjacentHTML("afterbegin", '<p class="kc-warn">That file isn\'t a character build from this page.</p>');
+        return;
+      }
+      render();
+    };
+    r.readAsText(file);
+  }
+
+  shell();
+  render();
+})();

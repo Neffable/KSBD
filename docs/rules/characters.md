@@ -30,6 +30,8 @@ Outside combat, every character also has ten **actions**, three **Convictions**,
 
 ## Making a character
 
+The [character creator](creator.md) walks through these steps, checks the numbers and prints a filled sheet.
+
 1. Pick an **Origin** and, if you like, swap its Nature for the Fated.
 2. Pick a **Path** and a **Discipline**: take its Tier I rung (core trait and 2 abilities).
 3. Spend **6 XP** on tree nodes or Discipline abilities (see [Experience](trees.md#experience-growing-between-tiers)).

@@ -49,6 +49,7 @@ hooks:
   - hooks/spoiler_tags.py
   - hooks/citations.py
   - hooks/glossary_links.py
+  - hooks/creator_data.py
 
 plugins:
   - search
@@ -179,6 +180,7 @@ nav:
       - Keys: rules/keys.md
       - Beyond combat: rules/beyond-combat.md
       - Mock fights: rules/playtest.md
+      - Character creator: rules/creator.md
       - Character sheet: rules/character-sheet.md
       - Design status: rules/design-status.md
   - Developer resources:

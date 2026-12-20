@@ -1,0 +1,384 @@
+"""Feed the character creator (rules/creator.md) with data read from the rules pages.
+
+The creator is a script that runs in the browser. Everything it offers
+(Origins, Paths, Disciplines, trees, gear, Creeds...) is parsed here from the
+Markdown in docs/rules/ at build time, so editing a rules page also updates the
+creator. The data is written into the creator page as a JSON script block.
+
+If a rules page changes shape so that something can no longer be read, the
+build fails with a message naming the page, instead of shipping a creator with
+missing options.
+"""
+import json
+import posixpath
+import re
+
+CREATOR_PAGE = "rules/creator.md"
+PLACEHOLDER = "<!-- ksbd-creator-data -->"
+
+_data = None
+
+
+class RulesFormatError(Exception):
+    pass
+
+
+def _need(cond, where, what):
+    if not cond:
+        raise RulesFormatError(f"creator_data: could not read {what} from docs/rules/{where}")
+
+
+def plain(text):
+    """Markdown inline text to plain text."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = text.replace("**", "").replace("*", "")
+    text = re.sub(r"\{[^}]*\}", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def sections(text, level):
+    """Split Markdown into (heading, body) pairs at the given heading level."""
+    marks = "#" * level
+    parts = re.split(rf"^{marks} (.+)$", text, flags=re.M)
+    return [(parts[i].strip(), parts[i + 1]) for i in range(1, len(parts), 2)]
+
+
+def table(body):
+    """First Markdown table in body, as a list of rows of raw cells (header first)."""
+    rows = []
+    for line in body.splitlines():
+        line = line.strip()
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if all(re.fullmatch(r":?-{3,}:?", c) for c in cells if c):
+                continue
+            rows.append(cells)
+        elif rows:
+            break
+    return rows
+
+
+def bullets(body):
+    return [m.group(1) for m in re.finditer(r"^- (.+)$", body, flags=re.M)]
+
+
+def roman(s):
+    return {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5}[s]
+
+
+def read(docs, name):
+    with open(posixpath.join(docs, "rules", name), encoding="utf-8") as fh:
+        return fh.read()
+
+
+# ---------------------------------------------------------------- Paths
+
+def parse_paths(docs):
+    rows = table(read(docs, "characters.md"))
+    _need(rows and rows[0][0] == "Path", "characters.md", "the Path table")
+    paths = []
+    for path, role, stats, mech in rows[1:]:
+        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?", stats)
+        _need(m, "characters.md", f"Defense/HP for {path}")
+        mm = re.match(r"\*(.+?)\*:?\s*(.*)", mech)
+        paths.append({
+            "name": plain(path),
+            "role": plain(role),
+            "defense": int(m.group(1)),
+            "hp": int(m.group(2)),
+            "armor": int(m.group(3) or 0),
+            "mechanic": plain(mm.group(1)) if mm else "",
+            "mechanicText": plain(mm.group(2)) if mm else plain(mech),
+        })
+    return paths
+
+
+# ---------------------------------------------------------------- Origins
+
+def _labelled(b):
+    """'**Label, Name**: text' or '**Label, Name**. text' -> (label, name, text)."""
+    m = re.match(r"\*\*(.+?)\*\*[:.]\s*(.*)", b)
+    if not m:
+        return None
+    head, text = m.group(1), m.group(2)
+    label, _, name = head.partition(", ")
+    return plain(label), plain(name), plain(text)
+
+
+def parse_origins(docs):
+    text = read(docs, "origins.md")
+    origins = []
+    for head, body in sections(text, 2):
+        m = re.match(r"(.+?) \((.+)\)$", head)
+        if not m:
+            continue
+        name, flame = m.group(1), m.group(2)
+        o = {"name": name.replace(" peoples", ""), "flame": flame, "advantages": [], "extras": []}
+        intro = body.strip().split("\n\n")[0]
+        o["blurb"] = plain(intro) if not intro.startswith(("-", "|")) else ""
+        for b in bullets(body):
+            lab = _labelled(b)
+            if not lab:
+                continue
+            label, nm, tx = lab
+            if label == "Advantage":
+                o["advantages"].append({"name": nm, "text": tx})
+            elif label == "Passive Halo":
+                o["halo"] = {"name": nm, "text": tx}
+            elif label == "Nature":
+                o["nature"] = {"name": nm, "text": tx}
+            elif label == "Death":
+                o["death"] = tx
+            elif label == "Order":
+                orders = re.findall(r"\*\*(\w+)\*\* \(([^)]*)\)", b)
+                _need(orders, "origins.md", "the angel Orders")
+                o["orders"] = [{"name": a, "text": plain(t)} for a, t in orders]
+            else:
+                o["extras"].append({"name": label, "text": tx})
+        rows = table(body)
+        if rows and rows[0][0] == "People":
+            o["peoples"] = []
+            for people, adv, halo in rows[1:]:
+                am = re.match(r"\*(.+?)\*:\s*(.*)", adv)
+                hm = re.match(r"\*(.+?)\*:\s*(.*)", halo)
+                o["peoples"].append({
+                    "name": plain(people),
+                    "advantage": {"name": plain(am.group(1)), "text": plain(am.group(2))},
+                    "halo": {"name": plain(hm.group(1)), "text": plain(hm.group(2))},
+                })
+        _need(o.get("nature"), "origins.md", f"the Nature of {name}")
+        _need(o.get("halo") or o.get("peoples"), "origins.md", f"the passive Halo of {name}")
+        origins.append(o)
+    _need(len(origins) >= 4, "origins.md", "the four Origins")
+    return origins
+
+
+# ---------------------------------------------------------------- Disciplines
+
+def _feature(b, label):
+    """'**Label, *Name***: text. *Rung N:* upgrade' -> dict."""
+    m = re.match(rf"\*\*{label}, \*(.+?)\*\*\*:\s*(.*)", b)
+    if not m:
+        return None
+    name, rest = m.group(1), m.group(2)
+    up = re.search(r"\*Rung \d(?: Ultimate)?:\*?\s*(.*)$", rest)
+    base = rest[: up.start()] if up else rest
+    return {"name": plain(name), "text": plain(base), "upgrade": plain(up.group(1)) if up else ""}
+
+
+def parse_disciplines(docs):
+    text = read(docs, "disciplines.md")
+    discs, colours = [], {}
+    for path_name, body in sections(text, 2):
+        if path_name not in ("Iron", "Edge", "Breath", "Art"):
+            continue
+        if path_name == "Art":
+            for row in table(body)[1:]:
+                colours[plain(row[0])] = plain(row[1])
+        for name, dbody in sections(body, 3):
+            d = {"name": name, "path": path_name, "extras": []}
+            paras = [p.strip() for p in dbody.strip().split("\n\n")]
+            d["flavour"] = plain(paras[0])
+            for b in bullets(dbody):
+                for key, label in (("core", "Core trait"), ("halo", "Halo active"), ("signature", "Signature")):
+                    f = _feature(b, label)
+                    if f:
+                        d[key] = f
+                        break
+                else:
+                    m = re.match(r"\*\*(.+?)\*\*:\s*(.*)", b)
+                    if m:
+                        d["rider"] = {"name": plain(m.group(1)), "text": plain(m.group(2))}
+                        continue
+                    m = re.match(r"\*(.+?)\*:\s*(.*)", b)
+                    if m:
+                        d["extras"].append({"name": plain(m.group(1)), "text": plain(m.group(2))})
+            rows = table(dbody)
+            _need(rows and rows[0][0] == "Ability", "disciplines.md", f"the ability table of {name}")
+            d["abilities"] = [
+                {"name": plain(r[0]), "type": plain(r[1]), "text": plain(r[2]),
+                 "talents": [plain(r[3]), plain(r[4])], "mastery": plain(r[5])}
+                for r in rows[1:]
+            ]
+            for key in ("core", "halo", "signature", "rider"):
+                _need(d.get(key), "disciplines.md", f"the {key} of {name}")
+            discs.append(d)
+    for d in discs:
+        if d["path"] == "Art":
+            _need(d["name"] in colours, "disciplines.md", f"the Art colour of {d['name']}")
+            d["colour"] = colours[d["name"]].split(" (")[0]
+    fated = None
+    for head, body in sections(text, 2):
+        if head.startswith("The Fated"):
+            fated = []
+            for b in bullets(body):
+                m = re.match(r"\*(.+?)\*:\s*(.*)", b)
+                if m:
+                    fated.append({"name": plain(m.group(1)), "text": plain(m.group(2))})
+                else:
+                    fated.append({"name": "Cost", "text": plain(re.sub(r"^The cost[^:]*:\s*", "", b))})
+    _need(len(discs) == 16, "disciplines.md", "all sixteen Disciplines")
+    _need(fated, "disciplines.md", "the Fated")
+    return discs, fated
+
+
+# ---------------------------------------------------------------- Trees
+
+NODE = re.compile(r"^\*(\w+)\.\*\s+(.+?)(?:\s\((\d+) Flame\))?:\s+(.*)$")
+
+
+def _node(cell, where):
+    m = NODE.match(cell)
+    _need(m, where, f"tree node '{cell[:40]}'")
+    return {"type": m.group(1), "name": plain(m.group(2)), "cost": int(m.group(3)) if m.group(3) else None,
+            "text": plain(m.group(4))}
+
+
+def parse_trees(docs, fname, kind):
+    text = read(docs, fname)
+    trees = []
+    for head, body in sections(text, 2):
+        fm = re.search(r"^\*\*Form \(root\):\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
+        if not fm:
+            continue
+        t = {"name": head, "kind": kind}
+        first = body.strip().split("\n\n")[0]
+        t["tagline"] = plain(first.split(" Lore:")[0])
+        nm = re.search(r"^\*\*Needs:\*\*\s*(.*)$", body, flags=re.M)
+        t["needs"] = plain(nm.group(1)) if nm else ""
+        t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
+        rows = table(body)
+        _need(len(rows) == 6, fname, f"the node table of {head}")
+        branches = []
+        for col in rows[0][1:]:
+            bm = re.match(r"\*(.+?)\*\s*(?:\((.+)\))?", col)
+            branches.append({"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "nodes": []})
+        for row in rows[1:5]:
+            tier = roman(re.match(r"\*\*Tier (\w+)\*\*", row[0]).group(1))
+            for i, cell in enumerate(row[1:]):
+                n = _node(cell, fname)
+                n["tier"] = tier
+                branches[i]["nodes"].append(n)
+        _need(rows[5][0] == "**Branch bonus**", fname, f"the branch bonuses of {head}")
+        for i, cell in enumerate(rows[5][1:]):
+            branches[i]["bonus"] = plain(cell)
+        t["branches"] = branches
+        cm = re.search(r"^\*\*Capstone \(Tier V[^)]*\):\*\*\s+\*\*(.+?)\*\*:\s*(.*)$", body, flags=re.M)
+        _need(cm, fname, f"the capstone of {head}")
+        t["capstone"] = {"name": plain(cm.group(1)), "text": plain(cm.group(2))}
+        # Entry rules written into the Needs line.
+        needs = t["needs"]
+        rules = {}
+        if re.search(r"Angels only", needs):
+            rules["origins"] = ["Angel"]
+        elif re.search(r"Humans and devils only", needs):
+            rules["origins"] = ["Human", "Devil"]
+        if kind == "art":
+            rules["notOrigins"] = ["Angel"]
+            rules["rootCost"] = 6
+        m = re.search(r"root costs (\d+) XP", needs)
+        if m:
+            rules["rootCost"] = int(m.group(1))
+        m = re.search(r"root needs Tier (I+V?)", needs)
+        if m:
+            rules["rootTier"] = roman(m.group(1))
+        m = re.search(r"(humans and devils) pay (\d+) XP a node", needs)
+        if m:
+            rules["nodeCostFor"] = {"Human": int(m.group(2)), "Devil": int(m.group(2))}
+        t["rules"] = rules
+        if kind == "art":
+            t["colour"] = head.split(" Art")[0]
+            t["freeFor"] = re.findall(r"the ([\w-]+(?: Hand)?|Refined)(?= gets| or)", needs)
+            t["freeFor"] = [("The " + f if f == "Refined" else f) for f in t["freeFor"]]
+        trees.append(t)
+    return trees
+
+
+# ---------------------------------------------------------------- Gear and the rest
+
+def parse_equipment(docs):
+    text = read(docs, "equipment.md")
+    secs = dict(sections(text, 2))
+    sizes = []
+    for size, ex, edge, trade in table(secs["Weapons"])[1:]:
+        sizes.append({"name": plain(size), "examples": plain(ex), "edge": int(edge.replace("+", "")),
+                      "tradeoff": plain(trade), "hit": 1 if "+1 to hit" in trade else 0,
+                      "defense": -2 if "−2 Defense" in trade else 0})
+    tags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Weapon tags"])[1:]]
+    samples = []
+    for row in table(secs["Weapon tags"].split("**Sample weapons**")[1])[1:]:
+        samples.append({"name": plain(row[0]), "size": plain(row[1]), "tags": [plain(x) for x in row[2].split(",")]})
+    armour = []
+    for w, g, c in table(secs["Armour"])[1:]:
+        wm = re.match(r"\*\*(\w+)\*\*\s*\((.+)\)", w)
+        armour.append({"name": wm.group(1), "examples": wm.group(2), "guard": int(g.replace("+", "")),
+                       "cost": plain(c) if c.strip() != "—" else ""})
+    consumables = [{"name": plain(i), "text": plain(e)} for i, e in table(secs["Consumables"])[1:]]
+    _need(len(sizes) == 3 and tags and armour and consumables, "equipment.md", "the gear tables")
+    return {"sizes": sizes, "tags": tags, "samples": samples, "armour": armour, "consumables": consumables}
+
+
+def parse_beyond(docs):
+    text = read(docs, "beyond-combat.md")
+    secs = dict(sections(text, 2))
+    actions = [{"name": plain(a), "text": plain(c)} for a, c in table(secs["Actions"])[1:]]
+    creeds = []
+    for c, belief, xp, fight in table(secs["Creeds"])[1:]:
+        cm = re.match(r"\*\*(.+?)\*\*\s*(?:\((.+)\))?", c)
+        creeds.append({"name": cm.group(1), "faith": plain(cm.group(2) or ""), "belief": plain(belief),
+                       "xp": plain(xp), "fight": plain(fight)})
+    mm = re.search(r"Exalted: \*\*(.+?)\*\*, and \*\*(.+?)\*\* \((.+?)\)", secs["Merits"])
+    _need(mm, "beyond-combat.md", "the Merit list")
+    merits = [plain(x) for x in mm.group(1).split(",")] + [plain(mm.group(2))]
+    _need(len(actions) == 10 and creeds, "beyond-combat.md", "actions and Creeds")
+    return actions, creeds, merits
+
+
+def parse_xp(docs):
+    text = read(docs, "trees.md")
+    m = re.search(r"\*\*(\d+)\*\* for Tier II, \*\*(\d+)\*\* for III, \*\*(\d+)\*\* for IV, \*\*(\d+)\*\* for V", text)
+    _need(m, "trees.md", "the Tier XP thresholds")
+    c = re.search(r"\*\*At creation\*\*: (\d+) XP", text)
+    _need(c, "trees.md", "the creation XP")
+    return {"creation": int(c.group(1)), "thresholds": [0] + [int(x) for x in m.groups()]}
+
+
+def build(docs):
+    discs, fated = parse_disciplines(docs)
+    actions, creeds, merits = parse_beyond(docs)
+    styles = parse_trees(docs, "styles.md", "style")
+    art = parse_trees(docs, "art-trees.md", "art")
+    _need(len(styles) >= 20, "styles.md", "the martial style trees")
+    _need(len(art) == 3, "art-trees.md", "the three Art trees")
+    return {
+        "paths": parse_paths(docs),
+        "origins": parse_origins(docs),
+        "disciplines": discs,
+        "fated": fated,
+        "trees": styles + art,
+        "equipment": parse_equipment(docs),
+        "actions": actions,
+        "creeds": creeds,
+        "merits": merits,
+        "xp": parse_xp(docs),
+    }
+
+
+def on_config(config, **kwargs):
+    global _data
+    _data = build(config["docs_dir"])
+
+
+def on_page_content(html, page, **kwargs):
+    if page.file.src_uri != CREATOR_PAGE:
+        return html
+    if PLACEHOLDER not in html:
+        raise RulesFormatError(f"creator_data: {CREATOR_PAGE} lost its data placeholder")
+    blob = json.dumps(_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return html.replace(PLACEHOLDER, f'<script type="application/json" id="ksbd-creator-data">{blob}</script>')
+
+
+if __name__ == "__main__":
+    import sys
+
+    print(json.dumps(build(sys.argv[1] if len(sys.argv) > 1 else "docs"), indent=1, ensure_ascii=False))
