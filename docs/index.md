@@ -21,7 +21,7 @@ A knowledge base for a fan tabletop roleplaying game set in the world of *Kill S
 
     ---
 
-    The game system. Not written yet.
+    The game system: an early draft merging ICON and Exalted Essence, built for fast combat and a Heroic-to-Demigod power scale.
 
 -   :material-toolbox: **[Developer resources](dev/index.md)**
 

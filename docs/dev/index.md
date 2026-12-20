@@ -8,7 +8,7 @@ Reference material for designing the KSBD rules. Before writing a system of our 
 
 !!! note "These are not the KSBD rules"
 
-    Nothing here is part of this game's system. Each write-up explains how another game works, in our own words, so it can be studied. The KSBD rules will go in the [Rules](../rules/index.md) section once they are designed.
+    Nothing here is part of this game's system. Each write-up explains how another game works, in our own words, so it can be studied. The draft KSBD rules are in the [Rules](../rules/index.md) section.
 
 ## Systems
 
