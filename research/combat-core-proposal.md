@@ -9,7 +9,7 @@ Working names (Flame, Halo, Guard, Path, Discipline and so on) are placeholders 
 ## 1. The short version
 
 - **ICON is the chassis.** Its turn structure, d20 attack roll, alternating initiative, two-action turns, six-ability loadout, statuses and foe types (mob, elite, legend) are what make it fast and tactical. We keep all of that.
-- **Exalted supplies the engine and the ladder.** Its *Power* momentum (withering attacks build it, decisive attacks spend it), *Hardness* (you need enough momentum to really hurt someone), *anima* (visible escalation), *Essence* tiers, *Charm modes*, *martial arts styles* and *gambits* are what give it scale and depth. We bolt those onto the chassis, but strip out Exalted's dice pools, motes and eight-step attack sequence, which are what make it slow.
+- **Exalted supplies the engine and the ladder.** Its *Power* momentum (withering attacks build it, decisive attacks spend it), *Hardness* (you need enough momentum to really hurt someone), *anima* (visible escalation), *Essence* tiers, *Charm modes*, *martial arts styles* (rebuilt here as ability trees) and *gambits* are what give it scale and depth. We bolt those onto the chassis, but strip out Exalted's dice pools, motes and eight-step attack sequence, which are what make it slow.
 - **The rule that holds it together: deep build, shallow turn.** Almost all the complexity is spent at character creation and between fights. At the table, a turn is one move, two actions and usually one d20 roll per attack, with no damage roll.
 
 ## 2. What each game contributes
@@ -134,9 +134,56 @@ Six layers, each simple on its own. Depth comes from how they combine.
     - Edge: *Cutter* (White-Art-touched swordsman; Signature cuts at range "without a blade"), *Shadeside Knife* (stealth and teleport), *Duellist* (counters).
     - Breath: *Halo-Bearer* (shares Flame and vigor), *Atru Mystic* (paradox prayers as blessings), *Iron Monk* (unarmed, fights with own atum).
     - Art: *White Hand* (Division: speed, teleport, perception), *Red Hand* (Dominion: paper soldiers, transmuting terrain), *Word-Smith* (single words of power, PERISH-style blasts).
-4. **Styles** (Exalted martial arts): short chains of 3–5 techniques ending in a **Form** (an ICON stance). Any Path can learn a style, which gives cross-build depth. Styles are learned from in-world manuals, which makes them loot: Cutting and Sword Law as the two great sword paths, a *Hands and Feet* unarmed style, a *49 Empty Palms* style, and so on.
+4. **Styles** (Exalted martial arts, rebuilt as trees): each martial art is its own ability tree, open to any Path. See [Martial styles as trees](#martial-styles-as-trees) below.
 5. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
-6. **Loadout** (ICON): you know many techniques but bring **six abilities, one Form and your Signature** into a fight, chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
+6. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and don't count), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
+
+### Martial styles as trees
+
+Ethan's call (2026-12-20): every martial art style is its own ability tree. Neither book does this. Exalted Essence gates each Charm by Ability dots and Essence and grows Charms with built-in upgrades rather than chains, and its styles are short Charm sets. ICON has flat job lists with talents. Trees are the KSBD game's own layer, and they're where most of a fighter's long-term build choices live.
+
+**Shape of a tree**
+
+```
+                     [Capstone]            Tier V, needs two branches finished
+                /        |        \
+          [B1-4]      [B2-4]      [B3-4]    Tier IV
+          [B1-3]      [B2-3]      [B3-3]    Tier III
+          [B1-2]      [B2-2]      [B3-2]    Tier II
+          [B1-1]      [B2-1]      [B3-1]    Tier I
+                \        |        /
+                  [Root: the Form]          Tier I
+```
+
+- **Root: the Form.** Learning a style gives its **Form**, a stance (ICON: one stance at a time). You can fight in the style from day one.
+- **Three branches**, each four nodes deep. Each branch has a theme, usually attack, defence and movement or control, but each style picks its own. Node depth is gated by Tier: a depth-3 node needs Tier III. That's how the tree tracks the Heroic-to-Demigod scale.
+- **Nodes** are a mix of actives (count against the six-ability loadout), passives (always on while in the Form) and **gambits** that only the style can use or that it makes cheaper.
+- **Form upgrades.** Finishing a branch adds that branch's bonus to the Form itself, Exalted-upgrade style. A master's stance is visibly stronger than a student's.
+- **Capstone.** One per style, Tier V, and you need two of the three branches finished. These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on.
+- **Origin modes** apply to every node, so a Devil and an Angel climbing the same tree still fight differently.
+
+**Getting points**
+
+- **Style points**: 2 at character creation, +2 per Tier, +1 at each major story milestone. One point buys one node. Points can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second.
+- **Entry requirements** (in place of Exalted's complementary Abilities): a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
+- **Manuals as loot.** A found manual opens a tree's root and its first row. Deeper nodes need practice (a milestone) or a living teacher.
+- **Lineage.** Styles pass from teacher to student, in the setting's "X ten Y" naming ("X, student of Y"). A student of a named lineage gets one free **lineage node**, a technique unique to that line and outside the normal tree. Meti's sword line, which Ethan confirmed as canon, is the obvious first example.
+
+**Worked example: Cutting** (White Art swordsmanship; any Path; needs a blade)
+
+| | Branch 1: *Division* (damage) | Branch 2: *Imperceptible Step* (movement) | Branch 3: *Severance* (control) |
+| --- | --- | --- | --- |
+| **Form** | *First Cut* stance: your Strikes ignore 1 Armor | | |
+| Tier I | **Clean Line**: a Strike that hits deals +1 damage per Press you hit this turn | **Half-Step**: after a Press, teleport 1 space | **Cut the Thread**: gambit, 2 Flame, ends one stance or mark on the target |
+| Tier II | **Through the Guard**: once a fight, Strike at Guard − 2 | **Afterimage**: interrupt, when missed, leave a shade and swap places with it | **Sever Reach**: your Strikes reach 2 spaces |
+| Tier III | **Divide the Many**: a Strike also hits a second adjacent foe for half | **Between Moments**: once a round, act out of turn order after an ally | **Cut the Word**: gambit, the target is Sealed and can't use the Art |
+| Tier IV | **Ten Thousand Lines**: on a crit, Strike again for free | **Imperceptible**: you can't be targeted by interrupts during your turn | **Sever Fate**: the target can't gain Flame until your next turn |
+| Branch bonus to Form | Ignore 2 Armor | +2 Defense | Gambits cost 1 less |
+| **Capstone** (Tier V) | **Bladeless Cut**: your Strikes reach anywhere in line of sight, with or without a sword | | |
+
+**Second sketch: Sword Law** (the "God of Shapes" counterpart, built on force and form rather than division). Form *Law of Shape*: your Strikes push the target 1 space. Branches: *Weight* (raw damage and collisions), *Shape* (terrain-breaking areas), *Command* (forcing foes into your stance's rules, via Hatred and Pacified). Capstone: a strike that remakes the battlefield's terrain.
+
+Other trees to write: *Hands and Feet* (unarmed), *49 Empty Palms* (defence and counters), plus a devil style and an angel style.
 
 Outside combat, characters keep Exalted's **Merits** (allies, backing, artifacts, devils on contract) and **Intimacies**. The narrative skill system is a separate question (see section 7).
 
@@ -152,7 +199,7 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 | IV | **Golden** | Golden animus | Sage-kings, legendary angels and devils | 6 | 3 |
 | V | **Demigod** | Iconic, Key-bearer | Key holders below the Seven; the Seven themselves are Legends beyond the scale | 7 | 4 |
 
-**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next gate of Discipline abilities, and one more Style technique. At **Tier V** a character can hold a **Key**: an *Authority* slot with Division-scale powers (teleport, folding space, commanding a realm's rules) whose strength grows with the number of voices fused into it. That makes Keys the Demigod tier's defining toy, which is where the lore puts them.
+**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next gate of Discipline abilities, 2 Style points, and access to the next row of every style tree. At **Tier V** a character can hold a **Key**: an *Authority* slot with Division-scale powers (teleport, folding space, commanding a realm's rules) whose strength grows with the number of voices fused into it. That makes Keys the Demigod tier's defining toy, which is where the lore puts them.
 
 ### How Tiers interact in a fight
 
@@ -191,5 +238,5 @@ Each step is one roll and some addition. The tension (when do I cash in?) comes 
 ## 8. Suggested next steps
 
 1. Prototype the math: run a few mock fights (Tier I vs Tier I, Tier I vs Tier III, Tier V vs a Legend) in a spreadsheet to tune Flame gain, Guard and HP.
-2. Write one complete Discipline per Path and two Styles.
+2. Write one complete Discipline per Path and finish the Cutting and Sword Law trees.
 3. Write a one-page quick-reference to test whether a turn really fits in under a minute.
