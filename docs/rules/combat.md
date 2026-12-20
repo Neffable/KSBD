@@ -52,6 +52,8 @@ Distance is always between two characters (or a character and a feature). Keep i
 | **Wave** | Every foe at one band you choose from you, up to the ability's range |
 | **Field** | Everyone at Short or closer to you |
 
+A Strike that hits an area deals **half damage** (round up) to each foe unless the ability says otherwise. Powers usable only once a fight deal full damage.
+
 **Features of the scene**
 
 The GM names a few features at the start of a fight and says which band they're at (relative to the party). Some abilities add or remove them.

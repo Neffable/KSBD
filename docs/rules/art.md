@@ -32,7 +32,7 @@ Design decision (December 2026): Ethan felt that sorcery shouldn't be a tree. Th
 
 - A **spell** is a verb you know with a subject you know. Its effect is in the subject's table under [Spells](#spells). Knowing two verbs and three subjects gives you six spells.
 - The verb sets what kind of action the spell is: **Cut** spells are Strikes (you wager Flame against Guard as usual), **Bind** spells are gambits (3 Flame), **Shape** and **Open** spells are actives, **Turn** spells are interrupts, and **Unmake** spells are big actives (4 Flame, once a fight).
-- A spell aimed at a foe rolls d20 against its Defense like any attack, unless it says otherwise. A target of a higher Tier resists: a curse per Tier of difference. Spells reach Short unless they say otherwise.
+- A spell aimed at a foe rolls d20 against its Defense like any attack, unless it says otherwise. A spell that covers an area rolls once and compares it with each foe's Defense; only foes it beats are affected (damage that a spell simply deals, with no roll named, still needs that roll). A target of a higher Tier resists: a curse per Tier of difference. Spells reach Short unless they say otherwise.
 - Spells need a voice: a Sealed or gagged sorcerer can't cast.
 - **Big powers need Halo**: Unmake spells are Tier IV actives that work once a fight, so they need Halo 6 or more and don't lower your Halo (see [Combat](combat.md#halo-exalteds-anima-icons-limit-break)).
 
@@ -69,8 +69,8 @@ Knowing any subject of a colour gives you that colour's Form, which you can stan
 
 | Subject | Colour | Tier | Known | Deepened |
 | --- | --- | --- | --- | --- |
-| **Self** | White | I | You always know where you are and the way out, even in folded space. | +1 Defense on any turn you cast a Self spell. |
-| **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | Your teleports, and your Space spells, reach one band further. |
+| **Self** | White | I | You always know where you are and the way out, even in folded space. | +1 Defense on any turn you cast a Self spell, and you start each fight with 1 more Flame. |
+| **Space** | White | I | You feel folds, doors and teleports within Long, and know where they lead. | Your teleports, and your Space spells, reach one band further, and your first attack after a teleport each turn ignores 1 Armor. |
 | **Sight** | White | II | You see invisible and spirit creatures and the Art's folds, and illusions fail when you look closely. | At the start of a fight, the GM names the most dangerous foe and its weakest defence. |
 | **Time** | White | III | You can't be surprised, and you always know the hour. | Once a fight, take your turn first in a round, before anyone else. |
 | **Stone** | Red | I | You know what anything within Short is made of and where it's weakest. | Features your Stone spells make are also hazards that deal your Tier in damage. |
@@ -107,7 +107,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | --- | --- | --- |
 | Cut | **Distance Cut** | A Strike that divides the space between you: it reaches Medium and ignores cover. |
 | Bind | **Knot of Distance** | The space around the target knots: it's Immobile and can't teleport. |
-| Turn | **Fold Aside** | When you or an ally within Short is attacked, teleport them one band away before it lands. If that takes them out of the attack's reach it misses; otherwise add your Will die to their Defense. |
+| Turn | **Fold Aside** | When you or an ally within Short is attacked, add your Will die to their Defense; once the attack is done, teleport them one band. |
 | Shape | **Fold** | Swap the places of two creatures within Medium (an unwilling foe resists with a clash of wills). |
 | Open | **Doorway** | You and every ally at Close to you teleport up to Medium. Spend your Will die to reach Long. |
 | Unmake | **Annihilation** | You erase the space a foe stands in: it takes twice your Tier plus your Will die in damage, ignoring Armor and Guard. |
@@ -135,7 +135,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Bind | **Held Instant** | The target is Dazed and can't use interrupts. |
 | Turn | **Stolen Instant** | When a foe within Short starts an action, you or an ally within Short takes one action first. |
 | Shape | **Quicken** | An ally within Short takes one action now. Spend your Will die to make it two allies. |
-| Open | **The Long Second** | You open a gap in time: every ally within Short takes one action now. |
+| Open | **The Long Second** | Once a fight, you open a gap in time: every ally within Short takes one action now. |
 | Unmake | **Unhappen** | Undo the last action a foe took this round: its effects never happened, and the Flame it spent is lost. |
 
 ### Stone
@@ -158,10 +158,10 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Verb | Spell | Effect |
 | --- | --- | --- |
 | Cut | **Animate Blade** | A nearby blade leaps at the target: a Strike that reaches Medium, with +1 boon if the target holds a metal weapon. |
-| Bind | **Iron Fetters** | The target's metal binds it: it's Immobile, and if it wears armour it's also Dazed. |
-| Turn | **Bend Away** | When you or an ally within Short is attacked with a weapon, it bends aside. A bullet, bolt or arrow simply misses; against a held weapon, add your Will die to their Defense. |
+| Bind | **Iron Fetters** | The target's metal binds it: it's Immobile, and if it wears armour its next attack takes a curse. |
+| Turn | **Bend Away** | When you or an ally within Short is attacked with a weapon, it bends aside: add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow (no will rides with it in flight). |
 | Shape | **Arm the Hand** | Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 Edge. |
-| Open | **Open the Shell** | The target's armour opens like a door: the next hit it takes ignores its Armor, and it's Vulnerable until the end of its next turn. |
+| Open | **Open the Shell** | The target's armour opens like a door: the next hit it takes this round ignores its Armor. |
 | Unmake | **Iron to Dust** | The target's weapons and armour crumble: its Armor is 0 and it's Weakened for the rest of the fight (it can take up another weapon with an action). |
 
 ### Paper
@@ -170,9 +170,9 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 
 | Verb | Spell | Effect |
 | --- | --- | --- |
-| Cut | **Razor Paper** | A spinning wall of razor paper: one Strike against every foe at Close to you (Sweep). |
+| Cut | **Razor Paper** | A spinning wall of razor paper: Strike one foe at Close to you, and every other foe at Close to you takes your Tier in damage. |
 | Bind | **Paper Shackles** | Paper wraps the target's limbs: it's Immobile, and its next attack takes a curse. |
-| Turn | **Paper Screen** | When you or an ally within Short is hit, a screen of folded paper takes it: reduce the damage by your Will die. If you have a paper soldier, it can take the whole hit instead and is destroyed. |
+| Turn | **Paper Screen** | When you or an ally within Short is hit, a screen of folded paper takes it: reduce the damage by your Will die. Once a fight, one of your paper soldiers can take the whole hit instead and is destroyed. |
 | Shape | **Fold Soldiers** | Summon two paper soldiers (one hit each); they act on your turn and can Press, giving you the Flame. |
 | Open | **Paper Bird** | A great paper bird carries you or an ally at Close up to Medium, over drops and walls, ignoring Withdraw and difficult features. |
 | Unmake | **Unfolding** | All your paper unfolds into blades at once: every foe at Short or closer takes your Tier plus your Will die in damage, and each of your paper soldiers makes a Strike. |
@@ -185,8 +185,8 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | --- | --- | --- |
 | Cut | **Ignite the Air** | The air at a band within Short catches fire: Strike one foe there, and every other foe at that band takes your Tier in damage. |
 | Bind | **Hush** | The compulsion called SILENCE: the target's own hands bind themselves over its mouth. It's Sealed. |
-| Turn | **Gust** | When you or an ally within Short is attacked, a wall of wind rises: a ranged attack misses; against a Close attack, push the attacker one band first (it misses if that takes the target out of reach). |
-| Shape | **Smoke and Dust** | Fill a band within Medium with smoke: it becomes Concealment, and foes in it are Blinded while they stay. Spend your Will die for two bands. |
+| Turn | **Gust** | When you or an ally within Short is attacked, a wall of wind rises: add your Will die to their Defense, and once the attack is done, push the attacker one band. |
+| Shape | **Smoke and Dust** | Fill a band within Medium with smoke: it becomes Concealment. Spend your Will die to also Blind the foes in it until the end of their next turn. |
 | Open | **Clear the Air** | Smoke, gas and Concealment at a band within Medium blow away, and allies there end Poisoned and Blinded. |
 | Unmake | **Airless** | The air leaves a Burst area within Short: everyone in it is Sealed and Dazed and takes your Tier plus your Will die in damage. |
 

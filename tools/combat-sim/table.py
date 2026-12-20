@@ -308,13 +308,13 @@ def whitehand(T):
     u.loadout = ['Blink Strike', 'Haste', 'Distance Cut', 'Blade of the Self', 'Shared Stillness']
     u.reach = 1
     if T >= 3:
-        # + Open, Sight, Time, Cut deepened; Discipline: Slow Time, Space Cut
-        give(u, 'Seen and Struck', 'Foreseen', 'Held Instant', 'Cut deep', 'Slow Time', 'Space Cut')
-        u.loadout = ['Blink Strike', 'Haste', 'Space Cut', 'Distance Cut', 'Held Instant', 'Blade of the Self']
-        u.F += 1
+        # + Sight; Cut, Space and Self deepened; Discipline: Slow Time, Space Cut
+        give(u, 'Seen and Struck', 'Foreseen', 'Cut deep', 'Space deep', 'Self deep', 'Slow Time', 'Space Cut')
+        u.loadout = ['Blink Strike', 'Haste', 'Space Cut', 'Distance Cut', 'Slow Time', 'Blade of the Self']
+        u.F += 1  # Self deepened: 1 more Flame at the start of a fight
     if T >= 5:
-        # + Shape, Unmake, Bind/Self/Space/Turn deepened; Discipline: Pocket of Now, Fold Away mastery
-        give(u, 'Annihilation', 'Bind deep', 'Pocket of Now', 'Fold Away mastery')
+        # + Open, Time, Unmake, Bind deepened; Discipline: Pocket of Now, Fold Away mastery
+        give(u, 'Held Instant', 'Annihilation', 'Bind deep', 'Pocket of Now', 'Fold Away mastery')
         u.loadout = ['Blink Strike', 'Haste', 'Space Cut', 'Distance Cut', 'Pocket of Now', 'Annihilation']
     return u
 
@@ -1301,6 +1301,8 @@ class Fight:
             d += a.T
         if label in ('PERISH', 'Distance Cut', 'Blade of the Self', 'Seen and Struck') and a.has('Cut deep'):
             pen += 1
+        if label in ('Blink Strike', 'Blade of the Self') and a.has('Space deep'):
+            pen += 1
         # White Hand
         if label in ('Blink Strike', 'Space Cut', 'Distance Cut', 'Blade of the Self', 'Seen and Struck') and a.will:
             d += a.will
@@ -1942,7 +1944,8 @@ class Fight:
                 return
             use(u, 'PERISH')
             self.strike(u, t, label='PERISH', art=True, declare=dec)
-            return  # Words of Power: Cut spells add the Will die without spending it
+            u.will = (u.will + 1) // 2  # Words of Power: the Will die drops only to half
+            return
         if u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.pressed_twice and acts >= 1 and not u.pressed is False:
             pass
         if u.has('Artless Strike') and 'Artless Strike' in u.loadout and u.F < g and not t.mob:
