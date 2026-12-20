@@ -51,7 +51,7 @@
       armour: "None", relicArmour: false, relicName: "", consumables: [],
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
-      portrait: "", appearance: "", background: "", adv: null
+      portrait: "", appearance: "", background: "", adv: null, play: null
     };
   }
 
@@ -640,7 +640,7 @@
   function b64url(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64url(str) { var s = atob(str.replace(/-/g, "+").replace(/_/g, "/")); var out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
   function streamBytes(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
-  function shareData() { var d = Object.assign({}, S); delete d.tab; delete d.portrait; delete d.adv; return d; }
+  function shareData() { var d = Object.assign({}, S); delete d.tab; delete d.portrait; delete d.adv; delete d.play; return d; }
   function encodeBuild() {
     var bytes = new TextEncoder().encode(JSON.stringify(shareData()));
     if (typeof CompressionStream === "function") return streamBytes(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64url(z); });
@@ -698,7 +698,8 @@
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
     { id: "gear", label: "Gear", hint: "Weapon, armour, consumables and a Key." },
     { id: "loadout", label: "Loadout", hint: "What you bring into a fight." },
-    { id: "sheet", label: "Sheet", hint: "Check it, then print or save it." }
+    { id: "sheet", label: "Sheet", hint: "Check it, then print or save it." },
+    { id: "play", label: "Play", hint: "Your sheet at the table: track HP, Flame, Halo and statuses as the fight goes. Saved on this device." }
   ];
   function stepDone(id) {
     var x = xp();
@@ -1137,6 +1138,135 @@
   }
   function short(text, n) { n = n || 150; return text.length > n ? text.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : text; }
 
+
+  // ------------------------------------------------------------ play
+  // The sheet in use: one fight's trackers, kept in S.play so a reload or a
+  // locked phone doesn't lose them. Buttons do the rules' bookkeeping (Flame
+  // at the start of a turn, Halo when Flame is spent, overflow at 2 for 1,
+  // Wounds locking a quarter of HP) so the player only taps.
+  var STATUSES = ["Dazed", "Weakened", "Vulnerable", "Sealed", "Stunned", "Blind", "Immobile", "Prone", "Pacified", "Hatred", "Exposed", "Slashed", "Poisoned", "Concealed"];
+  function playState() {
+    var st = stats();
+    if (!S.play) S.play = { hp: st.hp, vigor: 0, flame: st.flameStart, halo: st.haloStart, will: 1, wounds: 0, scar: false, round: 0, intr: false, statuses: [], once: {}, scarsCarried: 0 };
+    var P = S.play;
+    P.wounds = Math.max(0, Math.min(4, P.wounds | 0));
+    P.hp = Math.max(0, Math.min(maxHpNow(), P.hp | 0));
+    return P;
+  }
+  function maxHpNow() { var st = stats(), w = S.play ? S.play.wounds : 0; return Math.max(0, st.hp - w * Math.floor(st.hp / 4)); }
+  function addFlame(n) {
+    var P = S.play, f = P.flame + n;
+    if (f > 10) { P.halo = Math.min(10, P.halo + Math.floor((f - 10) / 2)); f = 10; }
+    P.flame = Math.max(0, f);
+  }
+  function playAct(v) {
+    var P = playState(), st = stats(), parts = v.split(":"), op = parts[0], n = +parts[1] || 0;
+    switch (op) {
+      case "newfight":
+        P.flame = st.flameStart; P.halo = st.haloStart; P.will = 1; P.round = 1; P.intr = false; P.statuses = []; P.once = {}; P.scar = false; P.vigor = 0; break;
+      case "endfight":
+        P.flame = 0; P.halo = 0; P.will = 1; P.round = 0; P.intr = false; P.statuses = []; P.once = {}; P.scar = false; P.vigor = 0; break;
+      case "turn":  // start of your turn
+        if (!P.round) P.round = 1;
+        addFlame(st.flameTurn); P.will = Math.min(6, P.will + 1); P.intr = false; break;
+      case "round": P.round = Math.max(1, P.round + n); break;
+      case "hp": P.hp = Math.max(0, Math.min(maxHpNow(), P.hp + n)); break;
+      case "vigor": P.vigor = Math.max(0, Math.min(st.vigor, P.vigor + n)); break;
+      case "hit": {  // damage soaks vigor first
+        var dmg = Math.max(0, parseInt((root.querySelector("[data-k=playDmg]") || {}).value, 10) || 0);
+        var soak = Math.min(P.vigor, dmg); P.vigor -= soak; P.hp = Math.max(0, P.hp - (dmg - soak)); break;
+      }
+      case "heal": {
+        var amt = Math.max(0, parseInt((root.querySelector("[data-k=playDmg]") || {}).value, 10) || 0);
+        P.hp = Math.min(maxHpNow(), P.hp + amt); break;
+      }
+      case "flame": addFlame(n); break;
+      case "spend":  // spending Flame lights 1 Halo per action
+        if (P.flame <= 0) return;
+        P.flame = Math.max(0, P.flame - (n === 99 ? P.flame : n)); P.halo = Math.min(10, P.halo + 1); break;
+      case "halo": P.halo = n; break;
+      case "signature": if (P.halo >= 10) P.halo = 0; break;
+      case "will": P.will = n; break;
+      case "willspend": P.will = 1; break;
+      case "intr": P.intr = !P.intr; break;
+      case "status": flip(P.statuses, parts.slice(1).join(":")); break;
+      case "once": var k = parts.slice(1).join(":"); P.once[k] = !P.once[k]; break;
+      case "wound": P.wounds = Math.min(4, P.wounds + 1); P.hp = maxHpNow(); P.flame = 0; P.halo = 0; P.statuses = []; break;
+      case "unwound": P.wounds = Math.max(0, P.wounds - 1); break;
+      case "scar": P.scar = true; P.hp = 1; P.scarsCarried = (P.scarsCarried || 0) + 1; break;
+      case "rest": P.hp = maxHpNow(); P.vigor = 0; break;
+      case "longrest": P.wounds = 0; P.hp = stats().hp; P.vigor = 0; break;
+    }
+  }
+  function panelPlay() {
+    var st = stats(), P = playState(), d = disc(S), tp = turnPlan(), maxNow = maxHpNow();
+    function pb(v, label, cls, why) { return '<button type="button" class="kc-pb' + (cls ? " " + cls : "") + '"' + attrs("p", v) + (why ? ' title="' + esc(why) + '"' : "") + ">" + label + "</button>"; }
+    var bloodied = P.hp <= st.bloodied && P.hp > 0, down = P.hp <= 0;
+    var h = '<div class="kc-play">';
+    // Fight bar
+    h += '<div class="kc-pbar"><div class="kc-pround">' + (P.round ? "Round <b>" + P.round + "</b>" + pb("round:-1", "−", "sm") + pb("round:1", "+", "sm") : "<span>Not in a fight</span>") + "</div>" +
+      (P.round ? pb("turn", "Start my turn <small>+" + st.flameTurn + " Flame" + (st.will !== "—" ? ", Will +1" : "") + ", interrupt back</small>", "primary") + pb("endfight", "End fight", "") : pb("newfight", "Start a fight <small>Flame " + st.flameStart + ", Halo " + st.haloStart + "</small>", "primary")) + "</div>";
+    // Numbers
+    h += '<div class="kc-pstats">' + [["Defense", st.def], ["Guard", st.guard], ["Edge", st.edge], ["Armor", st.armor]].map(function (x) { return '<div class="kc-tile"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
+    // HP
+    var pct = maxNow ? Math.round(100 * P.hp / st.hp) : 0, lock = st.hp ? Math.round(100 * (st.hp - maxNow) / st.hp) : 0;
+    h += '<section class="kc-pcard' + (bloodied ? " bloodied" : "") + (down ? " down" : "") + '"><header><h3>HP</h3><span class="kc-pbig">' + P.hp + "<small> / " + maxNow + "</small></span>" +
+      (P.vigor ? '<span class="kc-pvig">+' + P.vigor + " vigor</span>" : "") + (bloodied ? '<span class="kc-ptag">Bloodied</span>' : "") + "</header>" +
+      '<div class="kc-pmeter"><span style="width:' + pct + '%"></span><i style="width:' + lock + '%"></i></div>' +
+      '<div class="kc-prow">' + pb("hp:-5", "−5") + pb("hp:-1", "−1") + pb("hp:1", "+1") + pb("hp:5", "+5") +
+      '<label class="kc-pdmg"><input type="number" inputmode="numeric" min="0" max="99" data-k="playDmg" placeholder="0" aria-label="Amount"></label>' + pb("hit", "Hit", "warn", "Vigor soaks it first") + pb("heal", "Heal") + "</div>" +
+      '<div class="kc-prow"><span class="kc-plbl">Vigor ' + P.vigor + " / " + st.vigor + "</span>" + pb("vigor:-1", "−1", "sm") + pb("vigor:1", "+1", "sm") + '<span class="kc-plbl">Bloodied at ' + st.bloodied + "</span></div>";
+    if (down) h += '<div class="kc-pdown"><b>Defeated.</b> Take a Wound, or (once a fight) a Scar to stay up at 1 HP. An ally at Close can rescue you for 1 action and 3 Flame.<div class="kc-prow">' +
+      pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", "Take a Scar (1 HP)")) + "</div></div>";
+    h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
+    for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
+    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("rest", "Short rest", "sm", "Back to full HP (Wounds stay)") + pb("longrest", "Long rest", "sm", "Clears Wounds") + "</div></section>";
+    // Flame
+    h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
+    for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";
+    h += '</div><div class="kc-prow">' + pb("flame:1", "+1 <small>Press miss</small>") + pb("flame:2", "+2 <small>Press hit</small>") + pb("flame:3", "+3 <small>Press 15+</small>") + pb("flame:-1", "−1 <small>Strike miss</small>") + "</div>" +
+      '<div class="kc-prow"><span class="kc-plbl">Spend (+1 Halo)</span>' + [1, 2, 3, 4, 5].map(function (k) { return pb("spend:" + k, String(k), "sm"); }).join("") + pb("spend:99", "All", "sm") + "</div></section>";
+    // Halo
+    var tell = P.halo >= 10 ? "Golden" : P.halo >= 6 ? "Body-flame" : P.halo >= 3 ? "Halo" : P.halo >= 1 ? "Spark" : "Unlit";
+    h += '<section class="kc-pcard"><header><h3>Halo</h3><span class="kc-pbig">' + P.halo + '</span><span class="kc-plbl">' + tell + "</span></header><div class=\"kc-ptrack tap\">";
+    for (var hl = 0; hl <= 10; hl++) h += '<button type="button" class="' + (hl <= P.halo && hl ? "on" : "") + (hl === 3 || hl === 6 || hl === 10 ? " mark" : "") + '"' + attrs("p", "halo:" + hl) + ">" + hl + "</button>";
+    h += "</div>";
+    if (P.halo >= 3) h += feat("Halo 3+", d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
+    if (P.halo >= 10) h += feat("Signature", d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to 0)", "primary") + "</div>";
+    else h += '<p class="kc-hint">At 10: ' + esc(d.signature.name) + ". Halo 6+ means no stealth.</p>";
+    h += "</section>";
+    // Will die
+    if (st.will !== "—") {
+      h += '<section class="kc-pcard"><header><h3>Will die</h3><span class="kc-pbig">' + P.will + '</span><span class="kc-plbl">' + esc(st.will) + " · rises 1 a turn, max 6</span></header><div class=\"kc-ptrack tap six\">";
+      for (var wl = 1; wl <= 6; wl++) h += '<button type="button" class="' + (wl <= P.will ? "on" : "") + '"' + attrs("p", "will:" + wl) + ">" + wl + "</button>";
+      h += '</div><div class="kc-prow">' + pb("willspend", "Spend it (back to 1)") + "</div></section>";
+    }
+    // Interrupt and statuses
+    h += '<section class="kc-pcard"><header><h3>This turn</h3></header><div class="kc-prow">' + pb("intr", P.intr ? "Interrupt used ✓" : "Interrupt ready", P.intr ? "used" : "ready") + "</div>" +
+      '<h4 class="kc-ph4">Statuses on you</h4><div class="kc-pchips">' + STATUSES.map(function (x) { return pb("status:" + x, esc(x), P.statuses.indexOf(x) >= 0 ? "on" : ""); }).join("") + "</div></section>";
+    // Techniques, in the order you need them
+    function item(it, tick) {
+      var key = it.name, done = !!P.once[key];
+      return '<details class="kc-pitem' + (done ? " done" : "") + '"><summary>' + (tick ? '<span class="kc-ptick">' + pb("once:" + key, done ? "✓" : "", done ? "on" : "", "Tick when used") + "</span>" : "") + "<b>" + esc(it.name) + "</b>" +
+        (it.sub ? '<span class="kc-card-s">' + esc(it.sub) + "</span>" : "") + "</summary>" + (it.text ? "<p>" + esc(it.text) + "</p>" : "") + "</details>";
+    }
+    function grp(title, hint, list) {
+      if (!list.length) return "";
+      return '<h4 class="kc-ph4">' + esc(title) + (hint ? " <span>" + esc(hint) + "</span>" : "") + "</h4>" + list.map(function (it) { return item(it, it.once); }).join("");
+    }
+    h += '<section class="kc-pcard kc-ptech"><header><h3>Your techniques</h3><span class="kc-plbl">tap a name for its text · tick once-a-fight ones when used</span></header>';
+    h += grp("At the start of a fight", "", tp.opening) + grp("Each turn", "Press, then Strike, a gambit or one of these", tp.actions) +
+      grp("On other turns", "one interrupt a turn", tp.watch) + grp("When bloodied", "", tp.bloodied) + grp("Always on", "nothing to decide", tp.always);
+    h += "</section>";
+    h += '<details class="kc-pitem kc-pref"><summary><b>Quick rules</b></summary><ul class="kc-pref-l">' +
+      "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place.</li>" +
+      "<li><b>Press</b> vs Defense: hit +2 Flame (15+: +1 more, foe −1 Flame), and the foe's Guard −1. Miss: +1 Flame.</li>" +
+      "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
+      "<li><b>Declare</b> a Strike: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
+      "<li><b>Gambits:</b> Feint " + st.feint + " (Exposed) · Disarm 3 · Hook 3 · Shove 3 · Find the flaw " + st.flaw + " · Sweep 4 · Silence 4.</li></ul></details>";
+    return h + "</div>";
+  }
+
   // ------------------------------------------------------------ the sheet
   function L(v) { return '<span class="line">' + esc(v) + "</span>"; }
   function F(w, v, lbl) { return '<div class="f w' + w + '">' + L(v) + '<span class="lbl">' + esc(lbl) + "</span></div>"; }
@@ -1383,13 +1513,14 @@
   }
 
   function renderPanel() {
-    var fn = { origin: panelOrigin, discipline: panelDiscipline, attributes: panelAttributes, trees: panelTrees, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet }[S.tab] || panelOrigin;
+    var fn = { origin: panelOrigin, discipline: panelDiscipline, attributes: panelAttributes, trees: panelTrees, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet, play: panelPlay }[S.tab] || panelOrigin;
     var s = STEPS[stepIndex()];
     panel.innerHTML = '<header class="kc-phead"><h2>' + esc(s.label) + "</h2><p>" + esc(s.hint) + "</p></header>" + fn();
     root.querySelector(".kc-bars").innerHTML = incomingBar() + advBar();
     sheet.innerHTML = sheetHTML();
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");
     root.classList.toggle("kc-wide", S.tab === "trees");
+    root.classList.toggle("kc-playing", S.tab === "play");
   }
 
   function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); }
@@ -1409,6 +1540,7 @@
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
     switch (a) {
       case "tab": S.tab = v; break;
+      case "p": playAct(v); break;
       case "tier": if (S.adv && !S.override) { flash(el, "In level-up mode, use Climb to Tier in the bar above."); return; } S.tier = +v; break;
       case "template": applyTemplate(TEMPLATES[+v]); break;
       case "random": randomCharacter(); break;
