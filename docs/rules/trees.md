@@ -12,19 +12,56 @@ Design decision: every martial art style is its own ability tree, and the full t
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 14 nodes: Form + 3 branches × 4 + capstone | Tier per row | Tree points |
-| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 14 nodes | Tier per row | Tree points |
-| **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; abilities by picks |
+| **Martial style** | Full tree | 14 nodes: Form + 3 branches × 4 + capstone | Tier per row | XP |
+| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 14 nodes | Tier per row | XP |
+| **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
 | **Loadout** | A cap, not a tree | 6 active abilities + 1 Form + Signature | — | Chosen between fights |
 
 **The four rules of trees**
 
 1. **Prerequisites never leave their tree.** A node only ever needs nodes in the same tree (and a Tier). You never hunt across chapters to work out what you can buy next. The one rule that sounds like an exception, the capstone needing two finished branches, is still inside the tree.
 2. **Tier is the only gate for depth.** Exalted uses two gates (Ability dots for depth, Essence for power). Here one number does both: row N of any tree needs Tier N.
-3. **One pool of tree points.** Martial styles and Art trees are bought from the same pool: 2 at creation, +2 per Tier, +1 per major story milestone. That's roughly 12–14 points by Tier V, enough to master one tree completely, or to get most of one and part of a second. Mastery is a real commitment, as it is in Ex3.
+3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). Mastering a tree is still a real commitment, as it is in Ex3.
 4. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline and all your trees, the passives of your Discipline and current Form, one Form, and your Signature. Deep build, shallow turn.
 
-**Discipline ladders**
+## Experience: growing between Tiers
+
+Design decision: characters grow a little at a time, not only when they climb a Tier. You earn **XP** in play and spend it on single nodes and abilities whenever you have a moment of downtime. Your Tier still caps how deep you can buy. Climbing a Tier is a milestone: it unlocks the next row of every tree and your next Discipline rung.
+
+**Earning XP** (at the end of each session)
+
+| Deed | XP |
+| --- | --- |
+| Fought a fight with real stakes | 1 (at most 2 a session) |
+| Acted on your Creed or a Conviction when it cost you something | 1 (at most 2 a session) |
+| The group reached a goal it set itself | 1 |
+| You took a Scar, or your Nature took over a scene | 1 |
+
+That comes to about 3–5 XP a session.
+
+**Spending XP** (between fights, in downtime)
+
+| Purchase | Cost | Limit |
+| --- | --- | --- |
+| A tree node (martial style or Art colour) | 3 XP | Its row can't be above your Tier; needs a manual or teacher |
+| An extra Discipline ability, with one talent | 3 XP | From your Discipline's list |
+| An Art tree's root, for a non-Art character | 6 XP | Also gives a d4 Will die. Not for angels |
+| Swap a node or ability you own for another of the same cost | 1 XP | Once per Tier |
+
+**Climbing a Tier**
+
+You climb when **both** are true:
+
+1. You've spent enough XP in total: **9** for Tier II, **18** for III, **30** for IV, **42** for V.
+2. The story reaches a major milestone the table agrees on (the end of an arc, a great victory, a death and return, a Key claimed for Tier V). As in Exalted Essence, a Tier is an agreement, not just a number.
+
+On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), and the right to buy the next row of every tree.
+
+**At creation**: 6 XP to spend (two nodes, or a node and a Discipline ability), on top of your Discipline's Tier I rung.
+
+The thresholds come out at about 14 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 10–14 sessions to reach Demigod, which the GM can stretch by spacing out major milestones.
+
+## Discipline ladders
 
 A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tiers, much like an Exalted Essence Charm's built-in upgrades, so nobody needs a flowchart for their class.
 
@@ -36,9 +73,9 @@ A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tier
 | 4 | IV | A mastery on one Discipline ability (ICON's third upgrade); +1 ability |
 | 5 | V | The Signature gains its **Ultimate** form (ICON's chapter III upgrade); +1 ability |
 
-Each Discipline ability has two talents and you pick one (ICON), bought with the same ability picks. A Discipline list runs to about ten abilities, so even at Tier V a character has made real choices inside it.
+Each Discipline ability has two talents and you pick one (ICON). Abilities beyond the ladder's free ones cost XP. A Discipline list runs to about ten abilities, so even at Tier V a character has made real choices inside it.
 
-**Art trees, one per colour**
+## Art trees, one per colour
 
 The Art uses the same tree shape as a martial style, with one tree for each colour players can learn:
 
@@ -49,7 +86,7 @@ The Art uses the same tree shape as a martial style, with one tree for each colo
 | **Red-White** (bodies and minds) | Force (Words of power), Mind (illusion and charm), Flesh | A Word no lesser will can resist |
 
 - An **Art Path** character gets the root of their Discipline's colour tree free.
-- Anyone else can buy an Art tree's root for 2 tree points. It gives a smaller Will die (d4) if they don't already have one. Angels can't, since they cannot lie.
+- Anyone else can buy an Art tree's root for 6 XP. It gives a smaller Will die (d4) if they don't already have one. Angels can't, since they cannot lie.
 - Buying nodes from **two colour trees** makes you a **vatra** (see the [Art Disciplines](disciplines.md#art)).
 
 ## Martial styles as trees
@@ -74,11 +111,11 @@ The Art uses the same tree shape as a martial style, with one tree for each colo
 - **Capstone.** One per style, Tier V, and you need two of the three branches finished. These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on.
 - **Origin modes** apply to every node, so a Devil and an Angel climbing the same tree still fight differently.
 
-**Getting points**
+**Getting nodes**
 
-- **Tree points** (shared with the Art trees): one point buys one node. Points can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second.
+- **XP** buys nodes in any tree you have access to, 3 XP each. XP can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second.
 - **Entry requirements** (in place of Exalted's complementary Abilities): a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
-- **Manuals as loot.** A found manual opens a tree's root and its first row. Deeper nodes need practice (a milestone) or a living teacher.
+- **Manuals as loot.** A found manual lets you buy a tree's root and its first row. Deeper nodes need a living teacher, or a manual of that depth.
 - **Lineage.** Styles pass from teacher to student, in the setting's "X ten Y" naming ("X, student of Y"). A student of a named lineage gets one free **lineage node**, a technique unique to that line and outside the normal tree. Meti's sword line is the obvious first example.
 
 **Worked example: Cutting** (White Art swordsmanship; any Path; needs a blade)
