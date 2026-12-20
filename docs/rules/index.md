@@ -17,4 +17,4 @@ Design questions still open:
 
 Until then, the [Lore](../lore/index.md) section has the setting material the rules will draw on.
 
-To study how other games handle these questions first, see [Developer resources](../dev/index.md), starting with the creator's own 2017 game, *Broken Worlds*.
+To study how other games handle these questions first, see [Developer resources](../dev/index.md), which covers the creator's 2017 game *Broken Worlds* his later game *ICON*, and *Exalted: Essence*.
