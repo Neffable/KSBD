@@ -1,15 +1,71 @@
+/* KSBD palette: blood-red stone, teal lamplight, near-black ink, bone text,
+   gold kept for holy and angelic things. Contrast checked against WCAG AA. */
 :root {
-  --md-primary-fg-color: #1a1414;
-  --md-primary-fg-color--light: #2b2222;
-  --md-primary-fg-color--dark: #0d0a0a;
-  --md-accent-fg-color: #c9a227;
+  --ksbd-red: #9b3220;        /* header, primary */
+  --ksbd-red-bright: #e0644a; /* headings on dark (5.4:1) */
+  --ksbd-teal: #3fb8a8;       /* links and accent on dark (7.7:1) */
+  --ksbd-ink: #141214;
+  --ksbd-ink-raised: #1e1a1c;
+  --ksbd-bone: #ece4d4;       /* text on dark (14.8:1) */
+  --ksbd-gold: #d4a84a;
+
+  --md-primary-fg-color: var(--ksbd-red);
+  --md-primary-fg-color--light: #b8452c;
+  --md-primary-fg-color--dark: #6e2214;
+  --md-primary-bg-color: var(--ksbd-bone);
+  --md-primary-bg-color--light: rgba(236, 228, 212, 0.75);
+  --md-accent-fg-color: var(--ksbd-teal);
+  --md-accent-fg-color--transparent: rgba(63, 184, 168, 0.12);
+  --md-footer-bg-color: #0d0b0c;
+  --md-footer-bg-color--dark: #080707;
 }
+
+/* Dark mode, the default */
 [data-md-color-scheme="slate"] {
-  --md-default-bg-color: #141111;
-  --md-typeset-a-color: #d9b443;
+  --md-hue: 330;
+  --md-default-bg-color: var(--ksbd-ink);
+  --md-default-fg-color: var(--ksbd-bone);
+  --md-default-fg-color--light: rgba(236, 228, 212, 0.72);
+  --md-default-fg-color--lighter: rgba(236, 228, 212, 0.45);
+  --md-default-fg-color--lightest: rgba(236, 228, 212, 0.14);
+  --md-typeset-color: var(--ksbd-bone);
+  --md-typeset-a-color: var(--ksbd-teal);
+  --md-code-bg-color: var(--ksbd-ink-raised);
+  --md-typeset-table-color: rgba(236, 228, 212, 0.14);
 }
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2 {
+  color: var(--ksbd-red-bright);
+}
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: var(--ksbd-bone);
+}
+
+/* Light mode: bone paper, ink text, red links */
 [data-md-color-scheme="default"] {
-  --md-typeset-a-color: #8a5a00;
+  --md-default-bg-color: #f4eee2;
+  --md-default-fg-color: #1a1416;
+  --md-typeset-color: #1a1416;
+  --md-typeset-a-color: #9e2f1b;
+  --md-accent-fg-color: #17685e;
+  --md-code-bg-color: #ebe3d3;
+}
+[data-md-color-scheme="default"] .md-typeset h1,
+[data-md-color-scheme="default"] .md-typeset h2 {
+  color: #8a2a18;
+}
+
+/* Header and tabs: blood red with a thin teal line underneath */
+.md-header, .md-tabs {
+  background-color: var(--ksbd-red);
+}
+.md-tabs {
+  border-bottom: 2px solid var(--ksbd-teal);
+}
+
+/* Gold, used sparingly: scripture and quotes */
+.md-typeset blockquote {
+  border-left-color: var(--ksbd-gold);
 }
 
 .book-tag {
@@ -21,16 +77,11 @@
   line-height: 1.5;
   vertical-align: 0.1em;
   white-space: nowrap;
-  background: #6b5a2a;
+  background: #1f6f66;
   color: #fff;
 }
 .book-tag--late {
-  background: #9b1c1c;
-}
-
-:root {
-  --md-footer-bg-color: #1a1414;
-  --md-footer-bg-color--dark: #0d0a0a;
+  background: #9b2a1a;
 }
 
 .md-typeset a.glossary-term {
@@ -48,5 +99,15 @@
 }
 
 .book-tag--bw {
-  background: #2f5d7c;
+  background: #7a5a12;
+}
+
+/* Map figures: full width, click opens the full-size image */
+.md-typeset figure img {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  cursor: zoom-in;
+}
+.md-typeset figcaption {
+  max-width: none;
+  color: var(--md-default-fg-color--light);
 }

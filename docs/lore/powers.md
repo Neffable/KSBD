@@ -93,6 +93,8 @@ Killing a holder also passes on their domain: Mottom inherited the Tree of Woe a
 
 ## Martial arts
 
+Each style and school now has its own page in the [Martial arts](martial-arts/index.md) section. A summary:
+
 **The Art of Cutting** (Meti → Maya).
 
 - The **Maybe Sword** has no blade, or an inch of one. Maya wills a "Maybe Cut" whose outcome the target must enforce on itself.

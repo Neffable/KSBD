@@ -20,6 +20,7 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 | [Characters](characters/index.md) | A page for each person: the party, the Seven, angels, Throne's powers and the in-world authors |
 | [Factions](factions.md) | Guilds, knightly orders, angel hosts, the Pursuers and priesthoods |
 | [Powers](powers.md) | The Art, Atum, the Keys and martial arts |
+| [Martial arts](martial-arts/index.md) | A page for every fighting style and school, from Ki Rata to the Shadow Arts |
 | [Scripture](scripture.md) | Lines from the in-world scripture, and Au Vam's *15 Ways of Ruling* |
 | [The Library](library.md) | The in-world books the comic quotes: scripture, martial manuals, histories and treatises |
 | [Glossary](glossary.md) | Short definitions of the setting's terms and names, linked from every page |
@@ -31,7 +32,7 @@ Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN 
 - **Spoiler tags.** [B1]–[B6] give the book where a fact first appears: B1 *Kill Six Billion Demons*, B2 *Wielder of Names*, B3 *Seeker of Thrones*, B4 *King of Swords*, B5 *Breaker of Infinities*, B6 *Wheel Smashing Lord* ([Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)). Anything tagged [B4] or later is a late-story spoiler, and those tags are shown in red.
 - **Page references.** Book 1's URL slugs run "ksbd-1" to "ksbd-5" by chapter, so "KSBD 3:42" means Book 1, chapter 3, page 42, not Book 3 ([Liturgy archive](https://ksbd-liturgy-cef94d.gitlab.io)).
 - **Sources.** Most sources are secondary: the fandom wiki (mostly current only to Books 1–4), TV Tropes, and the fan-compiled Liturgy archive, which collects the comic's epigraphs with the author's permission. The official site could only be reached through a summarizing fetch tool, so check quotes against the comic pages before printing them.
-- **BW tags.** A blue BW badge marks lore that comes only from *Broken Worlds*, the creator's own 2017 RPG. It is the creator's writing, but it predates most of the comic, so where it disagrees with the comic the comic wins. Clashes are flagged in "Broken Worlds disagrees" boxes and listed on [Canon gaps](canon-gaps.md).
+- **BW tags.** A gold BW badge marks lore that comes only from *Broken Worlds*, the creator's own 2017 RPG. It is the creator's writing, but it predates most of the comic, so where it disagrees with the comic the comic wins. Clashes are flagged in "Broken Worlds disagrees" boxes and listed on [Canon gaps](canon-gaps.md).
 - **Labels.** "Canon" means the comic, the official liturgy, or author statements as reported by the wiki. "Fan speculation" is always labelled.
 
 ## The big picture
