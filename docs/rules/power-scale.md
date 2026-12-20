@@ -33,3 +33,5 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 - **Elite**: double HP and two turns a round.
 - **Legend**: one turn per player character, phases that change its moves, and clears one status or mark per round. Demigod antagonists and the Seven live here.
 - **Faction templates** (ICON): a template turns any basic foe into a member of a faction (Belligerent Knights, Count priests, the Thorn, devil gangs), so the GM writes fewer stat blocks.
+
+The full rules for foes, encounter budgets and sample stat blocks are on [Foes and encounters](foes.md).
