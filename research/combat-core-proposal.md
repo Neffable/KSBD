@@ -130,8 +130,8 @@ Six layers, each simple on its own. Depth comes from how they combine.
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 14 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
-3. **Discipline** (ICON job): four or five per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. See [Disciplines by Path](#disciplines-by-path) below.
-4. **Styles** (Exalted martial arts, rebuilt as trees): each martial art is its own ability tree, open to any Path. See [Martial styles as trees](#martial-styles-as-trees) below.
+3. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines by Path](#disciplines-by-path) and [Trees and ladders](#trees-and-ladders-how-advancement-is-built) below.
+4. **Trees**: each martial art style is its own ability tree, open to any Path, and the Art has one tree per colour. See [Trees and ladders](#trees-and-ladders-how-advancement-is-built) below.
 5. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
 6. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and don't count), chosen between fights. This is the main guard against slow turns: build deep, play from a short list.
 
@@ -220,7 +220,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 **Will is opposed.** Every Art Discipline uses the Path's Will die, and a spell aimed at a being of a higher Tier is resisted by that being's own will (it takes a curse per Tier of difference). Spells need a voice, so Silence and gags shut the Art down.
 
-**Vatra: crossing White and Red.** A character can take abilities from both a White and a Red Discipline (or both colours' Style trees), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
+**Vatra: crossing the colours.** A character can take abilities from two colours (two Art Disciplines, or nodes in two colour trees), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
 
 **The Black Art stays forbidden lore.** Creation from nothing isn't a player Discipline. It belongs to villains, legends and the Seven, and at most could be a Tier V secret the GM introduces through the story.
 
@@ -263,14 +263,58 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 The Fated doesn't fit one Path, so it becomes a **Nature** that any character can take instead of their Origin's usual one. It covers the hero of destiny, and the person a Key is waiting for.
 
 - *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
-- *Heirloom*: start with 1 extra Style point in a named heirloom style. Someone powerful contests your claim to it.
+- *Heirloom*: start with 1 extra tree point for a named heirloom style. Someone powerful contests your claim to it.
 - *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every adjacent foe.
 - *Chosen*: a Fated character can claim a Key one Tier early, at Tier IV.
 - The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.
 
-### Martial styles as trees
+### Trees and ladders: how advancement is built
 
-Ethan's call (2026-12-20): every martial art style is its own ability tree. Neither book does this. Exalted Essence gates each Charm by Ability dots and Essence and grows Charms with built-in upgrades rather than chains, and its styles are short Charm sets. ICON has flat job lists with talents. Trees are the KSBD game's own layer, and they're where most of a fighter's long-term build choices live.
+Ethan's calls (2026-12-20): every martial art style is its own ability tree, and the full tree structure below is approved. Trees go only where they add depth, and stay small so turns stay fast. The structure borrows from Exalted Third Edition's martial arts (see `docs/dev/exalted-3e/martial-arts.md`): small closed trees, entered cheaply, funnelled through a Form, split into short branches that rejoin at a capstone. It avoids Ex3's Ability "forests" of 20–55 Charms with prerequisites that cross between lines.
+
+| Layer | Structure | Size | Gate | How it's paid for |
+| --- | --- | --- | --- | --- |
+| **Martial style** | Full tree | 14 nodes: Form + 3 branches × 4 + capstone | Tier per row | Tree points |
+| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 14 nodes | Tier per row | Tree points |
+| **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; abilities by picks |
+| **Loadout** | A cap, not a tree | 6 active abilities + 1 Form + Signature | — | Chosen between fights |
+
+**The four rules of trees**
+
+1. **Prerequisites never leave their tree.** A node only ever needs nodes in the same tree (and a Tier). You never hunt across chapters to work out what you can buy next. The one rule that sounds like an exception, the capstone needing two finished branches, is still inside the tree.
+2. **Tier is the only gate for depth.** Exalted uses two gates (Ability dots for depth, Essence for power). Here one number does both: row N of any tree needs Tier N.
+3. **One pool of tree points.** Martial styles and Art trees are bought from the same pool: 2 at creation, +2 per Tier, +1 per major story milestone. That's roughly 12–14 points by Tier V, enough to master one tree completely, or to get most of one and part of a second. Mastery is a real commitment, as it is in Ex3.
+4. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline and all your trees, the passives of your Discipline and current Form, one Form, and your Signature. Deep build, shallow turn.
+
+**Discipline ladders**
+
+A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tiers, much like an Exalted Essence Charm's built-in upgrades, so nobody needs a flowchart for their class.
+
+| Rung | Tier | What improves |
+| --- | --- | --- |
+| 1 | I | Core trait, Path mechanic, 2 abilities from the Discipline list |
+| 2 | II | The core trait gains its upgraded form; +1 ability |
+| 3 | III | The Halo active effect gains its upgraded form; +1 ability |
+| 4 | IV | A mastery on one Discipline ability (ICON's third upgrade); +1 ability |
+| 5 | V | The Signature gains its **Ultimate** form (ICON's chapter III upgrade); +1 ability |
+
+Each Discipline ability has two talents and you pick one (ICON), bought with the same ability picks. A Discipline list runs to about ten abilities, so even at Tier V a character has made real choices inside it.
+
+**Art trees, one per colour**
+
+The Art uses the same tree shape as a martial style, with one tree for each colour players can learn:
+
+| Tree | Branches (suggested) | Capstone idea |
+| --- | --- | --- |
+| **White** (Division) | Speed, Space, Sight | Turning back a moment of time, the White Art's rumoured, never-seen height |
+| **Red** (Dominion) | Transmutation, Paper Soldiers, Silence | Remaking a whole place's matter |
+| **Red-White** (bodies and minds) | Force (Words of power), Mind (illusion and charm), Flesh | A Word no lesser will can resist |
+
+- An **Art Path** character gets the root of their Discipline's colour tree free.
+- Anyone else can buy an Art tree's root for 2 tree points. It gives a smaller Will die (d4) if they don't already have one. Angels can't, since they cannot lie.
+- Buying nodes from **two colour trees** makes you a **vatra** (see the Art Disciplines above).
+
+### Martial styles as trees
 
 **Shape of a tree**
 
@@ -294,7 +338,7 @@ Ethan's call (2026-12-20): every martial art style is its own ability tree. Neit
 
 **Getting points**
 
-- **Style points**: 2 at character creation, +2 per Tier, +1 at each major story milestone. One point buys one node. Points can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second.
+- **Tree points** (shared with the Art trees): one point buys one node. Points can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second.
 - **Entry requirements** (in place of Exalted's complementary Abilities): a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
 - **Manuals as loot.** A found manual opens a tree's root and its first row. Deeper nodes need practice (a milestone) or a living teacher.
 - **Lineage.** Styles pass from teacher to student, in the setting's "X ten Y" naming ("X, student of Y"). A student of a named lineage gets one free **lineage node**, a technique unique to that line and outside the normal tree. Meti's sword line, which Ethan confirmed as canon, is the obvious first example.
@@ -329,7 +373,7 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 | IV | **Golden** | Golden animus | Sage-kings, legendary angels and devils | 6 | 3 |
 | V | **Demigod** | Iconic, Key-bearer | Key holders below the Seven; the Seven themselves are Legends beyond the scale | 7 | 4 |
 
-**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next gate of Discipline abilities, 2 Style points, and access to the next row of every style tree. At **Tier V** a character can hold a **Key**: an *Authority* slot with Division-scale powers (teleport, folding space, commanding a realm's rules) whose strength grows with the number of voices fused into it. That makes Keys the Demigod tier's defining toy, which is where the lore puts them.
+**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, 2 tree points, and access to the next row of every tree. At **Tier V** a character can hold a **Key**: an *Authority* slot with Division-scale powers (teleport, folding space, commanding a realm's rules) whose strength grows with the number of voices fused into it. That makes Keys the Demigod tier's defining toy, which is where the lore puts them.
 
 ### How Tiers interact in a fight
 
