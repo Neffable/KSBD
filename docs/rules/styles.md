@@ -65,11 +65,11 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | --- | --- | --- | --- | --- |
 | I | **Clean Line** | Passive | Form | A Strike that hits deals +1 damage for each Press you hit this turn. |
 | I | **Edge of Intent** | Upgrade of *First Cut* | Form | A Declared Strike made in this Form ignores 1 more Armor. |
-| I | **Blade at Rest** | Passive | Form | Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: +1 boon, or +Tier damage instead if the target hasn't acted yet this fight. |
+| I | **Blade at Rest** | Passive | Form | Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: +1 boon, or +Tier damage instead if the target hasn't acted yet this fight or you've sheathed since your last Strike. |
 | II | **Through the Guard** | Active | Clean Line | Once a fight, Strike at the target's Guard − 2. |
 | II | **Ryam's Lesson** | Passive | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
 | II | **All or Nothing** | Passive | Clean Line | Your Declared Strikes deal +2 damage. |
-| II | **Return to the Scabbard** | Active | Blade at Rest | Once a fight, spend an action to sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have. |
+| II | **Return to the Scabbard** | Active | Blade at Rest | Once a fight, spend an action to sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* if you've spent it. |
 | III | **Divide the Many** | Passive | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |

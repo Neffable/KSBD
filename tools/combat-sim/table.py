@@ -993,10 +993,11 @@ class Fight:
             use(a, 'Unseen Blade')
         if a.side == 'pc' and self.R['sheathe'] and a.has('Blade at Rest') and not a.once['bar'] and label not in EXTRA_STRIKES:
             a.once['bar'] = 1  # the draw-cut: +Tier damage if the target hasn't acted yet, else +1 boon
-            if not getattr(t, 'acted', True):
+            if not getattr(t, 'acted', True) or getattr(a, 'sheathed', False):
                 a.bar_dmg = True
             else:
                 boons += 1
+            a.sheathed = False
             use(a, 'Blade at Rest')
         if a.has('Clan Initiate') and a.S('Concealed') and not a.once['ci']:
             ignore_guard = True
@@ -1628,12 +1629,16 @@ class Fight:
         # Return to the Scabbard: spend an action to make the next Strike a "first Strike" again
         if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
                 and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
-                and (u.once['onecut'] or u.once['bar'] or u.once['afsb']) and u.F >= self.guard_vs(u, t) + 1
+                and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['ttg'])
+                and (u.F >= self.guard_vs(u, t) + 1 or (u.once['ttg'] and u.F >= self.guard_vs(u, t) - 2))
                 and t.HP > u.F + u.Edge):
             u.once['rts'] += 1
             for k in ('onecut', 'bar', 'afsb'):
                 u.once[k] = 0
             u.first_strike_done = False
+            u.sheathed = True
+            if u.once['ttg']:
+                u.once['ttg'] -= 1  # the sheathe gives back a use of Through the Guard
             self.L(f'    {u.name} sheathes the blade: Return to the Scabbard.')
             use(u, 'Return to the Scabbard')
             acts -= 1
