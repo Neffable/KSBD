@@ -77,13 +77,32 @@ How strong atum shows, from weakest to strongest:
 - A demiurge who loses control of the Key's power becomes vulnerable.
 - Keys can manifest weapons: 000001's flaming axe and katana ([TV Tropes: Throne](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsThrone)).
 
-**Allison's Key.** The **Key of Kings**, "the most powerful artifact in the multiverse", also called a Magus Gate key, sits in her skull ([Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)).
+**Key of Kings is the name for every Key.** The Keys are also called **Magus Gates**. The demiurges built them alongside the **King's Doors** before the Second Conquest. On its own a Key is a weapon able to split worlds; with a King's Door it opens or seals the way to any universe. Both carried the demiurges' empire and were fought over in the Universal War (KSBD 3-45 to 3-47).
+
+**How many there are.** Metatron gave YISUN's names to Zoss, who forged a Key from them; each name seems to match one of the 777,777 universes. Zoss handed Keys out to the other demiurges and kept the original, the **Master Key** or **One Power**, for himself. That is the Key now in Allison's skull, "the most powerful artifact in the multiverse" (WoN 2-20). After the war, each of the Seven holds **111,111** Keys and lends some to emissaries and servants, who rarely act alone (WoN 1-16, 3-51).
+
+**Wearing one.** An unused Key is small and floats. To wield it, the holder pushes it into their forehead, where it glows like a gem. Pulling it out by force almost always kills the holder, which is why stray Keys are hunted (KSBD 1-5, 1-8, 3-47).
+
+**The body and the soul flame.** A Key strengthens the body: Allison dented a wall with a frustrated punch and outdrank an ebon devil with nothing worse than nausea. It also floods the soul flame, so a holder under strong emotion or will grows a halo or brow-fire of spirit flame. Anyone can draw on a Key's power, but few reach its full depth (WoN 2-24).
+
+**Named powers of the Key.** Meti calls it "the awesome fires of God" (KoS 6-57). Shown or named uses:
+
+- **Mantles**: wrapping yourself in the power. Allison's six-armed **Amunan Mantle** in the Ring of Power (KoS 9-97); Jagganoth, as Chakravartin, the five-hundred-armed **Yenenman Mantle** (BoI 2-52). Mantles make weapons and extra arms of Universal Fire, and projections of the holder that can copy their weapons (KoS 4-42).
+- **Universal Fire strikes**: blows charged with divine fire for far more force (WoN 6-105, KoS 10-147).
+- **Secret fires**: the Princes of the World had many; only the Ruling King could throw the bolts he smote foes with, unseen since the Universal War (KoS 9-114). One is the **Ten Cubit Spear**, a weapon of divine fire (KSBD 3-42).
+- **Arum-Atum, Perfect Awareness**: the Killing Eye, which shows every cell and meridian of a foe and its Seven Killing Points (BoI 1-20).
+- **The Universal Sword**: "cut everywhere at once" (BoI 1-23).
+- **Flight and levitation**: Solomon flies; Mottom holds up her palace.
+- **Lightning**: cutting space-time to teleport yourself or anything anywhere in the multiverse. Other holders can use the same lightning to stop you escaping (WoN 6-120). It can also power devices or strike as a blast (SoT 7-83).
+- **The King's Doors**: opening and closing them.
+- **The Art made easy**: a Key makes magic far easier, even instinctive, and far stronger. Every holder could split a world if they wanted to (KoS finale).
+- **Defence**: the power can shield its holder (KoS 3-29).
 
 **How Keys change hands:**
 
 - **Killing and extraction from the skull:** Mottom from Hastet Om, Solomon from Yemmod, and Jantris's ten thousand.
 - **Purchase:** Mammon.
-- **Theft:** Yabalchoath.
+- **Theft:** Yabalchoath (now Cio), the only one ever to steal a Key. She took only part of its power from Mammon's brow, and it was still enough to make her a power. The Heretic's Court and the Concordant Harmonies later worked together to reduce her from an ebon devil to a blue one (KSBD 3-40; SoT 2-11; WoN 2-34).
 - **Surrender:** Maya, whose Key went to Incubus.
 - **Gift:** Zoss to Allison; Solomon to White Chain [B6].
 
