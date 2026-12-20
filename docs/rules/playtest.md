@@ -149,7 +149,7 @@ The [enemy compendium](compendium/index.md) comes with fifteen [sample encounter
 
 ## Still to test
 
-- A simulation round that adds Declare, Halo and Signatures, plus movement, positioning and foe interrupts, which the tree-build script still leaves out.
+- Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
 - Whether Edge characters' high Defense and low HP make them too safe or too fragile once foes use gambits.
 - Tier V Hard fights trend a little harder than Tier I. Watch this at the table.
 - Every number here should be checked again after real play.

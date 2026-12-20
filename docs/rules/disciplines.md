@@ -363,7 +363,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *Red-White (force).* Words of power such as PERISH: a direct blaster.
 
 - **Will rider**: Your Will die resets to its highest value when you drop a foe.
-- **Core trait, *Words of Power***: You know three Words. Each is a Strike or gambit that reaches Short and that uses your Will die as extra Edge (PERISH: force damage; BIND: Immobile; FALL: Prone). *Rung 2:* Learn a fourth Word, and your Words reach Medium.
+- **Core trait, *Words of Power***: You know three Words. Each reaches Short and uses your Will die as extra Edge: PERISH is a Strike (force damage); BIND and FALL are gambits that cost 3 Flame, as in the [Red-White tree](art-trees.md#red-white-art-bodies-and-minds) (BIND: Immobile; FALL: Prone and Dazed). *Rung 2:* Learn a fourth Word, and your Words reach Medium.
 - **Halo active, *Thunderous***: Your Words also push the target one band. *Rung 3:* Two bands, and into a hazard it's Dazed.
 - **Signature, *The Great Word***: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists. *Rung 5 Ultimate: full damage to all.*
 
