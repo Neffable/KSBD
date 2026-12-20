@@ -737,7 +737,7 @@
     var tiers = [];
     for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
     h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
-      '<p class="kc-hint">Start at Tier I. A higher Tier gives the XP spent to reach it; going back down drops nodes the character can no longer hold.</p>');
+      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP it takes to reach it (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. No action goes above 3 at creation. Going back down drops nodes the character can no longer hold.</p>');
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
       var lw = S.origin !== x.name ? lockedWhy("core") : "";
@@ -905,7 +905,7 @@
     if (S.override) return "";
     var cur = S.actions[name] || 0;
     if (actionDots() - cur + i > actionCap().total) return "You have " + actionCap().total + " action dots at Tier " + ROMAN[S.tier] + ". Take one from another action first.";
-    if (i === 4 && S.tier < 2) return "No action goes above 3 at creation (Tier I).";
+    if (i === 4 && !S.adv) return "No action goes above 3 when a character is made, at any starting Tier. One action can reach 4 later, in level-up mode.";
     if (i === 4 && D.actions.some(function (q) { return q.name !== name && S.actions[q.name] >= 4; })) return "Only one action can reach 4.";
     return "";
   }
@@ -1160,6 +1160,45 @@
     if (f > 10) { P.halo = Math.min(10, P.halo + Math.floor((f - 10) / 2)); f = 10; }
     P.flame = Math.max(0, f);
   }
+  // Dice roller: d20 + boons − curses. Boons and curses cancel one for one;
+  // roll a d6 for each left over and add (boons) or subtract (curses) the
+  // highest. The result is applied to Flame and Halo; Undo puts them back.
+  function rollState(P) {
+    if (!P.roll) P.roll = { kind: "press", net: 0, def: 8, armor: 0, wager: "", cost: 3, declare: false, last: null, undo: null };
+    return P.roll;
+  }
+  function rollDie(n) { return 1 + Math.floor(Math.random() * n); }
+  function doRoll(P, st) {
+    var R = rollState(P);
+    var need = R.kind === "gambit" ? (R.cost | 0) : R.kind === "strike" ? 1 : 0;
+    if (R.kind === "strike" && R.wager !== "" && R.wager != null) need = Math.max(1, R.wager | 0);
+    if (P.flame < need) { R.last = { error: "You have " + P.flame + " Flame; this needs " + need + ". Press first." }; R.undo = null; return; }
+    var net = Math.max(-5, Math.min(5, R.net | 0)), d20 = rollDie(20), dice = [];
+    for (var i = 0; i < Math.abs(net); i++) dice.push(rollDie(6));
+    var mod = dice.length ? Math.max.apply(null, dice) * (net > 0 ? 1 : -1) : 0;
+    var total = d20 + mod, def = Math.max(0, R.def | 0), hit = total >= def;
+    var out = { d20: d20, dice: dice, net: net, total: total, def: def, hit: hit, kind: R.kind, lines: [] };
+    R.undo = { flame: P.flame, halo: P.halo };
+    if (R.kind === "press") {
+      if (hit) { var g = total >= 15 ? 3 : 2; addFlame(g); out.lines.push("+" + g + " Flame" + (total >= 15 ? " (15+: the foe also loses 1 Flame)" : "") + ". The foe's Guard drops by 1."); }
+      else { addFlame(1); out.lines.push("+1 Flame (a Press always gives something)."); }
+    } else if (R.kind === "strike") {
+      var wager = R.wager === "" || R.wager == null ? P.flame : Math.min(P.flame, R.wager | 0);
+      out.wager = wager;
+      if (hit) {
+        var crit = total >= 20, dmg = Math.max(0, wager + st.edge - Math.max(0, R.armor | 0) + (crit ? S.tier : 0) + (R.declare ? S.tier : 0));
+        out.dmg = dmg;
+        P.flame -= wager; P.halo = Math.min(10, P.halo + 1);
+        out.lines.push("Deal " + dmg + " damage (" + wager + " wagered + " + st.edge + " Edge" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (R.declare ? " + " + S.tier + " Declared" : "") + "). Spent " + wager + " Flame, +1 Halo.");
+      } else if (R.declare) { P.flame = 0; out.lines.push("Declared and missed: all your Flame is gone."); }
+      else { P.flame = Math.max(0, P.flame - 1); out.lines.push("−1 Flame; you keep the rest."); }
+    } else {
+      var cost = R.cost | 0;
+      if (hit) { P.flame -= cost; if (cost > 0) P.halo = Math.min(10, P.halo + 1); out.lines.push("The gambit lands. Spent " + cost + " Flame" + (cost > 0 ? ", +1 Halo." : ".")); }
+      else { P.flame = Math.max(0, P.flame - 1); out.lines.push("−1 Flame."); }
+    }
+    R.last = out;
+  }
   function playAct(v) {
     var P = playState(), st = stats(), parts = v.split(":"), op = parts[0], n = +parts[1] || 0;
     switch (op) {
@@ -1186,6 +1225,11 @@
         if (P.flame <= 0) return;
         P.flame = Math.max(0, P.flame - (n === 99 ? P.flame : n)); P.halo = Math.min(10, P.halo + 1); break;
       case "halo": P.halo = n; break;
+      case "rkind": rollState(P).kind = parts[1]; rollState(P).last = null; break;
+      case "rnet": rollState(P).net = Math.max(-5, Math.min(5, (rollState(P).net | 0) + n)); break;
+      case "rdeclare": rollState(P).declare = !rollState(P).declare; break;
+      case "roll": doRoll(P, st); break;
+      case "rundo": { var R = rollState(P); if (R.undo) { P.flame = R.undo.flame; P.halo = R.undo.halo; R.undo = null; R.last = null; } break; }
       case "signature": if (P.halo >= 10) P.halo = 0; break;
       case "will": P.will = n; break;
       case "willspend": P.will = 1; break;
@@ -1209,6 +1253,25 @@
       (P.round ? pb("turn", "Start my turn <small>+" + st.flameTurn + " Flame" + (st.will !== "—" ? ", Will +1" : "") + ", interrupt back</small>", "primary") + pb("endfight", "End fight", "") : pb("newfight", "Start a fight <small>Flame " + st.flameStart + ", Halo " + st.haloStart + "</small>", "primary")) + "</div>";
     // Numbers
     h += '<div class="kc-pstats">' + [["Defense", st.def], ["Guard", st.guard], ["Edge", st.edge], ["Armor", st.armor]].map(function (x) { return '<div class="kc-tile"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
+    // Dice roller
+    var R = rollState(P), kinds = [["press", "Press"], ["strike", "Strike"], ["gambit", "Gambit"]];
+    function num(k, val, lbl, ph) { return '<label class="kc-rfield"><span>' + lbl + '</span><input type="number" inputmode="numeric" min="0" max="99" data-k="roll-' + k + '" value="' + esc(val) + '"' + (ph != null ? ' placeholder="' + esc(ph) + '"' : "") + "></label>"; }
+    h += '<section class="kc-pcard kc-roll"><header><h3>Roll</h3><span class="kc-plbl">d20 + boons − curses vs Defense</span></header>' +
+      '<div class="kc-prow">' + kinds.map(function (x) { return pb("rkind:" + x[0], x[1], R.kind === x[0] ? "on" : ""); }).join("") + "</div>" +
+      '<div class="kc-prow"><span class="kc-plbl">Boons − curses</span>' + pb("rnet:-1", "−", "sm") + '<b class="kc-rnet">' + (R.net > 0 ? "+" : "") + R.net + "</b>" + pb("rnet:1", "+", "sm") +
+      '<span class="kc-plbl">Scale, high ground, Prone…</span></div>' +
+      '<div class="kc-prow">' + num("def", R.def, "Defense") +
+      (R.kind === "strike" ? num("wager", R.wager, "Wager", P.flame) + num("armor", R.armor, "Armor") + pb("rdeclare", R.declare ? "Declared ✓" : "Declare", R.declare ? "on" : "", "Hit: +" + S.tier + " damage. Miss: lose all Flame.") : "") +
+      (R.kind === "gambit" ? num("cost", R.cost, "Cost") : "") +
+      pb("roll", "Roll", "primary") + (R.undo ? pb("rundo", "Undo", "sm", "Put Flame and Halo back") : "") + "</div>";
+    if (R.last && R.last.error) h += '<div class="kc-rres miss"><p>' + esc(R.last.error) + "</p></div>";
+    else if (R.last) {
+      var L0 = R.last;
+      h += '<div class="kc-rres ' + (L0.hit ? "hit" : "miss") + '"><b>' + L0.total + "</b> vs " + L0.def + ": <b>" + (L0.hit ? "hit" : "miss") + "</b>" +
+        '<span class="kc-plbl">d20 ' + L0.d20 + (L0.dice.length ? (L0.net > 0 ? " + best of " : " − best of ") + L0.dice.join(", ") : "") + (L0.total >= 20 && L0.kind === "strike" && L0.hit ? " · crit" : "") + "</span>" +
+        "<p>" + esc(L0.lines.join(" ")) + "</p></div>";
+    }
+    h += "</section>";
     // HP
     var pct = maxNow ? Math.round(100 * P.hp / st.hp) : 0, lock = st.hp ? Math.round(100 * (st.hp - maxNow) / st.hp) : 0;
     h += '<section class="kc-pcard' + (bloodied ? " bloodied" : "") + (down ? " down" : "") + '"><header><h3>HP</h3><span class="kc-pbig">' + P.hp + "<small> / " + maxNow + "</small></span>" +
@@ -1659,6 +1722,11 @@
     var el = e.target, k = el.getAttribute("data-k");
     var text = { name: 1, player: 1, destiny: 1, lineage: 1, lineageNode: 1, meritNotes: 1, notes: 1, relicName: 1, appearance: 1, background: 1 };
     if (k === "advAmount" || k === "advNote") return;
+    if (k && k.indexOf("roll-") === 0) {
+      var R = rollState(playState()), f = k.slice(5);
+      R[f] = f === "wager" && el.value === "" ? "" : Math.max(0, parseInt(el.value, 10) || 0);
+      save(); return;
+    }
     if (text[k]) S[k] = el.value;
     else if (k === "conv") S.convictions[+el.getAttribute("data-i")] = el.value;
     else if (k === "spec-t") specAt(+el.getAttribute("data-i")).t = el.value;

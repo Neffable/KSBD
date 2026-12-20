@@ -501,3 +501,14 @@
 .md-typeset details.kc-pitem > summary::before, .md-typeset details.kc-pitem > summary::after { display: none; }
 .md-typeset details.kc-pitem > summary::marker { content: ""; }
 .md-typeset details.kc-pitem.kc-pref { grid-column: 1 / -1; border: 1px solid var(--kc-line); border-radius: var(--kc-radius); padding: 0.3rem 0.65rem; }
+
+/* Play tab: dice roller */
+.kc-rfield { display: inline-flex; flex-direction: column; gap: 0.1rem; font-size: 0.7rem; color: var(--kc-muted); }
+.kc-rfield input { width: 3.6rem; min-height: 2.3rem; border: 1px solid var(--kc-line); border-radius: var(--kc-radius); background: transparent; color: var(--md-default-fg-color); font: inherit; font-size: 1rem; text-align: center; }
+.kc-rnet { min-width: 1.6rem; text-align: center; font-size: 1.05rem; }
+.kc-rres { margin-top: 0.4rem; padding: 0.4rem 0.55rem; border-radius: var(--kc-radius); border-left: 4px solid var(--kc-muted); background: rgba(127, 127, 127, 0.08); }
+.kc-rres > b:first-child { font-size: 1.3rem; }
+.kc-rres.hit { border-left-color: #3fb8a8; }
+.kc-rres.miss { border-left-color: #9b3220; }
+.kc-rres p { margin: 0.25rem 0 0 !important; font-size: 0.8rem; }
+.kc-rres .kc-plbl { margin-left: 0.5rem; }

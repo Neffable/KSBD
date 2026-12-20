@@ -27,7 +27,7 @@ Every character rates ten **actions** from 0 to 4 dots. Actions are this game's 
 | **Command** | Leading, ordering, running a guild or a gang | Presence |
 | **Make** | Crafting, repairing, binding devils into engines, alchemy | Wits |
 
-**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 at creation; only one action can ever reach 4. Each Tier gives 1 more dot.
+**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 when the character is made, whatever Tier they start at; only one action can ever reach 4, and only in play. Each Tier gives 1 more dot.
 
 ### Specialties
 

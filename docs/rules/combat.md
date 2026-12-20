@@ -68,6 +68,8 @@ Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the 
 
 ## The two attacks
 
+**Boons and curses** (ICON's): they cancel one for one. Roll a d6 for each one left over and add the highest to your d20 (boons) or subtract it (curses). Scale, high ground and statuses such as Prone are the usual sources. The Play tab of the [character creator](creator.md) rolls this for you.
+
 **Press** (1 action; the withering attack)
 
 - Roll d20 + boons − curses against the target's **Defense**.
