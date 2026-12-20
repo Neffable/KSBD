@@ -282,24 +282,34 @@ def parse_disciplines(docs):
 
 # ---------------------------------------------------------------- Trees
 
-NODE = re.compile(r"^\*(\w+)\.\*\s+(.+?)(?:\s\((\d+) Flame\))?:\s+(.*)$")
+TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade")
+BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\* adds to the Form: (.+?)\.?$", re.M)
 
 
-def _node(cell, where):
-    m = NODE.match(cell)
-    _need(m, where, f"tree node '{cell[:40]}'")
-    kind, text = m.group(1), plain(m.group(4))
-    return {"type": kind, "name": plain(m.group(2)), "cost": int(m.group(3)) if m.group(3) else None,
-            "text": text, "bonus": stat_bonus(text) if kind == "Passive" else None}
+def _needs(cell):
+    """'A or B + C (Other tree)' -> [[{"t": None, "n": "A"}, {"t": None, "n": "B"}], [{"t": "Other tree", "n": "C"}]].
+    Groups joined by + are all required; names joined by 'or' are alternatives."""
+    groups = []
+    for grp in plain(cell).split(" + "):
+        alts = []
+        for a in grp.split(" or "):
+            m = re.match(r"^(.+?) \((.+)\)$", a.strip())
+            alts.append({"t": m.group(2), "n": m.group(1)} if m else {"t": None, "n": a.strip()})
+        groups.append(alts)
+    return groups
 
 
 def parse_trees(docs, fname, kind):
+    """A tree: a Form (root), three branches of nodes each listed in a table
+    (Tier | Node | Type | Needs | Effect) under a 'Branch:' line naming its
+    keystone, and a Tier V capstone. Node names are the ids."""
     text = read(docs, fname)
     trees = []
     for head, body in sections(text, 2):
         fm = re.search(r"^\*\*Form \(root\):\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
         if not fm:
             continue
+        where = f"{fname} ({head})"
         t = {"name": head, "kind": kind}
         first = body.strip().split("\n\n")[0]
         t["tagline"] = plain(first.split(" Lore:")[0])
@@ -307,25 +317,28 @@ def parse_trees(docs, fname, kind):
         t["needs"] = plain(nm.group(1)) if nm else ""
         t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
         t["form"]["bonus"] = stat_bonus(t["form"]["text"])
-        rows = table(body)
-        _need(len(rows) == 6, fname, f"the node table of {head}")
-        branches = []
-        for col in rows[0][1:]:
-            bm = re.match(r"\*(.+?)\*\s*(?:\((.+)\))?", col)
-            branches.append({"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "nodes": []})
-        for row in rows[1:5]:
-            tier = roman(re.match(r"\*\*Tier (\w+)\*\*", row[0]).group(1))
-            for i, cell in enumerate(row[1:]):
-                n = _node(cell, fname)
-                n["tier"] = tier
-                branches[i]["nodes"].append(n)
-        _need(rows[5][0] == "**Branch bonus**", fname, f"the branch bonuses of {head}")
-        for i, cell in enumerate(rows[5][1:]):
-            branches[i]["bonus"] = plain(cell)
-            branches[i]["statBonus"] = stat_bonus(plain(cell))
-        t["branches"] = branches
+        heads = list(BRANCH.finditer(body))
+        _need(len(heads) == 3, where, "three 'Branch:' lines")
+        branches, nodes = [], []
+        for bi, bm in enumerate(heads):
+            stop = heads[bi + 1].start() if bi < 2 else len(body)
+            rows = table(body[bm.end():stop])
+            _need(rows and rows[0] == ["Tier", "Node", "Type", "Needs", "Effect"], where, f"the node table of branch {bm.group(1)}")
+            br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)),
+                  "bonus": plain(bm.group(4)) + "."}
+            br["statBonus"] = stat_bonus(br["bonus"])
+            for tier, name, typ, needs, eff in rows[1:]:
+                tm = re.match(r"^(\w+)(?: \((\d+) Flame\))?(?: of (.+))?$", plain(typ))
+                _need(tm and tm.group(1) in TYPES, where, f"the type of node {plain(name)}")
+                n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tm.group(1),
+                     "cost": int(tm.group(2)) if tm.group(2) else None, "upgrades": tm.group(3),
+                     "needs": _needs(needs), "text": plain(eff)}
+                _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
+                nodes.append(n)
+            branches.append(br)
+        t["branches"], t["nodes"] = branches, nodes
         cm = re.search(r"^\*\*Capstone \(Tier V[^)]*\):\*\*\s+\*\*(.+?)\*\*:\s*(.*)$", body, flags=re.M)
-        _need(cm, fname, f"the capstone of {head}")
+        _need(cm, where, "the capstone")
         t["capstone"] = {"name": plain(cm.group(1)), "text": plain(cm.group(2))}
         # Entry rules written into the Needs line.
         needs = t["needs"]
@@ -353,6 +366,69 @@ def parse_trees(docs, fname, kind):
             t["freeFor"] = [("The " + f if f == "Refined" else f) for f in t["freeFor"]]
         trees.append(t)
     return trees
+
+
+def _ancestors(t, n):
+    """In-tree nodes that n needs, directly or through its prerequisites (every alternative)."""
+    nodes = {x["name"]: x for x in t["nodes"]}
+    seen, todo = set(), [n]
+    while todo:
+        for g in todo.pop()["needs"]:
+            for a in g:
+                if not a["t"] and a["n"] in nodes and a["n"] not in seen:
+                    seen.add(a["n"]); todo.append(nodes[a["n"]])
+    return seen
+
+
+def link_trees(trees, fname_of):
+    """Resolve every prerequisite to ids ("root" for a Form) and check the
+    trees make sense: names unique, prerequisites exist and come no later
+    than the node, upgrades need their target, keystones are Tier IV nodes
+    of their own branch, and nothing is unreachable."""
+    by = {t["name"]: t for t in trees}
+    for t in trees:
+        where = f"{fname_of(t)} ({t['name']})"
+        names = [n["name"] for n in t["nodes"]]
+        _need(len(names) == len(set(names)), where, "unique node names")
+        _need(t["form"]["name"] not in names, where, "node names different from the Form")
+        tiers = {n["name"]: n["tier"] for n in t["nodes"]}
+        for n in t["nodes"]:
+            ids = set()
+            for grp in n["needs"]:
+                for a in grp:
+                    other = by.get(a["t"]) if a["t"] else t
+                    _need(other is not None, where, f"the tree '{a['t']}' that {n['name']} needs")
+                    if a["n"] in ("Form", other["form"]["name"]):
+                        a["n"] = "root"
+                    else:
+                        _need(a["n"] in [x["name"] for x in other["nodes"]], where,
+                              f"the node '{a['n']}' that {n['name']} needs")
+                        if other is t:
+                            _need(tiers[a["n"]] <= n["tier"], where, f"a prerequisite of {n['name']} at or below its Tier")
+                    a["t"] = None if other is t else other["name"]
+                    if not a["t"]:
+                        ids.add(a["n"])
+            if n["upgrades"]:
+                target = "root" if n["upgrades"] == t["form"]["name"] else n["upgrades"]
+                _need(target == "root" or target in names, where, f"the technique {n['name']} upgrades")
+                _need(target == "root" or target in _ancestors(t, n), where, f"{n['name']} needing the technique it upgrades")
+                n["upgrades"] = target
+                kind = "Passive" if target == "root" else next(x["type"] for x in t["nodes"] if x["name"] == target)
+                n["bonus"] = stat_bonus(n["text"]) if kind == "Passive" else None
+            else:
+                n["bonus"] = stat_bonus(n["text"]) if n["type"] == "Passive" else None
+        for bi, br in enumerate(t["branches"]):
+            k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
+            _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
+            k["keystone"] = True
+        # Reachable: repeat until every node has some way in.
+        got, changed = {"root"}, True
+        while changed:
+            changed = False
+            for n in t["nodes"]:
+                if n["name"] not in got and all(any(a["t"] or a["n"] in got for a in g) for g in n["needs"]):
+                    got.add(n["name"]); changed = True
+        _need(len(got) == len(names) + 1, where, "a way to reach every node")
 
 
 # ---------------------------------------------------------------- Gear and the rest
@@ -427,6 +503,7 @@ def build(docs):
     actions, creeds, merits = parse_beyond(docs)
     styles = parse_trees(docs, "styles.md", "style")
     art = parse_trees(docs, "art-trees.md", "art")
+    link_trees(styles + art, lambda t: "styles.md" if t["kind"] == "style" else "art-trees.md")
     _need(len(styles) >= 20, "styles.md", "the martial style trees")
     _need(len(art) == 3, "art-trees.md", "the three Art trees")
     return {
@@ -441,7 +518,15 @@ def build(docs):
         "creeds": creeds,
         "merits": merits,
         "xp": parse_xp(docs),
+        "legacyNodes": _legacy(),
     }
+
+
+def _legacy():
+    """Old node ids ("branch-row" in the 14-node trees) to node names, so
+    characters saved before the redesign still load."""
+    with open(posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), "legacy_node_ids.json"), encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 _versions = {}

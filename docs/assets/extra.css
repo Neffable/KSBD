@@ -250,6 +250,7 @@
 .ksbd-sheet .tree-grid .th { font-size: 0.5rem; font-weight: 700; color: var(--cs-teal); display: flex; flex-direction: column; }
 .ksbd-sheet .tree-grid .tier { font-weight: 700; color: var(--cs-red); font-size: 0.55rem; }
 .ksbd-sheet .tree-grid .node { display: flex; align-items: flex-end; gap: 0.1rem; }
+.ksbd-sheet .tree-grid .node2 { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.1rem; align-items: end; }
 
 @media print {
   @page { margin: 9mm; }

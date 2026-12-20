@@ -8,25 +8,28 @@ title: Trees and ladders
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-Design decision: every martial art style is its own ability tree, and the full tree structure below is approved. Trees go only where they add depth, and stay small so turns stay fast. The structure borrows from Exalted Third Edition's martial arts (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md)): small closed trees, entered cheaply, funnelled through a Form, split into short branches that rejoin at a capstone. It avoids Ex3's Ability "forests" of 20–55 Charms with prerequisites that cross between lines.
+Design decision: every martial art style is its own ability tree. Trees are where character building gets its depth, and turns stay fast because of the loadout cap, not because the trees are small. Ethan's rule: complexity is welcome at character creation as long as each turn in a fight stays quick and has few choices.
+
+Design decision (redesign, December 2026): the first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have about 23 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. The patterns come from Exalted Third Edition (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md) and the [Lunar trees](../dev/exalted-3e/lunars/index.md)): several entry points per tree, themed sections inside it, permanent upgrades as a large share of the tree, and a few Charms that need a Charm from another tree.
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 14 nodes: Form + 3 branches × 4 + capstone | Tier per row | XP |
-| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 14 nodes | Tier per row | XP |
+| **Martial style** | Full tree | 23–24 nodes: Form + 3 branches of 6–8 nodes + capstone | Tier per node | XP |
+| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 23 nodes | Tier per node | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
 | **Loadout** | A cap, not a tree | 6 active abilities + 1 Form + Signature | — | Chosen between fights |
 
-**The four rules of trees**
+**The five rules of trees**
 
-1. **Prerequisites never leave their tree.** A node only ever needs nodes in the same tree (and a Tier). You never hunt across chapters to work out what you can buy next. The one rule that sounds like an exception, the capstone needing two finished branches, is still inside the tree.
-2. **Tier is the only gate for depth.** Exalted uses two gates (Ability dots for depth, Essence for power). Here one number does both: row N of any tree needs Tier N.
-3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). Mastering a tree is still a real commitment, as it is in Ex3.
-4. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline and all your trees, the passives of your Discipline and current Form, one Form, and your Signature. Deep build, shallow turn.
+1. **Each node lists what it needs.** "A or B" means either one; "A + B" means both. Most needs are in the same tree. A few nodes need a node from another tree (written "Node (Tree)"), which rewards mixing styles; owning that node is enough, whichever Form you're in.
+2. **Tier is the only gate for depth.** Exalted uses two gates (Ability dots for depth, Essence for power). Here one number does both: a Tier N node needs Tier N.
+3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). By Tier V a character owns about 16 purchases, so nobody finishes a whole tree: two students of one style end up with different builds.
+4. **Upgrades never cost a slot.** An upgrade adds to a technique you already own (or to the Form). It works whenever that technique is in your loadout, or, for a Form or passive, while you're in the Form. Upgrades are written as automatic riders, so they add no new decision at the table.
+5. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline and all your trees, the passives and upgrades of your Discipline and current Form, one Form, and your Signature. Deep build, shallow turn.
 
 ## Experience: growing between Tiers
 
-Design decision: characters grow a little at a time, not only when they climb a Tier. You earn **XP** in play and spend it on single nodes and abilities whenever you have a moment of downtime. Your Tier still caps how deep you can buy. Climbing a Tier is a milestone: it unlocks the next row of every tree and your next Discipline rung.
+Design decision: characters grow a little at a time, not only when they climb a Tier. You earn **XP** in play and spend it on single nodes and abilities whenever you have a moment of downtime. Your Tier still caps how deep you can buy. Climbing a Tier is a milestone: it unlocks the next Tier of nodes in every tree and your next Discipline rung.
 
 **Earning XP** (at the end of each session)
 
@@ -43,7 +46,7 @@ That comes to about 3–5 XP a session.
 
 | Purchase | Cost | Limit |
 | --- | --- | --- |
-| A tree node (martial style or Art colour) | 3 XP | Its row can't be above your Tier; needs a manual or teacher |
+| A tree node (martial style or Art colour) | 3 XP | Its Tier can't be above your Tier; needs a manual or teacher |
 | An extra Discipline ability, with one talent | 3 XP | From your Discipline's list |
 | An Art tree's root, for a non-Art character | 6 XP | Also gives a d4 Will die. Not for angels |
 | An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 4 (see [Attributes](characters.md#attributes)) |
@@ -56,7 +59,7 @@ You climb when **both** are true:
 1. You've spent enough XP in total: **15** for Tier II, **24** for III, **36** for IV, **48** for V. This total includes the XP you spent at creation.
 2. The story reaches a major milestone the table agrees on (the end of an arc, a great victory, a death and return, a Key claimed for Tier V). As in Exalted Essence, a Tier is an agreement, not just a number.
 
-On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next row of every tree.
+On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next Tier of nodes in every tree.
 
 **At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build. The Tier thresholds rose by the same 6, so play still takes the same XP to reach each Tier.
 
@@ -97,42 +100,32 @@ The full trees are on [Art trees](art-trees.md).
 **Shape of a tree**
 
 ```
-                     [Capstone]            Tier V, needs two branches finished
-                /        |        \
-          [B1-4]      [B2-4]      [B3-4]    Tier IV
-          [B1-3]      [B2-3]      [B3-3]    Tier III
-          [B1-2]      [B2-2]      [B3-2]    Tier II
-          [B1-1]      [B2-1]      [B3-1]    Tier I
-                \        |        /
-                  [Root: the Form]          Tier I
+                        [Capstone]               Tier V, needs two keystones
+                 /           |           \
+           [Keystone]   [Keystone]   [Keystone]  Tier IV, each needs one of its branch's Tier III nodes
+            /     \        /    \        /    \
+         [III]   [III]  [III]  [III]  [III]  [III]   splits and rejoins: "A or B", "A + B"
+         [II] [II] [II]  [II]  [II]   [II] [II]      some need a node from another branch or tree
+         [I]   [I]       [I]           [I]  [I]
+                 \           |           /
+                    [Root: the Form]             Tier I
 ```
 
 - **Root: the Form.** Learning a style gives its **Form**, a stance (ICON: one stance at a time). You can fight in the style from day one.
-- **Three branches**, each four nodes deep. Each branch has a theme, usually attack, defence and movement or control, but each style picks its own. Node depth is gated by Tier: a depth-3 node needs Tier III. That's how the tree tracks the Heroic-to-Demigod scale.
-- **Nodes** are a mix of actives (count against the six-ability loadout), passives (always on while in the Form) and **gambits** that only the style can use or that it makes cheaper.
-- **Form upgrades.** Finishing a branch adds that branch's bonus to the Form itself, Exalted-upgrade style. A master's stance is visibly stronger than a student's.
-- **Capstone.** One per style, Tier V, and you need two of the three branches finished. These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on.
+- **Three branches**, each with a theme (attack, defence, movement, control; each style picks its own) and 6 to 8 nodes. A branch can have one, two or three entry points at Tier I, splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
+- **Node types.** *Active* nodes, *gambits* and *interrupts* take a loadout slot. *Passive* nodes are always on while you're in the Form. *Upgrades* add to a technique you own and never take a slot. About a quarter of every tree is upgrades, and almost every node added in the redesign is an upgrade or a passive, so the six-slot loadout is just as full as before.
+- **Bridges.** Each tree has at least one node that needs nodes from two of its branches, and one or two nodes that need a node from another tree: a sister style, a rival school, or an Art colour.
+- **Keystones.** Each branch ends in one Tier IV **keystone**. Owning it adds the branch's bonus to the Form itself, Exalted-upgrade style: a master's stance is visibly stronger than a student's.
+- **Capstone.** One per style, Tier V, and you need two of the three keystones. These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on.
 - **Origin modes** apply to every node, so a Devil and an Angel climbing the same tree still fight differently.
 
 **Getting nodes**
 
-- **XP** buys nodes in any tree you have access to, 3 XP each. XP can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second.
+- **XP** buys nodes in any tree you have access to, 3 XP each. XP can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second, often to reach a node that links the two.
 - **Entry requirements** (in place of Exalted's complementary Abilities): a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
-- **Manuals as loot.** A found manual lets you buy a tree's root and its first row. Deeper nodes need a living teacher, or a manual of that depth.
+- **Manuals as loot.** A found manual lets you buy a tree's root and its Tier I nodes. Deeper nodes need a living teacher, or a manual of that depth.
 - **Lineage.** Styles pass from teacher to student, in the setting's "X ten Y" naming ("X, student of Y"). A student of a named lineage gets one free **lineage node**, a technique unique to that line and outside the normal tree. Meti's sword line is the obvious first example.
 
-**Worked example: Cutting** (White Art swordsmanship; any Path; needs a blade)
+**Worked example: a Tier I Cutting student.** With 12 creation XP, a player buys the Form *First Cut* (3 XP), then *Clean Line* and its sister entry *Edge of Intent* in the Division branch, and *Half-Step* in Imperceptible Step. None of those takes a loadout slot (two passives and an upgrade), so the loadout still holds only Discipline abilities. At Tier II the same student could take *Through the Guard* (an active, which takes a slot) or *Ryam's Lesson*, which needs *Naked Instrument* from Sword Law: a reason to visit Ryo's school. Another Cutting student who started in Severance with *Cut the Thread* and *Unravel* plays a completely different fight.
 
-| | Branch 1: *Division* (damage) | Branch 2: *Imperceptible Step* (movement) | Branch 3: *Severance* (control) |
-| --- | --- | --- | --- |
-| **Form** | *First Cut* stance: your Strikes ignore 1 Armor | | |
-| Tier I | **Clean Line**: a Strike that hits deals +1 damage per Press you hit this turn | **Half-Step**: after a Press, move one band, ignoring Withdraw | **Cut the Thread**: gambit, 2 Flame, ends one stance or mark on the target |
-| Tier II | **Through the Guard**: once a fight, Strike at Guard − 2 | **Afterimage**: interrupt, when missed, leave a shade behind and move one band away | **Sever Reach**: your Strikes reach Short |
-| Tier III | **Divide the Many**: a Strike also hits a second foe at Close to the target, for half | **Between Moments**: once a round, act out of turn order after an ally | **Cut the Word**: gambit, the target is Sealed and can't use the Art |
-| Tier IV | **Ten Thousand Lines**: on a crit, Strike again for free | **Imperceptible**: you can't be targeted by interrupts during your turn | **Sever Fate**: the target can't gain Flame until your next turn |
-| Branch bonus to Form | Ignore 2 Armor | +2 Defense | Gambits cost 1 less |
-| **Capstone** (Tier V) | **Bladeless Cut**: your Strikes reach any foe you can see, out to Extreme, with or without a sword | | |
-
-**Second sketch: Sword Law** (the "God of Shapes" counterpart, built on force and form rather than division). Form *Law of Shape*: your Strikes push the target one band. Branches: *Weight* (raw damage and smashing foes into hazards), *Shape* (areas that break the scene's features), *Command* (forcing foes into your stance's rules, via Hatred and Pacified). Capstone: a strike that remakes the battlefield's terrain.
-
-All 21 styles, including Cutting and Sword Law in full, are written out on [Martial style trees](styles.md).
+All 21 styles are written out on [Martial style trees](styles.md), and the three colours on [Art trees](art-trees.md).
