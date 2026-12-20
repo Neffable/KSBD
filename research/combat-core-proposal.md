@@ -128,7 +128,7 @@ Six layers, each simple on its own. Depth comes from how they combine.
     | **Iron** | Knight, juggernaut, line-holder | 6 / 14, Armor 2 | *Heroics*: bonus effects when its Discipline's condition is met |
     | **Edge** | Duellist, cutter, assassin | 10 / 10 | *Finishing Blow* vs bloodied targets; an exceed on a Press gives +1 more Flame |
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 14 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
-    | **Art** | Sorcerer of the White or Red Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
+    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
 3. **Discipline** (ICON job): four or five per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. See [Disciplines by Path](#disciplines-by-path) below.
 4. **Styles** (Exalted martial arts, rebuilt as trees): each martial art is its own ability tree, open to any Path. See [Martial styles as trees](#martial-styles-as-trees) below.
@@ -137,16 +137,16 @@ Six layers, each simple on its own. Depth comes from how they combine.
 
 ### Disciplines by Path
 
-Ethan's call (2026-12-20): the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, five become new Disciplines, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 10). Talents, masteries and the full ability lists come later.
+Ethan's call (2026-12-20): the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, four become new Disciplines, the Hunger's pact magic folds into the Refined, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 10). Talents, masteries and the full ability lists come later.
 
 | Path | Disciplines | From Broken Worlds |
 | --- | --- | --- |
 | Iron | Belligerent Knight, Wall of Throne, Juggernaut, **The Boss** | Fury → Belligerent Knight; Law → Wall of Throne; Boss (new) |
 | Edge | Cutter, Shadeside Knife, Duellist, **The Hunter** | Hunter (new) |
 | Breath | Halo-Bearer, Atru Mystic, Iron Monk, **The Master** | Beggar → Iron Monk; Master (new) |
-| Art | White Hand, Red Hand, Word-Smith, **The Refined**, **The Hunger** | Refined (new); Hunger (new) |
+| Art | White Hand, Red Hand, Word-Smith, **The Refined** | Refined (new, absorbing the Hunger's pacts) |
 
-Art ends up with five. If that's one too many, Word-Smith (words of power) folds neatly into the Hunger or the Red Hand.
+Ethan's call (2026-12-20): Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
 
 #### Iron
 
@@ -209,23 +209,54 @@ Art ends up with five. If that's one too many, Word-Smith (words of power) folds
 
 #### Art
 
-**White Hand**, **Red Hand** and **Word-Smith**: unchanged from the first draft.
+Each Art Discipline is tied to one colour of the Art. Red-White, the Art that works on other beings' bodies and minds, splits into a loud force caster and a quiet mind caster.
 
-**The Refined** *(new: a flawless courtier who kills beautifully, with illusion sorcery)*
+| Discipline | Colour | Plays as |
+| --- | --- | --- |
+| White Hand | White (Division) | The self, space and time: speed, teleporting, perception |
+| Red Hand | Red (Dominion) | Matter: transmuting terrain, paper soldiers, reshaping objects |
+| Word-Smith | Red-White (force) | Words of power such as PERISH: a direct blaster |
+| The Refined | Red-White (mind) | Illusions, charm and pacts: a subtle manipulator who makes deals and bends people |
+
+**Will is opposed.** Every Art Discipline uses the Path's Will die, and a spell aimed at a being of a higher Tier is resisted by that being's own will (it takes a curse per Tier of difference). Spells need a voice, so Silence and gags shut the Art down.
+
+**Vatra: crossing White and Red.** A character can take abilities from both a White and a Red Discipline (or both colours' Style trees), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
+
+**The Black Art stays forbidden lore.** Creation from nothing isn't a player Discipline. It belongs to villains, legends and the Seven, and at most could be a Tier V secret the GM introduces through the story.
+
+**White Hand** *(White: Division)*
+
+- *Imperceptible Speed*: once a round, after any ally acts, move 2 spaces.
+- *Fold Space*: teleport as your standard move (range equal to your speed).
+- *Divination*: at the start of a fight, ask the GM which foe is most dangerous and which is weakest.
+- Halo active, *Shade Left Behind*: when you teleport, you leave a shade in the space you left. You can swap places with it as an interrupt.
+- Signature, *Cut the Moment*: take a full extra turn immediately after this one.
+
+**Red Hand** *(Red: Dominion)*
+
+- *Transmute*: once a turn, change one space of terrain within range 4 (difficult, dangerous, an object, or clear it).
+- *Paper Soldiers*: summon up to two paper soldiers. They act on your turn, take one hit each, and can Press (their hits give you the Flame).
+- *Iron to Gold*: changing things close to what they already are is cheap; your terrain changes cost no Will if you keep them in the same material family.
+- Halo active, *Living Ground*: terrain you've changed deals 2 damage to foes who enter it.
+- Signature, *Remake the Field*: rewrite every space within 4 of you, and up to three foes in that area are Immobile.
+
+**Word-Smith** *(Red-White: force)*
+
+- *Words of Power*: you know three Words. Each is a short-range Strike or gambit that uses your Will die as extra Edge (PERISH: force damage; BIND: Immobile; FALL: Prone).
+- *Ringing Voice*: your Words reach range 5 and ignore cover.
+- *Echo*: a Word that misses still deals your Tier in damage.
+- Halo active, *Thunderous*: your Words also push the target 2 spaces.
+- Signature, *The Great Word*: a Word that hits every foe in line of sight, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
+
+**The Refined** *(Red-White: mind; absorbs the Hunger's pacts)*
 
 - *Platinum Silk*: fine clothing gives Armor 1 and works as a reach-2 weapon. In shabby clothes you take a curse on everything.
 - *Double*: summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame.
 - *Exquisite*: Feint costs you 1 less Flame, and the Exposed you create lasts until the end of the round.
+- *Pact*: you have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. In a fight, once per fight, call on the pact to refill your Will die; the GM gains a Doom point.
+- *Bend the Mind* (gambit, 3 Flame): the target gains Hatred of a creature you choose, or is Pacified.
 - Halo active, *Writhing Shadow*: anyone who strikes one of your illusions is Dazed.
-- Signature, *House of Smoke*: for one round, rearrange terrain within 5 spaces as an illusion. At the end of the round, as many changes as your Will die shows become real.
-
-**The Hunger** *(new: a sorcerer bound by a pact)*
-
-- *Pact*: a patron (devil, master or ruler) grants a favour each session while pleased, and asks one when displeased.
-- *Greedy Word*: when you spend Will, roll a d6. On 5–6 you keep the Will. On 1–4 the GM gains a **Doom** point, which they can spend to give a foe 2 Flame or an extra interrupt.
-- *Devouring Flame*: defeating a foe restores HP equal to twice its Tier, or 1 Halo.
-- Halo active, *Overcharge*: your spells hit one extra target, but cost you 2 HP.
-- Signature, *Spin the Wheel and Laugh at God*: rewind the fight to the start of your previous turn (HP, Flame and positions), keeping only your own memory. The patron's price comes due as a Scar.
+- Signature, *House of Smoke*: for one round, rearrange terrain within 5 spaces as an illusion, and every foe inside is Pacified. At the end of the round, as many changes as your Will die shows become real.
 
 #### The Fated: a Nature anyone can take
 
