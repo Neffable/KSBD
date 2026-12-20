@@ -858,7 +858,7 @@
     }).join("") + (S.treeView !== "list" ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it below the tree.") + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
+      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree.") + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     v += '<div class="kc-tgrid b' + t.branches.length + '"><div></div>';
@@ -899,7 +899,7 @@
       svg += '<path class="' + (e[3] ? "gold" : "") + (e[2] || e[3] ? " dash" : "") + (lit ? " lit" : "") + '" d="' + e[4] + '"/>';
     });
     svg += "</svg>";
-    h += '<div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
+    h += '<div class="kc-mwrap"><div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
     L.heads.forEach(function (hd, bi) {
       h += '<div class="kc-mhead' + (keystoneOwned(t.name, bi) ? " done" : "") + '" style="left:' + hd[1] + "px;top:" + hd[2] + 'px">' + esc(hd[0]) + "</div>";
     });
@@ -925,7 +925,7 @@
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
     h += '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
-      '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
+      '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>" + "</div>";
     var keys = t.branches.map(function (br, bi) { return '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>' + esc(br.name) + " keystone (" + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; }).join("");
     return h + '<div class="kc-mkeys">' + keys + "</div>";
   }

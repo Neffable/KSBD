@@ -559,4 +559,10 @@
   .kc-msel { position: sticky; bottom: 0.5rem; z-index: 5; box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.35); }
 }
 .kc-tmain, .kc-tview { min-width: 0; }
+/* details card beside the tree on wide screens, below it on narrow ones */
+.kc-mwrap { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media screen and (min-width: 60em) {
+  .kc-mwrap { grid-template-columns: minmax(0, 1fr) 15rem; gap: 0.75rem; }
+  .kc-mwrap .kc-msel { margin-top: 0; position: sticky; top: 3.6rem; max-height: calc(100vh - 4.5rem); overflow-y: auto; }
+}
 #ksbd-creator .kc-mnode > * { flex-shrink: 0; }
