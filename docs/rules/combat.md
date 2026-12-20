@@ -12,7 +12,8 @@ title: Combat
 
 - A player character always acts first. Then sides alternate one character at a time. When one side runs out, the other finishes.
 - **Slow turn**: you may pass and act at the end of the round instead. Some techniques have stronger *charge* effects on a slow turn.
-- On your turn: **one move** (free, one range band) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt** per turn, yours or anyone else's. The interrupt is an action type everyone has: every interrupt you own from your Discipline and your current Form's tree is ready without taking a loadout slot, and you still pick only one per turn.
+- On your turn: **one move** (free, one range band) and **two actions**. You may make **one Press and one Strike** per turn (they are different abilities, so the no-repeat rule handles this). A gambit takes the place of your Strike. You may use **one interrupt per round**, yours or anyone else's; it comes back at the start of your turn. The interrupt is an action type everyone has: every interrupt you own from your Discipline and your current Form's tree is ready without taking a loadout slot, and you still pick only one per round.
+- **Extra Strikes.** A Strike that a technique gives you outside your two actions (*Ten Thousand Lines*, *Terrible Sight* and the like) is a plain Strike: riders that count your first Strike, your Presses this turn or a foe falling (*One Cut*, *Clean Line*, *A Few Serious Blows*) don't apply to it again.
 
 ## Range bands (Exalted)
 
@@ -101,17 +102,17 @@ There is no damage roll. A typical turn is Press, then Strike if the Press got y
 
 A gambit is an attack that spends Flame for an effect instead of damage. One d20 roll against Defense; on a miss you lose 1 Flame. Every effect is an existing ICON status, so there's only one list of conditions to learn.
 
-| Gambit | Flame | Effect on a hit |
-| --- | --- | --- |
-| Disarm | 3 | Weakened until they spend an action to recover |
-| Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn |
-| Hook | 3 | Immobile (can't change band) until the end of their next turn |
-| Shove | 3 | Push 1 band; into a hazard, 2 damage |
-| Sweep | 4 | Prone and Dazed |
-| Find the flaw | 3 | Vulnerable for 2 rounds |
-| Silence | 4 | Sealed; also blocks the Art (spells need a voice) |
+**Everyone knows one gambit: Feint.** The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
 
-Techniques can create new gambits or make these cheaper.
+| Gambit | Flame | Effect on a hit | Who has it |
+| --- | --- | --- | --- |
+| Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn | Everyone |
+| Disarm | 3 | **Disarmed**: Weakened until they spend an action to recover | A Hooked weapon |
+| Hook | 3 | Immobile (can't change band) until the end of their next turn | A Hooked weapon |
+| Shove | 3 | Push 1 band; into a hazard, 2 damage | A Smashing weapon |
+| Sweep | 4 | Prone and Dazed | A Smashing weapon |
+
+Techniques create other gambits or make these cheaper.
 
 ## Statuses
 
@@ -125,7 +126,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
 | **Hatred** | A curse on attacks that don't target the creature you hate |
 | **Immobile** | Can't change band, even when pushed |
-| **Pacified** | A curse on Strikes and gambits, and you can't Declare |
+| **Pacified** | A curse on Strikes and gambits, and your Strikes can't be Declared |
 | **Poisoned** | Take 1 damage at the start of each of your turns until you spend an action to purge it |
 | **Prone** | Attacks against you from Close get +1 boon; standing up uses your free move |
 | **Sealed** | No interrupts and no Art (spells need a voice) |
@@ -144,15 +145,15 @@ Halo is a 0–10 track for how brightly your atum is burning. It rises by 1 each
 | 0 | Unlit | — |
 | 1–2 | Spark: eyes or brand glow | Origin passive only |
 | 3–5 | Halo: a ring or aura of light | Your **Discipline's active effect** turns on |
-| 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth |
-| 10 | Golden or iconic | You may use your **Signature** (ICON's limit break). Using it drops Halo to 0. |
+| 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth. You may use your **Signature** (ICON's limit break). Using it drops Halo to 0. |
+| 10 | Golden or iconic | As 6–9, but using your Signature drops Halo only to 5. |
 
-This replaces ICON's resolve pools. The upside: a fight visibly heats up, and the Signature comes out when the fight earns it rather than on a round count.
+This replaces ICON's resolve pools. The upside: a fight visibly heats up, and the Signature comes out when the fight earns it (usually once a fight, around round 3) rather than on a round count.
 
 ## Defeat and injury
 
 - At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your HP until a long rest (ICON). Four Wounds and the character is out of the story.
-- Once per fight, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
+- Once per session, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
 - **Rescue**: an ally at Close spends 1 action and 3 Flame to bring you back at a quarter HP.
 
 ## Convictions in a fight
@@ -161,10 +162,11 @@ Acting on one of your [Convictions](beyond-combat.md#convictions) gives **+1 Fla
 
 ## Declare
 
-Will decides fights in KSBD. Before a Strike, you may **Declare** it: say out loud what your will makes true ("this blow ends him").
+Will decides fights in KSBD. When you wager **all** your Flame on a Strike, it's **Declared**: there's nothing to decide, you just say out loud what your will makes true ("this blow ends him").
 
 - **Hit**: add your Tier to the damage again.
 - **Miss**: lose **all** your Flame, not just 1.
+- Some techniques make a Strike count as Declared without going all in.
 - Characters with the Royalty Creed get 2 Flame back when a Declared Strike hits (see [Creeds](beyond-combat.md#creeds)).
 
 ## Clash of wills
@@ -177,7 +179,7 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 
 ## The speed budget
 
-Per attack: one d20, compare to Defense, add flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow). That's one fewer than ICON and three fewer than Exalted.
+Per attack: one d20, compare to Defense, add flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender, and each character has one interrupt a round (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow). That's one fewer than ICON and three fewer than Exalted.
 
 
 ## A sample turn

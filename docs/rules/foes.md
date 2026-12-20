@@ -52,6 +52,14 @@ Start from the foe's Tier and type, then pick a role.
 
 Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, +2 for a Press that hits, +1 for one that misses. They don't build Halo. An elite or Legend may have a **Signature** that it uses once a fight, when the GM chooses, usually when it becomes bloodied.
 
+**Against a full party.** The numbers in the table above, and the [compendium's](compendium/index.md) stat blocks, were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe fights with three changes on top of its stat block:
+
+- **Tougher**: a quarter more HP, rounded. A mob has a quarter more bodies (at most 12).
+- **Sharper**: the foe adds its Tier to its attack rolls (Press, Strike and gambits).
+- **Deadlier**: its Strikes deal three times its Tier in extra damage. Write it into Edge: a Tier III foe with Edge 4 Strikes with Edge 13.
+
+Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, the sample encounters land near the targets: about 100% for Standard, 75 to 95% for Hard and 40 to 70% for Deadly, in 3 to 5 rounds.
+
 **Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
 
 | Role | Adjust | Typical moves |

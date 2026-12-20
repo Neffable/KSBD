@@ -146,7 +146,7 @@ The Art of dominion over matter: reshaping stone, paper and metal by naming what
 | III | **Silent Ground** | Passive | Hush + Like to Like | Foes standing in a feature you made take a curse on clashes of will. |
 | III | **Severed Sound** | Passive | Hush + Divination ([White Art: Division](#white-art-division)) | **Makes you a vatra.** Foes within Medium can't Declare Strikes against you. |
 | III | **Space Held Still** | Upgrade of *Hush* | Hush | Foes within Short of you can't teleport. |
-| IV | **Silent Zone** | Active | Unmake the Word or Silent Ground or Severed Sound | A Field area where no one can use the Art or Declare until your next turn. |
+| IV | **Silent Zone** | Active | Unmake the Word or Silent Ground or Severed Sound | A Field area where no one can use the Art and no Strike counts as Declared until your next turn. |
 
 **Capstone (Tier V, two keystones):** **Remake the Place**: once a story, rewrite the matter of a whole place you stand in (a building, a street, a ship). In a fight every band changes as you choose and all foes are Immobile for a round.
 
@@ -180,7 +180,7 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | III | **KNEEL** | Upgrade of *BIND / FALL* | BIND / FALL | You can also speak KNEEL (3 Flame): Pacified and Prone. |
 | III | **Word of Matter** | Passive | BIND / FALL + Still the Air ([Red Art: Dominion](#red-art-dominion)) | **Makes you a vatra.** Your Words also destroy one feature at the target's band. |
 | III | **Back Away** | Passive | BIND / FALL | A foe hit by one of your Words can't move closer to you until the end of its next turn. |
-| IV | **SHATTER** | Active | Ringing Voice or KNEEL or Word of Matter | A Word in a Burst area, full damage to each foe. |
+| IV | **SHATTER** | Active | Ringing Voice or KNEEL or Word of Matter | A Word in a Burst area. Roll once; on a hit, divide the damage evenly between the foes caught, and each subtracts its own Armor. |
 
 **Branch: Mind** (illusion and charm). Keystone **House of Mirrors** adds to the Form: +1 to clashes of wills.
 
@@ -226,4 +226,4 @@ The Art that works on other beings: the loud force of Words of power, the quiet 
 | IV | **The Long Contract** | Active | Witnessed Oath or Debt Transfer | A foe of your Tier or lower that you've hit with Binding Terms this fight must make a clash of wills or stop fighting until it's attacked. |
 | IV | **Iron Clause** | Upgrade of *The Long Contract* | The Long Contract | A foe that loses The Long Contract's clash also owes you 1 Debt. |
 
-**Capstone (Tier V, two keystones):** **The Word Unresisted**: once a story, speak a Word no lesser will can resist. Every foe in the scene of your Tier or lower obeys it (DIE, KNEEL or FLEE) and higher-Tier foes take your max HP in damage.
+**Capstone (Tier V, two keystones):** **The Word Unresisted**: once a story, speak a Word no lesser will can resist. Every foe in the scene of a lower Tier obeys it (DIE, KNEEL or FLEE), and foes of your Tier or higher take your max HP in damage.

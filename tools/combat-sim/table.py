@@ -1,4 +1,4 @@
-"""Table-style mock fights for the KSBD draft rules (docs/rules/playtest.md).
+"""Table-style mock fights for the KSBD draft rules (docs/rules/simulated-playtest.md).
 
 The other scripts here test the bare engine (sim.py), flat tree numbers
 (builds.py) and the compendium's stat blocks (compendium.py). This one plays a
@@ -20,7 +20,10 @@ Simplifications (also listed on the playtest page):
 - Foe moves are read from the compendium text by keyword (Poisoned on a Strike,
   reach, Wave or Burst Signatures, phase changes, gambits) and played by a
   simple GM: press, then strike once Flame covers Guard; targets are picked at
-  random among the closest.
+  random among the closest. Foes get the full-party changes from foes.md
+  (a quarter more HP, +Tier to hit, +3 x Tier damage); RULES has the knobs.
+- A Scar is once a session; a session is taken to be about two fights, so a
+  character has an unused Scar in half of their fights (RULES['scar_ready']).
 - Out-of-combat effects, terrain tricks, illusions, traps and once-a-story
   powers are left out. So are features of the field.
 """
@@ -37,18 +40,29 @@ ROMAN = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6}
 # Rules readings that the text leaves open. The defaults are the ones the
 # playtest page argues for; `variants` runs the others.
 RULES = dict(
-    pc_interrupts='turn',   # 'turn': one interrupt in every turn (as written); 'round': one a round
+    pc_interrupts='round',  # 'round': one interrupt a round (current rule); 'turn': one in every turn (old rule)
     clash=True,             # use clashes of wills at all
     clash_autohit=True,     # the winner's Strike lands without a roll
     mob_attacks=1,          # attacks a mob makes on its turn (foes.md says 1)
-    signature_halo=10,      # Halo needed for a Signature
-    scar=True,              # once a fight a character takes a Scar instead of falling
+    signature_halo=6,       # Halo needed for a Signature (old rule: 10)
+    scar=True,              # a character may take a Scar instead of falling
+    scar_ready=0.5,         # chance the Scar is still unused this session (1.0 = old once-a-fight rule)
+    gambits='feint',        # 'feint': Feint is the only shared gambit (current); 'all': the old list of seven
+    declare='allin',        # 'allin': a Strike that wagers all your Flame is Declared (current); 'choice': old rule
+    outliers='fixed',       # 'fixed': Fold Away 2 Flame, SHATTER splits, Grit Teeth mastery Tier+2,
+                            #          extra Strikes skip riders; 'old': as in the first playtest
     foe_moves=True,         # foes use the moves in their stat blocks
     gm='random',            # 'random': foes hit a random nearby character; 'focus': the most hurt one in reach
-    foe_hp=1.0,             # multiplier on foe HP and mob bodies (budget tests)
+    foe_hp=1.25,            # multiplier on foe HP and mob bodies (foes.md: a quarter more)
     foe_hit=0,              # flat bonus on foe attack rolls (budget tests)
+    foe_hit_T=1,            # foes add Tier x this to attack rolls (foes.md: their Tier)
     foe_edge=0,             # flat bonus on foe Strike damage (budget tests)
+    foe_edge_T=3,           # foes add Tier x this to Strike damage (foes.md: three times their Tier)
+    foe_hit_big=0,          # extra attack bonus for elites and Legends only (budget tests)
 )
+
+
+EXTRA_STRIKES = {'Ten Thousand Lines', 'Terrible Sight (again)'}
 
 
 def fpt(T):
@@ -131,6 +145,7 @@ class U:
         self.half_until_turn = False
         self.pillar = False
         self.fold_left = 0
+        self.press_hits = 0
         self.held_by = None
         self.exposed_to = None  # Bad Time to Swing: Exposed to one character's next Strike
         self.patience = 0
@@ -535,6 +550,8 @@ ENCOUNTERS = [
 class Fight:
     def __init__(self, pcs, foes, rng=random, rules=RULES):
         self.pcs, self.foes, self.rng, self.R = pcs, foes, rng, rules
+        for p in pcs:  # a Scar is once a session: some fights start with it already spent
+            p.scar = rng.random() >= rules.get('scar_ready', 1.0)
         self.round = 0
         self.turn_id = 0
         self.metrics = dict(options=[], loadout_opts=[], targets=[], interrupt_prompts=0, pc_turns=0,
@@ -559,7 +576,7 @@ class Fight:
         return [x for x in (self.pcs if u.side == 'pc' else self.foes) if x.alive()]
 
     def enemies(self, u):
-        return [x for x in (self.foes if u.side == 'pc' else self.pcs) if x.alive()]
+        return [x for x in (self.foes if u.side == 'pc' else self.pcs) if x.alive() and not x.vanished]
 
     def scale(self, a, t, art=False):
         s = max(-3, min(3, a.T - t.T))
@@ -795,8 +812,12 @@ class Fight:
                     continue
                 # Fold Away: the attack misses
                 if w.has('Fold Away') and band(w, t) <= (3 if w.has('Fold Away B') else 2) and self.interrupt_free(w) and t.HP <= t.maxHP * 0.75:
-                    if self.R['pc_interrupts'] == 'turn' or w.fold_left > 0:
+                    cost = (1 if w.has('Fold Away mastery') else 2) if self.R['outliers'] == 'fixed' else 0
+                    if (self.R['pc_interrupts'] == 'turn' or w.fold_left > 0) and w.F >= cost:
                         w.fold_left -= 1
+                        w.F -= cost
+                        if cost:
+                            self.gain_halo(w)
                         self.spend_interrupt(w)
                         self.metrics['interrupt_prompts'] += 1
                         use(w, 'Fold Away')
@@ -869,7 +890,7 @@ class Fight:
             net += 1  # Strong Will
         r, nat = roll(net, self.rng)
         if a.side == 'foe':
-            r += self.R['foe_hit']
+            r += self.R['foe_hit'] + round(self.R['foe_hit_T'] * a.T) + (self.R['foe_hit_big'] if a.kind in ('elite', 'Legend') else 0)
         if a.has('Dedicated to Foolishness') and 1 <= nat <= 5:
             g = 3 if (nat == 1 and a.has('Holy Fool')) else 1
             self.add_flame(a, g)
@@ -946,7 +967,7 @@ class Fight:
 
     def strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
                declare=None, ignore_guard=False, twin=False, area=False, no_clash=False, art=False, double=False,
-               ignore_armor=False, single=True):
+               ignore_armor=False, single=True, split=1, hold=None):
         """A Strike (or a technique that is one). Returns damage dealt or None on a miss."""
         if wager is None:
             wager = a.F
@@ -965,6 +986,18 @@ class Fight:
             a.once['bounty'] = 1
         if not (ex or ignore_guard) and wager < g:
             return 'illegal'
+        # all in: wagering all your Flame on a Strike Declares it
+        if a.side == 'pc' and self.R['declare'] == 'allin' and single and label not in EXTRA_STRIKES:
+            if declare:
+                pass  # techniques that count as Declared
+            else:
+                if hold is None:
+                    hold = getattr(a, 'hold_pref', None)
+                if hold is None:
+                    hold = not self.should_declare(a, t)
+                if hold and a.F - 1 >= 1 and (ex or ignore_guard or a.F - 1 >= g) and wager >= a.F:
+                    wager = a.F - 1   # hold one back so a miss costs only 1
+                declare = wager >= a.F and wager > 0 and not a.S('Pacified') and not getattr(a, 'no_declare', False)
         if a.first_curse:
             boons -= 1
             a.first_curse = False
@@ -977,7 +1010,8 @@ class Fight:
             declare = False
         if declare:
             self.metrics['declares'] += 1
-        a.F -= wager
+        if single:  # an area's caller spends the wager once for every target
+            a.F -= wager
         if wager > 0 or label != 'Strike':
             self.gain_halo(a)
         # clash
@@ -1047,7 +1081,7 @@ class Fight:
             else:
                 if a.has('Again, Stupidly') and label == 'Artless Strike':
                     a.F += wager
-                else:
+                elif single:
                     a.F += max(0, wager - 1)
                 self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}): {r if r > -50 else "auto"} vs {defend}, miss. Flame {a.F}.')
             if a.side == 'pc' and a.has('Echo A') and label in ('PERISH',):
@@ -1079,11 +1113,13 @@ class Fight:
         if a.side == 'pc':
             d, armor_ignore, notes = self.pc_strike_mods(a, t, d, armor_ignore, notes, declare, wager, label, both, crit)
         else:
-            d += self.R['foe_edge']
+            d += self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T)
             if a.mob:
                 d += a.bodies // 3
             if a.ftags.get('pen'):
                 armor_ignore = 9
+        if split > 1:
+            d = max(1, d // split)
         if t.S('Vulnerable'):
             d += 2
         if a.S('Weakened'):
@@ -1102,7 +1138,7 @@ class Fight:
             d += 1
         if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4:
             self.spend_interrupt(t)
-            red = t.T * (2 if t.has('Grit Teeth mastery') else 1)
+            red = (t.T + 2 if self.R['outliers'] == 'fixed' else 2 * t.T) if t.has('Grit Teeth mastery') else t.T
             d = max(0, d - red)
             self.add_flame(t, 1)
             use(t, 'Grit Teeth')
@@ -1148,7 +1184,8 @@ class Fight:
 
     def pc_strike_mods(self, a, t, d, pen, notes, declare, wager, label, both, crit):
         # Discipline cores and finishing blows
-        if a.has('One Cut') and (not a.once['onecut'] or (a.T >= 2 and a.after_drop)):
+        extra = label in EXTRA_STRIKES and self.R['outliers'] == 'fixed'  # extra Strikes don't repeat riders
+        if a.has('One Cut') and not extra and (not a.once['onecut'] or (a.T >= 2 and a.after_drop)):
             a.once['onecut'] = 1
             a.after_drop = False
             d += a.T
@@ -1172,7 +1209,7 @@ class Fight:
         if a.disc == 'Cutter' and a.halo >= 3:
             pen += 2 if a.T >= 3 else 1
             use(a, 'Hair-Fine Edge (Halo)')
-        if a.has('Clean Line') and a.press_hits:
+        if a.has('Clean Line') and a.press_hits and not extra:
             k = a.press_hits * (2 if a.has('Ahead of the Blade') and a.F + wager > t.F else 1)
             d += k
             notes.append(f'Clean Line +{k}')
@@ -1203,7 +1240,7 @@ class Fight:
             use(a, 'Battle Trance (Halo)')
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:
             d += 2 if a.has('Three Blows') else 1
-        if a.has('A Few Serious Blows') and (not a.once['afsb'] or (a.has('Serious Blow') and t.name not in a.once)):
+        if a.has('A Few Serious Blows') and not extra and (not a.once['afsb'] or (a.has('Serious Blow') and t.name not in a.once)):
             a.once['afsb'] = 1
             a.once[t.name] = 1
             d += a.T if t.T > a.T else 2
@@ -1393,6 +1430,13 @@ class Fight:
         if not struck:
             costs = {'Feint': 2 - (1 if u.has('Balanced') else 0) - max(0, u.guile - 2), 'Disarm': 3, 'Hook': 3, 'Shove': 3,
                      'Sweep': 4, 'Find the flaw': 3 - max(0, u.guile - 2), 'Silence': 4}
+            if self.R['gambits'] == 'feint':
+                gs = max(0, u.guile - 2)
+                costs = {'Feint': costs['Feint']}
+                if u.has('Hooked'):
+                    costs.update(Disarm=3 - gs, Hook=2 - gs)
+                if u.has('Smashing'):
+                    costs.update(Shove=2 - gs, Sweep=4 - gs)
             gamb = sum(1 for c in costs.values() if u.F >= max(1, c))
         lo = 0
         for ab in u.loadout:
@@ -1468,7 +1512,7 @@ class Fight:
         es = self.enemies(u)
         if not es:
             return False
-        u.halo = 0
+        u.halo = 5 if u.halo >= 10 and self.R['signature_halo'] < 10 else 0
         self.metrics['sig_used'][u.disc] += 1
         use(u, 'Signature')
         ult = u.T >= 5
@@ -1553,10 +1597,13 @@ class Fight:
             use(u, 'Belligerent Oath')
             acts -= 1
             t = u.oath
-        if u.halo >= self.R['signature_halo'] and acts > 0:
+        easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
+        if u.halo >= self.R['signature_halo'] and acts > 0 and not easy:  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
                 struck = True
+                if u.vanished:
+                    return  # gone until the start of the next turn
                 es = self.enemies(u)
                 if not es:
                     return
@@ -1699,10 +1746,20 @@ class Fight:
         self.press(u, t)
 
     def do_strike(self, u, t, acts):
+        if self.R['declare'] == 'allin':
+            # the only call is how much to wager: all in (Declared) when the hit looks likely,
+            # otherwise hold one Flame back
+            u.hold_pref = not self.should_declare(u, t)
+        try:
+            return self._do_strike(u, t, acts)
+        finally:
+            u.hold_pref = None
+
+    def _do_strike(self, u, t, acts):
         R = self.round
         g = self.guard_vs(u, t)
         ex = t.S('Exposed') or t.exposed_to is u
-        dec = self.should_declare(u, t)
+        dec = self.should_declare(u, t) and self.R['declare'] != 'allin'
         # capstone: Declared Strikes ignore Guard
         if u.has('Bladeless Capstone'):
             dec = dec or not t.mob
@@ -1796,9 +1853,10 @@ class Fight:
             if u.has('SHATTER') and 'SHATTER' in u.loadout and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
                 use(u, 'SHATTER')
                 w = u.F
-                for o in self.burst(u, t):
-                    if w >= self.guard_vs(u, o) or o.mob:
-                        self.strike(u, o, wager=w, label='SHATTER', art=True, single=False, area=True)
+                caught = [o for o in self.burst(u, t) if w >= self.guard_vs(u, o) or o.mob]
+                n = len(caught) if self.R['outliers'] == 'fixed' else 1
+                for o in caught:
+                    self.strike(u, o, wager=w, label='SHATTER', art=True, single=False, area=True, split=n)
                 u.F = 0
                 u.will = 1
                 return
@@ -1890,7 +1948,7 @@ class Fight:
             ok = go(feint, 'Feint', 'Exposed')
             return ok
         ftf = max(1, 3 - max(0, u.guile - 2))
-        if F >= ftf and t.kind in ('Legend', 'elite') and not t.S('Vulnerable') and pressed:
+        if self.R['gambits'] == 'all' and F >= ftf and t.kind in ('Legend', 'elite') and not t.S('Vulnerable') and pressed:
             return go(ftf, 'Find the flaw', 'Vulnerable', dur=2)
         return False
 
@@ -2216,7 +2274,7 @@ class Fight:
             for f in self.foes:
                 f.int_left = {'elite': 1, 'Legend': len(self.pcs)}.get(f.kind, 0)
             for p in self.pcs:
-                p.fold_left = 2 if p.has('Fold Away mastery') else 1
+                p.fold_left = 2 if p.has('Fold Away mastery') and self.R['outliers'] == 'old' else 1
             self.L(f'\n**Round {r}**')
             for u in self.order():
                 if not u.alive():
@@ -2316,12 +2374,15 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
                 for k in ('options', 'core', 'gambits', 'loadout_opts', 'triggers', 'int_ready'):
                     agg[k] += f.metrics.get(k, [])
                 cnt['sigs'] += sum(f.metrics['sig_used'].values())
-                for k in ('declares', 'clashes', 'scars', 'defeats', 'pc_turns'):
+                for k in ('declares', 'clashes', 'scars', 'defeats', 'pc_turns', 'interrupt_prompts'):
                     cnt[k] += f.metrics[k]
+                cnt['rounds'] += r
             m = lambda k: st.mean(agg[k]) if agg[k] else 0
             row = dict(party=party, label=label, T=T, budget=budget, win=W / N, rounds=st.mean(R), hp=st.mean(H),
                        opts=m('options'), core=m('core'), gamb=m('gambits'), lo=m('loadout_opts'), trig=m('triggers'),
-                       intr=m('int_ready'), **{k: cnt[k] / N for k in ('sigs', 'declares', 'clashes', 'scars', 'defeats')})
+                       intr=m('int_ready'), **{k: cnt[k] / N for k in ('sigs', 'declares', 'clashes', 'scars', 'defeats')},
+                       int_per_round=cnt['interrupt_prompts'] / max(1, cnt['rounds']),
+                       declare_share=cnt['declares'] / max(1, cnt['pc_turns']))
             rows.append(row)
             if not quiet:
                 print(f"{party:9s} {label:28s} T{T} {budget:8s} win {row['win']:4.0%} {row['rounds']:4.1f}r HP {row['hp']:4.0%}"
@@ -2332,14 +2393,18 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
 
 
 VARIANTS = {
-    'as written': {},
-    'interrupts once a round': dict(pc_interrupts='round'),
+    'current rules': {},
+    'old: one interrupt every turn': dict(pc_interrupts='turn'),
+    'old: Signature at Halo 10': dict(signature_halo=10),
+    'old: seven shared gambits': dict(gambits='all'),
+    'old: Declare is a choice': dict(declare='choice'),
+    'old: outliers unfixed': dict(outliers='old'),
+    'old: Scar every fight': dict(scar_ready=1.0),
+    'old: stat-block foes': dict(foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
+    'first playtest rules': dict(pc_interrupts='turn', signature_halo=10, gambits='all', declare='choice',
+                                 outliers='old', scar_ready=1.0, foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
     'no Scars': dict(scar=False),
-    'no clashes': dict(clash=False),
-    'Signature at Halo 6': dict(signature_halo=6),
     'GM focuses the most hurt': dict(gm='focus'),
-    'foes have 1.5x HP': dict(foe_hp=1.5),
-    'foes have 2x HP': dict(foe_hp=2.0),
 }
 
 

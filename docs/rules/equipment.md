@@ -36,13 +36,13 @@ A weapon has up to **two** tags. A relic can have three.
 | **Balanced** | Feint costs you 1 less Flame |
 | **Concealable** | Can be hidden on the body; searches miss it unless they're thorough |
 | **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't) |
-| **Hooked** | Hook costs you 1 less Flame |
+| **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), and Hook costs you 1 less Flame |
 | **Paired** | Once a turn, a Press exceed (15+) gives you 1 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Reach** | Melee that also reaches Short |
 | **Shield** | +1 Defense, −1 Edge |
-| **Smashing** | Shove costs you 1 less Flame, and pushes into a hazard deal +1 damage |
+| **Smashing** | You can use the Shove and Sweep gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), Shove costs you 1 less Flame, and pushes into a hazard deal +1 damage |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
 | **Two-handed** | +1 Edge. You can't use a shield or a second weapon |
 
