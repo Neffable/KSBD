@@ -10,12 +10,12 @@ title: Trees and ladders
 
 Design decision: every martial art style is its own ability tree. Trees are where character building gets its depth, and turns stay fast because of the loadout cap, not because the trees are small. Ethan's rule: complexity is welcome at character creation as long as each turn in a fight stays quick and has few choices.
 
-Design decision (redesign, December 2026): the first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have about 23 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. The patterns come from Exalted Third Edition (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md) and the [Lunar trees](../dev/exalted-3e/lunars/index.md)): several entry points per tree, themed sections inside it, permanent upgrades as a large share of the tree, and a few Charms that need a Charm from another tree.
+Design decision (redesign, December 2026): the first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have 29 or 30 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. The patterns come from Exalted Third Edition (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md) and the [Lunar trees](../dev/exalted-3e/lunars/index.md)): several entry points per tree, themed sections inside it, permanent upgrades as a large share of the tree, and a few Charms that need a Charm from another tree. A second pass added six or seven nodes to every tree whose effects are adapted from Exalted martial arts Charms (Snake, Tiger, the Dragon styles, Golden Janissary, Steel Devil and others), renamed and rewritten for KSBD. Ethan's view: there's no harm in a tree having many nodes, as long as turns stay fast.
 
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 23–24 nodes: Form + 3 branches of 6–8 nodes + capstone | Tier per node | XP |
-| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 23 nodes | Tier per node | XP |
+| **Martial style** | Full tree | 29–30 nodes: Form + 3 branches of 8–11 nodes + capstone | Tier per node | XP |
+| **Art colour** (White, Red, Red-White) | Full tree, built like a style | 29 nodes | Tier per node | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
 | **Loadout** | A cap, not a tree | 6 active abilities + 1 Form + Signature | — | Chosen between fights |
 
@@ -112,8 +112,8 @@ The full trees are on [Art trees](art-trees.md).
 ```
 
 - **Root: the Form.** Learning a style gives its **Form**, a stance (ICON: one stance at a time). You can fight in the style from day one.
-- **Three branches**, each with a theme (attack, defence, movement, control; each style picks its own) and 6 to 8 nodes. A branch can have one, two or three entry points at Tier I, splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
-- **Node types.** *Active* nodes, *gambits* and *interrupts* take a loadout slot. *Passive* nodes are always on while you're in the Form. *Upgrades* add to a technique you own and never take a slot. About a quarter of every tree is upgrades, and almost every node added in the redesign is an upgrade or a passive, so the six-slot loadout is just as full as before.
+- **Three branches**, each with a theme (attack, defence, movement, control; each style picks its own) and 8 to 11 nodes. A branch can have one, two or three entry points at Tier I, splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
+- **Node types.** *Active* nodes, *gambits* and *interrupts* take a loadout slot. *Passive* nodes are always on while you're in the Form. *Upgrades* add to a technique you own and never take a slot. About a third of every tree is upgrades, and most nodes added in the redesign are upgrades or passives, so the six-slot loadout stays as tight as before: a bigger tree means more choices at creation, not more choices per turn.
 - **Bridges.** Each tree has at least one node that needs nodes from two of its branches, and one or two nodes that need a node from another tree: a sister style, a rival school, or an Art colour.
 - **Keystones.** Each branch ends in one Tier IV **keystone**. Owning it adds the branch's bonus to the Form itself, Exalted-upgrade style: a master's stance is visibly stronger than a student's.
 - **Capstone.** One per style, Tier V, and you need two of the three keystones. These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on.
