@@ -1,4 +1,6 @@
 ---
+hide:
+  - toc
 title: Martial style trees
 ---
 
@@ -51,9 +53,11 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![The Art of Cutting tree diagram](tree-diagrams/the-art-of-cutting.svg){ loading=lazy }
+    ![The Art of Cutting tree diagram](tree-diagrams/the-art-of-cutting.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-art-of-cutting.svg).
 
 **Branch: Division** (damage). Keystone **Ten Thousand Lines** adds to the Form: ignore 2 Armor instead of 1.
 
@@ -111,9 +115,11 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Form (root):** **Law of Shape**: your Strikes push the target one band. You can't use Withdraw while in this Form: you never step back.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy }
+    ![Sword Law tree diagram](tree-diagrams/sword-law.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-law.svg).
 
 **Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword** adds to the Form: +1 Edge more.
 
@@ -172,9 +178,11 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
 **Form (root):** **The Circle**: your first attack each round against a foe who has attacked you gets +1 boon. Any weapon you hold, or none, deals the same damage.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy }
+    ![Pankrash Circle Fighting tree diagram](tree-diagrams/pankrash-circle-fighting.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
 **Branch: The Idiot's Blow** (surprise). Keystone **The Beetle Cuts the Lion** adds to the Form: Artless Strike costs 2.
 
@@ -235,9 +243,11 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 **Form (root):** **Single Point**: your unarmed Strikes gain +1 Edge per Press you hit this turn. If you Strike with 8+ Flame, take 2 damage yourself.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Ki Rata tree diagram](tree-diagrams/ki-rata.svg){ loading=lazy }
+    ![Ki Rata tree diagram](tree-diagrams/ki-rata.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/ki-rata.svg).
 
 **Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: the self-damage at 8+ Flame is gone.
 
@@ -296,9 +306,11 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 
 **Form (root):** **Aligned Meridians**: your unarmed Strikes reach Short and deal +1 damage to anything bigger than you (devils unbound, monsters, Legends).
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy }
+    ![Empty Palms tree diagram](tree-diagrams/empty-palms.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/empty-palms.svg).
 
 **Branch: Palm** (force at range). Keystone **YISUN's Open Palm** adds to the Form: strikes reach Medium.
 
@@ -356,9 +368,11 @@ The oldest martial art in existence: the primal killing movements of angels made
 
 **Form (root):** **Resplendent Soul**: your Strikes count as divine (ignore Armor) against devils and anything of black flame.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy }
+    ![Krayu Mat and Aguray Mat tree diagram](tree-diagrams/krayu-mat-and-aguray-mat.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
 **Branch: Resplendent Soul Fist** (killing). Keystone **Ten Thousand Places** adds to the Form: divine against everything, not just black flame.
 
@@ -416,9 +430,11 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 
 **Form (root):** **Pursuit Stance**: your free move can always close to Close with your target, ignoring difficult features.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy }
+    ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/fierce-horse-soul.svg).
 
 **Branch: Unlimited Chariot** (movement). Keystone **Horizon Gaze** adds to the Form: +1 Defense.
 
@@ -476,9 +492,11 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Form (root):** **Sword Hand**: your unarmed Strikes count as edged weapons and deal +1 Edge. From round 4 on, take a curse on all attacks unless you've dropped a foe.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy }
+    ![Pattram Sword Hand tree diagram](tree-diagrams/pattram-sword-hand.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/pattram-sword-hand.svg).
 
 **Branch: Edge of the Hand** (cutting). Keystone **Sever Rock** adds to the Form: ignore 2 Armor.
 
@@ -536,9 +554,11 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 
 **Form (root):** **Beneath My Feet**: your Presses with kicks get +1 to hit. Once a turn, a Strike made with your hands after two Press hits gets +Tier damage.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy }
+    ![Leisure Kicks tree diagram](tree-diagrams/leisure-kicks.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/leisure-kicks.svg).
 
 **Branch: Faster Than the Eye** (speed). Keystone **Rain of Heels** adds to the Form: +1 to hit becomes +2.
 
@@ -598,9 +618,11 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 
 **Form (root):** **Studded Skull**: +1 Armor. You can't be beheaded or killed by a single blow while you have HP left; a hit that would take you from full to zero leaves you at 1.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Head of John tree diagram](tree-diagrams/head-of-john.svg){ loading=lazy }
+    ![Head of John tree diagram](tree-diagrams/head-of-john.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/head-of-john.svg).
 
 **Branch: First Stud: The Head** (attack). Keystone **Forehead Beam** adds to the Form: Headbutt costs no action once a turn.
 
@@ -659,9 +681,11 @@ Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush
 
 **Form (root):** **Kindled Flesh**: +2 Edge on unarmed Strikes and thrown objects. Each fight you start Hungry (skipped your meals), gain +1 Flame a round and lose 1 HP a round.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy }
+    ![Demon Flips the Cart tree diagram](tree-diagrams/demon-flips-the-cart.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/demon-flips-the-cart.svg).
 
 **Branch: Lift the Cart** (strength). Keystone **Throw the Ship** adds to the Form: +1 more Edge.
 
@@ -721,9 +745,11 @@ The body grows so light it ignores the ground. Balance on a leaf, run on water, 
 
 **Form (root):** **Light Body**: difficult features never slow you, and you can stand on water, branches, banners or falling debris.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy }
+    ![Flying Snow tree diagram](tree-diagrams/flying-snow.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/flying-snow.svg).
 
 **Branch: Leaf Balance** (evasion). Keystone **Snowfall** adds to the Form: +1 more Defense.
 
@@ -782,9 +808,11 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 
 **Form (root):** **Drawn Breath**: your bow Strikes reach Long. If you spend an action drawing, your next Strike gets +2 Edge and reaches Extreme.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Shivering Arrow tree diagram](tree-diagrams/shivering-arrow.svg){ loading=lazy }
+    ![Shivering Arrow tree diagram](tree-diagrams/shivering-arrow.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/shivering-arrow.svg).
 
 **Branch: The Long Draw** (damage). Keystone **Fifteen Miles** adds to the Form: drawing costs no action once a fight.
 
@@ -843,9 +871,11 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 
 **Form (root):** **First Purity**: immune to poison, disease and ageing. +1 Armor.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Twenty Five Purities Path tree diagram](tree-diagrams/twenty-five-purities-path.svg){ loading=lazy }
+    ![Twenty Five Purities Path tree diagram](tree-diagrams/twenty-five-purities-path.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
 **Branch: Purity of Flesh** (toughness). Keystone **Pure Vessel** adds to the Form: +1 more Armor.
 
@@ -919,9 +949,11 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 
 **Form (root):** **Clan Initiate**: at the start of a fight you may begin Concealed. Your first Strike from concealment ignores Guard.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![The Shadow Arts tree diagram](tree-diagrams/the-shadow-arts.svg){ loading=lazy }
+    ![The Shadow Arts tree diagram](tree-diagrams/the-shadow-arts.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-shadow-arts.svg).
 
 **Branch: The Unseen (Lizard, Bat, Spider)** (stealth). Keystone **Fox Voice** adds to the Form: concealment also gives +1 Defense.
 
@@ -999,9 +1031,11 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 
 **Form (root):** **Orbiting Blades**: at the end of your turn, foes at Close take damage equal to your Tier. Your Strikes reach Short.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy }
+    ![Sword Souls tree diagram](tree-diagrams/sword-souls.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-souls.svg).
 
 **Branch: Blood Draining** (control of blades). Keystone **Crushing Weight** adds to the Form: orbit damage reaches Short.
 
@@ -1062,9 +1096,11 @@ Re-align the Atum with precise presses of the fingers. The same touch that heals
 
 **Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Medicine Palm tree diagram](tree-diagrams/medicine-palm.svg){ loading=lazy }
+    ![Medicine Palm tree diagram](tree-diagrams/medicine-palm.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/medicine-palm.svg).
 
 **Branch: Blood Flower Manual** (healing). Keystone **Last Press** adds to the Form: Healing Press also gives 1 Flame.
 
@@ -1123,9 +1159,11 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 
 **Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. Entering or leaving the stance is free once a turn.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Diamond Soul tree diagram](tree-diagrams/diamond-soul.svg){ loading=lazy }
+    ![Diamond Soul tree diagram](tree-diagrams/diamond-soul.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/diamond-soul.svg).
 
 **Branch: Worldstone Body** (toughness). Keystone **Unbreakable** adds to the Form: +1 Armor out of the stance too.
 
@@ -1186,9 +1224,11 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 
 **Form (root):** **Road Stance**: +1 Defense and +1 Armor while you have not moved this turn.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy }
+    ![Pilgrim Fist tree diagram](tree-diagrams/pilgrim-fist.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/pilgrim-fist.svg).
 
 **Branch: Road Hardiness** (healing). Keystone **Walk It Off** adds to the Form: Second Wind can be used twice.
 
@@ -1247,9 +1287,11 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 
 **Form (root):** **Drinking Edge**: when your Strike deals damage, regain vigor equal to half of it.
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Murderous Blade tree diagram](tree-diagrams/murderous-blade.svg){ loading=lazy }
+    ![Murderous Blade tree diagram](tree-diagrams/murderous-blade.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/murderous-blade.svg).
 
 **Branch: Drain the Flame** (drain). Keystone **Fading Flame** adds to the Form: Drinking Edge heals HP, not vigor.
 
@@ -1309,9 +1351,11 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
 **Form (root):** **Rising Tide**: each Press you hit this turn adds +1 to the push distance of your next Strike (Strikes push 0 bands normally).
 
-??? info "Tree diagram"
+???+ info "Tree diagram"
 
-    ![Invincible Heavy Crashing Wave tree diagram](tree-diagrams/invincible-heavy-crashing-wave.svg){ loading=lazy }
+    ![Invincible Heavy Crashing Wave tree diagram](tree-diagrams/invincible-heavy-crashing-wave.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
 **Branch: Wave** (areas). Keystone **Tsunami** adds to the Form: Breaking Wave also pushes one band.
 
