@@ -40,7 +40,7 @@ Each Attribute is rated 1 to 4. A rating of **2 is the baseline**. Its **shift**
 
 | Attribute | Group | Covers | Sheet numbers (per point of shift) |
 | --- | --- | --- | --- |
-| **Might** | Body | Strength, toughness, raw physical power | ±2 Max HP |
+| **Might** | Body | Strength, toughness, raw physical power | ±1 Max HP |
 | **Grace** | Body | Speed, balance, reflexes, a steady hand | ±1 Defense |
 | **Wits** | Body | Awareness, reaction, thinking on your feet | ±1 Flame at the start of a fight |
 | **Presence** | Spirit | Bearing, charm, menace, being noticed | ±1 Merit point at creation; at 3 or more, start each fight at Halo 1 |
@@ -65,5 +65,5 @@ The [character creator](creator.md) walks through these steps, checks the number
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities or an Attribute dot (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence).
-7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier + 2 × Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
+7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
 8. Choose your **loadout**: six active abilities, a Form and your Signature.

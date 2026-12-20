@@ -16,7 +16,7 @@
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
-  var SHEET_EFFECT = { Might: "±2 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 Feint, Find the flaw", Resolve: "±2 Vigor · ±1 Debt limit" };
+  var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 Feint, Find the flaw", Resolve: "±2 Vigor · ±1 Debt limit" };
   var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
 
   // ------------------------------------------------------------ lookups
@@ -157,10 +157,11 @@
   }
 
   function migrateNodes(nodes) {
-    // Builds saved before the tree redesign name nodes "branch-row" ("0-2").
+    // Builds saved before the tree redesign name nodes "branch-row" ("0-2");
+    // the same map also carries nodes renamed since.
     Object.keys(nodes || {}).forEach(function (t) {
       var map = (D.legacyNodes || {})[t] || {};
-      nodes[t] = nodes[t].map(function (id) { return /^\d-\d$/.test(id) && map[id] ? map[id] : id; });
+      nodes[t] = nodes[t].map(function (id) { return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : id; });
     });
   }
 
@@ -178,8 +179,8 @@
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     S.loadout = S.loadout.map(function (id) {
-      var m = /^t:(.+):(\d-\d)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
-      return map && map[m[2]] ? "t:" + m[1] + ":" + map[m[2]] : id;
+      var m = /^t:(.+):([^:]+)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
+      return map && Object.prototype.hasOwnProperty.call(map, m[2]) ? "t:" + m[1] + ":" + map[m[2]] : id;
     });
     prune();
     if (S.heirloom && (!tree(S.heirloom) || tree(S.heirloom).kind !== "style")) S.heirloom = "";
@@ -345,8 +346,8 @@
     var edge = tb.tot.edge + S.tier + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
     notes.edge = "Tier " + S.tier + " + " + sz.name.toLowerCase() + " " + sz.edge +
       (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
-    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier + 2 * ms;
-    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "") + (ms ? ", Might " + sg(2 * ms) : "");
+    var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier + ms;
+    notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "") + (ms ? ", Might " + sg(ms) : "");
     ["def", "armor", "guard", "edge"].forEach(function (k) { if (tb.src[k].length) notes[k] += (notes[k] ? ", " : "") + tb.src[k].join(", "); });
     if (tb.src.hpPerTier.length) notes.hp += ", " + tb.src.hpPerTier.map(function (x) { return x + " (per Tier)"; }).join(", ");
     var will = "—";

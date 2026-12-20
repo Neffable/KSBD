@@ -528,7 +528,8 @@ def build(docs):
 
 def _legacy():
     """Old node ids ("branch-row" in the 14-node trees) to node names, so
-    characters saved before the redesign still load."""
+    characters saved before the redesign still load. Also maps renamed
+    node names (old name -> new name)."""
     with open(posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), "legacy_node_ids.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
