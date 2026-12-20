@@ -386,6 +386,56 @@
     }
   }
 
+  // Spell finder: every spell, with what it would take to cast it. Missing
+  // Words are priced in order (the first one may be the free subject).
+  var spellQuery = "", spellNear = false;
+  function spellPlan(v, sb) {
+    var miss = [v.name, sb.name].filter(function (w) { return !knows(w); }), added = [], cost = 0, why = "";
+    var vatra = artOpen() && homeColour() && sb.colour !== homeColour() && artColours().indexOf(sb.colour) < 0 && miss.indexOf(sb.name) >= 0;
+    miss.forEach(function (w) {
+      if (why) return;
+      var g = wordGate(w);
+      if (g) { why = /XP and you have/.test(g) ? "" : g; if (why) return; }
+      cost += wordCost(w);
+      S.words.push(w); added.push(w);
+    });
+    added.forEach(function () { S.words.pop(); });
+    if (!why && miss.length) why = xpBlock(cost, "Learning " + miss.join(" and "));
+    return { miss: miss, cost: cost, why: why, vatra: vatra };
+  }
+  function spellFinder() {
+    var rows = [];
+    A.subjects.forEach(function (sb) {
+      A.verbs.forEach(function (v) {
+        var o = spellObj(v, sb), pl = spellPlan(v, sb);
+        rows.push({ o: o, pl: pl, tier: Math.max(v.tier, sb.tier), q: (o.name + " " + o.verb + " " + o.subject + " " + o.colour + " " + o.type + " " + o.text).toLowerCase() });
+      });
+    });
+    rows.sort(function (a, b) { return a.pl.miss.length - b.pl.miss.length || (a.pl.why ? 1 : 0) - (b.pl.why ? 1 : 0); });
+    var h = '<div class="kc-sfind-bar"><input type="search" data-spellq placeholder="Search 72 spells: a name, Word or effect (Prone, heal, teleport…)" value="' + esc(spellQuery) + '" aria-label="Search spells">' +
+      chip(spellNear, "spellnear", "", "Only one Word away", "Hide spells that need two Words you don't know", "") + "</div>";
+    h += '<div class="kc-sfind">';
+    rows.forEach(function (r) {
+      var o = r.o, pl = r.pl, known = !pl.miss.length;
+      var status = known ? '<span class="kc-pill ok">Known</span>' :
+        '<span class="kc-pill">Needs ' + esc(pl.miss.join(" + ")) + "</span>" + (pl.why ? "" : '<span class="kc-cost">' + (pl.cost ? pl.cost + " XP" : "free") + "</span>");
+      var btn = known ? "" : '<button type="button" class="kc-btn kc-small' + (pl.why ? " no" : " primary") + '"' + attrs("learnspell", o.verb + "|" + o.subject) + blocked(pl.why) +
+        ">Learn " + esc(pl.miss.join(" and ")) + (pl.cost ? " · " + pl.cost + " XP" : "") + "</button>";
+      h += '<div class="kc-sfind-row' + (known ? " on" : pl.why ? " no" : "") + '" data-q="' + esc(r.q) + '" data-miss="' + pl.miss.length + '"' + (spellNear && pl.miss.length > 1 ? " hidden" : "") + ">" +
+        '<div class="kc-sfind-h"><b>' + esc(o.name) + "</b>" + typeBadge(o.type) + typeBadge(o.colour) + '<span class="kc-card-s">' + esc(o.verb + " + " + o.subject) + " · Tier " + ROMAN[r.tier] + "</span>" + status + "</div>" +
+        '<p class="kc-abil-t">' + esc(o.text) + (pl.vatra ? " <b>Learning " + esc(o.subject) + " makes you a vatra.</b>" : "") + (pl.why ? ' <span class="kc-dim">(' + esc(pl.why) + ")</span>" : "") + "</p>" + btn + "</div>";
+    });
+    return h + '</div><p class="kc-hint kc-sfind-none" hidden>No spell matches.</p>';
+  }
+  function filterSpells() {
+    var q = spellQuery.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    Array.prototype.forEach.call(root.querySelectorAll(".kc-sfind-row"), function (r) {
+      var t = r.getAttribute("data-q"), ok = q.every(function (w) { return t.indexOf(w) >= 0; }) && !(spellNear && +r.getAttribute("data-miss") > 1);
+      r.hidden = !ok; if (ok) shown++;
+    });
+    var none = root.querySelector(".kc-sfind-none"); if (none) none.hidden = shown > 0;
+  }
+
   function panelArt() {
     if (pathBlock("Art")) return section("The Art", "", '<p class="kc-warn">Angels can\'t use the Art: it\'s lying to the world.</p>');
     var h = "", home = homeColour();
@@ -441,6 +491,7 @@
       grid += '<div class="kc-detail">' + sp.map(function (o) { return feat(o.verb + " + " + o.subject + " · " + o.type + (o.cost ? " " + o.cost + " Flame" : ""), o.name, spellText(o)); }).join("") + "</div>";
     } else grid = '<p class="kc-hint">Learn at least one verb and one subject to get a spell.</p>';
     h += section("Your spells", '<span class="kc-pill">' + sp.length + "</span>", '<p class="kc-hint">Highlighted spells are ready for a fight: in your loadout, or Turn spells of your current Form\'s colour.</p>' + grid);
+    h += section("Find a spell", '<span class="kc-pill">' + A.verbs.length * A.subjects.length + "</span>", '<p class="kc-hint">Every spell, with the Words you still need for it and what they cost. Tap Learn to buy the missing Words in one go.</p>' + spellFinder());
     var wks = "";
     var circles = [];
     A.workings.forEach(function (wk) { if (circles.indexOf(wk.circle) < 0) circles.push(wk.circle); });
@@ -2075,6 +2126,14 @@
       case "key": S.key.has = !S.key.has; break;
       case "form": S.form = v; break;
       case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
+      case "spellnear": spellNear = !spellNear; break;
+      case "learnspell": {
+        var parts2 = v.split("|"), vv = verb(parts2[0]), ss = subject(parts2[1]), pl2 = vv && ss && spellPlan(vv, ss);
+        if (!pl2 || pl2.why) { flash(el, pl2 ? pl2.why : "Unknown spell."); return; }
+        pl2.miss.forEach(function (w) { S.words.push(w); });
+        flash(el, "Learned " + pl2.miss.join(" and ") + ": " + spellObj(vv, ss).name + " is yours.");
+        break;
+      }
       case "word": if (freeWordsFor().indexOf(v) >= 0) { flash(el, "Free with " + S.discipline + "."); return; } if (S.words.indexOf(v) >= 0) { if (lockedWhy("word", v)) { flash(el, lockedWhy("word", v)); return; } S.words.splice(S.words.indexOf(v), 1); } else if (!wordGate(v)) S.words.push(v); else { flash(el, wordGate(v)); return; } break;
       case "deep": if (isDeep(v)) { if (lockedWhy("deep", v)) { flash(el, lockedWhy("deep", v)); return; } S.deep.splice(S.deep.indexOf(v), 1); } else if (!deepGate(v)) S.deep.push(v); else { flash(el, deepGate(v)); return; } break;
       case "working": if (S.workings.indexOf(v) >= 0) { if (lockedWhy("working", v)) { flash(el, lockedWhy("working", v)); return; } S.workings.splice(S.workings.indexOf(v), 1); } else if (!workingGate(v)) S.workings.push(v); else { flash(el, workingGate(v)); return; } break;
@@ -2116,6 +2175,7 @@
 
   root.addEventListener("input", function (e) {
     var el = e.target, k = el.getAttribute("data-k");
+    if (el.hasAttribute("data-spellq")) { spellQuery = el.value; filterSpells(); return; }
     var text = { name: 1, player: 1, destiny: 1, lineage: 1, lineageNode: 1, meritNotes: 1, notes: 1, relicName: 1, appearance: 1, background: 1 };
     if (k === "advAmount" || k === "advNote") return;
     if (k && k.indexOf("roll-") === 0) {

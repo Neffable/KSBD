@@ -591,3 +591,16 @@
   .kc-mside .kc-msel { margin-top: 0; max-height: calc(100vh - 4.5rem); overflow-y: auto; }
 }
 #ksbd-creator .kc-mnode > * { flex-shrink: 0; }
+
+/* Spell finder (Art step) */
+.kc-sfind-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.4rem 0 0.6rem; }
+.kc-sfind-bar input[type=search] { flex: 1 1 16rem; min-width: 0; padding: 0.45rem 0.6rem; font: inherit; font-size: 0.72rem; color: var(--kc-text); background: var(--md-default-bg-color); border: 1px solid var(--kc-line-2); border-radius: var(--kc-radius); }
+.kc-sfind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; max-height: 34rem; overflow-y: auto; padding-right: 0.2rem; }
+.kc-sfind-row { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.45rem 0.6rem; background: var(--md-default-bg-color); border: 1px solid var(--kc-line); border-radius: var(--kc-radius); }
+.kc-sfind-row[hidden] { display: none; }
+.kc-sfind-row.on { border-color: var(--kc-accent); }
+.kc-sfind-row.no { opacity: 0.6; }
+.kc-sfind-h { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.74rem; }
+.kc-sfind-row .kc-abil-t { margin: 0; }
+.kc-sfind-row .kc-btn { align-self: flex-start; }
+@media (max-width: 44.9em) { .kc-sfind { grid-template-columns: 1fr; } }
