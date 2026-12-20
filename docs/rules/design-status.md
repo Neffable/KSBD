@@ -42,7 +42,7 @@ The surface is already KSBD (the colours of the Art, vatra, manuals and "X ten Y
 
 *First ideas:*
 
-- **Creeds** (Atru mystic, Knight Belligerent, Dead Man, Concordant, a demiurge cult). Each Creed lists the deeds that earn milestones, as Exalted Essence's caste milestones do. You climb by living your creed, not just by fighting.
+- **Creeds** (Atru mystic, Knight Belligerent, Dead Man, Concordant, a demiurge cult). Each Creed lists the deeds that earn XP (see [Experience](trees.md#experience-growing-between-tiers)), as Exalted Essence's caste milestones do. You climb by living your creed, not just by fighting.
 - **Patron demiurges** at Tier IV–V: swearing to one of the Seven grants a Word-themed Signature upgrade and binds you to their sin as a second Nature.
 - **Au Vam's maxims** as a ruler layer: when you hold a domain (see [Keys](design-status.md#keys-should-mean-claiming-a-universe)), each maxim is a principle you follow for a bonus and break at a cost.
 

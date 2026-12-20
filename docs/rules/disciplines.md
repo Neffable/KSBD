@@ -134,7 +134,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 The Fated doesn't fit one Path, so it becomes a **Nature** that any character can take instead of their Origin's usual one. It covers the hero of destiny, and the person a Key is waiting for.
 
 - *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
-- *Heirloom*: start with 1 extra tree point for a named heirloom style. Someone powerful contests your claim to it.
+- *Heirloom*: start with one free node in a named heirloom style. Someone powerful contests your claim to it.
 - *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every foe at Close.
 - *Chosen*: a Fated character can claim a Key one Tier early, at Tier IV.
 - The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.
