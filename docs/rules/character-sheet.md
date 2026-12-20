@@ -26,6 +26,9 @@ To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd
 <div class="f w4"><span class="line"></span><span class="lbl">Creed</span></div><div class="f w3"><span class="line"></span><span class="lbl">Lineage (X ten Y)</span></div>
 </div>
 <h3>Combat</h3>
+<div class="row">
+<div class="f w4"><span class="line"></span><span class="lbl">Weapon (size · tags)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Armour · relic</span></div>
+</div>
 <div class="stats">
 <div class="stat"><span class="val"></span><span class="lbl">Defense</span><span class="sub">Path base</span></div><div class="stat"><span class="val"></span><span class="lbl">Guard</span><span class="sub">2 + Tier + armour</span></div><div class="stat"><span class="val"></span><span class="lbl">Edge</span><span class="sub">Tier + weapon</span></div><div class="stat"><span class="val"></span><span class="lbl">Armor</span></div><div class="stat"><span class="val"></span><span class="lbl">Max HP</span><span class="sub">Path + 4 × Tier</span></div><div class="stat"><span class="val"></span><span class="lbl">Bloodied</span><span class="sub">half HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Vigor max</span><span class="sub">¼ HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Will die</span><span class="sub">Art: d6 · others: d4</span></div>
 </div>

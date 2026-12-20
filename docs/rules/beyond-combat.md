@@ -83,6 +83,7 @@ Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifa
 - **Using one**: add its rating as dice to an action roll it fits.
 - **At creation**: 3 points of Merits. More come from the story, not XP.
 - The GM can threaten or complicate a Merit, but not just take it away.
+- **Artifact** gives a wonder, a relic or a great relic by rating; **Resources** buys consumables. See [Equipment](equipment.md).
 
 ## Recovery
 

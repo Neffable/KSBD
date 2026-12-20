@@ -2,7 +2,8 @@
 
 Bare engine only: Press, Strike, Flame, Guard, Edge, Armor, Scale, mobs, elites
 and Legends. Abilities, Halo, Signatures, Declare and movement are left out.
-Run: python3 tools/combat-sim/sim.py
+Run: python3 tools/combat-sim/sim.py            (encounter tuning)
+     python3 tools/combat-sim/sim.py equipment  (weapon and armour test)
 """
 import random, statistics as st
 PATHS={'Iron':(6,14,2),'Edge':(10,10,0),'Breath':(8,14,0),'Art':(7,12,0)}
@@ -18,11 +19,20 @@ class C:
     @property
     def guard(s): return max(0,s.G-s.press)
     def alive(s): return (s.mob>0) if s.mob is not None else s.HP>0
+WEAPONS = {'light': (0, 1, 0), 'medium': (1, 0, 0), 'heavy': (2, 0, -2)}  # Edge, to-hit, Defense
+ARMOUR = {'none': (0, 0), 'light': (1, 0), 'heavy': (2, 0)}  # Guard, Armor
+DEFAULT_ARMOUR = {'Iron': 'heavy', 'Edge': 'none', 'Breath': 'light', 'Art': 'none'}
+
+
 def pc(path,T,cfg):
     d,hp,ar=PATHS[path]
     hp=hp+cfg['pc_hp_per_tier']*T
-    g=2+T+(2 if path=='Iron' else (1 if path=='Breath' else 0))
-    return C(path,'pc',T,d,hp,ar,g,T+1+(1 if path=='Edge' else 0),T-1,role=path)
+    we, wh, wd = WEAPONS[cfg.get('weapon', 'medium')]
+    ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]
+    c=C(path,'pc',T,d+wd,hp,min(3,ar+aa),2+T+ag,T+we,T-1,role=path)
+    c.press_hit=wh
+    c.strike_hit=wh
+    return c
 def foe(kind,T,cfg,role='',n=5,players=4):
     adj={'brute':(-2,1.5,1,0,0),'skirm':(2,.75,0,0,0),'def':(0,1,0,1,1),'':(0,1,0,0,0)}[role]
     if kind=='mob':
@@ -51,14 +61,14 @@ def turn(a,allies,enemies,cfg):
     acts=2;pressed=False;struck=False
     while acts>0 and t.alive():
         if not struck and a.F>=t.guard and (pressed or a.F>=t.guard+cfg['press_first_margin'] or t.mob is not None):
-            r=roll(scale+attack_bonus(a))
+            r=roll(scale+attack_bonus(a))+getattr(a,'strike_hit',0)
             if r>=t.Def:
                 d=a.F+a.Edge-t.Armor+dmg_bonus(a)+(a.T if r>=20 else 0)
                 d=max(1,d); take(t,d,a.T); t.press=0; a.F=0
             else: a.F=max(0,a.F-1)
             struck=True
         elif not pressed:
-            r=roll(scale+attack_bonus(a))
+            r=roll(scale+attack_bonus(a))+getattr(a,'press_hit',0)
             if r>=t.Def:
                 a.F+=2
                 if r>=15: a.F+=1; t.F=max(0,t.F-1)
@@ -104,7 +114,22 @@ ENCOUNTERS = {
     'Hopeless: Legend one Tier up': [('legend', 1)],
 }
 
+def equipment_test():
+    for T in (1, 3, 5):
+        for key, opts in (('weapon', WEAPONS), ('armour', ARMOUR)):
+            for opt in opts:
+                cells = []
+                for name, enc in list(ENCOUNTERS.items())[:5]:
+                    r, w, d, h = run(T, enc, dict(TUNED, **{key: opt}), 2000)
+                    cells.append(f'{w:4.0%}/{h:4.0%}')
+                print(f'Tier {T}  {key} {opt:7s} ' + '  '.join(cells))
+
+
 if __name__ == '__main__':
+    import sys
+    if 'equipment' in sys.argv:
+        equipment_test()
+        raise SystemExit
     for label, cfg in (('Old numbers', OLD), ('Tuned numbers', TUNED)):
         print('==', label)
         for T in (1, 3, 5):
