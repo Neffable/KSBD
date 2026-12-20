@@ -299,20 +299,23 @@ def monk(T):
 
 
 def whitehand(T):
-    """White Hand sorcerer (template): White Art."""
+    """White Hand sorcerer (template): Words of the Art, White."""
     u = base_pc('Seo', 'Art', T, (1, 2, 3, 1, 3, 2), 'light', 'none')
     u.disc = 'White Hand'
-    give(u, 'Divided Self', 'Fold', 'Short Hop', 'Divination', 'Blink Strike', 'Fold Away', 'Haste')
-    u.loadout = ['Blink Strike', 'Haste', 'Fold']
+    # Words: Space (free subject), Cut, Bind, Turn, Self. Spells as named on art.md.
+    give(u, 'Divided Self', 'Distance Cut', 'Blade of the Self', 'Shared Stillness', 'Like Water',
+         'Blink Strike', 'Fold Away', 'Haste')
+    u.loadout = ['Blink Strike', 'Haste', 'Distance Cut', 'Blade of the Self', 'Shared Stillness']
     u.reach = 1
     if T >= 3:
-        give(u, 'Quickened', 'First to Move', 'From Nowhere', 'Stolen Instant', 'Slow Time', 'Space Cut')
-        u.loadout = ['Blink Strike', 'Haste', 'Slow Time', 'Space Cut', 'Fold']
+        # + Open, Sight, Time, Cut deepened; Discipline: Slow Time, Space Cut
+        give(u, 'Seen and Struck', 'Foreseen', 'Held Instant', 'Cut deep', 'Slow Time', 'Space Cut')
+        u.loadout = ['Blink Strike', 'Haste', 'Space Cut', 'Distance Cut', 'Held Instant', 'Blade of the Self']
         u.F += 1
     if T >= 5:
-        give(u, 'Slow Them', 'Two Instants', 'Hasten', 'Borrowed Hours', 'Far-Seeing', 'Foreseen', 'Already Elsewhere',
-             'Read the Weave', 'Pocket of Now', 'Fold Away mastery')
-        u.loadout = ['Blink Strike', 'Haste', 'Slow Time', 'Space Cut', 'Pocket of Now', 'Hasten']
+        # + Shape, Unmake, Bind/Self/Space/Turn deepened; Discipline: Pocket of Now, Fold Away mastery
+        give(u, 'Annihilation', 'Bind deep', 'Pocket of Now', 'Fold Away mastery')
+        u.loadout = ['Blink Strike', 'Haste', 'Space Cut', 'Distance Cut', 'Pocket of Now', 'Annihilation']
     return u
 
 
@@ -376,20 +379,22 @@ def halobearer(T):
 
 
 def wordsmith(T):
-    """Word-Smith (custom): Red-White Art."""
+    """Word-Smith (custom): Words of the Art, Red-White."""
     u = base_pc('Ves', 'Art', T, (1, 3, 2, 2, 2, 2), 'light', 'none')
     u.disc = 'Word-Smith'
-    give(u, 'Voice of Command', 'PERISH', 'Sharp Voice', 'Hard Consonant', 'Echo A', 'BURN')
-    u.reach = 2  # PERISH, LOUDER
-    u.loadout = ['PERISH', 'BURN']
+    # Words: Cut and Bind free (core trait), Flesh free (Art Path), + Mind, Turn, Shape; + Command Presence.
+    give(u, 'Voice of Command', 'PERISH', 'FALL', 'Mind Spike', 'Knit', 'Echo A', 'BURN', 'Command Presence')
+    u.reach = 1
+    u.loadout = ['PERISH', 'BURN', 'FALL']
     if T >= 3:
-        give(u, 'BIND/FALL', 'KNEEL', 'Back Away', 'Ringing Voice', 'SILENCE', 'Command Presence')
+        # rung 2: Open free and Words reach one band further; + Heart, Cut and Flesh deepened; SILENCE
+        give(u, 'Cut deep', 'Flesh deep', 'SILENCE')
         u.reach = 3
-        u.loadout += ['FALL', 'SILENCE']
+        u.loadout += ['SILENCE']
     if T >= 5:
-        give(u, 'SHATTER', 'False Face', 'Soft Voice', 'Bend the Will', 'Double', 'Rooted Thought', 'House of Mirrors',
-             'Shout Down', 'BREAK', 'BURN mastery')
-        u.loadout = ['PERISH', 'BURN', 'FALL', 'SHATTER', 'House of Mirrors', 'BREAK']
+        # + Unmake, Soul, Bind deepened, Mind deepened; Shout Down, BREAK
+        give(u, 'House of Mirrors', 'Unmake the Body', 'Bind deep', 'Shout Down', 'BREAK', 'BURN mastery')
+        u.loadout = ['PERISH', 'BURN', 'FALL', 'Unmake the Body', 'House of Mirrors', 'BREAK']
     return u
 
 
@@ -605,7 +610,8 @@ class Fight:
 
     def nukes_left(self, u):
         keys = [('What They Would Wreak', 'wtww'), ('Ten Thousand Places', 'ttp'), ('Royalty Has No Steps', 'rhns'),
-                ('The Beetle Cuts the Lion', 'beetle'), ('Terrible Sight', 'ts'), ('Aguray Mat', 'am')]
+                ('The Beetle Cuts the Lion', 'beetle'), ('Terrible Sight', 'ts'), ('Aguray Mat', 'am'),
+                ('Annihilation', 'unmake'), ('Unmake the Body', 'unmake')]
         return self.R['nuke_halo'] > 0 and any(u.has(k) and not u.once[o] for k, o in keys)
 
     def gain_halo(self, u, n=1):
@@ -808,7 +814,7 @@ class Fight:
             return False
         if p is t:
             own = ('Cut the Arrow', 'Anything Is a Weapon', 'Bad Time to Swing', 'Drunken Stagger', 'Foreseen', 'Grit Teeth',
-                   'Stagger Aside', 'Afterimage', 'Stone, Fire and Darkness', 'Flicker Away')
+                   'Stagger Aside', 'Afterimage', 'Stone, Fire and Darkness', 'Flicker Away', 'Like Water')
             return any(p.has(k) for k in own) or (self.R['clash'] and p.F >= self.guard_vs(p, a) and p.F >= 1)
         ally = ('Fold Away', 'Plant the Staff', 'Shelter in Light', 'Martyrdom', 'Meat Shield', 'Light Before the Dark')
         return any(p.has(k) for k in ally)
@@ -875,12 +881,14 @@ class Fight:
             self.add_flame(t, 1)
             self.L(f'    {t.name} staggers away (Drunken Stagger): a curse, +1 Flame.')
             return 1, False, None
-        if t.has('Foreseen') and self.interrupt_free(t) and t.once['fs_r'] != self.round:
+        if (t.has('Foreseen') or t.has('Like Water')) and self.interrupt_free(t) and t.once['fs_r'] != self.round and (t.has('Foreseen') or (t.will or 0) >= 4):
             t.once['fs_r'] = self.round
             self.spend_interrupt(t)
-            use(t, 'Foreseen')
+            nm = 'Foreseen' if t.has('Foreseen') else 'Like Water'
+            use(t, nm)
             t.foreseen = t.will or 1
-            self.L(f'    {t.name} foresees it: +{t.foreseen} Defense.')
+            t.will = 1  # Turn spells spend the Will die
+            self.L(f'    {t.name} ({nm}): +{t.foreseen} Defense.')
         return curse, miss, redirect
 
     def attack_roll(self, a, t, extra_boons=0, art=False):
@@ -1289,8 +1297,12 @@ class Fight:
             notes.append(f'Will {a.will}')
             if a.has('Sharp Voice'):
                 pen += 1
+        if label == 'PERISH' and a.has('Flesh deep'):
+            d += a.T
+        if label in ('PERISH', 'Distance Cut', 'Blade of the Self', 'Seen and Struck') and a.has('Cut deep'):
+            pen += 1
         # White Hand
-        if label in ('Blink Strike', 'Space Cut') and a.will:
+        if label in ('Blink Strike', 'Space Cut', 'Distance Cut', 'Blade of the Self', 'Seen and Struck') and a.will:
             d += a.will
             notes.append(f'Will {a.will}')
         if a.has('From Nowhere'):
@@ -1882,6 +1894,12 @@ class Fight:
                 self.strike(u, t, label='Space Cut', art=True, declare=dec)
                 u.will = 1
                 return
+            reach_cut = 3 if u.has('Cut deep') else 2
+            if u.has('Distance Cut') and 'Distance Cut' in u.loadout and band(u, t) <= reach_cut and not u.S('Sealed') and band(u, t) >= 1 and 'Blink Strike' not in u.loadout:
+                use(u, 'Distance Cut')
+                self.strike(u, t, label='Distance Cut', art=True, declare=dec)
+                u.will = 1
+                return
             if u.has('Blink Strike') and 'Blink Strike' in u.loadout and not u.S('Sealed'):
                 use(u, 'Blink Strike')
                 u.pos = t.pos
@@ -1893,6 +1911,12 @@ class Fight:
                 u.will = 1
                 if u.has('Cut and Gone'):
                     u.pos = 0
+                return
+            if u.has('Blade of the Self') and 'Blade of the Self' in u.loadout and not u.S('Sealed') and band(u, t) <= reach_cut - 1:
+                use(u, 'Blade of the Self')
+                u.pos = t.pos
+                self.strike(u, t, label='Blade of the Self', art=True, declare=dec)
+                u.will = 1
                 return
         if u.disc == 'Word-Smith' and not u.S('Sealed'):
             if u.has('SHATTER') and 'SHATTER' in u.loadout and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
@@ -1918,8 +1942,7 @@ class Fight:
                 return
             use(u, 'PERISH')
             self.strike(u, t, label='PERISH', art=True, declare=dec)
-            u.will = 1
-            return
+            return  # Words of Power: Cut spells add the Will die without spending it
         if u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.pressed_twice and acts >= 1 and not u.pressed is False:
             pass
         if u.has('Artless Strike') and 'Artless Strike' in u.loadout and u.F < g and not t.mob:
@@ -1966,6 +1989,11 @@ class Fight:
             return go(2, 'Paralysing Dose', 'Stunned', also=(lambda: self.damage(t, 2 * u.T, u)) if u.has('Screaming Dose') else None)
         if u.has('Stop the Heart') and 'Stop the Heart' in u.loadout and F >= 4 and not t.S('Stunned'):
             return go(4, 'Stop the Heart', 'Stunned', also=lambda: self.damage(t, 2 * u.T, u))
+        bind = 2 if u.has('Bind deep') else 3
+        if u.has('Held Instant') and 'Held Instant' in u.loadout and F >= bind and not t.S('Dazed') and not u.S('Sealed'):
+            return go(bind, 'Held Instant', 'Dazed', art=True)
+        if u.has('Shared Stillness') and 'Shared Stillness' in u.loadout and F >= bind and not t.S('Dazed') and not u.S('Sealed'):
+            return go(bind, 'Shared Stillness', 'Dazed', art=True)
         if u.has('Slow Time') and 'Slow Time' in u.loadout and F >= 2 and not t.S('Dazed') and t.kind != 'Legend':
             return go(2, 'Slow Time', 'Dazed', art=True)
         if u.has('Mockery') and 'Mockery' in u.loadout and F >= 1 and not t.S('Dazed') and t.kind in ('elite', 'Legend', 'standard'):
@@ -1975,7 +2003,7 @@ class Fight:
                       also=(lambda: self.damage(t, u.T, u)) if u.has('Blood Runs Backward') else None)
         if u.has('FALL') or (u.has('BIND/FALL') and 'FALL' in u.loadout):
             if F >= 3 and not t.S('Dazed') and not u.S('Sealed'):
-                return go(3, 'FALL', ['Prone', 'Dazed'], art=True)
+                return go(2 if u.has('Bind deep') else 3, 'FALL', ['Prone', 'Dazed'], art=True)
         if u.has('Hamstring') and 'Hamstring' in u.loadout and F >= 2 and t.reach == 0 and not t.S('Immobile') and band(u, t) >= 1:
             return go(2, 'Hamstring', 'Immobile')
         if u.has('Arrest') and 'Arrest' in u.loadout and F >= 3 and t.guilty and not t.S('Sealed'):
@@ -2072,6 +2100,35 @@ class Fight:
             use(u, 'Shield Wall')
             self.L(f'    {u.name}: Shield Wall, allies at Close +1 Defense and +1 Armor.')
             return True
+        # Unmake spells (Words of the Art): 4 Flame, once a fight, Halo 6
+        if self.lit(u) and not u.S('Sealed') and u.F >= 4 and not u.once.get('unmake'):
+            foes = [e for e in self.enemies(u) if band(u, e) <= 1 and not e.mob]
+            if foes and 'Annihilation' in u.loadout:
+                e = max(foes, key=lambda x: x.HP)
+                u.F -= 4
+                u.once['unmake'] = 1
+                use(u, 'Annihilation')
+                dmg = 2 * u.T + (u.will or 1)
+                u.will = 1
+                self.L(f'    {u.name}: Annihilation on {e.name}, {dmg} damage ignoring Armor.')
+                self.damage(e, dmg, u)
+                return True
+            if foes and 'Unmake the Body' in u.loadout:
+                e = max(foes, key=lambda x: x.HP)
+                u.F -= 4
+                u.once['unmake'] = 1
+                use(u, 'Unmake the Body')
+                r, _ = self.attack_roll(u, e, 0, True)
+                r += u.hit + (u.will if u.will else 0)
+                if r >= e.defense(u):
+                    self.status(e, 'Stunned')
+                    self.status(e, 'Vulnerable')
+                    dmg = u.T + (u.will or 1)
+                    self.L(f'    {u.name}: Unmake the Body on {e.name}: Stunned, Vulnerable, {dmg} damage.')
+                    self.damage(e, dmg, u)
+                else:
+                    self.L(f'    {u.name}: Unmake the Body on {e.name} misses.')
+                return True
         # White Hand
         if u.has('Hasten') and 'Hasten' in u.loadout and self.lit(u) and u.once['hasten'] < (2 if u.has('Borrowed Hours') else 1):
             best = max([p for p in self.pcs if p.alive() and p is not u], key=lambda p: p.F, default=None)
@@ -2363,9 +2420,11 @@ LOADOUT_COST = {'Judgment': 0, 'Shield Wall': 0, 'Petal Shield': 0, 'Arrest': 3,
                 'Terrible Sight': 0, "Knight's Fury": 0, 'Hamstring': 2, 'Paralysing Dose': 2, 'Black Lotus': 0,
                 'Four Knives': 0, 'Pack': 0, "Wasp's Eye": 0, 'Wrong Meridian': 2, 'Set the Bone': 0,
                 'Vigor Wash': 0, 'Flame Lance': 0, 'Stop the Heart': 4, 'Re-align': 0, 'Rekindle': 2,
-                'PERISH': 0, 'BURN': 0, 'FALL': 3, 'SILENCE': 2, 'SHATTER': 0, 'House of Mirrors': 0, 'BREAK': 0}
+                'PERISH': 0, 'BURN': 0, 'FALL': 3, 'SILENCE': 2, 'SHATTER': 0, 'House of Mirrors': 4, 'BREAK': 0,
+                'Distance Cut': 0, 'Blade of the Self': 0, 'Shared Stillness': 3, 'Held Instant': 3, 'Annihilation': 4,
+                'Unmake the Body': 4}
 ONCE = {'Ten Thousand Places', 'Aguray Mat', 'Through the Guard', 'The Beetle Cuts the Lion', 'Royalty Has No Steps',
-        'Pocket of Now', 'Hasten', 'Terrible Sight', "Wasp's Eye"}
+        'Pocket of Now', 'Hasten', 'Terrible Sight', "Wasp's Eye", 'Annihilation', 'Unmake the Body', 'House of Mirrors'}
 
 
 def build_party(name, T):

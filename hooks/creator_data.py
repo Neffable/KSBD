@@ -1,7 +1,7 @@
 """Feed the character creator (rules/creator.md) with data read from the rules pages.
 
 The creator is a script that runs in the browser. Everything it offers
-(Origins, Paths, Disciplines, trees, gear, Creeds...) is parsed here from the
+(Origins, Paths, Disciplines, trees, Words of the Art, gear, Creeds...) is parsed here from the
 Markdown in docs/rules/ at build time, so editing a rules page also updates the
 creator. The data is written into the creator page as a JSON script block.
 
@@ -349,9 +349,6 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Angel"]
         elif re.search(r"Humans and devils only", needs):
             rules["origins"] = ["Human", "Devil"]
-        if kind == "art":
-            rules["notOrigins"] = ["Angel"]
-            rules["rootCost"] = 6
         m = re.search(r"root costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
@@ -362,12 +359,98 @@ def parse_trees(docs, fname, kind):
         if m:
             rules["nodeCostFor"] = {"Human": int(m.group(2)), "Devil": int(m.group(2))}
         t["rules"] = rules
-        if kind == "art":
-            t["colour"] = head.split(" Art")[0]
-            t["freeFor"] = re.findall(r"the ([\w-]+(?: Hand)?|Refined)(?= gets| or)", needs)
-            t["freeFor"] = [("The " + f if f == "Refined" else f) for f in t["freeFor"]]
         trees.append(t)
     return trees
+
+
+# ---------------------------------------------------------------- Words of the Art
+
+ART_PAGE = "art.md"
+WORDS_TREE = "Words of the Art"  # how a style node names a Word in its Needs: "Space (Words of the Art)"
+VERB_KIND = re.compile(r"^(Active|Gambit|Interrupt)(?: \((\d+) Flame\))?$")
+
+
+def parse_art(docs):
+    """The Art as Words: verbs and subjects (Tier, colour, Known and Deepened
+    lines), a spell for every verb and subject, the Form of each colour, and
+    workings by Circle. Spells are keyed "Verb|Subject"."""
+    text = read(docs, ART_PAGE)
+    top = dict(sections(text, 2))
+    for need in ("How the Art works", "Verbs", "Subjects", "Spells", "Workings"):
+        _need(need in top, ART_PAGE, f"the '{need}' section")
+    m = re.search(r"opens the Art for \*\*(\d+) XP\*\*", top["How the Art works"])
+    _need(m, ART_PAGE, "the cost of opening the Art")
+    art = {"openCost": int(m.group(1))}
+    m = re.search(r"Deepening a Word\*\* costs (\d+) XP more and needs a Tier (\w+) above", top["How the Art works"])
+    _need(m, ART_PAGE, "the deepening rule")
+    art["deepCost"], art["deepTiers"] = int(m.group(1)), {"one": 1, "two": 2, "three": 3}[m.group(2)]
+    forms = table(top["How the Art works"].split("**Forms of the Art**")[1])
+    _need(forms and forms[0] == ["Colour", "Form", "Effect"], ART_PAGE, "the Forms table")
+    art["forms"] = []
+    for colour, name, eff in forms[1:]:
+        art["forms"].append({"colour": plain(colour).split(" (")[0], "name": plain(name), "text": plain(eff),
+                             "bonus": stat_bonus(plain(eff))})
+    rows = table(top["Verbs"])
+    _need(rows and rows[0] == ["Verb", "Tier", "Type", "What it does", "Deepened"], ART_PAGE, "the Verbs table")
+    art["verbs"] = []
+    for name, tier, typ, eff, deep in rows[1:]:
+        tm = VERB_KIND.match(plain(typ))
+        _need(tm, ART_PAGE, f"the type of verb {plain(name)}")
+        art["verbs"].append({"name": plain(name), "tier": roman(tier.strip()), "type": tm.group(1),
+                             "cost": int(tm.group(2)) if tm.group(2) else None, "text": plain(eff), "deep": plain(deep)})
+    rows = table(top["Subjects"])
+    _need(rows and rows[0] == ["Subject", "Colour", "Tier", "Known", "Deepened"], ART_PAGE, "the Subjects table")
+    art["subjects"] = []
+    colours = [f["colour"] for f in art["forms"]]
+    for name, colour, tier, known, deep in rows[1:]:
+        _need(plain(colour) in colours, ART_PAGE, f"a Form for the colour of {plain(name)}")
+        art["subjects"].append({"name": plain(name), "colour": plain(colour), "tier": roman(tier.strip()),
+                                "known": plain(known), "deep": plain(deep)})
+    verbs = [v["name"] for v in art["verbs"]]
+    art["spells"] = {}
+    subs = dict(sections(top["Spells"], 3))
+    for sub in art["subjects"]:
+        body = subs.get(sub["name"])
+        _need(body is not None, ART_PAGE, f"the spells of {sub['name']}")
+        rows = table(body)
+        _need(rows and rows[0] == ["Verb", "Spell", "Effect"], ART_PAGE, f"the spell table of {sub['name']}")
+        _need(sorted(plain(r[0]) for r in rows[1:]) == sorted(verbs), ART_PAGE, f"one spell per verb for {sub['name']}")
+        for verb, name, eff in rows[1:]:
+            art["spells"][plain(verb) + "|" + sub["name"]] = {"name": plain(name), "text": plain(eff)}
+    names = [s["name"] for s in art["spells"].values()]
+    _need(len(names) == len(set(names)), ART_PAGE, "unique spell names")
+    words = set(verbs) | {s["name"] for s in art["subjects"]}
+    art["workings"] = []
+    circles = table(top["Workings"])
+    _need(circles and circles[0] == ["Circle", "Tier", "Scale"], ART_PAGE, "the Circles table")
+    tiers = {plain(c[0]): roman(c[1].strip()) for c in circles[1:]}
+    for head, body in sections(top["Workings"], 3):
+        if head not in tiers:
+            continue
+        rows = table(body)
+        _need(rows and rows[0] == ["Working", "Words", "Time", "Roll", "Effect", "Price"], ART_PAGE, f"the {head} table")
+        for name, wds, time, roll, eff, price in rows[1:]:
+            need = [w.strip() for w in plain(wds).split("+")]
+            _need(all(w in words for w in need), ART_PAGE, f"the Words of working {plain(name)}")
+            art["workings"].append({"name": plain(name), "circle": head, "tier": tiers[head], "words": need,
+                                    "time": plain(time), "roll": plain(roll), "text": plain(eff), "price": plain(price)})
+    _need(art["workings"], ART_PAGE, "the workings")
+    return art
+
+
+def art_discipline_rules(discs, art):
+    """Free Words written into Art Disciplines' core traits ("You learn the verbs Cut and Bind free"),
+    and the extra free verb a rung-2 upgrade gives."""
+    out = {}
+    verbs = {v["name"] for v in art["verbs"]}
+    for d in discs:
+        m = re.search(r"You learn the verbs? (\w+)(?: and (\w+))? free", d["core"]["text"])
+        if not m:
+            continue
+        free = [w for w in m.groups() if w]
+        _need(all(w in verbs for w in free), "disciplines.md", f"the free verbs of {d['name']}")
+        out[d["name"]] = {"verbs": free, "rung2": 1 if re.search(r"one more verb free", d["core"].get("upgrade") or "") else 0}
+    return out
 
 
 def _ancestors(t, n):
@@ -382,7 +465,7 @@ def _ancestors(t, n):
     return seen
 
 
-def link_trees(trees, fname_of):
+def link_trees(trees, fname_of, words=()):
     """Resolve every prerequisite to ids ("root" for a Form) and check the
     trees make sense: names unique, prerequisites exist and come no later
     than the node, upgrades need their target, keystones are Tier IV nodes
@@ -398,6 +481,9 @@ def link_trees(trees, fname_of):
             ids = set()
             for grp in n["needs"]:
                 for a in grp:
+                    if a["t"] == WORDS_TREE:
+                        _need(a["n"] in words, where, f"the Word '{a['n']}' that {n['name']} needs")
+                        continue
                     other = by.get(a["t"]) if a["t"] else t
                     _need(other is not None, where, f"the tree '{a['t']}' that {n['name']} needs")
                     if a["n"] in ("Form", other["form"]["name"]):
@@ -506,19 +592,21 @@ def build(docs):
         p["plays"] = plays.get(p["name"], "")
     actions, creeds, merits = parse_beyond(docs)
     styles = parse_trees(docs, "styles.md", "style")
-    art = parse_trees(docs, "art-trees.md", "art")
-    link_trees(styles + art, lambda t: "styles.md" if t["kind"] == "style" else "art-trees.md")
+    art = parse_art(docs)
+    art["freeWords"] = art_discipline_rules(discs, art)
+    words = {v["name"] for v in art["verbs"]} | {s["name"] for s in art["subjects"]}
+    link_trees(styles, lambda t: "styles.md", words)
     _need(len(styles) >= 20, "styles.md", "the martial style trees")
-    _need(len(art) == 3, "art-trees.md", "the three Art trees")
     layout = _tree_layout()
-    for t in styles + art:
+    for t in styles:
         t["layout"] = _compact_layout(layout.layout(t))
     return {
         "paths": paths,
         "origins": parse_origins(docs),
         "disciplines": discs,
         "fated": fated,
-        "trees": styles + art,
+        "trees": styles,
+        "art": art,
         "equipment": parse_equipment(docs),
         "attributes": parse_attributes(docs),
         "actions": actions,

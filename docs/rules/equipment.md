@@ -114,7 +114,7 @@ One-use items are bought with **Resources** (a fitting purchase is just made; so
 | **Smoke pellet** | Free action: you and allies at Close become Concealed until you attack |
 | **Black powder charge** | Thrown to Short, or set as a trap: a Burst dealing your Tier + 3 damage; destroys cover |
 | **Wine of Lam** | Gain 2 Flame and take a curse on your next attack. Iron Monks and Pankrash students ignore the curse |
-| **Paper talisman** | One use of a Red Art power you name when it's made (a Transmute or one paper soldier), even if you have no Art |
+| **Paper talisman** | One use of a Red spell you name when it's made (*Reshape Ground* or *Fold Soldiers*, say), even if you have no Art |
 
 ## How the numbers were checked
 

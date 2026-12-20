@@ -23,7 +23,7 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 | **Ithiel**, angel of the Thorn | Iron / Wall of Throne, Krayu Mat and Aguray Mat | Def 5, HP 20, Guard 5, Armor 2 | Judgment, Twin Soul Form, Petal Shield, Blossoming Fire, Aguray Mat, Ten Thousand Places, capstone *What They Would Wreak Upon Flesh* |
 | **Mathra**, Maya-style cutter | Edge / Cutter, The Art of Cutting | Def 11, HP 13, Guard 3 | Draw and Cut, Through the Guard, both keystones and the *Bladeless Cut* capstone |
 | **Gub**, Iron Monk brawler | Breath / Iron Monk, Pankrash Circle Fighting | Def 8, HP 19, Guard 3, Armor 2 | Bottle to the Head, Artless Strike, Mockery, Hundred Fists, The Beetle Cuts the Lion, capstone *Royalty Has No Steps* |
-| **Seo**, White Hand sorcerer | Art / White Hand, White Art | Def 7, HP 15, Guard 3 | Blink Strike, Haste, Slow Time, Space Cut, Pocket of Now, Hasten |
+| **Seo**, White Hand sorcerer | Art / White Hand, [Words of the Art](art.md) (White) | Def 7, HP 15, Guard 3 | Blink Strike, Haste, Space Cut, *Distance Cut*, Pocket of Now, *Annihilation* |
 
 **Custom builds** (one Discipline per Path that the templates don't use):
 
@@ -32,7 +32,22 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 | **Grest**, devil brawler | Iron / Belligerent Knight, Pattram Sword Hand | Def 5, HP 20, Guard 4, Armor 2 | Bloody Charge, Belligerent Oath, Cleave Bone, Sever Rock, Terrible Sight, Knight's Fury |
 | **Nim**, goblin hunter | Edge / The Hunter (template), The Shadow Arts | Def 11, HP 13, Guard 4 | Hamstring, Paralysing Dose, Black Lotus, Four Knives, Pack, Wasp's Eye |
 | **Ama**, cultivator | Breath / Halo-Bearer, Medicine Palm | Def 8, HP 18, Guard 4 | Wrong Meridian, Vigor Wash, Flame Lance, Stop the Heart, Re-align, Rekindle |
-| **Ves**, sorcerer of Words | Art / Word-Smith, Red-White Art | Def 8, HP 15, Guard 3 | PERISH, BURN, FALL, SHATTER, House of Mirrors, BREAK |
+| **Ves**, sorcerer of Words | Art / Word-Smith, [Words of the Art](art.md) (Red-White) | Def 8, HP 15, Guard 3 | *PERISH*, BURN, *FALL*, *Unmake the Body*, *House of Mirrors*, BREAK |
+
+Seo and Ves were rebuilt when the Art trees became [Words of the Art](art.md) (spells in italics). The battle logs further down were recorded with their old tree builds.
+
+**Words of the Art rerun** (2,000 fights per line, before → after the change; only lines that moved by 5 points or more):
+
+| Party | Encounter | Tier | Difficulty | Win before | Win after |
+| --- | --- | --- | --- | --- | --- |
+| Templates | Raid on the Golden Pearl | II | Deadly | 76% | 64% |
+| Templates | Fire over Hell 71 | III | Deadly | 73% | 66% |
+| Templates | The vault of Ynamon | IV | Deadly | 56% | 38% |
+| Custom | Praman Nand's daughters | I | Hard | 67% | 73% |
+| Custom | Oscar's betrayal | II | Hard | 85% | 94% |
+| Custom | Tea with Juggernaut Star | V | Deadly | 47% | 63% |
+
+Seo (White) lost some power at Tiers II to IV: the White tree's always-on passives (*From Nowhere*'s Armor piercing, *First to Move*) have no match among the Words, which put their depth into spells instead. Ves (Red-White) gained some, mostly because the Word-Smith's Cut spells now add the Will die without spending it. Options per turn barely moved (about +0.3). The vault of Ynamon is still the harshest encounter.
 
 ## How the simulation plays
 

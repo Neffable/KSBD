@@ -71,7 +71,7 @@ Write the three numbers on the foe's card before the fight, and the table never 
 | **Leader** | — | Gives allies Flame or actions; mobs it leads never rout |
 | **Defender** | Armor +1, Guard +1 | Takes hits for allies, punishes attackers |
 
-**Moves.** A move is an action, a gambit, an interrupt or a passive, written like a tree node. Borrow freely from the [martial style trees](styles.md), [Art trees](art-trees.md) and [Disciplines](disciplines.md): a Belligerent Knight foe can simply use *Bloody Charge* and *Roar*.
+**Moves.** A move is an action, a gambit, an interrupt or a passive, written like a tree node. Borrow freely from the [martial style trees](styles.md), [Words of the Art](art.md) and [Disciplines](disciplines.md): a Belligerent Knight foe can simply use *Bloody Charge* and *Roar*.
 
 **Tier shifting.** A foe two or more Tiers below the party runs as a mob member automatically. A foe two or more Tiers above runs as a Legend. One stat block then serves the whole campaign.
 

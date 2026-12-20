@@ -9,7 +9,7 @@ title: Martial style trees
 !!! warning "Draft"
     These rules are a draft and will change after playtesting.
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or an Art colour, and every tree connects to at least three others.
+Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others.
 
 **Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own table. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. Each node costs 3 XP (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot, *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are ready while you're in the Form without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo-exalteds-anima-icons-limit-break)). Using one doesn't lower your Halo.
 
@@ -86,7 +86,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Unhurried Feet** | Passive | Form | Your free move ignores difficult features. |
 | II | **Afterimage** | Interrupt | Half-Step or Unhurried Feet | When an attack misses you, leave a shade behind and move one band away. |
 | II | **Two Steps** | Upgrade of *Half-Step* | Half-Step | Half-Step also works after a Strike, hit or miss. |
-| II | **Sever the Distance** | Passive | Half-Step + Fold ([White Art: Division](art-trees.md#white-art-division)) | After you teleport, your next Strike this turn deals +Tier damage. |
+| II | **Sever the Distance** | Passive | Half-Step + Space ([Words of the Art](art.md#space)) | After you teleport, your next Strike this turn deals +Tier damage. |
 | II | **Sheathe After the Clash** | Passive | Afterimage | When you win a clash of wills, move one band for free and keep 2 of the Flame you wagered. |
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
 | III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
@@ -779,7 +779,7 @@ The body grows so light it ignores the ground. Balance on a leaf, run on water, 
 | II | **High Ground Always** | Passive | Fingertip Push or Wind's Ear | You always count as having high ground. |
 | II | **Ride the Gust** | Upgrade of *Fingertip Push* | Fingertip Push | Your free move ignores Withdraw. |
 | III | **Leap the Field** | Active | High Ground Always or Ride the Gust | Move to any band you can see, ignoring Withdraw. |
-| III | **Fold the Wind** | Passive | High Ground Always + Quickened ([White Art: Division](art-trees.md#white-art-division)) | A move of two or more bands counts as a teleport for your abilities, and the first time you teleport each round, gain 1 Flame. |
+| III | **Fold the Wind** | Passive | High Ground Always + Self ([Words of the Art](art.md#self)) | A move of two or more bands counts as a teleport for your abilities, and the first time you teleport each round, gain 1 Flame. |
 | III | **Above the Fight** | Upgrade of *High Ground Always* | High Ground Always | Allies at Close to you also count as having high ground. |
 | III | **Take Flight** | Upgrade of *Leap the Field* | Leap the Field | Once a fight, Leap the Field costs no action. |
 | IV | **Flight** | Passive | Leap the Field or Fold the Wind | You fly freely. |
@@ -827,7 +827,7 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | II | **Through Stone** | Passive | Hold the Draw or Peregrine's Eye | Drawn Strikes ignore cover and Armor. |
 | II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Taking damage doesn't break your draw. |
 | II | **Aim Into the Wound** | Passive | Hold the Draw | Each extra action spent drawing also gives +1 to hit (max +2). |
-| II | **Arrow Through the Fold** | Passive | Hold the Draw + Fold ([White Art: Division](art-trees.md#white-art-division)) | Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see. |
+| II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see. |
 | III | **Whiskers Blown Off** | Active | Through Stone | A drawn Strike that also hits everything in a line to the target (Wave). |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
 | IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. |
@@ -969,7 +969,7 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 | II | **Lizard Patience** | Upgrade of *Clan Initiate* | Lizard Skin | Your first Strike from concealment each fight also ignores Armor. |
 | II | **Only Shadows** | Upgrade of *Lizard Skin* | Lizard Skin | Becoming Concealed also gives +1 Defense until your next turn. |
 | III | **Bat Glide** | Active | Spider Climb | Move two bands through darkness and become Concealed. |
-| III | **Borrowed Face** | Passive | Spider Climb + False Face ([Red-White Art: Bodies and Minds](art-trees.md#red-white-art-bodies-and-minds)) | Once a fight, when you become Concealed, step out wearing the face of someone a foe trusts: its next attack must target someone else. |
+| III | **Borrowed Face** | Passive | Spider Climb + Mind ([Words of the Art](art.md#mind)) | Once a fight, when you become Concealed, step out wearing the face of someone a foe trusts: its next attack must target someone else. |
 | III | **Spider's Patience** | Upgrade of *Spider Climb* | Spider Climb | While you're on a wall or ceiling, attacks against you from Close take a curse. |
 | III | **Shadow Walk** | Passive | Spider Climb | Moving doesn't end your concealment, even across open ground. |
 | IV | **Fox Voice** | Passive | Bat Glide or Borrowed Face or Spider's Patience | Mimic any voice; once a fight, a foe who hears it acts against its own ally (clash of wills to resist). |
@@ -1116,7 +1116,7 @@ Re-align the Atum with precise presses of the fingers. The same touch that heals
 | II | **Physician, Heal Yourself** | Passive | Set the Bone | Once a fight, use Healing Press on yourself. |
 | II | **Pure Physician** | Passive | Set the Bone + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | An ally you use Set the Bone on can't be Poisoned or Dazed until the end of the round. |
 | III | **Re-align** | Active | Herb Lore or Two Hands | An ally at Close regains HP equal to your Tier × 2. |
-| III | **Knit the Meridians** | Passive | Herb Lore + Knit ([Red-White Art: Bodies and Minds](art-trees.md#red-white-art-bodies-and-minds)) | Your Re-align and Knit also clear one status. |
+| III | **Knit the Meridians** | Passive | Herb Lore + Flesh ([Words of the Art](art.md#flesh)) | Your Re-align and your *Knit* spell also clear one status. |
 | III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone also gives the ally 1 Flame. |
 | III | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | Healing Press can also reach a second ally at Close, who regains half as much. |
 | IV | **Last Press** | Interrupt | Re-align or Knit the Meridians or Set It Right | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. |
@@ -1179,7 +1179,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | II | **Gem Weight** | Passive | Facets | +1 HP per Tier. |
 | II | **No Pain in Stone** | Upgrade of *Gem Skin* | Facets | In Gem Skin, you ignore Wound penalties. |
 | III | **Adamant** | Passive | Hardness | Gem Skin gives +4 Armor. |
-| III | **Stone That Listens** | Passive | Hardness + Like to Like ([Red Art: Dominion](art-trees.md#red-art-dominion)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
+| III | **Stone That Listens** | Passive | Hardness + Stone ([Words of the Art](art.md#stone)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
 | III | **Ancient as Stone** | Passive | Hardness + Constitution ([Fierce Horse Soul](#fierce-horse-soul)) | +1 Armor while you haven't moved this turn. |
 | IV | **Unbreakable** | Interrupt | Adamant or Stone That Listens | Once a fight, take no damage from a hit. |
 | IV | **Stone All Through** | Upgrade of *Unbreakable* | Unbreakable | Unbreakable can be used twice a fight. |

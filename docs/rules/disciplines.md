@@ -307,9 +307,11 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | Word-Smith | Red-White (force) | Words of power such as PERISH: a direct blaster |
 | The Refined | Red-White (mind) | Illusions, charm and pacts: a subtle manipulator who makes deals and bends people |
 
+**Spells come from Words.** The Art isn't a tree. Sorcerers learn verbs and subjects that combine into spells, and prepare a few before each fight (see [Words of the Art](art.md)). An Art Path character has the Art open and learns one subject of their Discipline's colour free; anyone else opens it for 6 XP.
+
 **Will is opposed.** Every Art Discipline uses the Path's Will die, and a spell aimed at a being of a higher Tier is resisted by that being's own will (it takes a curse per Tier of difference). Spells need a voice, so Silence and gags shut the Art down.
 
-**Vatra: crossing the colours.** A character can take abilities from two colours (two Art Disciplines, or nodes in two colour trees), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
+**Vatra: crossing the colours.** A character can take abilities from two colours (a subject of a second colour among their [Words](art.md#subjects), or a working that needs one), but that makes them a **vatra**, which is forbidden. Mechanically, a vatra gains a second Will die but takes a **Taboo**: anyone who sees both colours used knows what they are, orders of angels and many cities treat them as outlaws, and the GM gains a Doom point (spent to give a foe 2 Flame or an extra interrupt) the first time each fight they use both colours. It's meant to be a strong, risky option, not a free upgrade.
 
 **The Black Art stays forbidden lore.** Creation from nothing isn't a player Discipline. It belongs to villains, legends and the Seven, and at most could be a Tier V secret the GM introduces through the story.
 
@@ -320,7 +322,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *White (Division).* The self, space and time: speed, teleporting, perception.
 
-- **Will rider**: Spending your Will die on a White power also moves you one band.
+- **Will rider**: Spending your Will die on a White spell also moves you one band.
 - **Core trait, *Imperceptible Speed***: Once a round, after any ally acts, move one band (ignoring Withdraw). *Rung 2:* Two bands, or teleport one.
 - *Fold Space*: your free move can be a teleport, up to Medium.
 - **Halo active, *Shade Left Behind***: When you teleport, you leave a shade where you were. As an interrupt, swap back to the shade's position. *Rung 3:* The swap is free once a round, and attacks on the shade lose their Flame.
@@ -341,7 +343,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *Red (Dominion).* Matter: transmuting terrain, paper soldiers, reshaping objects.
 
-- **Will rider**: Spending your Will die on a Red power also adds one feature.
+- **Will rider**: Spending your Will die on a Red spell also adds one feature.
 - **Core trait, *Transmute***: Once a turn, add or remove one feature of the scene (cover, high ground, difficult, hazard) up to Medium away. *Rung 2:* Two features.
 - *Iron to Gold*: changes within one material family cost no Will.
 - **Halo active, *Living Ground***: Features you've made also count as hazards for foes (2 damage). *Rung 3:* Hazards you've made deal your Tier + 2.
@@ -363,7 +365,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *Red-White (force).* Words of power such as PERISH: a direct blaster.
 
 - **Will rider**: Your Will die resets to its highest value when you drop a foe.
-- **Core trait, *Words of Power***: You know three Words. Each reaches Short and uses your Will die as extra Edge: PERISH is a Strike (force damage); BIND and FALL are gambits that cost 3 Flame, as in the [Red-White tree](art-trees.md#red-white-art-bodies-and-minds) (BIND: Immobile; FALL: Prone and Dazed). *Rung 2:* Learn a fourth Word, and your Words reach Medium.
+- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud: your Cut spells (*PERISH* and the rest) add your Will die to Edge without spending it. *Rung 2:* Learn one more verb free, and your spells reach one band further.
 - **Halo active, *Thunderous***: Your Words also push the target one band. *Rung 3:* Two bands, and into a hazard it's Dazed.
 - **Signature, *The Great Word***: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists. *Rung 5 Ultimate: full damage to all.*
 
@@ -382,7 +384,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 *Red-White (mind; absorbs the Hunger's pacts).* Illusions, charm and pacts: a subtle manipulator who makes deals and bends people.
 
-- **Will rider**: Spending your Will die on a Refined power also gives a foe Hatred of another creature.
+- **Will rider**: Spending your Will die on a Red-White spell also gives a foe Hatred of another creature.
 - **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything. *Rung 2:* Armor 2, reaching Medium.
 - *Exquisite*: Feint costs you 1 less Flame, and the Exposed you create lasts until the end of the round.
 - **Halo active, *Writhing Shadow***: Anyone who strikes one of your illusions is Dazed. *Rung 3:* Also Pacified.
