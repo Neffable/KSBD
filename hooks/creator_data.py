@@ -364,9 +364,31 @@ def build(docs):
     }
 
 
+_versions = {}
+
+
+def _hash(docs, rel):
+    import hashlib
+
+    with open(posixpath.join(docs, rel), "rb") as fh:
+        return hashlib.sha1(fh.read()).hexdigest()[:10]
+
+
 def on_config(config, **kwargs):
     global _data
     _data = build(config["docs_dir"])
+    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js"):
+        _versions[rel] = _hash(config["docs_dir"], rel)
+
+
+def on_post_page(output, page, **kwargs):
+    """Add a content hash to our own CSS and JS links, so browsers that cached
+    an older copy (GitHub Pages sends max-age=600) fetch the new one."""
+    output = output.replace('assets/extra.css"', 'assets/extra.css?v=' + _versions["assets/extra.css"] + '"')
+    if page.file.src_uri == CREATOR_PAGE:
+        link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
+        output = output.replace("</head>", link + "</head>", 1)
+    return output
 
 
 def on_page_content(html, page, **kwargs):
@@ -375,7 +397,8 @@ def on_page_content(html, page, **kwargs):
     if PLACEHOLDER not in html:
         raise RulesFormatError(f"creator_data: {CREATOR_PAGE} lost its data placeholder")
     blob = json.dumps(_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return html.replace(PLACEHOLDER, f'<script type="application/json" id="ksbd-creator-data">{blob}</script>')
+    script = f'<script src="../../assets/creator.js?v={_versions["assets/creator.js"]}"></script>'
+    return html.replace(PLACEHOLDER, f'<script type="application/json" id="ksbd-creator-data">{blob}</script>{script}')
 
 
 if __name__ == "__main__":
