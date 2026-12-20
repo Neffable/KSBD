@@ -1146,7 +1146,7 @@
     h += grp("At the start of a fight", "", tp.opening, true);
     h += grp("Each turn, pick from", "plus Press, Strike and Feint", tp.actions, true);
     h += grp("On other turns, watch for", "one interrupt a round", tp.watch, true);
-    h += grp("Once a fight: tick when used", "", tp.once, false);
+    h += grp("Once a fight: tick when used", "capstones and Tier IV need Halo 6", tp.once, false);
     h += grp("When bloodied", "", tp.bloodied, true);
     h += grp("Always on", "nothing to decide", tp.always, false);
     return h + "</div>" + '<p class="kc-hint">This sorts your Form, passives and loadout by when they matter. Fewer lines here means a faster turn.</p>';
@@ -1382,7 +1382,7 @@
     h += "</div>";
     if (P.halo >= 3) h += feat("Halo 3+", d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
     if (P.halo >= 6) h += feat("Signature", d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to " + (P.halo >= 10 ? 5 : 0) + ")", "primary") + "</div>";
-    else h += '<p class="kc-hint">At 6: ' + esc(d.signature.name) + ". Halo 6+ also means no stealth.</p>";
+    else h += '<p class="kc-hint">At 6: ' + esc(d.signature.name) + ", plus your capstone and Tier IV once-a-fight actives. Halo 6+ also means no stealth.</p>";
     h += "</section>";
     // Will die
     if (st.will !== "—") {
@@ -1450,7 +1450,7 @@
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (low Wits: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
-    h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
+    h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: capstone and Tier IV once-a-fight powers; " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
     var tl = { 0: "Unlit", 1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden" };
     for (i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.haloStart && st.haloStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span>' + (tl[i] ? '<span class="tl">' + tl[i] + "</span>" : "") + "</div>";
     h += '</div><h3>Loadout <span class="hint">chosen between fights</span></h3><div class="loadout">';
@@ -1474,7 +1474,7 @@
     h += tgrp("1. At the start of a fight", "", tp.opening, false);
     h += tgrp("2. Each turn", "+" + st.flameTurn + " Flame, then 1 move and 2 actions: Press, then Strike or a gambit, or one of these", tp.actions, false);
     h += tgrp("3. On other turns", "one interrupt a round", tp.watch, false);
-    h += tgrp("4. Once a fight", "tick when used, clear after the fight", tp.once.map(function (it) { return it.ref ? { name: it.name, sub: "see above", text: "" } : it; }), true);
+    h += tgrp("4. Once a fight", "tick when used, clear after the fight · capstones and Tier IV need Halo 6", tp.once.map(function (it) { return it.ref ? { name: it.name, sub: "see above", text: "" } : it; }), true);
     h += tgrp("When bloodied (" + st.bloodied + " HP or less)", "", tp.bloodied, false);
     h += tgrp("Always on", "these just apply: nothing to decide", tp.always, false);
     h += "</div></section>";

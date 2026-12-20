@@ -58,7 +58,7 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 - **Sharper**: the foe adds its Tier to its attack rolls (Press, Strike and gambits).
 - **Deadlier**: its Strikes deal three times its Tier in extra damage. Write it into Edge: a Tier III foe with Edge 4 Strikes with Edge 13.
 
-Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, the sample encounters land near the targets: about 100% for Standard, 75 to 95% for Hard and 40 to 70% for Deadly, in 3 to 5 rounds.
+Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, the sample encounters land near the targets: about 100% for Standard, 80 to 95% for Hard and 40 to 60% for Deadly, mostly in 3 to 5 rounds.
 
 **Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
 
