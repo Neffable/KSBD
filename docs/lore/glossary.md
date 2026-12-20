@@ -18,6 +18,10 @@ The first-ranked Priest of the Count, Mammon's right hand. See [000001](characte
 
 A small, greedy disciple of YISUN. She stole Koss's chisel, struck the warm black flame and made the first mortals, creating the Gift of Death by accident. See [Cosmology](cosmology.md#the-old-devils-tale-four-flames-four-kinds-of-soul).
 
+### Ajash { data-aliases="ajash|Ajash" }
+
+Something eaten or drunk across Throne, shared between equals as a sign of hospitality, often with bread, and taken before a fast: "Before a feast, coffee. Before a fast, ajash." Nobody knows exactly what it is, and the creator admits "i made it up" ([Fandom: Ajash](https://killsixbilliondemons.fandom.com/wiki/Ajash)).
+
 ### Allison Ruth { data-aliases="Allison Ruth|Allison" data-page="characters/allison.md" }
 
 A Los Angeles sorority girl with Zoss's Key of Kings in her skull, and the comic's protagonist. See [Allison Ruth](characters/allison.md).
@@ -50,7 +54,11 @@ Pankrator of Vesh, the lost Yellow City, and author of *15 Ways of Ruling*. His 
 
 ### Black Glass { data-aliases="Black Glass" }
 
-A high-value bounty currency. Praman Nand offers it for Allison's return. See [Throne](places/throne.md#government-law-economy-and-technology).
+A mildly potent narcotic made from kiln-fired Godstone, mined from one particular vein. Making it is a horrendous evil and deeply taboo to many, but it intoxicates every species, servants and devils included; even rogue angels won't touch it. That makes it so lucrative that the guilds value it above any currency. Praman Nand offers a hundred times Allison's weight in it, and Omun Vash bids 230 times ([Fandom: Black Glass](https://killsixbilliondemons.fandom.com/wiki/Black_Glass)). See [Throne](places/throne.md#government-law-economy-and-technology).
+
+### Black Speech { data-aliases="Black Speech" }
+
+The dialect of Universal Metaconstant spoken only by devils. It sounds like profane, archaic English, with "tha" for *you*, "us" for *I* or *we*, and "thum" for *they* or *that*. It builds words freely with endings such as -ly, -erly, -some and -wise, and often puts the object first and the subject last: "Invertly person become tha" means "go away". Idiom does most of the work: a string of curses can just mean "What?!", and an angel is a **heateater** ([Fandom: Black Speech](https://killsixbilliondemons.fandom.com/wiki/Black_Speech)).
 
 ### Bound Shade { data-aliases="Bound Shades|Bound Shade" }
 
@@ -61,6 +69,14 @@ The fading remnant of a soul lashed to a corpse or a clay or ash body. Mindless 
 ### Cio { data-aliases="Cio|Yabalchoath" data-page="characters/cio.md" }
 
 A Blue-mask devil bookkeeper for the Gilded Cage, once the Ebon thief-queen and demiurge Yabalchoath. See [Cio](characters/cio.md).
+
+### Coat of Arms { data-aliases="Coat of Arms" }
+
+A devil-made coat that grows three extra pairs of arms. Cio keeps one in her book of spells and uses it to fold paper magic four times as fast. "Completely useless in the wrong hands, and completely and utterly devastating in the right ones" ([Fandom: Coat of Arms](https://killsixbilliondemons.fandom.com/wiki/Coat_of_Arms)).
+
+### Coffee { data-aliases="coffee" }
+
+Brewed across the Wheel. White Chain makes it for Allison as a gesture of friendship. The priest Vym Yrttr: "The first wisdom – abolition of self, The second wisdom – always brew coffee before breaking fast" ([Fandom: Coffee](https://killsixbilliondemons.fandom.com/wiki/Coffee)).
 
 ### Concordance { data-aliases="Concordance" }
 
@@ -80,6 +96,19 @@ A strength style fuelled by hot black Atum; its masters must eat three or four t
 
 A carved box, altered by the Art and powered by bound devils, that carries ships across the Void between worlds. See [The Wheel](wheel.md#travel-spokes-keys-and-devil-drives).
 
+### Devil liquor { data-aliases="devil liquor|Devil Liquor" }
+
+Liquor distilled from devils, each colour with its own effect ([Fandom: Devil Liquor](https://killsixbilliondemons.fandom.com/wiki/Devil_Liquor)):
+
+- **Blue**: sprouts horns and grows a blue devil inside the drinker, who can then speak and understand Universal Metaconstant. The devil comes out of the mouth after about three days, and must be eaten again to keep the gift.
+- **Pale**: very fast healing, with a high chance of mutations such as extra arms or heads, which often shrivel and drop off hours later.
+- **Red**: fast drunkenness and great strength, sometimes with extra hair or a tail.
+- **Green**: a potent hallucinogen that can bring scales or shedding skin.
+- **Gold**: very rare, one of the strongest stimulants in the multiverse, bringing a manic state of energy, productivity and violence, and a tail. Long use destroys soft brains.
+- **Ebon**: mostly legend; said to turn the drinker into a devil at once.
+
+All of them slowly turn the drinker's soul flame into the hot black flame. A **Devil's Kiss** marks the infestation, and the drinker usually ends by collapsing into countless tiny devils, though rarely into one whole devil. Payapop Pritrum advises hiring a translator instead.
+
 ### Devil's Kiss { data-aliases="Devil's Kiss" }
 
 The growth left on someone who takes the Black Flame from a devil, by contract or by eating devil flesh. It can spread until it consumes them. From *Broken Worlds*. See [Powers](powers.md#the-art-in-broken-worlds).
@@ -88,6 +117,10 @@ The growth left on someone who takes the Black Flame from a devil, by contract o
 
 The Destroyers, born of the hot black flame. Formless in the Void until given a mask and a name. Fewer names mean more power, and mask color marks rank from Pale to Ebon. See [Peoples](peoples.md#devils-identity-is-a-mask-power-is-losing-names).
 
+### Devilskin warrior { data-aliases="devilskin warrior|devilskin warriors" }
+
+A Universal War experiment: an intact devil mask, still holding some of the devil, placed on a living human to make one fused being stronger than either, able in theory to rival a demiurge. Almost all attempts failed, as the human rejected the devil or the devil burned out its host, and the few that worked did not survive the war. Devils still practise a degenerate form, **hollowing** kidnapped humans of face and personality to wear at leisure (KoS 9-103) ([Fandom: Devilskin Warrior](https://killsixbilliondemons.fandom.com/wiki/Devilskin_Warrior)).
+
 ### The Discordance { data-aliases="the Discordance|Discordance" }
 
 The meeting in Book 5 where Jagganoth broke the Pact of the Seven-Part World and the Seven turned on each other. A late-story spoiler. See [History](history.md#the-discordance).
@@ -95,6 +128,10 @@ The meeting in Book 5 where Jagganoth broke the Pact of the Seven-Part World and
 ### Division { data-aliases="Division" }
 
 "The greatest violence", a sacred symbol in Atru. The First Division was YISUN's suicide, which split God into YIS and UN. In the Art, White Art is also called Division. See [Cosmology](cosmology.md#yisun-and-the-first-division).
+
+### Dysk { data-aliases="Dysk|dysk" }
+
+A common fashion item in Throne and the worlds that follow its fashions: an emblem on the *atus*, a cord, and decorations that each mean something ([Fandom: Dysk](https://killsixbilliondemons.fandom.com/wiki/Dysk)).
 
 ## E
 
@@ -132,11 +169,15 @@ The spring at Throne's center that feeds all its water, guarded by the Twenty Fi
 
 ### Glyphosphere { data-aliases="Glyphosphere" }
 
-Mammon's citywide message system: words spoken into glowing runes fly off as a bird or beast to their recipient. From *Broken Worlds*. See [Powers](powers.md#the-art-in-broken-worlds).
+Mammon's message network, which the comic likens to a magical internet. Inside Throne, anyone with the right device can speak into the air and turn the words into glowing glyphs that can be retrieved and transcribed later. Those registered with a guild that answers to Mammon can send writing between surfaces such as books; the message flies off as a bird and arrives as a letter. News of Allison's Key spread across it within hours ([Fandom: Glyphosphere](https://killsixbilliondemons.fandom.com/wiki/Glyphosphere)). See also [Powers](powers.md#the-art-in-broken-worlds).
 
 ### Goblins { data-aliases="Goblins|goblins|Goblin|goblin" }
 
 The most numerous Servants: eyeless, ageless canal-keepers who smell emotions and whose clans founded the first guilds. See [Peoples](peoples.md#servants-and-their-kin).
+
+### Godship { data-aliases="Godships|Godship|godships|godship" }
+
+A colossal airship built as a steel and stone effigy around buoyant god-bone, driven by several devil engines. Known godships include the **Yamga II**, pride of the Celestial Republic, built from the goddess YS-Vei and captured from rebels as the *Vesta*; the **Paraga** of Aiman-Shan's royal fleet; the **Kaukat**, "Bane of the Grand Dragon Bank of Mammon"; and the **Krys**, **Ummon**, **Lokan** and **Sivram** [B6] ([Fandom: Godship](https://killsixbilliondemons.fandom.com/wiki/Godship); [Fandom: Godship Yamga II](https://killsixbilliondemons.fandom.com/wiki/Godship_Yamga_II)).
 
 ### Godstone { data-aliases="Godstone" }
 
@@ -194,6 +235,10 @@ A reclusive, all-female insectile servant race of master assassins. From *Broken
 
 The four orders the gods made before they died: angels, servants, humans and devils, each born from one of the Flames of Creation. See [Peoples](peoples.md#the-four-orders-of-inheritors).
 
+### IXXIIKKIKXIKKK { data-aliases="IXXIIKKIKXIKKK" }
+
+The language of one of the servant races. Speaking it properly takes the right mandibles ([Fandom: IXXIIKKIKXIKKK](https://killsixbilliondemons.fandom.com/wiki/IXXIIKKIKXIKKK)).
+
 ## J
 
 ### Jadis { data-aliases="Jadis" data-page="characters/jadis.md" }
@@ -234,6 +279,10 @@ Allison's Key, "the most powerful artifact in the multiverse", given to her as Z
 
 Mammon's servant race, made as porters and guards; their own castes revile anyone who becomes a master. See [Peoples](peoples.md#servants-and-their-kin).
 
+### King's Door { data-aliases="King's Doors|King's Door" }
+
+A gate to one of the 777,777 universes, built by the demiurges rather than the gods. Throne is full of them, and a matching set stands in the Void, linked by the King's Road. A Key can open or close one universe's door. Boarding the road through a door is usually guarded and needs a writ naming where you get on and off ([Fandom: King's Door](https://killsixbilliondemons.fandom.com/wiki/King's_Door)).
+
 ### Koss { data-aliases="Koss" }
 
 The smith-god and "caretaker of heaven". He drew the four flames, made the Servants and the angels, and built Throne's sun. See [Cosmology](cosmology.md#the-old-devils-tale-four-flames-four-kinds-of-soul).
@@ -251,6 +300,10 @@ A self-aware dead soul kindled from several dying souls. Legions run Throne's Bu
 ### Leisure Kicks { data-aliases="Leisure Kicks" data-page="martial-arts/leisure-kicks.md" }
 
 A reviled style that fights only with the feet, founded by the rogue abbess Kin Kiran. See [Martial arts](martial-arts/leisure-kicks.md).
+
+### Ley-stone { data-aliases="ley-stones|ley-stone|Ley-stone" }
+
+A small red gem, a pale copy of a Key. Like a Key, it works as a tuning fork that joins the wielder's will to YISUN's, but far more weakly, and it makes the wielder better at the Art. Unlike a Key, it cannot carry its wielder from a world straight into the Void. A bright one could just about be mistaken for a Key ([Fandom: Ley-stone](https://killsixbilliondemons.fandom.com/wiki/Ley-stone)).
 
 ### Liminal Blossom { data-aliases="23 Liminal Blossom|Liminal Blossom" data-page="characters/liminal-blossom.md" }
 
@@ -319,6 +372,10 @@ An eyeless goblin, guildmaster of the Golden Pearl. See [Omun Vash](characters/o
 ### The Pact of the Seven-Part World { data-aliases="Pact of the Seven-Part World|the Pact" }
 
 The agreement that split the Wheel among the Seven, 111,111 universes each, with none to meddle in another's domain. Broken at the Discordance. See [The Seven Black Kings](seven.md).
+
+### Pankrator { data-aliases="Pankrator" }
+
+A title held by Au Vam and Jagganoth, probably a rank in the Middle Army. It likely comes from the Greek for "all-powerful", like the sport of pankration, illegal in Throne but fought in Outer Ashton, and the Pankrash circle-fighting style ([Fandom: Pankrator](https://killsixbilliondemons.fandom.com/wiki/Pankrator)).
 
 ### Pattram Sword Hand { data-aliases="Pattram Sword Hand|Patram Sword Hand" data-page="martial-arts/pattram-sword-hand.md" }
 
@@ -406,6 +463,10 @@ Ryo ten Ryam's rules of the sword, and the killing creed of the Belligerent Knig
 
 ## T
 
+### Ten { data-aliases="ten Meti|ten Ryo|ten Ryam|ten Gälde|ten Jantris|ten Kaul|ten Bilong|ten Ssam" }
+
+In a name, "X ten Y" means X is a student of Y. The form is respectful, but it does not always mean the student admires the teacher: Yaun ten Jantris kept his master's name though he despised him. Chains of names trace lines of teaching, such as Mathangi ten Meti, Meti ten Ryo, Ryo ten Ryam and Ryam ten Gälde, then **Gälde ten Bilong**, sword god of the Lunar Kingdoms, and **Bilong ten Ssam**, the Divergent Blade. Every known user is a swordsman, so the form may belong to the sword alone ([Fandom: Ten](https://killsixbilliondemons.fandom.com/wiki/Ten)).
+
 ### Throne { data-aliases="Throne" }
 
 The city at the hub of the Wheel, built on the petrified corpses of the gods. See [Throne](places/throne.md).
@@ -429,6 +490,10 @@ The two hours of each day when Old King's Road clears its market and traffic flo
 The war in which the demiurges killed each other until seven remained, breaking the sun and the angels' Concordance and losing the Orbital Cities. See [History](history.md#the-ages).
 
 ## V
+
+### Vacus needles { data-aliases="vacus needles|vacus needle|Vacus needles|Vacus Needles" }
+
+Needles of **puresilver**, a rare metal from quantum fragments of the god Ovis, said to be her breath. They pierce almost anything, angel armour included, and stop atum flowing through the point. An angel struck by one is banished from its armour at once; a human goes numb and paralysed where hit. They are used to banish angels, bind devils and fight, and they secure the devils inside a devil drive ([Fandom: Vacus Needles](https://killsixbilliondemons.fandom.com/wiki/Vacus_Needles)).
 
 ### Vatra { data-aliases="vatra|Vatra" }
 

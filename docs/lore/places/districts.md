@@ -58,6 +58,12 @@ The lowest ring, where everyone arrives. It spills out over **forty-two great br
 - **Ghost Market**: a tunnel market that rings the district under the streets; the city's fence for stolen goods.
 - **Hall of the Mighty**: a god's corpse slumped over the wall, where Ashton's **High Council** (anyone who fits inside) argues and brawls around the clock and decides nothing.
 
+### Ashton in the comic
+
+- Because the sun is broken, Ashton's shadeside is stuck at two in the morning, "with predictable results on both the food and the people", in the words of 52 Righteous Fist Crushes the Flowers of Sin.
+- Ashton is a tight-knit residential district, split into **Outer Ashton** outside the walls and **Inner Ashton**, where the first walls rise. Orders, aeons, warrior monks and probably guilds guard the roads and bridges into the Red City.
+- The Yamga docked here, and the alley of Xe Tao is here ([Fandom: Ashton](https://killsixbilliondemons.fandom.com/wiki/Ashton)).
+
 ### Ashton on the official map
 
 <figure markdown="span">
@@ -95,6 +101,7 @@ The creator's official map describes **Ashton, or Ash Town**, as "named for the 
     - A **Way Station**.
     - A ship tethered to the **Daku Yuze Department Store**.
     - The route **Cio and Allison** took through the district.
+- **The Xixo Vong Home Hive** is a pilgrimage site for Xixo Vong from every world. Their first demiurge held court there during the Second Conquest, changed into her Queen stage, and taught her daughters deadly fighting arts ([Fandom: Xixo Vong Home Hive](https://killsixbilliondemons.fandom.com/wiki/Xixo_Vong_Home_Hive)).
 - **A migratory worker cult** of the undercity, rarely seen outside the industrial district of Furnace.
 - **Outer Ashton** is "a shantytown larger than most nations" and the holding place for "those too poor or not lucky enough to live within the city walls proper". The law has a meagre grasp there and life is harsh. It keeps growing, "and many say it will spill over the walls into the city eventually".
 
@@ -121,7 +128,7 @@ A narrow ring around the whole city and its main artery. The road is paved with 
 The third ring, sunk below its own walls and permanently shadowed by Spires above. It is the city's industrial heart, possibly older than Sacred Spoke, and its air is so toxic that residents wear gas masks and sealed suits.
 
 - **Work.** It pays the closest thing to a living wage in Throne. Workers come in weekly shifts and live in sealed barracks; out-of-work **labor brigades** march under banners until someone hires them.
-- **The Penitents** of the **Sharp and Relentless Star Society** worship **UN-Selat**, the limbless god of suffering. They believe existence is God's pain, mutilate themselves and work for free. A reform movement has dropped the mutilation.
+- **The Penitents** of the **Sharp and Relentless Star Society** worship **UN-Selat**, the limbless god of suffering. They believe existence is God's pain, mutilate themselves and work for free. They replace what they cut off with uncomfortable, ill-fitting prosthetics, wear their environmental suits even to sleep, and accept any humiliation, which makes them popular slaves. A reform movement, strongest outside Furnace, has mostly dropped the mutilation in favour of strict monastic austerity, and some reformers now hold rank in guilds and district government ([Fandom: The Extreme Penitents of the Sharp and Restless Star Society](https://killsixbilliondemons.fandom.com/wiki/The_Extreme_Penitents_of_the_Sharp_and_Restless_Star_Society)).
 - **Deep lairs.** Predators nest in the depths; the **Gossilob**, **Old Dewclaw** and **The Widow** are famous.
 
 ## Spires
@@ -133,6 +140,16 @@ The fourth ring, a web of towers, rope bridges and walkways built up out of Furn
 - **City of Spies.** Spires assassins are feared across the Wheel, including the shapeshifting **Kiine**, the boneless **Ssyleth** and the **Infinite Mothers**. The **Hunter Schools** (Cat, Scorpion, Panther and others) hide here. Verdant devils roost on the heights.
 - **The Giving Forest**: a risky black market for lost and stolen cargo, lashed to the wall above Old King's Road.
 - **The City of Flowers**: the largest red-light district in Throne, protected by the seven **Fragrant Flower Guilds**.
+
+### Spires in the comic
+
+The comic's commentary calls Spires "both Throne's port and its red light district": tall, haphazard towers, spires, airship ports and gambling dens hung above Furnace, whose steam and smoke pour upward so that the whole district seems to float in an enormous, foul-smelling cloudscape (KoS 3-30).
+
+**The Judicator Towers** stand in Spires. By tradition, criminals are held there for up to a week before trial in a **Hall of Law** in Ashton, or, for worse cases, before the Concordance of Angels just outside the city (KoS 2-31).
+
+- Only twenty spires in the city still work, and eleven are manned.
+- About seventy of the hundred and five Halls of Law were destroyed in the Universal War. Ashton's residents squat in most of the rest, and guilds use the others as gambling dens, slave pens, warehouses or headquarters.
+- At least one is missing altogether: a rogue sorcerer ripped it into a pocket world as his **House Apart** ([Fandom: Judicator Towers](https://killsixbilliondemons.fandom.com/wiki/Judicator_Towers); [Fandom: Spires](https://killsixbilliondemons.fandom.com/wiki/Spires)).
 
 ## Palaces
 
@@ -150,6 +167,12 @@ Once forbidden to anyone but the demiurges, on pain of losing the trespassing li
 - **Living gods**: temples to the demiurges, including the Seven. Jadis's **Temple of the Eye Revealed** is powerful across the city.
 - **Dark science**: academies carry on the demiurges' research, from harmless (contemplating a plum) to vital (keeping the disc intact) to monstrous (vivisecting souls).
 - **Buried secrets**: guilds hire teams of delvers to dig into the demiurges' collapsed homes and workshops.
+
+### Sanctum in the comic's commentary
+
+- The historian Peroxes writes of a basilisk said to live deep in Sanctum. One look drives men mad, not because it is horrible, but because its flesh is a mirror in which a man sees "his true and full measure for the first time" (SoT 4-23).
+- He also writes that the streets of Sanctum and Sacred Spoke really were once paved with gold. Most of it was scraped away after the Second Conquest and the Universal War, but stray bricks still turn up and fetch a good price as collectors' items. He found two or three on the stalls of the dead in the Ghost Market (KoS 7-67) ([Fandom: Sanctum](https://killsixbilliondemons.fandom.com/wiki/Sanctum)).
+- The wiki adds that after the war the surviving Seven moved out of Sanctum to the far reaches of the Rim, perhaps for distance from their rivals.
 
 ## Sacred Spoke
 

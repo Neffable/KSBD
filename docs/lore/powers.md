@@ -44,9 +44,22 @@ Sources: [Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)
 - **The Devil's Kiss.** The easy road to power is devils: taking the Black Flame by contract or by eating devil flesh. It leaves a growth, a small part of the body turned devil, that can spread until it consumes the user.
 - **Everyday magic.** Ordinary people learn single words, such as one that turns a wall into a door, and use paper messengers. Mammon's **Glyphosphere**, Throne's largest magical construct, turns words spoken into glowing runes into a bird or beast that carries the message anywhere in the city.
 
-!!! warning "Broken Worlds disagrees"
+!!! note "Two descriptions of the vatra"
 
-    In *Broken Worlds*, **Vattra** ("the Marked") are sorcerers who got their power from devils, and are looked down on by the other three kinds. The wiki defines a vatra as someone who practises both White and Red Art.
+    In the comic, White Chain says vatra use both the Red Art and Division. *Broken Worlds*, and the wiki's full article on the Art, describe the **Vattra** ("the Marked") as the commonest and least respected sorcerers, who get their power from devils, usually by contract or by eating devil flesh, and are looked down on as weak and impulsive by Tellans, Tongues and Teeth. The two fit together: devil-given power is the usual road to practising both arts ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art)).
+
+### More from the wiki's article on the Art
+
+The full article adds detail to each colour ([Fandom: The Art](https://killsixbilliondemons.fandom.com/wiki/The_Art); [Fandom: Devil's pact](https://killsixbilliondemons.fandom.com/wiki/Devil's_pact)):
+
+- **The name.** "The Art" is short for "the Art of Lying to the Face of God". Some sorcerers describe it as making small changes to a story as it is told; others as realizing that the universe is an illusion cast by the Flame Immortal. Many people use single words or paper messengers without any idea how they work, and use magical materials such as devil flesh and blood.
+- **Red** needs something to work on, such as dust in the air bent into an illusion of life, and it is the commonest and most versatile colour. Its harmful uses, igniting air into fire or animating swords, are together called **pyromancy**. The **SILENCE** compulsion makes the target's hands bind themselves over the mouth; Loabarrisleb uses it on Allison at the Heretics' Court (SoT 5-48).
+- **White** lets a master shrug off bullets and blades like water, leap huge distances or see through walls twenty feet thick. It shows as white lightning or the glint of a blade. It needs no Key, and a Key's powers may just be the White Art made easier. When Jagganoth's white lightning cancels Allison's escape from Rayuba, it shows one will overriding another.
+- **Red-White** is more common than pure White in small uses but extremely hard at full strength. In the Universal War it turned men's skin to iron, reduced kings to babbling idiots and warped warriors into storey-high monsters, and at its peak it can kill with one word, so many circles and worlds forbid it. Mottom uses it to turn a man into a tree and to destroy Gog-Agog's head. Incubus's pinkish aura hints that his powers over others belong to it.
+- **Black** is the rarest and simplest: it makes something from nothing, and the few texts on it say it can kindle the Flame Immortal to create life and souls. None of the demiurges can do it, and nobody knows whether any practitioner still lives.
+- **All three.** Someone who mastered all three arts could, it is said, "spin the wheel and laugh at god", undoing recent events or travelling back in time. Such a person would be true Royalty, beyond such petty uses.
+- **Floating boxes.** The carved boxes that make ships fly are changed by the Art to ignore natural law. They are very hard to make, and guilds dominate the trade.
+- **Devil pacts.** The demiurges were the first to walk the Void and dare to subdue, mask and name devils to learn their secrets. When Allison returns to the Void she meets three **Magisters** making a pact with a devil and trying to bind it with a new mask.
 
 ## Atum: the soul's flame, made visible
 
