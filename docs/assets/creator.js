@@ -302,99 +302,131 @@
     });
   }
   function opt(value, label, sel) { return '<option value="' + esc(value) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
-  function feature(label, f, extra) {
-    return '<p class="kc-feat"><b>' + esc(label) + (f.name ? ", " + esc(f.name) : "") + ":</b> " + esc(f.text) + (extra || "") + "</p>";
+  function attrs(act, v, extra) { return ' data-act="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : "") + (extra || ""); }
+  function feat(label, name, text, up) {
+    return '<div class="kc-feat"><div class="kc-feat-k">' + esc(label) + "</div><div><b>" + esc(name || "") + "</b>" + (name ? " " : "") + esc(text) +
+      (up ? '<div class="kc-up">' + esc(up) + "</div>" : "") + "</div></div>";
   }
+  function toggle(on, act, v, label, extra) {
+    return '<button type="button" class="kc-switch' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '"' + attrs(act, v, extra) + '><span class="kc-knob"></span>' + label + "</button>";
+  }
+  function chip(on, act, v, label, title, disabled) {
+    return '<button type="button" class="kc-chip' + (on ? " on" : "") + '" aria-pressed="' + !!on + '"' + attrs(act, v) + (title ? ' title="' + esc(title) + '"' : "") + (disabled ? " disabled" : "") + ">" + label + "</button>";
+  }
+  function seg(items, cur, act) {
+    return '<div class="kc-seg" role="group">' + items.map(function (it) {
+      return '<button type="button" class="' + (cur === it.v ? "on" : "") + '" aria-pressed="' + (cur === it.v) + '"' + attrs(act, it.v) + (it.title ? ' title="' + esc(it.title) + '"' : "") + ">" + it.label + "</button>";
+    }).join("") + "</div>";
+  }
+  function typeBadge(t) { return '<span class="kc-type kc-' + esc(String(t).toLowerCase()) + '">' + esc(t) + "</span>"; }
+  function section(title, meta, body) {
+    return '<section class="kc-sec"><header><h3>' + esc(title) + "</h3>" + (meta ? '<span class="kc-meta">' + meta + "</span>" : "") + "</header>" + body + "</section>";
+  }
+  function counter(n, of, word) { return '<span class="kc-pill' + (n === of ? " ok" : n > of ? " over" : "") + '">' + n + " / " + of + (word ? " " + word : "") + "</span>"; }
+
+  // ------------------------------------------------------------ steps
+  var STEPS = [
+    { id: "origin", label: "Origin", hint: "Who you are: Tier, people and Nature." },
+    { id: "discipline", label: "Discipline", hint: "Your fighting role and its abilities." },
+    { id: "trees", label: "Trees", hint: "Martial styles and Art colours, bought node by node with XP." },
+    { id: "life", label: "Life", hint: "Actions, Convictions, Creed, Merits and lineage." },
+    { id: "gear", label: "Gear", hint: "Weapon, armour, consumables and a Key." },
+    { id: "loadout", label: "Loadout", hint: "What you bring into a fight." },
+    { id: "sheet", label: "Sheet", hint: "Check it, then print or save it." }
+  ];
+  function stepDone(id) {
+    var x = xp();
+    switch (id) {
+      case "origin": return !!S.name && (!S.fated || !!S.heirloom);
+      case "discipline": return takenAbilities().length >= freeAbilities() && (S.tier < 4 || !!S.mastery);
+      case "trees": return formOptions().length > 0 && x.spent <= x.budget && x.budget - x.spent < 3;
+      case "life": return actionDots() === actionCap().total && meritPoints() === MERIT_POINTS && !!S.creed && !!S.convictions[0];
+      case "gear": return !!(S.weapon.name || S.weapon.tags.length);
+      case "loadout": var c = loadoutCandidates().length; return !!S.form && S.loadout.length >= Math.min(LOADOUT_MAX, c);
+      default: return false;
+    }
+  }
+  function stepIndex() { for (var i = 0; i < STEPS.length; i++) if (STEPS[i].id === S.tab) return i; return 0; }
 
   // ------------------------------------------------------------ panels
-  var TABS = [
-    ["origin", "1. Origin"], ["discipline", "2. Path and Discipline"], ["trees", "3. Trees"],
-    ["life", "4. Actions and beliefs"], ["gear", "5. Gear and Key"], ["loadout", "6. Loadout"], ["sheet", "7. Sheet"]
-  ];
-
   function panelOrigin() {
-    var h = '<div class="kc-grid2"><label class="kc-field">Character name<input data-k="name" value="' + esc(S.name) + '"></label>' +
-      '<label class="kc-field">Player<input data-k="player" value="' + esc(S.player) + '"></label></div>';
-    h += '<h3>Tier</h3><div class="kc-seg">';
-    for (var t = 1; t <= 5; t++) h += '<button type="button" data-act="tier" data-v="' + t + '" class="' + (S.tier === t ? "on" : "") + '"><b>' + ROMAN[t] + "</b> " + TIER_NAMES[t] + "</button>";
-    h += '</div><p class="kc-hint">New characters start at Tier I. Higher Tiers give the XP a character would have spent to get there (see Experience on the Trees and ladders page). Lowering the Tier removes tree nodes the character can no longer hold.</p>';
-    h += "<h3>Origin</h3><div class=\"kc-cards\">";
-    D.origins.forEach(function (o) {
-      h += '<button type="button" class="kc-card' + (S.origin === o.name ? " on" : "") + '" data-act="origin" data-v="' + esc(o.name) + '"><b>' + esc(o.name) + '</b><span class="kc-sub">' + esc(o.flame) + "</span><span>" + esc(o.blurb) + "</span></button>";
-    });
-    h += "</div>";
     var o = origin(S), f = originFeatures();
-    h += '<div class="kc-detail">';
-    if (o.peoples) {
-      h += '<h4>People</h4><div class="kc-seg">';
-      o.peoples.forEach(function (p) { h += '<button type="button" data-act="people" data-v="' + esc(p.name) + '" class="' + (S.people === p.name ? "on" : "") + '">' + esc(p.name) + "</button>"; });
-      h += "</div>";
-    }
-    if (o.orders) {
-      h += '<h4>Order</h4><div class="kc-seg">';
-      o.orders.forEach(function (p) { h += '<button type="button" data-act="order" data-v="' + esc(p.name) + '" class="' + (S.order === p.name ? "on" : "") + '" title="' + esc(p.text) + '">' + esc(p.name) + "</button>"; });
-      h += '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
-    }
-    f.adv.forEach(function (a) { h += feature("Advantage", a); });
-    h += feature("Passive Halo", f.halo);
-    if (!S.fated) h += feature("Nature", o.nature);
-    if (o.death) h += feature("Death", { text: o.death });
-    o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { h += feature(e.name, e); });
-    if (S.origin === "Devil") h += '<p class="kc-feat"><b>Mask at Tier ' + ROMAN[S.tier] + ":</b> " + esc(MASKS[S.tier]) + ".</p>";
-    h += "</div>";
-    h += '<h3>Nature</h3><label class="kc-check"><input type="checkbox" data-k="fated"' + (S.fated ? " checked" : "") + "> Swap the Nature for <b>the Fated</b></label>";
+    var h = section("Name", "", '<div class="kc-grid2"><label class="kc-field"><span>Character</span><input data-k="name" value="' + esc(S.name) + '" placeholder="Who are they?"></label>' +
+      '<label class="kc-field"><span>Player</span><input data-k="player" value="' + esc(S.player) + '"></label></div>');
+    var tiers = [];
+    for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
+    h += section("Tier", "", seg(tiers, S.tier, "tier") +
+      '<p class="kc-hint">Start at Tier I. A higher Tier gives the XP spent to reach it; going back down drops nodes the character can no longer hold.</p>');
+    var cards = '<div class="kc-cards kc-cards4">';
+    D.origins.forEach(function (x) {
+      cards += '<button type="button" class="kc-card' + (S.origin === x.name ? " on" : "") + '"' + attrs("origin", x.name) + '><span class="kc-card-t">' + esc(x.name) + '</span><span class="kc-card-s">' + esc(x.flame) + '</span><span class="kc-card-b">' + esc(x.blurb) + "</span></button>";
+    });
+    cards += "</div>";
+    var det = '<div class="kc-detail">';
+    if (o.peoples) det += '<div class="kc-row"><span class="kc-row-k">People</span>' + seg(o.peoples.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.people, "people") + "</div>";
+    if (o.orders) det += '<div class="kc-row"><span class="kc-row-k">Order</span>' + seg(o.orders.map(function (p) { return { v: p.name, label: esc(p.name) }; }), S.order, "order") + '</div><p class="kc-hint">' + esc(byName(o.orders, S.order).text) + "</p>";
+    f.adv.forEach(function (a) { det += feat("Advantage", a.name, a.text); });
+    det += feat("Passive Halo", f.halo.name, f.halo.text);
+    if (!S.fated) det += feat("Nature", o.nature.name, o.nature.text);
+    if (o.death) det += feat("Death", "", o.death);
+    o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { det += feat(e.name, "", e.text); });
+    if (S.origin === "Devil") det += feat("Mask", "", "At Tier " + ROMAN[S.tier] + " your mask is " + MASKS[S.tier] + ".");
+    det += "</div>";
+    h += section("Origin", esc(o.name), cards + det);
+    var fated = toggle(S.fated, "fated", null, "Swap your Nature for <b>the Fated</b>");
     if (S.fated) {
-      h += '<div class="kc-detail">';
-      D.fated.forEach(function (x) { h += feature(x.name, x); });
-      h += '<label class="kc-field">My destiny is to…<input data-k="destiny" value="' + esc(S.destiny) + '"></label>';
-      h += '<label class="kc-field">Heirloom style (its Form is free)<select data-k="heirloom">' + opt("", "Choose a style", !S.heirloom);
-      D.trees.filter(function (t) { return t.kind === "style" && !treeBlock(t); }).forEach(function (t) { h += opt(t.name, t.name, S.heirloom === t.name); });
-      h += "</select></label></div>";
+      fated += '<div class="kc-detail">';
+      D.fated.forEach(function (x) { fated += feat(x.name === "Cost" ? "Cost" : "Fated", x.name === "Cost" ? "" : x.name, x.text); });
+      fated += '<div class="kc-grid2"><label class="kc-field"><span>My destiny is to…</span><input data-k="destiny" value="' + esc(S.destiny) + '"></label>';
+      fated += '<label class="kc-field"><span>Heirloom style (its Form is free)</span><select data-k="heirloom">' + opt("", "Choose a style", !S.heirloom);
+      D.trees.filter(function (t) { return t.kind === "style" && !treeBlock(t); }).forEach(function (t) { fated += opt(t.name, t.name, S.heirloom === t.name); });
+      fated += "</select></label></div></div>";
     }
+    h += section("Nature", S.fated ? "The Fated" : esc(o.nature.name), fated);
     return h;
   }
 
   function panelDiscipline() {
-    var h = '<h3>Path</h3><div class="kc-cards">';
+    var h = "", d = disc(S);
+    var cards = '<div class="kc-cards kc-cards4">';
     D.paths.forEach(function (p) {
       var pb = pathBlock(p.name);
-      h += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + (pb ? " locked" : "") + '" data-act="path" data-v="' + esc(p.name) + '"' + (pb ? ' disabled title="' + esc(pb) + '"' : "") + '><b>' + esc(p.name) + '</b><span class="kc-sub">Defense ' + p.defense + " · HP " + p.hp + (p.armor ? " · Armor " + p.armor : "") + "</span><span>" + esc(p.role) + "</span><span class=\"kc-sub\">" + esc(pb || p.mechanic) + "</span></button>";
+      cards += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + '"' + attrs("path", p.name) + (pb ? ' disabled title="' + esc(pb) + '"' : "") +
+        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") +
+        '</span><span class="kc-card-b">' + esc(p.role) + '</span><span class="kc-card-s">' + esc(pb || p.mechanic) + "</span></button>";
     });
-    h += "</div><h3>Discipline</h3><div class=\"kc-cards\">";
-    discsFor(S.path).forEach(function (d) {
-      h += '<button type="button" class="kc-card' + (S.discipline === d.name ? " on" : "") + '" data-act="discipline" data-v="' + esc(d.name) + '"><b>' + esc(d.name) + "</b>" + (d.colour ? '<span class="kc-sub">' + esc(d.colour) + " Art</span>" : "") + "<span>" + esc(d.flavour) + "</span></button>";
+    h += section("Path", esc(S.path), cards + "</div>");
+    cards = '<div class="kc-cards kc-cards4">';
+    discsFor(S.path).forEach(function (x) {
+      cards += '<button type="button" class="kc-card' + (S.discipline === x.name ? " on" : "") + '"' + attrs("discipline", x.name) + '><span class="kc-card-t">' + esc(x.name) + "</span>" +
+        (x.colour ? '<span class="kc-card-s">' + esc(x.colour) + " Art</span>" : "") + '<span class="kc-card-b">' + esc(x.flavour) + "</span></button>";
     });
-    h += "</div>";
-    var d = disc(S);
-    h += '<div class="kc-detail">' + feature(d.rider.name, d.rider);
-    h += feature("Core trait", d.core, S.tier >= 2 && d.core.upgrade ? ' <span class="kc-up">Rung 2: ' + esc(d.core.upgrade) + "</span>" : "");
-    d.extras.forEach(function (e) { h += feature(e.name, e); });
-    h += feature("Halo active (3+)", d.halo, S.tier >= 3 && d.halo.upgrade ? ' <span class="kc-up">Rung 3: ' + esc(d.halo.upgrade) + "</span>" : "");
-    h += feature("Signature (Halo 10)", d.signature, S.tier >= 5 && d.signature.upgrade ? ' <span class="kc-up">Ultimate: ' + esc(d.signature.upgrade) + "</span>" : "");
-    h += "</div>";
+    cards += "</div>";
+    var det = '<div class="kc-detail">' + feat(d.rider.name, "", d.rider.text) +
+      feat("Core trait", d.core.name, d.core.text, S.tier >= 2 && d.core.upgrade ? "Rung 2: " + d.core.upgrade : "");
+    d.extras.forEach(function (e) { det += feat("Trait", e.name, e.text); });
+    det += feat("Halo 3+", d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
+      feat("Signature", d.signature.name, d.signature.text, S.tier >= 5 && d.signature.upgrade ? "Ultimate: " + d.signature.upgrade : "") + "</div>";
+    h += section("Discipline", esc(d.name), cards + det);
     var fa = freeAbilities(), ta = takenAbilities().length;
-    h += "<h3>Abilities <span class=\"kc-count\">" + ta + " taken · " + fa + " free at Tier " + ROMAN[S.tier] + ", then 3 XP each</span></h3>";
-    h += '<p class="kc-hint">Pick one talent for each ability. The other talent costs 3 XP more.' + (S.tier >= 4 ? " At Tier IV, one ability also gets its mastery." : "") + "</p>";
-    h += '<div class="kc-abils">';
+    var ab = '<p class="kc-hint">Tap an ability to take it, then choose its talent. ' + fa + " are free at Tier " + ROMAN[S.tier] + "; more cost 3 XP each, and so does a second talent." + (S.tier >= 4 ? " At Tier IV one ability also gets its mastery." : "") + '</p><div class="kc-abils">';
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name];
-      h += '<div class="kc-abil' + (mine ? " on" : "") + '">';
-      h += '<label class="kc-check"><input type="checkbox" data-act="ability" data-v="' + esc(a.name) + '"' + (mine ? " checked" : "") + "> <b>" + esc(a.name) + '</b> <span class="kc-type kc-' + esc(a.type.toLowerCase()) + '">' + esc(a.type) + "</span></label>";
-      h += "<p>" + esc(a.text) + "</p>";
+      ab += '<div class="kc-abil' + (mine ? " on" : "") + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"><span class="kc-tick"></span><b>' + esc(a.name) + "</b>" + typeBadge(a.type) + "</button>";
+      ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
+      a.talents.forEach(function (t, i) {
+        var on = mine && (mine.both || mine.talent === i);
+        ab += '<button type="button" class="kc-talent' + (on ? " on" : "") + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? "" : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span>" + esc(t) + "</button>";
+      });
       if (mine) {
-        h += '<div class="kc-talents">';
-        a.talents.forEach(function (t, i) {
-          h += '<label class="kc-radio"><input type="radio" name="tal-' + esc(a.name) + '" data-act="talent" data-a="' + esc(a.name) + '" data-v="' + i + '"' + (mine.talent === i || mine.both ? " checked" : "") + (mine.both ? " disabled" : "") + "> " + esc(t) + "</label>";
-        });
-        h += '<label class="kc-check kc-small"><input type="checkbox" data-act="both" data-v="' + esc(a.name) + '"' + (mine.both ? " checked" : "") + "> Both talents (+3 XP)</label>";
-        if (S.tier >= 4) h += '<label class="kc-radio kc-small"><input type="radio" name="mastery" data-act="mastery" data-v="' + esc(a.name) + '"' + (S.mastery === a.name ? " checked" : "") + "> Mastery: " + esc(a.mastery) + "</label>";
-        h += "</div>";
-      } else {
-        h += '<p class="kc-hint">Talents: ' + esc(a.talents[0]) + " / " + esc(a.talents[1]) + "</p>";
+        ab += '<div class="kc-abil-x">' + chip(mine.both, "both", a.name, "Both talents · 3 XP");
+        if (S.tier >= 4) ab += chip(S.mastery === a.name, "mastery", a.name, "Mastery", a.mastery);
+        ab += "</div>";
+        if (S.mastery === a.name) ab += '<p class="kc-up">Mastery: ' + esc(a.mastery) + "</p>";
       }
-      h += "</div>";
+      ab += "</div></div>";
     });
-    h += "</div>";
+    h += section("Abilities", counter(ta, fa, "free"), ab + "</div>");
     return h;
   }
 
@@ -402,146 +434,150 @@
   function panelTrees() {
     var x = xp(), free = x.free;
     if (!viewTree || !tree(viewTree)) viewTree = Object.keys(S.nodes)[0] || (S.path === "Art" ? Object.keys(free)[0] : null) || D.trees[0].name;
-    var h = '<p class="kc-hint">Every node costs 3 XP; a Form (root) costs 3 unless the tree says otherwise. A row needs the matching Tier, branches are bought in order, and the Tier V capstone needs two finished branches. Click a node to learn or forget it.</p>';
-    var mine = Object.keys(S.nodes);
-    if (mine.length) {
-      h += '<div class="kc-chips">';
-      mine.forEach(function (t) { h += '<button type="button" class="kc-chip' + (t === viewTree ? " on" : "") + '" data-act="view" data-v="' + esc(t) + '">' + esc(t) + " · " + S.nodes[t].length + "</button>"; });
-      h += "</div>";
+    var list = '<nav class="kc-tlist" aria-label="Trees">';
+    function item(t) {
+      var n = (S.nodes[t.name] || []).length, bl = treeBlock(t);
+      return '<button type="button" class="kc-titem' + (t.name === viewTree ? " on" : "") + (bl ? " blocked" : "") + '"' + attrs("view", t.name) + (bl ? ' title="' + esc(bl) + '"' : "") +
+        "><span>" + esc(t.name) + "</span>" + (n ? '<span class="kc-pill ok">' + n + "</span>" : free[t.name] ? '<span class="kc-pill">free</span>' : "") + "</button>";
     }
-    h += '<label class="kc-field">Browse a tree<select data-act="view-select">';
-    h += '<optgroup label="Martial styles">';
-    D.trees.forEach(function (t) { if (t.kind === "style") h += opt(t.name, t.name + (treeBlock(t) ? " (not for you)" : ""), t.name === viewTree); });
-    h += '</optgroup><optgroup label="The Art">';
-    D.trees.forEach(function (t) { if (t.kind === "art") h += opt(t.name, t.name + (treeBlock(t) ? " (not for you)" : ""), t.name === viewTree); });
-    h += "</optgroup></select></label>";
+    var mine = D.trees.filter(function (t) { return S.nodes[t.name]; });
+    if (mine.length) list += '<div class="kc-tgroup">Learned</div>' + mine.map(item).join("");
+    list += '<div class="kc-tgroup">The Art</div>' + D.trees.filter(function (t) { return t.kind === "art" && !S.nodes[t.name]; }).map(item).join("");
+    list += '<div class="kc-tgroup">Martial styles</div>' + D.trees.filter(function (t) { return t.kind === "style" && !S.nodes[t.name]; }).map(item).join("");
+    list += "</nav>";
+    var mobile = '<label class="kc-field kc-tselect"><span>Tree</span><select data-act="view-select">';
+    D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
+    mobile += "</select></label>";
+
     var t = tree(viewTree), block = treeBlock(t);
-    h += '<div class="kc-tree"><div class="kc-tree-head"><b>' + esc(t.name) + "</b> <span class=\"kc-sub\">" + esc(t.tagline) + "</span>";
-    if (t.needs) h += '<p class="kc-hint"><b>Needs:</b> ' + esc(t.needs) + "</p>";
-    if (block) h += '<p class="kc-warn">' + esc(block) + "</p>";
-    h += "</div>";
-    h += nodeBtn(t, "root", free, "kc-wide");
-    h += '<div class="kc-tgrid"><div></div>';
-    t.branches.forEach(function (b, bi) { h += '<div class="kc-bh"><b>' + esc(b.name) + "</b>" + (b.theme ? " <span>(" + esc(b.theme) + ")</span>" : "") + "</div>"; });
+    var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
+      '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / 14 nodes</span></header>";
+    if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
+    if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
+    v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
+    v += '<div class="kc-tgrid"><div></div>';
+    t.branches.forEach(function (b, bi) {
+      v += '<div class="kc-bh' + (branchDone(t.name, bi) ? " done" : "") + '"><b>' + esc(b.name) + "</b>" + (b.theme ? "<span>" + esc(b.theme) + "</span>" : "") + "</div>";
+    });
     for (var i = 0; i < 4; i++) {
-      h += '<div class="kc-rt">' + ROMAN[i + 1] + "</div>";
-      for (var b = 0; b < 3; b++) h += nodeBtn(t, b + "-" + i, free, "");
+      v += '<div class="kc-rt' + (i + 1 > S.tier ? " lock" : "") + '"><span>' + ROMAN[i + 1] + "</span></div>";
+      for (var b = 0; b < 3; b++) v += nodeBtn(t, b + "-" + i, free, "");
     }
-    h += '<div class="kc-rt">Bonus</div>';
-    t.branches.forEach(function (br, bi) { h += '<div class="kc-bonus' + (branchDone(t.name, bi) ? " on" : "") + '">' + esc(br.bonus) + "</div>"; });
-    h += "</div>" + nodeBtn(t, "cap", free, "kc-wide") + "</div>";
-    if (x.lines.length) h += '<p class="kc-hint">XP: ' + esc(x.lines.join(" · ")) + "</p>";
-    return h;
+    v += '<div class="kc-rt"><span>+</span></div>';
+    t.branches.forEach(function (br, bi) { v += '<div class="kc-bonus' + (branchDone(t.name, bi) ? " on" : "") + '"><span>Branch bonus</span>' + esc(br.bonus) + "</div>"; });
+    v += "</div>" + nodeBtn(t, "cap", free, "kc-span") + "</div></div>";
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. Rows need the matching Tier, each branch is bought from the bottom up, and the capstone needs Tier V and two finished branches.' +
+      (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
+    return help + '<div class="kc-trees">' + list + '<div class="kc-tmain">' + mobile + v + "</div></div>";
   }
 
   function nodeBtn(t, id, free, cls) {
     var n = nodeInfo(t.name, id), own = has(t.name, id), gate = own ? "" : nodeGate(t.name, id);
     var cost = nodeCost(t.name, id, free);
-    var label = id === "root" ? "Form" : id === "cap" ? "Capstone · Tier V" : n.type + (n.cost ? " · " + n.cost + " Flame" : "");
-    var costTxt = cost === 0 ? (free[t.name] || "free") : cost + " XP";
-    return '<button type="button" class="kc-node ' + cls + (own ? " own" : gate ? " locked" : " open") + '" data-act="node" data-t="' + esc(t.name) + '" data-v="' + id + '"' +
-      (gate ? ' title="' + esc(gate) + '"' : "") + "><span class=\"kc-nl\">" + esc(label) + '</span><b>' + esc(n.name) + "</b><span>" + esc(n.text) + '</span><span class="kc-nc">' +
-      (own ? "✓ learned" : gate ? esc(gate) : esc(costTxt)) + "</span></button>";
+    var kind = id === "root" ? "Form" : id === "cap" ? "Capstone" : n.type;
+    var state = own ? "own" : gate ? "locked" : "open";
+    var foot = own ? "Learned" : gate ? gate : cost === 0 ? (free[t.name] || "Free") : "+" + cost + " XP";
+    return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + (gate ? ' aria-disabled="true"' : "") +
+      '><span class="kc-node-k">' + typeBadge(kind) + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + '</b><span class="kc-node-t">' + esc(n.text) +
+      '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
+  }
+
+  function dotRow(name, value, max, act, hint) {
+    var h = '<div class="kc-dotrow"><span class="kc-dn">' + esc(name) + '</span><span class="kc-dots">';
+    for (var i = 1; i <= max; i++) h += '<button type="button" aria-label="' + esc(name) + " " + i + '" class="kc-dot' + (i <= value ? " on" : "") + '"' + attrs(act, i, ' data-a="' + esc(name) + '"') + "></button>";
+    return h + "</span>" + (hint ? '<span class="kc-dh">' + esc(hint) + "</span>" : "") + "</div>";
   }
 
   function panelLife() {
-    var cap = actionCap().total, dots = actionDots();
-    var h = "<h3>Actions <span class=\"kc-count\">" + dots + " of " + cap + " dots</span></h3>";
-    h += '<p class="kc-hint">At creation: 1 dot from your people, 2 from your Path\'s training, 3 anywhere; no action above 3. Each Tier above I adds a dot, and one action may reach 4.</p><div class="kc-acts">';
-    D.actions.forEach(function (a) {
-      var v = S.actions[a.name] || 0;
-      h += '<div class="kc-act"><span class="kc-an" title="' + esc(a.text) + '">' + esc(a.name) + '</span><span class="kc-dots">';
-      for (var i = 1; i <= 4; i++) h += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + '" data-act="dot" data-a="' + esc(a.name) + '" data-v="' + i + '"></button>';
-      h += '</span><span class="kc-hint">' + esc(a.text) + "</span></div>";
-    });
-    h += "</div><h3>Convictions</h3>";
+    var cap = actionCap().total, h = "";
+    var acts = '<p class="kc-hint">Roll a d6 per dot outside combat. At creation: 1 dot from your people, 2 from your Path, 3 anywhere, none above 3. Each Tier above I adds a dot, and one action may reach 4.</p><div class="kc-dotgrid">';
+    D.actions.forEach(function (a) { acts += dotRow(a.name, S.actions[a.name] || 0, 4, "dot", a.text); });
+    h += section("Actions", counter(actionDots(), cap, "dots"), acts + "</div>");
+    var conv = "";
     ["Major", "Minor", "Minor"].forEach(function (l, i) {
-      h += '<label class="kc-field">' + l + '<input data-k="conv" data-i="' + i + '" value="' + esc(S.convictions[i]) + '" placeholder="A person, place or principle"></label>';
+      conv += '<label class="kc-field kc-inline"><span>' + l + '</span><input data-k="conv" data-i="' + i + '" value="' + esc(S.convictions[i]) + '" placeholder="' + (i ? "A person, place or principle" : "e.g. I will see Throne burn") + '"></label>';
     });
-    h += "<h3>Creed</h3><div class=\"kc-cards\">";
+    h += section("Convictions", "one Major, two Minor", conv);
+    var cr = '<div class="kc-cards kc-cards3">';
     D.creeds.forEach(function (c) {
-      h += '<button type="button" class="kc-card' + (S.creed === c.name ? " on" : "") + '" data-act="creed" data-v="' + esc(c.name) + '"><b>' + esc(c.name) + "</b>" + (c.faith ? '<span class="kc-sub">' + esc(c.faith) + "</span>" : "") + "<span>" + esc(c.belief) + '</span><span class="kc-sub">XP: ' + esc(c.xp) + '</span><span class="kc-sub">Fight: ' + esc(c.fight) + "</span></button>";
+      cr += '<button type="button" class="kc-card' + (S.creed === c.name ? " on" : "") + '"' + attrs("creed", c.name) + '><span class="kc-card-t">' + esc(c.name) + "</span>" + (c.faith ? '<span class="kc-card-s">' + esc(c.faith) + "</span>" : "") +
+        '<span class="kc-card-b">' + esc(c.belief) + '</span><span class="kc-kv"><b>XP</b> ' + esc(c.xp) + '</span><span class="kc-kv"><b>Fight</b> ' + esc(c.fight) + "</span></button>";
     });
-    h += "</div><h3>Merits <span class=\"kc-count\">" + meritPoints() + " of " + MERIT_POINTS + " points</span></h3><div class=\"kc-merits\">";
-    D.merits.forEach(function (m) {
-      var v = +(S.merits[m] || 0);
-      h += '<div class="kc-act"><span class="kc-an">' + esc(m) + '</span><span class="kc-dots">';
-      for (var i = 1; i <= 3; i++) h += '<button type="button" aria-label="' + esc(m) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + '" data-act="merit" data-a="' + esc(m) + '" data-v="' + i + '"></button>';
-      h += "</span></div>";
-    });
-    h += '</div><label class="kc-field">Merit details (who your allies are, what your artifact is…)<textarea data-k="meritNotes" rows="2">' + esc(S.meritNotes) + "</textarea></label>";
-    h += '<h3>Lineage</h3><div class="kc-grid2"><label class="kc-field">Lineage (X ten Y)<input data-k="lineage" value="' + esc(S.lineage) + '" placeholder="e.g. Mathangi ten Meti"></label>' +
-      '<label class="kc-field">Free lineage node, if any<input data-k="lineageNode" value="' + esc(S.lineageNode) + '"></label></div>';
+    h += section("Creed", S.creed ? esc(S.creed) : "choose one", cr + "</div>");
+    var m = '<div class="kc-dotgrid kc-dotgrid3">';
+    D.merits.forEach(function (x) { m += dotRow(x, +(S.merits[x] || 0), 3, "merit", ""); });
+    m += '</div><label class="kc-field"><span>Details</span><textarea data-k="meritNotes" rows="2" placeholder="Who your allies are, what your artifact is…">' + esc(S.meritNotes) + "</textarea></label>";
+    h += section("Merits", counter(meritPoints(), MERIT_POINTS, "points"), m);
+    h += section("Lineage", "", '<div class="kc-grid2"><label class="kc-field"><span>Lineage (X ten Y)</span><input data-k="lineage" value="' + esc(S.lineage) + '" placeholder="e.g. Mathangi ten Meti"></label>' +
+      '<label class="kc-field"><span>Lineage node, if any</span><input data-k="lineageNode" value="' + esc(S.lineageNode) + '"></label></div>');
     return h;
   }
 
   function panelGear() {
-    var E = D.equipment, art = artifactRating(), maxTags = S.weapon.relic ? 3 : 2;
-    var h = "<h3>Weapon</h3>";
-    h += '<label class="kc-field">Start from a sample<select data-act="sample">' + opt("", "Choose a sample weapon", true);
-    E.samples.forEach(function (s, i) { h += opt(i, s.name + " (" + s.size + "; " + s.tags.join(", ") + ")", false); });
-    h += "</select></label>";
-    h += '<label class="kc-field">Weapon name<input data-k="wname" value="' + esc(S.weapon.name) + '"></label>';
-    h += '<div class="kc-seg">';
-    E.sizes.forEach(function (z) { h += '<button type="button" data-act="size" data-v="' + esc(z.name) + '" class="' + (S.weapon.size === z.name ? "on" : "") + '" title="' + esc(z.examples) + '"><b>' + esc(z.name) + "</b> Edge +" + z.edge + (z.tradeoff !== "—" ? " · " + esc(z.tradeoff) : "") + "</button>"; });
-    h += '</div><label class="kc-check"><input type="checkbox" data-k="ranged"' + (S.weapon.ranged ? " checked" : "") + "> Ranged (reaches " + (S.weapon.size === "Light" ? "Medium" : "Long") + "; can't attack at Close without Point-Blank)</label>";
-    if (art >= 2) h += '<label class="kc-check"><input type="checkbox" data-k="wrelic"' + (S.weapon.relic ? " checked" : "") + "> It's a relic (Artifact " + art + "): +1 Edge and a third tag</label>";
-    h += "<h4>Tags <span class=\"kc-count\">" + S.weapon.tags.length + " of " + maxTags + "</span></h4><div class=\"kc-tags\">";
-    E.tags.forEach(function (t) {
-      var on = hasTag(t.name), full = !on && S.weapon.tags.length >= maxTags;
-      h += '<label class="kc-check' + (full ? " kc-dim" : "") + '"><input type="checkbox" data-act="tag" data-v="' + esc(t.name) + '"' + (on ? " checked" : "") + (full ? " disabled" : "") + "> <b>" + esc(t.name) + "</b> <span>" + esc(t.text) + "</span></label>";
-    });
-    h += "</div><h3>Armour</h3><div class=\"kc-seg\">";
-    E.armour.forEach(function (a) { h += '<button type="button" data-act="armour" data-v="' + esc(a.name) + '" class="' + (S.armour === a.name ? "on" : "") + '" title="' + esc(a.examples) + '"><b>' + esc(a.name) + "</b> Guard +" + a.guard + "</button>"; });
-    h += "</div>";
+    var E = D.equipment, art = artifactRating(), maxTags = S.weapon.relic ? 3 : 2, h = "";
+    var w = '<div class="kc-grid2"><label class="kc-field"><span>Name</span><input data-k="wname" value="' + esc(S.weapon.name) + '" placeholder="e.g. a broken heirloom sword"></label>' +
+      '<label class="kc-field"><span>Or start from a sample</span><select data-act="sample">' + opt("", "Sample weapons…", true);
+    E.samples.forEach(function (s, i) { w += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
+    w += "</select></label></div>";
+    w += '<div class="kc-row"><span class="kc-row-k">Size</span>' + seg(E.sizes.map(function (z) {
+      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>Edge +" + z.edge + (z.tradeoff !== "—" ? " · " + esc(z.tradeoff) : "") + "</span>", title: z.examples };
+    }), S.weapon.size, "size") + "</div>";
+    w += '<div class="kc-row">' + toggle(S.weapon.ranged, "ranged", null, "Ranged") + (art >= 2 ? toggle(S.weapon.relic, "wrelic", null, "Relic weapon (+1 Edge, third tag)") : "") + "</div>";
+    var tagChips = "";
+    E.tags.forEach(function (t) { var on = hasTag(t.name); tagChips += chip(on, "tag", t.name, esc(t.name), t.text, !on && S.weapon.tags.length >= maxTags); });
+    w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(S.weapon.tags.length, maxTags) + '</span><div class="kc-chips">' + tagChips + "</div></div>";
+    S.weapon.tags.forEach(function (t) { w += feat(t, "", byName(E.tags, t).text); });
+    h += section("Weapon", "", w);
     var aw = armourWeight();
-    h += '<p class="kc-hint">' + esc(aw.examples) + (aw.cost ? ". " + esc(aw.cost) + "." : ".") + "</p>";
-    if (art >= 2) h += '<label class="kc-check"><input type="checkbox" data-k="arelic"' + (S.relicArmour ? " checked" : "") + "> The armour is a relic: +1 Guard</label>";
-    if (art >= 1) h += '<label class="kc-field">Artifact or relic name and powers<input data-k="relicName" value="' + esc(S.relicName) + '"></label>';
-    h += "<h3>Consumables <span class=\"kc-count\">" + S.consumables.length + " of 3</span></h3><div class=\"kc-tags\">";
-    E.consumables.forEach(function (c) {
-      var on = S.consumables.indexOf(c.name) >= 0, full = !on && S.consumables.length >= 3;
-      h += '<label class="kc-check' + (full ? " kc-dim" : "") + '"><input type="checkbox" data-act="cons" data-v="' + esc(c.name) + '"' + (on ? " checked" : "") + (full ? " disabled" : "") + "> <b>" + esc(c.name) + "</b> <span>" + esc(c.text) + "</span></label>";
-    });
-    h += "</div><h3>Key</h3>";
-    h += '<label class="kc-check"><input type="checkbox" data-k="key"' + (S.key.has ? " checked" : "") + "> This character holds a Key (a story event, at any Tier)</label>";
+    var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Guard +" + x.guard + "</span>", title: x.examples }; }), S.armour, "armour");
+    a += '<p class="kc-hint">' + esc(aw.examples) + (aw.cost ? ". " + esc(aw.cost) : "") + ".</p>";
+    if (art >= 2) a += toggle(S.relicArmour, "arelic", null, "Relic armour (+1 Guard)");
+    if (art >= 1) a += '<label class="kc-field"><span>Artifact or relic: name and powers</span><input data-k="relicName" value="' + esc(S.relicName) + '"></label>';
+    else a += '<p class="kc-hint">Relics come from the Artifact Merit (Life step).</p>';
+    h += section("Armour", esc(S.armour), a);
+    var c = '<div class="kc-chips">';
+    E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; c += chip(on, "cons", x.name, esc(x.name), x.text, !on && S.consumables.length >= 3); });
+    c += "</div>";
+    S.consumables.forEach(function (n) { c += feat(n, "", byName(E.consumables, n).text); });
+    h += section("Consumables", counter(S.consumables.length, 3), c);
+    var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
     if (S.key.has) {
-      h += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + (S.origin === "Human" ? " (humans count one higher)" : "") + ": +2 HP per rank, and you start fights at Halo " + stats().haloStart + ".</p>";
-      h += '<div class="kc-grid2"><label class="kc-field">Key<input data-k="kname" value="' + esc(S.key.name) + '"></label><label class="kc-field">Voices<input data-k="kvoices" value="' + esc(S.key.voices) + '"></label></div>';
-      h += '<label class="kc-field">Domain<input data-k="kdomain" value="' + esc(S.key.domain) + '"></label>';
+      k += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + (S.origin === "Human" ? " (humans count one higher)" : "") + ": +2 HP per rank, and fights start at Halo " + stats().haloStart + ".</p>";
+      k += '<div class="kc-grid3"><label class="kc-field"><span>Key</span><input data-k="kname" value="' + esc(S.key.name) + '"></label><label class="kc-field"><span>Voices</span><input data-k="kvoices" value="' + esc(S.key.voices) + '"></label>' +
+        '<label class="kc-field"><span>Domain</span><input data-k="kdomain" value="' + esc(S.key.domain) + '"></label></div>';
     }
+    h += section("Key", "", k);
     return h;
   }
 
   function panelLoadout() {
-    var c = loadoutCandidates(), forms = formOptions(), d = disc(S);
-    var h = "<h3>Form <span class=\"kc-count\">one stance</span></h3>";
-    if (!forms.length) h += '<p class="kc-hint">You haven\'t learned a Form yet. Buy a martial style or Art root on the Trees step.</p>';
-    else {
-      h += '<div class="kc-seg">';
-      forms.forEach(function (f) { h += '<button type="button" data-act="form" data-v="' + esc(f) + '" class="' + (S.form === f ? "on" : "") + '"><b>' + esc(tree(f).form.name) + "</b> · " + esc(f) + "</button>"; });
-      h += "</div>";
+    var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
+    if (!forms.length) h += section("Form", "", '<p class="kc-warn">No Form yet. Learn a martial style or Art root on the Trees step.</p>');
+    else h += section("Form", "one stance at a time", seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(tree(f).form.name) + "</b><span>" + esc(f) + "</span>" }; }), S.form, "form") +
+      (S.form ? feat("Form", tree(S.form).form.name, tree(S.form).form.text) : ""));
+    var slots = '<div class="kc-slots">';
+    for (var i = 0; i < LOADOUT_MAX; i++) {
+      var id = S.loadout[i], x = id && c.filter(function (q) { return q.id === id; })[0];
+      slots += x ? '<button type="button" class="kc-slot on"' + attrs("slot", x.id) + ' title="Remove"><span class="kc-sn">' + (i + 1) + "</span><b>" + esc(x.name) + "</b>" + typeBadge(x.type) + '<span class="kc-card-s">' + esc(x.src) + "</span></button>"
+        : '<div class="kc-slot"><span class="kc-sn">' + (i + 1) + '</span><span class="kc-card-s">Empty</span></div>';
     }
-    h += "<h3>Signature</h3><p><b>" + esc(d.signature.name) + "</b>: " + esc(d.signature.text) + "</p>";
-    h += "<h3>Active abilities <span class=\"kc-count\">" + S.loadout.length + " of " + LOADOUT_MAX + "</span></h3>";
-    h += '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot. Passives are always on and don\'t count. Change the loadout between fights.</p>';
-    if (!c.length) h += '<p class="kc-hint">Nothing to slot yet: take Discipline abilities or tree nodes that aren\'t passive.</p>';
-    h += '<div class="kc-tags">';
-    c.forEach(function (x) {
-      var on = S.loadout.indexOf(x.id) >= 0, full = !on && S.loadout.length >= LOADOUT_MAX;
-      h += '<label class="kc-check' + (full ? " kc-dim" : "") + '"><input type="checkbox" data-act="slot" data-v="' + esc(x.id) + '"' + (on ? " checked" : "") + (full ? " disabled" : "") + "> <b>" + esc(x.name) + '</b> <span class="kc-type kc-' + esc(x.type.toLowerCase()) + '">' + esc(x.type) + "</span> <span>" + esc(x.src) + "</span></label>";
-    });
-    h += "</div>";
+    slots += "</div>";
+    var pool = '<div class="kc-chips">';
+    c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type), q.src, !on && S.loadout.length >= LOADOUT_MAX); });
+    pool += "</div>";
+    h += section("Active abilities", counter(S.loadout.length, LOADOUT_MAX, "slots"), slots +
+      '<p class="kc-hint">Actives, gambits and interrupts from your Discipline and trees take a slot; passives are always on. Tap to add or remove, and change it between fights.</p>' +
+      (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
+    h += section("Signature", "Halo 10", feat("Signature", d.signature.name, d.signature.text));
     return h;
   }
 
   function panelSheet() {
-    var h = '<div class="kc-toolbar"><button type="button" class="md-button md-button--primary" data-act="print">Print or save as PDF</button>' +
-      '<button type="button" class="md-button" data-act="export">Download build (.json)</button>' +
-      '<label class="md-button kc-file">Load build<input type="file" accept=".json,application/json" data-act="import"></label>' +
-      '<button type="button" class="md-button" data-act="reset">Start over</button></div>';
-    h += '<label class="kc-field">Notes for page 3<textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
-    return h;
+    return '<div class="kc-toolbar"><button type="button" class="kc-btn primary"' + attrs("print") + ">Print or save as PDF</button>" +
+      '<button type="button" class="kc-btn"' + attrs("export") + ">Download build</button>" +
+      '<label class="kc-btn">Load build<input type="file" accept=".json,application/json" data-act="import" hidden></label>' +
+      '<button type="button" class="kc-btn danger"' + attrs("reset") + ">Start over</button></div>" +
+      todoList() + '<label class="kc-field"><span>Notes (printed on page 3)</span><textarea data-k="notes" rows="2">' + esc(S.notes) + "</textarea></label>";
   }
 
   // ------------------------------------------------------------ the sheet
@@ -700,51 +736,75 @@
   }
 
   // ------------------------------------------------------------ render
-  var ui, bar, panel, sheet;
+  var stepper, aside, panel, sheet;
   function shell() {
-    root.innerHTML = '<div class="kc-ui"><nav class="kc-tabs" role="tablist"></nav><div class="kc-bar" aria-live="polite"></div><div class="kc-panel"></div></div><div class="ksbd-sheet kc-sheet" markdown="0"></div>';
-    ui = root.querySelector(".kc-ui"); bar = root.querySelector(".kc-bar"); panel = root.querySelector(".kc-panel"); sheet = root.querySelector(".kc-sheet");
+    root.innerHTML = '<div class="kc-ui"><nav class="kc-steps" aria-label="Steps"></nav><div class="kc-body"><div class="kc-main"><div class="kc-panel"></div><div class="kc-nav"></div></div>' +
+      '<aside class="kc-aside" aria-live="polite"></aside></div></div><div class="ksbd-sheet kc-sheet"></div>';
+    stepper = root.querySelector(".kc-steps"); aside = root.querySelector(".kc-aside"); panel = root.querySelector(".kc-panel"); sheet = root.querySelector(".kc-sheet");
   }
 
-  function renderTabs() {
-    var h = "";
-    TABS.forEach(function (t) { h += '<button type="button" role="tab" aria-selected="' + (S.tab === t[0]) + '" data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '">' + esc(t[1]) + "</button>"; });
-    root.querySelector(".kc-tabs").innerHTML = h;
+  function renderSteps() {
+    var cur = stepIndex();
+    stepper.innerHTML = STEPS.map(function (s, i) {
+      var done = s.id !== "sheet" && stepDone(s.id);
+      return '<button type="button" class="kc-step' + (i === cur ? " on" : "") + (done ? " done" : "") + '"' + attrs("tab", s.id) + (i === cur ? ' aria-current="step"' : "") +
+        '><span class="kc-step-n">' + (done ? "✓" : i + 1) + '</span><span class="kc-step-l">' + esc(s.label) + "</span></button>";
+    }).join("");
   }
 
-  function renderBar() {
-    var x = xp(), st = stats(), w = checks();
-    var h = '<div class="kc-sum"><span><b>' + esc(S.name || "Unnamed") + "</b> · Tier " + ROMAN[S.tier] + " " + esc(S.origin) + " · " + esc(S.discipline) + "</span>" +
-      '<span class="' + (x.spent > x.budget ? "kc-over" : "") + '">XP <b>' + x.spent + "</b> / " + x.budget + "</span>" +
-      "<span>HP <b>" + st.hp + "</b> · Def <b>" + st.def + "</b> · Guard <b>" + st.guard + "</b> · Edge <b>" + st.edge + "</b> · Armor <b>" + st.armor + "</b></span>" +
-      '<label class="kc-xp">XP earned <input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label></div>';
+  function renderAside() {
+    var x = xp(), st = stats(), d = disc(S);
+    var pct = x.budget ? Math.min(100, Math.round(100 * x.spent / x.budget)) : 0;
+    function tile(v, l, n) { return '<div class="kc-tile" title="' + esc(n || "") + '"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>"; }
+    var h = '<div class="kc-id"><div class="kc-tierbadge"><b>' + ROMAN[S.tier] + "</b><span>" + TIER_NAMES[S.tier] + '</span></div><div><div class="kc-cname">' + esc(S.name || "Unnamed") + '</div><div class="kc-card-s">' +
+      esc(S.origin + (S.people && origin(S).peoples ? " · " + S.people : "")) + " · " + esc(S.path) + " · " + esc(d.name) + "</div></div></div>";
+    h += '<div class="kc-tiles">' + tile(st.hp, "HP", st.notes.hp) + tile(st.def, "Defense", st.notes.def) + tile(st.guard, "Guard", st.notes.guard) + tile(st.edge, "Edge", st.notes.edge) +
+      tile(st.armor, "Armor", st.notes.armor) + tile(st.vigor, "Vigor") + tile(st.flameStart, "Flame at start") + tile(st.will, "Will die") + "</div>";
+    h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
+      '<div class="kc-meter' + (x.spent > x.budget ? " over" : "") + '"><span style="width:' + pct + '%"></span></div>' +
+      '<label class="kc-xprow kc-small"><span>XP earned</span><input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label></div>';
+    h += todoList();
+    aside.innerHTML = h;
+  }
+
+  function todoList() {
+    var w = checks(), h = "";
     if (w.length) {
-      h += '<details class="kc-checks"' + (S.tab === "sheet" ? " open" : "") + "><summary>" + w.filter(function (q) { return q[0] !== "todo"; }).length + " warnings · " + w.filter(function (q) { return q[0] === "todo"; }).length + " to do</summary><ul>";
-      w.forEach(function (q) { h += '<li class="kc-' + q[0] + '">' + esc(q[1]) + "</li>"; });
-      h += "</ul></details>";
-    }
-    bar.innerHTML = h;
+      h += '<div class="kc-todo"><div class="kc-todo-h">' + (w.some(function (q) { return q[0] !== "todo"; }) ? "Check" : "Still to do") + "</div><ul>";
+      w.slice(0, 8).forEach(function (q) { h += '<li class="kc-' + q[0] + '">' + esc(q[1]) + "</li>"; });
+      if (w.length > 8) h += '<li class="kc-todo">…and ' + (w.length - 8) + " more</li>";
+      h += "</ul></div>";
+    } else h += '<div class="kc-todo kc-allset">Ready to print.</div>';
+    return h;
+  }
+
+  function renderNav() {
+    var i = stepIndex(), prev = STEPS[i - 1], next = STEPS[i + 1];
+    root.querySelector(".kc-nav").innerHTML = (prev ? '<button type="button" class="kc-btn"' + attrs("tab", prev.id) + ">← " + esc(prev.label) + "</button>" : "<span></span>") +
+      (next ? '<button type="button" class="kc-btn primary"' + attrs("tab", next.id) + ">" + esc(next.label) + " →</button>" : "");
   }
 
   function renderPanel() {
     var fn = { origin: panelOrigin, discipline: panelDiscipline, trees: panelTrees, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet }[S.tab] || panelOrigin;
-    panel.innerHTML = fn();
+    var s = STEPS[stepIndex()];
+    panel.innerHTML = '<header class="kc-phead"><h2>' + esc(s.label) + "</h2><p>" + esc(s.hint) + "</p></header>" + fn();
     sheet.innerHTML = sheetHTML();
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");
+    root.classList.toggle("kc-wide", S.tab === "trees");
   }
 
-  function render() { normalize(); save(); renderTabs(); renderBar(); renderPanel(); }
-  function soft() { save(); renderBar(); sheet.innerHTML = sheetHTML(); }
+  function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); }
+  function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
-  function toggle(list, v, max) {
+  function flip(list, v, max) {
     var i = list.indexOf(v);
     if (i >= 0) list.splice(i, 1); else if (max == null || list.length < max) list.push(v);
   }
 
   root.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-act]");
-    if (!el || el.tagName === "INPUT" || el.tagName === "SELECT") return;
+    var el = e.target.closest("button[data-act]");
+    if (!el || el.disabled) return;
     var a = el.getAttribute("data-act"), v = el.getAttribute("data-v");
     switch (a) {
       case "tab": S.tab = v; break;
@@ -752,13 +812,19 @@
       case "origin": S.origin = v; break;
       case "people": S.people = v; break;
       case "order": S.order = v; break;
+      case "fated": S.fated = !S.fated; break;
       case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.mastery = ""; } break;
       case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.mastery = ""; } break;
+      case "ability": if (S.abilities[v]) delete S.abilities[v]; else S.abilities[v] = { talent: 0, both: false }; break;
+      case "talent": { var ab = S.abilities[el.getAttribute("data-a")]; if (ab) { ab.talent = +v; ab.both = false; } break; }
+      case "both": S.abilities[v].both = !S.abilities[v].both; break;
+      case "mastery": S.mastery = S.mastery === v ? "" : v; break;
       case "view": viewTree = v; break;
       case "node": {
         var t = el.getAttribute("data-t");
         if (has(t, v)) { S.nodes[t].splice(S.nodes[t].indexOf(v), 1); prune(t); }
         else if (!nodeGate(t, v)) owned(t).push(v);
+        else return;
         break;
       }
       case "dot": {
@@ -777,30 +843,33 @@
       }
       case "creed": S.creed = S.creed === v ? "" : v; break;
       case "size": S.weapon.size = v; break;
+      case "ranged": S.weapon.ranged = !S.weapon.ranged; break;
+      case "wrelic": S.weapon.relic = !S.weapon.relic; break;
+      case "arelic": S.relicArmour = !S.relicArmour; break;
+      case "tag": flip(S.weapon.tags, v, S.weapon.relic ? 3 : 2); break;
+      case "cons": flip(S.consumables, v, 3); break;
       case "armour": S.armour = v; break;
+      case "key": S.key.has = !S.key.has; break;
       case "form": S.form = v; break;
+      case "slot": flip(S.loadout, v, LOADOUT_MAX); break;
       case "print": S.tab = "sheet"; render(); window.print(); return;
       case "export": exportBuild(); return;
       case "reset":
-        if (el.getAttribute("data-confirm") === "1") { S = blank(); S.tab = "origin"; viewTree = null; break; }
-        el.setAttribute("data-confirm", "1"); el.textContent = "Click again to clear this build"; return;
+        if (el.getAttribute("data-confirm") === "1") { S = blank(); viewTree = null; break; }
+        el.setAttribute("data-confirm", "1"); el.textContent = "Click again to clear everything"; return;
       default: return;
     }
+    var y = window.scrollY;
     render();
-    if (a === "tab") root.scrollIntoView({ block: "start" });
+    if (a === "tab") {
+      var top = root.getBoundingClientRect().top + window.scrollY - 64;
+      if (window.scrollY > top) window.scrollTo({ top: top });
+    } else window.scrollTo({ top: y });
   });
 
   root.addEventListener("change", function (e) {
-    var el = e.target, a = el.getAttribute("data-act"), k = el.getAttribute("data-k"), v = el.getAttribute("data-v");
-    if (a === "ability") {
-      if (el.checked) S.abilities[v] = { talent: 0, both: false }; else delete S.abilities[v];
-    } else if (a === "talent") S.abilities[el.getAttribute("data-a")].talent = +v;
-    else if (a === "both") S.abilities[v].both = el.checked;
-    else if (a === "mastery") S.mastery = v;
-    else if (a === "tag") toggle(S.weapon.tags, v, S.weapon.relic ? 3 : 2);
-    else if (a === "cons") toggle(S.consumables, v, 3);
-    else if (a === "slot") toggle(S.loadout, v, LOADOUT_MAX);
-    else if (a === "view-select") viewTree = el.value;
+    var el = e.target, a = el.getAttribute("data-act"), k = el.getAttribute("data-k");
+    if (a === "view-select") viewTree = el.value;
     else if (a === "sample") {
       var s = D.equipment.samples[+el.value];
       if (s) {
@@ -810,13 +879,8 @@
         S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, 2);
       }
     } else if (a === "import") { importBuild(el.files[0]); return; }
-    else if (k === "fated") S.fated = el.checked;
     else if (k === "heirloom") S.heirloom = el.value;
-    else if (k === "ranged") S.weapon.ranged = el.checked;
-    else if (k === "wrelic") S.weapon.relic = el.checked;
-    else if (k === "arelic") S.relicArmour = el.checked;
-    else if (k === "key") S.key.has = el.checked;
-    else if (k === "xpEarned") { S.xpEarned = el.value === "" ? null : Math.max(0, +el.value); }
+    else if (k === "xpEarned") S.xpEarned = el.value === "" ? null : Math.max(0, +el.value);
     else return;
     render();
   });
