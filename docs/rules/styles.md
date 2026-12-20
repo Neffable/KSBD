@@ -55,7 +55,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Edge of Intent** | Upgrade of *First Cut* | Form | A Declared Strike made in this Form ignores 1 more Armor. |
 | II | **Through the Guard** | Active | Clean Line | Once a fight, Strike at the target's Guard − 2. |
 | II | **Ryam's Lesson** | Passive | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
-| II | **All or Nothing** | Passive | Clean Line | When you wager all your Flame on a Strike, it deals +Tier damage. If it misses, you lose all your Flame. |
+| II | **All or Nothing** | Passive | Clean Line | When you Declare a Strike and wager all your Flame on it, it deals +2 damage. |
 | III | **Divide the Many** | Passive | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
@@ -218,7 +218,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | I | **One-Point Blow** | Active | Form | A Strike that ignores Armor. |
 | II | **Two-Point Blow** | Active | One-Point Blow | A Strike that reaches Short (air pressure from a flicked finger). |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
-| II | **First Touch** | Passive | One-Point Blow | Your Strikes deal +Tier damage to a foe that hasn't acted yet this round. |
+| II | **First Touch** | Passive | One-Point Blow | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame, add your Tier to the damage again. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
@@ -327,7 +327,7 @@ The oldest martial art in existence: the primal killing movements of angels made
 | I | **Primal Movement** | Passive | Form | +1 Edge against foes bigger than you or of a higher Tier. |
 | I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art. |
 | II | **Twin Soul Form** | Active | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
-| II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement gives +2 Edge against Legends. |
+| II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
 | II | **One Down, Next** | Passive | Primal Movement | Once a turn, when you drop a foe, Rush another foe for free. |
 | III | **Made Against Giants** | Passive | Twin Soul Form | Your Strikes ignore Scale. |
 | III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
@@ -352,7 +352,7 @@ The oldest martial art in existence: the primal killing movements of angels made
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Old Shell** | Passive | Form | +2 HP per Tier. |
+| I | **Old Shell** | Passive | Form | +1 HP per Tier. |
 | I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
 | II | **Remembered Lives** | Passive | Old Shell | Once a fight, use a technique from any martial tree you owned in a past incarnation (ask the GM). |
 | II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
@@ -408,7 +408,7 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 | --- | --- | --- | --- | --- |
 | I | **Constitution** | Passive | Form | +1 Armor. |
 | II | **Hardship** | Passive | Constitution | You ignore Wound penalties and the first status each fight. |
-| II | **Ancient Hide** | Upgrade of *Constitution* | Constitution | +2 HP per Tier. |
+| II | **Ancient Hide** | Upgrade of *Constitution* | Constitution | +1 HP per Tier. |
 | II | **Breath Mends Body** | Passive | Constitution | Once a fight, at the start of your turn, regain HP equal to your Tier × 2 if you didn't attack on your last turn. |
 | III | **Store the Breath** | Passive | Hardship | Each round you don't Strike, put 1 Flame in a store (max your Tier × 2). Release it all into one Strike. |
 | III | **Patience of Ages** | Upgrade of *Hardship* | Hardship | Hardship ignores the first two statuses each fight. |
@@ -446,14 +446,14 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **First Blood** | Passive | Form | +2 starting Flame. |
+| I | **First Blood** | Passive | Form | +1 starting Flame. |
 | I | **Low Oak Opening** | Upgrade of *Sword Hand* | Form | In rounds 1–3, your unarmed Strikes get +1 to hit. |
-| II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight gets +Tier damage. |
-| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +3 starting Flame if you Strike on your first turn. |
+| II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +2 damage, or +Tier against a foe of a higher Tier. |
+| II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
 | III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame and clears the round-4 curse. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
-| III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +Tier damage instead of +1. |
+| III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
 | IV | **Terrible Sight** | Active | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike again at another foe in reach. |
 | IV | **No One Left Standing** | Upgrade of *Terrible Sight* | Terrible Sight | Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all. |
 
@@ -461,13 +461,13 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Train Until You Vomit** | Passive | Form | +2 HP per Tier. |
+| I | **Train Until You Vomit** | Passive | Form | +1 HP per Tier. |
 | II | **Ruined Body** | Passive | Train Until You Vomit | You can't be Weakened. |
 | II | **Vomit Again** | Upgrade of *Train Until You Vomit* | Train Until You Vomit | +1 Armor while bloodied. |
 | II | **Iron Skull Drills** | Passive | Train Until You Vomit + Impervious ([Head of John](#head-of-john)) | Unarmed attacks deal 1 less damage to you. |
 | III | **Last Strength** | Interrupt | Ruined Body or Vomit Again | Once a fight, when you'd be defeated, make a Strike first. |
-| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +Tier damage and the round-4 curse doesn't apply. |
-| III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your unarmed Strikes get +1 Edge. |
+| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +2 damage and the round-4 curse doesn't apply. |
+| III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your unarmed Strikes get +1 to hit. |
 | IV | **Three Monks** | Passive | Last Strength or Exhausted Killer | You may ignore the round-4 curse for the rest of the fight by taking 1 Debt to your school. |
 
 **Capstone (Tier V, two keystones):** **Evil School**: once a fight, for the rest of the round every unarmed Strike you make ignores Guard and drops any foe it leaves bloodied. Afterwards you're Stunned and take a Scar.
@@ -608,7 +608,7 @@ Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Steaming Body** | Passive | Form | +2 HP per Tier. |
+| I | **Steaming Body** | Passive | Form | +1 HP per Tier. |
 | I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | If you ate your full meals before the fight, start it with +1 Flame. |
 | II | **Clog the Bridge** | Passive | Steaming Body | Foes can't move past you at Close without your leave. |
 | II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | A foe that Presses you from Close takes 1 damage. |
@@ -761,7 +761,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **Skin Turns Fists** | Upgrade of *Skin Turns Blades* | Skin Turns Blades | Skin Turns Blades also works against unarmed attacks. |
 | II | **Cold Breath** | Passive | Skin Turns Blades | Hazards of heat and cold don't hurt you, and you take no damage for ending your turn in a hazard. |
 | II | **Kettle Body** | Passive | Skin Turns Blades | +1 Armor against hazards and the Art. |
-| III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep; +2 HP per Tier. |
+| III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep; +1 HP per Tier. |
 | III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | You can't be Poisoned or Weakened. |
 | IV | **Pure Vessel** | Interrupt | Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
 | IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Pure Vessel can be used twice a fight. |
@@ -976,7 +976,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | I | **Facets** | Passive | Form | Crits against you count as normal hits. |
 | I | **Quick Crystal** | Upgrade of *Gem Skin* | Form | You can also enter Gem Skin as your interrupt, out of turn. |
 | II | **Hardness** | Passive | Facets | You can't be pushed while in Gem Skin. |
-| II | **Gem Weight** | Passive | Facets | +2 HP per Tier. |
+| II | **Gem Weight** | Passive | Facets | +1 HP per Tier. |
 | II | **No Pain in Stone** | Upgrade of *Gem Skin* | Facets | In Gem Skin, you ignore Wound penalties. |
 | III | **Adamant** | Passive | Hardness | Gem Skin gives +4 Armor. |
 | III | **Stone That Listens** | Passive | Hardness + Like to Like ([Red Art: Dominion](art-trees.md#red-art-dominion)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
@@ -1149,7 +1149,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Mendicant's Body** | Passive | Form | +2 HP per Tier. |
+| I | **Mendicant's Body** | Passive | Form | +1 HP per Tier. |
 | I | **Mendicant's Vow** | Passive | Form | +1 Guard while you carry nothing of value but your weapon (GM's call). |
 | II | **Many Against One** | Passive | Mendicant's Body | +1 Defense for each foe at Close beyond the first. |
 | II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | At the start of your turn, gain 1 Flame for every two foes at Close to you. |
