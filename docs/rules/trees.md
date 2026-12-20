@@ -46,20 +46,21 @@ That comes to about 3–5 XP a session.
 | A tree node (martial style or Art colour) | 3 XP | Its row can't be above your Tier; needs a manual or teacher |
 | An extra Discipline ability, with one talent | 3 XP | From your Discipline's list |
 | An Art tree's root, for a non-Art character | 6 XP | Also gives a d4 Will die. Not for angels |
+| An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 4 (see [Attributes](characters.md#attributes)) |
 | Swap a node or ability you own for another of the same cost | 1 XP | Once per Tier |
 
 **Climbing a Tier**
 
 You climb when **both** are true:
 
-1. You've spent enough XP in total: **9** for Tier II, **18** for III, **30** for IV, **42** for V.
+1. You've spent enough XP in total: **15** for Tier II, **24** for III, **36** for IV, **48** for V. This total includes the XP you spent at creation.
 2. The story reaches a major milestone the table agrees on (the end of an arc, a great victory, a death and return, a Key claimed for Tier V). As in Exalted Essence, a Tier is an agreement, not just a number.
 
-On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), and the right to buy the next row of every tree.
+On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next row of every tree.
 
-**At creation**: 6 XP to spend (two nodes, or a node and a Discipline ability), on top of your Discipline's Tier I rung.
+**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build. The Tier thresholds rose by the same 6, so play still takes the same XP to reach each Tier.
 
-The thresholds come out at about 14 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 10–14 sessions to reach Demigod, which the GM can stretch by spacing out major milestones.
+The thresholds come out at about 16 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 10–14 sessions to reach Demigod, which the GM can stretch by spacing out major milestones.
 
 ## Discipline ladders
 

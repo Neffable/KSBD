@@ -12,35 +12,42 @@ Design decision: rules outside combat stay **light, in the style of ICON's narra
 
 ## Actions
 
-Every character rates ten **actions** from 0 to 4 dots.
+Every character rates ten **actions** from 0 to 4 dots. Actions are this game's version of Exalted's Abilities: what you've trained and practised, where [Attributes](characters.md#attributes) are what you were born with or built.
 
-| Action | Covers |
-| --- | --- |
-| **Force** | Breaking, lifting, smashing, intimidating by sheer presence |
-| **Finesse** | Precision, balance, sleight of hand, delicate work |
-| **Endure** | Pain, hunger, heat, cold, poison, long labour |
-| **Sneak** | Moving unseen, hiding, ambushes, slipping away |
-| **Travel** | Climbing, running, riding, piloting devil-drive ships, finding the way |
-| **Sense** | Noticing, tracking, feeling atum or the Art at work |
-| **Study** | Research, lore, scripture, medicine, reading a person's lies |
-| **Sway** | Persuading, deceiving, bargaining, charming |
-| **Command** | Leading, ordering, running a guild or a gang |
-| **Make** | Crafting, repairing, binding devils into engines, alchemy |
+| Action | Covers | Usual Attribute |
+| --- | --- | --- |
+| **Force** | Breaking, lifting, smashing, intimidating by sheer presence | Might |
+| **Finesse** | Precision, balance, sleight of hand, delicate work | Grace |
+| **Endure** | Pain, hunger, heat, cold, poison, long labour | Resolve |
+| **Sneak** | Moving unseen, hiding, ambushes, slipping away | Grace |
+| **Travel** | Climbing, running, riding, piloting devil-drive ships, finding the way | Might |
+| **Sense** | Noticing, tracking, feeling atum or the Art at work | Wits |
+| **Study** | Research, lore, scripture, medicine, reading a person's lies | Wits |
+| **Sway** | Persuading, deceiving, bargaining, charming | Presence |
+| **Command** | Leading, ordering, running a guild or a gang | Presence |
+| **Make** | Crafting, repairing, binding devils into engines, alchemy | Wits |
 
 **At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 at creation; only one action can ever reach 4. Each Tier gives 1 more dot.
 
+### Specialties
+
+A specialty is a narrow focus inside one action, written as the action and a few words: *Sway: haggling*, *Sense: tracking devils*, *Make: devil-drive engines*. When a specialty fits the roll, add **1 die**. Pick **2 specialties** at creation and 1 more each time you climb a Tier. A specialty can sit on an action with 0 dots, which makes it a narrow knack rather than a skill.
+
 ### The action roll
 
-Roll a d6 for each dot (with 0 dots, roll two and take the lower). Read the **highest** die.
+Roll a d6 for each dot in the action **plus** each dot in the Attribute that fits how you do it. The table's usual Attribute is the default; the GM can name another when the approach calls for it (Sway with Guile to lie, Force with Presence to intimidate, Endure with Might to carry a load). Read the **highest** die.
 
 | Highest | Result |
 | --- | --- |
 | **6** | Success. Two or more 6s: a critical, with something extra. |
-| **4–5** | Success with a cost: harm, lost time, a complication, a Debt. |
-| **1–3** | It goes wrong, and the GM says how. |
+| **5** | Success with a cost: harm, lost time, a complication, a Debt. |
+| **1–4** | It goes wrong, and the GM says how. |
 
+- **Untrained**: with 0 dots in the action, roll only the Attribute's dice, and a 6 counts as a 5.
+- **How likely**: with 4 dice (say Attribute 2 and action 2) you succeed outright about half the time and fail about one time in five. With 6 dice you succeed two times in three.
 - **Help**: an ally with a dot in the action can add 1 die, and shares any cost.
 - **Push**: before rolling, take 1 damage per Tier (or 1 Debt) to add a die.
+- **Specialty**: +1 die when one of yours fits.
 - **Magic is never its own action.** A teleport is Travel, a scrying is Sense, a lie made true outside combat is Sway with the Art (Art characters add their Will die as an extra die).
 
 ## Convictions
@@ -72,7 +79,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 
 - **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node now (even without the XP). Note who you owe.
 - **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a Scar. Paying clears it.
-- **Too much**: at Debt equal to 3 + your Tier, every roll takes a curse until you pay some off.
+- **Too much**: at Debt equal to 3 + your Tier + your Resolve shift, every roll takes a curse until you pay some off.
 - **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 Edge, but you count as a devil for anything that hurts devils. Three growths and the devil owns you.
 - **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
 
@@ -81,7 +88,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifact, Command, Contacts, Followers, Influence, Resources**, and **Devil Bound** (a devil serving you under contract). Each is rated 1–3.
 
 - **Using one**: add its rating as dice to an action roll it fits.
-- **At creation**: 3 points of Merits. More come from the story, not XP.
+- **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3). More come from the story, not XP.
 - The GM can threaten or complicate a Merit, but not just take it away.
 - **Artifact** gives a wonder, a relic or a great relic by rating; **Resources** buys consumables. See [Equipment](equipment.md).
 

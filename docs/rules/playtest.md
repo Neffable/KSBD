@@ -57,6 +57,22 @@ Read each cell as average rounds, how often the party won, and the party's HP le
 - **Budgets** sort fights the way their names say, from Standard (always won, about a third of HP spent) to Deadly (about a coin flip without abilities).
 - **A Legend one Tier up can't be beaten head-on.** That's intended: it has to be made [Exposed](power-scale.md#how-tiers-interact-in-a-fight) first, through a plan, a true name or a broken contract.
 
+## Attribute spreads
+
+[Attributes](characters.md#attributes) change Max HP (Might), Defense (Grace) and Flame at the start of a fight (Wits). The same engine was run with every player character on the same Body spread, the most lopsided case. Gambit costs, Halo and Vigor (the Spirit group's numbers) aren't in the engine.
+
+| Body spread (Might, Grace, Wits) | Deadly fight won, Tier I | Deadly fight won, Tier III |
+| --- | --- | --- |
+| 2, 2, 2 (baseline) | 46% | 61% |
+| 3, 1, 2 | 58% | 68% |
+| 3, 2, 1 | 53% | 63% |
+| 2, 3, 1 | 44% | 56% |
+| 2, 1, 3 | 51% | 58% |
+| 1, 2, 3 | 39% | 48% |
+| 1, 3, 2 | 34% | 52% |
+
+Each cell is from 1,500 simulated fights. Even with a whole party on one spread, a Deadly fight's odds move by about 12 points either way, less than the gap between a Hard and a Deadly fight. A mixed party lands closer to the baseline. Might is the strongest pick and Grace the weakest in this bare engine; Defense also stops status attacks and gambits, which the engine leaves out. If table play agrees that Grace lags, the first fix is to give it a second number.
+
 ## Still to test
 
 - A second simulation round that adds Declare, Halo and Signatures, and one representative tree for each Path.
