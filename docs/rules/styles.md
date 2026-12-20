@@ -98,6 +98,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | --- | --- | --- | --- | --- |
 | I | **Cut the Thread** | Gambit (2 Flame) | Form | End one stance, mark or summon on the target. |
 | I | **Find the Seam** | Passive | Form | Once a fight, learn which stance, mark or summoned thing a foe relies on most (the GM answers truly). |
+| II | **Draw the Line** | Active | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive | Cut the Thread or Find the Seam | Your Strikes reach Short. |
 | II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread also ends one ongoing Art effect on the target. |
 | III | **Cut the Word** | Gambit (3 Flame) | Sever Reach or Unravel | The target is Sealed and can't use the Art until the end of its next turn. |
@@ -227,6 +228,7 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 | II | **Stagger Aside** | Interrupt | One More Cup | When hit, roll a d6; on 5–6 it's a miss instead. |
 | II | **Bottomless Cup** | Upgrade of *One More Cup* | One More Cup | One More Cup works every fight instead of once a session. The curse still applies. |
 | II | **Lam Tavern Stance** | Stance | One More Cup | A second Form: you sway like a drunk at closing time. Attacks against you take a curse, and you can't Withdraw. Your Strikes deal the same damage with any weapon or none, as in The Circle. |
+| II | **Spit in the Eye** | Active | One More Cup | Once a fight, spray your drink in the face of a foe at Close: it's Blinded. |
 | III | **Loose Wrists** | Passive | Stagger Aside | Your misses still deal your Tier in damage. |
 | III | **Drunken Throw** | Passive | Stagger Aside + Pankration Hold | When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold (no roll, no Flame). |
 | III | **Fall Down Laughing** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, gain 2 Flame. |
@@ -450,6 +452,7 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 | II | **Wheels of Dust** | Upgrade of *Chariot Sprint* | Chariot Sprint | Chariot Sprint also ignores Withdraw. |
 | II | **Leap the Gap** | Upgrade of *Pursuit Stance* | Chariot Sprint | Once a fight, your Rush can close two bands. |
 | II | **Horse Archer** | Passive | Chariot Sprint + Quick Shot ([Shivering Arrow](#shivering-arrow)) | After your free move covers two bands, your next Quick Shot this turn gets +1 to hit. |
+| II | **Trample** | Active | Chariot Sprint | Move up to two bands in a straight line. Each foe you pass at Close takes damage equal to your Tier, and you end at Close to one of them. |
 | III | **Run It Down** | Interrupt | Never Tires or Wheels of Dust | When a foe Withdraws or moves away from you, follow it to Close. |
 | III | **Hooves of the Host** | Upgrade of *Pursuit Stance* | Never Tires | When Pursuit Stance brings you to Close with your target, your first Press this turn gets +1 boon. |
 | III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | A foe you follow with Run It Down takes a curse on its next attack. |
@@ -467,6 +470,7 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 | III | **Burning Finger** | Gambit (3 Flame) | Without Harm or Bridle | The target is Stunned; a weakened devil or angel (bloodied) is banished from the scene. |
 | III | **Two Burning Fingers** | Passive | Without Harm + Burning Finger ([Empty Palms](#empty-palms)) | Your Strikes against a Pacified or Immobile foe ignore Armor. |
 | III | **Talons Wait** | Upgrade of *Close and Pin* | Bridle | When a foe at Close misses you, it becomes Immobile. |
+| III | **Rein In** | Active | Without Harm or Bridle | Pull an Immobile or Pacified foe within Short to Close with you. It lands Prone. |
 | IV | **Quarry Taken** | Passive | Burning Finger or Two Burning Fingers | Subdued or Immobile foes are Exposed to you. |
 
 **Branch: Stored Age** (endurance). Keystone **Evil-Quelling Fist** adds to the Form: the store keeps between fights in the same day.
@@ -667,6 +671,7 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 | II | **Meridian Block** | Passive | Read the Heart or Open Eyes | You can't be Sealed. |
 | II | **Heart Like a Map** | Upgrade of *Read the Heart* | Read the Heart | Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon. |
 | II | **Hear the Heartbeat** | Passive | Read the Heart | +1 Defense against the first attack each round from a foe you've read with Read the Heart. |
+| II | **Ring the Skull** | Active | Read the Heart or Open Eyes | Once a fight, slap your studded skull like a bell: every foe at Short or closer takes a curse on its next attack. |
 | III | **Anticipate** | Interrupt | Meridian Block | Once a fight, after a foe declares an attack, it takes a curse. |
 | III | **Seen It Coming** | Passive | Meridian Block + Take It on the Brow | When you use Take It on the Brow, the attacker takes a curse on its next attack. |
 | III | **Closed Meridians** | Upgrade of *Meridian Block* | Meridian Block | You also can't be Pacified. |
@@ -908,6 +913,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
 | III | **Clear as Stone** | Passive | No Illusion + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
 | III | **Through Every Veil** | Upgrade of *No Illusion* | No Illusion | You also see Concealed creatures and know a disguised one's true face. |
+| III | **Word Without Lies** | Active | No Illusion or Unbent | Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
 | IV | **Refuse** | Interrupt | Perfect Will or Clear as Stone or Through Every Veil | Once a fight, ignore the effect of the Art on you. |
 | IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. |
 
@@ -935,6 +941,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **Guardian of the Font** | Passive | Still Water or Drink Nothing | Allies at Close to you can't be Poisoned or Weakened. |
 | II | **Deeper Water** | Upgrade of *Still Water* | Still Water | Still Water also clears one status from you. |
 | II | **Font and Palm** | Passive | Still Water + Wisdom ([Empty Palms](#empty-palms)) | When Still Water gives you Flame, also gain 1 Halo. |
+| II | **Share the Font** | Active | Still Water or Drink Nothing | Once a fight, clear one status from yourself or an ally at Close, who also regains HP equal to your Tier. |
 | III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | When a foe misses you, gain 1 Flame (once a round). |
 | III | **Water Finds the Flaw** | Passive | Guardian of the Font + See the Flaw | See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon. |
 | III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | The Armor stays until you're pushed, not until you move. |
@@ -1194,6 +1201,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | II | **Clearer Stone** | Upgrade of *Clear Stone* | Clear Stone | You also can't be given Hatred while in Gem Skin. |
 | II | **Patience of Stone** | Passive | Clear Stone or Facet of Calm | Each round you spend in Gem Skin without attacking gives you 1 Halo. |
 | II | **Weight of the World** | Passive | Clear Stone | Your Strikes make spirits, ghosts and Concealed foes solid and visible until the end of their next turn. |
+| II | **Gaze of the Worldstone** | Active | Clear Stone or Facet of Calm | Once a fight, a foe within Short meets the stillness of the Worldstone: it's Pacified. |
 | III | **Commune** | Passive | Thirty Thousand Years or Patience of Stone | Once a session, learn one true thing from the Worldstone (GM's answer). |
 | III | **Weight of Ages** | Upgrade of *Thirty Thousand Years* | Thirty Thousand Years | If you win a clash of wills while in Gem Skin, gain 2 Flame. |
 | III | **Stone's Warning** | Upgrade of *Commune* | Commune | Once a fight, Commune also tells you one foe's next action (the GM answers truly). |
