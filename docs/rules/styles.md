@@ -341,6 +341,7 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 | I | **Little-Finger Parry** | Interrupt | Form | Once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
 | I | **Still Water** | Passive | Form | +1 Defense while you have 2 Flame or less. |
 | II | **Knees and Jabs** | Passive | Little-Finger Parry | When a foe at Close misses you, gain 1 Flame. |
+| II | **Nerve Pinch** | Gambit (2 Flame) | Little-Finger Parry or Still Water | Two fingers on the right nerve: the target is Weakened. |
 | II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry works on a roll of 3–6. |
 | II | **Guard the Guest** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry can protect an ally at Close instead of you. |
 | III | **Emptiness** | Passive | Knees and Jabs or Two Fingers | You can't be Dazed or Pacified. |
@@ -515,6 +516,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **Sunder Armour** | Passive | Part Flesh | A Strike that hits lowers the target's Armor by 1 for the rest of the fight. |
 | II | **Hand Like a Cleaver** | Upgrade of *Part Flesh* | Part Flesh | Your Strikes deal their damage straight past vigor. |
 | II | **Bare-Skin Killer** | Passive | Part Flesh | Your unarmed Strikes deal +1 damage to foes with no Armor. |
+| II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed (Weakened until it spends an action to recover its weapon). |
 | II | **Hands and Feet** | Passive | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After two Press hits with kicks this turn, your Sword Hand Strike ignores 1 more Armor. |
 | III | **Cleave Bone** | Active | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
 | III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | On a crit, Sunder Armour lowers the target's Armor by 2. |
@@ -530,6 +532,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +2 damage, or +Tier against a foe of a higher Tier. |
 | II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
+| II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
 | III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame and clears the round-4 curse. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
 | III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
@@ -639,6 +642,7 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 | I | **Headbutt** | Active | Form | A Strike at Close with +2 Edge. |
 | I | **Thick Skull** | Passive | Form | You can't be Dazed. |
 | II | **Break the Wall** | Passive | Headbutt | Your Strikes ignore cover and destroy one feature at Close. |
+| II | **Skull Charge** | Gambit (2 Flame) | Headbutt | Rush the target head down as part of the attack, ending at Close to it: it's Prone. |
 | II | **Iron Brow** | Upgrade of *Headbutt* | Headbutt | Headbutt pushes the target one band. |
 | II | **Stone Brow** | Upgrade of *Headbutt* | Headbutt | A Headbutt that hits also leaves the target Immobile. |
 | III | **Crack Bone** | Passive | Break the Wall | A Headbutt that hits makes the target Dazed. |
@@ -656,6 +660,7 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 | II | **Hardening Breath** | Upgrade of *Studded Skull* | Impervious | Studded Skull's Armor also counts against Areas and hazards twice. |
 | II | **Hide Like a Wall** | Upgrade of *Impervious* | Impervious | Impervious also works against bow, gun and thrown attacks. |
 | II | **Gem Studs** | Passive | Impervious + Facets ([Diamond Soul](#diamond-soul)) | Crits against you never ignore your Armor. |
+| II | **Stand in the Way** | Active | Impervious or Callused Scalp | Until your next turn, foes at Close to you take a curse on attacks against anyone but you. |
 | III | **Uncomfortable in Cold** | Passive | Take It on the Brow or Hardening Breath | You can't be Weakened. |
 | III | **Brow Like a Wall** | Upgrade of *Take It on the Brow* | Take It on the Brow | Take It on the Brow can also block a Strike aimed at an ally at Close. |
 | III | **Twenty-Five Studs** | Passive | Impervious + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | Edged weapons can't crit you. |
@@ -769,6 +774,7 @@ The body grows so light it ignores the ground. Balance on a leaf, run on water, 
 | II | **Drift Aside** | Interrupt | On One Leaf | Once a round, after a hit, move one band away and halve the damage. |
 | II | **Leaf in the Wind** | Upgrade of *On One Leaf* | On One Leaf | +1 more Defense against attacks from Medium or further. |
 | II | **Wind Between Blows** | Passive | On One Leaf | After a Press, Withdraw costs you nothing this turn. |
+| II | **Snow Veil** | Active | On One Leaf or Wind's Ear | Once a fight, vanish into drifting snow and wind: you're Concealed. |
 | II | **Snow Leaves No Track** | Passive | On One Leaf + Lizard Skin ([The Shadow Arts](#the-shadow-arts)) | Your free move doesn't end your concealment. |
 | III | **Nothing to Strike** | Passive | Drift Aside or Leaf in the Wind | Areas can't target you unless you're at their centre. |
 | III | **Drift Away** | Upgrade of *Drift Aside* | Drift Aside | Drift Aside also gives you 1 Flame. |
@@ -832,6 +838,7 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | II | **Through Stone** | Passive | Hold the Draw or Peregrine's Eye | Drawn Strikes ignore cover and Armor. |
 | II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Taking damage doesn't break your draw. |
 | II | **Aim Into the Wound** | Passive | Hold the Draw | Each extra action spent drawing also gives +1 to hit (max +2). |
+| II | **Past the Eyes** | Gambit (2 Flame) | Peregrine's Eye | An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded. |
 | II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see. |
 | III | **Whiskers Blown Off** | Active | Through Stone | A drawn Strike that also hits everything in a line to the target (Wave) for half damage. |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
@@ -910,6 +917,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **No Illusion** | Passive | Unclouded | You see through illusions and concealment. |
 | II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be given Hatred. |
 | II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have. |
+| II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | One look of pure contempt for the impure: the target is Pacified. |
 | III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
 | III | **Clear as Stone** | Passive | No Illusion + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
 | III | **Through Every Veil** | Upgrade of *No Illusion* | No Illusion | You also see Concealed creatures and know a disguised one's true face. |
@@ -1073,6 +1081,7 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | I | **Spinning Ward** | Interrupt | Form | Once a round, halve a Strike's damage. |
 | I | **Blades Like a Crown** | Passive | Form | +1 Defense while you carry six or more blades. |
 | II | **Red God** | Passive | Spinning Ward | Edged weapons can't crit against you. |
+| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your blades ring the target: it's Immobile and Sealed. |
 | II | **Ward of Knives** | Upgrade of *Spinning Ward* | Spinning Ward | When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier. |
 | III | **Woven Steel** | Passive | Red God or Ward of Knives | +2 Guard. |
 | III | **Red God's Mantle** | Upgrade of *Red God* | Red God | Edged weapons also deal 1 less damage to you. |
@@ -1184,6 +1193,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | I | **Quick Crystal** | Upgrade of *Gem Skin* | Form | You can also enter Gem Skin as your interrupt, out of turn. |
 | II | **Hardness** | Passive | Facets | You can't be pushed while in Gem Skin. |
 | II | **Gem Weight** | Passive | Facets | +1 HP per Tier. |
+| II | **Stone Embrace** | Gambit (2 Flame) | Facets | In Gem Skin, wrap a foe at Close in your arms of stone: it's Immobile. |
 | II | **No Pain in Stone** | Upgrade of *Gem Skin* | Facets | In Gem Skin, you ignore Wound penalties. |
 | III | **Adamant** | Passive | Hardness | In Gem Skin, your Armor can't be ignored or lowered. |
 | III | **Stone That Listens** | Passive | Hardness + Stone ([Words of the Art](art.md#stone)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
@@ -1216,6 +1226,7 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 | II | **Glittering Guard** | Passive | Shatter Out or Stone Knuckles | Allies at Close get +1 Armor while you're in Gem Skin. |
 | II | **Sharp Release** | Upgrade of *Shatter Out* | Shatter Out | Shatter Out ignores 1 Armor. |
 | II | **Shatter the Blade** | Passive | Shatter Out | A crit with Shatter Out breaks the target's weapon: it's Weakened until it finds another. |
+| II | **Shard Spray** | Gambit (2 Flame) | Shatter Out or Stone Knuckles | Flick shards of your skin at a foe within Short: it's Blinded. |
 | III | **Stored Force** | Passive | Glittering Guard | Each round in Gem Skin adds 1 to the next Shatter Out (max Tier). |
 | III | **Diamond Edge** | Passive | Glittering Guard + Hardness | Allies at Close to you can't be pushed while you're in Gem Skin. |
 | III | **Shard Rain** | Upgrade of *Shatter Out* | Sharp Release | After Shatter Out, you re-enter Gem Skin for free at the end of your turn. |
@@ -1251,6 +1262,7 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 | II | **Pilgrim's Feet** | Passive | Heal on the Road | Travel never tires you. |
 | II | **Planted Feet** | Upgrade of *Road Stance* | Heal on the Road | Road Stance still works on a turn where you used only your free move. |
 | II | **Bad Roads Make Hard Feet** | Passive | Heal on the Road or Walking Staff | +1 Armor while bloodied. |
+| II | **Staff Sweep** | Gambit (2 Flame) | Walking Staff | Your walking staff takes the target's legs: it's Prone. |
 | III | **Second Wind** | Active | Pilgrim's Feet | Regain vigor equal to your Tier × 2 (once a fight). |
 | III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
@@ -1314,6 +1326,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | II | **Soul Draw** | Passive | Taste | When you drop a foe, heal all your HP. |
 | II | **Long Draught** | Upgrade of *Taste* | Taste | On a crit, Taste steals 2 Flame. |
 | II | **Drink the Fire** | Passive | Taste | When you drop a foe, gain 3 Flame. |
+| II | **Sip the Flame** | Gambit (2 Flame) | Taste | The blade drinks the target's fire: it loses 3 Flame and you gain 2. |
 | II | **Blades That Drink** | Passive | Taste + Many Edges ([Sword Souls](#sword-souls)) | When your orbit or area damage hurts two or more foes, regain 1 vigor for each. |
 | III | **Deep Cut** | Active | Soul Draw | A Strike that steals Flame equal to your Tier. |
 | III | **Soul Hoard** | Upgrade of *Soul Draw* | Soul Draw | Healing from Soul Draw above your max HP becomes vigor. |
@@ -1329,6 +1342,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | II | **Frenzy** | Passive | Scent of Blood | +1 Edge for each foe you've dropped this fight (max Tier). |
 | II | **Smell It Miles Off** | Upgrade of *Scent of Blood* | Scent of Blood | You always know where the nearest bloodied creature is, and your free move toward a bloodied foe ignores Withdraw. |
 | II | **Choke on It** | Passive | Scent of Blood or Bloodhound | A Strike that leaves a foe bloodied also makes it Dazed. |
+| II | **Taste the Wound** | Gambit (2 Flame) | Scent of Blood | Open a wound to drink from: the target is Vulnerable, and until the end of the round Drinking Edge regains vigor equal to the full damage you deal it. |
 | II | **Killer's Appetite** | Passive | Scent of Blood + First Blood ([Pattram Sword Hand](#pattram-sword-hand)) | The first time each fight you leave a foe bloodied, gain 2 Flame. |
 | III | **Feed Now** | Active | Frenzy or Smell It Miles Off | A Strike that ignores Guard against a bloodied foe. |
 | III | **Poisoned Thirst** | Passive | Frenzy + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned foes count as bloodied for your abilities. |
@@ -1393,6 +1407,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | II | **Many Against One** | Passive | Mendicant's Body | +1 Defense for each foe at Close beyond the first. |
 | II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | At the start of your turn, gain 1 Flame for every two foes at Close to you. |
 | II | **Water Gives Way** | Passive | Mendicant's Body | +1 Defense on any turn you made only one attack. |
+| II | **Hold the Gate** | Active | Mendicant's Body | Until your next turn, any foe that moves to Close with you must stop there, and can't move past you to reach an ally. |
 | II | **Mendicant's Road** | Passive | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | While you haven't moved this turn, allies at Close to you can't be pushed. |
 | III | **Weather the Storm** | Interrupt | Many Against One | Once a round, halve damage from an Area. |
 | III | **Begging Bowl** | Upgrade of *Many Against One* | Many Against One | +1 Armor while three or more foes are at Close to you. |
