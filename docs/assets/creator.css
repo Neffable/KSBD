@@ -279,10 +279,26 @@
 
 /* Trees step: the character panel becomes a strip so the diagram gets the width */
 .kc-wide .kc-body { grid-template-columns: 1fr; }
-.kc-wide .kc-aside { position: static; order: -1; display: grid; grid-template-columns: 14rem minmax(0, 1fr) 13rem; align-items: center; gap: 1rem; }
+.kc-wide .kc-aside { position: static; order: -1; display: grid; grid-template-columns: 13rem minmax(0, 1fr) 12rem 9rem; align-items: center; gap: 1rem; }
 .kc-wide .kc-tiles { grid-template-columns: repeat(8, 1fr); }
 .kc-wide .kc-aside .kc-todo { display: none; }
+.kc-wide .kc-gm { border-top: 0; padding-top: 0; }
 .kc-panel .kc-todo { margin-bottom: 0.8rem; padding: 0.7rem 0.9rem; border: 1px solid var(--kc-line); border-radius: var(--kc-radius); background: var(--kc-surface); font-size: 0.72rem; }
+
+/* Greyed-out choices (still clickable, to show why) */
+#ksbd-creator .no { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.6); }
+#ksbd-creator .kc-abil.no { opacity: 0.45; }
+#ksbd-creator .kc-abil.no .kc-abil-h { opacity: 1; filter: none; }
+.kc-node.locked { cursor: not-allowed; }
+.kc-cost { font-size: 0.56rem; font-weight: 700; color: var(--kc-gold); white-space: nowrap; }
+.kc-gm { display: flex; flex-direction: column; gap: 0.1rem; padding-top: 0.5rem; border-top: 1px solid var(--kc-line); }
+.kc-gm .kc-hint { margin: 0; }
+.kc-flash {
+  position: fixed; z-index: 10; padding: 0.55rem 0.75rem; border-radius: 5px; font-size: 0.68rem; line-height: 1.4;
+  background: var(--md-default-fg-color); color: var(--md-default-bg-color); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity 0.15s, transform 0.15s;
+}
+.kc-flash.show { opacity: 1; transform: none; }
 
 /* The sheet below the creator */
 #ksbd-creator .kc-sheet { display: none; margin-top: 1rem; }
