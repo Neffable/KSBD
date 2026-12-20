@@ -25,7 +25,7 @@ Mortal, short-lived, fast-breeding and strong-willed. The people the gods made t
 - **Advantage, Strong Will**: +1 boon when you use the Art, and on any roll to resist mind control, fear or another's Art.
 - **Advantage, Keybearer's Mind**: a human holding a Key counts as one Tier higher for its Authority (see [Keys](keys.md)).
 - **Passive Halo, Defiance**: once per fight, when an effect would make you Exposed, ignore it.
-- **Nature, Hubris**. Trigger: being told you can't, or seeing someone stronger. You overreach: you must Declare your next Strike (see [Combat](combat.md#declare)) and you refuse to retreat. Ends when you win or are defeated.
+- **Nature, Hubris**. Trigger: being told you can't, or seeing someone stronger. You overreach: your next Strike must wager all your Flame, so it's Declared (see [Combat](combat.md#declare)), and you refuse to retreat. Ends when you win or are defeated.
 - **Death**: final. Humans don't reincarnate. A human can only cheat death through the Fated Nature, a pact, or mastery of Royalty at Tier V (refuse death once, as a Signature-level event).
 - **As a foe template**: +1 boon on attacks against anyone who has hurt it this fight.
 

@@ -67,7 +67,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Edge of Intent** | Upgrade of *First Cut* | Form | A Declared Strike made in this Form ignores 1 more Armor. |
 | II | **Through the Guard** | Active | Clean Line | Once a fight, Strike at the target's Guard − 2. |
 | II | **Ryam's Lesson** | Passive | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
-| II | **All or Nothing** | Passive | Clean Line | When you Declare a Strike and wager all your Flame on it, it deals +2 damage. |
+| II | **All or Nothing** | Passive | Clean Line | Your Declared Strikes deal +2 damage. |
 | III | **Divide the Many** | Passive | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
@@ -161,7 +161,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Faster Than Thought** | Upgrade of *Thought Is Slower* | Thought Is Slower | The boon applies to your first attack against each foe, not just your first each fight. |
 | II | **The Law Does Not Move** | Passive | Never Step Back | You can't be pushed, and foes gain 1 less Flame from Presses that hit you while you're in this Form. |
 | II | **Law of the Old Law** | Passive | Thought Is Slower + Law in the Bones ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | +1 to clashes of wills against devils and anything of black flame. |
-| III | **No Hesitation** | Passive | Kill Your Master or Faster Than Thought | When you Declare a Strike and miss, you keep half your Flame. |
+| III | **No Hesitation** | Passive | Kill Your Master or Faster Than Thought | When a Declared Strike misses, you keep half your Flame. |
 | III | **Hatred Is a Leash** | Upgrade of *Kill Your Master* | Kill Your Master | A foe with Hatred of you also can't Withdraw from you. |
 | IV | **Fill Him with Death** | Gambit (4 Flame) | No Hesitation or Hatred Is a Leash | The target is Pacified and can't gain Flame from Presses until its next turn. |
 | IV | **Death Has No Armour** | Upgrade of *Fill Him with Death* | Fill Him with Death | Your next Strike against a foe you filled with death ignores Armor. |

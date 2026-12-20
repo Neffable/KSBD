@@ -24,7 +24,7 @@ Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](
 
 ## Reading a stat block
 
-Each block gives the foe's **Tier, type and role**, any faction template, then **Defense, Guard, Edge, Armor**, and **HP** and starting **Flame** (or a mob's **threshold** and **bodies**). The numbers come straight from the tables on [Foes and encounters](../foes.md#building-a-foe), so you can re-Tier any foe by working them out again.
+Each block gives the foe's **Tier, type and role**, any faction template, then **Defense, Guard, Edge, Armor**, and **HP** and starting **Flame** (or a mob's **threshold** and **bodies**). The numbers come straight from the tables on [Foes and encounters](../foes.md#building-a-foe), so you can re-Tier any foe by working them out again. At the table, add the three [full-party changes](../foes.md#building-a-foe) to every block: a quarter more HP (or bodies), +Tier to attack rolls, and +3 × Tier Edge.
 
 - **Moves** are written like tree nodes: an action, a gambit with its Flame cost, an interrupt, or a passive. A foe gains Flame exactly like a player character.
 - **Signature**: every elite and Legend has one, usable once a fight, when the GM chooses. Most fire when the foe is bloodied.

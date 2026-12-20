@@ -42,6 +42,6 @@ The theme gaps found in the first draft are now part of the rules:
 
 ## Still to build
 
-The first round of mock fights is done (see [Mock fights](playtest.md)), and so is a second round with real parties, abilities, Halo and Signatures (see [Simulated playtest](simulated-playtest.md)), which ends with proposals waiting on a decision. Next: playtests at the table.
+The first round of mock fights is done (see [Mock fights](playtest.md)), and so is a second round with real parties, abilities, Halo and Signatures (see [Simulated playtest](simulated-playtest.md)), and its changes are in: one interrupt a round, Feint as the only shared gambit, automatic Declare on an all-in Strike, Signatures at Halo 6, the outlier fixes and foes retuned for a full party. Three of its proposals are still open (Halo-gated nukes, a floor on Guard, statuses on Legends). Next: playtests at the table.
 
 Done: every martial style tree is on [Martial style trees](styles.md), the three Art colour trees are on [Art trees](art-trees.md), the shared status list is in [Combat](combat.md#statuses), and all sixteen Disciplines have full ladders and ability lists on [Disciplines](disciplines.md). Foes, encounter budgets and sample stat blocks are on [Foes and encounters](foes.md), and the [enemy compendium](compendium/index.md) has ready-to-run foes for every Tier with simulator-checked sample encounters.

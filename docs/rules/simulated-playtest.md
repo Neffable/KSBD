@@ -8,7 +8,7 @@ title: Simulated playtest
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-There's no table yet, so this round of playtesting was done by simulation. Eight characters were built with the creator's rules at Tiers I, III and V and sent into the fifteen [sample encounters](compendium/encounters.md). Unlike the earlier [mock fights](playtest.md), which used a bare engine, these characters fight with their real Discipline abilities, tree nodes, Halo, Signatures, Declare, clashes of wills, interrupts and statuses, and the foes use the moves in their stat blocks. Three fights are written out below turn by turn, the way a table would play them; the rest were run thousands of times for win rates and for a count of how many choices a turn really offers.
+There's no table yet, so playtesting was done by simulation, in two rounds: round 1 with the first rules, and round 2 after the changes Ethan picked from it. Eight characters were built with the creator's rules at Tiers I, III and V and sent into the fifteen [sample encounters](compendium/encounters.md). Unlike the earlier [mock fights](playtest.md), which used a bare engine, these characters fight with their real Discipline abilities, tree nodes, Halo, Signatures, Declare, clashes of wills, interrupts and statuses, and the foes use the moves in their stat blocks. Three fights are written out below turn by turn, the way a table would play them; the rest were run thousands of times for win rates and for a count of how many choices a turn really offers.
 
 The script is `tools/combat-sim/table.py` in the repository. `python3 tools/combat-sim/table.py log "<encounter>" <seed> templates` prints a fight like the ones below; `scale` and `variants` print the tables.
 
@@ -36,13 +36,300 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 
 ## How the simulation plays
 
-- **Players**: each character follows a short priority list built from their sheet: use the Signature at Halo 10; rescue a fallen ally; use a support technique when it's worth an action; Strike once Flame covers Guard (or the target is Exposed), with the best technique on the list; otherwise a gambit from the loadout, then a Press. Declare when the hit chance is about 70% or better. Interrupts fire when they would help. It's a sensible player, not a perfect one.
+- **Players**: each character follows a short priority list built from their sheet: use the Signature when Halo allows; rescue a fallen ally; use a support technique when it's worth an action; Strike once Flame covers Guard (or the target is Exposed), with the best technique on the list; otherwise a gambit from the loadout, then a Press. Declare (in round 2, go all in) when the hit chance is about 70% or better. Interrupts fire when they would help. It's a sensible player, not a perfect one.
 - **The GM**: foes Press, then Strike once their Flame covers Guard, at a random character among the nearest. Their moves come from the stat block text: Poisoned on a Strike, reach, gambits, phase changes, Signatures when bloodied. Elites hold one interrupt a round, Legends one per player character, and they clash when they'd win.
 - **Range bands** are one line: two creatures are at Close when they share a band. Most fights end as one scrum, so a Burst catches each other foe in it on a 50% roll.
 - **Left out**: terrain features, illusions, traps, out-of-combat setups and once-a-story powers.
 - **Check against the old engine**: with bare characters (no abilities, no Declare, no Scars) this script's results land within about 10 points of the [compendium's](compendium/encounters.md#results) on every encounter, so the foe side matches what was tuned before.
 
-## Battle logs
+## Round 2: after the changes
+
+Ethan picked four of the round 1 [proposals](#proposals), and they are now in the rules, with the outlier fixes and a foe retune:
+
+- **One interrupt a round**, not one a turn. It comes back at the start of your turn.
+- **Feint is the only gambit everyone has.** Disarm and Hook come with a Hooked weapon, Shove and Sweep with a Smashing one. Find the flaw and Silence are off the shared list (SILENCE is still a Word).
+- **Declare is automatic**: wager all your Flame and the Strike is Declared. The only call left is whether to go all in or hold one Flame back.
+- **Signatures at Halo 6** (body-flame). Using one at Halo 10 drops Halo to 5 instead of 0.
+- **Outliers**: *Fold Away* costs 2 Flame (1 with its mastery). *SHATTER* divides its damage between the foes it catches. *Grit Teeth*'s mastery takes off Tier + 2, not twice Tier. Extra Strikes (*Ten Thousand Lines*, *Terrible Sight*) don't repeat first-Strike or per-Press riders. A Scar is once a session. *The Word Unresisted* commands only lower-Tier foes.
+- **Foes fight a full party**: a quarter more HP, +Tier to attack rolls and +3 × Tier damage (see [Foes and encounters](foes.md#building-a-foe)).
+
+The script plays the new rules the same way as before. A player goes all in when the hit looks about 70% likely and otherwise holds one Flame back, and uses the Signature as soon as Halo reaches 6, unless a plain Strike would finish the target. For Scars, a session is taken to be about two fights, so each character has an unused Scar in half of their fights.
+
+### Battle log: Fire over Hell 71 (custom builds, Tier III, Deadly)
+
+Praman Nand (a Legend with a turn for each character), Sweetie Pie and Honey Bunch. What to watch:
+
+- **Round 1**: foes hurt now. Praman Nand's first Strike takes 18 off Grest, and his third leaves Ama at 3 HP.
+- **All in or hold back**: Ves goes all in with *PERISH* (Declared, +3 damage). Grest and Nim hold one Flame back when the hit isn't likely. That's the whole Declare decision now.
+- **Signatures come out**: Grest's comes out in round 2 and again in round 3 (Flame overflow refills his Halo), and Praman Nand clashes the second one. Nim's comes out in round 5.
+- **Scars**: Grest takes his Scar in round 3 and still goes down. Ama spends 3 Flame to bring him back, and he falls again. Ves, on a Scar at 1 HP, finishes Praman Nand with a Declared *PERISH*.
+- **Choices on a typical turn**: about 7 legal options (Press, Strike, Feint, three or four loadout techniques).
+
+??? example "Full log (5 rounds)"
+
+    ```text
+    Positions: the party at band 0; Praman Nand at 3, Sweetie Pie at 2, Honey Bunch at 2.
+
+    **Round 1**
+      Grest (Belligerent Knight, HP 30/30, Flame 5, Halo 0)
+        Grest swears a Belligerent Oath against Praman Nand.
+        Grest Sprints.
+      Praman Nand (HP 55/55, Flame 6)
+        Praman Nand Presses Grest: 19 vs 5, hit. Flame 9; Guard now 5.
+        Praman Nand Strikes Grest (wager 9, Grit Teeth −3): 5 vs 5, hit for 18.
+          Grest takes 18 (12/30 HP).
+      Nim (The Hunter, HP 21/21, Flame 4, Halo 0, Concealed)
+        Nim marks Praman Nand as Quarry.
+        Nim Sprints.
+        Nim Strikes Praman Nand (wager 3): 11 vs 9, hit for 8.
+          Praman Nand takes 8 (47/55 HP).
+          Praman Nand is Poisoned.
+      Sweetie Pie (HP 11/11, Flame 2)
+        Sweetie Pie Presses Grest: 7 vs 5, hit. Flame 4; Guard now 5.
+      Ama (Halo-Bearer, HP 26/26, Flame 4, Halo 1)
+        Ama Rushes Sweetie Pie.
+        Ama Presses Sweetie Pie: 15 vs 10, hit. Flame 7; Guard now 3.
+        Ama Strikes Sweetie Pie (wager 6, crit): 20 vs 10, hit for 13.
+          Sweetie Pie takes 13 (0/11 HP).
+          ** Sweetie Pie is defeated. **
+      Honey Bunch (HP 11/11, Flame 2)
+        Honey Bunch Presses Grest: 14 vs 5, hit. Flame 4; Guard now 4.
+        Honey Bunch Strikes Grest (wager 4, Ama Shelter in Light halves it): 11 vs 5, hit for 6.
+          Grest takes 6 (6/30 HP).
+          Grest is Immobile.
+      Ves (Word-Smith, HP 23/23 +1 vigor, Flame 5, Halo 0, Will 2)
+        Ves Presses Honey Bunch: 22 vs 10, hit. Flame 8; Guard now 3.
+        Ves uses PERISH on Honey Bunch (wager 8, crit, Declared, Will 2): 25 vs 10, hit for 19.
+          Honey Bunch takes 19 (0/11 HP).
+          ** Honey Bunch is defeated. **
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (46/55 HP).
+      Praman Nand (HP 46/55, Flame 2, Poisoned)
+        Praman Nand Presses Grest: 7 vs 5, hit. Flame 4; Guard now 5.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (45/55 HP).
+      Praman Nand (HP 45/55, Flame 6, Poisoned)
+        Praman Nand Presses Ama: 22 vs 8, hit. Flame 9; Guard now 5.
+        Praman Nand Strikes Ama (wager 9): 15 vs 8, hit for 23.
+          Ama takes 23 (3/26 HP).
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (44/55 HP).
+      Praman Nand (HP 44/55, Flame 2, Poisoned)
+        Praman Nand Presses Nim: 15 vs 11, hit. Flame 5; Guard now 5.
+        Praman Nand Strikes Nim (wager 5): 10 vs 11, miss. Flame 4.
+
+    **Round 2**
+      Grest (Belligerent Knight, HP 6/30 +1 vigor, Flame 10, Halo 7, Immobile)
+        ** Grest burns golden: Signature! **
+        Grest uses Heaven-Reaching Blow on Praman Nand (wager 9): 7 vs 9, miss. Flame 9.
+        Grest Presses Praman Nand: 21 vs 9, hit. Flame 10; Guard now 6.
+      Praman Nand shrugs off Poisoned.
+      Praman Nand (HP 44/55, Flame 5)
+        Praman Nand Presses Nim: 6 vs 11, miss. Flame 6.
+        Praman Nand Strikes Nim (wager 6): 6 vs 11, miss. Flame 5.
+      Nim (The Hunter, HP 21/21 +1 vigor, Flame 3, Halo 2, Concealed)
+        Nim Presses Praman Nand: 15 vs 9, hit. Flame 7; Guard now 5.
+        Nim Strikes Praman Nand (wager 6, crit): 20 vs 9, hit for 11.
+          Praman Nand takes 11 (33/55 HP).
+          Praman Nand is Poisoned.
+      Ama (Halo-Bearer, HP 3/26, Flame 2, Halo 3)
+        Ama uses Healing Press on Ama (vigor).
+        Ama: Vigor Wash, +3 vigor to allies within Medium.
+      Ves (Word-Smith, HP 23/23 +1 vigor, Flame 2, Halo 1, Will 6)
+        Ves Presses Praman Nand: 4 vs 9, miss. Flame 3.
+        Ves uses FALL (3 Flame) on Praman Nand: 30 vs 9, hit.
+          Praman Nand is Prone.
+          Praman Nand is Dazed.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (32/55 HP).
+      Praman Nand (HP 32/55, Flame 6, Dazed, Poisoned)
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (31/55 HP).
+      Praman Nand (HP 31/55, Flame 8, Poisoned)
+        Praman Nand Strikes Ama (wager 8): 5 vs 8, miss. Flame 7.
+        Praman Nand Presses Ama: 21 vs 8, hit. Flame 10; Guard now 5.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (30/55 HP).
+      Praman Nand (HP 30/55, Flame 10, Poisoned)
+        Praman Nand Presses Grest: 6 vs 5, hit. Flame 10; Guard now 4.
+
+    **Round 3**
+      Grest (Belligerent Knight, HP 6/30 +5 vigor, Flame 10, Halo 6)
+        ** Grest burns golden: Signature! **
+        Grest uses Heaven-Reaching Blow on Praman Nand (wager 9).
+        Praman Nand clashes: 13 (Flame 10 + Tier 3) against 12. Praman Nand wins.
+          5 soaked by vigor.
+          Grest takes 8 (0/30 HP).
+          Grest takes a Scar instead of falling: 1 HP.
+        Grest Presses Praman Nand: 20 vs 9, hit. Flame 4; Guard now 6.
+      Praman Nand shrugs off Poisoned.
+      Praman Nand (HP 30/55, Flame 2)
+        Praman Nand Presses Grest: 17 vs 5, hit. Flame 5; Guard now 3.
+        Praman Nand Strikes Grest (wager 5, crit, Grit Teeth −3, Ama Shelter in Light halves it): 21 vs 5, hit for 9.
+          Grest takes 9 (0/30 HP).
+          ** Grest is defeated (a Wound). **
+      Nim (The Hunter, HP 21/21 +5 vigor, Flame 4, Halo 4, Concealed)
+        Nim Presses Praman Nand: 17 vs 9, hit. Flame 8; Guard now 5.
+        Nim Strikes Praman Nand (wager 7): 15 vs 9, hit for 9.
+          Praman Nand takes 9 (21/55 HP).
+        Praman Nand changes phase (bloodied): statuses cleared.
+          Praman Nand is Poisoned.
+      Ama (Halo-Bearer, HP 3/26 +6 vigor, Flame 3, Halo 3)
+        Ama spends 3 Flame to bring Grest back (7 HP).
+        Ama uses Healing Press on Grest (vigor).
+      Ves (Word-Smith, HP 23/23 +1 vigor, Flame 2, Halo 2, Will 2)
+        Ves Presses Praman Nand: 17 vs 9, hit. Flame 5; Guard now 6.
+        Ves uses FALL (3 Flame) on Praman Nand: 28 vs 9, hit.
+          Praman Nand is Prone.
+          Praman Nand is Dazed.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (20/55 HP).
+      Praman Nand (HP 20/55, Flame 2, Dazed, Poisoned)
+        Praman Nand Presses Ama: 19 vs 8, hit. Flame 5; Guard now 4.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (19/55 HP).
+      Praman Nand (HP 19/55, Flame 7, Poisoned)
+        ** Praman Nand uses its Signature: Signature, Fire Over the Crowd **
+        Praman Nand uses Signature on Nim (wager 7): 5 vs 11, miss. Flame 7.
+        Praman Nand uses Signature on Ves (wager 7): 19 vs 8, hit for 21.
+          1 soaked by vigor.
+          Ves takes 20 (3/23 HP).
+        Praman Nand Presses Nim: 13 vs 11, hit. Flame 2; Guard now 4.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (18/55 HP).
+      Praman Nand (HP 18/55, Flame 4, Poisoned)
+        Praman Nand Presses Grest: 5 vs 5, hit. Flame 6; Guard now 5.
+        Praman Nand Strikes Grest (wager 6): 17 vs 5, hit for 18.
+          4 soaked by vigor.
+          Grest takes 14 (0/30 HP).
+          ** Grest is defeated (a Wound). **
+
+    **Round 4**
+      Nim (The Hunter, HP 21/21 +5 vigor, Flame 4, Halo 5, Concealed)
+        Nim uses Paralysing Dose (2 Flame) on Praman Nand: 14 vs 9, hit.
+          Praman Nand is Stunned.
+        Nim Presses Praman Nand: 18 vs 9, hit. Flame 6; Guard now 5.
+      Praman Nand shrugs off Stunned.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (17/55 HP).
+      Praman Nand (HP 17/55, Flame 2, Poisoned)
+        Praman Nand Presses Ama: 11 vs 8, hit. Flame 4; Guard now 3.
+        Praman Nand Strikes Ama (wager 4): 17 vs 8, hit for 18.
+          6 soaked by vigor.
+          Ama takes 12 (0/26 HP).
+          ** Ama is defeated (a Wound). **
+      Ves (Word-Smith, HP 3/23, Flame 4, Halo 3, Will 2)
+        Ves uses FALL (3 Flame) on Praman Nand: 28 vs 9, hit.
+          Praman Nand is Prone.
+          Praman Nand is Dazed.
+        Ves Presses Praman Nand: 13 vs 9, hit. Flame 3; Guard now 4.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (16/55 HP).
+      Praman Nand (HP 16/55, Flame 2, Dazed, Poisoned)
+        Praman Nand Presses Nim: 8 vs 11, miss. Flame 3.
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (15/55 HP).
+      Praman Nand (HP 15/55, Flame 5, Poisoned)
+        Praman Nand Presses Nim: 6 vs 11, miss. Flame 6.
+        Praman Nand Strikes Nim (wager 6).
+        Nim clashes: 9 (Flame 6 + Tier 3) against 9. Nim wins.
+          Praman Nand takes 8 (7/55 HP).
+      Praman Nand is Poisoned: 1 damage.
+          Praman Nand takes 1 (6/55 HP).
+      Praman Nand (HP 6/55, Flame 2, Poisoned)
+        Praman Nand Presses Nim: 9 vs 11, miss. Flame 3.
+
+    **Round 5**
+      Nim (The Hunter, HP 21/21 +5 vigor, Flame 2, Halo 7, Concealed)
+        ** Nim burns golden: Signature! **
+        The Empty One Watches: Nim vanishes from the fight.
+      Praman Nand shrugs off Poisoned.
+      Praman Nand (HP 6/55, Flame 5)
+        Praman Nand Presses Ves: 11 vs 8, hit. Flame 7; Guard now 4.
+        Praman Nand Strikes Ves (wager 7): 8 vs 8, hit for 21.
+          Ves takes 21 (0/23 HP).
+          Ves takes a Scar instead of falling: 1 HP.
+      Ves (Word-Smith, HP 1/23, Flame 5, Halo 4, Will 2)
+        Ves Presses Praman Nand: 13 vs 9, hit. Flame 7; Guard now 3.
+        Ves uses PERISH on Praman Nand (wager 7, Declared, Will 2): 12 vs 9, hit for 14.
+          Praman Nand takes 14 (0/55 HP).
+          ** Praman Nand is defeated. **
+    ```
+
+### Results at scale
+
+Each cell is 400 fights under the current rules: how often the party won, average rounds, and the party's HP left at the end.
+
+| Encounter | Tier | Budget | Templates | Custom builds |
+| --- | --- | --- | --- | --- |
+| Toll on the Broken Bridge | I | Standard | 100%, 3.4r, 71% | 100%, 3.0r, 75% |
+| Night in the Hollows | I | Hard | 100%, 5.0r, 46% | 98%, 4.1r, 50% |
+| Praman Nand's daughters | I | Hard | 82%, 6.9r, 21% | 65%, 5.1r, 22% |
+| Devils' night out | II | Standard | 100%, 3.0r, 80% | 100%, 2.8r, 83% |
+| Oscar's betrayal | II | Hard | 98%, 5.2r, 37% | 87%, 4.4r, 33% |
+| Raid on the Golden Pearl | II | Deadly | 78%, 5.6r, 19% | 48%, 3.9r, 16% |
+| The Prison of Air | III | Standard | 100%, 2.4r, 73% | 100%, 2.4r, 81% |
+| The Pursuers catch up | III | Hard | 83%, 4.6r, 20% | 62%, 4.7r, 20% |
+| Fire over Hell 71 | III | Deadly | 68%, 4.4r, 14% | 54%, 4.0r, 15% |
+| Thorn on the King's Road | IV | Standard | 100%, 3.0r, 77% | 100%, 3.4r, 83% |
+| The satrap's court | IV | Hard | 94%, 4.5r, 39% | 90%, 5.0r, 44% |
+| The vault of Ynamon | IV | Deadly | 48%, 4.6r, 7% | 20%, 4.7r, 6% |
+| Audience with the Court | V | Standard | 100%, 1.3r, 96% | 100%, 3.3r, 65% |
+| The Republic's last guard | V | Hard | 100%, 1.9r, 95% | 100%, 3.7r, 82% |
+| Tea with Juggernaut Star | V | Deadly | 84%, 1.8r, 45% | 46%, 3.6r, 15% |
+
+**What this says**: Standard fights are still won every time, in 2.4 to 3.4 rounds. Hard fights land at 62 to 100% (templates 93% on average, custom builds 84%) and Deadly fights at 20 to 84% (templates 70%, custom builds 42%), mostly in 4 to 5 rounds. That's the target, with three exceptions listed under [what still feels off](#what-still-feels-off).
+
+### How many choices a turn involves now
+
+| Per turn, round 1 rules → now | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- |
+| Legal options on your turn | 5.3 → **4.2** | 11.2 → **7.0** | 15.3 → **9.5** |
+| ...shared gambits you can afford | 1.7 → 0.6 | 5.3 → 1.0 | 6.9 → 1.0 |
+| ...loadout techniques you can afford | 1.6 | 3.3 | 5.6 |
+| Rules events on your turn | 1.0 | 1.4 | 1.9 |
+| Characters with an interrupt ready, per enemy Strike | 1.5 → 1.3 | 2.0 → 1.6 | 2.1 → 1.7 |
+| Signatures per fight, whole party | 0 → 0.4 | 0.05 → 0.5 | 0.07 → 1.0 |
+| Strikes that go all in (Declared) | 33% → 52% | 41% → 44% | 26% → 32% |
+
+- **A Tier V turn went from about 15 options to about 9.** Almost all of the cut is the shared gambits. What's left is Press, Strike, Feint and the six-slot loadout.
+- **All in is more common at Tier I** because a character whose Flame only just covers Guard has to wager all of it. That's a forced Declare, not a decision.
+- **Signatures now happen**: about one a fight for a Tier V party, and up to 1.7 for the custom party, whose Halo-Bearer and Belligerent Knight feed Halo.
+
+### What each change did
+
+Hard and Deadly win rates, with one old rule put back at a time (400 fights for each encounter):
+
+| Rules | Templates, Hard | Templates, Deadly | Custom, Hard | Custom, Deadly | Rounds, Hard / Deadly |
+| --- | --- | --- | --- | --- | --- |
+| **Current rules** | **93%** | **70%** | **84%** | **42%** | **4.6 / 4.1** |
+| Old: one interrupt every turn | 94% | 70% | 90% | 66% | 4.5 / 4.1 |
+| Old: Signature at Halo 10 | 92% | 71% | 83% | 39% | 4.6 / 4.0 |
+| Old: seven shared gambits | 92% | 66% | 84% | 40% | 4.6 / 4.1 |
+| Old: Declare is a choice | 92% | 72% | 80% | 41% | 4.7 / 4.0 |
+| Old: outliers unfixed | 97% | 76% | 84% | 46% | 4.4 / 3.9 |
+| Old: a Scar every fight | 99% | 88% | 93% | 65% | 4.4 / 4.2 |
+| Old: foes as in their stat blocks | 100% | 100% | 100% | 100% | 3.5 / 3.1 |
+| All of round 1's rules | 100% | 100% | 100% | 100% | 3.5 / 2.9 |
+| No Scars at all | 83% | 48% | 70% | 20% | 4.6 / 3.6 |
+| GM focuses the most hurt character | 85% | 63% | 78% | 39% | 4.9 / 4.3 |
+
+- **The foe retune does the heavy lifting.** Without it, nothing else moves the win rates off 100%.
+- **One interrupt a round** matters most for the custom party (Deadly 66% to 42%): *Grit Teeth* and *Shelter in Light* used to fire in every enemy turn.
+- **Scars are now the biggest single dial.** A Scar every fight would put Deadly back at 65 to 88%; no Scars drops it to 20 to 48%. Once a session sits in between, and where exactly depends on how many fights a session has.
+- **Feint only, automatic Declare and Halo 6 barely move win rates** (within 4 points). They are speed changes: they cut options and make Signatures happen.
+
+### What still feels off
+
+- **Tier V templates still win in round 1 or 2.** Their opening stacks three capstones, *Aguray Mat* and *Hasten*, so even the retuned foes rarely act. Proposal 5 (Halo-gate the Tier IV and V nukes) is still open and would fix it.
+- **The vault of Ynamon** is the hardest Deadly fight: 48% for the templates and 20% for the custom builds. It may want one fewer foe.
+- **Praman Nand's daughters** (Tier I, Hard) runs long, 5 to 7 rounds: two Defense 10 skirmishers are hard to hit at Tier I.
+- **Scars once a session** make a fight's danger depend on where it falls in the session. A table should watch this one; a fixed number of Scars per story is the other option.
+- **Still open from round 1**: proposals 5 (Halo-gate nukes), 9 (a floor on Guard) and 10 (statuses on Legends), and the [rules gaps](#rules-gaps-and-unclear-wording) below.
+
+## Round 1 battle logs
+
+These logs and the round 1 sections below were made under the first rules: one interrupt a turn, seven shared gambits, Declare as a choice, Signatures at Halo 10 and foes as in their stat blocks.
 
 Read each line as one roll. Flame is shown after each attack; HP and vigor after each hit. The numbers in brackets after a character's name are their state at the start of their turn.
 
@@ -513,7 +800,7 @@ The templates' version of this fight is shorter: it ends in round 1. *Aguray Mat
     Result: party wins in 1 rounds.
     ```
 
-## Results at scale
+## Round 1 results at scale
 
 Each cell is 400 fights: how often the party won, average rounds, and the party's HP left at the end. The two parties play with Scars (see below); the bare engine column is the old floor, without abilities, Scars or clashes.
 
@@ -549,7 +836,7 @@ To find out how far above, the same fights were run with tougher foes:
 
 Even foes with twice the HP, +3 to hit and +5 damage lose most Deadly fights. The main reason is that foes rarely get to Strike: a party's Guard (3 to 9) means a foe spends most turns Pressing, so a party of four faces only one or two enemy Strikes a round, and two of the four characters usually hold an interrupt that blunts it.
 
-## How many choices a turn really involves
+## Round 1: how many choices a turn really involves
 
 Ethan's top goal is fast turns with little decision paralysis. The script counts, at the start of every player turn, the options that are legal right then.
 
@@ -568,7 +855,7 @@ Ethan's top goal is fast turns with little decision paralysis. The script counts
 - **Declare is close to automatic.** When a character wagers all their Flame, which is nearly every Strike, a miss already costs most of it. So Declare is almost free, and it adds Tier to the damage. It's a rule you always say, not a choice.
 - **Interrupts are the off-turn load.** At Tier III a party makes about three interrupt decisions a round, on top of its turns.
 
-## What feels off
+## Round 1: what felt off
 
 ### Balance outliers
 
@@ -603,7 +890,7 @@ Ethan's top goal is fast turns with little decision paralysis. The script counts
 
 ## Proposals
 
-These change the design, so they're for Ethan to decide. Nothing below is in the rules yet.
+These change the design, so they were for Ethan to decide. He picked 1 to 4; those, 6 (as the full-party foe rule), 7 and the first half of 8 are now in the rules (see [Round 2](#round-2-after-the-changes)). 5, 9 and 10 are still open.
 
 1. **One interrupt per round, not per turn.** It halves off-turn decisions, matches the "once a round" wording on most interrupts, and reins in Fold Away, Grit Teeth and Shelter in Light in one move.
 2. **Cut the universal gambits to Feint.** Move Disarm, Hook, Shove, Sweep, Find the flaw and Silence into trees and Disciplines (several already have their own versions). A Tier V turn drops from about 15 options to about 9.
@@ -616,7 +903,7 @@ These change the design, so they're for Ethan to decide. Nothing below is in the
 9. **A floor on Guard.** Presses can't take Guard below 1 (or below the target's Tier).
 10. **Legends**: let statuses stick for one of the Legend's turns before it can clear them, so status builds have a job against the biggest foes.
 
-## Fixed in this round
+## Fixed in round 1
 
 Two clear contradictions were fixed directly:
 

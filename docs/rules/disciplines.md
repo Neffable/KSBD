@@ -8,7 +8,7 @@ title: Disciplines
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-Design decision: the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, four become new Disciplines, the Hunger's pact magic folds into the Refined, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 10). Each also has a Path rider, a ladder of upgrades and a list of eight abilities with talents and masteries.
+Design decision: the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, four become new Disciplines, the Hunger's pact magic folds into the Refined, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 6). Each also has a Path rider, a ladder of upgrades and a list of eight abilities with talents and masteries.
 
 | Path | Disciplines | From Broken Worlds |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ Design decision: Art has four Disciplines, one per colour of the Art that player
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
 - **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
 - Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
-- More abilities from the list cost 3 XP each (see [Trees and ladders](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a turn).
+- More abilities from the list cost 3 XP each (see [Trees and ladders](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
 Design decision: each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out.
 
@@ -53,7 +53,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | --- | --- | --- | --- | --- | --- |
 | **Bloody Charge** | Active | Rush, then Strike the same foe with +1 Edge. | The Rush moves one extra band | +2 Edge if you're bloodied | The Strike also pushes the target one band |
 | **Roar** | Active | Every foe within Short gains Hatred of you. | Also gain 1 Flame per foe affected (max 3) | Allies within Short gain 1 vigor each | Foes of a lower Tier are also Dazed |
-| **Grit Teeth** | Interrupt | When hit, reduce the damage by your Tier. | You also gain 1 Flame | You also clear one status from yourself | Reduce the damage by twice your Tier instead |
+| **Grit Teeth** | Interrupt | When hit, reduce the damage by your Tier. | You also gain 1 Flame | You also clear one status from yourself | Reduce the damage by your Tier + 2 instead |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You also get +1 Edge while bloodied | Each bonus becomes +2 |
 | **Belligerent Oath** | Active | Name a foe: your Strikes against it get +2 Edge until it falls. | Once a fight, move the oath to a new foe at no cost | Gain 2 Flame when the named foe falls | The named foe is also Vulnerable while the oath lasts |
 | **Shrug It Off** | Passive | Once a fight, end a status on yourself at the start of your turn. | Use it twice a fight | Gain 1 Flame each time you use it | You also can't be Dazed |
@@ -332,7 +332,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Blink Strike** | Active | Teleport to Close with a foe within Long and Strike it. | The Strike adds your Will die to damage | Afterwards, teleport back to where you started | It never counts as Withdrawing, and foes can't use interrupts against it |
 | **Slow Time** | Gambit | 3 Flame: the target is Dazed and can't use interrupts. | Slow Time reaches Long | Slow Time costs 2 Flame | It affects two targets |
 | **Haste** | Active | An ally within Short takes one action now. | It affects two allies | It reaches allies within Medium | Once a fight, the ally takes a full turn instead |
-| **Fold Away** | Interrupt | When an ally is attacked, teleport them one band; the attack misses. | Teleport them two bands | It works on allies within Long | Use it twice a round |
+| **Fold Away** | Interrupt | 2 Flame: when an ally is attacked, teleport them one band; the attack misses. | Teleport them two bands | It works on allies within Long | It costs 1 Flame |
 | **Second Sight** | Passive | You see through illusions and walls up to Short. | You see through walls up to Medium | You also see invisible and Concealed creatures | You can't be surprised |
 | **Space Cut** | Active | A Strike that divides space: it ignores Armor and cover, reaching Medium. | It reaches Long | It adds your Will die to damage | It hits every foe at Close to you as a Sweep |
 | **Pocket of Now** | Active | A Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist). | You can centre the Burst within Medium | Allies inside it each take one action right away | It covers a Field area |
@@ -395,7 +395,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Bend the Mind** | Gambit | 3 Flame: the target gains Hatred of a creature you choose, or is Pacified. | Bend the Mind costs 2 Flame | It reaches Long | The target gains Hatred and is Pacified |
 | **Charm** | Passive | Out of combat, a clash of wills makes someone treat you as a friend for a scene. | It lasts a day | Charm two people at once | Until you betray them |
 | **Mirage** | Active | Hide an ally or yourself: Concealed until it attacks. | Hide two allies | Hidden allies also gain +1 Defense | Hide the whole party |
-| **Whisper Doubt** | Gambit | 2 Flame: the target loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | It also can't Declare for the fight |
+| **Whisper Doubt** | Gambit | 2 Flame: the target loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
 | **Contract** | Active | Name a term to a foe; if it breaks it this fight, it becomes Exposed and owes you Debt. | Name two terms | Lesser foes must agree | It's also Stunned on breaking it |
 | **Lovely Lie** | Interrupt | When a foe attacks, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It also protects allies within Short | Use it twice a round |
 

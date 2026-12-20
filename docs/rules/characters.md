@@ -44,7 +44,7 @@ Each Attribute is rated 1 to 4. A rating of **2 is the baseline**. Its **shift**
 | **Grace** | Body | Speed, balance, reflexes, a steady hand | ±1 Defense |
 | **Wits** | Body | Awareness, reaction, thinking on your feet | ±1 Flame at the start of a fight |
 | **Presence** | Spirit | Bearing, charm, menace, being noticed | ±1 Merit point at creation; at 3 or more, start each fight at Halo 1 |
-| **Guile** | Spirit | Cunning, deceit, reading people and plans | ∓1 Flame on the cost of Feint and Find the flaw (never below 1) |
+| **Guile** | Spirit | Cunning, deceit, reading people and plans | ∓1 Flame on the cost of your gambits (never below 1) |
 | **Resolve** | Spirit | Willpower, focus, faith, enduring pain | ±2 Vigor max and ±1 to your Debt limit |
 
 **At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), none above 3. A spread of 2, 2, 2 changes nothing on the sheet; 3, 2, 1 trades one number for another. The groups are split evenly on purpose: no spread makes a character stronger in a fight overall, it only makes them different, and the price of a body built for war is paid in the Spirit group and in the action rolls that use it.
@@ -53,7 +53,7 @@ Each Attribute is rated 1 to 4. A rating of **2 is the baseline**. Its **shift**
 
 **Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached, and no Attribute above 4 (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
 
-**Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, two gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.
+**Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, your gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.
 
 ## Making a character
 

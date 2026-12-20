@@ -16,7 +16,7 @@
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
-  var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 Feint, Find the flaw", Resolve: "±2 Vigor · ±1 Debt limit" };
+  var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 gambit cost", Resolve: "±2 Vigor · ±1 Debt limit" };
   var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
 
   // ------------------------------------------------------------ lookups
@@ -280,6 +280,14 @@
   function weaponSize() { return byName(D.equipment.sizes, S.weapon.size) || D.equipment.sizes[1]; }
   function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
   function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
+  // Everyone knows Feint; the other shared gambits come from weapon tags.
+  function gearGambits(us) {
+    var g = [], c = function (n) { return Math.max(1, n - us); };
+    if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (Weakened)", "Hook " + c(2) + " (Immobile)");
+    if (hasTag("Smashing")) g.push("Shove " + c(2) + " (push 1 band)", "Sweep " + c(4) + " (Prone, Dazed)");
+    return g;
+  }
+  function gambitLine(st) { return ["Feint " + st.feint + " (Exposed)"].concat(st.gambits).join(" · "); }
 
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
   // Discipline passives always count; a tree's Form, passives, upgrades of
@@ -363,7 +371,7 @@
       bloodied: Math.floor(hp / 2), vigor: vigor, will: will,
       flameStart: Math.max(0, flame), flameSkip: flame < 0, flameTurn: S.tier >= 5 ? 3 : S.tier >= 3 ? 2 : 1,
       haloStart: halo, haloFrom: halo && !(kr) ? "Presence" : "Key", keyRank: kr, hit: sz.hit, notes: notes, tech: tb,
-      debt: Math.max(1, 3 + S.tier + rs), feint: Math.max(1, 2 - us), flaw: Math.max(1, 3 - us)
+      debt: Math.max(1, 3 + S.tier + rs), feint: Math.max(1, 2 - us - (hasTag("Balanced") ? 1 : 0)), gambits: gearGambits(us)
     };
   }
 
@@ -1020,7 +1028,7 @@
       '<div class="kc-tile"><b>' + st.def + "</b><span>Defense</span></div>" + '<div class="kc-tile"><b>' + st.hp + "</b><span>Max HP</span></div>" +
       '<div class="kc-tile"><b>' + st.flameStart + (st.flameSkip ? "*" : "") + "</b><span>Flame at start</span></div>" + '<div class="kc-tile"><b>' + st.vigor + "</b><span>Vigor max</span></div>" +
       '<div class="kc-tile"><b>' + st.haloStart + "</b><span>Halo at start</span></div>" + '<div class="kc-tile"><b>' + meritMax() + "</b><span>Merit points</span></div>" +
-      '<div class="kc-tile"><b>' + st.feint + " / " + st.flaw + "</b><span>Feint / Find the flaw</span></div>" + '<div class="kc-tile"><b>' + st.debt + "</b><span>Debt limit</span></div></div>" +
+      '<div class="kc-tile"><b>' + st.feint + "</b><span>Feint</span></div>" + '<div class="kc-tile"><b>' + st.debt + "</b><span>Debt limit</span></div></div>" +
       (st.flameSkip ? '<p class="kc-hint">* Low Wits: you start at 0 Flame and gain none at the start of your first turn.</p>' : "");
     h += section("What your Attributes set", "", res);
     var cap = actionCap().total;
@@ -1120,9 +1128,9 @@
     c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type), q.src, on ? "" : limitWhy(S.loadout.length, LOADOUT_MAX, "active abilities in your loadout")); });
     pool += "</div>";
     h += section("Active abilities", counter(S.loadout.length, LOADOUT_MAX, "slots"), slots +
-      '<p class="kc-hint">Actives and gambits from your Discipline and trees take a slot. Passives are always on, interrupts from your Discipline and current Form are always ready (one a turn), and upgrades ride along with the technique they improve. Tap to add or remove, and change it between fights.</p>' +
+      '<p class="kc-hint">Actives and gambits from your Discipline and trees take a slot. Passives are always on, interrupts from your Discipline and current Form are always ready (one a round), and upgrades ride along with the technique they improve. Tap to add or remove, and change it between fights.</p>' +
       (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
-    h += section("Signature", "Halo 10", feat("Signature", d.signature.name, d.signature.text));
+    h += section("Signature", "Halo 6+", feat("Signature", d.signature.name, d.signature.text));
     h += section("Your turn at a glance", "printed on the sheet", turnGlance());
     return h;
   }
@@ -1136,8 +1144,8 @@
       }).join("") + "</ul></div>";
     }
     h += grp("At the start of a fight", "", tp.opening, true);
-    h += grp("Each turn, pick from", "plus Press, Strike and the basic gambits", tp.actions, true);
-    h += grp("On other turns, watch for", "one interrupt a turn", tp.watch, true);
+    h += grp("Each turn, pick from", "plus Press, Strike and Feint", tp.actions, true);
+    h += grp("On other turns, watch for", "one interrupt a round", tp.watch, true);
     h += grp("Once a fight: tick when used", "", tp.once, false);
     h += grp("When bloodied", "", tp.bloodied, true);
     h += grp("Always on", "nothing to decide", tp.always, false);
@@ -1240,7 +1248,7 @@
   // roll a d6 for each left over and add (boons) or subtract (curses) the
   // highest. The result is applied to Flame and Halo; Undo puts them back.
   function rollState(P) {
-    if (!P.roll) P.roll = { kind: "press", net: 0, def: 8, armor: 0, wager: "", cost: 3, declare: false, last: null, undo: null };
+    if (!P.roll) P.roll = { kind: "press", net: 0, def: 8, armor: 0, wager: "", cost: 3, last: null, undo: null };
     return P.roll;
   }
   function rollDie(n) { return 1 + Math.floor(Math.random() * n); }
@@ -1261,12 +1269,13 @@
     } else if (R.kind === "strike") {
       var wager = R.wager === "" || R.wager == null ? P.flame : Math.min(P.flame, R.wager | 0);
       out.wager = wager;
+      var allIn = wager > 0 && wager >= P.flame;  // wagering all your Flame Declares the Strike
       if (hit) {
-        var crit = total >= 20, dmg = Math.max(0, wager + st.edge - Math.max(0, R.armor | 0) + (crit ? S.tier : 0) + (R.declare ? S.tier : 0));
+        var crit = total >= 20, dmg = Math.max(0, wager + st.edge - Math.max(0, R.armor | 0) + (crit ? S.tier : 0) + (allIn ? S.tier : 0));
         out.dmg = dmg;
         P.flame -= wager; P.halo = Math.min(10, P.halo + 1);
-        out.lines.push("Deal " + dmg + " damage (" + wager + " wagered + " + st.edge + " Edge" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (R.declare ? " + " + S.tier + " Declared" : "") + "). Spent " + wager + " Flame, +1 Halo.");
-      } else if (R.declare) { P.flame = 0; out.lines.push("Declared and missed: all your Flame is gone."); }
+        out.lines.push("Deal " + dmg + " damage (" + wager + " wagered + " + st.edge + " Edge" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (allIn ? " + " + S.tier + " Declared, all in" : "") + "). Spent " + wager + " Flame, +1 Halo.");
+      } else if (allIn) { P.flame = 0; out.lines.push("All in and missed: all your Flame is gone."); }
       else { P.flame = Math.max(0, P.flame - 1); out.lines.push("−1 Flame; you keep the rest."); }
     } else {
       var cost = R.cost | 0;
@@ -1279,9 +1288,9 @@
     var P = playState(), st = stats(), parts = v.split(":"), op = parts[0], n = +parts[1] || 0;
     switch (op) {
       case "newfight":
-        P.flame = st.flameStart; P.halo = st.haloStart; P.will = 1; P.round = 1; P.intr = false; P.statuses = []; P.once = {}; P.scar = false; P.vigor = 0; break;
+        P.flame = st.flameStart; P.halo = st.haloStart; P.will = 1; P.round = 1; P.intr = false; P.statuses = []; P.once = {}; P.vigor = 0; break;
       case "endfight":
-        P.flame = 0; P.halo = 0; P.will = 1; P.round = 0; P.intr = false; P.statuses = []; P.once = {}; P.scar = false; P.vigor = 0; break;
+        P.flame = 0; P.halo = 0; P.will = 1; P.round = 0; P.intr = false; P.statuses = []; P.once = {}; P.vigor = 0; break;
       case "turn":  // start of your turn
         if (!P.round) P.round = 1;
         addFlame(st.flameTurn); P.will = Math.min(6, P.will + 1); P.intr = false; break;
@@ -1303,10 +1312,9 @@
       case "halo": P.halo = n; break;
       case "rkind": rollState(P).kind = parts[1]; rollState(P).last = null; break;
       case "rnet": rollState(P).net = Math.max(-5, Math.min(5, (rollState(P).net | 0) + n)); break;
-      case "rdeclare": rollState(P).declare = !rollState(P).declare; break;
       case "roll": doRoll(P, st); break;
       case "rundo": { var R = rollState(P); if (R.undo) { P.flame = R.undo.flame; P.halo = R.undo.halo; R.undo = null; R.last = null; } break; }
-      case "signature": if (P.halo >= 10) P.halo = 0; break;
+      case "signature": if (P.halo >= 6) P.halo = P.halo >= 10 ? 5 : 0; break;
       case "will": P.will = n; break;
       case "willspend": P.will = 1; break;
       case "intr": P.intr = !P.intr; break;
@@ -1316,6 +1324,7 @@
       case "unwound": P.wounds = Math.max(0, P.wounds - 1); break;
       case "scar": P.scar = true; P.hp = 1; P.scarsCarried = (P.scarsCarried || 0) + 1; break;
       case "rest": P.hp = maxHpNow(); P.vigor = 0; break;
+      case "newsession": P.scar = false; break;
       case "longrest": P.wounds = 0; P.hp = stats().hp; P.vigor = 0; break;
     }
   }
@@ -1337,7 +1346,7 @@
       '<div class="kc-prow"><span class="kc-plbl">Boons − curses</span>' + pb("rnet:-1", "−", "sm") + '<b class="kc-rnet">' + (R.net > 0 ? "+" : "") + R.net + "</b>" + pb("rnet:1", "+", "sm") +
       '<span class="kc-plbl">Scale, high ground, Prone…</span></div>' +
       '<div class="kc-prow">' + num("def", R.def, "Defense") +
-      (R.kind === "strike" ? num("wager", R.wager, "Wager", P.flame) + num("armor", R.armor, "Armor") + pb("rdeclare", R.declare ? "Declared ✓" : "Declare", R.declare ? "on" : "", "Hit: +" + S.tier + " damage. Miss: lose all Flame.") : "") +
+      (R.kind === "strike" ? num("wager", R.wager, "Wager", P.flame) + num("armor", R.armor, "Armor") + '<span class="kc-plbl">Leave the wager empty or wager all ' + P.flame + ' to go all in: Declared, hit +' + S.tier + ' damage, miss loses all Flame.</span>' : "") +
       (R.kind === "gambit" ? num("cost", R.cost, "Cost") : "") +
       pb("roll", "Roll", "primary") + (R.undo ? pb("rundo", "Undo", "sm", "Put Flame and Halo back") : "") + "</div>";
     if (R.last && R.last.error) h += '<div class="kc-rres miss"><p>' + esc(R.last.error) + "</p></div>";
@@ -1356,11 +1365,11 @@
       '<div class="kc-prow">' + pb("hp:-5", "−5") + pb("hp:-1", "−1") + pb("hp:1", "+1") + pb("hp:5", "+5") +
       '<label class="kc-pdmg"><input type="number" inputmode="numeric" min="0" max="99" data-k="playDmg" placeholder="0" aria-label="Amount"></label>' + pb("hit", "Hit", "warn", "Vigor soaks it first") + pb("heal", "Heal") + "</div>" +
       '<div class="kc-prow"><span class="kc-plbl">Vigor ' + P.vigor + " / " + st.vigor + "</span>" + pb("vigor:-1", "−1", "sm") + pb("vigor:1", "+1", "sm") + '<span class="kc-plbl">Bloodied at ' + st.bloodied + "</span></div>";
-    if (down) h += '<div class="kc-pdown"><b>Defeated.</b> Take a Wound, or (once a fight) a Scar to stay up at 1 HP. An ally at Close can rescue you for 1 action and 3 Flame.<div class="kc-prow">' +
+    if (down) h += '<div class="kc-pdown"><b>Defeated.</b> Take a Wound, or (once a session) a Scar to stay up at 1 HP. An ally at Close can rescue you for 1 action and 3 Flame.<div class="kc-prow">' +
       pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", "Take a Scar (1 HP)")) + "</div></div>";
     h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
     for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
-    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("rest", "Short rest", "sm", "Back to full HP (Wounds stay)") + pb("longrest", "Long rest", "sm", "Clears Wounds") + "</div></section>";
+    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("rest", "Short rest", "sm", "Back to full HP (Wounds stay)") + pb("longrest", "Long rest", "sm", "Clears Wounds") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div></section>";
     // Flame
     h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
     for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";
@@ -1372,8 +1381,8 @@
     for (var hl = 0; hl <= 10; hl++) h += '<button type="button" class="' + (hl <= P.halo && hl ? "on" : "") + (hl === 3 || hl === 6 || hl === 10 ? " mark" : "") + '"' + attrs("p", "halo:" + hl) + ">" + hl + "</button>";
     h += "</div>";
     if (P.halo >= 3) h += feat("Halo 3+", d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
-    if (P.halo >= 10) h += feat("Signature", d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to 0)", "primary") + "</div>";
-    else h += '<p class="kc-hint">At 10: ' + esc(d.signature.name) + ". Halo 6+ means no stealth.</p>";
+    if (P.halo >= 6) h += feat("Signature", d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to " + (P.halo >= 10 ? 5 : 0) + ")", "primary") + "</div>";
+    else h += '<p class="kc-hint">At 6: ' + esc(d.signature.name) + ". Halo 6+ also means no stealth.</p>";
     h += "</section>";
     // Will die
     if (st.will !== "—") {
@@ -1396,14 +1405,14 @@
     }
     h += '<section class="kc-pcard kc-ptech"><header><h3>Your techniques</h3><span class="kc-plbl">tap a name for its text · tick once-a-fight ones when used</span></header>';
     h += grp("At the start of a fight", "", tp.opening) + grp("Each turn", "Press, then Strike, a gambit or one of these", tp.actions) +
-      grp("On other turns", "one interrupt a turn", tp.watch) + grp("When bloodied", "", tp.bloodied) + grp("Always on", "nothing to decide", tp.always);
+      grp("On other turns", "one interrupt a round", tp.watch) + grp("When bloodied", "", tp.bloodied) + grp("Always on", "nothing to decide", tp.always);
     h += "</section>";
     h += '<details class="kc-pitem kc-pref"><summary><b>Quick rules</b></summary><ul class="kc-pref-l">' +
-      "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place.</li>" +
+      "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place. One interrupt a round.</li>" +
       "<li><b>Press</b> vs Defense: hit +2 Flame (15+: +1 more, foe −1 Flame), and the foe's Guard −1. Miss: +1 Flame.</li>" +
       "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
-      "<li><b>Declare</b> a Strike: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
-      "<li><b>Gambits:</b> Feint " + st.feint + " (Exposed) · Disarm 3 · Hook 3 · Shove 3 · Find the flaw " + st.flaw + " · Sweep 4 · Silence 4.</li></ul></details>";
+      "<li><b>All in:</b> wager all your Flame and the Strike is Declared: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
+      "<li><b>Gambits:</b> " + esc(gambitLine(st)) + ", plus any in your loadout.</li></ul></details>";
     return h + "</div>";
   }
 
@@ -1429,8 +1438,8 @@
       stat(st.armor, "Armor", "max 3") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art root") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
-    h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a fight: stay at 1 HP, take a lasting cost</span></div>';
-    h += '<div class="lr"><span class="k">Interrupts</span>' + boxes(3) + '<span class="hint">one per turn, refresh on your turn</span></div>';
+    h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, take a lasting cost</span></div>';
+    h += '<div class="lr"><span class="k">Interrupt</span>' + boxes(1) + '<span class="hint">one a round, back at the start of your turn</span></div>';
     h += '<h4>Scars carried</h4><span class="wl"></span><span class="wl"></span></div>';
     h += '<div class="panel"><h4>Statuses</h4><div class="chips">';
     ["Dazed", "Weakened", "Vulnerable", "Sealed", "Stunned", "Blind", "Immobile", "Prone", "Pacified", "Hatred of", "Exposed", "Slashed"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
@@ -1438,10 +1447,10 @@
       "<li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>" +
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
-      "<li><b>Declare</b> a Strike: hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li></ul></div></div>";
+      "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (low Wits: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
-    h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 10: " + esc(d.signature.name) + ", then drop to 0</span></h4><div class=\"track\">";
+    h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
     var tl = { 0: "Unlit", 1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden" };
     for (i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.haloStart && st.haloStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span>' + (tl[i] ? '<span class="tl">' + tl[i] + "</span>" : "") + "</div>";
     h += '</div><h3>Loadout <span class="hint">chosen between fights</span></h3><div class="loadout">';
@@ -1451,7 +1460,7 @@
       h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
     h += '</div><div class="row">' + F(3, S.form ? formInfo(S.form).name + " (" + formTree(S.form) + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
-    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> Feint ' + st.feint + " (Exposed) · Disarm 3 (Weakened) · Hook 3 (Immobile) · Shove 3 (push 1 band) · Find the flaw " + st.flaw + " (Vulnerable) · Sweep 4 (Prone, Dazed) · Silence 4 (Sealed, no Art)</div></section>";
+    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
 
     // Page 2: your turn
     var tp = turnPlan();
@@ -1464,7 +1473,7 @@
     h += '<section class="page ref-page turn-page"><header class="sheet-head small"><div class="title">Your turn</div><div class="subtitle">what this build does, in the order you need it</div></header><div class="cols">';
     h += tgrp("1. At the start of a fight", "", tp.opening, false);
     h += tgrp("2. Each turn", "+" + st.flameTurn + " Flame, then 1 move and 2 actions: Press, then Strike or a gambit, or one of these", tp.actions, false);
-    h += tgrp("3. On other turns", "one interrupt a turn", tp.watch, false);
+    h += tgrp("3. On other turns", "one interrupt a round", tp.watch, false);
     h += tgrp("4. Once a fight", "tick when used, clear after the fight", tp.once.map(function (it) { return it.ref ? { name: it.name, sub: "see above", text: "" } : it; }), true);
     h += tgrp("When bloodied (" + st.bloodied + " HP or less)", "", tp.bloodied, false);
     h += tgrp("Always on", "these just apply: nothing to decide", tp.always, false);
