@@ -143,6 +143,10 @@ What this showed, and what changed:
 - **Pilgrim Fist and The Shadow Arts are in the pack.** Pilgrim Fist's support (one Flame to allies at the start) is modest at Tier V; watch it at the table. The Shadow Arts gets most of its value from the opening ambush and poison.
 - Sealed, Immobile, Prone and movement still aren't modelled, because the script's foes have no interrupts, Art or positioning.
 
+## Compendium encounters
+
+The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.
+
 ## Still to test
 
 - A simulation round that adds Declare, Halo and Signatures, plus movement, positioning and foe interrupts, which the tree-build script still leaves out.
