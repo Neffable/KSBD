@@ -1,0 +1,689 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1604pt" height="458pt"
+ viewBox="0.00 0.00 1604.00 457.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 453.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>masteryofsmallmanners</title>
+<path fill="#20343a" stroke="#8a7f76" d="M611.5,-324C611.5,-324 511.5,-324 511.5,-324 505.5,-324 499.5,-318 499.5,-312 499.5,-312 499.5,-297 499.5,-297 499.5,-291 505.5,-285 511.5,-285 511.5,-285 611.5,-285 611.5,-285 617.5,-285 623.5,-291 623.5,-297 623.5,-297 623.5,-312 623.5,-312 623.5,-318 617.5,-324 611.5,-324"/>
+<text text-anchor="start" x="508.5" y="-312.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mastery of Small</text>
+<text text-anchor="start" x="534.5" y="-301.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Manners</text>
+<text text-anchor="start" x="510" y="-291.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 3 · Essence 1</text>
+</g>
+
+<g id="node9" class="node">
+<title>cultureheroapproach</title>
+<path fill="#25453f" stroke="#8a7f76" d="M769,-278C769,-278 672,-278 672,-278 666,-278 660,-272 660,-266 660,-266 660,-251 660,-251 660,-245 666,-239 672,-239 672,-239 769,-239 769,-239 775,-239 781,-245 781,-251 781,-251 781,-266 781,-266 781,-272 775,-278 769,-278"/>
+<text text-anchor="start" x="681" y="-266.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Culture Hero</text>
+<text text-anchor="start" x="691.5" y="-255.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="669" y="-245.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>masteryofsmallmanners&#45;&gt;cultureheroapproach</title>
+<path fill="none" stroke="#9a8f86" d="M623.65,-286.58C633.58,-283.67 643.9,-280.65 653.94,-277.71"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="654.64,-279.69 659.81,-275.99 653.46,-275.66 654.64,-279.69"/>
+</g>
+
+<g id="node10" class="node">
+<title>unimpeachablediscoursetechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M769,-341.5C769,-341.5 672,-341.5 672,-341.5 666,-341.5 660,-335.5 660,-329.5 660,-329.5 660,-303.5 660,-303.5 660,-297.5 666,-291.5 672,-291.5 672,-291.5 769,-291.5 769,-291.5 775,-291.5 781,-297.5 781,-303.5 781,-303.5 781,-329.5 781,-329.5 781,-335.5 775,-341.5 769,-341.5"/>
+<text text-anchor="start" x="673" y="-329.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unimpeachable</text>
+<text text-anchor="start" x="690" y="-318.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discourse</text>
+<text text-anchor="start" x="689.5" y="-307.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="669" y="-298.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>masteryofsmallmanners&#45;&gt;unimpeachablediscoursetechnique</title>
+<path fill="none" stroke="#9a8f86" d="M623.65,-309.17C633.49,-309.93 643.71,-310.71 653.66,-311.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="653.66,-313.57 659.81,-311.94 653.98,-309.39 653.66,-313.57"/>
+</g>
+
+<g id="node2" class="node">
+<title>motivediscerningtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M119,-297C119,-297 12,-297 12,-297 6,-297 0,-291 0,-285 0,-285 0,-270 0,-270 0,-264 6,-258 12,-258 12,-258 119,-258 119,-258 125,-258 131,-264 131,-270 131,-270 131,-285 131,-285 131,-291 125,-297 119,-297"/>
+<text text-anchor="start" x="9" y="-285.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Motive&#45;Discerning</text>
+<text text-anchor="start" x="34.5" y="-274.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="14" y="-264.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 3 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>quicksilverfalconseye</title>
+<path fill="#20343a" stroke="#8a7f76" d="M278,-323C278,-323 181,-323 181,-323 175,-323 169,-317 169,-311 169,-311 169,-296 169,-296 169,-290 175,-284 181,-284 181,-284 278,-284 278,-284 284,-284 290,-290 290,-296 290,-296 290,-311 290,-311 290,-317 284,-323 278,-323"/>
+<text text-anchor="start" x="194.5" y="-311.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Quicksilver</text>
+<text text-anchor="start" x="191.5" y="-300.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Falcon&#39;s Eye</text>
+<text text-anchor="start" x="178" y="-290.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>motivediscerningtechnique&#45;&gt;quicksilverfalconseye</title>
+<path fill="none" stroke="#9a8f86" d="M131.46,-287.93C141.76,-289.58 152.42,-291.29 162.74,-292.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="162.52,-295.04 168.77,-293.91 163.18,-290.89 162.52,-295.04"/>
+</g>
+
+<g id="node5" class="node">
+<title>humbleservantapproach</title>
+<path fill="#20343a" stroke="#8a7f76" d="M278,-271C278,-271 181,-271 181,-271 175,-271 169,-265 169,-259 169,-259 169,-244 169,-244 169,-238 175,-232 181,-232 181,-232 278,-232 278,-232 284,-232 290,-238 290,-244 290,-244 290,-259 290,-259 290,-265 284,-271 278,-271"/>
+<text text-anchor="start" x="179.5" y="-259.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Humble Servant</text>
+<text text-anchor="start" x="200.5" y="-248.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="178" y="-238.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 4 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>motivediscerningtechnique&#45;&gt;humbleservantapproach</title>
+<path fill="none" stroke="#9a8f86" d="M131.46,-267.07C141.76,-265.42 152.42,-263.71 162.74,-262.05"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="163.18,-264.11 168.77,-261.09 162.52,-259.96 163.18,-264.11"/>
+</g>
+
+<g id="node8" class="node">
+<title>intenttracingstare</title>
+<path fill="#20343a" stroke="#8a7f76" d="M278,-219C278,-219 181,-219 181,-219 175,-219 169,-213 169,-207 169,-207 169,-192 169,-192 169,-186 175,-180 181,-180 181,-180 278,-180 278,-180 284,-180 290,-186 290,-192 290,-192 290,-207 290,-207 290,-213 284,-219 278,-219"/>
+<text text-anchor="start" x="187" y="-207.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Intent&#45;Tracing</text>
+<text text-anchor="start" x="212.5" y="-196.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stare</text>
+<text text-anchor="start" x="178" y="-186.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>motivediscerningtechnique&#45;&gt;intenttracingstare</title>
+<path fill="none" stroke="#9a8f86" d="M100.39,-257.98C118.68,-247.78 141.78,-235.39 163,-225.5 165.91,-224.14 168.91,-222.79 171.96,-221.46"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="172.8,-223.38 177.47,-219.08 171.13,-219.53 172.8,-223.38"/>
+</g>
+
+<g id="node12" class="node">
+<title>dauntlessassayermethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M284,-375C284,-375 175,-375 175,-375 169,-375 163,-369 163,-363 163,-363 163,-348 163,-348 163,-342 169,-336 175,-336 175,-336 284,-336 284,-336 290,-336 296,-342 296,-348 296,-348 296,-363 296,-363 296,-369 290,-375 284,-375"/>
+<text text-anchor="start" x="172" y="-363.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dauntless Assayer</text>
+<text text-anchor="start" x="206" y="-352.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="178" y="-342.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>motivediscerningtechnique&#45;&gt;dauntlessassayermethod</title>
+<path fill="none" stroke="#9a8f86" d="M100.39,-297.02C118.68,-307.22 141.78,-319.61 163,-329.5 165.91,-330.86 168.91,-332.21 171.96,-333.54"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="171.13,-335.47 177.47,-335.92 172.8,-331.62 171.13,-335.47"/>
+</g>
+
+<g id="node4" class="node">
+<title>umbraleyesfocus</title>
+<path fill="#20343a" stroke="#8a7f76" d="M451,-321.5C451,-321.5 340,-321.5 340,-321.5 334,-321.5 328,-315.5 328,-309.5 328,-309.5 328,-297.5 328,-297.5 328,-291.5 334,-285.5 340,-285.5 340,-285.5 451,-285.5 451,-285.5 457,-285.5 463,-291.5 463,-297.5 463,-297.5 463,-309.5 463,-309.5 463,-315.5 457,-321.5 451,-321.5"/>
+<text text-anchor="start" x="337" y="-305.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Umbral Eyes Focus</text>
+<text text-anchor="start" x="344" y="-296.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>quicksilverfalconseye&#45;&gt;umbraleyesfocus</title>
+<path fill="none" stroke="#9a8f86" d="M290.17,-303.5C300.43,-303.5 311.19,-303.5 321.75,-303.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="321.94,-305.6 327.94,-303.5 321.94,-301.4 321.94,-305.6"/>
+</g>
+
+<g id="node14" class="node">
+<title>wiseeyedcourtiermethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-272C444,-272 347,-272 347,-272 341,-272 335,-266 335,-260 335,-260 335,-245 335,-245 335,-239 341,-233 347,-233 347,-233 444,-233 444,-233 450,-233 456,-239 456,-245 456,-245 456,-260 456,-260 456,-266 450,-272 444,-272"/>
+<text text-anchor="start" x="363" y="-260.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wise&#45;Eyed</text>
+<text text-anchor="start" x="345" y="-249.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Courtier Method</text>
+<text text-anchor="start" x="344" y="-239.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>humbleservantapproach&#45;&gt;wiseeyedcourtiermethod</title>
+<path fill="none" stroke="#9a8f86" d="M290.17,-251.86C302.69,-251.94 315.95,-252.02 328.68,-252.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.86,-254.2 334.87,-252.14 328.89,-250 328.86,-254.2"/>
+</g>
+
+<g id="node6" class="node">
+<title>shadowoverday</title>
+<path fill="#20343a" stroke="#8a7f76" d="M117,-114.5C117,-114.5 14,-114.5 14,-114.5 8,-114.5 2,-108.5 2,-102.5 2,-102.5 2,-90.5 2,-90.5 2,-84.5 8,-78.5 14,-78.5 14,-78.5 117,-78.5 117,-78.5 123,-78.5 129,-84.5 129,-90.5 129,-90.5 129,-102.5 129,-102.5 129,-108.5 123,-114.5 117,-114.5"/>
+<text text-anchor="start" x="11" y="-98.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow Over Day</text>
+<text text-anchor="start" x="14" y="-89.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 3 · Essence 1</text>
+</g>
+
+<g id="node7" class="node">
+<title>nightpassesover</title>
+<path fill="#20343a" stroke="#8a7f76" d="M283,-88.5C283,-88.5 176,-88.5 176,-88.5 170,-88.5 164,-82.5 164,-76.5 164,-76.5 164,-64.5 164,-64.5 164,-58.5 170,-52.5 176,-52.5 176,-52.5 283,-52.5 283,-52.5 289,-52.5 295,-58.5 295,-64.5 295,-64.5 295,-76.5 295,-76.5 295,-82.5 289,-88.5 283,-88.5"/>
+<text text-anchor="start" x="173" y="-72.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Night Passes Over</text>
+<text text-anchor="start" x="178" y="-63.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 4 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>shadowoverday&#45;&gt;nightpassesover</title>
+<path fill="none" stroke="#9a8f86" d="M129.13,-86.45C138.57,-84.93 148.36,-83.36 157.95,-81.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.3,-83.89 163.89,-80.87 157.63,-79.75 158.3,-83.89"/>
+</g>
+
+<g id="edge6" class="edge">
+<title>shadowoverday&#45;&gt;intenttracingstare</title>
+<path fill="none" stroke="#9a8f86" d="M95.09,-114.68C122.2,-131.91 163.03,-157.87 192.38,-176.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="191.53,-178.48 197.72,-179.93 193.78,-174.94 191.53,-178.48"/>
+</g>
+
+<g id="node17" class="node">
+<title>easilydiscardedpresencemethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M280.5,-39C280.5,-39 178.5,-39 178.5,-39 172.5,-39 166.5,-33 166.5,-27 166.5,-27 166.5,-12 166.5,-12 166.5,-6 172.5,0 178.5,0 178.5,0 280.5,0 280.5,0 286.5,0 292.5,-6 292.5,-12 292.5,-12 292.5,-27 292.5,-27 292.5,-33 286.5,-39 280.5,-39"/>
+<text text-anchor="start" x="178" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Easily&#45;Discarded</text>
+<text text-anchor="start" x="175.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Presence Method</text>
+<text text-anchor="start" x="178" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>shadowoverday&#45;&gt;easilydiscardedpresencemethod</title>
+<path fill="none" stroke="#9a8f86" d="M98.67,-78.38C117.23,-68.21 141.15,-55.58 163,-45.5 165.92,-44.16 168.92,-42.81 171.97,-41.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="172.81,-43.41 177.49,-39.12 171.15,-39.55 172.81,-43.41"/>
+</g>
+
+<g id="node18" class="node">
+<title>guardedthoughtsmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M283,-141C283,-141 176,-141 176,-141 170,-141 164,-135 164,-129 164,-129 164,-114 164,-114 164,-108 170,-102 176,-102 176,-102 283,-102 283,-102 289,-102 295,-108 295,-114 295,-114 295,-129 295,-129 295,-135 289,-141 283,-141"/>
+<text text-anchor="start" x="173" y="-129.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Guarded Thoughts</text>
+<text text-anchor="start" x="196" y="-118.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="178" y="-108.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>shadowoverday&#45;&gt;guardedthoughtsmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M129.13,-106.17C138.57,-107.62 148.36,-109.13 157.95,-110.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="157.64,-112.69 163.89,-111.53 158.28,-108.54 157.64,-112.69"/>
+</g>
+
+<g id="node15" class="node">
+<title>discretionarygesture</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-220C444,-220 347,-220 347,-220 341,-220 335,-214 335,-208 335,-208 335,-193 335,-193 335,-187 341,-181 347,-181 347,-181 444,-181 444,-181 450,-181 456,-187 456,-193 456,-193 456,-208 456,-208 456,-214 450,-220 444,-220"/>
+<text text-anchor="start" x="353.5" y="-208.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discretionary</text>
+<text text-anchor="start" x="371" y="-197.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gesture</text>
+<text text-anchor="start" x="344" y="-187.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>intenttracingstare&#45;&gt;discretionarygesture</title>
+<path fill="none" stroke="#9a8f86" d="M290.17,-199.86C302.69,-199.94 315.95,-200.02 328.68,-200.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.86,-202.2 334.87,-200.14 328.89,-198 328.86,-202.2"/>
+</g>
+
+<g id="node16" class="node">
+<title>deepeyedsoulgazing</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-168C444,-168 347,-168 347,-168 341,-168 335,-162 335,-156 335,-156 335,-141 335,-141 335,-135 341,-129 347,-129 347,-129 444,-129 444,-129 450,-129 456,-135 456,-141 456,-141 456,-156 456,-156 456,-162 450,-168 444,-168"/>
+<text text-anchor="start" x="347" y="-156.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Deep&#45;Eyed Soul</text>
+<text text-anchor="start" x="374" y="-145.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gazing</text>
+<text text-anchor="start" x="344" y="-135.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>intenttracingstare&#45;&gt;deepeyedsoulgazing</title>
+<path fill="none" stroke="#9a8f86" d="M290.17,-180.94C302.8,-177.02 316.19,-172.85 329.02,-168.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="329.77,-170.83 334.87,-167.04 328.52,-166.82 329.77,-170.83"/>
+</g>
+
+<g id="node34" class="node">
+<title>understandingthecourt</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M934,-228C934,-228 825,-228 825,-228 819,-228 813,-222 813,-216 813,-216 813,-201 813,-201 813,-195 819,-189 825,-189 825,-189 934,-189 934,-189 940,-189 946,-195 946,-201 946,-201 946,-216 946,-216 946,-222 940,-228 934,-228"/>
+<text text-anchor="start" x="822" y="-216.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Understanding the</text>
+<text text-anchor="start" x="862.5" y="-205.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Court</text>
+<text text-anchor="start" x="828" y="-195.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>cultureheroapproach&#45;&gt;understandingthecourt</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-239.45C791.08,-236.34 801.27,-233.09 811.22,-229.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="811.96,-231.9 817.04,-228.07 810.69,-227.89 811.96,-231.9"/>
+</g>
+
+<g id="node11" class="node">
+<title>indecentproposalmethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M932.5,-282C932.5,-282 826.5,-282 826.5,-282 820.5,-282 814.5,-276 814.5,-270 814.5,-270 814.5,-255 814.5,-255 814.5,-249 820.5,-243 826.5,-243 826.5,-243 932.5,-243 932.5,-243 938.5,-243 944.5,-249 944.5,-255 944.5,-255 944.5,-270 944.5,-270 944.5,-276 938.5,-282 932.5,-282"/>
+<text text-anchor="start" x="823.5" y="-270.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Indecent Proposal</text>
+<text text-anchor="start" x="856" y="-259.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="828" y="-249.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>unimpeachablediscoursetechnique&#45;&gt;indecentproposalmethod</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-295.93C792.59,-292.05 804.43,-287.98 815.81,-284.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="816.72,-285.97 821.71,-282.03 815.35,-282 816.72,-285.97"/>
+</g>
+
+<g id="node21" class="node">
+<title>cunninginsighttechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M928,-442C928,-442 831,-442 831,-442 825,-442 819,-436 819,-430 819,-430 819,-415 819,-415 819,-409 825,-403 831,-403 831,-403 928,-403 928,-403 934,-403 940,-409 940,-415 940,-415 940,-430 940,-430 940,-436 934,-442 928,-442"/>
+<text text-anchor="start" x="831.5" y="-430.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cunning Insight</text>
+<text text-anchor="start" x="848.5" y="-419.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="828" y="-409.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>unimpeachablediscoursetechnique&#45;&gt;cunninginsighttechnique</title>
+<path fill="none" stroke="#9a8f86" d="M748.07,-341.79C765.6,-357.64 789.57,-377.77 813,-392.5 817.19,-395.13 821.64,-397.67 826.18,-400.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="825.25,-401.95 831.54,-402.83 827.17,-398.22 825.25,-401.95"/>
+</g>
+
+<g id="node23" class="node">
+<title>effectivecounterargument</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M931,-386C931,-386 828,-386 828,-386 822,-386 816,-380 816,-374 816,-374 816,-359 816,-359 816,-353 822,-347 828,-347 828,-347 931,-347 931,-347 937,-347 943,-353 943,-359 943,-359 943,-374 943,-374 943,-380 937,-386 931,-386"/>
+<text text-anchor="start" x="852" y="-374.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Effective</text>
+<text text-anchor="start" x="825" y="-363.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Counterargument</text>
+<text text-anchor="start" x="828" y="-353.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>unimpeachablediscoursetechnique&#45;&gt;effectivecounterargument</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-335.55C791.08,-338.66 801.27,-341.91 811.22,-345.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="810.69,-347.11 817.04,-346.93 811.96,-343.1 810.69,-347.11"/>
+</g>
+
+<g id="node26" class="node">
+<title>aspersionscastaside</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M928,-334C928,-334 831,-334 831,-334 825,-334 819,-328 819,-322 819,-322 819,-307 819,-307 819,-301 825,-295 831,-295 831,-295 928,-295 928,-295 934,-295 940,-301 940,-307 940,-307 940,-322 940,-322 940,-328 934,-334 928,-334"/>
+<text text-anchor="start" x="829.5" y="-322.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aspersions Cast</text>
+<text text-anchor="start" x="862.5" y="-311.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aside</text>
+<text text-anchor="start" x="828" y="-301.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>unimpeachablediscoursetechnique&#45;&gt;aspersionscastaside</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-315.74C791.59,-315.61 802.33,-315.47 812.76,-315.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="812.89,-317.44 818.86,-315.26 812.84,-313.24 812.89,-317.44"/>
+</g>
+
+<g id="node13" class="node">
+<title>preeminentgalaknife</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-375C444,-375 347,-375 347,-375 341,-375 335,-369 335,-363 335,-363 335,-348 335,-348 335,-342 341,-336 347,-336 347,-336 444,-336 444,-336 450,-336 456,-342 456,-348 456,-348 456,-363 456,-363 456,-369 450,-375 444,-375"/>
+<text text-anchor="start" x="344" y="-363.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Preeminent Gala</text>
+<text text-anchor="start" x="379.5" y="-352.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Knife</text>
+<text text-anchor="start" x="344" y="-342.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>dauntlessassayermethod&#45;&gt;preeminentgalaknife</title>
+<path fill="none" stroke="#9a8f86" d="M296.26,-355.5C306.91,-355.5 317.95,-355.5 328.6,-355.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="328.83,-357.6 334.83,-355.5 328.83,-353.4 328.83,-357.6"/>
+</g>
+
+<g id="node28" class="node">
+<title>fetewatcherstance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M610,-232C610,-232 513,-232 513,-232 507,-232 501,-226 501,-220 501,-220 501,-205 501,-205 501,-199 507,-193 513,-193 513,-193 610,-193 610,-193 616,-193 622,-199 622,-205 622,-205 622,-220 622,-220 622,-226 616,-232 610,-232"/>
+<text text-anchor="start" x="520" y="-220.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fete&#45;Watcher</text>
+<text text-anchor="start" x="540" y="-209.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="510" y="-199.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>wiseeyedcourtiermethod&#45;&gt;fetewatcherstance</title>
+<path fill="none" stroke="#9a8f86" d="M456.17,-237.95C468.8,-234.87 482.19,-231.6 495.02,-228.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="495.54,-230.51 500.87,-227.04 494.55,-226.42 495.54,-230.51"/>
+</g>
+
+<g id="node33" class="node">
+<title>knowingthesoulsprice</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M769,-226C769,-226 672,-226 672,-226 666,-226 660,-220 660,-214 660,-214 660,-199 660,-199 660,-193 666,-187 672,-187 672,-187 769,-187 769,-187 775,-187 781,-193 781,-199 781,-199 781,-214 781,-214 781,-220 775,-226 769,-226"/>
+<text text-anchor="start" x="682" y="-214.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Knowing the</text>
+<text text-anchor="start" x="684" y="-203.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#39;s Price</text>
+<text text-anchor="start" x="669" y="-193.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>wiseeyedcourtiermethod&#45;&gt;knowingthesoulsprice</title>
+<path fill="none" stroke="#9a8f86" d="M456.07,-253.39C503.18,-253.01 570.37,-250.09 628,-238.5 640.34,-236.02 653.27,-232.26 665.4,-228.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="666.3,-230.09 671.29,-226.15 664.93,-226.12 666.3,-230.09"/>
+</g>
+
+<g id="node29" class="node">
+<title>seenandseeingmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M610,-174C610,-174 513,-174 513,-174 507,-174 501,-168 501,-162 501,-162 501,-147 501,-147 501,-141 507,-135 513,-135 513,-135 610,-135 610,-135 616,-135 622,-141 622,-147 622,-147 622,-162 622,-162 622,-168 616,-174 610,-174"/>
+<text text-anchor="start" x="510" y="-162.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seen and Seeing</text>
+<text text-anchor="start" x="538" y="-151.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="510" y="-141.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>deepeyedsoulgazing&#45;&gt;seenandseeingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M456.17,-150.68C468.69,-151.14 481.95,-151.63 494.68,-152.09"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="494.8,-154.2 500.87,-152.32 494.95,-150 494.8,-154.2"/>
+</g>
+
+<g id="node31" class="node">
+<title>selfsamemasterprocurer</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M445,-39C445,-39 346,-39 346,-39 340,-39 334,-33 334,-27 334,-27 334,-12 334,-12 334,-6 340,0 346,0 346,0 445,0 445,0 451,0 457,-6 457,-12 457,-12 457,-27 457,-27 457,-33 451,-39 445,-39"/>
+<text text-anchor="start" x="343" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Selfsame Master</text>
+<text text-anchor="start" x="368.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Procurer</text>
+<text text-anchor="start" x="344" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>easilydiscardedpresencemethod&#45;&gt;selfsamemasterprocurer</title>
+<path fill="none" stroke="#9a8f86" d="M292.5,-19.5C304.01,-19.5 316.08,-19.5 327.72,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="327.77,-21.6 333.77,-19.5 327.77,-17.4 327.77,-21.6"/>
+</g>
+
+<g id="node19" class="node">
+<title>penumbraselfmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M444,-116C444,-116 347,-116 347,-116 341,-116 335,-110 335,-104 335,-104 335,-89 335,-89 335,-83 341,-77 347,-77 347,-77 444,-77 444,-77 450,-77 456,-83 456,-89 456,-89 456,-104 456,-104 456,-110 450,-116 444,-116"/>
+<text text-anchor="start" x="350" y="-104.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Penumbra Self</text>
+<text text-anchor="start" x="362" y="-93.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="344" y="-83.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>guardedthoughtsmeditation&#45;&gt;penumbraselfmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M295.32,-111.62C306.35,-109.94 317.81,-108.19 328.86,-106.51"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="329.34,-108.56 334.95,-105.58 328.7,-104.41 329.34,-108.56"/>
+</g>
+
+<g id="node20" class="node">
+<title>invertedegomask</title>
+<path fill="#25453f" stroke="#8a7f76" d="M616,-114.5C616,-114.5 507,-114.5 507,-114.5 501,-114.5 495,-108.5 495,-102.5 495,-102.5 495,-90.5 495,-90.5 495,-84.5 501,-78.5 507,-78.5 507,-78.5 616,-78.5 616,-78.5 622,-78.5 628,-84.5 628,-90.5 628,-90.5 628,-102.5 628,-102.5 628,-108.5 622,-114.5 616,-114.5"/>
+<text text-anchor="start" x="504" y="-98.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inverted Ego Mask</text>
+<text text-anchor="start" x="510" y="-89.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 2</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>penumbraselfmeditation&#45;&gt;invertedegomask</title>
+<path fill="none" stroke="#9a8f86" d="M456.17,-96.5C466.76,-96.5 477.88,-96.5 488.76,-96.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="488.78,-98.6 494.78,-96.5 488.78,-94.4 488.78,-98.6"/>
+</g>
+
+<g id="node32" class="node">
+<title>soulvoidkata</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M928,-144.5C928,-144.5 831,-144.5 831,-144.5 825,-144.5 819,-138.5 819,-132.5 819,-132.5 819,-120.5 819,-120.5 819,-114.5 825,-108.5 831,-108.5 831,-108.5 928,-108.5 928,-108.5 934,-108.5 940,-114.5 940,-120.5 940,-120.5 940,-132.5 940,-132.5 940,-138.5 934,-144.5 928,-144.5"/>
+<text text-anchor="start" x="834" y="-128.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#45;Void Kata</text>
+<text text-anchor="start" x="828" y="-119.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>invertedegomask&#45;&gt;soulvoidkata</title>
+<path fill="none" stroke="#9a8f86" d="M628.36,-102.75C682.44,-107.89 758.65,-115.12 812.71,-120.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="812.69,-122.36 818.86,-120.84 813.09,-118.18 812.69,-122.36"/>
+</g>
+
+<g id="node36" class="node">
+<title>hearteclipsingshroud</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M769,-94C769,-94 672,-94 672,-94 666,-94 660,-88 660,-82 660,-82 660,-67 660,-67 660,-61 666,-55 672,-55 672,-55 769,-55 769,-55 775,-55 781,-61 781,-67 781,-67 781,-82 781,-82 781,-88 775,-94 769,-94"/>
+<text text-anchor="start" x="673.5" y="-82.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heart&#45;Eclipsing</text>
+<text text-anchor="start" x="698.5" y="-71.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shroud</text>
+<text text-anchor="start" x="669" y="-61.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge38" class="edge">
+<title>invertedegomask&#45;&gt;hearteclipsingshroud</title>
+<path fill="none" stroke="#9a8f86" d="M628.17,-87.3C636.48,-86.13 644.98,-84.94 653.29,-83.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="653.95,-85.81 659.6,-82.89 653.37,-81.65 653.95,-85.81"/>
+</g>
+
+<g id="node22" class="node">
+<title>doubtsowingcontentionmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1102,-445C1102,-445 990,-445 990,-445 984,-445 978,-439 978,-433 978,-433 978,-418 978,-418 978,-412 984,-406 990,-406 990,-406 1102,-406 1102,-406 1108,-406 1114,-412 1114,-418 1114,-418 1114,-433 1114,-433 1114,-439 1108,-445 1102,-445"/>
+<text text-anchor="start" x="1002.5" y="-433.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Doubt&#45;Sowing</text>
+<text text-anchor="start" x="987" y="-422.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Contention Method</text>
+<text text-anchor="start" x="994.5" y="-412.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>cunninginsighttechnique&#45;&gt;doubtsowingcontentionmethod</title>
+<path fill="none" stroke="#9a8f86" d="M940.35,-423.59C950.57,-423.78 961.28,-423.97 971.79,-424.16"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="971.92,-426.27 977.95,-424.28 971.99,-422.07 971.92,-426.27"/>
+</g>
+
+<g id="node24" class="node">
+<title>wisecounselflashingsoulreform</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1094.5,-392.5C1094.5,-392.5 997.5,-392.5 997.5,-392.5 991.5,-392.5 985.5,-386.5 985.5,-380.5 985.5,-380.5 985.5,-354.5 985.5,-354.5 985.5,-348.5 991.5,-342.5 997.5,-342.5 997.5,-342.5 1094.5,-342.5 1094.5,-342.5 1100.5,-342.5 1106.5,-348.5 1106.5,-354.5 1106.5,-354.5 1106.5,-380.5 1106.5,-380.5 1106.5,-386.5 1100.5,-392.5 1094.5,-392.5"/>
+<text text-anchor="start" x="1004.5" y="-380.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Wise Counsel</text>
+<text text-anchor="start" x="1002" y="-369.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">(Flashing Soul</text>
+<text text-anchor="start" x="1021" y="-358.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reform)</text>
+<text text-anchor="start" x="994.5" y="-349.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>effectivecounterargument&#45;&gt;wisecounselflashingsoulreform</title>
+<path fill="none" stroke="#9a8f86" d="M943.16,-366.88C954.99,-366.95 967.39,-367.03 979.31,-367.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="979.48,-369.2 985.5,-367.14 979.51,-365 979.48,-369.2"/>
+</g>
+
+<g id="node27" class="node">
+<title>aspbitesitstail</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1094.5,-329C1094.5,-329 997.5,-329 997.5,-329 991.5,-329 985.5,-323 985.5,-317 985.5,-317 985.5,-302 985.5,-302 985.5,-296 991.5,-290 997.5,-290 997.5,-290 1094.5,-290 1094.5,-290 1100.5,-290 1106.5,-296 1106.5,-302 1106.5,-302 1106.5,-317 1106.5,-317 1106.5,-323 1100.5,-329 1094.5,-329"/>
+<text text-anchor="start" x="1007" y="-317.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Asp Bites Its</text>
+<text text-anchor="start" x="1035" y="-306.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Tail</text>
+<text text-anchor="start" x="994.5" y="-296.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>effectivecounterargument&#45;&gt;aspbitesitstail</title>
+<path fill="none" stroke="#9a8f86" d="M937.11,-346.88C951.8,-341.79 967.7,-336.29 982.66,-331.1"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="983.58,-333 988.56,-329.06 982.21,-329.04 983.58,-333"/>
+</g>
+
+<g id="node25" class="node">
+<title>endlessobsessionfeint</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1267,-387C1267,-387 1158,-387 1158,-387 1152,-387 1146,-381 1146,-375 1146,-375 1146,-360 1146,-360 1146,-354 1152,-348 1158,-348 1158,-348 1267,-348 1267,-348 1273,-348 1279,-354 1279,-360 1279,-360 1279,-375 1279,-375 1279,-381 1273,-387 1267,-387"/>
+<text text-anchor="start" x="1155" y="-375.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Endless Obsession</text>
+<text text-anchor="start" x="1197" y="-364.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Feint</text>
+<text text-anchor="start" x="1161" y="-354.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>wisecounselflashingsoulreform&#45;&gt;endlessobsessionfeint</title>
+<path fill="none" stroke="#9a8f86" d="M1106.85,-367.5C1117.55,-367.5 1128.79,-367.5 1139.78,-367.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1139.86,-369.6 1145.86,-367.5 1139.86,-365.4 1139.86,-369.6"/>
+</g>
+
+<g id="edge25" class="edge">
+<title>aspersionscastaside&#45;&gt;aspbitesitstail</title>
+<path fill="none" stroke="#9a8f86" d="M940.35,-312.68C952.98,-312.3 966.38,-311.89 979.22,-311.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="979.53,-313.59 985.47,-311.31 979.41,-309.39 979.53,-313.59"/>
+</g>
+
+<g id="node30" class="node">
+<title>facecharmingprana</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M769,-174C769,-174 672,-174 672,-174 666,-174 660,-168 660,-162 660,-162 660,-147 660,-147 660,-141 666,-135 672,-135 672,-135 769,-135 769,-135 775,-135 781,-141 781,-147 781,-147 781,-162 781,-162 781,-168 775,-174 769,-174"/>
+<text text-anchor="start" x="674.5" y="-162.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Face&#45;Charming</text>
+<text text-anchor="start" x="702" y="-151.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="669" y="-141.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>seenandseeingmethod&#45;&gt;facecharmingprana</title>
+<path fill="none" stroke="#9a8f86" d="M622.3,-154.5C632.59,-154.5 643.33,-154.5 653.76,-154.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="653.86,-156.6 659.86,-154.5 653.86,-152.4 653.86,-156.6"/>
+</g>
+
+<g id="edge33" class="edge">
+<title>seenandseeingmethod&#45;&gt;knowingthesoulsprice</title>
+<path fill="none" stroke="#9a8f86" d="M621.41,-174.01C632.3,-177.62 643.73,-181.4 654.78,-185.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="654.17,-187.07 660.52,-186.97 655.49,-183.09 654.17,-187.07"/>
+</g>
+
+<g id="edge31" class="edge">
+<title>facecharmingprana&#45;&gt;soulvoidkata</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-143.83C791.59,-142 802.33,-140.08 812.76,-138.22"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="813.33,-140.26 818.86,-137.14 812.59,-136.12 813.33,-140.26"/>
+</g>
+
+<g id="edge36" class="edge">
+<title>knowingthesoulsprice&#45;&gt;understandingthecourt</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-207.26C789.52,-207.37 798.03,-207.47 806.44,-207.58"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="806.81,-209.69 812.84,-207.66 806.87,-205.49 806.81,-209.69"/>
+</g>
+
+<g id="node44" class="node">
+<title>atyourservice</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1425.5,-177.5C1425.5,-177.5 1328.5,-177.5 1328.5,-177.5 1322.5,-177.5 1316.5,-171.5 1316.5,-165.5 1316.5,-165.5 1316.5,-153.5 1316.5,-153.5 1316.5,-147.5 1322.5,-141.5 1328.5,-141.5 1328.5,-141.5 1425.5,-141.5 1425.5,-141.5 1431.5,-141.5 1437.5,-147.5 1437.5,-153.5 1437.5,-153.5 1437.5,-165.5 1437.5,-165.5 1437.5,-171.5 1431.5,-177.5 1425.5,-177.5"/>
+<text text-anchor="start" x="1329.5" y="-161.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">At Your Service</text>
+<text text-anchor="start" x="1325.5" y="-152.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 5</text>
+</g>
+
+<g id="edge48" class="edge">
+<title>knowingthesoulsprice&#45;&gt;atyourservice</title>
+<path fill="none" stroke="#9a8f86" d="M781.16,-188.88C791.69,-186.34 802.61,-184.06 813,-182.5 991.33,-155.79 1204.74,-155.62 1310.26,-157.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1310.39,-159.72 1316.43,-157.74 1310.47,-155.52 1310.39,-159.72"/>
+</g>
+
+<g id="node35" class="node">
+<title>unboundsocialmastery</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1094.5,-277C1094.5,-277 997.5,-277 997.5,-277 991.5,-277 985.5,-271 985.5,-265 985.5,-265 985.5,-250 985.5,-250 985.5,-244 991.5,-238 997.5,-238 997.5,-238 1094.5,-238 1094.5,-238 1100.5,-238 1106.5,-244 1106.5,-250 1106.5,-250 1106.5,-265 1106.5,-265 1106.5,-271 1100.5,-277 1094.5,-277"/>
+<text text-anchor="start" x="998" y="-265.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbound Social</text>
+<text text-anchor="start" x="1020" y="-254.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mastery</text>
+<text text-anchor="start" x="994.5" y="-244.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge37" class="edge">
+<title>understandingthecourt&#45;&gt;unboundsocialmastery</title>
+<path fill="none" stroke="#9a8f86" d="M945.99,-228.01C956.95,-231.27 968.33,-234.66 979.29,-237.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="978.99,-240.03 985.34,-239.73 980.19,-236 978.99,-240.03"/>
+</g>
+
+<g id="node40" class="node">
+<title>venomousrumorstechnique</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1100.5,-225C1100.5,-225 991.5,-225 991.5,-225 985.5,-225 979.5,-219 979.5,-213 979.5,-213 979.5,-198 979.5,-198 979.5,-192 985.5,-186 991.5,-186 991.5,-186 1100.5,-186 1100.5,-186 1106.5,-186 1112.5,-192 1112.5,-198 1112.5,-198 1112.5,-213 1112.5,-213 1112.5,-219 1106.5,-225 1100.5,-225"/>
+<text text-anchor="start" x="988.5" y="-213.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Venomous Rumors</text>
+<text text-anchor="start" x="1015" y="-202.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="994.5" y="-192.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 4</text>
+</g>
+
+<g id="edge43" class="edge">
+<title>understandingthecourt&#45;&gt;venomousrumorstechnique</title>
+<path fill="none" stroke="#9a8f86" d="M946.46,-207.3C955.25,-207.14 964.29,-206.97 973.18,-206.81"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="973.33,-208.91 979.29,-206.7 973.26,-204.71 973.33,-208.91"/>
+</g>
+
+<g id="node41" class="node">
+<title>eventouchedprophet</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1261,-277C1261,-277 1164,-277 1164,-277 1158,-277 1152,-271 1152,-265 1152,-265 1152,-250 1152,-250 1152,-244 1158,-238 1164,-238 1164,-238 1261,-238 1261,-238 1267,-238 1273,-244 1273,-250 1273,-250 1273,-265 1273,-265 1273,-271 1267,-277 1261,-277"/>
+<text text-anchor="start" x="1170.5" y="-265.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Even&#45;Touched</text>
+<text text-anchor="start" x="1188" y="-254.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prophet</text>
+<text text-anchor="start" x="1161" y="-244.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 4</text>
+</g>
+
+<g id="edge44" class="edge">
+<title>unboundsocialmastery&#45;&gt;eventouchedprophet</title>
+<path fill="none" stroke="#9a8f86" d="M1106.85,-257.5C1119.48,-257.5 1132.88,-257.5 1145.72,-257.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1145.97,-259.6 1151.97,-257.5 1145.97,-255.4 1145.97,-259.6"/>
+</g>
+
+<g id="node37" class="node">
+<title>hundredfacedstranger</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M928,-95C928,-95 831,-95 831,-95 825,-95 819,-89 819,-83 819,-83 819,-68 819,-68 819,-62 825,-56 831,-56 831,-56 928,-56 928,-56 934,-56 940,-62 940,-68 940,-68 940,-83 940,-83 940,-89 934,-95 928,-95"/>
+<text text-anchor="start" x="833" y="-83.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hundred&#45;Faced</text>
+<text text-anchor="start" x="852" y="-72.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stranger</text>
+<text text-anchor="start" x="828" y="-62.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge39" class="edge">
+<title>hearteclipsingshroud&#45;&gt;hundredfacedstranger</title>
+<path fill="none" stroke="#9a8f86" d="M781.3,-74.88C791.59,-74.95 802.33,-75.01 812.76,-75.08"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="812.85,-77.18 818.86,-75.12 812.88,-72.98 812.85,-77.18"/>
+</g>
+
+<g id="node38" class="node">
+<title>legendmaskmethodology</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1094.5,-100C1094.5,-100 997.5,-100 997.5,-100 991.5,-100 985.5,-94 985.5,-88 985.5,-88 985.5,-73 985.5,-73 985.5,-67 991.5,-61 997.5,-61 997.5,-61 1094.5,-61 1094.5,-61 1100.5,-61 1106.5,-67 1106.5,-73 1106.5,-73 1106.5,-88 1106.5,-88 1106.5,-94 1100.5,-100 1094.5,-100"/>
+<text text-anchor="start" x="1005" y="-88.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Legend Mask</text>
+<text text-anchor="start" x="1005.5" y="-77.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Methodology</text>
+<text text-anchor="start" x="994.5" y="-67.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="edge40" class="edge">
+<title>hundredfacedstranger&#45;&gt;legendmaskmethodology</title>
+<path fill="none" stroke="#9a8f86" d="M940.35,-77.32C952.98,-77.7 966.38,-78.11 979.22,-78.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="979.41,-80.61 985.47,-78.69 979.53,-76.41 979.41,-80.61"/>
+</g>
+
+<g id="node43" class="node">
+<title>drawthecurtain</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1262.5,-117.5C1262.5,-117.5 1162.5,-117.5 1162.5,-117.5 1156.5,-117.5 1150.5,-111.5 1150.5,-105.5 1150.5,-105.5 1150.5,-93.5 1150.5,-93.5 1150.5,-87.5 1156.5,-81.5 1162.5,-81.5 1162.5,-81.5 1262.5,-81.5 1262.5,-81.5 1268.5,-81.5 1274.5,-87.5 1274.5,-93.5 1274.5,-93.5 1274.5,-105.5 1274.5,-105.5 1274.5,-111.5 1268.5,-117.5 1262.5,-117.5"/>
+<text text-anchor="start" x="1159.5" y="-101.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Draw the Curtain</text>
+<text text-anchor="start" x="1161" y="-92.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 4</text>
+</g>
+
+<g id="edge46" class="edge">
+<title>legendmaskmethodology&#45;&gt;drawthecurtain</title>
+<path fill="none" stroke="#9a8f86" d="M1106.85,-87.41C1119.01,-88.82 1131.88,-90.3 1144.27,-91.73"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1144.11,-93.83 1150.31,-92.43 1144.59,-89.66 1144.11,-93.83"/>
+</g>
+
+<g id="node39" class="node">
+<title>friendofafriendapproach</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M278,-427C278,-427 181,-427 181,-427 175,-427 169,-421 169,-415 169,-415 169,-400 169,-400 169,-394 175,-388 181,-388 181,-388 278,-388 278,-388 284,-388 290,-394 290,-400 290,-400 290,-415 290,-415 290,-421 284,-427 278,-427"/>
+<text text-anchor="start" x="196.5" y="-415.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Friend of a</text>
+<text text-anchor="start" x="179.5" y="-404.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Friend Approach</text>
+<text text-anchor="start" x="178" y="-394.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 3</text>
+</g>
+
+<g id="node42" class="node">
+<title>elusivedreamdefense</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M1425.5,-277C1425.5,-277 1328.5,-277 1328.5,-277 1322.5,-277 1316.5,-271 1316.5,-265 1316.5,-265 1316.5,-250 1316.5,-250 1316.5,-244 1322.5,-238 1328.5,-238 1328.5,-238 1425.5,-238 1425.5,-238 1431.5,-238 1437.5,-244 1437.5,-250 1437.5,-250 1437.5,-265 1437.5,-265 1437.5,-271 1431.5,-277 1425.5,-277"/>
+<text text-anchor="start" x="1332.5" y="-265.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Elusive Dream</text>
+<text text-anchor="start" x="1351.5" y="-254.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="1325.5" y="-244.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 4</text>
+</g>
+
+<g id="edge45" class="edge">
+<title>eventouchedprophet&#45;&gt;elusivedreamdefense</title>
+<path fill="none" stroke="#9a8f86" d="M1273.09,-257.5C1285.23,-257.5 1298.07,-257.5 1310.41,-257.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1310.42,-259.6 1316.42,-257.5 1310.42,-255.4 1310.42,-259.6"/>
+</g>
+
+<g id="edge47" class="edge">
+<title>drawthecurtain&#45;&gt;atyourservice</title>
+<path fill="none" stroke="#9a8f86" d="M1262.26,-117.5C1280.81,-124.35 1302.07,-132.2 1321.15,-139.25"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1320.64,-141.3 1327,-141.41 1322.1,-137.36 1320.64,-141.3"/>
+</g>
+
+<g id="node45" class="node">
+<title>fugueempoweredother</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1431,-119C1431,-119 1323,-119 1323,-119 1317,-119 1311,-113 1311,-107 1311,-107 1311,-92 1311,-92 1311,-86 1317,-80 1323,-80 1323,-80 1431,-80 1431,-80 1437,-80 1443,-86 1443,-92 1443,-92 1443,-107 1443,-107 1443,-113 1437,-119 1431,-119"/>
+<text text-anchor="start" x="1320" y="-107.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fugue&#45;Empowered</text>
+<text text-anchor="start" x="1359.5" y="-96.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Other</text>
+<text text-anchor="start" x="1325.5" y="-86.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 5</text>
+</g>
+
+<g id="edge49" class="edge">
+<title>drawthecurtain&#45;&gt;fugueempoweredother</title>
+<path fill="none" stroke="#9a8f86" d="M1274.93,-99.5C1284.68,-99.5 1294.84,-99.5 1304.79,-99.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1304.96,-101.6 1310.96,-99.5 1304.96,-97.4 1304.96,-101.6"/>
+</g>
+
+<g id="node46" class="node">
+<title>soulreprisal</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1584,-117.5C1584,-117.5 1487,-117.5 1487,-117.5 1481,-117.5 1475,-111.5 1475,-105.5 1475,-105.5 1475,-93.5 1475,-93.5 1475,-87.5 1481,-81.5 1487,-81.5 1487,-81.5 1584,-81.5 1584,-81.5 1590,-81.5 1596,-87.5 1596,-93.5 1596,-93.5 1596,-105.5 1596,-105.5 1596,-111.5 1590,-117.5 1584,-117.5"/>
+<text text-anchor="start" x="1494.5" y="-101.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul Reprisal</text>
+<text text-anchor="start" x="1484" y="-92.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Socialize 5 · Essence 5</text>
+</g>
+
+<g id="edge50" class="edge">
+<title>fugueempoweredother&#45;&gt;soulreprisal</title>
+<path fill="none" stroke="#9a8f86" d="M1443.01,-99.5C1451.44,-99.5 1460.09,-99.5 1468.53,-99.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1468.95,-101.6 1474.95,-99.5 1468.95,-97.4 1468.95,-101.6"/>
+</g>
+
+<g id="node47" class="node">
+<title>n_anyfouressence3</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="115.5,-449.5 9.5,-449.5 9.5,-413.5 121.5,-413.5 121.5,-443.5 115.5,-449.5"/>
+<polyline fill="none" stroke="#8a7f76" points="115.5,-449.5 115.5,-443.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="121.5,-443.5 115.5,-443.5 "/>
+<text text-anchor="middle" x="65.5" y="-429" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any four Essence 3</text>
+</g>
+
+<g id="edge41" class="edge">
+<title>n_anyfouressence3&#45;&gt;friendofafriendapproach</title>
+<path fill="none" stroke="#9a8f86" d="M121.8,-423.31C134.91,-421.36 149.03,-419.27 162.57,-417.27"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="163.11,-419.31 168.74,-416.35 162.5,-415.16 163.11,-419.31"/>
+</g>
+
+<g id="node48" class="node">
+<title>n_socialize</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="90.5,-400.5 34.5,-400.5 34.5,-364.5 96.5,-364.5 96.5,-394.5 90.5,-400.5"/>
+<polyline fill="none" stroke="#8a7f76" points="90.5,-400.5 90.5,-394.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="96.5,-394.5 90.5,-394.5 "/>
+<text text-anchor="middle" x="65.5" y="-380" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Socialize</text>
+</g>
+
+<g id="edge42" class="edge">
+<title>n_socialize&#45;&gt;friendofafriendapproach</title>
+<path fill="none" stroke="#9a8f86" d="M96.59,-387.14C115.15,-390.01 139.72,-393.8 162.61,-397.33"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="162.45,-399.43 168.7,-398.27 163.09,-395.28 162.45,-399.43"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1304pt" height="150pt"
+ viewBox="0.00 0.00 1304.00 150.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 146)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>nakedfangdraw</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-114.5C121,-114.5 12,-114.5 12,-114.5 6,-114.5 0,-108.5 0,-102.5 0,-102.5 0,-90.5 0,-90.5 0,-84.5 6,-78.5 12,-78.5 12,-78.5 121,-78.5 121,-78.5 127,-78.5 133,-84.5 133,-90.5 133,-90.5 133,-102.5 133,-102.5 133,-108.5 127,-114.5 121,-114.5"/>
+<text text-anchor="start" x="12.5" y="-98.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Naked Fang Draw</text>
+<text text-anchor="start" x="9" y="-89.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>doubleattacktechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M286,-116C286,-116 177,-116 177,-116 171,-116 165,-110 165,-104 165,-104 165,-89 165,-89 165,-83 171,-77 177,-77 177,-77 286,-77 286,-77 292,-77 298,-83 298,-89 298,-89 298,-104 298,-104 298,-110 292,-116 286,-116"/>
+<text text-anchor="start" x="187.5" y="-104.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Double Attack</text>
+<text text-anchor="start" x="200.5" y="-93.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="174" y="-83.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>nakedfangdraw&#45;&gt;doubleattacktechnique</title>
+<path fill="none" stroke="#9a8f86" d="M133.33,-96.5C141.64,-96.5 150.17,-96.5 158.57,-96.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.96,-98.6 164.96,-96.5 158.96,-94.4 158.96,-98.6"/>
+</g>
+
+<g id="node3" class="node">
+<title>tripleattacktechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M451,-142C451,-142 342,-142 342,-142 336,-142 330,-136 330,-130 330,-130 330,-115 330,-115 330,-109 336,-103 342,-103 342,-103 451,-103 451,-103 457,-103 463,-109 463,-115 463,-115 463,-130 463,-130 463,-136 457,-142 451,-142"/>
+<text text-anchor="start" x="357" y="-130.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Triple Attack</text>
+<text text-anchor="start" x="365.5" y="-119.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="339" y="-109.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>doubleattacktechnique&#45;&gt;tripleattacktechnique</title>
+<path fill="none" stroke="#9a8f86" d="M298.33,-107C306.64,-108.33 315.17,-109.69 323.57,-111.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="323.7,-113.17 329.96,-112.05 324.36,-109.03 323.7,-113.17"/>
+</g>
+
+<g id="node4" class="node">
+<title>steeldevilstrike</title>
+<path fill="#20343a" stroke="#8a7f76" d="M451,-90C451,-90 342,-90 342,-90 336,-90 330,-84 330,-78 330,-78 330,-63 330,-63 330,-57 336,-51 342,-51 342,-51 451,-51 451,-51 457,-51 463,-57 463,-63 463,-63 463,-78 463,-78 463,-84 457,-90 451,-90"/>
+<text text-anchor="start" x="362.5" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Steel Devil</text>
+<text text-anchor="start" x="378" y="-67.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="339" y="-57.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>doubleattacktechnique&#45;&gt;steeldevilstrike</title>
+<path fill="none" stroke="#9a8f86" d="M298.33,-86C306.64,-84.67 315.17,-83.31 323.57,-81.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="324.36,-83.97 329.96,-80.95 323.7,-79.83 324.36,-83.97"/>
+</g>
+
+<g id="node5" class="node">
+<title>steeldevilform</title>
+<path fill="#20343a" stroke="#8a7f76" d="M620,-88.5C620,-88.5 511,-88.5 511,-88.5 505,-88.5 499,-82.5 499,-76.5 499,-76.5 499,-64.5 499,-64.5 499,-58.5 505,-52.5 511,-52.5 511,-52.5 620,-52.5 620,-52.5 626,-52.5 632,-58.5 632,-64.5 632,-64.5 632,-76.5 632,-76.5 632,-82.5 626,-88.5 620,-88.5"/>
+<path fill="none" stroke="#8a7f76" d="M624,-92.5C624,-92.5 507,-92.5 507,-92.5 501,-92.5 495,-86.5 495,-80.5 495,-80.5 495,-60.5 495,-60.5 495,-54.5 501,-48.5 507,-48.5 507,-48.5 624,-48.5 624,-48.5 630,-48.5 636,-54.5 636,-60.5 636,-60.5 636,-80.5 636,-80.5 636,-86.5 630,-92.5 624,-92.5"/>
+<text text-anchor="start" x="514" y="-72.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Steel Devil Form</text>
+<text text-anchor="start" x="508" y="-63.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>steeldevilstrike&#45;&gt;steeldevilform</title>
+<path fill="none" stroke="#9a8f86" d="M463.02,-70.5C471.32,-70.5 479.87,-70.5 488.32,-70.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="488.76,-72.6 494.76,-70.5 488.76,-68.4 488.76,-72.6"/>
+</g>
+
+<g id="node6" class="node">
+<title>secondsbetweenstrife</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M789,-142C789,-142 680,-142 680,-142 674,-142 668,-136 668,-130 668,-130 668,-115 668,-115 668,-109 674,-103 680,-103 680,-103 789,-103 789,-103 795,-103 801,-109 801,-115 801,-115 801,-130 801,-130 801,-136 795,-142 789,-142"/>
+<text text-anchor="start" x="679.5" y="-130.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seconds Between</text>
+<text text-anchor="start" x="717" y="-119.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strife</text>
+<text text-anchor="start" x="677" y="-109.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>steeldevilform&#45;&gt;secondsbetweenstrife</title>
+<path fill="none" stroke="#9a8f86" d="M636.36,-92.25C645.83,-95.2 655.54,-98.23 664.99,-101.17"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="664.49,-103.21 670.84,-102.99 665.74,-99.2 664.49,-103.21"/>
+</g>
+
+<g id="node8" class="node">
+<title>dualslayingstance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M789,-90C789,-90 680,-90 680,-90 674,-90 668,-84 668,-78 668,-78 668,-63 668,-63 668,-57 674,-51 680,-51 680,-51 789,-51 789,-51 795,-51 801,-57 801,-63 801,-63 801,-78 801,-78 801,-84 795,-90 789,-90"/>
+<text text-anchor="start" x="695.5" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dual&#45;Slaying</text>
+<text text-anchor="start" x="713" y="-67.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stance</text>
+<text text-anchor="start" x="677" y="-57.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>steeldevilform&#45;&gt;dualslayingstance</title>
+<path fill="none" stroke="#9a8f86" d="M636.36,-70.5C644.69,-70.5 653.21,-70.5 661.57,-70.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.93,-72.6 667.93,-70.5 661.93,-68.4 661.93,-72.6"/>
+</g>
+
+<g id="node11" class="node">
+<title>emptymindstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M789,-37.5C789,-37.5 680,-37.5 680,-37.5 674,-37.5 668,-31.5 668,-25.5 668,-25.5 668,-13.5 668,-13.5 668,-7.5 674,-1.5 680,-1.5 680,-1.5 789,-1.5 789,-1.5 795,-1.5 801,-7.5 801,-13.5 801,-13.5 801,-25.5 801,-25.5 801,-31.5 795,-37.5 789,-37.5"/>
+<text text-anchor="start" x="677.5" y="-21.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Empty Mind Strike</text>
+<text text-anchor="start" x="677" y="-12.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>steeldevilform&#45;&gt;emptymindstrike</title>
+<path fill="none" stroke="#9a8f86" d="M636.36,-49.17C647.06,-45.9 658.08,-42.53 668.67,-39.3"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="669.39,-41.28 674.51,-37.51 668.16,-37.26 669.39,-41.28"/>
+</g>
+
+<g id="node7" class="node">
+<title>sonicslash</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1119,-140.5C1119,-140.5 1010,-140.5 1010,-140.5 1004,-140.5 998,-134.5 998,-128.5 998,-128.5 998,-116.5 998,-116.5 998,-110.5 1004,-104.5 1010,-104.5 1010,-104.5 1119,-104.5 1119,-104.5 1125,-104.5 1131,-110.5 1131,-116.5 1131,-116.5 1131,-128.5 1131,-128.5 1131,-134.5 1125,-140.5 1119,-140.5"/>
+<text text-anchor="start" x="1028.5" y="-124.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sonic Slash</text>
+<text text-anchor="start" x="1007" y="-115.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>secondsbetweenstrife&#45;&gt;sonicslash</title>
+<path fill="none" stroke="#9a8f86" d="M801.09,-122.5C856.19,-122.5 934.82,-122.5 991.63,-122.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="991.75,-124.6 997.75,-122.5 991.75,-120.4 991.75,-124.6"/>
+</g>
+
+<g id="node13" class="node">
+<title>whirlingguillotinedance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1284,-91C1284,-91 1175,-91 1175,-91 1169,-91 1163,-85 1163,-79 1163,-79 1163,-64 1163,-64 1163,-58 1169,-52 1175,-52 1175,-52 1284,-52 1284,-52 1290,-52 1296,-58 1296,-64 1296,-64 1296,-79 1296,-79 1296,-85 1290,-91 1284,-91"/>
+<text text-anchor="start" x="1203.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Whirling</text>
+<text text-anchor="start" x="1178.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Guillotine Dance</text>
+<text text-anchor="start" x="1172" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>sonicslash&#45;&gt;whirlingguillotinedance</title>
+<path fill="none" stroke="#9a8f86" d="M1123.43,-104.38C1135.3,-100.66 1147.91,-96.72 1160.11,-92.9"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1160.96,-94.83 1166.06,-91.04 1159.71,-90.82 1160.96,-94.83"/>
+</g>
+
+<g id="node9" class="node">
+<title>twinbladedefense</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M954,-91C954,-91 845,-91 845,-91 839,-91 833,-85 833,-79 833,-79 833,-64 833,-64 833,-58 839,-52 845,-52 845,-52 954,-52 954,-52 960,-52 966,-58 966,-64 966,-64 966,-79 966,-79 966,-85 960,-91 954,-91"/>
+<text text-anchor="start" x="866" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Twin&#45;Blade</text>
+<text text-anchor="start" x="874" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Defense</text>
+<text text-anchor="start" x="842" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>dualslayingstance&#45;&gt;twinbladedefense</title>
+<path fill="none" stroke="#9a8f86" d="M801.33,-70.9C809.64,-70.95 818.17,-71.01 826.57,-71.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="826.94,-73.16 832.96,-71.1 826.97,-68.96 826.94,-73.16"/>
+</g>
+
+<g id="node10" class="node">
+<title>ironlotusunfurling</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1119,-91C1119,-91 1010,-91 1010,-91 1004,-91 998,-85 998,-79 998,-79 998,-64 998,-64 998,-58 1004,-52 1010,-52 1010,-52 1119,-52 1119,-52 1125,-52 1131,-58 1131,-64 1131,-64 1131,-79 1131,-79 1131,-85 1125,-91 1119,-91"/>
+<text text-anchor="start" x="1033.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Lotus</text>
+<text text-anchor="start" x="1036" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unfurling</text>
+<text text-anchor="start" x="1007" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>twinbladedefense&#45;&gt;ironlotusunfurling</title>
+<path fill="none" stroke="#9a8f86" d="M966.33,-71.5C974.64,-71.5 983.17,-71.5 991.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="991.96,-73.6 997.96,-71.5 991.96,-69.4 991.96,-73.6"/>
+</g>
+
+<g id="edge13" class="edge">
+<title>ironlotusunfurling&#45;&gt;whirlingguillotinedance</title>
+<path fill="none" stroke="#9a8f86" d="M1131.33,-71.5C1139.64,-71.5 1148.17,-71.5 1156.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1156.96,-73.6 1162.96,-71.5 1156.96,-69.4 1156.96,-73.6"/>
+</g>
+
+<g id="node12" class="node">
+<title>dervishbladefrenzy</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M954,-39C954,-39 845,-39 845,-39 839,-39 833,-33 833,-27 833,-27 833,-12 833,-12 833,-6 839,0 845,0 845,0 954,0 954,0 960,0 966,-6 966,-12 966,-12 966,-27 966,-27 966,-33 960,-39 954,-39"/>
+<text text-anchor="start" x="856.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dervish Blade</text>
+<text text-anchor="start" x="878.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Frenzy</text>
+<text text-anchor="start" x="842" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>emptymindstrike&#45;&gt;dervishbladefrenzy</title>
+<path fill="none" stroke="#9a8f86" d="M801.33,-19.5C809.64,-19.5 818.17,-19.5 826.57,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="826.96,-21.6 832.96,-19.5 826.96,-17.4 826.96,-21.6"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>dervishbladefrenzy&#45;&gt;whirlingguillotinedance</title>
+<path fill="none" stroke="#9a8f86" d="M966.46,-24.33C1012.77,-28.35 1075.99,-35.12 1131,-45.5 1139.46,-47.1 1148.27,-49.04 1156.98,-51.13"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="1156.66,-53.22 1162.98,-52.61 1157.66,-49.14 1156.66,-53.22"/>
+</g>
+</g>
+</svg>

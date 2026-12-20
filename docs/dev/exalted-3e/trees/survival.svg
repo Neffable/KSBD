@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1078pt" height="443pt"
+ viewBox="0.00 0.00 1078.00 443.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 439)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>foodgatheringexercise</title>
+<path fill="#20343a" stroke="#8a7f76" d="M111.5,-39C111.5,-39 17.5,-39 17.5,-39 11.5,-39 5.5,-33 5.5,-27 5.5,-27 5.5,-12 5.5,-12 5.5,-6 11.5,0 17.5,0 17.5,0 111.5,0 111.5,0 117.5,0 123.5,-6 123.5,-12 123.5,-12 123.5,-27 123.5,-27 123.5,-33 117.5,-39 111.5,-39"/>
+<text text-anchor="start" x="17" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Food&#45;Gathering</text>
+<text text-anchor="start" x="38.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Exercise</text>
+<text text-anchor="start" x="14.5" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 1 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>hardshipsurvivingmendicantspirit</title>
+<path fill="#20343a" stroke="#8a7f76" d="M113,-102.5C113,-102.5 16,-102.5 16,-102.5 10,-102.5 4,-96.5 4,-90.5 4,-90.5 4,-64.5 4,-64.5 4,-58.5 10,-52.5 16,-52.5 16,-52.5 113,-52.5 113,-52.5 119,-52.5 125,-58.5 125,-64.5 125,-64.5 125,-90.5 125,-90.5 125,-96.5 119,-102.5 113,-102.5"/>
+<text text-anchor="start" x="34.5" y="-90.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hardship&#45;</text>
+<text text-anchor="start" x="35" y="-79.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Surviving</text>
+<text text-anchor="start" x="13" y="-68.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mendicant Spirit</text>
+<text text-anchor="start" x="14.5" y="-59.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 3 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>tracklessregionnavigation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M275,-123C275,-123 177,-123 177,-123 171,-123 165,-117 165,-111 165,-111 165,-96 165,-96 165,-90 171,-84 177,-84 177,-84 275,-84 275,-84 281,-84 287,-90 287,-96 287,-96 287,-111 287,-111 287,-117 281,-123 275,-123"/>
+<text text-anchor="start" x="174" y="-111.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Trackless Region</text>
+<text text-anchor="start" x="192.5" y="-100.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Navigation</text>
+<text text-anchor="start" x="176" y="-90.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 4 · Essence 2</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>hardshipsurvivingmendicantspirit&#45;&gt;tracklessregionnavigation</title>
+<path fill="none" stroke="#9a8f86" d="M125.35,-87.26C136.23,-89.03 147.65,-90.89 158.72,-92.69"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.56,-94.8 164.82,-93.69 159.23,-90.65 158.56,-94.8"/>
+</g>
+
+<g id="node15" class="node">
+<title>elementresistingprana</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M279,-71C279,-71 173,-71 173,-71 167,-71 161,-65 161,-59 161,-59 161,-44 161,-44 161,-38 167,-32 173,-32 173,-32 279,-32 279,-32 285,-32 291,-38 291,-44 291,-44 291,-59 291,-59 291,-65 285,-71 279,-71"/>
+<text text-anchor="start" x="170" y="-59.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Element&#45;Resisting</text>
+<text text-anchor="start" x="207.5" y="-48.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="176" y="-38.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>hardshipsurvivingmendicantspirit&#45;&gt;elementresistingprana</title>
+<path fill="none" stroke="#9a8f86" d="M125.35,-67.74C134.94,-66.18 144.94,-64.55 154.74,-62.95"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="155.23,-65 160.82,-61.96 154.56,-60.86 155.23,-65"/>
+</g>
+
+<g id="node3" class="node">
+<title>friendshipwithanimalsapproach</title>
+<path fill="#20343a" stroke="#8a7f76" d="M117,-331C117,-331 12,-331 12,-331 6,-331 0,-325 0,-319 0,-319 0,-304 0,-304 0,-298 6,-292 12,-292 12,-292 117,-292 117,-292 123,-292 129,-298 129,-304 129,-304 129,-319 129,-319 129,-325 123,-331 117,-331"/>
+<text text-anchor="start" x="17" y="-319.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Friendship with</text>
+<text text-anchor="start" x="9" y="-308.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Animals Approach</text>
+<text text-anchor="start" x="14.5" y="-298.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 2 · Essence 1</text>
+</g>
+
+<g id="node6" class="node">
+<title>spirittiedpet</title>
+<path fill="#25453f" stroke="#8a7f76" d="M273,-329.5C273,-329.5 179,-329.5 179,-329.5 173,-329.5 167,-323.5 167,-317.5 167,-317.5 167,-305.5 167,-305.5 167,-299.5 173,-293.5 179,-293.5 179,-293.5 273,-293.5 273,-293.5 279,-293.5 285,-299.5 285,-305.5 285,-305.5 285,-317.5 285,-317.5 285,-323.5 279,-329.5 273,-329.5"/>
+<text text-anchor="start" x="182" y="-313.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit&#45;Tied Pet</text>
+<text text-anchor="start" x="176" y="-304.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 3 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>friendshipwithanimalsapproach&#45;&gt;spirittiedpet</title>
+<path fill="none" stroke="#9a8f86" d="M129.46,-311.5C139.82,-311.5 150.55,-311.5 160.91,-311.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.96,-313.6 166.96,-311.5 160.96,-309.4 160.96,-313.6"/>
+</g>
+
+<g id="node5" class="node">
+<title>unshakeablebloodhoundtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M430.5,-128.5C430.5,-128.5 336.5,-128.5 336.5,-128.5 330.5,-128.5 324.5,-122.5 324.5,-116.5 324.5,-116.5 324.5,-90.5 324.5,-90.5 324.5,-84.5 330.5,-78.5 336.5,-78.5 336.5,-78.5 430.5,-78.5 430.5,-78.5 436.5,-78.5 442.5,-84.5 442.5,-90.5 442.5,-90.5 442.5,-116.5 442.5,-116.5 442.5,-122.5 436.5,-128.5 430.5,-128.5"/>
+<text text-anchor="start" x="344" y="-116.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unshakeable</text>
+<text text-anchor="start" x="347" y="-105.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bloodhound</text>
+<text text-anchor="start" x="352.5" y="-94.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="333.5" y="-85.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 2</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>tracklessregionnavigation&#45;&gt;unshakeablebloodhoundtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M287.12,-103.5C297.34,-103.5 307.98,-103.5 318.3,-103.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.33,-105.6 324.33,-103.5 318.33,-101.4 318.33,-105.6"/>
+</g>
+
+<g id="node16" class="node">
+<title>tracelesspassage</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M595,-121.5C595,-121.5 488,-121.5 488,-121.5 482,-121.5 476,-115.5 476,-109.5 476,-109.5 476,-97.5 476,-97.5 476,-91.5 482,-85.5 488,-85.5 488,-85.5 595,-85.5 595,-85.5 601,-85.5 607,-91.5 607,-97.5 607,-97.5 607,-109.5 607,-109.5 607,-115.5 601,-121.5 595,-121.5"/>
+<text text-anchor="start" x="485" y="-105.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Traceless Passage</text>
+<text text-anchor="start" x="491.5" y="-96.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>unshakeablebloodhoundtechnique&#45;&gt;tracelesspassage</title>
+<path fill="none" stroke="#9a8f86" d="M442.59,-103.5C451.39,-103.5 460.55,-103.5 469.58,-103.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="469.81,-105.6 475.81,-103.5 469.81,-101.4 469.81,-105.6"/>
+</g>
+
+<g id="node7" class="node">
+<title>beastmasteringbehavior</title>
+<path fill="#25453f" stroke="#8a7f76" d="M432,-383C432,-383 335,-383 335,-383 329,-383 323,-377 323,-371 323,-371 323,-356 323,-356 323,-350 329,-344 335,-344 335,-344 432,-344 432,-344 438,-344 444,-350 444,-356 444,-356 444,-371 444,-371 444,-377 438,-383 432,-383"/>
+<text text-anchor="start" x="332" y="-371.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Beast&#45;Mastering</text>
+<text text-anchor="start" x="356" y="-360.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Behavior</text>
+<text text-anchor="start" x="333.5" y="-350.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 4 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>spirittiedpet&#45;&gt;beastmasteringbehavior</title>
+<path fill="none" stroke="#9a8f86" d="M280.95,-329.54C292.94,-333.55 305.76,-337.84 318.11,-341.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="317.78,-344.07 324.14,-343.98 319.11,-340.09 317.78,-344.07"/>
+</g>
+
+<g id="node9" class="node">
+<title>bestialtraitstechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M430.5,-331C430.5,-331 336.5,-331 336.5,-331 330.5,-331 324.5,-325 324.5,-319 324.5,-319 324.5,-304 324.5,-304 324.5,-298 330.5,-292 336.5,-292 336.5,-292 430.5,-292 430.5,-292 436.5,-292 442.5,-298 442.5,-304 442.5,-304 442.5,-319 442.5,-319 442.5,-325 436.5,-331 430.5,-331"/>
+<text text-anchor="start" x="342.5" y="-319.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bestial Traits</text>
+<text text-anchor="start" x="352.5" y="-308.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="333.5" y="-298.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>spirittiedpet&#45;&gt;bestialtraitstechnique</title>
+<path fill="none" stroke="#9a8f86" d="M285.34,-311.5C296.11,-311.5 307.4,-311.5 318.32,-311.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="318.35,-313.6 324.35,-311.5 318.35,-309.4 318.35,-313.6"/>
+</g>
+
+<g id="node12" class="node">
+<title>familiarhoninginstruction</title>
+<path fill="#25453f" stroke="#8a7f76" d="M430.5,-227C430.5,-227 336.5,-227 336.5,-227 330.5,-227 324.5,-221 324.5,-215 324.5,-215 324.5,-200 324.5,-200 324.5,-194 330.5,-188 336.5,-188 336.5,-188 430.5,-188 430.5,-188 436.5,-188 442.5,-194 442.5,-200 442.5,-200 442.5,-215 442.5,-215 442.5,-221 436.5,-227 430.5,-227"/>
+<text text-anchor="start" x="335" y="-215.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Familiar&#45;Honing</text>
+<text text-anchor="start" x="350" y="-204.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Instruction</text>
+<text text-anchor="start" x="333.5" y="-194.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 3 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>spirittiedpet&#45;&gt;familiarhoninginstruction</title>
+<path fill="none" stroke="#9a8f86" d="M254.09,-293.38C280.14,-275.96 319.62,-249.55 347.93,-230.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="349.26,-232.26 353.08,-227.18 346.93,-228.77 349.26,-232.26"/>
+</g>
+
+<g id="node8" class="node">
+<title>deadlyonslaughtcoordination</title>
+<path fill="#25453f" stroke="#8a7f76" d="M593,-435C593,-435 490,-435 490,-435 484,-435 478,-429 478,-423 478,-423 478,-408 478,-408 478,-402 484,-396 490,-396 490,-396 593,-396 593,-396 599,-396 605,-402 605,-408 605,-408 605,-423 605,-423 605,-429 599,-435 593,-435"/>
+<text text-anchor="start" x="487" y="-423.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Deadly Onslaught</text>
+<text text-anchor="start" x="502" y="-412.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Coordination</text>
+<text text-anchor="start" x="491.5" y="-402.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>beastmasteringbehavior&#45;&gt;deadlyonslaughtcoordination</title>
+<path fill="none" stroke="#9a8f86" d="M443.03,-383.01C453.86,-386.62 465.21,-390.4 476.19,-394.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="475.54,-396.06 481.9,-395.97 476.87,-392.08 475.54,-396.06"/>
+</g>
+
+<g id="node19" class="node">
+<title>ghostpantherslinking</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M588.5,-383C588.5,-383 494.5,-383 494.5,-383 488.5,-383 482.5,-377 482.5,-371 482.5,-371 482.5,-356 482.5,-356 482.5,-350 488.5,-344 494.5,-344 494.5,-344 588.5,-344 588.5,-344 594.5,-344 600.5,-350 600.5,-356 600.5,-356 600.5,-371 600.5,-371 600.5,-377 594.5,-383 588.5,-383"/>
+<text text-anchor="start" x="497.5" y="-371.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ghost Panther</text>
+<text text-anchor="start" x="516.5" y="-360.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Slinking</text>
+<text text-anchor="start" x="491.5" y="-350.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>beastmasteringbehavior&#45;&gt;ghostpantherslinking</title>
+<path fill="none" stroke="#9a8f86" d="M444.37,-363.5C454.78,-363.5 465.65,-363.5 476.18,-363.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.34,-365.6 482.34,-363.5 476.34,-361.4 476.34,-365.6"/>
+</g>
+
+<g id="node18" class="node">
+<title>redtoothedexecutionorder</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M907,-362C907,-362 813,-362 813,-362 807,-362 801,-356 801,-350 801,-350 801,-335 801,-335 801,-329 807,-323 813,-323 813,-323 907,-323 907,-323 913,-323 919,-329 919,-335 919,-335 919,-350 919,-350 919,-356 913,-362 907,-362"/>
+<text text-anchor="start" x="822" y="-350.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Red&#45;Toothed</text>
+<text text-anchor="start" x="810.5" y="-339.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Execution Order</text>
+<text text-anchor="start" x="810" y="-329.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>deadlyonslaughtcoordination&#45;&gt;redtoothedexecutionorder</title>
+<path fill="none" stroke="#9a8f86" d="M605.03,-401.08C659.96,-388.41 739.53,-370.06 794.91,-357.28"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="795.49,-359.3 800.87,-355.91 794.55,-355.21 795.49,-359.3"/>
+</g>
+
+<g id="node10" class="node">
+<title>hidehardeningpractice</title>
+<path fill="#25453f" stroke="#8a7f76" d="M588.5,-331C588.5,-331 494.5,-331 494.5,-331 488.5,-331 482.5,-325 482.5,-319 482.5,-319 482.5,-304 482.5,-304 482.5,-298 488.5,-292 494.5,-292 494.5,-292 588.5,-292 588.5,-292 594.5,-292 600.5,-298 600.5,-304 600.5,-304 600.5,-319 600.5,-319 600.5,-325 594.5,-331 588.5,-331"/>
+<text text-anchor="start" x="493.5" y="-319.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hide&#45;Hardening</text>
+<text text-anchor="start" x="515.5" y="-308.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Practice</text>
+<text text-anchor="start" x="491.5" y="-298.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>bestialtraitstechnique&#45;&gt;hidehardeningpractice</title>
+<path fill="none" stroke="#9a8f86" d="M442.59,-311.5C453.55,-311.5 465.08,-311.5 476.22,-311.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.36,-313.6 482.36,-311.5 476.36,-309.4 476.36,-313.6"/>
+</g>
+
+<g id="node11" class="node">
+<title>lifeoftheaurochs</title>
+<path fill="#25453f" stroke="#8a7f76" d="M588.5,-279C588.5,-279 494.5,-279 494.5,-279 488.5,-279 482.5,-273 482.5,-267 482.5,-267 482.5,-252 482.5,-252 482.5,-246 488.5,-240 494.5,-240 494.5,-240 588.5,-240 588.5,-240 594.5,-240 600.5,-246 600.5,-252 600.5,-252 600.5,-267 600.5,-267 600.5,-273 594.5,-279 588.5,-279"/>
+<text text-anchor="start" x="510" y="-267.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Life of the</text>
+<text text-anchor="start" x="516.5" y="-256.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Aurochs</text>
+<text text-anchor="start" x="491.5" y="-246.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>bestialtraitstechnique&#45;&gt;lifeoftheaurochs</title>
+<path fill="none" stroke="#9a8f86" d="M442.59,-292.14C453.65,-288.45 465.29,-284.57 476.53,-280.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="477.33,-282.77 482.36,-278.88 476.01,-278.78 477.33,-282.77"/>
+</g>
+
+<g id="edge17" class="edge">
+<title>bestialtraitstechnique&#45;&gt;ghostpantherslinking</title>
+<path fill="none" stroke="#9a8f86" d="M442.59,-330.86C453.65,-334.55 465.29,-338.43 476.53,-342.18"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.01,-344.22 482.36,-344.12 477.33,-340.23 476.01,-344.22"/>
+</g>
+
+<g id="node20" class="node">
+<title>sagabeastvirtue</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M757,-291.5C757,-291.5 651,-291.5 651,-291.5 645,-291.5 639,-285.5 639,-279.5 639,-279.5 639,-267.5 639,-267.5 639,-261.5 645,-255.5 651,-255.5 651,-255.5 757,-255.5 757,-255.5 763,-255.5 769,-261.5 769,-267.5 769,-267.5 769,-279.5 769,-279.5 769,-285.5 763,-291.5 757,-291.5"/>
+<text text-anchor="start" x="648" y="-275.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Saga Beast Virtue</text>
+<text text-anchor="start" x="654" y="-266.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>hidehardeningpractice&#45;&gt;sagabeastvirtue</title>
+<path fill="none" stroke="#9a8f86" d="M600.9,-297.67C611.33,-295.2 622.3,-292.61 633.03,-290.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="633.6,-292.09 638.95,-288.66 632.63,-288 633.6,-292.09"/>
+</g>
+
+<g id="edge19" class="edge">
+<title>lifeoftheaurochs&#45;&gt;sagabeastvirtue</title>
+<path fill="none" stroke="#9a8f86" d="M600.9,-264.59C611.24,-265.5 622.1,-266.44 632.73,-267.37"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="632.79,-269.48 638.95,-267.91 633.16,-265.3 632.79,-269.48"/>
+</g>
+
+<g id="node13" class="node">
+<title>spirithuntinghound</title>
+<path fill="#25453f" stroke="#8a7f76" d="M588.5,-227C588.5,-227 494.5,-227 494.5,-227 488.5,-227 482.5,-221 482.5,-215 482.5,-215 482.5,-200 482.5,-200 482.5,-194 488.5,-188 494.5,-188 494.5,-188 588.5,-188 588.5,-188 594.5,-188 600.5,-194 600.5,-200 600.5,-200 600.5,-215 600.5,-215 600.5,-221 594.5,-227 588.5,-227"/>
+<text text-anchor="start" x="498" y="-215.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit&#45;Hunting</text>
+<text text-anchor="start" x="521.5" y="-204.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hound</text>
+<text text-anchor="start" x="491.5" y="-194.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>familiarhoninginstruction&#45;&gt;spirithuntinghound</title>
+<path fill="none" stroke="#9a8f86" d="M442.59,-207.5C453.55,-207.5 465.08,-207.5 476.22,-207.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.36,-209.6 482.36,-207.5 476.36,-205.4 476.36,-209.6"/>
+</g>
+
+<g id="node14" class="node">
+<title>ambushpredatorstyle</title>
+<path fill="#25453f" stroke="#8a7f76" d="M592,-175C592,-175 491,-175 491,-175 485,-175 479,-169 479,-163 479,-163 479,-148 479,-148 479,-142 485,-136 491,-136 491,-136 592,-136 592,-136 598,-136 604,-142 604,-148 604,-148 604,-163 604,-163 604,-169 598,-175 592,-175"/>
+<text text-anchor="start" x="488" y="-163.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ambush Predator</text>
+<text text-anchor="start" x="525" y="-152.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Style</text>
+<text text-anchor="start" x="491.5" y="-142.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 3 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>familiarhoninginstruction&#45;&gt;ambushpredatorstyle</title>
+<path fill="none" stroke="#9a8f86" d="M442.59,-188.14C453.51,-184.5 464.98,-180.67 476.08,-176.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="476.81,-178.94 481.84,-175.05 475.49,-174.96 476.81,-178.94"/>
+</g>
+
+<g id="node21" class="node">
+<title>phantomrendingfangs</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M755.5,-227C755.5,-227 652.5,-227 652.5,-227 646.5,-227 640.5,-221 640.5,-215 640.5,-215 640.5,-200 640.5,-200 640.5,-194 646.5,-188 652.5,-188 652.5,-188 755.5,-188 755.5,-188 761.5,-188 767.5,-194 767.5,-200 767.5,-200 767.5,-215 767.5,-215 767.5,-221 761.5,-227 755.5,-227"/>
+<text text-anchor="start" x="649.5" y="-215.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Phantom&#45;Rending</text>
+<text text-anchor="start" x="685.5" y="-204.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fangs</text>
+<text text-anchor="start" x="654" y="-194.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>spirithuntinghound&#45;&gt;phantomrendingfangs</title>
+<path fill="none" stroke="#9a8f86" d="M600.9,-207.5C611.71,-207.5 623.1,-207.5 634.19,-207.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="634.32,-209.6 640.32,-207.5 634.32,-205.4 634.32,-209.6"/>
+</g>
+
+<g id="node22" class="node">
+<title>forcebuildingpredatorstyle</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M751,-175C751,-175 657,-175 657,-175 651,-175 645,-169 645,-163 645,-163 645,-148 645,-148 645,-142 651,-136 657,-136 657,-136 751,-136 751,-136 757,-136 763,-142 763,-148 763,-148 763,-163 763,-163 763,-169 757,-175 751,-175"/>
+<text text-anchor="start" x="660" y="-163.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Force&#45;Building</text>
+<text text-anchor="start" x="658.5" y="-152.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Predator Style</text>
+<text text-anchor="start" x="654" y="-142.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 4 · Essence 3</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>ambushpredatorstyle&#45;&gt;forcebuildingpredatorstyle</title>
+<path fill="none" stroke="#9a8f86" d="M604.09,-155.5C615.43,-155.5 627.3,-155.5 638.71,-155.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="639,-157.6 645,-155.5 639,-153.4 639,-157.6"/>
+</g>
+
+<g id="node17" class="node">
+<title>eyedeceivingcamouflage</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M751,-123C751,-123 657,-123 657,-123 651,-123 645,-117 645,-111 645,-111 645,-96 645,-96 645,-90 651,-84 657,-84 657,-84 751,-84 751,-84 757,-84 763,-90 763,-96 763,-96 763,-111 763,-111 763,-117 757,-123 751,-123"/>
+<text text-anchor="start" x="660" y="-111.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eye&#45;Deceiving</text>
+<text text-anchor="start" x="667.5" y="-100.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Camouflage</text>
+<text text-anchor="start" x="654" y="-90.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>tracelesspassage&#45;&gt;eyedeceivingcamouflage</title>
+<path fill="none" stroke="#9a8f86" d="M607.32,-103.5C617.72,-103.5 628.48,-103.5 638.86,-103.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="638.93,-105.6 644.93,-103.5 638.93,-101.4 638.93,-105.6"/>
+</g>
+
+<g id="node24" class="node">
+<title>deadlypredatormethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M1058,-293C1058,-293 963,-293 963,-293 957,-293 951,-287 951,-281 951,-281 951,-266 951,-266 951,-260 957,-254 963,-254 963,-254 1058,-254 1058,-254 1064,-254 1070,-260 1070,-266 1070,-266 1070,-281 1070,-281 1070,-287 1064,-293 1058,-293"/>
+<text text-anchor="start" x="960" y="-281.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Deadly Predator</text>
+<text text-anchor="start" x="987" y="-270.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="960.5" y="-260.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>redtoothedexecutionorder&#45;&gt;deadlypredatormethod</title>
+<path fill="none" stroke="#9a8f86" d="M903.16,-322.91C921.42,-314.43 942.89,-304.45 961.74,-295.69"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="962.94,-297.45 967.49,-293.02 961.17,-293.64 962.94,-297.45"/>
+</g>
+
+<g id="edge25" class="edge">
+<title>sagabeastvirtue&#45;&gt;deadlypredatormethod</title>
+<path fill="none" stroke="#9a8f86" d="M769.2,-273.5C820.76,-273.5 892.85,-273.5 944.59,-273.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="944.8,-275.6 950.8,-273.5 944.8,-271.4 944.8,-275.6"/>
+</g>
+
+<g id="node23" class="node">
+<title>crimsontalonvigor</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M907,-221C907,-221 813,-221 813,-221 807,-221 801,-215 801,-209 801,-209 801,-194 801,-194 801,-188 807,-182 813,-182 813,-182 907,-182 907,-182 913,-182 919,-188 919,-194 919,-194 919,-209 919,-209 919,-215 913,-221 907,-221"/>
+<text text-anchor="start" x="816.5" y="-209.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crimson Talon</text>
+<text text-anchor="start" x="843.5" y="-198.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vigor</text>
+<text text-anchor="start" x="810" y="-188.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Survival 5 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>forcebuildingpredatorstyle&#45;&gt;crimsontalonvigor</title>
+<path fill="none" stroke="#9a8f86" d="M763.22,-172.89C773.64,-176 784.55,-179.26 795.12,-182.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="794.6,-184.46 800.95,-184.16 795.8,-180.43 794.6,-184.46"/>
+</g>
+
+<g id="edge23" class="edge">
+<title>crimsontalonvigor&#45;&gt;deadlypredatormethod</title>
+<path fill="none" stroke="#9a8f86" d="M901.58,-221.17C920.81,-230.5 943.86,-241.68 963.72,-251.3"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="962.91,-253.25 969.23,-253.97 964.75,-249.47 962.91,-253.25"/>
+</g>
+</g>
+</svg>

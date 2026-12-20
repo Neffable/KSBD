@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="813pt" height="146pt"
+ viewBox="0.00 0.00 813.00 145.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 141.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>gatheringlightconcentration</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-116C121,-116 12,-116 12,-116 6,-116 0,-110 0,-104 0,-104 0,-89 0,-89 0,-83 6,-77 12,-77 12,-77 121,-77 121,-77 127,-77 133,-83 133,-89 133,-89 133,-104 133,-104 133,-110 127,-116 121,-116"/>
+<text text-anchor="start" x="18.5" y="-104.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Gathering Light</text>
+<text text-anchor="start" x="22.5" y="-93.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Concentration</text>
+<text text-anchor="start" x="9" y="-83.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>singlepointshiningintothevoidform</title>
+<path fill="#25453f" stroke="#8a7f76" d="M290,-95.5C290,-95.5 181,-95.5 181,-95.5 175,-95.5 169,-89.5 169,-83.5 169,-83.5 169,-57.5 169,-57.5 169,-51.5 175,-45.5 181,-45.5 181,-45.5 290,-45.5 290,-45.5 296,-45.5 302,-51.5 302,-57.5 302,-57.5 302,-83.5 302,-83.5 302,-89.5 296,-95.5 290,-95.5"/>
+<path fill="none" stroke="#8a7f76" d="M294,-99.5C294,-99.5 177,-99.5 177,-99.5 171,-99.5 165,-93.5 165,-87.5 165,-87.5 165,-53.5 165,-53.5 165,-47.5 171,-41.5 177,-41.5 177,-41.5 294,-41.5 294,-41.5 300,-41.5 306,-47.5 306,-53.5 306,-53.5 306,-87.5 306,-87.5 306,-93.5 300,-99.5 294,-99.5"/>
+<text text-anchor="start" x="198" y="-83.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Single Point</text>
+<text text-anchor="start" x="186.5" y="-72.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shining Into the</text>
+<text text-anchor="start" x="204.5" y="-61.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Void Form</text>
+<text text-anchor="start" x="178" y="-52.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>gatheringlightconcentration&#45;&gt;singlepointshiningintothevoidform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-86.3C141.49,-84.98 150.21,-83.62 158.82,-82.28"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.15,-84.36 164.76,-81.36 158.51,-80.21 159.15,-84.36"/>
+</g>
+
+<g id="node2" class="node">
+<title>shiningstarfallexecution</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-64C121,-64 12,-64 12,-64 6,-64 0,-58 0,-52 0,-52 0,-37 0,-37 0,-31 6,-25 12,-25 12,-25 121,-25 121,-25 127,-25 133,-31 133,-37 133,-37 133,-52 133,-52 133,-58 127,-64 121,-64"/>
+<text text-anchor="start" x="18.5" y="-52.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shining Starfall</text>
+<text text-anchor="start" x="36" y="-41.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Execution</text>
+<text text-anchor="start" x="9" y="-31.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>shiningstarfallexecution&#45;&gt;singlepointshiningintothevoidform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-54.7C141.49,-56.02 150.21,-57.38 158.82,-58.72"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.51,-60.79 164.76,-59.64 159.15,-56.64 158.51,-60.79"/>
+</g>
+
+<g id="node4" class="node">
+<title>fatalstrokeflash</title>
+<path fill="#25453f" stroke="#8a7f76" d="M461,-134C461,-134 352,-134 352,-134 346,-134 340,-128 340,-122 340,-122 340,-107 340,-107 340,-101 346,-95 352,-95 352,-95 461,-95 461,-95 467,-95 473,-101 473,-107 473,-107 473,-122 473,-122 473,-128 467,-134 461,-134"/>
+<text text-anchor="start" x="368.5" y="-122.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fatal Stroke</text>
+<text text-anchor="start" x="389.5" y="-111.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flash</text>
+<text text-anchor="start" x="349" y="-101.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>singlepointshiningintothevoidform&#45;&gt;fatalstrokeflash</title>
+<path fill="none" stroke="#9a8f86" d="M306.21,-88.65C315.31,-91.02 324.65,-93.45 333.78,-95.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="333.41,-97.9 339.75,-97.38 334.47,-93.84 333.41,-97.9"/>
+</g>
+
+<g id="node6" class="node">
+<title>voidslicingwind</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M628,-88.5C628,-88.5 519,-88.5 519,-88.5 513,-88.5 507,-82.5 507,-76.5 507,-76.5 507,-64.5 507,-64.5 507,-58.5 513,-52.5 519,-52.5 519,-52.5 628,-52.5 628,-52.5 634,-52.5 640,-58.5 640,-64.5 640,-64.5 640,-76.5 640,-76.5 640,-82.5 634,-88.5 628,-88.5"/>
+<text text-anchor="start" x="519.5" y="-72.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Void&#45;Slicing Wind</text>
+<text text-anchor="start" x="516" y="-63.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>singlepointshiningintothevoidform&#45;&gt;voidslicingwind</title>
+<path fill="none" stroke="#9a8f86" d="M306.12,-70.5C363.06,-70.5 443.27,-70.5 500.77,-70.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.97,-72.6 506.97,-70.5 500.96,-68.4 500.97,-72.6"/>
+</g>
+
+<g id="node7" class="node">
+<title>horizonswallowedstarflash</title>
+<path fill="#25453f" stroke="#8a7f76" d="M463,-45C463,-45 350,-45 350,-45 344,-45 338,-39 338,-33 338,-33 338,-18 338,-18 338,-12 344,-6 350,-6 350,-6 463,-6 463,-6 469,-6 475,-12 475,-18 475,-18 475,-33 475,-33 475,-39 469,-45 463,-45"/>
+<text text-anchor="start" x="347" y="-33.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Horizon&#45;Swallowed</text>
+<text text-anchor="start" x="374.5" y="-22.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Star Flash</text>
+<text text-anchor="start" x="349" y="-12.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>singlepointshiningintothevoidform&#45;&gt;horizonswallowedstarflash</title>
+<path fill="none" stroke="#9a8f86" d="M306.21,-51.94C314.71,-49.67 323.41,-47.36 331.96,-45.08"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="332.59,-47.09 337.85,-43.51 331.51,-43.03 332.59,-47.09"/>
+</g>
+
+<g id="node5" class="node">
+<title>liquidsteelflow</title>
+<path fill="#25453f" stroke="#8a7f76" d="M628,-137.5C628,-137.5 519,-137.5 519,-137.5 513,-137.5 507,-131.5 507,-125.5 507,-125.5 507,-113.5 507,-113.5 507,-107.5 513,-101.5 519,-101.5 519,-101.5 628,-101.5 628,-101.5 634,-101.5 640,-107.5 640,-113.5 640,-113.5 640,-125.5 640,-125.5 640,-131.5 634,-137.5 628,-137.5"/>
+<text text-anchor="start" x="520.5" y="-121.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Liquid Steel Flow</text>
+<text text-anchor="start" x="516" y="-112.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>fatalstrokeflash&#45;&gt;liquidsteelflow</title>
+<path fill="none" stroke="#9a8f86" d="M473.19,-116.49C482.17,-116.76 491.43,-117.04 500.51,-117.32"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.71,-119.43 506.77,-117.51 500.84,-115.23 500.71,-119.43"/>
+</g>
+
+<g id="node9" class="node">
+<title>blindingnovaflare</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M793,-90C793,-90 684,-90 684,-90 678,-90 672,-84 672,-78 672,-78 672,-63 672,-63 672,-57 678,-51 684,-51 684,-51 793,-51 793,-51 799,-51 805,-57 805,-63 805,-63 805,-78 805,-78 805,-84 799,-90 793,-90"/>
+<text text-anchor="start" x="696" y="-78.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blinding Nova</text>
+<text text-anchor="start" x="722.5" y="-67.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flare</text>
+<text text-anchor="start" x="681" y="-57.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>liquidsteelflow&#45;&gt;blindingnovaflare</title>
+<path fill="none" stroke="#9a8f86" d="M634.73,-101.39C645.14,-98.27 656.04,-94.99 666.7,-91.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="667.45,-93.75 672.59,-90.01 666.24,-89.73 667.45,-93.75"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>voidslicingwind&#45;&gt;blindingnovaflare</title>
+<path fill="none" stroke="#9a8f86" d="M640.33,-70.5C648.64,-70.5 657.17,-70.5 665.57,-70.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="665.96,-72.6 671.96,-70.5 665.96,-68.4 665.96,-72.6"/>
+</g>
+
+<g id="node8" class="node">
+<title>sixdemonscabbardbinding</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M628,-39C628,-39 519,-39 519,-39 513,-39 507,-33 507,-27 507,-27 507,-12 507,-12 507,-6 513,0 519,0 519,0 628,0 628,0 634,0 640,-6 640,-12 640,-12 640,-27 640,-27 640,-33 634,-39 628,-39"/>
+<text text-anchor="start" x="540" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Six&#45;Demon</text>
+<text text-anchor="start" x="519.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Scabbard Binding</text>
+<text text-anchor="start" x="516" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>horizonswallowedstarflash&#45;&gt;sixdemonscabbardbinding</title>
+<path fill="none" stroke="#9a8f86" d="M475.09,-23.04C483.46,-22.74 492.04,-22.43 500.47,-22.12"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.96,-24.2 506.88,-21.89 500.81,-20.01 500.96,-24.2"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>sixdemonscabbardbinding&#45;&gt;blindingnovaflare</title>
+<path fill="none" stroke="#9a8f86" d="M637.05,-39.07C647.58,-42.37 658.56,-45.8 669.22,-49.14"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="668.76,-51.19 675.11,-50.98 670.01,-47.18 668.76,-51.19"/>
+</g>
+</g>
+</svg>

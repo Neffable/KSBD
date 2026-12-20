@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1005pt" height="723pt"
+ viewBox="0.00 0.00 1005.00 723.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 719)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>masterfulperformanceexercise</title>
+<path fill="#20343a" stroke="#8a7f76" d="M127,-304.5C127,-304.5 12,-304.5 12,-304.5 6,-304.5 0,-298.5 0,-292.5 0,-292.5 0,-266.5 0,-266.5 0,-260.5 6,-254.5 12,-254.5 12,-254.5 127,-254.5 127,-254.5 133,-254.5 139,-260.5 139,-266.5 139,-266.5 139,-292.5 139,-292.5 139,-298.5 133,-304.5 127,-304.5"/>
+<text text-anchor="start" x="39.5" y="-292.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Masterful</text>
+<text text-anchor="start" x="30" y="-281.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Performance</text>
+<text text-anchor="start" x="43.5" y="-270.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Exercise</text>
+<text text-anchor="start" x="9" y="-261.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 3 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>soulfiringperformance</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-507C299,-507 184,-507 184,-507 178,-507 172,-501 172,-495 172,-495 172,-480 172,-480 172,-474 178,-468 184,-468 184,-468 299,-468 299,-468 305,-468 311,-474 311,-480 311,-480 311,-495 311,-495 311,-501 305,-507 299,-507"/>
+<text text-anchor="start" x="208" y="-495.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#45;Firing</text>
+<text text-anchor="start" x="202" y="-484.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Performance</text>
+<text text-anchor="start" x="181" y="-474.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;soulfiringperformance</title>
+<path fill="none" stroke="#9a8f86" d="M78.05,-304.61C90.97,-343.47 120.86,-418.22 171,-461.5 172.19,-462.53 173.43,-463.52 174.71,-464.48"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="173.67,-466.31 179.81,-467.97 176.05,-462.85 173.67,-466.31"/>
+</g>
+
+<g id="node3" class="node">
+<title>stillnessdrawingmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M299,-455C299,-455 184,-455 184,-455 178,-455 172,-449 172,-443 172,-443 172,-428 172,-428 172,-422 178,-416 184,-416 184,-416 299,-416 299,-416 305,-416 311,-422 311,-428 311,-428 311,-443 311,-443 311,-449 305,-455 299,-455"/>
+<text text-anchor="start" x="187" y="-443.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stillness&#45;Drawing</text>
+<text text-anchor="start" x="208" y="-432.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="181" y="-422.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 2</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;stillnessdrawingmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M84.14,-304.68C101.01,-333.68 132.31,-380.97 171,-409.5 172.46,-410.58 173.97,-411.61 175.51,-412.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="174.69,-414.56 180.91,-415.85 176.85,-410.96 174.69,-414.56"/>
+</g>
+
+<g id="node11" class="node">
+<title>phantomconjuringperformance</title>
+<path fill="#25453f" stroke="#8a7f76" d="M299,-559C299,-559 184,-559 184,-559 178,-559 172,-553 172,-547 172,-547 172,-532 172,-532 172,-526 178,-520 184,-520 184,-520 299,-520 299,-520 305,-520 311,-526 311,-532 311,-532 311,-547 311,-547 311,-553 305,-559 299,-559"/>
+<text text-anchor="start" x="182.5" y="-547.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Phantom&#45;Conjuring</text>
+<text text-anchor="start" x="202" y="-536.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Performance</text>
+<text text-anchor="start" x="181" y="-526.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;phantomconjuringperformance</title>
+<path fill="none" stroke="#9a8f86" d="M74.61,-304.71C83.61,-352.05 109.4,-454.77 171,-513.5 171.91,-514.37 172.85,-515.21 173.82,-516.02"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="172.82,-517.9 178.88,-519.85 175.36,-514.55 172.82,-517.9"/>
+</g>
+
+<g id="node14" class="node">
+<title>impassionedoratortechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-403C299,-403 184,-403 184,-403 178,-403 172,-397 172,-391 172,-391 172,-376 172,-376 172,-370 178,-364 184,-364 184,-364 299,-364 299,-364 305,-364 311,-370 311,-376 311,-376 311,-391 311,-391 311,-397 305,-403 299,-403"/>
+<text text-anchor="start" x="202.5" y="-391.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Impassioned</text>
+<text text-anchor="start" x="188.5" y="-380.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Orator Technique</text>
+<text text-anchor="start" x="181" y="-370.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 3 · Essence 1</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;impassionedoratortechnique</title>
+<path fill="none" stroke="#9a8f86" d="M98.33,-304.84C117.65,-321.45 144.58,-342.76 171,-357.5 173.28,-358.77 175.63,-360 178.03,-361.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="177.39,-363.22 183.71,-363.91 179.2,-359.43 177.39,-363.22"/>
+</g>
+
+<g id="node18" class="node">
+<title>perfectharmonytechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-351C299,-351 184,-351 184,-351 178,-351 172,-345 172,-339 172,-339 172,-324 172,-324 172,-318 178,-312 184,-312 184,-312 299,-312 299,-312 305,-312 311,-318 311,-324 311,-324 311,-339 311,-339 311,-345 305,-351 299,-351"/>
+<text text-anchor="start" x="189" y="-339.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfect Harmony</text>
+<text text-anchor="start" x="210.5" y="-328.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="181" y="-318.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 3 · Essence 1</text>
+</g>
+
+<g id="edge17" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;perfectharmonytechnique</title>
+<path fill="none" stroke="#9a8f86" d="M139.16,-300.5C149.57,-303.69 160.33,-306.98 170.77,-310.17"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="170.19,-312.19 176.54,-311.94 171.42,-308.17 170.19,-312.19"/>
+</g>
+
+<g id="node25" class="node">
+<title>gracefulreeddancing</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-299C299,-299 184,-299 184,-299 178,-299 172,-293 172,-287 172,-287 172,-272 172,-272 172,-266 178,-260 184,-260 184,-260 299,-260 299,-260 305,-260 311,-266 311,-272 311,-272 311,-287 311,-287 311,-293 305,-299 299,-299"/>
+<text text-anchor="start" x="198" y="-287.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Graceful Reed</text>
+<text text-anchor="start" x="216.5" y="-276.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dancing</text>
+<text text-anchor="start" x="181" y="-266.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 3 · Essence 1</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;gracefulreeddancing</title>
+<path fill="none" stroke="#9a8f86" d="M139.16,-279.5C147.92,-279.5 156.92,-279.5 165.77,-279.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="165.86,-281.6 171.86,-279.5 165.86,-277.4 165.86,-281.6"/>
+</g>
+
+<g id="node30" class="node">
+<title>masterthespianstyle</title>
+<path fill="#25453f" stroke="#8a7f76" d="M299,-247C299,-247 184,-247 184,-247 178,-247 172,-241 172,-235 172,-235 172,-220 172,-220 172,-214 178,-208 184,-208 184,-208 299,-208 299,-208 305,-208 311,-214 311,-220 311,-220 311,-235 311,-235 311,-241 305,-247 299,-247"/>
+<text text-anchor="start" x="190" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Master Thespian</text>
+<text text-anchor="start" x="225" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Style</text>
+<text text-anchor="start" x="181" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 2</text>
+</g>
+
+<g id="edge30" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;masterthespianstyle</title>
+<path fill="none" stroke="#9a8f86" d="M139.16,-258.5C149.57,-255.31 160.33,-252.02 170.77,-248.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="171.42,-250.83 176.54,-247.06 170.19,-246.81 171.42,-250.83"/>
+</g>
+
+<g id="node31" class="node">
+<title>voicehurlingmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-195C299,-195 184,-195 184,-195 178,-195 172,-189 172,-183 172,-183 172,-168 172,-168 172,-162 178,-156 184,-156 184,-156 299,-156 299,-156 305,-156 311,-162 311,-168 311,-168 311,-183 311,-183 311,-189 305,-195 299,-195"/>
+<text text-anchor="start" x="200" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Voice&#45;Hurling</text>
+<text text-anchor="start" x="218" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="181" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 1</text>
+</g>
+
+<g id="edge31" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;voicehurlingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M98.33,-254.16C117.65,-237.55 144.58,-216.24 171,-201.5 173.28,-200.23 175.63,-199 178.03,-197.8"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="179.2,-199.57 183.71,-195.09 177.39,-195.78 179.2,-199.57"/>
+</g>
+
+<g id="node32" class="node">
+<title>cunningmimicrytechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-143C299,-143 184,-143 184,-143 178,-143 172,-137 172,-131 172,-131 172,-116 172,-116 172,-110 178,-104 184,-104 184,-104 299,-104 299,-104 305,-104 311,-110 311,-116 311,-116 311,-131 311,-131 311,-137 305,-143 299,-143"/>
+<text text-anchor="start" x="190" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cunning Mimicry</text>
+<text text-anchor="start" x="210.5" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="181" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 3 · Essence 1</text>
+</g>
+
+<g id="edge32" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;cunningmimicrytechnique</title>
+<path fill="none" stroke="#9a8f86" d="M84.14,-254.32C101.01,-225.32 132.31,-178.03 171,-149.5 172.46,-148.42 173.97,-147.39 175.51,-146.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="176.85,-148.04 180.91,-143.15 174.69,-144.44 176.85,-148.04"/>
+</g>
+
+<g id="node34" class="node">
+<title>splendidmagpieapproach</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-91C299,-91 184,-91 184,-91 178,-91 172,-85 172,-79 172,-79 172,-64 172,-64 172,-58 178,-52 184,-52 184,-52 299,-52 299,-52 305,-52 311,-58 311,-64 311,-64 311,-79 311,-79 311,-85 305,-91 299,-91"/>
+<text text-anchor="start" x="190" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Splendid Magpie</text>
+<text text-anchor="start" x="212.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="181" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 1</text>
+</g>
+
+<g id="edge34" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;splendidmagpieapproach</title>
+<path fill="none" stroke="#9a8f86" d="M78.05,-254.39C90.97,-215.53 120.86,-140.78 171,-97.5 172.19,-96.47 173.43,-95.48 174.71,-94.52"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="176.05,-96.15 179.81,-91.03 173.67,-92.69 176.05,-96.15"/>
+</g>
+
+<g id="node35" class="node">
+<title>thousandcourtesanways</title>
+<path fill="#20343a" stroke="#8a7f76" d="M299,-39C299,-39 184,-39 184,-39 178,-39 172,-33 172,-27 172,-27 172,-12 172,-12 172,-6 178,0 184,0 184,0 299,0 299,0 305,0 311,-6 311,-12 311,-12 311,-27 311,-27 311,-33 305,-39 299,-39"/>
+<text text-anchor="start" x="211.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Thousand</text>
+<text text-anchor="start" x="191.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Courtesan Ways</text>
+<text text-anchor="start" x="181" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 3 · Essence 1</text>
+</g>
+
+<g id="edge35" class="edge">
+<title>masterfulperformanceexercise&#45;&gt;thousandcourtesanways</title>
+<path fill="none" stroke="#9a8f86" d="M74.61,-254.29C83.61,-206.95 109.4,-104.23 171,-45.5 171.91,-44.63 172.85,-43.79 173.82,-42.98"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="175.36,-44.45 178.88,-39.15 172.82,-41.1 175.36,-44.45"/>
+</g>
+
+<g id="node4" class="node">
+<title>tranceoffuguevision</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M471,-472C471,-472 356,-472 356,-472 350,-472 344,-466 344,-460 344,-460 344,-445 344,-445 344,-439 350,-433 356,-433 356,-433 471,-433 471,-433 477,-433 483,-439 483,-445 483,-445 483,-460 483,-460 483,-466 477,-472 471,-472"/>
+<text text-anchor="start" x="365" y="-460.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Trance of Fugue</text>
+<text text-anchor="start" x="394.5" y="-449.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Vision</text>
+<text text-anchor="start" x="353" y="-439.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>stillnessdrawingmeditation&#45;&gt;tranceoffuguevision</title>
+<path fill="none" stroke="#9a8f86" d="M311.16,-442.37C319.92,-443.24 328.92,-444.14 337.77,-445.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.69,-447.13 343.86,-445.64 338.1,-442.95 337.69,-447.13"/>
+</g>
+
+<g id="node5" class="node">
+<title>penultimateunityofform</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M642.5,-524C642.5,-524 527.5,-524 527.5,-524 521.5,-524 515.5,-518 515.5,-512 515.5,-512 515.5,-497 515.5,-497 515.5,-491 521.5,-485 527.5,-485 527.5,-485 642.5,-485 642.5,-485 648.5,-485 654.5,-491 654.5,-497 654.5,-497 654.5,-512 654.5,-512 654.5,-518 648.5,-524 642.5,-524"/>
+<text text-anchor="start" x="529" y="-512.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Penultimate Unity</text>
+<text text-anchor="start" x="561.5" y="-501.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">of Form</text>
+<text text-anchor="start" x="524.5" y="-491.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>tranceoffuguevision&#45;&gt;penultimateunityofform</title>
+<path fill="none" stroke="#9a8f86" d="M478.1,-472.01C489.96,-475.65 502.42,-479.47 514.46,-483.17"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="513.98,-485.21 520.33,-484.97 515.21,-481.2 513.98,-485.21"/>
+</g>
+
+<g id="node7" class="node">
+<title>unmatchedshowmanshipstyle</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M643,-472C643,-472 527,-472 527,-472 521,-472 515,-466 515,-460 515,-460 515,-445 515,-445 515,-439 521,-433 527,-433 527,-433 643,-433 643,-433 649,-433 655,-439 655,-445 655,-445 655,-460 655,-460 655,-466 649,-472 643,-472"/>
+<text text-anchor="start" x="550" y="-460.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unmatched</text>
+<text text-anchor="start" x="524" y="-449.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Showmanship Style</text>
+<text text-anchor="start" x="524.5" y="-439.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 4</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>tranceoffuguevision&#45;&gt;unmatchedshowmanshipstyle</title>
+<path fill="none" stroke="#9a8f86" d="M483.44,-452.5C491.7,-452.5 500.16,-452.5 508.5,-452.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="508.84,-454.6 514.84,-452.5 508.84,-450.4 508.84,-454.6"/>
+</g>
+
+<g id="node6" class="node">
+<title>soulbracingmomentouspower</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M814,-524C814,-524 699,-524 699,-524 693,-524 687,-518 687,-512 687,-512 687,-497 687,-497 687,-491 693,-485 699,-485 699,-485 814,-485 814,-485 820,-485 826,-491 826,-497 826,-497 826,-512 826,-512 826,-518 820,-524 814,-524"/>
+<text text-anchor="start" x="717" y="-512.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#45;Bracing</text>
+<text text-anchor="start" x="699" y="-501.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Momentous Power</text>
+<text text-anchor="start" x="696" y="-491.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>penultimateunityofform&#45;&gt;soulbracingmomentouspower</title>
+<path fill="none" stroke="#9a8f86" d="M654.94,-504.5C663.34,-504.5 671.96,-504.5 680.44,-504.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="680.89,-506.6 686.89,-504.5 680.89,-502.4 680.89,-506.6"/>
+</g>
+
+<g id="node8" class="node">
+<title>soulvoice</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M814,-470.5C814,-470.5 699,-470.5 699,-470.5 693,-470.5 687,-464.5 687,-458.5 687,-458.5 687,-446.5 687,-446.5 687,-440.5 693,-434.5 699,-434.5 699,-434.5 814,-434.5 814,-434.5 820,-434.5 826,-440.5 826,-446.5 826,-446.5 826,-458.5 826,-458.5 826,-464.5 820,-470.5 814,-470.5"/>
+<text text-anchor="start" x="724" y="-454.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul Voice</text>
+<text text-anchor="start" x="696" y="-445.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 5</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>unmatchedshowmanshipstyle&#45;&gt;soulvoice</title>
+<path fill="none" stroke="#9a8f86" d="M655.43,-452.5C663.74,-452.5 672.25,-452.5 680.62,-452.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="681,-454.6 687,-452.5 681,-450.4 681,-454.6"/>
+</g>
+
+<g id="node9" class="node">
+<title>pivotalencoreperformance</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M985,-472C985,-472 870,-472 870,-472 864,-472 858,-466 858,-460 858,-460 858,-445 858,-445 858,-439 864,-433 870,-433 870,-433 985,-433 985,-433 991,-433 997,-439 997,-445 997,-445 997,-460 997,-460 997,-466 991,-472 985,-472"/>
+<text text-anchor="start" x="882.5" y="-460.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Pivotal Encore</text>
+<text text-anchor="start" x="888" y="-449.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Performance</text>
+<text text-anchor="start" x="867" y="-439.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 5</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>soulvoice&#45;&gt;pivotalencoreperformance</title>
+<path fill="none" stroke="#9a8f86" d="M826.24,-452.5C834.54,-452.5 843.05,-452.5 851.44,-452.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="851.82,-454.6 857.82,-452.5 851.82,-450.4 851.82,-454.6"/>
+</g>
+
+<g id="node10" class="node">
+<title>respectcommandingattitude</title>
+<path fill="#20343a" stroke="#8a7f76" d="M127,-564.5C127,-564.5 12,-564.5 12,-564.5 6,-564.5 0,-558.5 0,-552.5 0,-552.5 0,-526.5 0,-526.5 0,-520.5 6,-514.5 12,-514.5 12,-514.5 127,-514.5 127,-514.5 133,-514.5 139,-520.5 139,-526.5 139,-526.5 139,-552.5 139,-552.5 139,-558.5 133,-564.5 127,-564.5"/>
+<text text-anchor="start" x="42" y="-552.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Respect&#45;</text>
+<text text-anchor="start" x="29.5" y="-541.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Commanding</text>
+<text text-anchor="start" x="44" y="-530.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attitude</text>
+<text text-anchor="start" x="9" y="-521.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 2 · Essence 1</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>respectcommandingattitude&#45;&gt;phantomconjuringperformance</title>
+<path fill="none" stroke="#9a8f86" d="M139.16,-539.5C147.92,-539.5 156.92,-539.5 165.77,-539.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="165.86,-541.6 171.86,-539.5 165.86,-537.4 165.86,-541.6"/>
+</g>
+
+<g id="node12" class="node">
+<title>memoryreweavingdiscipline</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M300,-640C300,-640 183,-640 183,-640 177,-640 171,-634 171,-628 171,-628 171,-613 171,-613 171,-607 177,-601 183,-601 183,-601 300,-601 300,-601 306,-601 312,-607 312,-613 312,-613 312,-628 312,-628 312,-634 306,-640 300,-640"/>
+<text text-anchor="start" x="180" y="-628.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Memory&#45;Reweaving</text>
+<text text-anchor="start" x="211" y="-617.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="181" y="-607.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="node13" class="node">
+<title>demonwrackingshout</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M127,-715C127,-715 12,-715 12,-715 6,-715 0,-709 0,-703 0,-703 0,-688 0,-688 0,-682 6,-676 12,-676 12,-676 127,-676 127,-676 133,-676 139,-682 139,-688 139,-688 139,-703 139,-703 139,-709 133,-715 127,-715"/>
+<text text-anchor="start" x="17" y="-703.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Demon Wracking</text>
+<text text-anchor="start" x="51" y="-692.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shout</text>
+<text text-anchor="start" x="9" y="-682.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="node15" class="node">
+<title>furyincitingspeech</title>
+<path fill="#25453f" stroke="#8a7f76" d="M471,-409C471,-409 356,-409 356,-409 350,-409 344,-403 344,-397 344,-397 344,-382 344,-382 344,-376 350,-370 356,-370 356,-370 471,-370 471,-370 477,-370 483,-376 483,-382 483,-382 483,-397 483,-397 483,-403 477,-409 471,-409"/>
+<text text-anchor="start" x="375" y="-397.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fury Inciting</text>
+<text text-anchor="start" x="390.5" y="-386.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Speech</text>
+<text text-anchor="start" x="353" y="-376.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>impassionedoratortechnique&#45;&gt;furyincitingspeech</title>
+<path fill="none" stroke="#9a8f86" d="M311.16,-385.92C319.92,-386.23 328.92,-386.55 337.77,-386.86"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.79,-388.96 343.86,-387.08 337.94,-384.77 337.79,-388.96"/>
+</g>
+
+<g id="node16" class="node">
+<title>dogmaticcontagiondiscipline</title>
+<path fill="#25453f" stroke="#8a7f76" d="M642.5,-419.5C642.5,-419.5 527.5,-419.5 527.5,-419.5 521.5,-419.5 515.5,-413.5 515.5,-407.5 515.5,-407.5 515.5,-381.5 515.5,-381.5 515.5,-375.5 521.5,-369.5 527.5,-369.5 527.5,-369.5 642.5,-369.5 642.5,-369.5 648.5,-369.5 654.5,-375.5 654.5,-381.5 654.5,-381.5 654.5,-407.5 654.5,-407.5 654.5,-413.5 648.5,-419.5 642.5,-419.5"/>
+<text text-anchor="start" x="555.5" y="-407.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dogmatic</text>
+<text text-anchor="start" x="553.5" y="-396.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Contagion</text>
+<text text-anchor="start" x="554.5" y="-385.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Discipline</text>
+<text text-anchor="start" x="524.5" y="-376.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>furyincitingspeech&#45;&gt;dogmaticcontagiondiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M483.44,-391.53C491.84,-391.78 500.46,-392.04 508.94,-392.29"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="509.33,-394.4 515.39,-392.48 509.46,-390.2 509.33,-394.4"/>
+</g>
+
+<g id="node17" class="node">
+<title>infectiouszealotryapproach</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M814,-414C814,-414 699,-414 699,-414 693,-414 687,-408 687,-402 687,-402 687,-387 687,-387 687,-381 693,-375 699,-375 699,-375 814,-375 814,-375 820,-375 826,-381 826,-387 826,-387 826,-402 826,-402 826,-408 820,-414 814,-414"/>
+<text text-anchor="start" x="726" y="-402.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Infectious</text>
+<text text-anchor="start" x="699" y="-391.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Zealotry Approach</text>
+<text text-anchor="start" x="696" y="-381.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>dogmaticcontagiondiscipline&#45;&gt;infectiouszealotryapproach</title>
+<path fill="none" stroke="#9a8f86" d="M654.94,-394.5C663.34,-394.5 671.96,-394.5 680.44,-394.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="680.89,-396.6 686.89,-394.5 680.89,-392.4 680.89,-396.6"/>
+</g>
+
+<g id="node19" class="node">
+<title>moodinducingmusic</title>
+<path fill="#20343a" stroke="#8a7f76" d="M471,-351C471,-351 356,-351 356,-351 350,-351 344,-345 344,-339 344,-339 344,-324 344,-324 344,-318 350,-312 356,-312 356,-312 471,-312 471,-312 477,-312 483,-318 483,-324 483,-324 483,-339 483,-339 483,-345 477,-351 471,-351"/>
+<text text-anchor="start" x="368" y="-339.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mood&#45;Inducing</text>
+<text text-anchor="start" x="395" y="-328.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Music</text>
+<text text-anchor="start" x="353" y="-318.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 1</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>perfectharmonytechnique&#45;&gt;moodinducingmusic</title>
+<path fill="none" stroke="#9a8f86" d="M311.16,-331.5C319.92,-331.5 328.92,-331.5 337.77,-331.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.86,-333.6 343.86,-331.5 337.86,-329.4 337.86,-333.6"/>
+</g>
+
+<g id="node22" class="node">
+<title>heartcompellingmethod</title>
+<path fill="#25453f" stroke="#8a7f76" d="M471,-299C471,-299 356,-299 356,-299 350,-299 344,-293 344,-287 344,-287 344,-272 344,-272 344,-266 350,-260 356,-260 356,-260 471,-260 471,-260 477,-260 483,-266 483,-272 483,-272 483,-287 483,-287 483,-293 477,-299 471,-299"/>
+<text text-anchor="start" x="359.5" y="-287.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heart&#45;Compelling</text>
+<text text-anchor="start" x="390" y="-276.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="353" y="-266.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 2</text>
+</g>
+
+<g id="edge21" class="edge">
+<title>perfectharmonytechnique&#45;&gt;heartcompellingmethod</title>
+<path fill="none" stroke="#9a8f86" d="M306.29,-311.99C318.19,-308.35 330.68,-304.53 342.75,-300.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="343.52,-302.8 348.64,-299.03 342.29,-298.78 343.52,-302.8"/>
+</g>
+
+<g id="node20" class="node">
+<title>battleanthemofthesolarexalted</title>
+<path fill="#25453f" stroke="#8a7f76" d="M642.5,-356.5C642.5,-356.5 527.5,-356.5 527.5,-356.5 521.5,-356.5 515.5,-350.5 515.5,-344.5 515.5,-344.5 515.5,-318.5 515.5,-318.5 515.5,-312.5 521.5,-306.5 527.5,-306.5 527.5,-306.5 642.5,-306.5 642.5,-306.5 648.5,-306.5 654.5,-312.5 654.5,-318.5 654.5,-318.5 654.5,-344.5 654.5,-344.5 654.5,-350.5 648.5,-356.5 642.5,-356.5"/>
+<text text-anchor="start" x="530" y="-344.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Battle Anthem (of</text>
+<text text-anchor="start" x="556.5" y="-333.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">the Solar</text>
+<text text-anchor="start" x="559" y="-322.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Exalted)</text>
+<text text-anchor="start" x="524.5" y="-313.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 2</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>moodinducingmusic&#45;&gt;battleanthemofthesolarexalted</title>
+<path fill="none" stroke="#9a8f86" d="M483.44,-331.5C491.84,-331.5 500.46,-331.5 508.94,-331.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="509.39,-333.6 515.39,-331.5 509.39,-329.4 509.39,-333.6"/>
+</g>
+
+<g id="node21" class="node">
+<title>plectralharbingersapproach</title>
+<path fill="#25453f" stroke="#8a7f76" d="M642.5,-293.5C642.5,-293.5 527.5,-293.5 527.5,-293.5 521.5,-293.5 515.5,-287.5 515.5,-281.5 515.5,-281.5 515.5,-255.5 515.5,-255.5 515.5,-249.5 521.5,-243.5 527.5,-243.5 527.5,-243.5 642.5,-243.5 642.5,-243.5 648.5,-243.5 654.5,-249.5 654.5,-255.5 654.5,-255.5 654.5,-281.5 654.5,-281.5 654.5,-287.5 648.5,-293.5 642.5,-293.5"/>
+<text text-anchor="start" x="560.5" y="-281.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Plectral</text>
+<text text-anchor="start" x="549.5" y="-270.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Harbinger&#39;s</text>
+<text text-anchor="start" x="556" y="-259.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="524.5" y="-250.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 2</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>moodinducingmusic&#45;&gt;plectralharbingersapproach</title>
+<path fill="none" stroke="#9a8f86" d="M467.2,-311.91C481.01,-306.78 496.16,-301.15 510.83,-295.7"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="511.75,-297.59 516.65,-293.53 510.29,-293.66 511.75,-297.59"/>
+</g>
+
+<g id="node24" class="node">
+<title>heroismencouragingballad</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M814,-356.5C814,-356.5 699,-356.5 699,-356.5 693,-356.5 687,-350.5 687,-344.5 687,-344.5 687,-318.5 687,-318.5 687,-312.5 693,-306.5 699,-306.5 699,-306.5 814,-306.5 814,-306.5 820,-306.5 826,-312.5 826,-318.5 826,-318.5 826,-344.5 826,-344.5 826,-350.5 820,-356.5 814,-356.5"/>
+<text text-anchor="start" x="728.5" y="-344.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heroism&#45;</text>
+<text text-anchor="start" x="718.5" y="-333.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Encouraging</text>
+<text text-anchor="start" x="737" y="-322.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ballad</text>
+<text text-anchor="start" x="696" y="-313.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>battleanthemofthesolarexalted&#45;&gt;heroismencouragingballad</title>
+<path fill="none" stroke="#9a8f86" d="M654.94,-331.5C663.34,-331.5 671.96,-331.5 680.44,-331.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="680.89,-333.6 686.89,-331.5 680.89,-329.4 680.89,-333.6"/>
+</g>
+
+<g id="node23" class="node">
+<title>soulstirringcantata</title>
+<path fill="#25453f" stroke="#8a7f76" d="M642.5,-230C642.5,-230 527.5,-230 527.5,-230 521.5,-230 515.5,-224 515.5,-218 515.5,-218 515.5,-203 515.5,-203 515.5,-197 521.5,-191 527.5,-191 527.5,-191 642.5,-191 642.5,-191 648.5,-191 654.5,-197 654.5,-203 654.5,-203 654.5,-218 654.5,-218 654.5,-224 648.5,-230 642.5,-230"/>
+<text text-anchor="start" x="545.5" y="-218.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Soul&#45;Stirring</text>
+<text text-anchor="start" x="560.5" y="-207.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cantata</text>
+<text text-anchor="start" x="524.5" y="-197.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 2</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>heartcompellingmethod&#45;&gt;soulstirringcantata</title>
+<path fill="none" stroke="#9a8f86" d="M467.87,-259.99C473.02,-257.89 478.13,-255.71 483,-253.5 497.67,-246.85 500.32,-243.13 515,-236.5 517.99,-235.15 521.07,-233.81 524.2,-232.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="525.13,-234.38 529.86,-230.14 523.52,-230.5 525.13,-234.38"/>
+</g>
+
+<g id="node26" class="node">
+<title>battledancermethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M471,-247C471,-247 356,-247 356,-247 350,-247 344,-241 344,-235 344,-235 344,-220 344,-220 344,-214 350,-208 356,-208 356,-208 471,-208 471,-208 477,-208 483,-214 483,-220 483,-220 483,-235 483,-235 483,-241 477,-247 471,-247"/>
+<text text-anchor="start" x="370.5" y="-235.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Battle&#45;Dancer</text>
+<text text-anchor="start" x="390" y="-224.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="353" y="-214.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 1</text>
+</g>
+
+<g id="edge25" class="edge">
+<title>gracefulreeddancing&#45;&gt;battledancermethod</title>
+<path fill="none" stroke="#9a8f86" d="M306.29,-259.99C318.19,-256.35 330.68,-252.53 342.75,-248.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="343.52,-250.8 348.64,-247.03 342.29,-246.78 343.52,-250.8"/>
+</g>
+
+<g id="node27" class="node">
+<title>shiningexpressionstyle</title>
+<path fill="#20343a" stroke="#8a7f76" d="M471,-195C471,-195 356,-195 356,-195 350,-195 344,-189 344,-183 344,-183 344,-168 344,-168 344,-162 350,-156 356,-156 356,-156 471,-156 471,-156 477,-156 483,-162 483,-168 483,-168 483,-183 483,-183 483,-189 477,-195 471,-195"/>
+<text text-anchor="start" x="390.5" y="-183.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shining</text>
+<text text-anchor="start" x="362" y="-172.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Expression Style</text>
+<text text-anchor="start" x="353" y="-162.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 1</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>gracefulreeddancing&#45;&gt;shiningexpressionstyle</title>
+<path fill="none" stroke="#9a8f86" d="M303.06,-259.82C306.21,-257.89 309.21,-255.79 312,-253.5 332.95,-236.26 323.09,-218.79 344,-201.5 345.24,-200.47 346.53,-199.48 347.86,-198.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="349.3,-200.09 353.14,-195.03 346.98,-196.59 349.3,-200.09"/>
+</g>
+
+<g id="node28" class="node">
+<title>windingsinuousmotion</title>
+<path fill="#25453f" stroke="#8a7f76" d="M642.5,-156C642.5,-156 527.5,-156 527.5,-156 521.5,-156 515.5,-150 515.5,-144 515.5,-144 515.5,-129 515.5,-129 515.5,-123 521.5,-117 527.5,-117 527.5,-117 642.5,-117 642.5,-117 648.5,-117 654.5,-123 654.5,-129 654.5,-129 654.5,-144 654.5,-144 654.5,-150 648.5,-156 642.5,-156"/>
+<text text-anchor="start" x="533.5" y="-144.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Winding Sinuous</text>
+<text text-anchor="start" x="563.5" y="-133.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Motion</text>
+<text text-anchor="start" x="524.5" y="-123.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 2</text>
+</g>
+
+<g id="edge27" class="edge">
+<title>shiningexpressionstyle&#45;&gt;windingsinuousmotion</title>
+<path fill="none" stroke="#9a8f86" d="M483.44,-159.64C492.01,-157.67 500.79,-155.64 509.44,-153.66"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="510.02,-155.68 515.39,-152.29 509.08,-151.58 510.02,-155.68"/>
+</g>
+
+<g id="node29" class="node">
+<title>monkseducingdemondance</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M814,-113C814,-113 699,-113 699,-113 693,-113 687,-107 687,-101 687,-101 687,-86 687,-86 687,-80 693,-74 699,-74 699,-74 814,-74 814,-74 820,-74 826,-80 826,-86 826,-86 826,-101 826,-101 826,-107 820,-113 814,-113"/>
+<text text-anchor="start" x="709" y="-101.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Monk&#45;Seducing</text>
+<text text-anchor="start" x="714" y="-90.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Demon Dance</text>
+<text text-anchor="start" x="696" y="-80.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 3</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>windingsinuousmotion&#45;&gt;monkseducingdemondance</title>
+<path fill="none" stroke="#9a8f86" d="M654.94,-119.01C663.51,-116.84 672.29,-114.61 680.94,-112.42"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="681.59,-114.42 686.89,-110.9 680.56,-110.34 681.59,-114.42"/>
+</g>
+
+<g id="node33" class="node">
+<title>mostexcellentmockingbird</title>
+<path fill="#20343a" stroke="#8a7f76" d="M471,-143C471,-143 356,-143 356,-143 350,-143 344,-137 344,-131 344,-131 344,-116 344,-116 344,-110 350,-104 356,-104 356,-104 471,-104 471,-104 477,-104 483,-110 483,-116 483,-116 483,-131 483,-131 483,-137 477,-143 471,-143"/>
+<text text-anchor="start" x="368" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Most Excellent</text>
+<text text-anchor="start" x="375.5" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Mockingbird</text>
+<text text-anchor="start" x="353" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 5 · Essence 1</text>
+</g>
+
+<g id="edge33" class="edge">
+<title>cunningmimicrytechnique&#45;&gt;mostexcellentmockingbird</title>
+<path fill="none" stroke="#9a8f86" d="M311.16,-123.5C319.92,-123.5 328.92,-123.5 337.77,-123.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.86,-125.6 343.86,-123.5 337.86,-121.4 337.86,-125.6"/>
+</g>
+
+<g id="edge28" class="edge">
+<title>thousandcourtesanways&#45;&gt;monkseducingdemondance</title>
+<path fill="none" stroke="#9a8f86" d="M311.02,-38.38C321.99,-41.02 333.27,-43.51 344,-45.5 460.65,-67.14 597.82,-80.82 680.64,-87.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="680.84,-89.94 687,-88.35 681.2,-85.76 680.84,-89.94"/>
+</g>
+
+<g id="node36" class="node">
+<title>celestialblisstrick</title>
+<path fill="#20343a" stroke="#8a7f76" d="M471,-39C471,-39 356,-39 356,-39 350,-39 344,-33 344,-27 344,-27 344,-12 344,-12 344,-6 350,0 356,0 356,0 471,0 471,0 477,0 483,-6 483,-12 483,-12 483,-27 483,-27 483,-33 477,-39 471,-39"/>
+<text text-anchor="start" x="369.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Celestial Bliss</text>
+<text text-anchor="start" x="398.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Trick</text>
+<text text-anchor="start" x="353" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Performance 4 · Essence 1</text>
+</g>
+
+<g id="edge36" class="edge">
+<title>thousandcourtesanways&#45;&gt;celestialblisstrick</title>
+<path fill="none" stroke="#9a8f86" d="M311.16,-19.5C319.92,-19.5 328.92,-19.5 337.77,-19.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="337.86,-21.6 343.86,-19.5 337.86,-17.4 337.86,-21.6"/>
+</g>
+
+<g id="node37" class="node">
+<title>n_anyfiveessence2</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="118.5,-662.5 14.5,-662.5 14.5,-626.5 124.5,-626.5 124.5,-656.5 118.5,-662.5"/>
+<polyline fill="none" stroke="#8a7f76" points="118.5,-662.5 118.5,-656.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="124.5,-656.5 118.5,-656.5 "/>
+<text text-anchor="middle" x="69.5" y="-642" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any five Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>n_anyfiveessence2&#45;&gt;memoryreweavingdiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M124.76,-636.84C137.48,-635.04 151.27,-633.1 164.74,-631.2"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="165.26,-633.24 170.9,-630.33 164.67,-629.08 165.26,-633.24"/>
+</g>
+
+<g id="node38" class="node">
+<title>n_performance</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="104,-613.5 29,-613.5 29,-577.5 110,-577.5 110,-607.5 104,-613.5"/>
+<polyline fill="none" stroke="#8a7f76" points="104,-613.5 104,-607.5 "/>
+<polyline fill="none" stroke="#8a7f76" points="110,-607.5 104,-607.5 "/>
+<text text-anchor="middle" x="69.5" y="-593" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Performance</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>n_performance&#45;&gt;memoryreweavingdiscipline</title>
+<path fill="none" stroke="#9a8f86" d="M110.36,-601.36C126.58,-603.75 145.9,-606.59 164.61,-609.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="164.69,-611.47 170.93,-610.27 165.3,-607.32 164.69,-611.47"/>
+</g>
+</g>
+</svg>

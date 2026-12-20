@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="809pt" height="151pt"
+ viewBox="0.00 0.00 809.00 151.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 147)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>blossomofinevitabledemise</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-143C121,-143 12,-143 12,-143 6,-143 0,-137 0,-131 0,-131 0,-116 0,-116 0,-110 6,-104 12,-104 12,-104 121,-104 121,-104 127,-104 133,-110 133,-116 133,-116 133,-131 133,-131 133,-137 127,-143 121,-143"/>
+<text text-anchor="start" x="32.5" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Blossom of</text>
+<text text-anchor="start" x="10.5" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Inevitable Demise</text>
+<text text-anchor="start" x="9" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="node4" class="node">
+<title>righteousdevilform</title>
+<path fill="#25453f" stroke="#8a7f76" d="M290,-91C290,-91 181,-91 181,-91 175,-91 169,-85 169,-79 169,-79 169,-64 169,-64 169,-58 175,-52 181,-52 181,-52 290,-52 290,-52 296,-52 302,-58 302,-64 302,-64 302,-79 302,-79 302,-85 296,-91 290,-91"/>
+<path fill="none" stroke="#8a7f76" d="M294,-95C294,-95 177,-95 177,-95 171,-95 165,-89 165,-83 165,-83 165,-60 165,-60 165,-54 171,-48 177,-48 177,-48 294,-48 294,-48 300,-48 306,-54 306,-60 306,-60 306,-83 306,-83 306,-89 300,-95 294,-95"/>
+<text text-anchor="start" x="187" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Righteous Devil</text>
+<text text-anchor="start" x="220" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Form</text>
+<text text-anchor="start" x="178" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 2</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>blossomofinevitabledemise&#45;&gt;righteousdevilform</title>
+<path fill="none" stroke="#9a8f86" d="M130.16,-103.99C139.51,-101.08 149.23,-98.05 158.82,-95.07"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.66,-97 164.76,-93.21 158.41,-92.99 159.66,-97"/>
+</g>
+
+<g id="node2" class="node">
+<title>cloudofebondevils</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-91C121,-91 12,-91 12,-91 6,-91 0,-85 0,-79 0,-79 0,-64 0,-64 0,-58 6,-52 12,-52 12,-52 121,-52 121,-52 127,-52 133,-58 133,-64 133,-64 133,-79 133,-79 133,-85 127,-91 121,-91"/>
+<text text-anchor="start" x="24" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Cloud of Ebon</text>
+<text text-anchor="start" x="47" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Devils</text>
+<text text-anchor="start" x="9" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>cloudofebondevils&#45;&gt;righteousdevilform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-71.5C141.32,-71.5 149.87,-71.5 158.32,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.76,-73.6 164.76,-71.5 158.76,-69.4 158.76,-73.6"/>
+</g>
+
+<g id="node3" class="node">
+<title>kissofthesunconcentration</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-39C121,-39 12,-39 12,-39 6,-39 0,-33 0,-27 0,-27 0,-12 0,-12 0,-6 6,0 12,0 12,0 121,0 121,0 127,0 133,-6 133,-12 133,-12 133,-27 133,-27 133,-33 127,-39 121,-39"/>
+<text text-anchor="start" x="20" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Kiss of the Sun</text>
+<text text-anchor="start" x="22.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Concentration</text>
+<text text-anchor="start" x="9" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>kissofthesunconcentration&#45;&gt;righteousdevilform</title>
+<path fill="none" stroke="#9a8f86" d="M130.16,-39.01C139.51,-41.92 149.23,-44.95 158.82,-47.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.41,-50.01 164.76,-49.79 159.66,-46 158.41,-50.01"/>
+</g>
+
+<g id="node5" class="node">
+<title>azureabacusmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M624,-131C624,-131 515,-131 515,-131 509,-131 503,-125 503,-119 503,-119 503,-104 503,-104 503,-98 509,-92 515,-92 515,-92 624,-92 624,-92 630,-92 636,-98 636,-104 636,-104 636,-119 636,-119 636,-125 630,-131 624,-131"/>
+<text text-anchor="start" x="527.5" y="-119.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Azure Abacus</text>
+<text text-anchor="start" x="536" y="-108.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="512" y="-98.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>righteousdevilform&#45;&gt;azureabacusmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M306.03,-91.16C316.67,-93.63 327.58,-95.86 338,-97.5 390.69,-105.77 450.86,-109.23 496.51,-110.64"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.51,-112.74 502.57,-110.82 496.63,-108.54 496.51,-112.74"/>
+</g>
+
+<g id="node6" class="node">
+<title>burningjudgmenthalo</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M459,-91C459,-91 350,-91 350,-91 344,-91 338,-85 338,-79 338,-79 338,-64 338,-64 338,-58 344,-52 350,-52 350,-52 459,-52 459,-52 465,-52 471,-58 471,-64 471,-64 471,-79 471,-79 471,-85 465,-91 459,-91"/>
+<text text-anchor="start" x="350" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Burning Judgment</text>
+<text text-anchor="start" x="390.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Halo</text>
+<text text-anchor="start" x="347" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>righteousdevilform&#45;&gt;burningjudgmenthalo</title>
+<path fill="none" stroke="#9a8f86" d="M306.36,-71.5C314.69,-71.5 323.21,-71.5 331.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="331.93,-73.6 337.93,-71.5 331.93,-69.4 331.93,-73.6"/>
+</g>
+
+<g id="node7" class="node">
+<title>phoenixfliesongoldenwings</title>
+<path fill="#25453f" stroke="#8a7f76" d="M459,-39C459,-39 350,-39 350,-39 344,-39 338,-33 338,-27 338,-27 338,-12 338,-12 338,-6 344,0 350,0 350,0 459,0 459,0 465,0 471,-6 471,-12 471,-12 471,-27 471,-27 471,-33 465,-39 459,-39"/>
+<text text-anchor="start" x="354" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Phoenix Flies on</text>
+<text text-anchor="start" x="362" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Golden Wings</text>
+<text text-anchor="start" x="347" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>righteousdevilform&#45;&gt;phoenixfliesongoldenwings</title>
+<path fill="none" stroke="#9a8f86" d="M306.36,-49.75C315.83,-46.8 325.54,-43.77 334.99,-40.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.74,-42.8 340.84,-39.01 334.49,-38.79 335.74,-42.8"/>
+</g>
+
+<g id="node9" class="node">
+<title>caressof1000hells</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M789,-91C789,-91 680,-91 680,-91 674,-91 668,-85 668,-79 668,-79 668,-64 668,-64 668,-58 674,-52 680,-52 680,-52 789,-52 789,-52 795,-52 801,-58 801,-64 801,-64 801,-79 801,-79 801,-85 795,-91 789,-91"/>
+<text text-anchor="start" x="686" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Caress of 1,000</text>
+<text text-anchor="start" x="719" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Hells</text>
+<text text-anchor="start" x="677" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>azureabacusmeditation&#45;&gt;caressof1000hells</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-95.35C644.8,-93.27 653.51,-91.13 662.06,-89.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="662.63,-91.05 667.96,-87.58 661.63,-86.98 662.63,-91.05"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>burningjudgmenthalo&#45;&gt;caressof1000hells</title>
+<path fill="none" stroke="#9a8f86" d="M471.09,-71.5C526.19,-71.5 604.82,-71.5 661.63,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.75,-73.6 667.75,-71.5 661.75,-69.4 661.75,-73.6"/>
+</g>
+
+<g id="node8" class="node">
+<title>dancingdeviltriggerfinger</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M624,-45C624,-45 515,-45 515,-45 509,-45 503,-39 503,-33 503,-33 503,-18 503,-18 503,-12 509,-6 515,-6 515,-6 624,-6 624,-6 630,-6 636,-12 636,-18 636,-18 636,-33 636,-33 636,-39 630,-45 624,-45"/>
+<text text-anchor="start" x="527" y="-33.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dancing Devil</text>
+<text text-anchor="start" x="526.5" y="-22.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Trigger Finger</text>
+<text text-anchor="start" x="512" y="-12.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>phoenixfliesongoldenwings&#45;&gt;dancingdeviltriggerfinger</title>
+<path fill="none" stroke="#9a8f86" d="M471.33,-21.92C479.64,-22.23 488.17,-22.54 496.57,-22.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="496.88,-24.97 502.96,-23.09 497.04,-20.77 496.88,-24.97"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>dancingdeviltriggerfinger&#45;&gt;caressof1000hells</title>
+<path fill="none" stroke="#9a8f86" d="M636.33,-44.08C644.8,-46.47 653.51,-48.92 662.06,-51.34"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="661.61,-53.39 667.96,-53 662.75,-49.35 661.61,-53.39"/>
+</g>
+</g>
+</svg>

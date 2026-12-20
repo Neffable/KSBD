@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="812pt" height="151pt"
+ viewBox="0.00 0.00 812.00 151.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 147)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>fallingscytheflash</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-117C121,-117 12,-117 12,-117 6,-117 0,-111 0,-105 0,-105 0,-90 0,-90 0,-84 6,-78 12,-78 12,-78 121,-78 121,-78 127,-78 133,-84 133,-90 133,-90 133,-105 133,-105 133,-111 127,-117 121,-117"/>
+<text text-anchor="start" x="22.5" y="-105.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Falling Scythe</text>
+<text text-anchor="start" x="49.5" y="-94.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flash</text>
+<text text-anchor="start" x="9" y="-84.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>whitereaperform</title>
+<path fill="#20343a" stroke="#8a7f76" d="M293,-89.5C293,-89.5 181,-89.5 181,-89.5 175,-89.5 169,-83.5 169,-77.5 169,-77.5 169,-65.5 169,-65.5 169,-59.5 175,-53.5 181,-53.5 181,-53.5 293,-53.5 293,-53.5 299,-53.5 305,-59.5 305,-65.5 305,-65.5 305,-77.5 305,-77.5 305,-83.5 299,-89.5 293,-89.5"/>
+<path fill="none" stroke="#8a7f76" d="M297,-93.5C297,-93.5 177,-93.5 177,-93.5 171,-93.5 165,-87.5 165,-81.5 165,-81.5 165,-61.5 165,-61.5 165,-55.5 171,-49.5 177,-49.5 177,-49.5 297,-49.5 297,-49.5 303,-49.5 309,-55.5 309,-61.5 309,-61.5 309,-81.5 309,-81.5 309,-87.5 303,-93.5 297,-93.5"/>
+<text text-anchor="start" x="178" y="-73.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">White Reaper Form</text>
+<text text-anchor="start" x="179.5" y="-64.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>fallingscytheflash&#45;&gt;whitereaperform</title>
+<path fill="none" stroke="#9a8f86" d="M133.13,-87.37C141.61,-86.06 150.36,-84.71 159.01,-83.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.36,-85.45 164.97,-82.46 158.72,-81.3 159.36,-85.45"/>
+</g>
+
+<g id="node2" class="node">
+<title>revolvingcrescentdefense</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-65C121,-65 12,-65 12,-65 6,-65 0,-59 0,-53 0,-53 0,-38 0,-38 0,-32 6,-26 12,-26 12,-26 121,-26 121,-26 127,-26 133,-32 133,-38 133,-38 133,-53 133,-53 133,-59 127,-65 121,-65"/>
+<text text-anchor="start" x="36" y="-53.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Revolving</text>
+<text text-anchor="start" x="12" y="-42.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crescent Defense</text>
+<text text-anchor="start" x="9" y="-32.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>revolvingcrescentdefense&#45;&gt;whitereaperform</title>
+<path fill="none" stroke="#9a8f86" d="M133.13,-55.63C141.61,-56.94 150.36,-58.29 159.01,-59.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.72,-61.7 164.97,-60.54 159.36,-57.55 158.72,-61.7"/>
+</g>
+
+<g id="node4" class="node">
+<title>bleedingcrescentstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M462,-137C462,-137 353,-137 353,-137 347,-137 341,-131 341,-125 341,-125 341,-110 341,-110 341,-104 347,-98 353,-98 353,-98 462,-98 462,-98 468,-98 474,-104 474,-110 474,-110 474,-125 474,-125 474,-131 468,-137 462,-137"/>
+<text text-anchor="start" x="351.5" y="-125.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Bleeding Crescent</text>
+<text text-anchor="start" x="389" y="-114.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="350" y="-104.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>whitereaperform&#45;&gt;bleedingcrescentstrike</title>
+<path fill="none" stroke="#9a8f86" d="M309.46,-91.01C317.91,-93.32 326.54,-95.67 335,-97.98"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="334.48,-100.01 340.82,-99.57 335.58,-95.96 334.48,-100.01"/>
+</g>
+
+<g id="node6" class="node">
+<title>enemieslikegrass</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M627,-91C627,-91 518,-91 518,-91 512,-91 506,-85 506,-79 506,-79 506,-64 506,-64 506,-58 512,-52 518,-52 518,-52 627,-52 627,-52 633,-52 639,-58 639,-64 639,-64 639,-79 639,-79 639,-85 633,-91 627,-91"/>
+<text text-anchor="start" x="532" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Enemies Like</text>
+<text text-anchor="start" x="554.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Grass</text>
+<text text-anchor="start" x="515" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>whitereaperform&#45;&gt;enemieslikegrass</title>
+<path fill="none" stroke="#9a8f86" d="M309.14,-71.5C365.34,-71.5 443.43,-71.5 499.78,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.85,-73.6 505.85,-71.5 499.85,-69.4 499.85,-73.6"/>
+</g>
+
+<g id="node7" class="node">
+<title>flickeringcoronabarrier</title>
+<path fill="#25453f" stroke="#8a7f76" d="M462,-45C462,-45 353,-45 353,-45 347,-45 341,-39 341,-33 341,-33 341,-18 341,-18 341,-12 347,-6 353,-6 353,-6 462,-6 462,-6 468,-6 474,-12 474,-18 474,-18 474,-33 474,-33 474,-39 468,-45 462,-45"/>
+<text text-anchor="start" x="353.5" y="-33.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flickering Corona</text>
+<text text-anchor="start" x="386" y="-22.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Barrier</text>
+<text text-anchor="start" x="350" y="-12.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 2</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>whitereaperform&#45;&gt;flickeringcoronabarrier</title>
+<path fill="none" stroke="#9a8f86" d="M309.46,-51.99C317.91,-49.68 326.54,-47.33 335,-45.02"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.58,-47.04 340.82,-43.43 334.48,-42.99 335.58,-47.04"/>
+</g>
+
+<g id="node5" class="node">
+<title>greatestkillerattitude</title>
+<path fill="#25453f" stroke="#8a7f76" d="M627,-143C627,-143 518,-143 518,-143 512,-143 506,-137 506,-131 506,-131 506,-116 506,-116 506,-110 512,-104 518,-104 518,-104 627,-104 627,-104 633,-104 639,-110 639,-116 639,-116 639,-131 639,-131 639,-137 633,-143 627,-143"/>
+<text text-anchor="start" x="527" y="-131.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Greatest Killer</text>
+<text text-anchor="start" x="547" y="-120.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Attitude</text>
+<text text-anchor="start" x="515" y="-110.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>bleedingcrescentstrike&#45;&gt;greatestkillerattitude</title>
+<path fill="none" stroke="#9a8f86" d="M474.33,-119.92C482.64,-120.23 491.17,-120.54 499.57,-120.85"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.88,-122.97 505.96,-121.09 500.04,-118.77 499.88,-122.97"/>
+</g>
+
+<g id="node9" class="node">
+<title>snowfollowswinter</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M792,-91C792,-91 683,-91 683,-91 677,-91 671,-85 671,-79 671,-79 671,-64 671,-64 671,-58 677,-52 683,-52 683,-52 792,-52 792,-52 798,-52 804,-58 804,-64 804,-64 804,-79 804,-79 804,-85 798,-91 792,-91"/>
+<text text-anchor="start" x="695" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Snow Follows</text>
+<text text-anchor="start" x="716.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Winter</text>
+<text text-anchor="start" x="680" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>greatestkillerattitude&#45;&gt;snowfollowswinter</title>
+<path fill="none" stroke="#9a8f86" d="M634.66,-103.99C645.97,-100.38 657.83,-96.6 669.31,-92.94"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="670.19,-94.86 675.27,-91.03 668.92,-90.86 670.19,-94.86"/>
+</g>
+
+<g id="edge8" class="edge">
+<title>enemieslikegrass&#45;&gt;snowfollowswinter</title>
+<path fill="none" stroke="#9a8f86" d="M639.33,-71.5C647.64,-71.5 656.17,-71.5 664.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="664.96,-73.6 670.96,-71.5 664.96,-69.4 664.96,-73.6"/>
+</g>
+
+<g id="node8" class="node">
+<title>impenetrablewhiteshroud</title>
+<path fill="#25453f" stroke="#8a7f76" d="M627,-39C627,-39 518,-39 518,-39 512,-39 506,-33 506,-27 506,-27 506,-12 506,-12 506,-6 512,0 518,0 518,0 627,0 627,0 633,0 639,-6 639,-12 639,-12 639,-27 639,-27 639,-33 633,-39 627,-39"/>
+<text text-anchor="start" x="531.5" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Impenetrable</text>
+<text text-anchor="start" x="530.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">White Shroud</text>
+<text text-anchor="start" x="515" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>flickeringcoronabarrier&#45;&gt;impenetrablewhiteshroud</title>
+<path fill="none" stroke="#9a8f86" d="M474.33,-23.08C482.64,-22.77 491.17,-22.46 499.57,-22.15"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="500.04,-24.23 505.96,-21.91 499.88,-20.03 500.04,-24.23"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>impenetrablewhiteshroud&#45;&gt;snowfollowswinter</title>
+<path fill="none" stroke="#9a8f86" d="M634.66,-39.01C645.97,-42.62 657.83,-46.4 669.31,-50.06"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="668.92,-52.14 675.27,-51.97 670.19,-48.14 668.92,-52.14"/>
+</g>
+</g>
+</svg>

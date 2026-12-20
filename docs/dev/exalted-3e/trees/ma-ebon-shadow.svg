@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="812pt" height="99pt"
+ viewBox="0.00 0.00 812.00 99.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 95)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>nothingbutshadows</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-91C121,-91 12,-91 12,-91 6,-91 0,-85 0,-79 0,-79 0,-64 0,-64 0,-58 6,-52 12,-52 12,-52 121,-52 121,-52 127,-52 133,-58 133,-64 133,-64 133,-79 133,-79 133,-85 127,-91 121,-91"/>
+<text text-anchor="start" x="30" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Nothing But</text>
+<text text-anchor="start" x="38.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadows</text>
+<text text-anchor="start" x="9" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>ebonshadowform</title>
+<path fill="#20343a" stroke="#8a7f76" d="M293,-63.5C293,-63.5 181,-63.5 181,-63.5 175,-63.5 169,-57.5 169,-51.5 169,-51.5 169,-39.5 169,-39.5 169,-33.5 175,-27.5 181,-27.5 181,-27.5 293,-27.5 293,-27.5 299,-27.5 305,-33.5 305,-39.5 305,-39.5 305,-51.5 305,-51.5 305,-57.5 299,-63.5 293,-63.5"/>
+<path fill="none" stroke="#8a7f76" d="M297,-67.5C297,-67.5 177,-67.5 177,-67.5 171,-67.5 165,-61.5 165,-55.5 165,-55.5 165,-35.5 165,-35.5 165,-29.5 171,-23.5 177,-23.5 177,-23.5 297,-23.5 297,-23.5 303,-23.5 309,-29.5 309,-35.5 309,-35.5 309,-55.5 309,-55.5 309,-61.5 303,-67.5 297,-67.5"/>
+<text text-anchor="start" x="178" y="-47.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Ebon Shadow Form</text>
+<text text-anchor="start" x="179.5" y="-38.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>nothingbutshadows&#45;&gt;ebonshadowform</title>
+<path fill="none" stroke="#9a8f86" d="M133.13,-61.37C141.61,-60.06 150.36,-58.71 159.01,-57.38"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.36,-59.45 164.97,-56.46 158.72,-55.3 159.36,-59.45"/>
+</g>
+
+<g id="node2" class="node">
+<title>sevenpointsofweaknessstrike</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-39C121,-39 12,-39 12,-39 6,-39 0,-33 0,-27 0,-27 0,-12 0,-12 0,-6 6,0 12,0 12,0 121,0 121,0 127,0 133,-6 133,-12 133,-12 133,-27 133,-27 133,-33 127,-39 121,-39"/>
+<text text-anchor="start" x="18" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seven Points of</text>
+<text text-anchor="start" x="14.5" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Weakness Strike</text>
+<text text-anchor="start" x="9" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>sevenpointsofweaknessstrike&#45;&gt;ebonshadowform</title>
+<path fill="none" stroke="#9a8f86" d="M133.13,-29.63C141.61,-30.94 150.36,-32.29 159.01,-33.62"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.72,-35.7 164.97,-34.54 159.36,-31.55 158.72,-35.7"/>
+</g>
+
+<g id="node4" class="node">
+<title>elusiveflickerevasion</title>
+<path fill="#25453f" stroke="#8a7f76" d="M462,-91C462,-91 353,-91 353,-91 347,-91 341,-85 341,-79 341,-79 341,-64 341,-64 341,-58 347,-52 353,-52 353,-52 462,-52 462,-52 468,-52 474,-58 474,-64 474,-64 474,-79 474,-79 474,-85 468,-91 462,-91"/>
+<text text-anchor="start" x="362.5" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Elusive Flicker</text>
+<text text-anchor="start" x="383" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Evasion</text>
+<text text-anchor="start" x="350" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>ebonshadowform&#45;&gt;elusiveflickerevasion</title>
+<path fill="none" stroke="#9a8f86" d="M309.46,-56.53C317.75,-57.81 326.21,-59.11 334.51,-60.39"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="334.57,-62.53 340.82,-61.37 335.21,-58.37 334.57,-62.53"/>
+</g>
+
+<g id="node6" class="node">
+<title>shadowsteppingmotion</title>
+<path fill="#25453f" stroke="#8a7f76" d="M462,-39C462,-39 353,-39 353,-39 347,-39 341,-33 341,-27 341,-27 341,-12 341,-12 341,-6 347,0 353,0 353,0 462,0 462,0 468,0 474,-6 474,-12 474,-12 474,-27 474,-27 474,-33 468,-39 462,-39"/>
+<text text-anchor="start" x="353" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow&#45;Stepping</text>
+<text text-anchor="start" x="386" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Motion</text>
+<text text-anchor="start" x="350" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>ebonshadowform&#45;&gt;shadowsteppingmotion</title>
+<path fill="none" stroke="#9a8f86" d="M309.46,-34.47C317.75,-33.19 326.21,-31.89 334.51,-30.61"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="335.21,-32.63 340.82,-29.63 334.57,-28.47 335.21,-32.63"/>
+</g>
+
+<g id="node5" class="node">
+<title>shadowbodydissolution</title>
+<path fill="#25453f" stroke="#8a7f76" d="M627,-91C627,-91 518,-91 518,-91 512,-91 506,-85 506,-79 506,-79 506,-64 506,-64 506,-58 512,-52 518,-52 518,-52 627,-52 627,-52 633,-52 639,-58 639,-64 639,-64 639,-79 639,-79 639,-85 633,-91 627,-91"/>
+<text text-anchor="start" x="530" y="-79.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow&#45;Body</text>
+<text text-anchor="start" x="537.5" y="-68.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Dissolution</text>
+<text text-anchor="start" x="515" y="-58.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>elusiveflickerevasion&#45;&gt;shadowbodydissolution</title>
+<path fill="none" stroke="#9a8f86" d="M474.33,-71.5C482.64,-71.5 491.17,-71.5 499.57,-71.5"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.96,-73.6 505.96,-71.5 499.96,-69.4 499.96,-73.6"/>
+</g>
+
+<g id="node8" class="node">
+<title>umbranooseexecution</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M792,-65C792,-65 683,-65 683,-65 677,-65 671,-59 671,-53 671,-53 671,-38 671,-38 671,-32 677,-26 683,-26 683,-26 792,-26 792,-26 798,-26 804,-32 804,-38 804,-38 804,-53 804,-53 804,-59 798,-65 792,-65"/>
+<text text-anchor="start" x="696" y="-53.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Umbra Noose</text>
+<text text-anchor="start" x="707" y="-42.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Execution</text>
+<text text-anchor="start" x="680" y="-32.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>shadowbodydissolution&#45;&gt;umbranooseexecution</title>
+<path fill="none" stroke="#9a8f86" d="M639.33,-61C647.64,-59.67 656.17,-58.31 664.57,-56.97"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="665.36,-58.97 670.96,-55.95 664.7,-54.83 665.36,-58.97"/>
+</g>
+
+<g id="node7" class="node">
+<title>throatslittingshadowatemi</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M627,-39C627,-39 518,-39 518,-39 512,-39 506,-33 506,-27 506,-27 506,-12 506,-12 506,-6 512,0 518,0 518,0 627,0 627,0 633,0 639,-6 639,-12 639,-12 639,-27 639,-27 639,-33 633,-39 627,-39"/>
+<text text-anchor="start" x="527" y="-27.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Throat&#45;Slitting</text>
+<text text-anchor="start" x="528" y="-16.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Shadow Atemi</text>
+<text text-anchor="start" x="515" y="-6.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 3</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>throatslittingshadowatemi&#45;&gt;umbranooseexecution</title>
+<path fill="none" stroke="#9a8f86" d="M639.33,-30C647.64,-31.33 656.17,-32.69 664.57,-34.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="664.7,-36.17 670.96,-35.05 665.36,-32.03 664.7,-36.17"/>
+</g>
+</g>
+</svg>

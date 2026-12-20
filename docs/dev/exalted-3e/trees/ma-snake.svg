@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="811pt" height="229pt"
+ viewBox="0.00 0.00 811.00 228.85" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 224.85)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>serpentineevasion</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-195.5C121,-195.5 12,-195.5 12,-195.5 6,-195.5 0,-189.5 0,-183.5 0,-183.5 0,-168.5 0,-168.5 0,-162.5 6,-156.5 12,-156.5 12,-156.5 121,-156.5 121,-156.5 127,-156.5 133,-162.5 133,-168.5 133,-168.5 133,-183.5 133,-183.5 133,-189.5 127,-195.5 121,-195.5"/>
+<text text-anchor="start" x="32.5" y="-183.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Serpentine</text>
+<text text-anchor="start" x="42" y="-172.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Evasion</text>
+<text text-anchor="start" x="9" y="-163.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 2 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>snakeform</title>
+<path fill="#20343a" stroke="#8a7f76" d="M290,-168C290,-168 181,-168 181,-168 175,-168 169,-162 169,-156 169,-156 169,-144 169,-144 169,-138 175,-132 181,-132 181,-132 290,-132 290,-132 296,-132 302,-138 302,-144 302,-144 302,-156 302,-156 302,-162 296,-168 290,-168"/>
+<path fill="none" stroke="#8a7f76" d="M294,-172C294,-172 177,-172 177,-172 171,-172 165,-166 165,-160 165,-160 165,-140 165,-140 165,-134 171,-128 177,-128 177,-128 294,-128 294,-128 300,-128 306,-134 306,-140 306,-140 306,-160 306,-160 306,-166 300,-172 294,-172"/>
+<text text-anchor="start" x="199" y="-152.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Snake Form</text>
+<text text-anchor="start" x="178" y="-142.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 1</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>serpentineevasion&#45;&gt;snakeform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-165.8C141.49,-164.48 150.21,-163.12 158.82,-161.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="159.15,-163.86 164.76,-160.86 158.51,-159.71 159.15,-163.86"/>
+</g>
+
+<g id="node2" class="node">
+<title>strikingcobratechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M121,-143.5C121,-143.5 12,-143.5 12,-143.5 6,-143.5 0,-137.5 0,-131.5 0,-131.5 0,-116.5 0,-116.5 0,-110.5 6,-104.5 12,-104.5 12,-104.5 121,-104.5 121,-104.5 127,-104.5 133,-110.5 133,-116.5 133,-116.5 133,-131.5 133,-131.5 133,-137.5 127,-143.5 121,-143.5"/>
+<text text-anchor="start" x="22" y="-131.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Striking Cobra</text>
+<text text-anchor="start" x="35.5" y="-120.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="9" y="-111.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 3 · Essence 1</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>strikingcobratechnique&#45;&gt;snakeform</title>
+<path fill="none" stroke="#9a8f86" d="M133.02,-134.2C141.49,-135.52 150.21,-136.88 158.82,-138.22"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="158.51,-140.29 164.76,-139.14 159.15,-136.14 158.51,-140.29"/>
+</g>
+
+<g id="node4" class="node">
+<title>armorpenetratingfangstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M626,-218.5C626,-218.5 517,-218.5 517,-218.5 511,-218.5 505,-212.5 505,-206.5 505,-206.5 505,-191.5 505,-191.5 505,-185.5 511,-179.5 517,-179.5 517,-179.5 626,-179.5 626,-179.5 632,-179.5 638,-185.5 638,-191.5 638,-191.5 638,-206.5 638,-206.5 638,-212.5 632,-218.5 626,-218.5"/>
+<text text-anchor="start" x="514" y="-206.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Armor&#45;Penetrating</text>
+<text text-anchor="start" x="536.5" y="-195.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fang Strike</text>
+<text text-anchor="start" x="514" y="-186.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 2</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>snakeform&#45;&gt;armorpenetratingfangstrike</title>
+<path fill="none" stroke="#9a8f86" d="M263.89,-172.1C283.3,-186.28 310.66,-203.42 338,-211 390.46,-225.55 452.09,-221.47 498.71,-214.33"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="499.3,-216.36 504.89,-213.35 498.64,-212.21 499.3,-216.36"/>
+</g>
+
+<g id="node5" class="node">
+<title>cripplingpressurepointstrike</title>
+<path fill="#25453f" stroke="#8a7f76" d="M460,-204C460,-204 351,-204 351,-204 345,-204 339,-198 339,-192 339,-192 339,-166 339,-166 339,-160 345,-154 351,-154 351,-154 460,-154 460,-154 466,-154 472,-160 472,-166 472,-166 472,-192 472,-192 472,-198 466,-204 460,-204"/>
+<text text-anchor="start" x="378" y="-192.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Crippling</text>
+<text text-anchor="start" x="359.5" y="-181.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Pressure&#45;Point</text>
+<text text-anchor="start" x="387" y="-170.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="348" y="-160.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>snakeform&#45;&gt;cripplingpressurepointstrike</title>
+<path fill="none" stroke="#9a8f86" d="M306.29,-162.05C315.08,-163.56 324.08,-165.12 332.9,-166.64"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="332.7,-168.74 338.97,-167.69 333.41,-164.6 332.7,-168.74"/>
+</g>
+
+<g id="node6" class="node">
+<title>essencefangsandscalestechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M461,-140.5C461,-140.5 350,-140.5 350,-140.5 344,-140.5 338,-134.5 338,-128.5 338,-128.5 338,-113.5 338,-113.5 338,-107.5 344,-101.5 350,-101.5 350,-101.5 461,-101.5 461,-101.5 467,-101.5 473,-107.5 473,-113.5 473,-113.5 473,-128.5 473,-128.5 473,-134.5 467,-140.5 461,-140.5"/>
+<text text-anchor="start" x="347" y="-128.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence Fangs and</text>
+<text text-anchor="start" x="352.5" y="-117.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Scales Technique</text>
+<text text-anchor="start" x="348" y="-108.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>snakeform&#45;&gt;essencefangsandscalestechnique</title>
+<path fill="none" stroke="#9a8f86" d="M306.29,-137.95C314.62,-136.51 323.15,-135.04 331.52,-133.6"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="332.34,-135.59 337.89,-132.5 331.62,-131.45 332.34,-135.59"/>
+</g>
+
+<g id="node8" class="node">
+<title>snakestrikestheheel</title>
+<path fill="#25453f" stroke="#8a7f76" d="M460,-88.5C460,-88.5 351,-88.5 351,-88.5 345,-88.5 339,-82.5 339,-76.5 339,-76.5 339,-61.5 339,-61.5 339,-55.5 345,-49.5 351,-49.5 351,-49.5 460,-49.5 460,-49.5 466,-49.5 472,-55.5 472,-61.5 472,-61.5 472,-76.5 472,-76.5 472,-82.5 466,-88.5 460,-88.5"/>
+<text text-anchor="start" x="351" y="-76.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Snake Strikes the</text>
+<text text-anchor="start" x="391.5" y="-65.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heel</text>
+<text text-anchor="start" x="348" y="-56.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 2</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>snakeform&#45;&gt;snakestrikestheheel</title>
+<path fill="none" stroke="#9a8f86" d="M274.48,-127.97C293.31,-117.42 316.55,-104.96 338,-95 340.95,-93.63 344,-92.27 347.09,-90.93"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="347.99,-92.82 352.68,-88.53 346.34,-88.96 347.99,-92.82"/>
+</g>
+
+<g id="node10" class="node">
+<title>essencevenomstrike</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M791,-114.5C791,-114.5 682,-114.5 682,-114.5 676,-114.5 670,-108.5 670,-102.5 670,-102.5 670,-87.5 670,-87.5 670,-81.5 676,-75.5 682,-75.5 682,-75.5 791,-75.5 791,-75.5 797,-75.5 803,-81.5 803,-87.5 803,-87.5 803,-102.5 803,-102.5 803,-108.5 797,-114.5 791,-114.5"/>
+<text text-anchor="start" x="688" y="-102.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Essence Venom</text>
+<text text-anchor="start" x="718" y="-91.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Strike</text>
+<text text-anchor="start" x="679" y="-82.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>armorpenetratingfangstrike&#45;&gt;essencevenomstrike</title>
+<path fill="none" stroke="#9a8f86" d="M603.16,-179.44C630.51,-161.99 670.57,-136.43 699.45,-118"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="700.77,-119.65 704.7,-114.65 698.51,-116.11 700.77,-119.65"/>
+</g>
+
+<g id="node7" class="node">
+<title>uncoilingserpentprana</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M626,-140.5C626,-140.5 517,-140.5 517,-140.5 511,-140.5 505,-134.5 505,-128.5 505,-128.5 505,-113.5 505,-113.5 505,-107.5 511,-101.5 517,-101.5 517,-101.5 626,-101.5 626,-101.5 632,-101.5 638,-107.5 638,-113.5 638,-113.5 638,-128.5 638,-128.5 638,-134.5 632,-140.5 626,-140.5"/>
+<text text-anchor="start" x="516.5" y="-128.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Uncoiling Serpent</text>
+<text text-anchor="start" x="553" y="-117.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="514" y="-108.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 4 · Essence 3</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>essencefangsandscalestechnique&#45;&gt;uncoilingserpentprana</title>
+<path fill="none" stroke="#9a8f86" d="M473.21,-121C481.54,-121 490.1,-121 498.52,-121"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="498.92,-123.1 504.92,-121 498.92,-118.9 498.92,-123.1"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>uncoilingserpentprana&#45;&gt;essencevenomstrike</title>
+<path fill="none" stroke="#9a8f86" d="M638.33,-110.5C646.64,-109.17 655.17,-107.81 663.57,-106.47"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="664.36,-108.47 669.96,-105.45 663.7,-104.33 664.36,-108.47"/>
+</g>
+
+<g id="node9" class="node">
+<title>countlesscoilsevasion</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M626,-88.5C626,-88.5 517,-88.5 517,-88.5 511,-88.5 505,-82.5 505,-76.5 505,-76.5 505,-61.5 505,-61.5 505,-55.5 511,-49.5 517,-49.5 517,-49.5 626,-49.5 626,-49.5 632,-49.5 638,-55.5 638,-61.5 638,-61.5 638,-76.5 638,-76.5 638,-82.5 632,-88.5 626,-88.5"/>
+<text text-anchor="start" x="524" y="-76.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Countless Coils</text>
+<text text-anchor="start" x="547" y="-65.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Evasion</text>
+<text text-anchor="start" x="514" y="-56.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Martial Arts 5 · Essence 3</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>snakestrikestheheel&#45;&gt;countlesscoilsevasion</title>
+<path fill="none" stroke="#9a8f86" d="M472.26,-69C481.02,-69 490.04,-69 498.89,-69"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="498.99,-71.1 504.99,-69 498.99,-66.9 498.99,-71.1"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>countlesscoilsevasion&#45;&gt;essencevenomstrike</title>
+<path fill="none" stroke="#9a8f86" d="M638.33,-79.5C646.64,-80.83 655.17,-82.19 663.57,-83.53"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="663.7,-85.67 669.96,-84.55 664.36,-81.53 663.7,-85.67"/>
+</g>
+
+<g id="node11" class="node">
+<title>n_cripplingpressurepointattack</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="621,-36 516,-36 516,0 627,0 627,-30 621,-36"/>
+<polyline fill="none" stroke="#8a7f76" points="621,-36 621,-30 "/>
+<polyline fill="none" stroke="#8a7f76" points="627,-30 621,-30 "/>
+<text text-anchor="middle" x="571.5" y="-21" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Crippling Pressure&#45;</text>
+<text text-anchor="middle" x="571.5" y="-10" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Point Attack</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>n_cripplingpressurepointattack&#45;&gt;essencevenomstrike</title>
+<path fill="none" stroke="#9a8f86" d="M621.78,-36.04C627.29,-38.29 632.79,-40.63 638,-43 657.46,-51.86 678.46,-62.87 695.97,-72.46"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="695.02,-74.34 701.28,-75.4 697.04,-70.66 695.02,-74.34"/>
+</g>
+</g>
+</svg>

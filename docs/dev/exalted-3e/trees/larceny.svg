@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+
+<svg width="1102pt" height="622pt"
+ viewBox="0.00 0.00 1102.00 621.50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 617.5)">
+<title>G</title>
+
+<g id="node1" class="node">
+<title>excellentsolarlarceny</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280.5,-86.5C280.5,-86.5 186.5,-86.5 186.5,-86.5 180.5,-86.5 174.5,-80.5 174.5,-74.5 174.5,-74.5 174.5,-59.5 174.5,-59.5 174.5,-53.5 180.5,-47.5 186.5,-47.5 186.5,-47.5 280.5,-47.5 280.5,-47.5 286.5,-47.5 292.5,-53.5 292.5,-59.5 292.5,-59.5 292.5,-74.5 292.5,-74.5 292.5,-80.5 286.5,-86.5 280.5,-86.5"/>
+<text text-anchor="start" x="187" y="-74.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Excellent Solar</text>
+<text text-anchor="start" x="209" y="-63.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Larceny</text>
+<text text-anchor="start" x="183.5" y="-54.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 1 · Essence 1</text>
+</g>
+
+<g id="node2" class="node">
+<title>seasonedcriminalmethod</title>
+<path fill="#20343a" stroke="#8a7f76" d="M122,-188.5C122,-188.5 13,-188.5 13,-188.5 7,-188.5 1,-182.5 1,-176.5 1,-176.5 1,-161.5 1,-161.5 1,-155.5 7,-149.5 13,-149.5 13,-149.5 122,-149.5 122,-149.5 128,-149.5 134,-155.5 134,-161.5 134,-161.5 134,-176.5 134,-176.5 134,-182.5 128,-188.5 122,-188.5"/>
+<text text-anchor="start" x="10" y="-176.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Seasoned Criminal</text>
+<text text-anchor="start" x="44" y="-165.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="17.5" y="-156.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 1 · Essence 1</text>
+</g>
+
+<g id="node3" class="node">
+<title>spuriouspresence</title>
+<path fill="#20343a" stroke="#8a7f76" d="M288,-190C288,-190 179,-190 179,-190 173,-190 167,-184 167,-178 167,-178 167,-166 167,-166 167,-160 173,-154 179,-154 179,-154 288,-154 288,-154 294,-154 300,-160 300,-166 300,-166 300,-178 300,-178 300,-184 294,-190 288,-190"/>
+<text text-anchor="start" x="176" y="-174.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spurious Presence</text>
+<text text-anchor="start" x="183.5" y="-164.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 2 · Essence 1</text>
+</g>
+
+<g id="edge4" class="edge">
+<title>seasonedcriminalmethod&#45;&gt;spuriouspresence</title>
+<path fill="none" stroke="#9a8f86" d="M134.26,-170.2C143.02,-170.36 152.04,-170.53 160.89,-170.69"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="160.95,-172.79 166.99,-170.8 161.03,-168.59 160.95,-172.79"/>
+</g>
+
+<g id="node5" class="node">
+<title>cleverbanditsrook</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280.5,-138.5C280.5,-138.5 186.5,-138.5 186.5,-138.5 180.5,-138.5 174.5,-132.5 174.5,-126.5 174.5,-126.5 174.5,-111.5 174.5,-111.5 174.5,-105.5 180.5,-99.5 186.5,-99.5 186.5,-99.5 280.5,-99.5 280.5,-99.5 286.5,-99.5 292.5,-105.5 292.5,-111.5 292.5,-111.5 292.5,-126.5 292.5,-126.5 292.5,-132.5 286.5,-138.5 280.5,-138.5"/>
+<text text-anchor="start" x="186.5" y="-126.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Clever Bandit&#39;s</text>
+<text text-anchor="start" x="218" y="-115.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rook</text>
+<text text-anchor="start" x="183.5" y="-106.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 3 · Essence 1</text>
+</g>
+
+<g id="edge6" class="edge">
+<title>seasonedcriminalmethod&#45;&gt;cleverbanditsrook</title>
+<path fill="none" stroke="#9a8f86" d="M132.85,-149.38C144.54,-145.82 156.73,-142.1 168.42,-138.54"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.35,-140.45 174.48,-136.69 168.12,-136.43 169.35,-140.45"/>
+</g>
+
+<g id="node4" class="node">
+<title>preyingonuncertaintyapproach</title>
+<path fill="#20343a" stroke="#8a7f76" d="M438,-200C438,-200 344,-200 344,-200 338,-200 332,-194 332,-188 332,-188 332,-162 332,-162 332,-156 338,-150 344,-150 344,-150 438,-150 438,-150 444,-150 450,-156 450,-162 450,-162 450,-188 450,-188 450,-194 444,-200 438,-200"/>
+<text text-anchor="start" x="357.5" y="-188.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Preying on</text>
+<text text-anchor="start" x="354.5" y="-177.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Uncertainty</text>
+<text text-anchor="start" x="362" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="341" y="-156.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 3 · Essence 1</text>
+</g>
+
+<g id="edge5" class="edge">
+<title>spuriouspresence&#45;&gt;preyingonuncertaintyapproach</title>
+<path fill="none" stroke="#9a8f86" d="M300.45,-173.27C308.76,-173.43 317.25,-173.6 325.54,-173.76"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.79,-175.86 331.83,-173.88 325.87,-171.66 325.79,-175.86"/>
+</g>
+
+<g id="node11" class="node">
+<title>phantomhoodtechnique</title>
+<path fill="#25453f" stroke="#8a7f76" d="M593.5,-194.5C593.5,-194.5 499.5,-194.5 499.5,-194.5 493.5,-194.5 487.5,-188.5 487.5,-182.5 487.5,-182.5 487.5,-167.5 487.5,-167.5 487.5,-161.5 493.5,-155.5 499.5,-155.5 499.5,-155.5 593.5,-155.5 593.5,-155.5 599.5,-155.5 605.5,-161.5 605.5,-167.5 605.5,-167.5 605.5,-182.5 605.5,-182.5 605.5,-188.5 599.5,-194.5 593.5,-194.5"/>
+<text text-anchor="start" x="501" y="-182.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Phantom Hood</text>
+<text text-anchor="start" x="515.5" y="-171.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="496.5" y="-162.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 3 · Essence 2</text>
+</g>
+
+<g id="edge8" class="edge">
+<title>preyingonuncertaintyapproach&#45;&gt;phantomhoodtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M450.03,-175C460.25,-175 470.94,-175 481.32,-175"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.39,-177.1 487.39,-175 481.39,-172.9 481.39,-177.1"/>
+</g>
+
+<g id="node12" class="node">
+<title>doubtsealingheist</title>
+<path fill="#25453f" stroke="#8a7f76" d="M438,-136.5C438,-136.5 344,-136.5 344,-136.5 338,-136.5 332,-130.5 332,-124.5 332,-124.5 332,-109.5 332,-109.5 332,-103.5 338,-97.5 344,-97.5 344,-97.5 438,-97.5 438,-97.5 444,-97.5 450,-103.5 450,-109.5 450,-109.5 450,-124.5 450,-124.5 450,-130.5 444,-136.5 438,-136.5"/>
+<text text-anchor="start" x="347" y="-124.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Doubt&#45;Sealing</text>
+<text text-anchor="start" x="374.5" y="-113.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Heist</text>
+<text text-anchor="start" x="341" y="-104.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 2</text>
+</g>
+
+<g id="edge9" class="edge">
+<title>cleverbanditsrook&#45;&gt;doubtsealingheist</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-118.25C303.61,-118.11 314.9,-117.97 325.82,-117.83"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.87,-119.93 331.85,-117.75 325.82,-115.73 325.87,-119.93"/>
+</g>
+
+<g id="node6" class="node">
+<title>swiftgamblerseye</title>
+<path fill="#20343a" stroke="#8a7f76" d="M280.5,-322.5C280.5,-322.5 186.5,-322.5 186.5,-322.5 180.5,-322.5 174.5,-316.5 174.5,-310.5 174.5,-310.5 174.5,-295.5 174.5,-295.5 174.5,-289.5 180.5,-283.5 186.5,-283.5 186.5,-283.5 280.5,-283.5 280.5,-283.5 286.5,-283.5 292.5,-289.5 292.5,-295.5 292.5,-295.5 292.5,-310.5 292.5,-310.5 292.5,-316.5 286.5,-322.5 280.5,-322.5"/>
+<text text-anchor="start" x="184.5" y="-310.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Swift Gambler&#39;s</text>
+<text text-anchor="start" x="222" y="-299.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Eye</text>
+<text text-anchor="start" x="183.5" y="-290.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 3 · Essence 1</text>
+</g>
+
+<g id="node7" class="node">
+<title>lightninghandsleight</title>
+<path fill="#20343a" stroke="#8a7f76" d="M438,-322.5C438,-322.5 344,-322.5 344,-322.5 338,-322.5 332,-316.5 332,-310.5 332,-310.5 332,-295.5 332,-295.5 332,-289.5 338,-283.5 344,-283.5 344,-283.5 438,-283.5 438,-283.5 444,-283.5 450,-289.5 450,-295.5 450,-295.5 450,-310.5 450,-310.5 450,-316.5 444,-322.5 438,-322.5"/>
+<text text-anchor="start" x="344" y="-310.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Lightning&#45;Hand</text>
+<text text-anchor="start" x="369" y="-299.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Sleight</text>
+<text text-anchor="start" x="341" y="-290.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 1</text>
+</g>
+
+<g id="edge7" class="edge">
+<title>swiftgamblerseye&#45;&gt;lightninghandsleight</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-303C303.61,-303 314.9,-303 325.82,-303"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.85,-305.1 331.85,-303 325.85,-300.9 325.85,-305.1"/>
+</g>
+
+<g id="node16" class="node">
+<title>proofeatingpalm</title>
+<path fill="#25453f" stroke="#8a7f76" d="M599,-348C599,-348 494,-348 494,-348 488,-348 482,-342 482,-336 482,-336 482,-324 482,-324 482,-318 488,-312 494,-312 494,-312 599,-312 599,-312 605,-312 611,-318 611,-324 611,-324 611,-336 611,-336 611,-342 605,-348 599,-348"/>
+<text text-anchor="start" x="491" y="-332.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Proof&#45;Eating Palm</text>
+<text text-anchor="start" x="496.5" y="-322.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 2</text>
+</g>
+
+<g id="edge12" class="edge">
+<title>lightninghandsleight&#45;&gt;proofeatingpalm</title>
+<path fill="none" stroke="#9a8f86" d="M450.03,-313.21C458.52,-314.7 467.33,-316.25 476.01,-317.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="475.72,-319.86 482,-318.83 476.45,-315.72 475.72,-319.86"/>
+</g>
+
+<g id="node20" class="node">
+<title>fateshiftingsolararete</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M593.5,-298.5C593.5,-298.5 499.5,-298.5 499.5,-298.5 493.5,-298.5 487.5,-292.5 487.5,-286.5 487.5,-286.5 487.5,-271.5 487.5,-271.5 487.5,-265.5 493.5,-259.5 499.5,-259.5 499.5,-259.5 593.5,-259.5 593.5,-259.5 599.5,-259.5 605.5,-265.5 605.5,-271.5 605.5,-271.5 605.5,-286.5 605.5,-286.5 605.5,-292.5 599.5,-298.5 593.5,-298.5"/>
+<text text-anchor="start" x="506.5" y="-286.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fate&#45;Shifting</text>
+<text text-anchor="start" x="511.5" y="-275.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Solar Arete</text>
+<text text-anchor="start" x="496.5" y="-266.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 3</text>
+</g>
+
+<g id="edge16" class="edge">
+<title>lightninghandsleight&#45;&gt;fateshiftingsolararete</title>
+<path fill="none" stroke="#9a8f86" d="M450.03,-293.93C460.25,-292.33 470.94,-290.66 481.32,-289.03"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.78,-291.09 487.39,-288.09 481.13,-286.94 481.78,-291.09"/>
+</g>
+
+<g id="node8" class="node">
+<title>flawlesspickpocketingtechnique</title>
+<path fill="#20343a" stroke="#8a7f76" d="M114.5,-415C114.5,-415 20.5,-415 20.5,-415 14.5,-415 8.5,-409 8.5,-403 8.5,-403 8.5,-377 8.5,-377 8.5,-371 14.5,-365 20.5,-365 20.5,-365 114.5,-365 114.5,-365 120.5,-365 126.5,-371 126.5,-377 126.5,-377 126.5,-403 126.5,-403 126.5,-409 120.5,-415 114.5,-415"/>
+<text text-anchor="start" x="40" y="-403.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flawless</text>
+<text text-anchor="start" x="24" y="-392.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Pickpocketing</text>
+<text text-anchor="start" x="36.5" y="-381.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="17.5" y="-371.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 2 · Essence 1</text>
+</g>
+
+<g id="node17" class="node">
+<title>stealingfromplainsightspirit</title>
+<path fill="#25453f" stroke="#8a7f76" d="M280.5,-444C280.5,-444 186.5,-444 186.5,-444 180.5,-444 174.5,-438 174.5,-432 174.5,-432 174.5,-406 174.5,-406 174.5,-400 180.5,-394 186.5,-394 186.5,-394 280.5,-394 280.5,-394 286.5,-394 292.5,-400 292.5,-406 292.5,-406 292.5,-432 292.5,-432 292.5,-438 286.5,-444 280.5,-444"/>
+<text text-anchor="start" x="190.5" y="-432.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Stealing From</text>
+<text text-anchor="start" x="200" y="-421.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Plain Sight</text>
+<text text-anchor="start" x="216.5" y="-410.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Spirit</text>
+<text text-anchor="start" x="183.5" y="-400.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 2</text>
+</g>
+
+<g id="edge13" class="edge">
+<title>flawlesspickpocketingtechnique&#45;&gt;stealingfromplainsightspirit</title>
+<path fill="none" stroke="#9a8f86" d="M126.78,-400.31C140.2,-402.68 154.53,-405.21 168.19,-407.63"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.13,-409.75 174.41,-408.73 168.86,-405.61 168.13,-409.75"/>
+</g>
+
+<g id="node22" class="node">
+<title>reversaloffortune</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M280.5,-380.5C280.5,-380.5 186.5,-380.5 186.5,-380.5 180.5,-380.5 174.5,-374.5 174.5,-368.5 174.5,-368.5 174.5,-353.5 174.5,-353.5 174.5,-347.5 180.5,-341.5 186.5,-341.5 186.5,-341.5 280.5,-341.5 280.5,-341.5 286.5,-341.5 292.5,-347.5 292.5,-353.5 292.5,-353.5 292.5,-368.5 292.5,-368.5 292.5,-374.5 286.5,-380.5 280.5,-380.5"/>
+<text text-anchor="start" x="198.5" y="-368.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reversal of</text>
+<text text-anchor="start" x="209.5" y="-357.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Fortune</text>
+<text text-anchor="start" x="183.5" y="-348.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 3</text>
+</g>
+
+<g id="edge19" class="edge">
+<title>flawlesspickpocketingtechnique&#45;&gt;reversaloffortune</title>
+<path fill="none" stroke="#9a8f86" d="M126.78,-379.69C140.2,-377.32 154.53,-374.79 168.19,-372.37"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.86,-374.39 174.41,-371.27 168.13,-370.25 168.86,-374.39"/>
+</g>
+
+<g id="node9" class="node">
+<title>lockopeningtouch</title>
+<path fill="#20343a" stroke="#8a7f76" d="M114.5,-496.5C114.5,-496.5 20.5,-496.5 20.5,-496.5 14.5,-496.5 8.5,-490.5 8.5,-484.5 8.5,-484.5 8.5,-469.5 8.5,-469.5 8.5,-463.5 14.5,-457.5 20.5,-457.5 20.5,-457.5 114.5,-457.5 114.5,-457.5 120.5,-457.5 126.5,-463.5 126.5,-469.5 126.5,-469.5 126.5,-484.5 126.5,-484.5 126.5,-490.5 120.5,-496.5 114.5,-496.5"/>
+<text text-anchor="start" x="25.5" y="-484.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Lock&#45;Opening</text>
+<text text-anchor="start" x="49.5" y="-473.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Touch</text>
+<text text-anchor="start" x="17.5" y="-464.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 2 · Essence 1</text>
+</g>
+
+<g id="node24" class="node">
+<title>doorevadingtechnique</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M280.5,-496.5C280.5,-496.5 186.5,-496.5 186.5,-496.5 180.5,-496.5 174.5,-490.5 174.5,-484.5 174.5,-484.5 174.5,-469.5 174.5,-469.5 174.5,-463.5 180.5,-457.5 186.5,-457.5 186.5,-457.5 280.5,-457.5 280.5,-457.5 286.5,-457.5 292.5,-463.5 292.5,-469.5 292.5,-469.5 292.5,-484.5 292.5,-484.5 292.5,-490.5 286.5,-496.5 280.5,-496.5"/>
+<text text-anchor="start" x="192" y="-484.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Door&#45;Evading</text>
+<text text-anchor="start" x="202.5" y="-473.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Technique</text>
+<text text-anchor="start" x="183.5" y="-464.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 3</text>
+</g>
+
+<g id="edge22" class="edge">
+<title>lockopeningtouch&#45;&gt;doorevadingtechnique</title>
+<path fill="none" stroke="#9a8f86" d="M126.78,-477C140.2,-477 154.53,-477 168.19,-477"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.41,-479.1 174.41,-477 168.41,-474.9 168.41,-479.1"/>
+</g>
+
+<g id="node10" class="node">
+<title>flawlesslyimpenetrabledisguise</title>
+<path fill="#20343a" stroke="#8a7f76" d="M114.5,-582C114.5,-582 20.5,-582 20.5,-582 14.5,-582 8.5,-576 8.5,-570 8.5,-570 8.5,-544 8.5,-544 8.5,-538 14.5,-532 20.5,-532 20.5,-532 114.5,-532 114.5,-532 120.5,-532 126.5,-538 126.5,-544 126.5,-544 126.5,-570 126.5,-570 126.5,-576 120.5,-582 114.5,-582"/>
+<text text-anchor="start" x="34.5" y="-570.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flawlessly</text>
+<text text-anchor="start" x="26.5" y="-559.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Impenetrable</text>
+<text text-anchor="start" x="41" y="-548.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Disguise</text>
+<text text-anchor="start" x="17.5" y="-538.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 1</text>
+</g>
+
+<g id="node19" class="node">
+<title>perfectmirror</title>
+<path fill="#25453f" stroke="#8a7f76" d="M280.5,-612C280.5,-612 186.5,-612 186.5,-612 180.5,-612 174.5,-606 174.5,-600 174.5,-600 174.5,-588 174.5,-588 174.5,-582 180.5,-576 186.5,-576 186.5,-576 280.5,-576 280.5,-576 286.5,-576 292.5,-582 292.5,-588 292.5,-588 292.5,-600 292.5,-600 292.5,-606 286.5,-612 280.5,-612"/>
+<text text-anchor="start" x="189.5" y="-596.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Perfect Mirror</text>
+<text text-anchor="start" x="183.5" y="-586.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 2</text>
+</g>
+
+<g id="edge15" class="edge">
+<title>flawlesslyimpenetrabledisguise&#45;&gt;perfectmirror</title>
+<path fill="none" stroke="#9a8f86" d="M126.78,-570.15C140.2,-573.18 154.53,-576.41 168.19,-579.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.09,-581.62 174.41,-580.89 169.01,-577.52 168.09,-581.62"/>
+</g>
+
+<g id="node25" class="node">
+<title>flashingruseprana</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M280.5,-562.5C280.5,-562.5 186.5,-562.5 186.5,-562.5 180.5,-562.5 174.5,-556.5 174.5,-550.5 174.5,-550.5 174.5,-535.5 174.5,-535.5 174.5,-529.5 180.5,-523.5 186.5,-523.5 186.5,-523.5 280.5,-523.5 280.5,-523.5 286.5,-523.5 292.5,-529.5 292.5,-535.5 292.5,-535.5 292.5,-550.5 292.5,-550.5 292.5,-556.5 286.5,-562.5 280.5,-562.5"/>
+<text text-anchor="start" x="190.5" y="-550.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Flashing Ruse</text>
+<text text-anchor="start" x="215" y="-539.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Prana</text>
+<text text-anchor="start" x="183.5" y="-530.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 3</text>
+</g>
+
+<g id="edge23" class="edge">
+<title>flawlesslyimpenetrabledisguise&#45;&gt;flashingruseprana</title>
+<path fill="none" stroke="#9a8f86" d="M126.78,-552.02C140.2,-550.88 154.53,-549.66 168.19,-548.49"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.61,-550.56 174.41,-547.96 168.25,-546.38 168.61,-550.56"/>
+</g>
+
+<g id="node13" class="node">
+<title>livingshadowpreparedness</title>
+<path fill="#25453f" stroke="#8a7f76" d="M280.5,-258.5C280.5,-258.5 186.5,-258.5 186.5,-258.5 180.5,-258.5 174.5,-252.5 174.5,-246.5 174.5,-246.5 174.5,-231.5 174.5,-231.5 174.5,-225.5 180.5,-219.5 186.5,-219.5 186.5,-219.5 280.5,-219.5 280.5,-219.5 286.5,-219.5 292.5,-225.5 292.5,-231.5 292.5,-231.5 292.5,-246.5 292.5,-246.5 292.5,-252.5 286.5,-258.5 280.5,-258.5"/>
+<text text-anchor="start" x="188.5" y="-246.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Living Shadow</text>
+<text text-anchor="start" x="191" y="-235.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Preparedness</text>
+<text text-anchor="start" x="183.5" y="-226.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 3 · Essence 2</text>
+</g>
+
+<g id="node14" class="node">
+<title>unshakableroguesspirit</title>
+<path fill="#25453f" stroke="#8a7f76" d="M438,-258.5C438,-258.5 344,-258.5 344,-258.5 338,-258.5 332,-252.5 332,-246.5 332,-246.5 332,-231.5 332,-231.5 332,-225.5 338,-219.5 344,-219.5 344,-219.5 438,-219.5 438,-219.5 444,-219.5 450,-225.5 450,-231.5 450,-231.5 450,-246.5 450,-246.5 450,-252.5 444,-258.5 438,-258.5"/>
+<text text-anchor="start" x="354.5" y="-246.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unshakable</text>
+<text text-anchor="start" x="348" y="-235.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Rogue&#39;s Spirit</text>
+<text text-anchor="start" x="341" y="-226.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 4 · Essence 2</text>
+</g>
+
+<g id="edge10" class="edge">
+<title>livingshadowpreparedness&#45;&gt;unshakableroguesspirit</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-239C303.61,-239 314.9,-239 325.82,-239"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.85,-241.1 331.85,-239 325.85,-236.9 325.85,-241.1"/>
+</g>
+
+<g id="node15" class="node">
+<title>masterplanmeditation</title>
+<path fill="#25453f" stroke="#8a7f76" d="M593.5,-246.5C593.5,-246.5 499.5,-246.5 499.5,-246.5 493.5,-246.5 487.5,-240.5 487.5,-234.5 487.5,-234.5 487.5,-219.5 487.5,-219.5 487.5,-213.5 493.5,-207.5 499.5,-207.5 499.5,-207.5 593.5,-207.5 593.5,-207.5 599.5,-207.5 605.5,-213.5 605.5,-219.5 605.5,-219.5 605.5,-234.5 605.5,-234.5 605.5,-240.5 599.5,-246.5 593.5,-246.5"/>
+<text text-anchor="start" x="509" y="-234.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Master Plan</text>
+<text text-anchor="start" x="513" y="-223.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="496.5" y="-214.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 2</text>
+</g>
+
+<g id="edge11" class="edge">
+<title>unshakableroguesspirit&#45;&gt;masterplanmeditation</title>
+<path fill="none" stroke="#9a8f86" d="M450.03,-234.46C460.25,-233.66 470.94,-232.83 481.32,-232.02"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.57,-234.1 487.39,-231.54 481.24,-229.92 481.57,-234.1"/>
+</g>
+
+<g id="edge17" class="edge">
+<title>unshakableroguesspirit&#45;&gt;fateshiftingsolararete</title>
+<path fill="none" stroke="#9a8f86" d="M450.03,-254.12C460.25,-256.79 470.94,-259.57 481.32,-262.28"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.05,-264.38 487.39,-263.86 482.11,-260.31 481.05,-264.38"/>
+</g>
+
+<g id="node27" class="node">
+<title>nullanimagloves</title>
+<path fill="#5a2a1e" stroke="#8a7f76" d="M761,-386C761,-386 655,-386 655,-386 649,-386 643,-380 643,-374 643,-374 643,-362 643,-362 643,-356 649,-350 655,-350 655,-350 761,-350 761,-350 767,-350 773,-356 773,-362 773,-362 773,-374 773,-374 773,-380 767,-386 761,-386"/>
+<text text-anchor="start" x="652" y="-370.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Null Anima Gloves</text>
+<text text-anchor="start" x="658" y="-360.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 4</text>
+</g>
+
+<g id="edge26" class="edge">
+<title>proofeatingpalm&#45;&gt;nullanimagloves</title>
+<path fill="none" stroke="#9a8f86" d="M611.46,-345.24C619.84,-347.23 628.46,-349.29 636.93,-351.31"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="636.45,-353.35 642.77,-352.7 637.42,-349.26 636.45,-353.35"/>
+</g>
+
+<g id="node18" class="node">
+<title>magpiesinvisibletalon</title>
+<path fill="#25453f" stroke="#8a7f76" d="M438,-438.5C438,-438.5 344,-438.5 344,-438.5 338,-438.5 332,-432.5 332,-426.5 332,-426.5 332,-411.5 332,-411.5 332,-405.5 338,-399.5 344,-399.5 344,-399.5 438,-399.5 438,-399.5 444,-399.5 450,-405.5 450,-411.5 450,-411.5 450,-426.5 450,-426.5 450,-432.5 444,-438.5 438,-438.5"/>
+<text text-anchor="start" x="363.5" y="-426.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Magpie&#39;s</text>
+<text text-anchor="start" x="347" y="-415.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Invisible Talon</text>
+<text text-anchor="start" x="341" y="-406.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 2</text>
+</g>
+
+<g id="edge14" class="edge">
+<title>stealingfromplainsightspirit&#45;&gt;magpiesinvisibletalon</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-419C303.61,-419 314.9,-419 325.82,-419"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.85,-421.1 331.85,-419 325.85,-416.9 325.85,-421.1"/>
+</g>
+
+<g id="node23" class="node">
+<title>ironwolvesgrasp</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M438,-386.5C438,-386.5 344,-386.5 344,-386.5 338,-386.5 332,-380.5 332,-374.5 332,-374.5 332,-359.5 332,-359.5 332,-353.5 338,-347.5 344,-347.5 344,-347.5 438,-347.5 438,-347.5 444,-347.5 450,-353.5 450,-359.5 450,-359.5 450,-374.5 450,-374.5 450,-380.5 444,-386.5 438,-386.5"/>
+<text text-anchor="start" x="353" y="-374.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Iron Wolves&#39;</text>
+<text text-anchor="start" x="372.5" y="-363.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Grasp</text>
+<text text-anchor="start" x="341" y="-354.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 3</text>
+</g>
+
+<g id="edge20" class="edge">
+<title>stealingfromplainsightspirit&#45;&gt;ironwolvesgrasp</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-399.49C303.71,-395.86 315.11,-392.04 326.12,-388.36"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="326.82,-390.34 331.85,-386.45 325.49,-386.36 326.82,-390.34"/>
+</g>
+
+<g id="node21" class="node">
+<title>skillfulreappropriationphantomstingsearch</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M593.5,-449.5C593.5,-449.5 499.5,-449.5 499.5,-449.5 493.5,-449.5 487.5,-443.5 487.5,-437.5 487.5,-437.5 487.5,-400.5 487.5,-400.5 487.5,-394.5 493.5,-388.5 499.5,-388.5 499.5,-388.5 593.5,-388.5 593.5,-388.5 599.5,-388.5 605.5,-394.5 605.5,-400.5 605.5,-400.5 605.5,-437.5 605.5,-437.5 605.5,-443.5 599.5,-449.5 593.5,-449.5"/>
+<text text-anchor="start" x="525" y="-437.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Skillful</text>
+<text text-anchor="start" x="496.5" y="-426.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Reappropriation</text>
+<text text-anchor="start" x="498" y="-415.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">(Phantom Sting</text>
+<text text-anchor="start" x="522" y="-404.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Search)</text>
+<text text-anchor="start" x="496.5" y="-395.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 3</text>
+</g>
+
+<g id="edge18" class="edge">
+<title>magpiesinvisibletalon&#45;&gt;skillfulreappropriationphantomstingsearch</title>
+<path fill="none" stroke="#9a8f86" d="M450.03,-419C460.25,-419 470.94,-419 481.32,-419"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="481.39,-421.1 487.39,-419 481.39,-416.9 481.39,-421.1"/>
+</g>
+
+<g id="node26" class="node">
+<title>splitdeceptionmethod</title>
+<path fill="#4a3a24" stroke="#8a7f76" d="M438,-613.5C438,-613.5 344,-613.5 344,-613.5 338,-613.5 332,-607.5 332,-601.5 332,-601.5 332,-586.5 332,-586.5 332,-580.5 338,-574.5 344,-574.5 344,-574.5 438,-574.5 438,-574.5 444,-574.5 450,-580.5 450,-586.5 450,-586.5 450,-601.5 450,-601.5 450,-607.5 444,-613.5 438,-613.5"/>
+<text text-anchor="start" x="343.5" y="-601.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Split Deception</text>
+<text text-anchor="start" x="367.5" y="-590.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Method</text>
+<text text-anchor="start" x="341" y="-581.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 3</text>
+</g>
+
+<g id="edge24" class="edge">
+<title>perfectmirror&#45;&gt;splitdeceptionmethod</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-594C303.61,-594 314.9,-594 325.82,-594"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.85,-596.1 331.85,-594 325.85,-591.9 325.85,-596.1"/>
+</g>
+
+<g id="edge27" class="edge">
+<title>skillfulreappropriationphantomstingsearch&#45;&gt;nullanimagloves</title>
+<path fill="none" stroke="#9a8f86" d="M605.53,-400.44C618.28,-396.37 631.83,-392.04 644.73,-387.91"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="645.53,-389.86 650.61,-386.03 644.25,-385.86 645.53,-389.86"/>
+</g>
+
+<g id="edge21" class="edge">
+<title>reversaloffortune&#45;&gt;ironwolvesgrasp</title>
+<path fill="none" stroke="#9a8f86" d="M292.84,-363.25C303.61,-363.67 314.9,-364.1 325.82,-364.52"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="325.77,-366.62 331.85,-364.76 325.93,-362.43 325.77,-366.62"/>
+</g>
+
+<g id="edge25" class="edge">
+<title>ironwolvesgrasp&#45;&gt;nullanimagloves</title>
+<path fill="none" stroke="#9a8f86" d="M450.14,-367.18C502.88,-367.35 580.75,-367.6 636.91,-367.78"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="636.96,-369.88 642.96,-367.8 636.97,-365.68 636.96,-369.88"/>
+</g>
+
+<g id="node28" class="node">
+<title>nightseyemeditation</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M911,-387.5C911,-387.5 817,-387.5 817,-387.5 811,-387.5 805,-381.5 805,-375.5 805,-375.5 805,-360.5 805,-360.5 805,-354.5 811,-348.5 817,-348.5 817,-348.5 911,-348.5 911,-348.5 917,-348.5 923,-354.5 923,-360.5 923,-360.5 923,-375.5 923,-375.5 923,-381.5 917,-387.5 911,-387.5"/>
+<text text-anchor="start" x="829" y="-375.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Night&#39;s Eye</text>
+<text text-anchor="start" x="830.5" y="-364.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Meditation</text>
+<text text-anchor="start" x="814" y="-355.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 5</text>
+</g>
+
+<g id="edge28" class="edge">
+<title>nullanimagloves&#45;&gt;nightseyemeditation</title>
+<path fill="none" stroke="#9a8f86" d="M773.42,-368C781.69,-368 790.17,-368 798.45,-368"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="798.73,-370.1 804.73,-368 798.73,-365.9 798.73,-370.1"/>
+</g>
+
+<g id="node29" class="node">
+<title>unbrokendarknessapproach</title>
+<path fill="#6e1f1f" stroke="#8a7f76" d="M1082,-387.5C1082,-387.5 967,-387.5 967,-387.5 961,-387.5 955,-381.5 955,-375.5 955,-375.5 955,-360.5 955,-360.5 955,-354.5 961,-348.5 967,-348.5 967,-348.5 1082,-348.5 1082,-348.5 1088,-348.5 1094,-354.5 1094,-360.5 1094,-360.5 1094,-375.5 1094,-375.5 1094,-381.5 1088,-387.5 1082,-387.5"/>
+<text text-anchor="start" x="964" y="-375.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Unbroken Darkness</text>
+<text text-anchor="start" x="995.5" y="-364.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#f1e9dc">Approach</text>
+<text text-anchor="start" x="974.5" y="-355.3" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#f1e9dc">Larceny 5 · Essence 5</text>
+</g>
+
+<g id="edge29" class="edge">
+<title>nightseyemeditation&#45;&gt;unbrokendarknessapproach</title>
+<path fill="none" stroke="#9a8f86" d="M923.12,-368C931.44,-368 940.09,-368 948.67,-368"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="948.91,-370.1 954.91,-368 948.91,-365.9 948.91,-370.1"/>
+</g>
+
+<g id="node30" class="node">
+<title>n_anyonelarcenycharm</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="129,-134 0,-134 0,-98 135,-98 135,-128 129,-134"/>
+<polyline fill="none" stroke="#8a7f76" points="129,-134 129,-128 "/>
+<polyline fill="none" stroke="#8a7f76" points="135,-128 129,-128 "/>
+<text text-anchor="middle" x="67.5" y="-113.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Any one Larceny Charm</text>
+</g>
+
+<g id="edge1" class="edge">
+<title>n_anyonelarcenycharm&#45;&gt;excellentsolarlarceny</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M129.1,-97.89C141.92,-94.06 155.49,-90.01 168.43,-86.14"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="169.18,-88.11 174.33,-84.38 167.98,-84.09 169.18,-88.11"/>
+</g>
+
+<g id="node31" class="node">
+<title>n_larcenyasacaste</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="117,-85 12,-85 12,-49 123,-49 123,-79 117,-85"/>
+<polyline fill="none" stroke="#8a7f76" points="117,-85 117,-79 "/>
+<polyline fill="none" stroke="#8a7f76" points="123,-79 117,-79 "/>
+<text text-anchor="middle" x="67.5" y="-64.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Larceny as a Caste</text>
+</g>
+
+<g id="edge2" class="edge">
+<title>n_larcenyasacaste&#45;&gt;excellentsolarlarceny</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M123.11,-67C137.54,-67 153.25,-67 168.15,-67"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.47,-69.1 174.47,-67 168.47,-64.9 168.47,-69.1"/>
+</g>
+
+<g id="node32" class="node">
+<title>n_favoredability</title>
+<polygon fill="#2b2b2b" stroke="#8a7f76" points="107,-36 22,-36 22,0 113,0 113,-30 107,-36"/>
+<polyline fill="none" stroke="#8a7f76" points="107,-36 107,-30 "/>
+<polyline fill="none" stroke="#8a7f76" points="113,-30 107,-30 "/>
+<text text-anchor="middle" x="67.5" y="-15.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f1e9dc">Favored Ability</text>
+</g>
+
+<g id="edge3" class="edge">
+<title>n_favoredability&#45;&gt;excellentsolarlarceny</title>
+<path fill="none" stroke="#9a8f86" stroke-dasharray="5,2" d="M113.31,-31.39C130.27,-36.46 149.92,-42.33 168.31,-47.82"/>
+<polygon fill="#9a8f86" stroke="#9a8f86" points="168.14,-49.96 174.49,-49.67 169.34,-45.94 168.14,-49.96"/>
+</g>
+</g>
+</svg>
