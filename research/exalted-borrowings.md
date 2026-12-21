@@ -21,8 +21,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Pankrash Circle Fighting | Bad Time to Swing | Inauspicious Moment for Attack (Laughing Monster) |
 | Pankrash Circle Fighting | Then the Hammer | Subtle Hammer (Laughing Monster) |
 | Pankrash Circle Fighting | Knock Them Together | Thieves Fall Out (Laughing Monster) |
-| Pankrash Circle Fighting | Joint Lock | Joint-Locking Technique (Mantis) |
-| Pankrash Circle Fighting | Head First | Neck-Piercing Hook (Falcon) |
 | Pankrash Circle Fighting | Lean Back, Swing Forward | Furiously Stalling Destiny (Laughing Monster) |
 | Ki Rata | First Touch | Striking Cobra Technique (Snake) |
 | Ki Rata | The Points Close | Essence Venom Strike (Snake) |
@@ -83,7 +81,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Shivering Arrow | No Wall Between Us | Unobstructed Hunter's Aim (Dragon-Blooded Archery), checked |
 | Shivering Arrow | Nowhere to Hide | Hanging Judgment Arc (Miracles of the Solar Exalted), checked |
 | Shivering Arrow | Thorned Arrow | Arrow Thorn Technique (Dragon-Blooded Archery), checked |
-| Shivering Arrow | Locust Rain | Seven-Year Swarm Volley (Dragon-Blooded Archery), checked |
 | Twenty Five Purities Path | Kettle Body | Iron Kettle Body (Solar Resistance), checked |
 | Twenty Five Purities Path | Vessel Without Crack | Spirit Strengthens the Skin (Solar Resistance), checked |
 | Twenty Five Purities Path | Mind Like a Closed Gate | Integrity-Protecting Prana (Solar Integrity), checked |

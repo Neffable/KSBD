@@ -28,7 +28,7 @@ BUILDS = {
     'Bare engine': lambda T: {},
     # III: First Cut, Clean Line, Edge of Intent, Through the Guard, Half-Step,
     #      Divide the Many, Ahead of the Blade.
-    # V adds Ten Thousand Lines (keystone), Afterimage, Between Moments,
+    # V adds Meti's Infinite Edge (keystone), Afterimage, Between Moments,
     #      Imperceptible (keystone), Guard Means Nothing, Ryam's Lesson.
     'Cutting': lambda T: dict(pen=1 + (T >= 4), dmg_press=2 if T >= 3 else 1, **({'def': 2} if T >= 5 else {})),
     # III: Law of Shape, Naked Instrument, Hungry for Blood, Iron Wrist,
@@ -57,15 +57,17 @@ BUILDS = {
     # V adds Soul Draw, Red Haze, Never Sated, Long Draught, Deep Cut, Red Mouth.
     # (December 2026: Feed Now and Choke on It are now modelled; Frenzy counts foes
     #  you've dropped or left bloodied.)
-    'Murderous Blade': lambda T: dict(vigor_drink=1, frenzy=2, drop_flame=3, bloodied_hit=1,
-                                      feed_now=T >= 3, choke=T >= 3),
+    # (December 2026, lore pass: Drinking Edge heals 2 x Tier on a drop, Soul Draw
+    #  makes that a full heal, and the per-hit drain moved to Red Mouth.)
+    'Murderous Blade': lambda T: dict(vigor_drink=T >= 5, kill_heal='full' if T >= 5 else 2 * T,
+                                      frenzy=2, drop_flame=3, bloodied_hit=1, feed_now=T >= 3, choke=T >= 3),
     # III: Resplendent Soul, Primal Movement, Older Than Gods, Twin Soul Form,
     #      Old Shell, Made Against Giants, Shell of Ages.
     # V adds Soul Leads, Ten Thousand Places (keystone), Remembered Lives,
     #      Unbreakable Order (keystone, +1 Armor), Wall Against Black Flame.
     'Krayu Mat': lambda T: dict(hp_t=1, armor=1 if T >= 5 else 0, edge_legend=1, noscale=True),
     # III: Studded Skull, Impervious, Take It on the Brow, Hardening Breath,
-    #      Skull Like a Stone, Thick Skull, Uncomfortable in Cold.
+    #      Skull Like a Stone, Thick Skull, Iron in the Bone.
     # V adds No Blade Cuts It (keystone, +1 Armor) and the Third Stud branch.
     # (December 2026: Skull Like a Stone no longer adds Armor while bloodied.)
     'Head of John': lambda T: dict(armor=1 + (T >= 5), halve=1),
@@ -79,7 +81,7 @@ BUILDS = {
     #      Blood Runs Backward, Calm Hands.  V adds Last Press (keystone),
     #      Close the Channel, Stop the Heart (keystone).
     'Medicine Palm': lambda T: dict(heal=T + 1, heal_two=True, gambit=(2, 'Weakened', 2), gambit_dmg=T, heal_flame=T >= 5),
-    # III: Road Stance, Heal on the Road, Planted Feet, Bad Roads Make Hard
+    # III: Road Stance, Heal on the Road, Pilgrim's Stride, Bad Roads Make Hard
     #      Feet, Useful News, Dance at the Crossroads, Know the Style.
     # V adds Walk It Off (keystone), Warned in Time (keystone, +1 Guard).
     'Pilgrim Fist': lambda T: {'def': 1, 'armor': 1, 'armor_bloodied': 1, 'party_flame0': 1, 'know_style': 1},
@@ -345,6 +347,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if before and not t.alive():
                     a.drops += 1
                     a.F_next = m.get('drop_flame', 0)
+                    if m.get('kill_heal'):  # Drinking Edge: the dying foe's soul flame
+                        a.HP = a.maxHP if m['kill_heal'] == 'full' else min(a.maxHP, a.HP + m['kill_heal'])
                 t.press = 0
                 a.F = 0 + getattr(a, 'F_next', 0)
                 a.F_next = 0

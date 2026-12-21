@@ -1,6 +1,6 @@
 # Martial style trees: lore fidelity audit
 
-Checked 2026-12-21. Each tree in `docs/rules/styles.md` (Form, branches, keystones, capstone, Needs, node names) against its page in `docs/lore/martial-arts/`, the research notes, and the fandom wiki articles for Solomon David, Jagganoth, Incubus, Meti and 82 White Chain. Nothing in the rules has been changed; the fixes below are proposals.
+Checked 2026-12-21. Each tree in `docs/rules/styles.md` (Form, branches, keystones, capstone, Needs, node names) against its page in `docs/lore/martial-arts/`, the research notes, and the fandom wiki articles for Solomon David, Jagganoth, Incubus, Meti and 82 White Chain. Ethan approved all the fixes the same day; see "Applied" at the end for what changed and what was kept.
 
 **Ratings.** *High*: the tree's spine is the lore and nothing contradicts it. *Good*: faithful, with one or two inventions that pull against the lore. *Mixed*: a core mechanic contradicts the lore or the tree's frame is borrowed from the wrong source. *Invented*: the lore is too thin to judge; consistency is all we can ask.
 
@@ -205,3 +205,13 @@ Not errors, listed for completeness: Unfolding Death (Xixo Vong clutch-sisters),
 - **Burning Finger** is two different nodes in two trees (Empty Palms, Fierce Horse Soul).
 - **"Terrible sight"** is used in both lore pages (Pattram and Fierce Horse Soul); only Pattram's keystone uses it. Fine.
 - Musko Reeve says calling technique names is the mark of a low-ranked fighter. A possible table rule, not a tree change.
+
+## Applied (2026-12-21)
+
+All the proposals went into `docs/rules/styles.md`, with these differences:
+
+- **Art of Cutting.** On a closer reading, Meti's rule is about blows on *one* opponent ("more than one blow on a decapitation"). Divide the Many and Ten Thousand Lines cut *other* foes, so they stay. Ten Thousand Lines is renamed **Meti's Infinite Edge**, and **The Life Cut** is added (Imperceptible Step, Tier III). The sheathe nodes stay as they are: they were added on request, and nothing in the lore contradicts them.
+- **Pankrash.** The Ring branch is now **Sword-Saint**. Pankration Hold, Ringside Crowd, Bear Hug and Throw Out of the Ring stay as a small grappling line, because other trees and the play-mode characters use them. Ring Rules, Ring of Power, Joint Lock, Over the Ropes, Head First and King of the Ring are gone. The capstone is unchanged.
+- **Empty Palms.** Emptiness is in the Trigram Mantra branch. Fast Hands takes its place in Restraint. Lake and Heaven Trigram are now Made for Monsters and Detachment. Earth Trigram merged into Emptiness.
+- Renamed nodes are mapped in `hooks/legacy_node_ids.json`, so saved characters still load.
+- The combat sim follows the changes (Aguray Mat as a shield, Drinking Edge on a kill, the renames). The win rates barely moved: only the Tier V template fights shifted, by about 3 points.
