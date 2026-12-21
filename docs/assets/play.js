@@ -2317,7 +2317,7 @@
     var a = extra || actionById(id), u = G.waiting.u;
     var k = a && a.run ? kindOf(a) : "util", c = flameCost(a, u);
     var used = why && /already|used/i.test(why), noact = why === "no actions left";
-    var st = used ? " kp-used" : noact ? " kp-spent" : why ? " kp-off" : "";
+    var st = used ? " kp-used" : noact ? " kp-spent" : "";
     return '<button type="button" class="kp-btn kp-tile kp-k-' + k + (cls ? " " + cls : "") + st + (why ? " kp-off" : "") + (UI.pending && UI.pending.id === id ? " kp-on" : "") + '" data-act="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
       ' aria-label="' + esc(label + (why ? ": can't, " + why : ": " + costText(a, u))) + '">' +
       '<span class="kp-ti" aria-hidden="true">' + iconOf(a) + "</span>" +
@@ -2341,6 +2341,88 @@
     if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick a foe first, or tap this and then a foe." : "Can't: " + esc(why) + ".") + "</p>";
     return out;
   }
+  // ---- area previews: which zones and characters an action would touch,
+  // lit on the map while you hover a tile or have one picked
+  var EFFECT = { Feint: "Exposed", Sweep: "Prone + Dazed", "Bottle to the Head": "Dazed", "Pankration Hold": "Held", Hamstring: "Immobile",
+    "Shared Stillness": "Dazed", "Knot of Distance": "Immobile", "Mark Quarry": "Quarry" };
+  function previewArea(id, u, t) {
+    var a = actionById(id); if (!a || !u) return null;
+    var out = { z: {}, u: {} };
+    function zone(i, kind, tag) { if (i === undefined || i === null) return; var o = out.z[i]; if (!o || o.kind === "maybe") out.z[i] = { kind: kind, tag: tag || "" }; else if (tag && o.tag.indexOf(tag) < 0) o.tag += " · " + tag; }
+    function unit(x, tag) { out.u[x.id] = tag; }
+    function ok(x) { try { return !a.avail(u, x); } catch (e) { return false; } }
+    var k = kindOf(a), isFoe = t && t.side === "foe" && alive(t);
+    // allies at Close (shields)
+    if (id === "Shield Wall" || id === "Petal Shield") {
+      zone(u.pos, "ally", "");
+      sideOf("pc").filter(function (x) { return band(x, u) === 0 && !(id === "Petal Shield" && x.crew); }).forEach(function (x) { unit(x, id === "Shield Wall" ? "+1 Def" : "+" + u.T + " vigor"); });
+      return out;
+    }
+    if (!targets(a, u)) return null;
+    var rolls = (k === "attack" || k === "gambit") && id !== "Get Him!" && id !== "Make an Example" && id !== "Signature";
+    function pct(f) { return hitChance(u, f, id === "Press" || id === "Rush" || id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", id === "Rush" ? { boons: 1 } : null).p + "%"; }
+    // every foe it could be used on, with its chance to hit, so you can pick at a glance
+    var any = false, picked = isFoe && ok(t);
+    enemies(u).forEach(function (f) {
+      if (!alive(f) || f === t && picked || !ok(f)) return;
+      any = true; zone(f.pos, "maybe", ""); unit(f, rolls ? pct(f) : "target?");
+    });
+    if (!picked) return any ? out : null;
+    var tag = rolls ? pct(t) + " to hit" : "";
+    if (EFFECT[id]) tag += (tag ? ", " : "") + EFFECT[id];
+    if (id === "Signature" && u.sig === "That's Our Boss!") tag = "Immobile + Exposed";
+    zone(t.pos, "hit", t.kind === "mob" ? t.name : "");
+    unit(t, tag || "target");
+    // who else stands there (bursts and mobs catch the whole zone)
+    if (a.area) G.units.filter(function (x) { return x !== t && alive(x) && x.pos === t.pos && !x.down; }).forEach(function (x) { unit(x, x.side === u.side ? "caught too!" : "caught"); });
+    // you move there first
+    if (id === "Blink Strike" || id === "Blade of the Self") zone(t.pos, "land", "you land here");
+    if (id === "Signature" && u.sig === "That's Our Boss!") zone(t.pos, "land", "crew piles on");
+    // pushes: where the target ends up
+    var pushOn = id === "Shove" || ((id === "Strike" || a.wager) && u.smashing);
+    if (pushOn && !S(t, "Immobile")) {
+      var ac = awayCell(t, u, true);
+      if (ac) {
+        var hz = feat(ac.c, 0, "hazard", t);
+        zone(ac.c, hz ? "danger" : "push", (id === "Shove" ? "pushed here" : "crit: knock here") + (hz ? " ⚠ " + (hz.dmg || 2) + " dmg" : ""));
+      }
+    }
+    return out;
+  }
+  function clearArea() {
+    root.querySelectorAll(".kp-aoe").forEach(function (e) { e.className = e.className.replace(/\s*kp-aoe(-\w+)?/g, ""); });
+    root.querySelectorAll(".kp-aoetag, .kp-utag").forEach(function (e) { e.remove(); });
+  }
+  function showArea(id) {
+    clearArea();
+    var w = G && G.waiting;
+    if (!w || w.kind !== "act" || G.busy || !id) return;
+    var pv = previewArea(id, w.u, byId(UI.sel));
+    if (!pv) return;
+    Object.keys(pv.z).forEach(function (i) {
+      var el = root.querySelector('.kp-board .kp-col.kp-dz[data-col="' + i + '"]'); if (!el) return;
+      var z = pv.z[i];
+      el.className += " kp-aoe kp-aoe-" + z.kind;
+      if (z.tag) { var tg = document.createElement("span"); tg.className = "kp-aoetag"; tg.textContent = z.tag; el.appendChild(tg); }
+    });
+    Object.keys(pv.u).forEach(function (uid) {
+      var el = root.querySelector('.kp-board .kp-tok[data-unit="' + uid + '"]'); if (!el) return;
+      el.className += " kp-aoe kp-aoe-u";
+      var tg = document.createElement("span"); tg.className = "kp-utag"; tg.textContent = pv.u[uid]; el.appendChild(tg);
+    });
+    // phones: the action card covers the bottom of the map, so bring the lit zone above it
+    var map = APP && root.querySelector(".kpa-map"), pend = root.querySelector(".kpa-pend");
+    if (map && pend && !wideApp()) {
+      var first = root.querySelector(".kp-aoe-hit, .kp-aoe-land, .kp-aoe-ally, .kp-aoe-maybe");
+      if (first) {
+        map.style.display = "block"; map.style.overflowY = "auto"; map.style.paddingBottom = pend.offsetHeight + "px";
+        var mr = map.getBoundingClientRect(), r = first.getBoundingClientRect(), vis = map.clientHeight - pend.offsetHeight;
+        map.scrollTop += (r.top + r.height / 2) - (mr.top + Math.max(40, vis / 2));
+      }
+    }
+  }
+  function pendingArea() { showArea(UI.pending && G && G.waiting && G.waiting.kind === "act" ? UI.pending.id : null); }
+
   // the party as portrait cards: HP ring, Flame, who is acting or ready
   function partyHtml() {
     var w = G.waiting, me = w && w.kind === "act" ? w.u : G.turn && G.turn.u;
@@ -2638,6 +2720,7 @@
         }
       }
     }
+    pendingArea();
     animateTokens(before);
     placePop();
   }
@@ -2877,11 +2960,11 @@
   tip.className = "kp-tip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
   document.body.appendChild(tip);
   var tipTimer = null, tipFor = null;
-  function hideTip() { clearTimeout(tipTimer); tipFor = null; tip.hidden = true; }
+  function hideTip() { clearTimeout(tipTimer); var had = tipFor; tipFor = null; tip.hidden = true; if (had) pendingArea(); }
   function showTip(el) {
     var html = tipHtml(el.dataset.act);
     if (!html) return hideTip();
-    tipFor = el; tip.innerHTML = html; tip.hidden = false;
+    tipFor = el; tip.innerHTML = html; tip.hidden = false; showArea(el.dataset.act);
     var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
     var left = clamp(r.left + r.width / 2 - tw / 2, 8, vw - tw - 8), top = r.top - th - 8;
     if (top < 8) top = Math.min(vh - th - 8, r.bottom + 8);
@@ -2897,9 +2980,12 @@
   });
   root.addEventListener("pointerout", function (ev) {
     var el = tileOf(ev);
-    if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); if (tipFor === el) { tipFor = null; tip.hidden = true; } }
+    if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); if (tipFor === el) hideTip(); }
   });
-  root.addEventListener("focusin", function (ev) { var el = tileOf(ev); if (el && el.matches(":focus-visible")) showTip(el); });
+  var kbNav = false;
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Tab") kbNav = true; }, true);
+  document.addEventListener("pointerdown", function () { kbNav = false; }, true);
+  root.addEventListener("focusin", function (ev) { var el = tileOf(ev); if (el && kbNav) showTip(el); });
   root.addEventListener("focusout", function (ev) { if (tileOf(ev)) hideTip(); });
   root.addEventListener("pointerdown", function (ev) {
     var el = tileOf(ev);
