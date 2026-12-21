@@ -60,7 +60,7 @@
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
       armour: "None", relicArmour: false, relicName: "", consumables: [],
-      relic: { sample: "", powers: [], custom: [] },
+      relic: { sample: "", material: "", powers: [], custom: [] },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
       portrait: "", appearance: "", background: "", adv: null, play: null
@@ -576,6 +576,7 @@
     var r = S.relic && typeof S.relic === "object" ? S.relic : {};
     S.relic = {
       sample: typeof r.sample === "string" ? r.sample : "",
+      material: typeof r.material === "string" && byName(D.relics.materials, r.material) ? r.material : "",
       powers: Array.isArray(r.powers) ? r.powers.filter(function (x) { return typeof x === "string"; }) : [],
       custom: (Array.isArray(r.custom) ? r.custom : []).filter(function (c) { return c && typeof c === "object"; }).map(function (c) {
         return { name: String(c.name || ""), tier: Math.min(5, Math.max(1, Math.round(+c.tier || 1))), type: RELIC_TYPES.indexOf(c.type) >= 0 ? c.type : "Passive", text: String(c.text || ""), on: !!c.on };
@@ -597,6 +598,12 @@
         relicPowers().forEach(function (p) { if (S.relic.custom[p.custom].on && relicBlock(p)) { S.relic.custom[p.custom].on = false; changed = true; } });
       }
     }
+  }
+  function relicMaterial() {
+    // A sample relic's material is fixed; your own relic's is chosen.
+    if (artifactRating() < 2) return null;
+    var rs = relicSample();
+    return byName(D.relics.materials, rs ? rs.material : S.relic.material);
   }
   function relicLabel() { var rs = relicSample(); return S.relicName || (rs ? rs.name : "Relic"); }
   function actionDots() { return D.actions.reduce(function (n, a) { return n + (+S.actions[a.name] || 0); }, 0); }
@@ -871,6 +878,7 @@
     if (S.path === "Art" && !artColours().length) w.push(["todo", "Learn your free subject on the Art step."]);
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
     if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will die, and a Taboo."]);
+    if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
     if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
     if (S.fated && !S.heirloom) w.push(["todo", "Name the Fated's heirloom style."]);
     if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
@@ -1570,7 +1578,14 @@
       (art >= 3 ? "A great relic reaches Tier V." : "A relic's powers stop at Tier III.") + " Active powers and gambits take a loadout slot; interrupts are ready while you wield it.</p>";
     if (rs) {
       h += '<p class="kc-hint"><b>' + esc(rs.item) + ".</b>" + (rs.resonates ? " Resonates with " + esc(rs.resonates) + "." : "") + (rs.dissonant ? " Dissonant with " + esc(rs.dissonant) + "." : "") + "</p>";
+      var sm = relicMaterial();
+      if (sm) h += feat("Material", sm.name, "Trait: " + sm.trait + ". Resonant: " + sm.resonant + "." + (sm.dissonant ? " Dissonant: " + sm.dissonant + "." : ""));
     } else {
+      h += '<label class="kc-field"><span>Material</span><select data-act="rmaterial">' + opt("", "Choose a material…", !S.relic.material);
+      D.relics.materials.forEach(function (m) { h += opt(m.name, m.name + ": " + m.trait, S.relic.material === m.name); });
+      h += "</select></label>";
+      var cm = relicMaterial();
+      if (cm) h += feat("Material", cm.name, cm.what + ". Trait: " + cm.trait + ". Powers lean toward " + cm.themes.toLowerCase() + ". Resonant: " + cm.resonant + "." + (cm.dissonant ? " Dissonant: " + cm.dissonant + "." : ""));
       h += '<p class="kc-hint">Write each power with your GM, from the relic\'s maker, material and past bearers. A power of Tier N should match a tree node of Tier N.</p>';
     }
     var gift = relicGift();
@@ -1714,6 +1729,8 @@
       var sb = subject(w);
       if (sb && isDeep(w)) put(w + " (deepened)", sb.colour + " subject", sb.deep, "Passive");
     });
+    var mat = relicMaterial();
+    if (mat) put(mat.name + " trait", "Material · " + relicLabel(), mat.trait + ".", "Passive");
     ownedRelicPowers().forEach(function (p) {
       if (p.type === "Passive" || p.type === "Interrupt") put(p.name, p.type + " · " + relicLabel(), relicText(p), p.type);
     });
@@ -2031,7 +2048,7 @@
     var ms = D.merits.filter(function (mm) { return +(S.merits[mm] || 0) > 0; });
     h += '<p class="fill">' + esc(ms.map(function (mm) { return mm + " " + S.merits[mm]; }).join(", ")) + "</p>";
     if (S.meritNotes) h += '<p class="fill small">' + esc(S.meritNotes) + "</p>"; else h += '<span class="wl"></span>';
-    if (artifactRating() >= 2) h += '<h4>Relic powers <span class="hint">Tier + 2 XP · one a session</span></h4><p class="fill small">' + esc((S.relicName || (relicSample() ? relicSample().name : "")) + (relicTxt ? ": " + relicTxt : "")) + "</p>";
+    if (artifactRating() >= 2) h += '<h4>Relic powers <span class="hint">Tier + 2 XP · one a session</span></h4><p class="fill small">' + esc((S.relicName || (relicSample() ? relicSample().name : "")) + (relicMaterial() ? " (" + relicMaterial().name + ")" : "") + (relicTxt ? ": " + relicTxt : "")) + "</p>";
     h += '<h4>Specialties <span class="hint">+1 die</span></h4>';
     var spx = S.specialties.filter(function (q) { return q.t.trim(); });
     if (spx.length) h += '<p class="fill">' + esc(spx.map(function (q) { return q.a + ": " + q.t; }).join(" · ")) + "</p>"; else h += '<span class="wl"></span>';
@@ -2351,6 +2368,7 @@
       }
     } else if (a === "import") { importBuild(el.files[0]); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }
+    else if (a === "rmaterial") S.relic.material = el.value;
     else if (a === "rsample") {
       if (lockedWhy("relic", ownedRelicPowers().map(function (p) { return p.name; })[0] || "")) { flash(el, "Your relic's awakened powers were bought before this level-up. Turn on GM override to change relic."); render(); return; }
       S.relic.sample = el.value; S.relic.powers = [];
