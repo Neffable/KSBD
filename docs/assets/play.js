@@ -17,9 +17,13 @@
 
   // ------------------------------------------------------------ helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function d(n) { return 1 + Math.floor(Math.random() * n); }
+  // Every random number in a fight goes through rnd(). Undo hands the numbers
+  // it took back to the queue, so taking an action back can't re-roll the dice.
+  var RNG = { log: [], queue: [] };
+  function rnd() { var r = RNG.queue.length ? RNG.queue.shift() : Math.random(); RNG.log.push(r); return r; }
+  function d(n) { return 1 + Math.floor(rnd() * n); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function pick(list) { return list[Math.floor(rnd() * list.length)]; }
   var BANDS = ["Close", "Short", "Medium", "Long", "Extreme"];
   function bandName(n) { return BANDS[Math.min(4, Math.abs(n))]; }
   // The map is a drawing split into zones. Neighbouring zones are linked, and
@@ -379,7 +383,7 @@
   var SOLO = { hp: 1.5, flame: 2, foeHP: 1, bodies: 1, eliteOnce: true, eliteHP: 0.75 };
   function soloOn(n) { return n === 1; }
   function newGame() {
-    uid = 0;
+    uid = 0; RNG.log = []; RNG.queue = [];
     var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && woundsOf(k) < 4; });
     if (!party.length) party = ["cutter"];
     var enc = ENCOUNTERS.filter(function (e) { return e.id === UI.setup.enc; })[0] || ENCOUNTERS[0];
@@ -453,7 +457,7 @@
 
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
   function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] += n; }
-  function log(cls, html) { G.log.push({ cls: cls, html: html, r: G.round }); if (G.log.length > 400) G.log.shift(); }
+  function log(cls, html) { G.logN = (G.logN || 0) + 1; G.log.push({ cls: cls, html: html, r: G.round }); if (G.log.length > 400) G.log.shift(); }
   function nm(u) { return '<b class="kp-n kp-' + u.side + '">' + esc(u.name) + "</b>"; }
   function pause(ms) {
     var s = UI.setup.speed, tok = G.token;
@@ -795,7 +799,7 @@
         var need = guardOf(a, t), w = o.wager || 0;
         var cw = Math.max(1, w + a.T - t.T);
         if (t.F >= need) cw = Math.max(cw, need);
-        if (cw >= 1 && cw <= t.F && Math.random() < 0.85) { await clash(a, t, w, cw, o); out.clashDone = true; }
+        if (cw >= 1 && cw <= t.F && rnd() < 0.85) { await clash(a, t, w, cw, o); out.clashDone = true; }
       }
       return out;
     }
@@ -1181,6 +1185,56 @@
 
   function newTurnCtx(u, acts, bonus) {
     return { u: u, acts: acts, moved: !!bonus, pressed: false, struck: false, used: {}, pressHits: 0, extraMove: 0, halfStep: 0, bonus: !!bonus };
+  }
+
+  // ------------------------------------------------------------ undo
+  // While it's your turn, each move or action you take first saves the fight.
+  // Undo puts the last one back. The list is only for the turn in progress,
+  // and the dice that were rolled are kept for whatever you do next.
+  var UNDO_G = ["roundAttacked", "bossPile", "clashRound", "firstBlood", "extraTurn", "stats", "moments"];
+  function snapshot(label) {
+    if (!G || !G.turn) return null;
+    if (!G.undo || G.undo.turn !== G.turn) { G.undo = { turn: G.turn, list: [] }; RNG.log = []; }
+    var t = Object.assign({}, G.turn); delete t.u;
+    var g = {}; UNDO_G.forEach(function (k) { g[k] = G[k]; });
+    var snap = {
+      label: label, units: JSON.stringify(G.units.map(function (u) { var c = Object.assign({}, u); delete c.def; delete c.fx; return c; })),
+      turn: JSON.stringify(t), g: JSON.stringify(g), log: G.log.slice(), logN: G.logN || 0, rngAt: RNG.log.length, sel: UI.sel
+    };
+    G.undo.list.push(snap);
+    return snap;
+  }
+  // a move or action that did nothing (it only refused) isn't worth an undo
+  function dropIfIdle(snap) {
+    if (!snap || !G.undo || G.undo.list[G.undo.list.length - 1] !== snap || (G.logN || 0) !== snap.logN) return;
+    var t = Object.assign({}, G.turn); delete t.u;
+    if (JSON.stringify(t) === snap.turn && JSON.stringify(G.units.map(function (u) { var c = Object.assign({}, u); delete c.def; delete c.fx; return c; })) === snap.units) G.undo.list.pop();
+  }
+  function canUndo() { return !!(G && !G.over && !G.busy && G.waiting && G.waiting.kind === "act" && G.undo && G.undo.turn === G.turn && G.undo.list.length); }
+  function undo() {
+    if (!canUndo()) return;
+    var s = G.undo.list.pop();
+    JSON.parse(s.units).forEach(function (c, i) {
+      var u = G.units[i];
+      if (!u) return;
+      Object.keys(u).forEach(function (k) { if (k !== "def") delete u[k]; });
+      Object.assign(u, c);
+    });
+    var t = G.turn;
+    Object.keys(t).forEach(function (k) { if (k !== "u") delete t[k]; });
+    Object.assign(t, JSON.parse(s.turn));
+    Object.assign(G, JSON.parse(s.g));
+    G.log = s.log; G.logN = s.logN;
+    RNG.queue = RNG.log.slice(s.rngAt).concat(RNG.queue);
+    RNG.log.length = s.rngAt;
+    UI.sel = s.sel; UI.pending = null; UI.card = null;
+    log("info", "↶ Took back: " + esc(s.label) + ".");
+    G.logN = s.logN;
+  }
+  function undoBtn(cls) {
+    if (!canUndo()) return "";
+    var s = G.undo.list[G.undo.list.length - 1];
+    return '<button type="button" class="kp-btn ' + (cls || "") + ' kp-undo" data-cmd="undo" title="' + esc("Take back: " + s.label + ". Any dice it rolled stay rolled.") + '">↶ Undo</button>';
   }
 
   // ------------------------------------------------------------ save and resume
@@ -1585,6 +1639,13 @@
   // Free move: one band toward/away. Withdrawing from Close costs an action
   // instead of the free move. Half-Step and the Will rider give extra moves
   // that ignore Withdraw. Seo's Fold Space makes the free move a teleport.
+  // your own move on your turn, which Undo can take back
+  async function heroMove(u, dir) {
+    var z = ZS()[dir.to], snap = snapshot("move" + (z ? " to " + z.name : ""));
+    await freeMove(u, dir);
+    dropIfIdle(snap);
+    render();
+  }
   async function freeMove(u, dir) {
     var t = T();
     var leaving = foesAtClose(u).length > 0;
@@ -1794,7 +1855,7 @@
     else {
       var dmin = Math.min.apply(null, pcs.map(function (p) { return band(f, p); }));
       var near = pcs.filter(function (p) { return band(f, p) <= Math.max(dmin, f.reach); });
-      t = near.sort(function (a, b) { return (a.HP + a.vig) - (b.HP + b.vig); })[Math.random() < 0.6 ? 0 : Math.floor(Math.random() * near.length)];
+      t = near.sort(function (a, b) { return (a.HP + a.vig) - (b.HP + b.vig); })[rnd() < 0.6 ? 0 : Math.floor(rnd() * near.length)];
     }
     if (!t) { endTurn(f); G.turn = null; return; }
     if (f.def.sig && !f.once.sig && bloodied(f) && tt0(f)) await foeSignature(f);
@@ -1891,10 +1952,12 @@
     o = o || {};
     // a wager action reached straight from a preview: wager everything
     if ((a.wager === true || (typeof a.wager === "function" && a.wager(u))) && typeof o.wager !== "number") o.wager = a.artless ? Math.max(0, u.F - 3) : u.F;
+    var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
     try { await a.run(u, t, o || {}); afterAction(u, id); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }
     G.busy = false;
+    dropIfIdle(snap);
     checkOver();
     if (G.over && G.waiting) { var w = G.waiting; w.resolve(); }
     render();
@@ -2277,7 +2340,7 @@
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      '</div><div class="kp-row kp-endrow"><button type="button" class="kp-btn kp-main" data-cmd="end">End turn</button></div></div>';
+      '</div><div class="kp-row kp-endrow">' + undoBtn() + '<button type="button" class="kp-btn kp-main" data-cmd="end">End turn</button></div></div>';
   }
 
   function actionGroups(u, t) {
@@ -2310,7 +2373,7 @@
         '<span class="kpa-res">🔥' + u.F + " ✦" + u.halo + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
         '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + " · Def " + defense(t, u) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" +
-      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div><button type="button" class="kp-btn kp-main kpa-end" data-cmd="end">End turn</button></div></div>';
+      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end">End turn</button></div></div>';
   }
   function sheetHtml() {
     var k = UI.sheet;
@@ -2716,6 +2779,7 @@
       if (ds.cmd === "discard") { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* */ } render(); return; }
       if (ds.cmd === "rest") { UI.setup.wounds = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
+      if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "end" && G.waiting && G.waiting.kind === "act" && !G.busy) { UI.pending = null; G.waiting.resolve(); return; }
     }
     if (!G) return;
@@ -2738,10 +2802,10 @@
       var mu = G.waiting.u, info = moveInfo(+ds.col, +ds.row);
       if (!info) return;
       var dirc = { to: +ds.col };
-      if (info.how === "sprint") exec("Sprint", { dir: dirc }); else freeMove(mu, dirc);
+      if (info.how === "sprint") exec("Sprint", { dir: dirc }); else heroMove(mu, dirc);
       return;
     }
-    if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; freeMove(G.waiting.u, { to: +ds.move }); return; }
+    if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; heroMove(G.waiting.u, { to: +ds.move }); return; }
     if (ds.act && G.waiting && G.waiting.kind === "act" && !G.busy) {
       var a = actionById(ds.act), me = G.waiting.u;
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
@@ -2770,7 +2834,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render }
+    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, undo: undo, canUndo: canUndo, rng: RNG }
   };
 
   UI.screen = "setup";
