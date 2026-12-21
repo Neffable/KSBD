@@ -661,3 +661,7 @@
   #ksbd-play .kp-pushbar { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; transform: none; max-width: none; font-size: 0.78rem; padding: 0.45rem 0.55rem; gap: 0.3rem 0.4rem; }
   #ksbd-play .kp-pushbar b { flex-basis: 100%; text-align: center; }
 }
+/* the Boss's "Command crew" switch, in the turn panel and the phone's target row */
+#ksbd-play .kp-crewcmd { white-space: nowrap; font-size: 0.9em; }
+#ksbd-play .kpa-tgtrow .kp-crewcmd { margin: 0 0 0 0.5rem; flex: none; }
+#ksbd-play .kpa-barrow [data-cmd="crewauto"] { white-space: nowrap; }
