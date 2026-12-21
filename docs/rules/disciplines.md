@@ -85,9 +85,9 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 *the first draft's charging bruiser.* A charger who rushes, collides and smashes foes into the scenery.
 
-- **Heroics trigger**: When you push a foe into a hazard or another creature.
-- **Core trait, *Unstoppable***: Your Rush moves two bands, and a foe you Rush into is pushed one band. *Rung 2:* Your Rush moves three bands and pushes two.
-- **Halo active, *Earthshaker***: Each time you push a foe, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
+- **Heroics trigger**: When you Rush, or push a foe into a hazard or another creature.
+- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. *Rung 2:* Your Rush moves three bands and pushes two.
+- **Halo active, *Earthshaker***: Each time your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone. *Rung 5 Ultimate: the line goes to Extreme and you can turn once along it.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -153,7 +153,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 - **Finishing Blow**: Finishing Blow against a foe that can't see you drops it outright if it's a mob or elite.
 - **Core trait, *Shade-Step*** · Free: Once a turn, teleport one band if you start and end in shadow or Concealment. *Rung 2:* Two bands, from anywhere.
-- **Halo active, *Smokeless Dark***: You're Concealed at the start of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
+- **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
 - **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard. *Rung 5 Ultimate: full wager against each.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -172,7 +172,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *a counter-fighter.* A one-on-one fighter who waits, reads and punishes.
 
 - **Finishing Blow**: Finishing Blow against your challenged foe is a crit on any hit.
-- **Core trait, *Challenge***: Name one foe a fight: you get +1 Defense and +1 to hit against it, and it takes a curse attacking anyone else. *Rung 2:* +2 to each.
+- **Core trait, *Challenge***: Name one foe a fight: you get +1 Defense and +1 to hit against it, and it takes a curse attacking anyone else. *Rung 2:* When your challenged foe falls, Challenge another at once.
 - **Halo active, *Riposte*** · Interrupt: Once a round, when your challenged foe misses you, Strike it. *Rung 3:* Riposte against any foe that misses you.
 - **Signature, *Perfect Counter*** · Action: Until your next turn, every attack against you misses and is answered by a Strike with your full Flame. *Rung 5 Ultimate: the counters ignore Guard and Armor.*
 
@@ -241,7 +241,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *a priest of paradox prayers.* A priest whose paradox prayers bless allies and confound foes.
 
 - **Kindle rider**: Kindle can also give a boon on the ally's next roll instead of Flame.
-- **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its next roll. *Rung 2:* Both at once.
+- **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its rolls until the end of its next turn. *Rung 2:* Both at once.
 - **Halo active, *Two Truths***: Each of your prayers affects two targets. *Rung 3:* Three targets, and the boon or curse is doubled.
 - **Signature, *Atru's Answer*** · Action: Choose a result for every roll in the next round: allies roll twice and keep the better, foes twice and keep the worse. *Rung 5 Ultimate: for the rest of the fight.*
 
@@ -288,13 +288,13 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Swat Flies** | Interrupt | Tier uses per fight: turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Gain 1 Flame each time | Once a round it doesn't spend one of your uses |
+| **Swat Flies** | Interrupt | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Gain 1 Flame each time | Use it once a round instead of once a fight |
 | **Dragon Gazes in Mirror** | Active · Action | Copy the last technique a foe used against you; use it this turn. | You can use the copied technique for the rest of the fight | Once a fight it costs no action | Learn it permanently for 3 XP |
 | **Second Student** | Passive | Choose a second student. | Choose a third student too | Your students gain +1 Defense | Every ally counts as a student |
 | **Lesson by Pain** | Active · Press | A Press against a foe; on a hit, your student gains 2 Flame. | Your student gains 3 Flame instead | A hit also lowers the foe's Guard by 2 | Then your student takes one action right away |
 | **Deep Root** | Passive | +1 Armor and you ignore push and Prone. | +2 Armor instead | Allies at Close also ignore push and Prone | You also can't be made Immobile |
 | **Impatient** | Passive | Start every fight with +2 Flame. | Start with +3 Flame instead | You also start at Halo 1 | Take a full turn before the first round |
-| **Dragon Swallows the Mountain** | Active · Action | Absorb an Area aimed at you or an ally at Close; gain Flame equal to its source's Tier. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight it costs no action |
+| **Dragon Swallows the Mountain** | Active · Action | Until your next turn, absorb the first Area aimed at you or an ally at Close; gain Flame equal to its source's Tier. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight it costs no action |
 | **Renowned** | Passive | Out of combat, your name opens doors at any school or court. | Rivals send challenges you can use | Students come to you | An order of your own |
 
 ## Art
@@ -354,7 +354,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Paper Soldiers** | Active · Action | Summon up to two paper soldiers. They act on your turn, take one hit each, and can Press (their hits give you the Flame). | Summon up to three | They can Strike, wagering your Flame | Five, or one elite paper knight |
+| **Paper Soldiers** | Active · Action | Summon up to two paper soldiers. They act on your turn, take one hit each, and between them make one Press (its Flame is yours). | Summon up to three | They can Strike, wagering your Flame | Five, or one elite paper knight |
 | **Stone Fist** | Active · Strike | A Strike from the ground: reaches Medium, +Will die Edge. | It reaches Long | On a hit the target is also Immobile | It hits as a Burst |
 | **Melt Armour** | Gambit (3 Flame) | The target's Armor is 0 until your next turn. | The Armor stays at 0 for the fight | Melt Armour costs 2 Flame | The target is also Vulnerable |
 | **Wall** | Active · Action | Raise cover at a band within Medium that blocks movement through it. | Raise two walls | A wall can take one hit meant for an ally behind it | Topple a wall onto its band: Strike damage to every foe there |
@@ -402,7 +402,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Mirage** | Active · Action | Hide an ally or yourself: Concealed until it attacks. | Hide two allies | Hidden allies also gain +1 Defense | Hide the whole party |
 | **Whisper Doubt** | Gambit (2 Flame) | The target loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
 | **Contract** | Active · Action | Name a term to a foe; if it breaks it this fight, it becomes Exposed and owes you Debt. | Name two terms | Lesser foes must agree | It's also Stunned on breaking it |
-| **Lovely Lie** | Interrupt | When a foe attacks, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It also protects allies within Short | Use it twice a round |
+| **Lovely Lie** | Interrupt | When a foe attacks you or an ally within Short, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | Gain 1 Flame when you use it | Use it twice a round |
 
 ## The Fated: a Nature anyone can take
 
