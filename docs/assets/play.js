@@ -282,10 +282,10 @@
       moves: "Knuckle Iron: its Strikes get +1 Edge and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
     rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 14, F: 0, jaws: true,
       moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll: gambit, 3 Flame, the held target is Prone and takes the rog's Edge." },
-    oscar: { name: "Oscar", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true,
+    oscar: { name: "Oscar", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
-      moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide: action, the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Elite: acts twice a round." },
+      moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide: action, the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
     badstar: { name: "Badstar", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
     thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, pileOn: true,
@@ -706,14 +706,15 @@
 
   // ------------------------------------------------------------ reactions
   // Before an attack is rolled, the defending side may use one interrupt.
-  function reactionOptions(a, t, kind) {
+  function reactionOptions(a, t, kind, o) {
+    o = o || {};
     var out = [];
     if (t.side === "pc") {
       var pcs = sideOf("pc");
       // Clash
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !t.crew && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t);
-        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier; ties go to you. Win and the Strike is cancelled; if your wager also meets their Guard (" + need + "), your Strike lands on them instead." });
+        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier; ties go to you. Win and the Strike is cancelled; if your wager also meets their Guard (" + need + "), your Strike lands on them instead." + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
@@ -740,7 +741,7 @@
     var hurts = kind === "strike" && dmgGuess >= t.HP + t.vig;
     function find(id) { return opts.filter(function (x) { return x.id === id; })[0]; }
     var c = find("clash");
-    if (c && t.F + t.T >= w + a.T) return c;
+    if (c && t.F + t.T >= overbearMax(a, w) + a.T) return c;
     if (kind === "strike" && dmgGuess >= 4) {
       if (find("anything") && hurts) return find("anything");
       if (find("foldaway")) return find("foldaway");
@@ -799,7 +800,7 @@
       return out;
     }
     if (o.noReact) return out;
-    var opts = reactionOptions(a, t, kind);
+    var opts = reactionOptions(a, t, kind, o);
     if (!opts.length) return out;
     var choice;
     if (reactionAsker(opts)) {
@@ -815,12 +816,12 @@
     switch (choice.id) {
       case "clash":
         var need2 = guardOf(a, t), w2 = o.wager || 0;
-        var cw2 = clamp(w2 + a.T - t.T, 1, t.F);
+        var cw2 = clamp(overbearMax(a, w2) + a.T - t.T, 1, t.F);
         if (t.F >= need2) cw2 = Math.max(cw2, need2);
         if (p.ctrl === "me" && UI.setup.ask) {
           var choices = [];
           for (var x = 1; x <= t.F; x++) choices.push({ label: "Wager " + x + (x + t.T >= w2 + a.T ? (x >= need2 ? " (you win and strike back)" : " (you win: their Strike is cancelled)") : " (you lose)"), v: x });
-          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ". Ties go to you. To strike back you also need to wager their Guard (" + need2 + ").", choices)) || cw2;
+          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ". Ties go to you. To strike back you also need to wager their Guard (" + need2 + ")." + (canOverbear(a) ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more, so it could reach " + (a.F + a.T) + "." : ""), choices)) || cw2;
         }
         await clash(a, t, w2, cw2, o);
         out.clashDone = true;
@@ -865,10 +866,18 @@
     return out;
   }
 
+  // Overbear: the attacker may answer a clash once with more Flame
+  function canOverbear(a) { return !!(a.intReady && !S(a, "Sealed") && ((a.def && a.def.overbear) || (a.has && a.has.Overbear))); }
+  function overbearMax(a, w) { return canOverbear(a) ? a.F : w; }
   async function clash(a, t, w, cw, o) {
     G.clashRound = G.round + ":" + t.id;
     t.F -= cw; gainHalo(t);
     var at = w + a.T, dt = cw + t.T;
+    if (dt >= at && canOverbear(a) && a.F - w >= dt - at + 1) {
+      var more = dt - at + 1;
+      a.intReady = false; w += more; at += more;
+      log("roll", nm(a) + " <b>Overbears</b>: +" + more + " Flame to the clash.");
+    }
     log("roll", "<b>Clash of wills.</b> " + nm(a) + " " + at + " against " + nm(t) + " " + dt + ".");
     moment((dt >= at ? t.name : a.name) + " won a clash of wills against " + (dt >= at ? a.name : t.name) + ".");
     await pause(500);
@@ -2735,7 +2744,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band }
+    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash }
   };
 
   UI.screen = "setup";
