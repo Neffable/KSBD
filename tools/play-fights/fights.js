@@ -1,6 +1,8 @@
 // Random AI fights with synthetic creator characters carrying many rules-read abilities.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/fights.js /tmp/site <nFights> [seed]
 // Prints page errors and stuck fights; a clean run ends with the win/lose count.
+// A fight that hangs the page for 30 s is paused in the debugger, and its stack
+// and last log lines are printed (a never-ending fight starves the page's timers).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], N = +process.argv[3] || 20; let seed = +process.argv[4] || 1;
@@ -30,6 +32,8 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       party['c:' + id] = 'ai';
     }
     const enc = pick(encs, 1)[0];
+    const cdp = await pg.context().newCDPSession(pg); await cdp.send('Debugger.enable');
+    const timer = setTimeout(async () => { cdp.on('Debugger.paused', async ev => { console.log('PAUSED', ev.callFrames.slice(0, 12).map(f => f.functionName + ':' + (f.location.lineNumber + 1)).join(' < ')); const r = await cdp.send('Debugger.evaluateOnCallFrame', { callFrameId: ev.callFrames[0].callFrameId, expression: "(function(){var G=KSBDPlay.state();return 'len '+G.log.length+' round '+G.round+'\\n'+G.log.slice(-25).map(function(l){return (l.text||l.t||l.html||'').replace(/<[^>]+>/g,'')}).join('\\n')})()" }); console.log(r.result.value); process.exit(1); }); await cdp.send('Debugger.pause'); }, 30000);
     const r = await pg.evaluate(async ({ roster, party, enc }) => {
       localStorage.setItem('ksbd-play-roster-v1', JSON.stringify(roster));
       KSBDPlay.setup({ party, enc, ask: false, speed: 0 });
@@ -39,10 +43,11 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       const log = G.log.map(l => (l.text || l.t || l.html || JSON.stringify(l))).join('\n');
       return { over: G.over, round: G.round, log: log.slice(-3000), full: log };
     }, { roster, party, enc });
+    clearTimeout(timer);
     if (r.over === 'win') stats.win++; else if (r.over === 'lose') stats.lose++; else { stats.stuck++; errs.push('STUCK fight ' + i + ' ' + enc + ' round ' + r.round + '\n' + r.log.slice(-1500)); }
     for (const m of r.full.matchAll(/\(([^()<>]{3,40})\)/g)) stats.used[m[1]] = (stats.used[m[1]] || 0) + 1;
     if (errs.length) { console.log('fight', i, enc, Object.keys(party)); while (errs.length) console.log(errs.shift()); }
-    
+
   }
   console.log(JSON.stringify({ win: stats.win, lose: stats.lose, stuck: stats.stuck, hand }));
   console.log('distinct ability names in logs:', Object.keys(stats.used).length);

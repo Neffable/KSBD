@@ -4,6 +4,11 @@ title: Lore
 
 # Lying to God: the lore of Kill Six Billion Demons
 
+<figure class="kx-banner" markdown>
+  ![Official map of Throne, the Red City](../assets/maps/throne.jpg){ loading=lazy }
+  <figcaption>Throne, the Red City. Map by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 Kill Six Billion Demons (KSBD) is set in a universe made from a dead God. YISUN killed themself, the gods born from that act destroyed themselves in turn, and conquerors now sit on the gods' bodies. Everything in the setting comes back to one idea: **reality yields to whoever lies to it most convincingly.** That one idea ties together the religion (Atru, whose scripture calls YISUN "the unparalleled master of the fundamental art of lying"), the magic (the Art, where a lie spoken with enough will becomes true), the politics (the Keys, built from God's voices and passed on by killing the holder), and even the shape of the multiverse (777,777 universes on a Wheel around the hub-city Throne). The setting has four soul-flames, ranked ladders for devils and angels, seven sin-coded tyrant-gods with 111,111 universes each, a criminal city run by guilds, and three paths to power (will, breath and seized Keys) that canon openly pits against each other. The comic is unfinished. Book 6, *Wheel Smashing Lord*, is still updating as of December 2026, and the late-book material (the time-loop "Eternal Recurrence", the Discordance that broke the Seven, and White Chain becoming a demiurge) is the least well sourced. This section is organized by lore topic, separates canon from fan speculation, and ends with a list of what still needs checking.
 
 ## Pages
