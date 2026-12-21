@@ -16,7 +16,8 @@
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
-  var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 gambit cost", Resolve: "±2 Vigor · ±1 Debt limit" };
+  var ATTR_TOP = 5; // highest Attribute rating
+  var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 gambit cost", Resolve: "±2 Vigor · ±1 Debt" };
   var MASKS = ["", "pale or white", "blue", "red", "high red or near-ebon", "Ebon"];
   var A = D.art, WORDS_TREE = "Words of the Art";
   // Builds saved while the Art had trees: each old colour tree becomes that colour's Words (see migrateArtTrees).
@@ -216,10 +217,10 @@
       S.actions[top.name]--;
     }
     if (S.tier < 2 && !S.override) D.actions.forEach(function (a) { if (S.actions[a.name] > 3) S.actions[a.name] = 3; });
-    // Attributes: 1 to 4, 3 at most at Tier I, and no more bought dots than the Tier allows.
+    // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
     D.attributes.forEach(function (a) {
       var v = Math.round(+S.attributes[a.name] || 2);
-      S.attributes[a.name] = Math.max(1, Math.min(S.override ? 4 : attrMax(), v));
+      S.attributes[a.name] = Math.max(1, Math.min(S.override ? ATTR_TOP : attrMax(), v));
     });
     while (!S.override && attrBought() > S.tier) {
       var hi = D.attributes.slice().sort(function (a, b) { return S.attributes[b.name] - S.attributes[a.name]; })[0];
@@ -528,7 +529,7 @@
   function actionCap() { return { total: 6 + (S.tier - 1) }; }
   function attr(n) { return +(S.attributes[n] || 2); }
   function shift(n) { return attr(n) - 2; }
-  function attrMax() { return S.tier < 2 ? 3 : 4; }
+  function attrMax() { return ATTR_TOP; }
   function groupDots(g) {
     return D.attributes.filter(function (a) { return a.group === g; }).reduce(function (n, a) { return n + attr(a.name); }, 0);
   }
@@ -1325,7 +1326,7 @@
   function attrWhy(name, i) {
     if (S.override) return "";
     var a = byName(D.attributes, name), cur = attr(name);
-    if (i > attrMax()) return S.tier < 2 ? "No Attribute goes above 3 at creation (Tier I)." : "No Attribute goes above 4.";
+    if (i > attrMax()) return "No Attribute goes above 5.";
     var extra = Math.max(0, groupDots(a.group) - cur + i - ATTR_GROUP_DOTS) - Math.max(0, groupDots(a.group) - ATTR_GROUP_DOTS);
     if (extra <= 0) return "";
     if (attrBought() + extra > S.tier) return "Your " + a.group + " dots are placed. You can buy one more dot per Tier you've reached (" + S.tier + " so far).";
@@ -1334,7 +1335,7 @@
 
   function panelAttributes() {
     var h = "", st = stats();
-    var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group, none above 3. A 2 is the baseline: each point above or below shifts the number shown. ' +
+    var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group. A 2 is the baseline: each point above or below shifts the number shown. ' +
       "Dots past the 3 a group gets cost " + ATTR_COST + " XP each, one per Tier. Nothing here adds a choice to your turn.</p>";
     attrGroups().forEach(function (g, gi) {
       var k = D.attributes.filter(function (a) { return a.group === g; }), placed = groupDots(g) - k.length;
@@ -1343,7 +1344,7 @@
         var v = attr(a.name), sh = v - 2;
         body += '<div class="kc-attr"><div class="kc-attr-h"><b>' + esc(a.name) + '</b><span class="kc-shift' + (sh > 0 ? " up" : sh < 0 ? " down" : "") + '">' + (sh > 0 ? "+" : sh < 0 ? "−" : "±") + Math.abs(sh) + "</span></div>" +
           '<span class="kc-dots">';
-        for (var i = 1; i <= 4; i++) {
+        for (var i = 1; i <= ATTR_TOP; i++) {
           var why = i > v ? attrWhy(a.name, i) : lockedWhy("attr", a.name, Math.max(1, i === v ? v - 1 : i));
           body += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + (why ? " no" : "") + '"' + attrs("attr", i, ' data-a="' + esc(a.name) + '"') + blocked(why) + "></button>";
         }
@@ -1848,7 +1849,7 @@
     h += '<h3>Attributes <span class="hint">shift = rating − 2 · effects per point of shift</span></h3><div class="attrs">';
     D.attributes.forEach(function (at) {
       h += '<div class="attr"><span class="an">' + esc(at.name) + "</span>";
-      for (var j = 1; j <= 4; j++) h += '<span class="dot' + (j <= attr(at.name) ? " x" : "") + '"></span>';
+      for (var j = 1; j <= ATTR_TOP; j++) h += '<span class="dot' + (j <= attr(at.name) ? " x" : "") + '"></span>';
       h += '<span class="ae">' + esc(SHEET_EFFECT[at.name] || at.group) + "</span></div>";
     });
     h += "</div>";
