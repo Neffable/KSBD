@@ -1,0 +1,81 @@
+{% extends "main.html" %}
+
+{#- Home page: hero, a numbered "start here" band and card bands,
+    laid out like the Neffable 40K reference. Page body follows. -#}
+
+{% block tabs %}
+{{ super() }}
+<section class="kx-hero">
+  {% include "partials/hero-sky.svg" %}
+  <div class="kx-wrap">
+    <h1>The Wheel, its lore and its rules, one search away</h1>
+    <p class="kx-lead">A fan knowledge base for a tabletop roleplaying game set in <em>Kill Six Billion Demons</em> by Abbadon: the setting, the draft rules, and the games that shaped them.</p>
+    <label class="kx-search" for="__search">
+      {% include ".icons/material/magnify.svg" %}
+      <span>Try &ldquo;Throne&rdquo; or &ldquo;Ki Rata&rdquo;</span>
+      <b>Search</b>
+    </label>
+    <nav class="kx-tags" aria-label="Popular pages">
+      <a href="{{ 'lore/places/' | url }}">Throne</a>
+      <a href="{{ 'lore/seven/' | url }}">The Seven Black Kings</a>
+      <a href="{{ 'lore/powers/' | url }}">The Art</a>
+      <a href="{{ 'lore/martial-arts/' | url }}">Martial arts</a>
+      <a href="{{ 'lore/glossary/' | url }}">Glossary</a>
+    </nav>
+  </div>
+</section>
+
+<section class="kx-band kx-blood">
+  <div class="kx-wrap">
+    <div class="kx-head">
+      <h2>Start here</h2>
+      <a href="{{ 'rules/' | url }}">How the draft rules work</a>
+    </div>
+    <div class="kx-steps">
+      <a class="kx-step" href="{{ 'lore/' | url }}"><span class="kx-n">I</span><strong>Lore</strong><span>A multiverse built from a dead God, the city of Throne and the Seven.</span></a>
+      <a class="kx-step" href="{{ 'rules/' | url }}"><span class="kx-n">II</span><strong>Rules</strong><span>The draft system: fast combat, deep builds, Heroic to Demigod.</span></a>
+      <a class="kx-step" href="{{ 'rules/creator/' | url }}"><span class="kx-n">III</span><strong>Create</strong><span>Build a character step by step in the character creator.</span></a>
+      <a class="kx-step" href="{{ 'rules/play/' | url }}"><span class="kx-n">IV</span><strong>Fight</strong><span>Run a fight on the battle map, with a party or solo.</span></a>
+      <a class="kx-step" href="{{ 'dev/' | url }}"><span class="kx-n">V</span><strong>Study</strong><span>The games summarised before design: Broken Worlds, ICON, Exalted.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="kx-band">
+  <div class="kx-wrap">
+    <div class="kx-head">
+      <h2>Browse the lore</h2>
+      <a href="{{ 'lore/' | url }}">All lore pages</a>
+    </div>
+    <div class="kx-grid">
+      <a class="kx-card" href="{{ 'lore/cosmology/' | url }}"><h3>Cosmology and faith</h3><p>YISUN, the gods and their deaths, the four flames, Atru and the Liturgy.</p></a>
+      <a class="kx-card" href="{{ 'lore/places/' | url }}"><h3>Place guide</h3><p>Throne and its rings, the districts, the Hells and the realms beyond.</p></a>
+      <a class="kx-card" href="{{ 'lore/peoples/' | url }}"><h3>Peoples</h3><p>Humans, devils, angels, servants and their kin, and the dead.</p></a>
+      <a class="kx-card" href="{{ 'lore/seven/' | url }}"><h3>The Seven Black Kings</h3><p>Each of the Seven: Key, seat, domain, sin and status.</p></a>
+      <a class="kx-card" href="{{ 'lore/characters/' | url }}"><h3>Characters</h3><p>A page for each person: the party, the Seven, angels and authors.</p></a>
+      <a class="kx-card" href="{{ 'lore/factions/' | url }}"><h3>Factions</h3><p>Guilds, knightly orders, angel hosts, the Pursuers and priesthoods.</p></a>
+      <a class="kx-card" href="{{ 'lore/martial-arts/' | url }}"><h3>Martial arts</h3><p>Every fighting style and school, from Ki Rata to the Shadow Arts.</p></a>
+      <a class="kx-card" href="{{ 'lore/glossary/' | url }}"><h3>Glossary</h3><p>Short definitions of the setting's terms and names.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="kx-band kx-iron">
+  <div class="kx-wrap">
+    <div class="kx-head">
+      <h2>The rules draft</h2>
+      <a href="{{ 'rules/' | url }}">All rules pages</a>
+    </div>
+    <div class="kx-grid">
+      <a class="kx-card" href="{{ 'rules/combat/' | url }}"><span class="kx-pill">Core</span><h3>Combat</h3><p>Turns, Flame, Press and Strike, gambits, statuses and Halo.</p></a>
+      <a class="kx-card" href="{{ 'rules/characters/' | url }}"><span class="kx-pill">Core</span><h3>Characters</h3><p>The seven layers of a character, Attributes and the loadout.</p></a>
+      <a class="kx-card" href="{{ 'rules/disciplines/' | url }}"><span class="kx-pill">Build</span><h3>Disciplines</h3><p>Sixteen Disciplines with ladders, abilities, talents and masteries.</p></a>
+      <a class="kx-card" href="{{ 'rules/styles/' | url }}"><span class="kx-pill">Build</span><h3>Martial style trees</h3><p>All 21 martial art styles as full ability trees.</p></a>
+      <a class="kx-card" href="{{ 'rules/art/' | url }}"><span class="kx-pill">Build</span><h3>Words of the Art</h3><p>Verbs and subjects that combine into spells.</p></a>
+      <a class="kx-card" href="{{ 'rules/power-scale/' | url }}"><span class="kx-pill">Scale</span><h3>Power scale</h3><p>The five Tiers from Heroic to Demigod.</p></a>
+      <a class="kx-card" href="{{ 'rules/compendium/' | url }}"><span class="kx-pill">GM</span><h3>Enemy compendium</h3><p>Over a hundred ready-to-run foes, up to the Seven.</p></a>
+      <a class="kx-card" href="{{ 'rules/character-sheet/' | url }}"><span class="kx-pill">Table</span><h3>Character sheet</h3><p>A printable two-page sheet for the draft rules.</p></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

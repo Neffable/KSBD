@@ -7,6 +7,7 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - scheme: slate
       primary: custom
@@ -21,7 +22,7 @@ theme:
         icon: material/weather-night
         name: Switch to dark mode
   font:
-    text: Source Serif 4
+    text: Inter
     code: JetBrains Mono
   icon:
     logo: material/fire
@@ -44,6 +45,7 @@ extra:
 
 extra_css:
   - assets/extra.css
+  - assets/look.css
 
 hooks:
   - hooks/spoiler_tags.py
