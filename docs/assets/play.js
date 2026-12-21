@@ -2293,11 +2293,70 @@
     }
     return { p: Math.round(p * 100), why: bc.why, net: bc.net };
   }
+  // an icon for every action, as on a game hotbar (kind icon if none)
+  var ICONS = {
+    Press: "✊", Strike: "⚔️", Feint: "🎭", "Draw and Cut": "🗡️", "Bottle to the Head": "🍾", "Pankration Hold": "🤼", Kindle: "🔥",
+    "Get Him!": "📣", "Make an Example": "💀", "Artless Strike": "💥", Shove: "✋", Sweep: "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
+    "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
+    "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Shadow-Step": "👤", "Divided Self": "👥",
+    Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟"
+  };
+  var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
+  function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
+  function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? 3 : c; }
+  // which turn slot an action takes, in a word or two
+  function slotWord(a) {
+    var k = kindOf(a);
+    if (a.group === "free") return "free";
+    if (k === "gambit" || a.id === "Strike" || a.wager) return "Strike";
+    if (a.id === "Press" || a.id === "Rush" || a.id === "Ready") return "Press";
+    return "action";
+  }
+  // a hotbar tile: icon, name, Flame badge; greyed with the reason when it can't be used
   function btn(id, label, why, extra, cls) {
-    var text = TEXT[extra && extra.textId || id] || "";
-    var k = extra && extra.run ? kindOf(extra) : "util";
-    return '<button type="button" class="kp-btn kp-k-' + k + (cls ? " " + cls : "") + (why ? " kp-off" : "") + (UI.pending && UI.pending.id === id ? " kp-on" : "") + '" data-act="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
-      ' title="' + esc((why ? "Can't: " + why + ". " : "") + text) + '"><span>' + esc(label) + "</span>" + (why ? '<small>' + esc(why) + "</small>" : '<small class="kp-cost">' + esc(costText(extra, G.waiting.u)) + "</small>") + "</button>";
+    var a = extra || actionById(id), u = G.waiting.u;
+    var k = a && a.run ? kindOf(a) : "util", c = flameCost(a, u);
+    var used = why && /already|used/i.test(why), noact = why === "no actions left";
+    var st = used ? " kp-used" : noact ? " kp-spent" : why ? " kp-off" : "";
+    return '<button type="button" class="kp-btn kp-tile kp-k-' + k + (cls ? " " + cls : "") + st + (why ? " kp-off" : "") + (UI.pending && UI.pending.id === id ? " kp-on" : "") + '" data-act="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
+      ' aria-label="' + esc(label + (why ? ": can't, " + why : ": " + costText(a, u))) + '">' +
+      '<span class="kp-ti" aria-hidden="true">' + iconOf(a) + "</span>" +
+      (c ? '<span class="kp-tc" title="Flame cost">' + c + "</span>" : "") +
+      '<span class="kp-tl">' + esc(label) + "</span>" +
+      '<small>' + esc(used ? "used" : why ? why : slotWord(a)) + "</small>" +
+      '<span class="kp-tk" aria-hidden="true"></span></button>';
+  }
+  // the hover card for an action tile
+  function tipHtml(id) {
+    var w = G && G.waiting; if (!w || w.kind !== "act") return "";
+    var a = actionById(id); if (!a) return "";
+    var u = w.u, t = byId(UI.sel), k = kindOf(a), why = "";
+    try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
+    var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span></div>" +
+      '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
+    if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
+      out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + hc.p + "%</b> to hit</p>";
+    }
+    if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick a foe first, or tap this and then a foe." : "Can't: " + esc(why) + ".") + "</p>";
+    return out;
+  }
+  // the party as portrait cards: HP ring, Flame, who is acting or ready
+  function partyHtml() {
+    var w = G.waiting, me = w && w.kind === "act" ? w.u : G.turn && G.turn.u;
+    var pcs = sideOf("pc").filter(function (u) { return !u.crew; });
+    return '<div class="kp-party">' + pcs.map(function (u) {
+      var ready = w && w.kind === "choose" && w.ready.indexOf(u) >= 0, act = me === u;
+      var frac = clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
+      var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
+      var done = !act && !ready && (u.acted || 0) >= 1;
+      return '<button type="button" class="kp-pp' + (act ? " kp-pp-act" : "") + (ready ? " kp-pp-ready" : "") + (done ? " kp-pp-done" : "") + (u.down ? " kp-pp-down" : "") + '" ' + (ready ? 'data-pick="' + u.id + '"' : 'data-unit="' + u.id + '"') +
+        ' title="' + esc(u.name + ": HP " + Math.max(0, u.HP) + "/" + u.maxHP + ", Flame " + u.F + ", Halo " + u.halo + (ready ? ". Tap to act." : act ? ". Acting now." : done ? ". Has acted." : "")) + '">' +
+        '<span class="kp-ppa kp-pp-' + esc(u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + esc(initials(u.name)) + "</span></span>" +
+        '<span class="kp-ppn">' + esc(u.name) + (u.ctrl === "ai" ? " <small>AI</small>" : "") + "</span>" +
+        '<span class="kp-ppr">' + Math.max(0, u.HP) + "/" + u.maxHP + ' · 🔥' + u.F + (u.halo ? " · ✦" + u.halo : "") + "</span>" +
+        (ready ? '<span class="kp-ppgo">Act</span>' : u.down ? '<span class="kp-ppgo">Down</span>' : "") + "</button>";
+    }).join("") + "</div>";
   }
 
   // the acting hero's resources, as a bar
@@ -2336,13 +2395,12 @@
     if (w.kind === "choose") {
       var seo = byKey("white");
       var speed = seo && alive(seo) && seo.ctrl === "me" && !seo.roundFlags.speed && !canMove(seo, true) && G.round >= 1;
-      return '<div class="kp-panel"><h3>Who acts next?</h3><p class="kp-hint">Your side acts. Pick a hero (or tap their token).</p><div class="kp-row">' +
-        w.ready.map(function (u) { return '<button type="button" class="kp-btn kp-main" data-pick="' + u.id + '">' + esc(u.name) + (u.ctrl === "ai" ? " (AI)" : "") + "</button>"; }).join("") + "</div>" +
+      return '<div class="kp-panel"><h3>Who acts next?</h3><p class="kp-hint">Your side acts. Pick a hero (or tap their token).</p>' + partyHtml() +
         (speed ? '<p class="kp-hint">Imperceptible Speed (once a round): Seo moves one band now.</p><div class="kp-row">' + links(seo.pos).map(function (z) { return '<button type="button" class="kp-btn kp-sm" data-speed="' + z + '">Seo → ' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>" : "") +
         "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.title) + "</span></div>" + resHtml(u, tt);
+    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.title) + "</span></div>" + resHtml(u, tt);
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -2358,13 +2416,13 @@
     var mv = '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : "Can't move now.") + "</span>") +
       (u.key === "white" && !tt.moved ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
       (S(u, "Prone") && !tt.moved ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
-    var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">Tap an action to see what it does first.</span></div>';
+    var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">Hover an action (or tap it) to see what it does. Keys 1-9 pick an action.</span></div>';
     return '<div class="kp-panel">' + head + tgt + legend +
       '<div class="kp-groups">' +
-      '<div><h4>Attack</h4><div class="kp-row">' + groups.attack.join("") + "</div></div>" +
-      (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row">' + groups.abil.join("") + "</div></div>" : "") +
-      '<div><h4>Move</h4>' + mv + '<div class="kp-row">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
-      (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
+      '<div><h4>Attack</h4><div class="kp-row kp-tiles">' + groups.attack.join("") + "</div></div>" +
+      (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
+      '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
+      (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
       '</div><div class="kp-row kp-endrow">' + undoBtn() + '<button type="button" class="kp-btn kp-main" data-cmd="end">End turn</button></div></div>';
   }
 
@@ -2374,7 +2432,7 @@
       if (a.show && !a.show(u)) return;
       if (a.id === "Signature") { if (u.halo < 6) return; }
       var why = a.avail(u, t);
-      var label = a.id === "Signature" ? "Signature: " + u.sig : (a.label || a.id) + (typeof a.cost === "number" ? " (" + a.cost + ")" : a.cost ? " (" + a.cost(u) + ")" : "");
+      var label = a.id === "Signature" ? u.sig : (a.label || a.id);
       groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
     });
     return groups;
@@ -2387,14 +2445,14 @@
     if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button><button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button></div></div>';
     var w = G.waiting;
     if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
-    if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Who acts next?</b></div><div class="kpa-acts">' + w.ready.map(function (u) { return '<button type="button" class="kp-btn kp-main" data-pick="' + u.id + '">' + esc(u.name) + (u.ctrl === "ai" ? " (AI)" : "") + "</button>"; }).join("") + '<button type="button" class="kp-btn" data-sheet="turn">More</button></div></div>';
+    if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Who acts next?</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">More</button></div>' + partyHtml() + "</div>";
     var u = w.u, t = byId(UI.sel), tt = G.turn;
     var hp = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
     for (var i = 0; i < Math.max(2, tt.acts); i++) acts += '<i class="' + (i < tt.acts ? "kp-pipa" : "kp-pip0") + '"></i>';
     var g = actionGroups(u, t);
     var row = [].concat(g.attack, g.abil, g.sig, g.move, g.free, g.other).join("");
     return '<div class="kpa-bar">' +
-      '<div class="kpa-barrow"><b>' + esc(u.name) + '</b><span class="kpa-hp" title="HP"><span style="width:' + hp + '%"></span></span><small>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "") + "</small>" +
+      '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + esc(initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="HP"><span style="width:' + hp + '%"></span></span><small>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "") + "</small>" +
         '<span class="kpa-res">🔥' + u.F + " ✦" + u.halo + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
         '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + " · Def " + defense(t, u) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" +
@@ -2566,6 +2624,7 @@
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     fitZones();
+    numberTiles(); hideTip();
     if (fxQueue.length) flushFx();
     if (APP) {
       var mp = root.querySelector(".kpa-map");
@@ -2811,6 +2870,69 @@
     if (!tk || (ev.relatedTarget && tk.contains(ev.relatedTarget))) return;
     clearTimeout(hoverTimer);
     if (UI.card && UI.card.hover) { UI.card = null; placePop(); }
+  });
+
+  // hover cards for hotbar tiles (mouse hover or keyboard focus; long-press on touch)
+  var tip = document.createElement("div");
+  tip.className = "kp-tip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
+  document.body.appendChild(tip);
+  var tipTimer = null, tipFor = null;
+  function hideTip() { clearTimeout(tipTimer); tipFor = null; tip.hidden = true; }
+  function showTip(el) {
+    var html = tipHtml(el.dataset.act);
+    if (!html) return hideTip();
+    tipFor = el; tip.innerHTML = html; tip.hidden = false;
+    var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = clamp(r.left + r.width / 2 - tw / 2, 8, vw - tw - 8), top = r.top - th - 8;
+    if (top < 8) top = Math.min(vh - th - 8, r.bottom + 8);
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function tileOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-tile[data-act]"); return el && root.contains(el) ? el : null; }
+  root.addEventListener("pointerover", function (ev) {
+    if (ev.pointerType !== "mouse") return;
+    var el = tileOf(ev);
+    if (!el) { if (tipFor && !(ev.relatedTarget && tipFor.contains(ev.relatedTarget))) hideTip(); return; }
+    if (el === tipFor) return;
+    clearTimeout(tipTimer); tipTimer = setTimeout(function () { showTip(el); }, tipFor ? 0 : 220);
+  });
+  root.addEventListener("pointerout", function (ev) {
+    var el = tileOf(ev);
+    if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); if (tipFor === el) { tipFor = null; tip.hidden = true; } }
+  });
+  root.addEventListener("focusin", function (ev) { var el = tileOf(ev); if (el && el.matches(":focus-visible")) showTip(el); });
+  root.addEventListener("focusout", function (ev) { if (tileOf(ev)) hideTip(); });
+  root.addEventListener("pointerdown", function (ev) {
+    var el = tileOf(ev);
+    if (!el || ev.pointerType === "mouse") return;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(function () { suppressClick = true; showTip(el); }, 450);
+  });
+  document.addEventListener("pointerdown", function (ev) { if (tipFor && ev.pointerType !== "mouse" && !tileOf(ev)) hideTip(); });
+  window.addEventListener("scroll", hideTip, { passive: true });
+  // number the visible tiles 1-9, 0 for the keyboard
+  function numberTiles() {
+    var n = 0;
+    root.querySelectorAll(".kp-tile[data-act]").forEach(function (b) {
+      if (!b.offsetParent) return;
+      var k = b.querySelector(".kp-tk");
+      n++; if (k) k.textContent = n <= 10 ? String(n % 10) : "";
+      b.dataset.key = n <= 10 ? String(n % 10) : "";
+    });
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (!G || UI.screen === "setup" || UI.modal || ev.altKey || !root.isConnected) return;
+    var tag = (ev.target && ev.target.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || (ev.target && ev.target.isContentEditable)) return;
+    if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === "z" || ev.key === "Z")) {
+      if (canUndo() && G.waiting && G.waiting.kind === "act" && !G.busy) { ev.preventDefault(); undo(); render(); }
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey) return;
+    if (ev.key === "Escape" && UI.pending && !UI.card) { UI.pending = null; render(); return; }
+    if (/^[0-9]$/.test(ev.key)) {
+      var b = root.querySelector('.kp-tile[data-key="' + ev.key + '"]');
+      if (b && b.offsetParent) { ev.preventDefault(); b.click(); }
+    }
   });
 
   // ------------------------------------------------------------ events
