@@ -62,11 +62,13 @@ The GM names a few features at the start of a fight and says which band they're 
 
 | Feature | Effect |
 | --- | --- |
-| **Cover** | Halves damage from attacks made from Short or further away |
+| **Cover** | Against attacks from Short or further: **light** cover +1 Defense, **heavy** cover +2, **full** cover can't be attacked from Short or further at all |
 | **High ground** | +1 boon on attacks against foes below you |
 | **Difficult** | Stepping into it is a normal move; moving out of it takes your Sprint as well as your move |
 | **Hazard** | Deals damage when you're pushed into it or end your turn in it |
 | **Concealment** | Attacks against you from Medium or further take a curse |
+
+**Cover** (as in Exalted). Light cover hides a good part of you (a crate, a market stall, a railing). Heavy cover hides all but a head and an arm (a toll booth, a pillar, an arrow slit). Full cover hides you completely (inside a building, behind a high wall). It only counts against attacks from Short or further: at Close, cover gets in both fighters' way alike, so it does nothing. Full cover blocks attacks from Short or further, but it blocks yours too: if you attack out of it at Short or further, you lose it until your next turn. Cover only protects against attacks from the side it faces; the GM says so when a foe gets behind it. When a rule or ability grants "cover" without saying which, it's light cover.
 
 ## Flame (Exalted's Power, made faster)
 

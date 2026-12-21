@@ -30,7 +30,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 
 *Tier I mob, artillery.* Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 5 bodies.
 
-- *Volley from the Rail*: its attacks reach Long. While the train is moving, the crew counts as being in Cover.
+- *Volley from the Rail*: its attacks reach Long. While the train is moving, the crew counts as being in heavy cover.
 - Mercenary companies who crew the armoured rail on Ashton's outer wall, and sometimes stop the train to loot.
 
 **Where and who.** Ashton (the armoured light rail). Silver Spike guild.
