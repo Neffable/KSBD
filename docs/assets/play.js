@@ -482,7 +482,17 @@
 
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
   function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] = (x[k] || 0) + n; }
-  function log(cls, html) { G.logN = (G.logN || 0) + 1; G.log.push({ cls: cls, html: html, r: G.round }); if (G.log.length > 400) G.log.shift(); }
+  // a log line can carry the maths behind it (shown when you hover it): either
+  // passed in, or picked up from a roll marker that rollAttack put in the text
+  var MATH = {}, mathN = 0;
+  function log(cls, html, math) {
+    G.logN = (G.logN || 0) + 1;
+    var e = { cls: cls, html: html, r: G.round };
+    var mm = /data-mi="(\d+)"/.exec(html);
+    if (mm && MATH[mm[1]]) { e.m = MATH[mm[1]]; delete MATH[mm[1]]; }
+    if (math) e.m = (e.m || []).concat(math);
+    G.log.push(e); if (G.log.length > 400) G.log.shift();
+  }
   function nm(u) { return '<b class="kp-n kp-' + u.side + '">' + esc(u.name) + "</b>"; }
   function pause(ms) {
     var s = UI.setup.speed, tok = G.token;
@@ -500,6 +510,17 @@
     if (t.st && t.st.Overextended) x -= 2;
     if (t.st && t.st.Guarded) x += 2;
     return x;
+  }
+  // what makes up a Defense number, for the log's maths
+  function defLines(t, a) {
+    var out = ["base " + t.Def];
+    if (t.defBonus) out.push((t.defBonus > 0 ? "+" : "") + t.defBonus + " gear/abilities");
+    if (t.shieldBy && alive(byId(t.shieldBy))) out.push("+1 Shield Wall");
+    if (t.has && t.has["No Form at All"] && a && a.T > t.T) out.push("+1 No Form at All");
+    if (t.tempDef) out.push("+" + t.tempDef + " this round");
+    if (t.st && t.st.Overextended) out.push("−2 Overextended");
+    if (t.st && t.st.Guarded) out.push("+2 Guard Up");
+    return out.length > 1 ? out : [];
   }
   function armorOf(t) {
     var a = t.armor + t.armorBonus;
@@ -554,7 +575,7 @@
     if (!net) return { v: 0, txt: "" };
     var n = Math.min(Math.abs(net), 6), best = 0, rolls = [];
     for (var i = 0; i < n; i++) { var r = d(6); rolls.push(r); best = Math.max(best, r); }
-    return { v: net > 0 ? best : -best, txt: (net > 0 ? " +" : " −") + best + " (" + Math.abs(net) + (net > 0 ? " boon" : " curse") + (Math.abs(net) > 1 ? "s" : "") + ")" };
+    return { v: net > 0 ? best : -best, rolls: rolls, txt: (net > 0 ? " +" : " −") + best + " (" + Math.abs(net) + (net > 0 ? " boon" : " curse") + (Math.abs(net) > 1 ? "s" : "") + ")" };
   }
 
   // boons and curses on an attack from a to t
@@ -606,7 +627,16 @@
     fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : kind === "press" ? "press" : "hit") : "miss" });
     if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
     else if (res.crit && kind === "strike") fx("float", { on: t.id, text: "Crit!", cls: "crit" });
-    res.txt = "d20 " + nat + (mod ? " +" + mod : "") + bd.txt + " = <b>" + total + "</b> vs Defense " + def + (bc.why.length ? ' <span class="kp-why">(' + esc(bc.why.join(", ")) + ")</span>" : "");
+    var mi = ++mathN, dl = defLines(t, a);
+    if (o.defBonus) dl.push("+" + o.defBonus + " this attack");
+    MATH[mi] = [(kind === "press" ? "Press" : kind === "gambit" ? "Gambit" : kind === "clash" ? "Clash" : "Strike") + " roll: " + a.name + " → " + t.name,
+      "d20 rolled " + nat + (nat === 20 ? " (natural 20)" : ""),
+      mod ? "To hit +" + mod : null,
+      bd.rolls ? (bc.net > 0 ? "+" : "−") + Math.abs(bd.v) + ": best of " + bd.rolls.length + "d6 [" + bd.rolls.join(", ") + "] from " + Math.abs(bc.net) + (bc.net > 0 ? " boon" : " curse") + (Math.abs(bc.net) > 1 ? "s" : "") : null,
+      bc.why.length ? "Why: " + bc.why.join(", ") : null,
+      "= " + total + " against Defense " + def + (dl.length ? " (" + dl.join(", ") + ")" : ""),
+      res.hit ? "Hit by " + (total - def) + (res.crit ? ". 20+: a crit (+Tier damage on a Strike)" : res.exceed ? ". 15+: exceeds" : "") : "Missed by " + (def - total) + ": needed " + (def - mod - bd.v) + "+ on the d20"].filter(Boolean);
+    res.txt = '<span class="kp-mx" data-mi="' + mi + '">d20 ' + nat + (mod ? " +" + mod : "") + bd.txt + " = <b>" + total + "</b> vs Defense " + def + "</span>" + (bc.why.length ? ' <span class="kp-why">(' + esc(bc.why.join(", ")) + ")</span>" : "");
     return res;
   }
 
@@ -614,7 +644,7 @@
   function damage(t, n, src, o) {
     o = o || {};
     if (!alive(t)) return 0;
-    if (n <= 0) { log("info", nm(t) + " takes no damage."); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
+    if (n <= 0) { log("info", nm(t) + " takes no damage.", o.math); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
     if (t.kind === "mob") {
       var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
       if (o.oneBody) k = 1;
@@ -624,7 +654,7 @@
       stat(src, "bodies", k); stat(src, "dealt", n); stat(t, "taken", n);
       if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
       t.bodies -= k;
-      log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left).");
+      log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left).", o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
       if (t.crew) { var boss = byId(t.owner); if (boss) heroics(boss, "lackey"); }
       if (t.bodies <= 0) { defeat(t, src); return n; }
       routCheck(t);
@@ -639,7 +669,7 @@
     var rest = n - v;
     var wasBloodied = bloodied(t);
     t.HP -= rest;
-    log("dmg", nm(t) + " takes <b>" + n + "</b> damage" + (v ? " (" + v + " to vigor)" : "") + ". HP " + Math.max(0, t.HP) + "/" + t.maxHP + ".");
+    log("dmg", nm(t) + " takes <b>" + n + "</b> damage" + (v ? " (" + v + " to vigor)" : "") + ". HP " + Math.max(0, t.HP) + "/" + t.maxHP + ".", o.math ? o.math.concat(v ? ["Vigor soaks " + v + ", " + rest + " to HP"] : []) : null);
     if (!wasBloodied && bloodied(t) && t.HP > 0) log("info", nm(t) + " is bloodied.");
     if (t.HP <= 0) return defeatMaybe(t, src, n);
     return n;
@@ -1027,7 +1057,7 @@
     var wager = w * (o.doubleWager ? 2 : 1);
     var dmg = wager + a.edge + (o.edge || 0), notes = [];
     var pen = 0, ignore = !!o.ignoreArmor;
-    if (a.kind === "mob") dmg += Math.floor(a.bodies / 3);
+    if (a.kind === "mob" && a.bodies >= 3) { dmg += Math.floor(a.bodies / 3); notes.push("bodies +" + Math.floor(a.bodies / 3)); }
     if (a.nextEdge) { dmg += a.nextEdge; notes.push("Heroics +" + a.nextEdge); a.nextEdge = 0; }
     if (r.crit) { dmg += a.T; notes.push("crit +" + a.T); }
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
@@ -1039,7 +1069,7 @@
       if (a.disc === "The Hunter" && a.quarry === t.id && a.halo) { dmg += a.halo; notes.push("Finishing Blow +" + a.halo + " (Halo)"); }
     }
     if (o.will) { dmg += o.will; notes.push("Will +" + o.will); }
-    if (a.def && a.def.knuckle) dmg += 1;
+    if (a.def && a.def.knuckle) { dmg += 1; notes.push("knuckles +1"); }
     pen += a.pierce || 0;
     if (a.form === "First Cut" && a.has["First Cut"]) pen += 1;
     if (a.has && a.has["Edge of Intent"] && o.declared) pen += 1;
@@ -1058,7 +1088,10 @@
     if (notes.length) log("info", '<span class="kp-why">' + esc(notes.join(", ")) + "</span>");
     t.pressHits = 0;
     if (S(t, "Exposed")) delete t.st.Exposed;
-    var dealt = damage(t, Math.max(0, dmg), a);
+    var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (o.doubleWager ? " ×2 = " + wager : "") + " Flame", "Edge +" + (a.edge + (o.edge || 0))].concat(notes.map(function (n) { return n; }));
+    if (arm === 0 && armorOf(t) > 0) dmath.push("Armor " + armorOf(t) + " pierced or ignored");
+    dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
+    var dealt = damage(t, Math.max(0, dmg), a, { math: dmath });
     if (o.declared && a.creed === "Royalty") { addFlame(a, 2); log("pc", nm(a) + " takes 2 Flame back from the Declared hit (Royalty)."); }
     if (alive(t)) {
       if (a.has && a.has["Coated Edge"]) setStatus(t, "Poisoned", 99, a);
@@ -2691,8 +2724,31 @@
     return out;
   }
 
+  // an icon for each kind of log line, so the log reads at a glance
+  function logIcon(l) {
+    var t = l.html.replace(/<[^>]+>/g, "");
+    if (l.cls === "round") return "⏱";
+    if (l.cls === "scene") return "🔥";
+    if (l.cls === "sig") return "🌟";
+    if (/defeated|wiped out|is scattered/.test(t)) return "💀";
+    if (/takes no damage/.test(t)) return "🛡";
+    if (l.cls === "dmg") return "🩸";
+    if (/clash/i.test(t)) return "⚔";
+    if (/ Strikes | uses .*wagering|Strike/.test(t) && /vs Defense/.test(t)) return /miss/.test(t) ? "💨" : "🗡";
+    if (/Press/.test(t) && /vs Defense/.test(t)) return /miss/.test(t) ? "💨" : "✊";
+    if (/vs Defense/.test(t)) return /miss/.test(t) ? "💨" : "🎲";
+    if (/Flame/.test(t) && /gain|\+\d+ Flame/.test(t)) return "🔥";
+    if (/Exposed|Prone|Dazed|Immobile|Stunned|Weakened|Blinded|Poisoned|Sealed|Vulnerable|held|Hatred|Concealed/.test(t)) return "✨";
+    if (/moves|sprints|charges|steps|blinks|pushed|knocked/.test(t)) return "👣";
+    if (/'s turn\.?$/.test(t)) return "▸";
+    if (l.cls === "pc") return "◆";
+    if (l.cls === "foe") return "◇";
+    return "·";
+  }
+  function mathHtml(m) { return '<div class="kp-tiph"><b>How it adds up</b></div>' + m.map(function (x, i) { return '<p class="' + (i === 0 ? "kp-mh" : /^=/.test(x) ? "kp-mt" : /^(Hit|Missed)/.test(x) ? "kp-mr" : "") + '">' + esc(x) + "</p>"; }).join(""); }
   function logHtml() {
-    var items = G.log.slice(-120).map(function (l) { return '<li class="kp-l-' + l.cls + '">' + l.html + "</li>"; }).join("");
+    var base = Math.max(0, G.log.length - 120);
+    var items = G.log.slice(-120).map(function (l, i) { return '<li class="kp-l-' + l.cls + (l.m ? " kp-hasm" : "") + '"' + (l.m ? ' data-li="' + (base + i) + '" tabindex="0"' : "") + '><span class="kp-li" aria-hidden="true">' + logIcon(l) + "</span><span>" + l.html + "</span></li>"; }).join("");
     return '<div class="kp-log' + (UI.logOpen ? "" : " kp-closed") + '"><div class="kp-logh"><b>Combat log</b><button type="button" class="kp-btn kp-sm" data-cmd="log">' + (UI.logOpen ? "Hide" : "Show") + "</button></div><ol>" + items + "</ol></div>";
   }
 
@@ -3129,7 +3185,7 @@
   tip.className = "kp-tip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
   document.body.appendChild(tip);
   var tipTimer = null, tipFor = null;
-  function hideTip() { clearTimeout(tipTimer); var had = tipFor; tipFor = null; tip.hidden = true; if (had) pendingArea(); }
+  function hideTip() { clearTimeout(tipTimer); var had = tipFor; tipFor = null; tip.hidden = true; tip.classList.remove("kp-tipm"); if (had && had.dataset && had.dataset.act) pendingArea(); }
   function showTip(el) {
     var html = tipHtml(el.dataset.act);
     if (!html) return hideTip();
@@ -3139,11 +3195,32 @@
     if (top < 8) top = Math.min(vh - th - 8, r.bottom + 8);
     tip.style.left = left + "px"; tip.style.top = top + "px";
   }
+  function logLi(ev) { var el = ev.target.closest && ev.target.closest(".kp-log li.kp-hasm"); return el && root.contains(el) ? el : null; }
+  function showMath(li) {
+    var e = G && G.log[+li.dataset.li];
+    if (!e || !e.m) return;
+    tipFor = li; tip.innerHTML = mathHtml(e.m); tip.hidden = false; tip.classList.add("kp-tipm");
+    var r = li.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = r.left - tw - 10; if (left < 8) left = clamp(r.left, 8, vw - tw - 8);
+    var top = left === r.left - tw - 10 ? clamp(r.top, 8, vh - th - 8) : (r.top - th - 8 > 8 ? r.top - th - 8 : Math.min(vh - th - 8, r.bottom + 8));
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  root.addEventListener("pointerover", function (ev) {
+    if (ev.pointerType !== "mouse") return;
+    var li = logLi(ev); if (li && li !== tipFor) showMath(li);
+  });
+  root.addEventListener("pointerout", function (ev) {
+    var li = logLi(ev); if (li && tipFor === li && !(ev.relatedTarget && li.contains(ev.relatedTarget))) hideTip();
+  });
+  root.addEventListener("click", function (ev) {
+    var li = logLi(ev); if (!li) return;
+    if (tipFor === li) hideTip(); else showMath(li);
+  });
   function tileOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-tile[data-act]"); return el && root.contains(el) ? el : null; }
   root.addEventListener("pointerover", function (ev) {
     if (ev.pointerType !== "mouse") return;
     var el = tileOf(ev);
-    if (!el) { if (tipFor && !(ev.relatedTarget && tipFor.contains(ev.relatedTarget))) hideTip(); return; }
+    if (!el) { if (tipFor && tipFor.dataset.act && !(ev.relatedTarget && tipFor.contains(ev.relatedTarget))) hideTip(); return; }
     if (el === tipFor) return;
     clearTimeout(tipTimer); tipTimer = setTimeout(function () { showTip(el); }, tipFor ? 0 : 220);
   });
@@ -3162,7 +3239,7 @@
     clearTimeout(pressTimer);
     pressTimer = setTimeout(function () { suppressClick = true; showTip(el); }, 450);
   });
-  document.addEventListener("pointerdown", function (ev) { if (tipFor && ev.pointerType !== "mouse" && !tileOf(ev)) hideTip(); });
+  document.addEventListener("pointerdown", function (ev) { if (tipFor && ev.pointerType !== "mouse" && !tileOf(ev) && !logLi(ev)) hideTip(); });
   window.addEventListener("scroll", hideTip, { passive: true });
   // number the visible tiles 1-9, 0 for the keyboard
   function numberTiles() {

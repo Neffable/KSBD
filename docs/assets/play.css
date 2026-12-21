@@ -571,6 +571,7 @@
   #ksbd-play .kp-amb, #ksbd-play .kp-dmap .kp-col::after, #ksbd-play .kp-tok .kp-av, #ksbd-play .kp-board.kp-shake { animation: none !important; }
 }
 
+<<<<<<< Updated upstream
 /* ---- full stat card (token hover / long-press, phone Foes sheet) ---- */
 .kp-pop { width: 21rem; }
 .kp-sc .kp-sch { display: flex; align-items: center; gap: 0.55rem; margin-right: 1.2rem; }
@@ -602,3 +603,20 @@
 .kp-sc .kp-scab p { margin: 0.2rem 0 0; }
 .kp-sc .kp-scab span[title] { text-decoration: underline dotted; cursor: help; }
 #ksbd-play .kpa-foe .kp-sc { background: #1c1917; color: #e8dfd0; border-radius: 8px; padding: 0.5rem 0.6rem; margin: 0.3rem 0 0.6rem; }
+=======
+/* ---- readable combat log: icons, colour bands, hover maths ---- */
+#ksbd-play .kp-log li { display: flex; gap: 0.35rem; align-items: baseline; padding: 0.12rem 0.3rem; border-radius: 0 4px 4px 0; }
+#ksbd-play .kp-log li .kp-li { flex: 0 0 1.1rem; text-align: center; font-size: 0.78rem; }
+#ksbd-play .kp-log li.kp-l-pc { border-left-color: var(--kp-blue); }
+#ksbd-play .kp-log li.kp-l-foe { border-left-color: var(--kp-red); }
+#ksbd-play .kp-log li.kp-l-dmg { border-left-color: #e0644a; background: rgba(224, 100, 74, 0.07); }
+#ksbd-play .kp-log li.kp-l-sig { border-left-color: var(--kp-gold); background: rgba(212, 168, 74, 0.1); }
+#ksbd-play .kp-log li.kp-hasm { cursor: help; }
+#ksbd-play .kp-log li.kp-hasm:hover, #ksbd-play .kp-log li.kp-hasm:focus { background: rgba(127, 178, 232, 0.12); outline: none; }
+#ksbd-play .kp-log li.kp-hasm .kp-mx, #ksbd-play .kp-log li.kp-hasm > span:last-child b { text-decoration: underline dotted rgba(255,255,255,0.35); text-underline-offset: 2px; }
+#ksbd-play .kp-log li.kp-hasm::after { content: "ⓘ"; margin-left: auto; padding-left: 0.3rem; font-size: 0.62rem; color: var(--kp-muted); opacity: 0.7; }
+.kp-tip.kp-tipm { width: 19rem; }
+.kp-tip .kp-mh { color: #a99f90; font-size: 0.68rem; }
+.kp-tip .kp-mt { font-weight: 700; color: #fff3dc; border-top: 1px solid #4a423b; padding-top: 0.25rem; }
+.kp-tip .kp-mr { color: #8fe0b0; }
+>>>>>>> Stashed changes
