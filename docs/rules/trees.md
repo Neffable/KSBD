@@ -57,16 +57,31 @@ That comes to about 3–5 XP a session.
 
 **Climbing a Tier**
 
-You climb when **both** are true:
+Climbing is a **story milestone, and the GM decides when it happens**. XP never unlocks a Tier on its own, and no XP total is required. The GM calls a climb when the story earns it: the end of an arc, a great victory, a death and return, a Key claimed for Tier V. As in Exalted Essence, a Tier is an agreement, not just a number.
 
-1. You've spent enough XP in total: **15** for Tier II, **24** for III, **36** for IV, **48** for V. This total includes the XP you spent at creation.
-2. The story reaches a major milestone the table agrees on (the end of an arc, a great victory, a death and return, a Key claimed for Tier V). As in Exalted Essence, a Tier is an agreement, not just a number.
+**Signs a character is ready** (guidance for the GM, not requirements)
+
+| Climbing to | Usual XP earned by now | Roughly |
+| --- | --- | --- |
+| Tier II | 15 | 1 session after creation |
+| Tier III | 24 | 3–4 sessions in |
+| Tier IV | 36 | 6–8 sessions in |
+| Tier V | 48 | 10–14 sessions in |
+
+The XP column counts everything earned, including the 12 at creation: about **15** for Tier II, **24** for III, **36** for IV, **48** for V. Other signs to watch for:
+
+- **Little left to buy.** The character owns most of what interests them at their current Tier and keeps banking XP because the next nodes are out of reach.
+- **The table is ahead of the foes.** Fights at the party's Tier have stopped feeling dangerous.
+- **An arc has closed.** A major goal was won or lost, and the story is turning to bigger stakes.
+- **The party is level.** Characters usually climb together; one who climbs alone should have a story reason, such as a Key or a name shed.
+
+A climb well before these marks makes a character strong in numbers but thin in nodes; one well after makes a deep build held at low numbers. Either is fine when the story calls for it.
 
 On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next Tier of nodes in every tree.
 
-**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i). Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build. The Tier thresholds rose by the same 6, so play still takes the same XP to reach each Tier.
+**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i). Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build. The usual XP marks for each Tier rose by the same 6.
 
-The thresholds come out at about 16 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 10–14 sessions to reach Demigod, which the GM can stretch by spacing out major milestones.
+The usual XP marks come out at about 16 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 10–14 sessions to reach Demigod, which the GM can stretch or shorten by spacing milestones.
 
 ## Discipline ladders
 
