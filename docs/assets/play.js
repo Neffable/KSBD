@@ -603,10 +603,16 @@
   }
   function addFlame(u, n) {
     u.F += n;
-    if (u.F > 10) { var over = u.F - 10; u.F = 10; if (u.side === "pc") u.halo = Math.min(10, u.halo + Math.floor(over / 2)); }
+    if (u.F > 10) { var over = u.F - 10; u.F = 10; if (buildsHalo(u)) u.halo = Math.min(10, u.halo + Math.floor(over / 2)); }
     if (u.F < 0) u.F = 0;
   }
-  function gainHalo(u) { if (u.side === "pc" && !u.crew) u.halo = Math.min(10, u.halo + 1); }
+  // heroes build Halo; so do elites and Legends (foes.md), but not standard foes, mobs or lackeys
+  function buildsHalo(u) { return u.side === "pc" ? !u.crew : u.kind === "elite" || u.kind === "Legend"; }
+  function gainHalo(u) {
+    if (!buildsHalo(u)) return;
+    u.halo = Math.min(10, u.halo + 1);
+    if (u.side === "foe" && u.halo === 6) log("foe", nm(u) + " burns with body-flame (Halo 6)" + (u.def && u.def.sig && !u.once.sig ? ": its Signature is ready." : "."));
+  }
   function flamePerTurn(u) { return u.T >= 5 ? 3 : u.T >= 3 ? 2 : 1; }
 
   function setStatus(t, s, left, src) {
@@ -651,8 +657,8 @@
     if (S(a, "Blinded")) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
-    // body-flame: a lower-Tier foe's first attack each round against you is shaken
-    if (a.side === "foe" && t.side === "pc" && !t.crew && t.halo >= 6 && a.T < t.T) {
+    // body-flame: a lower-Tier enemy's first attack each round against it is shaken (both ways)
+    if (a.side !== t.side && buildsHalo(t) && t.halo >= 6 && a.T < t.T) {
       G.roundShaken = G.roundShaken || {};
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
@@ -2017,9 +2023,11 @@
 
   // ------------------------------------------------------------ AI: foes
   function tt0(f) { return G.turn && G.turn.u === f && G.turn.acts > 0; }
-  // A foe's Signature: once a fight, when it's bloodied (the GM's usual moment).
+  // A foe's Signature: once a fight, when it's bloodied or its Halo reaches 6, whichever is first.
+  // Like a hero's, it drops Halo to 0 (to 5 from 10).
   async function foeSignature(f) {
     f.once.sig = true;
+    if (buildsHalo(f)) f.halo = f.halo >= 10 ? 5 : 0;
     var sg = f.def.sig;
     log("sig", nm(f) + " uses a <b>Signature</b>: <b>" + esc(sg.name) + "</b>. " + esc(sg.text));
     moment(f.name + " used the Signature " + sg.name + ".");
@@ -2055,7 +2063,7 @@
       t = near.sort(function (a, b) { return (a.HP + a.vig) - (b.HP + b.vig); })[rnd() < 0.6 ? 0 : Math.floor(rnd() * near.length)];
     }
     if (!t) { endTurn(f); G.turn = null; return; }
-    if (f.def.sig && !f.once.sig && bloodied(f) && tt0(f)) await foeSignature(f);
+    if (f.def.sig && !f.once.sig && (bloodied(f) || (buildsHalo(f) && f.halo >= 6)) && tt0(f)) await foeSignature(f);
     if (!alive(f) || G.over) { endTurn(f); G.turn = null; return; }
     // the pillar: foes can't come to Close with the Wall or allies there
     var pillar = G.units.filter(function (x) { return x.pillar && alive(x); })[0];
@@ -2221,12 +2229,12 @@
     var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : "#d0523c";
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var nums = mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "");
-    var tip = u.name + ": " + (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "pc" && !u.crew ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : "");
+    var tip = u.name + ": " + (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : "");
     return '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">' +
       '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
       '<span class="kp-avi">' + esc(mob ? u.bodies : initials(u.name)) + "</span>" +
       '<span class="kp-fl">' + u.F + "</span>" +
-      (u.side === "pc" && !u.crew && u.halo ? '<span class="kp-ha">' + u.halo + "</span>" : "") + "</span>" +
+      (buildsHalo(u) && u.halo ? '<span class="kp-ha">' + u.halo + "</span>" : "") + "</span>" +
       '<span class="kp-tn">' + esc(u.name) + (u.down ? " (down)" : "") + "</span>" +
       '<span class="kp-tnums">' + esc(nums) + (u.will ? ' <span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span></button>";
@@ -3216,7 +3224,7 @@
     // health and resources
     out += '<div class="kp-scbar"><span class="kp-bar"><span style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></span></span><span>' +
       (mob ? u.bodies + "/" + u.startBodies + " bodies · threshold " + u.thr : Math.max(0, u.HP) + "/" + u.maxHP + " HP" + (u.vig ? " +" + u.vig + " vigor" : "")) + "</span></div>";
-    out += '<div class="kp-scres">🔥 ' + u.F + " Flame" + (pc && !u.crew ? " · ✦ Halo " + u.halo : "") + (u.will ? " · ◆ Will " + u.will : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</div>";
+    out += '<div class="kp-scres">🔥 ' + u.F + " Flame" + (buildsHalo(u) ? " · ✦ Halo " + u.halo : "") + (u.will ? " · ◆ Will " + u.will : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</div>";
     // the numbers that matter in a fight
     var g0 = u.guard, g = guardOf(u, ref), d = defense(u, ref), ar = armorOf(u);
     var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + (S(u, "Exposed") ? ", Exposed" : u.pressHits ? ", Pressed −" + u.pressHits : "") : ""],

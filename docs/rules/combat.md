@@ -173,14 +173,14 @@ Design decision: these are ICON's statuses, trimmed and renamed where needed. Bi
 
 ## Halo (Exalted's anima, ICON's limit break)
 
-Halo is a 0–10 track for how brightly your atum is burning. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It **cools rather than resets** (as in Exalted: Essence): when a fight ends, Halo drops by 2, and never stays above 5, so body-flame always has to be lit again in the new fight. A **short or long rest** puts it out (back to 0). Back-to-back fights start warmer, and running hot through a city has a cost: your atum is still showing when the next trouble finds you. Anything that starts you at a set Halo (Presence 3+, Soul Flame, Kindled and the like) is a minimum: if you are carrying more, keep it. The steps reuse the lore's atum tells:
+Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends build it too ([Foes](foes.md#building-a-foe)); standard foes and mobs don't. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It **cools rather than resets** (as in Exalted: Essence): when a fight ends, Halo drops by 2, and never stays above 5, so body-flame always has to be lit again in the new fight. A **short or long rest** puts it out (back to 0). Back-to-back fights start warmer, and running hot through a city has a cost: your atum is still showing when the next trouble finds you. Anything that starts you at a set Halo (Presence 3+, Soul Flame, Kindled and the like) is a minimum: if you are carrying more, keep it. The steps reuse the lore's atum tells:
 
 | Halo | Tell | Effect |
 | --- | --- | --- |
 | 0 | Unlit | — |
 | 1–2 | Spark: eyes or brand glow | Origin passive only |
 | 3–5 | Halo: a ring or aura of light | Your **Discipline's active effect** turns on |
-| 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth. Lower-Tier foes are **shaken**: the first attack each of them makes against you each round takes a curse. You may use your **Signature** (ICON's limit break), which drops Halo to 0, and your **big powers**: capstones and Tier IV actives that work once a fight or once a story (these don't lower Halo). |
+| 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth. Lower-Tier enemies are **shaken**: the first attack each of them makes against you each round takes a curse. This works both ways: an elite or Legend at Halo 6+ shakes lower-Tier characters. You may use your **Signature** (ICON's limit break), which drops Halo to 0, and your **big powers**: capstones and Tier IV actives that work once a fight or once a story (these don't lower Halo). |
 | 10 | Golden or iconic | As 6–9, but using your Signature drops Halo only to 5. |
 
 This replaces ICON's resolve pools. The upside: a fight visibly heats up, and the Signature and the big Tier IV and V powers come out when the fight earns them (around round 2 or 3) rather than in the first turn.

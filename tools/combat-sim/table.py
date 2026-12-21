@@ -33,6 +33,9 @@ Simplifications (also listed on the playtest page):
   Rush, Guard Up, Gather, Aim and Ready are played by simple rules in
   pc_policy. Half of all fights are a session's second fight, where Halo
   starts at last fight's end - 2, capped at 5.
+- Elites and Legends build Halo like the party (RULES['foe_halo']): their
+  Signature is ready at Halo 6 or when bloodied, and Halo 6+ shakes
+  lower-Tier characters. Standard foes and mobs don't.
 """
 import os
 import random
@@ -79,7 +82,11 @@ RULES = dict(
     difficult='',           # '' none; 'leave': the foes' band is Difficult and leaving it costs a Sprint
                             #   (current rule); 'enter': entering it costs a Sprint (old rule)
     halo_carry=True,        # half of all fights are a session's second fight: Halo starts at last fight's - 2, max 5
-    shaken=True,            # Halo 6+: the first attack each round from each lower-Tier foe takes a curse
+    shaken=True,            # Halo 6+: the first attack each round from each lower-Tier enemy takes a curse
+    foe_halo=True,          # elites and Legends build Halo like heroes (foes.md); mobs and standard foes don't.
+                            #   Their Signature comes ready at Halo 6+ or when bloodied, whichever is first,
+                            #   and drops Halo to 0 (to 5 from 10). False: the old rule, no foe Halo
+    halo_tier=False,        # proposal, not a rule: Halo 6+ counts as one Tier higher for Scale
     guard_floor=0,          # Presses can't take Guard below this ('tier': the target's Tier)
     legend_window=True,     # a status on a Legend can't be cleared before it has lasted one of the Legend's turns (foes.md)
 )
@@ -589,7 +596,7 @@ class Fight:
         self.turn_id = 0
         self.metrics = dict(options=[], loadout_opts=[], targets=[], interrupt_prompts=0, pc_turns=0,
                             triggers=[], sig_used=Counter(), declares=0, clashes=0, clash_won_def=0,
-                            scars=0, defeats=0, halo_peak={})
+                            scars=0, defeats=0, halo_peak={}, shaken=Counter(), foe_sig_halo=0)
         for p in pcs:
             p.pos = 0
             # Halo cools by 2 between fights and never carries above 5; a start value is a minimum
@@ -616,10 +623,17 @@ class Fight:
         return [x for x in (self.foes if u.side == 'pc' else self.pcs) if x.alive() and not x.vanished]
 
     def scale(self, a, t, art=False):
-        s = max(-3, min(3, a.T - t.T))
+        s = max(-3, min(3, self.tier(a) - self.tier(t)))
         if a.has('Made Against Giants') and s < 0:
             s = 0
         return s
+
+    def tier(self, u):
+        """Tier for Scale. The halo_tier proposal adds 1 at Halo 6+."""
+        return u.T + (1 if self.R.get('halo_tier') and u.halo >= 6 else 0)
+
+    def builds_halo(self, u):
+        return u.side == 'pc' or (self.R.get('foe_halo') and u.kind in ('elite', 'Legend'))
 
     def guard_vs(self, a, t):
         g = t.G - t.press
@@ -645,22 +659,24 @@ class Fight:
         return self.R['nuke_halo'] > 0 and any(u.has(k) and not u.once[o] for k, o in keys)
 
     def gain_halo(self, u, n=1):
-        if u.side != 'pc':
+        if not self.builds_halo(u):
             return
         if u.has('Burn Bright A') or u.has('Burn Bright mastery'):
             n += 1
-        elif any(a.has('Burn Bright A') and a.alive() and band(a, u) <= 1 for a in self.pcs if a is not u):
+        elif u.side == 'pc' and any(a.has('Burn Bright A') and a.alive() and band(a, u) <= 1 for a in self.pcs if a is not u):
             n += 1
         u.halo = min(10, u.halo + n)
         self.metrics['halo_peak'][u.name] = max(self.metrics['halo_peak'].get(u.name, 0), u.halo)
+        if u.side == 'foe' and u.halo >= 6 and u.ftags.get('signature') and not u.once['sig']:
+            u.sig_ready = True  # a foe's Signature comes ready at body-flame (or when bloodied)
 
     def add_flame(self, u, n):
         u.F += n
         if u.F > 10:
             over = u.F - 10
             u.F = 10
-            if u.side == 'pc':
-                self.gain_halo(u, over // 2) if over >= 2 else None
+            if over >= 2:
+                self.gain_halo(u, over // 2)
 
     def status(self, t, s, dur=1, src=None):
         if not t.alive():
@@ -835,7 +851,7 @@ class Fight:
         self.L(f'    {t.name} clashes: {def_total} (Flame {t.F} + Tier {t.T}) against {att_total}. {t.name} wins.')
         if t.side == 'pc':
             use(t, 'Clash of wills')
-            self.gain_halo(t)
+        self.gain_halo(t)
         self.metrics['clash_won_def'] += 1
         w = t.F
         t.F = 0
@@ -873,7 +889,7 @@ class Fight:
         self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
         if t.side == 'pc':
             use(t, 'Clash of wills')
-            self.gain_halo(t)
+        self.gain_halo(t)
         if band(t, a) <= t.reach:
             d = margin + t.Edge - max(0, a.armor())
             if d > 0:
@@ -995,9 +1011,10 @@ class Fight:
             pass
         if art and a.origin == 'Human':
             net += 1  # Strong Will
-        if (a.side == 'foe' and t.side == 'pc' and self.R.get('shaken') and t.halo >= 6 and a.T < t.T
+        if (self.R.get('shaken') and t.halo >= 6 and a.T < t.T and a.side != t.side
                 and a.once[('shaken', id(t))] != self.round):
-            a.once[('shaken', id(t))] = self.round  # body-flame shakes lower-Tier foes: first attack each round
+            a.once[('shaken', id(t))] = self.round  # body-flame shakes lower-Tier enemies: first attack each round
+            self.metrics['shaken'][a.side] += 1
             net -= 1
         if getattr(a, 'aim', False) and band(a, t) >= 1:
             a.aim = False  # Aim: +1 boon on the next Strike or Press at Short or further
@@ -2411,6 +2428,9 @@ class Fight:
         # signature
         if getattr(f, 'sig_ready', False) and not f.once['sig'] and f.F >= 3 and acts > 0:
             f.once['sig'] = 1
+            if self.builds_halo(f):
+                self.metrics['foe_sig_halo'] += f.halo >= 6
+                f.halo = 5 if f.halo >= 10 else 0
             sig = f.ftags['signature']
             self.L(f'    ** {f.name} uses its Signature: {sig["text"].split(":")[0].strip("- *")} **')
             tg = [p for p in pcs if band(p, t) <= 1] if sig['area'] else [t]
@@ -2707,6 +2727,7 @@ VARIANTS = {
     'no Guard Up, Gather, Ready or Aim': dict(basic=False),
     'no Halo carried between fights': dict(halo_carry=False),
     'no shaken foes': dict(shaken=False),
+    'old: foes don\'t build Halo': dict(foe_halo=False),
     'ranged foes in light cover': dict(cover_foes=1),
     'ranged foes in heavy cover': dict(cover_foes=2),
     'ranged characters on both sides in light cover': dict(cover_foes=1, cover_pcs=1),
@@ -2716,6 +2737,7 @@ VARIANTS = {
     'Guard floor 1 against Presses': dict(guard_floor=1),
     'Guard floor = Tier against Presses': dict(guard_floor='tier'),
     'old: Legends clear fresh statuses': dict(legend_window=False),
+    'Halo 6+ counts one Tier higher for Scale': dict(halo_tier=True),
 }
 
 

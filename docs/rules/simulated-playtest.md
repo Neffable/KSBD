@@ -384,6 +384,21 @@ The table script (`table.py`) had fallen behind the rules. It now plays:
 - **A floor on Guard against Presses: dropped.** Only 3% of the party's Strikes on a Pressed foe came at Guard 0 or below, and 7% below the foe's Tier. A floor of 1 or of the Tier changed no win rate by more than a point. It would be one more rule to remember for nothing.
 - **A status window on Legends: adopted.** A Legend can still clear one status a round, but not one put on it since its last turn ([Foes](foes.md)). It helps the custom party's status builds by 2 to 3 points in Deadly fights (Tier III 48% → 50%, Tier IV 22% → 25%) and leaves the templates unchanged.
 
+### Foe Halo
+
+Elites and Legends now build Halo like characters ([Foes](foes.md#building-a-foe)): their Signature is ready at Halo 6 or when bloodied, whichever comes first, and at Halo 6+ they shake lower-Tier characters. `table.py` plays this by default (`foe_halo`); `foe_halo=False` is the old rule. 400 fights per encounter; Hard and Deadly are averages over the five Tiers:
+
+| Rules | Templates, Hard | Templates, Deadly | Custom, Hard | Custom, Deadly |
+| --- | --- | --- | --- | --- |
+| Foes don't build Halo (old) | 90% | 60% | 84% | 44% |
+| **Elites and Legends build Halo (now)** | **90%** | **57%** | **84%** | **44%** |
+| Proposal, not adopted: Halo 6+ counts one Tier higher for Scale | 89% | 45% | 86% | 46% |
+
+- **Foe Halo is close to neutral.** No encounter moves more than 5 points (Fire over Hell 71, templates, 69% → 64%). In 25 to 80% of the Hard and Deadly fights with an elite or Legend, the foe now uses its Signature at Halo 6+, which can come before it is bloodied.
+- **Shaking now cuts both ways.** It only fires against a higher-Tier foe: in Raid on the Golden Pearl (KILL BOSS, a Tier III elite, against Tier II characters), the template party is shaken about three times a fight. Win rates there didn't move.
+- **Halo 6+ as one Tier higher** swings much harder, and both ways at once, since foes would get it too. Deadly fights for the templates drop 12 points (the vault of Ynamon 54% → 33%, Fire over Hell 71 64% → 47%) while the custom party, which reaches Halo 6 sooner, gains up to 6 at Tier V.
+- **Play mode, solo, Oscar's betrayal**: Oscar (a Tier II elite) now reaches Halo 6 against Tier I heroes and shakes them, and his *Betrayal* comes earlier. Over 120 all-AI solo fights per hero, the six heroes average 32% before and 30% after, inside the noise (Gub 36% → 40%, Vorga 28% → 25%, Ithiel 48% → 44%, Mathra 19% → 14%, Seo 2% → 4%, Nix 58% → 51%).
+
 ### Relics
 
 `relics.py` gives one character (the Iron one) a relic with every power up to the party's Tier awake, beside three bare characters, and compares it with the same party carrying a plain relic weapon (+1 Edge). For scale, one character of a full style build adds 4 to 13 points. Cells are Tier III / Tier V mean changes across the three test fights (2,000 fights each).

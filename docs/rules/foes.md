@@ -50,7 +50,14 @@ Start from the foe's Tier and type, then pick a role.
 | **Starting Flame** | Tier − 1 | Tier | Tier + 1 | 0 |
 | **Moves** | 2 | 3–4 | 2–3 per phase, plus a Signature | 1 |
 
-Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, +2 for a Press that hits, +1 for one that misses. They don't build Halo. An elite or Legend may have a **Signature** that it uses once a fight, when the GM chooses, usually when it becomes bloodied.
+Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, +2 for a Press that hits, +1 for one that misses.
+
+**Halo.** Elites and Legends build [Halo](combat.md#halo-exalteds-anima-icons-limit-break) exactly as player characters do, from 0 at the start of a fight: +1 each time they spend Flame on a Strike, gambit or move, and from overflow Flame. Standard foes and mobs don't: their atum never shows. (As in Exalted, where an enemy Exalt burns anima like a player's, and mortals and battle groups don't.) A foe has no Discipline, so its Halo does two things:
+
+- At **6+** (body-flame) it can't use stealth, and lower-Tier characters are **shaken** by it, exactly as foes are by a hero: the first attack each of them makes against it each round takes a curse.
+- An elite or Legend may have a **Signature**, once a fight. It is ready at **Halo 6+ or when the foe becomes bloodied**, whichever comes first, and the GM picks the moment after that. Using it drops Halo to 0 (to 5 from Halo 10), as for a hero. A foe without Halo (a standard foe given a Signature) uses it when bloodied.
+
+Design decision, December 2026: in the mock fights, foe Halo moves win rates by 0 to 5 points (Deadly fights about 2 points harder for the template parties, no change for custom parties). Its main effect is that a foe's Signature can come before it is bloodied. Shaking only works on lower-Tier characters, so it matters in fights against a bigger foe.
 
 **Against a full party.** The numbers in the table above, and the [compendium's](compendium/index.md) stat blocks, were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe fights with three changes on top of its stat block:
 
