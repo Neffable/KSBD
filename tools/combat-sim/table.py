@@ -87,7 +87,7 @@ RULES = dict(
 HALO_END = {}  # character name -> Halo at the end of their last fight (for halo_carry)
 
 
-EXTRA_STRIKES = {'Ten Thousand Lines', 'Terrible Sight (again)'}
+EXTRA_STRIKES = {"Meti's Infinite Edge", 'Terrible Sight (again)'}
 
 
 def fpt(T):
@@ -295,7 +295,7 @@ def cutter(T):
         u.loadout += ['Return to the Scabbard']
     if T >= 5:
         give(u, 'Cut Before the Bow', 'Never Fully Drawn')
-        give(u, 'Guard Means Nothing', 'Ten Thousand Lines', 'Unbroken Stream', 'Afterimage', 'Between Moments',
+        give(u, 'Guard Means Nothing', "Meti's Infinite Edge", 'Unbroken Stream', 'Afterimage', 'Between Moments',
              'The Shade Cuts', 'Imperceptible', 'Bladeless Capstone', 'Still Mind', 'Edge Sense',
              'Draw and Cut mastery')
     return u
@@ -683,6 +683,9 @@ class Fight:
     # --- damage
     def damage(self, t, d, src=None, area=False, pierce_vigor=False, what='hit'):
         if not t.alive() or d <= 0:
+            return 0
+        if getattr(t, 'aguray_by', None) is not None:
+            self.L(f'      The flower of holy fire turns it aside.')
             return 0
         if t.mob:
             k = max(1, d // t.thr) + (1 if area and 'Purge Formation' not in t.ftags.get('text', '') else 0)
@@ -1324,7 +1327,7 @@ class Fight:
                 notes.append(f'Finishing Blow +{a.halo}')
             use(a, 'Finishing Blow')
         if a.has('First Cut'):
-            pen += 2 if a.has('Ten Thousand Lines') else 1
+            pen += 2 if a.has("Meti's Infinite Edge") else 1
         if a.has('Piercing'):
             pen += 1
         if a.has('Edge of Intent') and declare:
@@ -1441,18 +1444,21 @@ class Fight:
                 self.L(f'      Divide the Many: {o.name} takes half.')
                 self.damage(o, max(1, d // 2 - o.armor()), a)
                 use(a, 'Divide the Many')
-        if a.has('Ten Thousand Lines') and (crit or (declare and a.has('Unbroken Stream'))) and not getattr(self, '_ttl', False):
+        if a.has("Meti's Infinite Edge") and (crit or (declare and a.has('Unbroken Stream'))) and not getattr(self, '_ttl', False):
             others = [f for f in self.enemies(a) if f is not t and band(a, f) <= max(a.reach, 1)]
             if others:
                 self._ttl = True
                 o = min(others, key=lambda f: f.HP if not f.mob else 0)
-                use(a, 'Ten Thousand Lines')
-                self.L(f'      Ten Thousand Lines: a second cut at {o.name}.')
-                self.strike(a, o, wager=0, label='Ten Thousand Lines', exposed=True, edge=wager, declare=False)
+                use(a, "Meti's Infinite Edge")
+                self.L(f"      Meti's Infinite Edge: a second cut at {o.name}.")
+                self.strike(a, o, wager=0, label="Meti's Infinite Edge", exposed=True, edge=wager, declare=False)
                 self._ttl = False
 
     # --- turns
     def start_turn(self, u):
+        for p in self.pcs:
+            if getattr(p, 'aguray_by', None) is u:
+                p.aguray_by = None
         u.pressed = False
         u.press_hits = 0
         u.press_target = None
@@ -2232,12 +2238,10 @@ class Fight:
         if u.has('Aguray Mat') and 'Aguray Mat' in u.loadout and self.lit(u) and not u.once['am'] and len([e for e in self.enemies(u) if band(e, u) <= 1]) >= 2:
             u.once['am'] = 1
             use(u, 'Aguray Mat')
-            self.L(f'    {u.name}: Aguray Mat, a flower of holy fire.')
+            self.L(f'    {u.name}: Aguray Mat, a shield of holy fire.')
             for p in self.pcs:
                 if p.alive() and band(p, u) <= 1:
-                    p.vig = p.vigmax
-            for e in [e for e in self.enemies(u) if band(e, u) <= 1]:
-                self.damage(e, 2 * u.T, u, area=True)
+                    p.aguray_by = u  # no damage until the start of u's next turn
             return True
         if u.has('Petal Shield') and 'Petal Shield' in u.loadout and not struck:
             near = [p for p in self.pcs if p.alive() and band(p, u) <= (1 if u.has('Second Petal') else 0) and p.vig < p.vigmax]

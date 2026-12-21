@@ -3,7 +3,7 @@
   "0-0": "Clean Line",
   "0-1": "Through the Guard",
   "0-2": "Divide the Many",
-  "0-3": "Ten Thousand Lines",
+  "0-3": "Meti's Infinite Edge",
   "1-0": "Half-Step",
   "1-1": "Afterimage",
   "1-2": "Between Moments",
@@ -11,7 +11,8 @@
   "2-0": "Cut the Thread",
   "2-1": "Sever Reach",
   "2-2": "Cut the Word",
-  "2-3": "Sever Fate"
+  "2-3": "Sever Fate",
+  "Ten Thousand Lines": "Meti's Infinite Edge"
  },
  "Sword Law": {
   "0-0": "Naked Instrument",
@@ -67,7 +68,9 @@
   "2-0": "Wisdom",
   "2-1": "Restraint",
   "2-2": "Burning Finger",
-  "2-3": "Empty Palm Vanquishes the Wicked"
+  "2-3": "Empty Palm Vanquishes the Wicked",
+  "Lake Trigram": "Made for Monsters",
+  "Heaven Trigram": "Detachment"
  },
  "Krayu Mat and Aguray Mat": {
   "0-0": "Primal Movement",
@@ -90,12 +93,14 @@
   "0-3": "Horizon Gaze",
   "1-0": "Close and Pin",
   "1-1": "Without Harm",
-  "1-2": "Burning Finger",
+  "1-2": "Quelling Finger",
   "1-3": "Quarry Taken",
   "2-0": "Constitution",
   "2-1": "Hardship",
   "2-2": "Store the Breath",
-  "2-3": "Evil-Quelling Fist"
+  "2-3": "Evil-Quelling Fist",
+  "Burning Finger": "Quelling Finger",
+  "Trample": "Overtake"
  },
  "Pattram Sword Hand": {
   "0-0": "Part Flesh",
@@ -123,7 +128,8 @@
   "2-0": "Long Legs",
   "2-1": "Sweep",
   "2-2": "Push Off the Chest",
-  "2-3": "Off the Mountain"
+  "2-3": "The Abbess's Mountain",
+  "Off the Mountain": "The Abbess's Mountain"
  },
  "Head of John": {
   "0-0": "Headbutt",
@@ -132,12 +138,13 @@
   "0-3": "Forehead Beam",
   "1-0": "Impervious",
   "1-1": "Take It on the Brow",
-  "1-2": "Uncomfortable in Cold",
+  "1-2": "Iron in the Bone",
   "1-3": "No Blade Cuts It",
   "2-0": "Read the Heart",
   "2-1": "Meridian Block",
   "2-2": "Anticipate",
-  "2-3": "Four Weeks"
+  "2-3": "Four Weeks",
+  "Uncomfortable in Cold": "Iron in the Bone"
  },
  "Demon Flips the Cart": {
   "0-0": "One Finger",
@@ -180,7 +187,11 @@
   "2-0": "Quick Shot",
   "2-1": "Pin",
   "2-2": "Walk the Road",
-  "2-3": "Volley"
+  "2-3": "Breaking Day",
+  "Volley": "Breaking Day",
+  "Locust Rain": "The Bell Rings Twice",
+  "Two Arrows": "Guard the Pilgrim",
+  "Light Quiver": "Peregrine Bell"
  },
  "Twenty Five Purities Path": {
   "0-0": "Skin Turns Blades",
@@ -265,7 +276,8 @@
   "2-0": "Useful News",
   "2-1": "Know the Style",
   "2-2": "Favours Owed",
-  "2-3": "Warned in Time"
+  "2-3": "Warned in Time",
+  "Planted Feet": "Pilgrim's Stride"
  },
  "Murderous Blade": {
   "0-0": "Taste",

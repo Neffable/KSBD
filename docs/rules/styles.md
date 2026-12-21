@@ -51,7 +51,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Needs:** A blade (a broken one works). Any Origin.
 
-**Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks, except the extra Strikes this tree gives (Ten Thousand Lines, Unbroken Stream).
+**Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks, except the extra Strikes this tree gives (Meti's Infinite Edge, Unbroken Stream).
 
 ???+ info "Tree diagram"
 
@@ -59,7 +59,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/the-art-of-cutting.svg).
 
-**Branch: Division** (damage). Keystone **Ten Thousand Lines** adds to the Form: ignore 2 Armor instead of 1.
+**Branch: Division** (damage). Keystone **Meti's Infinite Edge** adds to the Form: ignore 2 Armor instead of 1.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -75,8 +75,8 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
 | III | **Cut Before the Bow** | Passive | Blade at Rest | If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round. Your first turn then has one action instead of two. |
 | III | **Never Fully Drawn** | Upgrade of *Return to the Scabbard* | Return to the Scabbard | Return to the Scabbard can be used twice a fight. |
-| IV | **Ten Thousand Lines** | Passive | Divide the Many or Guard Means Nothing | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
-| IV | **Unbroken Stream** | Upgrade of *Ten Thousand Lines* | Ten Thousand Lines | Ten Thousand Lines also triggers on any Declared Strike that hits. |
+| IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
+| IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
 
 **Branch: Imperceptible Step** (movement). Keystone **Imperceptible** adds to the Form: +2 Defense.
 
@@ -90,6 +90,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | II | **Sheathe After the Clash** | Passive | Afterimage | When you win a clash of wills, move one band for free and keep 2 of the Flame you wagered. |
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
 | III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
+| III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared. With hate, anything is a weapon. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
 
 **Branch: Severance** (control). Keystone **Sever Fate** adds to the Form: your gambits cost 1 less.
@@ -118,7 +119,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Needs:** A sword or heavy blade. Taught by Ryo ten Ryam's line or the Belligerent Knights.
 
-**Form (root):** **Law of Shape**: when your Strike hits, you may push the target one band. You can't use Withdraw while in this Form: you never step back.
+**Form (root):** **Law of Shape**: when your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame.
 
 ???+ info "Tree diagram"
 
@@ -135,6 +136,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Hungry for Blood** | Passive | Naked Instrument | A Strike that pushes a foe into a hazard deals +Tier damage. |
 | II | **Iron Wrist** | Upgrade of *Naked Instrument* | Naked Instrument | Your Strikes also ignore 1 Armor. |
 | II | **Weight of the Blade** | Passive | Naked Instrument | A Strike that hits a foe in cover also removes that cover. |
+| II | **Let Us Cut God** | Passive | Naked Instrument | +1 Edge against a foe of a higher Tier. Let us see if he bleeds. |
 | III | **Splitting Blow** | Active · Strike + Action | Hungry for Blood or Iron Wrist | A Strike with your wager counted one and a half times (round down). |
 | III | **Blade Without Fear** | Passive | Iron Wrist | +1 Edge for each foe at Close to you beyond the first (max Tier). |
 | III | **Break the Answer** | Interrupt | Iron Wrist | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed (Weakened until it spends an action to recover). |
@@ -168,6 +170,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Law of the Old Law** | Passive | Thought Is Slower + Law in the Bones ([Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat)) | +1 to clashes of wills against devils and anything of black flame. |
 | III | **No Hesitation** | Passive | Kill Your Master or Faster Than Thought | When a Declared Strike misses, you keep half your Flame. |
 | III | **Hatred Is a Leash** | Upgrade of *Kill Your Master* | Kill Your Master | A foe with Hatred of you also can't Withdraw from you. |
+| III | **Soaked with Death** | Passive | Never Step Back or No Hesitation | Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal +2 damage. |
 | IV | **Fill Him with Death** | Gambit (4 Flame) | No Hesitation or Hatred Is a Leash | The target is Pacified and can't gain Flame from Presses until its next turn. |
 | IV | **Death Has No Armour** | Upgrade of *Fill Him with Death* | Fill Him with Death | Your next Strike against a foe you filled with death ignores Armor. |
 
@@ -205,20 +208,21 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 | III | **Then the Hammer** | Upgrade of *Bad Time to Swing* | Bad Time to Swing | If the cursed attack misses, your next Strike against that foe counts as Declared, and a miss loses only 1 Flame. |
 | IV | **The Beetle Cuts the Lion** | Active · Strike | Confounding or Holy Fool | Once a fight, a Strike that ignores Scale and size, and treats the target as Tier I for Guard. |
 
-**Branch: The Ring** (brawling). Keystone **King of the Ring** adds to the Form: +1 Armor while at Close with a foe.
+**Branch: Sword-Saint** (Lord Intra). Keystone **King of Swords** adds to the Form: +1 Edge with any weapon or none.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. |
-| I | **Ring Rules** | Passive | Form | A foe at Close to you that tries to move away must spend an extra action, unless it's bigger than you. |
+| I | **Plum Tree Fast** | Passive | Form | Once a session, after a day spent fasting and meditating, start the next fight with +2 Flame and 2 Halo. |
+| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
+| II | **No Sword Needed** | Passive | Plum Tree Fast | Your unarmed Strikes count as a blade for every ability, with your best weapon's Edge. |
+| II | **Vagrant in a Barrel** | Passive | Plum Tree Fast or Pankration Hold | +1 Defense while you wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
 | II | **Ringside Crowd** | Passive | Pankration Hold | +1 Defense for each foe at Close to you beyond the first. |
 | II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
-| II | **Ring of Power** | Passive | Pankration Hold or Ring Rules | +1 Flame at the start of your turn while exactly one foe is at Close to you and no ally is. |
-| II | **Joint Lock** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold can't use interrupts. |
+| III | **No Steps** | Passive | No Sword Needed | Royalty has no steps: once a turn, after a Strike that hits, move one band for free. |
+| III | **No Effort** | Passive | No Sword Needed or Vagrant in a Barrel | Royalty needs no effort: when your Strike hits, keep 1 of the Flame you wagered. |
+| III | **Two Masters** | Passive | Vagrant in a Barrel + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your Declared Strikes ignore 1 Armor. |
 | III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
-| III | **Over the Ropes** | Passive | Pankration Hold + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | You can throw a held foe at another foe within Short: a Strike against the second foe, and both take the damage. |
-| III | **Head First** | Upgrade of *Throw Out of the Ring* | Throw Out of the Ring | The thrown foe lands Prone and takes your Edge as damage, hazard or not. |
-| IV | **King of the Ring** | Passive | Throw Out of the Ring or Over the Ropes | While holding a foe, your Strikes against it ignore Guard. |
+| IV | **King of Swords** | Passive | No Steps or No Effort | Foes of a lower Tier can't clash your Strikes. |
 
 **Branch: Drunk at Lam** (luck). Keystone **Continuous Motion** adds to the Form: Stagger Aside works on 4–6.
 
@@ -275,6 +279,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
 | IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier. |
 | IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | A foe Ten-Point Blow damages is also Poisoned and Sealed. |
+| IV | **Doubling** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | Ten-Point Blow can be used twice a fight, and each use costs you its self-damage. Reeve calls this a rumour; it isn't. |
 
 **Branch: Gentle Forms** (control). Keystone **Silent Voice** adds to the Form: Gentle Forms gambits ignore Guard.
 
@@ -299,13 +304,14 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Stolen Moment** | Interrupt | Breathing Method | Once a fight, take one action at the start of any foe's turn. |
 | II | **Second Breath** | Upgrade of *Breathing Method* | Breathing Method | Also gain 1 Flame the first time you're bloodied each fight. |
 | II | **Empty the Lungs** | Passive | Breathing Method | A Press that hits also makes the target lose 1 Flame. |
-| III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | Make a Press against every foe at Close, one roll each. |
+| III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | A Press against one foe at Close: ten thousand blows in a moment. On a hit, its Guard drops by your Tier instead of 1. |
 | III | **Unseen Fingers** | Passive | Stolen Moment + Slow, Frightening Form | Foes you've Pacified can't use interrupts against you. |
 | III | **Coil Away** | Interrupt | Stolen Moment | Once a fight, after a Strike hits you, halve its damage. |
 | IV | **Stop Time** | Active · Action | Ten Thousand Blows or Unseen Fingers | Once a fight, take a full extra turn. Foes can't use interrupts during it. |
 | IV | **The Clock Forgets** | Upgrade of *Stop Time* | Stop Time | During the extra turn from Stop Time, a missed Strike costs you no Flame. |
+| IV | **Total Life Obliteration** | Upgrade of *Stop Time* | Stop Time | During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright. |
 
-**Capstone (Tier V, two keystones):** **Forbidden Temple Art: Slayer of Immortals** · Free: once a fight, open every channel. For the rest of the round your Strikes deal double damage and ignore Guard. At the end of the round, take damage equal to half your max HP and gain a Scar.
+**Capstone (Tier V, two keystones):** **Forbidden Temple Art: Slayer of Immortals** · Free: once a fight, open every channel. For the rest of the round your Strikes deal double damage and ignore Guard. At the end of the round, take damage equal to half your max HP and gain a Scar. When the round ends, you may first release what's left as the **Palm of the Almighty, Five Finger Seventy-Seven Point Strike**: every foe within Short takes damage equal to your Flame + Halo, and you drop to 1 HP.
 
 ## Empty Palms
 
@@ -349,9 +355,9 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 | II | **Nerve Pinch** | Gambit (2 Flame) | Little-Finger Parry or Still Water | Two fingers on the right nerve: the target is Weakened. |
 | II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry works on a roll of 3–6. |
 | II | **Guard the Guest** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry can protect an ally at Close instead of you. |
-| III | **Emptiness** | Passive | Knees and Jabs or Two Fingers | You can't be Dazed or Pacified. |
+| III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | +1 Defense against foes at Close. |
 | III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press. |
-| IV | **Turn the Point** | Interrupt | Emptiness or Answering Knee | Once a fight, cancel a Strike entirely and the attacker loses its wagered Flame. |
+| IV | **Turn the Point** | Interrupt | Fast Hands or Answering Knee | Once a fight, cancel a Strike entirely and the attacker loses its wagered Flame. |
 | IV | **No Bottom to the Well** | Upgrade of *Turn the Point* | Turn the Point | Turn the Point can be used twice a fight. |
 
 **Branch: Trigram Mantra** (discipline). Keystone **Empty Palm Vanquishes the Wicked** adds to the Form: +1 Guard.
@@ -359,14 +365,15 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Wisdom** | Passive | Form | Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon. |
-| I | **Lake Trigram** | Upgrade of *Aligned Meridians* | Form | Aligned Meridians' bonus damage becomes +2 against Legends. |
+| I | **Prayer of Forgiveness** | Active · Action | Form | Once a fight, ask forgiveness for the violence you're about to inflict: gain 2 Flame. |
+| I | **Made for Monsters** | Upgrade of *Aligned Meridians* | Form | Aligned Meridians' bonus damage becomes +2 against Legends. |
 | II | **Restraint** | Passive | Wisdom | When you choose not to Strike on a turn, gain 2 Flame. |
-| II | **Heaven Trigram** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Guard and Armor, and works twice a fight. |
+| II | **Detachment** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Guard and Armor, and works twice a fight. |
 | II | **A Short Lecture** | Passive | Wisdom | Your first Strike against the foe Wisdom named deals +Tier damage. |
 | III | **Burning Finger** | Active · Strike | Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
-| III | **Earth Trigram** | Passive | Restraint + Knees and Jabs | When Restraint gives you Flame, you also get +1 Defense until your next turn. |
+| III | **Emptiness** | Passive | Restraint + Knees and Jabs | You can't be Dazed or Pacified, and when Restraint gives you Flame you also get +1 Defense until your next turn. |
 | III | **Teacher's Bruise** | Passive | Restraint | Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon. |
-| IV | **Empty Palm Vanquishes the Wicked** | Active · Strike | Burning Finger or Earth Trigram | A Strike with a sonic boom: it hits as a Burst, each foe for half damage, and all foes in it are Dazed. |
+| IV | **Empty Palm Vanquishes the Wicked** | Active · Strike | Burning Finger or Emptiness | A Strike with a sonic boom: it hits as a Burst, each foe for half damage, and all foes in it are Dazed. |
 
 **Capstone (Tier V, two keystones):** **The First Palm** · Strike: the style the god Ovis taught the angels. Your unarmed Strikes reach Long, and once a fight you can Strike every foe within Medium (Field) at full damage.
 
@@ -413,8 +420,8 @@ The oldest martial art in existence: the primal killing movements of angels made
 | III | **Blossoming Fire** | Active · Action | Stiff Sadness or Second Petal | Allies at Close take half damage until your next turn. |
 | III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
 | III | **Pinned Blossom** | Passive | Petal Shield + Close and Pin ([Fierce Horse Soul](#fierce-horse-soul)) | Foes you've made Immobile take a curse on attacks against your allies. |
-| IV | **Aguray Mat** | Active · Action | Blossoming Fire or Grief Becomes Fire | Once a fight, a flower of holy fire covers everyone at Short or closer: allies gain a vigor surge, foes take your Tier × 2 damage. |
-| IV | **Blinding Bloom** | Upgrade of *Aguray Mat* | Aguray Mat | Foes Aguray Mat hurts are also Blinded. |
+| IV | **Aguray Mat** | Active · Action | Blossoming Fire or Grief Becomes Fire | Once a fight, a shield of holy fire shaped like a blossoming flower opens over everyone at Short or closer: until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
+| IV | **Blinding Bloom** | Upgrade of *Aguray Mat* | Aguray Mat | Foes inside the flower when it opens are Blinded. |
 
 **Branch: Ancient Forms** (endurance). Keystone **Unbreakable Order** adds to the Form: +1 Armor.
 
@@ -458,7 +465,7 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 | II | **Wheels of Dust** | Upgrade of *Chariot Sprint* | Chariot Sprint | Chariot Sprint also ignores Withdraw. |
 | II | **Leap the Gap** | Upgrade of *Pursuit Stance* | Chariot Sprint | Once a fight, your Rush can close two bands. |
 | II | **Horse Archer** | Passive | Chariot Sprint + Quick Shot ([Shivering Arrow](#shivering-arrow)) | After your free move covers two bands, your next Quick Shot this turn gets +1 to hit. |
-| II | **Trample** | Active · Action | Chariot Sprint | Move up to two bands in a straight line. Each foe you pass at Close takes damage equal to your Tier, and you end at Close to one of them. |
+| II | **Overtake** | Active · Action | Chariot Sprint | Move up to two bands in a straight line and end at Close to a foe: it's Immobile until the end of its next turn. Nobody is hurt. |
 | III | **Run It Down** | Interrupt | Never Tires or Wheels of Dust | When a foe Withdraws or moves away from you, follow it to Close. |
 | III | **Hooves of the Host** | Upgrade of *Pursuit Stance* | Never Tires | When Pursuit Stance brings you to Close with your target, your first Press this turn gets +1 boon. |
 | III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | A foe you follow with Run It Down takes a curse on its next attack. |
@@ -473,11 +480,11 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 | II | **Without Harm** | Passive | Close and Pin | You can end any Strike by subduing instead of damaging; the target is Pacified and can't act on its next turn. |
 | II | **Bridle** | Upgrade of *Close and Pin* | Close and Pin | Close and Pin lasts until the target spends an action to break free. |
 | II | **No Leaving** | Passive | Close and Pin | A foe at Close to you that moves away takes damage equal to your Tier. |
-| III | **Burning Finger** | Gambit (3 Flame) | Without Harm or Bridle | The target is Stunned; a weakened devil or angel (bloodied) is banished from the scene. |
+| III | **Quelling Finger** | Gambit (3 Flame) | Without Harm or Bridle | The target is Stunned; a weakened devil or angel (bloodied) is banished from the scene. |
 | III | **Two Burning Fingers** | Passive | Without Harm + Burning Finger ([Empty Palms](#empty-palms)) | Your Strikes against a Pacified or Immobile foe ignore Armor. |
 | III | **Talons Wait** | Upgrade of *Close and Pin* | Bridle | When a foe at Close misses you, it becomes Immobile. |
 | III | **Rein In** | Active · Action | Without Harm or Bridle | Pull an Immobile or Pacified foe within Short to Close with you. It lands Prone. |
-| IV | **Quarry Taken** | Passive | Burning Finger or Two Burning Fingers | Subdued or Immobile foes are Exposed to you. |
+| IV | **Quarry Taken** | Passive | Quelling Finger or Two Burning Fingers | Subdued or Immobile foes are Exposed to you. |
 
 **Branch: Stored Age** (endurance). Keystone **Evil-Quelling Fist** adds to the Form: the store keeps between fights in the same day.
 
@@ -504,7 +511,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Needs:** Unarmed. Taught in the Low Oak province, by a brutal school.
 
-**Form (root):** **Sword Hand**: your unarmed Strikes count as edged weapons and deal +1 Edge. From round 4 on, take a curse on all attacks unless you've dropped a foe.
+**Form (root):** **Sword Hand**: your unarmed Strikes, with the edge of a hand, foot or finger, count as edged weapons and deal +1 Edge. From round 4 on, take a curse on all attacks unless you've dropped a foe.
 
 ???+ info "Tree diagram"
 
@@ -527,6 +534,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | On a crit, Sunder Armour lowers the target's Armor by 2. |
 | III | **Spine Break** | Upgrade of *Cleave Bone* | Cleave Bone | On a crit, Cleave Bone also leaves the target Immobile. |
 | IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that ignores Armor and cover and removes one feature at the target's band. |
+| IV | **Thirty Places** | Upgrade of *Sever Rock* | Sever Rock | A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return. |
 
 **Branch: Killing School** (speed). Keystone **Terrible Sight** adds to the Form: the round-4 curse starts at round 6.
 
@@ -605,7 +613,7 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 | III | **Deeper Into Trouble** | Passive | Mock the Fallen | Your Strikes deal +2 damage to foes with Hatred of you. |
 | IV | **Shame** | Gambit (3 Flame) | Den of Sin or Laugh at Them | The target is Weakened and can't use its Form until your next turn. |
 
-**Branch: Abbess's Footwork** (position). Keystone **Off the Mountain** adds to the Form: +1 Defense.
+**Branch: Abbess's Footwork** (position). Keystone **The Abbess's Mountain** adds to the Form: +1 Defense.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -620,7 +628,7 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 | III | **Spinning Sweep** | Upgrade of *Sweep* | Sweep | Sweep also knocks Prone a second foe at Close to the target. |
 | III | **Roll With It** | Passive | Sweep | Once a round, when you're hit, move one band away for free, ignoring Withdraw. |
 | III | **Kick Out of the Ring** | Passive | Sweep + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Sweep against a foe you're holding also pushes it one band when you let go. |
-| IV | **Off the Mountain** | Passive | Push Off the Chest or Heel on the Neck or Spinning Sweep | Pushing a foe into a hazard deals your Tier + 2 damage instead of 2. |
+| IV | **The Abbess's Mountain** | Passive | Push Off the Chest or Heel on the Neck or Spinning Sweep | Pushing a foe into a hazard deals your Tier + 2 damage instead of 2. |
 
 **Capstone (Tier V, two keystones):** **The Head Leaves the Body** · Strike: once a fight, a Strike with the hands after three Press hits this turn. If it leaves the target bloodied, the target is defeated.
 
@@ -666,12 +674,12 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 | II | **Hide Like a Wall** | Upgrade of *Impervious* | Impervious | Impervious also works against bow, gun and thrown attacks. |
 | II | **Gem Studs** | Passive | Impervious + Facets ([Diamond Soul](#diamond-soul)) | Crits against you never ignore your Armor. |
 | II | **Stand in the Way** | Active · Action | Impervious or Callused Scalp | Until your next turn, foes at Close to you take a curse on attacks against anyone but you. |
-| III | **Uncomfortable in Cold** | Passive | Take It on the Brow or Hardening Breath | You can't be Weakened. |
+| III | **Iron in the Bone** | Passive | Take It on the Brow or Hardening Breath | You can't be Weakened. The studs ache in cold weather. |
 | III | **Brow Like a Wall** | Upgrade of *Take It on the Brow* | Take It on the Brow | Take It on the Brow can also block a Strike aimed at an ally at Close. |
 | III | **Brow Takes the Answer** | Passive | Take It on the Brow | When you lose a clash and the clasher's counter-Strike lands on you, it becomes a Press hit instead: no damage, the clasher gains 2 Flame and your Guard drops by 1. |
 | III | **Twenty-Five Studs** | Passive | Impervious + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | Edged weapons can't crit you. |
 | III | **Skull Like a Stone** | Passive | Impervious | You ignore Wound penalties, and while bloodied you can't be knocked Prone. |
-| IV | **No Blade Cuts It** | Passive | Uncomfortable in Cold or Brow Like a Wall | Your Armor counts double against crits. |
+| IV | **No Blade Cuts It** | Passive | Iron in the Bone or Brow Like a Wall | Your Armor counts double against crits. |
 
 **Branch: Third Stud: The Sense** (awareness). Keystone **Four Weeks** adds to the Form: +1 Defense.
 
@@ -817,7 +825,7 @@ The body grows so light it ignores the ground. Balance on a leaf, run on water, 
 | IV | **Avalanche** | Active · Strike | Mock and Bound or Wind-Blown Blade + Leap the Field | A Strike after Leap the Field that also deals half damage to every foe at Close to the target. |
 | IV | **Buried** | Upgrade of *Avalanche* | Avalanche | The main target of Avalanche is also Stunned. |
 
-**Capstone (Tier V, two keystones):** **Bamboo Grove**: you can't be pinned, grabbed, made Immobile or Prone, and once a round you may use an interrupt after any attack against an ally to move to Close with them and take the attack instead, with Snowfall.
+**Capstone (Tier V, two keystones):** **Bamboo Grove** · Free: you can't be pinned, grabbed, made Immobile or Prone. Once a fight, on your turn, mock your foes and bound away as the master did in the grove: move to any band, and until the start of your next turn every attack against you misses.
 
 ## Shivering Arrow
 
@@ -841,6 +849,7 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | --- | --- | --- | --- | --- |
 | I | **Hold the Draw** | Passive | Form | You can keep a draw over several turns; each extra action drawing adds +1 Edge (max Tier). |
 | I | **Peregrine's Eye** | Passive | Form | Blinded and concealment don't curse your bow attacks against a foe you've already seen this fight. |
+| I | **Brew and Prayer** | Passive | Form | Once a fight, drink the foul herbal brew and pray before you draw: your next drawn Strike gets +1 boon. |
 | II | **Through Stone** | Passive | Hold the Draw or Peregrine's Eye | Drawn Strikes ignore cover and Armor. |
 | II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Taking damage doesn't break your draw. |
 | II | **Aim Into the Wound** | Passive | Hold the Draw | Each extra action spent drawing also gives +1 to hit (max +2). |
@@ -866,20 +875,20 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | III | **Nowhere to Hide** | Interrupt | Tyrant's Bane | When a fight starts, loose an arrow high over one band with no foe in it. The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane. If no one enters, it falls harmlessly when the fight ends. |
 | IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep | Your arrows bend around cover and concealment. |
 
-**Branch: Road Warden** (skirmish). Keystone **Volley** adds to the Form: +1 Defense.
+**Branch: Road Warden** (the King's Road). Keystone **Breaking Day** adds to the Form: +1 Defense.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Quick Shot** | Active · Press | Form | A Press with the bow at Medium; on a hit move one band. |
-| I | **Light Quiver** | Passive | Form | Drawing and nocking never takes an action, and your bow Strikes at Short take no penalty. |
-| II | **Pin** | Interrupt | Quick Shot or Light Quiver | Once a round, when a foe moves, shoot it: it's Immobile. |
-| II | **Two Arrows** | Upgrade of *Quick Shot* | Quick Shot | A Quick Shot that hits lowers the target's Guard by 2 instead of 1. |
-| II | **Thorned Arrow** | Passive | Quick Shot or Light Quiver | Your bow Strikes deal +1 damage, or +Tier if you drew before the shot. |
-| III | **Walk the Road** | Passive | Pin or Two Arrows | +1 Defense at Medium or further. |
+| I | **Quick Shot** | Active · Press | Form | A Press with the bow at Medium; on a hit move one band. For when the knight must act now. |
+| I | **Peregrine Bell** | Passive | Form | You wear the order's bells. At the start of a fight, no foe can begin Concealed within Medium of you or an ally. |
+| II | **Pin** | Interrupt | Quick Shot or Peregrine Bell | Once a round, when a foe moves, shoot it: it's Immobile. |
+| II | **Guard the Pilgrim** | Passive | Quick Shot or Peregrine Bell | When a foe attacks an ally within Medium of you, your next bow Strike against it this round gets +2 Edge. |
+| II | **Thorned Arrow** | Passive | Quick Shot or Peregrine Bell | Your bow Strikes deal +1 damage, or +Tier if you drew before the shot. |
+| III | **Walk the Road** | Passive | Pin or Guard the Pilgrim | Never stay long: once a fight, after you Strike, move two bands for free. Out of a fight, you can walk the King's Road without rest. |
 | III | **Shot From the Branch** | Passive | Quick Shot + On One Leaf ([Flying Snow](#flying-snow)) | Quick Shot's move ignores Withdraw and can end on high ground. |
 | III | **Hold the Road** | Passive | Pin + Hold the Draw | Using Pin doesn't spend or break your draw. |
-| IV | **Volley** | Active · Strike | Walk the Road or Hold the Road | A Strike against every foe in a Field area at Long, half damage each. |
-| IV | **Locust Rain** | Upgrade of *Volley* | Volley | Instead of a Volley, make three Strikes at different foes, splitting the Flame you wager evenly between them (each share must still meet its target's Guard). Afterwards your Flame drops to 0, even if they all missed. |
+| IV | **Breaking Day** | Active · Strike | Walk the Road or Hold the Road | Once a fight, a Strike at a foe within Long that has attacked an ally this round. It counts as drawn and can't be clashed. |
+| IV | **The Bell Rings Twice** | Upgrade of *Breaking Day* | Breaking Day | Breaking Day can be used twice a fight. |
 
 **Capstone (Tier V, two keystones):** **The Valley Rejoices** · Strike: once a story, a drawn Strike at a named foe anywhere in the world you have seen. It can't be clashed, blocked or turned, and it deals damage equal to your max HP.
 
@@ -1005,6 +1014,8 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 | II | **Two Venoms** | Upgrade of *Coated Edge* | Coated Edge | Purging your poison takes two actions. |
 | II | **Wrong-Meridian Poisons** | Passive | Coated Edge + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A foe you've Poisoned also loses 1 Flame at the start of each of its turns. |
 | II | **Song Before the Knife** | Passive | Coated Edge or Antidote Habit | A Strike that hits a foe who doesn't yet know you're an enemy can poison instead of hurting: it's Poisoned and doesn't notice until its next turn. |
+| II | **Toad Glands** | Active · Action | Coated Edge or Antidote Habit | The Toad school grows venom in your body. Once a fight, spit it at a foe within Short: it's Poisoned and Blinded. |
+| II | **Black Powder** | Gambit (3 Flame) | Coated Edge or Antidote Habit | A thrown charge: the target and every foe at Close to it are Dazed. |
 | III | **Paralysing Dose** | Gambit (2 Flame) | Slow Rot or Two Venoms | A Poisoned target is Stunned. |
 | III | **Rot Spreads** | Upgrade of *Slow Rot* | Slow Rot | When a Poisoned foe is defeated, one foe at Close to it becomes Poisoned. |
 | III | **Screaming Dose** | Upgrade of *Paralysing Dose* | Paralysing Dose | Paralysing Dose also deals damage equal to your Tier × 2. |
@@ -1042,7 +1053,7 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 | III | **Weightless Drop** | Passive | Moth Step + Spider Climb | Descending onto a foe from high ground or a wall makes your Strike ignore Guard. |
 | III | **Silver Blades of Ovis** | Passive | Synchronized Heart or Two Marks | Your Strikes against a Marked foe that hasn't acted yet this fight deal +Tier damage. |
 | IV | **Wasp's Eye** | Active · Action | Silver Blades of Ovis or Tripwire Garden or Weightless Drop | Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist). |
-| IV | **Five-Way Sword** | Upgrade of *Silver Blades of Ovis* | Silver Blades of Ovis | Silver Blades of Ovis also works against a Marked foe that is alone at its band, whether it has acted or not. |
+| IV | **Five-Way Sword** | Upgrade of *Silver Blades of Ovis* | Silver Blades of Ovis | Against a Marked foe that hasn't acted yet this fight, or that can't see you because you're Concealed, Silver Blades of Ovis adds twice your Tier instead. |
 
 **Capstone (Tier V, two keystones):** **The Thirteenth School** · Strike: once a fight, vanish and reappear at Close to any foe: Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again.
 
@@ -1052,7 +1063,7 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 
 Blades levitate and orbit you, cutting everything near. At the height of the art, a single cut sates its hunger by cleaving mountains.
 
-**Needs:** The root needs **Tier III**. Many blades (at least three).
+**Needs:** The root needs **Tier III**. Many blades (at least three). These are the Red God's own Supreme Divine Arts: learn them through a Belligerent Knight's oath to Jagganoth, or from a blade he once made orbit him.
 
 **Form (root):** **Orbiting Blades**: at the end of your turn, foes at Close take damage equal to your Tier. Your Strikes reach Short.
 
@@ -1110,7 +1121,7 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | IV | **Cleave the Mountain** | Active · Strike | Wreck the Ground or Field of Red or Poem of Steel | Once a fight, a Strike in a Wave out to Extreme. |
 | IV | **Wheel of Heads** | Upgrade of *Cleave the Mountain* | Cleave the Mountain | Cleave the Mountain may push each foe it hits one band. |
 
-**Capstone (Tier V, two keystones):** **Blood Sated Sword Soul** · Strike: once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous.
+**Capstone (Tier V, two keystones):** **Blood Sated Sword Soul** · Strike: once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous. Eighty thousand blows land at once, leaving no space that is not a sword: it can't be clashed, blocked or turned.
 
 ## Medicine Palm
 
@@ -1251,7 +1262,7 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 
 **Needs:** Join the wandering order of pilgrims, troubadours and merchants.
 
-**Form (root):** **Road Stance**: +1 Defense and +1 Armor while you have not moved this turn.
+**Form (root):** **Road Stance**: after you move at least one band on your turn, +1 Defense and +1 Armor until the start of your next turn.
 
 ???+ info "Tree diagram"
 
@@ -1266,7 +1277,7 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 | I | **Heal on the Road** | Passive | Form | Regain HP equal to your Tier at the end of each fight. |
 | I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance. |
 | II | **Pilgrim's Feet** | Passive | Heal on the Road | Travel never tires you. |
-| II | **Planted Feet** | Upgrade of *Road Stance* | Heal on the Road | Road Stance still works on a turn where you used only your free move. |
+| II | **Pilgrim's Stride** | Upgrade of *Road Stance* | Heal on the Road | On a turn you move two bands or more, Road Stance gives +2 Defense instead of +1. |
 | II | **Bad Roads Make Hard Feet** | Passive | Heal on the Road or Walking Staff | +1 Armor while bloodied. |
 | II | **Staff Sweep** | Gambit (2 Flame) | Walking Staff | Your walking staff takes the target's legs: it's Prone. |
 | III | **Second Wind** | Active · Action | Pilgrim's Feet | Regain vigor equal to your Tier × 2 (once a fight). |
@@ -1316,7 +1327,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 
 **Needs:** A weapon that must be **fed fresh blood** from a sentient being other than you at every rest, or it feeds on you (lose a Wound's worth of HP).
 
-**Form (root):** **Drinking Edge**: when your Strike deals damage, regain vigor equal to half of it.
+**Form (root):** **Drinking Edge**: when you drop a foe, draw out its fading soul flame: regain HP equal to twice your Tier.
 
 ???+ info "Tree diagram"
 
@@ -1324,19 +1335,19 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/murderous-blade.svg).
 
-**Branch: Drain the Flame** (drain). Keystone **Fading Flame** adds to the Form: Drinking Edge heals HP, not vigor.
+**Branch: Drain the Flame** (drain). Keystone **Fading Flame** adds to the Form: Drinking Edge also works when an ally drops a foe at Close to you.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Taste** | Passive | Form | A Strike that hits steals 1 Flame from the target. |
-| I | **Red Mouth** | Upgrade of *Drinking Edge* | Form | A Press that hits also gives you 1 vigor. |
-| II | **Soul Draw** | Passive | Taste | When you drop a foe, heal all your HP. |
+| I | **Red Mouth** | Upgrade of *Drinking Edge* | Form | The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it. |
+| II | **Soul Draw** | Upgrade of *Drinking Edge* | Taste | Drinking Edge heals all your HP instead. |
 | II | **Long Draught** | Upgrade of *Taste* | Taste | On a crit, Taste steals 2 Flame. |
 | II | **Drink the Fire** | Passive | Taste | When you drop a foe, gain 3 Flame. |
 | II | **Sip the Flame** | Gambit (2 Flame) | Taste | The blade drinks the target's fire: it loses 3 Flame and you gain 2. |
 | II | **Blades That Drink** | Passive | Taste + Many Edges ([Sword Souls](#sword-souls)) | When your orbit or area damage hurts two or more foes, regain 1 vigor for each. |
 | III | **Deep Cut** | Active · Strike | Soul Draw | A Strike that steals Flame equal to your Tier. |
-| III | **Soul Hoard** | Upgrade of *Soul Draw* | Soul Draw | Healing from Soul Draw above your max HP becomes vigor. |
+| III | **Soul Hoard** | Upgrade of *Drinking Edge* | Soul Draw | Healing from Drinking Edge above your max HP becomes vigor. |
 | IV | **Fading Flame** | Passive | Deep Cut or Soul Hoard | Dropped foes give you 2 Halo. |
 | IV | **Embers in the Steel** | Upgrade of *Fading Flame* | Fading Flame | Fading Flame also gives you 2 Flame. |
 
@@ -1349,7 +1360,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | II | **Frenzy** | Passive | Scent of Blood | +1 Edge for each foe you've dropped or left bloodied this fight (each foe counts once; max Tier). |
 | II | **Smell It Miles Off** | Upgrade of *Scent of Blood* | Scent of Blood | You always know where the nearest bloodied creature is, and your free move toward a bloodied foe ignores Withdraw. |
 | II | **Choke on It** | Passive | Scent of Blood or Bloodhound | A Strike that leaves a foe bloodied also makes it Dazed. |
-| II | **Taste the Wound** | Gambit (2 Flame) | Scent of Blood | Open a wound to drink from: the target is Vulnerable, and until the end of the round Drinking Edge regains vigor equal to the full damage you deal it. |
+| II | **Taste the Wound** | Gambit (2 Flame) | Scent of Blood | Open a wound to drink from: the target is Vulnerable, and until the end of the round your Strikes against it regain vigor equal to the full damage they deal. |
 | II | **Killer's Appetite** | Passive | Scent of Blood + First Blood ([Pattram Sword Hand](#pattram-sword-hand)) | The first time each fight you leave a foe bloodied, gain 2 Flame. |
 | III | **Feed Now** | Active · Strike | Frenzy or Smell It Miles Off | A Strike that ignores Guard against a bloodied foe. |
 | III | **Poisoned Thirst** | Passive | Frenzy + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned foes count as bloodied for your abilities. |
@@ -1416,6 +1427,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | II | **Water Gives Way** | Passive | Mendicant's Body | +1 Defense on any turn you made only one attack. |
 | II | **Hold the Gate** | Active · Action | Mendicant's Body | Until your next turn, any foe that moves to Close with you must stop there, and can't move past you to reach an ally. |
 | II | **Mendicant's Road** | Passive | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | While you haven't moved this turn, allies at Close to you can't be pushed. |
+| II | **Nothing to Cling To** | Upgrade of *Mendicant's Vow* | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: while Mendicant's Vow holds, you also get +1 Edge, and +1 more if you drank before the fight. |
 | III | **Weather the Storm** | Interrupt | Many Against One | Once a round, halve damage from an Area. |
 | III | **Begging Bowl** | Upgrade of *Many Against One* | Many Against One | +1 Armor while three or more foes are at Close to you. |
 | III | **Deep Water** | Upgrade of *Weather the Storm* | Weather the Storm | Once a fight, Weather the Storm also works on a single Strike. |
@@ -1428,6 +1440,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | I | **Driving Force** | Passive | Form | Pushes move one extra band. |
 | I | **Feet Like Roots** | Passive | Form | You can't be pushed while you haven't moved this turn. |
 | II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. |
+| II | **Beggar Knight's Strength** | Passive | Driving Force + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier. |
 | II | **Unstoppable Push** | Upgrade of *Driving Force* | Driving Force | Your pushes ignore Scale. |
 | II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Needs water in the scene (a pool, a cistern, rain). A lash of it grabs a foe at Short: pull it to Close and it's Immobile. |
 | III | **Roll Them Back** | Active · Action | Cliff Edge | Push every foe at Close one band. |
