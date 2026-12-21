@@ -1399,6 +1399,7 @@
   function targets(a, u) { try { return a.avail(u, null) === "pick a foe"; } catch (e) { return true; } }
   function minWager(u, t, ignoreGuard) { if (ignoreGuard) return 1; return Math.max(1, guardOf(t, u)); }
   function wagerOk(u, t, ignoreGuard, cap) {
+    if (!t) return "pick a foe";
     var m = minWager(u, t, ignoreGuard);
     if (u.F < m) return "needs " + m + " Flame (Guard " + guardOf(t, u) + ")";
     if (cap !== undefined && cap < m) return "Guard is above the cap of " + cap;
@@ -1968,7 +1969,7 @@
     var u = G.waiting.u;
     var a = actionById(id);
     var t = byId(UI.sel);
-    var why = a.avail(u, t);
+    var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     if (why) return;
     o = o || {};
     // a wager action reached straight from a preview: wager everything
@@ -2018,7 +2019,7 @@
     if (ready) cls += " kp-ready";
     var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
     if (me && u.side === "foe" && alive(u) && band(me, u) <= reachOf(me)) cls += " kp-inreach";
-    if (me && u === me && !G.busy && !UI.pending) cls += " kp-drag";
+    if (me && u === me && !G.busy && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
     var pa = me && UI.pending && !G.busy ? actionById(UI.pending.id) : null;
     if (pa && targets(pa, me) && u.side === "foe" && alive(u)) cls += pa.avail(me, u) ? " kp-tgtno" : " kp-tgtable";
     if (pa && pa.picker === "ally" && u.side === "pc" && u !== me && !u.crew && band(u, me) <= 1) cls += " kp-tgtable";
@@ -2029,14 +2030,14 @@
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var nums = mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "");
     var tip = u.name + ": " + (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "pc" && !u.crew ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : "");
-    return '<button type="button" class="' + cls + '" data-unit="' + u.id + '" title="' + esc(tip) + '">' +
+    return '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">' +
       '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
       '<span class="kp-avi">' + esc(mob ? u.bodies : initials(u.name)) + "</span>" +
-      '<span class="kp-fl" title="Flame">' + u.F + "</span>" +
-      (u.side === "pc" && !u.crew && u.halo ? '<span class="kp-ha" title="Halo">' + u.halo + "</span>" : "") + "</span>" +
+      '<span class="kp-fl">' + u.F + "</span>" +
+      (u.side === "pc" && !u.crew && u.halo ? '<span class="kp-ha">' + u.halo + "</span>" : "") + "</span>" +
       '<span class="kp-tn">' + esc(u.name) + (u.down ? " (down)" : "") + "</span>" +
-      '<span class="kp-tnums">' + esc(nums) + (u.will ? ' <span class="kp-wi" title="Will die">◆' + u.will + "</span>" : "") + "</span>" +
-      '<span class="kp-sts">' + statusChips(u) + "</span></button>";
+      '<span class="kp-tnums">' + esc(nums) + (u.will ? ' <span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
+      '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span></button>";
   }
 
   // who has acted this round, who is acting, who is still to come
@@ -2189,7 +2190,19 @@
     var leaving = foesAtClose(u).length > 0;
     var info = { how: "move", cost: "", notes: [] };
     var df = featU(u, "difficult") || feat(c, r, "difficult");
-    if (leaving && !fold && t.halfStep) { info.cost = "Free step"; }
+    // a picked Sprint or Rush: the lit zones are where that action takes you
+    var pend = UI.pending ? UI.pending.id : null;
+    if (pend === "Sprint") {
+      if (dd !== 1 || actionById("Sprint").avail(u) || diffNeed(u, np, "sprint")) return null;
+      info.how = "sprint"; info.cost = "Sprint: 1 action";
+    }
+    else if (pend === "Rush") {
+      var ra = actionById("Rush"), sel = byId(UI.sel);
+      var rf = enemies(u).filter(function (f) { return alive(f) && f.pos === c && !ra.avail(u, f); });
+      if (!rf.length) return null;
+      info.how = "rush"; info.foe = (rf.indexOf(sel) >= 0 ? sel : rf[0]).id; info.cost = "Rush " + byId(info.foe).name;
+    }
+    else if (leaving && !fold && t.halfStep) { info.cost = "Free step"; }
     else if (!t.moved) {
       if (fold) info.cost = "Fold (teleport)";
       else if (leaving && u.role !== "skirmisher") {
@@ -2513,7 +2526,7 @@
     ACTIONS.forEach(function (a) {
       if (a.show && !a.show(u)) return;
       if (a.id === "Signature") { if (u.halo < 6) return; }
-      var why = a.avail(u, t);
+      var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
       var label = a.id === "Signature" ? u.sig : (a.label || a.id);
       groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
     });
@@ -2573,7 +2586,7 @@
 
   function pendingHtml(u, t) {
     var p = UI.pending, a = actionById(p.id), k = kindOf(a);
-    var why = a.avail(u, t);
+    var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
       var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
@@ -2581,6 +2594,7 @@
         (a.id === "Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
     }
     if (targets(a, u)) out += '<p class="kp-hint kp-tgthint">🎯 Tap a lit foe on the map to ' + (p.wager !== undefined || a.picker ? "target it." : "use it on them.") + "</p>";
+    if (a.id === "Rush") out += '<p class="kp-hint">Or drag ' + esc(u.name) + " into a lit foe's zone to charge them.</p>";
     if (a.picker === "ally") out += '<p class="kp-hint kp-tgthint">Tap a lit ally on the map, or pick one below.</p>';
     if (why) return out + '<p class="kp-bad">Can\'t right now: ' + esc(why) + '.</p><div class="kp-row"><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : p.id) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
@@ -2619,7 +2633,7 @@
     if (a.picker === "dir") {
       var nb = links(u.pos).filter(function (z) { return !diffNeed(u, { c: z, r: 0 }, "sprint"); });
       if (!p.dir || nb.indexOf(p.dir.to) < 0) p.dir = nb.length ? { to: nb[0] } : null;
-      out += '<p class="kp-hint">Where to? (or tap a lit zone on the map)</p><div class="kp-row">' + nb.map(function (z) { return '<button type="button" class="kp-btn' + (p.dir && p.dir.to === z ? " kp-on" : "") + '" data-dir="' + z + '">' + esc(ZS()[z].name) + (feat(z, 0, "hazard", u) ? " ⚠" : "") + "</button>"; }).join("") + "</div>";
+      out += '<p class="kp-hint">Where to? Tap a lit zone or drag ' + esc(u.name) + ' onto one.</p><div class="kp-row">' + nb.map(function (z) { return '<button type="button" class="kp-btn' + (p.dir && p.dir.to === z ? " kp-on" : "") + '" data-dir="' + z + '">' + esc(ZS()[z].name) + (feat(z, 0, "hazard", u) ? " ⚠" : "") + "</button>"; }).join("") + "</div>";
     }
     if (a.picker === "teleport") {
       p.n = clamp(p.n || Math.min(2, u.will), 1, Math.max(1, Math.min(2, u.will)));
@@ -2935,7 +2949,8 @@
     var info = moveInfo(+z.dataset.col, +z.dataset.row);
     if (!info) return;
     var to = { to: +z.dataset.col };
-    if (info.how === "sprint") exec("Sprint", { dir: to }); else heroMove(G.waiting.u, to);
+    if (info.how === "rush") { UI.sel = info.foe; exec("Rush", {}); }
+    else if (info.how === "sprint") exec("Sprint", { dir: to }); else heroMove(G.waiting.u, to);
   }
   root.addEventListener("pointerup", function (ev) { endDrag(ev, false); });
   root.addEventListener("pointercancel", function (ev) { endDrag(ev, true); });
@@ -3098,7 +3113,8 @@
       var mu = G.waiting.u, info = moveInfo(+ds.col, +ds.row);
       if (!info) return;
       var dirc = { to: +ds.col };
-      if (info.how === "sprint") exec("Sprint", { dir: dirc }); else heroMove(mu, dirc);
+      if (info.how === "rush") { UI.sel = info.foe; exec("Rush", {}); }
+      else if (info.how === "sprint") exec("Sprint", { dir: dirc }); else heroMove(mu, dirc);
       return;
     }
     if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; heroMove(G.waiting.u, { to: +ds.move }); return; }
