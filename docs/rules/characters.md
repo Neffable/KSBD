@@ -47,11 +47,11 @@ Each Attribute is rated 1 to 5. A rating of **2 is the baseline**. Its **shift**
 | **Guile** | Spirit | Cunning, deceit, reading people and plans | ∓1 Flame on the cost of your gambits (never below 1) |
 | **Resolve** | Spirit | Willpower, focus, faith, enduring pain | ±2 Vigor max and ±1 to your Debt limit |
 
-**At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), none above 3. A spread of 2, 2, 2 changes nothing on the sheet; 3, 2, 1 trades one number for another. The groups are split evenly on purpose: no spread makes a character stronger in a fight overall, it only makes them different, and the price of a body built for war is paid in the Spirit group and in the action rolls that use it.
+**At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), up to 4 in one Attribute. A spread of 2, 2, 2 changes nothing on the sheet; 3, 2, 1 trades one number for another. The groups are split evenly on purpose: no spread makes a character stronger in a fight overall, it only makes them different, and the price of a body built for war is paid in the Spirit group and in the action rolls that use it.
 
 **Low Wits**: if your Flame at the start of a fight would be below 0, you start at 0 and gain no Flame at the start of your first turn.
 
-**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. No Attribute goes above 3 at Tier I, above 4 at Tier II, or above 5 at any Tier, so a 5 needs Tier III (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
+**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. The cap is **5** at every Tier, as in Exalted, so a Tier I character can place 4 dots and buy the fifth with creation XP (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
 
 **Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, your gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.
 

@@ -217,7 +217,7 @@
       S.actions[top.name]--;
     }
     if (S.tier < 2 && !S.override) D.actions.forEach(function (a) { if (S.actions[a.name] > 3) S.actions[a.name] = 3; });
-    // Attributes: 1 to 5, 3 at most at Tier I, 4 at most at Tier II, and no more bought dots than the Tier allows.
+    // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
     D.attributes.forEach(function (a) {
       var v = Math.round(+S.attributes[a.name] || 2);
       S.attributes[a.name] = Math.max(1, Math.min(S.override ? ATTR_TOP : attrMax(), v));
@@ -529,7 +529,7 @@
   function actionCap() { return { total: 6 + (S.tier - 1) }; }
   function attr(n) { return +(S.attributes[n] || 2); }
   function shift(n) { return attr(n) - 2; }
-  function attrMax() { return S.tier < 2 ? 3 : S.tier < 3 ? 4 : ATTR_TOP; }
+  function attrMax() { return ATTR_TOP; }
   function groupDots(g) {
     return D.attributes.filter(function (a) { return a.group === g; }).reduce(function (n, a) { return n + attr(a.name); }, 0);
   }
@@ -1326,7 +1326,7 @@
   function attrWhy(name, i) {
     if (S.override) return "";
     var a = byName(D.attributes, name), cur = attr(name);
-    if (i > attrMax()) return S.tier < 2 ? "No Attribute goes above 3 at creation (Tier I)." : S.tier < 3 ? "No Attribute goes above 4 before Tier III." : "No Attribute goes above 5.";
+    if (i > attrMax()) return "No Attribute goes above 5.";
     var extra = Math.max(0, groupDots(a.group) - cur + i - ATTR_GROUP_DOTS) - Math.max(0, groupDots(a.group) - ATTR_GROUP_DOTS);
     if (extra <= 0) return "";
     if (attrBought() + extra > S.tier) return "Your " + a.group + " dots are placed. You can buy one more dot per Tier you've reached (" + S.tier + " so far).";
@@ -1335,7 +1335,7 @@
 
   function panelAttributes() {
     var h = "", st = stats();
-    var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group, none above 3. A 2 is the baseline: each point above or below shifts the number shown. ' +
+    var intro = '<p class="kc-hint">Every Attribute starts at 1. Place 3 more dots in each group. A 2 is the baseline: each point above or below shifts the number shown. ' +
       "Dots past the 3 a group gets cost " + ATTR_COST + " XP each, one per Tier. Nothing here adds a choice to your turn.</p>";
     attrGroups().forEach(function (g, gi) {
       var k = D.attributes.filter(function (a) { return a.group === g; }), placed = groupDots(g) - k.length;

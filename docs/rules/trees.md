@@ -52,7 +52,7 @@ That comes to about 3–5 XP a session.
 | A Word of the Art, deepening a Word, or a working | 3 XP | See [Words of the Art](art.md) for their Tiers |
 | An extra Discipline ability, with one talent | 3 XP | From your Discipline's list |
 | Opening the Art, for a non-Art character | 6 XP | Gives a d4 Will die and one subject. Not for angels |
-| An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 4 before Tier III, or above 5 (see [Attributes](characters.md#attributes)) |
+| An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 5 (see [Attributes](characters.md#attributes)) |
 | Swap a node or ability you own for another of the same cost | 1 XP | Once per Tier |
 
 **Climbing a Tier**
