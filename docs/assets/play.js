@@ -28,6 +28,20 @@
     hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2, +1 from a Smashing weapon) or end your turn in it." },
     conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse." }
   };
+  // small top-down drawings for map zones (viewBox 0 0 40 40)
+  var PROPS = {
+    stair: '<rect x="4" y="6" width="32" height="6" fill="#5b5148"/><rect x="4" y="14" width="32" height="6" fill="#4d443c"/><rect x="4" y="22" width="32" height="6" fill="#40382f"/><rect x="4" y="30" width="32" height="5" fill="#332c25"/>',
+    rubbish: '<rect x="3" y="18" width="13" height="11" fill="#5a4a33" transform="rotate(-12 9 23)"/><rect x="17" y="10" width="11" height="11" fill="#6b5838"/><circle cx="30" cy="28" r="6" fill="#3f4a3a"/><circle cx="12" cy="10" r="4" fill="#4a4033"/>',
+    lamp: '<circle cx="20" cy="20" r="14" fill="#d8b968" opacity="0.12"/><circle cx="20" cy="20" r="7" fill="#d8b968" opacity="0.22"/><circle cx="20" cy="20" r="3" fill="#f0d898"/>',
+    edge: '<rect x="0" y="0" width="40" height="5" fill="#2a2522"/><path d="M0 5 L40 5" stroke="#8a7f70" stroke-width="2" stroke-dasharray="4 3"/>',
+    booth: '<rect x="7" y="9" width="26" height="22" fill="#5a3f2a" stroke="#2b1d12" stroke-width="2"/><path d="M7 9 L20 3 L33 9" fill="#7a2a1e"/><rect x="14" y="17" width="12" height="7" fill="#1d1410"/>',
+    railing: '<path d="M0 6 H40 M0 34 H40" stroke="#6e5a40" stroke-width="3"/><path d="M5 6 V34 M15 6 V34 M25 6 V34 M35 6 V34" stroke="#4e402e" stroke-width="1.5" opacity="0.6"/>',
+    door: '<rect x="12" y="2" width="16" height="7" fill="#3b2a1e" stroke="#1a120c"/><circle cx="25" cy="5.5" r="1" fill="#b8963f"/>',
+    hooks: '<path d="M4 4 H36" stroke="#777" stroke-width="1.5"/><path d="M10 4 V12 q0 4 -3 4 M22 4 V10 q0 4 -3 4 M32 4 V14 q0 4 -3 4" stroke="#999" fill="none" stroke-width="1.4"/><ellipse cx="9" cy="24" rx="5" ry="9" fill="#6b2a22"/><ellipse cx="31" cy="27" rx="5" ry="10" fill="#5c241d"/>',
+    stall: '<rect x="3" y="8" width="16" height="12" fill="#6a4a2a" stroke="#2b1d12"/><rect x="3" y="8" width="16" height="4" fill="#8a3524"/><rect x="22" y="20" width="14" height="14" fill="#5a4a33" stroke="#2b1d12"/><path d="M22 20 L36 34 M36 20 L22 34" stroke="#3a2e20"/>',
+    crowd: '<g fill="#8a7a6a"><circle cx="6" cy="8" r="3"/><circle cx="15" cy="5" r="3"/><circle cx="26" cy="9" r="3"/><circle cx="35" cy="6" r="3"/><circle cx="10" cy="18" r="3"/><circle cx="21" cy="17" r="3"/><circle cx="32" cy="19" r="3"/><circle cx="5" cy="29" r="3"/><circle cx="16" cy="30" r="3"/><circle cx="27" cy="28" r="3"/><circle cx="36" cy="32" r="3"/></g>',
+    face: '<path d="M6 14 q14 -10 28 0" stroke="#5a5048" stroke-width="2" fill="none"/><ellipse cx="13" cy="20" rx="4" ry="2" fill="#4a423b"/><ellipse cx="27" cy="20" rx="4" ry="2" fill="#4a423b"/><path d="M12 31 q8 4 16 0" stroke="#4a423b" stroke-width="2" fill="none"/>'
+  };
   function featsAt(col) {
     if (!G || !G.enc || !G.enc.field) return [];
     return G.enc.field.filter(function (f) { return f.col === col && (!f.from || G.round >= f.from); });
@@ -194,16 +208,20 @@
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
       foes: [["rog", 1], ["thugs", 3]],
-      field: [{ type: "high", col: 0, name: "Doorstep stair" }, { type: "cover", col: 2, name: "Rubbish heaps" }, { type: "hazard", col: 5, name: "Canal edge", dmg: 2, immune: ["rog"] }] },
+      field: [{ type: "high", col: 0, name: "Doorstep stair" }, { type: "cover", col: 2, name: "Rubbish heaps" }, { type: "hazard", col: 5, name: "Canal edge", dmg: 2, immune: ["rog"] }, { type: "hazard", col: 6, name: "The canal", dmg: 2, immune: ["rog"] }],
+      map: [["cobble", "Doorstep", "stair"], ["cobble", "Alley"], ["cobble", "Rubbish heaps", "rubbish"], ["cobble", "Alley"], ["cobble", "Alley mouth", "lamp"], ["stone", "Canal edge", "edge"], ["water", "The canal"]] },
     { id: "bridge", name: "Toll on the Broken Bridge", level: "Standard", text: "A bridge in Ashton that has declared itself a kingdom wants a toll. You don't pay.",
       foes: [["king", 1], ["axe", 1], ["canallan", 3]],
-      field: [{ type: "cover", col: 3, name: "Toll booth" }, { type: "hazard", col: 5, name: "Railings over the canal", dmg: 2, immune: ["canallan"] }] },
+      field: [{ type: "cover", col: 3, name: "Toll booth" }, { type: "hazard", col: 5, name: "Railings over the canal", dmg: 2, immune: ["canallan"] }, { type: "hazard", col: 6, name: "The canal", dmg: 2, immune: ["canallan"] }],
+      map: [["cobble", "Ashton bank"], ["plank", "Bridge deck"], ["plank", "Bridge deck"], ["plank", "Toll booth", "booth"], ["plankwater", "Broken span"], ["plank", "Railings", "railing"], ["water", "The canal"]] },
     { id: "hollows", name: "Night in the Hollows", level: "Hard", text: "Looking for someone in the Hollows, you walk into a butchery and a drug deal at the same time.",
       foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]],
-      field: [{ type: "difficult", col: 2, name: "Blood channel" }, { type: "conceal", col: 3, name: "Hooks and carcasses" }, { type: "conceal", col: 4, name: "Hooks and carcasses" }] },
+      field: [{ type: "difficult", col: 2, name: "Blood channel" }, { type: "conceal", col: 3, name: "Hooks and carcasses" }, { type: "conceal", col: 4, name: "Hooks and carcasses" }],
+      map: [["stone", "Street door", "door"], ["tile", "Butchery floor"], ["blood", "Blood channel"], ["tile", "Hooks", "hooks"], ["tile", "Hooks", "hooks"], ["straw", "Back room", "lamp"], ["mud", "Drain"]] },
     { id: "praman", name: "Praman Nand's daughters", level: "Hard (plays Deadly)", text: "In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's daughters to collect what it is owed.",
       foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]],
-      field: [{ type: "cover", col: 2, name: "Stalls and crates" }, { type: "difficult", col: 3, name: "Panicking crowd", from: 2 }, { type: "hazard", col: 5, name: "Ledge over the god's face", dmg: 4 }] }
+      field: [{ type: "cover", col: 2, name: "Stalls and crates" }, { type: "difficult", col: 3, name: "Panicking crowd", from: 2 }, { type: "hazard", col: 5, name: "Ledge over the god's face", dmg: 4 }, { type: "hazard", col: 6, name: "The god's face", dmg: 4 }],
+      map: [["stone", "Corridor", "door"], ["tile", "Market floor"], ["tile", "Stalls", "stall"], ["tile", "Market floor", "crowd"], ["tile", "Market floor"], ["stone", "Ledge", "edge"], ["void", "The god's face", "face"]] }
   ];
 
   // ------------------------------------------------------------ state
@@ -1576,15 +1594,29 @@
       var lab = ref ? bandName(c - ref.pos) : "";
       var fs = featsAt(c);
       var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '" title="' + esc(FEAT[f.type].label + ": " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span>"; }).join("");
-      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + '" data-col="' + c + '"><div class="kp-colh">' + esc(lab) + "</div>" +
+      var z = G.enc.map ? G.enc.map[c] : null;
+      var prop = z && z[2] && PROPS[z[2]] && !(z[2] === "crowd" && !feat(c, "difficult")) ? '<svg class="kp-prop" viewBox="0 0 40 40" aria-hidden="true">' + PROPS[z[2]] + "</svg>" : "";
+      var reach = myStepTo(c);
+      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + (z ? " kp-t-" + z[0] : "") + (reach ? " kp-reach" : "") + '" data-col="' + c + '"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" + prop +
+        '<div class="kp-colh">' + (z ? '<span class="kp-zn">' + esc(z[1]) + "</span>" : "") + esc(lab) + "</div>" +
         (chips ? '<div class="kp-feats">' + chips + "</div>" : "") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div>");
     }
-    return '<div class="kp-board" style="--kp-cols:' + COLS + '">' + cols.join("") + "</div>" + sceneHtml();
+    return '<div class="kp-board' + (G.enc.map ? " kp-map" : "") + '" style="--kp-cols:' + COLS + '">' + cols.join("") + "</div>" + sceneHtml();
+  }
+  // can the hero whose turn it is step into column c? returns a hint or ""
+  function myStepTo(c) {
+    if (!G.waiting || G.waiting.kind !== "act" || G.busy) return "";
+    var u = G.waiting.u, t = G.turn;
+    if (!u || Math.abs(c - u.pos) !== 1 || canMove(u)) return "";
+    if (!t.moved || t.halfStep || t.extraMove) return "Tap to move here";
+    if (!t.used.Sprint && t.acts >= 1) return "Tap to Sprint here (1 action)";
+    return "";
   }
   function sceneHtml() {
-    var fl = (G.enc.field || []);
+    var seenF = {};
+    var fl = (G.enc.field || []).filter(function (f) { var k = f.type + f.name + (f.dmg || ""); if (seenF[k]) return false; seenF[k] = 1; return true; });
     if (!fl.length) return "";
     return '<div class="kp-scene"><b>Scene</b>' + fl.map(function (f) {
       var on = !f.from || G.round >= f.from;
@@ -1758,7 +1790,7 @@
 
   // ------------------------------------------------------------ events
   root.addEventListener("click", function (ev) {
-    var el = ev.target.closest("button, input");
+    var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach");
     if (!el || !root.contains(el)) return;
     var ds = el.dataset;
     if (ds.mopt !== undefined && UI.modal) { UI.modal.resolve(UI.modal.opts[+ds.mopt].v); return; }
@@ -1784,6 +1816,13 @@
     if (ds.speed) {
       var seo = byKey("white");
       if (seo && !seo.roundFlags.speed) { seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); stepUnit(seo, +ds.speed, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); G.turn = null; render(); }); }
+      return;
+    }
+    if (ds.col !== undefined && G.waiting && G.waiting.kind === "act" && !G.busy) {
+      var hint = myStepTo(+ds.col), mu = G.waiting.u;
+      if (!hint) return;
+      var dirc = +ds.col > mu.pos ? 1 : -1;
+      if (/Sprint/.test(hint)) exec("Sprint", { dir: dirc }); else freeMove(mu, dirc);
       return;
     }
     if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; freeMove(G.waiting.u, +ds.move); return; }
