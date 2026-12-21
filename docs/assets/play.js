@@ -32,7 +32,7 @@
   function band(a, b) { return Math.min(4, dist(a.pos, b.pos)); }
   function cellBand(c, r, u) { return Math.min(4, dist(c, u.pos)); }
   function onBoard(c) { return c >= 0 && c < ZS().length; }
-  function setCell(u, c) { u.pos = c; u.row = 0; }
+  function setCell(u, c) { if (u.pos !== c) u.prevPos = u.pos; u.pos = c; u.row = 0; }
   function sameCell(a, b) { return a.pos === b.pos; }
   function sgn(x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }
   function links(c) { return ZS()[c].links; }
@@ -48,11 +48,30 @@
     return { to: best === null ? u.pos : best };
   }
   // a step away from a character: a neighbouring zone further from them
-  function awayCell(t, from) {
-    var d0 = dist(t.pos, from.pos), best = null, bs = -1;
+  // the zone one step further from `from`. A push (push: true) is aimed by
+  // the pusher, who drives the target into a hazard if one is next to it;
+  // anyone moving themselves keeps out of hazards. Otherwise the step goes
+  // the way the push points: straight away from the pusher's zone, or, when
+  // both share a zone, onward in the direction the pusher came from (or
+  // away from the pusher's friends if it hasn't moved).
+  function zc(z) { var r = ZS()[z].r; return [r[0] + r[2] / 2, r[1] + r[3] / 2]; }
+  function awayCell(t, from, push) {
+    var d0 = dist(t.pos, from.pos), best = null, bs = -1e9, here = zc(t.pos), o = null;
+    if (d0 > 0) o = zc(from.pos);
+    else if (from.prevPos !== undefined && from.prevPos !== from.pos) o = zc(from.prevPos);
+    else {
+      var fr = G.units.filter(function (x) { return x !== from && x.side === from.side && alive(x) && x.pos !== from.pos; });
+      if (fr.length) { o = [0, 0]; fr.forEach(function (x) { var c = zc(x.pos); o[0] += c[0] / fr.length; o[1] += c[1] / fr.length; }); }
+    }
+    var dir = o ? [here[0] - o[0], here[1] - o[1]] : [0, 0], dl = Math.hypot(dir[0], dir[1]) || 1;
     links(t.pos).forEach(function (z) {
-      var d = dist(z, from.pos);
-      if (d > d0 && d * 10 - z * 0.001 > bs) { bs = d * 10 - z * 0.001; best = z; }
+      if (dist(z, from.pos) <= d0) return;
+      if (d0 === 0 && z === from.prevPos) return; // not back past the pusher
+      var c = zc(z), v = [c[0] - here[0], c[1] - here[1]], vl = Math.hypot(v[0], v[1]) || 1;
+      var sc = (dir[0] * v[0] + dir[1] * v[1]) / dl / vl;
+      var hz = feat(z, 0, "hazard", t);
+      if (hz) sc += push ? 10 : -10;
+      if (sc > bs) { bs = sc; best = z; }
     });
     return best === null ? null : { c: best, r: 0 };
   }
@@ -1034,7 +1053,8 @@
     if (!alive(t)) return;
     if (push && S(t, "Immobile")) return;
     var moved = false, np = null;
-    for (var i = 0; i < n; i++) { var ac = awayCell(t, from); if (!ac) break; setCell(t, ac.c, ac.r); np = ac; moved = true; }
+    for (var i = 0; i < n; i++) { var ac = awayCell(t, from, push); if (!ac) break; setCell(t, ac.c, ac.r); np = ac; moved = true; }
+    if (!moved && push) log("info", nm(t) + " has nowhere further to be pushed.");
     if (moved) {
       if (t.heldBy) releaseHold(t);
       if (push) t.fx = { kind: "push", at: Date.now() };
@@ -2695,7 +2715,9 @@
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
-    setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); }
+    setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
+    // for the movement tests
+    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band }
   };
 
   UI.screen = "setup";

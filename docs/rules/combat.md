@@ -41,6 +41,7 @@ Distance is always between two characters (or a character and a feature). Keep i
 **Push and pull**
 
 - A **push** moves the target one band away from you; a **pull** moves it one band closer.
+- If there's more than one way to push the target, you choose which way it goes. That includes when you're both at Close. You can drive it into a hazard next to it, but not back past you.
 - Pushing a foe into a **hazard** (fire, a drop, a spike wall) deals 2 damage, or the hazard's own damage if it's worse. This replaces ICON's collisions.
 
 **Areas**
