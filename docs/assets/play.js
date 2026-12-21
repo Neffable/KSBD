@@ -16,32 +16,60 @@
   function d(n) { return 1 + Math.floor(Math.random() * n); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
-  var COLS = 7, ROWS = 3;
   var BANDS = ["Close", "Short", "Medium", "Long", "Extreme"];
   function bandName(n) { return BANDS[Math.min(4, Math.abs(n))]; }
-  // The map is a grid of zones. Range is the number of zones between two
-  // characters in any direction (diagonals count as one), so the band names
-  // stay the same as at the table.
-  function rowOf(u) { return u.row || 0; }
-  function band(a, b) { return Math.max(Math.abs(a.pos - b.pos), Math.abs(rowOf(a) - rowOf(b))); }
-  function cellBand(c, r, u) { return Math.max(Math.abs(c - u.pos), Math.abs(r - rowOf(u))); }
-  function onBoard(c, r) { return c >= 0 && c < COLS && r >= 0 && r < ROWS; }
-  function setCell(u, c, r) { u.pos = c; u.row = r; }
-  function sameCell(a, b) { return a.pos === b.pos && rowOf(a) === rowOf(b); }
+  // The map is a drawing split into zones. Neighbouring zones are linked, and
+  // range is the number of steps between two zones, so the band names stay
+  // the same as at the table: same zone Close, next zone Short, and so on.
+  // A unit's zone is u.pos (an index into the encounter's zone list).
+  function ZS() { return G.enc.Z; }
+  function dist(a, b) { return G.enc.D[a][b]; }
+  function rowOf() { return 0; }
+  function band(a, b) { return Math.min(4, dist(a.pos, b.pos)); }
+  function cellBand(c, r, u) { return Math.min(4, dist(c, u.pos)); }
+  function onBoard(c) { return c >= 0 && c < ZS().length; }
+  function setCell(u, c) { u.pos = c; u.row = 0; }
+  function sameCell(a, b) { return a.pos === b.pos; }
   function sgn(x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }
-  function vec(dir) { return typeof dir === "number" ? { dc: dir, dr: 0 } : (dir || { dc: 0, dr: 0 }); }
-  function toward(u, t) { return { dc: sgn(t.pos - u.pos), dr: sgn(rowOf(t) - rowOf(u)) }; }
-  function nextCell(u, dir) { var v = vec(dir); return { c: u.pos + v.dc, r: rowOf(u) + v.dr }; }
-  // a step directly away from a character; along the board edge if straight away is off the map
+  function links(c) { return ZS()[c].links; }
+  // a direction is {to: zone}; a step goes to that neighbouring zone
+  function nextCell(u, dir) { return { c: dir && dir.to !== undefined ? dir.to : u.pos, r: 0 }; }
+  // the neighbouring zone that gets u closest to t (keeping clear of hazards if it can)
+  function toward(u, t) {
+    var best = null, bs = 1e9;
+    links(u.pos).forEach(function (z) {
+      var sc = dist(z, t.pos) * 10 + (feat(z, 0, "hazard", u) ? 5 : 0);
+      if (sc < bs) { bs = sc; best = z; }
+    });
+    return { to: best === null ? u.pos : best };
+  }
+  // a step away from a character: a neighbouring zone further from them
   function awayCell(t, from) {
-    var dc = sgn(t.pos - from.pos), dr = sgn(rowOf(t) - rowOf(from));
-    if (!dc && !dr) dc = t.side === "pc" ? -1 : 1;
-    var tries = [[dc, dr], [dc, 0], [0, dr], [dc, dr ? -dr : 1], [dc, dr ? -dr : -1], [dr ? -dr : 1, dr], [-dc, dr]];
-    for (var i = 0; i < tries.length; i++) {
-      var c = t.pos + tries[i][0], r = rowOf(t) + tries[i][1];
-      if ((tries[i][0] || tries[i][1]) && onBoard(c, r) && Math.max(Math.abs(c - from.pos), Math.abs(r - rowOf(from))) > band(t, from)) return { c: c, r: r };
+    var d0 = dist(t.pos, from.pos), best = null, bs = -1;
+    links(t.pos).forEach(function (z) {
+      var d = dist(z, from.pos);
+      if (d > d0 && d * 10 - z * 0.001 > bs) { bs = d * 10 - z * 0.001; best = z; }
+    });
+    return best === null ? null : { c: best, r: 0 };
+  }
+  // build each map's links (zones whose outlines share an edge, plus extras)
+  // and the step distances between every pair of zones
+  function buildMap(e) {
+    var Z = e.map.zones.map(function (z, i) { return Object.assign({ i: i, links: [] }, z); });
+    var idx = {}; Z.forEach(function (z) { idx[z.id] = z.i; });
+    function touch(a, b) {
+      var A = a.r, B = b.r, ox = Math.min(A[0] + A[2], B[0] + B[2]) - Math.max(A[0], B[0]), oy = Math.min(A[1] + A[3], B[1] + B[3]) - Math.max(A[1], B[1]);
+      return (Math.abs(ox) < 2 && oy >= 30) || (Math.abs(oy) < 2 && ox >= 30);
     }
-    return null;
+    var cut = {}; (e.map.cut || []).forEach(function (p) { cut[p[0] + "|" + p[1]] = cut[p[1] + "|" + p[0]] = 1; });
+    Z.forEach(function (a) { Z.forEach(function (b) { if (a !== b && touch(a, b) && !cut[a.id + "|" + b.id]) a.links.push(b.i); }); });
+    (e.map.add || []).forEach(function (p) { var a = Z[idx[p[0]]], b = Z[idx[p[1]]]; if (a.links.indexOf(b.i) < 0) a.links.push(b.i); if (b.links.indexOf(a.i) < 0) b.links.push(a.i); });
+    var D = Z.map(function (z) {
+      var d = Z.map(function () { return 99; }), q = [z.i]; d[z.i] = 0;
+      while (q.length) { var x = q.shift(); Z[x].links.forEach(function (y) { if (d[y] > d[x] + 1) { d[y] = d[x] + 1; q.push(y); } }); }
+      return d;
+    });
+    e.Z = Z; e.D = D; e.zid = idx;
   }
   // scene features: each sits on a zone of the map
   var FEAT = {
@@ -66,18 +94,14 @@
     smoke: '<g fill="#8a8580" opacity="0.35"><circle cx="12" cy="14" r="9"/><circle cx="24" cy="10" r="8"/><circle cx="28" cy="24" r="10"/><circle cx="14" cy="28" r="8"/></g>',
     face: '<path d="M6 14 q14 -10 28 0" stroke="#5a5048" stroke-width="2" fill="none"/><ellipse cx="13" cy="20" rx="4" ry="2" fill="#4a423b"/><ellipse cx="27" cy="20" rx="4" ry="2" fill="#4a423b"/><path d="M12 31 q8 4 16 0" stroke="#4a423b" stroke-width="2" fill="none"/>'
   };
-  function zoneAt(c, r, enc) {
-    enc = enc || (G && G.enc);
-    if (!enc || !enc.grid || !onBoard(c, r)) return null;
-    return enc.zones[enc.grid[r].charAt(c)] || null;
-  }
+  function zoneAt(c) { return G && G.enc && G.enc.Z && G.enc.Z[c] || null; }
   function featsAt(c, r, all) {
-    var z = zoneAt(c, r);
+    var z = zoneAt(c);
     if (!z || !z.feats) return [];
     return z.feats.filter(function (f) { return all || !f.from || G.round >= f.from; });
   }
   function feat(c, r, type, u) {
-    return featsAt(c, r).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0); })[0] || null;
+    return featsAt(c).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0); })[0] || null;
   }
   function featU(u, type, who) { return feat(u.pos, rowOf(u), type, who); }
 
@@ -245,67 +269,29 @@
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
       foes: [["rog", 1], ["thugs", 3]],
-      grid: ["s.r..ew", "d...lew", "..r..ew"],
-      zones: {
-        s: { t: "cobble", name: "Doorstep stair", prop: "stair", feats: [{ type: "high", name: "Doorstep stair" }] },
-        d: { t: "stone", name: "Doorway", prop: "door" },
-        ".": { t: "cobble", name: "Alley" },
-        r: { t: "cobble", name: "Rubbish heaps", prop: "rubbish", feats: [{ type: "cover", name: "Rubbish heaps" }] },
-        l: { t: "cobble", name: "Alley mouth", prop: "lamp" },
-        e: { t: "stone", name: "Canal edge", prop: "edge", feats: [{ type: "hazard", name: "Canal edge", dmg: 2, immune: ["rog"] }] },
-        w: { t: "water", name: "The canal", feats: [{ type: "hazard", name: "The canal", dmg: 2, immune: ["rog"] }] }
-      } },
+      map: {"bg":"roof","zones":[{"id":"stair","name":"Doorstep stair","t":"cobble","r":[0,120,150,130],"feats":[{"type":"high","name":"Doorstep stair"}],"prop":"stair"},{"id":"door","name":"Doorway","t":"stone","r":[0,250,150,140],"prop":"door"},{"id":"back","name":"Back of the alley","t":"cobble","r":[0,390,150,130]},{"id":"rub1","name":"Rubbish heaps","t":"cobble","r":[150,120,160,180],"feats":[{"type":"cover","name":"Rubbish heaps"}],"prop":"rubbish"},{"id":"alleyW","name":"Alley","t":"cobble","r":[150,300,160,220]},{"id":"alleyM","name":"Middle of the alley","t":"cobble","r":[310,120,170,250]},{"id":"rub2","name":"Bins and crates","t":"cobble","r":[310,370,170,150],"feats":[{"type":"cover","name":"Bins and crates"}],"prop":"stall"},{"id":"lamp","name":"Under the lamp","t":"cobble","r":[480,120,160,200],"prop":"lamp"},{"id":"mouth","name":"Alley mouth","t":"cobble","r":[480,320,160,200]},{"id":"edgeN","name":"Canal edge, north","t":"stone","r":[640,60,130,260],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"edgeS","name":"Canal edge, south","t":"stone","r":[640,320,130,260],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"canal","name":"The canal","t":"water","r":[770,0,230,640],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["rog"]}]}],"pcs":["alleyW","rub1","door","back"],"foes":["lamp","mouth","alleyM"],"hide":"canal"} },
     { id: "bridge", name: "Toll on the Broken Bridge", level: "Standard", text: "A bridge in Ashton that has declared itself a kingdom wants a toll. You don't pay.",
       foes: [["king", 1], ["axe", 1], ["canallan", 3]],
-      grid: ["brrrrrr", "b==T===", "b====x="],
-      zones: {
-        b: { t: "cobble", name: "Ashton bank" },
-        "=": { t: "plank", name: "Bridge deck" },
-        T: { t: "plank", name: "Toll booth", prop: "booth", feats: [{ type: "cover", name: "Toll booth" }] },
-        r: { t: "plank", name: "Railings", prop: "railing", feats: [{ type: "hazard", name: "Railings over the canal", dmg: 2, immune: ["canallan"] }] },
-        x: { t: "water", name: "Broken span", feats: [{ type: "hazard", name: "The canal", dmg: 2, immune: ["canallan"] }] }
-      } },
+      map: {"bg":"water","zones":[{"id":"bankN","name":"Ashton bank, north","t":"cobble","r":[0,0,180,320]},{"id":"bankS","name":"Ashton bank, south","t":"cobble","r":[0,320,180,320]},{"id":"railNW","name":"North railing, west","short":"Railing","t":"plank","r":[180,170,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"west","name":"West deck","t":"plank","r":[180,240,150,160]},{"id":"railSW","name":"South railing, west","short":"Railing","t":"plank","r":[180,400,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"booth","name":"Toll booth","t":"plank","r":[330,240,150,160],"feats":[{"type":"cover","name":"Toll booth"}],"prop":"booth"},{"id":"railNE","name":"North railing, east","short":"Railing","t":"plank","r":[480,170,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"mid","name":"Mid deck","t":"plank","r":[480,240,150,160]},{"id":"railSE","name":"South railing, east","short":"Railing","t":"plank","r":[480,400,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"broken","name":"Broken span","t":"water","r":[630,240,150,160],"feats":[{"type":"hazard","name":"The broken span","dmg":2,"immune":["canallan"]}]},{"id":"far","name":"Far end","t":"plank","r":[780,170,170,300]},{"id":"canal","name":"Under the bridge","t":"water","r":[380,470,500,170],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["canallan"]}]}],"pcs":["west","bankN","bankS","west"],"foes":["mid","mid","booth"],"hide":"canal"} },
     { id: "hollows", name: "Night in the Hollows", level: "Hard", text: "Looking for someone in the Hollows, you walk into a butchery and a drug deal at the same time.",
       foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]],
-      grid: ["d.chh.b", "..chhbb", "..c.hbm"],
-      zones: {
-        d: { t: "stone", name: "Street door", prop: "door" },
-        ".": { t: "tile", name: "Butchery floor" },
-        c: { t: "blood", name: "Blood channel", feats: [{ type: "difficult", name: "Blood channel" }] },
-        h: { t: "tile", name: "Hooks", prop: "hooks", feats: [{ type: "conceal", name: "Hooks and carcasses" }] },
-        b: { t: "straw", name: "Back room", prop: "lamp" },
-        m: { t: "mud", name: "Drain" }
-      } },
+      map: {"bg":"wall","zones":[{"id":"door","name":"Street door","t":"stone","r":[0,0,170,220],"prop":"door"},{"id":"front","name":"Butchery floor","t":"tile","r":[0,220,170,220]},{"id":"block","name":"Chopping block","t":"tile","r":[0,440,170,200],"prop":"stall"},{"id":"chanN","name":"Blood channel, north","t":"blood","r":[170,0,130,320],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"chanS","name":"Blood channel, south","t":"blood","r":[170,320,130,320],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"hooksN","name":"Hooks","t":"tile","r":[300,0,180,250],"feats":[{"type":"conceal","name":"Hooks and carcasses"}],"prop":"hooks"},{"id":"kill","name":"Killing floor","t":"blood","r":[300,250,180,200]},{"id":"rail","name":"Carcass rail","t":"tile","r":[300,450,180,190],"feats":[{"type":"conceal","name":"Carcass rail"}],"prop":"hooks"},{"id":"hang","name":"Hanging carcasses","t":"tile","r":[480,120,160,250],"feats":[{"type":"conceal","name":"Hanging carcasses"}],"prop":"hooks"},{"id":"rear","name":"Back of the butchery","t":"stone","r":[480,370,160,270]},{"id":"backrm","name":"Back room","t":"straw","r":[640,0,200,320],"prop":"lamp"},{"id":"table","name":"Drug table","t":"straw","r":[640,320,200,170],"prop":"booth"},{"id":"drain","name":"Drain","t":"mud","r":[640,490,360,150]},{"id":"exit","name":"Back door","t":"stone","r":[840,0,160,490],"prop":"door"}],"cut":[["hooksN","door"]],"pcs":["front","door","block","front"],"foes":["kill","hang","rear","hooksN"]} },
     { id: "praman", name: "Praman Nand's daughters", level: "Hard (plays Deadly)", text: "In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's daughters to collect what it is owed.",
       foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]],
-      grid: ["o.sk.gf", "...k.gf", "o.sk.gf"],
-      zones: {
-        o: { t: "stone", name: "Corridor", prop: "door" },
-        ".": { t: "tile", name: "Market floor" },
-        s: { t: "tile", name: "Stalls", prop: "stall", feats: [{ type: "cover", name: "Stalls and crates" }] },
-        k: { t: "tile", name: "Market floor", prop: "crowd", propIf: "difficult", feats: [{ type: "difficult", name: "Panicking crowd", from: 2 }] },
-        g: { t: "stone", name: "Ledge", prop: "edge", feats: [{ type: "hazard", name: "Ledge over the god's face", dmg: 4 }] },
-        f: { t: "void", name: "The god's face", prop: "face", feats: [{ type: "hazard", name: "The god's face", dmg: 4 }] }
-      } },
+      map: {"bg":"wall","zones":[{"id":"corrN","name":"North corridor","t":"stone","r":[0,0,150,210],"prop":"door"},{"id":"arcade","name":"Arcade","t":"tile","r":[0,210,150,220]},{"id":"corrS","name":"South corridor","t":"stone","r":[0,430,150,210],"prop":"door"},{"id":"floorN","name":"Market floor, north","t":"tile","r":[150,0,170,320]},{"id":"floorS","name":"Market floor, south","t":"tile","r":[150,320,170,320]},{"id":"spice","name":"Spice stalls","t":"straw","r":[320,0,170,230],"feats":[{"type":"cover","name":"Spice stalls"}],"prop":"stall"},{"id":"lane","name":"Market lane","t":"tile","r":[320,230,170,180]},{"id":"cloth","name":"Cloth stalls","t":"straw","r":[320,410,170,230],"feats":[{"type":"cover","name":"Cloth stalls"}],"prop":"stall"},{"id":"sqN","name":"Square, north","t":"cobble","r":[490,0,170,320],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"sqS","name":"Square, south","t":"cobble","r":[490,320,170,320],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"walkN","name":"Rail walk, north","t":"stone","r":[660,0,150,150]},{"id":"fount","name":"Fountain","t":"tile","r":[660,150,150,340]},{"id":"walkS","name":"Rail walk, south","t":"stone","r":[660,490,150,150]},{"id":"ledge","name":"Ledge","t":"stone","r":[810,0,90,640],"feats":[{"type":"hazard","name":"Ledge over the god's face","dmg":4}],"prop":"edge"},{"id":"face","name":"The god's face","t":"void","r":[900,0,100,640],"feats":[{"type":"hazard","name":"The god's face","dmg":4}],"prop":"face"}],"pcs":["floorN","arcade","floorS","corrN"],"foes":["sqN","sqS","fount","lane"]} },
     { id: "oscar", name: "Oscar's betrayal", level: "Tier II Hard (plays Deadly)", text: "The gang that supplied your job turns on you on the airship home. Oscar is an elite with a Signature; the hired killers from the compendium are left out so Tier I heroes stand a chance.",
       foes: [["oscar", 1], ["badstar", 3]],
-      grid: ["g.h.svv", "..h.s.v", "....svv"],
-      zones: {
-        g: { t: "plank", name: "Gangway", prop: "door" },
-        ".": { t: "plank", name: "Deck" },
-        h: { t: "plank", name: "Cargo hold", prop: "rubbish", feats: [{ type: "cover", name: "Cargo hold" }] },
-        s: { t: "plank", name: "Smoke", prop: "smoke", feats: [{ type: "conceal", name: "Smoke" }] },
-        v: { t: "void", name: "Over the side", feats: [{ type: "hazard", name: "Over the side", dmg: 4 }] }
-      } }
+      map: {"bg":"sky","zones":[{"id":"gang","name":"Gangway","t":"plank","r":[0,220,140,200],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","r":[140,60,170,260]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","r":[140,320,170,260]},{"id":"hold","name":"Cargo hold","t":"straw","r":[310,60,160,260],"feats":[{"type":"cover","name":"Cargo hold"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","r":[310,320,160,260]},{"id":"waistP","name":"Waist, port","t":"plank","r":[470,60,150,260]},{"id":"waistS","name":"Waist, starboard","t":"plank","r":[470,320,150,260]},{"id":"smokeP","name":"Engine smoke","t":"plank","r":[620,60,150,260],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","r":[620,320,150,260],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","r":[770,180,150,280]},{"id":"overP","name":"Over the side, port","short":"Overboard","t":"void","r":[470,0,450,60],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overS","name":"Over the side, starboard","short":"Overboard","t":"void","r":[470,580,450,60],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overB","name":"Over the bow","short":"Overboard","t":"void","r":[920,60,80,520],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} }
   ];
 
   // the scene list for each encounter, gathered from its zones
   ENCOUNTERS.forEach(function (e) {
     var seenF = {};
     e.field = [];
-    Object.keys(e.zones).forEach(function (k) {
-      (e.zones[k].feats || []).forEach(function (f) { var key = f.type + f.name; if (!seenF[key]) { seenF[key] = 1; e.field.push(f); } });
+    e.map.zones.forEach(function (z) {
+      (z.feats || []).forEach(function (f) { var key = f.type + f.name; if (!seenF[key]) { seenF[key] = 1; e.field.push(f); } });
     });
+    buildMap(e);
   });
 
   // ------------------------------------------------------------ state
@@ -376,7 +362,7 @@
     G = { solo: solo, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [] };
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
-      place(u, 1, [1, 0, 2, 1][i % 4]);
+      place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
       if (solo) { u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; u.F += tune.flame; u.lone = true; }
       G.units.push(u);
       if (k === "boss") {
@@ -404,7 +390,7 @@
       }
       if (e[0] === "sister") f.name = seen[e[0]] === 1 ? "Sweetie Pie" : "Honey Bunch";
       else if (tag) f.name += tag;
-      place(f, f.def.concealed ? 4 : 3, [1, 0, 2][fi++ % 3]);
+      place(f, f.def.concealed && enc.map.hide ? enc.zid[enc.map.hide] : enc.zid[enc.map.foes[fi++ % enc.map.foes.length]], true);
       G.units.push(f);
     });
     G.units.forEach(function (u) { if (u.def && u.def.leads) { var m = G.units.filter(function (x) { return x.key === u.def.leads; })[0]; if (m) { m.ledBy = u.id; } } });
@@ -415,19 +401,19 @@
     if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
+    root.innerHTML = "";
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
 
   // put a unit on a zone, or the nearest one that isn't a hazard for it
-  function place(u, c, r) {
-    var best = null, bd = 99;
-    for (var cc = 0; cc < COLS; cc++) for (var rr = 0; rr < ROWS; rr++) {
-      if (feat(cc, rr, "hazard", u) && !(u.def && u.def.concealed && zoneAt(cc, rr) && cc === c)) continue;
-      var dd = Math.abs(cc - c) * 2 + Math.abs(rr - r);
-      if (dd < bd) { bd = dd; best = [cc, rr]; }
-    }
-    setCell(u, best ? best[0] : c, best ? best[1] : r);
+  function place(u, c) {
+    // a concealed foe may start in a hazard it's immune to; anyone else
+    // starts in the nearest zone that isn't a hazard for them
+    if (!feat(c, 0, "hazard", u) || (u.def && u.def.concealed)) { setCell(u, c); return; }
+    var best = c, bd = 99;
+    ZS().forEach(function (z) { if (!feat(z.i, 0, "hazard", u) && dist(c, z.i) < bd) { bd = dist(c, z.i); best = z.i; } });
+    setCell(u, best);
   }
   function byKey(k) { return G.units.filter(function (u) { return u.key === k && u.side === "pc" && !u.crew; })[0]; }
   function byId(id) { return G.units.filter(function (u) { return u.id === id; })[0]; }
@@ -1134,7 +1120,7 @@
   // ------------------------------------------------------------ save and resume
   // The fight is saved in this browser between turns, so a reload picks it up
   // again at the start of the turn that was being played.
-  var FIGHT_KEY = "ksbd-play-fight-v2";
+  var FIGHT_KEY = "ksbd-play-fight-v3";
   function saveFight() {
     try {
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
@@ -1449,8 +1435,9 @@
       run: async function (u, t, o) {
         T().used["Divided Self"] = true;
         var n = clamp(Math.abs(o.n || 1), 1, Math.min(2, u.will));
-        var w = spendWill(u), from = { c: u.pos, r: rowOf(u) }, v = vec(o.dir || 1);
-        setCell(u, clamp(u.pos + v.dc * n, 0, COLS - 1), clamp(rowOf(u) + v.dr * n, 0, ROWS - 1));
+        var w = spendWill(u), from = { c: u.pos, r: 0 };
+        var dest = o.dest !== undefined && dist(u.pos, o.dest) <= n ? o.dest : u.pos;
+        setCell(u, dest);
         markShade(u, from);
         log("pc", nm(u) + " spends Will " + w + " and teleports " + n + " band" + (n > 1 ? "s" : "") + " (Divided Self).");
       } },
@@ -1555,17 +1542,24 @@
   // zones it can't pay to enter; null if no step gets closer
   function bestStep(u, t, blocked, how) {
     var best = null, bd = band(u, t), bscore = 99;
-    for (var dc = -1; dc <= 1; dc++) for (var dr = -1; dr <= 1; dr++) {
-      if (!dc && !dr) continue;
-      var c = u.pos + dc, r = rowOf(u) + dr;
-      if (!onBoard(c, r)) continue;
-      if (blocked && blocked({ c: c, r: r })) continue;
-      if (feat(c, r, "hazard", u) && !featU(u, "hazard", u)) continue;
-      if (how && diffNeed(u, { c: c, r: r }, how)) continue;
-      var nb = Math.max(Math.abs(t.pos - c), Math.abs(rowOf(t) - r));
-      var score = nb * 10 + (feat(c, r, "difficult") ? 3 : 0) + Math.abs(dr);
-      if (nb < bd && score < bscore) { bscore = score; best = { dc: dc, dr: dr }; }
-    }
+    links(u.pos).forEach(function (c) {
+      if (blocked && blocked({ c: c, r: 0 })) return;
+      if (feat(c, 0, "hazard", u) && !featU(u, "hazard", u)) return;
+      if (how && diffNeed(u, { c: c, r: 0 }, how)) return;
+      var nb = dist(c, t.pos);
+      var score = nb * 10 + (feat(c, 0, "difficult") ? 3 : 0) + (feat(c, 0, "cover") ? -1 : 0);
+      if (nb < bd && score < bscore) { bscore = score; best = { to: c }; }
+    });
+    return best;
+  }
+  // the zone within n steps of u that is closest to t (for teleports)
+  function jumpToward(u, t, n) {
+    var best = u.pos, bs = 1e9;
+    ZS().forEach(function (z) {
+      if (dist(u.pos, z.i) > n || feat(z.i, 0, "hazard", u)) return;
+      var sc = dist(z.i, t.pos) * 10 + dist(u.pos, z.i);
+      if (sc < bs) { bs = sc; best = z.i; }
+    });
     return best;
   }
   function nearestFoe(u) {
@@ -1611,7 +1605,7 @@
     if (u.key === "white") r = Math.max(r, 2);
     if (u.key === "hunter" && u.halo >= 3) await aiDo(u, "Shadow-Step", t);
     if (band(u, t) > r && !t0.moved && !canMove(u)) { var st0 = bestStep(u, t); if (st0) await freeMove(u, st0); }
-    if (u.key === "white" && band(u, t) > 2) await aiDo(u, "Divided Self", t, { dir: toward(u, t), n: 2 });
+    if (u.key === "white" && band(u, t) > 2) await aiDo(u, "Divided Self", t, { dest: jumpToward(u, t, 2), n: 2 });
     var guard = 0;
     while (T().acts > 0 && alive(u) && guard++ < 6 && !G.over) {
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
@@ -1887,39 +1881,124 @@
     return (G.turn && G.turn.u && G.turn.u.side === "pc") ? G.turn.u : (G.waiting && G.waiting.kind === "act" ? G.waiting.u : null);
   }
 
+  // ------------------------------------------------------------ the drawn map
+  // Each map is one SVG drawing: a background (water, roofs, walls or sky),
+  // the zones filled with their ground and given a hand-drawn edge, then the
+  // props. Tokens and labels sit in HTML boxes over each zone.
+  var MAPW = 1000, MAPH = 640;
+  var GROUND = {
+    cobble: '<rect width="24" height="24" fill="#3a3532"/><g fill="#48423e" stroke="#2d2a27"><ellipse cx="6" cy="6" rx="5" ry="4"/><ellipse cx="18" cy="7" rx="5" ry="4.5"/><ellipse cx="12" cy="17" rx="5.5" ry="4.5"/><ellipse cx="0" cy="18" rx="5" ry="4"/><ellipse cx="24" cy="18" rx="5" ry="4"/></g>',
+    plank: '<rect width="40" height="18" fill="#4f3e2e"/><path d="M0 0.5 H40 M0 9.5 H40" stroke="#30241b"/><path d="M14 0 V9 M32 9 V18" stroke="#30241b"/><circle cx="3" cy="4.5" r="0.8" fill="#88714f"/><circle cx="20" cy="13.5" r="0.8" fill="#88714f"/>',
+    water: '<rect width="40" height="20" fill="#203940"/><path d="M0 10 q5 -5 10 0 t10 0 t10 0 t10 0" stroke="#376471" fill="none" stroke-width="1.3"/><path d="M5 18 q3 -2 6 0" stroke="#2c5560" fill="none"/>',
+    stone: '<rect width="32" height="20" fill="#3d3a37"/><g fill="none" stroke="#2b2827"><path d="M0 0.5 H32 M0 10.5 H32"/><path d="M10 0 V10 M26 10 V20"/></g>',
+    tile: '<rect width="16" height="16" fill="#443b38"/><path d="M0 0.5 H16 M0.5 0 V16" stroke="#2d2725"/>',
+    blood: '<rect width="40" height="40" fill="#443b38"/><rect y="10" width="40" height="20" fill="#6e231f"/><path d="M0 20 q5 -3 10 0 t10 0 t10 0 t10 0" stroke="#a1322a" fill="none"/>',
+    straw: '<rect width="20" height="20" fill="#423b2d"/><g stroke="#5e5238"><path d="M2 3 l6 2 M12 8 l5 -3 M4 14 l7 1 M14 16 l4 2"/></g>',
+    mud: '<rect width="24" height="24" fill="#342e28"/><g fill="#413830"><ellipse cx="6" cy="7" rx="4" ry="2"/><ellipse cx="18" cy="17" rx="5" ry="2.5"/></g>',
+    void: '<rect width="40" height="40" fill="#151313"/><g fill="#2a2625"><circle cx="8" cy="10" r="1"/><circle cx="28" cy="30" r="1"/></g>',
+    roof: '<rect width="30" height="16" fill="#2a2321"/><path d="M0 8 q7.5 -8 15 0 t15 0" stroke="#3b302c" fill="none" stroke-width="2"/>',
+    wall: '<rect width="36" height="18" fill="#221d1c"/><path d="M0 0.5 H36 M0 9.5 H36 M12 0 V9 M30 9 V18" stroke="#161312"/>',
+    sky: '<rect width="80" height="80" fill="#2b2430"/><g fill="#3a3140" opacity="0.7"><ellipse cx="20" cy="22" rx="16" ry="5"/><ellipse cx="60" cy="62" rx="20" ry="6"/></g>'
+  };
+  var GSIZE = { cobble: [24, 24], plank: [40, 18], water: [40, 20], stone: [32, 20], tile: [16, 16], blood: [40, 40], straw: [20, 20], mud: [24, 24], void: [40, 40], roof: [30, 16], wall: [36, 18], sky: [80, 80] };
+  function mapDefs() {
+    return "<defs>" + Object.keys(GROUND).map(function (k) { return '<pattern id="kpg-' + k + '" patternUnits="userSpaceOnUse" width="' + GSIZE[k][0] + '" height="' + GSIZE[k][1] + '">' + GROUND[k] + "</pattern>"; }).join("") +
+      '<filter id="kp-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>' +
+      '<filter id="kp-shade"><feGaussianBlur stdDeviation="6"/></filter></defs>';
+  }
+  // extra drawing per map: the things that make it a place
+  function mapDeco(id) {
+    if (id === "bridge") {
+      var posts = "";
+      for (var x = 190; x < 780; x += 34) { posts += '<rect x="' + x + '" y="166" width="6" height="12" fill="#2a1f16"/><rect x="' + x + '" y="462" width="6" height="12" fill="#2a1f16"/>'; }
+      return '<rect x="176" y="166" width="608" height="308" fill="none" stroke="#1a120c" stroke-width="6" filter="url(#kp-rough)"/>' +
+        '<path d="M180 172 H780 M180 468 H780" stroke="#7a6248" stroke-width="3"/>' + posts +
+        '<path d="M630 240 l12 20 -8 18 14 22 -10 26 12 18 -6 20 M780 240 l-14 24 8 20 -12 24 10 22 -8 28 12 22" stroke="#4f3e2e" stroke-width="10" fill="none" stroke-linejoin="round"/>' +
+        '<path d="M780 170 H950 V470 H780" fill="none" stroke="#1a120c" stroke-width="6" filter="url(#kp-rough)"/>' +
+        '<path d="M180 0 V640" stroke="#24201d" stroke-width="10"/><g fill="#5a5048"><circle cx="40" cy="60" r="10"/><circle cx="130" cy="560" r="12"/></g>';
+    }
+    if (id === "alley") {
+      return '<path d="M0 118 H640 M0 522 H640" stroke="#120e0d" stroke-width="8"/>' +
+        '<g fill="#d8b24a" opacity="0.55"><rect x="60" y="40" width="22" height="30"/><rect x="250" y="30" width="22" height="30"/><rect x="420" y="560" width="22" height="30"/><rect x="120" y="570" width="22" height="30"/></g>' +
+        '<circle cx="560" cy="200" r="90" fill="#d8b24a" opacity="0.08" filter="url(#kp-shade)"/>' +
+        '<path d="M770 0 V640" stroke="#2b2827" stroke-width="6"/>';
+    }
+    if (id === "hollows") {
+      return '<path d="M640 0 V120 M640 200 V640 M840 0 V200 M840 280 V490" stroke="#120e0d" stroke-width="10"/>' +
+        '<path d="M300 20 H640 M300 470 H480" stroke="#8a8580" stroke-width="2" stroke-dasharray="2 10"/>' +
+        '<circle cx="740" cy="160" r="100" fill="#d8b24a" opacity="0.07" filter="url(#kp-shade)"/>';
+    }
+    if (id === "praman") {
+      return '<path d="M150 0 V200 M150 440 V640" stroke="#120e0d" stroke-width="10"/>' +
+        '<ellipse cx="735" cy="320" rx="52" ry="70" fill="#2f4c55" stroke="#5a5048" stroke-width="6"/><path d="M715 300 q20 -20 40 0" stroke="#7fb3bf" fill="none"/>' +
+        '<path d="M810 0 V640" stroke="#7a6a50" stroke-width="4" stroke-dasharray="4 6"/>';
+    }
+    if (id === "oscar") {
+      return '<path d="M0 220 H140 M0 420 H140" stroke="#6e5a40" stroke-width="4"/>' +
+        '<path d="M140 50 H770 Q930 60 925 320 Q930 580 770 590 H140 Z" fill="none" stroke="#1a120c" stroke-width="10" filter="url(#kp-rough)"/>' +
+        '<path d="M140 50 H770 Q930 60 925 320 Q930 580 770 590 H140" fill="none" stroke="#8a6a45" stroke-width="3"/>' +
+        '<g fill="#3a3140" opacity="0.8"><ellipse cx="80" cy="80" rx="60" ry="14"/><ellipse cx="60" cy="560" rx="50" ry="12"/></g>' +
+        '<rect x="680" y="270" width="40" height="100" rx="10" fill="#2a2421" stroke="#140f0d" stroke-width="3"/>';
+    }
+    return "";
+  }
+  // the parts of the drawing that never change in a fight, cached per map
+  function mapBase(e) {
+    if (e.svgBase) return e.svgBase;
+    var props = e.Z.map(function (z) {
+      if (!z.prop || !PROPS[z.prop] || z.prop === "railing" || z.propIf) return "";
+      var sz = Math.min(70, z.r[2] * 0.45, z.r[3] * 0.55);
+      return '<g transform="translate(' + (z.r[0] + z.r[2] - sz - 6) + "," + (z.r[1] + z.r[3] - sz - 6) + ") scale(" + (sz / 40) + ')" opacity="0.9">' + PROPS[z.prop] + "</g>";
+    }).join("");
+    e.svgBase = mapDefs() + '<rect width="' + MAPW + '" height="' + MAPH + '" fill="url(#kpg-' + (e.map.bg || "wall") + ')"/>' +
+      '<g filter="url(#kp-rough)">' + e.Z.map(function (z) { return '<rect x="' + z.r[0] + '" y="' + z.r[1] + '" width="' + z.r[2] + '" height="' + z.r[3] + '" fill="url(#kpg-' + z.t + ')"/>'; }).join("") + "</g>" +
+      '<g filter="url(#kp-rough)" fill="none" stroke="rgba(230,220,200,0.16)" stroke-width="2" stroke-dasharray="7 6">' + e.Z.map(function (z) { return '<rect x="' + (z.r[0] + 1) + '" y="' + (z.r[1] + 1) + '" width="' + (z.r[2] - 2) + '" height="' + (z.r[3] - 2) + '"/>'; }).join("") + "</g>" +
+      mapDeco(e.id) + props;
+    return e.svgBase;
+  }
+  // On a phone the map turns on its side (a portrait drawing), so the whole
+  // place fits the screen without scrolling sideways.
+  function portrait() { return !!(window.matchMedia && window.matchMedia("(max-width: 40em)").matches); }
+  var lastPortrait = null;
+  window.addEventListener("resize", function () { if (G && UI.screen !== "setup" && portrait() !== lastPortrait) render(); });
   function boardHtml() {
     var ref = rangeRef();
+    var pt = lastPortrait = portrait(), W = pt ? MAPH : MAPW, H = pt ? MAPW : MAPH;
     var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
-    var cells = [];
-    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
-      var us = G.units.filter(function (u) { return u.pos === c && rowOf(u) === r && !u.gone && !u.vanished; });
-      var lab = ref ? bandName(cellBand(c, r, ref)) : "";
-      var fs = featsAt(c, r);
-      var ch = G.enc.grid[r].charAt(c);
-      // name a zone once: on its first cell in reading order
-      var first = !(c > 0 && G.enc.grid[r].charAt(c - 1) === ch) && !(r > 0 && G.enc.grid[r - 1].charAt(c) === ch);
-      var chips = first ? fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '" title="' + esc(FEAT[f.type].label + ": " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span>"; }).join("") :
-        fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + FEAT[f.type].label + "): " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + "</span>"; }).join("");
-      var z = zoneAt(c, r);
-      var prop = z && z.prop && PROPS[z.prop] && !(z.propIf && !feat(c, r, z.propIf)) ? '<svg class="kp-prop" viewBox="0 0 40 40" aria-hidden="true">' + PROPS[z.prop] + "</svg>" : "";
-      var mi = moveInfo(c, r), reach = mi ? myStepTo(c, r) : "";
-      var inr = me && reachOf(me) >= 1 && cellBand(c, r, me) <= reachOf(me);
-      cells.push('<div class="kp-col' + (ref && c === ref.pos && r === rowOf(ref) ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + (z ? " kp-t-" + z.t : "") + (reach ? " kp-reach" : "") + (inr ? " kp-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-danger" : "") + '" data-col="' + c + '" data-row="' + r + '" style="--gc:' + (c + 1) + ";--gr:" + (r + 1) + ";--pc:" + (r + 1) + ";--pr:" + (c + 1) + '"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" + prop +
-        (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
-        '<div class="kp-colh">' + (z && first ? '<span class="kp-zn">' + esc(z.name) + "</span>" : "") + esc(lab) + "</div>" +
-        (chips ? '<div class="kp-feats">' + chips + "</div>" : "") +
-        G.units.filter(function (u) { return u.key === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.shade.r === r && !(u.pos === c && rowOf(u) === r) && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + esc(initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
+    var e = G.enc, Z = e.Z;
+    var hi = [], boxes = [];
+    Z.forEach(function (z) {
+      var c = z.i, r = z.r;
+      var us = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
+      var lab = ref ? bandName(dist(c, ref.pos)) : "";
+      var fs = featsAt(c);
+      var mi = moveInfo(c, 0), reach = mi ? myStepTo(c, 0) : "";
+      var inr = me && reachOf(me) >= 1 && dist(c, me.pos) <= reachOf(me);
+      var here = ref && c === ref.pos;
+      var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
+      if (cls) hi.push('<rect class="kp-zs' + cls + '" x="' + (r[0] + 3) + '" y="' + (r[1] + 3) + '" width="' + (r[2] - 6) + '" height="' + (r[3] - 6) + '"/>');
+      if (z.propIf && feat(c, 0, z.propIf) && PROPS[z.prop]) { var sz = Math.min(80, r[2] * 0.5); hi.push('<g transform="translate(' + (r[0] + r[2] - sz - 6) + "," + (r[1] + r[3] - sz - 6) + ") scale(" + (sz / 40) + ')">' + PROPS[z.prop] + "</g>"); }
+      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + FEAT[f.type].label + "): " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + "</span>"; }).join("");
+      var thin = r[3] < 100 || r[2] < 100;
+      var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
+      boxes.push('<div class="kp-col kp-dz' + (thin ? " kp-dz-thin" : "") + (reach ? " kp-reach" : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100) + "%;top:" + (bx[1] / H * 100) + "%;width:" + (bx[2] / W * 100) + "%;height:" + (bx[3] / H * 100) + '%"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" +
+        '<div class="kp-colh"><span class="kp-zn"' + (thin && z.short ? ' title="' + esc(z.name) + '"' : "") + ">" + esc(thin && z.short ? z.short : z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips + "</div>" +
+        (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + (thin ? "" : mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("")) + "</span>" : "") +
+        '<div class="kp-dzt">' +
+        G.units.filter(function (u) { return u.key === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + esc(initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
-        us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div>");
-    }
-    return '<div class="kp-board kp-map kp-grid" style="--kp-cols:' + COLS + ";--kp-rows:" + ROWS + '">' + cells.join("") + "</div>" + sceneHtml();
+        us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
+    });
+    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + boxes.join("") + "</div></div>" + sceneHtml();
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
   function moveInfo(c, r) {
     if (!G.waiting || G.waiting.kind !== "act" || G.busy) return null;
     var u = G.waiting.u, t = G.turn;
-    if (!u || cellBand(c, r, u) !== 1) return null;
+    if (!u) return null;
+    var dd = dist(u.pos, c);
+    if (dd < 1 || dd > (u.key === "white" && UI.moveTwo && !t.moved ? 2 : 1)) return null;
     var np = { c: c, r: r };
     var fold = u.key === "white";
     if (canMove(u, fold && !t.moved)) return null;
@@ -2074,7 +2153,7 @@
       var speed = seo && alive(seo) && seo.ctrl === "me" && !seo.roundFlags.speed && !canMove(seo, true) && G.round >= 1;
       return '<div class="kp-panel"><h3>Who acts next?</h3><p class="kp-hint">Your side acts. Pick a hero (or tap their token).</p><div class="kp-row">' +
         w.ready.map(function (u) { return '<button type="button" class="kp-btn kp-main" data-pick="' + u.id + '">' + esc(u.name) + (u.ctrl === "ai" ? " (AI)" : "") + "</button>"; }).join("") + "</div>" +
-        (speed ? '<p class="kp-hint">Imperceptible Speed (once a round): Seo moves one band now.</p><div class="kp-row"><button type="button" class="kp-btn" data-speed="-1">◀ Seo</button><button type="button" class="kp-btn" data-speed="1">Seo ▶</button></div>' : "") +
+        (speed ? '<p class="kp-hint">Imperceptible Speed (once a round): Seo moves one band now.</p><div class="kp-row">' + links(seo.pos).map(function (z) { return '<button type="button" class="kp-btn kp-sm" data-speed="' + z + '">Seo → ' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>" : "") +
         "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
@@ -2097,8 +2176,8 @@
     });
     var stuckWithdraw = !tt.moved && !tt.halfStep && u.key !== "white" && foesAtClose(u).length && tt.acts < 1 && u.role !== "skirmisher" && !S(u, "Prone");
     var canStep = !canMove(u, u.key === "white") && (!tt.moved || tt.halfStep || tt.extraMove) && !stuckWithdraw;
-    var mv = '<div class="kp-row kp-moves"><button type="button" class="kp-btn' + (canStep ? "" : " kp-off") + '" data-move="-1">◀ Move</button>' +
-      '<button type="button" class="kp-btn' + (canStep ? "" : " kp-off") + '" data-move="1">Move ▶</button>' +
+    var steps = canStep ? ZS().filter(function (z) { var mi = moveInfo(z.i, 0); return mi && mi.how !== "sprint"; }) : [];
+    var mv = '<div class="kp-row kp-moves">' + (steps.length ? steps.map(function (z) { var mi = moveInfo(z.i, 0); return '<button type="button" class="kp-btn kp-sm" data-move="' + z.i + '" title="' + esc(myStepTo(z.i, 0)) + '">→ ' + esc(z.name) + "<small>" + esc(mi.cost) + (mi.notes.some(function (n) { return /⚠/.test(n); }) ? " ⚠" : "") + "</small></button>"; }).join("") : '<span class="kp-hint">' + (tt.moved ? "Move used." : "Can't move now.") + "</span>") +
       (u.key === "white" && !tt.moved ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
       (S(u, "Prone") && !tt.moved ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
     var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">Tap an action to see what it does first.</span></div>';
@@ -2155,11 +2234,17 @@
       if (!p.mode) p.mode = "flame";
       out += '<div class="kp-row"><button type="button" class="kp-btn' + (p.mode === "flame" ? " kp-on" : "") + '" data-mode="flame">+3 Flame</button><button type="button" class="kp-btn' + (p.mode === "auto" ? " kp-on" : "") + '" data-mode="auto">Next gambit hits</button></div>';
     }
-    if (a.picker === "dir" || a.picker === "teleport") {
-      if (!p.dir) p.dir = 1;
-      out += '<div class="kp-row"><button type="button" class="kp-btn' + (p.dir === -1 ? " kp-on" : "") + '" data-dir="-1">◀</button><button type="button" class="kp-btn' + (p.dir === 1 ? " kp-on" : "") + '" data-dir="1">▶</button>';
-      if (a.picker === "teleport") { p.n = clamp(p.n || Math.min(2, u.will), 1, Math.max(1, Math.min(2, u.will))); out += ' <span class="kp-hint">' + p.n + " band" + (p.n > 1 ? "s" : "") + " (Will " + u.will + ")</span>" + (u.will >= 2 ? '<button type="button" class="kp-btn" data-n="' + (p.n === 1 ? 1 : -1) + '">' + (p.n === 1 ? "2 bands" : "1 band") + "</button>" : ""); }
-      out += "</div>";
+    if (a.picker === "dir") {
+      var nb = links(u.pos).filter(function (z) { return !diffNeed(u, { c: z, r: 0 }, "sprint"); });
+      if (!p.dir || nb.indexOf(p.dir.to) < 0) p.dir = nb.length ? { to: nb[0] } : null;
+      out += '<p class="kp-hint">Where to? (or tap a lit zone on the map)</p><div class="kp-row">' + nb.map(function (z) { return '<button type="button" class="kp-btn' + (p.dir && p.dir.to === z ? " kp-on" : "") + '" data-dir="' + z + '">' + esc(ZS()[z].name) + (feat(z, 0, "hazard", u) ? " ⚠" : "") + "</button>"; }).join("") + "</div>";
+    }
+    if (a.picker === "teleport") {
+      p.n = clamp(p.n || Math.min(2, u.will), 1, Math.max(1, Math.min(2, u.will)));
+      var tz = ZS().filter(function (z) { return z.i !== u.pos && dist(u.pos, z.i) <= p.n; }).map(function (z) { return z.i; });
+      if (p.dest === undefined || tz.indexOf(p.dest) < 0) p.dest = tz[0];
+      out += '<p class="kp-hint">Teleport up to ' + p.n + " band" + (p.n > 1 ? "s" : "") + " (Will " + u.will + ")" + (u.will >= 2 ? ' <button type="button" class="kp-btn kp-sm" data-n="' + (p.n === 1 ? 1 : -1) + '">' + (p.n === 1 ? "2 bands" : "1 band") + "</button>" : "") + '</p><div class="kp-row">' +
+        tz.map(function (z) { return '<button type="button" class="kp-btn kp-sm' + (p.dest === z ? " kp-on" : "") + '" data-dest="' + z + '">' + esc(ZS()[z].name) + (feat(z, 0, "hazard", u) ? " ⚠" : "") + "</button>"; }).join("") + "</div>";
     }
     out += '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Do it</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     return out;
@@ -2430,7 +2515,7 @@
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
-    if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; return; }
+    if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
     if (ds.cmd) {
       if (ds.cmd === "start" || ds.cmd === "again") { if (G) G.token = {}; UI.screen = "play"; newGame(); return; }
       if (ds.cmd === "setup") { if (G) { G.token = {}; if (G.waiting) G.waiting = null; } UI.screen = "setup"; UI.modal = null; render(); return; }
@@ -2452,17 +2537,17 @@
     if (ds.pick) { var p = byId(ds.pick); if (G.waiting && G.waiting.kind === "choose") G.waiting.resolve(p); return; }
     if (ds.speed) {
       var seo = byKey("white");
-      if (seo && !seo.roundFlags.speed) { seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); stepUnit(seo, +ds.speed, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); conviction(seo); G.turn = null; render(); }); }
+      if (seo && !seo.roundFlags.speed) { seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); stepUnit(seo, { to: +ds.speed }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); conviction(seo); G.turn = null; render(); }); }
       return;
     }
     if (ds.col !== undefined && G.waiting && G.waiting.kind === "act" && !G.busy) {
       var mu = G.waiting.u, info = moveInfo(+ds.col, +ds.row);
       if (!info) return;
-      var dirc = { dc: sgn(+ds.col - mu.pos), dr: sgn(+ds.row - rowOf(mu)) };
+      var dirc = { to: +ds.col };
       if (info.how === "sprint") exec("Sprint", { dir: dirc }); else freeMove(mu, dirc);
       return;
     }
-    if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; freeMove(G.waiting.u, +ds.move); return; }
+    if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; freeMove(G.waiting.u, { to: +ds.move }); return; }
     if (ds.act && G.waiting && G.waiting.kind === "act" && !G.busy) {
       var a = actionById(ds.act), me = G.waiting.u;
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
@@ -2478,7 +2563,8 @@
       if (ds.n) { pd.n = (pd.n || 1) + +ds.n; render(); return; }
       if (ds.ally) { pd.ally = ds.ally; render(); return; }
       if (ds.mode) { pd.mode = ds.mode; render(); return; }
-      if (ds.dir) { pd.dir = +ds.dir; render(); return; }
+      if (ds.dir) { pd.dir = { to: +ds.dir }; render(); return; }
+      if (ds.dest) { pd.dest = +ds.dest; render(); return; }
       if (ds.opt && el.tagName === "INPUT") { pd[ds.opt] = el.checked; return; }
       if (ds.cancel) { UI.pending = null; render(); return; }
       if (ds.go) { var o = Object.assign({}, pd); delete o.preview; delete o.off; exec(pd.id, o); return; }
