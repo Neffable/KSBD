@@ -145,7 +145,7 @@
   var HEROES = {
     cutter: {
       name: "Mathra", title: "Maya-style Cutter", path: "Edge", disc: "Cutter", origin: "Human", creed: "Royalty",
-      Def: 11, HP: 13, armor: 0, guard: 3, edge: 2, hit: 0, F: 0, halo: 0, vigmax: 5, reach: 0,
+      Def: 11, HP: 13, armor: 0, guard: 3, edge: 3, hit: 0, F: 0, halo: 0, vigmax: 5, reach: 0,
       gear: "Broken heirloom jian (Medium; Balanced, Piercing)", feintCost: 1, pierce: 1,
       form: "First Cut", abil: ["Draw and Cut", "Parting Cut", "One Cut", "Clean Line", "Edge of Intent", "Half-Step"],
       loadout: ["Draw and Cut"],
@@ -181,7 +181,7 @@
     },
     white: {
       name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
-      Def: 7, HP: 15, armor: 0, guard: 3, edge: 1, hit: 1, F: 1, halo: 0, vigmax: 3, reach: 0, will: true,
+      Def: 7, HP: 17, armor: 0, guard: 3, edge: 1, hit: 1, F: 1, halo: 0, vigmax: 4, reach: 0, will: true,
       gear: "Knife (Light). Words: Space, Self; Cut, Bind, Turn.",
       form: "Divided Self", abil: ["Blink Strike", "Haste", "Fold Away", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance", "Fold Aside", "Like Water", "Imperceptible Speed", "Fold Space"],
       loadout: ["Blink Strike", "Haste", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance"],
@@ -190,7 +190,7 @@
     },
     hunter: {
       name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
-      Def: 11, HP: 13, armor: 0, guard: 4, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 5, reach: 2,
+      Def: 11, HP: 13, armor: 0, guard: 4, edge: 3, hit: 1, F: 0, halo: 0, vigmax: 5, reach: 2,
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 Edge.",
       form: "Clan Initiate", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
       loadout: ["Hamstring"],

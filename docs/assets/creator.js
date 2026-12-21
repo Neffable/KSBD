@@ -871,8 +871,8 @@
     var guard = 2 + S.tier + aw.guard + (S.relicArmour ? 1 : 0) + (kr >= 3 ? 1 : 0);
     notes.guard = "2 + Tier " + S.tier + " + " + aw.name.toLowerCase() + " armour " + aw.guard + (S.relicArmour ? " + relic 1" : "") + (kr >= 3 ? " + Key 1" : "");
     guard += tb.tot.guard;
-    var edge = tb.tot.edge + S.tier + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
-    notes.edge = "Tier " + S.tier + " + " + sz.name.toLowerCase() + " " + sz.edge +
+    var edge = tb.tot.edge + S.tier + (p.edge || 0) + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
+    notes.edge = "Tier " + S.tier + (p.edge ? " + " + p.name + " " + p.edge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
       (hasTag("Two-handed") ? " + two-handed 1" : "") + (hasTag("Gun") ? " + gun 1" : "") + (hasTag("Shield") ? " − shield 1" : "") + (S.weapon.relic ? " + relic 1" : "");
     var hp = p.hp + 4 * S.tier + (kind ? 2 * S.tier : 0) + 2 * kr + tb.tot.hpPerTier * S.tier + ms;
     notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "") + (ms ? ", Might " + sg(ms) : "");
@@ -1344,7 +1344,7 @@
       var pb = pathBlock(p.name);
       pb = pb || (S.path !== p.name ? lockedWhy("core") : "");
       cards += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + (pb ? " no" : "") + '"' + attrs("path", p.name) + blocked(pb) +
-        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") +
+        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") + (p.edge ? "<span><b>+" + p.edge + "</b> Edge</span>" : "") +
         '</span><span class="kc-card-b">' + esc(p.plays || p.role) + '</span><span class="kc-card-s">' + esc(pb || p.role) + "</span></button>";
     });
     h += section("Path", esc(S.path), cards + "</div>");
@@ -2100,7 +2100,7 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+1 to hit (light) · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier + armour") + stat(st.edge, "Edge", "Tier + weapon") +
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+1 to hit (light) · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier + armour") + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
       stat(st.armor, "Armor", "max 3") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";

@@ -6,7 +6,7 @@ Run: python3 tools/combat-sim/sim.py            (encounter tuning)
      python3 tools/combat-sim/sim.py equipment  (weapon and armour test)
 """
 import random, statistics as st
-PATHS={'Iron':(6,14,2),'Edge':(10,10,0),'Breath':(8,14,0),'Art':(7,12,0)}
+PATHS={'Iron':(6,14,2),'Edge':(10,10,0,1),'Breath':(8,14,0),'Art':(7,14,0)}  # Defense, HP, Armor, Edge bonus
 def roll(net):
     r=random.randint(1,20)
     if net>0: r+=max(random.randint(1,6) for _ in range(net))
@@ -25,11 +25,11 @@ DEFAULT_ARMOUR = {'Iron': 'heavy', 'Edge': 'none', 'Breath': 'light', 'Art': 'no
 
 
 def pc(path,T,cfg):
-    d,hp,ar=PATHS[path]
+    d,hp,ar,*pe=PATHS[path]
     hp=hp+cfg['pc_hp_per_tier']*T
     we, wh, wd = WEAPONS[cfg.get('weapon', 'medium')]
     ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]
-    c=C(path,'pc',T,d+wd,hp,min(3,ar+aa),2+T+ag,T+we,T-1,role=path)
+    c=C(path,'pc',T,d+wd,hp,min(3,ar+aa),2+T+ag,T+we+sum(pe),T-1,role=path)
     c.press_hit=wh
     c.strike_hit=wh
     return c

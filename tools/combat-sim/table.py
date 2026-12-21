@@ -243,13 +243,19 @@ def at_close(a, b):
 
 # ---------------------------------------------------------------- the party
 
+# Path base Defense, HP, Armor and (optional) Edge (characters.md). paths.py swaps these to test changes.
+ART_WILL = 1  # the Art Path's Will die at the start of a fight
+PATH_BASE = {'Iron': (6, 14, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 14, 0), 'Art': (7, 14, 0)}
+
+
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):
     """Numbers from Characters: Path base, Tier, Attributes and equipment."""
-    d, hp, ar = {'Iron': (6, 14, 2), 'Edge': (10, 10, 0), 'Breath': (8, 14, 0), 'Art': (7, 12, 0)}[path]
+    d, hp, ar, *more = PATH_BASE[path]
+    pe = more[0] if more else 0  # Path Edge bonus
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
     we, wh, wd = {'light': (0, 1, 0), 'medium': (1, 0, 0), 'heavy': (2, 0, -2)}[weapon]
     ag = {'none': 0, 'light': 1, 'heavy': 2}[armour]
-    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar, 2 + T + ag, T + we, T - 1 + wi)
+    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar, 2 + T + ag, T + we + pe, T - 1 + wi)
     u.path, u.origin, u.hit = path, origin, wh
     u.vigmax = u.maxHP // 4 + 2 * re_
     u.guile = gu
@@ -259,7 +265,7 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
     if pr >= 1:
         u.halo = 1
     if path == 'Art':
-        u.will = 1
+        u.will = ART_WILL
     return u
 
 

@@ -170,6 +170,26 @@ What this showed:
 - **Combos still pay where the second style brings something new.** A style with no Edge of its own gains most from Sword Law's +1 Edge and ignore 1 Armor: Pankrash's Deadly fight at Tier III went from 66% to 80%, and The Art of Cutting gained 2 to 8 points. That's about what a few more nodes in one tree give, and the dip costs three nodes (Law of Shape, Naked Instrument, Iron Wrist), plus No Sword Needed to do it bare-handed. Watch Pankrash with sword passives at the table.
 - Different kinds of bonus still add: Clean Line's damage per Press on a Sword Law fighter changed little either way, because Sword Law already wins most fights by Edge.
 
+## Path balance
+
+Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.
+
+That run leaves out abilities, and real parties mix Paths. So `python3 tools/combat-sim/paths.py compare` plays the Hard and Deadly encounters of the [Simulated playtest](simulated-playtest.md) with its two parties (one character of each Path, every ability counted), then again with one Path's character left at home, foes still built for four. The drop in the party's win rate is the hole that Path leaves: equal holes mean each Path pulls equal weight. 600 fights per cell:
+
+| | Iron | Edge | Breath | Art |
+| --- | --- | --- | --- | --- |
+| Hole before | 46% | 43% | 53% | 45% |
+| Hole after | 46% | 44% | 52% | 45% |
+| Defeated in a full party, before | 50% | 35% | 46% | 33% |
+| Defeated in a full party, after | 49% | 34% | 45% | 31% |
+
+What this showed:
+
+- **With abilities, the Paths already pull about equal weight.** The holes sit within 10 points of each other. Breath leaves the biggest, because Kindle and rescues hold the rest of the party up. The gap between the two parties' builds of the same Path (up to 17 points: the Hunter and the White Hand are the lightest) is bigger than the gap between Paths, so the next lever is Disciplines, not Path numbers.
+- **Path numbers move a mixed party very little.** Taking 4 HP off Iron or adding 2 Edge to Edge moved a hole by 1 to 3 points.
+- **Art isn't the one that falls.** In a mixed party the sorcerers stand back and go down least; Iron, at the front, goes down most. So Iron keeps its numbers, and its Armor stays as it is.
+- **The change:** Edge gets +1 Edge, a Path that hits harder rather than dodges more, and Art goes from 12 to 14 base HP. This closes the bare-engine gap where it was widest without moving the mixed-party holes: Edge 80% → 84% and Art 75% → 81% on average, and at Tier I Deadly Edge 35% → 49% and Art 20% → 38%. Iron and Breath don't change.
+
 ## Compendium encounters
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.

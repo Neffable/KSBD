@@ -223,7 +223,7 @@ Per attack: one d20, compare to Defense, add flat numbers. Per character per att
 
 ## A sample turn
 
-A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 1, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
+A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 2, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
 
 1. Her turn. Start of turn: Flame 0 → 1.
 2. **Press** (action 1): rolls 13 vs 7, a hit. Flame 1 → 3, and the knight's Guard drops 5 → 4.
