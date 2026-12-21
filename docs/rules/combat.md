@@ -90,6 +90,16 @@ Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the 
 
 There is no damage roll. A typical turn is Press, then Strike if the Press got you enough Flame, so the satisfying build-and-release happens inside a single turn.
 
+## Holding back
+
+Everyone has three basic actions for a turn when attacking isn't worth it: you're out of range and don't want to close, you're hurt, or you're waiting for a foe to come to you. Each is one action and none can be taken twice in a turn.
+
+- **Guard Up** (1 action): +2 Defense until the start of your next turn. It cancels being Overextended.
+- **Ready** (1 action, uses your Press): name a foe. The first time before your next turn that it ends a move within your reach, or attacks you from within your reach, you Press it at once. This doesn't use your interrupt.
+- **Gather** (1 action): gain 1 Flame.
+
+Design decision: these exist so a turn spent waiting still does something, and so charging in is a choice rather than the only option. They're single taps with nothing to work out.
+
 ## Guard, Edge, Armor, Defense
 
 | Stat | What it does | Typical value |

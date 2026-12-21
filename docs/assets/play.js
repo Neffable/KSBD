@@ -176,6 +176,9 @@
     "Feint": "Gambit, replaces your Strike. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
     "Sprint": "1 action: move one more band.",
     "Rush": "1 action and your free move: charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn.",
+    "Guard Up": "1 action: +2 Defense until the start of your next turn. Cancels Overextended.",
+    "Ready": "1 action, uses your Press: the first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
+    "Gather": "1 action: gain 1 Flame.",
     "Rescue": "1 action and 3 Flame: an ally at Close who is down comes back at a quarter HP.",
     "Purge": "1 action: purge the poison (ends Poisoned).",
     "Break free": "1 action: break a hold (ends Immobile from a hold).",
@@ -447,6 +450,7 @@
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
     if (t.tempDef) x += t.tempDef;
     if (t.st && t.st.Overextended) x -= 2;
+    if (t.st && t.st.Guarded) x += 2;
     return x;
   }
   function armorOf(t) {
@@ -744,7 +748,17 @@
   }
 
   // returns {t (maybe changed), miss, defBonus, after(fn), clashDone}
+  // a readied hero Presses a foe that comes within reach or attacks them
+  async function fireReady(foe) {
+    var hs = G.units.filter(function (h) { return h.readyOn === foe.id && alive(h) && !h.down && alive(foe) && inReach(h, foe); });
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i]; h.readyOn = null; delete h.st.Ready;
+      log("pc", nm(h) + " was ready for " + nm(foe) + ".");
+      await press(h, foe, { label: "Ready" });
+    }
+  }
   async function reactions(a, t, kind, o) {
+    if (t.readyOn === a.id && !(o && o.label === "Ready")) await fireReady(a);
     var out = { t: t, defBonus: 0, after: [] };
     if (t.side === "pc") {
       // heroics trigger for the Wall: an ally at Close is attacked
@@ -1071,6 +1085,7 @@
     setCell(u, np.c, np.r);
     if (teleport) markShade(u, from0);
     if (u.holding) { var h = byId(u.holding); if (h && band(h, u) > 0) { releaseHold(h); log("info", nm(u) + " lets go of " + nm(h) + "."); } }
+    if (u.side === "foe" && alive(u)) await fireReady(u);
     if (!teleport && how !== "slip" && leaving.length) {
       // a Withdraw: Parting Cut from any Cutter left behind
       for (var i = 0; i < leaving.length; i++) {
@@ -1099,6 +1114,9 @@
     u.intReady = true;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0;
     if (u.st.Overextended) delete u.st.Overextended;
+    if (u.st.Guarded) delete u.st.Guarded;
+    if (u.st.Ready) delete u.st.Ready;
+    u.readyOn = null;
     G.units.forEach(function (x) { if (x.shieldBy === u.id) x.shieldBy = null; });
     if (u.noFirstFlame) u.noFirstFlame = false; else addFlame(u, u.kind === "mob" ? 1 : flamePerTurn(u));
     if (u.will) u.will = Math.min(6, u.will + 1);
@@ -1462,6 +1480,12 @@
         log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn.");
         if (alive(u) && band(u, t) === 0) { var r = await press(u, t, { boons: 1, label: "Rush" }); if (r.hit) T().pressHits++; }
       } },
+    { id: "Guard Up", group: "other", avail: function (u) { return first(needAct(), usedName("Guard Up")); },
+      run: async function (u) { T().used["Guard Up"] = true; T().acts--; delete u.st.Overextended; u.st.Guarded = { left: 99 }; log("info", nm(u) + " guards up: +2 Defense until their next turn."); } },
+    { id: "Ready", group: "other", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), usedName("Ready")); },
+      run: async function (u, t) { T().used.Ready = true; T().pressed = true; T().acts--; u.readyOn = t.id; u.st.Ready = { left: 99 }; log("info", nm(u) + " readies a Press against " + nm(t) + "."); } },
+    { id: "Gather", group: "other", avail: function (u) { return first(needAct(), usedName("Gather")); },
+      run: async function (u) { T().used.Gather = true; T().acts--; addFlame(u, 1); log("info", nm(u) + " gathers themself: +1 Flame."); } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { return first(needAct(), u.F >= 3 ? "" : "needs 3 Flame", heroes().some(function (x) { return x.down && band(x, u) === 0; }) ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= 3; a.down = false; a.HP = Math.ceil(a.maxHP / 4); a.st = {}; log("pc", nm(u) + " pulls " + nm(a) + " back up (" + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
     { id: "Purge", group: "other", show: function (u) { return S(u, "Poisoned"); }, avail: function (u) { return needAct(); },
@@ -1656,6 +1680,15 @@
       }
       break;
     }
+    // spare actions: hold back usefully
+    var g2 = 0;
+    while (T().acts > 0 && alive(u) && !G.over && g2++ < 3) {
+      if (t && !alive(t)) t = nearestFoe(u);
+      if ((bloodied(u) || foesAtClose(u).length) && await aiDo(u, "Guard Up", t)) continue;
+      if (t && band(u, t) > reachOf(u) && await aiDo(u, "Ready", t)) continue;
+      if (await aiDo(u, "Gather", t)) continue;
+      break;
+    }
     if (u.key === "hunter" && !S(u, "Concealed") && !foesAtClose(u).length) await aiDo(u, "Hide", t);
   }
 
@@ -1830,7 +1863,7 @@
   }
   var STATUS = {
     Blinded: "Can't see past Close; a curse on attacks", Concealed: "Attacks from Medium or further take a curse; ends when it attacks",
-    Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn",
+    Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn", Guarded: "Guard Up: +2 Defense until its next turn", Ready: "Readied a Press: fires when its target comes within reach or attacks it",
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
@@ -2104,6 +2137,7 @@
     else if (a.id === "Strike" || a.wager) parts.push("1 action, uses your Strike");
     else if (a.id === "Press") parts.push("1 action, your one Press");
     else if (a.id === "Rush") parts.push("1 action + your free move, your one Press");
+    else if (a.id === "Ready") parts.push("1 action, uses your Press");
     else parts.push("1 action");
     if (c) parts.push(c + " Flame");
     if (a.id === "Rescue") parts.push("3 Flame");
