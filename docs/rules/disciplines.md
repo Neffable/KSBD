@@ -123,7 +123,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ## Edge
 
-**Plays like:** Fast, slippery and deadly against wounded foes. Highest Defense and lowest HP.
+**Plays like:** Fast, slippery and deadly against wounded foes. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
 
 **Finishing Blow** (Edge's Path mechanic): a Strike against a bloodied foe gets an extra effect set by your Discipline. An exceed on a Press gives you +1 more Flame.
 
@@ -299,7 +299,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ## Art
 
-**Plays like:** Bend the world with a Will die that grows every turn. Fragile, but your spells reshape the fight.
+**Plays like:** Bend the world with a Will die that grows every turn. Low Defense and no Armor, but your spells reshape the fight.
 
 Each Art Discipline is tied to one colour of the Art. Red-White, the Art that works on other beings' bodies and minds, splits into a loud force caster and a quiet mind caster.
 

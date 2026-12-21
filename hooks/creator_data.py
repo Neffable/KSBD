@@ -169,7 +169,7 @@ def parse_paths(docs):
     _need(rows and rows[0][0] == "Path", "characters.md", "the Path table")
     paths = []
     for path, role, stats, mech in rows[1:]:
-        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?", stats)
+        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?(?:, Edge \+(\d+))?", stats)
         _need(m, "characters.md", f"Defense/HP for {path}")
         mm = re.match(r"\*(.+?)\*:?\s*(.*)", mech)
         paths.append({
@@ -178,6 +178,7 @@ def parse_paths(docs):
             "defense": int(m.group(1)),
             "hp": int(m.group(2)),
             "armor": int(m.group(3) or 0),
+            "edge": int(m.group(4) or 0),
             "mechanic": plain(mm.group(1)) if mm else "",
             "mechanicText": plain(mm.group(2)) if mm else plain(mech),
         })
