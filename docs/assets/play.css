@@ -311,3 +311,25 @@
 #ksbd-play .kp-board .kp-colh { cursor: pointer; }
 #ksbd-play .kp-board .kp-colh:hover .kp-zn { text-decoration: underline dotted; }
 #ksbd-play .kp-board .kp-tok { -webkit-touch-callout: none; user-select: none; }
+
+/* 2D grid of zones: 7 across, 3 deep. Range = the larger of the column and row gaps. */
+#ksbd-play .kp-board.kp-grid { grid-template-columns: repeat(var(--kp-cols), minmax(6.2rem, 1fr)); grid-template-rows: repeat(var(--kp-rows), auto); }
+#ksbd-play .kp-grid .kp-col { grid-column: var(--gc); grid-row: var(--gr); min-height: 7.4rem; border-bottom: 1px dashed rgba(230,220,200,0.18); }
+#ksbd-play .kp-grid .kp-col[style*="--gc:7;"] { border-right: 0; }
+#ksbd-play .kp-grid .kp-col[style*="--gr:3;"] { border-bottom: 0; }
+#ksbd-play .kp-grid .kp-col > .kp-prop { width: 3.2rem; height: 3.2rem; }
+#ksbd-play .kp-grid .kp-feat.kp-fi { padding: 0 0.2rem; }
+#ksbd-play .kp-grid .kp-feat { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ksbd-play .kp-grid .kp-tok { width: 4.2rem; flex: 0 0 4.2rem; }
+@media (max-width: 40em) {
+  /* phones: the map turns on its side, the 7 bands run down the screen */
+  #ksbd-play .kp-board.kp-grid { grid-template-columns: repeat(var(--kp-rows), minmax(0, 1fr)); grid-template-rows: repeat(var(--kp-cols), auto); }
+  #ksbd-play .kp-grid .kp-col { grid-column: var(--pc); grid-row: var(--pr); min-height: 5.2rem; border-right: 1px dashed rgba(230,220,200,0.18); border-bottom: 1px dashed rgba(230,220,200,0.18); flex-direction: row; justify-content: center; }
+  #ksbd-play .kp-grid .kp-col[style*="--pc:3;"] { border-right: 0; }
+  #ksbd-play .kp-grid .kp-col[style*="--pr:7"] { border-bottom: 0; }
+  #ksbd-play .kp-grid .kp-colh { text-align: center; }
+  #ksbd-play .kp-grid .kp-zn { display: block; margin: 0; }
+  #ksbd-play .kp-grid .kp-feats { justify-content: center; }
+  #ksbd-play .kp-grid .kp-tok { width: 3.9rem; flex: 0 0 3.9rem; }
+  #ksbd-play .kp-grid .kp-col > .kp-prop { width: 2.4rem; height: 2.4rem; }
+}
