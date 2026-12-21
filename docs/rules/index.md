@@ -4,6 +4,11 @@ title: Rules
 
 # Rules
 
+<figure class="kx-banner" markdown>
+  ![Part of the official map of Ashton, Outer Ashton and the Shades](../assets/art/banner-ashton.jpg){ loading=lazy }
+  <figcaption>Outer Ashton and the Shades. Map by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 !!! warning "Draft"
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
