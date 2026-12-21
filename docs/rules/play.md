@@ -27,6 +27,8 @@ Pick a party of quick-start heroes from the [character creator](creator.md), pic
 
 The page follows [Combat](combat.md): rounds alternate one character at a time from your side, a free move and two actions a turn, one Press and one Strike (or gambit), Flame by Tier, Guard lowered by Presses, Declared Strikes, crits on 20+, boons and curses, Scale, Halo, statuses, one interrupt a round and clashes of wills. Foes use the [full-party changes](foes.md#building-a-foe) (a quarter more HP, +Tier to hit, +3 × Tier Edge), mobs follow the mob rules (threshold, bodies, routing at half), and smaller parties face fewer foes.
 
+**Moving and targeting on the map.** Drag your hero's token onto a lit zone to move there (or tap the zone). Pick an action, then tap a lit foe on the map to use it on them: a plain action starts at once, one with a wager opens its wager card on that foe.
+
 **Undo.** On your turn, *↶ Undo* (beside *End turn*) takes back your last move or action, one step at a time, back to the start of the turn. Dice stay rolled: an attack you take back and make again gets the same roll, so undo fixes a misclick, not a bad roll. Once you end the turn, it's done.
 
 **Solo.** Pick *Solo (one hero)* on the setup screen, or just take one hero. A hero fighting alone is a **Lone Hero**: half again their max HP and +2 starting Flame. The foes are the one-hero version of the fight without the full-party bonus HP (mobs keep their smallest size), and an elite acts once a round instead of twice, with three quarters of its HP. In all-AI test fights a lone hero wins the alley and Praman fights almost every time, the bridge and the Hollows about three times in four, and Oscar's betrayal about half the time (Gub wins it every time, Seo almost never).

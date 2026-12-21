@@ -1395,6 +1395,8 @@
   function pressSlot() { return T().pressed ? "already Pressed this turn" : ""; }
   function usedName(id) { return T().used[id] ? "already used this turn" : ""; }
   function foeTarget(t) { return t && t.side === "foe" && alive(t) ? "" : "pick a foe"; }
+  // does this action aim at a foe? (then tapping a foe on the map starts it)
+  function targets(a, u) { try { return a.avail(u, null) === "pick a foe"; } catch (e) { return true; } }
   function minWager(u, t, ignoreGuard) { if (ignoreGuard) return 1; return Math.max(1, guardOf(t, u)); }
   function wagerOk(u, t, ignoreGuard, cap) {
     var m = minWager(u, t, ignoreGuard);
@@ -2009,6 +2011,10 @@
     if (ready) cls += " kp-ready";
     var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
     if (me && u.side === "foe" && alive(u) && band(me, u) <= reachOf(me)) cls += " kp-inreach";
+    if (me && u === me && !G.busy && !UI.pending) cls += " kp-drag";
+    var pa = me && UI.pending && !G.busy ? actionById(UI.pending.id) : null;
+    if (pa && targets(pa, me) && u.side === "foe" && alive(u)) cls += pa.avail(me, u) ? " kp-tgtno" : " kp-tgtable";
+    if (pa && pa.picker === "ally" && u.side === "pc" && u !== me && !u.crew && band(u, me) <= 1) cls += " kp-tgtable";
     var mob = u.kind === "mob";
     var frac = mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : Math.max(0, u.HP) / u.maxHP;
     var vfrac = !mob && u.vig ? Math.min(1, u.vig / (u.vigmax || u.vig)) : 0;
@@ -2427,6 +2433,8 @@
       out += '<p class="kp-odds">Against ' + nm(t) + ": <b>" + hc.p + "%</b> to hit (Defense " + defense(t, u) + (u.hit ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ")." +
         (a.id === "Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
     }
+    if (targets(a, u)) out += '<p class="kp-hint kp-tgthint">🎯 Tap a lit foe on the map to ' + (p.wager !== undefined || a.picker ? "target it." : "use it on them.") + "</p>";
+    if (a.picker === "ally") out += '<p class="kp-hint kp-tgthint">Tap a lit ally on the map, or pick one below.</p>';
     if (why) return out + '<p class="kp-bad">Can\'t right now: ' + esc(why) + '.</p><div class="kp-row"><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : p.id) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.wager !== undefined) {
@@ -2736,6 +2744,53 @@
   ["pointerup", "pointercancel", "pointermove"].forEach(function (n) {
     root.addEventListener(n, function (ev) { if (n === "pointermove" && ev.pointerType === "mouse") return; if (n !== "pointermove" || (Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6)) clearTimeout(pressTimer); });
   });
+  // drag your own token onto a lit zone to move there (mouse or touch)
+  var drag = null;
+  root.addEventListener("pointerdown", function (ev) {
+    var tk = ev.target.closest(".kp-board .kp-tok.kp-drag");
+    if (!tk || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    drag = { el: tk, id: tk.dataset.unit, x: ev.clientX, y: ev.clientY, on: false, pid: ev.pointerId };
+  });
+  function dropZone(x, y) {
+    var el = document.elementFromPoint(x, y), z = el && el.closest ? el.closest("#ksbd-play .kp-board .kp-col") : null;
+    return z && z.classList.contains("kp-reach") ? z : null;
+  }
+  root.addEventListener("pointermove", function (ev) {
+    if (!drag || ev.pointerId !== drag.pid) return;
+    var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) + Math.abs(dy) < 8) return;
+      drag.on = true; clearTimeout(pressTimer); clearTimeout(hoverTimer);
+      if (UI.card) { UI.card = null; placePop(); }
+      // the token itself follows the finger; its zone is lifted above the others
+      drag.k = (drag.el.getBoundingClientRect().width / (drag.el.offsetWidth || 1)) || 1;
+      drag.zone = drag.el.closest(".kp-col");
+      if (drag.zone) drag.zone.style.zIndex = 40;
+      drag.el.classList.add("kp-dragging");
+      root.classList.add("kp-dragmode");
+    }
+    drag.el.style.transform = "translate(" + dx / drag.k + "px," + dy / drag.k + "px)";
+    var z = dropZone(ev.clientX, ev.clientY);
+    if (z !== drag.over) { if (drag.over) drag.over.classList.remove("kp-dropover"); drag.over = z; if (z) z.classList.add("kp-dropover"); }
+    ev.preventDefault();
+  });
+  function endDrag(ev, cancel) {
+    if (!drag || (ev && ev.pointerId !== drag.pid)) return;
+    var d = drag; drag = null;
+    if (!d.on) return;
+    suppressClick = true; setTimeout(function () { suppressClick = false; }, 0);
+    d.el.style.transform = ""; if (d.zone) d.zone.style.zIndex = "";
+    d.el.classList.remove("kp-dragging"); root.classList.remove("kp-dragmode");
+    if (d.over) d.over.classList.remove("kp-dropover");
+    var z = !cancel && ev ? dropZone(ev.clientX, ev.clientY) : null;
+    if (!z || !G || !G.waiting || G.waiting.kind !== "act" || G.busy) return;
+    var info = moveInfo(+z.dataset.col, +z.dataset.row);
+    if (!info) return;
+    var to = { to: +z.dataset.col };
+    if (info.how === "sprint") exec("Sprint", { dir: to }); else heroMove(G.waiting.u, to);
+  }
+  root.addEventListener("pointerup", function (ev) { endDrag(ev, false); });
+  root.addEventListener("pointercancel", function (ev) { endDrag(ev, true); });
   root.addEventListener("contextmenu", function (ev) { if (ev.target.closest(".kp-board .kp-tok")) ev.preventDefault(); });
   root.addEventListener("pointerover", function (ev) {
     if (ev.pointerType !== "mouse") return;
@@ -2796,6 +2851,21 @@
     }
     if (!G) return;
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
+    if (ds.unit && UI.pending && G.waiting && G.waiting.kind === "act" && !G.busy) {
+      var pu = byId(ds.unit), pme = G.waiting.u, pact = actionById(UI.pending.id);
+      if (pu && pu.side === "foe" && targets(pact, pme)) {
+        UI.sel = pu.id;
+        var pw = pact.wager === true || (typeof pact.wager === "function" && pact.wager(pme));
+        if (!pact.avail(pme, pu)) {
+          // a plain action starts at once; one with a wager or a choice opens its card on this target
+          if (!pw && !pact.picker) { var po = Object.assign({}, UI.pending); delete po.preview; delete po.off; exec(pact.id, po); return; }
+          delete UI.pending.off;
+          if (pw && UI.pending.wager === undefined) { UI.pending.wager = pact.artless ? Math.max(0, pme.F - 3) : pme.F; UI.pending.spendWill = pme.will >= 3; delete UI.pending.preview; }
+        }
+        render(); return;
+      }
+      if (pu && pact.picker === "ally" && pu.side === "pc" && pu !== pme) { UI.pending.ally = pu.id; render(); return; }
+    }
     if (ds.unit) {
       var u = byId(ds.unit);
       UI.rangeFrom = ds.unit;

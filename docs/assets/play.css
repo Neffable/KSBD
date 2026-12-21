@@ -423,3 +423,16 @@
   #ksbd-play .kp-dmap .kp-mv { font-size: 0.5rem; }
   #ksbd-play .kp-dmap .kp-mv i { display: none; }
 }
+
+/* drag your token to move; tap a lit foe to use the chosen ability */
+#ksbd-play .kp-board .kp-tok.kp-drag { cursor: grab; touch-action: none; }
+#ksbd-play .kp-board .kp-tok.kp-dragging { pointer-events: none; cursor: grabbing; transition: none !important; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.7)); position: relative; z-index: 50; }
+#ksbd-play.kp-dragmode .kp-col.kp-reach, #ksbd-play .kp-dragmode .kp-col.kp-reach { background: rgba(63,184,168,0.10); }
+#ksbd-play .kp-col.kp-dropover { background: rgba(63,184,168,0.28) !important; outline: 2px solid rgba(63,184,168,0.9); outline-offset: -4px; }
+#ksbd-play .kp-board .kp-tok.kp-tgtable { cursor: crosshair; }
+#ksbd-play .kp-board .kp-tok.kp-tgtable .kp-av { box-shadow: 0 0 0 3px #e0644a, 0 0 12px 2px rgba(224,100,74,0.8); animation: kp-tgtpulse 1s ease-in-out infinite alternate; }
+#ksbd-play .kp-board .kp-tok.kp-pc.kp-tgtable .kp-av { box-shadow: 0 0 0 3px #3fb8a8, 0 0 12px 2px rgba(63,184,168,0.8); }
+#ksbd-play .kp-board .kp-tok.kp-tgtno { opacity: 0.55; }
+@keyframes kp-tgtpulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { #ksbd-play .kp-board .kp-tok.kp-tgtable .kp-av { animation: none; } }
+#ksbd-play .kp-tgthint { color: #e6dccb; }
