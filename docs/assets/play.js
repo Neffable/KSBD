@@ -1260,7 +1260,7 @@
   function playerTurn(u) {
     return new Promise(function (resolve) {
       G.waiting = { kind: "act", u: u, resolve: function () { G.waiting = null; resolve(); } };
-      if (!UI.sel || !alive(byId(UI.sel))) {
+      if (!UI.sel || !alive(byId(UI.sel)) || byId(UI.sel).side !== "foe") {
         var near = enemies(u).sort(function (a, b) { return band(a, u) - band(b, u); })[0];
         UI.sel = near ? near.id : null;
       }
@@ -1984,10 +1984,81 @@
       "</div>";
   }
 
+  // What kind of action each button is, for its colour.
+  var KINDS = {
+    attack: { label: "Attack", text: "Rolls against a foe's Defense to Press or Strike it." },
+    gambit: { label: "Gambit", text: "Takes your Strike for the turn; costs Flame and puts a status on the foe." },
+    support: { label: "Support", text: "Shields, heals or helps you and your allies." },
+    move: { label: "Move", text: "Changes where you stand." },
+    util: { label: "Other", text: "Hides, marks, frees or clears." },
+    sig: { label: "Signature", text: "Your once-a-fight Signature (Halo 6)." }
+  };
+  var SUPPORT = { Kindle: 1, "Shield Wall": 1, "Petal Shield": 1, Haste: 1, Rescue: 1, "Make an Example": 1 };
+  function kindOf(a) {
+    if (a.group === "sig") return "sig";
+    if (SUPPORT[a.id]) return "support";
+    if (/gambit/i.test(TEXT[a.textId || a.id] || "")) return "gambit";
+    if (a.group === "move" || a.id === "Shadow-Step" || a.id === "Divided Self") return "move";
+    if (a.group === "attack" || a.group === "abil") return "attack";
+    return "util";
+  }
+  function costText(a, u) {
+    var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0;
+    var k = kindOf(a), parts = [];
+    if (a.group === "free") parts.push("No action");
+    else if (k === "gambit") parts.push("1 action, takes your Strike");
+    else if (a.id === "Strike" || a.wager) parts.push("1 action, uses your Strike");
+    else if (a.id === "Press") parts.push("1 action, your one Press");
+    else parts.push("1 action");
+    if (c) parts.push(c + " Flame");
+    if (a.id === "Rescue") parts.push("3 Flame");
+    return parts.join(" · ");
+  }
+  // chance that an attack of this kind hits, without rolling (boons has a
+  // few once-only side effects, so they're put back afterwards)
+  function hitChance(a, t, kind) {
+    var rf = Object.assign({}, a.roundFlags), on = Object.assign({}, t.once);
+    var bc = boons(a, t, kind, {});
+    a.roundFlags = rf; t.once = on;
+    var need = defense(t, a) - (a.hit || 0), n = Math.min(Math.abs(bc.net), 6), p = 0;
+    for (var k = 0; k <= 6; k++) {
+      if (k === 0 && n) continue;
+      var pk = n ? Math.pow(k / 6, n) - Math.pow((k - 1) / 6, n) : (k === 0 ? 1 : 0);
+      var v = bc.net > 0 ? k : -k;
+      p += pk * clamp((21 - (need - v)) / 20, 0, 1);
+    }
+    return { p: Math.round(p * 100), why: bc.why, net: bc.net };
+  }
   function btn(id, label, why, extra, cls) {
     var text = TEXT[extra && extra.textId || id] || "";
-    return '<button type="button" class="kp-btn' + (cls ? " " + cls : "") + (why ? " kp-off" : "") + '" data-act="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
-      ' title="' + esc((why ? "Can't: " + why + ". " : "") + text) + '"><span>' + esc(label) + "</span>" + (why ? '<small>' + esc(why) + "</small>" : "") + "</button>";
+    var k = extra && extra.run ? kindOf(extra) : "util";
+    return '<button type="button" class="kp-btn kp-k-' + k + (cls ? " " + cls : "") + (why ? " kp-off" : "") + (UI.pending && UI.pending.id === id ? " kp-on" : "") + '" data-act="' + esc(id) + '"' + (why ? ' aria-disabled="true"' : "") +
+      ' title="' + esc((why ? "Can't: " + why + ". " : "") + text) + '"><span>' + esc(label) + "</span>" + (why ? '<small>' + esc(why) + "</small>" : '<small class="kp-cost">' + esc(costText(extra, G.waiting.u)) + "</small>") + "</button>";
+  }
+
+  // the acting hero's resources, as a bar
+  function resHtml(u, tt) {
+    function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
+    var hpPct = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100);
+    var once = [];
+    if (u.sig) once.push([u.sig, u.halo >= 6 ? "ready" : "needs Halo 6"]);
+    if (u.key === "angel") once.push(["Holy Fire", u.once.holy ? "used" : "ready"]);
+    if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", u.once.anything ? "used" : "ready"]);
+    if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
+    return '<div class="kp-res">' +
+      '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (bloodied(u) ? ' <span class="kp-bad">bloodied</span>' : "") + "</div>" +
+      '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
+      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
+      (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
+      '<div class="kp-r kp-r-turn" title="This turn: two actions, a free move, one Press and one Strike (or gambit)."><b>Turn</b>' +
+        '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
+        '<span class="kp-slot' + (tt.moved && !tt.halfStep && !tt.extraMove ? "" : " kp-ok") + '">' + (tt.moved ? (tt.halfStep ? "Half-Step move" : tt.extraMove ? "Will rider move" : "move used") : "free move") + "</span>" +
+        '<span class="kp-slot' + (tt.pressed ? "" : " kp-ok") + '">Press ' + (tt.pressed ? "used" : "ready") + "</span>" +
+        '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>" +
+        '<span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" +
+      (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
+      (Object.keys(u.st).length ? '<div class="kp-r"><b>Status</b>' + Object.keys(u.st).map(function (k) { return '<span class="kp-slot kp-bad">' + esc(k) + "</span>"; }).join("") + "</div>" : "") +
+      "</div>";
   }
 
   function panelHtml() {
@@ -2007,15 +2078,14 @@
         "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.title) + "</span>" +
-      '<span class="kp-pills"><span class="kp-pill">Actions ' + tt.acts + "</span>" +
-      '<span class="kp-pill">' + (tt.moved ? "Move used" : "Free move") + "</span>" +
-      (tt.halfStep ? '<span class="kp-pill kp-good">Half-Step move</span>' : "") + (tt.extraMove ? '<span class="kp-pill kp-good">Will rider move</span>' : "") +
-      '<span class="kp-pill">🔥 ' + u.F + " Flame</span>" + '<span class="kp-pill">✦ Halo ' + u.halo + "</span>" +
-      (u.will ? '<span class="kp-pill">◆ Will ' + u.will + "</span>" : "") +
-      '<span class="kp-pill">' + (u.intReady ? "Interrupt ready" : "Interrupt used") + "</span></span></div>";
-    var tgt = t ? '<p class="kp-target">Target: ' + nm(t) + " · " + bandName(band(u, t)) + " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · threshold " + t.thr : "") + "</p>"
-      : '<p class="kp-target kp-hint">Tap a foe to target it.</p>';
+    var head = '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.title) + "</span></div>" + resHtml(u, tt);
+    var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
+    var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
+      var r = inReach(u, f);
+      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(band(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(band(u, f)) + (r ? " ⚔" : "") + "</small></button>";
+    }).join("") + "</div>" +
+      (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(band(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP") + "</p>"
+        : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
     if (UI.pending) return '<div class="kp-panel">' + head + tgt + pendingHtml(u, t) + "</div>";
     var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [] };
     ACTIONS.forEach(function (a) {
@@ -2031,7 +2101,8 @@
       '<button type="button" class="kp-btn' + (canStep ? "" : " kp-off") + '" data-move="1">Move ▶</button>' +
       (u.key === "white" && !tt.moved ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
       (S(u, "Prone") && !tt.moved ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
-    return '<div class="kp-panel">' + head + tgt +
+    var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">Tap an action to see what it does first.</span></div>';
+    return '<div class="kp-panel">' + head + tgt + legend +
       '<div class="kp-groups">' +
       '<div><h4>Attack</h4><div class="kp-row">' + groups.attack.join("") + "</div></div>" +
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row">' + groups.abil.join("") + "</div></div>" : "") +
@@ -2041,8 +2112,16 @@
   }
 
   function pendingHtml(u, t) {
-    var p = UI.pending, a = actionById(p.id);
-    var out = '<div class="kp-pending"><h4>' + esc(p.id === "Signature" ? u.sig : p.id) + "</h4><p class=\"kp-hint\">" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
+    var p = UI.pending, a = actionById(p.id), k = kindOf(a);
+    var why = a.avail(u, t);
+    var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
+    if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike");
+      out += '<p class="kp-odds">Against ' + nm(t) + ": <b>" + hc.p + "%</b> to hit (Defense " + defense(t, u) + (u.hit ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ")." +
+        (a.id === "Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
+    }
+    if (why) return out + '<p class="kp-bad">Can\'t right now: ' + esc(why) + '.</p><div class="kp-row"><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
+    if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : p.id) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.wager !== undefined) {
       var x = strikeExtras(u, t);
       var min = a.artless ? 0 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard);
@@ -2122,12 +2201,13 @@
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
     return '<div class="kp-setup">' +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
-      '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-mode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' : "") + "</p>" + heroRows +
       '<h3>2. The fight</h3><p class="kp-hint">Encounters from the compendium, scaled to your party.</p><div class="kp-encs">' + encRows + "</div>" +
       '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
+      '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n ? "" : " disabled") + ">Start the fight</button></div></div>";
   }
@@ -2337,9 +2417,9 @@
       if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
       UI.setup.party[ds.party] = ds.v; saveSetup(); render(); return;
     }
-    if (ds.mode) {
-      UI.setup.mode = ds.mode;
-      if (ds.mode === "solo") {
+    if (ds.playmode) {
+      UI.setup.mode = ds.playmode;
+      if (ds.playmode === "solo") {
         var on = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off"; });
         var keep = on.filter(function (k) { return UI.setup.party[k] === "me"; })[0] || on[0] || "cutter";
         Object.keys(HEROES).forEach(function (k) { UI.setup.party[k] = k === keep ? (UI.setup.party[k] === "ai" ? "ai" : "me") : "off"; });
@@ -2348,6 +2428,7 @@
     }
     if (ds.enc) { UI.setup.enc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
+    if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; return; }
     if (ds.cmd) {
@@ -2364,8 +2445,10 @@
       var u = byId(ds.unit);
       UI.rangeFrom = ds.unit;
       if (G.waiting && G.waiting.kind === "choose" && G.waiting.ready.indexOf(u) >= 0) { G.waiting.resolve(u); return; }
-      UI.sel = ds.unit; render(); return;
+      if (u && u.side === "foe") UI.sel = ds.unit;
+      render(); return;
     }
+    if (ds.tgt) { UI.sel = ds.tgt; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
     if (ds.pick) { var p = byId(ds.pick); if (G.waiting && G.waiting.kind === "choose") G.waiting.resolve(p); return; }
     if (ds.speed) {
       var seo = byKey("white");
@@ -2381,9 +2464,10 @@
     }
     if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; freeMove(G.waiting.u, +ds.move); return; }
     if (ds.act && G.waiting && G.waiting.kind === "act" && !G.busy) {
-      if (el.getAttribute("aria-disabled")) return;
       var a = actionById(ds.act), me = G.waiting.u;
+      if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
       var needsPick = a.wager === true || (typeof a.wager === "function" && a.wager(me)) || a.picker;
+      if (!needsPick && UI.setup.confirm !== false) { UI.pending = { id: a.id, preview: true }; render(); return; }
       if (needsPick) { UI.pending = { id: a.id, wager: (a.wager ? (a.artless ? Math.max(0, me.F - 3) : me.F) : undefined), spendWill: me.will >= 3 }; if (a.picker === "teleport") UI.pending.n = Math.min(2, me.will); render(); return; }
       exec(a.id, {});
       return;
@@ -2397,7 +2481,7 @@
       if (ds.dir) { pd.dir = +ds.dir; render(); return; }
       if (ds.opt && el.tagName === "INPUT") { pd[ds.opt] = el.checked; return; }
       if (ds.cancel) { UI.pending = null; render(); return; }
-      if (ds.go) { var o = Object.assign({}, pd); exec(pd.id, o); return; }
+      if (ds.go) { var o = Object.assign({}, pd); delete o.preview; delete o.off; exec(pd.id, o); return; }
     }
   });
 

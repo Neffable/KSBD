@@ -43,7 +43,7 @@
 }
 #ksbd-play .kp-btn:hover { border-color: var(--kp-accent); }
 #ksbd-play .kp-btn small { font-size: 0.62rem; color: var(--kp-muted); line-height: 1.2; }
-#ksbd-play .kp-btn.kp-off { opacity: 0.45; cursor: not-allowed; }
+#ksbd-play .kp-btn.kp-off { opacity: 0.45; cursor: help; }
 #ksbd-play .kp-btn.kp-off:hover { border-color: var(--kp-line-2); }
 #ksbd-play .kp-btn.kp-main { background: var(--kp-accent-bg); border-color: var(--kp-accent); font-weight: 600; }
 #ksbd-play .kp-btn.kp-on { background: var(--kp-accent-bg); border-color: var(--kp-accent); }
@@ -333,3 +333,47 @@
   #ksbd-play .kp-grid .kp-tok { width: 3.9rem; flex: 0 0 3.9rem; }
   #ksbd-play .kp-grid .kp-col > .kp-prop { width: 2.4rem; height: 2.4rem; }
 }
+
+/* action kinds: a coloured edge on each button, a legend above them */
+#ksbd-play { --kp-k-attack: #e0644a; --kp-k-gambit: #b07ae0; --kp-k-support: #5aa0e6; --kp-k-move: #3fb8a8; --kp-k-util: #9a9186; --kp-k-sig: #d8b24a; }
+#ksbd-play .kp-groups .kp-btn[class*="kp-k-"] { border-left: 4px solid var(--kp-kc); }
+#ksbd-play .kp-k-attack { --kp-kc: var(--kp-k-attack); }
+#ksbd-play .kp-k-gambit { --kp-kc: var(--kp-k-gambit); }
+#ksbd-play .kp-k-support { --kp-kc: var(--kp-k-support); }
+#ksbd-play .kp-k-move { --kp-kc: var(--kp-k-move); }
+#ksbd-play .kp-k-util { --kp-kc: var(--kp-k-util); }
+#ksbd-play .kp-k-sig { --kp-kc: var(--kp-k-sig); }
+#ksbd-play .kp-moves .kp-btn { border-left: 4px solid var(--kp-k-move); }
+#ksbd-play .kp-btn small.kp-cost { color: var(--kp-kc, var(--kp-muted)); opacity: 0.85; }
+#ksbd-play .kp-legend { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.4rem 0; }
+#ksbd-play .kp-lg { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.05rem 0.4rem; border-radius: 1em; border: 1px solid var(--kp-kc); color: var(--kp-kc); }
+#ksbd-play .kp-pending { border-left: 4px solid var(--kp-kc, var(--kp-line-2)); padding-left: 0.6rem; }
+#ksbd-play .kp-pk-attack { --kp-kc: var(--kp-k-attack); } #ksbd-play .kp-pk-gambit { --kp-kc: var(--kp-k-gambit); } #ksbd-play .kp-pk-support { --kp-kc: var(--kp-k-support); }
+#ksbd-play .kp-pk-move { --kp-kc: var(--kp-k-move); } #ksbd-play .kp-pk-util { --kp-kc: var(--kp-k-util); } #ksbd-play .kp-pk-sig { --kp-kc: var(--kp-k-sig); }
+#ksbd-play .kp-pending h4 { display: flex; gap: 0.4rem; align-items: center; }
+#ksbd-play .kp-pending p.kp-cost { font-size: 0.72rem; color: var(--kp-kc); margin: 0.1rem 0; }
+#ksbd-play .kp-odds b { font-size: 1rem; color: var(--kp-text, inherit); }
+#ksbd-play .kp-bad { color: var(--kp-red); }
+
+/* target chips */
+#ksbd-play .kp-tgts { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0.4rem 0 0.2rem; }
+#ksbd-play .kp-tg { border-color: rgba(224,100,74,0.4); }
+#ksbd-play .kp-tg small { color: var(--kp-muted); }
+#ksbd-play .kp-tg.kp-tg-in small { color: var(--kp-red); }
+#ksbd-play .kp-tg.kp-on { border-color: var(--kp-red); background: var(--kp-red-bg); }
+
+/* resource bar */
+#ksbd-play .kp-res { display: grid; gap: 0.2rem; margin: 0.4rem 0; padding: 0.4rem 0.5rem; border: 1px solid var(--kp-line); border-radius: var(--kp-radius); font-size: 0.75rem; }
+#ksbd-play .kp-r { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+#ksbd-play .kp-r > b { min-width: 4.8rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--kp-muted); }
+#ksbd-play .kp-bar { display: inline-block; width: 7rem; height: 0.5rem; border-radius: 1em; background: rgba(255,255,255,0.08); overflow: hidden; }
+#ksbd-play .kp-bar > span { display: block; height: 100%; background: #6fbf6a; }
+#ksbd-play .kp-vig { color: #8fd0ff; }
+#ksbd-play .kp-r i { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 1px; }
+#ksbd-play .kp-r i.kp-pip0 { background: rgba(255,255,255,0.1); }
+#ksbd-play .kp-r i.kp-pipf { background: #f08a3c; }
+#ksbd-play .kp-r i.kp-piph { background: #e8d27a; }
+#ksbd-play .kp-r i.kp-pipa { background: var(--kp-accent); }
+#ksbd-play .kp-slot { padding: 0 0.35rem; border-radius: 1em; border: 1px solid var(--kp-line); color: var(--kp-muted); }
+#ksbd-play .kp-slot.kp-ok { color: inherit; border-color: var(--kp-line-2); }
+#ksbd-play .kp-slot.kp-bad { color: var(--kp-red); border-color: var(--kp-red); }
