@@ -51,7 +51,7 @@ Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic
 
 **Convictions.** Each hero has the Major Conviction from their template, and the computer judges it by one trigger shown on the setup screen (Mathra's *I will master the cut* fires on a Declared Strike, for example). Acting on it gives +1 Flame, once a round.
 
-**Defeat, Scars and Wounds.** The first time a hero would fall, they take a Scar instead and stay up at 1 HP. After that, each defeat is a Wound. Wounds stay between fights in this browser, each locking a quarter of the hero's HP, until you take a long rest on the setup screen. Four Wounds and the hero is out of the story.
+**Defeat, Scars and Wounds.** The first time a hero would fall, they take a Scar instead and stay up at 1 HP. After that, each defeat is a Wound. Wounds stay between fights in this browser, each locking a quarter of the hero's HP, until you take a long rest on the setup screen. Four Wounds and the hero is out of the story. Halo carries over the same way: it cools by 2 after each fight (never above 5), and a short or long rest on the setup screen puts it out. At Halo 6 or more, lower-Tier foes are shaken by the hero (a curse on their first attack each round against them); every play-mode fight is Tier I against Tier I, so you won't see it here yet.
 
 **Signatures.** Heroes use theirs at Halo 6. Foes that have one use it once, when bloodied: Oscar's *Betrayal* in **Oscar's betrayal**, a Tier II fight that plays Deadly. Seo leaves a shade behind when teleporting at Halo 3 and can swap places with it when attacked.
 

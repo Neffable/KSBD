@@ -1824,9 +1824,9 @@
     var P = playState(), st = stats(), parts = v.split(":"), op = parts[0], n = +parts[1] || 0;
     switch (op) {
       case "newfight":
-        P.flame = st.flameStart; P.halo = st.haloStart; P.will = 1; P.round = 1; P.intr = false; P.statuses = []; P.once = {}; P.vigor = 0; break;
+        P.flame = st.flameStart; P.halo = Math.max(st.haloStart, P.halo || 0); P.will = 1; P.round = 1; P.intr = false; P.statuses = []; P.once = {}; P.vigor = 0; break;
       case "endfight":
-        P.flame = 0; P.halo = 0; P.will = 1; P.round = 0; P.intr = false; P.statuses = []; P.once = {}; P.vigor = 0; break;
+        P.flame = 0; P.halo = Math.min(5, Math.max(0, P.halo - 2)); P.will = 1; P.round = 0; P.intr = false; P.statuses = []; P.once = {}; P.vigor = 0; break;
       case "turn":  // start of your turn
         if (!P.round) P.round = 1;
         addFlame(st.flameTurn); P.will = Math.min(6, P.will + 1); P.intr = false; break;
@@ -1859,9 +1859,9 @@
       case "wound": P.wounds = Math.min(4, P.wounds + 1); P.hp = maxHpNow(); P.flame = 0; P.halo = 0; P.statuses = []; break;
       case "unwound": P.wounds = Math.max(0, P.wounds - 1); break;
       case "scar": P.scar = true; P.hp = 1; P.scarsCarried = (P.scarsCarried || 0) + 1; break;
-      case "rest": P.hp = maxHpNow(); P.vigor = 0; break;
+      case "rest": P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
       case "newsession": P.scar = false; break;
-      case "longrest": P.wounds = 0; P.hp = stats().hp; P.vigor = 0; break;
+      case "longrest": P.wounds = 0; P.hp = stats().hp; P.vigor = 0; P.halo = 0; break;
     }
   }
   function panelPlay() {
@@ -1871,7 +1871,7 @@
     var h = '<div class="kc-play">';
     // Fight bar
     h += '<div class="kc-pbar"><div class="kc-pround">' + (P.round ? "Round <b>" + P.round + "</b>" + pb("round:-1", "−", "sm") + pb("round:1", "+", "sm") : "<span>Not in a fight</span>") + "</div>" +
-      (P.round ? pb("turn", "Start my turn <small>+" + st.flameTurn + " Flame" + (st.will !== "—" ? ", Will +1" : "") + ", interrupt back</small>", "primary") + pb("endfight", "End fight", "") : pb("newfight", "Start a fight <small>Flame " + st.flameStart + ", Halo " + st.haloStart + "</small>", "primary")) + "</div>";
+      (P.round ? pb("turn", "Start my turn <small>+" + st.flameTurn + " Flame" + (st.will !== "—" ? ", Will +1" : "") + ", interrupt back</small>", "primary") + pb("endfight", "End fight <small>Halo cools by 2, to 5 at most</small>", "") : pb("newfight", "Start a fight <small>Flame " + st.flameStart + ", Halo " + Math.max(st.haloStart, P.halo || 0) + "</small>", "primary")) + "</div>";
     // Numbers
     h += '<div class="kc-pstats">' + [["Defense", st.def], ["Guard", st.guard], ["Edge", st.edge], ["Armor", st.armor]].map(function (x) { return '<div class="kc-tile"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
     // Dice roller
@@ -1905,7 +1905,7 @@
       pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", "Take a Scar (1 HP)")) + "</div></div>";
     h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
     for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
-    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("rest", "Short rest", "sm", "Back to full HP (Wounds stay)") + pb("longrest", "Long rest", "sm", "Clears Wounds") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div></section>";
+    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("rest", "Short rest", "sm", "Back to full HP (Wounds stay); Halo goes out") + pb("longrest", "Long rest", "sm", "Clears Wounds; Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div></section>";
     // Flame
     h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
     for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";

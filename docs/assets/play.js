@@ -371,13 +371,15 @@
     }, o);
   }
 
+  // Halo cools between fights: −2 after each, never above 5; a rest puts it out
+  function haloCarried(k) { return (UI.setup.halo && UI.setup.halo[k]) || 0; }
   function woundsOf(k) { return (UI.setup.wounds && UI.setup.wounds[k]) || 0; }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
     var u = baseUnit({
       key: key, side: "pc", ctrl: ctrl, kind: "pc", name: h.name, title: h.title, T: 1, path: h.path, disc: h.disc,
       origin: h.origin, creed: h.creed, Def: h.Def, maxHP: h.HP, HP: h.HP, armor: h.armor, guard: h.guard, edge: h.edge,
-      hit: h.hit, F: h.F, halo: h.halo, vigmax: h.vigmax, reach: h.reach, has: {}, loadout: h.loadout.slice(), form: h.form,
+      hit: h.hit, F: h.F, halo: Math.max(h.halo, haloCarried(key)), vigmax: h.vigmax, reach: h.reach, has: {}, loadout: h.loadout.slice(), form: h.form,
       sig: h.sig, conv: h.conv, convWhen: h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true
     });
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
@@ -602,6 +604,11 @@
     if (S(a, "Blinded")) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
+    // body-flame: a lower-Tier foe's first attack each round against you is shaken
+    if (a.side === "foe" && t.side === "pc" && !t.crew && t.halo >= 6 && a.T < t.T) {
+      G.roundShaken = G.roundShaken || {};
+      if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
+    }
     if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal"))) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal").name); }
     if (featU(a, "high") && !featU(t, "high")) { b++; why.push("high ground"); }
     if (a.kind === "mob" && a.bodies >= 6) { b++; why.push("big mob"); }
@@ -1376,7 +1383,7 @@
     while (!G.over) {
       if (!resume) {
       G.round += 1;
-      G.roundAttacked = {};
+      G.roundAttacked = {}; G.roundShaken = {};
       G.bossPile = null;
       G.units.forEach(function (u) { u.acted = 0; u.roundFlags = {}; });
       log("round", "Round " + G.round);
@@ -1420,6 +1427,8 @@
       G.waiting = null;
       UI.setup.wounds = UI.setup.wounds || {};
       heroes().forEach(function (u) { if (u.wounds) UI.setup.wounds[u.key] = u.wounds; });
+      UI.setup.halo = UI.setup.halo || {};
+      heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp(u.halo - 2, 0, 5); });
       saveSetup(); saveFight();
       render();
     }
@@ -2364,6 +2373,7 @@
     return '<div class="kp-sum"><table>' + head + us.filter(function (u) { return u.side === "pc"; }).map(row).join("") + us.filter(function (u) { return u.side === "foe"; }).map(row).join("") + "</table>" +
       (G.moments.length ? "<h4>Turning points</h4><ol>" + G.moments.map(function (m) { return "<li><small>Round " + m.r + ".</small> " + esc(m.text) + "</li>"; }).join("") + "</ol>" : "") +
       (wounded.length ? '<p class="kp-hint">Wounds stay until a long rest: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? " (out of the story)" : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". Take a long rest on the setup screen to clear them.</p>" : "") +
+      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp(u.halo - 2, 0, 5); }).join(", ") + ". A rest on the setup screen puts it out.</p>" : "") +
       "</div>";
   }
 
@@ -2796,6 +2806,7 @@
       var h = HEROES[k], v = s.party[k] || "off";
       var wd = woundsOf(k);
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (wd ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
+        (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
         '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.conv ? '<p class="kp-hint">Conviction: <i>' + esc(h.conv) + "</i> (+1 Flame once a round when " + esc(h.convWhen) + ")</p>" : "") + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
     }).join("");
@@ -2807,12 +2818,14 @@
     }).join("");
     var sv = savedFight(), svEnc = sv && ENCOUNTERS.filter(function (e) { return e.id === sv.enc; })[0];
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
+    var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
     return '<div class="kp-setup">' +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
       '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
-      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' : "") + "</p><div class=\"kp-heroes\">" + heroRows + "</div>" +
+      (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> puts it out.') : "") +
+      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' + (anyHalo ? ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> (Halo only)' : "") : "") + "</p><div class=\"kp-heroes\">" + heroRows + "</div>" +
       '<h3>2. The fight</h3><p class="kp-hint">Encounters from the compendium, scaled to your party.</p><div class="kp-encs">' + encRows + "</div>" +
       '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
@@ -3379,7 +3392,8 @@
       if (ds.cmd === "setup") { if (G) { G.token = {}; if (G.waiting) G.waiting = null; } UI.screen = "setup"; UI.modal = null; render(); return; }
       if (ds.cmd === "resume") { if (G) G.token = {}; resumeFight(); return; }
       if (ds.cmd === "discard") { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* */ } render(); return; }
-      if (ds.cmd === "rest") { UI.setup.wounds = {}; saveSetup(); render(); return; }
+      if (ds.cmd === "rest") { UI.setup.wounds = {}; UI.setup.halo = {}; saveSetup(); render(); return; }
+      if (ds.cmd === "shortrest") { UI.setup.halo = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
@@ -3451,9 +3465,9 @@
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
-    setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
+    setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, undo: undo, canUndo: canUndo, rng: RNG }
+    _t: { boons: boons, moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, undo: undo, canUndo: canUndo, rng: RNG }
   };
 
   UI.screen = "setup";

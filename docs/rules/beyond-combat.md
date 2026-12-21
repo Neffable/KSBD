@@ -98,6 +98,6 @@ Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifa
 
 ## Recovery
 
-- **Short rest** (a scene of rest): HP climbs to the next quarter of your bar.
-- **Long rest** (a night somewhere safe): full HP, and all Wounds clear.
+- **Short rest** (a scene of rest): HP climbs to the next quarter of your bar, and your Halo goes out.
+- **Long rest** (a night somewhere safe): full HP, all Wounds clear, and your Halo goes out.
 - **Scars**: clear one at each Tier climb, or by a story of its own.
