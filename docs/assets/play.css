@@ -393,6 +393,14 @@
 #ksbd-play .kp-dmap .kp-dzt { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.15rem; }
 #ksbd-play .kp-dmap .kp-dz-thin .kp-dzt { flex-wrap: nowrap; }
 #ksbd-play .kp-dmap .kp-tok { width: 3.6rem; flex: 0 0 3.6rem; }
+/* crowded zones (play.js fitZones): drop the small print, then shrink the tokens */
+#ksbd-play .kp-dmap .kp-col.kp-dz { flex-wrap: nowrap; }
+#ksbd-play .kp-dmap .kp-dzt { transform-origin: 50% 50%; min-height: 0; min-width: 0; }
+#ksbd-play .kp-dmap .kp-fit1 .kp-tnums, #ksbd-play .kp-dmap .kp-fit1 .kp-sts { display: none; }
+#ksbd-play .kp-dmap .kp-fit1 .kp-dzt { gap: 0.05rem; }
+#ksbd-play .kp-dmap .kp-fit2 .kp-tok { width: 2.7rem; flex-basis: 2.7rem; padding: 0; }
+#ksbd-play .kp-dmap .kp-fit2 .kp-tok .kp-av { width: 2.1rem; height: 2.1rem; }
+#ksbd-play .kp-dmap .kp-fit2 .kp-tn { font-size: 0.52rem; -webkit-line-clamp: 1; }
 #ksbd-play .kp-dmap .kp-mv { position: absolute; z-index: 3; bottom: 0.2rem; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 #ksbd-play .kp-dmap .kp-col.kp-reach { cursor: pointer; box-shadow: none; }
 /* highlights are drawn in the SVG so they follow the zone's rough edge */
