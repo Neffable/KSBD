@@ -146,6 +146,30 @@ What this showed, and what changed:
 - **Pilgrim Fist and The Shadow Arts are in the pack.** Pilgrim Fist's support (one Flame to allies at the start) is modest at Tier V; watch it at the table. The Shadow Arts gets most of its value from the opening ambush and poison.
 - Sealed, Immobile, Prone and movement still aren't modelled, because the script's foes have no interrupts, Art or positioning.
 
+## Cross-style combos
+
+[Attack tags](styles.md#attack-tags) let a tagged passive from a second style work in any Form, so a fighter can carry a sword passive into a fist Form. `python3 tools/combat-sim/builds.py combos` adds a second style's tagged passives to a whole party's build and compares two readings: every bonus adds up (stacked), or for the same kind of bonus only the biggest style counts ([Same bonus, best one](styles.md#same-bonus-best-one)), which is the rule. The dip's XP isn't charged, so these are the upper end. Win % over 1,500 fights each:
+
+| Build | T3 Hard (2 elites) | T3 Deadly | T5 Hard (2 elites) | T5 Deadly |
+| --- | --- | --- | --- | --- |
+| Pattram Sword Hand | 85% | 70% | 82% | 82% |
+| + Sword Law dip (Naked Instrument, Iron Wrist), stacked | 91% | 86% | 83% | 83% |
+| + Sword Law dip, best one | 84% | 70% | 81% | 84% |
+| Sword Law | 72% | 56% | 71% | 62% |
+| + Many Edges (Sword Souls), stacked | 84% | 74% | 87% | 80% |
+| + Many Edges, best one | 75% | 55% | 70% | 62% |
+| Sword Law + Clean Line (Cutting), best one | 75% | 58% | 71% | 61% |
+| The Art of Cutting | 61% | 45% | 66% | 67% |
+| + Sword Law dip, best one | 69% | 51% | 74% | 69% |
+| Pankrash | 84% | 66% | 87% | 84% |
+| + Sword Law dip, best one | 89% | 80% | 90% | 89% |
+
+What this showed:
+
+- **Without the "best one" rule, Edge piles up.** Two Edge sources from two styles added 12 to 18 points (Sword Law with Many Edges, Pattram with Naked Instrument). With the rule those combos land where the base build was.
+- **Combos still pay where the second style brings something new.** A style with no Edge of its own gains most from Sword Law's +1 Edge and ignore 1 Armor: Pankrash's Deadly fight at Tier III went from 66% to 80%, and The Art of Cutting gained 2 to 8 points. That's about what a few more nodes in one tree give, and the dip costs three nodes (Law of Shape, Naked Instrument, Iron Wrist), plus No Sword Needed to do it bare-handed. Watch Pankrash with sword passives at the table.
+- Different kinds of bonus still add: Clean Line's damage per Press on a Sword Law fighter changed little either way, because Sword Law already wins most fights by Edge.
+
 ## Compendium encounters
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.

@@ -8,6 +8,7 @@ nodes that stack too well.
 
 Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py attributes  (Body spreads)
+     python3 tools/combat-sim/builds.py combos      (cross-style combos, attack tags)
 """
 import random
 import statistics as st
@@ -91,6 +92,50 @@ BUILDS = {
     'Shadow Arts': lambda T: dict(ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
                                   gambit=(2, 'Stunned', 1) if T >= 3 else None, gambit_need='Poisoned'),
 }
+
+
+# Cross-style combos (styles.md#attack-tags): a Form's build plus tagged
+# passives from a second style, which work in any Form. Each entry: the base
+# build and the dip's numbers. "Same bonus, best one" (styles.md#same-bonus-
+# best-one): for the same kind of bonus from two styles, only the bigger counts.
+SAME_KIND = ('edge', 'pen', 'dmg', 'dmg_press', 'first', 'allin', 'bloodied_dmg')
+COMBOS = {
+    # Bladed fists: Naked Instrument (+1 Edge) and Iron Wrist (ignore 1 Armor).
+    'Pattram + Sword Law dip': ('Pattram Sword Hand', lambda T: dict(edge=1, pen=1)),
+    # A Cutter with Naked Instrument and Iron Wrist.
+    'Cutting + Sword Law dip': ('Cutting', lambda T: dict(edge=1, pen=1)),
+    # A Sword Law fighter with Clean Line (+1 damage per Press hit).
+    'Sword Law + Clean Line': ('Sword Law', lambda T: dict(dmg_press=1)),
+    # Sword Law with Many Edges (six blades carried; Thousand Edges at Tier V).
+    'Sword Law + Many Edges': ('Sword Law', lambda T: dict(edge=min(T, 3 if T >= 5 else 2))),
+    # Pankrash with No Sword Needed, Naked Instrument and Iron Wrist.
+    'Pankrash + Sword Law dip': ('Pankrash', lambda T: dict(edge=1, pen=1)),
+}
+
+
+def combo(name, T, best):
+    base, dip = COMBOS[name]
+    m, d = dict(BUILDS[base](T)), dip(T)
+    for k, v in d.items():
+        if k in SAME_KIND and best:
+            m[k] = max(m.get(k, 0), v)
+        else:
+            m[k] = m.get(k, 0) + v
+    return m
+
+
+def combos(N=1500):
+    pick = ['Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
+    for T in (3, 5):
+        print(f'== Tier {T}  (win % / rounds)   ' + ' | '.join(pick))
+        for name, (base, _) in COMBOS.items():
+            BUILDS['_stack'] = lambda T_, n=name: combo(n, T_, False)
+            BUILDS['_best'] = lambda T_, n=name: combo(n, T_, True)
+            for label, b in ((base, base), (name + ', stacked', '_stack'), (name + ', best one', '_best')):
+                cells = [run(T, ENCOUNTERS[e], b, N) for e in pick]
+                print(f'{label:40s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
+            print()
+        BUILDS.pop('_stack'); BUILDS.pop('_best')
 
 
 def pc(path, T, cfg, mods):
@@ -461,6 +506,9 @@ if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['attributes']:
         attributes()
+        sys.exit()
+    if sys.argv[1:] == ['combos']:
+        combos()
         sys.exit()
     pick = ['Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
     for T in (3, 5):

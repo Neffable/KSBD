@@ -10,6 +10,7 @@
   if (!root || !blob) return;
   var D = JSON.parse(blob.textContent);
   var STORE = "ksbd-creator-v1";
+  var KINDS = ["Bladed", "Unarmed", "Bow"]; // weapon kinds, the free attack tags (equipment.md#attack-tags)
   var ROMAN = ["", "I", "II", "III", "IV", "V"];
   var TIER_NAMES = ["", "Heroic", "Haloed", "Flame-bodied", "Golden", "Demigod"];
   var SLOT_TYPES = { Active: 1, Gambit: 1 };  // interrupts are an action type everyone has: no slot
@@ -58,7 +59,7 @@
       lineage: "", lineageNode: "",
       attributes: attrs, specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
-      weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
+      weapon: { name: "", size: "Medium", ranged: false, tags: [], kinds: [], relic: false },
       armour: "None", armourTag: "", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
       relic: { sample: "", material: "", powers: [], custom: [] },
       key: { has: false, name: "", voices: "", domain: "" },
@@ -248,6 +249,8 @@
     if (!S.override) S.loadout = S.loadout.slice(0, LOADOUT_MAX);
     var maxTags = S.weapon.relic && artifactRating() >= 2 ? 3 : 2;
     if (!S.override) S.weapon.tags = S.weapon.tags.slice(0, maxTags);
+    if (!Array.isArray(S.weapon.kinds)) S.weapon.kinds = guessKinds(S.weapon);
+    S.weapon.kinds = S.weapon.kinds.filter(function (k) { return KINDS.indexOf(k) >= 0; });
     if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
     if (!S.override) S.consumables = S.consumables.slice(0, 3);
     // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
@@ -728,6 +731,37 @@
   function weaponSize() { return byName(D.equipment.sizes, S.weapon.size) || D.equipment.sizes[1]; }
   function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
   function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
+  // Attack tags (equipment.md#attack-tags). Bladed, Unarmed and Bow are the
+  // weapon's kind, picked freely; Thrown and Smashing come from its tags.
+  function guessKinds(w) {
+    // Builds saved before attack tags: read the kind off the weapon's name.
+    var n = (w.name || "").toLowerCase(), s = byName(D.equipment.samples, w.name || "");
+    if (s) return s.kinds.slice();
+    var k = [];
+    if (/sword|blade|knife|knives|dagger|axe|spear|jian|claw|cleaver|halberd|sabre|saber|katana|glaive|needle|scythe|edge/.test(n)) k.push("Bladed");
+    if (/fist|hand|unarmed|bare|knuckle|feet|kick|claw/.test(n)) k.push("Unarmed");
+    if (/bow/.test(n)) k.push("Bow");
+    return k;
+  }
+  // A style passive or Form that makes your Unarmed attacks Bladed too.
+  function unarmedIsBladed() {
+    if (has("Pankrash Circle Fighting", "No Sword Needed") || has("Sword Law", "The Hand Becomes the Sword")) return true;
+    return formTree(S.form) === "Pattram Sword Hand" && !formStance(S.form);
+  }
+  function attackTags() {
+    var t = S.weapon.kinds.slice();
+    if (hasTag("Thrown")) t.push("Thrown");
+    if (hasTag("Smashing")) t.push("Smashing");
+    if (t.indexOf("Unarmed") >= 0 && t.indexOf("Bladed") < 0 && unarmedIsBladed()) t.push("Bladed");
+    return t;
+  }
+  function tagOk(n) { var at = attackTags(); return !n.tag || n.tag.some(function (x) { return at.indexOf(x) >= 0; }); }
+  // A tagged passive (Passive · Bladed) works in any Form; an upgrade goes with it.
+  function nodeTag(t, n) {
+    if (n.tag) return n.tag;
+    var up = n.upgrades && n.upgrades !== "root" ? nodeOf(t, n.upgrades) : null;
+    return up && up.type === "Passive" && up.tag ? up.tag : null;
+  }
   // Everyone knows Feint and Shove; the other shared gambits come from weapon tags.
   function gearGambits(us) {
     var g = [], c = function (n) { return Math.max(1, n - us); };
@@ -740,16 +774,38 @@
   }
   function gambitLine(st) { return ["Feint " + st.feint + " (Exposed)"].concat(st.gambits).join(" · "); }
 
+  // Tagged passives (and their upgrades) owned in trees other than the
+  // current Form's: they work in any Form (styles.md#attack-tags).
+  function travelling() {
+    var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "", out = [];
+    Object.keys(S.nodes).forEach(function (t) {
+      if (t === ft || !tree(t) || tree(t).kind !== "style") return;
+      (S.nodes[t] || []).forEach(function (id) {
+        var n = nodeOf(t, id), tg = n && nodeTag(t, n);
+        if (tg && (n.type === "Passive" || n.type === "Upgrade")) out.push({ tree: t, node: n, tag: tg });
+      });
+    });
+    return out;
+  }
+
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
   // Discipline passives always count; a tree's Form, passives, upgrades of
   // the Form or a passive, and keystone bonuses count only while that tree is
   // your current Form.
+  // Tagged passives (Passive · Bladed) count from any tree you own, if your
+  // weapon's attacks carry the tag. Edge from two styles doesn't add up: only
+  // the biggest style total counts (styles.md#same-bonus-best-one).
   function techBonuses() {
     var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
-    function add(b, name) {
+    var styleEdge = {};
+    function add(b, name, style) {
       if (!b) return;
       if (b.cond === "unarmoured" && S.armour !== "None") return;
-      Object.keys(tot).forEach(function (k) { if (b[k]) { tot[k] += b[k]; src[k].push("+" + b[k] + " " + name); } });
+      Object.keys(tot).forEach(function (k) {
+        if (!b[k]) return;
+        if (k === "edge" && style) { (styleEdge[style] = styleEdge[style] || []).push(["+" + b[k] + " " + name, b[k]]); return; }
+        tot[k] += b[k]; src[k].push("+" + b[k] + " " + name);
+      });
     }
     function merge(base, more) {
       if (!more) return base;
@@ -773,20 +829,30 @@
       add({ armor: +(um ? um[1] : cm[1]) }, d.core.name);
     }
     ownedRelicPowers().forEach(function (p) { if (p.type === "Passive") add(p.bonus, p.name); });
-    if (S.form && tree(formTree(S.form))) {
+    var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "";
+    if (ft) {
       // A stance swaps out the root Form, the upgrades of the root and the
       // keystone bonuses (which add to the root) for its own effect and upgrades.
-      var ft = formTree(S.form), t = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
-      add(fi.bonus, fi.name);
+      var t = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
+      add(fi.bonus, fi.name, ft);
       t.nodes.forEach(function (n) {
         if (!has(ft, n.name) || n.type === "Stance") return;
         if (n.stanceOf ? n.stanceOf !== st : (st && n.upgrades === "root")) return;
-        add(n.bonus, n.name);
+        if (!tagOk({ tag: nodeTag(ft, n) })) return;
+        add(n.bonus, n.name, ft);
       });
-      if (!st) t.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) add(br.statBonus, br.name + " keystone"); });
+      if (!st) t.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) add(br.statBonus, br.name + " keystone", ft); });
     } else if (artForm(S.form)) {
       add(artForm(S.form).bonus, artForm(S.form).name);
     }
+    travelling().forEach(function (x) { if (tagOk({ tag: x.tag })) add(x.node.bonus, x.node.name, x.tree); });
+    var best = null;
+    Object.keys(styleEdge).forEach(function (k) {
+      var sum = styleEdge[k].reduce(function (a, e) { return a + e[1]; }, 0);
+      if (!best || sum > best.sum) best = { sum: sum, items: styleEdge[k] };
+    });
+    if (best) best.items.forEach(function (e) { tot.edge += e[1]; src.edge.push(e[0]); });
+    if (Object.keys(styleEdge).length > 1 && best) src.edge.push("(best style only)");
     return { tot: tot, src: src };
   }
 
@@ -962,7 +1028,10 @@
   // The turn slot an ability spends (combat.md#turn-slots): written on the rules
   // pages for actives; every gambit is a Strike and every interrupt an Interrupt.
   function slotOf(o) { return !o ? "" : o.slot || (o.type === "Gambit" ? "Strike" : o.type === "Interrupt" ? "Interrupt" : ""); }
-  function slotBadge(o) { var sl = slotOf(o); return sl && sl !== o.type ? '<span class="kc-slotb" title="Turn slot: what it spends on your turn">' + esc(sl) + "</span>" : ""; }
+  function slotBadge(o) {
+    if (o && o.tag) return '<span class="kc-slotb kc-atag" title="Attack tag: works in any Form, for attacks with this tag">' + esc(o.tag.join(" or ")) + "</span>";
+    var sl = slotOf(o); return sl && sl !== o.type ? '<span class="kc-slotb" title="Turn slot: what it spends on your turn">' + esc(sl) + "</span>" : "";
+  }
   function section(title, meta, body) {
     return '<section class="kc-sec"><header><h3>' + esc(title) + "</h3>" + (meta ? '<span class="kc-meta">' + meta + "</span>" : "") + "</header>" + body + "</section>";
   }
@@ -1005,7 +1074,7 @@
     t.abilities.forEach(function (a) { S.abilities[a] = { talent: 0, both: false }; });
     Object.keys(t.nodes).forEach(function (n) { S.nodes[n] = t.nodes[n].slice(); });
     S.words = (t.words || []).slice();
-    S.weapon = Object.assign(blank().weapon, t.weapon, { tags: t.weapon.tags.slice() });
+    S.weapon = Object.assign(blank().weapon, t.weapon, { tags: t.weapon.tags.slice(), kinds: (t.weapon.kinds || guessKinds(t.weapon)).slice() });
     D.actions.forEach(function (a) { S.actions[a.name] = t.actions[a.name] || 0; });
     S.attributes = Object.assign({}, blank().attributes, t.attributes);
     S.specialties = t.specialties.map(function (q) { return { a: q[0], t: q[1] }; });
@@ -1073,7 +1142,7 @@
     S.creed = pick(D.creeds).name;
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
-    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), relic: false };
+    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
     S.armour = pick(D.equipment.armour).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
@@ -1402,7 +1471,7 @@
       var cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
       h += '<button type="button" class="kc-mnode ' + q.state + cls + sel + '" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"' +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
-        '<span class="k">' + esc(k === "root" ? "Form" : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
+        '<span class="k">' + esc(k === "root" ? "Form" : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.tag ? " · " + n.tag.join(" or ") : "") + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
         "<b>" + esc(n.name) + "</b>" + (cross ? '<span class="x">+ another tree</span>' : "") + "</button>";
     });
     Object.keys(L.chips).forEach(function (k) {
@@ -1587,6 +1656,11 @@
     E.tags.forEach(function (t) { var on = hasTag(t.name); tagChips += chip(on, "tag", t.name, esc(t.name), t.text, on ? "" : limitWhy(S.weapon.tags.length, maxTags, "tags on this weapon")); });
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tags ' + counter(S.weapon.tags.length, maxTags) + '</span><div class="kc-chips">' + tagChips + "</div></div>";
     S.weapon.tags.forEach(function (t) { w += feat(t, "", byName(E.tags, t).text); });
+    var kindChips = "";
+    KINDS.forEach(function (k) { var at = byName(E.attackTags, k); kindChips += chip(S.weapon.kinds.indexOf(k) >= 0, "wkind", k, esc(k), at ? at.text : ""); });
+    var at = attackTags();
+    w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kindChips + "</div></div>" +
+      '<p class="kc-hint">Attack tags are free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": tagged style passives (Passive · Bladed, say) work for them in any Form.</p>";
     h += section("Weapon", "", w);
     var aw = armourWeight();
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Guard +" + x.guard + "</span>", title: x.examples }; }), S.armour, "armour");
@@ -1776,9 +1850,14 @@
       (S.nodes[ft] || []).forEach(function (id) {
         var n = nodeOf(ft, id);
         if (!n || (n.type !== "Passive" && n.type !== "Interrupt")) return;
-        put(n.name, n.type + " · " + ft, withUps(n.text, upsOf(ft, id)), n.type, slotOf(n));
+        put(n.name, n.type + (n.tag ? " · " + n.tag.join(" or ") : "") + " · " + ft, withUps(n.text, upsOf(ft, id)), n.type, slotOf(n));
       });
     }
+    // Tagged passives from your other styles work in any Form (styles.md#attack-tags).
+    travelling().forEach(function (x) {
+      if (x.node.type !== "Passive") return;
+      put(x.node.name, "Passive · " + x.tag.join(" or ") + " · " + x.tree + " (any Form)", withUps(x.node.text, upsOf(x.tree, x.node.name)), "Passive");
+    });
     var af = artForm(S.form);
     if (af) {
       put(af.name, "Form · " + af.colour + " Art", af.text, "Form", af.slot);
@@ -2011,7 +2090,7 @@
     var st = stats(), o = origin(S), p = path(S), d = disc(S), x = xp(), nat = nature(), of = originFeatures();
     var originLbl = S.origin + (S.people && o.peoples ? " (" + S.people + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
     var creed = byName(D.creeds, S.creed);
-    var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.relic ? " · relic" : "");
+    var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.kinds && w.kinds.length ? " · " + w.kinds.join(", ") : "") + (w.relic ? " · relic" : "");
     var armourTxt = S.armour + " armour" + (S.armourTag ? " · " + S.armourTag : "") + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
     var relicTxt = ownedRelicPowers().map(function (p) { return p.name + " (" + ROMAN[p.tier] + ")"; }).join(", ");
     var h = '<section class="page"><header class="sheet-head"><div class="title">Kill Six Billion Demons</div><div class="subtitle">Character sheet · draft rules</div></header>';
@@ -2364,6 +2443,7 @@
       case "wrelic": S.weapon.relic = !S.weapon.relic; break;
       case "arelic": S.relicArmour = !S.relicArmour; break;
       case "tag": flip(S.weapon.tags, v, S.override ? null : S.weapon.relic ? 3 : 2); break;
+      case "wkind": flip(S.weapon.kinds, v, null); break;
       case "cons": flip(S.consumables, v, S.override ? null : 3); break;
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
@@ -2427,6 +2507,7 @@
         S.weapon.size = s.size.split(" ")[0];
         S.weapon.ranged = /ranged/i.test(s.size);
         S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, S.weapon.relic ? 3 : 2);
+        S.weapon.kinds = s.kinds.slice();
       }
     } else if (a === "import") { importBuild(el.files[0]); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }

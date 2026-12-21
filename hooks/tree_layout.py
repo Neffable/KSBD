@@ -157,6 +157,8 @@ def layout(t):
             kind = "Upgrade of " + (t["form"]["name"] if n["upgrades"] == "root" else n["upgrades"])
         if n["type"] == "Active" and n.get("slot"):
             kind += " · " + n["slot"]  # its turn slot (combat.md#turn-slots)
+        if n.get("tag"):
+            kind += " · " + " or ".join(n["tag"])  # attack tag (equipment.md#attack-tags)
         if n.get("cost"):
             kind += " · %s Flame" % n["cost"]
         cls = "key" if n.get("keystone") else "stance" if n["type"] == "Stance" else "upgrade" if n["type"] == "Upgrade" else ""
