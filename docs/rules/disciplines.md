@@ -194,9 +194,9 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
 
 - **Finishing Blow**: Finishing Blow against your Quarry adds your Halo to the damage.
-- **Core trait, *Quarry*** · Free: Mark one foe per fight. You always know where it is, and it can't hide from you. *Rung 2:* Mark a second Quarry, or move one Quarry between fights.
+- **Core trait, *Quarry*** · Free: Mark one foe per fight. You always know where it is, it can't hide from you, and your Strikes against it get +1 Edge. *Rung 2:* +2 Edge instead, and when your Quarry falls you mark a new one at once.
 - *Shadow School*: choose one school at creation; others are abilities. *Moth* (weightless movement, walk on water), *Panther* (silent; stealth on the move), *Wasp* (brand a foe by touch and see through its eyes), *Scorpion* (lay traps before a fight), *Toad* (hidden body-weapons), *Wolf* (a pack-mate ally).
-- **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. *Rung 3:* Any number of times a round, ignoring Withdraw.
+- **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon. *Rung 3:* Teleport any number of times a round, ignoring Withdraw.
 - **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice. *Rung 5 Ultimate: the Strike can't be clashed and ignores Guard.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -205,9 +205,9 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Second School** | Passive | Learn another Shadow School. | Learn two more schools | Each school's effect reaches one band further or gets +1 | You know all six schools |
 | **Trap** | Active · Action | Set a trap at a band within Short: the first foe to enter is Immobile and takes your Edge. | Set two traps | Foes can't see your traps | Your traps also Stun the foe |
 | **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier). | The cap is twice your Tier | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
-| **Hamstring** | Gambit (2 Flame) | The Quarry is Immobile. | It lasts two rounds | Hamstring costs 1 Flame | The Quarry is also knocked Prone |
+| **Hamstring** | Gambit (2 Flame) | The Quarry is Immobile and Exposed. | It lasts two rounds | Hamstring costs 1 Flame | The Quarry is also knocked Prone |
 | **Track** | Passive | Out of combat, follow any trail no older than a week. | Follow trails up to a month old | You also learn how hurt or afraid the quarry is | You can follow a trail through doors to other worlds |
-| **Pack** | Active · Action | Your Wolf pack-mate (or an ally) Presses your Quarry. | If its Press hits, you gain the Flame | It also makes a Strike using your Edge | You have two pack-mates |
+| **Pack** | Active · Press | You and your Wolf pack-mate (or an ally) each Press your Quarry; you gain the Flame from both hits. | The pack-mate's Press gets +1 to hit | The pack-mate also makes a Strike using your Edge | You have two pack-mates |
 | **Killing Ground** | Passive | Choose the band where a fight starts, if you planned the ambush. | Foes start Prone | You act twice in the first round | Foes start Stunned |
 
 ## Breath
@@ -261,7 +261,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *absorbs the Beggar: a drunken, mocking street fighter.* An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
 - **Kindle rider**: Kindle can target yourself: turn 2 Flame into vigor equal to your Tier.
-- **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you. *Rung 2:* Twice per fight.
+- **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you. *Rung 2:* Twice per fight.
 - **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn. *Rung 3:* Also gives you 1 Flame.
 - **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned. *Rung 5 Ultimate: the Strike's damage is doubled.*
 

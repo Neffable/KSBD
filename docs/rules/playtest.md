@@ -190,6 +190,42 @@ What this showed:
 - **Art isn't the one that falls.** In a mixed party the sorcerers stand back and go down least; Iron, at the front, goes down most. So Iron keeps its numbers, and its Armor stays as it is.
 - **The change:** Edge gets +1 Edge, a Path that hits harder rather than dodges more, and Art goes from 12 to 14 base HP. This closes the bare-engine gap where it was widest without moving the mixed-party holes: Edge 80% → 84% and Art 75% → 81% on average, and at Tier I Deadly Edge 35% → 49% and Art 20% → 38%. Iron and Breath don't change.
 
+## Discipline balance
+
+Each Path has two Disciplines in the simulation: one in each table party (Wall of Throne and Belligerent Knight, Cutter and The Hunter, Iron Monk and Halo-Bearer, White Hand and Word-Smith). `python3 tools/combat-sim/disciplines.py` plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each party, then again with one character swapped for the other party's character of the same Path, so the rest of the party and the foes don't change. It runs two swaps:
+
+- **Whole build:** the other character comes in as built, with their tree, attributes and gear.
+- **Same tree** (`same-tree`): each character keeps their tree, attributes and gear and takes only the other's Discipline (core trait, Halo active, Signature, Path rider and Discipline abilities). This takes the trees out, so it's the Discipline on its own.
+
+Each cell is the second Discipline's edge over the first in points of party win rate, averaged over both parties (300 fights per encounter):
+
+| Path | Disciplines | Whole build, before | Whole build, after | Same tree, before | Same tree, after |
+| --- | --- | --- | --- | --- | --- |
+| Iron | Belligerent Knight over Wall of Throne | 0 | −3 | +6 | +4 |
+| Edge | The Hunter over Cutter | −18 | −5 | −8 | +2 |
+| Breath | Halo-Bearer over Iron Monk | +7 | +3 | +7 | +3 |
+| Art | Word-Smith over White Hand | −1 | −3 | 0 | −1 |
+
+What this showed:
+
+- **The Hunter was the light one, and most of that was the Discipline.** Its core trait did nothing in a fight, its Halo active only moved it, and it had no interrupt. Its build also leant on an Atru Mystic ability (Martyrdom), which a Hunter can't take. The Cutter's *One Cut*, *Hair-Fine Edge* and Finishing Blow add damage on every Strike; the Hunter's only did against a bloodied Quarry.
+- **The White Hand isn't light as a Discipline.** Swapped for the Word-Smith in the same seat it comes out level. It leaves a smaller hole in the template party because of that party, not its Discipline.
+- **The Halo-Bearer was ahead of the Iron Monk** by about 7 points, mostly from *Corona* and *Sun Among Us*. The Iron Monk's Discipline did nothing for anyone else.
+- **Iron is close.** The Belligerent Knight's Discipline is a few points ahead of the Wall of Throne's on the same tree, but with their own trees the two are level, so neither changed.
+
+**The changes:**
+
+- **The Hunter.** *Quarry* now gives +1 Edge on Strikes against your Quarry (+2 from rung 2, when you also mark a new Quarry as soon as yours falls; this replaces "mark a second Quarry"). *Shadow-Step* also gives +1 boon on Strikes against your Quarry. *Hamstring* makes the Quarry Exposed as well as Immobile. *Pack* is now one Press slot in which you and your pack-mate each Press the Quarry, and you gain the Flame from both (before, a whole action got one Press whose Flame wasn't yours without a talent). The simulated Hunter takes Pack at Tier III in place of Martyrdom.
+- **The Iron Monk.** *Anything Is a Weapon* can cancel a Strike against an ally at Close as well as against you.
+- The [Path balance](#path-balance) holes after the changes (`paths.py`): Iron 49%, Edge 48%, Breath 54%, Art 43%. Edge now carries as much as Iron (it was 44%); Art's hole shrank a little (45% before) only because the rest of the party carries more.
+- After the changes every pair is within 5 points on both tests, which is about the noise in a run this size. Both parties win a little more (Hard and Deadly averaged: templates 79% → 82%, custom 69% → 78%, nearly all of it the Hunter). If tables find fights easy, raise encounter budgets rather than trim Disciplines.
+
+The other eight Disciplines (Juggernaut, The Boss, Shadeside Knife, Duellist, Atru Mystic, The Master, Red Hand and The Refined) aren't in the simulation yet, so they weren't tuned. A read of them against the eight that are found nothing as lopsided as the old Hunter. Points to watch at the table:
+
+- **An Ultimate that lasts the whole fight.** *Atru's Answer* at rung 5 makes every roll twice (better for allies, worse for foes) for the rest of the fight, where most Ultimates are one big action.
+- **The Duellist has ten abilities**, two more than the rule of eight, since the clash abilities (*Overbear*, *Hidden Reserve*) were added to its list.
+- **The Red Hand's free hazards.** *Transmute* adds a feature every turn for free, and with *Living Ground* each one is a hazard, so its damage could add up over a long fight.
+
 ## Compendium encounters
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.
