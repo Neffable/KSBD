@@ -1,0 +1,971 @@
+"""Read what each ability does from its rules text, for play mode.
+
+Play mode (docs/assets/play.js) used to know abilities only by name: each one
+was written into the script by hand. This module reads the Effect text of every
+style node, Discipline ability, spell and relic power (as creator_data.py parses
+them from docs/rules/) and turns the parts it understands into small effect
+records that play.js applies with one generic engine: bonuses to Edge, damage,
+boons and to-hit, Armor, Guard, Scale or cover ignored, reach, statuses and
+pushes on a hit, Defense and Armor that depend on the moment, Flame, vigor and
+HP gained, immunities, and the attack an active ability makes.
+
+The text is read one sentence at a time. A sentence is either understood
+completely or not at all, so every ability ends up as:
+
+- full: every sentence that matters in a fight was understood;
+- part: some were (play mode applies those and shows the rest as text);
+- none: nothing in it could be read;
+- story: it only matters outside a fight (rests, scenes, the GM).
+
+Nothing here changes the rules: if a rules sentence is reworded so that it no
+longer matches, that ability just drops from full to part. Run
+
+    python3 hooks/ability_fx.py docs
+
+to print the coverage and the sentences that are not read yet.
+"""
+import re
+
+NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+STATUS = ("Blinded", "Dazed", "Exposed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned",
+          "Vulnerable", "Weakened", "Concealed")
+ST = r"(?:Blinded|Dazed|Exposed|Immobile|Pacified|Poisoned|Prone|Sealed|Stunned|Vulnerable|Weakened|Disarmed)"
+STLIST = rf"({ST}(?:(?:, | and | or |, and ){ST})*)"
+BAND = {"Close": 0, "Short": 1, "Medium": 2, "Long": 3, "Extreme": 4}
+BANDS = r"(Close|Short|Medium|Long|Extreme)"
+N = r"(a|an|one|two|three|four|\d+)"
+# an amount: 2, your Tier, Tier x 2, twice your Tier, Tier + 1, your Edge, your Halo
+VAL = r"(\d+|(?:your )?Tier(?: (?:×|x) 2| \+ \d)?|twice your Tier|half your Tier(?: \(round(?:ed)? up\))?|your (?:Edge|Halo))"
+RULE_WORDS = re.compile(
+    r"\b(Strike|Press|Flame|Defense|Armor|Guard|Edge|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
+    r"interrupt|action|move|foe|ally|allies|attack|hit|miss|push|round|turn|Withdraw|Rush|clash|gambit|status|"
+    + "|".join(STATUS) + r"|Hatred|Guilty)", re.I)
+STORY = re.compile(
+    r"\b(out of combat|out of a fight|once a session|once a scene|once a story|between fights|in a rest|at rest|after a scene|"
+    r"the GM|ask the GM|GM's call|for the story|in the story|downtime|a day spent|long rest)\b", re.I)
+
+
+def num(s):
+    s = s.strip().lower()
+    return NUM[s] if s in NUM else int(s)
+
+
+def val(s):
+    """An amount as play.js reads it: a number, or 'T', '2T', 'T+1', 'hT', 'E', 'H'."""
+    s = s.strip()
+    if re.fullmatch(r"\+?\d+", s):
+        return int(s.lstrip("+"))
+    s = re.sub(r"^your ", "", s)
+    if re.fullmatch(r"Tier (?:×|x) 2|twice your Tier", s):
+        return "2T"
+    m = re.fullmatch(r"Tier \+ (\d)", s)
+    if m:
+        return "T+" + m.group(1)
+    if s.startswith("half your Tier"):
+        return "hT"
+    return {"Tier": "T", "Edge": "E", "Halo": "H"}[s]
+
+
+def stlist(s):
+    out = re.findall(ST, s)
+    return ["Weakened" if x == "Disarmed" else x for x in out]
+
+
+# ---------------------------------------------------------------- conditions
+# A condition is a short code that play.js checks at the moment it matters.
+COND = [
+    (r"on your first attack each fight|your first attack each fight|on the first attack each fight", "first"),
+    (r"on your first attack each round|your first attack each round", "firstRound"),
+    (r"against (?:unbound )?devils(?: and (?:anything|things) of (?:black flame|the void))?|against devils and anything of black flame", "devil"),
+    (r"(?:to|against) (?:foes|a foe) with Hatred of you", "tHatesMe"),
+    (r"after moving two or more bands|on a turn you move two bands or more", "moved2"),
+    (r"against attacks from (?:Medium|Short) or further|against foes at Medium or further", "farDef"),
+    (r"with a light weapon", "light"),
+    (r"in rounds 1-3", "round<=3"),
+    (r"(?:on|for) (?:your )?Declared Strikes?|Declared", "declared"),
+    (r"while (?:you're|you are) bloodied|if you're bloodied|while bloodied", "bloodied"),
+    (r"against an? (?:bloodied|wounded) (?:foe|target)|to a bloodied foe|against bloodied foes", "tBloodied"),
+    (r"against (?:a |an )?foes? (?:of|with) a higher Tier|to foes of a higher Tier|against a foe of a higher Tier|against foes bigger than you or of a higher Tier", "higher"),
+    (r"against (?:a |an )?foes? of a lower Tier", "lower"),
+    (r"against mobs|to mobs", "mob"),
+    (r"(?:to|against) foes with no Armor", "noArmor"),
+    (r"while you haven't moved this turn|on a turn you haven't moved", "still"),
+    (r"from Concealment|from concealment|while (?:you're|you are) Concealed", "concealed"),
+    (r"while you wear no armour|while unarmoured", "unarmoured"),
+    (r"while an ally is at Close to you", "allyClose"),
+    (r"against (?:a |an )?foes? at Close(?: to you)?|at Close|to foes at Close", "close"),
+    (r"(?:against foes |from )(?:at )?Short or further|at range", "far"),
+    (r"after a Press hit this turn|after you hit with a Press this turn", "pressHit"),
+    (r"while you have (\d) Flame or less", "lowFlame"),
+    (r"against (?:a |an )?(?:foe|target) (?:that|who) hasn't acted yet this round|to a foe that hasn't acted yet this round", "notActed"),
+    (r"against (?:foes|a foe) (?:at Close to|next to) an ally|on attacks against foes at Close to an ally", "tAllyClose"),
+    (r"against (?:a |an )?Guilty (?:foe|target)", "tGuilty"),
+]
+TSTAT = rf"(?:against|to) (?:a |an )?({ST})(?: or ({ST}))? (?:foe|target|foes)s?"
+
+
+def take_conds(s):
+    """Pull the conditions out of a sentence; return (rest, [codes])."""
+    conds = []
+    m = re.search(TSTAT, s)
+    if m:
+        conds.append("tSt:" + "|".join(x for x in m.groups() if x))
+        s = s[: m.start()] + s[m.end():]
+    for rx, code in COND:
+        m = re.search(r"(?<![\w-])(?:" + rx + r")(?![\w-])", s)
+        if m:
+            conds.append(code + (":" + m.group(1) if m.groups() and m.group(1) else ""))
+            s = s[: m.start()] + s[m.end():]
+    return s, conds
+
+
+# ---------------------------------------------------------------- attack riders
+# Phrases that change one attack (an active Strike, a Press, or a passive that
+# changes all your Strikes). Each is removed from the sentence once read.
+def riders(s, kind="strike"):
+    """Read every rider phrase in s. Returns (rest, dict)."""
+    o = {}
+
+    def sub(rx, fn):
+        nonlocal s
+        m = re.search(rx, s)
+        while m:
+            fn(m)
+            s = s[: m.start()] + " " + s[m.end():]
+            m = re.search(rx, s)
+
+    def add(k, v):
+        if isinstance(v, int) and isinstance(o.get(k), int):
+            o[k] += v
+        else:
+            o[k] = v
+
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) (?:both )?Armor(?:,)? (?:and|or) (?:Guard|cover)(?: and (?:Guard|cover))?",
+        lambda m: (add("pierce", "all"), o.__setitem__("ignGuard" if "Guard" in m.group(0) else "ignCover", 1),
+                   o.__setitem__("ignCover", 1) if m.group(0).count("cover") else None))
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) cover and Armor", lambda m: (add("pierce", "all"), o.__setitem__("ignCover", 1)))
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) (?:all )?Armor", lambda m: add("pierce", "all"))
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) (\d) (?:more )?Armor", lambda m: add("pierce", int(m.group(1))))
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) (?:the target's )?Guard(?: and Scale)?|with no Guard requirement|needs? no Guard",
+        lambda m: (o.__setitem__("ignGuard", 1), o.__setitem__("ignScale", 1) if "Scale" in m.group(0) else None))
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) Scale(?: and size)?", lambda m: o.__setitem__("ignScale", 1))
+    sub(r"(?:that |and |it )?(?:ignores?|ignoring) cover(?: and concealment)?", lambda m: o.__setitem__("ignCover", 1))
+    sub(r"at (?:the target's )?Guard (?:−|-) (\d)", lambda m: o.__setitem__("guardMinus", int(m.group(1))))
+    sub(r"(?:with )?\+(\d+|Tier|Will die) Edge(?: per Press you hit this turn)?",
+        lambda m: add("edge", "pressHits" if "per Press" in m.group(0) else "W" if m.group(1) == "Will die" else val(m.group(1))))
+    sub(r"(?:with |gets? |deals? )?\+(\d+|Tier) damage", lambda m: add("dmg", val(m.group(1))))
+    sub(r"(?:gets? |with )?\+(\d+|a) boons?", lambda m: add("boons", num(m.group(1))))
+    sub(r"(?:gets? |with )?\+(\d+) to hit", lambda m: add("hit", int(m.group(1))))
+    sub(r"(?:that |and |it )?(?:reach(?:es|ing)?) " + BANDS, lambda m: o.__setitem__("reach", BAND[m.group(1)]))
+    sub(r"(?:that |and |it )?(?:also )?(?:may )?push(?:es)? (?:the target|it|a foe|the foe) (?:up to )?" + N + r" bands?",
+        lambda m: o.__setitem__("push", num(m.group(1))))
+    sub(r"(?:that |and )?deals? double damage", lambda m: o.__setitem__("mult", 2))
+    sub(r"with your wager counted one and a half times(?: \(round down\))?", lambda m: o.__setitem__("wagerMult", 1.5))
+    sub(r"(?:that )?rolls twice and keeps the better", lambda m: o.__setitem__("adv", 1))
+    sub(r"(?:that )?can't be clashed", lambda m: o.__setitem__("noClash", 1))
+    sub(r"can't miss(?: \(treat any roll as a hit\))?", lambda m: o.__setitem__("auto", 1))
+    sub(r"(?:that )?steals? Flame equal to your Tier", lambda m: o.__setitem__("steal", "T"))
+    sub(r"(?:that )?(?:also )?(?:makes|leaves) (?:the target|it) " + STLIST + r"(?: until the end of its next turn)?",
+        lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
+    sub(r";? ?the target is " + STLIST + r"(?: until the end of its next turn)?",
+        lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
+    sub(r"(?:that )?(?:also )?knocks (?:the target|it) Prone(?: on a hit)?", lambda m: o.setdefault("st", []).append("Prone"))
+    sub(r"(?:that )?(?:hits|against) every foe at Close to you(?: \(Sweep\))?|in a Sweep area|against every foe at Close(?: to you)?", lambda m: o.__setitem__("area", "sweep"))
+    sub(r"(?:that )?hits (?:as )?a Burst", lambda m: o.__setitem__("area", "burst"))
+    sub(r"in a Wave(?: out to " + BANDS + r")?|against every foe at one band from you, up to " + BANDS + r" \(Wave\)",
+        lambda m: (o.__setitem__("area", "wave"), o.__setitem__("reach", BAND[m.group(1) or m.group(2)]) if (m.group(1) or m.group(2)) else None))
+    sub(r"(?:that )?deals your full damage to the target and half to every foe at Close to it|(?:that )?also deals half damage to every foe at Close to the target",
+        lambda m: (o.__setitem__("area", "burst"), o.__setitem__("mainFull", 1)))
+    sub(r",? each(?: foe)? for half damage", lambda m: o.__setitem__("half", 1))
+    sub(r"Your wager must meet each target's Guard", lambda m: None)
+    sub(r"(?:that )?lowers the target's Armor by (\d) for the rest of the fight", lambda m: o.__setitem__("sunder", int(m.group(1))))
+    sub(r"using your (Guard|Halo) as Edge", lambda m: o.__setitem__("edgeFrom", m.group(1)))
+    sub(r"counts? as Declared", lambda m: o.__setitem__("declared", 1))
+    return s, o
+
+
+FILLER = re.compile(
+    r"\b(a|an|the|that|which|it|its|also|and|with|on a hit|made|then|this|in|as|is|are|to|of|you|your|one|single|"
+    r"divides space|air pressure from a flicked finger|body and soul strike at once|a sonic boom|from the ground|"
+    r"head down|ten thousand blows in a moment)\b|[,:;()—\-]", re.I)
+
+
+def empty(s):
+    return not re.sub(r"\s+", "", FILLER.sub(" ", s))
+
+
+# ---------------------------------------------------------------- sentences
+
+def split(text):
+    text = text.replace("−", "-").replace("×", "x").replace("’", "'")
+    text = re.sub(r"\s+", " ", text.strip())
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", text)
+    return [p.strip().rstrip(".").strip() for p in parts if p.strip()]
+
+
+def once_of(s):
+    m = re.search(r"(?:^|\(|, |\. )(?:[Oo]nce (?:a|per|each) (fight|round|turn))(?:\)|,)?", s)
+    if not m:
+        m = re.search(r"\(once a (fight|round|turn)\)", s)
+    if not m:
+        return s, None
+    return (s[: m.start()] + " " + s[m.end():]).strip(" ,"), m.group(1)
+
+
+
+# What play.js can apply (keep in step with the engine there). A sentence that
+# reads as something outside these lists counts as not read.
+FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "immune",
+         "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
+         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt"}
+TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
+           "turnEnd", "strikeMiss", "declMiss", "lowRoll"}
+TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
+             "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move"}
+GIVE = {"vig", "def", "flame", "hp", "act", "clear"}
+SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop"}
+ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
+          "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
+          "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
+          "critSt", "uses", "guardMinus", "to", "x", "once"}
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg"}
+COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
+           "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
+           "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
+           "aExposedByMe", "aClose"}
+
+
+def conds_ok(cs):
+    return all(c.split(":")[0] in COND_OK for c in (cs or []))
+
+
+def record_ok(x):
+    k = x.get("x")
+    if k not in FX_OK or not conds_ok(x.get("if")):
+        return False
+    if k == "trig":
+        return x["on"] in TRIG_ON and x["what"] in TRIG_WHAT
+    if k == "give":
+        return x["what"] in GIVE
+    if k == "self":
+        return x["what"] in SELF
+    if k in ("foe", "foes"):
+        return set(x) <= FOE_OK
+    if k == "rider":
+        return set(x) <= ATK_OK and conds_ok(x.get("if"))
+    if k == "immune":
+        return all(s in STATUS or s == "push" for s in x["st"])
+    return True
+
+
+def atk_ok(a):
+    return a is None or (set(a) <= ATK_OK and conds_ok(a.get("if")))
+
+
+class Reader:
+    def __init__(self, name, typ, slot, cost, text, upgrades=None, verb=None):
+        self.name, self.typ, self.slot, self.cost = name, typ, slot or "", cost
+        self.verb = verb
+        self.text, self.upgrades = text, upgrades
+        self.fx, self.left, self.read, self.story = [], [], 0, 0
+        self.atk = None  # the attack an active ability makes
+        self.once = None
+
+    def add(self, x):
+        self.fx.append(x)
+
+    # one sentence of an active ability or a gambit; nothing is kept unless
+    # the whole sentence was read
+    def active(self, s):
+        import copy
+        keep = (copy.deepcopy(self.atk), self.once, len(self.fx))
+        ok = self._active(s)
+        if not ok:
+            self.atk, self.once = keep[0], keep[1]
+            del self.fx[keep[2]:]
+        elif self.atk and self.atk.get("st"):
+            self.atk["st"] = list(dict.fromkeys(self.atk["st"]))
+        return ok
+
+    def _active(self, s):
+        s0 = s
+        s, once = once_of(s)
+        if once:
+            self.once = once
+        kind = None
+        if self.typ == "Gambit" or (self.slot == "Strike" and self.typ == "Gambit"):
+            kind = "gambit"
+        # what the ability does, from its head
+        heads = [
+            (r"^Teleport to Close with a foe within " + BANDS + r"(?:,)? (?:and|then) Strike it", "strike", "tp"),
+            (r"^(?:A |a )?Strike(?: at Close)?(?: against (?:a|an|one) (?:foe|target)\b)?", "strike", None),
+            (r"^Strike(?: the target)?", "strike", None),
+            (r"^(?:A )?Press(?: against (?:a|one) foe(?: at Close)?)?", "press", None),
+            (r"^Make (two|three) Presses(?: against (?:one foe|foes at Close))?", "press", "n"),
+            (r"^Make a Press", "press", None),
+            (r"^Leave Gem Skin and Strike", "strike", None),
+        ]
+        if kind != "gambit" or self.atk is None:
+            for rx, k, extra in heads:
+                m = re.match(rx, s)
+                if m and (kind is None or k == "strike" and "Strike" in m.group(0)):
+                    if kind == "gambit" and k == "strike":
+                        break
+                    self.atk = self.atk or {"kind": k}
+                    if extra == "tp":
+                        self.atk["tp"] = BAND[m.group(1)]
+                    if extra == "n":
+                        self.atk["n"] = num(m.group(1))
+                    if " at Close" in m.group(0):
+                        self.atk["close"] = 1
+                    s = s[m.end():]
+                    kind = k
+                    break
+        if kind == "gambit":
+            self.atk = self.atk or {"kind": "gambit"}
+            s, o = gambit_effects(s)
+            s, conds = take_conds(s)
+            if conds:
+                self.atk.setdefault("if", []).extend(conds)
+            if o:
+                for k, v in o.items():
+                    if k == "st":
+                        self.atk.setdefault("st", []).extend(v)
+                    else:
+                        self.atk[k] = v
+                if empty(s):
+                    return True
+            return empty(s) and bool(o)
+        if kind in ("strike", "press"):
+            m = re.match(r"^([^:]*): (.*)$", s)
+            if m and not re.search(r"\b(\d|Strike|Press|Flame|Defense|Armor|Edge|boon|curse|Guard|reach|Close|Short|Medium|Long)\b", m.group(1)):
+                s = m.group(2)
+            s, o = riders(s, kind)
+            s, conds = take_conds(s)
+            if conds:
+                self.atk.setdefault("if", []).extend(c for c in conds if c not in ("close",))
+                if "close" in conds:
+                    self.atk["close"] = 1
+            for k, v in o.items():
+                if k == "st":
+                    self.atk.setdefault("st", []).extend(v)
+                else:
+                    self.atk[k] = v
+            s = re.sub(r"\bon a hit, its Guard drops by your Tier instead of 1\b",
+                       lambda m: (self.atk.__setitem__("guardDrop", "T"), "")[1], s)
+            s = re.sub(r"\beach hit gives Flame as normal\b", "", s)
+            s = re.sub(r"\bthen move (?:one band|to Close)\b|\bon a hit move one band\b",
+                       lambda m: (self.atk.__setitem__("after", "move"), "")[1], s)
+            return empty(s)
+        return self.action(s0)
+
+    # one sentence of an action: something done to yourself, your allies or foes
+    def action(self, s):
+        s, once = once_of(s)
+        if once:
+            self.once = once
+        for rx, fn in ACTIONS:
+            m = re.fullmatch(rx, s.strip(" ,"))
+            if m:
+                r = fn(m)
+                if r is None:
+                    continue
+                for x in (r if isinstance(r, list) else [r]):
+                    self.add(x)
+                return True
+        return False
+
+    def passive(self, s, conds=None):
+        s, once = once_of(s)
+        s = s.strip(" ,")
+        if self.upgrades and self.upgrade(s, once):
+            return True
+        recs = passive_records(s)
+        if recs is None:
+            # a leading condition shared by the whole sentence ("While bloodied, ...")
+            m = re.match(r"^(While (?:you're |you are )?bloodied|While (?:you're |you are )?Concealed|In rounds 1-3|On a turn you (?:haven't moved|don't move)|While an ally is at Close to you|When you're bloodied),? (.+)$", s)
+            if m:
+                c = {"While bloodied": "bloodied"}.get(m.group(1), None)
+                c = c or ("bloodied" if "bloodied" in m.group(1) else "concealed" if "Concealed" in m.group(1) else
+                          "round<=3" if "rounds" in m.group(1) else "still" if "move" in m.group(1) else "allyClose")
+                recs = passive_records(m.group(2))
+                if recs is not None:
+                    for x in recs:
+                        x.setdefault("if", []).append(c)
+        if recs is None:
+            # "A, and B" / "A; B": every part must be read
+            parts = [p for p in re.split(r",? and (?=you |your |difficult |foes |it |Withdraw )|; |, (?=you |your )", s) if p.strip()]
+            if len(parts) > 1:
+                got = []
+                for p in parts:
+                    r = passive_records(p.strip(" ,"))
+                    if r is None:
+                        got = None
+                        break
+                    got.extend(r)
+                recs = got
+        if recs is None:
+            return False
+        for x in recs:
+            if once:
+                x["once"] = once
+            if conds:
+                x.setdefault("if", []).extend(conds)
+            self.add(x)
+        return True
+
+    def upgrade(self, s, once):
+        """'Wide Arc also pushes each foe it hits one band': a rider on the
+        technique this upgrades."""
+        t = self.upgrades
+        m = re.match(r"^(?:On a crit, )?(?:An? )?(?:" + re.escape(t) + r"(?:'s?)?|Its target|The target|It)\b(?: that hits)?(?: also)? ?(.*)$", s)
+        if not m:
+            return False
+        rest = m.group(1)
+        if re.fullmatch(r"(?:can be used|works) twice a fight(?:, and .*)?", rest) and "and" not in rest:
+            self.add({"x": "rider", "to": t, "uses": 2})
+            return True
+        if s.startswith("On a crit"):
+            r0, o0 = gambit_effects(rest.replace("leaves the target", "the target is"))
+            if o0 and empty(r0):
+                x = {"x": "rider", "to": t, "critSt": o0.get("st", [])}
+                self.add(x)
+                return True
+        rest = re.sub(r"(?:each foe it hits|every foe it hits)", "the target", rest)
+        r1, o = riders(rest)
+        if o and empty(r1):
+            x = {"x": "rider", "to": t}
+            x.update(o)
+            if once:
+                x["once"] = once
+            self.add(x)
+            return True
+        r2, o = gambit_effects(rest)
+        if o and empty(r2):
+            x = {"x": "rider", "to": t}
+            x.update(o)
+            self.add(x)
+            return True
+        return False
+
+    def run(self):
+        sents = split(self.text)
+        if self.verb == "Cut":
+            self.atk = {"kind": "strike", "art": 1}
+        elif self.verb == "Bind":
+            self.atk = {"kind": "gambit", "art": 1}
+        for i, s in enumerate(sents):
+            if STORY.search(s) and not re.search(r"\b(once a fight|Strike|Press)\b", s):
+                self.story += 1
+                continue
+            if i and not RULE_WORDS.search(s):
+                continue  # flavour
+            ok = False
+            import copy
+            before = (len(self.fx), copy.deepcopy(self.atk), self.once)
+            for v in variants(s):
+                if self.typ in ("Active", "Gambit", "Legend"):
+                    if self.typ == "Gambit" or i == 0 or self.atk:
+                        ok = self.active(v)
+                    if not ok and self.atk is None:
+                        ok = self.action(v)
+                    if not ok and self.atk is not None:
+                        ok = self.passive_rider(v)
+                    if not ok:
+                        ok = self.passive(v)
+                else:
+                    ok = self.passive(v)
+                if ok and not (all(record_ok(x) for x in self.fx[before[0]:]) and atk_ok(self.atk)):
+                    ok = False
+                if ok:
+                    break
+                del self.fx[before[0]:]
+                self.atk, self.once = copy.deepcopy(before[1]), before[2]
+            if ok:
+                self.read += 1
+            else:
+                self.left.append(s)
+        return self
+
+    def passive_rider(self, s):
+        """A later sentence of an active ability that adds to its attack."""
+        s2, o = riders(s)
+        if o and empty(s2):
+            for k, v in o.items():
+                self.atk[k] = v
+            return True
+        s2, o = gambit_effects(s)
+        if o and empty(s2):
+            for k, v in o.items():
+                self.atk.setdefault(k, v) if k != "st" else self.atk.setdefault("st", []).extend(v)
+            return True
+        return self.action(s)
+
+    def status(self):
+        if self.left:
+            return "part" if (self.read or self.atk) else ("story" if self.story and not self.read else "none")
+        if self.read or self.atk:
+            return "full"
+        return "story" if self.story else "none"
+
+
+def gambit_effects(s):
+    """What a gambit (or a hit) does to its target."""
+    o = {}
+
+    def sub(rx, fn):
+        nonlocal s
+        m = re.search(rx, s)
+        while m:
+            fn(m)
+            s = s[: m.start()] + " " + s[m.end():]
+            m = re.search(rx, s)
+
+    sub(r"(?:Every|every) foe at Close (?:is|are) " + STLIST, lambda m: (o.__setitem__("area", "close"), o.setdefault("st", []).extend(stlist(m.group(1)))))
+    sub(r"Everyone at Close is " + STLIST + r"(?: until your next turn)?(?: \(not you\))?",
+        lambda m: (o.__setitem__("area", "close"), o.setdefault("st", []).extend(stlist(m.group(1)))))
+    sub(r"(?:the |The )?target and every foe at Close to it are " + STLIST,
+        lambda m: (o.__setitem__("area", "around"), o.setdefault("st", []).extend(stlist(m.group(1)))))
+    sub(r"(?:[Tt]he target|[Ii]t|[Tt]he Quarry|it's|[Aa] Poisoned target)(?: is| are|'s)? " + STLIST +
+        r"(?: until (?:the end of its next turn|your next turn|it spends an action(?: to recover its weapon)?))?(?: \((?:Weakened|[^)]*) until it spends an action[^)]*\))?",
+        lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
+    sub(r"(?:it's|it is|is) " + STLIST, lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
+    sub(r"(?:and )?(?:[Tt]he target|it )?gains Hatred of you", lambda m: o.__setitem__("hatred", 1))
+    sub(r"(?:and )?(?:it )?can't move away from you on its next turn", lambda m: o.__setitem__("noLeave", 1))
+    sub(r"(?:the target|it|The target) (?:loses|lose) (\d) Flame(?: and you gain (\d))?",
+        lambda m: (o.__setitem__("drain", int(m.group(1))), o.__setitem__("gain", int(m.group(2))) if m.group(2) else None))
+    sub(r"(?:and )?takes damage equal to your Tier(?: (?:x|×) 2)?",
+        lambda m: o.__setitem__("dmg", "2T" if "2" in m.group(0) else "T"))
+    sub(r"(?:and )?(?:it )?can't use interrupts(?: until (?:the end of its next turn|your next turn))?|loses its interrupt(?: this round)?",
+        lambda m: o.__setitem__("noInt", 1))
+    sub(r"(?:and )?can't gain Flame(?: from Presses)?(?: until (?:your|its) next turn)?", lambda m: o.__setitem__("noFlame", 1))
+    sub(r"(?:and )?can't use the Art(?: until the end of its next turn)?", lambda m: o.setdefault("st", []).append("Sealed"))
+    sub(r"If it's at Close to you, it's also Prone", lambda m: o.__setitem__("proneClose", 1))
+    sub(r"(?:and )?you move one band", lambda m: o.__setitem__("move", 1))
+    sub(r"Push (?:the target|it) (one|two|three) bands?", lambda m: o.__setitem__("push", num(m.group(1))))
+    sub(r"Throw the target (one|two|three) bands?", lambda m: o.__setitem__("push", num(m.group(1))))
+    sub(r"(?:; |, )?into a hazard, double damage", lambda m: o.__setitem__("hazx2", 1))
+    sub(r"The target's Armor is 0 until your next turn", lambda m: o.__setitem__("strip", 1))
+    sub(r"Against a foe at least two Tiers below you, defeat it outright", lambda m: o.__setitem__("slay", 2))
+    s = re.sub(r"^(?:A chop to the wrist|Two fingers on the right nerve|Your walking staff takes the target's legs|"
+               r"Your blades ring the target|The blades pin the target|One look of pure contempt for the impure|"
+               r"An arrow close enough to brush the lashes|A thrown charge|Your stillness spreads to the target|"
+               r"Open a wound to drink from|Flick shards of your skin at a foe within Short|Your stillness)\b", "", s)
+    return s, o
+
+
+# what an action does: (pattern, builder). Builders return effect records.
+def _who(s):
+    s = s.lower()
+    if s.startswith("you and allies at close") or s.startswith("you and your allies at close"):
+        return {"who": "team", "r": 0}
+    if s.startswith("allies at close"):
+        return {"who": "allies", "r": 0}
+    m = re.match(r"(?:every ally|allies|up to three allies) within (short|medium)", s)
+    if m:
+        return {"who": "allies", "r": BAND[m.group(1).title()]}
+    m = re.match(r"an ally (?:at|within) (close|short|medium)", s)
+    if m:
+        return {"who": "ally", "r": BAND[m.group(1).title()]}
+    return None
+
+
+WHO = r"(You and (?:your )?allies at Close|Allies at Close|Allies within (?:Short|Medium)|Every ally within (?:Short|Medium)|Up to three allies within (?:Short|Medium)|An ally (?:at|within) (?:Close|Short|Medium))"
+
+ACTIONS = [
+    (WHO + r" (?:re)?gains? vigor equal to " + VAL + r"(?: and a boon)?",
+     lambda m: dict(x="give", what="vig", n=val(m.group(2)), **_who(m.group(1)), boon=1 if "boon" in m.group(0) else 0)),
+    (WHO + r" gains? \+(\d) Defense until your next turn", lambda m: dict(x="give", what="def", n=int(m.group(2)), **_who(m.group(1)))),
+    (WHO + r" gains? (\d) Flame(?: and \+(\d) Defense until your next turn)?",
+     lambda m: [dict(x="give", what="flame", n=int(m.group(2)), **_who(m.group(1)))] +
+               ([dict(x="give", what="def", n=int(m.group(3)), **_who(m.group(1)))] if m.group(3) else [])),
+    (WHO + r" regains? HP equal to " + VAL, lambda m: dict(x="give", what="hp", n=val(m.group(2)), **_who(m.group(1)))),
+    (WHO + r" take half damage until your next turn", lambda m: dict(x="give", what="half", n=1, **_who(m.group(1)))),
+    (r"Regain vigor equal to " + VAL + r"(?: \(once a fight\))?", lambda m: dict(x="self", what="vig", n=val(m.group(1)))),
+    (r"(?:[Gg]ain|ask forgiveness for the violence you're about to inflict: gain) (\d) Flame", lambda m: dict(x="self", what="flame", n=int(m.group(1)))),
+    (r"Drink your own blood: lose HP equal to your Tier, gain Flame equal to your Tier",
+     lambda m: [dict(x="self", what="hp", n="-T"), dict(x="self", what="flame", n="T")]),
+    (r"(?:vanish into drifting snow and wind: )?(?:[Yy]ou're|[Bb]ecome) Concealed(?: and move (one|two) bands?)?",
+     lambda m: [dict(x="self", what="conceal", n=1)] + ([dict(x="self", what="move", n=num(m.group(1)))] if m.group(1) else [])),
+    (r"Move (one|two) bands? through darkness and become Concealed",
+     lambda m: [dict(x="self", what="move", n=num(m.group(1))), dict(x="self", what="conceal", n=1)]),
+    (r"Move to any band you can see, ignoring Withdraw", lambda m: dict(x="self", what="move", n=4, tp=1)),
+    (r"Every foe within (Short|Medium) gains Hatred of you", lambda m: dict(x="foes", r=BAND[m.group(1)], hatred=1)),
+    (r"Push every foe at Close one band", lambda m: dict(x="foes", r=0, push=1)),
+    (r"Foes at Close take damage equal to " + VAL, lambda m: dict(x="foes", r=0, dmg=val(m.group(1)))),
+    (r"(?:spray your drink in the face of )?a foe (?:at Close|within (Short|Medium))(?:(?: meets the stillness of the Worldstone)?: it's| is| it's) " + STLIST,
+     lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
+    (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
+    (r"Name a foe: your Strikes against it get \+(\d) Edge until it falls", lambda m: dict(x="mark", edge=int(m.group(1)))),
+    (r"take a full extra turn(?:\. Foes can't use interrupts during it)?", lambda m: dict(x="self", what="extraTurn", n=1)),
+    (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
+    (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
+    (r"(?:clear|Clear) one status from yourself or an ally at Close, who also regains HP equal to your Tier",
+     lambda m: [dict(x="give", what="clear", n=1, who="ally", r=0, me=1), dict(x="give", what="hp", n="T", who="ally", r=0, me=1)]),
+    (r"An ally at Close clears one status(?: or a Wound penalty until the end of the fight)?",
+     lambda m: dict(x="give", what="clear", n=1, who="ally", r=0)),
+    (r"Until your next turn, foes at Close to you take a curse on attacks against anyone but you",
+     lambda m: dict(x="self", what="taunt", n=1)),
+    (r"(?:slap your studded skull like a bell: )?every foe at Short or closer takes a curse on its next attack",
+     lambda m: dict(x="foes", r=1, curse=1)),
+    (r"(?:The blades pin the target: )?it's Immobile and Vulnerable", lambda m: dict(x="foe", r=1, st=["Immobile", "Vulnerable"])),
+    (r"Rescue an ally at any range within Medium, for 2 Flame", lambda m: dict(x="give", what="rescue", n=2, who="ally", r=2)),
+    (r"Spit burning wine: Burst at Short, your Tier in damage, all Blinded",
+     lambda m: dict(x="foes", r=1, dmg="T", st=["Blinded"])),
+    (r"Push a foe at Close one band; if it hits a creature or hazard, both take your Edge as damage",
+     lambda m: dict(x="foe", r=0, push=1, hazDmg="E")),
+    (r"Pull an Immobile or Pacified foe within Short to Close with you. It lands Prone",
+     lambda m: dict(x="foe", r=1, pull=1, need=["Immobile", "Pacified"], st=["Prone"])),
+    (r"Move up to two bands in a straight line and end at Close to a foe: it's Immobile until the end of its next turn",
+     lambda m: dict(x="foe", r=2, pull=-1, st=["Immobile"])),
+    (r"Nobody is hurt", lambda m: dict(x="self", what="noop", n=0)),
+]
+
+
+# ---------------------------------------------------------------- passives
+
+def P(x, **k):
+    k["x"] = x
+    return k
+
+
+def cond_list(s):
+    rest, c = take_conds(s or "")
+    return c if empty(rest) else None
+
+
+PASSIVES = [
+    # stat lines with conditions (flat ones are already in the creator's numbers)
+    (r"\+(\d) (Defense|Armor)(?: (.+?))?", lambda m: (lambda c: None if c is None else P(m.group(2).lower(), n=int(m.group(1)), **({"if": c} if c else {})))(cond_list(m.group(3)))),
+    (r"\+(\d) (Edge|to hit|boons?|damage)(?: on (?:your )?(?:Strikes|attacks))?(?: (.+?))?",
+     lambda m: (lambda c: None if c is None else P({"Edge": "edge", "to hit": "hit", "damage": "dmg"}.get(m.group(2), "boon"), n=int(m.group(1)), on="strike" if m.group(2) in ("Edge", "damage") else "attack", **({"if": c} if c else {})))(cond_list(m.group(3)))),
+    (r"(?:You can't be|You're immune to|[Ii]mmune to) " + STLIST + r"(?: by it)?", lambda m: P("immune", st=stlist(m.group(1)))),
+    (r"You can't be (pushed|knocked Prone)(?:, (?:pulled )?or made Immobile| or made Immobile)?",
+     lambda m: P("immune", st=(["push"] if "push" in m.group(1) else ["Prone"]) + (["Immobile"] if "Immobile" in m.group(0) else []))),
+    (r"You can't be pushed while you haven't moved this turn", lambda m: P("immune", st=["push"], **{"if": ["still"]})),
+    (r"You can't be (\w+) or (\w+)", lambda m: P("immune", st=stlist(m.group(1) + " and " + m.group(2))) if stlist(m.group(1) + " and " + m.group(2)) and len(stlist(m.group(1) + " and " + m.group(2))) == 2 else None),
+    (r"\+(\d) to clash(?:es)? of wills?", lambda m: P("clash", n=int(m.group(1)))),
+    (r"(?:Start (?:each|every) fight with|start the fight with) \+(\d) Flame(?: and (\d) Halo)?",
+     lambda m: [P("startF", n=int(m.group(1)))] + ([P("startHalo", n=int(m.group(2)))] if m.group(2) else [])),
+    (r"\+(\d) starting Flame", lambda m: P("startF", n=int(m.group(1)))),
+    (r"(?:When you drop a foe|Dropping a foe)(?:,)? (?:gives you|gain|restores) (?:(\d) Flame|HP equal to your Tier)(?: and (\d) Halo)?(?: and clears the round-4 curse)?",
+     lambda m: [P("trig", on="drop", what="flame" if m.group(1) else "hp", n=int(m.group(1)) if m.group(1) else "T")] +
+               ([P("trig", on="drop", what="halo", n=int(m.group(2)))] if m.group(2) else [])),
+    (r"When you drop a foe, gain (\d) Flame and (\d) Halo",
+     lambda m: [P("trig", on="drop", what="flame", n=int(m.group(1))), P("trig", on="drop", what="halo", n=int(m.group(2)))]),
+    (r"when you drop a foe, draw out its fading soul flame: regain HP equal to twice your Tier", lambda m: P("trig", on="drop", what="hp", n="2T")),
+    (r"When a foe(?: at Close)? misses you, (?:gain (\d) Flame|it loses (\d) Flame)(?: \(once a round\))?",
+     lambda m: P("trig", on="missed", what="flame" if m.group(1) else "drain", n=int(m.group(1) or m.group(2)), **({"if": ["close"]} if "at Close" in m.group(0) else {}))),
+    (r"After a Strike that hits, gain (\d) Flame", lambda m: P("trig", on="strikeHit", what="flame", n=int(m.group(1)))),
+    (r"When a Strike damages you, gain (\d) Flame", lambda m: P("trig", on="hurt", what="flame", n=int(m.group(1)))),
+    (r"When an ally at Close is defeated, gain (\d) Flame and (\d) Halo",
+     lambda m: [P("trig", on="allyDown", what="flame", n=int(m.group(1))), P("trig", on="allyDown", what="halo", n=int(m.group(2)))]),
+    (r"When you win a clash of wills?, gain (\d) (Flame|Halo)", lambda m: P("trig", on="clashWin", what=m.group(2).lower(), n=int(m.group(1)))),
+    (r"When you roll a 1-5 on an attack, gain 1 Flame", lambda m: P("trig", on="lowRoll", what="flame", n=1)),
+    (r"At the start of your turn, one ally at Close gains (\d) Flame", lambda m: P("trig", on="turn", what="allyFlame", n=int(m.group(1)))),
+    (r"(?:at the start of your turn, )?clear one status from yourself", lambda m: P("trig", on="turn", what="clear", n=1)),
+    (r"(Bladed|Unarmed) attacks deal (\d) less damage to you", lambda m: P("dr", n=int(m.group(2)), tag=m.group(1))),
+    (r"(?:Attacks against you|Foes with Hatred of you|Foes you've made Exposed this fight) take a curse(?: on (?:Strikes|attacks) against you)?",
+     lambda m: P("curseIn", n=1, **({"if": ["aHatred"]} if "Hatred" in m.group(0) else {"if": ["aExposedByMe"]} if "Exposed" in m.group(0) else {}))),
+    (r"Your (Presses|Strikes|Bow Strikes|Unarmed Strikes) reach " + BANDS,
+     lambda m: P("reach", n=BAND[m.group(2)], on="press" if m.group(1) == "Presses" else "strike", **({"tag": m.group(1).split()[0]} if " " in m.group(1) else {}))),
+    (r"Your Presses reach (Short|Medium), and a Press that hits from (?:Short|further) gives \+1 Flame",
+     lambda m: [P("reach", n=BAND[m.group(1)], on="press"), P("trig", on="pressHit", what="flame", n=1, **{"if": ["far"]})]),
+    (r"A Press that hits also makes the target lose (\d) Flame", lambda m: P("trig", on="pressHit", what="drain", n=int(m.group(1)))),
+    (r"A Press that hits a foe you've made Immobile gives \+(\d) Flame", lambda m: P("trig", on="pressHit", what="flame", n=int(m.group(1)), **{"if": ["tSt:Immobile"]})),
+    (r"Your Press hits on 15\+ also Daze the target", lambda m: P("onhit", on="press", st=["Dazed"], **{"if": ["exceed"]})),
+    (r"(?:Your )?(?:Strikes|Strikes that hit) (?:that hit )?make the target " + STLIST, lambda m: P("onhit", on="strike", st=stlist(m.group(1)))),
+    (r"(?:Kick Them While Down: )?\+(\d) to hit Prone foes", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tSt:Prone"]})),
+    (r"Your free move covers two bands", lambda m: P("freeMove", n=2)),
+    (r"Sprint is free once per turn", lambda m: P("freeSprint", n=1)),
+    (r"No interrupts can be used against you during your turn", lambda m: P("noIntVs", n=1)),
+    (r"Foes of a lower Tier can't clash your Strikes", lambda m: P("noClashLower", n=1)),
+    (r"You always count as having high ground", lambda m: P("high", n=1)),
+    (r"(?:Foes at Close|Foes at Close to you) take a curse on (?:Strikes|attacks) against you", lambda m: P("curseIn", n=1, **{"if": ["aClose"]})),
+    (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
+    (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
+    (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
+    (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features)",
+     lambda m: P("nodiff", n=1)),
+    (r"While bloodied, \+(\d) Edge", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
+    (r"While bloodied, your Strikes deal \+(\d) damage(?: and the round-4 curse doesn't apply)?",
+     lambda m: P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
+    (r"Crowd Is a Wall: .*|\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
+     lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
+    (r"\+1 Edge for each foe at Close to you beyond the first \(max Tier\)", lambda m: P("edge", n="crowd", on="strike", max="T")),
+]
+
+
+def attack_passive(r, s, once):
+    """A passive that changes your attacks: 'Your Declared Strikes deal +2
+    damage', 'Your Strikes ignore 1 Armor against ...', 'A Strike that hits
+    deals +1 damage for each Press you hit this turn'..."""
+    m = re.match(r"^(?:your |Your )?(first )?((?:Unarmed |Bladed |Bow |Declared |area |drawn |Drawn )?)(Strikes?|Presses|Press|attacks?)(?: that hits?)?(?: each (fight|round|turn)| of the fight| each fight)?\b", s)
+    if not m:
+        m = re.match(r"^(A|a) (Declared )?(Strike|Press)(?: that hits)?(?: made in this Form)?\b", s)
+        if not m:
+            return False
+        first, tag, what, per = None, (m.group(2) or ""), m.group(3), None
+    else:
+        first, tag, what, per = m.group(1), m.group(2), m.group(3), m.group(4)
+    on = "press" if what.startswith("Press") else "strike" if what.startswith("Strike") else "attack"
+    rest = s[m.end():]
+    rest, conds = take_conds(rest)
+    tag = tag.strip().lower()
+    if tag == "declared":
+        conds.append("declared")
+    elif tag in ("unarmed", "bladed", "bow"):
+        conds.append("tag:" + tag.title())
+    elif tag in ("drawn",):
+        conds.append("drawn")
+    elif tag == "area":
+        conds.append("area")
+    if first:
+        conds.append("first" + ("Round" if per == "round" else ""))
+    rest = re.sub(r"\bfor each Press you hit this turn\b", " PERPRESS ", rest)
+    rest2, o = riders(rest, on)
+    perpress = "PERPRESS" in rest2
+    rest2 = rest2.replace("PERPRESS", "")
+    rest2 = re.sub(r"\b(?:get|gets|gain|deal|deals|count as|counts as|can't be answered by an interrupt)\b", lambda x: x.group(0) if "interrupt" in x.group(0) else "", rest2)
+    if "can't be answered by an interrupt" in rest2:
+        o["noInt"] = 1
+        rest2 = rest2.replace("can't be answered by an interrupt", "")
+    if not o or not empty(rest2):
+        return False
+    for k, v in o.items():
+        x = {"x": {"edge": "edge", "dmg": "dmg", "boons": "boon", "hit": "hit", "pierce": "pierce", "ignGuard": "ignGuard",
+                   "ignScale": "ignScale", "ignCover": "ignCover", "reach": "reach", "push": "push", "st": "onhit", "mult": "mult",
+                   "noInt": "noInt", "declared": "declared"}.get(k)}
+        if not x["x"]:
+            return False
+        x["on"] = on
+        if x["x"] == "onhit":
+            x["st"] = v
+        else:
+            x["n"] = "pressHits" if perpress else v
+        if conds:
+            x["if"] = conds
+        if once:
+            x["once"] = once
+        r.add(x)
+    return True
+
+
+
+def variants(s):
+    """The sentence, then without reminder text in brackets, then without a
+    lead-in before a colon ("Speak one plain truth: ...")."""
+    out = [s]
+    p = re.sub(r"\s*\((?!max|Sweep|Wave|Burst|once a)[^()]*\)", "", s).strip()
+    if p != s:
+        out.append(p)
+    for x in list(out):
+        m = re.match(r"^([^:]{3,80}): (.+)$", x)
+        if m and not re.search(r"\b(\d|Strike|Press|Flame|Defense|Armor|Edge|boon|curse)\b", m.group(1)):
+            out.append(m.group(2)[0].upper() + m.group(2)[1:])
+            out.append(m.group(2))
+    return out
+
+
+def passive_records(s):
+    """One clause of a passive -> effect records, or None if not understood."""
+    s = s.strip(" ,")
+    if s[:1].islower():
+        s = s[0].upper() + s[1:]
+    for rx, fn in PASSIVES:
+        m = re.fullmatch(rx, s)
+        if m:
+            r = fn(m)
+            if r is None:
+                continue
+            return r if isinstance(r, list) else [r]
+    t = trigger(s)
+    if t is not None:
+        return t
+    tmp = Reader("", "Passive", None, None, "")
+    if attack_passive(tmp, s, None):
+        return tmp.fx
+    return None
+
+
+# when something happens (an event), something else follows (an effect)
+EVENTS = [
+    (r"(?:[Ww]hen you drop a foe|[Dd]ropping a foe|[Ww]hen your Strike drops a foe|[Ee]ach foe you drop)", "drop", None),
+    (r"(?:[Ww]hen|[Ww]henever) (?:a foe|an attack|an enemy) (?:at Close )?misses you|[Ww]hen a foe at Close misses you|[Ee]very attack that misses you|[Tt]he first attack that misses you each round", "missed", None),
+    (r"[Ww]hen a foe at Close misses you", "missed", ["close"]),
+    (r"(?:[Ww]hen (?:you're|you are) hit|[Ww]hen hit|[Aa]fter a Strike hits you|[Ww]hen a Strike hits you)", "hit", None),
+    (r"(?:[Ww]hen a Strike damages you|[Ww]hen you take damage|[Ww]hen you're damaged)", "hurt", None),
+    (r"(?:[Aa]fter a Strike that hits|[Ww]hen your Strike hits|[Ww]hen you hit with a Strike|[Ww]hen a Strike you make hits)", "strikeHit", None),
+    (r"(?:[Ww]hen your Strike deals damage)", "strikeDmg", None),
+    (r"(?:[Ww]hen your Press hits|[Aa]fter a Press hit|[Aa] Press that hits|[Ww]hen a Press hits|[Aa]fter a Press that hits)", "pressHit", None),
+    (r"[Aa]fter a Press(?: that misses)?", "press", None),
+    (r"[Ww]hen you win a clash(?: of wills?)?", "clashWin", None),
+    (r"[Ww]hen an ally at Close (?:to you )?is defeated", "allyDown", None),
+    (r"(?:[Tt]he first time you're bloodied each fight|[Ww]hen you're first bloodied|[Ww]hen you become bloodied)", "bloodied", None),
+    (r"[Ww]hen a Declared Strike misses", "declMiss", None),
+    (r"[Ww]hen a Strike misses|[Ww]hen your Strike misses", "strikeMiss", None),
+    (r"[Aa]t the start of (?:each of )?your turns?", "turn", None),
+    (r"[Aa]t the end of your turn", "turnEnd", None),
+    (r"[Ee]ach round(?: of the fight)?", "turn", None),
+    (r"[Ww]hen you roll a 1-5 on an attack", "lowRoll", None),
+    (r"[Ww]hen a foe (?:at Close to you )?(?:Withdraws|moves away)(?: from you)?|[Aa] foe at Close to you that moves away", "foeLeaves", None),
+    (r"[Ww]hen you teleport|[Aa]fter you teleport", "teleport", None),
+    (r"[Ww]hen you become Concealed|[Bb]ecoming Concealed", "conceal", None),
+    (r"[Ww]hen a foe (?:at Close )?Presses you(?: from Close)?|[Aa] foe that Presses you from Close", "pressed", None),
+    (r"[Ww]hen you crit|[Oo]n a crit", "crit", None),
+]
+EFFECTS = [
+    (r"(?:you )?(?:gain|gains|get|gives you|restores) (\d) Flame and (\d) Halo", lambda m: [("flame", int(m.group(1))), ("halo", int(m.group(2)))]),
+    (r"(?:you )?(?:also )?(?:gain|gains|get|gives? you) (?:\+)?(\d) (Flame|Halo|vigor)(?: \(once a round\))?", lambda m: [(m.group(2).lower().replace("vigor", "vig"), int(m.group(1)))]),
+    (r"(?:you )?(?:regain|restores?|regains) HP equal to " + VAL, lambda m: [("hp", val(m.group(1)))]),
+    (r"(?:you )?regain vigor equal to " + VAL, lambda m: [("vig", val(m.group(1)))]),
+    (r"(?:you )?(?:may )?move one band(?: away)?(?: for free)?(?:, ignoring Withdraw)?(?: for free)?", lambda m: [("move", 1)]),
+    (r"(?:it|the attacker|the foe) loses (\d) Flame", lambda m: [("drain", int(m.group(1)))]),
+    (r"(?:it|the attacker|the foe) (?:takes|take) (?:1|(\d)) damage|(?:it|the attacker) takes damage equal to your Tier", lambda m: [("hurtSrc", int(m.group(1)) if m.group(1) else 1 if "Tier" not in m.group(0) else "T")]),
+    (r"(?:it|the attacker|the foe) becomes? " + STLIST, lambda m: [("stSrc", stlist(m.group(1)))]),
+    (r"(?:it|the attacker) (?:also )?loses 1 Guard(?:, as if you'd hit it with a Press)?", lambda m: [("guardSrc", 1)]),
+    (r"(?:clear|end) one status (?:on|from) yourself", lambda m: [("clear", 1)]),
+    (r"keep (\d) of the Flame you wagered", lambda m: [("keep", int(m.group(1)))]),
+    (r"you keep half your Flame", lambda m: [("keepHalf", 1)]),
+    (r"keep all your Flame", lambda m: [("keepAll", 1)]),
+    (r"(?:foes at Close|every foe at Close to you) take damage equal to your Tier", lambda m: [("burnClose", "T")]),
+    (r"one ally at Close gains (\d) Flame", lambda m: [("allyFlame", int(m.group(1)))]),
+    (r"your next Strike this turn (?:deals|gets) \+(Tier|\d) (damage|Edge)", lambda m: [("nextStrike" + m.group(2).title(), val(m.group(1)))]),
+    (r"(?:also )?gain \+(\d) Flame", lambda m: [("flame", int(m.group(1)))]),
+]
+
+
+def trigger(s):
+    for rx, ev, conds in EVENTS:
+        m = re.match(r"^(?:" + rx + r")(?: \((?:once a (?:round|turn))\))?,? (.+)$", s)
+        if not m:
+            continue
+        rest = m.groups()[-1]
+        rest, more = take_conds(rest)
+        recs = []
+        for part in re.split(r",? and (?=you |gain|it |regain|move|clear|keep|the )|, (?=and )", rest):
+            part = re.sub(r"^and ", "", part.strip(" ,"))
+            for erx, fn in EFFECTS:
+                em = re.fullmatch(erx, part)
+                if em:
+                    for what, n in fn(em):
+                        x = {"x": "trig", "on": ev, "what": what, "n": n}
+                        c = (conds or []) + more
+                        if c:
+                            x["if"] = c
+                        recs.append(x)
+                    break
+            else:
+                return None
+        return recs or None
+    return None
+
+
+# ---------------------------------------------------------------- whole tables
+
+def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=None):
+    r = Reader(name, typ, slot, cost, text, upgrades, verb).run()
+    spec = {"t": typ[0] if typ != "Stance" else "S", "s": r.status()}
+    if slot:
+        spec["slot"] = slot
+    if cost:
+        spec["c"] = cost
+    if r.once:
+        spec["once"] = r.once
+    if r.atk:
+        spec["atk"] = r.atk
+    if r.fx:
+        spec["fx"] = r.fx
+    if upgrades:
+        spec["up"] = upgrades
+    if tree:
+        spec["src"] = tree
+    return spec, r
+
+
+def compile_all(data):
+    """Every ability in the creator data -> {name: spec}, plus a coverage report."""
+    out, report = {}, []
+
+    def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None):
+        spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
+        spec["g"] = {"spell": "m"}.get(group, group[0])
+        if tag:
+            spec["tag"] = tag
+        if spec["s"] == "part":
+            spec["rest"] = " ".join(x + "." for x in r.left)
+        if bonus:
+            spec["inStats"] = 1  # a flat bonus the creator already counts
+            if spec["s"] in ("none",):
+                spec["s"] = "full"
+        if name in out and out[name].get("src") != tree:
+            out[(tree or "") + "::" + name] = spec
+        else:
+            out[name] = spec
+        report.append((group, name, typ, spec["s"], r.left))
+        return spec
+
+    for t in data["trees"]:
+        put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
+        for n in t["nodes"]:
+            up = n.get("upgrades")
+            if up == "root":
+                up = t["form"]["name"]
+            put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
+    for d in data["disciplines"]:
+        for a in d["abilities"]:
+            spec = put(a["name"], a["type"], a.get("slot"), a.get("cost"), a["text"], "discipline", tree=d["name"], bonus=a.get("bonus"))
+            tal = []
+            for i, tt in enumerate(a.get("talents") or []):
+                ts, _ = read_ability(a["name"], a["type"] if a["type"] != "Active" else "Passive", None, None, tt)
+                tal.append({"text": tt, "s": ts["s"], **({"fx": ts["fx"]} if ts.get("fx") else {})})
+            if tal:
+                spec["tal"] = tal
+    art = data["art"]
+    verbs = {v["name"]: v for v in art["verbs"]}
+    for key, sp in art["spells"].items():
+        verb = verbs[key.split("|")[0]]
+        put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
+        out[sp["name"]]["verb"] = verb["name"]
+    for f in art["forms"]:
+        put(f["name"], "Form", f.get("slot"), None, f["text"], "art form", tree="Art", bonus=f.get("bonus"))
+    for rel in data["relics"]["samples"]:
+        for p in rel["powers"]:
+            put(p["name"], p["type"], p.get("slot"), p.get("cost"), p["text"], "relic", p.get("upgrades"), rel["name"], p.get("bonus"))
+    return out, report
+
+
+def coverage(report):
+    import collections
+
+    by = collections.defaultdict(collections.Counter)
+    for g, name, typ, st, left in report:
+        by[g][st] += 1
+    return {g: dict(c) for g, c in by.items()}
+
+
+if __name__ == "__main__":
+    import importlib.util
+    import json
+    import os
+    import sys
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("creator_data", os.path.join(here, "creator_data.py"))
+    cd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cd)
+    data = cd.build(sys.argv[1] if len(sys.argv) > 1 else "docs")
+    fx, rep = compile_all(data)
+    cov = coverage(rep)
+    if "-j" in sys.argv:
+        print(json.dumps(fx, indent=1, ensure_ascii=False))
+        sys.exit(0)
+    for g, c in cov.items():
+        tot = sum(c.values())
+        print(f"{g:12} {tot:4}  " + "  ".join(f"{k} {v}" for k, v in sorted(c.items())))
+    if "-v" in sys.argv:
+        for g, name, typ, st, left in rep:
+            if st in ("part", "none"):
+                print(f"[{st}] {g}/{typ} {name}: " + " | ".join(left))
+    if "-j" in sys.argv:
+        print(json.dumps(fx, indent=1, ensure_ascii=False))
