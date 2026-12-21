@@ -40,7 +40,7 @@ A bridge in Ashton that has declared itself a kingdom wants a toll. The party do
 
 - **Foes**: [King of the Broken Bridge](streets.md#king-of-the-broken-bridge), [Axe Gang](streets.md#axe-gang) (6 bodies), [Canallan](streets.md#canallan).
 - **Budget**: Standard: 1 + 2 + 1 = 4.
-- **Field**: The bridge deck (Close), the railings over the canal (a hazard: a push off the bridge drops a foe into the water with the canallan), a toll booth (Cover).
+- **Field**: The bridge deck (Close), the railings over the canal (a hazard: a push off the bridge drops a foe into the water with the canallan), a toll booth (Heavy cover).
 - **Goal**: Get across. If the king surrenders, so does the gang.
 - **Simulated**: 3.6 rounds, won 100%, 80% HP left.
 
@@ -60,7 +60,7 @@ In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's "daught
 
 - **Foes**: 2 × [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch), [Devil gang bruiser](../foes.md#sample-foes), [Rog](../foes.md#sample-foes).
 - **Budget**: Hard: 2 + 2 (two Tier II standards) + 1 + 1 = 6.
-- **Field**: Stalls and crates (Cover), a ledge over the god's stone face (a hazard, 4 damage), a crowd that panics in round 2 (Difficult).
+- **Field**: Stalls and crates (Light cover), a ledge over the god's stone face (a hazard, 4 damage), a crowd that panics in round 2 (Difficult).
 - **Goal**: Get out of the House. This is the Tier I fight that plays Deadly (see below).
 - **Simulated**: 6.8 rounds, won 59%, 18% HP left.
 
@@ -72,7 +72,7 @@ A red devil company celebrates a payday on Old King's Road, and someone insults 
 
 - **Foes**: [Red devil war-band](devils.md#red-devil-war-band) (6 bodies), [Red war devil](devils.md#red-war-devil), [Blue imp](devils.md#blue-imp), [Market cutpurses](streets.md#market-cutpurses) (5 bodies).
 - **Budget**: Standard: 2 + 1 + ½ + ½ = 4.
-- **Field**: Market stalls (Cover), a spilled cart of tobacco (Difficult), the angels' bells (the Traveling Hours start in round 4 and the road clears).
+- **Field**: Market stalls (Light cover), a spilled cart of tobacco (Difficult), the angels' bells (the Traveling Hours start in round 4 and the road clears).
 - **Goal**: Stop the brawl before the Traveling Hours, or buy the war devils a drink (out of combat, 1 Debt).
 - **Simulated**: 4.3 rounds, won 100%, 77% HP left.
 
@@ -82,7 +82,7 @@ The gang that supplied the party's job turns on them on the way back, with two h
 
 - **Foes**: [Oscar (Dhuutholmel)](legends.md#oscar-dhuutholmel), [Badstar (Red devil war-band)](devils.md#red-devil-war-band) (6 bodies), [Hunter School killer](orders.md#hunter-school-killer), [Ssyleth assassin](streets.md#ssyleth-assassin).
 - **Budget**: Hard: 2 + 2 + 1 + 1 = 6.
-- **Field**: An airship deck or a Lower Shades rooftop (the edge is a hazard), smoke (Concealment), a cargo hold (Cover).
+- **Field**: An airship deck or a Lower Shades rooftop (the edge is a hazard), smoke (Concealment), a cargo hold (Heavy cover).
 - **Goal**: Keep the loot. Oscar's Signature only fires if he was on the party's side.
 - **Simulated**: 6.1 rounds, won 87%, 35% HP left.
 
@@ -92,7 +92,7 @@ The party breaks into the Golden Pearl to arrest, rob or rescue. Omun Vash smell
 
 - **Foes**: [Omun Vash](legends.md#omun-vash), [KILL BOSS](legends.md#kill-boss), [Blue imp](devils.md#blue-imp).
 - **Budget**: Deadly: 2 + 4 (a Tier III elite) + ½ = 6.5.
-- **Field**: Silk curtains (Concealment, which Vash ignores), an olfactory hookah lounge (Difficult), the vault door (Cover).
+- **Field**: Silk curtains (Concealment, which Vash ignores), an olfactory hookah lounge (Difficult), the vault door (Heavy cover).
 - **Goal**: Get to Vash. KILL BOSS quits when bloodied (the simulation counts him at half HP); the fight turns when he does.
 - **Simulated**: 5.2 rounds, won 43%, 11% HP left.
 
@@ -114,7 +114,7 @@ Five Pursuers find the party at a crossroads shrine. They are as likely to fight
 
 - **Foes**: [Layla Brimstone](legends.md#layla-brimstone), [Eris-Lo Kai](legends.md#eris-lo-kai), 2 × [Blue Bellied Meng and Red Tusked Saar](legends.md#blue-bellied-meng-and-red-tusked-saar), [Krismayana](legends.md#krismayana).
 - **Budget**: Hard: 2 + 2 + ½ + ½ + ½ = 5.5.
-- **Field**: A shrine (Cover), rooftops (High ground, which Layla wants), a burning stall once Krismayana starts (a hazard).
+- **Field**: A shrine (Heavy cover), rooftops (High ground, which Layla wants), a burning stall once Krismayana starts (a hazard).
 - **Goal**: Survive and get away, or break the band: Pursuers who lose two of their number usually decide the bounty isn't worth it.
 - **Simulated**: 5.9 rounds, won 74%, 21% HP left.
 
@@ -136,7 +136,7 @@ The Thorn ride down the party on the King's Road, and the noise draws unbound de
 
 - **Foes**: [Thorn lance](angels.md#thorn-lance) (5 bodies), 2 × [Thorn outrider](angels.md#thorn-outrider), [Void-drift devils](realms.md#void-drift-devils) (6 bodies).
 - **Budget**: Standard: 1 + ½ + ½ + 2 = 4.
-- **Field**: The Road itself (leaving it puts you among the devils), a broken span (a hazard), a Peregrine shrine (Cover).
+- **Field**: The Road itself (leaving it puts you among the devils), a broken span (a hazard), a Peregrine shrine (Heavy cover).
 - **Goal**: Stay on the Road and keep moving. The devils attack whoever is off it, Thorn included.
 - **Simulated**: 4.2 rounds, won 100%, 74% HP left.
 
@@ -146,7 +146,7 @@ A satrap of the Celestial Empire holds court and takes offence at the party's pe
 
 - **Foes**: [Imperial satrap](realms.md#imperial-satrap), 2 × [Ring of Power champion](realms.md#ring-of-power-champion), [Imperial legion](realms.md#imperial-legion) (8 bodies).
 - **Budget**: Hard: 2 + 1 + 1 + 1 = 5.
-- **Field**: Throne dais (High ground), pillars (Cover), a crowd of petitioners who must not be hurt (lying in court is a capital crime; so is killing a petitioner).
+- **Field**: Throne dais (High ground), pillars (Heavy cover), a crowd of petitioners who must not be hurt (lying in court is a capital crime; so is killing a petitioner).
 - **Goal**: Get the petition heard, or get out alive. Beating a champion in single combat makes the satrap listen.
 - **Simulated**: 6.3 rounds, won 78%, 23% HP left.
 
@@ -156,7 +156,7 @@ Deep in Yre, the High Priestess stands between the party and Mammon's procession
 
 - **Foes**: [000001](legends.md#000001), [Chain-blade priest](orders.md#chain-blade-priest).
 - **Budget**: Deadly: 6 (a Legend) + ½ = 6.5.
-- **Field**: Heaps of gold (Difficult), running water (Cover), the procession (bystanders: priests' families who live in the vault).
+- **Field**: Heaps of gold (Difficult), running water (Light cover), the procession (bystanders: priests' families who live in the vault).
 - **Goal**: Get what you came for and leave. Threatening Mammon triggers her Phase 2 early.
 - **Simulated**: 5.6 rounds, won 44%, 10% HP left.
 
@@ -178,7 +178,7 @@ Loyalists of the old empire hold the Celestial Republic's embassy in Throne, and
 
 - **Foes**: [Star Emperor's emissary](realms.md#star-emperors-emissary), [Imperial satrap](realms.md#imperial-satrap), [Imperial legion](realms.md#imperial-legion) (8 bodies), [Celestial Guard](realms.md#celestial-guard) (6 bodies).
 - **Budget**: Hard: 2 + 1 + ½ + 2 = 5.5.
-- **Field**: Embassy gates (Cover), a courtyard (open ground), a sealed door to the Key (the goal).
+- **Field**: Embassy gates (Heavy cover), a courtyard (open ground), a sealed door to the Key (the goal).
 - **Goal**: Take the borrowed Key, or get Solomon to recall it. Either ends the emissary's part in the fight.
 - **Simulated**: 5.9 rounds, won 85%, 30% HP left.
 
@@ -188,7 +188,7 @@ On a petrified Prime in the Void, the voice of the Thorn serves tea, then its ri
 
 - **Foes**: [6 Juggernaut Star](legends.md#6-juggernaut-star), [Thorn lance](angels.md#thorn-lance) (5 bodies), 2 × [Thorn outrider](angels.md#thorn-outrider).
 - **Budget**: Deadly: 6 (a Legend) + ½ + ¼ + ¼ = 7.
-- **Field**: The Prime's stone body (High ground at its head), the Void beyond its edge (a hazard: anyone pushed off is lost for two rounds), the tea table (Cover).
+- **Field**: The Prime's stone body (High ground at its head), the Void beyond its edge (a hazard: anyone pushed off is lost for two rounds), the tea table (Light cover).
 - **Goal**: Pull it from its wheel before it leaves the fight, or it will be back.
 - **Simulated**: 5.3 rounds, won 41%, 10% HP left.
 
