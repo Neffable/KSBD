@@ -80,3 +80,10 @@ body.kpa-page #ksbd-play { position: fixed; inset: 0; margin: 0; max-width: none
   #ksbd-play .kpa-map { container-type: normal; display: block; overflow-y: auto; padding: 0.25rem 0.25rem 3.4rem; -webkit-overflow-scrolling: touch; }
   #ksbd-play .kpa-map .kp-board.kp-dmap.kp-port { width: 100%; }
 }
+/* hotbar tiles in the phone bar */
+#ksbd-play .kpa-acts .kp-btn.kp-tile { width: 4.6rem; min-width: 4.6rem; max-width: 4.6rem; min-height: 4.7rem; }
+#ksbd-play .kpa-acts .kp-tile small { display: block; }
+#ksbd-play .kpa-bar .kp-party { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0.3rem 0 0.1rem; padding-top: 0.5rem; }
+#ksbd-play .kpa-bar .kp-pp { flex: 0 0 auto; }
+#ksbd-play .kpa-barrow .kp-ppa-sm { margin-right: 0.1rem; }
+#ksbd-play .kpa-bar .kp-pp { min-width: 0; }
