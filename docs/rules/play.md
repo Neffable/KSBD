@@ -15,7 +15,7 @@ hide:
 
     **[Open the full-screen app](../app/index.md)**: the same fights without the site around them. On a phone the map fills the screen, your actions sit in a bar at the bottom, and details, foes, the scene and the log slide up when you need them. Add it to your home screen (Share, then *Add to Home Screen* on an iPhone) and it opens like an app.
 
-Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe (on the map or in the Target row) to target it, then tap an action: a card shows what it does, what it costs and your chance to hit, with a button to use it (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. Nothing leaves your browser.
+Pick a party of quick-start heroes from the [character creator](creator.md) (or your own characters: see below), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe (on the map or in the Target row) to target it, then tap an action: a card shows what it does, what it costs and your chance to hit, with a button to use it (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. Nothing leaves your browser.
 
 <noscript><p>Play mode needs JavaScript.</p></noscript>
 
@@ -58,3 +58,10 @@ Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic
 **Between turns.** The bar above the map shows who has acted this round. The fight is saved in your browser at the start of each turn, so a reload can pick it up again from the setup screen. When a fight ends you get a summary: damage dealt and taken, Flame wagered, hits, Wounds and the turning points.
 
 **Not in this version yet:** abilities that add or remove features, the Hollows lamp, the compendium's hired killers in Oscar's fight, and Tiers above I for heroes.
+
+## Your own characters
+
+Every character you name in the [character creator](creator.md) is copied, on this device, to the **Your characters** list on the setup screen, at its own Tier. Its Defense, HP, Guard, Edge, Armor, reach, starting Flame and Halo, Form, Discipline abilities, tree nodes and loadout come across, and its stat card lists everything it has. Play mode runs abilities it already knows by name (the quick-start heroes' abilities and the shared actions); the others are marked *not in play mode yet* on the card. A Signature that's a Strike plays as a **Signature Strike** (wager any Flame; it ignores Guard and Armor and adds your Tier to the damage). *Remove* takes a character off the list without touching the creator.
+
+**Fight Tier.** A fight runs at your party's highest Tier, or pick Tier I to V on the setup screen. Above Tier I, every foe is rebuilt that many Tiers up with the [foe-building rules](foes.md#building-a-foe): +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier (elites +4.5), and the full-party bonuses at its new Tier (+Tier to hit, +3 × Tier Edge, a quarter more HP). The scenes and the foes' moves stay the same.
+
