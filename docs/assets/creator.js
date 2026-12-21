@@ -59,7 +59,7 @@
       attributes: attrs, specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
-      armour: "None", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
+      armour: "None", armourTag: "", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
       relic: { sample: "", material: "", powers: [], custom: [] },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
@@ -694,8 +694,10 @@
   // Everyone knows Feint and Shove; the other shared gambits come from weapon tags.
   function gearGambits(us) {
     var g = [], c = function (n) { return Math.max(1, n - us); };
-    if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (Weakened)", "Hook " + c(2) + " (Immobile)");
+    if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (Weakened)");
+    if (hasTag("Hooked") || hasTag("Flexible")) g.push("Hook " + c(hasTag("Hooked") ? 2 : 3) + " (Immobile)");
     g.push("Shove " + c(hasTag("Smashing") ? 2 : 3) + " (push 1 band)");
+    if (hasTag("Pulling")) g.push("Pull " + c(2) + " (drag 1 band)");
     if (hasTag("Smashing")) g.push("Sweep " + c(4) + " (Prone, Dazed)");
     return g;
   }
@@ -1034,7 +1036,7 @@
     S.creed = pick(D.creeds).name;
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
-    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank"; })).slice(0, Math.random() < 0.5 ? 1 : 2), relic: false };
+    S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), relic: false };
     S.armour = pick(D.equipment.armour).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
@@ -1551,6 +1553,12 @@
     var aw = armourWeight();
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Guard +" + x.guard + "</span>", title: x.examples }; }), S.armour, "armour");
     a += '<p class="kc-hint">' + esc(aw.examples) + (aw.cost ? ". " + esc(aw.cost) : "") + ".</p>";
+    if (S.armour === "Heavy" && E.armourTags.length) {
+      var at = '<div class="kc-chips">';
+      E.armourTags.forEach(function (x) { at += chip(S.armourTag === x.name, "atag", x.name, esc(x.name), x.text, ""); });
+      a += '<div class="kc-row kc-row-top"><span class="kc-row-k">Tag ' + counter(S.armourTag ? 1 : 0, 1) + "</span>" + at + "</div></div>";
+      if (S.armourTag) a += feat(S.armourTag, "", byName(E.armourTags, S.armourTag).text);
+    }
     if (art >= 2) a += toggle(S.relicArmour, "arelic", null, "Relic armour (+1 Guard)");
     h += section("Armour", esc(S.armour), a);
     h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
@@ -1966,7 +1974,7 @@
     var originLbl = S.origin + (S.people && o.peoples ? " (" + S.people + ")" : "") + (S.order && o.orders ? " (" + S.order + ")" : "");
     var creed = byName(D.creeds, S.creed);
     var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.relic ? " · relic" : "");
-    var armourTxt = S.armour + " armour" + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
+    var armourTxt = S.armour + " armour" + (S.armourTag ? " · " + S.armourTag : "") + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
     var relicTxt = ownedRelicPowers().map(function (p) { return p.name + " (" + ROMAN[p.tier] + ")"; }).join(", ");
     var h = '<section class="page"><header class="sheet-head"><div class="title">Kill Six Billion Demons</div><div class="subtitle">Character sheet · draft rules</div></header>';
     h += '<div class="row">' + F(3, S.name, "Name") + F(2, S.player, "Player") + F(1, ROMAN[S.tier] + " · " + TIER_NAMES[S.tier], "Tier (I–V)") + "</div>";
@@ -2001,7 +2009,7 @@
       h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + (c.slot ? " · " + c.slot : "") + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
     h += '</div><div class="row">' + F(3, S.form ? formInfo(S.form).name + " (" + formLabel(S.form) + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
-    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
+    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
 
     // Page 2: your turn
     var tp = turnPlan();
@@ -2319,7 +2327,8 @@
       case "arelic": S.relicArmour = !S.relicArmour; break;
       case "tag": flip(S.weapon.tags, v, S.override ? null : S.weapon.relic ? 3 : 2); break;
       case "cons": flip(S.consumables, v, S.override ? null : 3); break;
-      case "armour": S.armour = v; break;
+      case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
+      case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
       case "key": S.key.has = !S.key.has; break;
       case "form": S.form = v; break;
       case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
@@ -2379,7 +2388,7 @@
         S.weapon.name = s.name;
         S.weapon.size = s.size.split(" ")[0];
         S.weapon.ranged = /ranged/i.test(s.size);
-        S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, 2);
+        S.weapon.tags = s.tags.filter(function (t) { return byName(D.equipment.tags, t); }).slice(0, S.weapon.relic ? 3 : 2);
       }
     } else if (a === "import") { importBuild(el.files[0]); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }

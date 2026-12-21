@@ -29,37 +29,77 @@ Your **Edge** is your Tier plus your weapon's bonus (see [Combat](combat.md#guar
 
 ## Weapon tags
 
-A weapon has up to **two** tags. A relic can have three.
+A weapon has up to **two** tags. A relic can have three. Pick the ones that describe how the weapon is used, not everything it could do: a spear is a Reach weapon even though you could throw it in a pinch.
 
 | Tag | Effect |
 | --- | --- |
 | **Balanced** | Feint costs you 1 less Flame |
+| **Chopping** | When you Strike, you can put your whole weight behind it: +1 Edge on that Strike, and you're Overextended. On a bow or gun this is called **Powerful** |
 | **Concealable** | Can be hidden on the body; searches miss it unless they're thorough |
+| **Defensive** | Guard Up gives you +3 Defense instead of +2 |
+| **Flame** | Ranged, but reaches only Short. +1 Edge at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
+| **Flexible** | Your attacks ignore the Defense bonus from light and heavy cover (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't) |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), and Hook costs you 1 less Flame |
 | **Paired** | Once a turn, a Press exceed (15+) gives you 1 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
+| **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
 | **Reach** | Melee that also reaches Short |
 | **Shield** | +1 Defense, −1 Edge |
 | **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
 | **Two-handed** | +1 Edge. You can't use a shield or a second weapon |
+| **Worn** | Strapped on or part of your body: it can't be dropped or stolen, switching to it is free, and Disarm against you costs 1 more Flame. Natural weapons (claws, horns, a devil's teeth) can't be Disarmed at all |
 
 Gambit discounts from tags and from techniques stack, but no gambit can cost less than 1 Flame.
 
-**Sample weapons**
+Design decision: these follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: there are no mounted combat rules, and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
-| Weapon | Size | Tags |
-| --- | --- | --- |
-| Throne-steel jian | Medium | Balanced |
-| Knight's spear | Medium | Reach, Piercing |
-| Pair of hook swords | Light | Paired, Hooked |
-| Belligerent Knight's maul | Heavy | Two-handed, Smashing |
-| Silverwood greatbow | Heavy (ranged) | Two-handed |
-| Petal Knight's pistol | Light (ranged) | Gun, Concealable |
-| Throwing knives | Light | Thrown, Concealable |
-| Tower shield and short spear | Light | Shield, Reach |
+## Example weapons
+
+If you'd rather not build a weapon from scratch, pick one of these and rename it. They're examples, not a shopping list: a heavy dart or a light crossbow is fine if you can describe it.
+
+| Weapon | Size | Tags | What it is |
+| --- | --- | --- | --- |
+| Bare hands | Light | Worn | Fists, knees and elbows. Unarmed styles add their own bonuses |
+| Iron-shod gauntlets | Light | Worn, Smashing | Plates over the knuckles for an Iron Monk who wants more than skin |
+| Devil claws | Light | Worn, Paired | Hooked blades on the fingers, or a devil's own talons |
+| Knife | Light | Thrown, Concealable | The most common weapon in Throne |
+| Throwing knives | Light | Thrown, Concealable | A bandolier of them, so throwing one doesn't leave you empty-handed |
+| Short sword | Light | Balanced, Piercing | A sidearm for a knight or a guild enforcer |
+| Pair of hook swords | Light | Paired, Hooked | Hooked blades used together to catch and pull |
+| Wind-and-fire wheels | Light | Paired, Hooked | Bladed rings for slashing and disarming |
+| Cudgel | Light | Smashing, Concealable | A short club, a sap, a wine jug with intent |
+| Tower shield and short spear | Light | Shield, Reach | A wall to hide behind and a jab around its edge |
+| Whip | Light | Pulling, Flexible | Leather or chain that curls round cover and drags you in |
+| Poison needle | Light | Concealable, Piercing | Liminal Blossom's kind of weapon. Coat it with blade poison |
+| Throne-steel jian | Medium | Balanced, Piercing | A straight double-edged sword, the classic duellist's blade |
+| Broadsword | Medium | Balanced, Chopping | A heavier blade for cutting through a crowd |
+| Hatchet | Medium | Chopping, Thrown | A one-handed axe for wood or people |
+| Mace | Medium | Smashing, Piercing | A flanged head made to crack armour and shells |
+| Knight's spear | Medium | Reach, Piercing | The spear of the Throne knights |
+| Spear and shield | Medium | Reach, Shield | A soldier's pair: one hand to hold the line, one to reach past it |
+| Fighting chain | Medium | Pulling, Flexible | A weighted chain for tangling and dragging |
+| Seven-section staff | Medium | Flexible, Defensive | A jointed staff that fights as a staff and a flail |
+| Fighting staff | Medium | Two-handed, Defensive | A length of hardwood, a monk's or a watchman's weapon |
+| War fan and buckler | Medium | Shield, Defensive | A fan of steel ribs and a small round shield, all defence |
+| Count-priest's chain-blade spear | Heavy | Reach, Chopping | A spear tipped with a roaring chainsaw, the Priests of the Count's favourite |
+| Greatsword | Heavy | Two-handed, Balanced | Enough length and weight to cut a person in half |
+| Belligerent Knight's maul | Heavy | Two-handed, Smashing | A hammer the size of a person |
+| Cleaver-axe | Heavy | Two-handed, Chopping | A forward-heavy blade for hacking through soldiers |
+| Halberd | Heavy | Reach, Hooked | An axe on a pole with a hook for dragging riders and shields down |
+| Sling | Light (ranged) | Concealable | A strip of leather and a pocket of stones |
+| Throwing rings | Light (ranged) | Paired, Concealable | Bladed discs thrown two at a time |
+| Bolas | Light (ranged) | Pulling | Weighted cords that tangle legs and drag a target in |
+| Petal Knight's pistol | Light (ranged) | Gun, Concealable | A sidearm that fits under a sash |
+| Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | For gunfighting in arm's reach, the gun as a melee weapon |
+| Crossbow | Medium (ranged) | Balanced | Easy to aim, slow to load |
+| Rifle | Medium (ranged) | Gun, Chopping | A long gun, braced for a heavy shot (Chopping on a gun is called Powerful) |
+| Blunderbuss | Medium (ranged) | Gun, Point-Blank | A wide-mouthed scattergun for close quarters |
+| Fire-lance | Medium (ranged) | Flame, Two-handed | A tube of fire dust that throws a sheet of flame |
+| Silverwood greatbow | Heavy (ranged) | Two-handed | A bow taller than its archer |
+| Hand cannon | Heavy (ranged) | Gun, Chopping | A cannon carried by someone strong or foolish enough |
 
 ## Armour
 
@@ -70,6 +110,13 @@ The "armour" term in the Guard formula (2 + Tier + armour) comes from what you w
 | **None** (robes, street clothes) | +0 | — |
 | **Light** (leather, lacquer, a knight's coat) | +1 | — |
 | **Heavy** (plate, scale, a temple guard's harness) | +2 | You can't Sprint, and you take a curse on stealth and on swimming or climbing |
+
+Heavy armour can take one **tag** that removes part of its cost:
+
+| Tag | Effect |
+| --- | --- |
+| **Silent** | No curse on stealth: oiled straps, padded joints, or a devil bound to keep it quiet |
+| **Buoyant** | No curse on swimming or climbing: light shell, cork lining or a lifting charm |
 
 - Worn armour raises **Guard** (how much Flame a foe needs to Strike you), not the **Armor** stat. Armor comes from your Path, tree nodes and relics.
 - Armor from every source is **capped at 3**. Past that, damage maths breaks.
