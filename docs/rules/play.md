@@ -11,7 +11,7 @@ hide:
 
     This is a first version. It plays the draft rules and will change with them. Only the six quick-start heroes at Tier I and five compendium encounters are in it so far.
 
-Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe to target it, tap a button to act. Hover or long-press a button to read the rule behind it. Nothing leaves your browser.
+Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe to target it, tap a button to act. Hover or long-press a button to read the rule behind it. Nothing leaves your browser.
 
 <noscript><p>Play mode needs JavaScript.</p></noscript>
 
@@ -22,6 +22,8 @@ Pick a party of quick-start heroes from the [character creator](creator.md), pic
 ## What the computer handles
 
 The page follows [Combat](combat.md): rounds alternate one character at a time from your side, a free move and two actions a turn, one Press and one Strike (or gambit), Flame by Tier, Guard lowered by Presses, Declared Strikes, crits on 20+, boons and curses, Scale, Halo, statuses, one interrupt a round and clashes of wills. Foes use the [full-party changes](foes.md#building-a-foe) (a quarter more HP, +Tier to hit, +3 × Tier Edge), mobs follow the mob rules (threshold, bodies, routing at half), and smaller parties face fewer foes.
+
+**Solo.** Pick *Solo (one hero)* on the setup screen, or just take one hero. A hero fighting alone is a **Lone Hero**: half again their max HP and +2 starting Flame. The foes are the one-hero version of the fight without the full-party bonus HP (mobs keep their smallest size), and an elite acts once a round instead of twice, with three quarters of its HP. In all-AI test fights a lone hero wins the alley and Praman fights almost every time, the bridge and the Hollows about three times in four, and Oscar's betrayal about half the time (Gub wins it every time, Seo almost never).
 
 Each fight is played on a drawn map of the place, a grid of zones 7 across and 3 deep (on a phone it turns on its side). Each zone is one band from the eight around it, diagonals included, so the range between two zones is the larger of the gap across and the gap deep: two zones over and one down is still Medium. The range labels in each zone are measured from whoever's turn it is, or from the last character you tapped. On your turn the zones you can step into light up and say what the step costs (a move, a Withdraw, a Sprint, Difficult ground) and what you'd find there (a hazard, Cover, a foe in reach). Tap one to take that step. The Move buttons still work too. Foes within your weapon's reach get a dashed ring, tokens slide when they move, and a token shakes when it's hit or shoved. Every attack flashes a line from attacker to target, and damage, Miss, Crit, Flame gained and new statuses float up over the tokens. Tap a zone's name for a card with its features, who is there and how far it is; long-press a token (or hover over it with a mouse) for its full card.
 

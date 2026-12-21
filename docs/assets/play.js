@@ -362,16 +362,22 @@
     return u;
   }
 
+  // Solo: a lone hero is the whole party, so they get the Lone Hero rules
+  // and the foes drop the full-party changes. Tuned with the all-AI runs.
+  var SOLO = { hp: 1.5, flame: 2, foeHP: 1, bodies: 1, eliteOnce: true, eliteHP: 0.75 };
+  function soloOn(n) { return n === 1; }
   function newGame() {
     uid = 0;
     var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && woundsOf(k) < 4; });
     if (!party.length) party = ["cutter"];
     var enc = ENCOUNTERS.filter(function (e) { return e.id === UI.setup.enc; })[0] || ENCOUNTERS[0];
     var n = party.length;
-    G = { units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [] };
+    var solo = soloOn(n), tune = Object.assign({}, SOLO, UI.setup.soloTune || {});
+    G = { solo: solo, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [] };
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
       place(u, 1, [1, 0, 2, 1][i % 4]);
+      if (solo) { u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; u.F += tune.flame; u.lone = true; }
       G.units.push(u);
       if (k === "boss") {
         var c = mkFoe("thugs", 4, "");
@@ -383,13 +389,19 @@
       }
     });
     var count = {};
-    enc.foes.forEach(function (e) { if (e[1] <= n) count[e[0]] = (count[e[0]] || 0) + 1; });
+    var foeList = solo && enc.soloFoes ? enc.soloFoes : enc.foes;
+    foeList.forEach(function (e) { if (e[1] <= n) count[e[0]] = (count[e[0]] || 0) + 1; });
     var seen = {}, fi = 0;
-    enc.foes.forEach(function (e) {
+    foeList.forEach(function (e) {
       if (e[1] > n) return;
       seen[e[0]] = (seen[e[0]] || 0) + 1;
       var tag = count[e[0]] > 1 ? " " + seen[e[0]] : "";
       var f = mkFoe(e[0], n, "");
+      if (solo) {
+        if (f.kind === "mob") { f.bodies = f.startBodies = Math.max(2, Math.round(f.bodies * tune.bodies)); }
+        else { f.maxHP = f.HP = Math.round(FOES[e[0]].HP * tune.foeHP); }
+        if (f.kind === "elite") { if (tune.eliteOnce) f.oneTurn = true; f.maxHP = f.HP = Math.round(f.HP * tune.eliteHP); }
+      }
       if (e[0] === "sister") f.name = seen[e[0]] === 1 ? "Sweetie Pie" : "Honey Bunch";
       else if (tag) f.name += tag;
       place(f, f.def.concealed ? 4 : 3, [1, 0, 2][fi++ % 3]);
@@ -397,7 +409,8 @@
     });
     G.units.forEach(function (u) { if (u.def && u.def.leads) { var m = G.units.filter(function (x) { return x.key === u.def.leads; })[0]; if (m) { m.ledBy = u.id; } } });
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
-    if (n < 4) log("info", "Scaled for " + n + " hero" + (n > 1 ? "es" : "") + ": fewer foes and smaller mobs.");
+    if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame). The foes drop their full-party bonus HP" + (G.units.some(function (u) { return u.oneTurn; }) ? ", and an elite acts once a round instead of twice" : "") + ".");
+    else if (n < 4) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
     var gub = byKey("monk");
     if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
@@ -1169,7 +1182,7 @@
       resume = false;
       while (!G.over) {
         var pcsReady = sideOf("pc").filter(function (u) { return !u.crew && !u.acted; });
-        var foesReady = sideOf("foe").filter(function (u) { return u.acted < (u.kind === "elite" ? 2 : 1); });
+        var foesReady = sideOf("foe").filter(function (u) { return u.acted < (u.kind === "elite" && !u.oneTurn ? 2 : 1); });
         if (!pcsReady.length && !foesReady.length) break;
         if (side === "pc" && !pcsReady.length) side = "foe";
         if (side === "foe" && !foesReady.length) side = "pc";
@@ -1854,7 +1867,7 @@
   function orderHtml() {
     if (G.over) return "";
     function chip(u) {
-      var need = u.kind === "elite" ? 2 : 1;
+      var need = u.kind === "elite" && !u.oneTurn ? 2 : 1;
       var now = G.turn && G.turn.u === u, done = (u.acted || 0) >= need && !now;
       return '<button type="button" class="kp-oc kp-' + u.side + (done ? " kp-done" : "") + (now ? " kp-now" : "") + '" data-unit="' + u.id + '" title="' + esc(u.name + (done ? ": has acted" : now ? ": acting now" : ": still to act")) + '">' +
         esc(u.kind === "mob" ? u.name : initials(u.name)) + (need > 1 ? " " + Math.min(need, u.acted || 0) + "/" + need : "") + "</button>";
@@ -2100,6 +2113,7 @@
         '<div class="kp-seg">' + [["off", "Out"], ["me", "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
     }).join("");
     var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off"; }).length;
+    var solo = s.mode === "solo";
     var encRows = ENCOUNTERS.map(function (e) {
       var foes = e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).map(function (f) { return FOES[f[0]].name; });
       return '<button type="button" class="kp-enc' + (s.enc === e.id ? " kp-on" : "") + '" data-enc="' + e.id + '"><b>' + esc(e.name) + "</b> <span class=\"kp-pill\">" + esc(e.level) + "</span><span>" + esc(e.text) + '</span><span class="kp-hint">' + esc(foes.join(", ")) + "</span>" + (e.field ? '<span class="kp-hint">Scene: ' + esc(e.field.map(function (f) { return f.name + " (" + FEAT[f.type].label + ")"; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(", ")) + "</span>" : "") + "</button>";
@@ -2108,7 +2122,9 @@
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
     return '<div class="kp-setup">' +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
-      '<h3>1. Your party</h3><p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them.' +
+      '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-mode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
+        '<p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' : "") + "</p>" + heroRows +
       '<h3>2. The fight</h3><p class="kp-hint">Encounters from the compendium, scaled to your party.</p><div class="kp-encs">' + encRows + "</div>" +
       '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
@@ -2317,7 +2333,19 @@
     var ds = el.dataset;
     if (ds.mopt !== undefined && UI.modal) { UI.modal.resolve(UI.modal.opts[+ds.mopt].v); return; }
     if (UI.modal) return;
-    if (ds.party) { UI.setup.party[ds.party] = ds.v; saveSetup(); render(); return; }
+    if (ds.party) {
+      if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
+      UI.setup.party[ds.party] = ds.v; saveSetup(); render(); return;
+    }
+    if (ds.mode) {
+      UI.setup.mode = ds.mode;
+      if (ds.mode === "solo") {
+        var on = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off"; });
+        var keep = on.filter(function (k) { return UI.setup.party[k] === "me"; })[0] || on[0] || "cutter";
+        Object.keys(HEROES).forEach(function (k) { UI.setup.party[k] = k === keep ? (UI.setup.party[k] === "ai" ? "ai" : "me") : "off"; });
+      }
+      saveSetup(); render(); return;
+    }
     if (ds.enc) { UI.setup.enc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
