@@ -187,11 +187,12 @@ Will decides fights in KSBD. When you wager **all** your Flame on a Strike, it's
 
 ## Clash of wills
 
-When a Strike is aimed at you and you have Flame, you may spend your interrupt to **clash** (Exalted's clash, decided by will). Both sides add **Flame + Tier**; the clasher must also wager at least the attacker's Guard in Flame.
+When a Strike is aimed at you and you have Flame, you may spend your interrupt to **clash** (Exalted's clash, decided by will). Both sides add **Flame wagered + Tier**; the clasher can wager any amount of Flame.
 
 - You clash **before the attack roll**, once the attacker has named the target and its wager. A clash replaces the roll: nobody rolls to hit.
 - The higher total wins; ties go to the defender.
-- The winner's Strike lands as normal against the loser. The loser's wagered Flame is spent for nothing.
+- **If the attacker wins**, their Strike lands as normal, and the clasher's wager is spent for nothing.
+- **If the clasher wins**, the Strike is cancelled and the attacker's wager is spent for nothing. If the clasher's wager also met the attacker's Guard, the clasher's own Strike lands on the attacker: wager + Edge, minus Armor. If it fell short, there's no counter-Strike, only the cancelled attack.
 - One clash per round, and a clash can't itself be clashed. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).
 
 ## The speed budget
