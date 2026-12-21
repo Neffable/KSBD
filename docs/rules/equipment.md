@@ -42,7 +42,7 @@ A weapon has up to **two** tags. A relic can have three.
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Reach** | Melee that also reaches Short |
 | **Shield** | +1 Defense, −1 Edge |
-| **Smashing** | You can use the Shove and Sweep gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), pushes into a hazard deal +1 damage, and a Strike that crits can also knock the target back one band (**knockback**, free) |
+| **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), Shove costs you 2 Flame instead of 3, pushes into a hazard deal +1 damage, and a Strike that crits can also knock the target back one band (**knockback**, free) |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
 | **Two-handed** | +1 Edge. You can't use a shield or a second weapon |
 
