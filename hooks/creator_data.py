@@ -793,9 +793,31 @@ def _hash(docs, rel):
         return hashlib.sha1(fh.read()).hexdigest()[:10]
 
 
+def _ability_fx():
+    """hooks/ability_fx.py: what play mode reads from each ability's rules text."""
+    import importlib.util
+
+    path = posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), "ability_fx.py")
+    spec = importlib.util.spec_from_file_location("ability_fx", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_fx_blob = ""
+
+
+def _fx_script():
+    return f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
+
+
 def on_config(config, **kwargs):
-    global _data
+    global _data, _fx_blob
     _data = build(config["docs_dir"])
+    fx, _ = _ability_fx().compile_all(_data)
+    # play mode needs only what it can run: drop the abilities it can't read at all
+    fx = {k: v for k, v in fx.items() if v["s"] in ("full", "part")}
+    _fx_blob = json.dumps(fx, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js", "assets/play-app.css"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
@@ -831,6 +853,11 @@ def on_post_page(output, page, **kwargs):
     if page.file.src_uri == APP_PAGE:
         for rel in ("assets/play.css", "assets/play-app.css", "assets/play.js"):
             output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
+        i = output.find('assets/play.js?v=')
+        j = output.rfind("<script", 0, i)
+        if i < 0 or j < 0:
+            raise RulesFormatError(f"creator_data: {APP_PAGE} lost its play.js script tag")
+        output = output[:j] + _fx_script() + output[j:]
     if page.file.src_uri == PLAY_PAGE:
         link = '<link rel="stylesheet" href="../../assets/play.css?v=' + _versions["assets/play.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
@@ -841,7 +868,7 @@ def on_page_content(html, page, **kwargs):
     if page.file.src_uri == PLAY_PAGE:
         if PLAY_PLACEHOLDER not in html:
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
-        return html.replace(PLAY_PLACEHOLDER, f'<script src="../../assets/play.js?v={_versions["assets/play.js"]}"></script>')
+        return html.replace(PLAY_PLACEHOLDER, _fx_script() + f'<script src="../../assets/play.js?v={_versions["assets/play.js"]}"></script>')
     if page.file.src_uri != CREATOR_PAGE:
         return html
     if PLACEHOLDER not in html:
