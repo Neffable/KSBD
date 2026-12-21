@@ -197,6 +197,7 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 | I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier. There's nothing in your movements for them to read. |
 | II | **Dedicated to Foolishness** | Passive | Artless Strike or No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
 | II | **Again, Stupidly** | Upgrade of *Artless Strike* | Artless Strike | If Artless Strike misses, you lose no Flame. |
+| II | **False Opening** | Passive | Artless Strike or No Form at All | When a foe clashes your Strike and wins, you get back half your wager (round up). A clasher who wins by 1 or less gets no counter-Strike. |
 | II | **Bad Time to Swing** | Interrupt | Artless Strike | Once a round, when a foe attacks you, that attack takes a curse, and the foe is Exposed to your next Strike. |
 | II | **Knock Them Together** | Passive | Artless Strike | A Strike against a foe at Close to another foe also deals half its damage to that second foe. |
 | III | **Confounding** | Passive | Dedicated to Foolishness | Foes you've made Exposed this fight take a curse on attacks against you. |
@@ -532,7 +533,6 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +2 damage, or +Tier against a foe of a higher Tier. |
 | II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
-| II | **False Opening** | Passive | First Blood | When a foe clashes your Strike and wins, you get back half your wager (round up). A clasher who wins by 1 or less gets no counter-Strike. |
 | II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
 | III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame and clears the round-4 curse. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
