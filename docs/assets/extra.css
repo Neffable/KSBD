@@ -3,7 +3,12 @@
 :root {
   --ksbd-red: #9b3220;        /* header, primary */
   --ksbd-red-bright: #e0644a; /* headings on dark (5.4:1) */
-  --ksbd-teal: #3fb8a8;       /* links and accent on dark (7.7:1) */
+  --ksbd-teal: #3fb8a8;       /* book tags and app UI only, not links */
+  /* One link accent everywhere: ember red, brighter on dark */
+  --ksbd-link-dark: #ef8366;  /* on #141214: 7.2:1 */
+  --ksbd-link-dark-hover: #f6b39f;
+  --ksbd-link-light: #9e2f1b; /* on #f4eee2: 6.3:1 */
+  --ksbd-link-light-hover: #6e2214;
   --ksbd-ink: #141214;
   --ksbd-ink-raised: #1e1a1c;
   --ksbd-bone: #ece4d4;       /* text on dark (14.8:1) */
@@ -14,8 +19,8 @@
   --md-primary-fg-color--dark: #6e2214;
   --md-primary-bg-color: var(--ksbd-bone);
   --md-primary-bg-color--light: rgba(236, 228, 212, 0.75);
-  --md-accent-fg-color: var(--ksbd-teal);
-  --md-accent-fg-color--transparent: rgba(63, 184, 168, 0.12);
+  --md-accent-fg-color: var(--ksbd-link-dark);
+  --md-accent-fg-color--transparent: rgba(239, 131, 102, 0.12);
   --md-footer-bg-color: #0d0b0c;
   --md-footer-bg-color--dark: #080707;
 }
@@ -29,7 +34,10 @@
   --md-default-fg-color--lighter: rgba(236, 228, 212, 0.45);
   --md-default-fg-color--lightest: rgba(236, 228, 212, 0.14);
   --md-typeset-color: var(--ksbd-bone);
-  --md-typeset-a-color: var(--ksbd-teal);
+  --md-typeset-a-color: var(--ksbd-link-dark);
+  --md-accent-fg-color: var(--ksbd-link-dark-hover);
+  --ksbd-link: var(--ksbd-link-dark);
+  --ksbd-link-hover: var(--ksbd-link-dark-hover);
   --md-code-bg-color: var(--ksbd-ink-raised);
   --md-typeset-table-color: rgba(236, 228, 212, 0.14);
 }
@@ -46,8 +54,11 @@
   --md-default-bg-color: #f4eee2;
   --md-default-fg-color: #1a1416;
   --md-typeset-color: #1a1416;
-  --md-typeset-a-color: #9e2f1b;
-  --md-accent-fg-color: #17685e;
+  --md-typeset-a-color: var(--ksbd-link-light);
+  --md-accent-fg-color: var(--ksbd-link-light-hover);
+  --md-accent-fg-color--transparent: rgba(158, 47, 27, 0.1);
+  --ksbd-link: var(--ksbd-link-light);
+  --ksbd-link-hover: var(--ksbd-link-light-hover);
   --md-code-bg-color: #ebe3d3;
 }
 [data-md-color-scheme="default"] .md-typeset h1,
