@@ -192,3 +192,54 @@
   #ksbd-play .kp-map .kp-col { border-right: 0; border-bottom: 1px dashed rgba(230,220,200,0.18); min-height: 3.8rem; }
   #ksbd-play .kp-map .kp-col > .kp-prop { width: 2.8rem; height: 2.8rem; }
 }
+
+/* round tokens with an HP ring */
+#ksbd-play .kp-board .kp-col { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; }
+#ksbd-play .kp-board .kp-colh, #ksbd-play .kp-board .kp-feats { flex: 0 0 100%; }
+#ksbd-play .kp-board .kp-tok {
+  width: 4.6rem; flex: 0 0 4.6rem; max-width: none; padding: 0.15rem 0 0.2rem; align-items: center; text-align: center; gap: 0.05rem;
+  border: 0; background: none; border-radius: 0.5rem; box-shadow: none;
+}
+#ksbd-play .kp-av { position: relative; display: block; width: 2.9rem; height: 2.9rem; border-radius: 50%; padding: 3px; box-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+#ksbd-play .kp-vring { position: absolute; inset: -3px; border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%); }
+#ksbd-play .kp-avi { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.02em; color: #eee4d2; }
+#ksbd-play .kp-pc .kp-avi { background: radial-gradient(circle at 35% 30%, #3a6f8f, #1d3546); }
+#ksbd-play .kp-foe .kp-avi { background: radial-gradient(circle at 35% 30%, #8a3524, #3d140d); }
+#ksbd-play .kp-crew .kp-avi { background: radial-gradient(circle at 35% 30%, #3d5a6a, #1d2a33); }
+#ksbd-play .kp-av .kp-fl, #ksbd-play .kp-av .kp-ha { position: absolute; font-size: 0.58rem; font-weight: 700; line-height: 1; min-width: 1.05rem; padding: 0.12rem 0.2rem; border-radius: 999px; border: 1px solid #0b0a0a; }
+#ksbd-play .kp-av .kp-fl { right: -0.35rem; bottom: -0.15rem; background: #b3422c; color: #fff; }
+#ksbd-play .kp-av .kp-fl::before { content: "🔥"; font-size: 0.5rem; margin-right: 1px; }
+#ksbd-play .kp-av .kp-ha { left: -0.35rem; bottom: -0.15rem; background: #b8963f; color: #141214; }
+#ksbd-play .kp-av .kp-ha::before { content: "✦"; margin-right: 1px; }
+#ksbd-play .kp-board .kp-tn { font-size: 0.62rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 2px #000; }
+#ksbd-play .kp-board .kp-tnums { font-size: 0.58rem; text-shadow: 0 1px 2px #000; color: #c9bfae; white-space: nowrap; }
+#ksbd-play .kp-board .kp-sts { justify-content: center; }
+#ksbd-play .kp-board .kp-sts > * { font-size: 0.5rem; }
+#ksbd-play .kp-board .kp-tok.kp-act .kp-av { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-accent); }
+#ksbd-play .kp-board .kp-tok.kp-sel .kp-av { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-red); }
+#ksbd-play .kp-board .kp-tok.kp-act.kp-sel .kp-av { box-shadow: 0 0 0 2px var(--kp-accent), 0 0 0 4px var(--kp-red); }
+#ksbd-play .kp-board .kp-tok.kp-ready { animation: none; }
+#ksbd-play .kp-board .kp-tok.kp-ready .kp-av { animation: kp-pulse2 1.4s ease-in-out infinite; }
+@keyframes kp-pulse2 { 50% { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-accent); } }
+#ksbd-play .kp-board .kp-tok.kp-inreach .kp-av::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px dashed rgba(224,122,98,0.85); }
+#ksbd-play .kp-board .kp-tok:hover .kp-av { filter: brightness(1.15); }
+
+/* move previews and reach */
+#ksbd-play .kp-mv { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 0.15rem; justify-content: center; font-size: 0.58rem; line-height: 1.2; }
+#ksbd-play .kp-mv b { color: var(--kp-accent); font-weight: 600; }
+#ksbd-play .kp-mv i { font-style: normal; color: #d8cfbf; background: rgba(0,0,0,0.45); padding: 0 0.25rem; border-radius: 3px; }
+#ksbd-play .kp-col.kp-danger { box-shadow: inset 0 0 0 2px rgba(224,122,98,0.7); }
+#ksbd-play .kp-col.kp-zreach::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(224,122,98,0.55); pointer-events: none; }
+
+/* hit and shove */
+#ksbd-play .kp-tok.kp-fx-hit .kp-av { animation: kp-hit 0.45s ease-out; }
+#ksbd-play .kp-tok.kp-fx-push .kp-av { animation: kp-push 0.5s ease-out; }
+@keyframes kp-hit { 0%, 100% { transform: none; filter: none; } 20% { transform: translateX(-3px); filter: brightness(1.8) saturate(0.4); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
+@keyframes kp-push { 0% { transform: scale(1.15); filter: brightness(1.6); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { #ksbd-play .kp-tok .kp-av { animation: none !important; } }
+
+@media (max-width: 40em) {
+  #ksbd-play .kp-board .kp-col { justify-content: flex-start; }
+  #ksbd-play .kp-board .kp-tok { width: 4.2rem; flex: 0 0 4.2rem; }
+  #ksbd-play .kp-mv { justify-content: flex-start; }
+}
