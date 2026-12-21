@@ -637,16 +637,19 @@ def parse_equipment(docs):
                       "defense": -2 if "−2 Defense" in trade else 0})
     tags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Weapon tags"])[1:]]
     samples = []
-    for row in table(secs["Weapon tags"].split("**Sample weapons**")[1])[1:]:
+    for row in table(secs["Example weapons"])[1:]:
         samples.append({"name": plain(row[0]), "size": plain(row[1]), "tags": [plain(x) for x in row[2].split(",")]})
     armour = []
     for w, g, c in table(secs["Armour"])[1:]:
         wm = re.match(r"\*\*(\w+)\*\*\s*\((.+)\)", w)
         armour.append({"name": wm.group(1), "examples": wm.group(2), "guard": int(g.replace("+", "")),
                        "cost": plain(c) if c.strip() != "—" else ""})
+    armour_tags = [{"name": plain(t), "text": plain(e)}
+                   for t, e in table(secs["Armour"].split("one **tag**", 1)[1])[1:]]
     consumables = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e)) for i, e in table(secs["Consumables"])[1:]]
-    _need(len(sizes) == 3 and tags and armour and consumables, "equipment.md", "the gear tables")
-    return {"sizes": sizes, "tags": tags, "samples": samples, "armour": armour, "consumables": consumables}
+    _need(len(sizes) == 3 and tags and samples and armour and armour_tags and consumables, "equipment.md", "the gear tables")
+    return {"sizes": sizes, "tags": tags, "samples": samples, "armour": armour, "armourTags": armour_tags,
+            "consumables": consumables}
 
 
 def parse_beyond(docs):
