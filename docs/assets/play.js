@@ -2607,7 +2607,7 @@
     else if (k === "target") {
       var u = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
       body = sideOf("foe").map(function (f) {
-        return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(band(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + foeCard(f) + "</div>";
+        return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(band(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + statCard(f) + "</div>";
       }).join("") || '<p class="kp-hint">No foes left.</p>';
     }
     else if (k === "log") body = logHtml();
@@ -2975,16 +2975,49 @@
       (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
       (mi ? '<p class="kp-mvp">' + esc(myStepTo(c, r)) + ". Tap the zone to go.</p>" : "");
   }
-  function unitCard(u) {
-    var me = (G.waiting && G.waiting.kind === "act") ? G.waiting.u : null;
+  // the full stat card for any character on the map (hover with a mouse, long-press on touch)
+  function statCard(u) {
+    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", h = pc ? HEROES[u.key] : null;
+    var sub = h ? h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : "Tier " + u.T + " " + u.kind + ", " + u.role;
+    var frac = mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
+    var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
+    var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + esc(mob ? u.bodies : initials(u.name)) + "</span></span>" +
+      "<div><b>" + esc(u.name) + (u.down ? " (down)" : "") + '</b><small>' + esc(sub) + "</small></div></div>";
+    // health and resources
+    out += '<div class="kp-scbar"><span class="kp-bar"><span style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></span></span><span>' +
+      (mob ? u.bodies + "/" + u.startBodies + " bodies · threshold " + u.thr : Math.max(0, u.HP) + "/" + u.maxHP + " HP" + (u.vig ? " +" + u.vig + " vigor" : "")) + "</span></div>";
+    out += '<div class="kp-scres">🔥 ' + u.F + " Flame" + (pc && !u.crew ? " · ✦ Halo " + u.halo : "") + (u.will ? " · ◆ Will " + u.will : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</div>";
+    // the numbers that matter in a fight
+    var g0 = u.guard, g = guardOf(u, ref), d = defense(u, ref), ar = armorOf(u);
+    var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + (S(u, "Exposed") ? ", Exposed" : u.pressHits ? ", Pressed −" + u.pressHits : "") : ""],
+      ["Edge", u.edge, ""], ["Armor", ar, ""], ["Reach", bandName(reachOf(u)), ""], ["To hit", (u.hit >= 0 ? "+" : "") + (u.hit || 0), ""]];
+    out += '<div class="kp-scg">' + cells.map(function (c) { return '<div><small>' + c[0] + "</small><b>" + esc(String(c[1])) + "</b>" + (c[2] ? "<i>" + esc(c[2]) + "</i>" : "") + "</div>"; }).join("") + "</div>";
+    // you and them
+    if (ref && u.side !== ref.side && alive(u)) {
+      var inr = band(ref, u) <= reachOf(ref), hc = inr ? hitChance(ref, u, "press") : null;
+      out += '<p class="kp-scvs">' + bandName(band(u, ref)) + " from " + esc(ref.name) + ": " + (inr ? "in reach, <b>" + hc.p + "%</b> to Press it" : "out of reach (" + esc(ref.name) + " reaches " + bandName(reachOf(ref)) + ")") + (pc ? "" : ". Strike wager at least " + Math.max(1, g) + " Flame") + ".</p>";
+    }
+    // statuses with how long they last
     var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
-    var extra = u.side === "foe" ? "" : "<p>" + (u.kind === "mob" ? u.bodies + "/" + u.startBodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ", vigor " + u.vig : "")) +
-      ", Flame " + u.F + (u.side === "pc" && !u.crew ? ", Halo " + u.halo : "") + (u.will ? ", Will die " + u.will : "") + (u.wounds ? ", " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</p>";
-    var stl = sts.length ? "<ul>" + sts.map(function (x) { return "<li><b>" + esc(x) + "</b>: " + esc(STATUS[x] || "") + "</li>"; }).join("") + "</ul>" : "";
-    var rng = me && me !== u && u.side === "foe" ? '<p class="kp-hint">' + bandName(band(u, me)) + " from " + esc(me.name) + (band(me, u) <= reachOf(me) ? ": in reach" : ": out of reach (reach " + bandName(reachOf(me)) + ")") + ", Guard against " + esc(me.name) + " " + guardOf(u, me) + ".</p>" : "";
-    var conv = u.conv ? '<p class="kp-hint">Conviction: <i>' + esc(u.conv) + "</i> (+1 Flame once a round when " + esc(u.convWhen) + ")</p>" : "";
-    return foeCard(u).replace(/^<div class="kp-card">/, "").replace(/<\/div>$/, "") + extra + stl + rng + conv;
+    if (u.guilty) sts.push("Guilty");
+    if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
+      var st = u.st[x], left = st ? st.left : 99;
+      var when = x === "Overextended" ? "until its next turn" : left >= 50 ? "until removed" : left === 1 ? "until the end of its next turn" : "for " + left + " more turns";
+      return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: Ithiel Strikes it at Guard − 2" : STATUS[x] || "") + ' <small>(' + when + ")</small></div>";
+    }).join("") + "</div>";
+    // what it can do
+    if (h) {
+      out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form) + ". <b>Gear:</b> " + esc(h.gear) + "</p>" +
+        "<p><b>Abilities:</b> " + h.abil.map(function (a) { return '<span title="' + esc(TEXT[a] || "") + '">' + esc(a) + "</span>"; }).join(", ") + "</p>" +
+        "<p><b>Halo 3:</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
+        (u.conv ? "<p><b>Conviction:</b> <i>" + esc(u.conv) + "</i>: +1 Flame once a round when " + esc(u.convWhen) + ".</p>" : "") + "</div>";
+    } else if (u.def && u.def.moves) {
+      out += '<div class="kp-scab">' + u.def.moves.split(/\.\s+(?=[A-Z][^:.]{1,40}:)/).map(function (m, i, all) { if (i < all.length - 1) m += "."; var k = m.indexOf(":"); return "<p>" + (k > 0 && k < 42 ? "<b>" + esc(m.slice(0, k)) + "</b>" + esc(m.slice(k)) : esc(m)) + "</p>"; }).join("") + "</div>";
+    }
+    return out + "</div>";
   }
+  function unitCard(u) { return statCard(u); }
   function placePop() {
     if (!UI.card || !G || UI.screen === "setup") { pop.hidden = true; return; }
     var html, anchor;

@@ -570,3 +570,35 @@
 @media (prefers-reduced-motion: reduce) {
   #ksbd-play .kp-amb, #ksbd-play .kp-dmap .kp-col::after, #ksbd-play .kp-tok .kp-av, #ksbd-play .kp-board.kp-shake { animation: none !important; }
 }
+
+/* ---- full stat card (token hover / long-press, phone Foes sheet) ---- */
+.kp-pop { width: 21rem; }
+.kp-sc .kp-sch { display: flex; align-items: center; gap: 0.55rem; margin-right: 1.2rem; }
+.kp-sc .kp-sch b { display: block; font-size: 0.92rem; }
+.kp-sc .kp-sch small { color: #a99f90; font-size: 0.7rem; }
+.kp-sc .kp-ppa { --hp: 360deg; --hpc: #6fbf73; --pc: #3d5a80; position: relative; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: 0 0 auto; border-radius: 50%;
+  background: conic-gradient(var(--hpc) var(--hp), rgba(255,255,255,0.1) 0); }
+.kp-sc .kp-ppa > span { display: grid; place-items: center; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 50%; font: 700 0.85rem Cinzel, Georgia, serif; color: #f3ead9;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pc) 70%, #fff 30%), var(--pc) 60%, color-mix(in srgb, var(--pc) 60%, #000 40%)); }
+.kp-sc .kp-pp-cutter { --pc: #8e3b2c; } .kp-sc .kp-pp-monk { --pc: #7a6a3a; } .kp-sc .kp-pp-boss { --pc: #5b4a7a; }
+.kp-sc .kp-pp-angel { --pc: #b08a3a; } .kp-sc .kp-pp-white { --pc: #6f7f8c; } .kp-sc .kp-pp-hunter { --pc: #3f6e52; }
+.kp-sc .kp-scbar { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.72rem; }
+.kp-sc .kp-scbar .kp-bar { flex: 1; height: 0.45rem; border-radius: 1rem; background: rgba(255,255,255,0.1); overflow: hidden; display: block; }
+.kp-sc .kp-scbar .kp-bar > span { display: block; height: 100%; }
+.kp-sc .kp-scres { font-size: 0.7rem; color: #d8c9b0; margin-top: 0.2rem; }
+.kp-sc .kp-scg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; margin: 0.5rem 0 0.2rem; }
+.kp-sc .kp-scg > div { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 0.2rem 0.35rem; line-height: 1.15; }
+.kp-sc .kp-scg small { display: block; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a99f90; }
+.kp-sc .kp-scg b { font-size: 0.95rem; }
+.kp-sc .kp-scg i { display: block; font-size: 0.56rem; color: #c9a86a; font-style: normal; }
+.kp-sc .kp-scvs { font-size: 0.7rem; color: #cfe6df; }
+.kp-sc .kp-scvs b { color: #8fe0b0; }
+.kp-sc .kp-scst { margin-top: 0.35rem; font-size: 0.7rem; }
+.kp-sc .kp-scst > div { margin: 0.15rem 0; }
+.kp-sc .kp-scst small { color: #a99f90; }
+.kp-sc .kp-st { font-size: 0.62rem; font-weight: 700; padding: 0 0.3rem; border-radius: 3px; background: rgba(224, 100, 74, 0.2); border: 1px solid rgba(255,255,255,0.15); }
+.kp-sc .kp-st-concealed, .kp-sc .kp-st-exposed, .kp-sc .kp-st-quarry { background: rgba(63, 184, 168, 0.2); }
+.kp-sc .kp-scab { margin-top: 0.4rem; padding-top: 0.35rem; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.7rem; }
+.kp-sc .kp-scab p { margin: 0.2rem 0 0; }
+.kp-sc .kp-scab span[title] { text-decoration: underline dotted; cursor: help; }
+#ksbd-play .kpa-foe .kp-sc { background: #1c1917; color: #e8dfd0; border-radius: 8px; padding: 0.5rem 0.6rem; margin: 0.3rem 0 0.6rem; }
