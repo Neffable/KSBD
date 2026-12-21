@@ -271,6 +271,8 @@
   var TEXT = {
     "Press": "Roll against Defense. Hit: +2 Flame, and the target's Guard drops by 1 until a Strike lands. 15+: +1 more Flame and the target loses 1. Miss: +1 Flame.",
     "Strike": "Wager Flame (at least the target's Guard). Hit: wager + Edge − Armor damage; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
+    "Crew Press": "The crew's one attack this turn, as a Press. Hit: +2 Flame to the crew, and the target's Guard drops by 1. Each lackey Press that hits can feed the Boss.",
+    "Crew Strike": "The crew's one attack this turn, as a Strike: wager its Flame (at least the target's Guard). It deals +1 damage for every three bodies left, and six or more bodies give +1 boon.",
     "Feint": "Gambit. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
     "Sprint": "Move one more band.",
     "Rush": "Charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn. You can charge into Difficult ground, not out of it.",
@@ -569,9 +571,9 @@
       place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
       if (solo) { u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; u.F += tune.flame; u.lone = true; }
       G.units.push(u);
-      if (k === "boss") {
+      if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
-        c.side = "pc"; c.ctrl = "ai"; c.name = "Vorga's crew"; c.crew = true; c.owner = u.id;
+        c.side = "pc"; c.ctrl = "ai"; c.name = u.name + "'s crew"; c.crew = true; c.owner = u.id;
         c.edge = FOES.thugs.edge; c.hit = 0; c.bodies = c.startBodies = 4;
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
@@ -2263,7 +2265,7 @@
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
     var arm = o.ignoreArmor ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -2291,6 +2293,7 @@
     if (cap !== undefined && cap < m) return "Guard is above the cap of " + cap;
     return "";
   }
+  function crewAttack() { return T().pressed || T().struck ? "the crew has made its attack this turn" : ""; }
   function first() { for (var i = 0; i < arguments.length; i++) if (arguments[i]) return arguments[i]; return ""; }
   function inLoadout(u, id) { return u.loadout.indexOf(id) >= 0; }
 
@@ -2306,6 +2309,13 @@
       run: async function (u, t) { T().pressed = true; T().acts--; var r = await press(u, t); if (r.hit) T().pressHits++; afterPress(u); } },
     { id: "Strike", group: "attack", wager: true, avail: function (u, t) { var x = strikeExtras(u, t); return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t, x.ignoreGuard)); },
       run: async function (u, t, o) { T().struck = true; T().acts--; var x = strikeExtras(u, t); await doHeroStrike(u, t, o.wager, Object.assign(x, o)); } },
+    // ---- the Boss's crew, when you command it: a mob makes one attack a turn (foes.md)
+    { id: "Crew Press", label: "Press", textId: "Crew Press", group: "attack", crew: true,
+      avail: function (u, t) { return first(foeTarget(t), needAct(), crewAttack(), inReach(u, t) ? "" : "out of reach"); },
+      run: async function (u, t) { T().pressed = true; T().struck = true; T().acts--; await press(u, t); } },
+    { id: "Crew Strike", label: "Strike", textId: "Crew Strike", group: "attack", wager: true, crew: true,
+      avail: function (u, t) { return first(foeTarget(t), needAct(), crewAttack(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t)); },
+      run: async function (u, t, o) { T().pressed = true; T().struck = true; T().acts--; await strike(u, t, o.wager, {}); } },
     { id: "Feint", group: "attack", cost: function (u) { return u.feintCost; }, avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= u.feintCost ? "" : "needs " + u.feintCost + " Flame", t && t.kind === "mob" ? "a mob can't be Exposed" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, u.feintCost, "Feint", function (x) { setStatus(x, "Exposed", 1, u); log("info", nm(x) + " is <b>Exposed</b>."); }); } },
     // ---- Cutter
@@ -3227,15 +3237,33 @@
     if (u.key === "hunter" && !S(u, "Concealed") && !foesAtClose(u).length) await aiDo(u, "Hide", t);
   }
 
-  // the Boss's crew: a mob that acts on the boss's turn
+  // the Boss's crew: a mob that acts on the boss's turn (disciplines.md, The
+  // Crew). By default it goes after the foe you have targeted (or the nearest)
+  // on its own; with "Command crew" on, you play its move and its one attack.
+  function crewCommanded(boss) { return boss.ctrl === "me" && !!UI.setup.cmdCrew; }
   async function crewTurn(c, boss) {
-    var t = (UI.sel && byId(UI.sel) && byId(UI.sel).side === "foe" && alive(byId(UI.sel))) ? byId(UI.sel) : nearestFoe(c);
-    if (!t) return;
+    if (!enemies(c).length) return;
     var acts = startTurn(c);
     G.turn = newTurnCtx(c, acts);
-    log("turn", nm(c) + " piles in.");
-    if (band(c, t) > c.reach && !canMove(c)) { var cs = bestStep(c, t); if (cs) await stepUnit(c, cs, "move"); }
-    var attacked = false;
+    if (crewCommanded(boss) && acts > 0) {
+      log("turn", nm(c) + " waits for " + nm(boss) + "'s orders.");
+      await playerTurn(c);
+      if (G.turn && G.turn.crewAuto && alive(c) && !G.over) await crewAuto(c);
+    } else {
+      log("turn", nm(c) + " piles in.");
+      await crewAuto(c);
+    }
+    endTurn(c);
+    G.turn = null;
+    UI.pending = null;
+    render();
+  }
+  // the crew's own choice: move toward the target, then its one attack
+  async function crewAuto(c) {
+    var t = (UI.sel && byId(UI.sel) && byId(UI.sel).side === "foe" && alive(byId(UI.sel))) ? byId(UI.sel) : nearestFoe(c);
+    if (!t) return;
+    if (!G.turn.moved && band(c, t) > c.reach && !canMove(c)) { var cs = bestStep(c, t); if (cs) { G.turn.moved = true; await stepUnit(c, cs, "move"); } }
+    var attacked = G.turn.struck || G.turn.pressed;
     while (G.turn.acts > 0 && alive(c) && alive(t) && !attacked) {
       if (band(c, t) > c.reach) { var cs2 = canMove(c) ? null : bestStep(c, t); if (!cs2) break; await stepUnit(c, cs2, "sprint"); G.turn.acts--; continue; }
       var g = guardOf(t, c);
@@ -3243,9 +3271,6 @@
       else await press(c, t);
       G.turn.acts--; attacked = true;
     }
-    endTurn(c);
-    G.turn = null;
-    render();
   }
 
   // ------------------------------------------------------------ AI: foes
@@ -3933,14 +3958,14 @@
     "Get Him!": "📣", "Make an Example": "💀", "Artless Strike": "💥", Shove: "✋", Sweep: "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Shadow-Step": "👤", "Divided Self": "👥",
-    Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟"
+    "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
   function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? 3 : c; }
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
-  var SLOTS = { Press: "Press", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press",
+  var SLOTS = { Press: "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press",
     Aim: "Action + Move", "Stand up": "Move" };
   function slotWord(a, u) {
     if (SLOTS[a.id]) return SLOTS[a.id];
@@ -3972,7 +3997,7 @@
     var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span></div>" +
       '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
     if (!why && t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
-      var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Crew Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
       out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + hc.p + "%</b> to hit</p>";
     }
     if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick a foe first, or tap this and then a foe." : "Can't: " + esc(why) + ".") + "</p>";
@@ -4121,7 +4146,7 @@
         "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.title) + "</span></div>" + resHtml(u, tt);
+    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + crewToggle(u);
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -4144,12 +4169,33 @@
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      '</div><div class="kp-row kp-endrow">' + undoBtn() + '<button type="button" class="kp-btn kp-main" data-cmd="end">End turn</button></div></div>';
+      '</div><div class="kp-row kp-endrow">' + undoBtn() + (u.crew ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + '<button type="button" class="kp-btn kp-main" data-cmd="end">' + (u.crew ? "Crew done" : "End turn") + "</button></div></div>";
+  }
+  // the crew's numbers, in place of a hero's HP, Halo and turn slots
+  function crewResHtml(u, tt) {
+    function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
+    var att = tt.pressed || tt.struck;
+    return '<div class="kp-res">' +
+      '<div class="kp-r" title="Lackeys left. A Strike removes one body for every full threshold of damage."><b>Bodies</b>' + pips(u.bodies, u.startBodies, "kp-pipa") + " " + u.bodies + " of " + u.startBodies + " · threshold " + u.thr + "</div>" +
+      '<div class="kp-r" title="The crew\'s own Flame, for its Strikes."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
+      '<div class="kp-r kp-r-turn" title="A mob has two actions, a free move and one attack a turn."><b>Turn</b>' +
+        '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
+        '<span class="kp-slot' + (tt.moved ? "" : " kp-ok") + '">' + (tt.moved ? "move used" : "free move") + "</span>" +
+        '<span class="kp-slot' + (att ? "" : " kp-ok") + '">Attack ' + (att ? "used" : "ready") + "</span></div>" +
+      (Object.keys(u.st).length ? '<div class="kp-r"><b>Status</b>' + Object.keys(u.st).map(function (k) { return '<span class="kp-slot kp-bad">' + esc(k) + "</span>"; }).join("") + "</div>" : "") +
+      "</div>";
+  }
+  // "Command crew": shown on the Boss's turn and the crew's own
+  function crewToggle(u) {
+    var boss = u.crew ? byId(u.owner) : u.crewId ? u : null;
+    if (!boss || boss.ctrl !== "me" || !alive(byId(boss.crewId))) return "";
+    return '<label class="kp-chk kp-crewcmd" title="Off: the crew goes after your target on its own right after your turn. On: you move it and pick its attack."><input type="checkbox" data-cmdcrew ' + (UI.setup.cmdCrew ? "checked" : "") + "> Command crew</label>";
   }
 
   function actionGroups(u, t) {
     var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [] };
     ACTIONS.forEach(function (a) {
+      if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
       if (a.show && !a.show(u)) return;
       if (a.id === "Signature") { if (u.halo < 6) return; }
       var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
@@ -4168,16 +4214,16 @@
     if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
     if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Who acts next?</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">More</button></div>' + partyHtml() + "</div>";
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var hp = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
+    var hp = u.crew ? clamp(Math.round(100 * u.bodies / u.startBodies), 0, 100) : clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
     for (var i = 0; i < Math.max(2, tt.acts); i++) acts += '<i class="' + (i < tt.acts ? "kp-pipa" : "kp-pip0") + '"></i>';
     var g = actionGroups(u, t);
     var row = [].concat(g.attack, g.abil, g.sig, g.move, g.free, g.other).join("");
     return '<div class="kpa-bar">' +
-      '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + esc(initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="HP"><span style="width:' + hp + '%"></span></span><small>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "") + "</small>" +
-        '<span class="kpa-res">🔥' + u.F + " ✦" + u.halo + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
-        '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
-      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + " · Def " + defense(t, u) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" +
-      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end">End turn</button></div></div>';
+      '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + esc(initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
+        '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
+        '<span class="kp-sp"></span>' + (u.crew ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
+      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + " · Def " + defense(t, u) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" +
+      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end">' + (u.crew ? "Done" : "End turn") + "</button></div></div>";
   }
   function sheetHtml() {
     var k = UI.sheet;
@@ -4215,9 +4261,9 @@
     var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
-      var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Crew Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
       out += '<p class="kp-odds">Against ' + nm(t) + ": <b>" + hc.p + "%</b> to hit (Defense " + defense(t, u) + (u.hit ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ")." +
-        (a.id === "Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
+        (a.id === "Press" || a.id === "Crew Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
     }
     if (targets(a, u)) out += '<p class="kp-hint kp-tgthint">🎯 Tap a lit foe on the map to ' + (p.wager !== undefined || a.picker ? "target it." : "use it on them.") + "</p>";
     if (a.id === "Rush") out += '<p class="kp-hint">Or drag ' + esc(u.name) + " into a lit foe's zone to charge them.</p>";
@@ -4367,6 +4413,8 @@
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe is rebuilt " + (fightTier() - 1) + " Tier" + (fightTier() > 2 ? "s" : "") + " up with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier. Quick-start heroes stay Tier I.</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" +
       '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
+      (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
+        ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n ? "" : " disabled") + ">Start the fight</button></div></div>";
@@ -4962,6 +5010,7 @@
     if (ds.enc) { UI.setup.enc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
+    if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; saveSetup(); if (G && UI.screen !== "setup") render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
     if (ds.cmd) {
@@ -4976,6 +5025,7 @@
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
       if (ds.cmd === "end" && G.waiting && G.waiting.kind === "act" && !G.busy) { UI.pending = null; G.waiting.resolve(); return; }
+      if (ds.cmd === "crewauto" && G.waiting && G.waiting.kind === "act" && G.waiting.u.crew && !G.busy) { UI.pending = null; G.turn.crewAuto = true; G.waiting.resolve(); return; }
     }
     if (!G) return;
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
