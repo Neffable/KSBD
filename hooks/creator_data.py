@@ -15,6 +15,8 @@ import re
 
 CREATOR_PAGE = "rules/creator.md"
 PLACEHOLDER = "<!-- ksbd-creator-data -->"
+PLAY_PAGE = "rules/play.md"
+PLAY_PLACEHOLDER = "<!-- ksbd-play -->"
 
 _data = None
 
@@ -664,7 +666,7 @@ def _hash(docs, rel):
 def on_config(config, **kwargs):
     global _data
     _data = build(config["docs_dir"])
-    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js"):
+    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
 
@@ -696,10 +698,17 @@ def on_post_page(output, page, **kwargs):
     if page.file.src_uri == CREATOR_PAGE:
         link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
+    if page.file.src_uri == PLAY_PAGE:
+        link = '<link rel="stylesheet" href="../../assets/play.css?v=' + _versions["assets/play.css"] + '">'
+        output = output.replace("</head>", link + "</head>", 1)
     return output
 
 
 def on_page_content(html, page, **kwargs):
+    if page.file.src_uri == PLAY_PAGE:
+        if PLAY_PLACEHOLDER not in html:
+            raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
+        return html.replace(PLAY_PLACEHOLDER, f'<script src="../../assets/play.js?v={_versions["assets/play.js"]}"></script>')
     if page.file.src_uri != CREATOR_PAGE:
         return html
     if PLACEHOLDER not in html:
