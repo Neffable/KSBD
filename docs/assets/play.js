@@ -949,8 +949,9 @@
         choices.push({ label: "Wager " + x + (win ? (cd ? ": you win and counter for " + cd : ": you win, their Strike is cancelled") : ": you lose"), v: x, dim: !win,
           text: win ? (canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past you" : "") : "Their Strike lands anyway and the Flame is gone" });
       }
-      choices.push({ label: "Back", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 });
-      var picked = await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". Ties go to you. " + (wins ? "" : "<b>You can't win this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
+      if (wins) choices.push(back); else choices.unshift(back);
+      var picked = await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". Ties go to you. " + (wins ? "" : "<b>You can't win this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
