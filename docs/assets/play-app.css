@@ -93,3 +93,4 @@ body.kpa-page #ksbd-play { position: fixed; inset: 0; margin: 0; max-width: none
   #ksbd-play .kpa-pend .kp-pending > p:not(.kp-cost):not(.kp-odds):not(.kp-bad):not(.kp-hint) { font-size: 0.85em; }
   #ksbd-play .kpa-pend .kp-tgthint { display: none; }
 }
+#ksbd-play[data-app] .kp-mbox, #ksbd-play[data-app] .kp-pending { background: #1c191b; }
