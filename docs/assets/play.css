@@ -143,3 +143,18 @@
   #ksbd-play .kp-tok { width: auto; flex: 1 1 6.5rem; max-width: 10rem; }
   #ksbd-play .kp-tnums { white-space: normal; }
 }
+
+/* scene features */
+#ksbd-play .kp-feats { display: flex; flex-wrap: wrap; gap: 0.2rem; justify-content: center; }
+#ksbd-play .kp-feat { font-size: 0.62rem; line-height: 1.2; padding: 0.05rem 0.35rem; border-radius: 999px; border: 1px solid var(--kp-line-2); color: var(--kp-muted); white-space: nowrap; }
+#ksbd-play .kp-f-cover { border-color: #6f8fa8; color: #9fc0d8; }
+#ksbd-play .kp-f-high { border-color: #b8963f; color: #d8b968; }
+#ksbd-play .kp-f-difficult { border-color: #8a7a5a; color: #c4b48e; }
+#ksbd-play .kp-f-hazard { border-color: #b3422c; color: #e07a62; }
+#ksbd-play .kp-f-conceal { border-color: #6d6a8a; color: #aaa6cc; }
+#ksbd-play .kp-col.kp-hasf { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255,255,255,0.025) 8px 16px); }
+#ksbd-play .kp-scene { margin: 0.4rem 0 0.2rem; font-size: 0.72rem; color: var(--kp-muted); display: flex; flex-direction: column; gap: 0.2rem; }
+#ksbd-play .kp-scene .kp-off { opacity: 0.55; }
+@media (max-width: 40em) {
+  #ksbd-play .kp-feats { flex: 0 0 100%; justify-content: flex-start; }
+}
