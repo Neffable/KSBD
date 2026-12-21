@@ -326,7 +326,7 @@
   }
   function spellObj(v, sb) {
     var key = v.name + "|" + sb.name, sp = A.spells[key];
-    return { id: "s:" + key, name: sp.name, verb: v.name, subject: sb.name, colour: sb.colour, type: v.type, cost: v.cost, text: sp.text };
+    return { id: "s:" + key, name: sp.name, verb: v.name, subject: sb.name, colour: sb.colour, type: v.type, slot: v.slot, cost: v.cost, text: sp.text };
   }
   function spells() {
     var out = [];
@@ -423,7 +423,7 @@
       var btn = known ? "" : '<button type="button" class="kc-btn kc-small' + (pl.why ? " no" : " primary") + '"' + attrs("learnspell", o.verb + "|" + o.subject) + blocked(pl.why) +
         ">Learn " + esc(pl.miss.join(" and ")) + (pl.cost ? " · " + pl.cost + " XP" : "") + "</button>";
       h += '<div class="kc-sfind-row' + (known ? " on" : pl.why ? " no" : "") + '" data-q="' + esc(r.q) + '" data-miss="' + pl.miss.length + '"' + (spellNear && pl.miss.length > 1 ? " hidden" : "") + ">" +
-        '<div class="kc-sfind-h"><b>' + esc(o.name) + "</b>" + typeBadge(o.type) + typeBadge(o.colour) + '<span class="kc-card-s">' + esc(o.verb + " + " + o.subject) + " · Tier " + ROMAN[r.tier] + "</span>" + status + "</div>" +
+        '<div class="kc-sfind-h"><b>' + esc(o.name) + "</b>" + typeBadge(o.type) + slotBadge(o) + typeBadge(o.colour) + '<span class="kc-card-s">' + esc(o.verb + " + " + o.subject) + " · Tier " + ROMAN[r.tier] + "</span>" + status + "</div>" +
         '<p class="kc-abil-t">' + esc(o.text) + (pl.vatra ? " <b>Learning " + esc(o.subject) + " makes you a vatra.</b>" : "") + (pl.why ? ' <span class="kc-dim">(' + esc(pl.why) + ")</span>" : "") + "</p>" + btn + "</div>";
     });
     return h + '</div><p class="kc-hint kc-sfind-none" hidden>No spell matches.</p>';
@@ -458,7 +458,7 @@
       var vat = !isV && !mine && home && info.colour !== home && artColours().indexOf(info.colour) < 0;
       var c = '<div class="kc-abil kc-word' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("word", w) + ' aria-pressed="' + mine + '"' + blocked(why) +
         '><span class="kc-tick"></span><b>' + esc(w) + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
-        typeBadge(isV ? info.type + (info.cost ? " " + info.cost + " Flame" : "") : info.colour) + '<span class="kc-cost">' + ROMAN[info.tier] + "</span></button>";
+        typeBadge(isV ? info.type + (info.cost ? " " + info.cost + " Flame" : "") : info.colour) + (isV ? slotBadge(info) : "") + '<span class="kc-cost">' + ROMAN[info.tier] + "</span></button>";
       c += '<p class="kc-abil-t">' + esc(isV ? info.text : "Known: " + info.known) + (vat ? " <b>Makes you a vatra.</b>" : "") + "</p>";
       if (mine) {
         c += '<div class="kc-abil-x">' + chip(isDeep(w), "deep", w, isDeep(w) ? "Deepened" : "Deepen · " + A.deepCost + " XP · Tier " + ROMAN[deepTier(w)], "Deepened: " + info.deep, isDeep(w) ? lockedWhy("deep", w) : deepGate(w)) + "</div>";
@@ -489,7 +489,7 @@
         }).join("") + "</tr>";
       });
       grid += "</tbody></table></div>";
-      grid += '<div class="kc-detail">' + sp.map(function (o) { return feat(o.verb + " + " + o.subject + " · " + o.type + (o.cost ? " " + o.cost + " Flame" : ""), o.name, spellText(o)); }).join("") + "</div>";
+      grid += '<div class="kc-detail">' + sp.map(function (o) { return feat(o.verb + " + " + o.subject + " · " + o.type + " · " + slotOf(o) + (o.cost ? " · " + o.cost + " Flame" : ""), o.name, spellText(o)); }).join("") + "</div>";
     } else grid = '<p class="kc-hint">Learn at least one verb and one subject to get a spell.</p>';
     h += section("Your spells", '<span class="kc-pill">' + sp.length + "</span>", '<p class="kc-hint">Highlighted spells are ready for a fight: in your loadout, or Turn spells of your current Form\'s colour.</p>' + grid);
     h += section("Find a spell", '<span class="kc-pill">' + A.verbs.length * A.subjects.length + "</span>", '<p class="kc-hint">Every spell, with the Words you still need for it and what they cost. Tap Learn to buy the missing Words in one go.</p>' + spellFinder());
@@ -807,7 +807,7 @@
   function nodeInfo(t, id) {
     var tr = tree(t);
     if (id === "root") return { name: tr.form.name, type: "Form", text: tr.form.text, tier: (tr.rules && tr.rules.rootTier) || 1 };
-    if (id === "cap") return { name: tr.capstone.name, type: "Capstone", text: tr.capstone.text, tier: 5 };
+    if (id === "cap") return { name: tr.capstone.name, type: "Capstone", slot: tr.capstone.slot, text: tr.capstone.text, tier: 5 };
     var n = nodeOf(t, id);
     return Object.assign({}, n, { branch: tr.branches[n.branch].name, upgradesName: n.upgrades === "root" ? tr.form.name : n.upgrades });
   }
@@ -817,7 +817,7 @@
     var d = disc(S);
     if (!d) return out;
     takenAbilities().forEach(function (a) {
-      if (SLOT_TYPES[a.type]) out.push({ id: "d:" + a.name, name: a.name, type: a.type, src: S.discipline });
+      if (SLOT_TYPES[a.type]) out.push({ id: "d:" + a.name, name: a.name, type: a.type, slot: slotOf(a), src: S.discipline });
     });
     Object.keys(S.nodes).forEach(function (t) {
       if (!tree(t)) return;
@@ -826,19 +826,19 @@
         var n = nodeInfo(t, id);
         if (SLOT_TYPES[n.type] || n.type === "Capstone") {
           var ups = S.nodes[t].filter(function (u) { var x = nodeOf(t, u); return x && x.upgrades === id; });
-          out.push({ id: "t:" + t + ":" + id, name: n.name, type: n.type, src: t + (ups.length ? " · upgraded: " + ups.join(", ") : "") });
+          out.push({ id: "t:" + t + ":" + id, name: n.name, type: n.type, slot: slotOf(n), src: t + (ups.length ? " · upgraded: " + ups.join(", ") : "") });
         }
       });
     });
     ownedRelicPowers().forEach(function (p) {
       if (!SLOT_TYPES[p.type] && p.type !== "Legend") return;
       var ups = ownedRelicPowers().filter(function (u) { return u.upgrades === p.name; }).map(function (u) { return u.name; });
-      out.push({ id: "r:" + p.name, name: p.name, type: p.type, src: relicLabel() + (ups.length ? " · upgraded: " + ups.join(", ") : "") });
+      out.push({ id: "r:" + p.name, name: p.name, type: p.type, slot: slotOf(p), src: relicLabel() + (ups.length ? " · upgraded: " + ups.join(", ") : "") });
     });
     spells().forEach(function (sp) {
       if (!SLOT_TYPES[sp.type]) return;
       var dp = [sp.verb, sp.subject].filter(isDeep);
-      out.push({ id: sp.id, name: sp.name, type: sp.type, src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") });
+      out.push({ id: sp.id, name: sp.name, type: sp.type, slot: slotOf(sp), src: "Spell · " + sp.verb + " + " + sp.subject + (dp.length ? " · deepened: " + dp.join(", ") : "") });
     });
     return out;
   }
@@ -918,6 +918,10 @@
   }
   function limitWhy(n, max, what) { return !S.override && n >= max ? "You can have " + max + " " + what + ". Remove one first, or turn on GM override." : ""; }
   function typeBadge(t) { return '<span class="kc-type kc-' + esc(String(t).toLowerCase()) + '">' + esc(t) + "</span>"; }
+  // The turn slot an ability spends (combat.md#turn-slots): written on the rules
+  // pages for actives; every gambit is a Strike and every interrupt an Interrupt.
+  function slotOf(o) { return !o ? "" : o.slot || (o.type === "Gambit" ? "Strike" : o.type === "Interrupt" ? "Interrupt" : ""); }
+  function slotBadge(o) { var sl = slotOf(o); return sl && sl !== o.type ? '<span class="kc-slotb" title="Turn slot: what it spends on your turn">' + esc(sl) + "</span>" : ""; }
   function section(title, meta, body) {
     return '<section class="kc-sec"><header><h3>' + esc(title) + "</h3>" + (meta ? '<span class="kc-meta">' + meta + "</span>" : "") + "</header>" + body + "</section>";
   }
@@ -1242,17 +1246,17 @@
     });
     cards += "</div>";
     var det = '<div class="kc-detail">' + feat(d.rider.name, "", d.rider.text) +
-      feat("Core trait", d.core.name, d.core.text, S.tier >= 2 && d.core.upgrade ? "Rung 2: " + d.core.upgrade : "");
+      feat("Core trait" + (d.core.slot ? " · " + d.core.slot : ""), d.core.name, d.core.text, S.tier >= 2 && d.core.upgrade ? "Rung 2: " + d.core.upgrade : "");
     d.extras.forEach(function (e) { det += feat("Trait", e.name, e.text); });
-    det += feat("Halo 3+", d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
-      feat("Signature", d.signature.name, d.signature.text, S.tier >= 5 && d.signature.upgrade ? "Ultimate: " + d.signature.upgrade : "") + "</div>";
+    det += feat("Halo 3+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
+      feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text, S.tier >= 5 && d.signature.upgrade ? "Ultimate: " + d.signature.upgrade : "") + "</div>";
     h += section("Discipline", esc(d.name), cards + det);
     var fa = freeAbilities(), ta = takenAbilities().length;
     var ab = '<p class="kc-hint">Each ability comes with one of two talents: pick A or B. ' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP, and so does learning an ability's other talent. Greyed-out options can't be afforded: tap one to see why." + (S.tier >= 4 ? " At Tier IV one ability also gets its mastery." : "") + '</p><div class="kc-abils">';
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name], why = abilityBlock(a), paid = !mine && takenAbilities().length >= freeAbilities();
       ab += '<div class="kc-abil' + (mine ? " on" : "") + (why ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type) + "</button>";
+        '><span class="kc-tick"></span><b>' + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + "</button>";
       ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
       a.talents.forEach(function (t, i) {
         var on = mine && (mine.both || mine.talent === i);
@@ -1356,7 +1360,7 @@
       var cross = (n.needs || []).some(function (g) { return g.some(function (a) { return a.t; }); });
       h += '<button type="button" class="kc-mnode ' + q.state + cls + sel + '" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px"' +
         attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">' +
-        '<span class="k">' + esc(k === "root" ? "Form" : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
+        '<span class="k">' + esc(k === "root" ? "Form" : k === "cap" ? "Capstone" : (n.keystone ? "Keystone · " : "") + n.type) + (n.type === "Active" || k === "cap" && n.slot ? " · " + slotOf(n) : "") + (n.cost ? " · " + n.cost + " Flame" : "") + "</span>" +
         "<b>" + esc(n.name) + "</b>" + (cross ? '<span class="x">+ another tree</span>' : "") + "</button>";
     });
     Object.keys(L.chips).forEach(function (k) {
@@ -1369,7 +1373,7 @@
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
     var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">Forget it</button>"
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
-    var card = '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
+    var card = '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
       '<p class="kc-node-t">' + esc(sn.text) + "</p>" + '<div class="kc-msel-f"><span class="kc-node-f">' + esc(sq.foot) + "</span>" + btn + "</div></div>";
     mapCard = card;  // also shown in the page's right column on wide screens
@@ -1413,7 +1417,7 @@
   function nodeBtn(t, id, free, cls) {
     var q = nodeState(t, id, free), n = q.n, own = q.own, gate = q.gate, lock = q.lock, kind = q.kind, needs = q.needs, state = q.state, foot = q.foot;
     return '<button type="button" class="kc-node ' + state + " " + cls + '"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + ' aria-pressed="' + own + '"' + blocked(gate || lock) +
-      '><span class="kc-node-k">' + typeBadge(kind) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + "</b>" +
+      '><span class="kc-node-k">' + typeBadge(kind) + slotBadge(n) + (n.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (n.cost ? '<span class="kc-flame">' + n.cost + " Flame</span>" : "") + "</span><b>" + esc(n.name) + "</b>" +
       (n.upgradesName ? '<span class="kc-node-u">of ' + esc(n.upgradesName) + "</span>" : "") + needs + '<span class="kc-node-t">' + esc(n.text) +
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
@@ -1549,9 +1553,9 @@
     h += section("Armour", esc(S.armour), a);
     h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
     var c = '<div class="kc-chips">';
-    E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; c += chip(on, "cons", x.name, esc(x.name), x.text, on ? "" : limitWhy(S.consumables.length, 3, "consumables in a fight")); });
+    E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; c += chip(on, "cons", x.name, esc(x.name) + " " + slotBadge(x), x.text, on ? "" : limitWhy(S.consumables.length, 3, "consumables in a fight")); });
     c += "</div>";
-    S.consumables.forEach(function (n) { c += feat(n, "", byName(E.consumables, n).text); });
+    S.consumables.forEach(function (n) { var cx = byName(E.consumables, n); c += feat(n + (cx.slot ? " · " + cx.slot : ""), "", cx.text); });
     h += section("Consumables", counter(S.consumables.length, 3), c);
     var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
     if (S.key.has) {
@@ -1600,7 +1604,7 @@
       var mine = hasRelicPower(p.name), why = relicGate(p), cost = p.tier === 1 && (!gift || gift === p.name) ? 0 : relicCost(p);
       var c = '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("rpower", p.custom != null ? "#" + p.custom : p.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
         '><span class="kc-tick"></span><b>' + esc(p.name) + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +
-        typeBadge(p.type === "Upgrade" && p.upgrades ? "Upgrade" : p.type + (p.cost ? " " + p.cost + " Flame" : "")) + '<span class="kc-cost">' + ROMAN[p.tier] + "</span></button>";
+        typeBadge(p.type === "Upgrade" && p.upgrades ? "Upgrade" : p.type + (p.cost ? " " + p.cost + " Flame" : "")) + slotBadge(p) + '<span class="kc-cost">' + ROMAN[p.tier] + "</span></button>";
       if (p.custom == null) {
         var nd = (p.needs || []).map(function (g) { return g.map(function (a) { return a.n; }).join(" or "); }).join(" + ");
         c += '<p class="kc-abil-t">' + (p.upgrades ? "<i>Upgrades " + esc(p.upgrades) + ".</i> " : "") + esc(p.text) + (nd ? ' <span class="kc-dim">Needs ' + esc(nd) + ".</span>" : "") + "</p>";
@@ -1626,17 +1630,17 @@
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
       var id = S.loadout[i], x = id && c.filter(function (q) { return q.id === id; })[0];
-      slots += x ? '<button type="button" class="kc-slot on"' + attrs("slot", x.id) + ' title="Remove"><span class="kc-sn">' + (i + 1) + "</span><b>" + esc(x.name) + "</b>" + typeBadge(x.type) + '<span class="kc-card-s">' + esc(x.src) + "</span></button>"
+      slots += x ? '<button type="button" class="kc-slot on"' + attrs("slot", x.id) + ' title="Remove"><span class="kc-sn">' + (i + 1) + "</span><b>" + esc(x.name) + "</b>" + typeBadge(x.type) + slotBadge(x) + '<span class="kc-card-s">' + esc(x.src) + "</span></button>"
         : '<div class="kc-slot"><span class="kc-sn">' + (i + 1) + '</span><span class="kc-card-s">Empty</span></div>';
     }
     slots += "</div>";
     var pool = '<div class="kc-chips">';
-    c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type), q.src, on ? "" : limitWhy(S.loadout.length, LOADOUT_MAX, "active abilities in your loadout")); });
+    c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type) + slotBadge(q), q.src, on ? "" : limitWhy(S.loadout.length, LOADOUT_MAX, "active abilities in your loadout")); });
     pool += "</div>";
     h += section("Active abilities", counter(S.loadout.length, LOADOUT_MAX, "slots"), slots +
       '<p class="kc-hint">Actives and gambits from your Discipline and trees, and the spells you prepare, take a slot. Passives are always on, interrupts from your Discipline and current Form are always ready (one a round), and so are Turn spells of your current Form\'s colour. Upgrades and deepened Words ride along with what they improve. Tap to add or remove, and change it between fights.</p>' +
       (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
-    h += section("Signature", "Halo 6+", feat("Signature", d.signature.name, d.signature.text));
+    h += section("Signature", "Halo 6+", feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text));
     h += section("Your turn at a glance", "printed on the sheet", turnGlance());
     return h;
   }
@@ -1646,7 +1650,7 @@
     function grp(title, hint, list, full) {
       if (!list.length) return "";
       return '<div class="kc-turn-g"><h4>' + esc(title) + (hint ? " <span>" + esc(hint) + "</span>" : "") + "</h4><ul>" + list.map(function (it) {
-        return "<li><b>" + esc(it.name) + "</b>" + (full && it.text ? " " + esc(short(it.text, 110)) : "") + "</li>";
+        return "<li><b>" + esc(it.name) + "</b>" + slotBadge(it) + (full && it.text ? " " + esc(short(it.text, 110)) : "") + "</li>";
       }).join("") + "</ul></div>";
     }
     h += grp("At the start of a fight", "", tp.opening, true);
@@ -1681,15 +1685,15 @@
     var out = { opening: [], actions: [], watch: [], once: [], bloodied: [], always: [] };
     var d = disc(S);
     if (!d) return out;
-    function put(name, sub, text, type) {
-      var it = { name: name, sub: sub, text: text, once: RX_ONCE.test(text) };
+    function put(name, sub, text, type, slot) {
+      var it = { name: name, sub: sub, text: text, once: RX_ONCE.test(text), slot: slot || "" };
       if (type === "Interrupt") out.watch.push(it);
       else if (type === "Active" || type === "Gambit" || type === "Capstone" || type === "Legend") out.actions.push(it);
       else if (RX_OPEN.test(text)) out.opening.push(it);
       else if (it.once) out.once.push(it);
       else if (/bloodied/i.test(text)) out.bloodied.push(it);
       else out.always.push(it);
-      if (it.once && (type === "Interrupt" || type === "Active" || type === "Gambit" || type === "Capstone" || type === "Legend")) out.once.push({ name: name, sub: "", text: "", ref: true });
+      if (it.once && (type === "Interrupt" || type === "Active" || type === "Gambit" || type === "Capstone" || type === "Legend")) out.once.push({ name: name, sub: "", text: "", ref: true, slot: it.slot });
     }
     function upsOf(t, id) {
       return (S.nodes[t] || []).map(function (u) { return nodeOf(t, u); }).filter(function (x) { return x && x.upgrades === id; });
@@ -1702,16 +1706,16 @@
       if (id.indexOf("d:") === 0) {
         var a = byName(d.abilities, c.name), m = S.abilities[a.name] || {};
         var tal = m.both ? a.talents.join("; ") : a.talents[m.talent || 0];
-        put(a.name, a.type + " · " + S.discipline, a.text + " Talent: " + tal + "." + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), a.type);
+        put(a.name, a.type + (a.cost ? " · " + a.cost + " Flame" : "") + " · " + S.discipline, a.text + " Talent: " + tal + "." + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), a.type, slotOf(a));
       } else if (id.indexOf("r:") === 0) {
         var rp = relicPower(id.slice(2));
-        put(rp.name, rp.type + (rp.cost ? " · " + rp.cost + " Flame" : "") + " · " + relicLabel(), relicText(rp), rp.type);
+        put(rp.name, rp.type + (rp.cost ? " · " + rp.cost + " Flame" : "") + " · " + relicLabel(), relicText(rp), rp.type, slotOf(rp));
       } else if (id.indexOf("s:") === 0) {
         var sp = spellById(id);
-        put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + sp.verb + " + " + sp.subject, spellText(sp), sp.type);
+        put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + sp.verb + " + " + sp.subject, spellText(sp), sp.type, slotOf(sp));
       } else {
         var m2 = /^t:(.+):([^:]+)$/.exec(id), t = m2[1], n = nodeInfo(t, m2[2]);
-        put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type);
+        put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n));
       }
     });
     if (S.form && tree(formTree(S.form))) {
@@ -1722,14 +1726,14 @@
       (S.nodes[ft] || []).forEach(function (id) {
         var n = nodeOf(ft, id);
         if (!n || (n.type !== "Passive" && n.type !== "Interrupt")) return;
-        put(n.name, n.type + " · " + ft, withUps(n.text, upsOf(ft, id)), n.type);
+        put(n.name, n.type + " · " + ft, withUps(n.text, upsOf(ft, id)), n.type, slotOf(n));
       });
     }
     var af = artForm(S.form);
     if (af) {
-      put(af.name, "Form · " + af.colour + " Art", af.text, "Form");
+      put(af.name, "Form · " + af.colour + " Art", af.text, "Form", af.slot);
       spells().forEach(function (sp) {
-        if (sp.type === "Interrupt" && sp.colour === af.colour) put(sp.name, "Turn spell · " + sp.subject, spellText(sp), "Interrupt");
+        if (sp.type === "Interrupt" && sp.colour === af.colour) put(sp.name, "Turn spell · " + sp.subject, spellText(sp), "Interrupt", "Interrupt");
       });
     }
     knownWords().forEach(function (w) {
@@ -1739,13 +1743,13 @@
     var mat = relicMaterial();
     if (mat) put(mat.name + " trait", "Material · " + relicLabel(), mat.trait + ".", "Passive");
     ownedRelicPowers().forEach(function (p) {
-      if (p.type === "Passive" || p.type === "Interrupt") put(p.name, p.type + " · " + relicLabel(), relicText(p), p.type);
+      if (p.type === "Passive" || p.type === "Interrupt") put(p.name, p.type + " · " + relicLabel(), relicText(p), p.type, slotOf(p));
     });
-    put(d.core.name, "Core trait · " + S.discipline, d.core.text + (S.tier >= 2 && d.core.upgrade ? " " + d.core.upgrade : ""), "Passive");
+    put(d.core.name, "Core trait · " + S.discipline, d.core.text + (S.tier >= 2 && d.core.upgrade ? " " + d.core.upgrade : ""), "Passive", d.core.slot);
     takenAbilities().forEach(function (a) {
       if (a.type !== "Passive" && a.type !== "Interrupt") return;
       var m = S.abilities[a.name];
-      put(a.name, a.type + " · " + S.discipline, a.text + " " + (m.both ? a.talents.join("; ") : a.talents[m.talent]) + "." + (S.mastery === a.name ? " " + a.mastery + "." : ""), a.type);
+      put(a.name, a.type + " · " + S.discipline, a.text + " " + (m.both ? a.talents.join("; ") : a.talents[m.talent]) + "." + (S.mastery === a.name ? " " + a.mastery + "." : ""), a.type, slotOf(a));
     });
     return out;
   }
@@ -1912,8 +1916,8 @@
     h += '<section class="kc-pcard"><header><h3>Halo</h3><span class="kc-pbig">' + P.halo + '</span><span class="kc-plbl">' + tell + "</span></header><div class=\"kc-ptrack tap\">";
     for (var hl = 0; hl <= 10; hl++) h += '<button type="button" class="' + (hl <= P.halo && hl ? "on" : "") + (hl === 3 || hl === 6 || hl === 10 ? " mark" : "") + '"' + attrs("p", "halo:" + hl) + ">" + hl + "</button>";
     h += "</div>";
-    if (P.halo >= 3) h += feat("Halo 3+", d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
-    if (P.halo >= 6) h += feat("Signature", d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to " + (P.halo >= 10 ? 5 : 0) + ")", "primary") + "</div>";
+    if (P.halo >= 3) h += feat("Halo 3+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "");
+    if (P.halo >= 6) h += feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + '<div class="kc-prow">' + pb("signature", "Use Signature (Halo to " + (P.halo >= 10 ? 5 : 0) + ")", "primary") + "</div>";
     else h += '<p class="kc-hint">At 6: ' + esc(d.signature.name) + ", plus your capstone and Tier IV once-a-fight actives. Halo 6+ also means no stealth.</p>";
     h += "</section>";
     // Will die
@@ -1928,7 +1932,7 @@
     // Techniques, in the order you need them
     function item(it, tick) {
       var key = it.name, done = !!P.once[key];
-      return '<details class="kc-pitem' + (done ? " done" : "") + '"><summary>' + (tick ? '<span class="kc-ptick">' + pb("once:" + key, done ? "✓" : "", done ? "on" : "", "Tick when used") + "</span>" : "") + "<b>" + esc(it.name) + "</b>" +
+      return '<details class="kc-pitem' + (done ? " done" : "") + '"><summary>' + (tick ? '<span class="kc-ptick">' + pb("once:" + key, done ? "✓" : "", done ? "on" : "", "Tick when used") + "</span>" : "") + "<b>" + esc(it.name) + "</b>" + slotBadge(it) +
         (it.sub ? '<span class="kc-card-s">' + esc(it.sub) + "</span>" : "") + "</summary>" + (it.text ? "<p>" + esc(it.text) + "</p>" : "") + "</details>";
     }
     function grp(title, hint, list) {
@@ -1990,17 +1994,17 @@
     var cands = loadoutCandidates();
     for (i = 0; i < LOADOUT_MAX; i++) {
       var id = S.loadout[i], c = id && cands.filter(function (q) { return q.id === id; })[0];
-      h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + " · " + c.src : "tree / Discipline") + "</span></div>";
+      h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + (c.slot ? " · " + c.slot : "") + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
     h += '</div><div class="row">' + F(3, S.form ? formInfo(S.form).name + " (" + formLabel(S.form) + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
-    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (action) +1 band · leaving Close with a foe costs an action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
+    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · cover halves damage from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
 
     // Page 2: your turn
     var tp = turnPlan();
     function tgrp(title, hint, list, ticks) {
       if (!list.length) return "";
       return "<h4>" + esc(title) + (hint ? ' <span class="hint">' + esc(hint) + "</span>" : "") + "</h4>" + list.map(function (it) {
-        return '<div class="rc">' + (ticks ? '<span class="box"></span> ' : "") + "<b>" + esc(it.name) + "</b>" + (it.sub ? ' <span class="rs">' + esc(it.sub) + "</span>" : "") + (it.text ? " " + esc(short(it.text, 220)) : "") + "</div>";
+        return '<div class="rc">' + (ticks ? '<span class="box"></span> ' : "") + "<b>" + esc(it.name) + "</b>" + (it.slot ? ' <span class="sl">' + esc(it.slot) + "</span>" : "") + (it.sub ? ' <span class="rs">' + esc(it.sub) + "</span>" : "") + (it.text ? " " + esc(short(it.text, 220)) : "") + "</div>";
       }).join("");
     }
     h += '<section class="page ref-page turn-page"><header class="sheet-head small"><div class="title">Your turn</div><div class="subtitle">what this build does, in the order you need it</div></header><div class="cols">';
@@ -2028,7 +2032,7 @@
     var tk = takenAbilities();
     for (i = 0; i < Math.max(5, tk.length); i++) {
       var a = tk[i], m = a && S.abilities[a.name];
-      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
+      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
     }
     h += "</div>";
     h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
@@ -2070,7 +2074,7 @@
         (S.appearance ? '<p class="look-app">' + esc(S.appearance) + "</p>" : "") + (S.background ? '<p class="look-bg">' + esc(S.background) + "</p>" : "") + "</div></div>";
     }
     h += '<div class="cols">';
-    function card(title, sub, text) { return '<div class="rc"><b>' + esc(title) + "</b>" + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
+    function card(title, sub, text, slot) { return '<div class="rc"><b>' + esc(title) + "</b>" + (slot ? ' <span class="sl">' + esc(slot) + "</span>" : "") + (sub ? ' <span class="rs">' + esc(sub) + "</span>" : "") + " " + esc(text) + "</div>"; }
     h += "<h4>Origin: " + esc(originLbl) + "</h4>";
     of.adv.forEach(function (a) { h += card(a.name, "Advantage", a.text); });
     h += card(of.halo.name, "Passive Halo", of.halo.text);
@@ -2082,34 +2086,34 @@
     h += "<h4>" + esc(S.path) + " · " + esc(d.name) + "</h4>";
     h += card(p.mechanic, "Path", p.mechanicText);
     h += card(d.rider.name, "", d.rider.text);
-    h += card(d.core.name, "Core trait", d.core.text + (S.tier >= 2 && d.core.upgrade ? " Rung 2: " + d.core.upgrade : ""));
+    h += card(d.core.name, "Core trait", d.core.text + (S.tier >= 2 && d.core.upgrade ? " Rung 2: " + d.core.upgrade : ""), d.core.slot);
     d.extras.forEach(function (e) { h += card(e.name, "", e.text); });
-    h += card(d.halo.name, "Halo active 3+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""));
-    h += card(d.signature.name, "Signature", d.signature.text + (S.tier >= 5 && d.signature.upgrade ? " Ultimate: " + d.signature.upgrade : ""));
+    h += card(d.halo.name, "Halo active 3+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""), d.halo.slot);
+    h += card(d.signature.name, "Signature", d.signature.text + (S.tier >= 5 && d.signature.upgrade ? " Ultimate: " + d.signature.upgrade : ""), d.signature.slot);
     tk.forEach(function (a) {
       var m = S.abilities[a.name];
       var tal = m.both ? " Talents: " + a.talents[0] + "; " + a.talents[1] + "." : " Talent: " + a.talents[m.talent] + ".";
-      h += card(a.name, a.type, a.text + tal + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""));
+      h += card(a.name, a.type + (a.cost ? ", " + a.cost + " Flame" : ""), a.text + tal + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), slotOf(a));
     });
     Object.keys(S.nodes).forEach(function (t) {
       var tr = tree(t);
       h += "<h4>" + esc(t) + (formTree(S.form) === t ? " (current Form" + (formStance(S.form) ? ": " + formStance(S.form) : "") + ")" : "") + "</h4>";
       S.nodes[t].slice().sort(nodeOrder(t)).forEach(function (id) {
         var n = nodeInfo(t, id);
-        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text);
+        h += card(n.name, n.type + (n.upgradesName ? " of " + n.upgradesName : "") + (n.cost ? ", " + n.cost + " Flame" : "") + (n.branch ? " · " + n.branch : ""), n.text, slotOf(n));
       });
       tr.branches.forEach(function (b, bi) { if (keystoneOwned(t, bi)) h += card(b.name + " keystone", "Form bonus", b.bonus); });
     });
     if (artOpen() && knownWords().length) {
       h += "<h4>Words of the Art" + (artForm(S.form) ? " (current Form: " + esc(artForm(S.form).name) + ")" : "") + "</h4>";
-      artColours().forEach(function (c) { var f = artFormOf(c); h += card(f.name, c + " Form", f.text); });
+      artColours().forEach(function (c) { var f = artFormOf(c); h += card(f.name, c + " Form", f.text, f.slot); });
       knownWords().forEach(function (w) {
         var v = verb(w), sb = subject(w);
         var txt = v ? v.text : "Known: " + sb.known;
         if (isDeep(w)) txt += " Deepened: " + (v ? v.deep : sb.deep);
-        h += card(w, v ? "Verb, " + v.type + (v.cost ? " " + v.cost + " Flame" : "") : sb.colour + " subject", txt);
+        h += card(w, v ? "Verb, " + v.type + (v.cost ? " " + v.cost + " Flame" : "") : sb.colour + " subject", txt, v && v.slot);
       });
-      spells().forEach(function (sp) { h += card(sp.name, sp.verb + " + " + sp.subject + " · " + sp.type, spellText(sp)); });
+      spells().forEach(function (sp) { h += card(sp.name, sp.verb + " + " + sp.subject + " · " + sp.type, spellText(sp), slotOf(sp)); });
       S.workings.forEach(function (n) { var wk = working(n); if (wk) h += card(wk.name, wk.circle + " working · " + wk.time + " · " + wk.roll, wk.text + " Price: " + wk.price); });
     }
     if (S.weapon.tags.length || S.consumables.length) {

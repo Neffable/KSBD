@@ -18,7 +18,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 *Tier II elite, leader.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 2.
 
 - *Smells Everything*: eyeless, he navigates by smell. He ignores Concealment and Blinded and knows every foe by smell.
-- *Obstacle Eliminator*: action, an ally within Long makes a Strike now.
+- *Obstacle Eliminator* · Action: an ally within Long makes a Strike now.
 - *Charges Never Stick*: once a fight, when he would be Immobile or Sealed, he isn't (someone has been bribed).
 - **Signature, Not Paid Enough**: once a fight, when bloodied, he offers double pay to every hired ally of the party (devils, mercenaries, Petal Knights). Each must win a Clash of wills against him or switch sides.
 
@@ -47,7 +47,7 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 
 *Tier II elite, leader; Devil gang template.* Def 8, Guard 5, Edge 3, Armor 1, HP 22, Flame 2.
 
-- *Money and Power Through Homicide*: action, a Badstar mob (use *Red devil war-band* with the {EVIL} coats) attacks now and gains 1 Flame.
+- *Money and Power Through Homicide* · Action: a Badstar mob (use *Red devil war-band* with the {EVIL} coats) attacks now and gains 1 Flame.
 - *Shoot the Help*: a Strike at Medium (pistols) with +1 boon against a target that is already hurt.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
 - *Overbear*: when its Strike is clashed and it's losing, it can spend its interrupt to add more Flame to its total (see [Clash of wills](../combat.md#clash-of-wills)). It never takes a fair fight.
@@ -94,8 +94,8 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 *Tier III elite, skirmisher; Petal Knight template.* Def 10, Guard 6, Edge 4, Armor 1, HP 17, Flame 3.
 
 - *Needle Through the Eye*: its attacks reach Short; a Strike that hits leaves the target Blinded for 2 rounds.
-- *Deliciously*: gambit, 3 Flame, at Close: a kiss. The target is Pacified and loses 2 Flame.
-- *Red Smoke*: interrupt, once a fight, become Concealed and move two bands.
+- *Deliciously* · Gambit (3 Flame): at Close, a kiss. The target is Pacified and loses 2 Flame.
+- *Red Smoke* · Interrupt: once a fight, become Concealed and move two bands.
 - **Signature, Punctures the Heart of the Unrepentant**: once a fight, a Strike that ignores Armor and, on a hit, leaves the target Stunned.
 
 **Where and who.** The Golden Pearl, Throne. Petal Knights.
@@ -109,8 +109,8 @@ Lore: [23 Liminal Blossom](../../lore/characters/liminal-blossom.md).
 *Tier IV elite, defender; Root Knight template.* Def 8, Guard 8, Edge 5, Armor 2, HP 27, Flame 4.
 
 - *Prayer for Forgiveness*: on its first turn it only defends: no attacks, +2 Flame and +1 Guard. It is famously long-winded.
-- *Fierce Horse Soul*: Rush, then a Strike that pushes its target two bands.
-- *Shield the Innocent*: interrupt, take a Strike meant for a bystander or ally at Close.
+- *Fierce Horse Soul* · Press + Strike + Move: Rush, then a Strike that pushes its target two bands.
+- *Shield the Innocent* · Interrupt: take a Strike meant for a bystander or ally at Close.
 - **Signature, The Griffon's Dive**: once a fight, it takes its griffin-like true form: move to any band, then make a Strike that leaves the target Prone and Dazed.
 
 **Where and who.** Koss's Workshop. Root Knights.
@@ -160,7 +160,7 @@ About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Blac
 
 - *Third Eye*: she ignores Concealment and knows one foe's weakness: that foe is Exposed to her first Strike (the Pursuer template).
 - *Mirror Ward*: once a round, an attack that misses her is turned back on the attacker at half damage.
-- *Black Magic*: gambit, 4 Flame, at Medium: the target is Sealed and Poisoned. The GM gains 1 Doom.
+- *Black Magic* · Gambit (4 Flame): at Medium, the target is Sealed and Poisoned. The GM gains 1 Doom.
 - **Signature, The Compass Points**: once a fight, she and every Pursuer ally Fold to any band from any foe.
 
 **Where and who.** On the party's trail. The Pursuers.
@@ -190,7 +190,7 @@ Lore: [Factions](../../lore/factions.md).
 
 - *The Geas*: while pursuing his named target he can't be Pacified, pushed or made to rout.
 - *Guild Plate*: Shove and Sweep gambits against him cost 2 more.
-- *Shield the Hunt*: interrupt, take a Strike meant for a Pursuer ally at Close.
+- *Shield the Hunt* · Interrupt: take a Strike meant for a Pursuer ally at Close.
 - **Signature, The Endless Quest**: once a fight, when he would drop, he stays at 1 HP and clears every status.
 
 **Where and who.** On the party's trail. The Pursuers; Geas Knights.

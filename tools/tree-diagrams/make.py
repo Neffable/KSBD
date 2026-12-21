@@ -42,6 +42,8 @@ def fit_kind(kind, n=24):
     if len(kind) > n:
         kind = re.sub(r" · \d+ Flame", "", kind)
     if len(kind) > n:
+        kind = kind.replace("Active · ", "")  # the turn slot says it's used
+    if len(kind) > n:
         kind = kind[: n - 1].rstrip() + "…"
     return kind
 

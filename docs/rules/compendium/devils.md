@@ -83,7 +83,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 *Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
 
 - *Hide That Turns Steel*: ordinary weapons and bullets deal 1 less damage to it (on top of Armor). The Art and divine attacks don't.
-- *Koan*: gambit, 3 Flame, at Short: the target is Pacified until it spends an action answering (the GM may accept a good answer as a free action).
+- *Koan* · Gambit (3 Flame): at Short, the target is Pacified until it spends an action answering (the GM may accept a good answer as a free action).
 - *Wings*: it can move to Short above the fight; foes there count it as having High ground.
 - **Signature, The Unanswerable Question**: once a fight, every foe at Short or closer is Pacified, and the riddle-keeper gains 1 Flame for each.
 
@@ -109,8 +109,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 *Tier III elite, leader.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
 
-- *Terms Agreed*: action, give each ally within Medium 2 Flame. A mob it leads never routs.
-- *Collateral*: gambit, 4 Flame: the target is Weakened until it pays 1 Debt or spends an action breaking the contract.
+- *Terms Agreed* · Action: give each ally within Medium 2 Flame. A mob it leads never routs.
+- *Collateral* · Gambit (4 Flame): the target is Weakened until it pays 1 Debt or spends an action breaking the contract.
 - *Personal Rules*: it can't enter a home uninvited, and while it can hear birdsong it is Weakened.
 - **Signature, Foreclosure**: once a fight, when bloodied, every foe who owes Debt to anyone loses Flame equal to their Debt.
 
@@ -154,9 +154,9 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 *Tier V elite, leader.* Def 8, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
 
-- *Crimson Throne*: action, every devil ally within Long gains 3 Flame and clears one status.
+- *Crimson Throne* · Action: every devil ally within Long gains 3 Flame and clears one status.
 - *Parasite Flame*: when a foe within Short drops, the judge regains HP equal to that foe's Tier × 3.
-- *Sentence*: gambit, 6 Flame, at Medium: the target is Sealed and Vulnerable for 2 rounds.
+- *Sentence* · Gambit (6 Flame): at Medium, the target is Sealed and Vulnerable for 2 rounds.
 - **Signature, Devour the Soul**: once a fight, a Strike against a bloodied foe that, if it drops them, means they can't be Rescued this fight.
 
 **Where and who.** The White-Eyed Woman, the Final Gate. Heretic's Court.

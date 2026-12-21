@@ -188,6 +188,8 @@
 .kc-passive, .kc-form { color: var(--kc-muted); }
 .kc-capstone { color: var(--kc-gold); }
 .kc-stance { color: var(--kc-accent); border-style: dashed; }
+/* Turn slot tags (combat.md#turn-slots): filled, so they read apart from the type */
+.kc-slotb { font-size: 0.52rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.06rem 0.38rem; border-radius: 3px; white-space: nowrap; background: var(--kc-red-deep); color: #fff; margin-left: 0.25rem; }
 
 /* Abilities */
 .kc-abils { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
@@ -404,6 +406,7 @@
 .ksbd-sheet .ref-page h4 { break-after: avoid; margin-top: 0.4rem; }
 .ksbd-sheet .ref-page .rc { break-inside: avoid; margin: 0 0 0.25rem; }
 .ksbd-sheet .ref-page .rc b { color: var(--cs-red); }
+.ksbd-sheet .sl { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #fff; background: var(--cs-red); padding: 0 0.25rem; border-radius: 2px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .ksbd-sheet .ref-page .rs { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cs-teal); font-weight: 700; }
 
 

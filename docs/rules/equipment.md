@@ -90,16 +90,16 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 
 ## Consumables
 
-One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight. Using one costs an action unless it says otherwise.
+One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight. Each one is tagged with the turn slot it uses (see [Turn slots](combat.md#turn-slots)).
 
 | Item | Effect |
 | --- | --- |
-| **Blade poison** | Coat a weapon before a fight: your first Strike that hits leaves the target Poisoned |
-| **Herbal brew** | Gain vigor equal to your Tier + 2, or clear one status |
-| **Fire dust** | Thrown to Short: a Burst; everyone in it takes 2 damage and is Blinded |
-| **Smoke pellet** | Free action: you and allies at Close become Concealed until you attack |
-| **Black powder charge** | Thrown to Short, or set as a trap: a Burst dealing your Tier + 3 damage; destroys cover |
-| **Wine of Lam** | Gain 2 Flame and take a curse on your next attack. Iron Monks and Pankrash students ignore the curse |
+| **Blade poison** · Free | Coat a weapon before a fight: your first Strike that hits leaves the target Poisoned |
+| **Herbal brew** · Action | Gain vigor equal to your Tier + 2, or clear one status |
+| **Fire dust** · Action | Thrown to Short: a Burst; everyone in it takes 2 damage and is Blinded |
+| **Smoke pellet** · Free | You and allies at Close become Concealed until you attack |
+| **Black powder charge** · Action | Thrown to Short, or set as a trap: a Burst dealing your Tier + 3 damage; destroys cover |
+| **Wine of Lam** · Action | Gain 2 Flame and take a curse on your next attack. Iron Monks and Pankrash students ignore the curse |
 | **Paper talisman** | One use of a Red spell you name when it's made (*Reshape Ground* or *Fold Soldiers*, say), even if you have no Art |
 
 ## How the numbers were checked

@@ -48,8 +48,8 @@ Knowing any subject of a colour gives you that colour's Form, which you can stan
 
 | Colour | Form | Effect |
 | --- | --- | --- |
-| White (Division) | **Divided Self** | Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw and features. |
-| Red (Dominion) | **Command Matter** | Once a turn, add or remove one feature (cover, high ground, difficult, hazard) at a band up to Medium. Spending your Will die makes it two features. |
+| White (Division) | **Divided Self** · Free | Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw and features. |
+| Red (Dominion) | **Command Matter** · Free | Once a turn, add or remove one feature (cover, high ground, difficult, hazard) at a band up to Medium. Spending your Will die makes it two features. |
 | Red-White (bodies and minds) | **Voice of Command** | Your spells aimed at a creature add your Will die to hit. A target of a higher Tier resists with a curse per Tier of difference. |
 
 **A Tier I sorcerer, worked.** A White Hand starts with the Art open and one free White subject: she takes **Space**. With her 12 XP she buys the verbs **Cut**, **Bind** and **Turn** and a second subject, **Self**. Three verbs and two subjects make six spells: *Distance Cut*, *Knot of Distance*, *Fold Aside*, *Blade of the Self*, *Shared Stillness* and *Like Water*. She prepares *Distance Cut*, *Blade of the Self* and *Knot of Distance* next to her Discipline's *Blink Strike* and *Haste*. Her two Turn spells, *Fold Aside* and *Like Water*, are ready without slots while she stands in *Divided Self*. On her turn she picks from five prepared actions and one interrupt, never from the whole grid. At Tier II, learning **Open** adds two spells at once (*Doorway* and *Step Between*), and learning **Sight** adds three.
@@ -58,12 +58,12 @@ Knowing any subject of a colour gives you that colour's Form, which you can stan
 
 | Verb | Tier | Type | What it does | Deepened |
 | --- | --- | --- | --- | --- |
-| **Cut** | I | Active | A Strike made with the Art. Spend your Will die to add it to Edge. | Your Cut spells reach one band further and ignore 1 Armor. |
+| **Cut** | I | Active · Strike | A Strike made with the Art. Spend your Will die to add it to Edge. | Your Cut spells reach one band further and ignore 1 Armor. |
 | **Bind** | I | Gambit (3 Flame) | A gambit made with the Art. On a hit, the target suffers the spell's binding until the end of its next turn. | Your Bind spells cost 2 Flame. |
 | **Turn** | I | Interrupt | Your interrupt, used when the spell says (usually when you or an ally within Short is attacked). Spend your Will die for the effect. | Your Turn spells reach allies within Medium, and once a fight one costs no Will die. |
-| **Shape** | I | Active | Change the scene, a body or an object. Some Shape spells do more if you spend your Will die. | Changes your Shape spells make to the scene last until the end of the fight, and the spells reach one band further. |
-| **Open** | II | Active | Make a way: a door, a passage, a revelation. | After you cast an Open spell, your free move this turn can be a teleport of one band. |
-| **Unmake** | IV | Active (4 Flame) | The Word at its most terrible. Once a fight; needs Halo 6 and doesn't lower it. | You can cast Unmake spells twice a fight (a different spell each time). |
+| **Shape** | I | Active · Action | Change the scene, a body or an object. Some Shape spells do more if you spend your Will die. | Changes your Shape spells make to the scene last until the end of the fight, and the spells reach one band further. |
+| **Open** | II | Active · Action | Make a way: a door, a passage, a revelation. | After you cast an Open spell, your free move this turn can be a teleport of one band. |
+| **Unmake** | IV | Active · Action (4 Flame) | The Word at its most terrible. Once a fight; needs Halo 6 and doesn't lower it. | You can cast Unmake spells twice a fight (a different spell each time). |
 
 ## Subjects
 

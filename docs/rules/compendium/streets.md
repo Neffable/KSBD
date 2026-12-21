@@ -43,7 +43,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 *Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
 
-- *Cat's Ward*: interrupt, take a Strike meant for an ally or patron at Close.
+- *Cat's Ward* · Interrupt: take a Strike meant for an ally or patron at Close.
 - *Ninth Life*: once a fight, when a Strike would drop it, it is left at 1 HP instead.
 
 **Where and who.** Ashton (House of Cats). Black Cat mercenaries.
@@ -68,7 +68,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 *Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 18, Flame 1.
 
-- *Trample*: Rush, then a Strike that also hits everyone else at Close to its target (a Burst).
+- *Trample* · Press + Strike + Move: Rush, then a Strike that also hits everyone else at Close to its target (a Burst).
 - *Already Dead*: it ignores Poisoned and Dazed. When it drops, its shade gets loose: a Tier I mob of 3 bound shades (see the Shades) appears where it fell.
 
 **Where and who.** Ashton, the King's Road. Beasts.
@@ -81,7 +81,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#in-the-comic-and-its-stories)
 
 *Tier I standard, leader.* Def 8, Guard 3, Edge 2, Armor 0, HP 9, Flame 0.
 
-- *Royal Toll*: action, a mob it leads attacks now; if that attack hits, the king gains 1 Flame.
+- *Royal Toll* · Action: a mob it leads attacks now; if that attack hits, the king gains 1 Flame.
 - *Long Live the King*: while the king stands, a mob it leads never routs. If the king surrenders, so does the mob.
 
 **Where and who.** Ashton (the bridge that declared itself a kingdom). Bridge kingdoms.
@@ -151,7 +151,7 @@ Lore: [Peoples](../../lore/peoples.md#the-dead).
 
 *Tier I standard, controller.* Def 8, Guard 3, Edge 2, Armor 0, HP 9, Flame 0.
 
-- *Voice in the Dark*: gambit, 2 Flame, at Short: it mimics an ally's cry for help. The target gains Hatred of the gossip dog until the end of its next turn.
+- *Voice in the Dark* · Gambit (2 Flame): at Short, it mimics an ally's cry for help. The target gains Hatred of the gossip dog until the end of its next turn.
 - *Human Face*: while it is Concealed, attacks against it take a curse as well as the usual Concealment penalty.
 
 **Where and who.** The Shades, dark alleys. Beasts.
@@ -178,7 +178,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 *Tier II standard, leader; Guild enforcer template.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
 - *Smells Fear*: a goblin's nose. +1 boon on attacks against a bloodied foe.
-- *Collect*: action, a mob it leads makes an attack now, and the enforcer gains 1 Flame.
+- *Collect* · Action: a mob it leads makes an attack now, and the enforcer gains 1 Flame.
 - Comes with a Lackeys mob (use *Guild thugs* from [Foes and encounters](../foes.md#sample-foes)). *Paid Up*: the GM gains 1 Doom when it enters the fight.
 
 **Where and who.** The Shades (Tower of the Hunger Barons). Hunger Ledger.
@@ -246,7 +246,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 *Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
 
 - *Golden Mask*: it can't be Blinded or Pacified, and it ignores Concealment.
-- *None Shall Pass*: interrupt, when a foe moves past it or away from it toward the gate, Press that foe; on a hit the foe stops moving (Immobile until the end of its turn).
+- *None Shall Pass* · Interrupt: when a foe moves past it or away from it toward the gate, Press that foe; on a hit the foe stops moving (Immobile until the end of its turn).
 - *Claws of the Gate*: a Strike that pushes its target one band away from the gate.
 - **Signature, The Gate Closes**: once a fight, every foe at Close or Short to the gate is pushed to Medium and Immobile until the end of their next turn.
 
@@ -275,7 +275,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 *Tier II standard, controller.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
-- *Foul Gas*: gambit, 3 Flame, a Burst at Close: everyone hit is Dazed.
+- *Foul Gas* · Gambit (3 Flame): a Burst at Close, everyone hit is Dazed.
 - *Dissolving Vomit*: a Strike against a Dazed or Prone target; on a hit it is also Poisoned.
 
 **Where and who.** Wetlands, Furnace's flooded sumps. Beasts.
@@ -289,7 +289,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 *Tier III elite, controller.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
 
 - *Web Lines*: at the start of the fight, two bands of the GM's choice are Difficult (her webs).
-- *Reel In*: gambit, 3 Flame, at Medium: pull the target one band and it is Immobile until the end of its next turn.
+- *Reel In* · Gambit (3 Flame): at Medium, pull the target one band and it is Immobile until the end of its next turn.
 - *Wrap*: a Strike against an Immobile target; on a hit it is also Sealed.
 - **Signature, The Nest Wakes**: once a fight, when bloodied, a Tier II mob of 6 hatchlings (use *Bone worms*) pours out at Close to her.
 
@@ -306,7 +306,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 *Tier IV elite, brute.* Def 6, Guard 7, Edge 6, Armor 1, HP 41, Flame 4.
 
 - *Dewclaw*: a Strike that ignores 1 Armor and leaves the target Vulnerable for 2 rounds.
-- *Shoulder Through*: Rush through a wall or a crowd: every creature it passes at Close is pushed one band.
+- *Shoulder Through* · Press + Move: Rush through a wall or a crowd: every creature it passes at Close is pushed one band.
 - *Old Scars*: it clears Poisoned and Weakened at the start of each of its turns.
 - **Signature, The Old Wound Opens**: once a fight, when bloodied, it gains 4 Flame and makes a Strike against every foe at Close (a Sweep).
 
@@ -368,7 +368,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#spires).
 *Tier III standard, controller.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
 
 - *Borrowed Face*: starts the fight disguised as a bystander or an ally's contact. Its first gambit costs 2 less.
-- *Wrong Friend*: gambit, 4 Flame: the target gains Hatred of one of its own allies until the end of its next turn.
+- *Wrong Friend* · Gambit (4 Flame): the target gains Hatred of one of its own allies until the end of its next turn.
 
 **Where and who.** Spires. Spires assassins.
 
@@ -398,7 +398,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 *Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 23, Flame 2.
 
 - *Play to the Crowd*: when it hits with a Strike, it gains 1 Flame and the next ally to attack gets +1 boon.
-- *Throw*: gambit, 3 Flame: push the target one band into the crowd (a hazard, 3 damage).
+- *Throw* · Gambit (3 Flame): push the target one band into the crowd (a hazard, 3 damage).
 
 **Where and who.** Palaces (the Night District). Gog-Agog's entertainment guilds.
 
@@ -410,7 +410,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#palaces).
 
 *Tier III standard, controller.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
 
-- *Hallucinogenic Vomit*: gambit, 4 Flame, at Short: the target is Dazed and Immobile until the end of its next turn.
+- *Hallucinogenic Vomit* · Gambit (4 Flame): at Short, the target is Dazed and Immobile until the end of its next turn.
 - *Drink the Mind*: a Strike against a Dazed target; on a hit the target also loses 2 Flame.
 
 **Where and who.** Anywhere, often Sanctum's ruins. Beasts.
@@ -423,7 +423,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 *Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 23, Flame 2.
 
-- *Swallow Whole*: gambit, 4 Flame, at Close: the target is swallowed: Immobile and Blinded, and it takes 3 damage at the start of each of its turns. Any 6 damage in one hit to the swallower cuts it free.
+- *Swallow Whole* · Gambit (4 Flame): at Close, the target is swallowed: Immobile and Blinded, and it takes 3 damage at the start of each of its turns. Any 6 damage in one hit to the swallower cuts it free.
 - *Bloated*: while it has someone swallowed, its Defense drops by 2.
 
 **Where and who.** Anywhere. Beasts.
@@ -436,7 +436,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 *Tier IV elite, controller.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
 
-- *True Measure*: gambit, 5 Flame, at Medium: the target sees "his true and full measure" in its mirror flesh. It is Stunned, and loses all its Halo.
+- *True Measure* · Gambit (5 Flame): at Medium, the target sees "his true and full measure" in its mirror flesh. It is Stunned, and loses all its Halo.
 - *Look Away*: a foe may choose to take a curse on every attack against the basilisk for the round; if it does, True Measure can't target it that round.
 - *Coils*: a Strike at Close; on a hit the target is Immobile until the end of its next turn.
 - **Signature, Every Mirror at Once**: once a fight, every foe within Short who isn't looking away is Dazed and Pacified until the end of their next turn.
