@@ -36,7 +36,7 @@ Distance is always between two characters (or a character and a feature). Keep i
 - **Sprint** (1 action): move one more band.
 - **Withdraw**: if a foe is at Close with you, moving away costs 1 action instead of your free move. Teleporting and *slip* effects ignore this.
 - **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
-- **Rush** (1 action and your free move): charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can't Rush into or out of Difficult ground. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
+- **Rush** (1 action and your free move): charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
 
 **Push and pull**
 
@@ -64,7 +64,7 @@ The GM names a few features at the start of a fight and says which band they're 
 | --- | --- |
 | **Cover** | Halves damage from attacks made from Short or further away |
 | **High ground** | +1 boon on attacks against foes below you |
-| **Difficult** | Moving into or out of it takes your Sprint as well as your move |
+| **Difficult** | Stepping into it is a normal move; moving out of it takes your Sprint as well as your move |
 | **Hazard** | Deals damage when you're pushed into it or end your turn in it |
 | **Concealment** | Attacks against you from Medium or further take a curse |
 
