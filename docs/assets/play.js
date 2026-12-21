@@ -270,6 +270,47 @@
     "The Empty One Watches": "Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice."
   };
 
+  // ------------------------------------------------------------ your own characters
+  // The creator copies every named build (with its worked-out numbers) to this
+  // list. Each becomes a hero here under the key "c:<id>". Abilities that play
+  // mode knows by name work; the rest are listed on the stat card as not yet in.
+  var ROSTER_KEY = "ksbd-play-roster-v1", ROMAN = ["", "I", "II", "III", "IV", "V"];
+  function roster() { try { return JSON.parse(localStorage.getItem(ROSTER_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isCustom(k) { return String(k).indexOf("c:") === 0; }
+  function templateKeys() { return Object.keys(HEROES).filter(function (k) { return !isCustom(k); }); }
+  function registerRoster() {
+    var r = roster();
+    Object.keys(HEROES).forEach(function (k) { if (isCustom(k) && !r[k.slice(2)]) delete HEROES[k]; });
+    Object.keys(r).forEach(function (id) {
+      var c = r[id]; if (!c || !c.name) return;
+      var generic = !SIGTEXT[c.sig];
+      HEROES["c:" + id] = {
+        name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
+        Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
+        vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
+        gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
+        halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", sigGeneric: generic && c.sigSlot === "Strike",
+        conv: "", convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved
+      };
+      if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Not in play mode yet.)");
+    });
+  }
+  function forgetCustom(k) {
+    var r = roster(); delete r[k.slice(2)];
+    try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* private mode */ }
+    delete HEROES[k]; delete UI.setup.party[k];
+  }
+  registerRoster();
+  // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
+  // rules (foes.md): Guard, Edge, starting Flame and mob threshold +1 a Tier,
+  // HP +3 a Tier (elites +4.5), and the full-party bonuses at the new Tier.
+  function fightTier() {
+    var t = +UI.setup.tier || 0;
+    if (t) return clamp(t, 1, 5);
+    var on = Object.keys(UI.setup.party || {}).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k]; });
+    return on.reduce(function (m, k) { return Math.max(m, HEROES[k].T || 1); }, 1);
+  }
+
   // ------------------------------------------------------------ foes
   // Compendium stat blocks (Tier I encounters). mk() adds the full-party
   // changes from foes.md: +1/4 HP or bodies, +Tier to hit, +3 x Tier Edge.
@@ -377,10 +418,11 @@
   function mkHero(key, ctrl) {
     var h = HEROES[key];
     var u = baseUnit({
-      key: key, side: "pc", ctrl: ctrl, kind: "pc", name: h.name, title: h.title, T: 1, path: h.path, disc: h.disc,
+      key: key, side: "pc", ctrl: ctrl, kind: "pc", name: h.name, title: h.title, T: h.T || 1, path: h.path, disc: h.disc,
       origin: h.origin, creed: h.creed, Def: h.Def, maxHP: h.HP, HP: h.HP, armor: h.armor, guard: h.guard, edge: h.edge,
       hit: h.hit, F: h.F, halo: Math.max(h.halo, haloCarried(key)), vigmax: h.vigmax, reach: h.reach, has: {}, loadout: h.loadout.slice(), form: h.form,
-      sig: h.sig, conv: h.conv, convWhen: h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true
+      sig: h.sig, conv: h.conv, convWhen: h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
+      custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
     if (h.will) u.will = 1;
@@ -392,20 +434,22 @@
     return u;
   }
 
-  function mkFoe(key, n, tag) {
-    var f = FOES[key];
+  function mkFoe(key, n, tag, up) {
+    var f = FOES[key], d = up || 0, T = Math.min(5, f.T + d);
+    d = T - f.T;
     var u = baseUnit({
-      key: key, side: "foe", ctrl: "ai", kind: f.kind, role: f.role, name: f.name + (tag || ""), T: f.T, Def: f.Def,
-      armor: f.armor, guard: f.guard + (f.role === "defender" ? 0 : 0), edge: f.edge + 3 * f.T, hit: f.T, F: f.F || 0,
+      key: key, side: "foe", ctrl: "ai", kind: f.kind, role: f.role, name: f.name + (tag || ""), T: T, Def: f.Def,
+      armor: f.armor, guard: f.guard + d, edge: f.edge + d + 3 * T, hit: T, F: (f.F || 0) + d,
       reach: f.reach || 0, def: f, moves: f.moves, has: {}
     });
     if (f.kind === "mob") {
       var b = Math.round(f.bodies * n / 4 * 1.25);
       u.bodies = u.startBodies = clamp(b, 3, 12);
-      u.thr = f.thr;
+      u.thr = f.thr + d;
       u.maxHP = u.HP = 1;
     } else {
-      u.maxHP = u.HP = Math.round(f.HP * 1.25);
+      u.baseHP = f.HP + Math.round(3 * d * (f.kind === "elite" ? 1.5 : 1));
+      u.maxHP = u.HP = Math.round(u.baseHP * 1.25);
     }
     u.vigmax = 0;
     if (f.concealed) u.st.Concealed = { left: 99 };
@@ -419,12 +463,14 @@
   function soloOn(n) { return n === 1; }
   function newGame() {
     uid = 0; RNG.log = []; RNG.queue = [];
-    var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && woundsOf(k) < 4; });
+    registerRoster();
+    var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k] && woundsOf(k) < 4; });
     if (!party.length) party = ["cutter"];
     var enc = ENCOUNTERS.filter(function (e) { return e.id === UI.setup.enc; })[0] || ENCOUNTERS[0];
     var n = party.length;
     var solo = soloOn(n), tune = Object.assign({}, SOLO, UI.setup.soloTune || {});
-    G = { solo: solo, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [] };
+    var FT = fightTier();
+    G = { tier: FT, solo: solo, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [] };
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
       place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
@@ -447,10 +493,10 @@
       if (e[1] > n) return;
       seen[e[0]] = (seen[e[0]] || 0) + 1;
       var tag = count[e[0]] > 1 ? " " + seen[e[0]] : "";
-      var f = mkFoe(e[0], n, "");
+      var f = mkFoe(e[0], n, "", FT - 1);
       if (solo) {
         if (f.kind === "mob") { f.bodies = f.startBodies = Math.max(2, Math.round(f.bodies * tune.bodies)); }
-        else { f.maxHP = f.HP = Math.round(FOES[e[0]].HP * tune.foeHP); }
+        else { f.maxHP = f.HP = Math.round((f.baseHP || FOES[e[0]].HP) * tune.foeHP); }
         if (f.kind === "elite") { if (tune.eliteOnce) f.oneTurn = true; f.maxHP = f.HP = Math.round(f.HP * tune.eliteHP); }
       }
       if (e[0] === "sister") f.name = seen[e[0]] === 1 ? "Sweetie Pie" : "Honey Bunch";
@@ -460,6 +506,7 @@
     });
     G.units.forEach(function (u) { if (u.def && u.def.leads) { var m = G.units.filter(function (x) { return x.key === u.def.leads; })[0]; if (m) { m.ledBy = u.id; } } });
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
+    if (FT > 1) log("info", "A Tier " + ROMAN[FT] + " fight: every foe is rebuilt " + (FT - 1) + " Tier" + (FT > 2 ? "s" : "") + " up (more Guard, Edge, HP and Flame).");
     if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame). The foes drop their full-party bonus HP" + (G.units.some(function (u) { return u.oneTurn; }) ? ", and an elite acts once a round instead of twice" : "") + ".");
     else if (n < 4) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
     var gub = byKey("monk");
@@ -1734,7 +1781,7 @@
       run: async function (u) { T().acts--; delete u.st.Poisoned; log("info", nm(u) + " purges the poison."); } },
     { id: "Break free", group: "other", show: function (u) { return !!u.heldBy || !!u.holding; }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
-    { id: "Signature", group: "sig", wager: function (u) { return ["Bladeless Cut", "Sparrow Pecks the Ox", "The Empty One Watches"].indexOf(u.sig) >= 0; },
+    { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Bladeless Cut", "Sparrow Pecks the Ox", "The Empty One Watches"].indexOf(u.sig) >= 0; },
       avail: function (u, t) {
         var base = first(haloLit(u, 6) ? "" : "needs Halo 6", needAct());
         if (base) return base;
@@ -1742,6 +1789,8 @@
         if (u.sig === "Sparrow Pecks the Ox") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach");
         if (u.sig === "That's Our Boss!") return first(foeTarget(t), alive(byId(u.crewId)) ? "" : "the crew is gone");
         if (u.sig === "The Empty One Watches") return first(alive(byId(u.quarry)) ? "" : "no Quarry", strikeSlot());
+        if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame");
+        if (u.custom) return "not in play mode yet";
         return "";
       },
       run: async function (u, t, o) { await signature(u, t, o); } }
@@ -1769,6 +1818,7 @@
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; var c = byId(u.crewId); if (c) setCell(c, t.pos, rowOf(t)); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
+    else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: true, ignoreScale: true, ignoreArmor: true, edge: u.T }); }
     else if (u.sig === "The Empty One Watches") { T().struck = true; u.vanished = { wager: o.wager || u.F }; log("pc", nm(u) + " vanishes from the fight."); T().acts = 0; }
   }
 
@@ -2739,7 +2789,7 @@
     if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : p.id) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.wager !== undefined) {
       var x = strikeExtras(u, t);
-      var min = a.artless ? 0 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard);
+      var min = a.artless ? 0 : (p.id === "Signature" && u.sigGeneric) ? 1 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard);
       var max = a.artless ? u.F - 3 : a.cap ? Math.min(u.F, a.cap(u)) : u.F;
       p.wager = clamp(p.wager, min, Math.max(min, max));
       if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (+" + u.will + " Edge)</label>";
@@ -2830,15 +2880,19 @@
 
   function setupHtml() {
     var s = UI.setup;
-    var heroRows = Object.keys(HEROES).map(function (k) {
+    registerRoster();
+    var heroRow = function (k) {
       var h = HEROES[k], v = s.party[k] || "off";
       var wd = woundsOf(k);
-      return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (wd ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
+      return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
         '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.conv ? '<p class="kp-hint">Conviction: <i>' + esc(h.conv) + "</i> (+1 Flame once a round when " + esc(h.convWhen) + ")</p>" : "") + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
-    }).join("");
-    var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off"; }).length;
+    };
+    var heroRows = templateKeys().map(heroRow).join("");
+    var mine = Object.keys(HEROES).filter(isCustom).sort(function (a, b) { return (HEROES[b].saved || 0) - (HEROES[a].saved || 0); });
+    var creatorHref = APP ? APP_HOME + "rules/creator/" : "../creator/";
+    var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k]; }).length;
     var solo = s.mode === "solo";
     var encRows = ENCOUNTERS.map(function (e) {
       var foes = e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).map(function (f) { return FOES[f[0]].name; });
@@ -2853,8 +2907,14 @@
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> puts it out.') : "") +
-      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' + (anyHalo ? ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> (Halo only)' : "") : "") + "</p><div class=\"kp-heroes\">" + heroRows + "</div>" +
-      '<h3>2. The fight</h3><p class="kp-hint">Encounters from the compendium, scaled to your party.</p><div class="kp-encs">' + encRows + "</div>" +
+      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' + (anyHalo ? ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> (Halo only)' : "") : "") + "</p>" +
+      '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
+        : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
+      '<h4>Quick-start heroes (Tier I)</h4><div class="kp-heroes">' + heroRows + "</div>" +
+      '<h3>2. The fight</h3><p class="kp-hint">Encounters from the compendium, scaled to your party.</p>' +
+      '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
+      (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe is rebuilt " + (fightTier() - 1) + " Tier" + (fightTier() > 2 ? "s" : "") + " up with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier. Quick-start heroes stay Tier I.</p>" : "") +
+      '<div class="kp-encs">' + encRows + "</div>" +
       '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
@@ -3147,7 +3207,7 @@
   function statCard(u) {
     var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
     var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", h = pc ? HEROES[u.key] : null;
-    var sub = h ? h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : "Tier " + u.T + " " + u.kind + ", " + u.role;
+    var sub = h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : "Tier " + u.T + " " + u.kind + ", " + u.role;
     var frac = mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
     var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
     var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + esc(mob ? u.bodies : initials(u.name)) + "</span></span>" +
@@ -3177,7 +3237,16 @@
       return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: Ithiel Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
     // what it can do
-    if (h) {
+    if (h && h.custom) {
+      var inPlay = function (n) { return !!actionById(n); };
+      var pl = h.plan || {}, list = function (arr) { return (arr || []).map(function (x) { return '<span title="' + esc(x.text || "") + '">' + esc(x.name) + "</span>"; }).join(", "); };
+      out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + "</p><p><b>Gear:</b> " + esc(h.gear) + "</p>" +
+        (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + (inPlay(n) ? " ✓" : ' <small class="kp-why">(not in play mode yet)</small>'); }).join(", ") + "</p>" : "") +
+        ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
+        ((pl.always || []).concat(pl.opening || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.bloodied || [])) + ' <small class="kp-why">(play mode counts the ones it knows by name)</small></p>' : "") +
+        "<p><b>Halo 3:</b> " + esc(h.halo3) + ' <small class="kp-why">(not in play mode yet)</small></p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
+        (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i></p>" : "") + "</div>";
+    } else if (h) {
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form) + ". <b>Gear:</b> " + esc(h.gear) + "</p>" +
         "<p><b>Abilities:</b> " + h.abil.map(function (a) { return '<span title="' + esc(TEXT[a] || "") + '">' + esc(a) + "</span>"; }).join(", ") + "</p>" +
         "<p><b>Halo 3:</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
@@ -3397,6 +3466,8 @@
     var ds = el.dataset;
     if (ds.mopt !== undefined && UI.modal) { UI.modal.resolve(UI.modal.opts[+ds.mopt].v); return; }
     if (UI.modal) return;
+    if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
+    if (ds.forget) { forgetCustom(ds.forget); saveSetup(); render(); return; }
     if (ds.party) {
       if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
       UI.setup.party[ds.party] = ds.v; saveSetup(); render(); return;

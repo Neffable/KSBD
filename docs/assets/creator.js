@@ -73,7 +73,44 @@
   S = Object.assign(blank(), S);
   normalize();
 
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
+
+  // ------------------------------------------------------------ play mode roster
+  // Every named build is copied, with its worked-out numbers, to a list the
+  // play mode (rules/play/ and app/) reads, so you can fight with it there.
+  var PLAY_ROSTER = "ksbd-play-roster-v1";
+  function playSnapshot() {
+    var d = disc(S); if (!d || !S.name) return null;
+    var st = stats(), sz = weaponSize(), aw = armourWeight(), plan = turnPlan(), cands = loadoutCandidates();
+    var ranged = !!S.weapon.ranged, reach = ranged ? (sz.name === "Light" ? 2 : 3) : hasTag("Reach") ? 1 : 0;
+    var names = takenAbilities().map(function (a) { return a.name; });
+    Object.keys(S.nodes).forEach(function (t) { if (tree(t)) S.nodes[t].forEach(function (id) { if (id !== "root") { var n = nodeInfo(t, id); if (n && n.name) names.push(n.name); } }); });
+    ownedRelicPowers().forEach(function (p) { names.push(p.name); });
+    var form = S.form ? formInfo(S.form) : null;
+    function items(list) { return list.filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }
+    return {
+      id: (S.name + "-" + S.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin, creed: S.creed || "",
+      title: S.origin || S.discipline,
+      Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
+      vigmax: st.vigor, reach: reach, ranged: ranged, will: st.will !== "—", feintCost: st.feint,
+      smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0,
+      gear: (S.weapon.name || sz.name + " weapon") + " (" + sz.name + (ranged ? ", ranged" : "") + (S.weapon.tags.length ? "; " + S.weapon.tags.join(", ") : "") + "), " + (aw.name === "None" ? "no armour." : aw.name.toLowerCase() + " armour."),
+      form: form ? form.name : "", formText: form ? form.text : "",
+      abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
+      plan: { actions: items(plan.actions), watch: items(plan.watch), opening: items(plan.opening), always: items(plan.always), bloodied: items(plan.bloodied) },
+      halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
+      conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now()
+    };
+  }
+  function saveToPlay() {
+    try {
+      var snap = playSnapshot(); if (!snap) return;
+      var r = JSON.parse(localStorage.getItem(PLAY_ROSTER) || "{}") || {};
+      r[snap.id] = snap;
+      localStorage.setItem(PLAY_ROSTER, JSON.stringify(r));
+    } catch (e) { /* private mode, or a half-made build */ }
+  }
 
   // ------------------------------------------------------------ tree rules
   function owned(t) { return S.nodes[t] || (S.nodes[t] = []); }
