@@ -111,7 +111,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#old-kings-road).
 
 - *Test the Blade*: a Press with +1 boon against a foe holding a weapon it hasn't seen before.
 - *Edge Demonstration*: a Strike that, on a hit, also leaves the target Vulnerable until the end of its next turn.
-- *Overbear*: when its Strike is clashed and it's losing, it can spend its interrupt to add more Flame to its total (see [Clash of wills](../combat.md#clash-of-wills)).
+- *Overbear*: when its Strike is clashed and it's tied or losing, it can spend its interrupt to add more Flame to its total (see [Clash of wills](../combat.md#clash-of-wills)).
 
 **Where and who.** Old King's Road (City of Knives). Blade-makers' moot.
 

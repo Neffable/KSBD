@@ -28,8 +28,10 @@ Simplifications (also listed on the playtest page):
   powers are left out. Features of the field are off by default; RULES has
   knobs for cover (ranged characters) and Difficult ground (the foes' band).
 - Clashes follow combat.md: declared before the roll, the clasher bids just
-  enough to win (foes do so 85% of the time, as in play mode), and the
-  counter-Strike is the winning margin + Edge - Armor, only within reach.
+  enough to tie, which cancels the Strike with no counter (foes clash 85% of
+  the time they can, as in play mode), or one more when it can afford it and a
+  counter would hurt: a win's counter-Strike is the winning margin + Edge -
+  Armor, only within reach.
   Rush, Guard Up, Gather, Aim and Ready are played by simple rules in
   pc_policy. Half of all fights are a session's second fight, where Halo
   starts at last fight's end - 2, capped at 5.
@@ -71,7 +73,7 @@ RULES = dict(
     foe_edge_T=3,           # foes add Tier x this to Strike damage (foes.md: three times their Tier)
     foe_hit_big=0,          # extra attack bonus for elites and Legends only (budget tests)
     sheathe=True,           # The Art of Cutting's sheathe nodes (Blade at Rest, Return to the Scabbard, Cut Before the Bow)
-    clash_rule='margin',    # 'margin': clash before the roll, clasher bids just enough to win, counter-Strike =
+    clash_rule='margin',    # 'margin': clash before the roll, clasher bids enough to tie (a block) or win, counter-Strike =
                             #   winning margin + Edge - Armor and only if the attacker is in the clasher's reach
                             #   (combat.md); 'old': clasher bids its whole pool, needs Flame >= Guard, counter =
                             #   all of it + Edge - Armor at any range
@@ -862,7 +864,7 @@ class Fight:
         return 'def'
 
     def clash_bid(self, a, t, wager):
-        """The least Flame t must wager to win a clash against a's Strike (ties go to t)."""
+        """The least Flame t must wager to block a's Strike (a tie cancels it, with no counter)."""
         bonus_t = 2 if t.has('Command Presence') else 0
         bonus_a = 2 if a.has('Command Presence') else 0
         return max(1, wager + a.T + bonus_a - t.T - bonus_t)
@@ -870,10 +872,14 @@ class Fight:
     def clash_margin(self, a, t, wager):
         """Clash as combat.md has it now: declared before the roll, the clasher wagers
         just enough to win, and the counter-Strike deals the winning margin + Edge -
-        Armor, only if the attacker is within the clasher's reach."""
+        Armor, only if the attacker is within the clasher's reach. A tie cancels the
+        Strike with no counter, so the clasher bids one more when it can afford it
+        and the counter would land and hurt."""
         bid = self.clash_bid(a, t, wager)
         if bid > t.F:
             return None
+        if bid + 1 <= t.F and band(t, a) <= t.reach and 1 + t.Edge - max(0, a.armor()) > 0:
+            bid += 1
         if t.side == 'foe' and self.rng.random() >= 0.85:
             return None  # the same GM habit as play mode
         if t.side == 'pc':
@@ -881,15 +887,19 @@ class Fight:
         self.spend_interrupt(t)
         t.clash_round = self.round
         self.metrics['clashes'] += 1
-        self.metrics['clash_won_def'] += 1
         bonus_t = 2 if t.has('Command Presence') else 0
         bonus_a = 2 if a.has('Command Presence') else 0
         margin = bid + t.T + bonus_t - (wager + a.T + bonus_a)
         t.F -= bid
-        self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
         if t.side == 'pc':
             use(t, 'Clash of wills')
         self.gain_halo(t)
+        if margin == 0:
+            self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. '
+                   f'A tie: the Strike is cancelled, with no counter-Strike.')
+            return 'def'
+        self.metrics['clash_won_def'] += 1
+        self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
         if band(t, a) <= t.reach:
             d = margin + t.Edge - max(0, a.armor())
             if d > 0:

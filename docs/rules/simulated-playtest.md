@@ -399,6 +399,18 @@ Elites and Legends now build Halo like characters ([Foes](foes.md#building-a-foe
 - **Halo 6+ as one Tier higher** swings much harder, and both ways at once, since foes would get it too. Deadly fights for the templates drop 12 points (the vault of Ynamon 54% → 33%, Fire over Hell 71 64% → 47%) while the custom party, which reaches Halo 6 sooner, gains up to 6 at Tier V.
 - **Play mode, solo, Oscar's betrayal**: Oscar (a Tier II elite) now reaches Halo 6 against Tier I heroes and shakes them, and his *Betrayal* comes earlier. Over 120 all-AI solo fights per hero, the six heroes average 32% before and 30% after, inside the noise (Gub 36% → 40%, Vorga 28% → 25%, Ithiel 48% → 44%, Mathra 19% → 14%, Seo 2% → 4%, Nix 58% → 51%).
 
+### Clash stand-offs
+
+A tie in a clash of wills no longer goes to the clasher: it cancels the Strike, but only a higher total earns a counter-Strike ([Combat](combat.md#clash-of-wills)). In `table.py` the clasher bids enough to tie, or one more when it can afford it, the attacker is in reach and the counter would get past Armor. 400 fights per encounter; Hard and Deadly are averages over the five Tiers:
+
+| Rules | Templates, Hard | Templates, Deadly | Custom, Hard | Custom, Deadly |
+| --- | --- | --- | --- | --- |
+| Ties go to the clasher (old) | 90% | 58% | 84% | 44% |
+| **A tie blocks with no counter (now)** | **90%** | **58%** | **84%** | **44%** |
+
+- **Balance-neutral.** No encounter moves more than 2 points, and clashes stay at 0.6 to 0.7 a fight. About a third of clashes in the Hard and Deadly fights end in a stand-off, mostly when the clasher can't spare the extra Flame.
+- **What changes is the choice.** Before, the cheapest bid that stopped the Strike also countered for Edge − Armor. Now the clasher decides whether the counter is worth one more Flame.
+
 ### Relics
 
 `relics.py` gives one character (the Iron one) a relic with every power up to the party's Tier awake, beside three bare characters, and compares it with the same party carrying a plain relic weapon (+1 Edge). For scale, one character of a full style build adds 4 to 13 points. Cells are Tier III / Tier V mean changes across the three test fights (2,000 fights each).
