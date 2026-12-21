@@ -36,7 +36,7 @@ Design decision: characters rate **six Attributes**, a short version of Exalted'
 - **It adds dice to action rolls** outside combat: you roll your action's dots plus the dots of the Attribute that fits how you do it (see [The action roll](beyond-combat.md#the-action-roll)).
 - **It sets a few numbers on your sheet**, worked out once when you make the character. Nothing on this list is a choice you make in a fight.
 
-Each Attribute is rated 1 to 4. A rating of **2 is the baseline**. Its **shift** is the rating minus 2: −1 at 1, 0 at 2, +1 at 3, +2 at 4. The sheet numbers use the shift.
+Each Attribute is rated 1 to 5. A rating of **2 is the baseline**. Its **shift** is the rating minus 2: −1 at 1, 0 at 2, +1 at 3, +2 at 4, +3 at 5. The sheet numbers use the shift.
 
 | Attribute | Group | Covers | Sheet numbers (per point of shift) |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Each Attribute is rated 1 to 4. A rating of **2 is the baseline**. Its **shift**
 
 **Low Wits**: if your Flame at the start of a fight would be below 0, you start at 0 and gain no Flame at the start of your first turn.
 
-**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached, and no Attribute above 4 (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
+**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. No Attribute goes above 3 at Tier I, above 4 at Tier II, or above 5 at any Tier, so a 5 needs Tier III (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
 
 **Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, your gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.
 
