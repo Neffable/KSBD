@@ -175,7 +175,7 @@
     "Strike": "1 action. Wager Flame (at least the target's Guard). Hit: wager + Edge − Armor damage; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
     "Feint": "Gambit, replaces your Strike. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
     "Sprint": "1 action: move one more band.",
-    "Rush": "1 action: move one band toward the target and, if that puts you at Close, Press it.",
+    "Rush": "1 action and your free move: charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn.",
     "Rescue": "1 action and 3 Flame: an ally at Close who is down comes back at a quarter HP.",
     "Purge": "1 action: purge the poison (ends Poisoned).",
     "Break free": "1 action: break a hold (ends Immobile from a hold).",
@@ -446,6 +446,7 @@
     if (t.shieldBy && alive(byId(t.shieldBy))) x += 1;
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
     if (t.tempDef) x += t.tempDef;
+    if (t.st && t.st.Overextended) x -= 2;
     return x;
   }
   function armorOf(t) {
@@ -533,7 +534,7 @@
     if (a.has && a.has["Law in the Bones"] && t.guilty && !t.once["law" + a.id]) { b++; why.push("Law in the Bones"); t.once["law" + a.id] = true; }
     if (a.cupCurse) { c++; why.push("one more cup"); a.cupCurse = false; }
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
-    if (o.boons) { b += o.boons; }
+    if (o.boons) { b += o.boons; why.push("charge"); }
     return { net: b - c, why: why };
   }
 
@@ -1097,6 +1098,7 @@
   function startTurn(u) {
     u.intReady = true;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0;
+    if (u.st.Overextended) delete u.st.Overextended;
     G.units.forEach(function (x) { if (x.shieldBy === u.id) x.shieldBy = null; });
     if (u.noFirstFlame) u.noFirstFlame = false; else addFlame(u, u.kind === "mob" ? 1 : flamePerTurn(u));
     if (u.will) u.will = Math.min(6, u.will + 1);
@@ -1452,8 +1454,14 @@
         if (why) { log("info", esc(why) + "."); return; }
         T().used.Sprint = true; T().acts--; if (await stepUnit(u, o.dir, "sprint")) log("info", nm(u) + " sprints.");
       } },
-    { id: "Rush", group: "move", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", diffNeed(u, nextCell(u, toward(u, t)), "rush")); },
-      run: async function (u, t) { T().acts--; T().pressed = true; await stepUnit(u, toward(u, t), "rush"); log("info", nm(u) + " rushes in."); if (alive(u) && band(u, t) === 0) { var r = await press(u, t); if (r.hit) T().pressHits++; } } },
+    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", featU(u, "difficult") || feat(nx.c, nx.r, "difficult") ? "can't charge through Difficult ground" : ""); },
+      run: async function (u, t) {
+        T().acts--; T().pressed = true; T().moved = true;
+        await stepUnit(u, toward(u, t), "rush");
+        u.st.Overextended = { left: 99 };
+        log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn.");
+        if (alive(u) && band(u, t) === 0) { var r = await press(u, t, { boons: 1, label: "Rush" }); if (r.hit) T().pressHits++; }
+      } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { return first(needAct(), u.F >= 3 ? "" : "needs 3 Flame", heroes().some(function (x) { return x.down && band(x, u) === 0; }) ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= 3; a.down = false; a.HP = Math.ceil(a.maxHP / 4); a.st = {}; log("pc", nm(u) + " pulls " + nm(a) + " back up (" + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
     { id: "Purge", group: "other", show: function (u) { return S(u, "Poisoned"); }, avail: function (u) { return needAct(); },
@@ -1608,6 +1616,8 @@
     var r = reachOf(u);
     if (u.key === "white") r = Math.max(r, 2);
     if (u.key === "hunter" && u.halo >= 3) await aiDo(u, "Shadow-Step", t);
+    // charge a foe one zone away when healthy and it's worth the risk
+    if (band(u, t) === 1 && reachOf(u) === 0 && !bloodied(u) && !t0.moved && !T().pressed && await aiDo(u, "Rush", t)) { /* charged */ }
     if (band(u, t) > r && !t0.moved && !canMove(u)) { var st0 = bestStep(u, t); if (st0) await freeMove(u, st0); }
     if (u.key === "white" && band(u, t) > 2) await aiDo(u, "Divided Self", t, { dest: jumpToward(u, t, 2), n: 2 });
     var guard = 0;
@@ -1820,7 +1830,7 @@
   }
   var STATUS = {
     Blinded: "Can't see past Close; a curse on attacks", Concealed: "Attacks from Medium or further take a curse; ends when it attacks",
-    Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale",
+    Dazed: "Only one action on its turn", Exposed: "The next Strike against it needs no Guard and ignores Scale", Overextended: "Charged in with a Rush: −2 Defense until its next turn",
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
@@ -2093,6 +2103,7 @@
     else if (k === "gambit") parts.push("1 action, takes your Strike");
     else if (a.id === "Strike" || a.wager) parts.push("1 action, uses your Strike");
     else if (a.id === "Press") parts.push("1 action, your one Press");
+    else if (a.id === "Rush") parts.push("1 action + your free move, your one Press");
     else parts.push("1 action");
     if (c) parts.push(c + " Flame");
     if (a.id === "Rescue") parts.push("3 Flame");
@@ -2100,9 +2111,9 @@
   }
   // chance that an attack of this kind hits, without rolling (boons has a
   // few once-only side effects, so they're put back afterwards)
-  function hitChance(a, t, kind) {
+  function hitChance(a, t, kind, o) {
     var rf = Object.assign({}, a.roundFlags), on = Object.assign({}, t.once);
-    var bc = boons(a, t, kind, {});
+    var bc = boons(a, t, kind, o || {});
     a.roundFlags = rf; t.once = on;
     var need = defense(t, a) - (a.hit || 0), n = Math.min(Math.abs(bc.net), 6), p = 0;
     for (var k = 0; k <= 6; k++) {
@@ -2256,7 +2267,7 @@
     var why = a.avail(u, t);
     var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
-      var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike");
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
       out += '<p class="kp-odds">Against ' + nm(t) + ": <b>" + hc.p + "%</b> to hit (Defense " + defense(t, u) + (u.hit ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ")." +
         (a.id === "Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
     }
