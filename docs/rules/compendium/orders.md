@@ -29,7 +29,7 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier IV elite, brute; Belligerent Knight template.* Def 6, Guard 7, Edge 7, Armor 1, HP 41, Flame 4.
 
-- *Bloody Charge*: Rush, then a Strike with +1 Edge.
+- *Bloody Charge* · Press + Strike + Move: Rush, then a Strike with +1 Edge.
 - *Roar*: every foe within Short gains Hatred of it.
 - *Firearms and Power Armour*: its attacks reach Medium; Shove and Sweep gambits against it cost 2 more.
 - *Remove Its Skull*: when it drops a foe, it gains 3 Flame. Never routs.
@@ -46,7 +46,7 @@ Lore: [Factions](../../lore/factions.md).
 *Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
 
 - *The Geas Holds*: it can't be pushed, pulled, made Immobile or made to leave its post, and it never routs.
-- *Cut Down the Taker*: interrupt, Press a foe that moves to Close with the gate, or attacks an ally at Close to it.
+- *Cut Down the Taker* · Interrupt: Press a foe that moves to Close with the gate, or attacks an ally at Close to it.
 - *Banner Spear*: its attacks reach Short.
 - **Signature, The Gate Stays Open**: once a fight, when bloodied, it clears every status on itself and every foe at Close is pushed one band.
 
@@ -89,7 +89,7 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier IV elite, leader; Priest of the Count template.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
 
-- *Recite the Count*: action, every priest of the Count within Long gains 2 Flame; a priest mob returns one body.
+- *Recite the Count* · Action: every priest of the Count within Long gains 2 Flame; a priest mob returns one body.
 - *Number Called*: a foe it names loses 2 Flame.
 - *Born in the Vault*: it has never felt the sun. While it is in Yre, it ignores Concealment and invisible features.
 - **Signature, Bathed in Blood**: once a fight, when bloodied, it gains HP equal to 3 × the number of priests who have dropped this fight.
@@ -117,7 +117,7 @@ Lore: [Factions](../../lore/factions.md).
 *Tier III standard, leader.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
 
 - *She Speaketh Only Truth*: once a round, interrupt, when a foe attacks an ally within Short, that ally gets +2 Defense against it (the Lady foretold it).
-- *Inquest*: action, a mob it leads attacks now; against a witch or a user of the Art it gets +1 boon.
+- *Inquest* · Action: a mob it leads attacks now; against a witch or a user of the Art it gets +1 boon.
 
 **Where and who.** Jadis's worlds, Sanctum. Temple of the Eye Revealed.
 
@@ -173,7 +173,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 *Tier III standard, defender.* Def 8, Guard 6, Edge 4, Armor 1, HP 15, Flame 2.
 
 - *Pure Water*: at the start of its turn it clears Poisoned, Dazed or Weakened from itself or an ally at Close.
-- *Still Pool*: interrupt, halve the damage of a Strike against an ally at Close; the monk takes the other half.
+- *Still Pool* · Interrupt: halve the damage of a Strike against an ally at Close; the monk takes the other half.
 
 **Where and who.** The Font of Ovis. Twenty Five Purities.
 

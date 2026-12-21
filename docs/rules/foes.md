@@ -142,7 +142,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 **Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 14.
 
 - *Crocodile Jaws*: a Strike at Close; on a hit the target is Immobile while the rog holds on.
-- *Death Roll*: gambit, 3 Flame, the held target is Prone and takes the rog's Edge.
+- *Death Roll* · Gambit (3 Flame): the held target is Prone and takes the rog's Edge.
 
 **Guild thugs** *(Tier I mob)*. Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 5 bodies.
 
@@ -156,7 +156,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 
 **Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 18.
 
-- *Bloody Charge*: Rush, then Strike with +1 Edge.
+- *Bloody Charge* · Press + Strike + Move: Rush, then Strike with +1 Edge.
 - *Roar*: every foe within Short gains Hatred of it.
 - *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs.
 
@@ -164,7 +164,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 
 - *Krayu Mat Form*: its Strikes ignore Armor against devils.
 - *Twin Soul Form*: a Strike that rolls twice and keeps the better.
-- *Shield the Innocent*: interrupt, take a Strike meant for a bystander or ally at Close.
+- *Shield the Innocent* · Interrupt: take a Strike meant for a bystander or ally at Close.
 - Reincarnates if slain, and remembers who killed it.
 
 **Priests of the Count** *(Tier II mob, controller; Priest of the Count template)*. Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 6 bodies.
@@ -174,14 +174,14 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 
 **Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 12.
 
-- *Spine in the Neck*: gambit, 3 Flame, the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
+- *Spine in the Neck* · Gambit (3 Flame): the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
 - *Ridden*: one puppeted body (a Tier I mob of 3) fights for it.
 
 **Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 4, Armor 1, HP 17.
 
 - *Bounty Known*: its first Strike against its named target treats the target as Exposed.
 - *Mirror Ward*: once a round, an attack that misses it is turned back on the attacker at half damage.
-- *Three Ways Out*: interrupt, when bloodied, move two bands and become Concealed.
+- *Three Ways Out* · Interrupt: when bloodied, move two bands and become Concealed.
 
 **Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 11.
 

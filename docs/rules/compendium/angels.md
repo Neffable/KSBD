@@ -18,7 +18,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 *Tier II standard, defender; Concordant Knight template.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
 
 - *Prayer for Forgiveness*: on its first turn it only defends: it makes no attack, gains 2 Flame and +1 Guard until its next turn. Throne's criminals call this the grace period.
-- *Arrest*: gambit, 3 Flame: Immobile and Sealed.
+- *Arrest* · Gambit (3 Flame): Immobile and Sealed.
 
 **Where and who.** Throne's Judicator Towers and Halls of Law. Concordant Harmonies.
 
@@ -32,7 +32,7 @@ Lore: [Peoples](../../lore/peoples.md#angels-controlled-nuclear-explosions-in-ar
 
 - *Heat Eater*: a Press that hits also takes 1 Flame from the target (its armour is so cold that people call Root Knights heat eaters).
 - *Krayu Mat Form*: its Strikes ignore Armor against devils.
-- *Shield the Innocent*: interrupt, take a Strike meant for a bystander or ally at Close.
+- *Shield the Innocent* · Interrupt: take a Strike meant for a bystander or ally at Close.
 - **Signature, Resplendent Soul Fist**: once a fight, a Strike that, on a hit, makes its target Stunned. Against a devil it is also Exposed to the next Strike.
 
 **Where and who.** Koss's Workshop, the warding towers. Root Knights.
@@ -63,7 +63,7 @@ Lore: [Factions](../../lore/factions.md).
 *Tier III standard, skirmisher; Petal Knight template.* Def 10, Guard 5, Edge 4, Armor 0, HP 11, Flame 2.
 
 - *Thrown Needles*: its attacks reach Short. A Strike that hits leaves the target Blinded until the end of its next turn.
-- *Red Smoke*: interrupt, once a fight, when bloodied, it becomes Concealed and moves one band.
+- *Red Smoke* · Interrupt: once a fight, when bloodied, it becomes Concealed and moves one band.
 
 **Where and who.** Throne's guild halls and pleasure houses. Petal Knights.
 

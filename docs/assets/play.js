@@ -201,58 +201,58 @@
 
   // What each ability says (shown on the buttons). Quoted from the rules pages.
   var TEXT = {
-    "Press": "1 action. Roll against Defense. Hit: +2 Flame, and the target's Guard drops by 1 until a Strike lands. 15+: +1 more Flame and the target loses 1. Miss: +1 Flame.",
-    "Strike": "1 action. Wager Flame (at least the target's Guard). Hit: wager + Edge − Armor damage; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
-    "Feint": "Gambit, replaces your Strike. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
-    "Sprint": "1 action: move one more band.",
-    "Rush": "1 action and your free move: charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn. You can charge into Difficult ground, not out of it.",
-    "Guard Up": "1 action: +2 Defense until the start of your next turn. Cancels Overextended.",
-    "Ready": "1 action, uses your Press: the first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
-    "Gather": "1 action: gain 1 Flame.",
-    "Aim": "1 action, and you give up your free move this turn: your next Strike or Press this turn against a foe at Short or further gets +1 boon.",
-    "Rescue": "1 action and 3 Flame: an ally at Close who is down comes back at a quarter HP.",
-    "Purge": "1 action: purge the poison (ends Poisoned).",
-    "Break free": "1 action: break a hold (ends Immobile from a hold).",
-    "Stand up": "Uses your free move: you're no longer Prone.",
-    "Draw and Cut": "Active. Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2.",
+    "Press": "Roll against Defense. Hit: +2 Flame, and the target's Guard drops by 1 until a Strike lands. 15+: +1 more Flame and the target loses 1. Miss: +1 Flame.",
+    "Strike": "Wager Flame (at least the target's Guard). Hit: wager + Edge − Armor damage; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
+    "Feint": "Gambit. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
+    "Sprint": "Move one more band.",
+    "Rush": "Charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn. You can charge into Difficult ground, not out of it.",
+    "Guard Up": "+2 Defense until the start of your next turn. Cancels Overextended.",
+    "Ready": "The first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
+    "Gather": "Gain 1 Flame.",
+    "Aim": "You give up your free move this turn: your next Strike or Press this turn against a foe at Short or further gets +1 boon.",
+    "Rescue": "An ally at Close who is down comes back at a quarter HP.",
+    "Purge": "Purge the poison (ends Poisoned).",
+    "Break free": "Break a hold (ends Immobile from a hold).",
+    "Stand up": "You're no longer Prone.",
+    "Draw and Cut": "Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2.",
     "Parting Cut": "Interrupt. When a foe Withdraws from Close, Strike it.",
     "One Cut": "Your first Strike each fight gets +Tier Edge.",
     "Clean Line": "A Strike that hits deals +1 damage for each Press you hit this turn.",
     "Edge of Intent": "A Declared Strike ignores 1 more Armor.",
     "Half-Step": "After a Press, move one band, ignoring Withdraw.",
     "First Cut": "Your Strikes ignore 1 Armor. You can't make more than one Strike a turn.",
-    "Bottle to the Head": "Active. Press and break an improvised weapon: on a hit the target is Dazed.",
-    "Pankration Hold": "Gambit, 3 Flame. The target is Immobile and you're at Close with it until one of you spends an action to break free.",
-    "Kindle": "1 action. Give an ally within Medium Flame, give vigor equal to twice the Flame spent, or clear one status for 2 Flame. Gub can Kindle himself: 2 Flame for 1 vigor.",
+    "Bottle to the Head": "Press and break an improvised weapon: on a hit the target is Dazed.",
+    "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free.",
+    "Kindle": "Give an ally within Medium Flame, give vigor equal to twice the Flame spent, or clear one status for 2 Flame. Gub can Kindle himself: 2 Flame for 1 vigor.",
     "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you.",
     "The Circle": "Your first attack each round against a foe who has attacked you (or an ally at Close to you) gets +1 boon.",
-    "Get Him!": "Active. Every lackey Presses one foe you name.",
-    "Make an Example": "Active. Spend a lackey to gain 3 Flame.",
-    "Artless Strike": "Gambit, 3 Flame. The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored.",
+    "Get Him!": "Every lackey Presses one foe you name.",
+    "Make an Example": "Spend a lackey to gain 3 Flame.",
+    "Artless Strike": "Gambit. The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored.",
     "No Form at All": "+1 Defense against foes of a higher Tier.",
-    "Shove": "Gambit, 3 Flame (2 with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage.",
-    "Sweep": "Gambit, 4 Flame (Smashing). The target is Prone and Dazed.",
-    "Judgment": "Active. A Strike against a Guilty foe that ignores Armor.",
-    "Shield Wall": "Active. You and allies at Close gain +1 Defense until your next turn.",
+    "Shove": "Gambit (2 Flame with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage.",
+    "Sweep": "Gambit (Smashing weapon). The target is Prone and Dazed.",
+    "Judgment": "A Strike against a Guilty foe that ignores Armor.",
+    "Shield Wall": "You and allies at Close gain +1 Defense until your next turn.",
     "Plant the Staff": "Interrupt. Take a Strike meant for an ally at Close to you.",
-    "Petal Shield": "Active. You and allies at Close gain vigor equal to your Tier.",
+    "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
     "Tenets": "A foe you see break a tenet of the Old Law becomes Guilty: you may Strike it at Guard − 2. Here a foe turns Guilty when it attacks someone who is bloodied, Prone, Stunned or Immobile.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils.",
-    "Blink Strike": "Active. Teleport to Close with a foe within Long and Strike it.",
-    "Haste": "Active. An ally within Short takes one action now.",
+    "Blink Strike": "Teleport to Close with a foe within Long and Strike it.",
+    "Haste": "An ally within Short takes one action now.",
     "Fold Away": "Interrupt, 2 Flame. When an ally is attacked, teleport them one band; the attack misses.",
     "Distance Cut": "Spell (Cut + Space). A Strike made with the Art that reaches Medium. Spend your Will die to add it to Edge.",
     "Blade of the Self": "Spell (Cut + Self). Teleport to Close with a foe within Short, then Strike it. Spend your Will die to add it to Edge.",
-    "Shared Stillness": "Spell (Bind + Self), gambit, 3 Flame: the target is Dazed.",
-    "Knot of Distance": "Spell (Bind + Space), gambit, 3 Flame: the target is Immobile and can't teleport.",
+    "Shared Stillness": "Spell (Bind + Self), a gambit: the target is Dazed.",
+    "Knot of Distance": "Spell (Bind + Space), a gambit: the target is Immobile and can't teleport.",
     "Fold Aside": "Spell (Turn + Space), interrupt. When you or an ally within Short is attacked, spend your Will die to add it to their Defense; once the attack is done, teleport them one band.",
     "Like Water": "Spell (Turn + Self), interrupt. When you're attacked, spend your Will die to add it to your Defense. If it misses, move one band.",
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
-    "Hamstring": "Gambit, 2 Flame: the Quarry is Immobile.",
+    "Hamstring": "Gambit: the Quarry is Immobile.",
     "Unseen Blade": "A foe that hasn't noticed you counts as Exposed to your first Strike.",
     "Quarry": "Mark one foe per fight. Finishing Blow against your Quarry adds your Halo to the damage.",
     "Lizard Skin": "Become Concealed as a free action whenever no foe is at Close.",
@@ -275,7 +275,7 @@
   // changes from foes.md: +1/4 HP or bodies, +Tier to hit, +3 x Tier Edge.
   var FOES = {
     king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, leads: "axe",
-      moves: "Royal Toll: action, the Axe Gang attacks now; if it hits, the king gains 1 Flame. Long Live the King: while the king stands, the gang never routs." },
+      moves: "Royal Toll · Action: the Axe Gang attacks now; if it hits, the king gains 1 Flame. Long Live the King: while the king stands, the gang never routs." },
     axe: { name: "Axe Gang", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 6, reach: 1,
       moves: "Axe Rain: its attacks reach Short. Routs at half unless the king stands." },
     canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 14, F: 0, concealed: true, poison: true,
@@ -287,17 +287,17 @@
     pushers: { name: "Gutternight pushers", T: 1, kind: "mob", role: "controller", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, holyWater: true,
       moves: "Holy Water: a Press that hits on 15+ leaves the target Dazed. Routs at half." },
     dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, voice: true,
-      moves: "Voice in the Dark: gambit, 2 Flame, at Short: the target gains Hatred of the dog." },
+      moves: "Voice in the Dark · Gambit (2 Flame): at Short, the target gains Hatred of the dog." },
     sister: { name: "Sweetie Pie", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 9, F: 1, grab: true, sisters: true,
       moves: "Sisters: when one drops, the other gains 3 Flame and Hatred of whoever did it. Viscera Grab: its Strikes leave the target Immobile." },
     bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 16, F: 0, devil: true, knuckle: true, blackFlame: true,
       moves: "Knuckle Iron: its Strikes get +1 Edge and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
     rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 14, F: 0, jaws: true,
-      moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll: gambit, 3 Flame, the held target is Prone and takes the rog's Edge." },
+      moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes the rog's Edge." },
     oscar: { name: "Oscar", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
-      moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide: action, the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
+      moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide · Action: the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
     badstar: { name: "Badstar", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
     thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, pileOn: true,
@@ -1532,8 +1532,8 @@
       } },
     // ---- Monk
     { id: "Bottle to the Head", group: "abil", show: function (u) { return inLoadout(u, "Bottle to the Head"); },
-      avail: function (u, t) { return first(foeTarget(t), needAct(), usedName("Bottle to the Head"), inReach(u, t) ? "" : "out of reach"); },
-      run: async function (u, t) { T().used["Bottle to the Head"] = true; T().acts--; var r = await press(u, t, { label: "Bottle to the Head", onHit: function (x) { setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is <b>Dazed</b> by the bottle."); } }); if (r.hit) T().pressHits++; } },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), usedName("Bottle to the Head"), pressSlot(), inReach(u, t) ? "" : "out of reach"); },
+      run: async function (u, t) { T().used["Bottle to the Head"] = true; T().pressed = true; T().acts--; var r = await press(u, t, { label: "Bottle to the Head", onHit: function (x) { setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is <b>Dazed</b> by the bottle."); } }); if (r.hit) T().pressHits++; } },
     { id: "Pankration Hold", group: "abil", cost: 3, show: function (u) { return inLoadout(u, "Pankration Hold"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), band(u, t) === 0 ? "" : "needs Close", u.F >= 3 ? "" : "needs 3 Flame", t && t.heldBy ? "already held" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 3, "Pankration Hold", function (x) { x.heldBy = u.id; u.holding = x.id; x.st.Immobile = { left: 99 }; log("pc", nm(x) + " is held: Immobile until someone breaks free."); }); } },
@@ -2370,14 +2370,7 @@
   }
   function costText(a, u) {
     var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0;
-    var k = kindOf(a), parts = [];
-    if (a.group === "free") parts.push("No action");
-    else if (k === "gambit") parts.push("1 action, takes your Strike");
-    else if (a.id === "Strike" || a.wager) parts.push("1 action, uses your Strike");
-    else if (a.id === "Press") parts.push("1 action, your one Press");
-    else if (a.id === "Rush") parts.push("1 action + your free move, your one Press");
-    else if (a.id === "Ready") parts.push("1 action, uses your Press");
-    else parts.push("1 action");
+    var parts = [slotWord(a, u)];
     if (c) parts.push(c + " Flame");
     if (a.id === "Rescue") parts.push("3 Flame");
     return parts.join(" · ");
@@ -2408,13 +2401,16 @@
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
   function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? 3 : c; }
-  // which turn slot an action takes, in a word or two
-  function slotWord(a) {
-    var k = kindOf(a);
-    if (a.group === "free") return "free";
-    if (k === "gambit" || a.id === "Strike" || a.wager) return "Strike";
-    if (a.id === "Press" || a.id === "Rush" || a.id === "Ready") return "Press";
-    return "action";
+  // The turn slot an action spends, tagged as on the rules pages
+  // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
+  var SLOTS = { Press: "Press", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press",
+    Aim: "Action + Move", "Stand up": "Move" };
+  function slotWord(a, u) {
+    if (SLOTS[a.id]) return SLOTS[a.id];
+    if (a.group === "free") return "Free";
+    var w = typeof a.wager === "function" ? a.wager(u || {}) : a.wager;
+    if (kindOf(a) === "gambit" || a.id === "Strike" || w) return "Strike";
+    return "Action";
   }
   // a hotbar tile: icon, name, Flame badge; greyed with the reason when it can't be used
   function btn(id, label, why, extra, cls) {
@@ -2427,7 +2423,7 @@
       '<span class="kp-ti" aria-hidden="true">' + iconOf(a) + "</span>" +
       (c ? '<span class="kp-tc" title="Flame cost">' + c + "</span>" : "") +
       '<span class="kp-tl">' + esc(label) + "</span>" +
-      '<small>' + esc(used ? "used" : why ? why : slotWord(a)) + "</small>" +
+      (used || why ? "<small>" + esc(used ? "used" : why) + "</small>" : '<small class="kp-sl" title="Turn slot">' + esc(slotWord(a, u)) + "</small>") +
       '<span class="kp-tk" aria-hidden="true"></span></button>';
   }
   // the hover card for an action tile

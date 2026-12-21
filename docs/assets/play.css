@@ -448,6 +448,7 @@
 #ksbd-play .kp-tile .kp-ti { font-size: 1.55rem; line-height: 1.1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
 #ksbd-play .kp-tile .kp-tl { font-size: 0.68rem; font-weight: 600; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #ksbd-play .kp-tile small { font-size: 0.56rem; color: var(--kp-muted); line-height: 1.1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: lowercase; }
+#ksbd-play .kp-tile small.kp-sl { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
 #ksbd-play .kp-tile .kp-tc { position: absolute; top: 0.2rem; right: 0.2rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.2rem; border-radius: 1rem; font-size: 0.62rem; font-weight: 700;
   line-height: 1.15rem; color: #1b0f06; background: radial-gradient(circle at 35% 30%, #ffd27a, #e88a2a); box-shadow: 0 0 0 1px rgba(0,0,0,0.4); }
 #ksbd-play .kp-tile .kp-tc::before { content: "🔥"; font-size: 0.5rem; margin-right: 1px; vertical-align: 1px; }

@@ -41,7 +41,7 @@ You spend XP to awaken a relic's powers, in downtime, like buying a tree node (s
 | The legend power (great relics only) | **8** XP | Tier IV, and needs the powers listed |
 
 - **The bond**: you can awaken **one power a session**, and only if you've carried the relic through a fight with real stakes, or a story scene that fits the power, since your last awakening. The relic is the teacher, so you need no manual.
-- **Types** are the same as tree nodes. **Active** powers and **gambits** take a loadout slot. **Interrupts** are always ready while you wield the relic and count toward your one interrupt a round. **Passive** powers are always on. An **Upgrade** improves the power it names.
+- **Types** are the same as tree nodes. **Active** powers and **gambits** take a loadout slot, and an active (or a legend power) names the [turn slot](combat.md#turn-slots) it spends: *Active · Strike*, *Legend · Action*. **Interrupts** are always ready while you wield the relic and count toward your one interrupt a round. **Passive** powers are always on. An **Upgrade** improves the power it names.
 - **Big powers**: Tier IV powers that work once a fight, and every legend power, need **Halo 6**, as capstones do (see [Halo](combat.md#halo-exalteds-anima-icons-limit-break)). Using them doesn't lower Halo.
 - **The legend power** works once a story. It is a feat on the scale of a capstone.
 

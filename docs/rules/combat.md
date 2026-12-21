@@ -16,6 +16,21 @@ title: Combat
 - **Extra Strikes.** A Strike that a technique gives you outside your two actions (*Ten Thousand Lines*, *Terrible Sight* and the like) is a plain Strike: riders that count your first Strike, your Presses this turn or a foe falling (*One Cut*, *Clean Line*, *A Few Serious Blows*) don't apply to it again.
 - **Sheathing.** A sheathe (*Return to the Scabbard* in [The Art of Cutting](styles.md#the-art-of-cutting)) resets every rider that counts your first attack or first Strike of the fight (*One Cut*, *A Few Serious Blows*, *Thought Is Slower*, *Blade at Rest* and the like): your next attack and your next Strike count as your first again. Riders that work once per foe or once a round aren't affected.
 
+## Turn slots
+
+Every ability that you use, rather than one that's always on, carries a **turn slot** tag: the part of your turn it spends. You'll find it in the Type column of every ability table (*Active · Strike*), after the name in a feature (*Signature, Heaven-Reaching Blow* · Strike), and on the creator, the character sheet and the Play page.
+
+| Tag | What it spends |
+| --- | --- |
+| **Strike** | One action, and it's your Strike this turn. Every gambit is a Strike, so gambits don't repeat the tag. |
+| **Press** | One action, and it's your Press this turn. |
+| **Action** | One of your two actions, and nothing else. |
+| **Move** | Your free move. |
+| **Interrupt** | Your one interrupt a round. Every interrupt is tagged by its type. |
+| **Free** | No action and no slot. The text says how often (once a turn, once a fight). |
+
+Tags join with **+** when an ability spends more than one: *Press + Move* is a Rush, *Strike + Action* takes both actions with the Strike as one of them. Unless the text says otherwise, an ability that spends both your Press and your Strike (*Press + Strike*) still takes a single action. A Flame cost follows in brackets: *Gambit (3 Flame)*, *Active · Action (4 Flame)*. Passives, upgrades and Forms have no tag: they're always on, or add to the ability they name.
+
 ## Range bands (Exalted)
 
 Design decision: there's no grid. Distance uses Exalted's abstract range bands, so fights need no map and no counting.
@@ -32,11 +47,11 @@ Distance is always between two characters (or a character and a feature). Keep i
 
 **Moving**
 
-- **Move** (your free move): change your band by one toward or away from one character.
-- **Sprint** (1 action): move one more band.
-- **Withdraw**: if a foe is at Close with you, moving away costs 1 action instead of your free move. Teleporting and *slip* effects ignore this.
+- **Move** · Move: change your band by one toward or away from one character.
+- **Sprint** · Action: move one more band.
+- **Withdraw** · Action: if a foe is at Close with you, moving away takes an action instead of your free move. Teleporting and *slip* effects ignore this.
 - **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
-- **Rush** (1 action and your free move): charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
+- **Rush** · Press + Move: charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
 
 **Push and pull**
 
@@ -78,14 +93,14 @@ Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the 
 
 **Boons and curses** (ICON's): they cancel one for one. Roll a d6 for each one left over and add the highest to your d20 (boons) or subtract it (curses). Scale, high ground and statuses such as Prone are the usual sources. The Play tab of the [character creator](creator.md) rolls this for you.
 
-**Press** (1 action; the withering attack)
+**Press** · Press (the withering attack)
 
 - Roll d20 + boons − curses against the target's **Defense**.
 - **Hit**: gain **2 Flame**. On an *exceed* (total 15+), gain 1 more and the target loses 1 Flame.
 - **Miss**: gain **1 Flame**. (ICON's fray, reborn: you always get something.)
 - Each Press that hits lowers the target's Guard by 1 until a Strike lands on them (Exalted's concentrated attack). This is what lets a party gang up on a big foe.
 
-**Strike** (1 action; the decisive attack)
+**Strike** · Strike (the decisive attack)
 
 - Choose how much Flame to wager. It must be at least the target's **Guard**.
 - Roll d20 + boons − curses against Defense.
@@ -96,12 +111,12 @@ There is no damage roll. A typical turn is Press, then Strike if the Press got y
 
 ## Holding back
 
-Everyone has four basic actions for a turn when attacking isn't worth it: you're out of range and don't want to close, you're hurt, or you're waiting for a foe to come to you. Each is one action and none can be taken twice in a turn.
+Everyone has four basic actions for a turn when attacking isn't worth it: you're out of range and don't want to close, you're hurt, or you're waiting for a foe to come to you. Each takes one action (its tag says whether it also spends your Press or your move), and none can be taken twice in a turn.
 
-- **Guard Up** (1 action): +2 Defense until the start of your next turn. It cancels being Overextended.
-- **Ready** (1 action, uses your Press): name a foe. The first time before your next turn that it ends a move within your reach, or attacks you from within your reach, you Press it at once. This doesn't use your interrupt.
-- **Gather** (1 action): gain 1 Flame.
-- **Aim** (1 action, and you give up your free move this turn): your next Strike or Press this turn against a foe at Short or further gets **+1 boon**. Take it before you move; if you've already used your free move, you can't Aim. (From Exalted: Essence's aim, made a single boon.)
+- **Guard Up** · Action: +2 Defense until the start of your next turn. It cancels being Overextended.
+- **Ready** · Press: name a foe. The first time before your next turn that it ends a move within your reach, or attacks you from within your reach, you Press it at once. This doesn't use your interrupt.
+- **Gather** · Action: gain 1 Flame.
+- **Aim** · Action + Move (you give up your free move this turn): your next Strike or Press this turn against a foe at Short or further gets **+1 boon**. Take it before you move; if you've already used your free move, you can't Aim. (From Exalted: Essence's aim, made a single boon.)
 
 Design decision: these exist so a turn spent waiting still does something, and so charging in is a choice rather than the only option. They're single taps with nothing to work out.
 
@@ -147,7 +162,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Immobile** | Can't change band, even when pushed |
 | **Pacified** | A curse on Strikes and gambits, and your Strikes can't be Declared |
 | **Poisoned** | Take 1 damage at the start of each of your turns until you spend an action to purge it |
-| **Prone** | Attacks against you from Close get +1 boon; standing up uses your free move |
+| **Prone** | Attacks against you from Close get +1 boon; standing up takes your free move (a *Move*) |
 | **Sealed** | No interrupts and no Art (spells need a voice) |
 | **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
 | **Vulnerable** | Take +2 damage from every hit |
@@ -173,7 +188,7 @@ This replaces ICON's resolve pools. The upside: a fight visibly heats up, and th
 
 - At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your HP until a long rest (ICON). Four Wounds and the character is out of the story.
 - Once per session, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
-- **Rescue**: an ally at Close spends 1 action and 3 Flame to bring you back at a quarter HP.
+- **Rescue** · Action (3 Flame): an ally at Close brings you back at a quarter HP.
 
 ## Convictions in a fight
 

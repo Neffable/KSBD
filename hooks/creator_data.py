@@ -39,6 +39,34 @@ def plain(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Turn slots (combat.md#turn-slots): the part of a turn an ability spends.
+SLOTS = ("Strike", "Press", "Action", "Move", "Interrupt", "Free")
+TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
+
+
+def slot_ok(slot):
+    """'Press + Move' -> True when every part is a known slot."""
+    return bool(slot) and all(p in SLOTS for p in slot.split(" + "))
+
+
+def type_cell(cell):
+    """'Active · Strike (2 Flame)' -> (type, slot, cost, upgrades). Gambits always
+    spend your Strike and interrupts your interrupt, so their slot is implied."""
+    m = TYPE_CELL.match(plain(cell))
+    if not m:
+        return None
+    typ, slot = m.group(1), m.group(2)
+    if not slot:
+        slot = {"Gambit": "Strike", "Interrupt": "Interrupt"}.get(typ)
+    return typ, slot, int(m.group(3)) if m.group(3) else None, m.group(4)
+
+
+def named_slot(cell):
+    """'**Name** · Free' -> ('Name', 'Free'); no tag -> ('Name', None)."""
+    name, _, slot = plain(cell).partition(" · ")
+    return name, slot or None
+
+
 def sections(text, level):
     """Split Markdown into (heading, body) pairs at the given heading level."""
     marks = "#" * level
@@ -211,13 +239,14 @@ def parse_origins(docs):
 
 def _feature(b, label):
     """'**Label, *Name***: text. *Rung N:* upgrade' -> dict."""
-    m = re.match(rf"\*\*{label}, \*(.+?)\*\*\*:\s*(.*)", b)
+    m = re.match(rf"\*\*{label}, \*(.+?)\*\*\*(?: · ([A-Za-z +]+))?:\s*(.*)", b)
     if not m:
         return None
-    name, rest = m.group(1), m.group(2)
+    name, slot, rest = m.group(1), m.group(2), m.group(3)
+    _need(slot is None or slot_ok(slot), "disciplines.md", f"the turn slot of {plain(name)}")
     up = re.search(r"\*Rung \d(?: Ultimate)?:\*?\s*(.*)$", rest)
     base = rest[: up.start()] if up else rest
-    return {"name": plain(name), "text": plain(base), "upgrade": plain(up.group(1)) if up else ""}
+    return {"name": plain(name), "text": plain(base), "upgrade": plain(up.group(1)) if up else "", "slot": slot}
 
 
 def parse_disciplines(docs):
@@ -253,12 +282,15 @@ def parse_disciplines(docs):
                         d["extras"].append({"name": plain(m.group(1)), "text": plain(m.group(2))})
             rows = table(dbody)
             _need(rows and rows[0][0] == "Ability", "disciplines.md", f"the ability table of {name}")
+            for r in rows[1:]:
+                tc = type_cell(r[1])
+                _need(tc and (tc[0] != "Active" or slot_ok(tc[1])), "disciplines.md", f"the type and turn slot of {plain(r[0])}")
             d["abilities"] = [
-                {"name": plain(r[0]), "type": plain(r[1]), "text": plain(r[2]),
+                {"name": plain(r[0]), "type": type_cell(r[1])[0], "slot": type_cell(r[1])[1], "cost": type_cell(r[1])[2], "text": plain(r[2]),
                  "talents": [plain(r[3]), plain(r[4])], "mastery": plain(r[5]),
-                 "bonus": stat_bonus(plain(r[2])) if plain(r[1]) == "Passive" else None,
-                 "talentBonus": [stat_bonus(plain(r[3])), stat_bonus(plain(r[4]))] if plain(r[1]) == "Passive" else [None, None],
-                 "masteryBonus": stat_bonus(plain(r[5])) if plain(r[1]) == "Passive" else None}
+                 "bonus": stat_bonus(plain(r[2])) if type_cell(r[1])[0] == "Passive" else None,
+                 "talentBonus": [stat_bonus(plain(r[3])), stat_bonus(plain(r[4]))] if type_cell(r[1])[0] == "Passive" else [None, None],
+                 "masteryBonus": stat_bonus(plain(r[5])) if type_cell(r[1])[0] == "Passive" else None}
                 for r in rows[1:]
             ]
             for key in ("core", "halo", "signature", "rider"):
@@ -332,18 +364,20 @@ def parse_trees(docs, fname, kind):
                   "bonus": plain(bm.group(4)) + "."}
             br["statBonus"] = stat_bonus(br["bonus"])
             for tier, name, typ, needs, eff in rows[1:]:
-                tm = re.match(r"^(\w+)(?: \((\d+) Flame\))?(?: of (.+))?$", plain(typ))
-                _need(tm and tm.group(1) in TYPES, where, f"the type of node {plain(name)}")
-                n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tm.group(1),
-                     "cost": int(tm.group(2)) if tm.group(2) else None, "upgrades": tm.group(3),
+                tc = type_cell(typ)
+                _need(tc and tc[0] in TYPES, where, f"the type of node {plain(name)}")
+                _need(tc[0] != "Active" or slot_ok(tc[1]), where, f"the turn slot of node {plain(name)} (Active · Strike, say)")
+                n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tc[0], "slot": tc[1],
+                     "cost": tc[2], "upgrades": tc[3],
                      "needs": _needs(needs), "text": plain(eff)}
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 nodes.append(n)
             branches.append(br)
         t["branches"], t["nodes"] = branches, nodes
-        cm = re.search(r"^\*\*Capstone \(Tier V, (\w+) keystones\):\*\*\s+\*\*(.+?)\*\*:\s*(.*)$", body, flags=re.M)
+        cm = re.search(r"^\*\*Capstone \(Tier V, (\w+) keystones\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
         _need(cm and cm.group(1) in COUNTS, where, "the capstone")
-        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(3)), "keys": COUNTS[cm.group(1)]}
+        _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
+        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": COUNTS[cm.group(1)], "slot": cm.group(3)}
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # Entry rules written into the Needs line.
         needs = t["needs"]
@@ -370,7 +404,6 @@ def parse_trees(docs, fname, kind):
 
 ART_PAGE = "art.md"
 WORDS_TREE = "Words of the Art"  # how a style node names a Word in its Needs: "Space (Words of the Art)"
-VERB_KIND = re.compile(r"^(Active|Gambit|Interrupt)(?: \((\d+) Flame\))?$")
 
 
 def parse_art(docs):
@@ -391,16 +424,17 @@ def parse_art(docs):
     _need(forms and forms[0] == ["Colour", "Form", "Effect"], ART_PAGE, "the Forms table")
     art["forms"] = []
     for colour, name, eff in forms[1:]:
-        art["forms"].append({"colour": plain(colour).split(" (")[0], "name": plain(name), "text": plain(eff),
+        fname, fslot = named_slot(name)
+        art["forms"].append({"colour": plain(colour).split(" (")[0], "name": fname, "slot": fslot, "text": plain(eff),
                              "bonus": stat_bonus(plain(eff))})
     rows = table(top["Verbs"])
     _need(rows and rows[0] == ["Verb", "Tier", "Type", "What it does", "Deepened"], ART_PAGE, "the Verbs table")
     art["verbs"] = []
     for name, tier, typ, eff, deep in rows[1:]:
-        tm = VERB_KIND.match(plain(typ))
-        _need(tm, ART_PAGE, f"the type of verb {plain(name)}")
-        art["verbs"].append({"name": plain(name), "tier": roman(tier.strip()), "type": tm.group(1),
-                             "cost": int(tm.group(2)) if tm.group(2) else None, "text": plain(eff), "deep": plain(deep)})
+        tc = type_cell(typ)
+        _need(tc and tc[0] in ("Active", "Gambit", "Interrupt") and slot_ok(tc[1]), ART_PAGE, f"the type and turn slot of verb {plain(name)}")
+        art["verbs"].append({"name": plain(name), "tier": roman(tier.strip()), "type": tc[0], "slot": tc[1],
+                             "cost": tc[2], "text": plain(eff), "deep": plain(deep)})
     rows = table(top["Subjects"])
     _need(rows and rows[0] == ["Subject", "Colour", "Tier", "Known", "Deepened"], ART_PAGE, "the Subjects table")
     art["subjects"] = []
@@ -566,10 +600,11 @@ def parse_relics(docs):
         _need(rows and rows[0] == ["Tier", "Power", "Type", "Needs", "Effect"], where, "the power table")
         powers = []
         for tier, name, typ, needs, eff in rows[1:]:
-            tm = re.match(r"^(\w+)(?: \((\d+) Flame\))?(?: of (.+))?$", plain(typ))
-            _need(tm and tm.group(1) in RELIC_TYPES, where, f"the type of power {plain(name)}")
-            n = {"name": plain(name), "tier": roman(tier.strip()), "type": tm.group(1),
-                 "cost": int(tm.group(2)) if tm.group(2) else None, "upgrades": tm.group(3),
+            tc = type_cell(typ)
+            _need(tc and tc[0] in RELIC_TYPES, where, f"the type of power {plain(name)}")
+            _need(tc[0] not in ("Active", "Legend") or slot_ok(tc[1]), where, f"the turn slot of power {plain(name)}")
+            n = {"name": plain(name), "tier": roman(tier.strip()), "type": tc[0], "slot": tc[1],
+                 "cost": tc[2], "upgrades": tc[3],
                  "needs": [] if plain(needs) in ("—", "-", "") else _needs(needs), "text": plain(eff)}
             if n["type"] == "Passive":
                 n["bonus"] = stat_bonus(n["text"])
@@ -609,7 +644,7 @@ def parse_equipment(docs):
         wm = re.match(r"\*\*(\w+)\*\*\s*\((.+)\)", w)
         armour.append({"name": wm.group(1), "examples": wm.group(2), "guard": int(g.replace("+", "")),
                        "cost": plain(c) if c.strip() != "—" else ""})
-    consumables = [{"name": plain(i), "text": plain(e)} for i, e in table(secs["Consumables"])[1:]]
+    consumables = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e)) for i, e in table(secs["Consumables"])[1:]]
     _need(len(sizes) == 3 and tags and armour and consumables, "equipment.md", "the gear tables")
     return {"sizes": sizes, "tags": tags, "samples": samples, "armour": armour, "consumables": consumables}
 

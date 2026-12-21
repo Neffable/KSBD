@@ -30,7 +30,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 *Tier II standard, controller.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
 - *Alarm*: at the end of the first round it raises the alarm: a mob of *Priests of the Count* (on [Foes and encounters](../foes.md#sample-foes)) arrives in two rounds.
-- *Scream*: gambit, 3 Flame, a Burst at Close: everyone hit is Dazed.
+- *Scream* · Gambit (3 Flame): a Burst at Close, everyone hit is Dazed.
 - *Feed Me*: it opens at once if fed a victim (a defeated foe, or a willing ally). It can't move, and it has no Strike of its own.
 
 **Where and who.** Yre (the Face Doors). Yre's defences.
@@ -57,7 +57,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 *Tier II standard, leader.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
-- *Mykossian Signs*: action, an ally who can see it gains 2 Flame or moves one band.
+- *Mykossian Signs* · Action: an ally who can see it gains 2 Flame or moves one band.
 - *Lotus Staff*: a Press that hits on an exceed leaves the target Prone.
 
 **Where and who.** The Palace of Radiance. Mottom's clerk knights.
@@ -127,8 +127,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 *Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
 
 - *Chosen for Violence*: +1 boon on Strikes against foes of its own Tier or higher.
-- *Decree*: action, every ally within Long gains 2 Flame, and a legion it leads attacks now.
-- *Class Six Offence*: gambit, 5 Flame: the target is Immobile and Sealed until the end of its next turn.
+- *Decree* · Action: every ally within Long gains 2 Flame, and a legion it leads attacks now.
+- *Class Six Offence* · Gambit (5 Flame): the target is Immobile and Sealed until the end of its next turn.
 - **Signature, So Say I**: once a fight, declare one ally Exposed-proof for a round: no Strike against it ignores Guard or Scale.
 
 **Where and who.** A satrapy of the Celestial Empire. Celestial Empire.
@@ -142,8 +142,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 *Tier V elite, controller.* Def 8, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
 
 - *Borrowed Key*: it has Key rank V Authority (see [Keys](../keys.md#authority)), but Solomon can see through it and call it back.
-- *Diamond Word*: gambit, 6 Flame, at Long: the target is Stunned.
-- *Hold the Lightning*: interrupt, stop a creature within Long from teleporting or Folding.
+- *Diamond Word* · Gambit (6 Flame): at Long, the target is Stunned.
+- *Hold the Lightning* · Interrupt: stop a creature within Long from teleporting or Folding.
 - **Signature, Authority**: once a fight, declare one rule of the scene; it holds until the end of the round after next.
 
 **Where and who.** Anywhere Solomon sends one. Celestial Empire.
@@ -170,7 +170,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 *Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
 
-- *Warlord Accountant*: action, an ally mob regains two bodies, or an ally gains 3 Flame.
+- *Warlord Accountant* · Action: an ally mob regains two bodies, or an ally gains 3 Flame.
 - *Middle Army Drill*: allies within Short can't be made Exposed by a Feint.
 - *Gilded Halberd*: its attacks reach Short; a Strike that hits pushes one band.
 - **Signature, The Most Powerful Army in the Universe**: once a fight, every ally in the scene makes a Press now.
