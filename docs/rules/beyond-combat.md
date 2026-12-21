@@ -12,7 +12,7 @@ Design decision: rules outside combat stay **light, in the style of ICON's narra
 
 ## Actions
 
-Every character rates ten **actions** from 0 to 4 dots. Actions are this game's version of Exalted's Abilities: what you've trained and practised, where [Attributes](characters.md#attributes) are what you were born with or built.
+Every character rates ten **actions** from 0 to 5 dots. Actions are this game's version of Exalted's Abilities: what you've trained and practised, where [Attributes](characters.md#attributes) are what you were born with or built.
 
 | Action | Covers | Usual Attribute |
 | --- | --- | --- |
@@ -27,9 +27,9 @@ Every character rates ten **actions** from 0 to 4 dots. Actions are this game's 
 | **Command** | Leading, ordering, running a guild or a gang | Presence |
 | **Make** | Crafting, repairing, binding devils into engines, alchemy | Wits |
 
-**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 when the character is made, whatever Tier they start at; only one action can ever reach 4, and only in play. Each Tier climbed gives 1 more dot free.
+**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. Each Tier climbed gives 1 more dot free. Free dots can raise an action to **3** at most.
 
-**Buying dots**: an action dot costs **3 XP** in downtime, like a Discipline ability or a Word of the Art. The same caps hold: none above 3 at creation, and only one action at 4. Training needs a reason the story can show: a teacher, practice, or a scene where you used the action and learned from it.
+**Buying dots**: an action dot costs **3 XP** in downtime, like a Discipline ability or a Word of the Art. Bought dots take an action to **4 and 5**, the cap at every Tier, as Exalted's Abilities go to 5. Creation XP can buy them too, the same way it can buy an Attribute's fifth dot. Training needs a reason the story can show: a teacher, practice, or a scene where you used the action and learned from it.
 
 ### Specialties
 
@@ -46,7 +46,7 @@ Roll a d6 for each dot in the action **plus** each dot in the Attribute that fit
 | **1–4** | It goes wrong, and the GM says how. |
 
 - **Untrained**: with 0 dots in the action, roll only the Attribute's dice, and a 6 counts as a 5.
-- **How likely**: with 4 dice (say Attribute 2 and action 2) you succeed outright about half the time and fail about one time in five. With 6 dice you succeed two times in three.
+- **How likely**: with 4 dice (say Attribute 2 and action 2) you succeed outright about half the time and fail about one time in five. With 6 dice you succeed two times in three, and with 10 (a 5 and a 5) more than eight times in ten.
 - **Help**: an ally with a dot in the action can add 1 die, and shares any cost.
 - **Push**: before rolling, take 1 damage per Tier (or 1 Debt) to add a die.
 - **Specialty**: +1 die when one of yours fits.

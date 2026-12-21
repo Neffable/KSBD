@@ -15,6 +15,7 @@
   var SLOT_TYPES = { Active: 1, Gambit: 1 };  // interrupts are an action type everyone has: no slot
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
+  var ACTION_TOP = 5, ACTION_FREE_TOP = 3; // free dots stop at 3; the 4th and 5th are bought
   var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3; // XP prices past the free dots, specialties and Merit points
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
@@ -210,8 +211,8 @@
     if (!S.override) S.weapon.tags = S.weapon.tags.slice(0, maxTags);
     if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
     if (!S.override) S.consumables = S.consumables.slice(0, 3);
-    // Actions: 0 to 4. Dots past the free ones are bought with XP (see xp()).
-    D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, 4)); });
+    // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
+    D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
     S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
     // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
     D.attributes.forEach(function (a) {
@@ -536,7 +537,14 @@
   function meritMax() { return Math.max(0, MERIT_BASE + shift("Presence")); }
   function specialtyMax() { return S.tier + 1; }
   function meritFree() { return meritMax() + S.meritStory; }
-  function actionBought() { return Math.max(0, actionDots() - actionCap().total); }
+  function actionBought(acts) {
+    // Free dots only fill an action up to 3, so dots above 3 are always bought.
+    acts = acts || S.actions;
+    var total = 0, fillable = 0;
+    D.actions.forEach(function (a) { var v = +acts[a.name] || 0; total += v; fillable += Math.min(v, ACTION_FREE_TOP); });
+    return total - Math.min(fillable, actionCap().total);
+  }
+  function actionFreeUsed() { return actionDots() - actionBought(); }
   function specCount() { return S.specialties.filter(function (q) { return q.t.trim(); }).length; }
   function specBought() { return Math.max(0, specCount() - specialtyMax()); }
   function meritBought() { return Math.max(0, meritPoints() - meritFree()); }
@@ -766,7 +774,7 @@
     });
     var sp = specCount();
     if (sp < specialtyMax()) w.push(["todo", "Write " + (specialtyMax() - sp) + " more specialt" + (specialtyMax() - sp > 1 ? "ies" : "y") + "."]);
-    var dots = actionDots(), cap = actionCap().total;
+    var dots = actionFreeUsed(), cap = actionCap().total;
     if (dots < cap) w.push(["todo", "Place " + (cap - dots) + " more action dot" + (cap - dots > 1 ? "s" : "") + "."]);
     var mp = meritPoints();
     var mx = meritMax();
@@ -908,7 +916,7 @@
     shuffle(disc(S).abilities).forEach(function (a) {
       if (!S.abilities[a.name] && !abilityBlock(a)) S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false };
     });
-    // Actions: spread the dots, none above 3.
+    // Actions: spread the free dots, none above 3.
     var dots = actionCap().total, acts = shuffle(D.actions);
     for (var k = 0; k < dots; k++) {
       var a = acts[k % 4];
@@ -1049,7 +1057,7 @@
       case "discipline": return takenAbilities().length >= freeAbilities() && (S.tier < 4 || !!S.mastery);
       case "trees": return formOptions().length > 0 && x.spent <= x.budget && x.budget - x.spent < 3;
       case "art": return S.path === "Art" ? artColours().length > 0 : true;
-      case "attributes": return attrGroups().every(function (g) { return groupDots(g) >= ATTR_GROUP_DOTS; }) && actionDots() >= actionCap().total &&
+      case "attributes": return attrGroups().every(function (g) { return groupDots(g) >= ATTR_GROUP_DOTS; }) && actionFreeUsed() >= actionCap().total &&
         specCount() >= specialtyMax();
       case "life": return meritPoints() >= meritFree() && !!S.creed && !!S.convictions[0];
       case "gear": return !!(S.weapon.name || S.weapon.tags.length);
@@ -1078,7 +1086,7 @@
     var tiers = [];
     for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
     h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
-      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. No action goes above 3 at creation. Going back down drops nodes the character can no longer hold.</p>');
+      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. Free action dots stop at 3; higher ones cost XP. Going back down drops nodes the character can no longer hold.</p>');
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
       var lw = S.origin !== x.name ? lockedWhy("core") : "";
@@ -1325,13 +1333,12 @@
 
   function actionWhy(name, i) {
     if (S.override) return "";
-    var cur = S.actions[name] || 0;
-    if (i === 4 && !S.adv) return "No action goes above 3 when a character is made, at any starting Tier. One action can reach 4 later, in level-up mode.";
-    if (i === 4 && D.actions.some(function (q) { return q.name !== name && S.actions[q.name] >= 4; })) return "Only one action can reach 4.";
-    var extra = Math.max(0, actionDots() - cur + i - actionCap().total) - actionBought();
+    var next = Object.assign({}, S.actions); next[name] = i;
+    var extra = actionBought(next) - actionBought();
     if (extra <= 0) return "";
-    var why = xpBlock(ACTION_COST * extra, extra > 1 ? extra + " action dots" : "Another action dot");
-    return why ? "Your " + actionCap().total + " free action dots are placed. " + why : "";
+    var why = xpBlock(ACTION_COST * extra, extra > 1 ? "Buying " + extra + " action dots" : "Another action dot");
+    if (!why) return "";
+    return (i > ACTION_FREE_TOP ? "Free dots stop at 3: the 4th and 5th are bought. " : "Your " + actionCap().total + " free action dots are placed. ") + why;
   }
 
   function attrWhy(name, i) {
@@ -1372,12 +1379,12 @@
       (st.flameSkip ? '<p class="kc-hint">* Low Wits: you start at 0 Flame and gain none at the start of your first turn.</p>' : "");
     h += section("What your Attributes set", "", res);
     var cap = actionCap().total;
-    var acts = '<p class="kc-hint">Your Abilities. Outside combat, roll a d6 per action dot plus a d6 per dot of the Attribute that fits (usual pairing shown). At creation: 1 dot from your people, 2 from your Path, 3 anywhere, none above 3. Each Tier above I adds a dot free, more cost ' + ACTION_COST + ' XP each, and one action may reach 4 in level-up mode.</p><div class="kc-dotgrid">';
+    var acts = '<p class="kc-hint">Your Abilities. Outside combat, roll a d6 per action dot plus a d6 per dot of the Attribute that fits (usual pairing shown). At creation: 1 dot from your people, 2 from your Path, 3 anywhere. Each Tier above I adds a dot free. Free dots fill an action up to 3; more dots, and the 4th and 5th, cost ' + ACTION_COST + ' XP each.</p><div class="kc-dotgrid">';
     D.actions.forEach(function (a) {
-      acts += dotRow(a.name, S.actions[a.name] || 0, 4, "dot", a.text + " · " + a.attribute + " " + attr(a.attribute) + " → " + ((S.actions[a.name] || 0) + attr(a.attribute)) + " dice", function (i) { return actionWhy(a.name, i); },
+      acts += dotRow(a.name, S.actions[a.name] || 0, ACTION_TOP, "dot", a.text + " · " + a.attribute + " " + attr(a.attribute) + " → " + ((S.actions[a.name] || 0) + attr(a.attribute)) + " dice", function (i) { return actionWhy(a.name, i); },
         function (n) { return lockedWhy("action", a.name, n); });
     });
-    h += section("Actions", counter(Math.min(actionDots(), cap), cap, "dots") + (actionBought() ? ' <span class="kc-pill">+' + actionBought() + " bought</span>" : ""), acts + "</div>");
+    h += section("Actions", counter(actionFreeUsed(), cap, "free dots") + (actionBought() ? ' <span class="kc-pill">+' + actionBought() + " bought</span>" : ""), acts + "</div>");
     var sm = specialtyMax(), sp = '<p class="kc-hint">A narrow focus inside one action, such as Sway: haggling. +1 die when it fits. 2 at creation and 1 more per Tier climbed; more cost ' + SPEC_COST + " XP each.</p>";
     for (var j = 0; j < Math.max(sm, S.specialties.length); j++) {
       var q = S.specialties[j] || { a: D.actions[0].name, t: "" };
@@ -1412,7 +1419,7 @@
       m += dotRow(x, +(S.merits[x] || 0), 3, "merit", "", function (i) {
         var extra = Math.max(0, meritPoints() - (+(S.merits[x] || 0)) + i - meritFree()) - meritBought();
         if (S.override || extra <= 0) return "";
-        var why = xpBlock(MERIT_COST * extra, extra > 1 ? extra + " Merit dots" : "Another Merit dot");
+        var why = xpBlock(MERIT_COST * extra, extra > 1 ? "Buying " + extra + " Merit dots" : "Another Merit dot");
         return why ? "Your " + meritFree() + " free Merit points are spent. " + why : "";
       }, function (n) { return lockedWhy("merit", x, n); });
     });
@@ -1875,7 +1882,7 @@
     h += '<div class="two"><div class="panel"><h4>Actions <span class="hint">roll action + Attribute dice · 6 success · 5 with a cost · 1–4 it goes wrong</span></h4><div class="acts">';
     D.actions.forEach(function (ac) {
       h += '<div class="act"><span class="an">' + esc(ac.name) + "</span>";
-      for (var j = 1; j <= 4; j++) h += '<span class="dot' + (j <= (S.actions[ac.name] || 0) ? " x" : "") + '"></span>';
+      for (var j = 1; j <= ACTION_TOP; j++) h += '<span class="dot' + (j <= (S.actions[ac.name] || 0) ? " x" : "") + '"></span>';
       h += "</div>";
     });
     h += "</div><h4>Convictions</h4>";

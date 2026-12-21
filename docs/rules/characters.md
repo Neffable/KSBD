@@ -74,6 +74,6 @@ The GM picks the Tier the game starts at. Tier I is the default. A group that wa
 
 - **XP**: instead of 12, spend the XP a character has usually earned by that Tier: **25** for Tier II, **62** for III, **100** for IV, **150** for V. The usual limits hold: a node's Tier can't be above yours, and you can buy at most one Attribute dot per Tier.
 - **Each Tier climbed** gives what a climb in play gives: the Tier's numbers, the next Discipline rung, an action dot and a specialty.
-- **Action cap**: no action above 3, whatever the starting Tier, even with bought dots. An action reaches 4 only in play, so a new character is broad rather than peaked.
+- **Action cap**: free dots raise an action to 3 at most, whatever the starting Tier. The 4th and 5th dots are bought with XP, as in play.
 
-The [character creator](creator.md) does this when you pick a Tier: it sets the XP to that Tier's total and applies the cap.
+The [character creator](creator.md) does this when you pick a Tier: it sets the XP to that Tier's total and charges XP for action dots past 3.

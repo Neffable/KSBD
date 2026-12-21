@@ -23,7 +23,7 @@ Every open question in the first draft now has a decision. Each one is marked on
 | A shared party resource? | No. Teamwork comes from Kindle (Flame sharing), focused Presses and Exposed | [Combat](combat.md) |
 | When do characters grow? | Every session, with XP; Tiers climb only at milestones the GM decides | [Trees and ladders](trees.md#experience-growing-between-tiers) |
 | When can you hold a Key? | At any Tier, as a story event; Authority scales with Tier | [Keys](keys.md) |
-| What Tier do characters start at? | The GM picks; Tier I by default. A higher start gives that Tier's XP total, and no action goes above 3 at creation | [Characters](characters.md#starting-above-tier-i) |
+| What Tier do characters start at? | The GM picks; Tier I by default. A higher start gives that Tier's XP total. Actions go to 5, but free dots stop at 3 | [Characters](characters.md#starting-above-tier-i) |
 | When is the game set? | Around Allison's rise, with a loose timeline the group can change | [Rules](index.md#when-the-game-is-set) |
 
 ## Theme systems
