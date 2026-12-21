@@ -51,7 +51,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 **Needs:** A blade (a broken one works). Any Origin.
 
-**Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks.
+**Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks, except the extra Strikes this tree gives (Ten Thousand Lines, Unbroken Stream).
 
 ???+ info "Tree diagram"
 
@@ -118,7 +118,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Needs:** A sword or heavy blade. Taught by Ryo ten Ryam's line or the Belligerent Knights.
 
-**Form (root):** **Law of Shape**: your Strikes push the target one band. You can't use Withdraw while in this Form: you never step back.
+**Form (root):** **Law of Shape**: when your Strike hits, you may push the target one band. You can't use Withdraw while in this Form: you never step back.
 
 ???+ info "Tree diagram"
 
@@ -435,7 +435,7 @@ Almost all defence: closing on a quarry and subduing it with speed and precision
 
 **Needs:** Any Origin; most practitioners are angels. Taught by the angelic orders.
 
-**Form (root):** **Pursuit Stance**: your free move can always close to Close with your target, ignoring difficult features.
+**Form (root):** **Pursuit Stance**: your free move toward your target ignores difficult features and Withdraw.
 
 ???+ info "Tree diagram"
 
@@ -517,7 +517,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **Hand Like a Cleaver** | Upgrade of *Part Flesh* | Part Flesh | Your Strikes deal their damage straight past vigor. |
 | II | **Bare-Skin Killer** | Passive | Part Flesh | Your unarmed Strikes deal +1 damage to foes with no Armor. |
 | II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed (Weakened until it spends an action to recover its weapon). |
-| II | **Hands and Feet** | Passive | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After two Press hits with kicks this turn, your Sword Hand Strike ignores 1 more Armor. |
+| II | **Hands and Feet** | Passive | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor. |
 | III | **Cleave Bone** | Active | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
 | III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | On a crit, Sunder Armour lowers the target's Armor by 2. |
 | III | **Spine Break** | Upgrade of *Cleave Bone* | Cleave Bone | On a crit, Cleave Bone also leaves the target Immobile. |
@@ -563,7 +563,7 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 
 **Needs:** Unarmed. Reviled: knights of the old orders may treat a known student as an enemy.
 
-**Form (root):** **Beneath My Feet**: your Presses with kicks get +1 to hit. Once a turn, a Strike made with your hands after two Press hits gets +Tier damage.
+**Form (root):** **Beneath My Feet**: your Presses with kicks get +1 to hit. Once a turn, a Strike made with your hands after a Press hit this turn gets +Tier damage.
 
 ???+ info "Tree diagram"
 
@@ -590,7 +590,7 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Unworthy of My Fists** | Gambit (1 Flame) | Form | The target is gains Hatred of you. |
+| I | **Unworthy of My Fists** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
 | I | **Hands in Sleeves** | Passive | Form | +1 Defense on any turn you don't Strike with your hands. |
 | II | **Mock the Fallen** | Passive | Unworthy of My Fists | When a foe misses you, it loses 1 Flame. |
 | II | **Not Even Looking** | Upgrade of *Unworthy of My Fists* | Unworthy of My Fists | Its target also takes a curse on its first attack against you. |
@@ -607,7 +607,7 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 | I | **Long Legs** | Passive | Form | Your Presses reach Short. |
 | I | **Stand on One Foot** | Passive | Form | You can't be knocked Prone, and difficult features never slow you. |
 | II | **Sweep** | Active | Long Legs or Stand on One Foot | A Press that also knocks the target Prone on a hit. |
-| II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After two Press hits this turn, your hand Strikes also reach Short. |
+| II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your hand Strikes also reach Short. |
 | II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
 | II | **Wolf Kicks** | Passive | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | While an ally is at Close to your target, your Presses from Short get +1 to hit. |
 | III | **Push Off the Chest** | Interrupt | Sweep | When hit by a foe at Close, push it one band and move one band away. |
@@ -781,7 +781,7 @@ The body grows so light it ignores the ground. Balance on a leaf, run on water, 
 | III | **Lost in the Snow** | Passive | Drift Aside | Once a fight, become Concealed as a free action, even with foes at Close. |
 | IV | **Snowfall** | Passive | Nothing to Strike or Drift Away | Once a round, an attack that would hit you misses instead on a d6 roll of 5–6. |
 
-**Branch: Wind Resonance** (movement). Keystone **Flight** adds to the Form: rush from any band.
+**Branch: Wind Resonance** (movement). Keystone **Flight** adds to the Form: your Rush can cross any number of bands through the air, and Difficult ground doesn't stop it.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -904,18 +904,18 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **Cold Breath** | Passive | Skin Turns Blades or Bare Feet on Stone | Hazards of heat and cold don't hurt you, and you take no damage for ending your turn in a hazard. |
 | II | **Kettle Body** | Interrupt | Skin Turns Blades | Once a fight, before an attack on you is rolled, halve the damage of every hit on you until your next turn. A foe that misses you in that time loses 1 Flame. |
 | III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep; +1 HP per Tier. |
-| III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | You can't be Poisoned or Weakened. |
+| III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | You can't be Weakened or Blinded. |
 | IV | **Pure Vessel** | Interrupt | Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
 | IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit. |
 
-**Branch: Purity of Mind** (will). Keystone **Refuse** adds to the Form: immune to Pacified and Hatred.
+**Branch: Purity of Mind** (will). Keystone **Refuse** adds to the Form: immune to Hatred and Sealed.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Unclouded** | Passive | Form | You can't be Dazed or charmed unless you choose. |
 | I | **Empty Bowl** | Passive | Form | Once a fight, ignore a curse on one roll. |
 | II | **No Illusion** | Passive | Unclouded | You see through illusions and concealment. |
-| II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be given Hatred. |
+| II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be Pacified. |
 | II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have. |
 | II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | One look of pure contempt for the impure: the target is Pacified. |
 | III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
@@ -935,7 +935,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | II | **Flaw Remembered** | Upgrade of *Strike the Imperfection* | Strike the Imperfection | For the rest of the fight, your first attack each round against a foe you've Exposed this way gets +1 boon. |
 | III | **Every Weakness** | Passive | Strike the Imperfection | Your crits happen on 18+ against anyone who hasn't read the manual. |
 | III | **Flaws in Everything** | Upgrade of *See the Flaw* | See the Flaw | See the Flaw works once on each foe, not once a fight. |
-| III | **Self-Loathing Clarity** | Passive | Strike the Imperfection + Unclouded | Your first Strike each fight gets +1 to hit for each Flaw this path has given you. |
+| III | **Self-Loathing Clarity** | Passive | Strike the Imperfection + Unclouded | Your first Strike each fight gets +1 to hit for each Flaw this path has given you (at least +1). |
 | III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
 | IV | **Twenty Five Cuts** | Active | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
 
@@ -1005,7 +1005,7 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 | IV | **Black Lotus** | Active | Paralysing Dose or Rot Spreads | A Strike against a Poisoned foe that deals double damage. |
 | IV | **The Last Sleep** | Upgrade of *Black Lotus* | Black Lotus | Black Lotus against a Stunned foe ignores Guard. |
 
-**Branch: The Many Blades (Centipede, Wolf, Stone Beetle)** (fighting). Keystone **Stone Beetle Skin** adds to the Form: Four Knives splits without the Guard check for Exposed foes.
+**Branch: The Many Blades (Centipede, Wolf, Stone Beetle)** (fighting). Keystone **Stone Beetle Skin** adds to the Form: Four Knives splits without the Guard check for Exposed foes and while you're Concealed.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1068,7 +1068,7 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | II | **Blades Already Drawn** | Passive | Many Edges | Start each fight with +2 Flame. |
 | II | **Crown of Blades** | Stance | Many Edges | A second Form: the blades rise and wheel overhead. Your Strikes reach Medium, and at the end of your turn one foe at Short or Medium of your choice takes damage equal to your Tier (instead of the foes at Close). |
 | II | **Ten Thousand Clean Lines** | Passive | Many Edges + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage ignores 1 Armor. |
-| III | **Drive Into the Sea** | Active | Turn Back the Parry or Lesson of the Law | A Strike that pushes the target two bands; into a hazard it takes Edge damage again. |
+| III | **Drive Into the Sea** | Active | Turn Back the Parry or Lesson of the Law | A Strike that may push the target up to two bands; into a hazard it takes Edge damage again. |
 | III | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two blades instead of three. |
 | III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
 | III | **Falling Crown** | Upgrade of *Crown of Blades* | Crown of Blades | In Crown of Blades, your area Strikes reach Long. |
@@ -1089,7 +1089,7 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | IV | **Turn All Edges** | Interrupt | Woven Steel or Red God's Mantle | Once a fight, an attack against you hits its own maker instead. |
 | IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed (Weakened until it spends an action to recover). |
 
-**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: Scatter the Field also pushes each foe one band.
+**Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: Scatter the Field may push each foe it hits one band.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1102,7 +1102,7 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | III | **Field of Red** | Upgrade of *Scatter the Field* | Scatter the Field | Scatter the Field also hits foes at Short to you, for half damage. |
 | III | **Poem of Steel** | Passive | Scatter the Field + Red God | Foes hit by your area Strikes can't use interrupts until your next turn. |
 | IV | **Cleave the Mountain** | Active | Wreck the Ground or Field of Red or Poem of Steel | Once a fight, a Strike in a Wave out to Extreme. |
-| IV | **Wheel of Heads** | Upgrade of *Cleave the Mountain* | Cleave the Mountain | Cleave the Mountain also pushes every foe it hits one band. |
+| IV | **Wheel of Heads** | Upgrade of *Cleave the Mountain* | Cleave the Mountain | Cleave the Mountain may push each foe it hits one band. |
 
 **Capstone (Tier V, two keystones):** **Blood Sated Sword Soul**: once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous.
 
@@ -1354,7 +1354,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Blood Price** | Interrupt | Form | Once a round, spend HP instead of Flame for a Strike (2 HP per Flame). |
+| I | **Blood Price** | Passive | Form | Once a round, spend HP instead of Flame for a Strike (2 HP per Flame). |
 | I | **Bargain in Red** | Passive | Form | Once a fight, when you'd be bloodied, gain 2 Flame. |
 | II | **Wicked Reputation** | Passive | Blood Price or Bargain in Red | Foes of a lower Tier take a curse to attack you. |
 | II | **Cheaper Blood** | Upgrade of *Blood Price* | Blood Price | While you're above half HP, Blood Price costs 1 HP per Flame. |
@@ -1375,7 +1375,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
 **Needs:** Taught by Mendicant Knights. **Design decision:** this tree is invented from one line of lore, the technique that threw Kin Kiran's school off a mountain.
 
-**Form (root):** **Rising Tide**: each Press you hit this turn adds +1 to the push distance of your next Strike (Strikes push 0 bands normally).
+**Form (root):** **Rising Tide**: when your Press hits, your next Strike this turn pushes the target one band (Strikes push 0 bands normally).
 
 ???+ info "Tree diagram"
 
@@ -1383,13 +1383,13 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
-**Branch: Wave** (areas). Keystone **Tsunami** adds to the Form: Breaking Wave also pushes one band.
+**Branch: Wave** (areas). Keystone **Tsunami** adds to the Form: Breaking Wave may push each foe it hits one band (instead of Undertow's pull, your choice per foe).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Breaking Wave** | Active | Form | A Strike in a Sweep area, each foe for half damage. |
-| I | **High Tide** | Upgrade of *Rising Tide* | Form | Each Press you hit this turn also adds +1 Edge to your next Strike (max Tier). |
-| II | **Undertow** | Passive | Breaking Wave | Foes hit by your Areas are pulled one band toward you. |
+| I | **High Tide** | Upgrade of *Rising Tide* | Form | When your Press hits, your next Strike this turn also gets +Tier Edge. |
+| II | **Undertow** | Passive | Breaking Wave | You may pull foes hit by your Areas one band toward you. |
 | II | **Second Wave** | Upgrade of *Breaking Wave* | Breaking Wave | Breaking Wave deals full damage to one foe you choose and half to the rest. |
 | II | **Ripples Spread** | Passive | Breaking Wave | When you drop a foe, every other foe at Close to it loses 1 Flame. |
 | II | **Two Palms, One Wave** | Passive | Breaking Wave + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your push Strikes reach Medium. |
@@ -1414,7 +1414,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | III | **Deep Water** | Upgrade of *Weather the Storm* | Weather the Storm | Once a fight, Weather the Storm also works on a single Strike. |
 | IV | **One Hundred Thirty** | Passive | Weather the Storm or Begging Bowl | Mobs can't hurt you unless three or more attack you in one round. |
 
-**Branch: Off the Mountain** (pushing). Keystone **Crushing Return** adds to the Form: Rising Tide adds +2 per Press hit.
+**Branch: Off the Mountain** (pushing). Keystone **Crushing Return** adds to the Form: Rising Tide pushes two bands.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1426,7 +1426,7 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | III | **Roll Them Back** | Active | Cliff Edge | Push every foe at Close one band. |
 | III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Elite foes your Areas push off a drop are also out of the fight (not Legends). |
 | III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard deals your Tier + 2 damage. |
-| IV | **Crushing Return** | Passive | Roll Them Back or Wave Off the Mountain or Kin Kiran's Fall | Foes pushed into each other both take your Edge as damage. |
+| IV | **Crushing Return** | Passive | Roll Them Back or Wave Off the Mountain or Kin Kiran's Fall | When you push a foe into a band that holds another foe, both take your Edge as damage. |
 | IV | **Breakers** | Upgrade of *Crushing Return* | Crushing Return | Both foes are also knocked Prone. |
 
 **Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave**: once a story, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
