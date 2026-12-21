@@ -380,7 +380,7 @@
 
 /* drawn map: one SVG drawing with HTML zone boxes over it */
 #ksbd-play .kp-mapwrap { overflow-x: auto; margin-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
-#ksbd-play .kp-board.kp-dmap { display: block; position: relative; aspect-ratio: 1000 / 640; min-width: 640px; padding: 0; overflow: hidden; border: 2px solid #0b0a0a; border-radius: var(--kp-radius); background: #141214; }
+#ksbd-play .kp-board.kp-dmap { display: block; position: relative; aspect-ratio: var(--kp-ar, 1000 / 640); min-width: 640px; padding: 0; overflow: hidden; border: 2px solid #0b0a0a; border-radius: var(--kp-radius); background: #141214; }
 #ksbd-play .kp-msvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #ksbd-play .kp-dmap .kp-col.kp-dz { position: absolute; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0.2rem 0.25rem; display: flex; flex-direction: column; align-items: stretch; gap: 0.1rem; overflow: visible; }
 #ksbd-play .kp-dmap .kp-dz > * { position: relative; z-index: 1; }
@@ -388,10 +388,7 @@
 #ksbd-play .kp-dmap .kp-zn { display: inline; font-size: 0.66rem; color: #e6dccb; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
 #ksbd-play .kp-dmap .kp-zr { color: #c9bfae; text-shadow: 0 1px 2px #000; letter-spacing: 0.05em; }
 #ksbd-play .kp-dmap .kp-fi { font-size: 0.55rem; padding: 0 0.15rem; }
-#ksbd-play .kp-dmap .kp-dz-thin .kp-colh { font-size: 0.52rem; }
-#ksbd-play .kp-dmap .kp-dz-thin .kp-zn { font-size: 0.56rem; }
 #ksbd-play .kp-dmap .kp-dzt { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.15rem; }
-#ksbd-play .kp-dmap .kp-dz-thin .kp-dzt { flex-wrap: nowrap; }
 #ksbd-play .kp-dmap .kp-tok { width: 3.6rem; flex: 0 0 3.6rem; }
 /* crowded zones (play.js fitZones): drop the small print, then shrink the tokens */
 #ksbd-play .kp-dmap .kp-col.kp-dz { flex-wrap: nowrap; }
@@ -401,7 +398,8 @@
 #ksbd-play .kp-dmap .kp-fit2 .kp-tok { width: 2.7rem; flex-basis: 2.7rem; padding: 0; }
 #ksbd-play .kp-dmap .kp-fit2 .kp-tok .kp-av { width: 2.1rem; height: 2.1rem; }
 #ksbd-play .kp-dmap .kp-fit2 .kp-tn { font-size: 0.52rem; -webkit-line-clamp: 1; }
-#ksbd-play .kp-dmap .kp-mv { position: absolute; z-index: 3; bottom: 0.2rem; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+#ksbd-play .kp-dmap .kp-mv { position: absolute; z-index: 3; bottom: 13%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 50%; justify-content: center; text-align: center; }
+#ksbd-play .kp-dmap.kp-port .kp-mv { bottom: 4%; max-width: 50%; }
 #ksbd-play .kp-dmap .kp-col.kp-reach { cursor: pointer; box-shadow: none; }
 /* highlights are drawn in the SVG so they follow the zone's rough edge */
 #ksbd-play .kp-zs { fill: none; stroke-width: 4; filter: url(#kp-rough); pointer-events: none; }
@@ -410,9 +408,20 @@
 #ksbd-play .kp-zs-danger { stroke: rgba(224,100,74,0.9); fill: rgba(224,100,74,0.12); }
 #ksbd-play .kp-zs-here { stroke: rgba(230,220,200,0.7); stroke-width: 3; }
 #ksbd-play .kp-zs-card { stroke: #d8b24a; stroke-width: 4; }
-#ksbd-play .kp-dmap .kp-col.kp-reach:hover { background: rgba(63,184,168,0.08); }
-#ksbd-play .kp-board.kp-dmap:not(.kp-port) { width: min(100%, calc((100vh - 6rem) * 1000 / 640)); margin: 0 auto; }
-#ksbd-play .kp-board.kp-dmap.kp-port { aspect-ratio: 640 / 1000; min-width: 0; width: 100%; }
+/* zones are hexes: the box is the hex's bounding box and lets taps through,
+   so only the hex inside it (and the name and tokens) can be tapped */
+#ksbd-play .kp-dmap .kp-col.kp-dz { pointer-events: none; box-sizing: border-box; }
+#ksbd-play .kp-dmap .kp-dz .kp-colh, #ksbd-play .kp-dmap .kp-dz .kp-tok, #ksbd-play .kp-dmap .kp-dz .kp-shade, #ksbd-play .kp-dmap .kp-hexp { pointer-events: auto; }
+#ksbd-play .kp-dmap .kp-dz > .kp-hexo { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#ksbd-play .kp-hexp { fill: transparent; stroke: none; vector-effect: non-scaling-stroke; transition: fill 0.15s; }
+#ksbd-play .kp-dmap .kp-dz .kp-colh { justify-content: center; text-align: center; max-width: 66%; margin: 0 auto; }
+#ksbd-play .kp-dmap.kp-port .kp-dz .kp-colh { max-width: 62%; }
+#ksbd-play .kp-dmap .kp-reach .kp-hexp { cursor: pointer; }
+#ksbd-play .kp-dmap .kp-col.kp-reach:hover .kp-hexp { fill: rgba(63,184,168,0.12); }
+#ksbd-play .kp-dmap .kp-dz::before, #ksbd-play .kp-dmap .kp-dz::after { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+#ksbd-play .kp-dmap.kp-port .kp-dz::before, #ksbd-play .kp-dmap.kp-port .kp-dz::after { clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%); }
+#ksbd-play .kp-board.kp-dmap:not(.kp-port) { width: min(100%, calc((100vh - 6rem) * var(--kp-ar, 1000 / 640))); margin: 0 auto; }
+#ksbd-play .kp-board.kp-dmap.kp-port { min-width: 0; width: 100%; }
 @media (max-width: 40em) {
   #ksbd-play .kp-dmap .kp-tok { width: 2.9rem; flex: 0 0 2.9rem; }
   #ksbd-play .kp-dmap .kp-tok .kp-av { width: 2rem; height: 2rem; }
@@ -428,7 +437,11 @@
 #ksbd-play .kp-board .kp-tok.kp-drag { cursor: grab; touch-action: none; }
 #ksbd-play .kp-board .kp-tok.kp-dragging { pointer-events: none; cursor: grabbing; transition: none !important; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.7)); position: relative; z-index: 50; }
 #ksbd-play.kp-dragmode .kp-col.kp-reach, #ksbd-play .kp-dragmode .kp-col.kp-reach { background: rgba(63,184,168,0.10); }
+#ksbd-play.kp-dragmode .kp-dmap .kp-col.kp-reach, #ksbd-play .kp-dragmode .kp-dmap .kp-col.kp-reach { background: none; }
+#ksbd-play.kp-dragmode .kp-dmap .kp-reach .kp-hexp, #ksbd-play .kp-dragmode .kp-dmap .kp-reach .kp-hexp { fill: rgba(63,184,168,0.12); }
 #ksbd-play .kp-col.kp-dropover { background: rgba(63,184,168,0.28) !important; outline: 2px solid rgba(63,184,168,0.9); outline-offset: -4px; }
+#ksbd-play .kp-dmap .kp-col.kp-dropover { background: none !important; outline: 0; }
+#ksbd-play .kp-dmap .kp-dropover .kp-hexp { fill: rgba(63,184,168,0.3) !important; stroke: rgba(63,184,168,0.95); stroke-width: 4; }
 #ksbd-play .kp-board .kp-tok.kp-tgtable { cursor: crosshair; }
 #ksbd-play .kp-board .kp-tok.kp-tgtable .kp-av { box-shadow: 0 0 0 3px #e0644a, 0 0 12px 2px rgba(224,100,74,0.8); animation: kp-tgtpulse 1s ease-in-out infinite alternate; }
 #ksbd-play .kp-board .kp-tok.kp-pc.kp-tgtable .kp-av { box-shadow: 0 0 0 3px #3fb8a8, 0 0 12px 2px rgba(63,184,168,0.8); }
@@ -503,20 +516,21 @@
 .kp-tip .kp-bad { color: #f08a72; }
 
 /* ---- area previews: zones and characters an action would touch ---- */
-#ksbd-play .kp-dmap .kp-col.kp-aoe::before { content: ""; position: absolute; inset: 3px; border-radius: 6px; pointer-events: none; z-index: 0;
-  border: 2px solid var(--kp-aoe); background: color-mix(in srgb, var(--kp-aoe) 18%, transparent); box-shadow: inset 0 0 18px color-mix(in srgb, var(--kp-aoe) 45%, transparent);
+#ksbd-play .kp-dmap .kp-col.kp-aoe::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--kp-aoe) 12%, transparent) 60%, color-mix(in srgb, var(--kp-aoe) 40%, transparent));
   animation: kp-aoepulse 1.3s ease-in-out infinite; }
+#ksbd-play .kp-dmap .kp-aoe > .kp-hexo .kp-hexp { stroke: var(--kp-aoe); stroke-width: 5; }
+#ksbd-play .kp-dmap .kp-aoe-maybe > .kp-hexo .kp-hexp, #ksbd-play .kp-dmap .kp-aoe-push > .kp-hexo .kp-hexp, #ksbd-play .kp-dmap .kp-aoe-danger > .kp-hexo .kp-hexp { stroke-dasharray: 8 5; }
 #ksbd-play .kp-aoe-hit { --kp-aoe: #e0644a; }
 #ksbd-play .kp-aoe-maybe { --kp-aoe: #e0a04a; }
 #ksbd-play .kp-aoe-ally { --kp-aoe: #5aa0e6; }
 #ksbd-play .kp-aoe-land { --kp-aoe: #b07ae0; }
 #ksbd-play .kp-aoe-push { --kp-aoe: #d8b24a; }
 #ksbd-play .kp-aoe-danger { --kp-aoe: #ff4d3a; }
-#ksbd-play .kp-dmap .kp-col.kp-aoe-maybe::before { border-style: dashed; animation: none; opacity: 0.8; }
-#ksbd-play .kp-dmap .kp-col.kp-aoe-push::before, #ksbd-play .kp-dmap .kp-col.kp-aoe-danger::before { border-style: dashed; }
+#ksbd-play .kp-dmap .kp-col.kp-aoe-maybe::before { animation: none; opacity: 0.8; }
 @keyframes kp-aoepulse { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #ksbd-play .kp-dmap .kp-col.kp-aoe::before { animation: none; } }
-#ksbd-play .kp-dmap .kp-dz > .kp-aoetag, #ksbd-play .kp-aoetag { position: absolute; width: max-content; left: 50%; top: 1.5rem; transform: translateX(-50%); z-index: 6; pointer-events: none; white-space: nowrap;
+#ksbd-play .kp-dmap .kp-dz > .kp-aoetag, #ksbd-play .kp-aoetag { position: absolute; width: max-content; left: 50%; top: 32%; transform: translateX(-50%); z-index: 6; pointer-events: none; white-space: nowrap;
   font-size: 0.62rem; font-weight: 700; padding: 0.05rem 0.45rem; border-radius: 1em; color: #140e0a; background: var(--kp-aoe); box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
 #ksbd-play .kp-tok.kp-aoe-u { position: relative; }
 #ksbd-play .kp-utag { position: absolute; left: 50%; top: -0.9rem; transform: translateX(-50%); z-index: 7; pointer-events: none; white-space: nowrap;
@@ -542,8 +556,8 @@
 .kp-fx-banner-fire { border-color: #e86a2a; box-shadow: 0 0 24px rgba(232, 106, 42, 0.55); }
 .kp-fx-banner-collapse { border-color: #b89a70; }
 @keyframes kp-banner { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.96); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
-#ksbd-play .kp-dmap .kp-col.kp-evflash { animation: kp-evflash 1.6s ease-out; }
-@keyframes kp-evflash { 0% { box-shadow: inset 0 0 0 3px #ffd76e, 0 0 30px rgba(255, 190, 80, 0.8); } 100% { box-shadow: none; } }
+#ksbd-play .kp-dmap .kp-col.kp-evflash .kp-hexp { animation: kp-evflash 1.6s ease-out; }
+@keyframes kp-evflash { 0% { stroke: #ffd76e; stroke-width: 6; fill: rgba(255, 190, 80, 0.35); } 100% { stroke: rgba(255, 215, 110, 0); stroke-width: 6; fill: transparent; } }
 #ksbd-play .kp-l-scene { border-left-color: #e86a2a !important; color: #f3d6b0; }
 /* zones that changed mid-fight */
 #ksbd-play .kp-dmap .kp-col.kp-ev-fire::after, #ksbd-play .kp-dmap .kp-col.kp-ev-smoke::after, #ksbd-play .kp-dmap .kp-col.kp-ev-collapse::after {

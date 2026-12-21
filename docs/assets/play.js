@@ -79,15 +79,36 @@
     });
     return best === null ? null : { c: best, r: 0 };
   }
-  // build each map's links (zones whose outlines share an edge, plus extras)
+  // Each map is a grid of hexes ("grid": [columns, rows]), one zone to a
+  // hex ("h": [column, row]); odd rows sit half a hex to the right. Hexes
+  // with no zone are scenery. A zone's links are the hexes it shares an
+  // edge with (plus extras), and its box (z.r) is the hex's bounding box.
+  var MAPW = 1000, SQ3 = Math.sqrt(3);
+  function hexTouch(a, b) {
+    var dr = b.h[1] - a.h[1], dc = b.h[0] - a.h[0];
+    if (!dr) return Math.abs(dc) === 1;
+    if (Math.abs(dr) !== 1) return false;
+    return a.h[1] % 2 ? dc === 0 || dc === 1 : dc === -1 || dc === 0;
+  }
+  // a hex's corners, shrunk by `inset` map units all round
+  function hexPts(z, inset) {
+    var k = 1 - 2 * (inset || 0) / z.hw, x = z.cx, y = z.cy, a = z.hw / 2 * k, b = z.hh / 2 * k;
+    return [[x, y - b], [x + a, y - b / 2], [x + a, y + b / 2], [x, y + b], [x - a, y + b / 2], [x - a, y - b / 2]].map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+  }
+  // build each map's links (hexes that share an edge, plus extras)
   // and the step distances between every pair of zones
   function buildMap(e) {
     var Z = e.map.zones.map(function (z, i) { return Object.assign({ i: i, links: [] }, z); });
     var idx = {}; Z.forEach(function (z) { idx[z.id] = z.i; });
-    function touch(a, b) {
-      var A = a.r, B = b.r, ox = Math.min(A[0] + A[2], B[0] + B[2]) - Math.max(A[0], B[0]), oy = Math.min(A[1] + A[3], B[1] + B[3]) - Math.max(A[1], B[1]);
-      return (Math.abs(ox) < 2 && oy >= 30) || (Math.abs(oy) < 2 && ox >= 30);
-    }
+    var hw = MAPW / (e.map.grid[0] + 0.5), hh = hw * 2 / SQ3;
+    e.H = Math.round(hh * (0.75 * (e.map.grid[1] - 1) + 1));
+    e.hw = hw; e.hh = hh;
+    Z.forEach(function (z) {
+      z.hw = hw; z.hh = hh;
+      z.cx = hw * (z.h[0] + 0.5 + (z.h[1] % 2 ? 0.5 : 0)); z.cy = hh * (0.5 + 0.75 * z.h[1]);
+      z.r = [z.cx - hw / 2, z.cy - hh / 2, hw, hh];
+    });
+    var touch = hexTouch;
     var cut = {}; (e.map.cut || []).forEach(function (p) { cut[p[0] + "|" + p[1]] = cut[p[1] + "|" + p[0]] = 1; });
     Z.forEach(function (a) { Z.forEach(function (b) { if (a !== b && touch(a, b) && !cut[a.id + "|" + b.id]) a.links.push(b.i); }); });
     (e.map.add || []).forEach(function (p) { var a = Z[idx[p[0]]], b = Z[idx[p[1]]]; if (a.links.indexOf(b.i) < 0) a.links.push(b.i); if (b.links.indexOf(a.i) < 0) b.links.push(a.i); });
@@ -350,19 +371,19 @@
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
       foes: [["rog", 1], ["thugs", 3]],
-      map: {"bg":"roof","zones":[{"id":"stair","name":"Doorstep stair","t":"cobble","r":[0,120,150,130],"feats":[{"type":"high","name":"Doorstep stair"}],"prop":"stair"},{"id":"door","name":"Doorway","t":"stone","r":[0,250,150,140],"prop":"door"},{"id":"back","name":"Back of the alley","t":"cobble","r":[0,390,150,130]},{"id":"rub1","name":"Rubbish heaps","t":"cobble","r":[150,120,160,180],"feats":[{"type":"cover","name":"Rubbish heaps","grade":"light"}],"prop":"rubbish"},{"id":"alleyW","name":"Alley","t":"cobble","r":[150,300,160,220]},{"id":"alleyM","name":"Middle of the alley","t":"cobble","r":[310,120,170,250]},{"id":"rub2","name":"Bins and crates","t":"cobble","r":[310,370,170,150],"feats":[{"type":"cover","name":"Bins and crates","grade":"light"}],"prop":"stall"},{"id":"lamp","name":"Under the lamp","t":"cobble","r":[480,120,160,200],"prop":"lamp"},{"id":"mouth","name":"Alley mouth","t":"cobble","r":[480,320,160,200]},{"id":"edgeN","name":"Canal edge, north","t":"stone","r":[640,60,130,260],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"edgeS","name":"Canal edge, south","t":"stone","r":[640,320,130,260],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"canal","name":"The canal","t":"water","r":[770,0,230,640],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["rog"]}]}],"pcs":["alleyW","rub1","door","back"],"foes":["lamp","mouth","alleyM"],"hide":"canal"} },
+      map: {"bg":"roof","grid":[4,3],"zones":[{"id":"stair","name":"Doorstep stair","t":"cobble","h":[0,0],"feats":[{"type":"high","name":"Doorstep stair"}],"prop":"stair"},{"id":"door","name":"Doorway","t":"stone","h":[0,1],"prop":"door"},{"id":"back","name":"Back of the alley","t":"cobble","h":[0,2]},{"id":"rub1","name":"Rubbish heaps","t":"cobble","h":[1,0],"feats":[{"type":"cover","name":"Rubbish heaps","grade":"light"}],"prop":"rubbish"},{"id":"alleyW","name":"Alley","t":"cobble","h":[1,2]},{"id":"alleyM","name":"Middle of the alley","t":"cobble","h":[1,1]},{"id":"rub2","name":"Bins and crates","t":"cobble","h":[2,2],"feats":[{"type":"cover","name":"Bins and crates","grade":"light"}],"prop":"stall"},{"id":"lamp","name":"Under the lamp","t":"cobble","h":[2,0],"prop":"lamp"},{"id":"mouth","name":"Alley mouth","t":"cobble","h":[2,1]},{"id":"edgeN","name":"Canal edge, north","t":"stone","h":[3,0],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"edgeS","name":"Canal edge, south","t":"stone","h":[3,2],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"canal","name":"The canal","t":"water","h":[3,1],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["rog"]}]}],"pcs":["alleyW","rub1","door","back"],"foes":["lamp","mouth","alleyM"],"hide":"canal"} },
     { id: "bridge", name: "Toll on the Broken Bridge", level: "Standard", text: "A bridge in Ashton that has declared itself a kingdom wants a toll. You don't pay.",
       foes: [["king", 1], ["axe", 1], ["canallan", 3]],
-      map: {"bg":"water","zones":[{"id":"bankN","name":"Ashton bank, north","t":"cobble","r":[0,0,180,320]},{"id":"bankS","name":"Ashton bank, south","t":"cobble","r":[0,320,180,320]},{"id":"railNW","name":"North railing, west","short":"Railing","t":"plank","r":[180,170,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"west","name":"West deck","t":"plank","r":[180,240,150,160]},{"id":"railSW","name":"South railing, west","short":"Railing","t":"plank","r":[180,400,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"booth","name":"Toll booth","t":"plank","r":[330,240,150,160],"feats":[{"type":"cover","name":"Toll booth","grade":"heavy"}],"prop":"booth"},{"id":"railNE","name":"North railing, east","short":"Railing","t":"plank","r":[480,170,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"mid","name":"Mid deck","t":"plank","r":[480,240,150,160]},{"id":"railSE","name":"South railing, east","short":"Railing","t":"plank","r":[480,400,300,70],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"broken","name":"Broken span","t":"water","r":[630,240,150,160],"feats":[{"type":"hazard","name":"The broken span","dmg":2,"immune":["canallan"]}]},{"id":"far","name":"Far end","t":"plank","r":[780,170,170,300]},{"id":"canal","name":"Under the bridge","t":"water","r":[380,470,500,170],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["canallan"]}]}],"pcs":["west","bankN","bankS","west"],"foes":["mid","mid","booth"],"hide":"canal"} },
+      map: {"bg":"water","grid":[5,4],"zones":[{"id":"bankN","name":"Ashton bank, north","t":"cobble","h":[0,0]},{"id":"bankS","name":"Ashton bank, south","t":"cobble","h":[0,2]},{"id":"railNW","name":"North railing, west","t":"plank","h":[1,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"west","name":"West deck","t":"plank","h":[0,1]},{"id":"railSW","name":"South railing, west","t":"plank","h":[1,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"booth","name":"Toll booth","t":"plank","h":[1,1],"feats":[{"type":"cover","name":"Toll booth","grade":"heavy"}],"prop":"booth"},{"id":"railNE","name":"North railing, east","t":"plank","h":[4,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"mid","name":"Mid deck","t":"plank","h":[2,1]},{"id":"railSE","name":"South railing, east","t":"plank","h":[4,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"broken","name":"Broken span","t":"water","h":[3,1],"feats":[{"type":"hazard","name":"The broken span","dmg":2,"immune":["canallan"]}]},{"id":"far","name":"Far end","t":"plank","h":[4,1]},{"id":"canal","name":"Under the bridge","t":"water","h":[3,3],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"railN2","name":"North railing, by the booth","t":"plank","h":[2,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"railN3","name":"North railing, by the gap","t":"plank","h":[3,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"railS2","name":"South railing, by the booth","t":"plank","h":[2,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"railS3","name":"South railing, by the gap","t":"plank","h":[3,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"}],"pcs":["west","bankN","bankS","west"],"foes":["mid","mid","booth"],"hide":"canal"} },
     { id: "hollows", name: "Night in the Hollows", level: "Hard", text: "Looking for someone in the Hollows, you walk into a butchery and a drug deal at the same time.",
       foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]],
-      map: {"bg":"wall","zones":[{"id":"door","name":"Street door","t":"stone","r":[0,0,170,220],"prop":"door"},{"id":"front","name":"Butchery floor","t":"tile","r":[0,220,170,220]},{"id":"block","name":"Chopping block","t":"tile","r":[0,440,170,200],"prop":"stall"},{"id":"chanN","name":"Blood channel, north","t":"blood","r":[170,0,130,320],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"chanS","name":"Blood channel, south","t":"blood","r":[170,320,130,320],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"hooksN","name":"Hooks","t":"tile","r":[300,0,180,250],"feats":[{"type":"conceal","name":"Hooks and carcasses"}],"prop":"hooks"},{"id":"kill","name":"Killing floor","t":"blood","r":[300,250,180,200]},{"id":"rail","name":"Carcass rail","t":"tile","r":[300,450,180,190],"feats":[{"type":"conceal","name":"Carcass rail"}],"prop":"hooks"},{"id":"hang","name":"Hanging carcasses","t":"tile","r":[480,120,160,250],"feats":[{"type":"conceal","name":"Hanging carcasses"}],"prop":"hooks"},{"id":"rear","name":"Back of the butchery","t":"stone","r":[480,370,160,270]},{"id":"backrm","name":"Back room","t":"straw","r":[640,0,200,320],"prop":"lamp"},{"id":"table","name":"Drug table","t":"straw","r":[640,320,200,170],"prop":"booth"},{"id":"drain","name":"Drain","t":"mud","r":[640,490,360,150]},{"id":"exit","name":"Back door","t":"stone","r":[840,0,160,490],"prop":"door"}],"cut":[["hooksN","door"]],"pcs":["front","door","block","front"],"foes":["kill","hang","rear","hooksN"]} },
+      map: {"bg":"wall","grid":[5,3],"zones":[{"id":"door","name":"Street door","t":"stone","h":[0,0],"prop":"door"},{"id":"front","name":"Butchery floor","t":"tile","h":[0,1]},{"id":"block","name":"Chopping block","t":"tile","h":[1,2],"prop":"stall"},{"id":"chanN","name":"Blood channel, north","t":"blood","h":[1,0],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"chanS","name":"Blood channel, south","t":"blood","h":[1,1],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"hooksN","name":"Hooks","t":"tile","h":[2,0],"feats":[{"type":"conceal","name":"Hooks and carcasses"}],"prop":"hooks"},{"id":"kill","name":"Killing floor","t":"blood","h":[2,1]},{"id":"rail","name":"Carcass rail","t":"tile","h":[2,2],"feats":[{"type":"conceal","name":"Carcass rail"}],"prop":"hooks"},{"id":"hang","name":"Hanging carcasses","t":"tile","h":[3,0],"feats":[{"type":"conceal","name":"Hanging carcasses"}],"prop":"hooks"},{"id":"rear","name":"Back of the butchery","t":"stone","h":[3,1]},{"id":"backrm","name":"Back room","t":"straw","h":[4,0],"prop":"lamp"},{"id":"table","name":"Drug table","t":"straw","h":[4,1],"prop":"booth"},{"id":"drain","name":"Drain","t":"mud","h":[3,2]},{"id":"exit","name":"Back door","t":"stone","h":[4,2],"prop":"door"}],"pcs":["front","door","block","front"],"foes":["kill","hang","rear","hooksN"]} },
     { id: "praman", name: "Praman Nand's daughters", level: "Hard (plays Deadly)", text: "In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's daughters to collect what it is owed.",
       foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]],
-      map: {"bg":"wall","zones":[{"id":"corrN","name":"North corridor","t":"stone","r":[0,0,150,210],"prop":"door"},{"id":"arcade","name":"Arcade","t":"tile","r":[0,210,150,220]},{"id":"corrS","name":"South corridor","t":"stone","r":[0,430,150,210],"prop":"door"},{"id":"floorN","name":"Market floor, north","t":"tile","r":[150,0,170,320]},{"id":"floorS","name":"Market floor, south","t":"tile","r":[150,320,170,320]},{"id":"spice","name":"Spice stalls","t":"straw","r":[320,0,170,230],"feats":[{"type":"cover","name":"Spice stalls","grade":"light"}],"prop":"stall"},{"id":"lane","name":"Market lane","t":"tile","r":[320,230,170,180]},{"id":"cloth","name":"Cloth stalls","t":"straw","r":[320,410,170,230],"feats":[{"type":"cover","name":"Cloth stalls","grade":"light"}],"prop":"stall"},{"id":"sqN","name":"Square, north","t":"cobble","r":[490,0,170,320],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"sqS","name":"Square, south","t":"cobble","r":[490,320,170,320],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"walkN","name":"Rail walk, north","t":"stone","r":[660,0,150,150]},{"id":"fount","name":"Fountain","t":"tile","r":[660,150,150,340]},{"id":"walkS","name":"Rail walk, south","t":"stone","r":[660,490,150,150]},{"id":"ledge","name":"Ledge","t":"stone","r":[810,0,90,640],"feats":[{"type":"hazard","name":"Ledge over the god's face","dmg":4}],"prop":"edge"},{"id":"face","name":"The god's face","t":"void","r":[900,0,100,640],"feats":[{"type":"hazard","name":"The god's face","dmg":4}],"prop":"face"}],"pcs":["floorN","arcade","floorS","corrN"],"foes":["sqN","sqS","fount","lane"]} },
+      map: {"bg":"wall","grid":[5,3],"zones":[{"id":"corrN","name":"North corridor","t":"stone","h":[0,0],"prop":"door"},{"id":"arcade","name":"Arcade","t":"tile","h":[0,1]},{"id":"corrS","name":"South corridor","t":"stone","h":[0,2],"prop":"door"},{"id":"floorN","name":"Market floor, north","t":"tile","h":[1,0]},{"id":"floorS","name":"Market floor, south","t":"tile","h":[1,1]},{"id":"spice","name":"Spice stalls","t":"straw","h":[2,0],"feats":[{"type":"cover","name":"Spice stalls","grade":"light"}],"prop":"stall"},{"id":"lane","name":"Market lane","t":"tile","h":[2,1]},{"id":"cloth","name":"Cloth stalls","t":"straw","h":[1,2],"feats":[{"type":"cover","name":"Cloth stalls","grade":"light"}],"prop":"stall"},{"id":"sqN","name":"Square, north","t":"cobble","h":[3,0],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"sqS","name":"Square, south","t":"cobble","h":[2,2],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"walkN","name":"Rail walk, north","t":"stone","h":[4,0]},{"id":"fount","name":"Fountain","t":"tile","h":[3,1]},{"id":"walkS","name":"Rail walk, south","t":"stone","h":[3,2]},{"id":"ledge","name":"Ledge","t":"stone","h":[4,1],"feats":[{"type":"hazard","name":"Ledge over the god's face","dmg":4}],"prop":"edge"},{"id":"face","name":"The god's face","t":"void","h":[4,2],"feats":[{"type":"hazard","name":"The god's face","dmg":4}],"prop":"face"}],"pcs":["floorN","arcade","floorS","corrN"],"foes":["sqN","sqS","fount","lane"]} },
     { id: "oscar", name: "Oscar's betrayal", level: "Tier II Hard (plays Deadly)", text: "The gang that supplied your job turns on you on the airship home. Oscar is an elite with a Signature; the hired killers from the compendium are left out so Tier I heroes stand a chance.",
       foes: [["oscar", 1], ["badstar", 3]],
-      map: {"bg":"sky","zones":[{"id":"gang","name":"Gangway","t":"plank","r":[0,220,140,200],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","r":[140,60,170,260]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","r":[140,320,170,260]},{"id":"hold","name":"Cargo hold","t":"straw","r":[310,60,160,260],"feats":[{"type":"cover","name":"Cargo hold","grade":"heavy"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","r":[310,320,160,260]},{"id":"waistP","name":"Waist, port","t":"plank","r":[470,60,150,260]},{"id":"waistS","name":"Waist, starboard","t":"plank","r":[470,320,150,260]},{"id":"smokeP","name":"Engine smoke","t":"plank","r":[620,60,150,260],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","r":[620,320,150,260],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","r":[770,180,150,280]},{"id":"overP","name":"Over the side, port","short":"Overboard","t":"void","r":[470,0,450,60],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overS","name":"Over the side, starboard","short":"Overboard","t":"void","r":[470,580,450,60],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overB","name":"Over the bow","short":"Overboard","t":"void","r":[920,60,80,520],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} }
+      map: {"bg":"sky","grid":[5,4],"zones":[{"id":"gang","name":"Gangway","t":"plank","h":[0,2],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","h":[0,1]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","h":[1,2]},{"id":"hold","name":"Cargo hold","t":"straw","h":[1,1],"feats":[{"type":"cover","name":"Cargo hold","grade":"heavy"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","h":[2,2]},{"id":"waistP","name":"Waist, port","t":"plank","h":[2,1]},{"id":"waistS","name":"Waist, starboard","t":"plank","h":[3,2]},{"id":"smokeP","name":"Engine smoke","t":"plank","h":[3,1],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","h":[4,2],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","h":[4,1]},{"id":"overP","name":"Over the side, port","t":"void","h":[3,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overS","name":"Over the side, starboard","t":"void","h":[3,3],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overB","name":"Over the bow","t":"void","h":[4,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} }
   ];
 
   // Living scenes: each fight changes as it goes on. A feature with "from"
@@ -2512,7 +2533,6 @@
   // Each map is one SVG drawing: a background (water, roofs, walls or sky),
   // the zones filled with their ground and given a hand-drawn edge, then the
   // props. Tokens and labels sit in HTML boxes over each zone.
-  var MAPW = 1000, MAPH = 640;
   var GROUND = {
     cobble: '<rect width="24" height="24" fill="#3a3532"/><g fill="#48423e" stroke="#2d2a27"><ellipse cx="6" cy="6" rx="5" ry="4"/><ellipse cx="18" cy="7" rx="5" ry="4.5"/><ellipse cx="12" cy="17" rx="5.5" ry="4.5"/><ellipse cx="0" cy="18" rx="5" ry="4"/><ellipse cx="24" cy="18" rx="5" ry="4"/></g>',
     plank: '<rect width="40" height="18" fill="#4f3e2e"/><path d="M0 0.5 H40 M0 9.5 H40" stroke="#30241b"/><path d="M14 0 V9 M32 9 V18" stroke="#30241b"/><circle cx="3" cy="4.5" r="0.8" fill="#88714f"/><circle cx="20" cy="13.5" r="0.8" fill="#88714f"/>',
@@ -2533,54 +2553,77 @@
       '<filter id="kp-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>' +
       '<filter id="kp-shade"><feGaussianBlur stdDeviation="6"/></filter></defs>';
   }
-  // extra drawing per map: the things that make it a place
-  function mapDeco(id) {
-    if (id === "bridge") {
-      var posts = "";
-      for (var x = 190; x < 780; x += 34) { posts += '<rect x="' + x + '" y="166" width="6" height="12" fill="#2a1f16"/><rect x="' + x + '" y="462" width="6" height="12" fill="#2a1f16"/>'; }
-      return '<rect x="176" y="166" width="608" height="308" fill="none" stroke="#1a120c" stroke-width="6" filter="url(#kp-rough)"/>' +
-        '<path d="M180 172 H780 M180 468 H780" stroke="#7a6248" stroke-width="3"/>' + posts +
-        '<path d="M630 240 l12 20 -8 18 14 22 -10 26 12 18 -6 20 M780 240 l-14 24 8 20 -12 24 10 22 -8 28 12 22" stroke="#4f3e2e" stroke-width="10" fill="none" stroke-linejoin="round"/>' +
-        '<path d="M780 170 H950 V470 H780" fill="none" stroke="#1a120c" stroke-width="6" filter="url(#kp-rough)"/>' +
-        '<path d="M180 0 V640" stroke="#24201d" stroke-width="10"/><g fill="#5a5048"><circle cx="40" cy="60" r="10"/><circle cx="130" cy="560" r="12"/></g>';
+  // extra drawing per map: the things that make it a place. `under` is drawn
+  // before the zones (land, water, a hull), the rest on top of them.
+  function mapDeco(e, under) {
+    var Z = {}; e.Z.forEach(function (z) { Z[z.id] = z; });
+    var hw = e.hw, hh = e.hh, H = e.H;
+    function f(n) { return n.toFixed(1); }
+    if (e.id === "alley") {
+      var cn = Z.canal;
+      if (under) return '<rect x="' + f(cn.cx - hw * 0.15) + '" y="0" width="' + f(MAPW - cn.cx + hw * 0.15) + '" height="' + H + '" fill="url(#kpg-water)"/>' +
+        '<path d="M' + f(cn.cx - hw * 0.15) + ' 0 V' + H + '" stroke="#2b2827" stroke-width="6"/>';
+      return '<g fill="#d8b24a" opacity="0.55"><rect x="22" y="' + f(Z.door.cy - 40) + '" width="20" height="28"/><rect x="60" y="' + f(Z.door.cy + 20) + '" width="20" height="28"/><rect x="' + f(Z.rub1.cx + hw * 0.4) + '" y="6" width="20" height="24"/><rect x="' + f(Z.alleyW.cx + hw * 0.4) + '" y="' + (H - 30) + '" width="20" height="24"/></g>' +
+        '<circle cx="' + f(Z.lamp.cx) + '" cy="' + f(Z.lamp.cy) + '" r="' + f(hw * 0.45) + '" fill="#d8b24a" opacity="0.09" filter="url(#kp-shade)"/>';
     }
-    if (id === "alley") {
-      return '<path d="M0 118 H640 M0 522 H640" stroke="#120e0d" stroke-width="8"/>' +
-        '<g fill="#d8b24a" opacity="0.55"><rect x="60" y="40" width="22" height="30"/><rect x="250" y="30" width="22" height="30"/><rect x="420" y="560" width="22" height="30"/><rect x="120" y="570" width="22" height="30"/></g>' +
-        '<circle cx="560" cy="200" r="90" fill="#d8b24a" opacity="0.08" filter="url(#kp-shade)"/>' +
-        '<path d="M770 0 V640" stroke="#2b2827" stroke-width="6"/>';
+    if (e.id === "bridge") {
+      if (under) {
+        // the Ashton bank on the left, then the deck running east over the canal
+        return '<path d="M0 0 H' + f(Z.west.cx - hw * 0.2) + ' V' + H + ' H0 Z" fill="url(#kpg-cobble)"/>' +
+          '<path d="M' + f(Z.west.cx - hw * 0.2) + ' 0 V' + H + '" stroke="#24201d" stroke-width="10"/>' +
+          '<rect x="' + f(Z.west.cx - hw * 0.2) + '" y="' + f(Z.railNW.cy - hh * 0.2) + '" width="' + f(Z.far.cx + hw * 0.2 - Z.west.cx) + '" height="' + f(Z.railSW.cy - Z.railNW.cy + hh * 0.4) + '" fill="#1a120c" filter="url(#kp-rough)"/>';
+      }
+      var out = "";
+      e.Z.forEach(function (z) {
+        if (z.prop !== "railing") return;
+        var north = z.h[1] === 0, y = z.cy + (north ? -1 : 1) * hh * 0.2, x0 = z.cx - hw * 0.46, x1 = z.cx + hw * 0.46;
+        out += '<path d="M' + f(x0) + " " + f(y) + " H" + f(x1) + '" stroke="#7a6248" stroke-width="4"/>';
+        for (var x = x0 + 6; x < x1; x += 30) out += '<rect x="' + f(x) + '" y="' + f(y - 6) + '" width="6" height="12" fill="#2a1f16"/>';
+      });
+      // splintered deck ends either side of the gap
+      var b = Z.broken, jag = function (x, s) { var d = "M" + f(x) + " " + f(b.cy - hh * 0.25); for (var i = 1; i <= 6; i++) d += " L" + f(x + s * (i % 2 ? 14 : 2) + (i === 3 ? s * 6 : 0)) + " " + f(b.cy - hh * 0.25 + hh * 0.5 * i / 6); return d; };
+      out += '<path d="' + jag(b.cx - hw * 0.5, 1) + " " + jag(b.cx + hw * 0.5, -1) + '" stroke="#4f3e2e" stroke-width="10" fill="none" stroke-linejoin="round"/>';
+      return out + '<g fill="#5a5048"><circle cx="40" cy="' + f(H * 0.12) + '" r="10"/><circle cx="34" cy="' + f(H * 0.88) + '" r="12"/></g>';
     }
-    if (id === "hollows") {
-      return '<path d="M640 0 V120 M640 200 V640 M840 0 V200 M840 280 V490" stroke="#120e0d" stroke-width="10"/>' +
-        '<path d="M300 20 H640 M300 470 H480" stroke="#8a8580" stroke-width="2" stroke-dasharray="2 10"/>' +
-        '<circle cx="740" cy="160" r="100" fill="#d8b24a" opacity="0.07" filter="url(#kp-shade)"/>';
+    if (e.id === "hollows") {
+      if (under) return "";
+      return '<path d="M' + f(Z.hooksN.cx - hw * 0.45) + " " + f(Z.hooksN.cy - hh * 0.3) + " H" + f(Z.hang.cx + hw * 0.45) + '" stroke="#8a8580" stroke-width="2" stroke-dasharray="2 10"/>' +
+        '<circle cx="' + f(Z.backrm.cx) + '" cy="' + f(Z.backrm.cy) + '" r="' + f(hw * 0.55) + '" fill="#d8b24a" opacity="0.07" filter="url(#kp-shade)"/>';
     }
-    if (id === "praman") {
-      return '<path d="M150 0 V200 M150 440 V640" stroke="#120e0d" stroke-width="10"/>' +
-        '<ellipse cx="735" cy="320" rx="52" ry="70" fill="#2f4c55" stroke="#5a5048" stroke-width="6"/><path d="M715 300 q20 -20 40 0" stroke="#7fb3bf" fill="none"/>' +
-        '<path d="M810 0 V640" stroke="#7a6a50" stroke-width="4" stroke-dasharray="4 6"/>';
+    if (e.id === "praman") {
+      if (under) return "";
+      var ft = Z.fount, lg = Z.ledge;
+      return '<ellipse cx="' + f(ft.cx + hw * 0.24) + '" cy="' + f(ft.cy + hh * 0.2) + '" rx="' + f(hw * 0.12) + '" ry="' + f(hh * 0.1) + '" fill="#2f4c55" stroke="#5a5048" stroke-width="5"/>' +
+        '<path d="M' + f(lg.cx - hw * 0.32) + " " + f(lg.cy - hh * 0.36) + " V" + f(lg.cy + hh * 0.36) + '" stroke="#7a6a50" stroke-width="4" stroke-dasharray="4 6"/>';
     }
-    if (id === "oscar") {
-      return '<path d="M0 220 H140 M0 420 H140" stroke="#6e5a40" stroke-width="4"/>' +
-        '<path d="M140 50 H770 Q930 60 925 320 Q930 580 770 590 H140 Z" fill="none" stroke="#1a120c" stroke-width="10" filter="url(#kp-rough)"/>' +
-        '<path d="M140 50 H770 Q930 60 925 320 Q930 580 770 590 H140" fill="none" stroke="#8a6a45" stroke-width="3"/>' +
-        '<g fill="#3a3140" opacity="0.8"><ellipse cx="80" cy="80" rx="60" ry="14"/><ellipse cx="60" cy="560" rx="50" ry="12"/></g>' +
-        '<rect x="680" y="270" width="40" height="100" rx="10" fill="#2a2421" stroke="#140f0d" stroke-width="3"/>';
+    if (e.id === "oscar") {
+      if (under) {
+        // the hull, bow to the right
+        var l = Z.sternP.cx - hw * 0.62, tip = Math.min(MAPW - 6, Z.bow.cx + hw * 0.62), r = tip - hw * 0.45, t = Z.sternP.cy - hh * 0.48, bt = Z.sternS.cy + hh * 0.48, mid = (t + bt) / 2;
+        var hull = "M" + f(l) + " " + f(t) + " H" + f(r) + " Q" + f(tip) + " " + f(t + 10) + " " + f(tip) + " " + f(mid) + " Q" + f(tip) + " " + f(bt - 10) + " " + f(r) + " " + f(bt) + " H" + f(l) + " Z";
+        return '<path d="' + hull + '" fill="#2a1f16" stroke="#1a120c" stroke-width="10" filter="url(#kp-rough)"/><path d="' + hull + '" fill="none" stroke="#8a6a45" stroke-width="3"/>' +
+          '<path d="M0 ' + f(Z.gang.cy - hh * 0.2) + " H" + f(Z.gang.cx) + " M0 " + f(Z.gang.cy + hh * 0.2) + " H" + f(Z.gang.cx) + '" stroke="#6e5a40" stroke-width="4"/>';
+      }
+      var sp = Z.smokeP, ss = Z.smokeS;
+      return '<rect x="' + f((sp.cx + ss.cx) / 2 - 18) + '" y="' + f((sp.cy + ss.cy) / 2 - 40) + '" width="36" height="80" rx="9" fill="#2a2421" stroke="#140f0d" stroke-width="3"/>' +
+        '<g fill="#3a3140" opacity="0.8"><ellipse cx="80" cy="' + f(H * 0.1) + '" rx="60" ry="14"/><ellipse cx="90" cy="' + f(H * 0.9) + '" rx="50" ry="12"/></g>';
     }
     return "";
+  }
+  // a prop's drawing, in the lower right of its hex
+  function propSvg(z, max) {
+    var sz = Math.min(max, z.hw * 0.32);
+    return '<g transform="translate(' + (z.cx + z.hw * 0.38 - sz).toFixed(1) + "," + (z.cy + z.hh * 0.27 - sz).toFixed(1) + ") scale(" + (sz / 40).toFixed(3) + ')"' + (max < 80 ? ' opacity="0.9"' : "") + ">" + PROPS[z.prop] + "</g>";
   }
   // the parts of the drawing that never change in a fight, cached per map
   function mapBase(e) {
     if (e.svgBase) return e.svgBase;
-    var props = e.Z.map(function (z) {
-      if (!z.prop || !PROPS[z.prop] || z.prop === "railing" || z.propIf) return "";
-      var sz = Math.min(70, z.r[2] * 0.45, z.r[3] * 0.55);
-      return '<g transform="translate(' + (z.r[0] + z.r[2] - sz - 6) + "," + (z.r[1] + z.r[3] - sz - 6) + ") scale(" + (sz / 40) + ')" opacity="0.9">' + PROPS[z.prop] + "</g>";
-    }).join("");
-    e.svgBase = mapDefs() + '<rect width="' + MAPW + '" height="' + MAPH + '" fill="url(#kpg-' + (e.map.bg || "wall") + ')"/>' +
-      '<g filter="url(#kp-rough)">' + e.Z.map(function (z) { return '<rect x="' + z.r[0] + '" y="' + z.r[1] + '" width="' + z.r[2] + '" height="' + z.r[3] + '" fill="url(#kpg-' + z.t + ')"/>'; }).join("") + "</g>" +
-      '<g filter="url(#kp-rough)" fill="none" stroke="rgba(230,220,200,0.16)" stroke-width="2" stroke-dasharray="7 6">' + e.Z.map(function (z) { return '<rect x="' + (z.r[0] + 1) + '" y="' + (z.r[1] + 1) + '" width="' + (z.r[2] - 2) + '" height="' + (z.r[3] - 2) + '"/>'; }).join("") + "</g>" +
-      mapDeco(e.id) + props;
+    var props = e.Z.map(function (z) { return !z.prop || !PROPS[z.prop] || z.prop === "railing" || z.propIf ? "" : propSvg(z, 64); }).join("");
+    e.svgBase = mapDefs() + '<rect width="' + MAPW + '" height="' + e.H + '" fill="url(#kpg-' + (e.map.bg || "wall") + ')"/>' + mapDeco(e, true) +
+      '<g filter="url(#kp-rough)">' + e.Z.map(function (z) { return '<polygon points="' + hexPts(z, -1) + '" fill="url(#kpg-' + z.t + ')"/>'; }).join("") + "</g>" +
+      '<g fill="none" stroke="rgba(10,8,8,0.55)" stroke-width="3">' + e.Z.map(function (z) { return '<polygon points="' + hexPts(z, 0) + '"/>'; }).join("") + "</g>" +
+      '<g fill="none" stroke="rgba(230,220,200,0.2)" stroke-width="2" stroke-dasharray="7 6">' + e.Z.map(function (z) { return '<polygon points="' + hexPts(z, 3) + '"/>'; }).join("") + "</g>" +
+      mapDeco(e, false) + props;
     return e.svgBase;
   }
   // On a phone the map turns on its side (a portrait drawing), so the whole
@@ -2591,9 +2634,12 @@
   window.addEventListener("resize", function () { if (G && UI.screen !== "setup" && (portrait() !== lastPortrait || (APP && wideApp() !== lastWide))) render(); });
   function boardHtml() {
     var ref = rangeRef();
-    var pt = lastPortrait = portrait(), W = pt ? MAPH : MAPW, H = pt ? MAPW : MAPH;
-    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
     var e = G.enc, Z = e.Z;
+    var pt = lastPortrait = portrait(), W = pt ? e.H : MAPW, H = pt ? MAPW : e.H;
+    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    // each zone's box is its hex's bounding box; the hex inside it (pointy-
+    // topped, or flat-topped when the map is on its side) is the tap target
+    var hexIn = pt ? "0,50 25,0 75,0 100,50 75,100 25,100" : "50,0 100,25 100,75 50,100 0,75 0,25";
     var hi = [], boxes = [];
     Z.forEach(function (z) {
       var c = z.i, r = z.r;
@@ -2604,21 +2650,23 @@
       var inr = me && reachOf(me) >= 1 && dist(c, me.pos) <= reachOf(me);
       var here = ref && c === ref.pos;
       var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
-      if (cls) hi.push('<rect class="kp-zs' + cls + '" x="' + (r[0] + 3) + '" y="' + (r[1] + 3) + '" width="' + (r[2] - 6) + '" height="' + (r[3] - 6) + '"/>');
-      if (z.propIf && feat(c, 0, z.propIf) && PROPS[z.prop]) { var sz = Math.min(80, r[2] * 0.5); hi.push('<g transform="translate(' + (r[0] + r[2] - sz - 6) + "," + (r[1] + r[3] - sz - 6) + ") scale(" + (sz / 40) + ')">' + PROPS[z.prop] + "</g>"); }
+      if (cls) hi.push('<polygon class="kp-zs' + cls + '" points="' + hexPts(z, 4) + '"/>');
+      if (z.propIf && feat(c, 0, z.propIf) && PROPS[z.prop]) hi.push(propSvg(z, 80));
       var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + featLabel(f) + "): " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + "</span>"; }).join("");
-      var thin = r[3] < 100 || r[2] < 100;
       var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
+      // keep the name and tokens inside the hex (padding % is of the board's width)
+      var pad = pt ? [0.07 * bx[3], 0.1 * bx[2], 0.1 * bx[3], 0.1 * bx[2]] : [0.13 * bx[3], 0.05 * bx[2], 0.2 * bx[3], 0.05 * bx[2]];
       var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join("");
-      boxes.push('<div class="kp-col kp-dz' + (thin ? " kp-dz-thin" : "") + (reach ? " kp-reach" : "") + evs + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100) + "%;top:" + (bx[1] / H * 100) + "%;width:" + (bx[2] / W * 100) + "%;height:" + (bx[3] / H * 100) + '%"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" +
-        '<div class="kp-colh"><span class="kp-zn"' + (thin && z.short ? ' title="' + esc(z.name) + '"' : "") + ">" + esc(thin && z.short ? z.short : z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips + "</div>" +
-        (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + (thin ? "" : mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("")) + "</span>" : "") +
+      boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + evs + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
+        '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
+        '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips + "</div>" +
+        (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
         G.units.filter(function (u) { return u.key === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + esc(initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
