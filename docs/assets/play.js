@@ -962,7 +962,7 @@
     var hs = G.units.filter(function (h) { return h.readyOn === foe.id && alive(h) && !h.down && alive(foe) && inReach(h, foe); });
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i]; h.readyOn = null; delete h.st.Ready;
-      log("pc", nm(h) + " was ready for " + nm(foe) + ".");
+      log(h.side === "pc" ? "pc" : "foe", nm(h) + " was ready for " + nm(foe) + ".");
       await press(h, foe, { label: "Ready" });
     }
   }
@@ -1354,7 +1354,7 @@
     setCell(u, np.c, np.r);
     if (teleport) markShade(u, from0);
     if (u.holding) { var h = byId(u.holding); if (h && band(h, u) > 0) { releaseHold(h); log("info", nm(u) + " lets go of " + nm(h) + "."); } }
-    if (u.side === "foe" && alive(u)) await fireReady(u);
+    if (alive(u)) await fireReady(u);
     if (!teleport && how !== "slip" && leaving.length) {
       // a Withdraw: Parting Cut from any Cutter left behind
       for (var i = 0; i < leaving.length; i++) {
@@ -1546,7 +1546,7 @@
           if (u.crewId) { var crew = byId(u.crewId); if (alive(crew)) await crewTurn(crew, u); }
         } else {
           await pause(250);
-          await foeTurn(foesReady[0]);
+          await foeTurn(nextFoe(foesReady));
         }
         if (G.token !== myToken) return;
         await settleScars();
@@ -2121,6 +2121,134 @@
       log("foe", nm(f) + " keeps the Flame (" + f.F + ").");
     }
   }
+  // How foes choose. A GM running a fight (foes.md roles, combat.md scene
+  // features) looks at every hero and every zone the foe can reach this turn,
+  // and picks the pair that hurts the party most for the least risk: the hero
+  // it can actually hit (cover, Guard Up, Concealment and high ground all
+  // count), the one whose Guard the party has already Pressed down or that a
+  // Strike would drop, ganging up on a hero its side already attacked this
+  // round. Ranged foes keep their distance and take high ground, cover and
+  // smoke; everyone avoids Difficult ground they'd be stuck in, and pays the
+  // Withdraw action to leave Close. A foe with actions left and nothing worth
+  // attacking holds back: Ready, Guard Up or Gather.
+
+  // a on zone c attacks t: the chance to hit, from the hit-chance preview
+  function atCell(u, c, fn) { var p = u.pos; u.pos = c; try { return fn(); } finally { u.pos = p; } }
+  function foeHit(a, t, c, kind) {
+    var sh = Object.assign({}, G.roundShaken || {});
+    var p = atCell(a, c, function () { return hitChance(a, t, kind || "strike").p / 100; });
+    G.roundShaken = sh;
+    return p;
+  }
+  // how much f wants to attack t from zone c with `left` actions to spend
+  function attackWorth(f, t, c, left) {
+    var p = foeHit(f, t, c, "strike");
+    var g = guardOf(t, f), F = f.F + (left >= 2 ? 2 : 0), gg = left >= 2 ? Math.max(0, g - 1) : g;
+    var canStrike = S(t, "Exposed") || F >= Math.max(1, gg);
+    var hp = t.kind === "mob" ? (t.bodies || 1) * (t.thr || 3) : t.HP + t.vig;
+    var dmg = canStrike ? Math.max(0, Math.max(F, gg) + f.edge + (f.def && f.def.knuckle ? 1 : 0) - armorOf(t)) : 0;
+    var v = 1 + (canStrike ? 1 : 0) + 2 * Math.min(1, dmg / Math.max(1, hp)) + (canStrike && dmg >= hp ? 2 : 0);
+    if (bloodied(t)) v += 0.5;
+    v += 0.4 * Math.min(3, t.pressHits || 0);
+    if (G.roundAttacked && G.roundAttacked[t.id] && G.roundAttacked[t.id] !== f.id) v += 0.5;
+    if (S(t, "Exposed")) v += 1;
+    if (haloLit(t, 6)) v += 0.7;
+    if (t.crew) v -= 1;
+    return p * v;
+  }
+  // what standing in zone c costs f: heroes who can hit it there, cover and
+  // Concealment it would have, high ground they'd have on it, Difficult ground
+  function zoneRisk(f, c) {
+    var r = 0, cov = feat(c, 0, "cover"), hi = feat(c, 0, "high");
+    enemies(f).forEach(function (h) {
+      if (h.down) return;
+      var d0 = dist(c, h.pos), hr = reachOf(h);
+      if (d0 > hr + 1) return;
+      var x = d0 <= hr ? 1 : 0.6;
+      if (d0 >= 1 && cov) x -= cov.grade === "heavy" || cov.grade === "full" ? 0.5 : 0.25;
+      if (d0 >= 2 && feat(c, 0, "conceal")) x -= 0.25;
+      if (feat(h.pos, 0, "high") && !hi) x += 0.2;
+      if (d0 === 0 && f.reach >= 1) x += 0.5; // a shooter caught at Close
+      r += Math.max(0, x);
+    });
+    if (feat(c, 0, "difficult") && !featU(f, "difficult")) r += 0.4;
+    return r;
+  }
+  // the zones f can reach this turn: where it stands, one step on its free
+  // move (an action more to Withdraw from Close or get out of Difficult
+  // ground) and a second step on a Sprint
+  function foeZones(f, acts, blocked) {
+    var out = [{ c: f.pos, cost: 0, path: [] }];
+    if (canMove(f)) return out;
+    var wd = foesAtClose(f).length && f.role !== "skirmisher" ? 1 : 0;
+    function ok(c) {
+      if (blocked && blocked({ c: c, r: 0 })) return false;
+      return !feat(c, 0, "hazard", f) || !!featU(f, "hazard", f);
+    }
+    var seen = {}; seen[f.pos] = 1;
+    var d1 = featU(f, "difficult") ? 1 : 0;
+    links(f.pos).forEach(function (n) {
+      if (!ok(n) || seen[n]) return;
+      seen[n] = 1;
+      var c1 = wd + d1;
+      if (c1 <= acts) out.push({ c: n, cost: c1, path: [n] });
+      if (d1 || feat(n, 0, "difficult") || c1 + 1 > acts) return; // the Sprint is spent or can't get out
+      links(n).forEach(function (m) {
+        if (!ok(m) || seen[m]) return;
+        seen[m] = 1;
+        out.push({ c: m, cost: c1 + 1, path: [n, m] });
+      });
+    });
+    return out;
+  }
+  // the best target and zone for f this turn; noisy adds a little doubt so
+  // two foes in the same spot don't always do the same thing
+  function foePlan(f, acts, only, blocked, noisy) {
+    var heroesUp = (only ? [only] : enemies(f)).filter(function (t) { return alive(t) && !t.down; });
+    if (!heroesUp.length) return null;
+    var jitter = {};
+    heroesUp.forEach(function (t) { jitter[t.id] = noisy ? rnd() * 0.3 : 0; });
+    // a leader with its gang still standing fights from the back
+    var riskW = f.def && f.def.leads && G.units.some(function (x) { return x.ledBy === f.id && alive(x); }) ? 0.6 : 0.25;
+    var best = null;
+    foeZones(f, acts, blocked).forEach(function (m) {
+      var left = acts - m.cost, risk = zoneRisk(f, m.c);
+      heroesUp.forEach(function (t) {
+        var d0 = dist(m.c, t.pos), sc;
+        if (d0 <= f.reach && (left >= 1 || m.cost === 0)) sc = 2 + attackWorth(f, t, m.c, left);
+        else sc = -0.5 * (d0 - f.reach) + 0.3 * attackWorth(f, t, t.pos, 2);
+        sc += jitter[t.id] - riskW * risk - 0.15 * m.cost;
+        if (!best || sc > best.sc) best = { t: t, m: m, sc: sc };
+      });
+    });
+    return best;
+  }
+  // which foe acts next: the one with the best opening
+  function nextFoe(list) {
+    if (list.length < 2) return list[0];
+    var best = list[0], bs = -1e9;
+    list.forEach(function (f) {
+      var p = foePlan(f, S(f, "Stunned") ? 0 : S(f, "Dazed") ? 1 : 2, null, null, false);
+      var sc = p ? p.sc : -1e9;
+      if (sc > bs) { bs = sc; best = f; }
+    });
+    return best;
+  }
+  // walk f along a planned path: the free move, then a Sprint
+  async function foeWalk(f, path) {
+    var tt = G.turn;
+    for (var i = 0; i < path.length && alive(f); i++) {
+      if (i === 0) {
+        if (foesAtClose(f).length && f.role !== "skirmisher") { tt.acts--; log("foe", nm(f) + " Withdraws (1 action)."); }
+        tt.moved = true;
+        if (!await stepUnit(f, { to: path[0] }, "move")) return false;
+      } else {
+        tt.acts--; tt.used.Sprint = true;
+        if (!await stepUnit(f, { to: path[i] }, "sprint")) return false;
+      }
+    }
+    return path.length > 0;
+  }
   async function foeTurn(f) {
     f.acted = (f.acted || 0) + 1;
     var acts = startTurn(f);
@@ -2129,28 +2257,23 @@
     if (!alive(f)) { endTurn(f); G.turn = null; return; }
     log("turn", nm(f) + "'s turn" + (acts === 0 ? " (Stunned)" : acts === 1 ? " (Dazed)" : "") + ".");
     await pause(300);
-    var pcs = enemies(f);
-    var t;
-    if (S(f, "Hatred") && f.hated && alive(byId(f.hated))) t = byId(f.hated);
-    else if (f.heldBy && alive(byId(f.heldBy))) t = byId(f.heldBy);
-    else if (f.holding && alive(byId(f.holding))) t = byId(f.holding);
-    else {
-      var dmin = Math.min.apply(null, pcs.map(function (p) { return band(f, p); }));
-      var near = pcs.filter(function (p) { return band(f, p) <= Math.max(dmin, f.reach); });
-      t = near.sort(function (a, b) { return (a.HP + a.vig) - (b.HP + b.vig); })[rnd() < 0.6 ? 0 : Math.floor(rnd() * near.length)];
-    }
-    if (!t) { endTurn(f); G.turn = null; return; }
+    var only = null;
+    if (S(f, "Hatred") && f.hated && alive(byId(f.hated))) only = byId(f.hated);
+    else if (f.heldBy && alive(byId(f.heldBy))) only = byId(f.heldBy);
+    else if (f.holding && alive(byId(f.holding))) only = byId(f.holding);
+    if (!enemies(f).length) { endTurn(f); G.turn = null; return; }
     if (f.def.sig && !f.once.sig && (bloodied(f) || (buildsHalo(f) && f.halo >= 6)) && tt0(f)) await foeSignature(f);
     if (!alive(f) || G.over) { endTurn(f); G.turn = null; return; }
     // the pillar: foes can't come to Close with the Wall or allies there
     var pillar = G.units.filter(function (x) { return x.pillar && alive(x); })[0];
     function blocked(np) { return pillar && np.c === pillar.pos && np.r === rowOf(pillar); }
     var tt = G.turn;
-    if (band(f, t) > f.reach && !tt.moved && !canMove(f)) {
-      var dir = bestStep(f, t, blocked);
-      if (dir) { tt.moved = true; await stepUnit(f, dir, "move"); }
-    }
+    var plan = foePlan(f, tt.acts, only, blocked, true);
+    if (!plan) { endTurn(f); G.turn = null; return; }
+    var t = plan.t, sprinted = plan.m.path.length > 1;
+    if (plan.m.path.length) await foeWalk(f, plan.m.path);
     var pressed = false, struck = false, guard = 0;
+    if (sprinted && alive(f) && alive(t) && band(f, t) === 0 && f.reach === 0) { log("foe", nm(f) + " rushes in."); await press(f, t); pressed = true; }
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
       await settleScars();
       if (!alive(t)) break;
@@ -2159,7 +2282,7 @@
         if (gang) {
           tt.used.toll = true; tt.acts--;
           log("foe", nm(f) + " " + (f.def.leadText || "demands the royal toll: the gang attacks now") + ".");
-          var gt = nearestFoe(gang);
+          var gp = foePlan(gang, 2, null, null, false), gt = gp && gp.t;
           if (gt) {
             if (band(gang, gt) > gang.reach && !canMove(gang)) { var gs = bestStep(gang, gt); if (gs) await stepUnit(gang, gs, "move"); }
             if (band(gang, gt) <= gang.reach) {
@@ -2173,10 +2296,10 @@
         }
       }
       if (band(f, t) > f.reach) {
-        if (canMove(f)) break;
+        if (canMove(f) || tt.used.Sprint) break;
         var d2 = bestStep(f, t, blocked, "sprint");
         if (!d2) break;
-        tt.acts--;
+        tt.acts--; tt.used.Sprint = true;
         await stepUnit(f, d2, "sprint");
         if (band(f, t) === 0 && !pressed && f.reach === 0) { log("foe", nm(f) + " rushes in."); await press(f, t); pressed = true; }
         continue;
@@ -2210,7 +2333,18 @@
         await gambit(f, t, 2, "Voice in the Dark", function (x) { x.hated = f.id; setStatus(x, "Hatred", 1, f); log("foe", nm(x) + " hears a friend's cry for help in the dark: Hatred of " + nm(f) + "."); });
         continue;
       }
-      if (!struck && (f.F >= Math.max(1, g) || ex) && (pressed || f.F >= g + 2 || f.kind === "mob" || tt.acts === 1 || ex)) {
+      // a Strike that would drop the hero goes in at once
+      var kill = t.kind !== "mob" && f.F >= Math.max(1, g) && Math.max(g, f.F) + f.edge + (f.def.knuckle ? 1 : 0) - armorOf(t) >= t.HP + t.vig;
+      // without the Flame to Strike, shove a hero next to a hazard into it
+      if (!struck && !kill && f.F >= 3 && f.F < Math.max(1, g) && !ex && !S(t, "Immobile")) {
+        var sh = awayCell(t, f, true), shz = sh && feat(sh.c, 0, "hazard", t);
+        if (shz) {
+          struck = true; tt.acts--;
+          await gambit(f, t, 3, "Shove", function (x) { moveAway(x, f, 1, true, true); });
+          continue;
+        }
+      }
+      if (!struck && (f.F >= Math.max(1, g) || ex) && (pressed || kill || f.F >= g + 2 || f.kind === "mob" || tt.acts === 1 || ex)) {
         struck = true; tt.acts--;
         await strike(f, t, Math.max(ex ? 1 : g, f.F), {});
         continue;
@@ -2219,8 +2353,38 @@
       break;
     }
     await settleScars();
-    // skirmishers step back after attacking
-    if (f.role === "skirmisher" && alive(f) && tt.acts > 0 && foesAtClose(f).length && !canMove(f)) { var ac0 = awayCell(f, t); if (ac0 && !feat(ac0.c, ac0.r, "hazard", f)) await stepUnit(f, { dc: ac0.c - f.pos, dr: ac0.r - rowOf(f) }, "slip"); }
+    // actions left and nothing worth attacking: hold back (combat.md)
+    var hb = 0;
+    while (alive(f) && !G.over && tt.acts > 0 && hb++ < 3) {
+      var coming = enemies(f).filter(function (h) { return !h.down && band(f, h) > f.reach && band(f, h) <= f.reach + 2; });
+      if (!pressed && !tt.used.Ready && coming.length) {
+        coming.sort(function (a, b) { return attackWorth(f, b, f.pos, 1) - attackWorth(f, a, f.pos, 1); });
+        var rt = coming[0];
+        tt.used.Ready = true; pressed = true; tt.acts--;
+        f.readyOn = rt.id; f.st.Ready = { left: 99 };
+        log("foe", nm(f) + " readies a Press against " + nm(rt) + ".");
+        continue;
+      }
+      var menaced = enemies(f).some(function (h) { return !h.down && band(f, h) <= reachOf(h) + 1; });
+      if (!tt.used["Guard Up"] && (menaced || bloodied(f))) {
+        tt.used["Guard Up"] = true; tt.acts--;
+        delete f.st.Overextended; f.st.Guarded = { left: 99 };
+        log("foe", nm(f) + " guards up: +2 Defense until its next turn.");
+        continue;
+      }
+      if (!tt.used.Gather) { tt.used.Gather = true; tt.acts--; addFlame(f, 1); log("foe", nm(f) + " gathers itself: +1 Flame."); continue; }
+      break;
+    }
+    // skirmishers step back after attacking, into the safest zone next door
+    if (f.role === "skirmisher" && alive(f) && foesAtClose(f).length && !canMove(f)) {
+      var back = null, br = zoneRisk(f, f.pos) - 0.5;
+      links(f.pos).forEach(function (z) {
+        if (feat(z, 0, "hazard", f) || blocked({ c: z, r: 0 })) return;
+        var zr = zoneRisk(f, z);
+        if (zr < br) { br = zr; back = z; }
+      });
+      if (back !== null) await stepUnit(f, { to: back }, "slip");
+    }
     endTurn(f);
     G.turn = null;
     render();
@@ -3673,7 +3837,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { boons: boons, moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG }
+    _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG }
   };
 
   UI.screen = "setup";
