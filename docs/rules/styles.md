@@ -246,7 +246,11 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
 Force focused on a point smaller than a pin-prick. The most dangerous fist art on the Wheel, and dangerous to its user.
 
-**Needs:** Unarmed. Taught by the Monks of the Silent Voice or their heirs; learning it any other way makes you their target.
+**Needs:** Unarmed. Taught by the Monks of the Silent Voice or their heirs; learning it any other way makes you their target. GM approval required: ask your GM before you learn it.
+
+!!! warning "GM approval required"
+
+    Ki Rata is the most dangerous fist art on the Wheel, and the Monks of the Silent Voice hunt anyone who learns it without their leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
 **Form (root):** **Single Point**: your unarmed Strikes gain +1 Edge per Press you hit this turn. If you Strike with 8+ Flame, take 2 damage yourself.
 

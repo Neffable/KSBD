@@ -386,6 +386,8 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Angel"]
         elif re.search(r"Humans and devils only", needs):
             rules["origins"] = ["Human", "Devil"]
+        if re.search(r"GM approval required", needs):
+            rules["gmApproval"] = True
         m = re.search(r"root costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
