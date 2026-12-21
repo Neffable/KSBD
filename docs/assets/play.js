@@ -1420,16 +1420,23 @@
     { id: "Feint", group: "attack", cost: function (u) { return u.feintCost; }, avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= u.feintCost ? "" : "needs " + u.feintCost + " Flame", t && t.kind === "mob" ? "a mob can't be Exposed" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, u.feintCost, "Feint", function (x) { setStatus(x, "Exposed", 1, u); log("info", nm(x) + " is <b>Exposed</b>."); }); } },
     // ---- Cutter
-    { id: "Draw and Cut", group: "abil", wager: true, cap: function (u) { return u.T + 2; }, show: function (u) { return inLoadout(u, "Draw and Cut"); },
+    { id: "Draw and Cut", group: "abil", cap: function (u) { return u.T + 2; }, show: function (u) { return inLoadout(u, "Draw and Cut"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), usedName("Draw and Cut"), pressSlot(), strikeSlot(), inReach(u, t) ? "" : "out of reach"); },
       run: async function (u, t, o) {
         T().used["Draw and Cut"] = true; T().pressed = true; T().struck = true; T().acts--;
         log("pc", nm(u) + " draws and cuts in one motion.");
         var r = await press(u, t); if (r.hit) T().pressHits++;
         if (!alive(t)) return;
-        var cap = u.T + 2, m = minWager(u, t);
-        var w = Math.min(o.wager || u.F, cap, u.F);
-        if (w < m) { log("info", "Not enough Flame to cut through (Guard " + guardOf(t, u) + ")."); afterPress(u); return; }
+        // the wager is chosen after the Press, from the Flame you have now
+        var cap = u.T + 2, m = minWager(u, t), top = Math.min(cap, u.F), w;
+        if (top < m) { log("info", "Not enough Flame to cut through (Guard " + guardOf(t, u) + ")."); afterPress(u); return; }
+        if (u.ctrl === "me") {
+          var arm = Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), ch = [];
+          for (var x = top; x >= m; x--) ch.push({ label: "Wager " + x + (x === u.F ? " (all in: Declared)" : ""), text: "About " + Math.max(0, x + u.edge + (u.nextEdge || 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) - arm) + " damage on a hit" + (x === u.F ? "; a miss loses all your Flame" : ""), v: x });
+          ch.push({ label: "Don't cut", text: "Keep your Flame; the Strike is spent", v: 0 });
+          w = await askModal("Draw and Cut: the cut", "You have <b>" + u.F + "</b> Flame after the Press. Wager " + m + "–" + top + " (Guard " + guardOf(t, u) + ", cap Tier + 2 = " + cap + "). " + hitChance(u, t, "strike").p + "% to hit.", ch);
+          if (!w) { log("info", nm(u) + " holds the cut."); afterPress(u); return; }
+        } else w = clamp(o.wager || u.F, m, top);
         await doHeroStrike(u, t, w, { label: "Draw and Cut" });
         afterPress(u);
       } },
@@ -2432,15 +2439,14 @@
     if (p.wager !== undefined) {
       var x = strikeExtras(u, t);
       var min = a.artless ? 0 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard);
-      var max = a.artless ? u.F - 3 : a.cap ? Math.min(u.F + (p.id === "Draw and Cut" ? 3 : 0), a.cap(u)) : u.F;
-      if (p.id === "Draw and Cut") min = 0;
+      var max = a.artless ? u.F - 3 : a.cap ? Math.min(u.F, a.cap(u)) : u.F;
       p.wager = clamp(p.wager, min, Math.max(min, max));
       var dmg = t ? Math.max(0, p.wager + u.edge + (u.nextEdge || 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) - Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0))) : 0;
-      var declared = p.wager === u.F && p.wager > 0 && !a.artless && p.id !== "Draw and Cut";
+      var declared = p.wager === u.F && p.wager > 0 && !a.artless;
       out += '<div class="kp-wager"><button type="button" class="kp-btn" data-w="-1">−</button><b>' + p.wager + "</b> Flame" +
         '<button type="button" class="kp-btn" data-w="1">+</button><span class="kp-hint">' +
-        (p.id === "Draw and Cut" ? "Wager for the Strike after the Press (cap " + a.cap(u) + "; it uses what you have then)." : "min " + min + ", max " + max + ". " + (declared ? "<b>All in: Declared</b> (+" + u.T + " damage; a miss loses all)." : "")) +
-        (t && p.id !== "Draw and Cut" ? " About " + dmg + " damage on a hit." : "") + "</span></div>";
+        ("min " + min + ", max " + max + ". " + (declared ? "<b>All in: Declared</b> (+" + u.T + " damage; a miss loses all)." : "")) +
+        (t ? " About " + dmg + " damage on a hit." : "") + "</span></div>";
     }
     if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (+" + u.will + " Edge)</label>";
     if (u.key === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
