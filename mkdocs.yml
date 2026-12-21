@@ -191,6 +191,7 @@ nav:
       - Mock fights: rules/playtest.md
       - Simulated playtest: rules/simulated-playtest.md
       - Character creator: rules/creator.md
+      - Play a fight: rules/play.md
       - Character sheet: rules/character-sheet.md
       - Design status: rules/design-status.md
   - Developer resources:
