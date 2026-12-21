@@ -524,6 +524,60 @@ def link_trees(trees, fname_of, words=()):
         _need(len(got) == len(names) + 1, where, "a way to reach every node")
 
 
+# ---------------------------------------------------------------- Relics
+
+RELIC_PAGE = "relics.md"
+RELIC_TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Legend")
+
+
+def parse_relics(docs):
+    """Sample relics: '### Name', an italic line '*Relic: ... Resonates with X.*'
+    (or 'Great relic'), then a power table (Tier | Power | Type | Needs | Effect).
+    Needs name powers of the same relic; a dash means none."""
+    text = read(docs, RELIC_PAGE)
+    top = dict(sections(text, 2))
+    _need("Sample relics" in top and "Awakening powers" in top, RELIC_PAGE, "the 'Awakening powers' and 'Sample relics' sections")
+    lm = re.search(r"The legend power \(great relics only\) \| \*\*(\d+)\*\* XP", top["Awakening powers"])
+    _need(lm, RELIC_PAGE, "the cost of a legend power")
+    relics = []
+    for head, body in sections(top["Sample relics"], 3):
+        where = f"{RELIC_PAGE} ({head})"
+        hm = re.search(r"^\*(Great relic|Relic): (.+)\*$", body, flags=re.M)
+        _need(hm, where, "the italic 'Relic:' or 'Great relic:' line")
+        line = hm.group(2)
+        rm = re.search(r"Resonates with (.+?)\.", line)
+        dm = re.search(r"Dissonant with (.+?)(?::|\.)", line)
+        r = {"name": plain(head), "rating": 3 if hm.group(1) == "Great relic" else 2,
+             "item": plain(line.split(". ")[0].rstrip(".")), "resonates": plain(rm.group(1)) if rm else "",
+             "dissonant": plain(dm.group(1)) if dm else ""}
+        rows = table(body)
+        _need(rows and rows[0] == ["Tier", "Power", "Type", "Needs", "Effect"], where, "the power table")
+        powers = []
+        for tier, name, typ, needs, eff in rows[1:]:
+            tm = re.match(r"^(\w+)(?: \((\d+) Flame\))?(?: of (.+))?$", plain(typ))
+            _need(tm and tm.group(1) in RELIC_TYPES, where, f"the type of power {plain(name)}")
+            n = {"name": plain(name), "tier": roman(tier.strip()), "type": tm.group(1),
+                 "cost": int(tm.group(2)) if tm.group(2) else None, "upgrades": tm.group(3),
+                 "needs": [] if plain(needs) in ("—", "-", "") else _needs(needs), "text": plain(eff)}
+            if n["type"] == "Passive":
+                n["bonus"] = stat_bonus(n["text"])
+            powers.append(n)
+        names = [n["name"] for n in powers]
+        _need(len(names) == len(set(names)), where, "unique power names")
+        _need(any(n["tier"] == 1 and not n["needs"] for n in powers), where, "a Tier I power with no Needs (the waking gift)")
+        for n in powers:
+            _need(n["tier"] <= (5 if r["rating"] == 3 else 3), where, f"a Tier the rating allows for {n['name']}")
+            _need(n["type"] != "Legend" or r["rating"] == 3, where, f"a great relic for the legend power {n['name']}")
+            _need(n["type"] != "Upgrade" or n["upgrades"] in names, where, f"the power {n['name']} upgrades")
+            for g in n["needs"]:
+                for a in g:
+                    _need(a["t"] is None and a["n"] in names, where, f"the power '{a['n']}' that {n['name']} needs")
+        r["powers"] = powers
+        relics.append(r)
+    _need(relics, RELIC_PAGE, "the sample relics")
+    return {"legendCost": int(lm.group(1)), "samples": relics}
+
+
 # ---------------------------------------------------------------- Gear and the rest
 
 def parse_equipment(docs):
@@ -611,6 +665,7 @@ def build(docs):
         "trees": styles,
         "art": art,
         "equipment": parse_equipment(docs),
+        "relics": parse_relics(docs),
         "attributes": parse_attributes(docs),
         "actions": actions,
         "creeds": creeds,

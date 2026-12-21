@@ -94,7 +94,7 @@ Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifa
 - **Growing**: a Merit dot costs **3 XP**, up to 3 in any one Merit. You need a story reason the GM accepts: you can't buy Allies without someone to ally with, or Influence in a city you've never visited. The XP turns what you did in play into something you keep.
 - **From the story**: the GM can still grant a Merit or a dot for free when the story hands you one, such as a gang that swears to you or a relic taken from a dead king.
 - The GM can threaten or complicate a Merit, but not just take it away.
-- **Artifact** gives a wonder, a relic or a great relic by rating; **Resources** buys consumables. See [Equipment](equipment.md).
+- **Artifact** gives a wonder, a relic or a great relic by rating. A relic's powers are awakened with XP as you bond with it (see [Relics](relics.md)). **Resources** buys consumables (see [Equipment](equipment.md)).
 
 ## Recovery
 
