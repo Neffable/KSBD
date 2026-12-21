@@ -781,6 +781,7 @@
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && a.disc === "The Hunter" && a.quarry === t.id && haloLit(a, 3)) { b++; why.push("Shadow-Step"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
+    if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
     return { net: b - c, why: why };
   }
 
@@ -788,6 +789,7 @@
     var bc = boons(a, t, kind, o);
     var nat = d(20), bd = boonDie(bc.net);
     if (o.adv) { var nat2a = d(20); if (nat2a > nat) nat = nat2a; }
+    if (o.worse) { var nat2w = d(20); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp && a.gp.length ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
     var mod = (a.hit || 0) + (o.hit || 0) + gh.n;
     var total = nat + mod + bd.v;
@@ -848,6 +850,7 @@
     var wasBloodied = bloodied(t);
     t.HP -= rest;
     log("dmg", nm(t) + " takes <b>" + n + "</b> damage" + (v ? " (" + v + " to vigor)" : "") + ". HP " + Math.max(0, t.HP) + "/" + t.maxHP + ".", o.math ? o.math.concat(v ? ["Vigor soaks " + v + ", " + rest + " to HP"] : []) : null);
+    if (t.HP <= 0 && t.hold1) { log("pc", nm(t) + " stays up at 1 HP (" + esc(t.hold1) + ")."); t.HP = 1; t.hold1 = null; }
     if (!wasBloodied && bloodied(t) && t.HP > 0) { log("info", nm(t) + " is bloodied."); if (t.gp && !t.gBlood) { t.gBlood = true; gtrig(t, "bloodied", src, {}); } }
     if (t.HP <= 0) return defeatMaybe(t, src, n);
     return n;
@@ -1008,7 +1011,7 @@
           out.push({ id: "anything", who: p, label: "Anything Is a Weapon (" + p.name + ", once a fight)", text: TEXT["Anything Is a Weapon"], noInt: true });
       });
     }
-    return out;
+    return out.concat(gIntOpts("attacked", a, t, kind, o));
   }
 
   function aiPickReaction(opts, a, t, kind, o) {
@@ -1027,6 +1030,17 @@
       if (find("likewater") && t.will >= 3) return find("likewater");
       if (find("foldaside") && find("foldaside").who.will >= 3) return find("foldaside");
     }
+    // interrupts read from the rules: the one that saves the most, unless the
+    // same character could do better once the attack has hit
+    var gbest = null, gbv = 0;
+    opts.forEach(function (x) {
+      if (x.id !== "gint") return;
+      var v = gIntScorePre(x, a, t, kind, o);
+      if (v > gbv && v > gIntBestHit(x.who, a, t, kind, o)) { gbv = v; gbest = x; }
+    });
+    // an interrupt not spent this round is lost at the start of the next turn,
+    // so even a small edge is worth taking when nothing better is coming
+    if (gbest && gbv >= 0.5) return gbest;
     return null;
   }
 
@@ -1055,7 +1069,7 @@
   }
   async function reactions(a, t, kind, o) {
     if (t.readyOn === a.id && !(o && o.label === "Ready")) await fireReady(a);
-    var out = { t: t, defBonus: 0, after: [] };
+    var out = { t: t, defBonus: 0, after: [], onMiss: [] };
     if (a.gp && G.turn && G.turn.u === a && gflag(a, "noIntVs")) return out;
     if (t.side === "pc") {
       // heroics trigger for the Wall: an ally at Close is attacked
@@ -1084,7 +1098,7 @@
     for (;;) {
       if (reactionAsker(opts)) {
         var desc = nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
-          (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (" + Math.max(0, (o.wager || 0) + a.edge + (a.kind === "mob" ? Math.floor(a.bodies / 3) : 0) - armorOf(t)) + " damage if it hits)." : ".");
+          (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (about " + gEstDmg(a, t, o.wager || 0, o, null) + " damage if it hits)." : ".");
         choice = await askModal("Reaction", desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x }; }).concat([{ label: "Let it happen", v: null }]));
       } else {
         choice = aiPickReaction(opts, a, t, kind, o);
@@ -1113,6 +1127,9 @@
     var p = choice.who;
     if (!choice.noInt) p.intReady = false;
     switch (choice.id) {
+      case "gint":
+        await gIntPre(choice, a, t, kind, o, out);
+        break;
       case "clash":
         await clash(a, t, w2, cw2, o);
         out.clashDone = true;
@@ -1157,6 +1174,426 @@
     return out;
   }
 
+  // ------------------------------------------------------------ interrupts read from the rules
+  // Your own characters' interrupts, as hooks/ability_fx.py reads them from
+  // the rules tables (genSetup puts them in u.gints). Each one answers one
+  // moment: an attack about to be rolled ("attacked"), a hit before its damage
+  // ("hit", and "defeat" or "bloodied" when the hit would do that), a miss
+  // ("missed"), a foe on the move ("foeLeaves", "foeMove") or a clash. Using
+  // one spends the character's interrupt for the round (combat.md: one a
+  // round, back at the start of their turn), and its own once-a-fight or
+  // once-a-round limit. A player with "Ask me before my heroes react" picks;
+  // otherwise the computer weighs what each one would save.
+  function gIntUsable(p, c) {
+    if (!alive(p) || !p.intReady || S(p, "Sealed") || S(p, "Stunned")) return false;
+    if (c.cost && p.F < c.cost) return false;
+    if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
+    return onceFree(p, c);
+  }
+  // who the moment happens to: you, an ally (not you), or either, within c.r bands of you
+  function gIntWho(p, c, t) {
+    if (c.who === "self") return p === t;
+    if (c.who === "ally" && p === t) return false;
+    return !!t && t.side === p.side && !t.crew && band(p, t) <= c.r;
+  }
+  function gIntFits(p, c, a, t, kind, o) {
+    if (c.k && c.k !== kind) return false;
+    if (c.tag === "melee" && band(a, t) > 0) return false;
+    if (c.tag === "ranged" && band(a, t) < 1) return false;
+    if (c.tag === "weapon" && o.art) return false;
+    if (c.tag === "area" && !o.area) return false;
+    if (c.tag === "declared" && !(o.declared || gctx(a, t, kind, o).declared)) return false;
+    return (c.if || []).every(function (k) {
+      var i = k.indexOf(":"), arg = i < 0 ? "" : k.slice(i + 1);
+      switch (i < 0 ? k : k.slice(0, i)) {
+        case "aClose": return band(a, p) === 0;
+        case "aTierLE": return a.T <= p.T;
+        case "tLower": return !!t && t.T < p.T;
+        case "aWithin": return band(a, p) <= +arg;
+        case "aHatred": return a.hated === p.id && S(a, "Hatred");
+        case "devil": return a.origin === "Devil" || !!(a.def && a.def.devil);
+      }
+      return false;
+    });
+  }
+  // what a Defense bonus is worth right now ("W" is the Will die; "far" is
+  // the value against an attack from Short or further)
+  function gIntDefN(p, x, a, t) {
+    var v = a && t && band(a, t) >= 1 && x.far !== undefined ? x.far : x.n;
+    return v === "W" ? p.will || 0 : v === "2W" ? 2 * (p.will || 0) : gv(v, p);
+  }
+  function gIntDefWill(x, a, t) { var v = a && t && band(a, t) >= 1 && x.far !== undefined ? x.far : x.n; return v === "W" || v === "2W"; }
+  function gIntHas(c, e) { return c.do.some(function (x) { return x.e === e; }); }
+  // can p do what the interrupt asks, here and now
+  function gIntCan(p, c, a, t) {
+    if (gIntHas(c, "press") && band(p, a) > reachOf(p, "press") && !(c.if || []).some(function (k) { return k.indexOf("aWithin") === 0; })) return false;
+    if (gIntHas(c, "strike") && (p.F < Math.max(1, guardOf(a, p)))) return false;
+    if (gIntHas(c, "follow") && canMove(p)) return false;
+    if (c.do.some(function (x) { return x.e === "def" && gIntDefWill(x, a, t); }) && !p.will) return false;
+    if (gIntHas(c, "cut") && c.do.some(function (x) { return x.e === "cut" && x.n === "W"; }) && !p.will) return false;
+    return true;
+  }
+  // a few words on what using it does, for the reaction card
+  function gIntSays(p, c, a, t) {
+    var who = p === t ? "you" : t ? t.name : "";
+    var bits = c.do.map(function (x) {
+      switch (x.e) {
+        case "def": return "+" + gIntDefN(p, x, a, t) + " Defense" + (p !== t ? " for " + who : "") + (gIntDefWill(x, a, t) ? " (spends the Will die)" : "");
+        case "curse": return "the attack takes a curse";
+        case "worse": return "the attacker rolls twice and keeps the worse";
+        case "miss": return c.chance ? "on a d6 of " + c.chance + "–6 it's a miss" : "the attack misses";
+        case "cancel": return "the Strike is cancelled" + (x.lose ? " and the attacker loses its wager" : "");
+        case "redirect": return p.name + " takes it instead";
+        case "half": return "half damage";
+        case "zero": return "no damage";
+        case "cut": return "−" + (x.n === "W" ? p.will || 0 : gv(x.n, p)) + " damage" + (x.n === "W" ? " (spends the Will die)" : "");
+        case "move": return "move one band away";
+        case "moveTgt": return (t ? t.name : "they") + " moves one band away";
+        case "conceal": return "become Concealed";
+        case "flame": return "+" + x.n + " Flame";
+        case "pushSrc": return "push it one band";
+        case "stSrc": return "it's " + x.st.join(" and ");
+        case "noIntSrc": return "it loses its interrupt";
+        case "strike": return "Strike it (wager " + p.F + ")";
+        case "press": return "Press it first";
+        case "follow": return "follow it to Close";
+        case "stop": return "it stops one band short";
+        case "reroll": return "it rerolls and keeps the lower";
+        case "reflect": return "the blow lands on the attacker instead";
+        case "stay1": return (t ? t.name : "they") + " stays at 1 HP";
+        case "heal": return "regain " + gv(x.n, p) + " HP";
+        case "selfSt": return "you're " + x.st.join(" and ") + " until the end of your next turn";
+        case "kettle": return "half damage from every hit until your next turn";
+        case "after": return x.what === "moveTgt" ? "then " + (t ? t.name : "they") + " moves one band away" : "then push the attacker one band";
+        case "hurtSrc": return "it takes " + gv(x.n, p) + " damage";
+      }
+      return "";
+    }).filter(Boolean);
+    if (c.miss) bits.push("if it misses: " + c.miss.map(function (x) { return x.e === "move" ? "move one band" : x.e === "drainSrc" ? "it loses " + x.n + " Flame" : x.e === "stSrc" ? "it's " + x.st.join(" and ") : x.e; }).join(", "));
+    return bits.join(", ") + (c.cost ? " (" + c.cost + " Flame)" : "") + (c.once ? " · once a " + c.once : c.uses ? " · " + gv(c.uses, p) + " uses a fight" : "");
+  }
+  // every interrupt that could answer this moment
+  function gIntOpts(on, a, t, kind, o) {
+    o = o || {};
+    var out = [];
+    if (o.noReact || !a || !t) return out;
+    if (a.gp && G.turn && G.turn.u === a && gflag(a, "noIntVs")) return out;
+    sideOf(t.side).forEach(function (p) {
+      (p.gints || []).forEach(function (c) {
+        if (c.on !== on || !gIntUsable(p, c) || !gIntWho(p, c, t) || !gIntFits(p, c, a, t, kind, o) || !gIntCan(p, c, a, t)) return;
+        out.push({ id: "gint", who: p, c: c, label: c.src + " (" + p.name + "): " + gIntSays(p, c, a, t), text: c.text || "" });
+      });
+    });
+    return out;
+  }
+  // spend the interrupt (and the ability's own limits and Flame)
+  function gIntSpend(p, c) {
+    p.intReady = false;
+    onceUse(p, c);
+    if (c.uses) p.gonce["n:" + c.src] = (p.gonce["n:" + c.src] || 0) + 1;
+    if (c.cost) { p.F = Math.max(0, p.F - c.cost); gainHalo(p); }
+    if (c.rest) log("info", '<span class="kp-why">' + esc(c.src) + ": play mode does what it can read; apply the rest yourself: " + esc(c.rest) + "</span>");
+  }
+  // the player picks (when they asked to), or the computer takes the best one worth using
+  async function gIntChoose(opts, title, desc, score) {
+    if (!opts.length) return null;
+    if (opts.some(function (x) { return x.who.ctrl === "me"; }) && UI.setup.ask)
+      return await askModal(title, desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x }; }).concat([{ label: "Let it happen", v: null }]));
+    var best = null, bv = 0;
+    opts.forEach(function (x) { var v = score(x); if (v > bv) { bv = v; best = x; } });
+    return bv >= 1.5 ? best : null;
+  }
+  // roughly the damage a Strike will deal, before it lands (for the card and the AI)
+  function gEstDmg(a, t, w, o, r) {
+    o = o || {};
+    var n = w * (o.doubleWager ? 2 : 1);
+    if (o.wagerMult) n = Math.floor(w * o.wagerMult);
+    n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
+    if (a.gmark && a.gmark.id === t.id) n += a.gmark.edge;
+    if (a.gp && a.gp.length) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n + gsum(a, "dmg", "strike", t, gx).n; }
+    if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
+    if (r && r.crit) n += a.T;
+    if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
+    n -= o.ignoreArmor ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
+    if (S(a, "Weakened")) n = Math.floor(n / 2);
+    if (S(t, "Vulnerable")) n += 2;
+    if (o.mult >= 2) n *= o.mult;
+    if (o.half || t.kettle) n = Math.ceil(n / 2);
+    return Math.max(0, n);
+  }
+  function gLeft(t) { return t.HP + (t.vig || 0); }
+  // the chance an attack hits, without leaving any trace of the look
+  function gHitP(a, t, kind, o) {
+    var sh = Object.assign({}, G.roundShaken || {}), cup = a.cupCurse;
+    var p = hitChance(a, t, kind, Object.assign({}, o, { preview: true })).p / 100;
+    G.roundShaken = sh; a.cupCurse = cup;
+    return p;
+  }
+  // the computer's worth of an interrupt, in hit points saved (roughly)
+  function gIntWorth(p, c, v, est, t) {
+    if (c.cost) v -= c.cost * 0.7;
+    if ((c.once === "fight" || c.uses) && est < gLeft(t) * 0.4) v *= 0.4;
+    return v;
+  }
+  function gIntScorePre(x, a, t, kind, o) {
+    var p = x.who, c = x.c, est = kind === "strike" ? gEstDmg(a, t, o.wager || 0, o, null) : kind === "gambit" ? 3 : 1;
+    var ph = gHitP(a, t, kind, o), v = 0;
+    c.do.forEach(function (e) {
+      switch (e.e) {
+        case "def": v += est * Math.min(ph, 0.05 * gIntDefN(p, e, a, t)); break;
+        case "curse": v += est * Math.min(ph, 0.15); break;
+        case "worse": v += est * ph * (1 - ph); break;
+        case "miss": case "cancel": v += est * ph; break;
+        case "redirect": if (gLeft(p) > est * 1.5 && (bloodied(t) || est >= gLeft(t))) v += est * ph * 0.8; break;
+        case "press": v += 2; break;
+        case "noIntSrc": v += 0.5; break;
+        case "stSrc": v += 1; break;
+        case "kettle": v += kind === "strike" ? est * ph * 0.5 + 1 : 0; break;
+        case "move": case "moveTgt": v += band(p, a) === 0 && bloodied(p) ? 1 : 0.3; break;
+      }
+    });
+    if (est >= gLeft(t)) v *= 1.5;
+    return gIntWorth(p, c, v, est, t);
+  }
+  function gIntScoreHit(x, a, t, kind, est) {
+    var p = x.who, c = x.c, v = 0, dies = est >= gLeft(t);
+    c.do.forEach(function (e) {
+      switch (e.e) {
+        case "miss": v += c.chance ? est * (7 - c.chance) / 6 : est; break;
+        case "reroll": v += est * 0.5; break;
+        case "half": v += est / 2; break;
+        case "zero": v += est; break;
+        case "cut": v += Math.min(est, e.n === "W" ? p.will || 0 : gv(e.n, p)); break;
+        case "redirect": if (p !== t && gLeft(p) > est && (bloodied(t) || dies)) v += est * 0.8; break;
+        case "reflect": v += est * 1.5; break;
+        case "move": v += band(p, a) === 0 && bloodied(p) ? 1 : 0.3; break;
+        case "conceal": v += 1; break;
+        case "pushSrc": v += 0.5; break;
+        case "flame": v += e.n; break;
+        case "stay1": v += 12; break;
+        case "heal": v += gv(e.n, p); break;
+        case "strike": v += 4; break;
+        case "selfSt": v -= 1; break;
+      }
+    });
+    if (dies) v *= 1.5;
+    return gIntWorth(p, c, v, est, t);
+  }
+  // the best a character could still do once the attack has hit (so the AI
+  // can hold its interrupt for it instead of spending it before the roll)
+  function gIntBestHit(p, a, t, kind, o) {
+    var est = kind === "strike" ? gEstDmg(a, t, o.wager || 0, o, null) : kind === "gambit" ? 3 : 1;
+    var ph = gHitP(a, t, kind, o), best = 0;
+    gIntOpts("hit", a, t, kind, o).filter(function (x) { return x.who === p; }).forEach(function (x) { best = Math.max(best, gIntScoreHit(x, a, t, kind, est) * ph); });
+    return best;
+  }
+
+  // before the roll: apply the chosen interrupt to the reaction result `out`
+  async function gIntPre(ch, a, t, kind, o, out) {
+    var p = ch.who, c = ch.c;
+    gIntSpend(p, c);
+    log("pc", nm(p) + " answers with <b>" + esc(c.src) + "</b>.");
+    for (var i = 0; i < c.do.length; i++) {
+      var x = c.do[i];
+      switch (x.e) {
+        case "def":
+          var dn = gIntDefN(p, x, a, t);
+          if (gIntDefWill(x, a, t)) p.will = 1;
+          out.defBonus += dn; log("pc", nm(t) + " gets +" + dn + " Defense against this attack.");
+          break;
+        case "curse": out.curse = (out.curse || 0) + 1; out.curseWhy = (out.curseWhy ? out.curseWhy + ", " : "") + c.src; break;
+        case "worse": out.worse = c.src; break;
+        case "miss": out.miss = true; log("pc", "The attack misses (" + esc(c.src) + ")."); break;
+        case "cancel":
+          out.cancel = true;
+          if (x.lose && kind === "strike" && o.wager) { var lw = Math.min(a.F, o.wager); a.F -= lw; out.lostWager = true; log("pc", nm(a) + "'s Strike is cancelled, and it loses the " + lw + " Flame it wagered."); }
+          break;
+        case "redirect": out.t = p; log("pc", nm(p) + " steps in to take it instead of " + nm(t) + "."); break;
+        case "moveTgt": var mc = awayCell(t, a); if (mc) { setCell(t, mc.c); log("pc", nm(t) + " is folded one band away."); } break;
+        case "move":
+          moveAway(p, a, x.n || 1, true);
+          if (p === t && band(a, p) > reachOf(a, kind === "press" ? "press" : "strike")) { out.miss = true; log("info", nm(a) + " can't reach " + nm(p) + " there: the attack misses."); }
+          break;
+        case "stSrc": gIntSt(a, x.st, p, c); break;
+        case "noIntSrc": a.intReady = false; log("pc", nm(a) + " loses its interrupt."); break;
+        case "kettle": p.kettle = c.src; p.kettleMiss = c.miss || null; log("pc", nm(p) + " takes half damage from every hit until their next turn."); break;
+        case "flame": addFlame(p, x.n); break;
+        case "press":
+          var pr = await press(p, a, { label: c.src, noReact: true });
+          if (pr && pr.hit && c.onHit) c.onHit.forEach(function (e) { if (e.e === "curse") { out.curse = (out.curse || 0) + 1; out.curseWhy = c.src; } });
+          if (!alive(a) || !alive(p) && out.t === p) out.cancel = true;
+          break;
+        case "after":
+          out.after.push(x.what === "moveTgt"
+            ? function () { if (alive(t)) { var fc = awayCell(t, a); if (fc) { setCell(t, fc.c); log("pc", nm(t) + " is moved one band away (" + esc(c.src) + ")."); } } }
+            : function () { if (alive(a)) moveAway(a, p, 1, true, true); });
+          break;
+      }
+    }
+    if (c.miss && !gIntHas(c, "kettle")) out.onMiss.push(function () { gIntMissFx(p, c, a); });
+  }
+  // statuses an interrupt puts on someone (only the ones that stick are named)
+  function gIntSt(u, st, by, c) {
+    if (!alive(u)) return;
+    st.forEach(function (s) { setStatus(u, s, 1, by); });
+    var on = st.filter(function (s) { return S(u, s); });
+    if (on.length) log("pc", nm(u) + " is " + on.join(" and ") + " (" + esc(c.src) + ").");
+  }
+  // what happens when an attack answered this way misses
+  function gIntMissFx(p, c, a) {
+    (c.miss || []).forEach(function (x) {
+      if (x.e === "move") moveAway(p, a, x.n || 1, true);
+      else if (x.e === "drainSrc" && alive(a)) { var n = Math.min(a.F, x.n); a.F -= n; log("pc", nm(a) + " loses " + n + " Flame (" + esc(c.src) + ")."); }
+      else if (x.e === "stSrc" && alive(a)) gIntSt(a, x.st, p, c);
+    });
+  }
+
+  // after the roll, before the damage: interrupts that answer a hit.
+  // Returns {t, miss, half, zero, cut, r, after}; r is a new roll after a reroll.
+  async function gIntHit(a, t, kind, o, r, w, ro) {
+    var hx = { t: t, r: r, after: [], cut: 0 };
+    if (!sideOf(t.side).some(function (p) { return p.gints && p.gints.length; })) return hx;
+    var est = kind === "strike" ? gEstDmg(a, t, w, o, r) : 0;
+    var opts = gIntOpts("hit", a, t, kind, o);
+    if (kind === "strike" && est >= gLeft(t)) opts = opts.concat(gIntOpts("defeat", a, t, kind, o));
+    else if (kind === "strike" && !bloodied(t) && t.HP - Math.max(0, est - (t.vig || 0)) <= Math.floor(t.maxHP / 2)) opts = opts.concat(gIntOpts("bloodied", a, t, kind, o));
+    // a Press or gambit deals no damage: only what turns it aside or moves you counts
+    if (kind !== "strike") opts = opts.filter(function (x) { return x.c.do.some(function (e) { return ["miss", "reroll", "redirect", "reflect", "move", "conceal", "pushSrc"].indexOf(e.e) >= 0; }); });
+    if (!opts.length) return hx;
+    var desc = nm(a) + " hits " + nm(t) + (kind === "strike" ? ": about <b>" + est + "</b> damage" + (est >= gLeft(t) ? ", enough to drop them" : "") + "." : " with a " + (kind === "press" ? "Press" : "gambit") + ".");
+    var ch = await gIntChoose(opts, "Reaction", desc, function (x) { return gIntScoreHit(x, a, t, kind, est); });
+    if (!ch) return hx;
+    var p = ch.who, c = ch.c;
+    gIntSpend(p, c);
+    log("pc", nm(p) + " answers with <b>" + esc(c.src) + "</b>.");
+    for (var i = 0; i < c.do.length; i++) {
+      var x = c.do[i];
+      switch (x.e) {
+        case "miss":
+          if (c.chance) {
+            var dr = d(6);
+            log("roll", nm(p) + " rolls a d6 for " + esc(c.src) + ": " + dr + (dr >= c.chance ? ", <b>a miss</b>." : ", no luck."));
+            if (dr >= c.chance) hx.miss = true;
+          } else { hx.miss = true; log("pc", "The hit becomes a miss."); }
+          break;
+        case "reroll":
+          var r2 = rollAttack(a, hx.t, kind, ro || o);
+          log("roll", nm(a) + " must roll again and keep the lower: " + r2.txt + ".");
+          if (r2.total < hx.r.total) { hx.r = r2; if (!r2.hit) { hx.miss = true; log("info", "It's a miss."); } }
+          break;
+        case "half": hx.half = c.src; break;
+        case "zero": hx.zero = c.src; break;
+        case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; break;
+        case "redirect": hx.t = p; log("pc", nm(p) + " takes the blow meant for " + nm(t) + "."); break;
+        case "reflect": hx.t = a; log("pc", "The blow turns back on " + nm(a) + "."); break;
+        case "move": hx.after.push(function () { if (alive(p)) moveAway(p, a, 1, true); }); break;
+        case "conceal": hx.after.push(function () { if (alive(p)) { p.st.Concealed = { left: 99 }; log("pc", nm(p) + " is Concealed."); } }); break;
+        case "pushSrc": (function (n) { hx.after.push(function () { if (alive(a)) moveAway(a, p, n, true, true); }); })(x.n || 1); break;
+        case "flame": addFlame(p, x.n); log("pc", nm(p) + " gains " + x.n + " Flame."); break;
+        case "stay1": t.hold1 = c.src; break;
+        case "heal": (function (n) { hx.after.push(function () { if (alive(p)) { p.HP = Math.min(p.maxHP, p.HP + n); log("pc", nm(p) + " regains " + n + " HP (" + esc(c.src) + ")."); } }); })(gv(x.n, p)); break;
+        case "selfSt": (function (st) { hx.after.push(function () { st.forEach(function (s) { setStatus(p, s, 1, p); }); }); })(x.st); break;
+        case "strike":
+          log("pc", nm(p) + " Strikes first.");
+          await strike(p, a, p.F, { label: c.src });
+          if (!alive(a)) { hx.miss = true; log("info", nm(a) + " falls before the blow lands."); }
+          break;
+      }
+    }
+    return hx;
+  }
+  // a hit that an interrupt turned into a miss, or a miss: interrupts that answer it
+  async function gIntMissed(a, t, kind, o, rx) {
+    (rx.onMiss || []).forEach(function (f) { f(); });
+    if (t.kettle && t.kettleMiss) gIntMissFx(t, { src: t.kettle, miss: t.kettleMiss }, a);
+    var opts = gIntOpts("missed", a, t, kind, o);
+    if (!opts.length) return;
+    var ch = await gIntChoose(opts, "Reaction", nm(a) + " misses " + nm(t) + ".", function (x) {
+      var p = x.who, v = 0;
+      x.c.do.forEach(function (e) { if (e.e === "move") v += band(p, a) === 0 ? (bloodied(p) ? 2 : 1) : 0.2; if (e.e === "press") v += 2.5; });
+      return v;
+    });
+    if (!ch) return;
+    var p = ch.who, c = ch.c;
+    gIntSpend(p, c);
+    log("pc", nm(p) + " answers with <b>" + esc(c.src) + "</b>.");
+    for (var i = 0; i < c.do.length; i++) {
+      var x = c.do[i];
+      if (x.e === "move") moveAway(p, a, x.n || 1, true);
+      else if (x.e === "press" && alive(a)) await press(p, a, { label: c.src, noReact: true });
+    }
+  }
+  // a foe moved one step (from zone `from0`): Parting Cut, Run It Down, Pin...
+  async function gIntMove(u, from0, leaving, how) {
+    if (!alive(u) || u.side !== "foe" || !sideOf("pc").some(function (p) { return p.gints && p.gints.length; })) return;
+    var opts = [];
+    sideOf("pc").forEach(function (p) {
+      (p.gints || []).forEach(function (c) {
+        if ((c.on !== "foeLeaves" && c.on !== "foeMove") || !gIntUsable(p, c)) return;
+        var before = cellBand(from0.c, 0, p), now = band(u, p);
+        if (c.on === "foeLeaves") {
+          if ((c.if || []).indexOf("aClose") >= 0) { if (leaving.indexOf(p) < 0 || now === 0 || how === "teleport" || how === "slip") return; }
+          else if (now <= before) return;
+        } else {
+          if (c.tag === "toward" && now >= before) return;
+          if (gIntHas(c, "stSrc") && (now > reachOf(p) || S(u, "Immobile"))) return;
+        }
+        if (gIntHas(c, "strike") && p.F < Math.max(1, guardOf(u, p))) return;
+        if (gIntHas(c, "follow") && canMove(p)) return;
+        out0(p, c);
+      });
+      function out0(p, c) { opts.push({ id: "gint", who: p, c: c, label: c.src + " (" + p.name + "): " + gIntSays(p, c, u, u), text: c.text || "" }); }
+    });
+    if (!opts.length) return;
+    var ch = await gIntChoose(opts, "Reaction", nm(u) + " moves " + (cellBand(from0.c, 0, opts[0].who) > band(u, opts[0].who) ? "toward" : "away from") + " " + nm(opts[0].who) + ".", function (x) {
+      var p = x.who, v = 0;
+      x.c.do.forEach(function (e) {
+        if (e.e === "strike") v += 4;
+        if (e.e === "follow") v += foesAtClose(p).length || bloodied(p) ? 0 : 2;
+        if (e.e === "stop") v += 3;
+        if (e.e === "stSrc") { var near = sideOf("pc").filter(function (h) { return !h.crew; }).some(function (h) { return band(u, h) < cellBand(from0.c, 0, h); }); v += near ? 2.5 : 0.5; }
+      });
+      return v;
+    });
+    if (!ch) return;
+    var p = ch.who, c = ch.c;
+    gIntSpend(p, c);
+    log("pc", nm(p) + " answers with <b>" + esc(c.src) + "</b>.");
+    for (var i = 0; i < c.do.length; i++) {
+      var x = c.do[i];
+      if (x.e === "strike") {
+        var back = u.pos; if (band(p, u) > reachOf(p)) setCell(u, from0.c);
+        log("pc", nm(p) + " cuts as " + nm(u) + " leaves.");
+        await strike(p, u, p.F, { label: c.src });
+        if (alive(u)) setCell(u, back);
+      } else if (x.e === "follow") { setCell(p, u.pos); log("pc", nm(p) + " follows " + nm(u) + " to Close."); }
+      else if (x.e === "stSrc") gIntSt(u, x.st, p, c);
+      else if (x.e === "stop") { setCell(u, from0.c); u.st.Immobile = { left: 1, src: p.id }; log("pc", nm(u) + " stops one band short."); }
+    }
+  }
+  // a clash: Break the Answer (Disarms an attacker at Close when you win it) and
+  // Turn Back the Parry (a clashed Strike still deals your Tier)
+  function gIntClashWon(t, a) {
+    (t.gints || []).forEach(function (c) {
+      if (!gIntHas(c, "clashWin") || !onceFree(t, c) || !gIntFits(t, c, a, t, "strike", {})) return;
+      onceUse(t, c);
+      (c.win || []).forEach(function (x) { if (x.e === "stSrc" && alive(a)) gIntSt(a, x.st, t, c); });
+    });
+  }
+  async function gIntClashed(a, t) {
+    var opts = [];
+    (a.gints || []).forEach(function (c) {
+      if (c.on === "clash" && gIntHas(c, "hurtSrc") && gIntUsable(a, c) && alive(t)) opts.push({ id: "gint", who: a, c: c, label: c.src + " (" + a.name + "): " + gIntSays(a, c, a, t), text: c.text || "" });
+    });
+    var ch = await gIntChoose(opts, "Reaction", nm(t) + " stops " + nm(a) + "'s Strike.", function () { return 3; });
+    if (!ch) return;
+    gIntSpend(a, ch.c);
+    var n = gv(ch.c.do.filter(function (x) { return x.e === "hurtSrc"; })[0].n, a);
+    log("pc", nm(a) + "'s blow goes through anyway (" + esc(ch.c.src) + ").");
+    damage(t, n, a);
+    await settleScars();
+  }
+
   // Overbear: the attacker may answer a clash once with more Flame
   function canOverbear(a) { return !!(a.intReady && !S(a, "Sealed") && ((a.def && a.def.overbear) || (a.has && a.has.Overbear))); }
   function overbearMax(a, w) { return canOverbear(a) ? a.F : w; }
@@ -1188,6 +1625,8 @@
     log("roll", "<b>Clash of wills.</b> " + nm(a) + " " + at + " against " + nm(t) + " " + dt + ".");
     moment(dt === at ? t.name + " fought " + a.name + " to a standstill in a clash of wills." : (dt > at ? t.name : a.name) + " won a clash of wills against " + (dt > at ? a.name : t.name) + ".");
     await pause(500);
+    if (dt >= at) await gIntClashed(a, t);
+    if (dt > at) gIntClashWon(t, a);
     if (dt === at && !TEST.oldClash) {
       a.F = Math.max(0, a.F - w); gainHalo(a);
       log("info", "A tie: " + nm(t) + " stops the Strike, but only a higher total earns a counter-Strike.");
@@ -1235,13 +1674,20 @@
     var label = o.label || "Press";
     var rx = await reactions(a, t, "press", o);
     t = rx.t;
-    if (rx.miss) { addFlame(a, 1); noteAttack(a, t); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
+    if (rx.miss || rx.cancel) { if (alive(a)) addFlame(a, 1); noteAttack(a, t); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
     var wasConcealedP = S(a, "Concealed");
-    var r = rollAttack(a, t, "press", Object.assign({}, o, { defBonus: rx.defBonus, wasConcealed: wasConcealedP }));
+    var ro = Object.assign({}, o, { defBonus: rx.defBonus, wasConcealed: wasConcealedP, curseX: rx.curse, curseWhy: rx.curseWhy, worse: rx.worse });
+    var r = rollAttack(a, t, "press", ro);
     noteAttack(a, t);
-    stat(a, r.hit ? "hits" : "misses", 1);
     log("roll", nm(a) + (o.label ? " uses " + esc(label) + " on " : " Presses ") + nm(t) + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
     await pause(350);
+    if (r.hit) {
+      var hxP = await gIntHit(a, t, "press", o, r, 0, ro);
+      r = hxP.r; t = hxP.t;
+      if (hxP.miss) r = Object.assign({}, r, { hit: false, exceed: false });
+      rx.after = rx.after.concat(hxP.after);
+    }
+    stat(a, r.hit ? "hits" : "misses", 1);
     if (r.hit) {
       var gain = 2;
       if (r.exceed) { gain += 1; if (a.path === "Edge") gain += 1; if (t.F > 0) t.F -= 1; }
@@ -1266,6 +1712,7 @@
       addFlame(a, 1);
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "press", {}));
+      await gIntMissed(a, t, "press", o, rx);
     }
     if (a.key === "monk" && haloLit(a, 3)) {}
     if (!r.hit && t.key === "monk" && haloLit(t, 3)) { t.tempDef = (t.tempDef || 0) + 1; log("pc", nm(t) + " sways out of it (Drunken Flow): +1 Defense."); }
@@ -1282,21 +1729,37 @@
     t = rx.t;
     noteAttack(a, t);
     if (rx.cancel || rx.miss) {
-      log("info", nm(a) + "'s Strike comes to nothing. They keep their Flame but lose 1.");
-      if (!o.noPay) a.F = Math.max(0, a.F - 1);
+      if (!rx.lostWager) log("info", nm(a) + "'s Strike comes to nothing. They keep their Flame but lose 1.");
+      if (!o.noPay && !rx.lostWager) a.F = Math.max(0, a.F - 1);
       rx.after.forEach(function (f) { f(); });
       return { hit: false };
     }
     if (rx.half) o.half = true;
     o.wasConcealed = !!o.wasConcealed || S(a, "Concealed");
-    var r = rollAttack(a, t, "strike", Object.assign({}, o, { defBonus: rx.defBonus }));
+    var ro = Object.assign({}, o, { defBonus: rx.defBonus, curseX: rx.curse, curseWhy: rx.curseWhy, worse: rx.worse });
+    var r = rollAttack(a, t, "strike", ro);
     var declared = (w === a.F && w > 0 && !S(a, "Pacified")) || o.declared;
     log("roll", nm(a) + (o.label ? " uses " + esc(o.label) + " on " : " Strikes ") + nm(t) + (w ? ", wagering " + w + (declared ? " (Declared)" : "") : "") + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" + (r.crit ? ", crit" : "") : "miss") + ".");
     await pause(400);
+    var ho = Object.assign({}, o, { declared: declared });
+    if (r.hit) {
+      // interrupts that answer the hit, before its damage
+      var hx = await gIntHit(a, t, "strike", ho, r, w, ro);
+      r = hx.r;
+      if (hx.miss) r = Object.assign({}, r, { hit: false, crit: false });
+      else {
+        t = hx.t;
+        if (hx.half) { ho.half = true; ho.halfWhy = hx.half; }
+        if (hx.zero) ho.zeroWhy = hx.zero;
+        if (hx.cut) { ho.cutDmg = hx.cut; ho.cutWhy = hx.cutWhy; }
+      }
+      rx.after = rx.after.concat(hx.after);
+    }
     stat(a, r.hit ? "hits" : "misses", 1);
     if (declared) convIf(a, "declared");
     if (r.hit) {
-      await landStrike(a, t, w, Object.assign({}, o, { declared: declared }), r);
+      await landStrike(a, t, w, ho, r);
+      if (t.hold1) t.hold1 = null;
     } else {
       var lostF = 0;
       if (o.noPay) { /* a second target of an area: the wager was paid once */ }
@@ -1307,6 +1770,7 @@
       if (w > 0 && !o.noPay) gainHalo(a);
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.key === "monk" && haloLit(t, 3)) { t.tempDef = (t.tempDef || 0) + 1; log("pc", nm(t) + " sways out of it (Drunken Flow): +1 Defense."); }
+      await gIntMissed(a, t, "strike", o, rx);
     }
     rx.after.forEach(function (f) { f(); });
     if (a.firstStrike) a.firstStrike = false;
@@ -1354,7 +1818,10 @@
     if (S(t, "Vulnerable")) { dmg += 2; notes.push("Vulnerable +2"); }
     var gm = o.mult || (gx ? gsum(a, "mult", "strike", t, gx).n : 0);
     if (gm >= 2) { dmg *= gm; notes.push("×" + gm); }
-    if (o.half) { dmg = Math.ceil(dmg / 2); notes.push("half"); }
+    if (o.half) { dmg = Math.ceil(dmg / 2); notes.push(o.halfWhy ? o.halfWhy + ", half" : "half"); }
+    if (t.kettle && !o.half) { dmg = Math.ceil(dmg / 2); notes.push(t.kettle + ", half"); }
+    if (o.cutDmg) { dmg -= o.cutDmg; notes.push(o.cutWhy + " −" + o.cutDmg); }
+    if (o.zeroWhy) { dmg = 0; notes.push(o.zeroWhy + ": no damage"); }
     if (!o.noPay) { a.F = Math.max(0, a.F - w); stat(a, "wager", w); }
     if ((w > 0 || o.paid) && !o.noPay) gainHalo(a);
     if (notes.length) log("info", '<span class="kp-why">' + esc(notes.join(", ")) + "</span>");
@@ -1411,12 +1878,19 @@
     var rx = await reactions(a, t, "gambit", o);
     t = rx.t;
     noteAttack(a, t);
-    if (rx.miss) { log("info", esc(label) + " misses."); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
-    var r = rollAttack(a, t, "gambit", Object.assign({}, o, { defBonus: rx.defBonus }));
+    if (rx.miss || rx.cancel) { log("info", esc(label) + " misses."); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
+    var ro = Object.assign({}, o, { defBonus: rx.defBonus, curseX: rx.curse, curseWhy: rx.curseWhy, worse: rx.worse });
+    var r = rollAttack(a, t, "gambit", ro);
     log("roll", nm(a) + " uses " + esc(label) + " on " + nm(t) + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
     await pause(350);
+    if (r.hit) {
+      var hxG = await gIntHit(a, t, "gambit", o, r, 0, ro);
+      r = hxG.r; t = hxG.t;
+      if (hxG.miss) r = Object.assign({}, r, { hit: false });
+      rx.after = rx.after.concat(hxG.after);
+    }
     if (r.hit) await effect(t);
-    else { a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); }
+    else { a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); await gIntMissed(a, t, "gambit", o, rx); }
     rx.after.forEach(function (f) { f(); });
     return r;
   }
@@ -1491,6 +1965,8 @@
       payDiff(u, np, how);
     }
     var teleport = how === "teleport";
+    // a foe stopped by an interrupt (Pin, Divided Room) goes no further
+    if (u.side === "foe" && !teleport && canMove(u)) return false;
     var leaving = foesAtClose(u);
     setCell(u, np.c, np.r);
     if (teleport) markShade(u, from0);
@@ -1516,12 +1992,14 @@
         }
       }
     }
+    await gIntMove(u, from0, leaving, how);
     return true;
   }
 
   // ------------------------------------------------------------ turns
   function startTurn(u) {
     u.intReady = true;
+    u.kettle = null; u.kettleMiss = null;
     u.movedTurn = false; u.bandsTurn = 0;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0;
     if (u.st.Overextended) delete u.st.Overextended;
@@ -2070,7 +2548,7 @@
   // Set up a character's abilities from the rules data (your own characters:
   // the quick-start heroes run on the hand-written code alone).
   function genSetup(u, h) {
-    u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {};
+    u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {}; u.gints = [];
     if (!h.custom) return;
     u.atags = (h.atags || []).slice();
     u.light = /\(Light/.test(h.gear || "");
@@ -2083,8 +2561,11 @@
     if (h.form) on[h.form] = 1;
     // an upgrade works with what it upgrades
     h.abil.forEach(function (n) { var s = afx(n); if (s && s.t === "U" && s.up && (on[s.up] || inLoadout(u, s.up))) on[n] = 1; });
+    // every interrupt your Discipline gives is ready without a loadout slot (combat.md)
+    h.abil.forEach(function (n) { var s = afx(n); if (s && s.t === "I" && s.g === "d") on[n] = 1; });
     function keep(n, s, x, only) {
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
+      if (x.x === "int") { u.gints.push(Object.assign({ src: n, once: s.once, cost: s.c || 0, text: texts[n] || "", rest: s.rest || "" }, x)); return; }
       if (x.x === "stat") return;
       var c = Object.assign({ src: n, tr: s.src || n, g: s.g || "s" }, x);
       if (s.tag) c.tag = s.tag;
@@ -2093,7 +2574,8 @@
     }
     Object.keys(on).forEach(function (n) {
       var s = afx(n);
-      if (!s || HAND[n] || isActive(s) || !s.fx) return;
+      // hand-written interrupts belong to the quick-start heroes; yours run from the rules
+      if (!s || (HAND[n] && s.t !== "I") || isActive(s) || !s.fx) return;
       s.fx.forEach(function (x) { keep(n, s, x); });
     });
     // talents: the creator writes the talent you picked into the ability's text

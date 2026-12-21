@@ -217,7 +217,7 @@ def once_of(s):
 # reads as something outside these lists counts as not read.
 FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "immune",
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
-         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt"}
+         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
@@ -255,6 +255,8 @@ def record_ok(x):
         return set(x) <= ATK_OK and conds_ok(x.get("if"))
     if k == "immune":
         return all(s in STATUS or s == "push" for s in x["st"])
+    if k == "int":
+        return int_ok(x)
     return True
 
 
@@ -449,6 +451,13 @@ class Reader:
         return False
 
     def run(self):
+        if self.typ == "Interrupt":
+            rec, self.read, self.left = read_interrupt(self.text)
+            if rec:
+                self.once = rec.pop("once", None)
+                self.fx = [rec]
+            self.story = sum(1 for s in split(self.text) if STORY.search(s))
+            return self
         sents = split(self.text)
         if self.verb == "Cut":
             self.atk = {"kind": "strike", "art": 1}
@@ -859,6 +868,260 @@ def trigger(s):
                 return None
         return recs or None
     return None
+
+
+# ---------------------------------------------------------------- interrupts
+# An interrupt answers something another character does: an attack aimed at
+# you or an ally, a hit, a miss, a blow that would drop someone, a foe on the
+# move. Each one is read into a single record:
+#
+#   {"x": "int", "on": <moment>, "who": "self" | "ally" | "any", "r": <band>,
+#    "k": "strike" (only Strikes), "tag": "melee" | "ranged" | "weapon" | "area" | "declared",
+#    "if": [conditions on the attacker], "chance": <d6 needed>, "do": [effects],
+#    "miss": [effects if the attack then misses], "uses": "T"}
+#
+# Moments: attacked (before the roll), hit (after the roll, before damage),
+# missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
+# bloody you), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
+# foe moves), clash (your Strike is clashed).
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash"}
+INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
+          "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
+          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop"}
+INT_IF = {"aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
+
+# (pattern, what it says about the moment)
+INT_TRIG = [
+    (r"[Ww]hen an attack misses you", dict(on="missed")),
+    (r"[Ww]hen a melee attack misses you", dict(on="missed", tag="melee")),
+    (r"[Ww]hen a foe at Close Strikes you and misses", dict(on="missed", k="strike", **{"if": ["aClose"]})),
+    (r"[Ww]hen a foe at Close Strikes you", dict(on="attacked", k="strike", **{"if": ["aClose"]})),
+    (r"[Ww]hen a foe at Close attacks you", dict(on="attacked", **{"if": ["aClose"]})),
+    (r"[Ww]hen a foe attacks you|[Ww]hen (?:you're )?attacked|[Ww]hen you're attacked|[Bb]efore an attack on you is rolled", dict(on="attacked")),
+    (r"[Ww]hen hit by a foe at Close", dict(on="hit", **{"if": ["aClose"]})),
+    (r"[Ww]hen hit|[Aa]fter a hit|[Ww]hen a foe hits|[Ww]hen you'd take damage", dict(on="hit")),
+    (r"[Aa]fter a Strike hits you", dict(on="hit", k="strike")),
+    (r"[Ww]hen you or an ally within Short is attacked from Short or further", dict(on="attacked", who="any", r=1)),
+    (r"[Ww]hen an attack from Short or further targets you or an ally at Close to you", dict(on="attacked", who="any", r=0, tag="ranged")),
+    (r"[Ww]hen you or an ally within Short is attacked with a weapon", dict(on="attacked", who="any", r=1, tag="weapon")),
+    (r"[Ww]hen you or an ally within Short is attacked", dict(on="attacked", who="any", r=1)),
+    (r"[Ww]hen you or an ally within Short is hit", dict(on="hit", who="any", r=1)),
+    (r"[Ww]hen a foe attacks you or an ally within Short", dict(on="attacked", who="any", r=1)),
+    (r"[Ww]hen an ally is attacked", dict(on="attacked", who="ally", r=9)),
+    (r"[Ww]hen a Strike hits an ally at Close to you", dict(on="hit", who="ally", r=0, k="strike")),
+    (r"[Ww]hen a melee Strike targets you", dict(on="attacked", k="strike", tag="melee")),
+    (r"[Ww]hen a Strike targets you", dict(on="attacked", k="strike")),
+    (r"[Ww]hen a foe makes a Declared Strike against you", dict(on="attacked", k="strike", tag="declared")),
+    (r"[Ww]hen a foe attacks an ally within Short whose Tier is lower than yours", dict(on="attacked", who="ally", r=1, **{"if": ["tLower"]})),
+    (r"[Ww]hen a foe at Medium or closer Strikes an ally", dict(on="attacked", who="ally", r=9, k="strike", **{"if": ["aWithin:2"]})),
+    (r"[Ww]hen a foe that hates you attacks an ally instead", dict(on="attacked", who="ally", r=9, **{"if": ["aHatred"]})),
+    (r"[Aa]fter a foe declares an attack", dict(on="attacked", who="any", r=9)),
+    (r"[Ww]hen a hit would defeat you|[Ww]hen you'd be defeated", dict(on="defeat")),
+    (r"[Ww]hen an ally at Close would be defeated", dict(on="defeat", who="ally", r=0)),
+    (r"[Ww]hen you'd be bloodied", dict(on="bloodied")),
+    (r"[Ww]hen a foe Withdraws from Close", dict(on="foeLeaves", **{"if": ["aClose"]})),
+    (r"[Ww]hen a foe Withdraws or moves away from you", dict(on="foeLeaves")),
+    (r"[Ww]hen a foe moves", dict(on="foeMove")),
+    (r"[Ww]hen a foe moves toward you", dict(on="foeMove", tag="toward")),
+    (r"[Ww]hen your Strike is clashed and the clasher's total matches or beats yours", dict(on="clash")),
+    (r"[Ww]hen a foe blocks or clashes your Strike", dict(on="clash")),
+]
+
+# (pattern, effects, what it says about the moment)
+INT_FX = [
+    (r"(?:leave a shade behind and )?move one band(?: away)?(?:, ignoring Withdraw)?", [dict(e="move", n=1)], None),
+    (r"move one band away and halve the damage", [dict(e="move", n=1), dict(e="half")], None),
+    (r"become Concealed", [dict(e="conceal")], None),
+    (r"(?:that attack|it|the attack) takes a curse", [dict(e="curse")], None),
+    (r"the foe is Exposed to your next Strike", [dict(e="stSrc", st=["Exposed"])], None),
+    (r"roll a d6; on (\d)-6 it's a miss instead", lambda m: [dict(e="miss", chance=int(m.group(1)))], None),
+    (r"turn a hit from a weapon into a miss on a d6 roll of (\d)-6",
+     lambda m: [dict(e="miss", chance=int(m.group(1)))], dict(on="hit", tag="weapon")),
+    (r"[Tt]urn a ranged attack or missile into a miss on a d6 roll of (\d)-6",
+     lambda m: [dict(e="miss", chance=int(m.group(1)))], dict(on="hit", tag="ranged")),
+    (r"turn a hit from a foe of your Tier or lower into a miss", [dict(e="miss")], {"on": "hit", "if": ["aTierLE"]}),
+    (r"halve (?:its|the) damage", [dict(e="half")], dict(on="hit")),
+    (r"halve a Strike's damage", [dict(e="half")], dict(on="hit", k="strike")),
+    (r"halve damage from an Area", [dict(e="half")], dict(on="hit", tag="area")),
+    (r"[Aa]n ally within Short halves the damage of one hit", [dict(e="half")], dict(on="hit", who="ally", r=1)),
+    (r"block a Strike with your head: take half damage and gain (\d) Flame",
+     lambda m: [dict(e="half"), dict(e="flame", n=int(m.group(1)))], dict(on="hit", k="strike")),
+    (r"add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow",
+     [dict(e="def", n="W", far="2W")], None),
+    (r"stone rises in the way: they have heavy cover against it", [dict(e="def", n=2)], None),
+    (r"the target counts as in Cover against it", [dict(e="def", n=1)], None),
+    (r"if it misses, (?:the attacker loses (\d) Flame)", lambda m: [dict(e="_miss", what=[dict(e="drainSrc", n=int(m.group(1)))])], None),
+    (r"take half damage and gain (\d) Flame", lambda m: [dict(e="half"), dict(e="flame", n=int(m.group(1)))], None),
+    (r"(?:take half its damage instead|it deals half)", [dict(e="half")], None),
+    (r"take no damage from (?:a hit|it)", [dict(e="zero")], dict(on="hit")),
+    (r"cancel all damage from one hit", [dict(e="zero")], dict(on="hit")),
+    (r"reduce the damage by your (Tier|Will die)", lambda m: [dict(e="cut", n="T" if m.group(1) == "Tier" else "W")], None),
+    (r"take your Tier less", [dict(e="cut", n="T")], None),
+    (r"[Aa]dd \+(\d) to your Defense against one attack", lambda m: [dict(e="def", n=int(m.group(1)))], dict(on="attacked")),
+    (r"add your Will die to (?:your|their) Defense", [dict(e="def", n="W")], None),
+    (r"subtract your Will die from its roll", [dict(e="def", n="W")], None),
+    (r"the attacker loses its interrupt until its next turn", [dict(e="noIntSrc")], None),
+    (r"cancel a Strike entirely and the attacker loses its wagered Flame", [dict(e="cancel", lose=1)], dict(on="attacked", k="strike")),
+    (r"(?:it attacks an illusion instead: )?the attack misses", [dict(e="miss")], None),
+    (r"[Aa] ranged Strike against you misses", [dict(e="miss")], dict(on="attacked", k="strike", tag="ranged")),
+    (r"turn a missile or bullet away \(it misses\)", [dict(e="miss")], dict(on="attacked", tag="ranged")),
+    (r"teleport them one band", [dict(e="moveTgt", n=1)], None),
+    (r"once the attack is done, teleport them one band", [dict(e="after", what="moveTgt")], None),
+    (r"once the attack is done, push the attacker one band", [dict(e="after", what="pushSrc")], None),
+    (r"push it one band", [dict(e="pushSrc", n=1)], None),
+    (r"Strike it|make a Strike first", [dict(e="strike")], None),
+    (r"Press it(?: first| at once)?", [dict(e="press")], None),
+    (r"follow it to Close", [dict(e="follow")], None),
+    (r"it stops one band short", [dict(e="stop")], None),
+    (r"shoot it: it's Immobile", [dict(e="stSrc", st=["Immobile"])], None),
+    (r"it must reroll and keep the lower", [dict(e="reroll")], None),
+    (r"the attacker rolls twice and keeps the lower result", [dict(e="worse")], None),
+    (r"a Strike against you rolls twice and keeps the worse", [dict(e="worse")], dict(on="attacked", k="strike")),
+    (r"an attack against you hits its own maker instead", [dict(e="reflect")], dict(on="hit")),
+    (r"take a hit meant for an ally at Close", [dict(e="redirect")], dict(on="hit", who="ally", r=0)),
+    (r"[Tt]ake a hit meant for an ally within Short", [dict(e="redirect")], dict(on="hit", who="ally", r=1)),
+    (r"[Tt]ake a Strike meant for an ally at Close to you", [dict(e="redirect")], dict(on="attacked", k="strike", who="ally", r=0)),
+    (r"it hits you instead", [dict(e="redirect")], None),
+    (r"they stay at 1 HP", [dict(e="stay1")], None),
+    (r"regain HP equal to twice your Tier instead", [dict(e="heal", n="2T")], None),
+    (r"(?:and )?become Weakened until the end of your next turn", [dict(e="selfSt", st=["Weakened"])], None),
+    (r"halve the damage of every hit on you until your next turn", [dict(e="kettle")], None),
+    (r"(?:it|the attacker) takes damage equal to your Tier anyway", [dict(e="hurtSrc", n="T")], None),
+    (r"add more Flame to your total", [dict(e="overbear")], None),
+    (r"clash it", [dict(e="clashWin")], None),
+]
+# what a sentence after the first adds: (pattern, where the effects go)
+INT_MORE = [
+    (r"If it misses, (.+)", "miss"),
+    (r"If you win, (.+)", "win"),
+    (r"On a hit, (.+)", "onHit"),
+    (r"A foe that misses you in that time loses (\d) Flame", "kettleDrain"),
+    (r"Then the clash resolves; it can't be answered again", "skip"),
+    (r"Only for yourself", "skip"),
+    (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
+]
+INT_MISS = [
+    (r"move one band", [dict(e="move", n=1)]),
+    (r"the attacker loses (\d) Flame", lambda m: [dict(e="drainSrc", n=int(m.group(1)))]),
+    (r"the attacker is Disarmed", [dict(e="stSrc", st=["Weakened"])]),
+    (r"it's also Disarmed \(Weakened until it spends an action to recover\)", [dict(e="stSrc", st=["Weakened"])]),
+    (r"its Strike takes a curse", [dict(e="curse")]),
+]
+
+
+def _int_effects(s, table=INT_FX):
+    """Effects in one clause list -> (effects, moment hints) or None."""
+    s = s.strip(" ,.")
+    s = re.sub(r"^and ", "", s)
+    for rx, fx, *hint in table:
+        m = re.fullmatch(rx, s)
+        if m:
+            out = fx(m) if callable(fx) else [dict(x) for x in fx]
+            return out, (hint[0] if hint and hint[0] else {})
+    for sep in ("; ", ": ", ", and ", " and ", ", "):
+        if sep in s:
+            parts = s.split(sep)
+            for i in range(1, len(parts)):
+                a, b = sep.join(parts[:i]), sep.join(parts[i:])
+                ra, rb = _int_effects(a, table), _int_effects(b, table)
+                if ra and rb:
+                    h = dict(ra[1])
+                    h.update(rb[1])
+                    return ra[0] + rb[0], h
+                # a lead-in before a colon that only sets the scene
+                if sep == ": " and rb and not RULE_WORDS.search(a):
+                    return rb
+    return None
+
+
+def read_interrupt(text):
+    """An interrupt's Effect text -> (record or None, sentences read, sentences left)."""
+    sents = split(text.replace("–", "-"))
+    rec, left, read = None, [], 0
+    for i, s0 in enumerate(sents):
+        ok = False
+        for s in variants(s0):
+            if i == 0:
+                r = {"x": "int"}
+                m = re.match(r"^(?:Once a (round|fight)|(Tier) uses per fight)[,:] ?", s)
+                if m:
+                    if m.group(1):
+                        r["once"] = m.group(1)
+                    else:
+                        r["uses"] = "T"
+                    s = s[m.end():]
+                # the longest trigger that fits ("When a foe attacks you or an
+                # ally within Short" before "When a foe attacks you")
+                trig, best = {}, None
+                for rx, t in INT_TRIG:
+                    mm = re.match(r"^(?:" + rx + r"),? ", s)
+                    if mm and (best is None or mm.end() > best.end()):
+                        trig, best = t, mm
+                if best:
+                    s = s[best.end():]
+                got = _int_effects(s[:1].lower() + s[1:]) or _int_effects(s)
+                if not got:
+                    continue
+                fx, hint = got
+                for src in (hint, trig):
+                    for k, v in src.items():
+                        if k == "if":
+                            r.setdefault("if", []).extend(v)
+                        else:
+                            r[k] = v
+                r.setdefault("on", "attacked" if not any(x["e"] in ("half", "zero", "cut", "reroll") for x in fx) else "hit")
+                r.setdefault("who", "self")
+                for x in [x for x in fx if x["e"] == "_miss"]:
+                    fx.remove(x)
+                    r.setdefault("miss", []).extend(x["what"])
+                chance = [x.pop("chance") for x in fx if "chance" in x]
+                if chance:
+                    r["chance"] = chance[0]
+                r["do"] = fx
+                rec = r
+                ok = True
+                break
+            if rec is None:
+                break
+            for rx, where in INT_MORE:
+                mm = re.fullmatch(rx, s)
+                if not mm:
+                    continue
+                if where == "skip":
+                    ok = True
+                elif where == "wall":
+                    # Rising Wall: heavy cover from range, the Will die at Close
+                    rec["do"] = [dict(e="def", n="W", far=2)]
+                    ok = True
+                elif where == "kettleDrain":
+                    rec["miss"] = rec.get("miss", []) + [dict(e="drainSrc", n=int(mm.group(1)))]
+                    ok = True
+                else:
+                    got = _int_effects(mm.group(1), INT_MISS)
+                    if got:
+                        rec[where] = rec.get(where, []) + got[0]
+                        ok = True
+                break
+            if ok:
+                break
+        if ok:
+            read += 1
+        elif i == 0 or RULE_WORDS.search(s0):
+            left.append(s0)
+    if rec is not None and not int_ok(rec):
+        return None, 0, sents
+    return rec, read, left
+
+
+def int_ok(r):
+    if r.get("on") not in INT_ON or r.get("who") not in ("self", "ally", "any"):
+        return False
+    if any(c.split(":")[0] not in INT_IF for c in r.get("if", [])):
+        return False
+    for k in ("do", "miss", "win", "onHit"):
+        if any(x["e"] not in INT_DO for x in r.get(k, [])):
+            return False
+    return True
 
 
 # ---------------------------------------------------------------- whole tables
