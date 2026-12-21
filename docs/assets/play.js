@@ -20,6 +20,21 @@
   var BANDS = ["Close", "Short", "Medium", "Long", "Extreme"];
   function bandName(n) { return BANDS[Math.min(4, Math.abs(n))]; }
   function band(a, b) { return Math.abs(a.pos - b.pos); }
+  // scene features: each sits on one board column
+  var FEAT = {
+    cover: { label: "Cover", icon: "▣", text: "Halves damage from attacks made from Short or further away." },
+    high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
+    difficult: { label: "Difficult", icon: "≈", text: "Moving into or out of it takes your Sprint as well as your move." },
+    hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2, +1 from a Smashing weapon) or end your turn in it." },
+    conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse." }
+  };
+  function featsAt(col) {
+    if (!G || !G.enc || !G.enc.field) return [];
+    return G.enc.field.filter(function (f) { return f.col === col && (!f.from || G.round >= f.from); });
+  }
+  function feat(col, type, u) {
+    return featsAt(col).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0); })[0] || null;
+  }
 
   // ------------------------------------------------------------ heroes
   // Numbers worked out from Characters (Path base, Tier I, Attributes,
@@ -178,13 +193,17 @@
 
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
-      foes: [["rog", 1], ["thugs", 3]] },
+      foes: [["rog", 1], ["thugs", 3]],
+      field: [{ type: "high", col: 0, name: "Doorstep stair" }, { type: "cover", col: 2, name: "Rubbish heaps" }, { type: "hazard", col: 5, name: "Canal edge", dmg: 2, immune: ["rog"] }] },
     { id: "bridge", name: "Toll on the Broken Bridge", level: "Standard", text: "A bridge in Ashton that has declared itself a kingdom wants a toll. You don't pay.",
-      foes: [["king", 1], ["axe", 1], ["canallan", 3]] },
+      foes: [["king", 1], ["axe", 1], ["canallan", 3]],
+      field: [{ type: "cover", col: 3, name: "Toll booth" }, { type: "hazard", col: 5, name: "Railings over the canal", dmg: 2, immune: ["canallan"] }] },
     { id: "hollows", name: "Night in the Hollows", level: "Hard", text: "Looking for someone in the Hollows, you walk into a butchery and a drug deal at the same time.",
-      foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]] },
+      foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]],
+      field: [{ type: "difficult", col: 2, name: "Blood channel" }, { type: "conceal", col: 3, name: "Hooks and carcasses" }, { type: "conceal", col: 4, name: "Hooks and carcasses" }] },
     { id: "praman", name: "Praman Nand's daughters", level: "Hard (plays Deadly)", text: "In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's daughters to collect what it is owed.",
-      foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]] }
+      foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]],
+      field: [{ type: "cover", col: 2, name: "Stalls and crates" }, { type: "difficult", col: 3, name: "Panicking crowd", from: 2 }, { type: "hazard", col: 5, name: "Ledge over the god's face", dmg: 4 }] }
   ];
 
   // ------------------------------------------------------------ state
@@ -376,7 +395,8 @@
     if (S(a, "Blinded")) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
-    if (S(t, "Concealed") && band(a, t) >= 2) { c++; why.push("Concealed"); }
+    if (band(a, t) >= 2 && (S(t, "Concealed") || feat(t.pos, "conceal"))) { c++; why.push(S(t, "Concealed") ? "Concealed" : feat(t.pos, "conceal").name); }
+    if (feat(a.pos, "high") && !feat(t.pos, "high")) { b++; why.push("high ground"); }
     if (a.kind === "mob" && a.bodies >= 6) { b++; why.push("big mob"); }
     if (a.def && a.def.pileOn || a.crew) {
       if (G.roundAttacked && G.roundAttacked[t.id] && G.roundAttacked[t.id] !== a.id) { b++; why.push("Pile On"); }
@@ -771,6 +791,8 @@
     if (S(a, "Weakened")) { dmg = Math.floor(dmg / 2); notes.push("Weakened, half"); }
     if (S(t, "Vulnerable")) { dmg += 2; notes.push("Vulnerable +2"); }
     if (o.half) { dmg = Math.ceil(dmg / 2); notes.push("half"); }
+    var cov = band(a, t) >= 1 && feat(t.pos, "cover");
+    if (cov && dmg > 0) { dmg = Math.ceil(dmg / 2); notes.push(cov.name + " (Cover), half"); }
     a.F = Math.max(0, a.F - w);
     if (w > 0 || o.paid) gainHalo(a);
     if (notes.length) log("info", '<span class="kp-why">' + esc(notes.join(", ")) + "</span>");
@@ -830,12 +852,41 @@
       if (t.heldBy) releaseHold(t);
       t.pos = np;
       log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(band(t, from)) + " from " + nm(from) + ".");
+      var hz = push && feat(np, "hazard", t);
+      if (hz) {
+        var hd = Math.max(2, hz.dmg || 2) + (from.smashing ? 1 : 0);
+        log("dmg", nm(t) + " is shoved into the " + esc(hz.name.toLowerCase()) + " (Hazard).");
+        damage(t, hd, from);
+      }
     }
   }
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
-  async function stepUnit(u, dir, how) {
+  // Difficult: moving into or out of it takes the Sprint as well as the move.
+  // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
+  function diffNeed(u, np, how, actsUsed) {
+    var t = G.turn;
+    if (!t || t.u !== u || (how !== "move" && how !== "sprint" && how !== "rush")) return "";
+    var df = feat(u.pos, "difficult") || feat(np, "difficult");
+    if (!df) return "";
+    if (how === "move") return (!t.used.Sprint && t.acts - (actsUsed || 0) >= 1) ? "" : df.name + " is Difficult: you need your Sprint (and an action) as well";
+    return !t.moved ? "" : df.name + " is Difficult: you need your free move as well";
+  }
+  function payDiff(u, np, how) {
+    var t = G.turn;
+    if (!t || t.u !== u || !(feat(u.pos, "difficult") || feat(np, "difficult"))) return;
+    if (how === "move") { t.used.Sprint = true; t.acts--; log("info", nm(u) + " uses the Sprint as well to get through the Difficult ground."); }
+    else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get through the Difficult ground."); }
+  }
+  async function stepUnit(u, dir, how, paid) {
     var np = u.pos + dir;
     if (np < 0 || np >= COLS) return false;
+    // the computer's units don't walk into a hazard on their own
+    if (u.ctrl === "ai" && how !== "teleport" && feat(np, "hazard", u) && !feat(u.pos, "hazard", u)) return false;
+    if (!paid) {
+      var why = diffNeed(u, np, how);
+      if (why) { if (u.ctrl === "me") log("info", esc(why) + "."); return false; }
+      payDiff(u, np, how);
+    }
     var teleport = how === "teleport";
     var leaving = foesAtClose(u);
     u.pos = np;
@@ -876,6 +927,8 @@
     return acts;
   }
   function endTurn(u) {
+    var hz = alive(u) && feat(u.pos, "hazard", u);
+    if (hz) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase()) + " (Hazard)."); damage(u, hz.dmg || 2, null); }
     Object.keys(u.st).forEach(function (s) {
       var x = u.st[s];
       if (x.left >= 50) return;
@@ -896,6 +949,7 @@
       G.bossPile = null;
       G.units.forEach(function (u) { u.acted = 0; u.roundFlags = {}; });
       log("round", "Round " + G.round);
+      (G.enc.field || []).forEach(function (f) { if (f.from === G.round) log("info", "The scene changes: " + esc(f.name) + " (" + FEAT[f.type].label + ")."); });
       render();
       var side = "pc";
       while (!G.over) {
@@ -1164,8 +1218,12 @@
       } },
     // ---- common
     { id: "Sprint", group: "move", picker: "dir", avail: function (u) { return first(needAct(), usedName("Sprint"), canMove(u)); },
-      run: async function (u, t, o) { T().used.Sprint = true; T().acts--; await stepUnit(u, o.dir, "sprint"); log("info", nm(u) + " sprints."); } },
-    { id: "Rush", group: "move", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band"); },
+      run: async function (u, t, o) {
+        var why = diffNeed(u, u.pos + o.dir, "sprint");
+        if (why) { log("info", esc(why) + "."); return; }
+        T().used.Sprint = true; T().acts--; if (await stepUnit(u, o.dir, "sprint")) log("info", nm(u) + " sprints.");
+      } },
+    { id: "Rush", group: "move", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", diffNeed(u, t.pos, "rush")); },
       run: async function (u, t) { T().acts--; T().pressed = true; await stepUnit(u, t.pos > u.pos ? 1 : -1, "rush"); log("info", nm(u) + " rushes in."); if (alive(u) && band(u, t) === 0) { var r = await press(u, t); if (r.hit) T().pressHits++; } } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { return first(needAct(), u.F >= 3 ? "" : "needs 3 Flame", heroes().some(function (x) { return x.down && band(x, u) === 0; }) ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= 3; a.down = false; a.HP = Math.ceil(a.maxHP / 4); a.st = {}; log("pc", nm(u) + " pulls " + nm(a) + " back up (" + a.HP + " HP)."); } },
@@ -1230,19 +1288,27 @@
     var fold = u.key === "white";
     var how, steps = 1;
     if (S(u, "Prone") && !t.moved) { clearStatus(u, "Prone"); t.moved = true; log("info", nm(u) + " stands up."); render(); return; }
+    var np = u.pos + dir, diffWhy;
     if (leaving && !fold && t.halfStep) { t.halfStep = 0; how = "slip"; }
     else if (!t.moved) {
       if (fold) { how = "teleport"; steps = UI.moveTwo ? 2 : 1; t.moved = true; }
       else if (leaving && u.role !== "skirmisher") {
         if (t.acts < 1) { log("info", "Withdrawing from Close costs an action, and you have none left."); render(); return; }
+        diffWhy = !canMove(u) && np >= 0 && np < COLS && diffNeed(u, np, "move", 1);
+        if (diffWhy) { log("info", esc(diffWhy) + "."); render(); return; }
         t.acts--; how = "move"; log("info", nm(u) + " Withdraws (1 action instead of the free move).");
-      } else { how = "move"; t.moved = true; }
+      } else {
+        diffWhy = !canMove(u) && np >= 0 && np < COLS && diffNeed(u, np, "move");
+        if (diffWhy) { log("info", esc(diffWhy) + "."); render(); return; }
+        how = "move"; t.moved = true;
+      }
+      if (how === "move" && !canMove(u) && np >= 0 && np < COLS) { payDiff(u, np, "move"); how = "paid"; }
     }
     else if (t.halfStep) { t.halfStep = 0; how = "slip"; }
     else if (t.extraMove) { t.extraMove--; how = "slip"; }
     else return;
     if (canMove(u, how === "teleport")) { render(); return; }
-    for (var i = 0; i < steps; i++) await stepUnit(u, dir, how);
+    for (var i = 0; i < steps; i++) await stepUnit(u, dir, how === "paid" ? "move" : how, how === "paid");
     render();
   }
 
@@ -1399,7 +1465,7 @@
       if (band(f, t) > f.reach) {
         if (canMove(f)) break;
         var d2 = t.pos > f.pos ? 1 : -1;
-        if (blocked(f.pos + d2)) break;
+        if (blocked(f.pos + d2) || diffNeed(f, f.pos + d2, "sprint") || (feat(f.pos + d2, "hazard", f) && !feat(f.pos, "hazard", f))) break;
         tt.acts--;
         await stepUnit(f, d2, "sprint");
         if (band(f, t) === 0 && !pressed && f.reach === 0) { log("foe", nm(f) + " rushes in."); await press(f, t); pressed = true; }
@@ -1508,11 +1574,25 @@
     for (var c = 0; c < COLS; c++) {
       var us = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
       var lab = ref ? bandName(c - ref.pos) : "";
-      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + '" data-col="' + c + '"><div class="kp-colh">' + esc(lab) + "</div>" +
+      var fs = featsAt(c);
+      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '" title="' + esc(FEAT[f.type].label + ": " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span>"; }).join("");
+      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + '" data-col="' + c + '"><div class="kp-colh">' + esc(lab) + "</div>" +
+        (chips ? '<div class="kp-feats">' + chips + "</div>" : "") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div>");
     }
-    return '<div class="kp-board" style="--kp-cols:' + COLS + '">' + cols.join("") + "</div>";
+    return '<div class="kp-board" style="--kp-cols:' + COLS + '">' + cols.join("") + "</div>" + sceneHtml();
+  }
+  function sceneHtml() {
+    var fl = (G.enc.field || []);
+    if (!fl.length) return "";
+    return '<div class="kp-scene"><b>Scene</b>' + fl.map(function (f) {
+      var on = !f.from || G.round >= f.from;
+      return '<span class="kp-scf' + (on ? "" : " kp-off") + '"><span class="kp-feat kp-f-' + f.type + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span> " +
+        esc(FEAT[f.type].label + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + FEAT[f.type].text) +
+        (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") +
+        (on ? "" : " From round " + f.from + ".") + "</span>";
+    }).join("") + "</div>";
   }
 
   function btn(id, label, why, extra, cls) {
@@ -1643,7 +1723,7 @@
     var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off"; }).length;
     var encRows = ENCOUNTERS.map(function (e) {
       var foes = e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).map(function (f) { return FOES[f[0]].name; });
-      return '<button type="button" class="kp-enc' + (s.enc === e.id ? " kp-on" : "") + '" data-enc="' + e.id + '"><b>' + esc(e.name) + "</b> <span class=\"kp-pill\">" + esc(e.level) + "</span><span>" + esc(e.text) + '</span><span class="kp-hint">' + esc(foes.join(", ")) + "</span></button>";
+      return '<button type="button" class="kp-enc' + (s.enc === e.id ? " kp-on" : "") + '" data-enc="' + e.id + '"><b>' + esc(e.name) + "</b> <span class=\"kp-pill\">" + esc(e.level) + "</span><span>" + esc(e.text) + '</span><span class="kp-hint">' + esc(foes.join(", ")) + "</span>" + (e.field ? '<span class="kp-hint">Scene: ' + esc(e.field.map(function (f) { return f.name + " (" + FEAT[f.type].label + ")"; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(", ")) + "</span>" : "") + "</button>";
     }).join("");
     return '<div class="kp-setup"><h3>1. Your party</h3><p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them.</p>' + heroRows +
       '<h3>2. The fight</h3><p class="kp-hint">Tier I encounters from the compendium, scaled to your party.</p><div class="kp-encs">' + encRows + "</div>" +
