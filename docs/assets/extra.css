@@ -35,7 +35,7 @@
 }
 [data-md-color-scheme="slate"] .md-typeset h1,
 [data-md-color-scheme="slate"] .md-typeset h2 {
-  color: var(--ksbd-red-bright);
+  color: #f6efe2;
 }
 [data-md-color-scheme="slate"] .md-typeset h3 {
   color: var(--ksbd-bone);
@@ -52,16 +52,9 @@
 }
 [data-md-color-scheme="default"] .md-typeset h1,
 [data-md-color-scheme="default"] .md-typeset h2 {
-  color: #8a2a18;
+  color: #1a1416;
 }
 
-/* Header and tabs: blood red with a thin teal line underneath */
-.md-header, .md-tabs {
-  background-color: var(--ksbd-red);
-}
-.md-tabs {
-  border-bottom: 2px solid var(--ksbd-teal);
-}
 
 /* Gold, used sparingly: scripture and quotes */
 .md-typeset blockquote {
