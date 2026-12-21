@@ -9,13 +9,13 @@ hide:
 
 !!! warning "Draft"
 
-    This is a first version. It plays the draft rules and will change with them. Only the six quick-start heroes at Tier I and five compendium encounters are in it so far.
+    This is a first version. It plays the draft rules and will change with them. It has the six quick-start heroes at Tiers I, II and III and nine compendium encounters so far.
 
 !!! tip "Play it as an app"
 
     **[Open the full-screen app](../app/index.md)**: the same fights without the site around them. On a phone the map fills the screen, your actions sit in a bar at the bottom, and details, foes, the scene and the log slide up when you need them. Add it to your home screen (Share, then *Add to Home Screen* on an iPhone) and it opens like an app.
 
-Pick a party of quick-start heroes from the [character creator](creator.md) (or your own characters: see below), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe (on the map or in the Target row) to target it, then tap an action: a card shows what it does, what it costs and your chance to hit, with a button to use it (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. Nothing leaves your browser.
+Pick a party of quick-start heroes from the [character creator](creator.md) at Tier I, II or III (or your own characters: see below), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe (on the map or in the Target row) to target it, then tap an action: a card shows what it does, what it costs and your chance to hit, with a button to use it (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. Nothing leaves your browser.
 
 <noscript><p>Play mode needs JavaScript.</p></noscript>
 
@@ -61,11 +61,37 @@ Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic
 
 **Between turns.** The bar above the map shows who has acted this round. The fight is saved in your browser at the start of each turn, so a reload can pick it up again from the setup screen. When a fight ends you get a summary: damage dealt and taken, Flame wagered, hits, Wounds and the turning points.
 
-**Not in this version yet:** abilities that add or remove features, the Hollows lamp, the compendium's hired killers in Oscar's fight, and Tiers above I for heroes.
+**Not in this version yet:** abilities that add or remove features, the Hollows lamp, the compendium's hired killers in Oscar's fight, a Legend's extra interrupts, items to steal (the cutpurses' *Lift* and the imp's *Shiny*), Discipline talents, and quick-start heroes above Tier III.
+
+## Tier II and III heroes
+
+Pick a Tier above the quick-start heroes on the setup screen to play the same six at Tier II or III. Each was built in the creator with [Starting above Tier I](characters.md#starting-above-tier-i) (25 and 62 XP): the Tier's numbers, the Discipline rung for each Tier climbed, one Attribute dot a Tier and a few tree nodes. Their card on the setup screen lists what they gained. XP they would spend outside fights (actions, specialties, Merits) isn't shown. Only one version of a hero can be in the party at a time.
+
+| Hero | Tier II | Tier III adds |
+| --- | --- | --- |
+| Mathra | Grace 4. *One Cut* also after each foe falls; *Still Mind*. Node *All or Nothing* | Resolve 4. *Hair-Fine Edge* ignores 2 Armor and reaches Medium; *Read the Line*. Nodes *Two Steps*, *Divide the Many* |
+| Gub | Might 4. *Anything Is a Weapon* twice a fight; *Hundred Fists*. Node *Ringside Crowd* | Resolve 3. *Drunken Flow* also gives 1 Flame; *Mockery*. Nodes *Bear Hug*, *Vagrant in a Barrel* |
+| Vorga | Might 4. The crew grows by two and gets +1 Defense; *Swarm*. Node *Again, Stupidly* | Grace 2. *Loyalty* also lowers the target's Guard; *Rally*. Nodes *Dedicated to Foolishness*, *Knock Them Together* |
+| Ithiel | Might 4. Guilty foes take a curse on attacks against her allies; *Arrest*. Node *Second Petal* | Grace 2. *Burning Emblem* reaches Short and gives 1 vigor; *Oath of Service*. Nodes *Stiff Sadness*, *Shell of Ages* |
+| Seo | Wits 4. *Imperceptible Speed* teleports; *Slow Time* | Grace 3. The shade swap is free once a round; *Space Cut* |
+| Nix | Grace 4. *Quarry* +2 Edge and a new Quarry when it falls; *Hunter's Patience*. Node *Lizard Patience* | Resolve 3. *Shadow-Step* as often as she likes; *Pack*. Nodes *Only Shadows*, *Antidote Habit* |
+
+Oath of Service names the ally with the least HP at the start of the fight.
+
+## Tier II and III fights
+
+Four more fights from the [sample encounters](compendium/encounters.md), each written for its own Tier. A fight is only rebuilt up when the fight Tier is above the Tier it was written for, so a Tier II party plays *Devils' night out* as the compendium prints it.
+
+- **Devils' night out** (Tier II Standard): a red devil war-band, a red war devil (*Sport*, *Black Flame*), market cutpurses who run off from round 3, and a blue imp whose *Born Liar* makes a hero hate another foe. From round 5 the Traveling Hours trample anyone on the road.
+- **Raid on the Golden Pearl** (Tier II Deadly): Omun Vash stays back while KILL BOSS fights for him, sends him at you with *Obstacle Eliminator*, smells through the silk curtains, and shrugs off the first Immobile or Sealed. KILL BOSS (*Kill*, *Boss*, *Black Flame*) quits when bloodied. Vash's *Not Paid Enough* can buy Vorga's crew: Vorga keeps them if his Flame + Tier matches Vash's.
+- **The Prison of Air** (Tier III Standard): the whole maze is Difficult until a hero reaches the coin niche and picks up the Labyrinth's silver coin. The ambushers can't be targeted beyond Close; chain-blade priests reach Short, leave you Vulnerable, and take a fallen priest's number.
+- **Fire over Hell 71** (Tier III Deadly): Praman Nand is a **Legend**, with one turn for each hero, HP for each hero, and once a round he clears a status that has had one of his turns. He fights from his balcony (his fire reaches Short), opens the bidding (every ally gains 2 Flame) and swats heroes aside with *Lord Androsphinx*. Bloodied, the Gold Devil shows: his Strikes burst on everyone in the target's zone and guild thugs pour in. At a quarter HP he makes an offer, the party refuses, and he breathes fire one last time. His Signature, *Fire Over the Crowd*, burns every character at one band.
+
+In all-AI test fights (December 2026, with the smarter foes and hex maps, 25 to 50 a fight, a party of Mathra, Gub, Ithiel and Seo at the fight's Tier) the party won Devils' night out and the Prison of Air every time (the Prison is a long grind of ten rounds or more), and the Golden Pearl and Hell 71 about half the time. Devils' night out, the Golden Pearl and Hell 71 are played on bigger maps (6 by 4 hexes) than the Tier I fights, with room to go around the fight. Before the smarter foes, the same party at Tier II or III won the Tier I fights, rebuilt up, more often than at Tier I (Hollows and Praman's daughters about 85 to 90% against 60 to 65%): about a third of that gain comes from the new abilities and the rest from heroes outgrowing the foe-building rules' +1 a Tier.
 
 ## Your own characters
 
 Every character you name in the [character creator](creator.md) is copied, on this device, to the **Your characters** list on the setup screen, at its own Tier. Its Defense, HP, Guard, Edge, Armor, reach, starting Flame and Halo, Form, Discipline abilities, tree nodes and loadout come across, and its stat card lists everything it has. Play mode runs the quick-start heroes' abilities and the shared actions as written, and reads the rest straight from the rules tables: flat bonuses (Defense, to hit, Edge, damage, Armor, reach, Guard), boons and curses, ignoring Guard, Armor or cover, statuses, pushes, Flame, Halo and HP gains, once-a-fight and once-a-round limits, and the conditions on them (first round, bloodied, at Close, after you moved, a Declared Strike and so on). Bonuses from your style trees follow [same bonus, best one](styles.md#same-bonus-best-one): only the biggest counts between trees. Actives and Gambits it can read show up as buttons with their cost; the computer uses them when it plays the character. The stat card marks each ability ✓ (played in full), *partly* (with the part you track yourself) or *not in play mode yet*. Their Interrupts run from the rules tables too: the ones from your Discipline and your current Form's tree, plus any in your loadout. When one could answer what's happening (an attack about to be rolled, a hit before its damage, a blow that would drop someone, a miss, a foe moving), you're asked whether to use it, with what it would do and roughly how much damage is coming; with asking turned off, the computer decides, and it holds its interrupt for a better moment when one is coming (it won't spend *Parry* before the roll if *Coil Away* could halve the hit afterwards). Each character still gets only one interrupt a round, back at the start of their turn, and an ability's own once-a-fight or once-a-round limit applies as well. A Signature that's a Strike plays as a **Signature Strike** (wager any Flame; it ignores Guard and Armor and adds your Tier to the damage). *Remove* takes a character off the list without touching the creator.
 
-**Fight Tier.** A fight runs at your party's highest Tier, or pick Tier I to V on the setup screen. Above Tier I, every foe is rebuilt that many Tiers up with the [foe-building rules](foes.md#building-a-foe): +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier (elites +4.5), and the full-party bonuses at its new Tier (+Tier to hit, +3 × Tier Edge, a quarter more HP). The scenes and the foes' moves stay the same.
+**Fight Tier.** A fight runs at your party's highest Tier, or pick Tier I to V on the setup screen. Above the Tier a fight was written for (Tier I for the first five), every foe is rebuilt that many Tiers up with the [foe-building rules](foes.md#building-a-foe): +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier (elites +4.5), and the full-party bonuses at its new Tier (+Tier to hit, +3 × Tier Edge, a quarter more HP). The scenes and the foes' moves stay the same.
 
