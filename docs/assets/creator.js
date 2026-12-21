@@ -2101,19 +2101,21 @@
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
     h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+1 to hit (light) · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier + armour") + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
-      stat(st.armor, "Armor", "max 3") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
+      stat(st.armor, "Armor", "max 3") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
     h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, take a lasting cost</span></div>';
     h += '<div class="lr"><span class="k">Interrupt</span>' + boxes(1) + '<span class="hint">one a round, back at the start of your turn</span></div>';
     h += '<h4>Scars carried</h4><span class="wl"></span><span class="wl"></span></div>';
     h += '<div class="panel"><h4>Statuses</h4><div class="chips">';
-    ["Dazed", "Weakened", "Vulnerable", "Sealed", "Stunned", "Blind", "Immobile", "Prone", "Pacified", "Hatred of", "Exposed", "Slashed"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
+    ["Blinded", "Concealed", "Dazed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
     h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
       "<li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>" +
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
-      "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li></ul></div></div>";
+      "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +
+      "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Aim (and your move) +1 boon at Short+.</li>" +
+      "<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin + Edge − Armor.</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (low Wits: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
     h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: capstone and Tier IV once-a-fight powers; " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";

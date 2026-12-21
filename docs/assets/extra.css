@@ -160,9 +160,10 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.ksbd-sheet h3 { font-size: 0.8rem; border-bottom: 1px solid var(--cs-teal); padding-bottom: 0.1rem; }
-.ksbd-sheet h4 { font-size: 0.65rem; }
+.md-typeset .ksbd-sheet h3 { font-size: 0.62rem; border-bottom: 1px solid var(--cs-teal); padding-bottom: 0.1rem; }
+.md-typeset .ksbd-sheet h4 { font-size: 0.55rem; }
 .ksbd-sheet .hint {
+  font-family: var(--md-text-font-family);
   color: var(--cs-rule);
   font-size: 0.55rem;
   font-weight: 400;
@@ -253,7 +254,7 @@
 .ksbd-sheet .tree-grid { display: grid; grid-template-columns: 2rem 1fr 1fr 1fr; gap: 0.2rem 0.3rem; align-items: end; }
 .ksbd-sheet .tree-grid.b4 { grid-template-columns: 2rem 1fr 1fr 1fr 1fr; }
 .ksbd-sheet .tree-grid .th { font-size: 0.5rem; font-weight: 700; color: var(--cs-teal); display: flex; flex-direction: column; }
-.ksbd-sheet .tree-grid .tier { font-weight: 700; color: var(--cs-red); font-size: 0.55rem; }
+.ksbd-sheet .tree-grid .tier { align-self: center; font-weight: 700; color: var(--cs-red); font-size: 0.55rem; }
 .ksbd-sheet .tree-grid .node { display: flex; align-items: flex-end; gap: 0.1rem; }
 .ksbd-sheet .tree-grid .node2 { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.1rem; align-items: end; }
 
@@ -276,10 +277,12 @@
   .ksbd-sheet { font-size: 7.6pt; line-height: 1.25; }
   .ksbd-sheet .page { margin: 0; break-after: page; border-width: 1.5pt; padding: 0.6rem 0.8rem; zoom: 0.94; }
   .ksbd-sheet .line, .ksbd-sheet .wl { min-height: 0.85rem; height: auto; }
-  .ksbd-sheet .tree-grid { gap: 0.12rem 0.3rem; }
+  .ksbd-sheet .tree-grid { gap: 0.06rem 0.3rem; }
+  .ksbd-sheet .tree-grid .node2 { gap: 0.06rem 0.1rem; }
   .ksbd-sheet .tree-form { margin: 0.2rem 0; }
   .ksbd-sheet .wl { height: 0.9rem; }
-  .ksbd-sheet h3, .ksbd-sheet h4 { margin: 0.4rem 0 0.2rem; }
+  .md-typeset .ksbd-sheet h3, .md-typeset .ksbd-sheet h4,
+  [data-md-color-scheme] .md-typeset .ksbd-sheet h3 { margin: 0.3rem 0 0.15rem; }
   .ksbd-sheet .page:last-child { break-after: auto; }
   .ksbd-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

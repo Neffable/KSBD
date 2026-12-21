@@ -32,7 +32,7 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="f w4"><span class="line"></span><span class="lbl">Weapon (size · tags)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Armour · relic</span></div>
 </div>
 <div class="stats">
-<div class="stat"><span class="val"></span><span class="lbl">Defense</span><span class="sub">Path + Grace shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Guard</span><span class="sub">2 + Tier + armour</span></div><div class="stat"><span class="val"></span><span class="lbl">Edge</span><span class="sub">Tier + weapon (+1 Edge Path)</span></div><div class="stat"><span class="val"></span><span class="lbl">Armor</span></div><div class="stat"><span class="val"></span><span class="lbl">Max HP</span><span class="sub">Path + 4 × Tier + 2 × Might shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Bloodied</span><span class="sub">half HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Vigor max</span><span class="sub">¼ HP + 2 × Resolve shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Will die</span><span class="sub">Art: d6 · others: d4</span></div>
+<div class="stat"><span class="val"></span><span class="lbl">Defense</span><span class="sub">Path + Grace shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Guard</span><span class="sub">2 + Tier + armour</span></div><div class="stat"><span class="val"></span><span class="lbl">Edge</span><span class="sub">Tier + weapon (+1 Edge Path)</span></div><div class="stat"><span class="val"></span><span class="lbl">Armor</span><span class="sub">armour + techniques · max 3</span></div><div class="stat"><span class="val"></span><span class="lbl">Max HP</span><span class="sub">Path + 4 × Tier + Might shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Bloodied</span><span class="sub">half HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Vigor max</span><span class="sub">¼ HP + 2 × Resolve shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Will die</span><span class="sub">Art Path: d6 · Art opened: d4</span></div>
 </div>
 <div class="two">
 <div class="panel">
@@ -41,21 +41,26 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="lr"><span class="k">Wounds</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="hint">each locks ¼ HP · 4 = out of the story</span></div>
 <div class="lr"><span class="k">Scar</span><span class="box"></span><span class="hint">once a session: stay at 1 HP, take a lasting cost</span></div>
 <div class="lr"><span class="k">Interrupt</span><span class="box"></span><span class="hint">one a round, back at the start of your turn</span></div>
+<div class="lr"><span class="k">Rescue</span><span class="hint">Action, 3 Flame: bring back an ally at Close at ¼ HP</span></div>
 <h4>Scars carried</h4>
-<span class="wl"></span><span class="wl"></span><span class="wl"></span>
+<span class="wl"></span><span class="wl"></span>
+<h4>Convictions <span class="hint">act on one in a fight: +1 Flame, once a round</span></h4>
+<div class="lr"><span class="k">Major</span><span class="line"></span></div>
+<div class="lr"><span class="k">Minor</span><span class="line"></span></div>
+<div class="lr"><span class="k">Minor</span><span class="line"></span></div>
 </div>
 <div class="panel">
 <h4>Statuses</h4>
-<div class="chips"><span class="chip"><span class="box"></span>Dazed</span><span class="chip"><span class="box"></span>Weakened</span><span class="chip"><span class="box"></span>Vulnerable</span><span class="chip"><span class="box"></span>Sealed</span><span class="chip"><span class="box"></span>Stunned</span><span class="chip"><span class="box"></span>Blind</span><span class="chip"><span class="box"></span>Immobile</span><span class="chip"><span class="box"></span>Prone</span><span class="chip"><span class="box"></span>Pacified</span><span class="chip"><span class="box"></span>Hatred of</span><span class="chip"><span class="box"></span>Exposed</span><span class="chip"><span class="box"></span>Slashed</span></div>
+<div class="chips"><span class="chip"><span class="box"></span>Blinded</span><span class="chip"><span class="box"></span>Concealed</span><span class="chip"><span class="box"></span>Dazed</span><span class="chip"><span class="box"></span>Exposed</span><span class="chip"><span class="box"></span>Hatred of</span><span class="chip"><span class="box"></span>Immobile</span><span class="chip"><span class="box"></span>Overextended</span><span class="chip"><span class="box"></span>Pacified</span><span class="chip"><span class="box"></span>Poisoned</span><span class="chip"><span class="box"></span>Prone</span><span class="chip"><span class="box"></span>Sealed</span><span class="chip"><span class="box"></span>Stunned</span><span class="chip"><span class="box"></span>Vulnerable</span><span class="chip"><span class="box"></span>Weakened</span></div>
 <h4>Turn</h4>
 <ul class="ref">
-<li>Start: <b>+1 Flame</b> (Tier III–IV +2, V +3). Then 1 move + 2 actions.</li>
-<li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>
-<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge − Armor. Crit 20+: +Tier. Miss: −1 Flame.</li>
-<li>One Press and one Strike (or gambit) a turn. One technique per attack.</li>
-<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>
-<li>Wager <b>all</b> your Flame: the Strike is <b>Declared</b>, hit +Tier damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>
-<li><b>One interrupt a round</b>, back at the start of your turn.</li>
+<li>Start: <b>+1 Flame</b> (Tier III–IV +2, V +3). Then 1 move + 2 actions: one Press and one Strike (or gambit) at most, one technique per attack.</li>
+<li><b>Press</b> vs Defense: hit +2 Flame (15+: +1, foe −1), foe −1 Guard; miss +1 Flame.</li>
+<li><b>Strike</b>: wager Flame ≥ Guard. Hit: wager + Edge − Armor (20+: +Tier). Miss: −1 Flame. Wager <b>all</b> = <b>Declared</b>: hit +Tier, miss lose all.</li>
+<li>Spend Flame: <b>+1 Halo</b> (once an action). Flame over 10: 2 = 1 Halo. Act on a Conviction: +1 Flame.</li>
+<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Aim (and your move) +1 boon at Short+.</li>
+<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin + Edge − Armor.</li>
+<li><b>Boons/curses</b> cancel; d6 per one left over, add (or subtract) the highest.</li>
 </ul>
 </div>
 </div>
@@ -68,7 +73,7 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="slot"><span class="n">1</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">2</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">3</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">4</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">5</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">6</span><span class="line"></span><span class="src">tree / Discipline</span></div>
 </div>
 <div class="row"><div class="f w3"><span class="line"></span><span class="lbl">Form (one stance)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Signature</span></div></div>
-<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits</b> (Guile shift lowers their cost, min 1)<b>:</b> everyone has Feint 2 (Exposed) and Shove 3 (push 1 band). Hooked weapon: Disarm 3 (Weakened), Hook 2 (Immobile). Flexible weapon: Hook 3. Pulling weapon: Pull 2 (drag 1 band). Smashing weapon: Shove 2, Sweep 4 (Prone, Dazed).</div>
+<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · Rush (Press + Move) +1 boon, then −2 Defense · cover vs Short or further: light +1 Defense, heavy +2 · concealment: a curse from Medium+ · area Strikes deal half damage to each foe.<br><b>Turn slots:</b> Strike · Press (1 action each; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits</b> (Guile shift lowers their cost, min 1)<b>:</b> everyone has Feint 2 (Exposed) and Shove 3 (push 1 band). Hooked weapon: Disarm 3 (Weakened), Hook 2 (Immobile). Flexible weapon: Hook 3. Pulling weapon: Pull 2 (drag 1 band). Smashing weapon: Shove 2, Sweep 4 (Prone, Dazed).</div>
 </section>
 
 <section class="page">
@@ -92,10 +97,10 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="f w6"><span class="line"></span><span class="lbl">Halo active effect (3+)</span></div>
 </div>
 </div>
-<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · pick one talent each</span></h4>
+<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · pick one talent each, the other costs 3 XP</span></h4>
 <div class="abil">
 <div class="ah">Ability</div><div class="ah">Talent</div><div class="ah">Notes</div>
-<div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>
+<div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>
 </div>
 <h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · ability 3 XP · action dot 3 · specialty 2 · Merit dot 3 · Attribute dot 6 XP · Tier N node needs Tier N · climb at a GM milestone (usually around 25 / 62 / 100 / 150 XP earned)</span></h3>
 <div class="row"><div class="f w1"><span class="line"></span><span class="lbl">XP earned</span></div><div class="f w1"><span class="line"></span><span class="lbl">XP spent</span></div><div class="f w1"><span class="line"></span><span class="lbl">Unspent</span></div><div class="f w4"><span class="line"></span><span class="lbl">Manuals / teachers</span></div></div>
@@ -109,10 +114,9 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="panel">
 <h4>Actions <span class="hint">roll action + Attribute dice · 6 success · 5 with a cost · 1–4 it goes wrong</span></h4>
 <div class="acts"><div class="act"><span class="an">Force</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Finesse</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Endure</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Sneak</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Travel</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Sense</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Study</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Sway</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Command</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="act"><span class="an">Make</span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
-<h4>Convictions</h4>
-<div class="lr"><span class="k">Major</span><span class="line"></span></div>
-<div class="lr"><span class="k">Minor</span><span class="line"></span></div>
-<div class="lr"><span class="k">Minor</span><span class="line"></span></div>
+<h4>Crew <span class="hint">Boss only · lackeys start at 4, +2 at rung 2 · lost ones return between fights</span></h4>
+<div class="lr"><span class="k">Lackeys</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span></div>
+<div class="lr"><span class="k">Lieutenant</span><span class="line"></span></div>
 </div>
 <div class="panel">
 <h4>Merits and relic powers <span class="hint">Merits 1–3, 3 XP a dot · relic power Tier + 2 XP</span></h4>
