@@ -16,11 +16,34 @@
   function d(n) { return 1 + Math.floor(Math.random() * n); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
-  var COLS = 7;
+  var COLS = 7, ROWS = 3;
   var BANDS = ["Close", "Short", "Medium", "Long", "Extreme"];
   function bandName(n) { return BANDS[Math.min(4, Math.abs(n))]; }
-  function band(a, b) { return Math.abs(a.pos - b.pos); }
-  // scene features: each sits on one board column
+  // The map is a grid of zones. Range is the number of zones between two
+  // characters in any direction (diagonals count as one), so the band names
+  // stay the same as at the table.
+  function rowOf(u) { return u.row || 0; }
+  function band(a, b) { return Math.max(Math.abs(a.pos - b.pos), Math.abs(rowOf(a) - rowOf(b))); }
+  function cellBand(c, r, u) { return Math.max(Math.abs(c - u.pos), Math.abs(r - rowOf(u))); }
+  function onBoard(c, r) { return c >= 0 && c < COLS && r >= 0 && r < ROWS; }
+  function setCell(u, c, r) { u.pos = c; u.row = r; }
+  function sameCell(a, b) { return a.pos === b.pos && rowOf(a) === rowOf(b); }
+  function sgn(x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }
+  function vec(dir) { return typeof dir === "number" ? { dc: dir, dr: 0 } : (dir || { dc: 0, dr: 0 }); }
+  function toward(u, t) { return { dc: sgn(t.pos - u.pos), dr: sgn(rowOf(t) - rowOf(u)) }; }
+  function nextCell(u, dir) { var v = vec(dir); return { c: u.pos + v.dc, r: rowOf(u) + v.dr }; }
+  // a step directly away from a character; along the board edge if straight away is off the map
+  function awayCell(t, from) {
+    var dc = sgn(t.pos - from.pos), dr = sgn(rowOf(t) - rowOf(from));
+    if (!dc && !dr) dc = t.side === "pc" ? -1 : 1;
+    var tries = [[dc, dr], [dc, 0], [0, dr], [dc, dr ? -dr : 1], [dc, dr ? -dr : -1], [dr ? -dr : 1, dr], [-dc, dr]];
+    for (var i = 0; i < tries.length; i++) {
+      var c = t.pos + tries[i][0], r = rowOf(t) + tries[i][1];
+      if ((tries[i][0] || tries[i][1]) && onBoard(c, r) && Math.max(Math.abs(c - from.pos), Math.abs(r - rowOf(from))) > band(t, from)) return { c: c, r: r };
+    }
+    return null;
+  }
+  // scene features: each sits on a zone of the map
   var FEAT = {
     cover: { label: "Cover", icon: "▣", text: "Halves damage from attacks made from Short or further away." },
     high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
@@ -43,13 +66,20 @@
     smoke: '<g fill="#8a8580" opacity="0.35"><circle cx="12" cy="14" r="9"/><circle cx="24" cy="10" r="8"/><circle cx="28" cy="24" r="10"/><circle cx="14" cy="28" r="8"/></g>',
     face: '<path d="M6 14 q14 -10 28 0" stroke="#5a5048" stroke-width="2" fill="none"/><ellipse cx="13" cy="20" rx="4" ry="2" fill="#4a423b"/><ellipse cx="27" cy="20" rx="4" ry="2" fill="#4a423b"/><path d="M12 31 q8 4 16 0" stroke="#4a423b" stroke-width="2" fill="none"/>'
   };
-  function featsAt(col) {
-    if (!G || !G.enc || !G.enc.field) return [];
-    return G.enc.field.filter(function (f) { return f.col === col && (!f.from || G.round >= f.from); });
+  function zoneAt(c, r, enc) {
+    enc = enc || (G && G.enc);
+    if (!enc || !enc.grid || !onBoard(c, r)) return null;
+    return enc.zones[enc.grid[r].charAt(c)] || null;
   }
-  function feat(col, type, u) {
-    return featsAt(col).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0); })[0] || null;
+  function featsAt(c, r, all) {
+    var z = zoneAt(c, r);
+    if (!z || !z.feats) return [];
+    return z.feats.filter(function (f) { return all || !f.from || G.round >= f.from; });
   }
+  function feat(c, r, type, u) {
+    return featsAt(c, r).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0); })[0] || null;
+  }
+  function featU(u, type, who) { return feat(u.pos, rowOf(u), type, who); }
 
   // ------------------------------------------------------------ heroes
   // Numbers worked out from Characters (Path base, Tier I, Attributes,
@@ -215,25 +245,68 @@
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
       foes: [["rog", 1], ["thugs", 3]],
-      field: [{ type: "high", col: 0, name: "Doorstep stair" }, { type: "cover", col: 2, name: "Rubbish heaps" }, { type: "hazard", col: 5, name: "Canal edge", dmg: 2, immune: ["rog"] }, { type: "hazard", col: 6, name: "The canal", dmg: 2, immune: ["rog"] }],
-      map: [["cobble", "Doorstep", "stair"], ["cobble", "Alley"], ["cobble", "Rubbish heaps", "rubbish"], ["cobble", "Alley"], ["cobble", "Alley mouth", "lamp"], ["stone", "Canal edge", "edge"], ["water", "The canal"]] },
+      grid: ["s.r..ew", "d...lew", "..r..ew"],
+      zones: {
+        s: { t: "cobble", name: "Doorstep stair", prop: "stair", feats: [{ type: "high", name: "Doorstep stair" }] },
+        d: { t: "stone", name: "Doorway", prop: "door" },
+        ".": { t: "cobble", name: "Alley" },
+        r: { t: "cobble", name: "Rubbish heaps", prop: "rubbish", feats: [{ type: "cover", name: "Rubbish heaps" }] },
+        l: { t: "cobble", name: "Alley mouth", prop: "lamp" },
+        e: { t: "stone", name: "Canal edge", prop: "edge", feats: [{ type: "hazard", name: "Canal edge", dmg: 2, immune: ["rog"] }] },
+        w: { t: "water", name: "The canal", feats: [{ type: "hazard", name: "The canal", dmg: 2, immune: ["rog"] }] }
+      } },
     { id: "bridge", name: "Toll on the Broken Bridge", level: "Standard", text: "A bridge in Ashton that has declared itself a kingdom wants a toll. You don't pay.",
       foes: [["king", 1], ["axe", 1], ["canallan", 3]],
-      field: [{ type: "cover", col: 3, name: "Toll booth" }, { type: "hazard", col: 5, name: "Railings over the canal", dmg: 2, immune: ["canallan"] }, { type: "hazard", col: 6, name: "The canal", dmg: 2, immune: ["canallan"] }],
-      map: [["cobble", "Ashton bank"], ["plank", "Bridge deck"], ["plank", "Bridge deck"], ["plank", "Toll booth", "booth"], ["plankwater", "Broken span"], ["plank", "Railings", "railing"], ["water", "The canal"]] },
+      grid: ["brrrrrr", "b==T===", "b====x="],
+      zones: {
+        b: { t: "cobble", name: "Ashton bank" },
+        "=": { t: "plank", name: "Bridge deck" },
+        T: { t: "plank", name: "Toll booth", prop: "booth", feats: [{ type: "cover", name: "Toll booth" }] },
+        r: { t: "plank", name: "Railings", prop: "railing", feats: [{ type: "hazard", name: "Railings over the canal", dmg: 2, immune: ["canallan"] }] },
+        x: { t: "water", name: "Broken span", feats: [{ type: "hazard", name: "The canal", dmg: 2, immune: ["canallan"] }] }
+      } },
     { id: "hollows", name: "Night in the Hollows", level: "Hard", text: "Looking for someone in the Hollows, you walk into a butchery and a drug deal at the same time.",
       foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]],
-      field: [{ type: "difficult", col: 2, name: "Blood channel" }, { type: "conceal", col: 3, name: "Hooks and carcasses" }, { type: "conceal", col: 4, name: "Hooks and carcasses" }],
-      map: [["stone", "Street door", "door"], ["tile", "Butchery floor"], ["blood", "Blood channel"], ["tile", "Hooks", "hooks"], ["tile", "Hooks", "hooks"], ["straw", "Back room", "lamp"], ["mud", "Drain"]] },
+      grid: ["d.chh.b", "..chhbb", "..c.hbm"],
+      zones: {
+        d: { t: "stone", name: "Street door", prop: "door" },
+        ".": { t: "tile", name: "Butchery floor" },
+        c: { t: "blood", name: "Blood channel", feats: [{ type: "difficult", name: "Blood channel" }] },
+        h: { t: "tile", name: "Hooks", prop: "hooks", feats: [{ type: "conceal", name: "Hooks and carcasses" }] },
+        b: { t: "straw", name: "Back room", prop: "lamp" },
+        m: { t: "mud", name: "Drain" }
+      } },
     { id: "praman", name: "Praman Nand's daughters", level: "Hard (plays Deadly)", text: "In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's daughters to collect what it is owed.",
       foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]],
-      field: [{ type: "cover", col: 2, name: "Stalls and crates" }, { type: "difficult", col: 3, name: "Panicking crowd", from: 2 }, { type: "hazard", col: 5, name: "Ledge over the god's face", dmg: 4 }, { type: "hazard", col: 6, name: "The god's face", dmg: 4 }],
-      map: [["stone", "Corridor", "door"], ["tile", "Market floor"], ["tile", "Stalls", "stall"], ["tile", "Market floor", "crowd"], ["tile", "Market floor"], ["stone", "Ledge", "edge"], ["void", "The god's face", "face"]] },
+      grid: ["o.sk.gf", "...k.gf", "o.sk.gf"],
+      zones: {
+        o: { t: "stone", name: "Corridor", prop: "door" },
+        ".": { t: "tile", name: "Market floor" },
+        s: { t: "tile", name: "Stalls", prop: "stall", feats: [{ type: "cover", name: "Stalls and crates" }] },
+        k: { t: "tile", name: "Market floor", prop: "crowd", propIf: "difficult", feats: [{ type: "difficult", name: "Panicking crowd", from: 2 }] },
+        g: { t: "stone", name: "Ledge", prop: "edge", feats: [{ type: "hazard", name: "Ledge over the god's face", dmg: 4 }] },
+        f: { t: "void", name: "The god's face", prop: "face", feats: [{ type: "hazard", name: "The god's face", dmg: 4 }] }
+      } },
     { id: "oscar", name: "Oscar's betrayal", level: "Tier II Hard (plays Deadly)", text: "The gang that supplied your job turns on you on the airship home. Oscar is an elite with a Signature; the hired killers from the compendium are left out so Tier I heroes stand a chance.",
       foes: [["oscar", 1], ["badstar", 3]],
-      field: [{ type: "cover", col: 2, name: "Cargo hold" }, { type: "conceal", col: 4, name: "Smoke" }, { type: "hazard", col: 6, name: "Over the side", dmg: 4 }],
-      map: [["plank", "Gangway", "door"], ["plank", "Deck"], ["plank", "Cargo hold", "rubbish"], ["plank", "Deck"], ["plank", "Smoke", "smoke"], ["plank", "Rail", "railing"], ["void", "Over the side"]] }
+      grid: ["g.h.svv", "..h.s.v", "....svv"],
+      zones: {
+        g: { t: "plank", name: "Gangway", prop: "door" },
+        ".": { t: "plank", name: "Deck" },
+        h: { t: "plank", name: "Cargo hold", prop: "rubbish", feats: [{ type: "cover", name: "Cargo hold" }] },
+        s: { t: "plank", name: "Smoke", prop: "smoke", feats: [{ type: "conceal", name: "Smoke" }] },
+        v: { t: "void", name: "Over the side", feats: [{ type: "hazard", name: "Over the side", dmg: 4 }] }
+      } }
   ];
+
+  // the scene list for each encounter, gathered from its zones
+  ENCOUNTERS.forEach(function (e) {
+    var seenF = {};
+    e.field = [];
+    Object.keys(e.zones).forEach(function (k) {
+      (e.zones[k].feats || []).forEach(function (f) { var key = f.type + f.name; if (!seenF[key]) { seenF[key] = 1; e.field.push(f); } });
+    });
+  });
 
   // ------------------------------------------------------------ state
   var G = null;
@@ -298,20 +371,20 @@
     G = { units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [] };
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
-      u.pos = 1;
+      place(u, 1, [1, 0, 2, 1][i % 4]);
       G.units.push(u);
       if (k === "boss") {
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = "Vorga's crew"; c.crew = true; c.owner = u.id;
         c.edge = FOES.thugs.edge; c.hit = 0; c.bodies = c.startBodies = 5;
-        c.pos = 1;
+        setCell(c, u.pos, u.row);
         u.crewId = c.id;
         G.units.push(c);
       }
     });
     var count = {};
     enc.foes.forEach(function (e) { if (e[1] <= n) count[e[0]] = (count[e[0]] || 0) + 1; });
-    var seen = {};
+    var seen = {}, fi = 0;
     enc.foes.forEach(function (e) {
       if (e[1] > n) return;
       seen[e[0]] = (seen[e[0]] || 0) + 1;
@@ -319,7 +392,7 @@
       var f = mkFoe(e[0], n, "");
       if (e[0] === "sister") f.name = seen[e[0]] === 1 ? "Sweetie Pie" : "Honey Bunch";
       else if (tag) f.name += tag;
-      f.pos = f.def.concealed ? 4 : 3;
+      place(f, f.def.concealed ? 4 : 3, [1, 0, 2][fi++ % 3]);
       G.units.push(f);
     });
     G.units.forEach(function (u) { if (u.def && u.def.leads) { var m = G.units.filter(function (x) { return x.key === u.def.leads; })[0]; if (m) { m.ledBy = u.id; } } });
@@ -333,6 +406,16 @@
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
 
+  // put a unit on a zone, or the nearest one that isn't a hazard for it
+  function place(u, c, r) {
+    var best = null, bd = 99;
+    for (var cc = 0; cc < COLS; cc++) for (var rr = 0; rr < ROWS; rr++) {
+      if (feat(cc, rr, "hazard", u) && !(u.def && u.def.concealed && zoneAt(cc, rr) && cc === c)) continue;
+      var dd = Math.abs(cc - c) * 2 + Math.abs(rr - r);
+      if (dd < bd) { bd = dd; best = [cc, rr]; }
+    }
+    setCell(u, best ? best[0] : c, best ? best[1] : r);
+  }
   function byKey(k) { return G.units.filter(function (u) { return u.key === k && u.side === "pc" && !u.crew; })[0]; }
   function byId(id) { return G.units.filter(function (u) { return u.id === id; })[0]; }
   function alive(u) { return u && !u.gone && !u.down && (u.kind !== "mob" || u.bodies > 0); }
@@ -431,8 +514,8 @@
     if (S(a, "Blinded")) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
-    if (band(a, t) >= 2 && (S(t, "Concealed") || feat(t.pos, "conceal"))) { c++; why.push(S(t, "Concealed") ? "Concealed" : feat(t.pos, "conceal").name); }
-    if (feat(a.pos, "high") && !feat(t.pos, "high")) { b++; why.push("high ground"); }
+    if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal"))) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal").name); }
+    if (featU(a, "high") && !featU(t, "high")) { b++; why.push("high ground"); }
     if (a.kind === "mob" && a.bodies >= 6) { b++; why.push("big mob"); }
     if (a.def && a.def.pileOn || a.crew) {
       if (G.roundAttacked && G.roundAttacked[t.id] && G.roundAttacked[t.id] !== a.id) { b++; why.push("Pile On"); }
@@ -613,8 +696,8 @@
           out.push({ id: "foldaway", who: p, label: "Fold Away (" + p.name + ", 2 Flame)", text: TEXT["Fold Away"] });
         if (p.key === "white" && (p === t || band(p, t) <= 1) && !t.crew)
           out.push({ id: "foldaside", who: p, label: "Fold Aside (" + p.name + ", Will " + p.will + ")", text: TEXT["Fold Aside"] });
-        if (p.key === "white" && p === t && p.shade !== undefined && p.shade !== null && p.shade !== p.pos && haloLit(p, 3))
-          out.push({ id: "shade", who: p, label: "Shade Left Behind: swap places with your shade (" + bandName(p.shade - a.pos) + " from " + a.name + ")", text: "Interrupt. Swap places with your shade. If the attacker can't reach you there, the attack misses." });
+        if (p.key === "white" && p === t && p.shade && !(p.shade.c === p.pos && p.shade.r === rowOf(p)) && haloLit(p, 3))
+          out.push({ id: "shade", who: p, label: "Shade Left Behind: swap places with your shade (" + bandName(cellBand(p.shade.c, p.shade.r, a)) + " from " + a.name + ")", text: "Interrupt. Swap places with your shade. If the attacker can't reach you there, the attack misses." });
         if (p.key === "white" && p === t)
           out.push({ id: "likewater", who: p, label: "Like Water (Will " + p.will + ")", text: TEXT["Like Water"] });
       });
@@ -636,7 +719,7 @@
       if (find("foldaway")) return find("foldaway");
       if (find("plant") && (bloodied(t) || hurts)) return find("plant");
       var sh = find("shade");
-      if (sh && Math.abs(sh.who.shade - a.pos) > (a.reach || 0)) return sh;
+      if (sh && cellBand(sh.who.shade.c, sh.who.shade.r, a) > (a.reach || 0)) return sh;
       if (find("likewater") && t.will >= 3) return find("likewater");
       if (find("foldaside") && find("foldaside").who.will >= 3) return find("foldaside");
     }
@@ -711,9 +794,8 @@
         break;
       case "foldaway":
         p.F -= 2; gainHalo(p);
-        var dir = t.pos <= a.pos ? -1 : 1;
-        if (t.pos + dir < 0 || t.pos + dir >= COLS) dir = -dir;
-        t.pos += dir;
+        var fc = awayCell(t, a);
+        if (fc) setCell(t, fc.c, fc.r);
         log("pc", nm(p) + " folds space: " + nm(t) + " is a band away, and the attack misses.");
         out.miss = true;
         break;
@@ -721,7 +803,7 @@
         out.defBonus = p.will;
         log("pc", nm(p) + " spends Will " + p.will + " on Fold Aside: +" + p.will + " Defense for " + nm(t) + ".");
         p.will = 1;
-        out.after.push(function () { if (alive(t)) { var dr = t.pos <= a.pos ? -1 : 1; if (t.pos + dr < 0 || t.pos + dr >= COLS) dr = -dr; t.pos += dr; log("pc", nm(t) + " is folded one band away."); } });
+        out.after.push(function () { if (alive(t)) { var fc2 = awayCell(t, a); if (fc2) { setCell(t, fc2.c, fc2.r); log("pc", nm(t) + " is folded one band away."); } } });
         break;
       case "likewater":
         out.defBonus = p.will;
@@ -730,8 +812,8 @@
         out.likeWater = true;
         break;
       case "shade":
-        var was = p.pos;
-        p.pos = p.shade; p.shade = was;
+        var was = { c: p.pos, r: rowOf(p) };
+        setCell(p, p.shade.c, p.shade.r); p.shade = was;
         log("pc", nm(p) + " swaps places with the shade left behind.");
         if (band(a, p) > (a.reach || 0)) { log("info", "The attack lands on the shade and finds nothing."); out.miss = true; }
         break;
@@ -878,7 +960,7 @@
     if (S(a, "Weakened")) { dmg = Math.floor(dmg / 2); notes.push("Weakened, half"); }
     if (S(t, "Vulnerable")) { dmg += 2; notes.push("Vulnerable +2"); }
     if (o.half) { dmg = Math.ceil(dmg / 2); notes.push("half"); }
-    var cov = band(a, t) >= 1 && feat(t.pos, "cover");
+    var cov = band(a, t) >= 1 && featU(t, "cover");
     if (cov && dmg > 0) { dmg = Math.ceil(dmg / 2); notes.push(cov.name + " (Cover), half"); }
     a.F = Math.max(0, a.F - w); stat(a, "wager", w);
     if (w > 0 || o.paid) gainHalo(a);
@@ -933,14 +1015,13 @@
   function moveAway(t, from, n, free, push) {
     if (!alive(t)) return;
     if (push && S(t, "Immobile")) return;
-    var dir = t.pos < from.pos ? -1 : t.pos > from.pos ? 1 : (t.side === "pc" ? -1 : 1);
-    var np = clamp(t.pos + dir * n, 0, COLS - 1);
-    if (np !== t.pos) {
+    var moved = false, np = null;
+    for (var i = 0; i < n; i++) { var ac = awayCell(t, from); if (!ac) break; setCell(t, ac.c, ac.r); np = ac; moved = true; }
+    if (moved) {
       if (t.heldBy) releaseHold(t);
-      t.pos = np;
       if (push) t.fx = { kind: "push", at: Date.now() };
       log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(band(t, from)) + " from " + nm(from) + ".");
-      var hz = push && feat(np, "hazard", t);
+      var hz = push && feat(np.c, np.r, "hazard", t);
       if (hz) {
         var hd = Math.max(2, hz.dmg || 2) + (from.smashing ? 1 : 0);
         log("dmg", nm(t) + " is shoved into the " + esc(hz.name.toLowerCase()) + " (Hazard).");
@@ -954,28 +1035,28 @@
   function diffNeed(u, np, how, actsUsed) {
     var t = G.turn;
     if (!t || t.u !== u || (how !== "move" && how !== "sprint" && how !== "rush")) return "";
-    var df = feat(u.pos, "difficult") || feat(np, "difficult");
+    var df = featU(u, "difficult") || feat(np.c, np.r, "difficult");
     if (!df) return "";
     if (how === "move") return (!t.used.Sprint && t.acts - (actsUsed || 0) >= 1) ? "" : df.name + " is Difficult: you need your Sprint (and an action) as well";
     return !t.moved ? "" : df.name + " is Difficult: you need your free move as well";
   }
   function payDiff(u, np, how) {
     var t = G.turn;
-    if (!t || t.u !== u || !(feat(u.pos, "difficult") || feat(np, "difficult"))) return;
+    if (!t || t.u !== u || !(featU(u, "difficult") || feat(np.c, np.r, "difficult"))) return;
     if (how === "move") { t.used.Sprint = true; t.acts--; log("info", nm(u) + " uses the Sprint as well to get through the Difficult ground."); }
     else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get through the Difficult ground."); }
   }
   function markShade(u, from) {
-    if (u.key !== "white" || !haloLit(u, 3) || from === u.pos) return;
+    if (u.key !== "white" || !haloLit(u, 3) || (from.c === u.pos && from.r === rowOf(u))) return;
     u.shade = from;
     log("pc", nm(u) + " leaves a shade behind where they stood (Shade Left Behind).");
   }
   async function stepUnit(u, dir, how, paid) {
-    var np = u.pos + dir;
-    if (np < 0 || np >= COLS) return false;
-    var from0 = u.pos;
+    var np = nextCell(u, dir);
+    if (!onBoard(np.c, np.r) || (np.c === u.pos && np.r === rowOf(u))) return false;
+    var from0 = { c: u.pos, r: rowOf(u) };
     // the computer's units don't walk into a hazard on their own
-    if (u.ctrl === "ai" && how !== "teleport" && feat(np, "hazard", u) && !feat(u.pos, "hazard", u)) return false;
+    if (u.ctrl === "ai" && how !== "teleport" && feat(np.c, np.r, "hazard", u) && !featU(u, "hazard", u)) return false;
     if (!paid) {
       var why = diffNeed(u, np, how);
       if (why) { if (u.ctrl === "me") log("info", esc(why) + "."); return false; }
@@ -983,7 +1064,7 @@
     }
     var teleport = how === "teleport";
     var leaving = foesAtClose(u);
-    u.pos = np;
+    setCell(u, np.c, np.r);
     if (teleport) markShade(u, from0);
     if (u.holding) { var h = byId(u.holding); if (h && band(h, u) > 0) { releaseHold(h); log("info", nm(u) + " lets go of " + nm(h) + "."); } }
     if (!teleport && how !== "slip" && leaving.length) {
@@ -998,10 +1079,10 @@
           else go = true;
           if (go) {
             c.intReady = false;
-            var back = u.pos; u.pos = c.pos;
+            var back = { c: u.pos, r: rowOf(u) }; setCell(u, c.pos, rowOf(c));
             log("pc", nm(c) + " cuts as " + nm(u) + " leaves (Parting Cut).");
             await strike(c, u, maxw, { label: "Parting Cut", noClash: false });
-            if (alive(u)) u.pos = back;
+            if (alive(u)) setCell(u, back.c, back.r);
           }
         }
       }
@@ -1023,7 +1104,7 @@
     return acts;
   }
   function endTurn(u) {
-    var hz = alive(u) && feat(u.pos, "hazard", u);
+    var hz = alive(u) && featU(u, "hazard", u);
     if (hz) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase()) + " (Hazard)."); damage(u, hz.dmg || 2, null); }
     Object.keys(u.st).forEach(function (s) {
       var x = u.st[s];
@@ -1040,7 +1121,7 @@
   // ------------------------------------------------------------ save and resume
   // The fight is saved in this browser between turns, so a reload picks it up
   // again at the start of the turn that was being played.
-  var FIGHT_KEY = "ksbd-play-fight-v1";
+  var FIGHT_KEY = "ksbd-play-fight-v2";
   function saveFight() {
     try {
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
@@ -1250,7 +1331,7 @@
         T().used["Get Him!"] = true; T().acts--;
         var c = byId(u.crewId);
         log("pc", nm(u) + ": <b>“Get him!”</b> Every lackey Presses " + nm(t) + ".");
-        if (band(c, t) > c.reach) c.pos = t.pos;
+        if (band(c, t) > c.reach) setCell(c, t.pos, rowOf(t));
         var n = c.bodies, got = 0;
         for (var i = 0; i < n && alive(t) && alive(c); i++) {
           var r = rollAttack(c, t, "press", {});
@@ -1310,7 +1391,7 @@
     // ---- White Hand
     { id: "Blink Strike", group: "abil", wager: true, show: function (u) { return inLoadout(u, "Blink Strike"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), usedName("Blink Strike"), band(u, t) <= 3 ? "" : "beyond Long", canMove(u, true), wagerOk(u, t)); },
-      run: async function (u, t, o) { T().struck = true; T().used["Blink Strike"] = true; T().acts--; var fromB = u.pos; u.pos = t.pos; markShade(u, fromB); log("pc", nm(u) + " blinks to Close with " + nm(t) + "."); await doHeroStrike(u, t, o.wager, { label: "Blink Strike" }); } },
+      run: async function (u, t, o) { T().struck = true; T().used["Blink Strike"] = true; T().acts--; var fromB = { c: u.pos, r: rowOf(u) }; setCell(u, t.pos, rowOf(t)); markShade(u, fromB); log("pc", nm(u) + " blinks to Close with " + nm(t) + "."); await doHeroStrike(u, t, o.wager, { label: "Blink Strike" }); } },
     { id: "Haste", group: "abil", picker: "ally", show: function (u) { return inLoadout(u, "Haste"); },
       avail: function (u) { return first(needAct(), usedName("Haste"), sideOf("pc").some(function (x) { return x !== u && !x.crew && band(x, u) <= 1; }) ? "" : "no ally within Short"); },
       run: async function (u, t, o) {
@@ -1329,7 +1410,7 @@
       run: async function (u, t, o) { T().struck = true; T().acts--; await doHeroStrike(u, t, o.wager, { label: "Distance Cut", art: true, will: o.spendWill ? spendWill(u) : 0 }); } },
     { id: "Blade of the Self", group: "abil", wager: true, will: true, art: true, show: function (u) { return inLoadout(u, "Blade of the Self"); },
       avail: function (u, t) { return first(foeTarget(t), S(u, "Sealed") ? "Sealed" : "", needAct(), strikeSlot(), band(u, t) <= 1 ? "" : "beyond Short", canMove(u, true), wagerOk(u, t)); },
-      run: async function (u, t, o) { T().struck = true; T().acts--; var fromS = u.pos; u.pos = t.pos; markShade(u, fromS); log("pc", nm(u) + " steps through the self to Close with " + nm(t) + "."); await doHeroStrike(u, t, o.wager, { label: "Blade of the Self", art: true, will: o.spendWill ? spendWill(u) : 0 }); } },
+      run: async function (u, t, o) { T().struck = true; T().acts--; var fromS = { c: u.pos, r: rowOf(u) }; setCell(u, t.pos, rowOf(t)); markShade(u, fromS); log("pc", nm(u) + " steps through the self to Close with " + nm(t) + "."); await doHeroStrike(u, t, o.wager, { label: "Blade of the Self", art: true, will: o.spendWill ? spendWill(u) : 0 }); } },
     { id: "Shared Stillness", group: "abil", cost: 3, art: true, show: function (u) { return inLoadout(u, "Shared Stillness"); },
       avail: function (u, t) { return first(foeTarget(t), S(u, "Sealed") ? "Sealed" : "", needAct(), strikeSlot(), band(u, t) <= 1 ? "" : "beyond Short", u.F >= 3 ? "" : "needs 3 Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 3, "Shared Stillness", function (x) { setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is <b>Dazed</b>."); }, { art: true }); } },
@@ -1348,27 +1429,27 @@
       run: async function (u, t) { u.quarry = t.id; u.quarryLocked = true; log("pc", nm(u) + " marks " + nm(t) + " as the Quarry."); } },
     { id: "Shadow-Step", group: "free", show: function (u) { return u.key === "hunter"; },
       avail: function (u) { var q = byId(u.quarry); return first(haloLit(u, 3) ? "" : "needs Halo 3", u.roundFlags.shadow ? "once a round" : "", alive(q) ? "" : "no Quarry", q && band(q, u) === 0 ? "already at Close" : ""); },
-      run: async function (u) { u.roundFlags.shadow = true; var q = byId(u.quarry); u.pos = q.pos; log("pc", nm(u) + " shadow-steps to Close with " + nm(q) + "."); } },
+      run: async function (u) { u.roundFlags.shadow = true; var q = byId(u.quarry); setCell(u, q.pos, rowOf(q)); log("pc", nm(u) + " shadow-steps to Close with " + nm(q) + "."); } },
     // ---- White Hand free moves
     { id: "Divided Self", group: "free", picker: "teleport", show: function (u) { return u.key === "white"; },
       avail: function (u) { return first(T().used["Divided Self"] ? "once a turn" : "", S(u, "Sealed") ? "Sealed" : "", canMove(u, true)); },
       run: async function (u, t, o) {
         T().used["Divided Self"] = true;
         var n = clamp(Math.abs(o.n || 1), 1, Math.min(2, u.will));
-        var w = spendWill(u), from = u.pos;
-        u.pos = clamp(u.pos + (o.dir || 1) * n, 0, COLS - 1);
+        var w = spendWill(u), from = { c: u.pos, r: rowOf(u) }, v = vec(o.dir || 1);
+        setCell(u, clamp(u.pos + v.dc * n, 0, COLS - 1), clamp(rowOf(u) + v.dr * n, 0, ROWS - 1));
         markShade(u, from);
         log("pc", nm(u) + " spends Will " + w + " and teleports " + n + " band" + (n > 1 ? "s" : "") + " (Divided Self).");
       } },
     // ---- common
     { id: "Sprint", group: "move", picker: "dir", avail: function (u) { return first(needAct(), usedName("Sprint"), canMove(u)); },
       run: async function (u, t, o) {
-        var why = diffNeed(u, u.pos + o.dir, "sprint");
+        var why = diffNeed(u, nextCell(u, o.dir), "sprint");
         if (why) { log("info", esc(why) + "."); return; }
         T().used.Sprint = true; T().acts--; if (await stepUnit(u, o.dir, "sprint")) log("info", nm(u) + " sprints.");
       } },
-    { id: "Rush", group: "move", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", diffNeed(u, t.pos, "rush")); },
-      run: async function (u, t) { T().acts--; T().pressed = true; await stepUnit(u, t.pos > u.pos ? 1 : -1, "rush"); log("info", nm(u) + " rushes in."); if (alive(u) && band(u, t) === 0) { var r = await press(u, t); if (r.hit) T().pressHits++; } } },
+    { id: "Rush", group: "move", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", diffNeed(u, nextCell(u, toward(u, t)), "rush")); },
+      run: async function (u, t) { T().acts--; T().pressed = true; await stepUnit(u, toward(u, t), "rush"); log("info", nm(u) + " rushes in."); if (alive(u) && band(u, t) === 0) { var r = await press(u, t); if (r.hit) T().pressHits++; } } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { return first(needAct(), u.F >= 3 ? "" : "needs 3 Flame", heroes().some(function (x) { return x.down && band(x, u) === 0; }) ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= 3; a.down = false; a.HP = Math.ceil(a.maxHP / 4); a.st = {}; log("pc", nm(u) + " pulls " + nm(a) + " back up (" + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
     { id: "Purge", group: "other", show: function (u) { return S(u, "Poisoned"); }, avail: function (u) { return needAct(); },
@@ -1407,7 +1488,7 @@
     await pause(500);
     if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", ignoreArmor: true }); }
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
-    else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; var c = byId(u.crewId); if (c) c.pos = t.pos; log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
+    else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; var c = byId(u.crewId); if (c) setCell(c, t.pos, rowOf(t)); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
     else if (u.sig === "The Empty One Watches") { T().struck = true; u.vanished = { wager: o.wager || u.F }; log("pc", nm(u) + " vanishes from the fight."); T().acts = 0; }
@@ -1417,7 +1498,7 @@
     var v = u.vanished; u.vanished = null;
     var q = byId(u.quarry);
     if (!alive(q)) { log("info", nm(u) + " reappears; the Quarry is gone."); return; }
-    u.pos = q.pos;
+    setCell(u, q.pos, rowOf(q));
     var w = Math.min(v.wager, u.F);
     log("pc", nm(u) + " appears at Close to " + nm(q) + " and Strikes, counting the wager twice.");
     await strike(u, q, w, { label: "The Empty One Watches", doubleWager: true, ignoreScale: true });
@@ -1432,21 +1513,21 @@
     var fold = u.key === "white";
     var how, steps = 1;
     if (S(u, "Prone") && !t.moved) { clearStatus(u, "Prone"); t.moved = true; log("info", nm(u) + " stands up."); render(); return; }
-    var np = u.pos + dir, diffWhy;
+    var np = nextCell(u, dir), diffWhy, inb = onBoard(np.c, np.r);
     if (leaving && !fold && t.halfStep) { t.halfStep = 0; how = "slip"; }
     else if (!t.moved) {
       if (fold) { how = "teleport"; steps = UI.moveTwo ? 2 : 1; t.moved = true; }
       else if (leaving && u.role !== "skirmisher") {
         if (t.acts < 1) { log("info", "Withdrawing from Close costs an action, and you have none left."); render(); return; }
-        diffWhy = !canMove(u) && np >= 0 && np < COLS && diffNeed(u, np, "move", 1);
+        diffWhy = !canMove(u) && inb && diffNeed(u, np, "move", 1);
         if (diffWhy) { log("info", esc(diffWhy) + "."); render(); return; }
         t.acts--; how = "move"; log("info", nm(u) + " Withdraws (1 action instead of the free move).");
       } else {
-        diffWhy = !canMove(u) && np >= 0 && np < COLS && diffNeed(u, np, "move");
+        diffWhy = !canMove(u) && inb && diffNeed(u, np, "move");
         if (diffWhy) { log("info", esc(diffWhy) + "."); render(); return; }
         how = "move"; t.moved = true;
       }
-      if (how === "move" && !canMove(u) && np >= 0 && np < COLS) { payDiff(u, np, "move"); how = "paid"; }
+      if (how === "move" && !canMove(u) && inb) { payDiff(u, np, "move"); how = "paid"; }
     }
     else if (t.halfStep) { t.halfStep = 0; how = "slip"; }
     else if (t.extraMove) { t.extraMove--; how = "slip"; }
@@ -1457,6 +1538,23 @@
   }
 
   // ------------------------------------------------------------ AI: heroes
+  // the neighbouring zone that gets u closest to t, avoiding hazards and
+  // zones it can't pay to enter; null if no step gets closer
+  function bestStep(u, t, blocked, how) {
+    var best = null, bd = band(u, t), bscore = 99;
+    for (var dc = -1; dc <= 1; dc++) for (var dr = -1; dr <= 1; dr++) {
+      if (!dc && !dr) continue;
+      var c = u.pos + dc, r = rowOf(u) + dr;
+      if (!onBoard(c, r)) continue;
+      if (blocked && blocked({ c: c, r: r })) continue;
+      if (feat(c, r, "hazard", u) && !featU(u, "hazard", u)) continue;
+      if (how && diffNeed(u, { c: c, r: r }, how)) continue;
+      var nb = Math.max(Math.abs(t.pos - c), Math.abs(rowOf(t) - r));
+      var score = nb * 10 + (feat(c, r, "difficult") ? 3 : 0) + Math.abs(dr);
+      if (nb < bd && score < bscore) { bscore = score; best = { dc: dc, dr: dr }; }
+    }
+    return best;
+  }
   function nearestFoe(u) {
     var foes = enemies(u);
     if (!foes.length) return null;
@@ -1499,8 +1597,8 @@
     var r = reachOf(u);
     if (u.key === "white") r = Math.max(r, 2);
     if (u.key === "hunter" && u.halo >= 3) await aiDo(u, "Shadow-Step", t);
-    if (band(u, t) > r && !t0.moved && !canMove(u)) await freeMove(u, t.pos > u.pos ? 1 : -1);
-    if (u.key === "white" && band(u, t) > 2) await aiDo(u, "Divided Self", t, { dir: t.pos > u.pos ? 1 : -1, n: 2 });
+    if (band(u, t) > r && !t0.moved && !canMove(u)) { var st0 = bestStep(u, t); if (st0) await freeMove(u, st0); }
+    if (u.key === "white" && band(u, t) > 2) await aiDo(u, "Divided Self", t, { dir: toward(u, t), n: 2 });
     var guard = 0;
     while (T().acts > 0 && alive(u) && guard++ < 6 && !G.over) {
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
@@ -1513,7 +1611,8 @@
       }
       if (band(u, t) > reachOf(u) && !(u.key === "white" && band(u, t) <= 2)) {
         if (band(u, t) === 1 && await aiDo(u, "Rush", t)) continue;
-        if (await aiDo(u, "Sprint", t, { dir: t.pos > u.pos ? 1 : -1 })) continue;
+        var st1 = bestStep(u, t);
+        if (st1 && await aiDo(u, "Sprint", t, { dir: st1 })) continue;
         break;
       }
       if (u.key === "monk" && await aiDo(u, "Bottle to the Head", t)) continue;
@@ -1546,10 +1645,10 @@
     var acts = startTurn(c);
     G.turn = newTurnCtx(c, acts);
     log("turn", nm(c) + " piles in.");
-    if (band(c, t) > c.reach && !canMove(c)) await stepUnit(c, t.pos > c.pos ? 1 : -1, "move");
+    if (band(c, t) > c.reach && !canMove(c)) { var cs = bestStep(c, t); if (cs) await stepUnit(c, cs, "move"); }
     var attacked = false;
     while (G.turn.acts > 0 && alive(c) && alive(t) && !attacked) {
-      if (band(c, t) > c.reach) { if (canMove(c)) break; await stepUnit(c, t.pos > c.pos ? 1 : -1, "sprint"); G.turn.acts--; continue; }
+      if (band(c, t) > c.reach) { var cs2 = canMove(c) ? null : bestStep(c, t); if (!cs2) break; await stepUnit(c, cs2, "sprint"); G.turn.acts--; continue; }
       var g = guardOf(t, c);
       if (c.F >= Math.max(1, g)) await strike(c, t, c.F, {});
       else await press(c, t);
@@ -1604,11 +1703,11 @@
     if (!alive(f) || G.over) { endTurn(f); G.turn = null; return; }
     // the pillar: foes can't come to Close with the Wall or allies there
     var pillar = G.units.filter(function (x) { return x.pillar && alive(x); })[0];
-    function blocked(np) { return pillar && np === pillar.pos; }
+    function blocked(np) { return pillar && np.c === pillar.pos && np.r === rowOf(pillar); }
     var tt = G.turn;
     if (band(f, t) > f.reach && !tt.moved && !canMove(f)) {
-      var dir = t.pos > f.pos ? 1 : -1;
-      if (!blocked(f.pos + dir)) { tt.moved = true; await stepUnit(f, dir, "move"); }
+      var dir = bestStep(f, t, blocked);
+      if (dir) { tt.moved = true; await stepUnit(f, dir, "move"); }
     }
     var pressed = false, struck = false, guard = 0;
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
@@ -1619,7 +1718,7 @@
           log("foe", nm(f) + " " + (f.def.leadText || "demands the royal toll: the gang attacks now") + ".");
           var gt = nearestFoe(gang);
           if (gt) {
-            if (band(gang, gt) > gang.reach && !canMove(gang)) await stepUnit(gang, gt.pos > gang.pos ? 1 : -1, "move");
+            if (band(gang, gt) > gang.reach && !canMove(gang)) { var gs = bestStep(gang, gt); if (gs) await stepUnit(gang, gs, "move"); }
             if (band(gang, gt) <= gang.reach) {
               var g0 = guardOf(gt, gang), r0;
               if (gang.F >= Math.max(1, g0)) r0 = await strike(gang, gt, gang.F, {}); else r0 = await press(gang, gt);
@@ -1632,8 +1731,8 @@
       }
       if (band(f, t) > f.reach) {
         if (canMove(f)) break;
-        var d2 = t.pos > f.pos ? 1 : -1;
-        if (blocked(f.pos + d2) || diffNeed(f, f.pos + d2, "sprint") || (feat(f.pos + d2, "hazard", f) && !feat(f.pos, "hazard", f))) break;
+        var d2 = bestStep(f, t, blocked, "sprint");
+        if (!d2) break;
         tt.acts--;
         await stepUnit(f, d2, "sprint");
         if (band(f, t) === 0 && !pressed && f.reach === 0) { log("foe", nm(f) + " rushes in."); await press(f, t); pressed = true; }
@@ -1677,7 +1776,7 @@
       break;
     }
     // skirmishers step back after attacking
-    if (f.role === "skirmisher" && alive(f) && tt.acts > 0 && foesAtClose(f).length && !canMove(f)) await stepUnit(f, f.pos < t.pos ? -1 : 1, "slip");
+    if (f.role === "skirmisher" && alive(f) && tt.acts > 0 && foesAtClose(f).length && !canMove(f)) { var ac0 = awayCell(f, t); if (ac0 && !feat(ac0.c, ac0.r, "hazard", f)) await stepUnit(f, { dc: ac0.c - f.pos, dr: ac0.r - rowOf(f) }, "slip"); }
     endTurn(f);
     G.turn = null;
     render();
@@ -1777,47 +1876,52 @@
 
   function boardHtml() {
     var ref = rangeRef();
-    var cols = [];
-    for (var c = 0; c < COLS; c++) {
-      var us = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
-      var lab = ref ? bandName(c - ref.pos) : "";
-      var fs = featsAt(c);
-      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '" title="' + esc(FEAT[f.type].label + ": " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span>"; }).join("");
-      var z = G.enc.map ? G.enc.map[c] : null;
-      var prop = z && z[2] && PROPS[z[2]] && !(z[2] === "crowd" && !feat(c, "difficult")) ? '<svg class="kp-prop" viewBox="0 0 40 40" aria-hidden="true">' + PROPS[z[2]] + "</svg>" : "";
-      var mi = moveInfo(c), reach = mi ? myStepTo(c) : "";
-      var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
-      var inr = me && reachOf(me) >= 1 && Math.abs(c - me.pos) <= reachOf(me);
-      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + (z ? " kp-t-" + z[0] : "") + (reach ? " kp-reach" : "") + (inr ? " kp-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-danger" : "") + '" data-col="' + c + '"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" + prop +
+    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    var cells = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+      var us = G.units.filter(function (u) { return u.pos === c && rowOf(u) === r && !u.gone && !u.vanished; });
+      var lab = ref ? bandName(cellBand(c, r, ref)) : "";
+      var fs = featsAt(c, r);
+      var ch = G.enc.grid[r].charAt(c);
+      // name a zone once: on its first cell in reading order
+      var first = !(c > 0 && G.enc.grid[r].charAt(c - 1) === ch) && !(r > 0 && G.enc.grid[r - 1].charAt(c) === ch);
+      var chips = first ? fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '" title="' + esc(FEAT[f.type].label + ": " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span>"; }).join("") :
+        fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + FEAT[f.type].label + "): " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + "</span>"; }).join("");
+      var z = zoneAt(c, r);
+      var prop = z && z.prop && PROPS[z.prop] && !(z.propIf && !feat(c, r, z.propIf)) ? '<svg class="kp-prop" viewBox="0 0 40 40" aria-hidden="true">' + PROPS[z.prop] + "</svg>" : "";
+      var mi = moveInfo(c, r), reach = mi ? myStepTo(c, r) : "";
+      var inr = me && reachOf(me) >= 1 && cellBand(c, r, me) <= reachOf(me);
+      cells.push('<div class="kp-col' + (ref && c === ref.pos && r === rowOf(ref) ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + (z ? " kp-t-" + z.t : "") + (reach ? " kp-reach" : "") + (inr ? " kp-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-danger" : "") + '" data-col="' + c + '" data-row="' + r + '" style="--gc:' + (c + 1) + ";--gr:" + (r + 1) + ";--pc:" + (r + 1) + ";--pr:" + (c + 1) + '"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" + prop +
         (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
-        '<div class="kp-colh">' + (z ? '<span class="kp-zn">' + esc(z[1]) + "</span>" : "") + esc(lab) + "</div>" +
+        '<div class="kp-colh">' + (z && first ? '<span class="kp-zn">' + esc(z.name) + "</span>" : "") + esc(lab) + "</div>" +
         (chips ? '<div class="kp-feats">' + chips + "</div>" : "") +
-        G.units.filter(function (u) { return u.key === "white" && u.side === "pc" && alive(u) && u.shade === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + esc(initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
+        G.units.filter(function (u) { return u.key === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.shade.r === r && !(u.pos === c && rowOf(u) === r) && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + esc(initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div>");
     }
-    return '<div class="kp-board' + (G.enc.map ? " kp-map" : "") + '" style="--kp-cols:' + COLS + '">' + cols.join("") + "</div>" + sceneHtml();
+    return '<div class="kp-board kp-map kp-grid" style="--kp-cols:' + COLS + ";--kp-rows:" + ROWS + '">' + cells.join("") + "</div>" + sceneHtml();
   }
-  // What stepping into column c would do for the hero whose turn it is.
+  // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
-  function moveInfo(c) {
+  function moveInfo(c, r) {
     if (!G.waiting || G.waiting.kind !== "act" || G.busy) return null;
     var u = G.waiting.u, t = G.turn;
-    if (!u || Math.abs(c - u.pos) !== 1) return null;
+    if (!u || cellBand(c, r, u) !== 1) return null;
+    var np = { c: c, r: r };
     var fold = u.key === "white";
     if (canMove(u, fold && !t.moved)) return null;
     if (S(u, "Prone") && !t.moved) return null;
     var leaving = foesAtClose(u).length > 0;
     var info = { how: "move", cost: "", notes: [] };
-    var df = feat(u.pos, "difficult") || feat(c, "difficult");
+    var df = featU(u, "difficult") || feat(c, r, "difficult");
     if (leaving && !fold && t.halfStep) { info.cost = "Free step"; }
     else if (!t.moved) {
       if (fold) info.cost = "Fold (teleport)";
       else if (leaving && u.role !== "skirmisher") {
-        if (t.acts < 1 || (df && diffNeed(u, c, "move", 1))) return null;
+        if (t.acts < 1 || (df && diffNeed(u, np, "move", 1))) return null;
         info.cost = df ? "Withdraw + Sprint: 2 actions" : "Withdraw: 1 action";
       } else {
-        if (df && diffNeed(u, c, "move")) return null;
+        if (df && diffNeed(u, np, "move")) return null;
         info.cost = df ? "Move + Sprint (Difficult): 1 action" : "Move";
       }
     }
@@ -1828,16 +1932,16 @@
     }
     else return null;
     if (leaving && !fold && foesAtClose(u).some(function (x) { return x.key === "cutter"; })) info.notes.push("Parting Cut");
-    var hz = feat(c, "hazard", u);
+    var hz = feat(c, r, "hazard", u);
     if (hz) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
-    if (feat(c, "cover")) info.notes.push("Cover");
-    if (feat(c, "high")) info.notes.push("High ground");
-    if (feat(c, "conceal")) info.notes.push("Concealment");
-    var near = enemies(u).filter(function (e) { return Math.abs(e.pos - c) <= reachOf(u); });
+    if (feat(c, r, "cover")) info.notes.push("Cover");
+    if (feat(c, r, "high")) info.notes.push("High ground");
+    if (feat(c, r, "conceal")) info.notes.push("Concealment");
+    var near = enemies(u).filter(function (e) { return cellBand(c, r, e) <= reachOf(u); });
     if (near.length && !enemies(u).some(function (e) { return band(e, u) <= reachOf(u); })) info.notes.push("puts " + (near.length > 1 ? near.length + " foes" : esc(near[0].name)) + " in reach");
     return info;
   }
-  function myStepTo(c) { var i = moveInfo(c); return i ? i.cost + (i.notes.length ? " · " + i.notes.join(" · ") : "") : ""; }
+  function myStepTo(c, r) { var i = moveInfo(c, r); return i ? i.cost + (i.notes.length ? " · " + i.notes.join(" · ") : "") : ""; }
   function sceneHtml() {
     var seenF = {};
     var fl = (G.enc.field || []).filter(function (f) { var k = f.type + f.name + (f.dmg || ""); if (seenF[k]) return false; seenF[k] = 1; return true; });
@@ -2118,18 +2222,18 @@
   pop.className = "kp-pop";
   pop.hidden = true;
   document.body.appendChild(pop);
-  function zoneCard(c) {
-    var z = G.enc.map ? G.enc.map[c] : null;
+  function zoneCard(c, r) {
+    var z = zoneAt(c, r);
     var me = rangeRef();
-    var who = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
-    var fs = featsAt(c), later = (G.enc.field || []).filter(function (f) { return f.col === c && f.from && G.round < f.from; });
-    var mi = moveInfo(c);
-    return "<b>" + esc(z ? z[1] : "Band " + (c + 1)) + "</b>" +
-      (me ? ' <span class="kp-hint">' + bandName(c - me.pos) + " from " + esc(me.name) + "</span>" : "") +
+    var who = G.units.filter(function (u) { return u.pos === c && rowOf(u) === r && !u.gone && !u.vanished; });
+    var fs = featsAt(c, r), later = featsAt(c, r, true).filter(function (f) { return f.from && G.round < f.from; });
+    var mi = moveInfo(c, r);
+    return "<b>" + esc(z ? z.name : "Zone") + "</b>" +
+      (me ? ' <span class="kp-hint">' + bandName(cellBand(c, r, me)) + " from " + esc(me.name) + "</span>" : "") +
       (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span> " + esc(FEAT[f.type].label + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + FEAT[f.type].text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
       (later.length ? '<p class="kp-hint">From round ' + later[0].from + ": " + esc(later.map(function (f) { return f.name + " (" + FEAT[f.type].label + ")"; }).join(", ")) + ".</p>" : "") +
       (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
-      (mi ? '<p class="kp-mvp">' + esc(myStepTo(c)) + ". Tap the zone to go.</p>" : "");
+      (mi ? '<p class="kp-mvp">' + esc(myStepTo(c, r)) + ". Tap the zone to go.</p>" : "");
   }
   function unitCard(u) {
     var me = (G.waiting && G.waiting.kind === "act") ? G.waiting.u : null;
@@ -2137,14 +2241,14 @@
     var extra = u.side === "foe" ? "" : "<p>" + (u.kind === "mob" ? u.bodies + "/" + u.startBodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ", vigor " + u.vig : "")) +
       ", Flame " + u.F + (u.side === "pc" && !u.crew ? ", Halo " + u.halo : "") + (u.will ? ", Will die " + u.will : "") + (u.wounds ? ", " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</p>";
     var stl = sts.length ? "<ul>" + sts.map(function (x) { return "<li><b>" + esc(x) + "</b>: " + esc(STATUS[x] || "") + "</li>"; }).join("") + "</ul>" : "";
-    var rng = me && me !== u && u.side === "foe" ? '<p class="kp-hint">' + bandName(u.pos - me.pos) + " from " + esc(me.name) + (band(me, u) <= reachOf(me) ? ": in reach" : ": out of reach (reach " + bandName(reachOf(me)) + ")") + ", Guard against " + esc(me.name) + " " + guardOf(u, me) + ".</p>" : "";
+    var rng = me && me !== u && u.side === "foe" ? '<p class="kp-hint">' + bandName(band(u, me)) + " from " + esc(me.name) + (band(me, u) <= reachOf(me) ? ": in reach" : ": out of reach (reach " + bandName(reachOf(me)) + ")") + ", Guard against " + esc(me.name) + " " + guardOf(u, me) + ".</p>" : "";
     var conv = u.conv ? '<p class="kp-hint">Conviction: <i>' + esc(u.conv) + "</i> (+1 Flame once a round when " + esc(u.convWhen) + ")</p>" : "";
     return foeCard(u).replace(/^<div class="kp-card">/, "").replace(/<\/div>$/, "") + extra + stl + rng + conv;
   }
   function placePop() {
     if (!UI.card || !G || UI.screen === "setup") { pop.hidden = true; return; }
     var html, anchor;
-    if (UI.card.type === "zone") { html = zoneCard(UI.card.col); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"] .kp-colh'); }
+    if (UI.card.type === "zone") { html = zoneCard(UI.card.col, UI.card.row); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"][data-row="' + UI.card.row + '"] .kp-colh'); }
     else {
       var u = byId(UI.card.id);
       if (!u || u.gone) { UI.card = null; pop.hidden = true; return; }
@@ -2204,8 +2308,8 @@
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     var zh = ev.target.closest(".kp-board .kp-colh");
     if (zh && G && UI.screen !== "setup") {
-      var zc = +zh.parentNode.dataset.col;
-      UI.card = UI.card && UI.card.type === "zone" && UI.card.col === zc ? null : { type: "zone", col: zc };
+      var zc = +zh.parentNode.dataset.col, zr = +zh.parentNode.dataset.row;
+      UI.card = UI.card && UI.card.type === "zone" && UI.card.col === zc && UI.card.row === zr ? null : { type: "zone", col: zc, row: zr };
       placePop(); return;
     }
     var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach");
@@ -2241,9 +2345,9 @@
       return;
     }
     if (ds.col !== undefined && G.waiting && G.waiting.kind === "act" && !G.busy) {
-      var info = moveInfo(+ds.col), mu = G.waiting.u;
+      var mu = G.waiting.u, info = moveInfo(+ds.col, +ds.row);
       if (!info) return;
-      var dirc = +ds.col > mu.pos ? 1 : -1;
+      var dirc = { dc: sgn(+ds.col - mu.pos), dr: sgn(+ds.row - rowOf(mu)) };
       if (info.how === "sprint") exec("Sprint", { dir: dirc }); else freeMove(mu, dirc);
       return;
     }
