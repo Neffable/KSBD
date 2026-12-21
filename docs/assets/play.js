@@ -81,14 +81,15 @@
   }
   // Each map is a grid of hexes ("grid": [columns, rows]), one zone to a
   // hex ("h": [column, row]); odd rows sit half a hex to the right. Hexes
-  // with no zone are scenery. A zone's links are the hexes it shares an
+  // with no zone are scenery. "odd": 1 shifts the even rows instead, so a
+  // row can be added on top without moving the rest. A zone's links are the hexes it shares an
   // edge with (plus extras), and its box (z.r) is the hex's bounding box.
   var MAPW = 1000, SQ3 = Math.sqrt(3);
   function hexTouch(a, b) {
     var dr = b.h[1] - a.h[1], dc = b.h[0] - a.h[0];
     if (!dr) return Math.abs(dc) === 1;
     if (Math.abs(dr) !== 1) return false;
-    return a.h[1] % 2 ? dc === 0 || dc === 1 : dc === -1 || dc === 0;
+    return a.odd ? dc === 0 || dc === 1 : dc === -1 || dc === 0;
   }
   // a hex's corners, shrunk by `inset` map units all round
   function hexPts(z, inset) {
@@ -104,8 +105,8 @@
     e.H = Math.round(hh * (0.75 * (e.map.grid[1] - 1) + 1));
     e.hw = hw; e.hh = hh;
     Z.forEach(function (z) {
-      z.hw = hw; z.hh = hh;
-      z.cx = hw * (z.h[0] + 0.5 + (z.h[1] % 2 ? 0.5 : 0)); z.cy = hh * (0.5 + 0.75 * z.h[1]);
+      z.hw = hw; z.hh = hh; z.odd = (z.h[1] + (e.map.odd || 0)) % 2;
+      z.cx = hw * (z.h[0] + 0.5 + (z.odd ? 0.5 : 0)); z.cy = hh * (0.5 + 0.75 * z.h[1]);
       z.r = [z.cx - hw / 2, z.cy - hh / 2, hw, hh];
     });
     var touch = hexTouch;
@@ -124,11 +125,21 @@
     cover: { label: "Cover", icon: "▣", text: "Against attacks from Short or further: light cover +1 Defense, heavy cover +2. Full cover can't be attacked from Short or further at all." },
     high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
     difficult: { label: "Difficult", icon: "≈", text: "Stepping in is a normal move; moving out of it takes your Sprint as well as your move." },
-    hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2) or end your turn in it." },
+    hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2)." },
     conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse." }
   };
-  // "Heavy cover", "Light cover", or the plain label for other features
-  function featLabel(f) { return f.type === "cover" ? (f.grade === "heavy" ? "Heavy cover" : f.grade === "full" ? "Full cover" : "Light cover") : FEAT[f.type].label; }
+  // Hazards come in kinds. Every kind hurts when you're pushed into it; only
+  // a lasting one (fire) hurts again when you end your turn there.
+  var HAZ = {
+    fire: { label: "Burning", icon: "✸", lasting: true, text: "Deals damage when you're pushed into it (at least 2) and again whenever you end your turn in it." },
+    drop: { label: "Drop", icon: "⤓", prone: true, text: "Pushed over, you take damage (at least 2) and land Prone." },
+    water: { label: "Deep water", icon: "≋", slow: true, text: "Pushed in, you take damage (at least 2). Moving out of it takes your Sprint as well as your move." },
+    spikes: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2)." }
+  };
+  function hazOf(f) { return HAZ[f.kind] || HAZ.spikes; }
+  function featInfo(f) { return f.type === "hazard" ? hazOf(f) : FEAT[f.type]; }
+  // "Heavy cover", "Light cover", the hazard's kind, or the plain label for other features
+  function featLabel(f) { return f.type === "cover" ? (f.grade === "heavy" ? "Heavy cover" : f.grade === "full" ? "Full cover" : "Light cover") : featInfo(f).label; }
   function coverBonus(t, a) {
     if (!a || !t || band(a, t) < 1) return 0; // at Close cover protects both sides alike
     var c = featU(t, "cover", t);
@@ -371,34 +382,34 @@
   var ENCOUNTERS = [
     { id: "alley", name: "A rog in the alley", level: "Easy", text: "A rog has crawled up out of the canal and into a back alley, and the guild thugs who were meant to deal with it want your purse instead.",
       foes: [["rog", 1], ["thugs", 3]],
-      map: {"bg":"roof","grid":[4,3],"zones":[{"id":"stair","name":"Doorstep stair","t":"cobble","h":[0,0],"feats":[{"type":"high","name":"Doorstep stair"}],"prop":"stair"},{"id":"door","name":"Doorway","t":"stone","h":[0,1],"prop":"door"},{"id":"back","name":"Back of the alley","t":"cobble","h":[0,2]},{"id":"rub1","name":"Rubbish heaps","t":"cobble","h":[1,0],"feats":[{"type":"cover","name":"Rubbish heaps","grade":"light"}],"prop":"rubbish"},{"id":"alleyW","name":"Alley","t":"cobble","h":[1,2]},{"id":"alleyM","name":"Middle of the alley","t":"cobble","h":[1,1]},{"id":"rub2","name":"Bins and crates","t":"cobble","h":[2,2],"feats":[{"type":"cover","name":"Bins and crates","grade":"light"}],"prop":"stall"},{"id":"lamp","name":"Under the lamp","t":"cobble","h":[2,0],"prop":"lamp"},{"id":"mouth","name":"Alley mouth","t":"cobble","h":[2,1]},{"id":"edgeN","name":"Canal edge, north","t":"stone","h":[3,0],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"edgeS","name":"Canal edge, south","t":"stone","h":[3,2],"feats":[{"type":"hazard","name":"Canal edge","dmg":2,"immune":["rog"]}],"prop":"edge"},{"id":"canal","name":"The canal","t":"water","h":[3,1],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["rog"]}]}],"pcs":["alleyW","rub1","door","back"],"foes":["lamp","mouth","alleyM"],"hide":"canal"} },
+      map: {"bg":"roof","grid":[4,3],"zones":[{"id":"stair","name":"Doorstep stair","t":"cobble","h":[0,0],"feats":[{"type":"high","name":"Doorstep stair"}],"prop":"stair"},{"id":"door","name":"Doorway","t":"stone","h":[0,1],"prop":"door"},{"id":"back","name":"Back of the alley","t":"cobble","h":[0,2]},{"id":"rub1","name":"Rubbish heaps","t":"cobble","h":[1,0],"feats":[{"type":"cover","name":"Rubbish heaps","grade":"light"}],"prop":"rubbish"},{"id":"alleyW","name":"Alley","t":"cobble","h":[1,2]},{"id":"alleyM","name":"Middle of the alley","t":"cobble","h":[1,1]},{"id":"rub2","name":"Bins and crates","t":"cobble","h":[2,2],"feats":[{"type":"cover","name":"Bins and crates","grade":"light"}],"prop":"stall"},{"id":"lamp","name":"Under the lamp","t":"cobble","h":[2,0],"prop":"lamp"},{"id":"mouth","name":"Alley mouth","t":"cobble","h":[2,1]},{"id":"edgeN","name":"Canal edge, north","t":"stone","h":[3,0],"prop":"edge"},{"id":"edgeS","name":"Canal edge, south","t":"stone","h":[3,2],"prop":"edge"},{"id":"canal","name":"The canal","t":"water","h":[3,1],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["rog"],"kind":"water"}]}],"pcs":["alleyW","rub1","door","back"],"foes":["lamp","mouth","alleyM"],"hide":"canal"} },
     { id: "bridge", name: "Toll on the Broken Bridge", level: "Standard", text: "A bridge in Ashton that has declared itself a kingdom wants a toll. You don't pay.",
       foes: [["king", 1], ["axe", 1], ["canallan", 3]],
-      map: {"bg":"water","grid":[5,4],"zones":[{"id":"bankN","name":"Ashton bank, north","t":"cobble","h":[0,0]},{"id":"bankS","name":"Ashton bank, south","t":"cobble","h":[0,2]},{"id":"railNW","name":"North railing, west","t":"plank","h":[1,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"west","name":"West deck","t":"plank","h":[0,1]},{"id":"railSW","name":"South railing, west","t":"plank","h":[1,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"booth","name":"Toll booth","t":"plank","h":[1,1],"feats":[{"type":"cover","name":"Toll booth","grade":"heavy"}],"prop":"booth"},{"id":"railNE","name":"North railing, east","t":"plank","h":[4,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"mid","name":"Mid deck","t":"plank","h":[2,1]},{"id":"railSE","name":"South railing, east","t":"plank","h":[4,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"broken","name":"Broken span","t":"water","h":[3,1],"feats":[{"type":"hazard","name":"The broken span","dmg":2,"immune":["canallan"]}]},{"id":"far","name":"Far end","t":"plank","h":[4,1]},{"id":"canal","name":"Under the bridge","t":"water","h":[3,3],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"railN2","name":"North railing, by the booth","t":"plank","h":[2,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"railN3","name":"North railing, by the gap","t":"plank","h":[3,0],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"railS2","name":"South railing, by the booth","t":"plank","h":[2,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"},{"id":"railS3","name":"South railing, by the gap","t":"plank","h":[3,2],"feats":[{"type":"hazard","name":"Railings over the canal","dmg":2,"immune":["canallan"]}],"prop":"railing"}],"pcs":["west","bankN","bankS","west"],"foes":["mid","mid","booth"],"hide":"canal"} },
+      map: {"bg":"water","grid":[5,5],"zones":[{"id":"bankN","name":"Ashton bank, north","t":"cobble","h":[0,1]},{"id":"bankS","name":"Ashton bank, south","t":"cobble","h":[0,3]},{"id":"railNW","name":"North railing, west","t":"plank","h":[1,1],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"west","name":"West deck","t":"plank","h":[0,2]},{"id":"railSW","name":"South railing, west","t":"plank","h":[1,3],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"booth","name":"Toll booth","t":"plank","h":[1,2],"feats":[{"type":"cover","name":"Toll booth","grade":"heavy"}],"prop":"booth"},{"id":"railNE","name":"North railing, east","t":"plank","h":[4,1],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"mid","name":"Mid deck","t":"plank","h":[2,2]},{"id":"railSE","name":"South railing, east","t":"plank","h":[4,3],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"broken","name":"Broken span","t":"water","h":[3,2],"feats":[{"type":"hazard","name":"The broken span","dmg":2,"immune":["canallan"],"kind":"water"}]},{"id":"far","name":"Far end","t":"plank","h":[4,2]},{"id":"canal","name":"Under the bridge","t":"water","h":[3,4],"feats":[{"type":"hazard","name":"The canal","dmg":2,"immune":["canallan"],"kind":"water"}]},{"id":"railN2","name":"North railing, by the booth","t":"plank","h":[2,1],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"railN3","name":"North railing, by the gap","t":"plank","h":[3,1],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"railS2","name":"South railing, by the booth","t":"plank","h":[2,3],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"railS3","name":"South railing, by the gap","t":"plank","h":[3,3],"feats":[{"type":"cover","name":"Railing","grade":"light"}],"prop":"railing"},{"id":"canalN1","name":"Canal, north, west","t":"water","h":[1,0],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"canalN2","name":"Canal, north, by the booth","t":"water","h":[2,0],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"canalN3","name":"Canal, north, by the gap","t":"water","h":[3,0],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"canalN4","name":"Canal, north, east","t":"water","h":[4,0],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"canalS1","name":"Canal, south, west","t":"water","h":[1,4],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"canalS2","name":"Canal, south, by the booth","t":"water","h":[2,4],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]},{"id":"canalS4","name":"Canal, south, east","t":"water","h":[4,4],"feats":[{"type":"hazard","kind":"water","name":"The canal","dmg":2,"immune":["canallan"]}]}],"pcs":["west","bankN","bankS","west"],"foes":["mid","mid","booth"],"hide":"canal","odd":1} },
     { id: "hollows", name: "Night in the Hollows", level: "Hard", text: "Looking for someone in the Hollows, you walk into a butchery and a drug deal at the same time.",
       foes: [["shades", 1], ["dog", 1], ["legion", 3], ["pushers", 4]],
       map: {"bg":"wall","grid":[5,3],"zones":[{"id":"door","name":"Street door","t":"stone","h":[0,0],"prop":"door"},{"id":"front","name":"Butchery floor","t":"tile","h":[0,1]},{"id":"block","name":"Chopping block","t":"tile","h":[1,2],"prop":"stall"},{"id":"chanN","name":"Blood channel, north","t":"blood","h":[1,0],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"chanS","name":"Blood channel, south","t":"blood","h":[1,1],"feats":[{"type":"difficult","name":"Blood channel"}]},{"id":"hooksN","name":"Hooks","t":"tile","h":[2,0],"feats":[{"type":"conceal","name":"Hooks and carcasses"}],"prop":"hooks"},{"id":"kill","name":"Killing floor","t":"blood","h":[2,1]},{"id":"rail","name":"Carcass rail","t":"tile","h":[2,2],"feats":[{"type":"conceal","name":"Carcass rail"}],"prop":"hooks"},{"id":"hang","name":"Hanging carcasses","t":"tile","h":[3,0],"feats":[{"type":"conceal","name":"Hanging carcasses"}],"prop":"hooks"},{"id":"rear","name":"Back of the butchery","t":"stone","h":[3,1]},{"id":"backrm","name":"Back room","t":"straw","h":[4,0],"prop":"lamp"},{"id":"table","name":"Drug table","t":"straw","h":[4,1],"prop":"booth"},{"id":"drain","name":"Drain","t":"mud","h":[3,2]},{"id":"exit","name":"Back door","t":"stone","h":[4,2],"prop":"door"}],"pcs":["front","door","block","front"],"foes":["kill","hang","rear","hooksN"]} },
     { id: "praman", name: "Praman Nand's daughters", level: "Hard (plays Deadly)", text: "In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's daughters to collect what it is owed.",
       foes: [["bruiser", 1], ["sister", 2], ["sister", 3], ["rog", 4]],
-      map: {"bg":"wall","grid":[5,3],"zones":[{"id":"corrN","name":"North corridor","t":"stone","h":[0,0],"prop":"door"},{"id":"arcade","name":"Arcade","t":"tile","h":[0,1]},{"id":"corrS","name":"South corridor","t":"stone","h":[0,2],"prop":"door"},{"id":"floorN","name":"Market floor, north","t":"tile","h":[1,0]},{"id":"floorS","name":"Market floor, south","t":"tile","h":[1,1]},{"id":"spice","name":"Spice stalls","t":"straw","h":[2,0],"feats":[{"type":"cover","name":"Spice stalls","grade":"light"}],"prop":"stall"},{"id":"lane","name":"Market lane","t":"tile","h":[2,1]},{"id":"cloth","name":"Cloth stalls","t":"straw","h":[1,2],"feats":[{"type":"cover","name":"Cloth stalls","grade":"light"}],"prop":"stall"},{"id":"sqN","name":"Square, north","t":"cobble","h":[3,0],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"sqS","name":"Square, south","t":"cobble","h":[2,2],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"walkN","name":"Rail walk, north","t":"stone","h":[4,0]},{"id":"fount","name":"Fountain","t":"tile","h":[3,1]},{"id":"walkS","name":"Rail walk, south","t":"stone","h":[3,2]},{"id":"ledge","name":"Ledge","t":"stone","h":[4,1],"feats":[{"type":"hazard","name":"Ledge over the god's face","dmg":4}],"prop":"edge"},{"id":"face","name":"The god's face","t":"void","h":[4,2],"feats":[{"type":"hazard","name":"The god's face","dmg":4}],"prop":"face"}],"pcs":["floorN","arcade","floorS","corrN"],"foes":["sqN","sqS","fount","lane"]} },
+      map: {"bg":"wall","grid":[5,3],"zones":[{"id":"corrN","name":"North corridor","t":"stone","h":[0,0],"prop":"door"},{"id":"arcade","name":"Arcade","t":"tile","h":[0,1]},{"id":"corrS","name":"South corridor","t":"stone","h":[0,2],"prop":"door"},{"id":"floorN","name":"Market floor, north","t":"tile","h":[1,0]},{"id":"floorS","name":"Market floor, south","t":"tile","h":[1,1]},{"id":"spice","name":"Spice stalls","t":"straw","h":[2,0],"feats":[{"type":"cover","name":"Spice stalls","grade":"light"}],"prop":"stall"},{"id":"lane","name":"Market lane","t":"tile","h":[2,1]},{"id":"cloth","name":"Cloth stalls","t":"straw","h":[1,2],"feats":[{"type":"cover","name":"Cloth stalls","grade":"light"}],"prop":"stall"},{"id":"sqN","name":"Square, north","t":"cobble","h":[3,0],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"sqS","name":"Square, south","t":"cobble","h":[2,2],"feats":[{"type":"difficult","name":"Panicking crowd","from":2}],"prop":"crowd","propIf":"difficult"},{"id":"walkN","name":"Rail walk, north","t":"stone","h":[4,0]},{"id":"fount","name":"Fountain","t":"tile","h":[3,1]},{"id":"walkS","name":"Rail walk, south","t":"stone","h":[3,2]},{"id":"ledge","name":"Ledge","t":"stone","h":[4,1],"prop":"edge"},{"id":"face","name":"The god's face","t":"void","h":[4,2],"feats":[{"type":"hazard","name":"The god's face","dmg":4,"kind":"drop"}],"prop":"face"}],"pcs":["floorN","arcade","floorS","corrN"],"foes":["sqN","sqS","fount","lane"]} },
     { id: "oscar", name: "Oscar's betrayal", level: "Tier II Hard (plays Deadly)", text: "The gang that supplied your job turns on you on the airship home. Oscar is an elite with a Signature; the hired killers from the compendium are left out so Tier I heroes stand a chance.",
       foes: [["oscar", 1], ["badstar", 3]],
-      map: {"bg":"sky","grid":[5,4],"zones":[{"id":"gang","name":"Gangway","t":"plank","h":[0,2],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","h":[0,1]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","h":[1,2]},{"id":"hold","name":"Cargo hold","t":"straw","h":[1,1],"feats":[{"type":"cover","name":"Cargo hold","grade":"heavy"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","h":[2,2]},{"id":"waistP","name":"Waist, port","t":"plank","h":[2,1]},{"id":"waistS","name":"Waist, starboard","t":"plank","h":[3,2]},{"id":"smokeP","name":"Engine smoke","t":"plank","h":[3,1],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","h":[4,2],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","h":[4,1]},{"id":"overP","name":"Over the side, port","t":"void","h":[3,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overS","name":"Over the side, starboard","t":"void","h":[3,3],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overB","name":"Over the bow","t":"void","h":[4,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} }
+      map: {"bg":"sky","grid":[5,4],"zones":[{"id":"gang","name":"Gangway","t":"plank","h":[0,2],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","h":[0,1]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","h":[1,2]},{"id":"hold","name":"Cargo hold","t":"straw","h":[1,1],"feats":[{"type":"cover","name":"Cargo hold","grade":"heavy"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","h":[2,2]},{"id":"waistP","name":"Waist, port","t":"plank","h":[2,1]},{"id":"waistS","name":"Waist, starboard","t":"plank","h":[3,2]},{"id":"smokeP","name":"Engine smoke","t":"plank","h":[3,1],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","h":[4,2],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","h":[4,1]},{"id":"overP","name":"Over the side, port","t":"void","h":[3,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"kind":"drop"}]},{"id":"overS","name":"Over the side, starboard","t":"void","h":[3,3],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"kind":"drop"}]},{"id":"overB","name":"Over the bow","t":"void","h":[4,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"kind":"drop"}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} }
   ];
 
   // Living scenes: each fight changes as it goes on. A feature with "from"
   // appears at the start of that round, one with "until" is gone from then;
   // "ev" picks how the change looks on the map (fire, collapse, smoke).
   var SCENE_EVENTS = {
-    alley: [["lamp", { type: "hazard", name: "Burning lamp oil", dmg: 2, from: 3, ev: "fire", say: "The lamp crashes down and the oil catches." }],
-      ["rub2", { until: "cover", at: 4 }], ["rub2", { type: "hazard", name: "Burning crates", dmg: 2, from: 4, ev: "fire", say: "The fire spreads to the bins and crates." }]],
+    alley: [["lamp", { type: "hazard", name: "Burning lamp oil", kind: "fire", dmg: 2, from: 3, ev: "fire", say: "The lamp crashes down and the oil catches." }],
+      ["rub2", { until: "cover", at: 4 }], ["rub2", { type: "hazard", name: "Burning crates", kind: "fire", dmg: 2, from: 4, ev: "fire", say: "The fire spreads to the bins and crates." }]],
     bridge: [["booth", { until: "cover", at: 3 }], ["booth", { type: "difficult", name: "Toll booth wreckage", from: 3, ev: "collapse", say: "The toll booth gives way and folds into the deck." }],
       ["mid", { type: "difficult", name: "Sagging deck", from: 5, ev: "collapse", say: "The mid deck groans and sags toward the canal." }]],
-    hollows: [["hooksN", { type: "hazard", name: "Burning fat", dmg: 2, from: 3, ev: "fire", say: "A lamp bursts among the hooks and the fat catches." }],
-      ["hang", { type: "hazard", name: "Burning carcasses", dmg: 2, from: 4, ev: "fire", say: "The fire runs along the hanging carcasses." }]],
-    praman: [["spice", { until: "cover", at: 4 }], ["spice", { type: "hazard", name: "Burning spice", dmg: 2, from: 4, ev: "fire", say: "A brazier tips and the spice stalls go up." }],
+    hollows: [["hooksN", { type: "hazard", name: "Burning fat", kind: "fire", dmg: 2, from: 3, ev: "fire", say: "A lamp bursts among the hooks and the fat catches." }],
+      ["hang", { type: "hazard", name: "Burning carcasses", kind: "fire", dmg: 2, from: 4, ev: "fire", say: "The fire runs along the hanging carcasses." }]],
+    praman: [["spice", { until: "cover", at: 4 }], ["spice", { type: "hazard", name: "Burning spice", kind: "fire", dmg: 2, from: 4, ev: "fire", say: "A brazier tips and the spice stalls go up." }],
       ["lane", { type: "conceal", name: "Spice smoke", from: 5, ev: "smoke", say: "Choking spice smoke rolls down the market lane." }]],
-    oscar: [["smokeP", { type: "hazard", name: "Engine fire", dmg: 2, from: 3, ev: "fire", say: "The engine coughs fire across the port deck." }],
+    oscar: [["smokeP", { type: "hazard", name: "Engine fire", kind: "fire", dmg: 2, from: 3, ev: "fire", say: "The engine coughs fire across the port deck." }],
       ["waistP", { type: "conceal", name: "Black smoke", from: 4, ev: "smoke", say: "Black smoke pours over the port waist." }]]
   };
   ENCOUNTERS.forEach(function (e) {
@@ -1332,27 +1343,31 @@
       var hz = push && feat(np.c, np.r, "hazard", t);
       if (hz) {
         var hd = Math.max(2, hz.dmg || 2);
-        log("dmg", nm(t) + " is shoved into the " + esc(hz.name.toLowerCase()) + " (Hazard).");
+        log("dmg", nm(t) + " is shoved into the " + esc(hz.name.toLowerCase()) + " (" + featLabel(hz) + ").");
         damage(t, hd, from);
+        if (hazOf(hz).prone && alive(t)) { setStatus(t, "Prone", 1, from); log("info", nm(t) + " lands Prone."); }
       }
     }
   }
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
+  function slowU(u) { var hz = featU(u, "hazard", u); return featU(u, "difficult") || (hz && hazOf(hz).slow ? hz : null); }
   function diffNeed(u, np, how, actsUsed) {
     var t = G.turn;
     if (!t || t.u !== u || (how !== "move" && how !== "sprint" && how !== "rush")) return "";
-    var df = featU(u, "difficult"); // only leaving Difficult ground costs extra
+    var df = slowU(u); // only leaving Difficult ground (or deep water) costs extra
     if (!df) return "";
     if (how === "move") return (!t.used.Sprint && t.acts - (actsUsed || 0) >= 1) ? "" : df.name + " is Difficult: you need your Sprint (and an action) as well";
     return !t.moved ? "" : df.name + " is Difficult: you need your free move as well";
   }
   function payDiff(u, np, how) {
     var t = G.turn;
-    if (!t || t.u !== u || !featU(u, "difficult")) return;
-    if (how === "move") { t.used.Sprint = true; t.acts--; log("info", nm(u) + " uses the Sprint as well to get out of the Difficult ground."); }
-    else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get out of the Difficult ground."); }
+    var df = t && t.u === u && slowU(u);
+    if (!df) return;
+    var what = df.type === "hazard" ? "the " + esc(df.name.toLowerCase()) : "the Difficult ground";
+    if (how === "move") { t.used.Sprint = true; t.acts--; log("info", nm(u) + " uses the Sprint as well to get out of " + what + "."); }
+    else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get out of " + what + "."); }
   }
   function markShade(u, from) {
     if (u.key !== "white" || !haloLit(u, 3) || (from.c === u.pos && from.r === rowOf(u))) return;
@@ -1419,7 +1434,7 @@
   function endTurn(u) {
     if (u.roundFlags) delete u.roundFlags.aim;
     var hz = alive(u) && featU(u, "hazard", u);
-    if (hz) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase()) + " (Hazard)."); damage(u, hz.dmg || 2, null); }
+    if (hz && hazOf(hz).lasting) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase()) + " (" + featLabel(hz) + ")."); damage(u, hz.dmg || 2, null); }
     Object.keys(u.st).forEach(function (s) {
       var x = u.st[s];
       if (x.left >= 50) return;
@@ -1526,7 +1541,7 @@
           var key = f.name + f.type;
           if (said[key]) return; said[key] = 1;
           var zs = G.enc.Z.filter(function (q) { return (q.feats || []).some(function (g) { return g.name === f.name && g.type === f.type; }); }).map(function (q) { return q.name; });
-          log("scene", (f.say ? esc(f.say) + " " : "The scene changes. ") + "<b>" + esc(f.name) + "</b>: " + esc(zs.join(", ")) + " " + (zs.length > 1 ? "are" : "is") + " now " + ({ hazard: "a hazard", difficult: "difficult ground", conceal: "in concealment", cover: "cover", high: "high ground" }[f.type] || f.type) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage to anyone who ends a turn there or is pushed in)" : "") + ".");
+          log("scene", (f.say ? esc(f.say) + " " : "The scene changes. ") + "<b>" + esc(f.name) + "</b>: " + esc(zs.join(", ")) + " " + (zs.length > 1 ? "are" : "is") + " now " + ({ hazard: "a hazard", difficult: "difficult ground", conceal: "in concealment", cover: "cover", high: "high ground" }[f.type] || f.type) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage to anyone " + (hazOf(f).lasting ? "who ends a turn there or is pushed in" : "pushed in") + ")" : "") + ".");
           if (f.ev) moment(f.say || f.name);
           fx("scene", { zone: z.i, ev: f.ev || "", text: (f.ev === "fire" ? "🔥 " : f.ev === "collapse" ? "💥 " : f.ev === "smoke" ? "🌫 " : "") + f.name });
         }
@@ -2576,7 +2591,7 @@
       var out = "";
       e.Z.forEach(function (z) {
         if (z.prop !== "railing") return;
-        var north = z.h[1] === 0, y = z.cy + (north ? -1 : 1) * hh * 0.2, x0 = z.cx - hw * 0.46, x1 = z.cx + hw * 0.46;
+        var north = z.h[1] < Z.west.h[1], y = z.cy + (north ? -1 : 1) * hh * 0.2, x0 = z.cx - hw * 0.46, x1 = z.cx + hw * 0.46;
         out += '<path d="M' + f(x0) + " " + f(y) + " H" + f(x1) + '" stroke="#7a6248" stroke-width="4"/>';
         for (var x = x0 + 6; x < x1; x += 30) out += '<rect x="' + f(x) + '" y="' + f(y - 6) + '" width="6" height="12" fill="#2a1f16"/>';
       });
@@ -2652,7 +2667,7 @@
       var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
       if (cls) hi.push('<polygon class="kp-zs' + cls + '" points="' + hexPts(z, 4) + '"/>');
       if (z.propIf && feat(c, 0, z.propIf) && PROPS[z.prop]) hi.push(propSvg(z, 80));
-      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + featLabel(f) + "): " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + "</span>"; }).join("");
+      var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + featLabel(f) + "): " + featInfo(f).text) + '">' + featInfo(f).icon + "</span>"; }).join("");
       var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
       // keep the name and tokens inside the hex (padding % is of the board's width)
       var pad = pt ? [0.07 * bx[3], 0.1 * bx[2], 0.1 * bx[3], 0.1 * bx[2]] : [0.13 * bx[3], 0.05 * bx[2], 0.2 * bx[3], 0.05 * bx[2]];
@@ -2714,7 +2729,8 @@
     else return null;
     if (leaving && !fold && foesAtClose(u).some(function (x) { return x.key === "cutter"; })) info.notes.push("Parting Cut");
     var hz = feat(c, r, "hazard", u);
-    if (hz) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
+    if (hz && hazOf(hz).lasting) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
+    else if (hz && hazOf(hz).slow) info.notes.push(esc(hz.name) + ": slow to get out of");
     var fc = feat(c, r, "cover"); if (fc) info.notes.push(featLabel(fc));
     if (feat(c, r, "high")) info.notes.push("High ground");
     if (feat(c, r, "conceal")) info.notes.push("Concealment");
@@ -2729,8 +2745,8 @@
     if (!fl.length) return "";
     return '<div class="kp-scene"><b>Scene</b>' + fl.map(function (f) {
       var gone = f.until && G.round >= f.until, on = (!f.from || G.round >= f.from) && !gone;
-      return '<span class="kp-scf' + (on ? "" : " kp-off") + '"><span class="kp-feat kp-f-' + f.type + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span> " +
-        esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + FEAT[f.type].text) +
+      return '<span class="kp-scf' + (on ? "" : " kp-off") + '"><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " +
+        esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) +
         (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") +
         (gone ? " Gone since round " + f.until + "." : on ? (f.until ? " Until round " + f.until + "." : "") : " From round " + f.from + ".") + "</span>";
     }).join("") + "</div>";
@@ -3511,7 +3527,7 @@
     var mi = moveInfo(c, r);
     return "<b>" + esc(z ? z.name : "Zone") + "</b>" +
       (me ? ' <span class="kp-hint">' + bandName(cellBand(c, r, me)) + " from " + esc(me.name) + "</span>" : "") +
-      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span> " + esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + FEAT[f.type].text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
+      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " + esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
       (later.length ? '<p class="kp-hint">From round ' + later[0].from + ": " + esc(later.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).join(", ")) + ".</p>" : "") +
       (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
       (mi ? '<p class="kp-mvp">' + esc(myStepTo(c, r)) + ". Tap the zone to go.</p>" : "");
