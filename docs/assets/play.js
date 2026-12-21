@@ -150,7 +150,7 @@
       form: "First Cut", abil: ["Draw and Cut", "Parting Cut", "One Cut", "Clean Line", "Edge of Intent", "Half-Step"],
       loadout: ["Draw and Cut"],
       halo3: "Hair-Fine Edge: your Strikes ignore 1 Armor and reach Short.",
-      sig: "Bladeless Cut", conv: "I will master the cut", convWhen: "she makes a Declared Strike"
+      sig: "Bladeless Cut", conv: "I will master the cut", convWhen: "she makes a Declared Strike", convOn: "declared"
     },
     monk: {
       name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human", creed: "Dead Man",
@@ -159,7 +159,7 @@
       form: "The Circle", abil: ["Bottle to the Head", "Pankration Hold", "Kindle", "Anything Is a Weapon", "One More Cup", "Lord Intra's Circle"],
       loadout: ["Bottle to the Head", "Pankration Hold"], cup: true,
       halo3: "Drunken Flow: every attack that misses you gives you +1 Defense until your next turn.",
-      sig: "Sparrow Pecks the Ox", conv: "Never strike first", convWhen: "he attacks a foe that has already attacked the party"
+      sig: "Sparrow Pecks the Ox", conv: "Never strike first", convWhen: "he attacks a foe that has already attacked the party", convOn: "avenge"
     },
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
@@ -168,7 +168,7 @@
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Artless Strike", "No Form at All", "Shove", "Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold", "Artless Strike"],
       halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well.",
-      sig: "That's Our Boss!", conv: "My crew eats first", convWhen: "a lackey's Press hits"
+      sig: "That's Our Boss!", conv: "My crew eats first", convWhen: "a lackey's Press hits", convOn: "crew"
     },
     angel: {
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
@@ -177,7 +177,7 @@
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
       halo3: "Burning Emblem: allies at Close to you gain +1 Armor.",
-      sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields an ally (Shield Wall, Petal Shield, Plant the Staff)"
+      sig: "Pillar of Basalt", conv: "Protect the innocent", convWhen: "she shields or rescues an ally (Shield Wall, Petal Shield, Plant the Staff, Rescue)", convOn: "protect"
     },
     white: {
       name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
@@ -186,7 +186,7 @@
       form: "Divided Self", abil: ["Blink Strike", "Haste", "Fold Away", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance", "Fold Aside", "Like Water", "Imperceptible Speed", "Fold Space"],
       loadout: ["Blink Strike", "Haste", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance"],
       halo3: "Shade Left Behind: when you teleport, you leave a shade where you were. As an interrupt when you're attacked, swap places with it.",
-      sig: "Cut the Moment", conv: "Time is mine", convWhen: "he bends time (Haste, Imperceptible Speed, Cut the Moment)"
+      sig: "Cut the Moment", conv: "Time is mine", convWhen: "he bends time (Haste, Imperceptible Speed, Cut the Moment)", convOn: "time"
     },
     hunter: {
       name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
@@ -195,7 +195,7 @@
       form: "Clan Initiate", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
       loadout: ["Hamstring"],
       halo3: "Shadow-Step: once a round, teleport to Close with your Quarry. Your Strikes against it get +1 boon.",
-      sig: "The Empty One Watches", conv: "The contract is sacred", convWhen: "she attacks her Quarry"
+      sig: "The Empty One Watches", conv: "The contract is sacred", convWhen: "she attacks her Quarry", convOn: "quarry"
     }
   };
 
@@ -290,11 +290,13 @@
         vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
         gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
         halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", sigGeneric: generic && c.sigSlot === "Strike",
-        conv: "", convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved
+        conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved
       };
       if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (Not in play mode yet.)");
     });
   }
+  // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
+  function majorConv(c) { return String(c.conv || "").split(" · ")[0].trim(); }
   function forgetCustom(k) {
     var r = roster(); delete r[k.slice(2)];
     try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* private mode */ }
@@ -415,18 +417,37 @@
   // Halo cools between fights: −2 after each, never above 5; a rest puts it out
   function haloCarried(k) { return (UI.setup.halo && UI.setup.halo[k]) || 0; }
   function woundsOf(k) { return (UI.setup.wounds && UI.setup.wounds[k]) || 0; }
+  // a Scar is once a session: remembered between fights until a new session
+  function scarOf(k) { return (UI.setup.scars && UI.setup.scars[k]) || ""; }
+  // Convictions: the computer can't read a Conviction a player wrote, so each
+  // of your own characters names the moment their Major Conviction fires.
+  var CONV_TRIGGERS = {
+    avenge: "you attack a foe that has already attacked the party",
+    protect: "you shield or rescue an ally (Shield Wall, Petal Shield, Plant the Staff, Rescue)",
+    declared: "you make a Declared Strike",
+    fell: "you drop a foe",
+    bloodied: "you attack while bloodied",
+    signature: "you use your Signature"
+  };
+  function convOnOf(k) {
+    var h = HEROES[k];
+    if (!h || !h.custom) return h ? h.convOn || "" : "";
+    var v = UI.setup.convOn && UI.setup.convOn[k];
+    return CONV_TRIGGERS[v] ? v : "avenge";
+  }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
     var u = baseUnit({
       key: key, side: "pc", ctrl: ctrl, kind: "pc", name: h.name, title: h.title, T: h.T || 1, path: h.path, disc: h.disc,
       origin: h.origin, creed: h.creed, Def: h.Def, maxHP: h.HP, HP: h.HP, armor: h.armor, guard: h.guard, edge: h.edge,
       hit: h.hit, F: h.F, halo: Math.max(h.halo, haloCarried(key)), vigmax: h.vigmax, reach: h.reach, has: {}, loadout: h.loadout.slice(), form: h.form,
-      sig: h.sig, conv: h.conv, convWhen: h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
+      sig: h.sig, conv: h.conv, convOn: convOnOf(key), convWhen: h.custom ? CONV_TRIGGERS[convOnOf(key)] : h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
       custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
     if (h.will) u.will = 1;
     u.wounds = woundsOf(key);
+    if (scarOf(key)) u.once.scar = true;
     if (u.wounds) { u.maxHP = u.HP = h.HP - u.wounds * Math.floor(h.HP / 4); }
     if (h.cup) u.cupCurse = true;
     if (key === "hunter") { u.st.Concealed = { left: 99 }; u.unseen = true; u.clanFirst = true; }
@@ -749,12 +770,11 @@
 
   function defeatMaybe(t, src, n) {
     if (t.side === "pc" && !t.once.scar) {
-      // a Scar: once a session, drop to 1 HP instead of falling. Here the hero takes it automatically.
-      t.once.scar = true;
-      t.HP = 1;
-      log("pc", nm(t) + " refuses to fall and takes a <b>Scar</b> (once a session): back to 1 HP.");
-      fx("float", { on: t.id, text: "Scar!", cls: "crit" });
-      moment(t.name + " took a Scar rather than fall.");
+      // a Scar: once a session, drop to 1 HP instead of falling. It's the
+      // player's choice: their hero waits at 0 HP until settleScars() asks
+      // them, at the next point the game can stop. AI heroes always take it.
+      if (t.ctrl === "me") { if (!t.scarAsk) t.scarAsk = { src: src ? src.id : null }; return n; }
+      takeScar(t, "");
       return n;
     }
     if (t.def && t.def.souls && !t.once.souls) {
@@ -765,6 +785,38 @@
     }
     defeat(t, src);
     return n;
+  }
+
+  // the lasting costs a Scar can mark (combat.md, Defeat and injury)
+  var SCAR_COSTS = [
+    ["a broken weapon", "Something you carry, maybe the thing you fight with, is broken past mending."],
+    ["a lost name", "A title, a name or a reputation is gone, and someone else picks it up."],
+    ["a hurt ally", "Someone you care about pays for this, now or later."],
+    ["a debt to a devil", "Something got you back up, and it will come to collect."]
+  ];
+  function takeScar(t, cost) {
+    t.once.scar = true; t.scarAsk = null;
+    t.HP = 1;
+    UI.setup.scars = UI.setup.scars || {};
+    UI.setup.scars[t.key] = cost || "a Scar";
+    log("pc", nm(t) + " refuses to fall and takes a <b>Scar</b>" + (cost ? ", " + esc(cost) : "") + " (once a session): back to 1 HP.");
+    fx("float", { on: t.id, text: "Scar!", cls: "crit" });
+    moment(t.name + " took a Scar" + (cost ? ", " + cost + "," : "") + " rather than fall.");
+  }
+  // a hero the player controls has dropped to 0 HP with their Scar unused: ask
+  async function settleScars() {
+    if (!G) return;
+    var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
+    for (var i = 0; i < hs.length; i++) {
+      var t = hs[i], src = byId(t.scarAsk.src);
+      t.scarAsk = null;
+      if (t.once.scar) { defeat(t, src); continue; }
+      render();
+      var v = await askModal(t.name + " is going down", nm(t) + " drops to 0 HP" + (src ? " from " + nm(src) + "'s attack" : "") + ". Once a session, instead of falling, a hero can take a <b>Scar</b>: back up at 1 HP, at a lasting cost in the story. Scars clear at story milestones.",
+        SCAR_COSTS.map(function (c) { return { label: "Take a Scar: " + c[0], text: c[1], v: c[0] }; }).concat([{ label: "Fall", text: "Defeated: take a Wound (" + (t.wounds + 1) + " of 4) and keep the Scar for later. An ally at Close can Rescue you.", v: null, dim: true }]));
+      if (v) takeScar(t, v); else defeat(t, src);
+      render();
+    }
   }
 
   function defeat(t, src) {
@@ -782,6 +834,7 @@
       log("dmg", nm(t) + (t.kind === "mob" ? " is wiped out." : " is <b>defeated</b>."));
       moment(t.name + (t.kind === "mob" ? " was wiped out" : " fell") + (src ? " to " + src.name : "") + ".");
       if (src && src.side === "pc") {
+        convIf(src, "fell");
         var boss = byKey("boss");
         if (boss && alive(boss)) heroics(boss, "fall");
         if (src.creed === "Concordant") {
@@ -823,10 +876,12 @@
     addFlame(u, 1);
     log("pc", nm(u) + " acts on a Conviction, <i>" + esc(u.conv) + "</i>: +1 Flame.");
   }
-  var CONV_ACTS = { angel: ["Shield Wall", "Petal Shield"], white: ["Haste"] };
+  // each hero's Major Conviction fires on one trigger (convOn)
+  function convIf(u, on) { if (u && (u.convOn || (HEROES[u.key] && HEROES[u.key].convOn)) === on) conviction(u); }
+  var CONV_ACTS = { protect: ["Shield Wall", "Petal Shield", "Rescue"], time: ["Haste"] };
   function afterAction(u, id) {
-    if (CONV_ACTS[u.key] && CONV_ACTS[u.key].indexOf(id) >= 0) conviction(u);
-    if (id === "Signature") { moment(u.name + " used the Signature " + u.sig + "."); if (u.key === "white") conviction(u); }
+    Object.keys(CONV_ACTS).forEach(function (on) { if (CONV_ACTS[on].indexOf(id) >= 0) convIf(u, on); });
+    if (id === "Signature") { moment(u.name + " used the Signature " + u.sig + "."); convIf(u, "signature"); if (u.sig === "Cut the Moment") convIf(u, "time"); }
   }
   function heroics(u, why) {
     if (!alive(u) || u.path !== "Iron" || u.roundFlags.heroics) return;
@@ -976,7 +1031,7 @@
         break;
       case "plant":
         log("pc", nm(p) + " plants the staff and takes the blow meant for " + nm(t) + ".");
-        conviction(p);
+        convIf(p, "protect");
         out.t = p;
         if (p.creed === "Dead Man") addFlame(p, 1);
         break;
@@ -1049,13 +1104,14 @@
       if (TEST.oldClash) {
         if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return; }
         var od = cw + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
-        stat(t, "counter", od); damage(a, od, t); return;
+        stat(t, "counter", od); damage(a, od, t); await settleScars(); return;
       }
       var dmg = counterDmg(t, a, dt - at);
       if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the Strike aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return; }
       log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands.");
       stat(t, "counter", dmg);
       damage(a, dmg, t);
+      await settleScars();
     } else {
       log("info", nm(a) + " wins the clash, and the Strike lands.");
       await landStrike(a, t, w, Object.assign({}, o, { clashWon: true }), { crit: false, total: 0 });
@@ -1068,8 +1124,9 @@
     G.roundAttacked[t.id] = G.roundAttacked[t.id] || a.id;
     t.attackedBy[a.id] = true;
     if (a.side === "foe") a.hasAttacked = true;
-    if (a.key === "monk" && t.hasAttacked) conviction(a);
-    if (a.key === "hunter" && a.quarry === t.id) conviction(a);
+    if (t.hasAttacked) convIf(a, "avenge");
+    if (a.key === "hunter" && a.quarry === t.id) convIf(a, "quarry");
+    if (a.side === "pc" && bloodied(a)) convIf(a, "bloodied");
     if (S(a, "Concealed")) delete a.st.Concealed;
     // Tenets: a foe that attacks someone helpless becomes Guilty
     if (a.side === "foe" && !a.guilty && byKey("angel") && alive(byKey("angel")) && (bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
@@ -1099,7 +1156,7 @@
       t.pressHits += 1;
       if (t.kind === "mob" && r.exceed) damage(t, 1, a, { oneBody: true });
       if (a.def && a.def.holyWater && r.exceed) { setStatus(t, "Dazed", 1, a); log("foe", nm(t) + " is splashed with holy water: Dazed."); }
-      if (a.crew) { var boss = byId(a.owner); if (boss && haloLit(boss, 3)) { addFlame(boss, 1); } if (boss) conviction(boss); }
+      if (a.crew) { var boss = byId(a.owner); if (boss && haloLit(boss, 3)) { addFlame(boss, 1); } if (boss) convIf(boss, "crew"); }
       if (o.onHit) o.onHit(t, r);
       log("info", nm(a) + " gains " + gain + " Flame (" + a.F + "). " + nm(t) + "'s Guard is now " + guardOf(t, a) + ".");
     } else {
@@ -1132,7 +1189,7 @@
     log("roll", nm(a) + (o.label ? " uses " + esc(o.label) + " on " : " Strikes ") + nm(t) + (w ? ", wagering " + w + (declared ? " (Declared)" : "") : "") + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" + (r.crit ? ", crit" : "") : "miss") + ".");
     await pause(400);
     stat(a, r.hit ? "hits" : "misses", 1);
-    if (declared && a.key === "cutter") conviction(a);
+    if (declared) convIf(a, "declared");
     if (r.hit) {
       await landStrike(a, t, w, Object.assign({}, o, { declared: declared }), r);
     } else {
@@ -1186,6 +1243,7 @@
     if (arm === 0 && armorOf(t) > 0) dmath.push("Armor " + armorOf(t) + " pierced or ignored");
     dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
     var dealt = damage(t, Math.max(0, dmg), a, { math: dmath });
+    await settleScars();
     if (o.declared && a.creed === "Royalty") { addFlame(a, 2); log("pc", nm(a) + " takes 2 Flame back from the Declared hit (Royalty)."); }
     if (alive(t)) {
       if (a.has && a.has["Coated Edge"]) setStatus(t, "Poisoned", 99, a);
@@ -1471,6 +1529,8 @@
       var side = resume ? (G.side || "pc") : "pc";
       resume = false;
       while (!G.over) {
+        await settleScars();
+        if (G.token !== myToken) return;
         var pcsReady = sideOf("pc").filter(function (u) { return !u.crew && !u.acted; });
         var foesReady = sideOf("foe").filter(function (u) { return u.acted < (u.kind === "elite" && !u.oneTurn ? 2 : 1); });
         if (!pcsReady.length && !foesReady.length) break;
@@ -1488,6 +1548,8 @@
           await pause(250);
           await foeTurn(foesReady[0]);
         }
+        if (G.token !== myToken) return;
+        await settleScars();
         if (G.token !== myToken) return;
         checkOver();
         side = side === "pc" ? "foe" : "pc";
@@ -1528,6 +1590,7 @@
     var prev = G.turn;
     G.turn = newTurnCtx(u, acts, !!bonusActs);
     if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
+    await settleScars();
     if (u.vanished) await reappear(u);
     log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs ? " (Dazed: one action)" : "") + ".");
     if (u.key === "hunter" && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
@@ -1535,6 +1598,7 @@
     if (u.ctrl === "me" && alive(u)) await playerTurn(u);
     else if (alive(u)) await aiHeroTurn(u);
     if (!bonusActs) endTurn(u);
+    await settleScars();
     G.turn = prev;
     UI.pending = null;
     if (G.extraTurn === u.id && !bonusActs) { G.extraTurn = null; log("pc", nm(u) + " cuts the moment and acts again."); await takeTurn(u); }
@@ -2088,6 +2152,8 @@
     }
     var pressed = false, struck = false, guard = 0;
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
+      await settleScars();
+      if (!alive(t)) break;
       if (f.def.leads && !tt.used.toll) {
         var gang = byId(G.units.filter(function (x) { return x.ledBy === f.id && alive(x); }).map(function (x) { return x.id; })[0]);
         if (gang) {
@@ -2152,6 +2218,7 @@
       if (!pressed) { pressed = true; tt.acts--; await press(f, t); continue; }
       break;
     }
+    await settleScars();
     // skirmishers step back after attacking
     if (f.role === "skirmisher" && alive(f) && tt.acts > 0 && foesAtClose(f).length && !canMove(f)) { var ac0 = awayCell(f, t); if (ac0 && !feat(ac0.c, ac0.r, "hazard", f)) await stepUnit(f, { dc: ac0.c - f.pos, dr: ac0.r - rowOf(f) }, "slip"); }
     endTurn(f);
@@ -2900,15 +2967,25 @@
       (t.kind === "mob" ? ", threshold " + t.thr + ", " + t.bodies + "/" + t.startBodies + " bodies" : ", HP " + Math.max(0, t.HP) + "/" + t.maxHP) + ", Flame " + t.F + ", +" + t.hit + " to hit.</p><p>" + esc(f.moves) + "</p></div>";
   }
 
+  function convRow(k) {
+    var h = HEROES[k];
+    if (!h.conv) return h.custom ? '<p class="kp-hint">No Conviction yet: write a Major Conviction in the creator to earn +1 Flame in fights.</p>' : "";
+    if (!h.custom) return '<p class="kp-hint">Conviction: <i>' + esc(h.conv) + "</i> (+1 Flame once a round when " + esc(h.convWhen) + ")</p>";
+    var on = convOnOf(k);
+    return '<p class="kp-hint kp-conv">Conviction: <i>' + esc(h.conv) + '</i>. +1 Flame once a round when <select data-convon="' + esc(k) + '" aria-label="When ' + esc(h.name) + "'s Conviction gives Flame\">" +
+      Object.keys(CONV_TRIGGERS).map(function (t) { return '<option value="' + t + '"' + (t === on ? " selected" : "") + ">" + esc(CONV_TRIGGERS[t]) + "</option>"; }).join("") + "</select></p>";
+  }
+
   function setupHtml() {
     var s = UI.setup;
     registerRoster();
     var heroRow = function (k) {
       var h = HEROES[k], v = s.party[k] || "off";
-      var wd = woundsOf(k);
+      var wd = woundsOf(k), sc = scarOf(k);
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
+        (sc ? ' <span class="kp-pill kp-scar" title="Once a session; Scars clear at story milestones">Scar: ' + esc(sc) + "</span>" : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
-        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.conv ? '<p class="kp-hint">Conviction: <i>' + esc(h.conv) + "</i> (+1 Flame once a round when " + esc(h.convWhen) + ")</p>" : "") + "</div>" +
+        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
     };
     var heroRows = templateKeys().map(heroRow).join("");
@@ -2923,13 +3000,15 @@
     var sv = savedFight(), svEnc = sv && ENCOUNTERS.filter(function (e) { return e.id === sv.enc; })[0];
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
     var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
+    var anyScar = Object.keys(HEROES).some(scarOf);
     return '<div class="kp-setup">' +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
       '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four quick-start heroes (Tier I). Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> puts it out.') : "") +
-      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' + (anyHalo ? ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> (Halo only)' : "") : "") + "</p>" +
+      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' + (anyHalo ? ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> (Halo only)' : "") : "") +
+      (anyScar ? ' A hero who took a Scar can\'t take another this session. <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
       '<h4>Quick-start heroes (Tier I)</h4><div class="kp-heroes">' + heroRows + "</div>" +
@@ -3267,7 +3346,7 @@
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         ((pl.always || []).concat(pl.opening || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.bloodied || [])) + ' <small class="kp-why">(play mode counts the ones it knows by name)</small></p>' : "") +
         "<p><b>Halo 3:</b> " + esc(h.halo3) + ' <small class="kp-why">(not in play mode yet)</small></p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
-        (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i></p>" : "") + "</div>";
+        (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i>" + (u && u.conv ? ". The Major gives +1 Flame once a round when " + esc(u.convWhen) + " (pick when on the setup screen)" : "") + "</p>" : "") + "</div>";
     } else if (h) {
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form) + ". <b>Gear:</b> " + esc(h.gear) + "</p>" +
         "<p><b>Abilities:</b> " + h.abil.map(function (a) { return '<span title="' + esc(TEXT[a] || "") + '">' + esc(a) + "</span>"; }).join(", ") + "</p>" +
@@ -3475,6 +3554,10 @@
   });
 
   // ------------------------------------------------------------ events
+  root.addEventListener("change", function (ev) {
+    var el = ev.target;
+    if (el.tagName === "SELECT" && el.dataset.convon) { UI.setup.convOn = UI.setup.convOn || {}; UI.setup.convOn[el.dataset.convon] = el.value; saveSetup(); }
+  });
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     var zh = ev.target.closest(".kp-board .kp-colh");
@@ -3514,6 +3597,7 @@
       if (ds.cmd === "resume") { if (G) G.token = {}; resumeFight(); return; }
       if (ds.cmd === "discard") { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* */ } render(); return; }
       if (ds.cmd === "rest") { UI.setup.wounds = {}; UI.setup.halo = {}; saveSetup(); render(); return; }
+      if (ds.cmd === "newsession") { UI.setup.scars = {}; saveSetup(); render(); return; }
       if (ds.cmd === "shortrest") { UI.setup.halo = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
@@ -3548,7 +3632,7 @@
     if (ds.pick) { var p = byId(ds.pick); if (G.waiting && G.waiting.kind === "choose") G.waiting.resolve(p); return; }
     if (ds.speed) {
       var seo = byKey("white");
-      if (seo && !seo.roundFlags.speed) { seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); stepUnit(seo, { to: +ds.speed }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); conviction(seo); G.turn = null; render(); }); }
+      if (seo && !seo.roundFlags.speed) { seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); stepUnit(seo, { to: +ds.speed }, "slip").then(function () { log("pc", nm(seo) + " moves with imperceptible speed."); convIf(seo, "time"); G.turn = null; render(); }); }
       return;
     }
     if (ds.col !== undefined && G.waiting && G.waiting.kind === "act" && !G.busy) {
@@ -3589,7 +3673,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { boons: boons, moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, undo: undo, canUndo: canUndo, rng: RNG }
+    _t: { boons: boons, moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG }
   };
 
   UI.screen = "setup";
