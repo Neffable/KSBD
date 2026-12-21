@@ -50,6 +50,7 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 - *Money and Power Through Homicide*: action, a Badstar mob (use *Red devil war-band* with the {EVIL} coats) attacks now and gains 1 Flame.
 - *Shoot the Help*: a Strike at Medium (pistols) with +1 boon against a target that is already hurt.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
+- *Overbear*: when its Strike is clashed and it's losing, it can spend its interrupt to add more Flame to its total (see [Clash of wills](../combat.md#clash-of-wills)). It never takes a fair fight.
 - **Signature, Betrayal**: once a fight, if he's on the party's side, he switches. If he isn't, he shoots one of his own allies for Flame (the ally takes his Strike; Oscar keeps the Flame).
 
 **Where and who.** The Lower Shades. Badstar.
@@ -122,7 +123,7 @@ Lore: [More people](../../lore/characters/others.md#10-vigilant-gaze-purges-the-
 
 *Tier V Legend, skirmisher; Thorn Knight template.* Def 11, Guard 9, Edge 7, Armor 3, HP 12 × player characters (48 for four), Flame 6.
 
-- **Phase 1, In Armour**: *Pattram Sword Hand* (a Strike that, if it hits, lets it make a second Press against the same target for free), *Bio-Organic Motorcycle* (once a round, move two bands for free).
+- **Phase 1, In Armour**: *Pattram Sword Hand* (a Strike that, if it hits, lets it make a second Press against the same target for free), *Bio-Organic Motorcycle* (once a round, move two bands for free), *Overbear* (when its Strike is clashed and it's losing, it adds more Flame to its total, plus its Tier; once a round this doesn't use its interrupt).
 - **Phase 2, Bloodied: "MISTAKE."**: its armour explodes: Strike damage equal to its Tier × 2 to everyone at Close. It comes back out of its wheel: Defense +2, Guard −2, and its Strikes ignore Armor.
 - **Phase 3, Quarter HP: The Wheel**: its true body is the wheel. Unless someone pulls it from the wheel (a gambit, 5 Flame, that makes it Exposed), it can leave the fight at the end of any round and return another day.
 - **Signature, Wind of Obliteration**: once a fight, a Wave out to Long: Strike damage at its full Flame, and everyone hit is Poisoned and pushed two bands.

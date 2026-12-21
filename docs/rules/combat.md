@@ -193,7 +193,7 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 - The higher total wins; ties go to the defender.
 - **If the attacker wins**, their Strike lands as normal, and the clasher's wager is spent for nothing.
 - **If the clasher wins**, the Strike is cancelled and the attacker's wager is spent for nothing. If the clasher's wager also met the attacker's Guard, the clasher's own Strike lands on the attacker: wager + Edge, minus Armor. If it fell short, there's no counter-Strike, only the cancelled attack.
-- One clash per round, and a clash can't itself be clashed. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).
+- One clash per round, and a clash can't itself be clashed. The one exception is *Overbear* (a [Duellist](disciplines.md#duellist) ability, and a few foes): the attacker spends their interrupt to add Flame to their total once, after the clasher bids. Check the attacker's sheet before you bid. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).
 
 ## The speed budget
 
