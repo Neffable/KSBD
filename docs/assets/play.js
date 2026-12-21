@@ -458,6 +458,7 @@
       var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
       if (o.oneBody) k = 1;
       k = Math.min(k, t.bodies);
+      t.fx = { kind: "hit", at: Date.now() };
       t.bodies -= k;
       log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left).");
       if (t.crew) { var boss = byId(t.owner); if (boss) heroics(boss, "lackey"); }
@@ -465,6 +466,7 @@
       routCheck(t);
       return n;
     }
+    t.fx = { kind: "hit", at: Date.now() };
     var v = Math.min(t.vig, n);
     t.vig -= v;
     var rest = n - v;
@@ -869,6 +871,7 @@
     if (np !== t.pos) {
       if (t.heldBy) releaseHold(t);
       t.pos = np;
+      if (push) t.fx = { kind: "push", at: Date.now() };
       log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(band(t, from)) + " from " + nm(from) + ".");
       var hz = push && feat(np, "hazard", t);
       if (hz) {
@@ -1569,21 +1572,36 @@
 
   function bar(v, max, cls) { var p = max ? clamp(Math.round(100 * v / max), 0, 100) : 0; return '<span class="kp-bar ' + cls + '"><i style="width:' + p + '%"></i></span>'; }
 
+  function initials(name) {
+    var w = String(name).replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(function (x) { return x && !/^(of|the|and)$/i.test(x); });
+    if (!w.length) return "?";
+    var last = w[w.length - 1];
+    if (w.length > 1 && /^\d+$/.test(last)) return (w[0][0] + last).toUpperCase();
+    return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
+  }
   function token(u) {
     var act = G.turn && G.turn.u === u;
     var sel = UI.sel === u.id;
     var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew ? " kp-crew" : "") + (u.vanished ? " kp-gone" : "");
     var ready = G.waiting && G.waiting.kind === "choose" && G.waiting.ready.indexOf(u) >= 0;
     if (ready) cls += " kp-ready";
-    var life = u.kind === "mob" ? '<span class="kp-body">' + u.bodies + " bodies</span>" + bar(u.bodies, u.startBodies, "kp-hp")
-      : bar(Math.max(0, u.HP), u.maxHP, "kp-hp") + (u.vig ? bar(u.vig, u.vigmax || u.vig, "kp-vig") : "");
-    var nums = u.kind === "mob" ? "" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "");
-    return '<button type="button" class="' + cls + '" data-unit="' + u.id + '">' +
+    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    if (me && u.side === "foe" && alive(u) && band(me, u) <= reachOf(me)) cls += " kp-inreach";
+    var mob = u.kind === "mob";
+    var frac = mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : Math.max(0, u.HP) / u.maxHP;
+    var vfrac = !mob && u.vig ? Math.min(1, u.vig / (u.vigmax || u.vig)) : 0;
+    var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : "#d0523c";
+    var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
+    var nums = mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "");
+    var tip = u.name + ": " + (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "pc" && !u.crew ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : "");
+    return '<button type="button" class="' + cls + '" data-unit="' + u.id + '" title="' + esc(tip) + '">' +
+      '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
+      '<span class="kp-avi">' + esc(mob ? u.bodies : initials(u.name)) + "</span>" +
+      '<span class="kp-fl" title="Flame">' + u.F + "</span>" +
+      (u.side === "pc" && !u.crew && u.halo ? '<span class="kp-ha" title="Halo">' + u.halo + "</span>" : "") + "</span>" +
       '<span class="kp-tn">' + esc(u.name) + (u.down ? " (down)" : "") + "</span>" +
-      '<span class="kp-tnums">' + nums + ' <span class="kp-fl" title="Flame">🔥' + u.F + "</span>" +
-      (u.side === "pc" && !u.crew ? ' <span class="kp-ha" title="Halo">✦' + u.halo + "</span>" : "") +
-      (u.will ? ' <span class="kp-wi" title="Will die">◆' + u.will + "</span>" : "") + "</span>" +
-      life + '<span class="kp-sts">' + statusChips(u) + "</span></button>";
+      '<span class="kp-tnums">' + esc(nums) + (u.will ? ' <span class="kp-wi" title="Will die">◆' + u.will + "</span>" : "") + "</span>" +
+      '<span class="kp-sts">' + statusChips(u) + "</span></button>";
   }
 
   function boardHtml() {
@@ -1596,8 +1614,11 @@
       var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '" title="' + esc(FEAT[f.type].label + ": " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span>"; }).join("");
       var z = G.enc.map ? G.enc.map[c] : null;
       var prop = z && z[2] && PROPS[z[2]] && !(z[2] === "crowd" && !feat(c, "difficult")) ? '<svg class="kp-prop" viewBox="0 0 40 40" aria-hidden="true">' + PROPS[z[2]] + "</svg>" : "";
-      var reach = myStepTo(c);
-      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + (z ? " kp-t-" + z[0] : "") + (reach ? " kp-reach" : "") + '" data-col="' + c + '"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" + prop +
+      var mi = moveInfo(c), reach = mi ? myStepTo(c) : "";
+      var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+      var inr = me && reachOf(me) >= 1 && Math.abs(c - me.pos) <= reachOf(me);
+      cols.push('<div class="kp-col' + (ref && c === ref.pos ? " kp-here" : "") + (fs.length ? " kp-hasf" : "") + (z ? " kp-t-" + z[0] : "") + (reach ? " kp-reach" : "") + (inr ? " kp-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-danger" : "") + '" data-col="' + c + '"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" + prop +
+        (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-colh">' + (z ? '<span class="kp-zn">' + esc(z[1]) + "</span>" : "") + esc(lab) + "</div>" +
         (chips ? '<div class="kp-feats">' + chips + "</div>" : "") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
@@ -1605,15 +1626,46 @@
     }
     return '<div class="kp-board' + (G.enc.map ? " kp-map" : "") + '" style="--kp-cols:' + COLS + '">' + cols.join("") + "</div>" + sceneHtml();
   }
-  // can the hero whose turn it is step into column c? returns a hint or ""
-  function myStepTo(c) {
-    if (!G.waiting || G.waiting.kind !== "act" || G.busy) return "";
+  // What stepping into column c would do for the hero whose turn it is.
+  // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
+  function moveInfo(c) {
+    if (!G.waiting || G.waiting.kind !== "act" || G.busy) return null;
     var u = G.waiting.u, t = G.turn;
-    if (!u || Math.abs(c - u.pos) !== 1 || canMove(u)) return "";
-    if (!t.moved || t.halfStep || t.extraMove) return "Tap to move here";
-    if (!t.used.Sprint && t.acts >= 1) return "Tap to Sprint here (1 action)";
-    return "";
+    if (!u || Math.abs(c - u.pos) !== 1) return null;
+    var fold = u.key === "white";
+    if (canMove(u, fold && !t.moved)) return null;
+    if (S(u, "Prone") && !t.moved) return null;
+    var leaving = foesAtClose(u).length > 0;
+    var info = { how: "move", cost: "", notes: [] };
+    var df = feat(u.pos, "difficult") || feat(c, "difficult");
+    if (leaving && !fold && t.halfStep) { info.cost = "Free step"; }
+    else if (!t.moved) {
+      if (fold) info.cost = "Fold (teleport)";
+      else if (leaving && u.role !== "skirmisher") {
+        if (t.acts < 1 || (df && diffNeed(u, c, "move", 1))) return null;
+        info.cost = df ? "Withdraw + Sprint: 2 actions" : "Withdraw: 1 action";
+      } else {
+        if (df && diffNeed(u, c, "move")) return null;
+        info.cost = df ? "Move + Sprint (Difficult): 1 action" : "Move";
+      }
+    }
+    else if (t.halfStep || t.extraMove) info.cost = "Free step";
+    else if (!t.used.Sprint && t.acts >= 1 && !canMove(u)) {
+      if (df) return null;
+      info.how = "sprint"; info.cost = "Sprint: 1 action";
+    }
+    else return null;
+    if (leaving && !fold && foesAtClose(u).some(function (x) { return x.key === "cutter"; })) info.notes.push("Parting Cut");
+    var hz = feat(c, "hazard", u);
+    if (hz) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
+    if (feat(c, "cover")) info.notes.push("Cover");
+    if (feat(c, "high")) info.notes.push("High ground");
+    if (feat(c, "conceal")) info.notes.push("Concealment");
+    var near = enemies(u).filter(function (e) { return Math.abs(e.pos - c) <= reachOf(u); });
+    if (near.length && !enemies(u).some(function (e) { return band(e, u) <= reachOf(u); })) info.notes.push("puts " + (near.length > 1 ? near.length + " foes" : esc(near[0].name)) + " in reach");
+    return info;
   }
+  function myStepTo(c) { var i = moveInfo(c); return i ? i.cost + (i.notes.length ? " · " + i.notes.join(" · ") : "") : ""; }
   function sceneHtml() {
     var seenF = {};
     var fl = (G.enc.field || []).filter(function (f) { var k = f.type + f.name + (f.dmg || ""); if (seenF[k]) return false; seenF[k] = 1; return true; });
@@ -1777,6 +1829,8 @@
     var keepLog = root.querySelector(".kp-log ol");
     var logScroll = keepLog ? keepLog.scrollTop : null;
     var atBottom = keepLog ? keepLog.scrollTop + keepLog.clientHeight >= keepLog.scrollHeight - 8 : true;
+    var before = {};
+    if (UI.setup.speed) root.querySelectorAll(".kp-tok[data-unit]").forEach(function (el) { before[el.dataset.unit] = el.getBoundingClientRect(); });
     root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
@@ -1786,6 +1840,24 @@
       modalHtml() + "</div>";
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
+    animateTokens(before);
+  }
+  // slide tokens from where they were to where they are now; shake the ones just hit or shoved
+  function animateTokens(before) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    UI.flashed = UI.flashed || {};
+    root.querySelectorAll(".kp-tok[data-unit]").forEach(function (el) {
+      var id = el.dataset.unit, u = byId(id), r0 = before[id];
+      if (u && u.fx && UI.flashed[id] !== u.fx.at && Date.now() - u.fx.at < 1500) { UI.flashed[id] = u.fx.at; el.classList.add("kp-fx-" + u.fx.kind); }
+      if (!r0 || reduce) return;
+      var r1 = el.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+      el.style.transition = "none";
+      el.style.transform = "translate(" + dx + "px," + dy + "px)";
+      el.getBoundingClientRect();
+      el.style.transition = "transform " + Math.round(380 / Math.max(1, UI.setup.speed)) + "ms ease-out";
+      el.style.transform = "";
+    });
   }
 
   // ------------------------------------------------------------ events
@@ -1819,10 +1891,10 @@
       return;
     }
     if (ds.col !== undefined && G.waiting && G.waiting.kind === "act" && !G.busy) {
-      var hint = myStepTo(+ds.col), mu = G.waiting.u;
-      if (!hint) return;
+      var info = moveInfo(+ds.col), mu = G.waiting.u;
+      if (!info) return;
       var dirc = +ds.col > mu.pos ? 1 : -1;
-      if (/Sprint/.test(hint)) exec("Sprint", { dir: dirc }); else freeMove(mu, dirc);
+      if (info.how === "sprint") exec("Sprint", { dir: dirc }); else freeMove(mu, dirc);
       return;
     }
     if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; freeMove(G.waiting.u, +ds.move); return; }
