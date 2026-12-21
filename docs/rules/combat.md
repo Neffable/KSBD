@@ -58,7 +58,7 @@ Distance is always between two characters (or a character and a feature). Keep i
 - A **push** moves the target one band away from you; a **pull** moves it one band closer.
 - If there's more than one way to push the target, you choose which way it goes. That includes when you're both at Close. You can drive it into a hazard next to it, but not back past you.
 - **Knockback**: when a Strike with a Smashing weapon crits, you can also push the target one band, free. It's your choice, made after the damage, and works like any other push.
-- Pushing a foe into a **hazard** (fire, a drop, deep water, a spike wall) deals 2 damage, or the hazard's own damage if it's worse. Some kinds do more: see [Hazards](#hazards). This replaces ICON's collisions.
+- Pushing a foe into a **hazard** (fire, a drop, deep water, a spike wall) deals 2 damage, or the hazard's own damage if it's worse. Its tags can add more: see [Hazards](#hazards). This replaces ICON's collisions.
 
 **Areas**
 
@@ -80,23 +80,23 @@ The GM names a few features at the start of a fight and says which band they're 
 | **Cover** | Against attacks from Short or further: **light** cover +1 Defense, **heavy** cover +2, **full** cover can't be attacked from Short or further at all |
 | **High ground** | +1 boon on attacks against foes below you |
 | **Difficult** | Stepping into it is a normal move; moving out of it takes your Sprint as well as your move |
-| **Hazard** | Deals damage when you're pushed into it. A Burning one also hurts you when you end your turn in it (see below) |
+| **Hazard** | Deals damage when you're pushed into it. A Lingering one also hurts you when you end your turn in it (see below) |
 | **Concealment** | Attacks against you from Medium or further take a curse |
 
 **Cover** (as in Exalted). Light cover hides a good part of you (a crate, a market stall, a railing). Heavy cover hides all but a head and an arm (a toll booth, a pillar, an arrow slit). Full cover hides you completely (inside a building, behind a high wall). It only counts against attacks from Short or further: at Close, cover gets in both fighters' way alike, so it does nothing. Full cover blocks attacks from Short or further, but it blocks yours too: if you attack out of it at Short or further, you lose it until your next turn. Cover only protects against attacks from the side it faces; the GM says so when a foe gets behind it. When a rule or ability grants "cover" without saying which, it's light cover.
 
 ### Hazards
 
-Every hazard hurts when you're pushed into it: 2 damage, or its own damage if that's worse. Only a Burning one hurts you for staying in it. Standing next to a drop is safe; going over it isn't.
+Every hazard hurts when you're pushed into it: 2 damage, or its own damage if that's worse. The GM gives each hazard tags for whatever else it does. A hazard can have more than one tag (boiling oil is Lingering and Hindering), and one with no tags is Sharp. Only a Lingering hazard hurts you for staying in it. Standing next to a drop is safe; going over it isn't.
 
-| Kind | For example | Pushed in | Ending your turn in it |
-| --- | --- | --- | --- |
-| **Burning** | Fire, burning oil, a furnace, lava, acid, molten gold | Damage | Damage again, every turn you end there |
-| **Drop** | A ledge, a gap in a bridge, over the side of an airship | Damage, and you land Prone | Nothing more |
-| **Deep water** | A canal, a flooded hold | Damage | Nothing more, but moving out of it takes your Sprint as well as your move, as Difficult ground |
-| **Spikes** | A spike wall, broken glass, a wall of blades | Damage | Nothing more |
+| Tag | What it adds | For example |
+| --- | --- | --- |
+| **Lingering** | Damage again every time you end your turn in it | Fire, lava, acid, poison gas, molten gold |
+| **Falling** | You land Prone | A ledge, a gap in a bridge, over the side of an airship |
+| **Hindering** | Moving out of it takes your Sprint as well as your move, as Difficult ground | Deep water, mud, tar |
+| **Sharp** | Nothing: the push damage is all | A spike wall, broken glass, a wall of blades |
 
-The edge of something is ordinary ground (a railing is light cover); the hazard is the place beyond it, the water or the fall. When a hazard doesn't say which kind it is, the GM picks the one that fits. Stepping into a hazard on your own is a normal move and does no damage.
+The edge of something is ordinary ground (a railing is light cover); the hazard is the place beyond it, the water or the fall. Stepping into a hazard on your own is a normal move and does no damage.
 
 ## Flame (Exalted's Power, made faster)
 
