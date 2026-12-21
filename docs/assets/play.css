@@ -617,3 +617,13 @@
 .kp-tip .kp-mh { color: #a99f90; font-size: 0.68rem; }
 .kp-tip .kp-mt { font-weight: 700; color: #fff3dc; border-top: 1px solid #4a423b; padding-top: 0.25rem; }
 .kp-tip .kp-mr { color: #8fe0b0; }
+
+/* linked statuses: who a Hatred, Quarry or hold points at */
+#ksbd-play .kp-st i, .kp-sc .kp-st i { font-style: normal; font-weight: 400; opacity: 0.9; }
+#ksbd-play .kp-stl, .kp-sc .kp-stl { cursor: help; }
+.kp-sc b.kp-stl { text-decoration: underline dotted; text-underline-offset: 2px; }
+#ksbd-play .kp-sts .kp-st { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-linkline { position: fixed; z-index: 31; height: 2px; margin-top: -1px; transform-origin: 0 50%; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #d4a84a 0 8px, transparent 8px 13px); filter: drop-shadow(0 0 3px rgba(212,168,74,0.9)); }
+.kp-linkring { position: fixed; z-index: 31; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(212,168,74,0.55); pointer-events: none; }
+.kp-linkring.kp-linkto { border-color: #d4a84a; box-shadow: 0 0 10px rgba(212,168,74,0.8); }
