@@ -173,7 +173,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Cut | **Razor Paper** | A spinning wall of razor paper: Strike one foe at Close to you, and every other foe at Close to you takes your Tier in damage. |
 | Bind | **Paper Shackles** | Paper wraps the target's limbs: it's Immobile, and its next attack takes a curse. |
 | Turn | **Paper Screen** | When you or an ally within Short is hit, a screen of folded paper takes it: reduce the damage by your Will die. Once a fight, one of your paper soldiers can take the whole hit instead and is destroyed. |
-| Shape | **Fold Soldiers** | Summon two paper soldiers (one hit each); they act on your turn and can Press, giving you the Flame. |
+| Shape | **Fold Soldiers** | Summon two paper soldiers (one hit each); they act on your turn and between them make one Press, giving you the Flame. |
 | Open | **Paper Bird** | A great paper bird carries you or an ally at Close up to Medium, over drops and walls, ignoring Withdraw and difficult features. |
 | Unmake | **Unfolding** | All your paper unfolds into blades at once: every foe at Short or closer takes your Tier plus your Will die in damage, and each of your paper soldiers makes a Strike. |
 

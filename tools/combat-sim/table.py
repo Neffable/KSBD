@@ -35,6 +35,12 @@ Simplifications (also listed on the playtest page):
   Rush, Guard Up, Gather, Aim and Ready are played by simple rules in
   pc_policy. Half of all fights are a session's second fight, where Halo
   starts at last fight's end - 2, capped at 5.
+- All sixteen Disciplines have kits (disciplines.py seats each on the party's
+  characters). Minions on the party's side (the Boss's crew of Tier I Guild
+  thugs, paper soldiers) are mobs that act on their owner's turn and that foes
+  can attack. Features a Red Hand makes (high ground, cover, a hazard) sit at a
+  band; a push into a hazard deals 2. TUNE holds the rules changed in the second
+  Discipline pass, so a run can set the old readings.
 - Elites and Legends build Halo like the party (RULES['foe_halo']): their
   Signature is ready at Halo 6 or when bloodied, and Halo 6+ shakes
   lower-Tier characters. Standard foes and mobs don't.
@@ -92,6 +98,27 @@ RULES = dict(
     guard_floor=0,          # Presses can't take Guard below this ('tier': the target's Tier)
     legend_window=True,     # a status on a Legend can't be cleared before it has lasted one of the Legend's turns (foes.md)
 )
+
+# Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
+TUNE = dict(
+    # each knob's default is the current rule; the other value is the text before the second Discipline pass
+    jugg_heroics_rush=True,    # Juggernaut's Heroics also trigger when it Rushes (before: only on a collision)
+    jugg_shake_strike=True,    # Earthshaker also goes off when the Juggernaut's Strike hits (before: pushes only)
+    swat_uses='one',           # Swat Flies uses a fight: 'one' (before: 'tier'); 'half' and 'onetwo' were tried
+    prayer='turn',             # Paradox Prayer's boon or curse lasts to the end of the target's next 'turn' (before: next 'roll')
+    paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
+    lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
+    challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
+    knife_end=True,            # Smokeless Dark also hides the Knife at the end of its turn (before: start only)
+    fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
+    jugg_momentum1=False,      # tried: Momentum after moving one band
+    jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
+    knife_std=False,           # tried: Shadeside's Finishing Blow also drops standard foes
+)
+for _kv in os.environ.get('TUNE', '').split(','):
+    if '=' in _kv:
+        _k, _v = _kv.split('=')
+        TUNE[_k] = {'True': True, 'False': False}.get(_v, _v)
 
 HALO_END = {}  # character name -> Halo at the end of their last fight (for halo_carry)
 
@@ -186,6 +213,13 @@ class U:
         self.hated = None
         self.vanished = False
         self.lackeys = None
+        self.disc, self.path, self.origin, self.hit, self.guile = '', '', '', 0, 0
+        self.pboon = self.pcurse = 0
+        self.boon_next = 0      # boons and curses on the next roll (Paradox Prayer, Instruct, Iron Fetters)
+        self.curse_next = 0
+        self.owner = None       # a minion (the Boss's crew, paper soldiers): the character it fights for
+        self.moved_n = 0        # bands moved this turn (Momentum)
+        self.kind_minion = None
 
     def has(self, f):
         return f in self.feats
@@ -222,6 +256,10 @@ class U:
             d += 1
         if self.quickened:
             d += 1
+        if att is not None and getattr(self, 'challenged', None) is att:
+            d += 2 if (self.T >= 2 and TUNE['challenge2']) else 1  # Duellist's Challenge
+        if self.disc == 'Shadeside Knife' and self.halo >= 3 and self.T >= 3 and self.S('Concealed'):
+            d += 1  # Smokeless Dark, rung 3
         return d
 
     quickened = False
@@ -230,6 +268,8 @@ class U:
         a = self.Armor + self.armor_until_turn
         if self.has('Vomit Again') and self.bloodied():
             a += 1
+        if getattr(self, 'melted', None) is not None:
+            return 0  # Melt Armour
         return min(3, a)
 
 
@@ -257,6 +297,7 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
     ag = {'none': 0, 'light': 1, 'heavy': 2}[armour]
     u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar, 2 + T + ag, T + we + pe, T - 1 + wi)
     u.path, u.origin, u.hit = path, origin, wh
+    u.attrs, u.weapon, u.armour = attrs, weapon, armour
     u.vigmax = u.maxHP // 4 + 2 * re_
     u.guile = gu
     if u.F < 0:
@@ -336,9 +377,9 @@ def monk(T):
     return u
 
 
-def whitehand(T):
+def whitehand(T, attrs=(1, 2, 3, 1, 3, 2), weapon='light', armour='none', name='Seo'):
     """White Hand sorcerer (template): Words of the Art, White."""
-    u = base_pc('Seo', 'Art', T, (1, 2, 3, 1, 3, 2), 'light', 'none')
+    u = base_pc(name, 'Art', T, attrs, weapon, armour)
     u.disc = 'White Hand'
     # Words: Space (free subject), Cut, Bind, Turn, Self. Spells as named on art.md.
     give(u, 'Divided Self', 'Distance Cut', 'Blade of the Self', 'Shared Stillness', 'Like Water',
@@ -416,9 +457,9 @@ def halobearer(T):
     return u
 
 
-def wordsmith(T):
+def wordsmith(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='Ves'):
     """Word-Smith (custom): Words of the Art, Red-White."""
-    u = base_pc('Ves', 'Art', T, (1, 3, 2, 2, 2, 2), 'light', 'none')
+    u = base_pc(name, 'Art', T, attrs, weapon, armour)
     u.disc = 'Word-Smith'
     # Words: Cut and Bind free (core trait), Flesh free (Art Path), + Mind, Turn, Shape; + Command Presence.
     give(u, 'Voice of Command', 'PERISH', 'FALL', 'Mind Spike', 'Knit', 'Echo A', 'BURN', 'Command Presence')
@@ -433,6 +474,145 @@ def wordsmith(T):
         # + Unmake, Soul, Bind deepened, Mind deepened; Shout Down, BREAK
         give(u, 'House of Mirrors', 'Unmake the Body', 'Bind deep', 'Shout Down', 'BREAK', 'BURN mastery')
         u.loadout = ['PERISH', 'BURN', 'FALL', 'Unmake the Body', 'House of Mirrors', 'BREAK']
+    return u
+
+
+# The other eight Disciplines (disciplines.md). Each kit puts a Discipline on a character: its core
+# trait and Path rider come from u.disc, its abilities are feats. Rung 1 holds two abilities, Tier III
+# two more and Tier V two more and a mastery, as the builds above do. disciplines.py puts each kit on
+# the characters above in place of their own Discipline.
+
+def kit_juggernaut(u, T):
+    u.disc = 'Juggernaut'
+    give(u, 'Momentum', 'Iron Hide')
+    u.Armor += 1  # Iron Hide
+    if T >= 3:
+        give(u, 'Collide', 'Collide B', 'Wrecking Ball', 'Wrecking Ball B')
+        u.loadout += ['Collide', 'Wrecking Ball']
+    if T >= 5:
+        give(u, 'Brace', 'Brace A', 'Grab and Throw', 'Grab and Throw A', 'Momentum mastery')
+        u.loadout += ['Grab and Throw']
+
+
+def kit_boss(u, T):
+    u.disc = 'The Boss'
+    give(u, 'Get Him!', 'Get Him! A', 'Meat Shield', 'Meat Shield A')
+    u.loadout += ['Get Him!']
+    if T >= 3:
+        give(u, 'Make an Example', 'Make an Example A', 'Swarm', 'Swarm B')
+        u.loadout += ['Make an Example']
+    if T >= 5:
+        give(u, 'Rally', 'Rally A', 'Turf', 'Get Him! mastery')
+        u.loadout += ['Rally']
+
+
+def kit_shadeside(u, T):
+    u.disc = 'Shadeside Knife'
+    give(u, 'Backstab', 'Backstab A', 'Fade', 'Fade B')
+    u.loadout += ['Backstab', 'Fade']
+    if T >= 3:
+        give(u, 'Poisoned Knife', 'Slip Away', 'Slip Away A')
+    if T >= 5:
+        give(u, 'Mark the Throat', 'Many Knives', 'Backstab mastery')
+        u.loadout += ['Many Knives']
+
+
+def kit_duellist(u, T):
+    u.disc = 'Duellist'
+    give(u, 'Parry', 'Parry B', 'Second Intention', 'Second Intention A')
+    if T >= 3:
+        give(u, 'Bind the Blade', 'Bind the Blade B', 'Lunge', 'Lunge A')
+        u.loadout += ['Bind the Blade', 'Lunge']
+    if T >= 5:
+        give(u, 'Overbear', 'Overbear A', 'Feint Master', 'Parry mastery')
+
+
+def kit_atru(u, T):
+    u.disc = 'Atru Mystic'
+    give(u, 'Curse', 'Curse B', 'Contradiction', 'Contradiction A')
+    u.loadout += ['Curse']
+    if T >= 3:
+        give(u, 'Litany', 'Litany A', 'Martyrdom', 'Martyrdom A')
+        u.loadout += ['Litany']
+    if T >= 5:
+        give(u, 'Hold Both', 'Blessing', 'Contradiction mastery')
+        u.loadout += ['Blessing']
+
+
+def kit_master(u, T):
+    u.disc = 'The Master'
+    give(u, 'Swat Flies', 'Swat Flies B', 'Lesson by Pain', 'Lesson by Pain B')
+    u.loadout += ['Lesson by Pain']
+    if T >= 3:
+        give(u, 'Impatient', 'Impatient B', 'Second Student')
+    if T >= 5:
+        give(u, 'Deep Root', 'Deep Root A', 'Dragon Swallows the Mountain', 'Swat Flies mastery')
+        u.Armor += 2  # Deep Root, talent A
+
+
+def redhand(T, attrs=(1, 2, 3, 1, 3, 2), weapon='light', armour='none', name='Cio'):
+    """Red Hand sorcerer: Words of the Art, Red."""
+    u = base_pc(name, 'Art', T, attrs, weapon, armour)
+    u.disc = 'Red Hand'
+    # Words: Stone (free subject), Steel, Cut, Bind, Turn, Shape; Command Matter (Red)
+    give(u, 'Command Matter', 'Rising Spike', 'Stone Grip', 'Rising Wall', 'Arm the Hand',
+         'Stone Fist', 'Stone Fist A', 'Shape Weapon')
+    u.reach = 3  # Stone Fist reaches Long (talent A)
+    u.loadout = ['Stone Fist', 'Rising Spike', 'Stone Grip', 'Arm the Hand']
+    if T >= 3:
+        # + Paper; Stone and Cut deepened; Melt Armour, Paper Soldiers
+        give(u, 'Stone deep', 'Cut deep', 'Melt Armour', 'Melt Armour B', 'Paper Soldiers', 'Paper Soldiers A')
+        u.loadout = ['Stone Fist', 'Rising Spike', 'Melt Armour', 'Paper Soldiers', 'Stone Grip']
+    if T >= 5:
+        # + Unmake, Bind deepened; Turn to Salt, Quicksand; Stone Fist mastery
+        give(u, 'Fall of Stone', 'Bind deep', 'Turn to Salt', 'Turn to Salt A', 'Quicksand', 'Quicksand B',
+             'Stone Fist mastery')
+        u.loadout = ['Stone Fist', 'Melt Armour', 'Paper Soldiers', 'Turn to Salt', 'Fall of Stone', 'Rising Spike']
+    return u
+
+
+def refined(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='Lua'):
+    """The Refined: Words of the Art, Red-White (mind)."""
+    u = base_pc(name, 'Art', T, attrs, weapon, armour)
+    u.disc = 'The Refined'
+    # Words: Mind (free subject), Cut, Bind, Turn; Voice of Command (Red-White)
+    give(u, 'Voice of Command', 'Platinum Silk', 'Exquisite', 'Mind Spike', 'Lull', 'Mirror Image',
+         'Lovely Lie', 'Lovely Lie A', 'Whisper Doubt', 'Whisper Doubt A')
+    u.Armor += 1   # Platinum Silk
+    u.reach = 1
+    u.loadout = ['Mind Spike', 'Lull', 'Whisper Doubt']
+    if T >= 2:
+        u.Armor += 1
+        u.reach = 2
+    if T >= 3:
+        # + Heart, Mind deepened; Bend the Mind, Double
+        give(u, 'Hate', 'Mind deep', 'Bend the Mind', 'Bend the Mind A', 'Double')
+        u.loadout = ['Mind Spike', 'Whisper Doubt', 'Bend the Mind', 'Double', 'Lull']
+    if T >= 5:
+        # + Unmake, Bind deepened; Pact, Contract; Lovely Lie mastery
+        give(u, 'House of Mirrors', 'Bind deep', 'Pact', 'Pact B', 'Contract', 'Contract B', 'Lovely Lie mastery')
+        u.loadout = ['Mind Spike', 'Whisper Doubt', 'Bend the Mind', 'Double', 'Contract', 'House of Mirrors']
+    return u
+
+
+KITS = {'Juggernaut': kit_juggernaut, 'The Boss': kit_boss, 'Shadeside Knife': kit_shadeside,
+        'Duellist': kit_duellist, 'Atru Mystic': kit_atru, 'The Master': kit_master}
+
+
+def make_minion(owner, kind, bodies, Def, T, guard, edge, thr):
+    """A mob that fights for a character and acts on their turn: the Boss's crew, paper soldiers."""
+    u = U(f"{owner.name}'s {kind}", 'pc', T, Def, 0, 0, guard, edge, 0, kind='mob')
+    u.bodies = u.start_bodies = bodies
+    u.thr = thr
+    u.ftags = {'norout': True}
+    u.role = ''
+    u.owner, u.kind_minion = owner, kind
+    u.bare = True
+    u.pos = owner.pos
+    u.oath = None
+    u.first_curse = False
+    u.circle_round = -1
+    u.pressed_twice = False
     return u
 
 
@@ -619,6 +799,14 @@ class Fight:
                     f.HP = f.maxHP = round(f.maxHP * rules['foe_hp'])
         for i, f in enumerate(foes):
             f.pos = 2 if f.reach < 2 else 3
+        self.minions = []      # the Boss's crew, paper soldiers: they fight on the party's side
+        self.features = defaultdict(set)  # band -> features a Red Hand made ('high', 'cover', 'hazard')
+        self.answer = None     # Atru's Answer: (the Mystic, last round it lasts)
+        self.pile = None       # That's Our Boss!: (target, round)
+        for p in pcs:
+            if p.disc == 'The Boss':
+                self.minions.append(make_minion(p, "crew", 6 if p.T >= 2 else 4, Def=7 + (1 if p.T >= 2 else 0),
+                                                T=1, guard=2, edge=1, thr=3))
 
     # --- helpers
     def L(self, s):
@@ -628,7 +816,91 @@ class Fight:
         return [x for x in (self.pcs if u.side == 'pc' else self.foes) if x.alive()]
 
     def enemies(self, u):
-        return [x for x in (self.foes if u.side == 'pc' else self.pcs) if x.alive() and not x.vanished]
+        if u.side == 'pc':
+            return [x for x in self.foes if x.alive() and not x.vanished]
+        return [x for x in self.pcs + self.minions if x.alive() and not x.vanished]
+
+    def crew(self, u):
+        return next((m for m in self.minions if m.owner is u and m.kind_minion == 'crew'), None)
+
+    def heroics(self, u, why=''):
+        """Iron's Path mechanic: once a round when the Discipline's trigger happens, 1 Flame and +1 Edge on the next Strike."""
+        if u is None or u.side != 'pc' or u.path != 'Iron' or not u.alive() or u.once['heroics_r'] == self.round:
+            return
+        u.once['heroics_r'] = self.round
+        self.add_flame(u, 1)
+        u.next_edge = 1
+        use(u, 'Heroics')
+        self.L(f'      Heroics ({why}): {u.name} gains 1 Flame and +1 Edge on the next Strike.')
+
+    def on_pc_attacked(self, a, t):
+        """Any attack on a character: Wall of Throne's Heroics trigger."""
+        for w in self.pcs:
+            if w is not t and w.alive() and w.disc == 'Wall of Throne' and at_close(w, t):
+                self.heroics(w, f'{t.name} attacked at Close')
+
+    def hazard_dmg(self, t, band_):
+        """Damage for being pushed into this band: 2 for a hazard; a Red Hand's features are hazards for foes under Living Ground."""
+        fs = self.features.get(band_, set())
+        if not fs:
+            return 0
+        rh = next((p for p in self.pcs if p.disc == 'Red Hand'), None)
+        lg = rh is not None and rh.halo >= 3 and t.side == 'foe'
+        if 'hazard' not in fs and not lg:
+            return 0
+        if lg:
+            return rh.T + 2 if rh.T >= 3 else 2
+        if rh is not None and rh.has('Stone deep'):
+            return max(2, rh.T)
+        return 2
+
+    def push(self, a, t, n=1, label='push'):
+        """Push t up to n bands away from a. Returns True if it hit a creature or a hazard."""
+        if not t.alive() or t.has('Deep Root') or (t.disc == 'The Master' and t.halo >= 3):
+            return False
+        d = 1 if t.pos >= a.pos else -1
+        hit = False
+        for _ in range(n):
+            nxt = t.pos + d
+            others = [x for x in self.pcs + self.foes + self.minions if x.alive() and x is not t and x is not a and x.pos == nxt]
+            t.pos = nxt
+            hz = self.hazard_dmg(t, nxt)
+            if hz:
+                self.L(f'      {t.name} is pushed into a hazard.')
+                self.damage(t, hz, a)
+                hit = True
+            if others:
+                self.L(f'      {t.name} is pushed into {others[0].name}.')
+                hit = True
+                if a.has('Collide') and label in ('Collide', 'Grab and Throw'):
+                    o = others[0]
+                    if label == 'Collide' or a.has('Grab and Throw A'):
+                        self.damage(t, a.Edge, a)
+                        if o.side != a.side:
+                            self.damage(o, a.Edge, a)
+                break
+        self.L(f'      {t.name} is pushed to band {t.pos}.')
+        if a.disc == 'Juggernaut':
+            if hit:
+                self.heroics(a, 'collision')
+            if a.halo >= 3:  # Earthshaker
+                for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
+                    self.damage(o, a.T, a, area=True)
+                    if a.T >= 3:
+                        self.status(o, 'Prone')
+                use(a, 'Earthshaker (Halo)')
+        return hit
+
+    def collision_behind(self, a, t, n=1):
+        """Would pushing t n bands away from a run it into a creature or hazard?"""
+        d = 1 if t.pos >= a.pos else -1
+        for k in range(1, n + 1):
+            b = t.pos + d * k
+            if any(x.alive() and x is not t and x is not a and x.pos == b for x in self.pcs + self.foes + self.minions):
+                return True
+            if self.hazard_dmg(t, b):
+                return True
+        return False
 
     def scale(self, a, t, art=False):
         s = max(-3, min(3, self.tier(a) - self.tier(t)))
@@ -715,6 +987,8 @@ class Fight:
             k = max(1, d // t.thr) + (1 if area and 'Purge Formation' not in t.ftags.get('text', '') else 0)
             k = min(k, t.bodies)
             t.bodies -= k
+            if t.owner is not None and t.kind_minion == 'crew':
+                self.heroics(t.owner, 'a lackey lost')
             self.L(f'      {t.name} loses {k} bod{"y" if k == 1 else "ies"} ({t.bodies} left).')
             if t.bodies <= 0:
                 self.defeat(t, src)
@@ -755,6 +1029,19 @@ class Fight:
 
     def defeat(self, t, src):
         t.down = True
+        if t.owner is not None:
+            self.L(f'      {t.name} is scattered.')
+            return
+        if t.side == 'foe':
+            for b in self.pcs:
+                if b.disc == 'The Boss':
+                    self.heroics(b, 'a foe falls')
+                if getattr(b, 'challenged', None) is t:
+                    b.challenged = None
+                    rest = [f for f in self.foes if f.alive() and f is not t]
+                    if b.T >= 2 and not TUNE['challenge2'] and rest:
+                        b.challenged = max(rest, key=lambda f: (not f.mob, f.kind == 'Legend', f.kind == 'elite', f.maxHP))
+                        use(b, 'Challenge (new)')
         if t.side == 'pc':
             self.metrics['defeats'] += 1
             self.L(f'      ** {t.name} is defeated (a Wound). **')
@@ -935,7 +1222,7 @@ class Fight:
         """Interrupts a character uses when an attack comes at them before the roll.
         Returns (curse, auto_miss, redirect_to)."""
         curse, miss, redirect = 0, False, None
-        if t.side != 'pc':
+        if t.side != 'pc' or t.mob:
             return 0, False, None
         # allies protecting t
         if kind == 'strike':
@@ -974,6 +1261,73 @@ class Fight:
                     self.L(f'    {w.name} plants the staff and takes the Strike meant for {t.name}.')
                     w.pos = t.pos
                     return 0, False, w
+        if kind == 'strike':
+            big = a.kind in ('elite', 'Legend')
+            for b in self.pcs:
+                c = self.crew(b)
+                if (b.alive() and b.has('Meat Shield') and c is not None and c.alive() and at_close(c, t)
+                        and (b is t or (b.has('Meat Shield A') and at_close(b, t))) and self.interrupt_free(b)
+                        and (big or t.HP < t.maxHP * 0.7)):
+                    self.spend_interrupt(b)
+                    use(b, 'Meat Shield')
+                    self.L(f'    {b.name}: Meat Shield. A lackey throws itself in front of {t.name}.')
+                    c.bodies -= 1
+                    self.heroics(b, 'a lackey lost')
+                    if c.bodies <= 0:
+                        self.defeat(c, a)
+                    return 0, True, None
+            for w in self.pcs:
+                if (w is not t and w.alive() and w.has('Martyrdom') and band(w, t) <= 1 and self.interrupt_free(w)
+                        and t.HP < t.maxHP * 0.5 and w.HP > w.maxHP * 0.5):
+                    self.spend_interrupt(w)
+                    use(w, 'Martyrdom')
+                    self.L(f'    {w.name}: Martyrdom. The blow meant for {t.name} falls on {w.name}, at half.')
+                    w.half_once = True
+                    if w.has('Martyrdom A'):
+                        self.gain_halo(w, 2)
+                    return 0, False, w
+            for w in self.pcs:
+                if not w.alive() or not w.has('Lovely Lie') or not (w is t or (TUNE['lovely_allies'] and band(w, t) <= 1)):
+                    continue
+                if (self.interrupt_free(w) or (w.has('Lovely Lie mastery') and w.once['ll_r'] != self.round)) \
+                        and (big or t.HP < t.maxHP * 0.8):
+                    if self.interrupt_free(w):
+                        self.spend_interrupt(w)
+                    else:
+                        w.once['ll_r'] = self.round
+                    use(w, 'Lovely Lie')
+                    self.L(f'    {w.name}: Lovely Lie. {a.name} strikes an illusion of {t.name}.')
+                    if w.has('Lovely Lie A'):
+                        self.status(a, 'Dazed', src=w)
+                    self.writhing(w, a)
+                    return 0, True, None
+            if t.has('Parry') and (self.interrupt_free(t) or (t.has('Parry mastery') and t.once['parry_r'] != self.round)) \
+                    and (big or t.HP < t.maxHP * 0.8):
+                if t.has('Parry mastery') and t.once['parry_r'] != self.round:
+                    t.once['parry_r'] = self.round
+                else:
+                    self.spend_interrupt(t)
+                use(t, 'Parry')
+                t.foreseen = getattr(t, 'foreseen', 0) + 3
+                self.L(f'    {t.name} parries: +3 Defense.')
+            sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and m.T >= 5
+                       and (m is t or t in getattr(m, 'students', []))), None)
+            if sp is not None and self.rng.randint(1, 6) >= 3:
+                self.L(f'    Sublime Parry: the blow slides off {t.name}.')
+                return 0, True, None
+            for w in self.pcs:
+                if not w.alive() or (w.will or 0) < 3 or not self.interrupt_free(w) or band(w, t) > 1 or w.S('Sealed'):
+                    continue
+                if w.has('Mirror Image') or (w.has('Rising Wall') and at_close(a, t)):
+                    self.spend_interrupt(w)
+                    nm = 'Mirror Image' if w.has('Mirror Image') else 'Rising Wall'
+                    use(w, nm)
+                    t.foreseen = getattr(t, 'foreseen', 0) + w.will
+                    self.L(f'    {w.name} ({nm}): +{w.will} Defense for {t.name}.')
+                    w.will = 1
+                    if nm == 'Mirror Image':
+                        t.mirror_by = w
+                    break
         if t.has('Cut the Arrow') and ranged and self.interrupt_free(t):
             self.spend_interrupt(t)
             use(t, 'Cut the Arrow')
@@ -1011,15 +1365,75 @@ class Fight:
             self.L(f'    {t.name} ({nm}): +{t.foreseen} Defense.')
         return curse, miss, redirect
 
+    def after_roll_defence(self, a, t, r, defend, boons, bonus_hit, art):
+        """Interrupts used once a Strike on a character is known to hit: Swat Flies, Contradiction."""
+        if t.has('Swat Flies') and a.T <= t.T and self.interrupt_free(t):
+            free = t.has('Swat Flies mastery') and t.once['swat_r'] != self.round
+            cap = {'tier': t.T, 'half': (t.T + 1) // 2, 'one': 1, 'onetwo': 1 if t.T < 3 else 2}[TUNE['swat_uses']]
+            if free or t.once['swat'] < cap:
+                if free:
+                    t.once['swat_r'] = self.round
+                else:
+                    t.once['swat'] += 1
+                self.spend_interrupt(t)
+                use(t, 'Swat Flies')
+                if t.has('Swat Flies B'):
+                    self.add_flame(t, 1)
+                self.L(f'    {t.name} swats the blow aside (Swat Flies).')
+                return -99
+        for p in self.pcs:
+            if not p.alive() or not p.has('Contradiction') or (band(p, t) > 1 and band(p, a) > 1 and not p.has('Contradiction A')):
+                continue
+            extra = p.has('Contradiction mastery') and p.once['contra_r'] != self.round
+            if not (self.interrupt_free(p) or extra):
+                continue
+            if self.interrupt_free(p):
+                self.spend_interrupt(p)
+            else:
+                p.once['contra_r'] = self.round
+            r2, _ = self.attack_roll(a, t, boons, art)
+            r2 += bonus_hit
+            use(p, 'Contradiction')
+            self.L(f'    {p.name}: Contradiction. {a.name} rolls again and keeps the lower ({r} / {r2}).')
+            r = min(r, r2)
+            break
+        return r
+
     def cover(self, a, t):
         """Cover (combat.md, from Exalted): light +1, heavy +2 Defense against attacks from
         Short or further; nothing at Close. Ranged characters are the ones who take it."""
+        if band(a, t) >= 1 and t.side == 'pc' and 'cover' in self.features.get(t.pos, ()):
+            return max(1, self.R.get('cover_pcs', 0))
         if band(a, t) < 1 or t.reach < 2 or t.mob:
             return 0
         return self.R.get('cover_foes' if t.side == 'foe' else 'cover_pcs', 0)
 
     def attack_roll(self, a, t, extra_boons=0, art=False):
         net = self.scale(a, t, art) + extra_boons
+        if a.boon_next or a.curse_next:  # Paradox Prayer, Instruct, Blessing: the next roll
+            net += a.boon_next - a.curse_next
+            a.boon_next = a.curse_next = 0
+        if getattr(self, 'striking', False) and (getattr(a, 'pboon', 0) or getattr(a, 'pcurse', 0)):
+            net += a.pboon - a.pcurse  # Paradox Prayer read as 'the next Strike'
+            a.pboon = a.pcurse = 0
+        if a.S('_prayed'):
+            net += a.pray_amt
+        if t.S('Concealed') and band(a, t) >= 2:
+            net -= 1  # Concealment: attacks from Medium or further take a curse
+        if a.mob and a.side == 'pc' and a.bodies >= 6:
+            net += 1
+        if a.side == 'foe':
+            for c in self.minions:
+                if c.alive() and c.kind_minion == 'crew' and c.owner.has('Swarm') and at_close(c, a) and c.bodies >= 2:
+                    net -= 1  # Swarm
+                    break
+            if any(d.alive() and getattr(d, 'challenged', None) is a and d is not t for d in self.pcs):
+                net -= 1  # Challenge: a curse attacking anyone but the Duellist
+        if a.side == 'pc' and a.has('Turf') and getattr(a, 'turf', False) and a.once['turf_r'] != self.round:
+            a.once['turf_r'] = self.round
+            net += 1
+        if 'high' in self.features.get(a.pos, ()) and a.pos != t.pos and a.side == 'pc':
+            net += 1  # high ground a Red Hand raised
         if t.S('Stunned'):
             net += 1
         if t.S('Prone') and at_close(a, t):
@@ -1046,6 +1460,12 @@ class Fight:
             a.aim = False  # Aim: +1 boon on the next Strike or Press at Short or further
             net += 1
         r, nat = roll(net, self.rng)
+        if self.answer is not None and self.round <= self.answer[1] and self.answer[0].alive():
+            r2, nat2 = roll(net, self.rng)  # Atru's Answer: allies keep the better roll, foes the worse
+            if (r2 > r) == (a.side == 'pc'):
+                r, nat = r2, nat2
+        if getattr(a, 'challenged', None) is t:
+            r += 2 if (a.T >= 2 and TUNE['challenge2']) else 1  # Challenge
         if a.side == 'foe':
             r += self.R['foe_hit'] + round(self.R['foe_hit_T'] * a.T) + (self.R['foe_hit_big'] if a.kind in ('elite', 'Legend') else 0)
         if a.has('Dedicated to Foolishness') and 1 <= nat <= 5:
@@ -1067,6 +1487,13 @@ class Fight:
             a.once['mq_r'] = self.round
         if a.has('Wolf Pair') and any(x.alive() and x is not a and at_close(x, t) for x in self.allies(a)):
             boons += 1
+        if t.side == 'pc':
+            self.on_pc_attacked(a, t)
+            if getattr(t, 'perfect_counter', False):
+                self.counter(t, a, 'Press')
+                return False
+            if self.illusion(a, t):
+                return False
         defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
         r, nat = self.attack_roll(a, t, boons)
         r += a.hit + bonus if a.side == 'pc' else bonus
@@ -1086,7 +1513,23 @@ class Fight:
                         self.defeat(t, a)
             if a.has('Bottle to the Head') and label == 'Bottle to the Head':
                 g += 1
-            self.add_flame(a, g)
+            if self.pile is not None and self.pile[0] is t and self.pile[1] == self.round:
+                g *= 2  # That's Our Boss!
+            if a.owner is not None and a.kind_minion == 'paper':
+                self.add_flame(a.owner, g)  # paper soldiers' hits give the Red Hand the Flame
+            else:
+                self.add_flame(a, g)
+            if a.owner is not None and a.kind_minion == 'crew' and a.owner.halo >= 3 and a.owner.alive():
+                self.add_flame(a.owner, 1)  # Loyalty
+                if a.owner.T >= 3 and not t.mob:
+                    t.press += 1
+            if label == 'Lesson by Pain':
+                for s_ in getattr(a, 'students', []):
+                    if s_.alive():
+                        self.add_flame(s_, 2)
+                        break
+                if a.has('Lesson by Pain B') and not t.mob:
+                    t.press += 1
             if not t.mob:
                 t.press += 1
             a.press_hits += 1
@@ -1107,7 +1550,43 @@ class Fight:
         t.foreseen = 0
         return hit
 
+    def counter(self, t, a, kind):
+        """Perfect Counter: the attack misses and the Duellist answers with a Strike at full Flame."""
+        self.L(f'    {a.name}\'s {kind} against {t.name} misses: Perfect Counter.')
+        use(t, 'Perfect Counter')
+        ult = t.T >= 5
+        if a.alive() and band(t, a) <= t.reach and t.F >= 1 and (ult or t.F >= self.guard_vs(t, a) or a.mob):
+            self.strike(t, a, wager=t.F, single=False, no_clash=True, ignore_guard=ult, ignore_armor=ult,
+                        label='Perfect Counter', declare=False)
+
+    def writhing(self, owner, a):
+        """Writhing Shadow: whoever strikes one of the Refined's illusions is Dazed (and Pacified from rung 3)."""
+        if owner.disc == 'The Refined' and owner.halo >= 3 and a.alive():
+            self.status(a, 'Dazed', src=owner)
+            if owner.T >= 3:
+                self.status(a, 'Pacified', src=owner)
+            use(owner, 'Writhing Shadow (Halo)')
+
+    def illusion(self, a, t):
+        """A Refined's Double takes the attack half the time: it misses and the attacker loses 1 Flame."""
+        if getattr(t, 'doubles', 0) > 0 and self.rng.random() < 0.5:
+            t.doubles -= 1
+            a.F = max(0, a.F - 1)
+            use(t, 'Double')
+            self.L(f'    {a.name} attacks {t.name}\'s double: it bursts like smoke, and {a.name} loses 1 Flame.')
+            self.writhing(t, a)
+            return True
+        return False
+
     def on_missed(self, t, a):
+        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
+                and self.interrupt_free(t) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
+                and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
+            t.once['riposte_r'] = self.round  # Riposte
+            self.spend_interrupt(t)
+            use(t, 'Riposte (Halo)')
+            self.L(f'    {t.name} ripostes:')
+            self.strike(t, a, label='Riposte', no_clash=False)
         if t.halo >= 3 and t.disc == 'Iron Monk':
             t.def_until_turn += 1
             use(t, 'Drunken Flow')
@@ -1169,6 +1648,7 @@ class Fight:
         if a.first_curse:
             boons -= 1
             a.first_curse = False
+        a.was_concealed = a.S('Concealed')
         if a.S('Concealed'):
             a.st.pop('Concealed')  # attacking ends concealment
         if ex:
@@ -1193,6 +1673,17 @@ class Fight:
                     t.st.pop('Exposed', None)
                     if t.exposed_to is a:
                         t.exposed_to = None
+                a.first_strike_done = True
+                return None
+        if t.side == 'pc':
+            self.on_pc_attacked(a, t)
+            if getattr(t, 'perfect_counter', False):
+                a.first_strike_done = True
+                if single and not declare:
+                    a.F += max(0, wager - 1)
+                self.counter(t, a, 'Strike')
+                return None
+            if self.illusion(a, t):
                 a.first_strike_done = True
                 return None
         if t.side == 'pc' and single:
@@ -1220,7 +1711,13 @@ class Fight:
         if a.S('Pacified'):
             boons -= 1
         defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
+        self.striking = True
+        if a.side == 'pc' and a.has('Hold Both') and declare and not a.once['holdboth']:
+            a.once['holdboth'] = 1
+            twin = True
+            use(a, 'Hold Both')
         r, nat = self.attack_roll(a, t, boons, art)
+        self.striking = False
         if twin:
             r2, _ = self.attack_roll(a, t, boons, art)
             both = r >= defend and r2 >= defend
@@ -1234,6 +1731,8 @@ class Fight:
             r2, _ = self.attack_roll(a, t, boons, art)
             r = min(r, r2 + (a.hit if a.side == 'pc' else 0) + bonus_hit)
         t.foreseen = 0
+        if t.side == 'pc' and r >= defend and not miss_auto:
+            r = self.after_roll_defence(a, t, r, defend, boons, bonus_hit, art)
         if miss_auto:
             r = -99
         a.first_strike_done = True
@@ -1242,7 +1741,11 @@ class Fight:
             a.hit_ally_round = self.round
         if r < defend:
             # miss
-            if declare:
+            if a.side == 'pc' and a.has('Second Intention') and single:
+                a.F += wager + (1 if a.has('Second Intention A') else 0)
+                use(a, 'Second Intention')
+                self.L(f'    {a.name} {verb(label)} {t.name} (wager {wager}): {r} vs {defend}, miss. Second Intention: Flame kept ({a.F}).')
+            elif declare:
                 lost = a.F
                 a.F = 0
                 self.L(f'    {a.name} {verb(label)} {t.name} (Declared, wager {wager}): {r} vs {defend}, miss. All Flame lost.')
@@ -1260,6 +1763,16 @@ class Fight:
                 use(a, 'Loose Wrists')
             if t.side == 'pc':
                 self.on_missed(t, a)
+                if getattr(t, 'mirror_by', None) is not None:
+                    a.F = max(0, a.F - 1)  # Mirror Image: the attacker loses 1 Flame
+                    self.writhing(t.mirror_by, a)
+                    t.mirror_by = None
+                sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and (m is t or t in getattr(m, 'students', []))), None)
+                if sp is not None and a.alive():
+                    d = wager + a.Edge + (self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T) if a.side == 'foe' else 0)
+                    self.L(f'    Sublime Parry turns the blow back on {a.name}:')
+                    use(sp, 'Sublime Parry')
+                    self.damage(a, max(1, d - a.armor()), sp)
             if t.side == 'foe' and t.ftags.get('mirror') and t.once['mirror_r'] != self.round:
                 t.once['mirror_r'] = self.round
                 d = (wager + a.Edge) // 2
@@ -1267,7 +1780,13 @@ class Fight:
                 self.damage(a, max(1, d - a.armor()), t)
             return None
         # hit
-        crit = r >= 20
+        if t.side == 'pc':
+            t.mirror_by = None
+        crit_at = 18 if (a.has('Mark the Throat') and a.was_concealed) else 20
+        crit = r >= crit_at
+        if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied():
+            crit = True  # Duellist's Finishing Blow
+            use(a, 'Finishing Blow')
         d = wager + a.Edge + edge + a.next_edge
         a.next_edge = 0
         notes = []
@@ -1278,7 +1797,9 @@ class Fight:
             d += a.T
             notes.append('Declared')
         armor_ignore = pen
-        if a.side == 'pc':
+        if a.side == 'pc' and a.mob:
+            d += a.bodies // 3
+        elif a.side == 'pc':
             d, armor_ignore, notes = self.pc_strike_mods(a, t, d, armor_ignore, notes, declare, wager, label, both, crit)
         else:
             d += self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T)
@@ -1320,6 +1841,18 @@ class Fight:
             d = (d + 1) // 2
             use(w, 'Shelter in Light')
             notes.append(f'{w.name} Shelter in Light halves it')
+        if t.side == 'pc' and getattr(t, 'half_once', False):
+            t.half_once = False
+            d = (d + 1) // 2
+            notes.append('Martyrdom halves it')
+        if t.side == 'pc' and t.has('Slip Away') and self.interrupt_free(t) and d >= 4 and t.alive():
+            self.spend_interrupt(t)
+            if t.has('Slip Away A'):
+                d = (d + 1) // 2
+            t.st['Concealed'] = 99
+            t.pos += 1 if t.pos >= a.pos and a.pos != t.pos else -1
+            use(t, 'Slip Away')
+            notes.append('Slip Away')
         if t.side == 'pc' and getattr(t, 'pillar_by', None) is not None and t.pillar_by.alive() and t.pillar_by is not t:
             w = t.pillar_by
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
@@ -1372,6 +1905,15 @@ class Fight:
                 d += a.halo
                 notes.append(f'Finishing Blow +{a.halo}')
             use(a, 'Finishing Blow')
+        if a.disc == 'Shadeside Knife' and a.was_concealed and t.kind in (('elite', 'mob', 'standard') if TUNE['knife_std'] else ('elite', 'mob')) \
+                and (t.bloodied() or (t.mob and t.bodies <= (t.start_bodies + 1) // 2)):
+            d = max(d, (t.bodies * t.thr if t.mob else t.HP + t.vig) + t.armor() + 1)  # Finishing Blow: drops it
+            notes.append('Finishing Blow: dropped')
+            use(a, 'Finishing Blow')
+        if a.has('Momentum') and a.moved_n >= (1 if (a.has('Momentum mastery') or TUNE['jugg_momentum1']) else 2) and not extra:
+            d += 2
+            notes.append('Momentum')
+            use(a, 'Momentum')
         if a.has('First Cut'):
             pen += 2 if a.has("Meti's Infinite Edge") else 1
         if a.has('Piercing'):
@@ -1438,9 +1980,12 @@ class Fight:
             notes.append(f'Will {a.will}')
             if a.has('Sharp Voice'):
                 pen += 1
+        if label in ('Stone Fist', 'Rising Spike', 'Mind Spike') and a.will:
+            d += a.will
+            notes.append(f'Will {a.will}')
         if label == 'PERISH' and a.has('Flesh deep'):
             d += a.T
-        if label in ('PERISH', 'Distance Cut', 'Blade of the Self', 'Seen and Struck') and a.has('Cut deep'):
+        if label in ('PERISH', 'Distance Cut', 'Blade of the Self', 'Seen and Struck', 'Rising Spike', 'Mind Spike') and a.has('Cut deep'):
             pen += 1
         if label in ('Blink Strike', 'Blade of the Self') and a.has('Space deep'):
             pen += 1
@@ -1458,6 +2003,9 @@ class Fight:
 
     def after_strike_hit(self, a, t, d, wager, crit, declare, label):
         if a.side == 'foe':
+            if getattr(a, 'contract', False) and t.side == 'pc' and a.alive():
+                a.contract = False  # Contract: it broke the term, so it's Exposed
+                self.status(a, 'Exposed', 2)
             if t.side == 'pc':
                 if a.ftags.get('poison') and t.alive():
                     if not t.has('Antidote Habit'):
@@ -1478,6 +2026,21 @@ class Fight:
                         t.next_edge = 1
                         use(t, 'Heroics')
             return
+        if TUNE['jugg_shake_strike'] and a.disc == 'Juggernaut' and a.halo >= 3 and label not in ('Through the Wall',):
+            for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
+                self.damage(o, a.T, a, area=True)
+                if a.T >= 3:
+                    self.status(o, 'Prone')
+            use(a, 'Earthshaker (Halo)')
+        if a.has('Poisoned Knife') and t.alive() and not t.mob and not t.S('Poisoned'):
+            self.status(t, 'Poisoned', 99)
+            t.poison_dmg = 1
+        if label == 'Rising Spike' and t.alive():
+            self.status(t, 'Prone')
+        if label == 'Mind Spike' and t.alive() and t.side == 'foe':
+            t.int_left = 0  # it loses its interrupt until its next turn
+        if a.disc == 'The Refined' and label == 'Mind Spike' and (a.will or 0) >= 2 and t.alive() and not t.mob:
+            self.refined_hatred(a, t)
         if a.has('Coated Edge') and t.alive() and not t.mob:
             self.status(t, 'Poisoned', 99)
             t.poison_dmg = a.T if a.has('Black Lotus keystone') else 1
@@ -1504,7 +2067,25 @@ class Fight:
                 self._ttl = False
 
     # --- turns
+    def refined_hatred(self, a, t):
+        """The Refined's Will rider: a foe gains Hatred of another creature (the party's front-liner)."""
+        tank = next((p for p in self.pcs if p.alive() and p is not a and p.path == 'Iron'), None) \
+            or next((p for p in self.pcs if p.alive() and p is not a), None)
+        if tank is not None:
+            self.status(t, 'Hatred', 1, src=tank)
+            use(a, 'Will rider (Hatred)')
+
     def start_turn(self, u):
+        u.moved_n = 0
+        u.perfect_counter = False
+        u.sublime = False
+        for f in self.foes:
+            if getattr(f, 'melted', None) is u:
+                f.melted = None
+            if getattr(f, 'mirrored', None) is u:
+                f.mirrored = None
+        if u.disc == 'Shadeside Knife' and u.halo >= 3:
+            u.st['Concealed'] = 99  # Smokeless Dark
         for p in self.pcs:
             if getattr(p, 'aguray_by', None) is u:
                 p.aguray_by = None
@@ -1581,6 +2162,8 @@ class Fight:
         return acts
 
     def end_turn(self, u):
+        if TUNE['knife_end'] and u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive():
+            u.st['Concealed'] = 99  # Smokeless Dark: back into the dark as the turn ends
         for k in list(u.st):
             if k in ('Poisoned', 'Concealed'):
                 continue
@@ -1597,6 +2180,7 @@ class Fight:
             return False
         frm = u.pos
         u.pos += 1 if t.pos > u.pos else -1
+        u.moved_n += 1
         d = self.R.get('difficult')
         if (d == 'leave' and frm == 2) or (d == 'enter' and u.pos == 2):
             u.move_tax = getattr(u, 'move_tax', 0) + 1  # Difficult ground: the move takes a Sprint as well
@@ -1619,6 +2203,121 @@ class Fight:
 
     def reach_ok(self, u, t):
         return band(u, t) <= u.reach
+
+    def swallow(self, f, tg):
+        """Dragon Swallows the Mountain: the Master takes in an Area aimed at them or an ally at Close."""
+        for m in self.pcs:
+            if m.alive() and m.has('Dragon Swallows the Mountain') and getattr(m, 'dstm_ready', False):
+                safe = [x for x in tg if x is m or (at_close(m, x) and x.side == 'pc')]
+                if safe:
+                    m.dstm_ready = False
+                    self.add_flame(m, f.T)
+                    use(m, 'Dragon Swallows the Mountain')
+                    self.L(f'    {m.name} swallows the blow (Dragon Swallows the Mountain): +{f.T} Flame.')
+                    return [x for x in tg if x not in safe]
+        return tg
+
+    def free_openers(self, u, t, es):
+        """Free things a Discipline does at the start of its turn."""
+        R = self.round
+        if u.disc == 'Atru Mystic' and TUNE['prayer'] != 'off':  # Paradox Prayer (Two Truths with Halo)
+            n = (3 if u.T >= 3 else 2) if u.halo >= 3 else 1
+            amt = 2 if (u.halo >= 3 and u.T >= 3) else 1
+            friends = sorted([p for p in self.pcs if p.alive() and p is not u and band(p, u) <= 1], key=lambda p: -p.F)
+            big = sorted([e for e in es if not e.mob], key=lambda e: (e.kind == 'Legend', e.kind == 'elite', e.F), reverse=True)
+            curse = u.T >= 2 or (big and big[0].kind in ('elite', 'Legend')) or not friends
+            boon = u.T >= 2 or not curse
+            nb, nc = ('pboon', 'pcurse') if TUNE['prayer'] == 'strike' else ('boon_next', 'curse_next')
+            if TUNE['prayer'] == 'turn':  # every roll until the end of its next turn
+                for e in (big[:n] if curse else []):
+                    e.st['_prayed'] = 1
+                    e.pray_amt = -amt
+                for p in (friends[:n] if boon else []):
+                    p.st['_prayed'] = 1
+                    p.pray_amt = amt
+                curse = boon = False
+            if curse:
+                for e in big[:n]:
+                    setattr(e, nc, getattr(e, nc, 0) + amt)
+            if boon:
+                for p in friends[:n]:
+                    setattr(p, nb, getattr(p, nb, 0) + amt)
+            use(u, 'Paradox Prayer')
+        if u.disc == 'The Master':
+            studs = [s_ for s_ in getattr(u, 'students', []) if s_.alive()]
+            if u.T >= 2 and studs and u.once['instruct_r'] != R:
+                u.once['instruct_r'] = R
+                for s_ in studs[:1]:
+                    s_.boon_next += 1
+                    self.add_flame(s_, 1)
+                use(u, 'Instruct (free)')
+            for s_ in studs:  # Kindle on the student is free once a round
+                if u.once['mkindle_r'] == R:
+                    break
+                tt = self.pick_target(s_)
+                if tt is None:
+                    continue
+                short = self.guard_vs(s_, tt) - (s_.F + fpt(s_.T) + 2)
+                if 0 < short <= u.F:
+                    u.once['mkindle_r'] = R
+                    u.F -= short
+                    self.add_flame(s_, short)
+                    self.gain_halo(u)
+                    use(u, 'Kindle (student, free)')
+                    self.L(f'    {u.name} kindles {s_.name}: +{short} Flame (free).')
+        if u.has('Command Matter'):  # Command Matter and Transmute: features, free each turn
+            n = 2 + (1 if u.T >= 2 else 0)
+            front = max((e.pos for e in es), default=2)
+            for band_, f in ((u.pos, 'high'), (u.pos, 'cover'), (front + 1, 'hazard')):
+                if n and f not in self.features[band_]:
+                    self.features[band_].add(f)
+                    n -= 1
+                    use(u, 'Transmute')
+        if u.has('Pact') and not u.once['pact'] and (u.will or 1) <= 2 and R >= 2:
+            u.once['pact'] = 1
+            u.will = 6
+            if u.has('Pact B'):
+                self.add_flame(u, 3)
+            if es:
+                self.rng.choice(es).F += 2  # the GM's Doom point
+            use(u, 'Pact')
+            self.L(f'    {u.name} calls on the pact: Will die to 6.')
+
+    def unstoppable(self, u, t):
+        """Juggernaut's core: a foe it Rushes into can be pushed (two bands from rung 2)."""
+        n = 2 if u.T >= 2 else 1
+        splash = u.halo >= 3 and any(at_close(o, t) for o in self.enemies(u) if o is not t)
+        if t.alive() and not t.mob and (self.collision_behind(u, t, n) or splash or TUNE['jugg_push_always']) and u.F < self.guard_vs(u, t):
+            use(u, 'Unstoppable')
+            self.push(u, t, n, label='Unstoppable')
+
+    def minion_turn(self, m, u):
+        """A minion acts on its owner's turn: move toward the owner's target, then attack once (each paper soldier Presses)."""
+        if not m.alive():
+            return
+        acts = self.start_turn(m)
+        es = self.enemies(m)
+        if not es or acts <= 0:
+            self.end_turn(m)
+            return
+        t = self.pile[0] if self.pile and self.pile[0].alive() else self.pick_target(u) if u.alive() else None
+        if t is None or not t.alive():
+            t = min(es, key=lambda e: band(m, e))
+        if band(m, t) > m.reach:
+            self.move_toward(m, t)
+        if band(m, t) > m.reach:
+            self.move_toward(m, t)
+            acts -= 1
+        if acts > 0 and band(m, t) <= m.reach:
+            if m.kind_minion == 'paper':
+                for _ in range(m.bodies if TUNE['paper'] == 'each' else 1):
+                    if t.alive():
+                        self.press(m, t, label='paper Press')
+            elif m.F >= max(1, self.guard_vs(m, t)):
+                self.strike(m, t, wager=m.F, label='Strike')
+            else:
+                self.press(m, t)
+        self.end_turn(m)
 
     # ----------------------------------------------------------- PC turn
     def count_options(self, u, t_list, acts, struck, pressed):
@@ -1667,6 +2366,8 @@ class Fight:
             return u.oath
         if u.quarry is not None and u.quarry.alive():
             return u.quarry
+        if getattr(u, 'challenged', None) is not None and u.challenged.alive():
+            return u.challenged
 
         def key(e):
             g = self.guard_vs(u, e)
@@ -1713,6 +2414,8 @@ class Fight:
         self.metrics['loadout_opts'].append(lo)
         self.metrics['targets'].append(nt)
         self.pc_policy(u, t, acts)
+        for m in [m for m in self.minions if m.owner is u]:
+            self.minion_turn(m, u)
         self.metrics['triggers'].append(EVENTS[u.name] - ev0)
         u.cur_turn = False
         self.end_turn(u)
@@ -1773,6 +2476,63 @@ class Fight:
                 for p in self.pcs:
                     if p.alive() and p is not u:
                         p.halo = 10
+        elif d == 'Juggernaut':
+            w = u.F
+            line = [x for x in es if ult or band(u, x) <= 3]
+            self.L('    Through the Wall: a charge down the line.')
+            for x in line:
+                self.strike(u, x, wager=w, label='Through the Wall', ignore_guard=True, single=False)
+                if x.alive():
+                    self.status(x, 'Prone')
+            u.F = 0
+            u.pos = t.pos
+        elif d == 'The Boss':
+            c = self.crew(u)
+            if c is not None and ult:
+                c.bodies = c.start_bodies
+                c.down = False
+            if c is not None and c.alive():
+                c.pos = t.pos
+                self.status(t, 'Immobile', src=u)
+                self.status(t, 'Exposed', src=u)
+                if ult:
+                    self.status(t, 'Stunned', src=u)
+                self.pile = (t, self.round)
+                self.L(f"    That's Our Boss!: the crew piles on {t.name}.")
+        elif d == 'Shadeside Knife':
+            if not any(band(u, x) <= 1 for x in es):
+                u.pos = t.pos
+            near = [x for x in es if band(u, x) <= 1]
+            w = u.F
+            each = w if ult else max(1, w // max(1, len(near)))
+            self.L('    Knife in the Dark: the Knife vanishes.')
+            for x in near:
+                u.st['Concealed'] = 99
+                self.strike(u, x, wager=each, label='Knife in the Dark', ignore_guard=True, single=False)
+            u.F = 0
+        elif d == 'Duellist':
+            u.perfect_counter = True
+            self.L('    Perfect Counter: every attack on the Duellist misses until their next turn.')
+        elif d == 'Atru Mystic':
+            self.answer = (u, 99 if ult else self.round + 1)
+            self.L("    Atru's Answer: allies roll twice and keep the better, foes the worse.")
+        elif d == 'The Master':
+            u.sublime = True
+            self.L('    Sublime Parry: attacks that miss the Master or the student turn back on the attacker.')
+        elif d == 'Red Hand':
+            if not any(band(u, x) <= 1 for x in es):
+                self.move_toward(u, t)
+            near = [x for x in es if band(u, x) <= 1 or ult]
+            for x in near[:None if ult else 3]:
+                self.status(x, 'Immobile', src=u)
+            self.features[u.pos] |= {'high', 'cover'}
+            self.L(f'    Remake the Field: {len(near[:None if ult else 3])} foes held fast.')
+        elif d == 'The Refined':
+            if not any(band(u, x) <= 1 for x in es):
+                self.move_toward(u, t)
+            for x in [x for x in es if band(u, x) <= 1]:
+                self.status(x, 'Pacified', 2 if ult else 1, src=u)
+            self.L('    House of Smoke: foes within Short are Pacified.')
         elif d == 'Word-Smith':
             w = u.F
             for x in es:
@@ -1820,6 +2580,7 @@ class Fight:
             use(u, 'Belligerent Oath')
             acts -= 1
             t = u.oath
+        self.free_openers(u, t, es)
         # Return to the Scabbard: spend an action to make the next Strike a "first Strike" again
         if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
                 and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
@@ -1855,6 +2616,25 @@ class Fight:
             if not t.alive():
                 t = self.pick_target(u)
             # movement
+            if band(u, t) > max(u.reach, 0) and u.disc == 'Shadeside Knife' and u.once[('shadestep', self.turn_id)] == 0 \
+                    and (u.T >= 2 or u.S('Concealed')):
+                u.once[('shadestep', self.turn_id)] = 1  # Shade-Step: a free teleport
+                for _ in range(2 if u.T >= 2 else 1):
+                    if band(u, t) > max(u.reach, 0):
+                        u.pos += 1 if t.pos > u.pos else -1
+                        u.moved_n += 1
+                use(u, 'Shade-Step')
+                self.L(f'    {u.name} steps through the shadows (Shade-Step).')
+                continue
+            if (band(u, t) == max(u.reach, 0) + 1 and 'Lunge' in u.loadout and not struck
+                    and (u.F >= guard(t) or t.S('Exposed') or t.mob) and u.F >= 1):
+                use(u, 'Lunge')
+                self.L(f'    {u.name} lunges.')
+                self.strike(u, t, label='Lunge', edge=1 if u.has('Lunge A') else 0, declare=self.should_declare(u, t))
+                u.pos = t.pos
+                struck = True
+                acts -= 1
+                continue
             if band(u, t) > max(u.reach, 0) and not u.S('Immobile'):
                 if not pressed and u.has('Bloody Charge') and 'Bloody Charge' in u.loadout and u.F >= guard(t) and not struck:
                     self.move_toward(u, t)
@@ -1879,6 +2659,10 @@ class Fight:
                         acts -= 1
                         continue
                     self.move_toward(u, t)
+                    if u.disc == 'Juggernaut' and not pressed:  # Unstoppable: the Rush covers two bands (three from rung 2)
+                        for _ in range(2 if u.T >= 2 else 1):
+                            if not at_close(u, t):
+                                self.move_toward(u, t)
                     if at_close(u, t) and not pressed:
                         self.L(f'    {u.name} Rushes {t.name}.')
                         if self.R.get('rush'):
@@ -1888,6 +2672,10 @@ class Fight:
                             self.press(u, t)
                         u.press_target = t
                         pressed = True
+                        if u.disc == 'Juggernaut':
+                            if TUNE['jugg_heroics_rush']:
+                                self.heroics(u, 'Rush')
+                            self.unstoppable(u, t)
                     else:
                         self.L(f'    {u.name} Sprints.')
                         u.sprinted = True
@@ -1910,6 +2698,9 @@ class Fight:
             # support actives
             if self.support(u, t, acts, struck, pressed):
                 acts -= 1
+                if getattr(u, 'support_struck', False):
+                    u.support_struck = False
+                    struck = True
                 continue
             g = guard(t)
             exposed = t.S('Exposed') or t.exposed_to is u or (u.has('Unseen Blade') and not u.first_strike_done) \
@@ -2017,6 +2808,17 @@ class Fight:
             if t.alive():
                 self.press(u, t, label='Pack')
             return
+        if 'Many Knives' in u.loadout:
+            other = [e for e in self.enemies(u) if e is not t and band(u, e) <= 1]
+            use(u, 'Many Knives')
+            self.press(u, t, label='Many Knives')
+            if other:
+                self.press(u, other[0], label='Many Knives')
+            return
+        if 'Lesson by Pain' in u.loadout and getattr(u, 'students', None):
+            use(u, 'Lesson by Pain')
+            self.press(u, t, label='Lesson by Pain')
+            return
         if u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.struck_this_turn():
             pass
         self.press(u, t)
@@ -2106,6 +2908,45 @@ class Fight:
                 if nxt:
                     self.add_flame(u, 0)
                     self.strike(u, nxt[0], wager=u.F, label='Terrible Sight (again)')
+            return
+        if 'Wrecking Ball' in u.loadout:
+            close = [e for e in self.enemies(u) if at_close(e, u) and (u.F >= self.guard_vs(u, e) or e.mob)]
+            if len(close) >= 2 and t in close:
+                use(u, 'Wrecking Ball')
+                w = u.F
+                for i, o in enumerate(close):
+                    self.strike(u, o, wager=w, label='Wrecking Ball', single=False, area=True, split=2,
+                                edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
+                u.F -= w
+                return
+        if 'Backstab' in u.loadout and u.S('Concealed'):
+            use(u, 'Backstab')
+            self.strike(u, t, label='Backstab', edge=u.T * (2 if u.has('Backstab mastery') else 1),
+                        ignore_armor=u.has('Backstab A'), declare=dec)
+            return
+        if u.disc == 'Red Hand' and not u.S('Sealed'):
+            if u.has('Stone Fist mastery') and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
+                use(u, 'Stone Fist (Burst)')
+                w = u.F
+                for o in self.burst(u, t):
+                    if w >= self.guard_vs(u, o) or o.mob:
+                        self.strike(u, o, wager=w, label='Stone Fist', art=True, single=False, area=True, split=2)
+                u.F -= w
+                u.will = 1
+                return
+            if 'Rising Spike' in u.loadout and not t.S('Prone') and band(u, t) <= (3 if u.has('Cut deep') else 2):
+                use(u, 'Rising Spike')
+                self.strike(u, t, label='Rising Spike', art=True, declare=dec)
+                u.will = 1
+                return
+            use(u, 'Stone Fist')
+            self.strike(u, t, label='Stone Fist', art=True, declare=dec)
+            u.will = 1
+            return
+        if u.disc == 'The Refined' and 'Mind Spike' in u.loadout and not u.S('Sealed'):
+            use(u, 'Mind Spike')
+            self.strike(u, t, label='Mind Spike', art=True, declare=dec)
+            u.will = 1
             return
         if u.disc == 'White Hand':
             if u.has('Space Cut') and 'Space Cut' in u.loadout and band(u, t) <= 2 and not u.S('Sealed'):
@@ -2233,10 +3074,37 @@ class Fight:
             if t.S('Immobile'):
                 t.held_by = u
             return ok
+        if 'Grab and Throw' in u.loadout and F >= 3 and at_close(u, t) and self.collision_behind(u, t, 2):
+            return go(3, 'Grab and Throw', [], also=lambda: self.push(u, t, 2, label='Grab and Throw'))
+        if 'Bind the Blade' in u.loadout and F >= 1 and not t.S('Weakened') and t.kind in ('elite', 'Legend', 'standard'):
+            return go(1 if u.has('Bind the Blade B') else 2, 'Bind the Blade', 'Weakened')
+        if 'Curse' in u.loadout and F >= 1 and not t.S('Vulnerable') and t.kind in ('elite', 'Legend', 'standard') \
+                and any(p.F + fpt(p.T) >= self.guard_vs(p, t) for p in allies_next):
+            return go(1 if u.has('Curse B') else 2, 'Curse', 'Vulnerable')
+        if 'Turn to Salt' in u.loadout and F >= 3 and not t.S('Weakened') and t.kind in ('elite', 'Legend'):
+            return go(3, 'Turn to Salt', ['Immobile', 'Weakened'])
+        if 'Melt Armour' in u.loadout and F >= 2 and t.armor() >= 2 and getattr(t, 'melted', None) is None:
+            return go(2 if u.has('Melt Armour B') else 3, 'Melt Armour', [], also=lambda: setattr(t, 'melted', u))
+        if 'Stone Grip' in u.loadout and F >= bind and t.reach == 0 and not t.S('Prone') and not u.S('Sealed') \
+                and any(p.alive() and at_close(p, t) for p in self.pcs):
+            return go(bind, 'Stone Grip', ['Immobile', 'Prone'], art=True)
+        if u.disc == 'The Refined' and not u.S('Sealed'):
+            hate = lambda: self.refined_hatred(u, t) if (u.will or 0) >= 2 else None
+            if 'Whisper Doubt' in u.loadout and F >= 2 and t.kind in ('elite', 'Legend') and (t.F >= 2 or t.int_left > 0):
+                def doubt():
+                    t.F = max(0, t.F - (3 if u.has('Whisper Doubt A') else 2))
+                    t.int_left = 0
+                    hate()
+                return go(2, 'Whisper Doubt', [], art=True, also=doubt)
+            if 'Bend the Mind' in u.loadout and F >= 2 and not t.S('Pacified') and t.kind in ('elite', 'Legend', 'standard'):
+                return go(2 if u.has('Bend the Mind A') else 3, 'Bend the Mind', 'Pacified', art=True, also=hate)
+            if 'Lull' in u.loadout and F >= bind and not t.S('Pacified') and t.kind in ('elite', 'Legend', 'standard'):
+                return go(bind, 'Lull', 'Pacified', art=True, also=hate)
         # universal gambits: Feint to set up an ally who can't reach Guard
         if getattr(u, 'no_universal', False):
             return False
-        feint = max(1, 2 - (1 if u.has('Balanced') else 0) - max(0, u.guile - 2))
+        feint = max(1, 2 - (1 if u.has('Balanced') else 0) - max(0, u.guile - 2)
+                    - (1 if (u.has('Feint Master') or u.has('Exquisite')) else 0))
         if F >= feint and t.kind in ('elite', 'Legend', 'standard') and allies_next and any(p.F + fpt(p.T) + 2 < g + 2 for p in allies_next) and pressed:
             ok = go(feint, 'Feint', 'Exposed')
             return ok
@@ -2249,6 +3117,8 @@ class Fight:
         """Non-attack actives worth an action right now."""
         R = self.round
         hurt = [p for p in self.pcs if p.alive() and p.HP < p.maxHP * 0.6]
+        if self.support_new(u, t, acts, struck, pressed, hurt):
+            return True
         # Halo-Bearer and healers
         if u.has('Healing Press') and not getattr(u, 'hp_turn', -1) == self.turn_id:
             near = sorted([p for p in self.pcs if p.alive() and at_close(p, u) and p.vig < p.vigmax and p.HP < p.maxHP and (p is not u or u.has('Physician, Heal Yourself') and not u.once['phy'])], key=lambda p: p.HP / p.maxHP)
@@ -2391,6 +3261,176 @@ class Fight:
         # Halo-Bearer Kindle and Flame Lance handled in kindle()
         return False
 
+    def support_new(self, u, t, acts, struck, pressed, hurt):
+        """Actions of the eight Disciplines added in the second Discipline pass."""
+        R, tid = self.round, self.turn_id
+        g = self.guard_vs(u, t)
+        # The Boss
+        c = self.crew(u)
+        if 'Get Him!' in u.loadout and c is not None and c.alive() and not t.mob and not struck and u.once[('gh', tid)] == 0 \
+                and band(c, t) <= c.reach + 1 and c.bodies >= 2:
+            u.once[('gh', tid)] = 1
+            if band(c, t) > c.reach:
+                c.pos = t.pos
+            n, got = c.bodies, 0
+            for _ in range(n):
+                if not t.alive():
+                    break
+                r, _ = self.attack_roll(c, t, 0)
+                r += 1 if u.has('Get Him! A') else 0
+                if r >= t.defense(c) + self.cover(c, t):
+                    got += 1
+                    t.press += 1
+                    if u.halo >= 3:
+                        self.add_flame(u, 1)  # Loyalty
+                        if u.T >= 3:
+                            t.press += 1
+            if got:
+                self.add_flame(c, 2)
+            use(u, 'Get Him!')
+            self.L(f'    {u.name}: "Get him!" The crew lands {got} of {n} Presses on {t.name}; Guard now {self.guard_vs(u, t)}.')
+            if u.has('Get Him! mastery') and t.alive() and band(u, t) <= u.reach and (u.F >= self.guard_vs(u, t) or t.S('Exposed')):
+                self.do_strike(u, t, acts)
+                u.support_struck = True
+            return True
+        if 'Make an Example' in u.loadout and c is not None and c.alive() and c.bodies >= 3 and not struck and not t.mob \
+                and u.F < g <= u.F + 4 and u.once[('mae', tid)] == 0 and band(u, t) <= u.reach:
+            u.once[('mae', tid)] = 1
+            c.bodies -= 1
+            self.add_flame(u, 4 if u.has('Make an Example A') else 3)
+            use(u, 'Make an Example')
+            self.L(f'    {u.name} makes an example of a lackey: +4 Flame.')
+            self.heroics(u, 'a lackey lost')
+            return True
+        if 'Rally' in u.loadout and c is not None and c.bodies <= c.start_bodies - 2 and pressed and u.F < g:
+            c.bodies = min(c.start_bodies, max(0, c.bodies) + (3 if u.has('Rally A') else 2))
+            c.down = False
+            c.pos = u.pos
+            use(u, 'Rally')
+            self.L(f'    {u.name} rallies the crew: {c.bodies} lackeys.')
+            return True
+        # Juggernaut
+        if 'Collide' in u.loadout and at_close(u, t) and not t.mob and pressed and not struck and u.F < g \
+                and self.collision_behind(u, t, 1):
+            use(u, 'Collide')
+            self.L(f'    {u.name} collides with {t.name}.')
+            if self.push(u, t, 1, label='Collide') and u.has('Collide B'):
+                self.add_flame(u, 2)
+            return True
+        # Shadeside Knife
+        if 'Fade' in u.loadout and not u.S('Concealed') and not struck and acts >= 2 and (u.F >= g or t.mob) and u.F >= 1:
+            u.st['Concealed'] = 99
+            if band(u, t) > max(u.reach, 0):
+                self.move_toward(u, t)
+            if u.has('Fade B'):
+                self.add_flame(u, 1)
+            use(u, 'Fade')
+            self.L(f'    {u.name} fades into the dark.')
+            return True
+        if TUNE['fade_after'] and 'Fade' in u.loadout and not u.S('Concealed') and pressed and not struck and u.F < g:
+            u.st['Concealed'] = 99
+            if u.has('Fade B'):
+                self.add_flame(u, 1)
+            use(u, 'Fade')
+            self.L(f'    {u.name} fades into the dark, ready for next turn.')
+            return True
+        # Atru Mystic
+        near = [p for p in self.pcs if p.alive() and p is not u and band(p, u) <= 1]
+        if 'Litany' in u.loadout and u.once['litany_r'] != R and pressed and not struck and u.F < g and len(near) >= 2:
+            u.once['litany_r'] = R
+            for p in near + [u]:
+                self.add_flame(p, 2 if u.has('Litany A') else 1)
+                p.def_until_turn += 1
+            use(u, 'Litany')
+            self.L(f'    {u.name} leads a litany: allies within Short +Flame and +1 Defense.')
+            return True
+        if 'Blessing' in u.loadout and pressed and not struck and u.F < g:
+            low = [p for p in near + [u] if p.HP < p.maxHP * 0.6 and p.vig < p.vigmax]
+            if low:
+                p = min(low, key=lambda x: x.HP / x.maxHP)
+                p.vig = min(p.vigmax, p.vig + u.T + 2)
+                p.boon_next += 1
+                use(u, 'Blessing')
+                self.L(f'    {u.name} blesses {p.name}: +{u.T + 2} vigor and a boon.')
+                return True
+        if u.has('Dragon Swallows the Mountain') and not getattr(u, 'dstm_ready', False) and pressed and not struck and u.F < g \
+                and any(e.ftags.get('area_strike') or (e.ftags.get('signature', {}).get('area') and not e.once['sig'])
+                        for e in self.enemies(u) if not e.mob):
+            u.dstm_ready = True  # ready until it swallows an Area
+            use(u, 'Dragon Swallows the Mountain (ready)')
+            self.L(f'    {u.name} settles, ready to swallow a blow.')
+            return True
+        # The Master at rung 1: Instruct takes an action
+        if u.disc == 'The Master' and u.T < 2 and pressed and not struck and u.F < g and u.once['instruct_r'] != R:
+            studs = [s_ for s_ in getattr(u, 'students', []) if s_.alive()]
+            if studs:
+                u.once['instruct_r'] = R
+                studs[0].boon_next += 1
+                self.add_flame(studs[0], 1)
+                use(u, 'Instruct')
+                self.L(f'    {u.name} instructs {studs[0].name}.')
+                return True
+        # Red Hand
+        if 'Paper Soldiers' in u.loadout and not any(m.alive() for m in self.minions if m.owner is u and m.kind_minion == 'paper') \
+                and not struck and not u.S('Sealed') and (not pressed or u.F < g):
+            self.minions = [m for m in self.minions if not (m.owner is u and m.kind_minion == 'paper')]
+            self.minions.append(make_minion(u, 'paper', 3 if u.has('Paper Soldiers A') else 2, Def=7, T=u.T, guard=2, edge=1, thr=999))
+            use(u, 'Paper Soldiers')
+            self.L(f'    {u.name} folds paper soldiers.')
+            return True
+        if 'Arm the Hand' in u.loadout and not u.once['arm'] and pressed and u.F < g:
+            best = max([p for p in self.pcs if p.alive() and p is not u and band(p, u) <= 1 and p.reach == 0],
+                       key=lambda p: p.F, default=None)
+            if best is not None:
+                u.once['arm'] = 1
+                best.Edge += 1
+                use(u, 'Arm the Hand')
+                self.L(f'    {u.name} shapes a blade for {best.name}: +1 Edge.')
+                return True
+        if 'Fall of Stone' in u.loadout and self.lit(u) and not u.once['unmake'] and u.F >= 4 and band(u, t) <= 2 and not u.S('Sealed'):
+            u.F -= 4
+            u.once['unmake'] = 1
+            dmg = u.T + (u.will or 1)
+            u.will = 1
+            use(u, 'Fall of Stone')
+            self.L(f'    {u.name}: Fall of Stone around {t.name}, {dmg} damage ignoring Armor.')
+            for o in self.burst(u, t):
+                self.damage(o, dmg, u, area=True)
+                self.status(o, 'Prone')
+                self.status(o, 'Immobile')
+            return True
+        # The Refined
+        if 'Double' in u.loadout and getattr(u, 'doubles', 0) == 0 and pressed and not struck and u.F < g:
+            u.doubles = 2 if u.has('Double A') else 1
+            use(u, 'Double (summon)')
+            self.L(f'    {u.name} summons an illusory double.')
+            return True
+        if 'Contract' in u.loadout and not u.once['contract']:
+            big = [e for e in self.enemies(u) if not e.mob]
+            if big:
+                u.once['contract'] = 1
+                e = max(big, key=lambda x: (x.kind == 'Legend', x.kind == 'elite', x.maxHP))
+                if e.T < u.T or self.rng.random() < 0.5:
+                    e.contract = True
+                    self.L(f'    {u.name} names a term to {e.name}: it agrees.')
+                else:
+                    self.L(f'    {u.name} names a term to {e.name}: it refuses.')
+                use(u, 'Contract')
+                return True
+        if 'House of Mirrors' in u.loadout and self.lit(u) and not u.once['unmake'] and u.F >= 4 and not u.S('Sealed'):
+            close = [e for e in self.enemies(u) if band(e, u) <= 1]
+            if len(close) >= 2:
+                u.F -= 4
+                u.once['unmake'] = 1
+                for e in close:
+                    e.F = max(0, e.F - 1)
+                    e.mirrored = u
+                u.will = 1
+                use(u, 'House of Mirrors')
+                self.L(f'    {u.name}: House of Mirrors. Foes within Short strike at the nearest creature.')
+                return True
+        return False
+
     def kindle(self, u):
         if u.path != 'Breath' or u.F < 2:
             return False
@@ -2456,6 +3496,13 @@ class Fight:
                 t = min(near, key=lambda p: (p.HP + p.vig, p.defense()))
             else:
                 t = self.rng.choice(near)
+        if getattr(f, 'mirrored', None) is not None:
+            # House of Mirrors: it attacks the nearest creature instead, friend or foe
+            near = [x for x in self.pcs + self.minions + self.foes if x.alive() and x is not f]
+            if near:
+                dm = min(band(f, x) for x in near)
+                t = self.rng.choice([x for x in near if band(f, x) == dm])
+                self.L(f'    House of Mirrors: {f.name} lashes out at {t.name}.')
         if f.ftags.get('bounty') and not hasattr(f, 'bounty_target'):
             f.bounty_target = t
         f.st.pop('Concealed', None) if band(f, t) <= f.reach + 1 else None
@@ -2473,6 +3520,8 @@ class Fight:
             sig = f.ftags['signature']
             self.L(f'    ** {f.name} uses its Signature: {sig["text"].split(":")[0].strip("- *")} **')
             tg = [p for p in pcs if band(p, t) <= 1] if sig['area'] else [t]
+            if sig['area']:
+                tg = self.swallow(f, tg)
             w = f.F
             for p in tg:
                 self.strike(f, p, wager=w, exposed=True, single=False, area=True, label='Signature')
@@ -2495,6 +3544,17 @@ class Fight:
                 self.check_ready(f)
                 if not f.alive():
                     break
+                if at_close(f, t) and not pressed and f.reach == 0 and t.has('Brace') and self.interrupt_free(t):
+                    self.spend_interrupt(t)
+                    use(t, 'Brace')
+                    self.L(f'    {t.name} braces: {f.name} is thrown back.')
+                    self.push(t, f, 1, label='Brace')
+                    if t.has('Brace A'):
+                        self.damage(f, t.Edge, t)
+                    pressed = True
+                    attacks -= 1
+                    acts -= 1 + self.pay_tax(f)
+                    continue
                 if at_close(f, t) and not pressed and f.reach == 0:
                     self.L(f'    {f.name} Rushes {t.name}.')
                     if self.R.get('rush'):
@@ -2519,7 +3579,11 @@ class Fight:
                 if f.F >= cost and not t.S(sts[0]):
                     f.F -= cost
                     r, _ = self.attack_roll(f, t)
-                    if r >= t.defense(f):
+                    rooted = any(m.alive() and m.disc == 'The Master' and m.halo >= 3 and (m is t or (m.T >= 3 and at_close(m, t)))
+                                 for m in self.pcs)
+                    if rooted:
+                        self.L(f'    {f.name}\'s gambit on {t.name} fails against Rooted Mountain.')
+                    elif r >= t.defense(f):
                         self.L(f'    {f.name} uses a gambit ({line.split(":")[0].strip("- *")}) on {t.name}: {r}, hit.')
                         for s in sts:
                             if s in ('Hatred',):
@@ -2534,7 +3598,7 @@ class Fight:
                     continue
             if not struck and (f.F >= g or ex) and (pressed or f.F >= g + 2 or f.mob or acts == 1 or ex):
                 if f.ftags.get('area_strike') or (f.kind == 'mob' and False):
-                    tg = [p for p in pcs if p.alive() and at_close(p, t)]
+                    tg = self.swallow(f, [p for p in pcs if p.alive() and at_close(p, t)])
                     w = f.F
                     for p in tg:
                         if w >= self.guard_vs(f, p):
@@ -2583,6 +3647,26 @@ class Fight:
                 seq.append(spread[j]); j += 1
         return seq
 
+    def fight_start(self, p):
+        """Choices the eight newer Disciplines make as the fight starts."""
+        big = [f for f in self.foes if not f.mob] or self.foes
+        if p.disc == 'Duellist' and big:
+            p.challenged = max(big, key=lambda f: (f.kind == 'Legend', f.kind == 'elite', f.maxHP))
+        if p.disc == 'The Master':
+            others = [q for q in self.pcs if q is not p]
+            rank = sorted(others, key=lambda q: ({'Edge': 0, 'Iron': 1}.get(q.path, 2), -q.Edge))
+            p.students = rank[:2 if p.has('Second Student') else 1]
+        if p.has('Impatient'):
+            p.F += 2
+            if p.has('Impatient B'):
+                p.halo = max(p.halo, 1)
+        if p.has('Turf'):
+            p.turf = self.rng.random() < 0.5  # a fight on ground the Boss has claimed
+        if p.has('Shape Weapon'):
+            mel = [q for q in self.pcs if q is not p and q.reach == 0] or [p]
+            max(mel, key=lambda q: q.Edge).Edge += 1
+        p.doubles = 0
+
     def run(self, maxr=12):
         for p in self.pcs:
             p.first_curse = False
@@ -2598,6 +3682,7 @@ class Fight:
                 p.st['Concealed'] = 99
             if p.has('Guild Blood'):
                 p.guild_blood = True
+            self.fight_start(p)
         for f in self.foes:
             f.first_curse = False
             f.circle_round = -1

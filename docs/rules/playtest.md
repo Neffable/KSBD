@@ -192,10 +192,74 @@ What this showed:
 
 ## Discipline balance
 
-Each Path has two Disciplines in the simulation: one in each table party (Wall of Throne and Belligerent Knight, Cutter and The Hunter, Iron Monk and Halo-Bearer, White Hand and Word-Smith). `python3 tools/combat-sim/disciplines.py` plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each party, then again with one character swapped for the other party's character of the same Path, so the rest of the party and the foes don't change. It runs two swaps:
+All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The goal is the one the [Path balance](#path-balance) uses: each Discipline pulls about the same weight in a mixed party.
 
-- **Whole build:** the other character comes in as built, with their tree, attributes and gear.
-- **Same tree** (`same-tree`): each character keeps their tree, attributes and gear and takes only the other's Discipline (core trait, Halo active, Signature, Path rider and Discipline abilities). This takes the trees out, so it's the Discipline on its own.
+### Second pass: all sixteen
+
+Party win rate with each Discipline in the seat, both parties averaged (300 fights per encounter). *Before* is the rules text before this pass, *after* is the current text; both use the same engine.
+
+| Path | Discipline | Before | After |
+| --- | --- | --- | --- |
+| Iron | The Boss | 83% | 83% |
+| Iron | Belligerent Knight | 82% | 82% |
+| Iron | Wall of Throne | 78% | 78% |
+| Iron | Juggernaut | 73% | 77% |
+| Iron | *spread* | *10 points* | *6 points* |
+| Edge | Duellist | 84% | 83% |
+| Edge | The Hunter | 81% | 81% |
+| Edge | Cutter | 78% | 78% |
+| Edge | Shadeside Knife | 77% | 78% |
+| Edge | *spread* | *7 points* | *5 points* |
+| Breath | The Master | 85% | 82% |
+| Breath | Halo-Bearer | 82% | 82% |
+| Breath | Iron Monk | 78% | 78% |
+| Breath | Atru Mystic | 75% | 77% |
+| Breath | *spread* | *10 points* | *5 points* |
+| Art | Red Hand | 86% | 85% |
+| Art | The Refined | 77% | 81% |
+| Art | White Hand | 81% | 81% |
+| Art | Word-Smith | 80% | 80% |
+| Art | *spread* | *9 points* | *4 points* |
+
+What this showed (taking abilities away one at a time to see what each is worth):
+
+- **Two abilities were far ahead of the rest.** *Swat Flies* (Tier uses a fight of turning a hit into a miss) was worth about 8 points to the Master on its own, since a foe of your own Tier includes the Legends of an encounter at your Tier. *Paper Soldiers* were worth about 11 points to the Red Hand: each soldier Pressed, so three of them could feed the Red Hand up to 6 Flame a turn and stripped Guard as well as soaking hits.
+- **The Juggernaut's kit needs something to collide with.** Its core trait, Heroics trigger and Halo active all need a push into a creature or hazard. In a melee scrum on one line that almost never happens, so its Heroics went off a handful of times in thousands of fights.
+- **The Atru Mystic's prayer was spent on Presses.** A boon or curse "on its next roll" went on the target's next Press, which rarely matters. The prayer was still the core of the Discipline (about 5 points), so it was made to last rather than replaced.
+- **The Refined's illusions mostly sat idle.** *Lovely Lie* covered only the Refined, who stands back and is rarely attacked, and *Mirror Image*, *Double* and *Contract* were each worth less than a point.
+- **The Duellist led Edge** on Challenge's rung 2 (+2 Defense and +2 to hit against one foe all fight), and the **Shadeside Knife** trailed: *Smokeless Dark* hid it at the start of its turn, but its own Strike ended that before any foe acted, so the rung 3 Defense almost never counted.
+
+**The changes:**
+
+- **Juggernaut.** Heroics also trigger when you Rush. *Earthshaker* also goes off when your Strike hits a foe, not only when you push one. *Unstoppable* now says you *can* push a foe you Rush into (the simulation pushes only when it lands the foe in something).
+- **Duellist.** Challenge's rung 2 is now a new Challenge as soon as your challenged foe falls, in place of +2 to each bonus.
+- **Shadeside Knife.** *Smokeless Dark* makes you Concealed at the end of each of your turns as well as at the start.
+- **The Master.** *Swat Flies* is once a fight (its mastery: once a round). *Dragon Swallows the Mountain* now says it lasts until your next turn, which is how an Action can absorb a blow on a foe's turn.
+- **Atru Mystic.** *Paradox Prayer*'s boon or curse lasts for the target's rolls until the end of its next turn.
+- **Red Hand.** *Paper Soldiers* (and the Paper spell *Fold Soldiers*) make one Press between them, its Flame yours.
+- **The Refined.** *Lovely Lie* covers allies within Short too; its talent B, which did that, is now 1 Flame when you use it.
+
+Every Path's four Disciplines now sit within about 5 points (Iron 6, the rest 4 to 5), about the noise of a run this size. The full parties win as often as before the pass (templates 82%, custom 79%), and the [Path balance](#path-balance) holes barely move (Iron 49%, Edge 47%, Breath 53%, Art 41%).
+
+How the simulation plays the eight newer Disciplines, where the rules leave it open:
+
+- **The Boss's crew** is the Lackeys mob from the rules: four Tier I Guild thugs (six with +1 Defense from rung 2) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (*Turf* counts in half of fights). *Lieutenant* isn't simulated.
+- **Pushes and features** sit on the one line of bands: a push moves a foe one band away, and it hits a creature if another stands in the band it lands in. A Red Hand's *Transmute* and *Command Matter* raise high ground and cover at its own band and a hazard behind the foes.
+- **Paper soldiers** have the Red Hand's Tier and Defense 7. **Doubles** take an attack on the Refined half the time. A **Contract** is accepted by a lower-Tier foe and by others half the time, and the foe breaks it with its first Strike on the party.
+- **Students:** the Master teaches the party's Edge or Iron character, and *Instruct* and the free Kindle go to them.
+
+Points to watch at the table:
+
+- **The Boss's crew is gone in one blow from Tier III.** With a threshold of 3, one Strike from a Tier III foe scatters the whole crew, so the Boss leans on Tiers I and II (96% and 85% there, 76% to 80% above). It still averages at the top of Iron. If the crew should matter later, its threshold could grow with the Boss's Tier.
+- **The Red Hand's free hazards don't add up.** Under the current [hazard rules](combat.md#hazards) a hazard only hurts when someone is pushed into it, so *Living Ground* did little in the simulation. A table that rules its hazards Lingering would see much more from it.
+- **An Ultimate that lasts the whole fight.** *Atru's Answer* at rung 5 makes every roll twice for the rest of the fight. In the simulation the Atru Mystic is still the lightest Breath Discipline at Tier V, so it stays.
+- **The Duellist has ten abilities**, two more than the rule of eight, since the clash abilities (*Overbear*, *Hidden Reserve*) were added to its list.
+
+The engine also changed for everyone in this pass: the Wall of Throne's Heroics trigger, Concealment's curse on attacks from Medium or further and *House of Mirrors* are now simulated. The first pass's swaps (`disciplines.py pairs`, and `pairs same-tree`) still come out within 5 points: Belligerent Knight over Wall of Throne −3 whole build and +3 same tree, The Hunter over Cutter −3 and +3, Halo-Bearer over Iron Monk +4 and +4, Word-Smith over White Hand −2 and 0.
+
+### First pass: two Disciplines a Path
+
+Before the second pass, each Path had two Disciplines in the simulation: one in each table party (Wall of Throne and Belligerent Knight, Cutter and The Hunter, Iron Monk and Halo-Bearer, White Hand and Word-Smith). The test swapped one party's character for the other party's character of the same Path, as built (whole build) or keeping the tree and taking only the other's Discipline (same tree).
 
 Each cell is the second Discipline's edge over the first in points of party win rate, averaged over both parties (300 fights per encounter):
 
@@ -219,12 +283,6 @@ What this showed:
 - **The Iron Monk.** *Anything Is a Weapon* can cancel a Strike against an ally at Close as well as against you.
 - The [Path balance](#path-balance) holes after the changes (`paths.py`): Iron 49%, Edge 48%, Breath 54%, Art 43%. Edge now carries as much as Iron (it was 44%); Art's hole shrank a little (45% before) only because the rest of the party carries more.
 - After the changes every pair is within 5 points on both tests, which is about the noise in a run this size. Both parties win a little more (Hard and Deadly averaged: templates 79% → 82%, custom 69% → 78%, nearly all of it the Hunter). If tables find fights easy, raise encounter budgets rather than trim Disciplines.
-
-The other eight Disciplines (Juggernaut, The Boss, Shadeside Knife, Duellist, Atru Mystic, The Master, Red Hand and The Refined) aren't in the simulation yet, so they weren't tuned. A read of them against the eight that are found nothing as lopsided as the old Hunter. Points to watch at the table:
-
-- **An Ultimate that lasts the whole fight.** *Atru's Answer* at rung 5 makes every roll twice (better for allies, worse for foes) for the rest of the fight, where most Ultimates are one big action.
-- **The Duellist has ten abilities**, two more than the rule of eight, since the clash abilities (*Overbear*, *Hidden Reserve*) were added to its list.
-- **The Red Hand's free hazards.** *Transmute* adds a feature every turn for free, and with *Living Ground* each one is a hazard, so its damage could add up over a long fight.
 
 ## Compendium encounters
 
