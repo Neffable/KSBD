@@ -25,6 +25,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Foes and encounters](foes.md) | Mobs, elites and Legends, building foes and fights, Doom, and sample foes |
 | [Enemy compendium](compendium/index.md) | Over a hundred ready-to-run foes by place and faction, named characters up to the Seven, and sample encounters for every Tier |
 | [Equipment](equipment.md) | Weapon sizes and tags, armour, relics and consumables |
+| [Relics](relics.md) | Artifact powers awakened with XP as you bond with a relic, and six sample relics |
 | [Keys](keys.md) | Authority, Voices, Overload and Domains |
 | [Beyond combat](beyond-combat.md) | Actions, Convictions, Creeds, Debt, Merits and recovery |
 | [Mock fights](playtest.md) | Simulated fights used to tune the numbers, and what changed |

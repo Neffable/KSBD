@@ -60,6 +60,7 @@
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
       armour: "None", relicArmour: false, relicName: "", consumables: [],
+      relic: { sample: "", powers: [], custom: [] },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
       portrait: "", appearance: "", background: "", adv: null, play: null
@@ -196,6 +197,7 @@
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     pruneArt();
+    normalizeRelic();
     S.loadout = S.loadout.map(function (id) {
       var m = /^t:(.+):([^:]+)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
       return map && Object.prototype.hasOwnProperty.call(map, m[2]) ? "t:" + m[1] + ":" + map[m[2]] : id;
@@ -521,6 +523,82 @@
 
   // ------------------------------------------------------------ numbers
   function artifactRating() { return +(S.merits.Artifact || 0); }
+
+  // ------------------------------------------------------------ relic powers
+  // A relic's powers (rules/relics.md) are awakened with XP, like tree nodes.
+  // S.relic.sample names a sample relic, whose powers are bought by name in
+  // S.relic.powers; with no sample, S.relic.custom holds the player's own
+  // powers ({name, tier, type, text, on}). The first Tier I power is the
+  // free waking gift.
+  var RELIC_TYPES = ["Passive", "Active", "Gambit", "Interrupt", "Upgrade", "Legend"];
+  function relicSample() { return S.relic.sample ? byName(D.relics.samples, S.relic.sample) : null; }
+  function relicTop() { return artifactRating() >= 3 ? 5 : 3; }
+  function customPowerName(c, i) { return c.name.trim() || "Power " + (i + 1); }
+  function relicPowers() {
+    var rs = relicSample();
+    if (rs) return rs.powers;
+    return S.relic.custom.map(function (c, i) { return { name: customPowerName(c, i), tier: c.tier, type: c.type, text: c.text, needs: [], custom: i }; });
+  }
+  function relicPower(n) { return byName(relicPowers(), n); }
+  function ownedRelicPowers() {
+    if (artifactRating() < 2) return [];
+    if (relicSample()) return S.relic.powers.map(relicPower).filter(Boolean);
+    return relicPowers().filter(function (p) { return S.relic.custom[p.custom].on; });
+  }
+  function hasRelicPower(n) { return ownedRelicPowers().some(function (p) { return p.name === n; }); }
+  function relicCost(p) { return p.type === "Legend" ? D.relics.legendCost : p.tier + 2; }
+  function relicGift() { var g = ownedRelicPowers().filter(function (p) { return p.tier === 1; })[0]; return g ? g.name : ""; }
+  function relicXp() {
+    var gift = relicGift(), t = 0;
+    ownedRelicPowers().forEach(function (p) { if (p.name !== gift) t += relicCost(p); });
+    return t;
+  }
+  function relicBlock(p) {
+    // Why power p can't be awakened, leaving XP aside, or "".
+    var art = artifactRating(), rs = relicSample();
+    if (art < 2) return "Relic powers need Artifact 2 or more (Life step).";
+    if (rs && rs.rating > art) return "A great relic needs Artifact 3.";
+    if (p.type === "Legend" && art < 3) return "Only a great relic (Artifact 3) has a legend power.";
+    if (p.tier > relicTop()) return "A relic's powers stop at Tier III. A great relic (Artifact 3) reaches Tier V.";
+    if (!S.override && p.tier > S.tier) return "Needs Tier " + ROMAN[p.tier] + ".";
+    for (var g = 0; g < (p.needs || []).length; g++) {
+      if (!p.needs[g].some(function (a) { return hasRelicPower(a.n); })) return "Needs " + p.needs[g].map(function (a) { return a.n; }).join(" or ") + ".";
+    }
+    return "";
+  }
+  function relicGate(p) {
+    if (hasRelicPower(p.name)) return lockedWhy("relic", p.name);
+    var b = relicBlock(p);
+    if (b) return b;
+    return p.tier === 1 && !relicGift() ? "" : xpBlock(relicCost(p), "This power");
+  }
+  function normalizeRelic() {
+    var r = S.relic && typeof S.relic === "object" ? S.relic : {};
+    S.relic = {
+      sample: typeof r.sample === "string" ? r.sample : "",
+      powers: Array.isArray(r.powers) ? r.powers.filter(function (x) { return typeof x === "string"; }) : [],
+      custom: (Array.isArray(r.custom) ? r.custom : []).filter(function (c) { return c && typeof c === "object"; }).map(function (c) {
+        return { name: String(c.name || ""), tier: Math.min(5, Math.max(1, Math.round(+c.tier || 1))), type: RELIC_TYPES.indexOf(c.type) >= 0 ? c.type : "Passive", text: String(c.text || ""), on: !!c.on };
+      })
+    };
+    if (S.relic.sample && !relicSample()) S.relic.sample = "";
+    // Drop powers whose rating, Tier or prerequisites are gone, until stable.
+    var changed = true;
+    while (changed) {
+      changed = false;
+      if (relicSample()) {
+        S.relic.powers = S.relic.powers.filter(function (n, i) {
+          var p = relicPower(n), keep = p && S.relic.powers.indexOf(n) === i && !relicBlock(p);
+          if (!keep) changed = true;
+          return keep;
+        });
+      } else {
+        S.relic.powers = [];
+        relicPowers().forEach(function (p) { if (S.relic.custom[p.custom].on && relicBlock(p)) { S.relic.custom[p.custom].on = false; changed = true; } });
+      }
+    }
+  }
+  function relicLabel() { var rs = relicSample(); return S.relicName || (rs ? rs.name : "Relic"); }
   function actionDots() { return D.actions.reduce(function (n, a) { return n + (+S.actions[a.name] || 0); }, 0); }
   function actionCap() { return { total: 6 + (S.tier - 1) }; }
   function attr(n) { return +(S.attributes[n] || 2); }
@@ -581,6 +659,8 @@
     });
     var ac = artCost();
     if (ac.total) { spent += ac.total; lines.push("Words of the Art: " + ac.total); }
+    var rp = ownedRelicPowers().length, rx = relicXp();
+    if (rp) { spent += rx; lines.push(relicLabel() + " (" + rp + " power" + (rp > 1 ? "s" : "") + (relicGift() ? ", waking gift free" : "") + "): " + rx); }
     var budget = S.xpEarned == null || S.xpEarned === "" ? defaultXp() : +S.xpEarned;
     return { spent: spent, budget: budget, lines: lines, free: free };
   }
@@ -645,6 +725,7 @@
       var um = S.tier >= 2 && /^Armor (\d)/.exec(d.core.upgrade || "");
       add({ armor: +(um ? um[1] : cm[1]) }, d.core.name);
     }
+    ownedRelicPowers().forEach(function (p) { if (p.type === "Passive") add(p.bonus, p.name); });
     if (S.form && tree(formTree(S.form))) {
       // A stance swaps out the root Form, the upgrades of the root and the
       // keystone bonuses (which add to the root) for its own effect and upgrades.
@@ -742,6 +823,11 @@
         }
       });
     });
+    ownedRelicPowers().forEach(function (p) {
+      if (!SLOT_TYPES[p.type] && p.type !== "Legend") return;
+      var ups = ownedRelicPowers().filter(function (u) { return u.upgrades === p.name; }).map(function (u) { return u.name; });
+      out.push({ id: "r:" + p.name, name: p.name, type: p.type, src: relicLabel() + (ups.length ? " · upgraded: " + ups.join(", ") : "") });
+    });
     spells().forEach(function (sp) {
       if (!SLOT_TYPES[sp.type]) return;
       var dp = [sp.verb, sp.subject].filter(isDeep);
@@ -785,6 +871,7 @@
     if (S.path === "Art" && !artColours().length) w.push(["todo", "Learn your free subject on the Art step."]);
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
     if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will die, and a Taboo."]);
+    if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
     if (S.fated && !S.heirloom) w.push(["todo", "Name the Fated's heirloom style."]);
     if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
     var cands = loadoutCandidates().length;
@@ -948,7 +1035,8 @@
     Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
     return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, attributes: Object.assign({}, S.attributes),
       actions: Object.assign({}, S.actions), merits: Object.assign({}, S.merits),
-      words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), artOpen: S.artOpen };
+      words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), artOpen: S.artOpen,
+      relic: ownedRelicPowers().map(function (p) { return p.name; }) };
   }
   function lockedWhy(kind, a, b) {
     if (!S.adv) return "";
@@ -965,6 +1053,7 @@
     if (kind === "deep") return (base.deep || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "working") return (base.workings || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "open") return base.artOpen ? msg : "";
+    if (kind === "relic") return (base.relic || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "core") return "Origin, Path and Discipline are fixed in level-up mode. Turn on GM override to change them.";
     return "";
   }
@@ -1045,7 +1134,7 @@
     { id: "trees", label: "Trees", hint: "Martial styles, bought node by node with XP." },
     { id: "art", label: "Art", hint: "Words of the Art: verbs and subjects that combine into spells, and workings cast outside combat." },
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
-    { id: "gear", label: "Gear", hint: "Weapon, armour, consumables and a Key." },
+    { id: "gear", label: "Gear", hint: "Weapon, armour, relic powers, consumables and a Key." },
     { id: "loadout", label: "Loadout", hint: "What you bring into a fight." },
     { id: "sheet", label: "Sheet", hint: "Check it, then print or save it." },
     { id: "play", label: "Play", hint: "Your sheet at the table: track HP, Flame, Halo and statuses as the fight goes. Saved on this device." }
@@ -1449,9 +1538,8 @@
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Guard +" + x.guard + "</span>", title: x.examples }; }), S.armour, "armour");
     a += '<p class="kc-hint">' + esc(aw.examples) + (aw.cost ? ". " + esc(aw.cost) : "") + ".</p>";
     if (art >= 2) a += toggle(S.relicArmour, "arelic", null, "Relic armour (+1 Guard)");
-    if (art >= 1) a += '<label class="kc-field"><span>Artifact or relic: name and powers</span><input data-k="relicName" value="' + esc(S.relicName) + '"></label>';
-    else a += '<p class="kc-hint">Relics come from the Artifact Merit (Life step).</p>';
     h += section("Armour", esc(S.armour), a);
+    h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
     var c = '<div class="kc-chips">';
     E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; c += chip(on, "cons", x.name, esc(x.name), x.text, on ? "" : limitWhy(S.consumables.length, 3, "consumables in a fight")); });
     c += "</div>";
@@ -1464,6 +1552,47 @@
         '<label class="kc-field"><span>Domain</span><input data-k="kdomain" value="' + esc(S.key.domain) + '"></label></div>';
     }
     h += section("Key", "", k);
+    return h;
+  }
+
+  function relicPanel() {
+    var art = artifactRating();
+    if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="../relics/">Relics</a>.</p>';
+    var h = '<label class="kc-field"><span>' + (art >= 2 ? "Relic" : "Wonder") + ': name and history</span><input data-k="relicName" value="' + esc(S.relicName) + '" placeholder="' + (art >= 2 ? "e.g. a broken heirloom blade" : "e.g. a compass that points to a door") + '"></label>';
+    if (art < 2) return h + '<p class="kc-hint">A wonder does one thing and has no powers. Artifact 2 gives a relic whose powers you awaken with XP.</p>';
+    var rs = relicSample();
+    h += '<label class="kc-field"><span>Powers</span><select data-act="rsample">' + opt("", "My own relic (write its powers)", !rs);
+    D.relics.samples.forEach(function (x) {
+      h += opt(x.name, x.name + " · " + (x.rating === 3 ? "great relic" : "relic") + (x.rating > art ? " (needs Artifact 3)" : ""), rs && rs.name === x.name);
+    });
+    h += "</select></label>";
+    h += '<p class="kc-hint">Awaken one power a session, after a fight or scene with the relic. A power costs its Tier + 2 XP, the legend power ' + D.relics.legendCost + ". Your first Tier I power is the waking gift, free. " +
+      (art >= 3 ? "A great relic reaches Tier V." : "A relic's powers stop at Tier III.") + " Active powers and gambits take a loadout slot; interrupts are ready while you wield it.</p>";
+    if (rs) {
+      h += '<p class="kc-hint"><b>' + esc(rs.item) + ".</b>" + (rs.resonates ? " Resonates with " + esc(rs.resonates) + "." : "") + (rs.dissonant ? " Dissonant with " + esc(rs.dissonant) + "." : "") + "</p>";
+    } else {
+      h += '<p class="kc-hint">Write each power with your GM, from the relic\'s maker, material and past bearers. A power of Tier N should match a tree node of Tier N.</p>';
+    }
+    var gift = relicGift();
+    h += '<div class="kc-abils">' + relicPowers().map(function (p) {
+      var mine = hasRelicPower(p.name), why = relicGate(p), cost = p.tier === 1 && (!gift || gift === p.name) ? 0 : relicCost(p);
+      var c = '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("rpower", p.custom != null ? "#" + p.custom : p.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
+        '><span class="kc-tick"></span><b>' + esc(p.name) + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +
+        typeBadge(p.type === "Upgrade" && p.upgrades ? "Upgrade" : p.type + (p.cost ? " " + p.cost + " Flame" : "")) + '<span class="kc-cost">' + ROMAN[p.tier] + "</span></button>";
+      if (p.custom == null) {
+        var nd = (p.needs || []).map(function (g) { return g.map(function (a) { return a.n; }).join(" or "); }).join(" + ");
+        c += '<p class="kc-abil-t">' + (p.upgrades ? "<i>Upgrades " + esc(p.upgrades) + ".</i> " : "") + esc(p.text) + (nd ? ' <span class="kc-dim">Needs ' + esc(nd) + ".</span>" : "") + "</p>";
+      } else {
+        var cu = S.relic.custom[p.custom], i = p.custom;
+        c += '<div class="kc-relic-edit"><input data-k="rc-name" data-i="' + i + '" value="' + esc(cu.name) + '" placeholder="Name">' +
+          '<select data-k="rc-tier" data-i="' + i + '">' + [1, 2, 3, 4, 5].filter(function (t) { return t <= relicTop(); }).map(function (t) { return opt(t, "Tier " + ROMAN[t], cu.tier === t); }).join("") + "</select>" +
+          '<select data-k="rc-type" data-i="' + i + '">' + RELIC_TYPES.filter(function (t) { return t !== "Legend" || art >= 3; }).map(function (t) { return opt(t, t, cu.type === t); }).join("") + "</select>" +
+          '<textarea data-k="rc-text" data-i="' + i + '" rows="2" placeholder="What it does">' + esc(cu.text) + "</textarea>" +
+          '<button type="button" class="kc-btn kc-small"' + attrs("rcdel", i) + ">Remove</button></div>";
+      }
+      return c + "</div>";
+    }).join("") + "</div>";
+    if (!rs) h += '<div class="kc-abil-x"><button type="button" class="kc-btn kc-small"' + attrs("rcadd") + ">Add a power</button></div>";
     return h;
   }
 
@@ -1533,12 +1662,12 @@
     function put(name, sub, text, type) {
       var it = { name: name, sub: sub, text: text, once: RX_ONCE.test(text) };
       if (type === "Interrupt") out.watch.push(it);
-      else if (type === "Active" || type === "Gambit" || type === "Capstone") out.actions.push(it);
+      else if (type === "Active" || type === "Gambit" || type === "Capstone" || type === "Legend") out.actions.push(it);
       else if (RX_OPEN.test(text)) out.opening.push(it);
       else if (it.once) out.once.push(it);
       else if (/bloodied/i.test(text)) out.bloodied.push(it);
       else out.always.push(it);
-      if (it.once && (type === "Interrupt" || type === "Active" || type === "Gambit" || type === "Capstone")) out.once.push({ name: name, sub: "", text: "", ref: true });
+      if (it.once && (type === "Interrupt" || type === "Active" || type === "Gambit" || type === "Capstone" || type === "Legend")) out.once.push({ name: name, sub: "", text: "", ref: true });
     }
     function upsOf(t, id) {
       return (S.nodes[t] || []).map(function (u) { return nodeOf(t, u); }).filter(function (x) { return x && x.upgrades === id; });
@@ -1552,6 +1681,9 @@
         var a = byName(d.abilities, c.name), m = S.abilities[a.name] || {};
         var tal = m.both ? a.talents.join("; ") : a.talents[m.talent || 0];
         put(a.name, a.type + " · " + S.discipline, a.text + " Talent: " + tal + "." + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), a.type);
+      } else if (id.indexOf("r:") === 0) {
+        var rp = relicPower(id.slice(2));
+        put(rp.name, rp.type + (rp.cost ? " · " + rp.cost + " Flame" : "") + " · " + relicLabel(), relicText(rp), rp.type);
       } else if (id.indexOf("s:") === 0) {
         var sp = spellById(id);
         put(sp.name, sp.type + (sp.cost ? " · " + sp.cost + " Flame" : "") + " · " + sp.verb + " + " + sp.subject, spellText(sp), sp.type);
@@ -1582,6 +1714,9 @@
       var sb = subject(w);
       if (sb && isDeep(w)) put(w + " (deepened)", sb.colour + " subject", sb.deep, "Passive");
     });
+    ownedRelicPowers().forEach(function (p) {
+      if (p.type === "Passive" || p.type === "Interrupt") put(p.name, p.type + " · " + relicLabel(), relicText(p), p.type);
+    });
     put(d.core.name, "Core trait · " + S.discipline, d.core.text + (S.tier >= 2 && d.core.upgrade ? " " + d.core.upgrade : ""), "Passive");
     takenAbilities().forEach(function (a) {
       if (a.type !== "Passive" && a.type !== "Interrupt") return;
@@ -1589,6 +1724,10 @@
       put(a.name, a.type + " · " + S.discipline, a.text + " " + (m.both ? a.talents.join("; ") : a.talents[m.talent]) + "." + (S.mastery === a.name ? " " + a.mastery + "." : ""), a.type);
     });
     return out;
+  }
+  function relicText(p) {
+    // A power's text, plus the upgrades of it the character has awakened.
+    return p.text + ownedRelicPowers().filter(function (u) { return u.upgrades === p.name; }).map(function (u) { return " + " + u.name + ": " + u.text; }).join("");
   }
   function short(text, n) { n = n || 150; return text.length > n ? text.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : text; }
 
@@ -1796,6 +1935,7 @@
     var creed = byName(D.creeds, S.creed);
     var w = S.weapon, weaponTxt = (w.name || w.size + " weapon") + " · " + w.size + (w.ranged ? " ranged" : "") + (w.tags.length ? " · " + w.tags.join(", ") : "") + (w.relic ? " · relic" : "");
     var armourTxt = S.armour + " armour" + (S.relicArmour ? " (relic)" : "") + (S.relicName ? " · " + S.relicName : "");
+    var relicTxt = ownedRelicPowers().map(function (p) { return p.name + " (" + ROMAN[p.tier] + ")"; }).join(", ");
     var h = '<section class="page"><header class="sheet-head"><div class="title">Kill Six Billion Demons</div><div class="subtitle">Character sheet · draft rules</div></header>';
     h += '<div class="row">' + F(3, S.name, "Name") + F(2, S.player, "Player") + F(1, ROMAN[S.tier] + " · " + TIER_NAMES[S.tier], "Tier (I–V)") + "</div>";
     h += '<div class="row">' + F(2, originLbl, "Origin") + F(2, nat.name, "Nature") + F(2, S.path, "Path") + F(2, S.discipline, "Discipline") + "</div>";
@@ -1867,7 +2007,7 @@
       h += '<div class="ac">' + L(a ? a.name + " (" + a.type + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
@@ -1891,6 +2031,7 @@
     var ms = D.merits.filter(function (mm) { return +(S.merits[mm] || 0) > 0; });
     h += '<p class="fill">' + esc(ms.map(function (mm) { return mm + " " + S.merits[mm]; }).join(", ")) + "</p>";
     if (S.meritNotes) h += '<p class="fill small">' + esc(S.meritNotes) + "</p>"; else h += '<span class="wl"></span>';
+    if (artifactRating() >= 2) h += '<h4>Relic powers <span class="hint">Tier + 2 XP · one a session</span></h4><p class="fill small">' + esc((S.relicName || (relicSample() ? relicSample().name : "")) + (relicTxt ? ": " + relicTxt : "")) + "</p>";
     h += '<h4>Specialties <span class="hint">+1 die</span></h4>';
     var spx = S.specialties.filter(function (q) { return q.t.trim(); });
     if (spx.length) h += '<p class="fill">' + esc(spx.map(function (q) { return q.a + ": " + q.t; }).join(" · ")) + "</p>"; else h += '<span class="wl"></span>';
@@ -2162,6 +2303,26 @@
       case "deep": if (isDeep(v)) { if (lockedWhy("deep", v)) { flash(el, lockedWhy("deep", v)); return; } S.deep.splice(S.deep.indexOf(v), 1); } else if (!deepGate(v)) S.deep.push(v); else { flash(el, deepGate(v)); return; } break;
       case "working": if (S.workings.indexOf(v) >= 0) { if (lockedWhy("working", v)) { flash(el, lockedWhy("working", v)); return; } S.workings.splice(S.workings.indexOf(v), 1); } else if (!workingGate(v)) S.workings.push(v); else { flash(el, workingGate(v)); return; } break;
       case "slot": flip(S.loadout, v, S.override ? null : LOADOUT_MAX); break;
+      case "rpower": {
+        // Your own powers are addressed by position, so renaming one doesn't lose it.
+        var rpw = v.charAt(0) === "#" ? relicPowers().filter(function (q) { return q.custom === +v.slice(1); })[0] : relicPower(v);
+        if (!rpw) return;
+        v = rpw.name;
+        if (hasRelicPower(v)) {
+          if (lockedWhy("relic", v)) { flash(el, lockedWhy("relic", v)); return; }
+          if (rpw.custom != null) S.relic.custom[rpw.custom].on = false; else S.relic.powers.splice(S.relic.powers.indexOf(v), 1);
+        } else if (!relicGate(rpw)) {
+          if (rpw.custom != null) S.relic.custom[rpw.custom].on = true; else S.relic.powers.push(v);
+        } else { flash(el, relicGate(rpw)); return; }
+        break;
+      }
+      case "rcadd": S.relic.custom.push({ name: "", tier: 1, type: "Passive", text: "", on: false }); break;
+      case "rcdel": {
+        var rc = S.relic.custom[+v];
+        if (rc && rc.on && lockedWhy("relic", customPowerName(rc, +v))) { flash(el, lockedWhy("relic", customPowerName(rc, +v))); return; }
+        S.relic.custom.splice(+v, 1);
+        break;
+      }
       case "print": S.tab = "sheet"; render(); window.print(); return;
       case "export": exportBuild(); return;
       case "reset":
@@ -2190,6 +2351,12 @@
       }
     } else if (a === "import") { importBuild(el.files[0]); return; }
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }
+    else if (a === "rsample") {
+      if (lockedWhy("relic", ownedRelicPowers().map(function (p) { return p.name; })[0] || "")) { flash(el, "Your relic's awakened powers were bought before this level-up. Turn on GM override to change relic."); render(); return; }
+      S.relic.sample = el.value; S.relic.powers = [];
+    }
+    else if (k === "rc-name") return; // saved on input; redrawing here would steal focus from the next field
+    else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
     else if (k === "heirloom") S.heirloom = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
     else if (k === "meritStory") S.meritStory = Math.max(0, parseInt(el.value, 10) || 0);
@@ -2213,6 +2380,16 @@
     else if (k === "spec-t") specAt(+el.getAttribute("data-i")).t = el.value;
     else if (k === "wname") S.weapon.name = el.value;
     else if (k === "kname") S.key.name = el.value;
+    else if (k === "rc-name" || k === "rc-text") {
+      var rcx = S.relic.custom[+el.getAttribute("data-i")];
+      if (!rcx) return;
+      if (k === "rc-text") { rcx.text = el.value; soft(); return; }
+      // Renaming keeps the loadout pointing at the same power.
+      var oldN = customPowerName(rcx, +el.getAttribute("data-i"));
+      rcx.name = el.value;
+      var newN = customPowerName(rcx, +el.getAttribute("data-i")), li = S.loadout.indexOf("r:" + oldN);
+      if (li >= 0) S.loadout[li] = "r:" + newN;
+    }
     else if (k === "kvoices") S.key.voices = el.value;
     else if (k === "kdomain") S.key.domain = el.value;
     else return;

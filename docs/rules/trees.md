@@ -54,6 +54,7 @@ That comes to about 3–5 XP a session.
 | Opening the Art, for a non-Art character | 6 XP | Gives a d4 Will die and one subject. Not for angels |
 | An action dot | 3 XP | No action above 5; free dots stop at 3, so the 4th and 5th are always bought (see [Actions](beyond-combat.md#actions)) |
 | A specialty | 2 XP | See [Specialties](beyond-combat.md#specialties) |
+| A relic power | Its Tier + 2 XP (**3** to **7**); a great relic's legend power costs **8** | You must be attuned to the relic, and its Tier can't be above yours. One a session, after a fight or scene with the relic (see [Relics](relics.md#awakening-powers)) |
 | A Merit dot | 3 XP | Needs a story reason the GM accepts; no Merit above 3 (see [Merits](beyond-combat.md#merits)) |
 | An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 5 (see [Attributes](characters.md#attributes)) |
 | Swap a node or ability you own for another of the same cost | 1 XP | Once per Tier |

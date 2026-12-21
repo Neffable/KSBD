@@ -208,6 +208,13 @@
 .kc-abil-x { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
 .kc-abil-x .kc-chip { font-size: 0.6rem; padding: 0.2rem 0.55rem; }
 
+/* Relic powers you write yourself */
+.kc-relic-edit { display: grid; grid-template-columns: 1fr auto auto; gap: 0.3rem; margin: 0 0.65rem 0.55rem 2.1rem; }
+.kc-relic-edit input, .kc-relic-edit select, .kc-relic-edit textarea { font: inherit; font-size: 0.66rem; padding: 0.25rem 0.4rem; border: 1px solid var(--kc-line-2); border-radius: 4px; background: var(--kc-surface); color: var(--kc-text); min-width: 0; }
+.kc-relic-edit textarea { grid-column: 1 / -1; resize: vertical; }
+.kc-relic-edit .kc-btn { grid-column: 1 / -1; justify-self: start; }
+.kc-legend { color: var(--kc-gold); }
+
 /* Words of the Art */
 .kc-word .kc-abil-x, .kc-word .kc-up { margin-left: 2.1rem; margin-right: 0.65rem; }
 .kc-word .kc-up { margin-bottom: 0.5rem; }

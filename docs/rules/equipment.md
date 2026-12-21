@@ -8,7 +8,7 @@ title: Equipment
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-Equipment is kept light, in the spirit of *Exalted: Essence*'s panoply: a weapon is a **size** plus up to **two tags**, armour is one of two **weights**, and anything legendary is a **relic** that grows with you. Gear matters, but your styles and Discipline do the heavy lifting. In KSBD a broken sword in the right hands beats a perfect one in the wrong hands.
+Equipment is kept light, in the spirit of *Exalted: Essence*'s panoply: a weapon is a **size** plus up to **two tags**, armour is one of two **weights**, and anything legendary is a [relic](relics.md) that grows with you. Gear matters, but your styles and Discipline do the heavy lifting. In KSBD a broken sword in the right hands beats a perfect one in the wrong hands.
 
 Design decision: weapons barely differ in raw damage. Each size trades something, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
 
@@ -82,25 +82,11 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | Artifact rating | What you have |
 | --- | --- |
 | **1: Wonder** | A useful or one-use marvel with no combat stats: a compass that points to a door, a vault in an egg, a mask that remembers faces |
-| **2: Relic** | A relic weapon or armour piece |
-| **3: Great relic** | A relic weapon or armour piece with a **legend power** |
-
-**How relics work**
+| **2: Relic** | A relic weapon, armour piece or worn object, with powers up to Tier III |
+| **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
 - **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Guard more than its weight.
-- **Attunement**: you attune to a relic in a scene of focus, bloodshed or ritual. Only one person can be attuned at a time. Unattuned, a relic is just a fine weapon.
-- **Powers grow with you**: an attuned relic has **one power per Tier** you have reached. Each power works like a tree node (passive, active, gambit or interrupt). The GM and player write them from the relic's history, its maker and its past wielders, like *Exalted: Essence*'s Evocations. Active relic powers take a loadout slot.
-- **Legend power** (great relics only): once a story, a feat on the scale of a capstone.
-- **Relics are wanted.** Powerful groups want them back, and a relic's past wielders may have enemies who recognise it.
-
-**Sample relic: a broken heirloom blade** *(great relic, medium sword, Balanced, Piercing)*
-
-- Tier I, *Projected Edge*: your Strikes with it reach Short.
-- Tier II, *Maybe Cut*: once a fight, after a Strike hits, the target chooses: take the damage again, or be Exposed until your next turn.
-- Tier III, *Turns Bullets*: interrupt, once a round, a ranged attack against you misses.
-- Tier IV, *Divide the Room*: once a fight, a Strike in a Wave out to Medium.
-- Tier V, *Owner's Will*: you can clash with this blade using your Tier twice.
-- Legend power, *The Cut That Might Be*: once a story, declare a Strike before you roll. If it hits, it ignores Guard, Armor and Scale. If it misses, it lands anyway at half damage.
+- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP, like *Exalted*'s Evocations. Each relic has its own short list of powers. See [Relics](relics.md) for the rules and six sample relics.
 
 ## Consumables
 
