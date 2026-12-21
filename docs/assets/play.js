@@ -125,7 +125,7 @@
   function featsAt(c, r, all) {
     var z = zoneAt(c);
     if (!z || !z.feats) return [];
-    return z.feats.filter(function (f) { return all || !f.from || G.round >= f.from; });
+    return z.feats.filter(function (f) { return all || (!f.from || G.round >= f.from) && (!f.until || G.round < f.until); });
   }
   function feat(c, r, type, u) {
     return featsAt(c).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0); })[0] || null;
@@ -313,6 +313,31 @@
       foes: [["oscar", 1], ["badstar", 3]],
       map: {"bg":"sky","zones":[{"id":"gang","name":"Gangway","t":"plank","r":[0,220,140,200],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","r":[140,60,170,260]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","r":[140,320,170,260]},{"id":"hold","name":"Cargo hold","t":"straw","r":[310,60,160,260],"feats":[{"type":"cover","name":"Cargo hold"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","r":[310,320,160,260]},{"id":"waistP","name":"Waist, port","t":"plank","r":[470,60,150,260]},{"id":"waistS","name":"Waist, starboard","t":"plank","r":[470,320,150,260]},{"id":"smokeP","name":"Engine smoke","t":"plank","r":[620,60,150,260],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","r":[620,320,150,260],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","r":[770,180,150,280]},{"id":"overP","name":"Over the side, port","short":"Overboard","t":"void","r":[470,0,450,60],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overS","name":"Over the side, starboard","short":"Overboard","t":"void","r":[470,580,450,60],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]},{"id":"overB","name":"Over the bow","short":"Overboard","t":"void","r":[920,60,80,520],"feats":[{"type":"hazard","name":"Over the side","dmg":4}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} }
   ];
+
+  // Living scenes: each fight changes as it goes on. A feature with "from"
+  // appears at the start of that round, one with "until" is gone from then;
+  // "ev" picks how the change looks on the map (fire, collapse, smoke).
+  var SCENE_EVENTS = {
+    alley: [["lamp", { type: "hazard", name: "Burning lamp oil", dmg: 2, from: 3, ev: "fire", say: "The lamp crashes down and the oil catches." }],
+      ["rub2", { until: "cover", at: 4 }], ["rub2", { type: "hazard", name: "Burning crates", dmg: 2, from: 4, ev: "fire", say: "The fire spreads to the bins and crates." }]],
+    bridge: [["booth", { until: "cover", at: 3 }], ["booth", { type: "difficult", name: "Toll booth wreckage", from: 3, ev: "collapse", say: "The toll booth gives way and folds into the deck." }],
+      ["mid", { type: "difficult", name: "Sagging deck", from: 5, ev: "collapse", say: "The mid deck groans and sags toward the canal." }]],
+    hollows: [["hooksN", { type: "hazard", name: "Burning fat", dmg: 2, from: 3, ev: "fire", say: "A lamp bursts among the hooks and the fat catches." }],
+      ["hang", { type: "hazard", name: "Burning carcasses", dmg: 2, from: 4, ev: "fire", say: "The fire runs along the hanging carcasses." }]],
+    praman: [["spice", { until: "cover", at: 4 }], ["spice", { type: "hazard", name: "Burning spice", dmg: 2, from: 4, ev: "fire", say: "A brazier tips and the spice stalls go up." }],
+      ["lane", { type: "conceal", name: "Spice smoke", from: 5, ev: "smoke", say: "Choking spice smoke rolls down the market lane." }]],
+    oscar: [["smokeP", { type: "hazard", name: "Engine fire", dmg: 2, from: 3, ev: "fire", say: "The engine coughs fire across the port deck." }],
+      ["waistP", { type: "conceal", name: "Black smoke", from: 4, ev: "smoke", say: "Black smoke pours over the port waist." }]]
+  };
+  ENCOUNTERS.forEach(function (e) {
+    (SCENE_EVENTS[e.id] || []).forEach(function (x) {
+      var z = e.map.zones.filter(function (q) { return q.id === x[0]; })[0];
+      if (!z) return;
+      z.feats = z.feats || [];
+      if (x[1].until) { z.feats.forEach(function (f) { if (f.type === x[1].until && !f.until) f.until = x[1].at; }); return; }
+      if (!z.feats.some(function (f) { return f.name === x[1].name; })) z.feats.push(Object.assign({}, x[1]));
+    });
+  });
 
   // the scene list for each encounter, gathered from its zones
   ENCOUNTERS.forEach(function (e) {
@@ -641,6 +666,7 @@
   }
 
   function defeat(t, src) {
+    fx("ko", { on: t.id, side: t.side });
     if (t.heldBy) releaseHold(t);
     if (t.holding) { var h = byId(t.holding); if (h) releaseHold(h); }
     if (t.crew) { t.gone = true; log("dmg", nm(t) + " is scattered."); return; }
@@ -1284,6 +1310,24 @@
     runGame(true).catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
 
+  // features that appear or end this round: log them, mark the moment, and show it on the map
+  function sceneChanges() {
+    var said = {};
+    G.enc.Z.forEach(function (z) {
+      (z.feats || []).forEach(function (f) {
+        if (f.from === G.round) {
+          var key = f.name + f.type;
+          if (said[key]) return; said[key] = 1;
+          var zs = G.enc.Z.filter(function (q) { return (q.feats || []).some(function (g) { return g.name === f.name && g.type === f.type; }); }).map(function (q) { return q.name; });
+          log("scene", (f.say ? esc(f.say) + " " : "The scene changes. ") + "<b>" + esc(f.name) + "</b>: " + esc(zs.join(", ")) + " " + (zs.length > 1 ? "are" : "is") + " now " + ({ hazard: "a hazard", difficult: "difficult ground", conceal: "in concealment", cover: "cover", high: "high ground" }[f.type] || f.type) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage to anyone who ends a turn there or is pushed in)" : "") + ".");
+          if (f.ev) moment(f.say || f.name);
+          fx("scene", { zone: z.i, ev: f.ev || "", text: (f.ev === "fire" ? "🔥 " : f.ev === "collapse" ? "💥 " : f.ev === "smoke" ? "🌫 " : "") + f.name });
+        }
+        if (f.until === G.round && !said["u" + f.name]) { said["u" + f.name] = 1; log("scene", "<b>" + esc(f.name) + "</b> is gone: no more " + FEAT[f.type].label.toLowerCase() + " at " + esc(z.name) + "."); }
+      });
+    });
+  }
+
   async function runGame(resume) {
     var myToken = G.token;
     while (!G.over) {
@@ -1293,7 +1337,7 @@
       G.bossPile = null;
       G.units.forEach(function (u) { u.acted = 0; u.roundFlags = {}; });
       log("round", "Round " + G.round);
-      (G.enc.field || []).forEach(function (f) { if (f.from === G.round) log("info", "The scene changes: " + esc(f.name) + " (" + FEAT[f.type].label + ")."); });
+      sceneChanges();
       }
       render();
       var side = resume ? (G.side || "pc") : "pc";
@@ -2165,7 +2209,8 @@
       var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + FEAT[f.type].label + "): " + FEAT[f.type].text) + '">' + FEAT[f.type].icon + "</span>"; }).join("");
       var thin = r[3] < 100 || r[2] < 100;
       var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
-      boxes.push('<div class="kp-col kp-dz' + (thin ? " kp-dz-thin" : "") + (reach ? " kp-reach" : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100) + "%;top:" + (bx[1] / H * 100) + "%;width:" + (bx[2] / W * 100) + "%;height:" + (bx[3] / H * 100) + '%"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" +
+      var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join("");
+      boxes.push('<div class="kp-col kp-dz' + (thin ? " kp-dz-thin" : "") + (reach ? " kp-reach" : "") + evs + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100) + "%;top:" + (bx[1] / H * 100) + "%;width:" + (bx[2] / W * 100) + "%;height:" + (bx[3] / H * 100) + '%"' + (reach ? ' title="' + esc(reach) + '"' : "") + ">" +
         '<div class="kp-colh"><span class="kp-zn"' + (thin && z.short ? ' title="' + esc(z.name) + '"' : "") + ">" + esc(thin && z.short ? z.short : z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips + "</div>" +
         (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + (thin ? "" : mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("")) + "</span>" : "") +
         '<div class="kp-dzt">' +
@@ -2173,7 +2218,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + boxes.join("") + "</div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -2235,11 +2280,11 @@
     var fl = (G.enc.field || []).filter(function (f) { var k = f.type + f.name + (f.dmg || ""); if (seenF[k]) return false; seenF[k] = 1; return true; });
     if (!fl.length) return "";
     return '<div class="kp-scene"><b>Scene</b>' + fl.map(function (f) {
-      var on = !f.from || G.round >= f.from;
+      var gone = f.until && G.round >= f.until, on = (!f.from || G.round >= f.from) && !gone;
       return '<span class="kp-scf' + (on ? "" : " kp-off") + '"><span class="kp-feat kp-f-' + f.type + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span> " +
         esc(FEAT[f.type].label + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + FEAT[f.type].text) +
         (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") +
-        (on ? "" : " From round " + f.from + ".") + "</span>";
+        (gone ? " Gone since round " + f.until + "." : on ? (f.until ? " Until round " + f.until + "." : "") : " From round " + f.from + ".") + "</span>";
     }).join("") + "</div>";
   }
 
@@ -2574,7 +2619,7 @@
     if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
     var last = G.log.slice(-2).map(function (l) { return '<span class="kp-l-' + l.cls + '">' + l.html + "</span>"; }).join("");
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
-      '<span class="kp-sp"></span>' + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></header>';
+      '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></header>';
     if (wide) {
       return '<div class="kp kpa kpa-wide">' + top + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
         '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + logHtml() + "</aside></div>" + modalHtml() + "</div>";
@@ -2713,7 +2758,7 @@
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
-      '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></div>' +
+      '<span class="kp-sp"></span>' + soundBtn() + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></div>' +
       orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
@@ -2790,6 +2835,7 @@
   var fxQueue = [], fxFlushing = false;
   function fx(kind, o) {
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
+    if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
     // draw on the next render, so tokens are where the event left them
     if (!fxFlushing) { fxFlushing = true; setTimeout(function () { if (fxQueue.length) render(); }, 0); }
@@ -2805,8 +2851,39 @@
     fxFlushing = false;
     var q = fxQueue; fxQueue = [];
     var dur = Math.round(1100 / Math.max(0.5, UI.setup.speed || 1));
-    var stack = {};
+    var stack = {}, sounds = {}, shake = false;
     q.forEach(function (e) {
+      if (e.kind === "line") sounds[e.cls === "crit" ? "crit" : e.cls === "miss" ? "miss" : e.cls === "press" ? "press" : "hit"] = 1;
+      if (e.kind === "float" && e.cls === "flame") sounds.flame = 1;
+      if (e.kind === "float" && e.cls === "big") { sounds.big = 1; shake = true; }
+      if (e.kind === "line" && e.cls === "crit") shake = true;
+      if (e.kind === "line" && e.cls !== "miss") {
+        var tk = root.querySelector('.kp-board .kp-tok[data-unit="' + e.to + '"]');
+        if (tk) { tk.classList.remove("kp-hitfx", "kp-hitcrit"); void tk.offsetWidth; tk.classList.add(e.cls === "crit" ? "kp-hitcrit" : "kp-hitfx"); }
+      }
+      if (e.kind === "ko" && e.rect) {
+        sounds.ko = 1;
+        var ko = document.createElement("div");
+        ko.className = "kp-fx-ko kp-fx-ko-" + (e.side || "foe");
+        ko.style.left = e.rect.x + "px"; ko.style.top = e.rect.y + "px"; ko.style.width = ko.style.height = Math.max(30, e.rect.h * 1.6) + "px";
+        ko.style.animationDuration = Math.round(dur * 1.2) + "ms";
+        fxLayer.appendChild(ko);
+        setTimeout(function () { ko.remove(); }, dur * 1.2);
+      }
+      if (e.kind === "scene") {
+        sounds[e.ev === "fire" ? "fire" : "rumble"] = 1;
+        var zel = root.querySelector('.kp-board .kp-col.kp-dz[data-col="' + e.zone + '"]'), bd = root.querySelector(".kp-board");
+        if (zel) { zel.classList.add("kp-evflash"); setTimeout(function () { zel.classList.remove("kp-evflash"); }, 1800); }
+        if (bd) {
+          var br = bd.getBoundingClientRect(), bn = document.createElement("div");
+          bn.className = "kp-fx-banner kp-fx-banner-" + (e.ev || "none");
+          bn.textContent = e.text;
+          bn.style.left = (br.left + br.width / 2) + "px"; bn.style.top = (Math.max(br.top, 0) + Math.min(br.height, window.innerHeight) * 0.18) + "px";
+          fxLayer.appendChild(bn);
+          setTimeout(function () { bn.remove(); }, 2600);
+        }
+        if (e.ev === "collapse") shake = true;
+      }
       if (e.kind === "line") {
         var a = tokRect(e.from), b = tokRect(e.to);
         if (!a || !b) return;
@@ -2832,6 +2909,50 @@
         setTimeout(function () { f.remove(); }, dur * 1.3);
       }
     });
+    if (shake && !reducedMotion()) { var bd = root.querySelector(".kp-board"); if (bd) { bd.classList.remove("kp-shake"); void bd.offsetWidth; bd.classList.add("kp-shake"); } }
+    var order = ["miss", "press", "hit", "crit", "big", "flame", "ko", "fire", "rumble"], k = 0;
+    order.forEach(function (n) { if (sounds[n]) { var d = 60 * k++; setTimeout(function () { sfx(n); }, d); } });
+  }
+  function soundBtn() { var on = soundOn(); return '<button type="button" class="kp-btn kp-sm kp-snd" data-cmd="sound" aria-pressed="' + on + '" title="Sound effects ' + (on ? "on" : "off") + '">' + (on ? "🔊" : "🔇") + "</button>"; }
+  function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+
+  // ------------------------------------------------------------ sound
+  // Small synthesised effects (no sound files): the toggle sits in the top bar.
+  var AC = null;
+  function soundOn() { return UI.setup.sound !== false; }
+  function sfx(name) {
+    if (!soundOn()) return;
+    try {
+      if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = new C(); }
+      if (AC.state === "suspended") AC.resume();
+      var t0 = AC.currentTime + 0.01, out = AC.createGain();
+      out.gain.value = 0.22; out.connect(AC.destination);
+      var noise = function (len, f0, f1, q, vol, type) {
+        var n = Math.floor(AC.sampleRate * len), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        var src = AC.createBufferSource(); src.buffer = buf;
+        var fl = AC.createBiquadFilter(); fl.type = type || "bandpass"; fl.Q.value = q || 1;
+        fl.frequency.setValueAtTime(f0, t0); fl.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+        var g = AC.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + len);
+        src.connect(fl); fl.connect(g); g.connect(out); src.start(t0); src.stop(t0 + len + 0.02);
+      };
+      var tone = function (type, f0, f1, len, vol, at) {
+        var o = AC.createOscillator(), g = AC.createGain(), st = t0 + (at || 0);
+        o.type = type; o.frequency.setValueAtTime(f0, st); o.frequency.exponentialRampToValueAtTime(f1, st + len);
+        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol, st + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, st + len);
+        o.connect(g); g.connect(out); o.start(st); o.stop(st + len + 0.02);
+      };
+      if (name === "hit") { noise(0.12, 1800, 300, 0.8, 0.9); tone("sine", 140, 60, 0.14, 0.6); }
+      else if (name === "press") { noise(0.08, 1200, 400, 1.2, 0.6); tone("triangle", 220, 120, 0.08, 0.25); }
+      else if (name === "crit") { noise(0.18, 3000, 500, 0.7, 1); tone("square", 660, 640, 0.35, 0.12); tone("square", 990, 960, 0.35, 0.08); tone("sine", 120, 45, 0.3, 0.7); }
+      else if (name === "big") { tone("sine", 90, 35, 0.4, 0.8); noise(0.3, 600, 80, 0.6, 0.7, "lowpass"); }
+      else if (name === "miss") { noise(0.22, 600, 3200, 2.5, 0.35); }
+      else if (name === "flame") { tone("sine", 660, 990, 0.18, 0.18); tone("sine", 990, 1320, 0.2, 0.12, 0.06); }
+      else if (name === "ko") { tone("sawtooth", 180, 50, 0.5, 0.18); noise(0.45, 900, 90, 0.7, 0.6, "lowpass"); }
+      else if (name === "fire") { noise(1.2, 400, 2400, 0.4, 0.7); noise(0.8, 120, 60, 0.5, 0.6, "lowpass"); }
+      else if (name === "rumble") { noise(1.2, 220, 50, 0.6, 1, "lowpass"); tone("sine", 60, 30, 1, 0.5); }
+      else if (name === "blip") { tone("sine", 880, 1320, 0.12, 0.2); }
+    } catch (err) { /* no audio */ }
   }
 
   // ------------------------------------------------------------ map cards
@@ -3076,6 +3197,7 @@
       if (ds.cmd === "rest") { UI.setup.wounds = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
+      if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
       if (ds.cmd === "end" && G.waiting && G.waiting.kind === "act" && !G.busy) { UI.pending = null; G.waiting.resolve(); return; }
     }
     if (!G) return;
