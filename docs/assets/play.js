@@ -10,6 +10,10 @@
   "use strict";
   var root = document.getElementById("ksbd-play");
   if (!root) return;
+  // On the app page (app/) the fight takes the whole screen: a top bar, the
+  // map, and on phones an action bar with sheets for the rest.
+  var APP = root.hasAttribute("data-app");
+  var APP_HOME = root.getAttribute("data-app") || "../";
 
   // ------------------------------------------------------------ helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -401,7 +405,7 @@
     if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
-    root.innerHTML = "";
+    root.innerHTML = ""; UI.sheet = null;
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
@@ -1960,7 +1964,8 @@
   // place fits the screen without scrolling sideways.
   function portrait() { return !!(window.matchMedia && window.matchMedia("(max-width: 40em)").matches); }
   var lastPortrait = null;
-  window.addEventListener("resize", function () { if (G && UI.screen !== "setup" && portrait() !== lastPortrait) render(); });
+  var lastWide = null;
+  window.addEventListener("resize", function () { if (G && UI.screen !== "setup" && (portrait() !== lastPortrait || (APP && wideApp() !== lastWide))) render(); });
   function boardHtml() {
     var ref = rangeRef();
     var pt = lastPortrait = portrait(), W = pt ? MAPH : MAPW, H = pt ? MAPW : MAPH;
@@ -1989,7 +1994,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + boxes.join("") + "</div></div>" + sceneHtml();
+    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + boxes.join("") + "</div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -2166,14 +2171,7 @@
       (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(band(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP") + "</p>"
         : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
     if (UI.pending) return '<div class="kp-panel">' + head + tgt + pendingHtml(u, t) + "</div>";
-    var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [] };
-    ACTIONS.forEach(function (a) {
-      if (a.show && !a.show(u)) return;
-      if (a.id === "Signature") { if (u.halo < 6) return; }
-      var why = a.avail(u, t);
-      var label = a.id === "Signature" ? "Signature: " + u.sig : (a.label || a.id) + (typeof a.cost === "number" ? " (" + a.cost + ")" : a.cost ? " (" + a.cost(u) + ")" : "");
-      groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
-    });
+    var groups = actionGroups(u, t);
     var stuckWithdraw = !tt.moved && !tt.halfStep && u.key !== "white" && foesAtClose(u).length && tt.acts < 1 && u.role !== "skirmisher" && !S(u, "Prone");
     var canStep = !canMove(u, u.key === "white") && (!tt.moved || tt.halfStep || tt.extraMove) && !stuckWithdraw;
     var steps = canStep ? ZS().filter(function (z) { var mi = moveInfo(z.i, 0); return mi && mi.how !== "sprint"; }) : [];
@@ -2188,6 +2186,69 @@
       '<div><h4>Move</h4>' + mv + '<div class="kp-row">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
       '</div><div class="kp-row kp-endrow"><button type="button" class="kp-btn kp-main" data-cmd="end">End turn</button></div></div>';
+  }
+
+  function actionGroups(u, t) {
+    var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [] };
+    ACTIONS.forEach(function (a) {
+      if (a.show && !a.show(u)) return;
+      if (a.id === "Signature") { if (u.halo < 6) return; }
+      var why = a.avail(u, t);
+      var label = a.id === "Signature" ? "Signature: " + u.sig : (a.label || a.id) + (typeof a.cost === "number" ? " (" + a.cost + ")" : a.cost ? " (" + a.cost(u) + ")" : "");
+      groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
+    });
+    return groups;
+  }
+
+  // ------------------------------------------------------------ app layout
+  function wideApp() { return !!(window.matchMedia && window.matchMedia("(min-width: 60em)").matches); }
+  // the bar at the bottom of a phone screen: what you can do right now
+  function hotbarHtml() {
+    if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button><button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button></div></div>';
+    var w = G.waiting;
+    if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
+    if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Who acts next?</b></div><div class="kpa-acts">' + w.ready.map(function (u) { return '<button type="button" class="kp-btn kp-main" data-pick="' + u.id + '">' + esc(u.name) + (u.ctrl === "ai" ? " (AI)" : "") + "</button>"; }).join("") + '<button type="button" class="kp-btn" data-sheet="turn">More</button></div></div>';
+    var u = w.u, t = byId(UI.sel), tt = G.turn;
+    var hp = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
+    for (var i = 0; i < Math.max(2, tt.acts); i++) acts += '<i class="' + (i < tt.acts ? "kp-pipa" : "kp-pip0") + '"></i>';
+    var g = actionGroups(u, t);
+    var row = [].concat(g.attack, g.abil, g.sig, g.move, g.free, g.other).join("");
+    return '<div class="kpa-bar">' +
+      '<div class="kpa-barrow"><b>' + esc(u.name) + '</b><span class="kpa-hp" title="HP"><span style="width:' + hp + '%"></span></span><small>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "") + "</small>" +
+        '<span class="kpa-res">🔥' + u.F + " ✦" + u.halo + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
+        '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
+      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + " · Def " + defense(t, u) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + "</div>" +
+      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div><button type="button" class="kp-btn kp-main kpa-end" data-cmd="end">End turn</button></div></div>';
+  }
+  function sheetHtml() {
+    var k = UI.sheet;
+    if (!k) return "";
+    var tabs = [["turn", G.over ? "Summary" : "Turn"], ["target", "Foes"], ["log", "Log"], ["scene", "Scene"]];
+    var body = "";
+    if (k === "turn") body = panelHtml();
+    else if (k === "target") {
+      var u = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+      body = sideOf("foe").map(function (f) {
+        return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(band(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + foeCard(f) + "</div>";
+      }).join("") || '<p class="kp-hint">No foes left.</p>';
+    }
+    else if (k === "log") body = logHtml();
+    else if (k === "scene") body = sceneHtml() || '<p class="kp-hint">No scene features here.</p>';
+    return '<div class="kpa-sheet" role="dialog" aria-label="Details"><div class="kpa-sheeth">' + tabs.map(function (x) { return '<button type="button" class="kp-btn kp-sm' + (k === x[0] ? " kp-on" : "") + '" data-sheet="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="close" aria-label="Close">✕</button></div><div class="kpa-sheetb">' + body + "</div></div>";
+  }
+  function appHtml() {
+    var wide = wideApp();
+    if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
+    var last = G.log.slice(-2).map(function (l) { return '<span class="kp-l-' + l.cls + '">' + l.html + "</span>"; }).join("");
+    var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
+      '<span class="kp-sp"></span>' + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></header>';
+    if (wide) {
+      return '<div class="kp kpa kpa-wide">' + top + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
+        '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + logHtml() + "</aside></div>" + modalHtml() + "</div>";
+    }
+    var pend = UI.pending && G.waiting && G.waiting.kind === "act" ? '<div class="kpa-pend">' + pendingHtml(G.waiting.u, byId(UI.sel)) + "</div>" : "";
+    return '<div class="kp kpa">' + top + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
+      (pend || '<button type="button" class="kpa-ticker" data-sheet="log">' + last + "</button>") + "</div>" + hotbarHtml() + sheetHtml() + modalHtml() + "</div>";
   }
 
   function pendingHtml(u, t) {
@@ -2305,14 +2366,16 @@
   }
 
   function render() {
-    if (!G || UI.screen === "setup") { root.innerHTML = '<div class="kp">' + setupHtml() + "</div>"; return; }
+    if (!G || UI.screen === "setup") { root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>"; return; }
     var sel = byId(UI.sel);
     var keepLog = root.querySelector(".kp-log ol");
     var logScroll = keepLog ? keepLog.scrollTop : null;
     var atBottom = keepLog ? keepLog.scrollTop + keepLog.clientHeight >= keepLog.scrollHeight - 8 : true;
     var before = {};
     if (UI.setup.speed) root.querySelectorAll(".kp-tok[data-unit]").forEach(function (el) { before[el.dataset.unit] = el.getBoundingClientRect(); });
-    root.innerHTML = '<div class="kp">' +
+    var mapScroll = APP ? root.querySelector(".kpa-map") : null, keepTop = mapScroll ? mapScroll.scrollTop : 0;
+    if (APP) { lastWide = wideApp(); root.innerHTML = appHtml(); }
+    else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
       '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></div>' +
@@ -2322,6 +2385,18 @@
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     if (fxQueue.length) flushFx();
+    if (APP) {
+      var mp = root.querySelector(".kpa-map");
+      if (mp) {
+        mp.scrollTop = keepTop;
+        var actId = G.turn && G.turn.u ? G.turn.u.id : null;
+        if (actId && actId !== UI.followed) {
+          UI.followed = actId;
+          var tk = mp.querySelector('.kp-tok[data-unit="' + actId + '"]');
+          if (tk) { var mr = mp.getBoundingClientRect(), tr = tk.getBoundingClientRect(); if (tr.top < mr.top + 20 || tr.bottom > mr.bottom - 60) mp.scrollTop += tr.top - mr.top - mr.height / 3; }
+        }
+      }
+    }
     animateTokens(before);
     placePop();
   }
@@ -2526,6 +2601,7 @@
       if (ds.cmd === "end" && G.waiting && G.waiting.kind === "act" && !G.busy) { UI.pending = null; G.waiting.resolve(); return; }
     }
     if (!G) return;
+    if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
     if (ds.unit) {
       var u = byId(ds.unit);
       UI.rangeFrom = ds.unit;
@@ -2533,7 +2609,7 @@
       if (u && u.side === "foe") UI.sel = ds.unit;
       render(); return;
     }
-    if (ds.tgt) { UI.sel = ds.tgt; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
+    if (ds.tgt) { UI.sel = ds.tgt; if (APP && UI.sheet === "target") UI.sheet = null; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
     if (ds.pick) { var p = byId(ds.pick); if (G.waiting && G.waiting.kind === "choose") G.waiting.resolve(p); return; }
     if (ds.speed) {
       var seo = byKey("white");

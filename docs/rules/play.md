@@ -11,6 +11,10 @@ hide:
 
     This is a first version. It plays the draft rules and will change with them. Only the six quick-start heroes at Tier I and five compendium encounters are in it so far.
 
+!!! tip "Play it as an app"
+
+    **[Open the full-screen app](../app/index.md)**: the same fights without the site around them. On a phone the map fills the screen, your actions sit in a bar at the bottom, and details, foes, the scene and the log slide up when you need them. Add it to your home screen (Share, then *Add to Home Screen* on an iPhone) and it opens like an app.
+
 Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe (on the map or in the Target row) to target it, then tap an action: a card shows what it does, what it costs and your chance to hit, with a button to use it (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. Nothing leaves your browser.
 
 <noscript><p>Play mode needs JavaScript.</p></noscript>
