@@ -1014,6 +1014,16 @@
       if (a.def && a.def.jaws && band(a, t) === 0 && !t.heldBy) { t.heldBy = a.id; a.holding = t.id; t.st.Immobile = { left: 99 }; log("foe", nm(a) + "'s jaws lock on " + nm(t) + ": held."); }
       if (a.def && a.def.knuckle) { moveAway(t, a, 1, true, true); }
       if (o.onHit) o.onHit(t);
+      // a crit with a Smashing weapon may knock the target back one band, free
+      if (r.crit && a.smashing && alive(t) && !S(t, "Immobile")) {
+        var kb = awayCell(t, a, true), go = false;
+        if (kb) {
+          var kz = ZS()[kb.c], khz = feat(kb.c, 0, "hazard", t);
+          if (a.ctrl === "me" && UI.setup.ask) go = await askModal("Knockback", "A crit with a Smashing weapon: you can knock " + t.name + " back one band, free.", [{ label: "Knock it back to " + kz.name + (khz ? " (Hazard)" : ""), v: true }, { label: "Leave it where it is", v: null }]);
+          else go = !!khz;
+          if (go) { log("pc", nm(a) + "'s blow knocks " + nm(t) + " back."); moveAway(t, a, 1, true, true); }
+        }
+      }
     }
     return dealt;
   }
@@ -1864,6 +1874,9 @@
     var t = byId(UI.sel);
     var why = a.avail(u, t);
     if (why) return;
+    o = o || {};
+    // a wager action reached straight from a preview: wager everything
+    if ((a.wager === true || (typeof a.wager === "function" && a.wager(u))) && typeof o.wager !== "number") o.wager = a.artless ? Math.max(0, u.F - 3) : u.F;
     G.busy = true; UI.pending = null; render();
     try { await a.run(u, t, o || {}); afterAction(u, id); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }

@@ -42,6 +42,7 @@ Distance is always between two characters (or a character and a feature). Keep i
 
 - A **push** moves the target one band away from you; a **pull** moves it one band closer.
 - If there's more than one way to push the target, you choose which way it goes. That includes when you're both at Close. You can drive it into a hazard next to it, but not back past you.
+- **Knockback**: when a Strike with a Smashing weapon crits, you can also push the target one band, free. It's your choice, made after the damage, and works like any other push.
 - Pushing a foe into a **hazard** (fire, a drop, a spike wall) deals 2 damage, or the hazard's own damage if it's worse. This replaces ICON's collisions.
 
 **Areas**
@@ -123,7 +124,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn | Everyone |
 | Disarm | 3 | **Disarmed**: Weakened until they spend an action to recover | A Hooked weapon |
 | Hook | 3 | Immobile (can't change band) until the end of their next turn | A Hooked weapon |
-| Shove | 3 | Push 1 band; into a hazard, 2 damage | A Smashing weapon |
+| Shove | 2 | Push 1 band; into a hazard, 2 damage (3 with a Smashing weapon) | A Smashing weapon |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
 
 Techniques create other gambits or make these cheaper.
