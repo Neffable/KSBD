@@ -86,7 +86,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
 - **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Guard more than its weight.
-- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP, like *Exalted*'s Evocations. Each relic has its own short list of powers. See [Relics](relics.md) for the rules and six sample relics.
+- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP, like *Exalted*'s Evocations. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules, the materials and eight sample relics.
 
 ## Consumables
 

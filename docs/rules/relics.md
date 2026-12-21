@@ -10,7 +10,7 @@ title: Relics
 
 A relic is a weapon, piece of armour or object with a name, a history and power of its own. It sleeps until someone bonds with it. As you carry it through fights that matter, you **awaken** its powers one at a time with XP, so a famous sword can grow with a character for a whole campaign.
 
-Design decision: this is *Exalted*'s Evocations, made to fit KSBD. Each relic has its own short list of powers, like a small tree. The Artifact rating sets how far up the Tiers the list reaches, not how long it is. You pay for powers with XP, as you do for tree nodes, and your Tier caps how deep you can go. A relic is never a second Key: see [Relics and Keys](#relics-and-keys).
+Design decision: this is *Exalted*'s Evocations and magical materials, made to fit KSBD. Each relic has its own short list of powers, like a small tree, and a material that sets its theme. The Artifact rating sets how far up the Tiers the list reaches, not how long it is. You pay for powers with XP, as you do for tree nodes, and your Tier caps how deep you can go. A relic is never a second Key: see [Relics and Keys](#relics-and-keys).
 
 ## Artifact rating
 
@@ -28,7 +28,7 @@ Relics come from the **Artifact** Merit (see [Merits](beyond-combat.md#merits)) 
 
 You attune to a relic in a scene of focus, bloodshed or ritual. Only one person can be attuned to a relic at a time. Unattuned, a relic is just a fine weapon, with no powers.
 
-- **The waking gift**: when you first attune, one Tier I power of your choice wakes for free.
+- **The waking gift**: when you first attune, its [material's trait](#materials) wakes, and so does one Tier I power of your choice, both for free.
 - **Wielded, not owned**: a relic's powers work only while you wield or wear it. A weapon's powers work only on attacks made with it.
 
 ## Awakening powers
@@ -45,12 +45,32 @@ You spend XP to awaken a relic's powers, in downtime, like buying a tree node (s
 - **Big powers**: Tier IV powers that work once a fight, and every legend power, need **Halo 6**, as capstones do (see [Halo](combat.md#halo-exalteds-anima-icons-limit-break)). Using them doesn't lower Halo.
 - **The legend power** works once a story. It is a feat on the scale of a capstone.
 
+## Materials
+
+Every relic is made of something, and what it's made of shapes what it can become, like *Exalted*'s five magical materials. A material gives three things:
+
+- **A trait**: a small passive the relic has from the moment you attune, at no XP cost. Like every passive, it needs no decision in a turn.
+- **Themes** its powers lean toward, for the GM and player writing them.
+- **Resonance and dissonance**: who it answers to, and who it fights (see [Resonance](#resonance)).
+
+| Material | What it is | Trait | Powers lean toward | Resonant | Dissonant |
+| --- | --- | --- | --- | --- | --- |
+| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | +1 boon on attacks against devils | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
+| **Devil-bound** | Iron, bone or a box with a devil pinned inside by vacus needles | Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive | Debt, hunger, contracts, power that has a price | Devils, and anyone with the Devil Bound Merit | Angels |
+| **Heartsblood** | Forged in secret by its first owner's own will, often from something worthless | When you clash while holding it, add 1 to your total | Will, Declared Strikes, clashes, cutting what can't be cut | Its maker, and their lineage (students written "X ten Y") | — |
+| **War-relic** | Made for a demiurge or one of their generals, often in the Universal War | Your Strikes with it deal +1 damage to foes of a higher Tier | Scale, conquest, sweeping many foes, a demiurge's sin or Word | The Demiurge cult Creed, and Key-holders | The Concordant Creed |
+| **Art-worked** | Paper, ink, glass or brass altered by the Art to ignore natural law | Your spells reach one band further while you hold it | Words, turning attacks aside, sight, folding space | The Art Path | Angels (who can't use the Art) |
+| **Deed-steel** | Ordinary steel made great by the deeds done with it | Until it has a Tier III power awake, the Art can't sense it and its old enemies don't recognise it | Skill, discipline, the style of the hand that carries it | Everyone | — |
+
+- **Mixed materials**: a relic can be made of two. It takes the trait of the main one; the second adds its themes and its dissonance.
+- **Wonders** have a material too, for flavour, but no trait.
+
 ## Resonance
 
-Each relic was made for someone, and it knows its own. Its heading names what it **resonates** with: a martial style, a Discipline, an Origin or a Creed.
+Each relic was made for someone, and it knows its own. A bearer is **resonant** if they match the relic's material, or what its heading says it resonates with: a martial style, a Discipline, an Origin or a Creed.
 
 - **Resonant** bearers get the extra written after "Resonant:" in some powers.
-- A few relics name what they are **dissonant** with. A dissonant bearer can't awaken powers above Tier II, and may suffer the drawback the relic names.
+- A **dissonant** bearer (one the material or the heading names as dissonant) can't awaken powers above Tier II, and may suffer the drawback the relic names. If a bearer is both, resonance wins.
 
 ## Changing hands
 
@@ -75,7 +95,7 @@ The GM and player write a relic together, from its history. Ask four questions:
 | Question | What it shapes | For example |
 | --- | --- | --- |
 | **Who made it, and why?** | Its first powers and what it resonates with | A swordsmith who forged in secret; an angel who exhaled it |
-| **What is it made of?** | Its style: puresilver burns devils, a bound devil gives power at a price, a blade forged by one's own will answers will | Puresilver, devil-bound iron, a dead god's bone |
+| **What is it made of?** | Its trait and themes (see [Materials](#materials)) | Angel-stuff, devil-bound iron, heartsblood |
 | **Who carried it before?** | Middle powers: the deeds it remembers | A duellist who never lost; a jailer of devils |
 | **What is it for, at the end?** | The Tier IV, Tier V and legend powers | Cutting a god; outlasting death |
 
@@ -92,7 +112,7 @@ Each sample lists its powers as a short tree (Tier | Power | Type | Needs | Effe
 
 ### A broken heirloom blade
 
-*Great relic: medium sword, Balanced, Piercing. Resonates with The Art of Cutting.*
+*Great relic: medium sword, Balanced, Piercing. Made of heartsblood. Resonates with The Art of Cutting.*
 
 Forged in secret by its first owner and broken on its first use, it cuts along an edge far longer than the steel that's left. It passes from teacher to student, and each one leaves a little of their will in it.
 
@@ -109,7 +129,7 @@ Forged in secret by its first owner and broken on its first use, it cuts along a
 
 ### Thorn-plate
 
-*Great relic: heavy armour of living puresilver. Resonates with angels. Dissonant with devils: a devil wearing it takes 1 damage at the start of each of its turns.*
+*Great relic: heavy armour of living puresilver. Made of angel-stuff. Resonates with the Wall of Throne. Dissonant with devils: a devil wearing it takes 1 damage at the start of each of its turns.*
 
 Armour exhaled, not forged, of the kind the Thorn Knights wear. It has no seams and no face, and it remembers the silence before there were mortals in Throne.
 
@@ -126,7 +146,7 @@ Armour exhaled, not forged, of the kind the Thorn Knights wear. It has no seams 
 
 ### An iron feather nail
 
-*Relic: a nail forged from an angel's feather and driven into the bearer's flesh (worn; it adds no Guard). Resonates with the Juggernaut.*
+*Relic: a nail forged from an angel's feather and driven into the bearer's flesh (worn; it adds no Guard). Made of angel-stuff. Resonates with the Juggernaut.*
 
 The feather was given, not taken, and it has never forgiven anyone. Pulling it out costs a Scar.
 
@@ -141,7 +161,7 @@ The feather was given, not taken, and it has never forgiven anyone. Pulling it o
 
 ### A puresilver pistol
 
-*Relic: light ranged weapon, Gun, Concealable, Piercing. Resonates with the Hunter.*
+*Relic: light ranged weapon, Gun, Concealable, Piercing. Made of angel-stuff. Resonates with the Hunter.*
 
 A small gun that fires blessed silver, carried by people who hunt devils for pay. Ordinary bullets do nothing to devils. These do.
 
@@ -156,7 +176,7 @@ A small gun that fires blessed silver, carried by people who hunt devils for pay
 
 ### A devil-bound chain
 
-*Relic: light weapon, Hooked, Paired, Reach. Resonates with anyone who has the Devil Bound Merit.*
+*Relic: light weapon, Hooked, Paired, Reach. Made of devil-bound iron. Resonates with the Shadeside Knife.*
 
 A length of black chain with a devil pinned inside it by vacus needles. The devil talks. It wants out, and it will help you if helping is the shortest way there.
 
@@ -171,7 +191,7 @@ A length of black chain with a devil pinned inside it by vacus needles. The devi
 
 ### A mirror of turning
 
-*Relic: a brass-rimmed mirror worn on the forearm (light weapon, Shield, Concealable). Resonates with the Word-Smith.*
+*Relic: a brass-rimmed mirror worn on the forearm (light weapon, Shield, Concealable). Made of Art-worked brass and glass. Resonates with the Word-Smith.*
 
 Made by a vatra who was tired of being shot at. It shows what's really there, and it doesn't like to keep what's thrown at it.
 
@@ -183,3 +203,35 @@ Made by a vatra who was tired of being shot at. It shows what's really there, an
 | II | **Hall of Mirrors** | Active | What the Glass Sees | Once a fight, swap places with an ally within Short, and become Concealed. |
 | III | **Glass Prison** | Gambit (4 Flame) | Turn It Back or Hall of Mirrors | The target is Sealed and Immobile. |
 | III | **Both Faces** | Upgrade of *Turn It Back* | Turn It Back | Turn It Back also works on Strikes from Close. Resonant: and on spells that hit an area. |
+
+### A Universal War standard
+
+*Great relic: medium spear, Reach, Piercing, with a banner of a dead demiurge's host. Made of war-relic iron. Resonates with the Belligerent Knight.*
+
+Carried at the head of an army that crossed a hundred universes, and planted in the ruins of each. Its demiurge is long dead, but the spear still wants a host behind it.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Rally to the Banner** | Passive | — | At the start of a fight, one ally within Short gains 1 Flame. |
+| I | **Reach of Armies** | Passive | — | Against a foe of a higher Tier, your Presses with it exceed on 14+. |
+| II | **Plant the Standard** | Active | Rally to the Banner | Once a fight, plant it. Until you pull it up (your free move), you can't move, and you and allies at Close to you can't be pushed and get +1 Defense. |
+| II | **Charge of the Host** | Active | Reach of Armies | Once a fight, Rush two bands instead of one, without becoming Overextended. The Press gets +2 boons. |
+| III | **Marked for Conquest** | Passive | Plant the Standard or Charge of the Host | A foe of a higher Tier at Close to you takes +1 damage from your allies' Strikes. Resonant: +2. |
+| IV | **Break the Line** | Active | Charge of the Host | Once a fight, Strike in a Wave out to Short, at full damage. Each foe hit is pushed one band. |
+| V | **Conqueror's Due** | Passive | Break the Line + Marked for Conquest | When you defeat a foe of a higher Tier, gain 3 Flame and 1 Halo. |
+| IV | **The Host Returns** | Legend | Break the Line + Plant the Standard | Once a story, the dead host marches again: for the rest of the fight, you and every ally ignore Scale against foes of a higher Tier. |
+
+### A plain jian with a long name
+
+*Relic: medium sword, Balanced. Made of deed-steel. Resonates with the Duellist.*
+
+Ordinary steel from an ordinary forge. Then someone won a hundred duels with it, and the sword started to remember them.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Known Weight** | Passive | — | A Press with it that misses gives 2 Flame instead of 1. |
+| I | **The Name Spreads** | Passive | — | Out of a fight, a boon on Sway rolls with fighters who've heard of the sword. |
+| II | **Answer the Challenge** | Interrupt | Known Weight | When a foe at Close Strikes you and misses, Press it. |
+| II | **A Hundred Duels** | Passive | The Name Spreads | +1 Defense against a foe you've fought in an earlier fight. |
+| III | **Every Cut Remembered** | Upgrade of *Answer the Challenge* | Answer the Challenge | If Answer the Challenge hits, the foe is also Exposed. |
+| III | **Famous Edge** | Active | A Hundred Duels | Once a fight, name a foe. Until the end of your next turn your Strikes with it deal +Tier damage to that foe, and it gets Hatred toward you. |

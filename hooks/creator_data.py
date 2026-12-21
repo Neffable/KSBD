@@ -539,6 +539,11 @@ def parse_relics(docs):
     _need("Sample relics" in top and "Awakening powers" in top, RELIC_PAGE, "the 'Awakening powers' and 'Sample relics' sections")
     lm = re.search(r"The legend power \(great relics only\) \| \*\*(\d+)\*\* XP", top["Awakening powers"])
     _need(lm, RELIC_PAGE, "the cost of a legend power")
+    _need("Materials" in top, RELIC_PAGE, "the 'Materials' section")
+    rows = table(top["Materials"])
+    _need(rows and rows[0] == ["Material", "What it is", "Trait", "Powers lean toward", "Resonant", "Dissonant"], RELIC_PAGE, "the Materials table")
+    materials = [{"name": plain(m), "what": plain(w), "trait": plain(t), "themes": plain(th),
+                  "resonant": plain(r), "dissonant": "" if plain(d) in ("—", "-") else plain(d)} for m, w, t, th, r, d in rows[1:]]
     relics = []
     for head, body in sections(top["Sample relics"], 3):
         where = f"{RELIC_PAGE} ({head})"
@@ -550,6 +555,10 @@ def parse_relics(docs):
         r = {"name": plain(head), "rating": 3 if hm.group(1) == "Great relic" else 2,
              "item": plain(line.split(". ")[0].rstrip(".")), "resonates": plain(rm.group(1)) if rm else "",
              "dissonant": plain(dm.group(1)) if dm else ""}
+        mm = re.search(r"Made of (.+?)\.", line)
+        mat = mm and next((m["name"] for m in materials if plain(mm.group(1)).lower().startswith(m["name"].lower())), None)
+        _need(mat, where, "a material from the Materials table ('Made of ...')")
+        r["material"] = mat
         rows = table(body)
         _need(rows and rows[0] == ["Tier", "Power", "Type", "Needs", "Effect"], where, "the power table")
         powers = []
@@ -575,7 +584,7 @@ def parse_relics(docs):
         r["powers"] = powers
         relics.append(r)
     _need(relics, RELIC_PAGE, "the sample relics")
-    return {"legendCost": int(lm.group(1)), "samples": relics}
+    return {"legendCost": int(lm.group(1)), "materials": materials, "samples": relics}
 
 
 # ---------------------------------------------------------------- Gear and the rest
