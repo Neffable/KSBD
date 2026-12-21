@@ -102,7 +102,7 @@
   var FEAT = {
     cover: { label: "Cover", icon: "▣", text: "Halves damage from attacks made from Short or further away." },
     high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
-    difficult: { label: "Difficult", icon: "≈", text: "Moving into or out of it takes your Sprint as well as your move." },
+    difficult: { label: "Difficult", icon: "≈", text: "Stepping in is a normal move; moving out of it takes your Sprint as well as your move." },
     hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2) or end your turn in it." },
     conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse." }
   };
@@ -198,7 +198,7 @@
     "Strike": "1 action. Wager Flame (at least the target's Guard). Hit: wager + Edge − Armor damage; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
     "Feint": "Gambit, replaces your Strike. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
     "Sprint": "1 action: move one more band.",
-    "Rush": "1 action and your free move: charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn.",
+    "Rush": "1 action and your free move: charge one band toward the target and, if that puts you at Close, Press it with +1 boon. You're Overextended (−2 Defense) until your next turn. You can charge into Difficult ground, not out of it.",
     "Guard Up": "1 action: +2 Defense until the start of your next turn. Cancels Overextended.",
     "Ready": "1 action, uses your Press: the first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
     "Gather": "1 action: gain 1 Flame.",
@@ -1132,21 +1132,21 @@
     }
   }
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
-  // Difficult: moving into or out of it takes the Sprint as well as the move.
+  // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
   function diffNeed(u, np, how, actsUsed) {
     var t = G.turn;
     if (!t || t.u !== u || (how !== "move" && how !== "sprint" && how !== "rush")) return "";
-    var df = featU(u, "difficult") || feat(np.c, np.r, "difficult");
+    var df = featU(u, "difficult"); // only leaving Difficult ground costs extra
     if (!df) return "";
     if (how === "move") return (!t.used.Sprint && t.acts - (actsUsed || 0) >= 1) ? "" : df.name + " is Difficult: you need your Sprint (and an action) as well";
     return !t.moved ? "" : df.name + " is Difficult: you need your free move as well";
   }
   function payDiff(u, np, how) {
     var t = G.turn;
-    if (!t || t.u !== u || !(featU(u, "difficult") || feat(np.c, np.r, "difficult"))) return;
-    if (how === "move") { t.used.Sprint = true; t.acts--; log("info", nm(u) + " uses the Sprint as well to get through the Difficult ground."); }
-    else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get through the Difficult ground."); }
+    if (!t || t.u !== u || !featU(u, "difficult")) return;
+    if (how === "move") { t.used.Sprint = true; t.acts--; log("info", nm(u) + " uses the Sprint as well to get out of the Difficult ground."); }
+    else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get out of the Difficult ground."); }
   }
   function markShade(u, from) {
     if (u.key !== "white" || !haloLit(u, 3) || (from.c === u.pos && from.r === rowOf(u))) return;
@@ -1634,7 +1634,7 @@
         if (why) { log("info", esc(why) + "."); return; }
         T().used.Sprint = true; T().acts--; if (await stepUnit(u, o.dir, "sprint")) log("info", nm(u) + " sprints.");
       } },
-    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", featU(u, "difficult") || feat(nx.c, nx.r, "difficult") ? "can't charge through Difficult ground" : ""); },
+    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 1 ? "" : band(u, t) === 0 ? "already at Close" : "too far: Rush moves one band", featU(u, "difficult") ? "can't charge out of Difficult ground" : ""); },
       run: async function (u, t) {
         T().acts--; T().pressed = true; T().moved = true;
         await stepUnit(u, toward(u, t), "rush");
@@ -2234,7 +2234,7 @@
     if (S(u, "Prone") && !t.moved) return null;
     var leaving = foesAtClose(u).length > 0;
     var info = { how: "move", cost: "", notes: [] };
-    var df = featU(u, "difficult") || feat(c, r, "difficult");
+    var df = featU(u, "difficult");
     // a picked Sprint or Rush: the lit zones are where that action takes you
     var pend = UI.pending ? UI.pending.id : null;
     if (pend === "Sprint") {
