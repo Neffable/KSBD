@@ -270,3 +270,44 @@
 #ksbd-play .kp-wound { display: inline-block; font-size: 0.62rem; padding: 0 0.35rem; border-radius: 999px; border: 1px solid #b3422c; color: #e07a62; }
 #ksbd-play .kp-resume { padding: 0.5rem 0.7rem; margin-bottom: 0.6rem; border: 1px solid var(--kp-accent); border-radius: var(--kp-radius); background: var(--kp-accent-bg); }
 @media (max-width: 40em) { #ksbd-play .kp-sum { overflow-x: auto; } #ksbd-play .kp-shade { width: 4.2rem; } }
+
+/* map effects: attack lines and floating numbers (layer lives outside #ksbd-play) */
+.kp-fxl { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+.kp-fx-line { position: fixed; height: 3px; margin-top: -1.5px; transform-origin: 0 50%; border-radius: 2px; animation: kp-fxline 800ms ease-out forwards; background: linear-gradient(90deg, rgba(255,255,255,0), #e0644a); box-shadow: 0 0 6px rgba(224,100,74,0.8); }
+.kp-fx-line.kp-fx-press { background: linear-gradient(90deg, rgba(255,255,255,0), #d4a84a); box-shadow: 0 0 6px rgba(212,168,74,0.7); }
+.kp-fx-line.kp-fx-crit { height: 5px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff1c9); box-shadow: 0 0 10px #ffcf6e; }
+.kp-fx-line.kp-fx-miss { background: repeating-linear-gradient(90deg, rgba(200,200,200,0.7) 0 6px, transparent 6px 11px); box-shadow: none; }
+@keyframes kp-fxline { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 35% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+.kp-fx-float { position: fixed; transform: translate(-50%, -100%); font: 700 0.95rem/1 system-ui, sans-serif; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 4px #000; animation: kp-fxfloat 1200ms ease-out forwards; }
+.kp-fx-float.kp-fx-dmg { color: #ff7a62; }
+.kp-fx-float.kp-fx-big { color: #ff4a2e; font-size: 1.25rem; }
+.kp-fx-float.kp-fx-zero, .kp-fx-float.kp-fx-miss { color: #d0d0d0; font-size: 0.85rem; }
+.kp-fx-float.kp-fx-crit { color: #ffd76e; font-size: 1.1rem; }
+.kp-fx-float.kp-fx-flame { color: #ffb347; font-size: 0.75rem; }
+.kp-fx-float.kp-fx-status { color: #c7b8ff; font-size: 0.72rem; }
+@keyframes kp-fxfloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -26px; } }
+@media (prefers-reduced-motion: reduce) { .kp-fx-line, .kp-fx-float { animation-name: kp-fxfade; } @keyframes kp-fxfade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } } }
+
+/* map cards */
+.kp-pop { position: fixed; z-index: 30; width: 19rem; max-width: calc(100vw - 16px); max-height: 70vh; overflow-y: auto; padding: 0.6rem 0.75rem; border-radius: 8px;
+  background: #1c1917; color: #e8dfd0; border: 1px solid #4a423b; box-shadow: 0 8px 24px rgba(0,0,0,0.6); font-size: 0.74rem; line-height: 1.4; }
+.kp-pop[hidden] { display: none; }
+.kp-pop p { margin: 0.35rem 0 0; }
+.kp-pop ul { margin: 0.35rem 0 0 1rem; padding: 0; }
+.kp-pop li { margin: 0.15rem 0; }
+.kp-pop .kp-hint { color: #a99f90; }
+.kp-pop .kp-mvp { color: #3fb8a8; }
+.kp-pop .kp-n { font-weight: 700; }
+.kp-pop .kp-n.kp-pc { color: #7fb2e8; }
+.kp-pop .kp-n.kp-foe { color: #e0644a; }
+.kp-pop .kp-feat { font-size: 0.66rem; padding: 0 0.3rem; border-radius: 999px; border: 1px solid #4a423b; white-space: nowrap; }
+.kp-pop .kp-f-cover { border-color: #6f8fa8; color: #9fc0d8; }
+.kp-pop .kp-f-high { border-color: #b8963f; color: #d8b968; }
+.kp-pop .kp-f-difficult { border-color: #8a7a5a; color: #c4b48e; }
+.kp-pop .kp-f-hazard { border-color: #b3422c; color: #e07a62; }
+.kp-pop .kp-f-conceal { border-color: #6d6a8a; color: #aaa6cc; }
+.kp-popx { float: right; margin: -0.3rem -0.4rem 0 0.4rem; border: 0; background: none; color: #a99f90; font-size: 1.2rem; line-height: 1; cursor: pointer; padding: 0.2rem 0.35rem; }
+.kp-pop.kp-sheet { left: 8px !important; right: 8px; bottom: 8px; top: auto !important; width: auto; max-width: none; max-height: 55vh; }
+#ksbd-play .kp-board .kp-colh { cursor: pointer; }
+#ksbd-play .kp-board .kp-colh:hover .kp-zn { text-decoration: underline dotted; }
+#ksbd-play .kp-board .kp-tok { -webkit-touch-callout: none; user-select: none; }
