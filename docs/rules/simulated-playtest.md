@@ -51,7 +51,7 @@ Seo (White) lost some power at Tiers II to IV: the White tree's always-on passiv
 
 **Art balance pass** (2,000 fights per line): within each colour, the weak spells got a reliable effect and the ones that auto-won got a roll or a once-a-fight limit (*Fold Aside*, *Paper Screen*, *The Long Second*). Space and Self deepened gained a small always-on edge to stand in for the old White passives. Templates moved back to Raid on the Golden Pearl 64%, Fire over Hell 71 71% and the vault of Ynamon 56%; the custom party's Tea with Juggernaut Star stayed at 63%.
 
-**Martial style pass:** repeatable area Strikes now deal half damage to each foe (a general rule in Combat; *Cleaving Line*, *Empty Palm Vanquishes the Wicked*, *Whiskers Blown Off*, *Scatter the Field* and *Breaking Wave* say so), and *Adamant* no longer breaks the Armor cap. Across styles (`builds.py`, a party of four of one style, Deadly at Tier III / V): Pattram Sword Hand 76% / 84%, Ki Rata 68% / 89% and Head of John 73% / 78% lead; Murderous Blade 41% / 46% trails; the bare engine is 23% / 29%.
+**Martial style pass:** repeatable area Strikes now deal half damage to each foe (a general rule in Combat; *Cleaving Line*, *Empty Palm Vanquishes the Wicked*, *Whiskers Blown Off*, *Scatter the Field* and *Breaking Wave* say so), and *Adamant* no longer breaks the Armor cap. Across styles (`builds.py`, a party of four of one style, Deadly at Tier III / V): Pattram Sword Hand 76% / 84%, Ki Rata 68% / 89% and Head of John 73% / 78% led; Murderous Blade 41% / 46% trailed; the bare engine is 23% / 29%. The December 2026 pass (see [Round 3](#round-3-the-december-2026-rules)) closed most of that gap.
 
 ## How the simulation plays
 
@@ -347,7 +347,77 @@ Hard and Deadly win rates, with one old rule put back at a time (400 fights for 
 - **The vault of Ynamon** is the hardest Deadly fight: 48% for the templates and 20% for the custom builds. It may want one fewer foe.
 - **Praman Nand's daughters** (Tier I, Hard) runs long, 5 to 7 rounds: two Defense 10 skirmishers are hard to hit at Tier I.
 - **Scars once a session** make a fight's danger depend on where it falls in the session. A table should watch this one; a fixed number of Scars per story is the other option.
-- **Still open from round 1**: proposals 9 (a floor on Guard) and 10 (statuses on Legends), and the [rules gaps](#rules-gaps-and-unclear-wording) below.
+- **From round 1**: proposals 9 (a floor on Guard) and 10 (statuses on Legends) were tested in [Round 3](#round-3-the-december-2026-rules): 10 is now a rule, 9 was dropped. The [rules gaps](#rules-gaps-and-unclear-wording) below are still open.
+
+## Round 3: the December 2026 rules
+
+The table script (`table.py`) had fallen behind the rules. It now plays:
+
+- **Clashes as Combat has them**: declared before the attack roll, the clasher bids just enough Flame to win (ties go to the clasher), and the counter-Strike deals the winning margin + Edge − Armor, only if the attacker is within the clasher's reach. Foes clash 85% of the times they can, as in play mode.
+- **Rush** with its +1 boon and Overextended (−2 Defense until your next turn), for characters and foes.
+- **Guard Up, Gather, Aim and Ready.** A character with an action and nothing better to do takes Guard Up when a foe can reach them, otherwise Gather. A ranged character with Flame to spare and a hard shot Aims. Ready is set when a Sprint still leaves the target out of reach.
+- **Cover and Difficult ground** as knobs, since the script's single line of bands has no terrain: light or heavy cover for ranged characters, and a Difficult band where the foes start.
+- **Halo cooling**: half of all fights are a session's second fight, where Halo starts at the last fight's Halo − 2, capped at 5. Foes of a lower Tier are **shaken** by Halo 6+.
+- **Tiered node costs** don't change the builds: at node = Tier + 2 XP the templates' trees cost 25–37 XP at Tier III and 71–88 XP at Tier V, inside the usual 62 and 150 XP with room for Discipline abilities.
+
+**Results** (`table.py variants`, 400 fights per encounter; Hard and Deadly are averages over the five Tiers):
+
+| Rules | Templates, Hard | Templates, Deadly | Custom, Hard | Custom, Deadly |
+| --- | --- | --- | --- | --- |
+| Before this update | 90% | 58% | 84% | 44% |
+| **Now** | **90%** | **59%** | **84%** | **44%** |
+| Clash bids the whole pool (old) | 90% | 60% | 83% | 49% |
+| No Rush trade-off | 91% | 62% | 87% | 44% |
+| No Guard Up, Gather, Ready or Aim | 90% | 60% | 83% | 45% |
+| No Halo carried between fights | 90% | 59% | 82% | 41% |
+| Ranged foes in heavy cover | 90% | 58% | 83% | 44% |
+| Difficult: Sprint to leave (now) | 88% | 57% | 85% | 42% |
+| Difficult: Sprint to enter (old) | 87% | 50% | 81% | 40% |
+
+- **The whole update is close to balance-neutral**: averages moved by a point or less. Underneath, the pieces pull against each other. The margin clash makes clashes more common (0.5 to 0.7 a fight, since bidding only what wins is cheap) but counters weaker, which cost the custom party 5 points of Deadly. Rush's Overextended costs 1 to 3 points. Carried Halo gives back 1 to 3, most at Tier V where Signatures need it.
+- **The new basic actions are rare**, as intended for fallbacks: Guard Up comes up about once in 75 turns, Aim once in 130, Gather once in 220 (a Press and a Strike are nearly always better). **Ready never fired** in the script, since foes close the distance themselves on one line of bands; on a real map with distance it will matter more.
+- **Difficult ground**: moving it from entering to leaving made it much kinder to the side that attacks into it (Deadly 50% → 57% for the templates).
+- **Cover** only touches the few ranged foes, so it barely moves the totals here.
+
+**Proposals 9 and 10 from round 1:**
+
+- **A floor on Guard against Presses: dropped.** Only 3% of the party's Strikes on a Pressed foe came at Guard 0 or below, and 7% below the foe's Tier. A floor of 1 or of the Tier changed no win rate by more than a point. It would be one more rule to remember for nothing.
+- **A status window on Legends: adopted.** A Legend can still clear one status a round, but not one put on it since its last turn ([Foes](foes.md)). It helps the custom party's status builds by 2 to 3 points in Deadly fights (Tier III 48% → 50%, Tier IV 22% → 25%) and leaves the templates unchanged.
+
+### Relics
+
+`relics.py` gives one character (the Iron one) a relic with every power up to the party's Tier awake, beside three bare characters, and compares it with the same party carrying a plain relic weapon (+1 Edge). For scale, one character of a full style build adds 4 to 13 points. Cells are Tier III / Tier V mean changes across the three test fights (2,000 fights each).
+
+| Relic | Change | Relic | Change |
+| --- | --- | --- | --- |
+| A devil-bound chain | +15 (was +18) | A gourd that is never empty | +7 |
+| A crown of grave-iron | +13 | A broken heirloom blade | +6 |
+| A fan of red paper | +12 | A shard of the listening skull | +3 |
+| A plain jian with a long name | +11 | Iron begging bowl, Root Knight's halo-ring, Holy Ledger, chain-blade of the Count | +2 |
+| A Gun Witch's pair | +9 | Tower shield, Thorn-plate, coin, pistol, needle, gang coat | 0 |
+| An iron feather nail, a Universal War standard | +8 | Signet ring, Everflame lamp, teacher's staff, veil | −1 to −4 |
+
+- **Nothing runs away.** The great relics sit at or under a style build, as a relic's four to eight powers should.
+- **The devil-bound chain** was the outlier: *Loosen a Needle* is a free Sweep with Flame that isn't yours, and *Pull Every Needle* made it twice a fight at full damage. As a repeatable area, the two Sweeps now deal half damage each (the Combat rule for areas). The first Sweep is most of its value; its Debt cost, which the script ignores, is the price.
+- **The broken heirloom blade** looked like an outlier (+26) until the script let the target choose, as *Maybe Cut* says: a sensible GM takes Exposed over the damage again. With that, +6.
+- **Relics at 0 or below** are ones whose value the script can't see: support, statuses that last one turn against a Legend with a turn per character, devils-only riders, Debt and fields. Six relics (the lantern, mirror, chalk, pen, bell and comb) are left out for the same reason.
+- **Materials**: Devil-bound +3, War-relic +1 (no fights here have a higher-Tier foe). **Angel-stuff** was +17 when every foe is a devil, more than a whole style build for a free trait. Its trait is now **+1 boon on Presses against devils** (+5).
+- **Attunement cost** (Ethan's call, from Exalted's committed motes): each relic beyond the first costs 1 starting Flame. A character carrying the heirloom blade and the feather nail went from +17 to +16: the cost is felt, but a second relic is still clearly worth carrying.
+
+### Solo (play mode)
+
+All six quick-start heroes, 60 all-AI solo fights per encounter (300 each), with the play app's rules as they stand now:
+
+| Hero | Alley | Bridge | Hollows | Praman | Oscar |
+| --- | --- | --- | --- | --- | --- |
+| Gub (monk) | 100% | 85% | 98% | 100% | 32% |
+| Vorga (boss) | 100% | 85% | 90% | 87% | 35% |
+| Ithiel (angel) | 100% | 73% | 80% | 95% | 40% |
+| Mathra (cutter) | 97% | 77% | 93% | 98% | 13% |
+| Seo (White Hand) | 100% | 82% | 97% | 88% | 2% |
+| Nix (hunter) | 100% | 88% | 98% | 100% | 67% |
+
+Gub no longer wins every solo fight: since the margin clash and the other December changes, he wins Oscar's betrayal a third of the time, in the middle of the pack. Nothing needs cutting. The spread that's left is in Oscar's betrayal: Nix wins two in three, Seo almost never, Mathra one in eight.
 
 ## Round 1 battle logs
 
@@ -912,7 +982,7 @@ Ethan's top goal is fast turns with little decision paralysis. The script counts
 
 ## Proposals
 
-These change the design, so they were for Ethan to decide. He picked 1 to 4, then 5; those, 6 (as the full-party foe rule), 7 and the first half of 8 are now in the rules (see [Round 2](#round-2-after-the-changes)). 9 and 10 are still open.
+These change the design, so they were for Ethan to decide. He picked 1 to 4, then 5; those, 6 (as the full-party foe rule), 7 and the first half of 8 are now in the rules (see [Round 2](#round-2-after-the-changes)). 10 is now a rule and 9 was dropped (see [Round 3](#round-3-the-december-2026-rules)).
 
 1. **One interrupt per round, not per turn.** It halves off-turn decisions, matches the "once a round" wording on most interrupts, and reins in Fold Away, Grit Teeth and Shelter in Light in one move.
 2. **Cut the universal gambits to Feint.** Move Disarm, Hook, Shove, Sweep, Find the flaw and Silence into trees and Disciplines (several already have their own versions). A Tier V turn drops from about 15 options to about 9.
