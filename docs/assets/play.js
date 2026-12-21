@@ -2476,6 +2476,7 @@
       modalHtml() + "</div>";
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
+    fitZones();
     if (fxQueue.length) flushFx();
     if (APP) {
       var mp = root.querySelector(".kpa-map");
@@ -2492,6 +2493,31 @@
     animateTokens(before);
     placePop();
   }
+  // Keep every token inside its zone on the drawn map: a crowded zone first
+  // drops the small print under its tokens, then uses smaller tokens, then
+  // shrinks the whole group until it fits below the zone's name.
+  function fitZones() {
+    root.querySelectorAll(".kp-dmap .kp-dz").forEach(function (dz) {
+      var box = dz.querySelector(".kp-dzt");
+      if (!box) return;
+      dz.classList.remove("kp-fit1", "kp-fit2");
+      box.style.transform = "";
+      if (!box.children.length) return;
+      function over() {
+        var b = box.getBoundingClientRect(), l = Infinity, t = Infinity, r = -Infinity, btm = -Infinity;
+        Array.prototype.forEach.call(box.children, function (k) { var q = k.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); btm = Math.max(btm, q.bottom); });
+        return { s: Math.min(1, b.width / Math.max(1, r - l), b.height / Math.max(1, btm - t)), b: b };
+      }
+      var o = over();
+      if (o.s >= 0.99) return;
+      dz.classList.add("kp-fit1"); o = over();
+      if (o.s >= 0.99) return;
+      dz.classList.add("kp-fit2"); o = over();
+      if (o.s < 0.99) box.style.transform = "scale(" + Math.max(0.35, o.s * 0.97).toFixed(3) + ")";
+    });
+  }
+  var fitTimer = null;
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") fitZones(); }, 80); });
   // slide tokens from where they were to where they are now; shake the ones just hit or shoved
   function animateTokens(before) {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2744,7 +2770,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash }
+    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render }
   };
 
   UI.screen = "setup";
