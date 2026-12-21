@@ -103,7 +103,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ### The Boss
 
-*new: a gang leader who fights with their crew.* A leader whose crew fights for them. Could also fit any Path (a sorcerer with a gang, a monk with disciples).
+*a gang leader who fights with their crew.* A leader whose crew fights for them.
 
 - **Heroics trigger**: When you lose a lackey or a foe falls.
 - **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
@@ -191,7 +191,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ### The Hunter
 
-*new: an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
+*an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
 
 - **Finishing Blow**: Finishing Blow against your Quarry adds your Halo to the damage.
 - **Core trait, *Quarry*** · Free: Mark one foe per fight. You always know where it is, and it can't hide from you. *Rung 2:* Mark a second Quarry, or move one Quarry between fights.
@@ -278,7 +278,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 ### The Master
 
-*new: a renowned, impatient teacher of a school.* A teacher who instructs a student mid-fight and turns foes' blows aside.
+*a renowned, impatient teacher of a school.* A teacher who instructs a student mid-fight and turns foes' blows aside.
 
 - **Kindle rider**: Kindle on your student is free once a round.
 - **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe and an approach. Your student's next attack following it gets +1 boon and +1 Flame. *Rung 2:* Instruct is a free action once a round.
