@@ -327,7 +327,7 @@
     if (n < 4) log("info", "Scaled for " + n + " hero" + (n > 1 ? "es" : "") + ": fewer foes and smaller mobs.");
     var gub = byKey("monk");
     if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
-    UI.sel = null; UI.pending = null; UI.card = null;
+    UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
@@ -1141,6 +1141,7 @@
     var acts = bonusActs ? bonusActs : startTurn(u);
     var prev = G.turn;
     G.turn = newTurnCtx(u, acts, !!bonusActs);
+    if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
     if (u.vanished) await reappear(u);
     log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs ? " (Dazed: one action)" : "") + ".");
     if (u.key === "hunter" && !u.quarry) autoQuarry(u);
@@ -1761,12 +1762,21 @@
     }
     var pcs = sideOf("pc").filter(function (u) { return !u.crew; }), foes = sideOf("foe");
     var next = G.side === "foe" ? "the foes act" : "your side acts";
-    return '<div class="kp-order"><span class="kp-oh">Round ' + G.round + " · " + next + "</span>" +
+    var rr = rangeRef();
+    return '<div class="kp-order"><span class="kp-oh">Round ' + G.round + " · " + next + (rr ? " · ranges from <b>" + esc(rr.name) + "</b>" : "") + "</span>" +
       '<span class="kp-og">' + pcs.map(chip).join("") + '</span><span class="kp-ovs">vs</span><span class="kp-og">' + foes.map(chip).join("") + "</span></div>";
   }
 
+  // Range labels are measured from the character you last tapped, or else
+  // from the hero whose turn it is.
+  function rangeRef() {
+    var r = UI.rangeFrom && byId(UI.rangeFrom);
+    if (r && !r.gone && !r.vanished) return r;
+    return (G.turn && G.turn.u && G.turn.u.side === "pc") ? G.turn.u : (G.waiting && G.waiting.kind === "act" ? G.waiting.u : null);
+  }
+
   function boardHtml() {
-    var ref = (G.turn && G.turn.u && G.turn.u.side === "pc") ? G.turn.u : (G.waiting && G.waiting.kind === "act" ? G.waiting.u : null);
+    var ref = rangeRef();
     var cols = [];
     for (var c = 0; c < COLS; c++) {
       var us = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
@@ -2110,7 +2120,7 @@
   document.body.appendChild(pop);
   function zoneCard(c) {
     var z = G.enc.map ? G.enc.map[c] : null;
-    var me = (G.waiting && G.waiting.kind === "act") ? G.waiting.u : (G.turn && G.turn.u && G.turn.u.side === "pc" ? G.turn.u : null);
+    var me = rangeRef();
     var who = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
     var fs = featsAt(c), later = (G.enc.field || []).filter(function (f) { return f.col === c && f.from && G.round < f.from; });
     var mi = moveInfo(c);
@@ -2220,6 +2230,7 @@
     if (!G) return;
     if (ds.unit) {
       var u = byId(ds.unit);
+      UI.rangeFrom = ds.unit;
       if (G.waiting && G.waiting.kind === "choose" && G.waiting.ready.indexOf(u) >= 0) { G.waiting.resolve(u); return; }
       UI.sel = ds.unit; render(); return;
     }
