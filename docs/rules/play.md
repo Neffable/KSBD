@@ -27,9 +27,11 @@ Pick a party of quick-start heroes from the [character creator](creator.md), pic
 
 The page follows [Combat](combat.md): rounds alternate one character at a time from your side, a free move and two actions a turn, one Press and one Strike (or gambit), Flame by Tier, Guard lowered by Presses, Declared Strikes, crits on 20+, boons and curses, Scale, Halo, statuses, one interrupt a round and clashes of wills. Foes use the [full-party changes](foes.md#building-a-foe) (a quarter more HP, +Tier to hit, +3 × Tier Edge), mobs follow the mob rules (threshold, bodies, routing at half), and smaller parties face fewer foes.
 
-**Moving and targeting on the map.** Drag your hero's token onto a lit zone to move there (or tap the zone). Pick an action, then tap a lit foe on the map to use it on them: a plain action starts at once, one with a wager opens its wager card on that foe.
+**Moving and targeting on the map.** Drag your hero's token onto a lit zone to move there (or tap the zone). Pick an action, then tap a lit foe on the map to use it on them: a plain action starts at once, one with a wager opens its wager card on that foe. You can also pick *Sprint* or *Rush* first: the map then lights only the zones that action reaches, and you tap one or drag your hero onto it (for Rush, drag into the zone of the foe you're charging).
 
 **Hotbar.** Your party sits at the top as portrait cards (HP ring, Flame, Halo); a gold glow means that hero can act, so tap the card to pick them. Each action is a tile with an icon, its Flame cost in the corner and the turn slot it takes. Greyed tiles say why they can't be used yet, and striped ones are already used this turn. Hover a tile (or long-press it on a phone) for what it does and your chance to hit the targeted foe. On a keyboard, 1 to 9 and 0 pick the numbered tiles, Esc backs out, and Ctrl+Z undoes.
+
+**Previews on the map.** Hover an action tile, or pick an action, and the map shows what it would touch before you commit: every foe you could use it on with your chance to hit, the target's zone in red, where a Shove (or a Smashing crit) would push them in gold (⚠ marks a hazard), where you'd land after a Blink Strike, and the allies a Shield Wall or Petal Shield would cover.
 
 **Undo.** On your turn, *↶ Undo* (beside *End turn*) takes back your last move or action, one step at a time, back to the start of the turn. Dice stay rolled: an attack you take back and make again gets the same roll, so undo fixes a misclick, not a bad roll. Once you end the turn, it's done.
 

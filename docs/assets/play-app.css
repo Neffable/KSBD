@@ -87,3 +87,9 @@ body.kpa-page #ksbd-play { position: fixed; inset: 0; margin: 0; max-width: none
 #ksbd-play .kpa-bar .kp-pp { flex: 0 0 auto; }
 #ksbd-play .kpa-barrow .kp-ppa-sm { margin-right: 0.1rem; }
 #ksbd-play .kpa-bar .kp-pp { min-width: 0; }
+/* phones: a tighter action card so more of the map shows above it */
+@media (max-width: 40em) {
+  #ksbd-play .kpa-pend { max-height: 55%; }
+  #ksbd-play .kpa-pend .kp-pending > p:not(.kp-cost):not(.kp-odds):not(.kp-bad):not(.kp-hint) { font-size: 0.85em; }
+  #ksbd-play .kpa-pend .kp-tgthint { display: none; }
+}
