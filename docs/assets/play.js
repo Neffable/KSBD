@@ -164,7 +164,7 @@
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
       Def: 5, HP: 19, armor: 2, guard: 4, edge: 2, hit: 0, F: 0, halo: 1, vigmax: 2, reach: 0,
-      gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of five lackeys.", smashing: true,
+      gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of four lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Artless Strike", "No Form at All", "Shove", "Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold", "Artless Strike"],
       halo3: "Loyalty: each lackey Press that hits gives you 1 Flame as well.",
@@ -479,7 +479,7 @@
       if (k === "boss") {
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = "Vorga's crew"; c.crew = true; c.owner = u.id;
-        c.edge = FOES.thugs.edge; c.hit = 0; c.bodies = c.startBodies = 5;
+        c.edge = FOES.thugs.edge; c.hit = 0; c.bodies = c.startBodies = 4;
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
         G.units.push(c);
