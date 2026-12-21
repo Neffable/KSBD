@@ -9,7 +9,7 @@ hide:
 
 !!! warning "Draft"
 
-    This is a first version. It plays the draft rules and will change with them. Only the six quick-start heroes at Tier I and the Tier I encounters are in it so far.
+    This is a first version. It plays the draft rules and will change with them. Only the six quick-start heroes at Tier I and five compendium encounters are in it so far.
 
 Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe to target it, tap a button to act. Hover or long-press a button to read the rule behind it. Nothing leaves your browser.
 
@@ -29,4 +29,12 @@ Each fight has the [scene features](combat.md#range-bands-exalted) from its comp
 
 Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic, Halo 3 effect and Signature, as on their creator template. The angel's tenets are judged by the computer: a foe becomes Guilty when it attacks someone who is bloodied, Prone, Stunned or Immobile. When a foe attacks one of your heroes, you're asked whether to react (clash, *Plant the Staff*, *Fold Away*, the Turn spells, *Anything Is a Weapon*); turn that off in the options and the computer reacts for you.
 
-**Not in this version yet:** abilities that add or remove features, the Hollows lamp, Convictions, Wounds after the fight, the White Hand's *Shade Left Behind*, foe Signatures, and Tiers above I. A hero who would fall takes a Scar instead, once.
+**Convictions.** Each hero has the Major Conviction from their template, and the computer judges it by one trigger shown on the setup screen (Mathra's *I will master the cut* fires on a Declared Strike, for example). Acting on it gives +1 Flame, once a round.
+
+**Defeat, Scars and Wounds.** The first time a hero would fall, they take a Scar instead and stay up at 1 HP. After that, each defeat is a Wound. Wounds stay between fights in this browser, each locking a quarter of the hero's HP, until you take a long rest on the setup screen. Four Wounds and the hero is out of the story.
+
+**Signatures.** Heroes use theirs at Halo 6. Foes that have one use it once, when bloodied: Oscar's *Betrayal* in **Oscar's betrayal**, a Tier II fight that plays Deadly. Seo leaves a shade behind when teleporting at Halo 3 and can swap places with it when attacked.
+
+**Between turns.** The bar above the map shows who has acted this round. The fight is saved in your browser at the start of each turn, so a reload can pick it up again from the setup screen. When a fight ends you get a summary: damage dealt and taken, Flame wagered, hits, Wounds and the turning points.
+
+**Not in this version yet:** abilities that add or remove features, the Hollows lamp, the compendium's hired killers in Oscar's fight, and Tiers above I for heroes.

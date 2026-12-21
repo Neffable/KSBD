@@ -243,3 +243,30 @@
   #ksbd-play .kp-board .kp-tok { width: 4.2rem; flex: 0 0 4.2rem; }
   #ksbd-play .kp-mv { justify-content: flex-start; }
 }
+
+/* turn order */
+#ksbd-play .kp-order { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-bottom: 0.35rem; font-size: 0.7rem; }
+#ksbd-play .kp-oh { color: var(--kp-muted); margin-right: 0.3rem; }
+#ksbd-play .kp-og { display: flex; flex-wrap: wrap; gap: 0.2rem; }
+#ksbd-play .kp-ovs { color: var(--kp-muted); }
+#ksbd-play .kp-oc { font-size: 0.66rem; padding: 0.1rem 0.4rem; border-radius: 999px; border: 1px solid var(--kp-line-2); background: var(--kp-surface); color: inherit; cursor: pointer; }
+#ksbd-play .kp-oc.kp-pc { border-color: var(--kp-blue); }
+#ksbd-play .kp-oc.kp-foe { border-color: var(--kp-red); }
+#ksbd-play .kp-oc.kp-done { opacity: 0.4; text-decoration: line-through; }
+#ksbd-play .kp-oc.kp-now { background: var(--kp-accent-bg); border-color: var(--kp-accent); color: var(--kp-accent); font-weight: 700; }
+
+/* shade left behind */
+#ksbd-play .kp-shade { display: flex; flex-direction: column; align-items: center; width: 4.6rem; opacity: 0.45; filter: grayscale(0.6); pointer-events: auto; }
+#ksbd-play .kp-shade .kp-av { background: rgba(255,255,255,0.15); border: 1px dashed #9fc0d8; }
+#ksbd-play .kp-shade .kp-avi { background: rgba(58,111,143,0.35); }
+#ksbd-play .kp-shade .kp-tn { font-size: 0.58rem; text-align: center; }
+
+/* end of fight */
+#ksbd-play .kp-sum table { width: 100%; border-collapse: collapse; font-size: 0.72rem; margin: 0.4rem 0; }
+#ksbd-play .kp-sum th, #ksbd-play .kp-sum td { padding: 0.2rem 0.35rem; border-bottom: 1px solid var(--kp-line); text-align: left; }
+#ksbd-play .kp-sum th { color: var(--kp-muted); font-weight: 600; }
+#ksbd-play .kp-sum h4 { margin: 0.6rem 0 0.2rem; font-size: 0.8rem; }
+#ksbd-play .kp-sum ol { font-size: 0.72rem; margin: 0 0 0.5rem 1.1rem; padding: 0; }
+#ksbd-play .kp-wound { display: inline-block; font-size: 0.62rem; padding: 0 0.35rem; border-radius: 999px; border: 1px solid #b3422c; color: #e07a62; }
+#ksbd-play .kp-resume { padding: 0.5rem 0.7rem; margin-bottom: 0.6rem; border: 1px solid var(--kp-accent); border-radius: var(--kp-radius); background: var(--kp-accent-bg); }
+@media (max-width: 40em) { #ksbd-play .kp-sum { overflow-x: auto; } #ksbd-play .kp-shade { width: 4.2rem; } }
