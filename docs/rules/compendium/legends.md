@@ -229,7 +229,7 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier II standard, artillery.* Def 7, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
-- *Everflame*: her attacks reach Medium. A Strike that hits leaves fire on the target's band: a hazard (2 damage) until the end of the next round.
+- *Everflame*: her attacks reach Medium. A Strike that hits leaves fire on the target's band: a Burning hazard (2 damage) until the end of the next round.
 - *Stoke*: once a fight, action, an ally gains 3 Flame.
 
 **Where and who.** On the party's trail. The Pursuers; Hearth Stokers' Guild.
@@ -316,7 +316,7 @@ Lore: [Mottom](../../lore/characters/mottom.md).
 *Beyond the scale (counts as Tier VI) Legend, artillery.* Def 7, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
 
 - **Phase 1, Counting**: *Meteor Storm* (a Wave out to Extreme: Strike damage to everyone in one band), *Size* (he can't be pushed, Prone or Immobile, and ordinary weapons deal 2 less damage).
-- **Phase 2, Bloodied: Molten Gold**: the gold fields become a hazard (5 damage). His fire leaves everyone it hits Vulnerable.
+- **Phase 2, Bloodied: Molten Gold**: the gold fields become a Burning hazard (5 damage). His fire leaves everyone it hits Vulnerable.
 - **Phase 3, Quarter HP: TOWER**: he wakes up. +2 Edge, Guard +1, and he clears every status at the start of each of his turns.
 - **Signature, Fireball of Demiurgic Power**: once a fight, a Field at Long: Strike damage at his full Flame to everyone in it.
 

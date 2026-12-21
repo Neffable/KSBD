@@ -209,7 +209,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 **Where and who.** Throne's waters. Beasts.
 
-**Running it.** Swarms whoever is in or nearest the water. Pushing a foe into the shoal's water counts as a hazard.
+**Running it.** Swarms whoever is in or nearest the water. Pushing a foe into the shoal's water counts as a hazard (Deep water).
 
 Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
@@ -323,7 +323,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 *Tier V Legend, brute.* Def 7, Guard 9, Edge 8, Armor 2, HP 20 × player characters (80 for four), Flame 6.
 
 - **Phase 1, Feeding**: *Engulf* (a Strike in a Sweep; anyone hit is Immobile while they stay at Close), *Toxic Bulk* (anyone who ends their turn at Close takes 3 damage).
-- **Phase 2, Bloodied: Ruptured**: the floor around it becomes a hazard (5 damage). Its Guard drops by 2 and it gets +2 Edge.
+- **Phase 2, Bloodied: Ruptured**: the floor around it becomes a Burning hazard of acid (5 damage). Its Guard drops by 2 and it gets +2 Edge.
 - **Phase 3, Quarter HP: Sinking**: it tries to sink back into the depths. If it ends a round with no foe at Close, it escapes and heals fully by the next time it is met.
 - **Signature, Swallow the Shift**: once a fight, a Field: Strike damage at its full Flame to everyone in it, and one target who is hit is swallowed (Immobile, Blinded, takes its Tier at the start of each of its turns until someone deals it 8 damage in one hit).
 

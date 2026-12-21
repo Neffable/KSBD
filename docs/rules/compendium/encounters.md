@@ -40,7 +40,7 @@ A bridge in Ashton that has declared itself a kingdom wants a toll. The party do
 
 - **Foes**: [King of the Broken Bridge](streets.md#king-of-the-broken-bridge), [Axe Gang](streets.md#axe-gang) (6 bodies), [Canallan](streets.md#canallan).
 - **Budget**: Standard: 1 + 2 + 1 = 4.
-- **Field**: The bridge deck (Close), the railings over the canal (a hazard: a push off the bridge drops a foe into the water with the canallan), a toll booth (Heavy cover).
+- **Field**: The bridge deck (Close), the railings (Light cover), the canal beyond them and through the broken span (Deep water: a push off the bridge drops a foe into the water with the canallan), a toll booth (Heavy cover).
 - **Goal**: Get across. If the king surrenders, so does the gang.
 - **Simulated**: 3.6 rounds, won 100%, 80% HP left.
 
@@ -60,7 +60,7 @@ In the House of Cockroaches on Hell 71, the Gilded Cage sends its boss's "daught
 
 - **Foes**: 2 × [Sweetie Pie and Honey Bunch](legends.md#sweetie-pie-and-honey-bunch), [Devil gang bruiser](../foes.md#sample-foes), [Rog](../foes.md#sample-foes).
 - **Budget**: Hard: 2 + 2 (two Tier II standards) + 1 + 1 = 6.
-- **Field**: Stalls and crates (Light cover), a ledge over the god's stone face (a hazard, 4 damage), a crowd that panics in round 2 (Difficult).
+- **Field**: Stalls and crates (Light cover), a ledge over the god's stone face (a Drop, 4 damage, to anyone pushed off it), a crowd that panics in round 2 (Difficult).
 - **Goal**: Get out of the House. This is the Tier I fight that plays Deadly (see below).
 - **Simulated**: 6.8 rounds, won 59%, 18% HP left.
 
@@ -82,7 +82,7 @@ The gang that supplied the party's job turns on them on the way back, with two h
 
 - **Foes**: [Oscar (Dhuutholmel)](legends.md#oscar-dhuutholmel), [Badstar (Red devil war-band)](devils.md#red-devil-war-band) (6 bodies), [Hunter School killer](orders.md#hunter-school-killer), [Ssyleth assassin](streets.md#ssyleth-assassin).
 - **Budget**: Hard: 2 + 2 + 1 + 1 = 6.
-- **Field**: An airship deck or a Lower Shades rooftop (the edge is a hazard), smoke (Concealment), a cargo hold (Heavy cover).
+- **Field**: An airship deck or a Lower Shades rooftop (over the edge is a Drop), smoke (Concealment), a cargo hold (Heavy cover).
 - **Goal**: Keep the loot. Oscar's Signature only fires if he was on the party's side.
 - **Simulated**: 6.1 rounds, won 87%, 35% HP left.
 
@@ -104,7 +104,7 @@ Inside Yre, the party crosses the invisible maze while priests strike through hi
 
 - **Foes**: [Prison of Air ambushers](realms.md#prison-of-air-ambushers) (6 bodies), 2 × [Chain-blade priest](orders.md#chain-blade-priest).
 - **Budget**: Standard: 2 + 1 + 1 = 4.
-- **Field**: The whole Prison is Difficult without the Labyrinth's silver coin; an open shaft (a hazard, a long fall).
+- **Field**: The whole Prison is Difficult without the Labyrinth's silver coin; an open shaft (a Drop, a long fall).
 - **Goal**: Cross the Prison. Whoever holds the coin removes the Difficult feature for the party.
 - **Simulated**: 4.0 rounds, won 100%, 71% HP left.
 
@@ -114,7 +114,7 @@ Five Pursuers find the party at a crossroads shrine. They are as likely to fight
 
 - **Foes**: [Layla Brimstone](legends.md#layla-brimstone), [Eris-Lo Kai](legends.md#eris-lo-kai), 2 × [Blue Bellied Meng and Red Tusked Saar](legends.md#blue-bellied-meng-and-red-tusked-saar), [Krismayana](legends.md#krismayana).
 - **Budget**: Hard: 2 + 2 + ½ + ½ + ½ = 5.5.
-- **Field**: A shrine (Heavy cover), rooftops (High ground, which Layla wants), a burning stall once Krismayana starts (a hazard).
+- **Field**: A shrine (Heavy cover), rooftops (High ground, which Layla wants), a burning stall once Krismayana starts (a Burning hazard).
 - **Goal**: Survive and get away, or break the band: Pursuers who lose two of their number usually decide the bounty isn't worth it.
 - **Simulated**: 5.9 rounds, won 74%, 21% HP left.
 
@@ -136,7 +136,7 @@ The Thorn ride down the party on the King's Road, and the noise draws unbound de
 
 - **Foes**: [Thorn lance](angels.md#thorn-lance) (5 bodies), 2 × [Thorn outrider](angels.md#thorn-outrider), [Void-drift devils](realms.md#void-drift-devils) (6 bodies).
 - **Budget**: Standard: 1 + ½ + ½ + 2 = 4.
-- **Field**: The Road itself (leaving it puts you among the devils), a broken span (a hazard), a Peregrine shrine (Heavy cover).
+- **Field**: The Road itself (leaving it puts you among the devils), a broken span (a Drop), a Peregrine shrine (Heavy cover).
 - **Goal**: Stay on the Road and keep moving. The devils attack whoever is off it, Thorn included.
 - **Simulated**: 4.2 rounds, won 100%, 74% HP left.
 
@@ -168,7 +168,7 @@ At the bottom of the White-Eyed Woman, a judge of the Heretic's Court decides th
 
 - **Foes**: [Judge of the Heretic's Court](devils.md#judge-of-the-heretics-court), 2 × [Armour-bound devil](devils.md#armour-bound-devil), [Gilded devil broker](devils.md#gilded-devil-broker), [Red devil war-band](devils.md#red-devil-war-band) (6 bodies).
 - **Budget**: Standard: 2 + ½ + ½ + ½ + ¼ = 3.75.
-- **Field**: Flesh pits (a hazard), crimson thrones (High ground), the Final Gate (anyone pushed through it is out of the fight, and in a much worse place).
+- **Field**: Flesh pits (a Burning hazard: they eat whoever stays in them), crimson thrones (High ground), the Final Gate (anyone pushed through it is out of the fight, and in a much worse place).
 - **Goal**: Leave with the bargain, or without it. A Tier V Standard fight, mostly lower-Tier foes.
 - **Simulated**: 4.2 rounds, won 100%, 61% HP left.
 
@@ -188,7 +188,7 @@ On a petrified Prime in the Void, the voice of the Thorn serves tea, then its ri
 
 - **Foes**: [6 Juggernaut Star](legends.md#6-juggernaut-star), [Thorn lance](angels.md#thorn-lance) (5 bodies), 2 × [Thorn outrider](angels.md#thorn-outrider).
 - **Budget**: Deadly: 6 (a Legend) + ½ + ¼ + ¼ = 7.
-- **Field**: The Prime's stone body (High ground at its head), the Void beyond its edge (a hazard: anyone pushed off is lost for two rounds), the tea table (Light cover).
+- **Field**: The Prime's stone body (High ground at its head), the Void beyond its edge (a Drop: anyone pushed off is lost for two rounds), the tea table (Light cover).
 - **Goal**: Pull it from its wheel before it leaves the fight, or it will be back.
 - **Simulated**: 5.3 rounds, won 41%, 10% HP left.
 
