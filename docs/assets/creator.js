@@ -586,11 +586,12 @@
   function weaponSize() { return byName(D.equipment.sizes, S.weapon.size) || D.equipment.sizes[1]; }
   function armourWeight() { return byName(D.equipment.armour, S.armour) || D.equipment.armour[0]; }
   function hasTag(t) { return S.weapon.tags.indexOf(t) >= 0; }
-  // Everyone knows Feint; the other shared gambits come from weapon tags.
+  // Everyone knows Feint and Shove; the other shared gambits come from weapon tags.
   function gearGambits(us) {
     var g = [], c = function (n) { return Math.max(1, n - us); };
     if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (Weakened)", "Hook " + c(2) + " (Immobile)");
-    if (hasTag("Smashing")) g.push("Shove " + c(2) + " (push 1 band)", "Sweep " + c(4) + " (Prone, Dazed)");
+    g.push("Shove " + c(hasTag("Smashing") ? 2 : 3) + " (push 1 band)");
+    if (hasTag("Smashing")) g.push("Sweep " + c(4) + " (Prone, Dazed)");
     return g;
   }
   function gambitLine(st) { return ["Feint " + st.feint + " (Exposed)"].concat(st.gambits).join(" · "); }

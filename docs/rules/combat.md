@@ -117,14 +117,14 @@ Design decision: these exist so a turn spent waiting still does something, and s
 
 A gambit is an attack that spends Flame for an effect instead of damage. One d20 roll against Defense; on a miss you lose 1 Flame. Every effect is an existing ICON status, so there's only one list of conditions to learn.
 
-**Everyone knows one gambit: Feint.** The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
+**Everyone knows two gambits: Feint and Shove.** The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
 
 | Gambit | Flame | Effect on a hit | Who has it |
 | --- | --- | --- | --- |
 | Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn | Everyone |
 | Disarm | 3 | **Disarmed**: Weakened until they spend an action to recover | A Hooked weapon |
 | Hook | 3 | Immobile (can't change band) until the end of their next turn | A Hooked weapon |
-| Shove | 2 | Push 1 band; into a hazard, 2 damage (3 with a Smashing weapon) | A Smashing weapon |
+| Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage (3 with a Smashing weapon) | Everyone |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
 
 Techniques create other gambits or make these cheaper.
