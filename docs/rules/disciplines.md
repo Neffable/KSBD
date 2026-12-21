@@ -184,6 +184,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Footwork** | Passive | Free move doesn't trigger Withdraw. | Your free move covers two bands | You get +1 Defense until your next turn after you move | Your movement ignores scene features |
 | **Lunge** | Active | A Strike that reaches Short, then move to Close. | The Strike gets +1 Edge | Moving afterwards never counts as Withdrawing | The Strike reaches Medium |
 | **Overbear** | Interrupt | When your Strike is clashed and the clasher's total beats yours, add more Flame to your total. Then the clash resolves; it can't be answered again. | Also add your Tier to the new total | If you still lose, keep half your wager | Once a round it doesn't use your interrupt |
+| **Hidden Reserve** | Passive | When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it. | If nobody clashes, gain 1 Flame | A clasher who loses to your hidden wager also loses 1 Flame | Once a fight, add your Tier to your total after the reveal |
 | **Second Intention** | Passive | When a Strike misses, keep all your Flame. | You also gain 1 Flame | Your next attack gets +1 boon | Once a fight, make another Strike right away after a miss |
 | **Salute** | Passive | Out of combat, a formal duel you call can't be refused by anyone who cares about honour. | Win the duel and gain a Merit point | The loser owes you 1 Debt | Even devils and angels must honour it |
 

@@ -532,6 +532,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +2 damage, or +Tier against a foe of a higher Tier. |
 | II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
+| II | **False Opening** | Passive | First Blood | When a foe clashes your Strike and wins, you get back half your wager (round up). A clasher who wins by 1 or less gets no counter-Strike. |
 | II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
 | III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame and clears the round-4 curse. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
@@ -663,6 +664,7 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 | II | **Stand in the Way** | Active | Impervious or Callused Scalp | Until your next turn, foes at Close to you take a curse on attacks against anyone but you. |
 | III | **Uncomfortable in Cold** | Passive | Take It on the Brow or Hardening Breath | You can't be Weakened. |
 | III | **Brow Like a Wall** | Upgrade of *Take It on the Brow* | Take It on the Brow | Take It on the Brow can also block a Strike aimed at an ally at Close. |
+| III | **Brow Takes the Answer** | Passive | Take It on the Brow | When you lose a clash and the clasher's counter-Strike lands on you, it becomes a Press hit instead: no damage, the clasher gains 2 Flame and your Guard drops by 1. |
 | III | **Twenty-Five Studs** | Passive | Impervious + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | Edged weapons can't crit you. |
 | III | **Skull Like a Stone** | Passive | Impervious | You ignore Wound penalties, and you get +1 Armor while bloodied. |
 | IV | **No Blade Cuts It** | Passive | Uncomfortable in Cold or Brow Like a Wall | Your Armor counts double against crits. |
@@ -1277,6 +1279,7 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 | II | **Steady Beat** | Passive | Marching Song | Allies at Close get +1 to hit. |
 | II | **Verse and Refrain** | Upgrade of *Marching Song* | Marching Song | Marching Song reaches allies within Medium. |
 | II | **Hymn for the Road** | Upgrade of *Marching Song* | Marching Song | Marching Song also gives each ally it reaches +1 Defense until your next turn. |
+| II | **Shared Wager** | Passive | Marching Song or Road Songs | Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total. It doesn't use your interrupt. |
 | II | **Warden's Song** | Passive | Marching Song + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn. |
 | III | **Off the Beat** | Gambit (1 Flame) | Steady Beat or Verse and Refrain | The target loses its interrupt this round. |
 | III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | Steady Beat also gives +1 Defense. |
