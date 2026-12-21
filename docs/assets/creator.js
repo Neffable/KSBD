@@ -59,7 +59,7 @@
       attributes: attrs, specialties: [],
       actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
-      armour: "None", relicArmour: false, relicName: "", consumables: [],
+      armour: "None", relicArmour: false, relicName: "", relicsOther: 0, consumables: [],
       relic: { sample: "", material: "", powers: [], custom: [] },
       key: { has: false, name: "", voices: "", domain: "" },
       loadout: [], notes: "", override: false,
@@ -216,6 +216,7 @@
     // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
     D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
     S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
+    S.relicsOther = artifactRating() < 2 ? 0 : Math.min(5, Math.max(0, Math.round(+S.relicsOther || 0)));
     // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
     D.attributes.forEach(function (a) {
       var v = Math.round(+S.attributes[a.name] || 2);
@@ -775,9 +776,10 @@
     var will = "—";
     if (S.path === "Art") will = isVatra() ? "2 × d6" : "d6";
     else if (artOpen()) will = isVatra() ? "2 × d4" : "d4";
-    var flame = S.tier - 1 + ws, vigor = Math.max(0, Math.floor(hp / 4) + 2 * rs);
+    var ro = Math.max(0, +S.relicsOther || 0); // attunement: each relic beyond the first costs 1 starting Flame
+    var flame = S.tier - 1 + ws - ro, vigor = Math.max(0, Math.floor(hp / 4) + 2 * rs);
     notes.vigor = "¼ HP " + Math.floor(hp / 4) + (rs ? ", Resolve " + sg(2 * rs) : "");
-    notes.flame = "Tier " + S.tier + " − 1" + (ws ? ", Wits " + sg(ws) : "") + (flame < 0 ? ": start at 0 and gain no Flame on your first turn" : "");
+    notes.flame = "Tier " + S.tier + " − 1" + (ws ? ", Wits " + sg(ws) : "") + (ro ? ", " + ro + " more relic" + (ro > 1 ? "s" : "") + " attuned −" + ro : "") + (flame < 0 ? ": start at 0 and gain no Flame on your first turn" : "");
     var halo = Math.max(kr >= 3 ? 3 : kr ? 1 : 0, attr("Presence") >= 3 ? 1 : 0);
     return {
       def: def, armor: armor, guard: guard, edge: edge, hp: hp,
@@ -1585,6 +1587,8 @@
       h += "</optgroup>";
     });
     h += "</select></label>";
+    h += '<label class="kc-field"><span>Other relics you\'re attuned to</span><input type="number" min="0" max="5" data-k="relicsOther" value="' + (+S.relicsOther || 0) + '"></label>' +
+      '<p class="kc-hint">Attunement has an ongoing cost, like Exalted\'s committed motes: each relic beyond the first costs 1 starting Flame.</p>';
     h += '<p class="kc-hint">Awaken one power a session, after a fight or scene with the relic. A power costs its Tier + 2 XP, the legend power ' + D.relics.legendCost + ". Your first Tier I power is the waking gift, free. " +
       (art >= 3 ? "A great relic reaches Tier V." : "A relic's powers stop at Tier III.") + " Active powers and gambits take a loadout slot; interrupts are ready while you wield it.</p>";
     if (rs) {
@@ -2388,6 +2392,7 @@
     else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
     else if (k === "heirloom") S.heirloom = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
+    else if (k === "relicsOther") S.relicsOther = Math.min(5, Math.max(0, parseInt(el.value, 10) || 0));
     else if (k === "meritStory") S.meritStory = Math.max(0, parseInt(el.value, 10) || 0);
     else if (k === "xpEarned") S.xpEarned = el.value === "" ? null : Math.max(0, +el.value);
     else return;

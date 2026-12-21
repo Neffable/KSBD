@@ -30,6 +30,9 @@ You attune to a relic in a scene of focus, bloodshed or ritual. Only one person 
 
 - **The waking gift**: when you first attune, its [material's trait](#materials) wakes, and so does one Tier I power of your choice, both for free.
 - **Wielded, not owned**: a relic's powers work only while you wield or wear it. A weapon's powers work only on attacks made with it.
+- **Attunement has a cost** (as Exalted's committed motes): your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. Wonders don't count. If this takes your starting Flame below 0, it works like low Wits: you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
+
+Design decision (December 2026): like Exalted's committed motes, carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics starts every fight 2 Flame down. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
 
 ## Awakening powers
 
@@ -55,7 +58,7 @@ Every relic is made of something, and what it's made of shapes what it can becom
 
 | Material | What it is | Trait | Powers lean toward | Resonant | Dissonant |
 | --- | --- | --- | --- | --- | --- |
-| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | +1 boon on attacks against devils | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
+| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | +1 boon on Presses against devils | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
 | **Devil-bound** | Iron, bone or a box with a devil pinned inside by vacus needles | Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive | Debt, hunger, contracts, power that has a price | Devils, and anyone with the Devil Bound Merit | Angels |
 | **Heartsblood** | Forged in secret by its first owner's own will, often from something worthless | When you clash while holding it, add 1 to your total | Will, Declared Strikes, clashes, cutting what can't be cut | Its maker, and their lineage (students written "X ten Y") | — |
 | **War-relic** | Made for a demiurge or one of their generals, often in the Universal War | Your Strikes with it deal +1 damage to foes of a higher Tier | Scale, conquest, sweeping many foes, a demiurge's sin or Word | The Demiurge cult Creed, and Key-holders | The Concordant Creed |

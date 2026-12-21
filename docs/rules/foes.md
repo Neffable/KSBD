@@ -33,7 +33,7 @@ Foes use the same engine as player characters: Press and Strike, Flame, Guard, E
 
 - One turn for each player character, spread through the round. They hold one interrupt per player character.
 - **Phases**: a Legend changes when it becomes bloodied and again at a quarter HP. Each phase swaps in new moves, clears every status on it, and often changes the battlefield.
-- Once a round, at the start of one of its turns, it may clear one status or mark on itself.
+- Once a round, at the start of one of its turns, it may clear one status or mark on itself, but not one put on it since its last turn: every status gets at least one of the Legend's turns. (Design decision, December 2026: without this, a Legend with a turn per character shrugged off most statuses before they did anything, so status builds had nothing to do against the biggest foes. In the mock fights it changes win rates by a point or two.)
 - Head on, a Legend of a higher Tier than the party is close to unbeatable. The way through is making it **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)): a true name, a broken contract, a stolen Key, a plan set up out of combat.
 
 ## Building a foe

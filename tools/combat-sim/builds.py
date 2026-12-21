@@ -40,18 +40,25 @@ BUILDS = {
     #      Two Blows One Breath, Kill to Rest, Train Until You Vomit.
     # V adds Three Blows, Exhausted Killer, Ruined Body, Blood Before
     #      Breakfast, Sunder Armour, Cleave Bone.
+    # (December 2026: A Few Serious Blows +1, Kill to Rest 1 Flame; the round-4 curse
+    #  now applies at Tier V too, lifted only while bloodied by Exhausted Killer, and
+    #  Sunder Armour counts as 1 more Armor ignored.)
     'Pattram Sword Hand': lambda T: dict(
-        edge=1, pen=1, flame0=1 + (T >= 5), first=2, both_hit=1 + (T >= 5), drop_flame=2,
-        hp_t=1, bloodied_dmg=2 if T >= 5 else 0, r4curse=T < 5),
+        edge=1, pen=1 + (T >= 5), flame0=1 + (T >= 5), first=1, both_hit=1 + (T >= 5), drop_flame=1,
+        hp_t=1, bloodied_dmg=2 if T >= 5 else 0, r4curse=True if T < 5 else 'bloodied'),
     # III: Single Point, One-Point Blow, First Touch, Two-Point Blow,
     #      Breathing Method, Empty the Lungs, Eight Points.
     # V adds Pin-Prick, Four Points, Ten-Point Blow (keystone), Second
     #      Breath, Stolen Moment, Hidden Channel.
-    'Ki Rata': lambda T: dict(dmg_press=1, pen=9, first_touch=1, eight=T, drain=1, flame0=1, selfdmg8=T < 5),
+    # (December 2026: Eight Points adds half the Tier, rounded up.)
+    'Ki Rata': lambda T: dict(dmg_press=1, pen=9, first_touch=1, eight=(T + 1) // 2, drain=1, flame0=1, selfdmg8=T < 5),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
-    #      Choke on It (not modelled), Feed Now (not modelled).
+    #      Choke on It, Feed Now.
     # V adds Soul Draw, Red Haze, Never Sated, Long Draught, Deep Cut, Red Mouth.
-    'Murderous Blade': lambda T: dict(vigor_drink=1, frenzy=1, drop_flame=3, bloodied_hit=1),
+    # (December 2026: Feed Now and Choke on It are now modelled; Frenzy counts foes
+    #  you've dropped or left bloodied.)
+    'Murderous Blade': lambda T: dict(vigor_drink=1, frenzy=2, drop_flame=3, bloodied_hit=1,
+                                      feed_now=T >= 3, choke=T >= 3),
     # III: Resplendent Soul, Primal Movement, Older Than Gods, Twin Soul Form,
     #      Old Shell, Made Against Giants, Shell of Ages.
     # V adds Soul Leads, Ten Thousand Places (keystone), Remembered Lives,
@@ -60,7 +67,8 @@ BUILDS = {
     # III: Studded Skull, Impervious, Take It on the Brow, Hardening Breath,
     #      Skull Like a Stone, Thick Skull, Uncomfortable in Cold.
     # V adds No Blade Cuts It (keystone, +1 Armor) and the Third Stud branch.
-    'Head of John': lambda T: dict(armor=1 + (T >= 5), armor_bloodied=1, halve=1),
+    # (December 2026: Skull Like a Stone no longer adds Armor while bloodied.)
+    'Head of John': lambda T: dict(armor=1 + (T >= 5), halve=1),
     # Second round: builds whose value is in statuses, interrupts and support.
     # III: The Circle, Artless Strike, No Form at All, One More Cup, Stagger
     #      Aside, Pankration Hold, Fall Down Laughing.
@@ -90,10 +98,17 @@ def pc(path, T, cfg, mods):
     c.Edge += m.get('edge', 0)
     c.Armor = min(3, c.Armor + m.get('armor', 0))
     c.Def += m.get('def', 0) + m.get('know_style', 0)
-    c.HP = c.maxHP = c.maxHP + m.get('hp_t', 0) * T
+    c.HP = c.maxHP = c.maxHP + m.get('hp_t', 0) * T + m.get('hp', 0)
     c.F += m.get('flame0', 0) + m.get('party_flame0', 0)
     c.first_done = False
     c.halves = m.get('halve', 0)
+    c.G += m.get('guard', 0)
+    c.saves = m.get('already_dead', 0)       # relic: a hit that would defeat you deals nothing
+    c.not_yet = m.get('not_yet', 0)          # relic: a hit that would defeat you deals half
+    c.ash = m.get('ash', 0)                  # relic: once, take your Tier less from a hit
+    c.used = set()                           # once-a-fight relic powers spent
+    c.sweeps = m.get('free_sweep', 0)
+    c.hit_by = 0
     c.drops = 0
     c.st = {}
     return c
@@ -108,10 +123,24 @@ def take(t, d):
     if m is not None and t.halves and d >= 6:
         t.halves -= 1
         d //= 2
+    if m is not None and getattr(t, 'ash', 0) and d >= 2 * t.T:
+        t.ash -= 1
+        d = max(0, d - t.T)
     v = getattr(t, 'vig', 0)
+    if m is not None and d >= t.HP + v:
+        if getattr(t, 'saves', 0):
+            t.saves -= 1
+            d = 0
+        elif getattr(t, 'not_yet', 0):
+            t.not_yet -= 1
+            d //= 2
     if v:
         soak = min(v, d); t.vig = v - soak; d -= soak
+    was_up = m is not None and t.HP > t.maxHP // 2
     t.HP -= d
+    if was_up and m.get('bloodied_flame') and 0 < t.HP <= t.maxHP // 2 and 'bf' not in t.used:
+        t.used.add('bf')
+        t.F = min(10, t.F + m['bloodied_flame'])  # Devil-bound: the devil wants you alive
 
 
 ROUND = [1]
@@ -157,6 +186,27 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.pressed_ally = True
             if m.get('heal_flame'):
                 a.F = min(10, a.F + 1)
+    if a.side == 'pc' and getattr(a, 'sweeps', 0):
+        a.sweeps -= 1  # relic: a free Sweep that wagers Tier + 2 Flame that isn't yours
+        w = a.T + m.get('sweep_wager', 2)
+        half = m.get('sweep_half') == 'all' or (m.get('sweep_half') and a.sweeps == 0 and m.get('free_sweep', 0) > 1)
+        for e in tgts:
+            if e.alive() and (e.mob is not None or w >= e.guard):
+                if roll(max(-3, min(3, a.T - e.T))) >= e.Def:
+                    dd = max(1, w + a.Edge - getattr(e, 'Armor', 0))
+                    take(e, (dd + 1) // 2 if half else dd)
+                    if e.mob is None:
+                        e.press = 0
+        tgts = [e for e in enemies if e.alive()]
+        if not tgts:
+            return
+    if a.side == 'pc' and m.get('stun_once') and 'stun' not in a.used and acts:
+        big = max(tgts, key=lambda e: (e.mob is None, e.turns, e.HP))
+        if big.mob is None:
+            a.used.add('stun')  # relic: once a fight, a foe within Short is Stunned (an action)
+            big.st = getattr(big, 'st', {})
+            big.st['Stunned'] = 1
+            acts -= 1
     if a.side == 'pc':
         t = min(tgts, key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
     else:
@@ -164,8 +214,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
         scale = 0
-    if m.get('r4curse') and ROUND[0] >= 4 and not a.drops:
-        scale -= 1  # Sword Hand: a curse from round 4 until you drop a foe
+    scale += m.get('boon', 0)  # Angel-stuff against devils
+    if (m.get('r4curse') and ROUND[0] >= 4 and not a.drops
+            and not (m['r4curse'] == 'bloodied' and a.HP <= a.maxHP // 2)):
+        scale -= 1  # Sword Hand: a curse from round 4 until you drop a foe (Exhausted Killer: not while bloodied)
     pressed = getattr(a, 'pressed_ally', False)
     a.pressed_ally = False
     if pressed:
@@ -177,9 +229,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
         armor_t = min(3, armor_t + t.m.get('armor_bloodied', 0))
     while acts > 0 and t.alive():
         exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
+        feed = m.get('feed_now') and t.mob is None and t.HP <= t.maxHP // 2  # Feed Now: ignore Guard vs bloodied
         g = m.get('gambit')
         if (not struck and g and t.mob is None and not has(t, g[1]) and a.F >= g[0] and a.F < t.guard and not exposed
-                and (not m.get('gambit_need') or has(t, m['gambit_need']))):
+                and (not m.get('gambit_need') or has(t, m['gambit_need']))
+                and getattr(a, 'gambits_used', 0) < m.get('gambit_max', 99)):
+            a.gambits_used = getattr(a, 'gambits_used', 0) + 1
             r = roll(scale + sim.attack_bonus(a))
             a.F -= g[0]
             if r >= t.Def:
@@ -196,13 +251,28 @@ def turn(a, allies, enemies, cfg, foes_acted):
             # Artless Strike: pay the cost and Strike as if the target were Exposed.
             a.F -= m['artless']
             exposed = True
-        if not struck and (a.F >= t.guard or (exposed and a.F >= 1)) and (pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
+        if (not struck and m.get('noguard_once') and 'ng' not in a.used and pressed and t.mob is None
+                and 3 <= a.F < t.guard):
+            a.used.add('ng')  # relic: once a fight, a Strike that needs no Guard
+            feed = True
+        if not struck and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
             bl = t.mob is None and t.HP <= t.maxHP // 2
             r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0)
             tm = getattr(t, 'm', None) or {}
+            if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
+                t.rint = ROUND[0]  # relic interrupts: once a round, a Strike at you rolls twice (keep lower) or takes a curse
+                r2 = roll(scale - 1 + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) if tm.get('curse_first') else \
+                    roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0)
+                r = min(r, r2) if tm.get('paradox') else r2
+            tdef = t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0)
+            if t.Def <= r < tdef:
+                r = -1  # Nothing to Cling To: +2 Defense at 0 Flame
+            if r >= t.Def and (tm.get('books') or tm.get('foreclose')):
+                t.hit_since = True
+                t.hit_by += 1
             if r >= t.Def and tm.get('stagger') and getattr(t, 'intr_round', 0) != ROUND[0]:
                 t.intr_round = ROUND[0]  # Stagger Aside: one interrupt a round
                 if random.randint(1, 6) >= tm['stagger']:
@@ -211,7 +281,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if r >= t.Def:
                 d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if r >= 20 else 0)
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
-                d += min(a.T, a.drops) if m.get('frenzy') else 0
+                if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
+                    d += min(a.T, a.drops + len(getattr(a, 'blooded', ())))
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if m.get('both_hit') and press_hits:
@@ -226,6 +297,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.HP -= 2  # Single Point: Striking with 8+ Flame hurts you
                 if m.get('edge_legend') and t.mob is None and t.T >= a.T and t.turns > 2:
                     d += m['edge_legend']
+                if m.get('higher_dmg') and t.T > a.T:
+                    d += m['higher_dmg']  # War-relic
+                if m.get('books') and getattr(a, 'hit_since', False):
+                    d += m['books']  # Balance the Books
+                    a.hit_since = False
+                if m.get('foreclose') and 'fc' not in a.used and a.hit_by >= 2:
+                    a.used.add('fc')
+                    d += min(2 * a.hit_by, 2 * a.T)
                 if has(t, 'Vulnerable'):
                     d += 2
                 if has(a, 'Weakened'):
@@ -234,9 +313,30 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
                 before = t.alive()
+                was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 take(t, d)
+                if m.get('double_once') and 'dbl' not in a.used and t.alive():
+                    a.used.add('dbl')  # the damage again
+                    take(t, d)
+                if m.get('maybe_cut') and 'mc' not in a.used and t.alive() and t.mob is None:
+                    a.used.add('mc')  # Maybe Cut: the GM picks the lighter choice for the foe
+                    if d >= t.HP + getattr(t, 'vig', 0):
+                        t.st['Exposed'] = 1
+                    elif m['maybe_cut'] == 'exposed' or d >= 6:
+                        t.st['Exposed'] = 1
+                    else:
+                        take(t, d)
+                if m.get('wave_once') and 'wave' not in a.used and any(e.alive() and e is not t for e in enemies):
+                    a.used.add('wave')  # once a fight, a Wave at full damage
+                    for e in enemies:
+                        if e.alive() and e is not t and roll(scale) >= e.Def:
+                            take(e, max(1, d + max(0, armor_t - pen) - getattr(e, 'Armor', 0)))
+                if m.get('frenzy') == 2 and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
+                    a.blooded = getattr(a, 'blooded', set()) | {id(t)}  # Frenzy also counts foes you've left bloodied
                 if m.get('vigor_drink'):
                     a.HP = min(a.maxHP, a.HP + d // 4)  # vigor is capped at a quarter of HP
+                if m.get('choke') and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
+                    t.st['Dazed'] = 1  # Choke on It
                 if m.get('poison') and t.alive() and t.mob is None:
                     t.st['Poisoned'] = m['poison']
                     t.st['purge'] = 2 if m.get('two_venoms') else 1
@@ -254,12 +354,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.first_done = True
         elif not pressed:
             # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
-            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0)) + getattr(a, 'press_hit', 0)
-            if r >= t.Def:
+            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0)
+            tm = getattr(t, 'm', None) or {}
+            if r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0):
                 a.F += 2 + m.get('press_flame', 0)
                 press_hits += 1
                 if r >= 15:
-                    a.F += 1
+                    a.F += 1 + m.get('press15_flame', 0)
                     t.F = max(0, t.F - 1)
                 if m.get('drain'):
                     t.F = max(0, t.F - m['drain'])
@@ -270,7 +371,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 elif r >= 15:
                     t.mob -= 1
             else:
-                a.F += 1
+                a.F += 1 + m.get('press_miss_flame', 0)
             a.F = min(10, a.F)
             pressed = True
         else:

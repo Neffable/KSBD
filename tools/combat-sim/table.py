@@ -25,7 +25,14 @@ Simplifications (also listed on the playtest page):
 - A Scar is once a session; a session is taken to be about two fights, so a
   character has an unused Scar in half of their fights (RULES['scar_ready']).
 - Out-of-combat effects, terrain tricks, illusions, traps and once-a-story
-  powers are left out. So are features of the field.
+  powers are left out. Features of the field are off by default; RULES has
+  knobs for cover (ranged characters) and Difficult ground (the foes' band).
+- Clashes follow combat.md: declared before the roll, the clasher bids just
+  enough to win (foes do so 85% of the time, as in play mode), and the
+  counter-Strike is the winning margin + Edge - Armor, only within reach.
+  Rush, Guard Up, Gather, Aim and Ready are played by simple rules in
+  pc_policy. Half of all fights are a session's second fight, where Halo
+  starts at last fight's end - 2, capped at 5.
 """
 import os
 import random
@@ -61,7 +68,23 @@ RULES = dict(
     foe_edge_T=3,           # foes add Tier x this to Strike damage (foes.md: three times their Tier)
     foe_hit_big=0,          # extra attack bonus for elites and Legends only (budget tests)
     sheathe=True,           # The Art of Cutting's sheathe nodes (Blade at Rest, Return to the Scabbard, Cut Before the Bow)
+    clash_rule='margin',    # 'margin': clash before the roll, clasher bids just enough to win, counter-Strike =
+                            #   winning margin + Edge - Armor and only if the attacker is in the clasher's reach
+                            #   (combat.md); 'old': clasher bids its whole pool, needs Flame >= Guard, counter =
+                            #   all of it + Edge - Armor at any range
+    rush=True,              # Rush: +1 boon on the Press, then Overextended (-2 Defense until your next turn)
+    basic=True,             # Guard Up, Gather, Ready and Aim (combat.md "Holding back")
+    cover_foes=0,           # cover for ranged foes against attacks from Short or further: 0 none, 1 light, 2 heavy
+    cover_pcs=0,            # the same for the party's ranged characters
+    difficult='',           # '' none; 'leave': the foes' band is Difficult and leaving it costs a Sprint
+                            #   (current rule); 'enter': entering it costs a Sprint (old rule)
+    halo_carry=True,        # half of all fights are a session's second fight: Halo starts at last fight's - 2, max 5
+    shaken=True,            # Halo 6+: the first attack each round from each lower-Tier foe takes a curse
+    guard_floor=0,          # Presses can't take Guard below this ('tier': the target's Tier)
+    legend_window=True,     # a status on a Legend can't be cleared before it has lasted one of the Legend's turns (foes.md)
 )
+
+HALO_END = {}  # character name -> Halo at the end of their last fight (for halo_carry)
 
 
 EXTRA_STRIKES = {'Ten Thousand Lines', 'Terrible Sight (again)'}
@@ -569,6 +592,10 @@ class Fight:
                             scars=0, defeats=0, halo_peak={})
         for p in pcs:
             p.pos = 0
+            # Halo cools by 2 between fights and never carries above 5; a start value is a minimum
+            if rules.get('halo_carry') and p.name in HALO_END and rng.random() < 0.5:
+                p.halo = max(p.halo, min(5, HALO_END[p.name] - 2))
+        self.fresh = {}  # Legend status window: (id, status) -> the Legend's turn count when it was put on
         if rules.get('foe_hp', 1) != 1:
             for f in foes:
                 if f.mob:
@@ -596,6 +623,9 @@ class Fight:
 
     def guard_vs(self, a, t):
         g = t.G - t.press
+        if t.press:
+            fl = self.R.get('guard_floor', 0)
+            g = max(g, min(t.G, t.T if fl == 'tier' else fl))
         if t.mob:
             g = t.G
         if a.has('Tenets') and t.guilty:
@@ -644,6 +674,8 @@ class Fight:
         if t.kind == 'Legend' and s in ('Stunned',) and t.st.get('_stun_cleared'):
             pass
         t.st[s] = max(t.st.get(s, 0), dur)
+        if t.kind == 'Legend' and self.R.get('legend_window'):
+            self.fresh[(id(t), s)] = getattr(t, 'turns_taken', 0)
         if s == 'Hatred' and src is not None:
             t.hated = src
         self.L(f'      {t.name} is {s}.')
@@ -725,7 +757,7 @@ class Fight:
             return
         a.after_drop = True
         if a.has('Kill to Rest'):
-            self.add_flame(a, 2)
+            self.add_flame(a, 1)
             use(a, 'Kill to Rest')
         if a.path == 'Art' and a.disc == 'Word-Smith':
             a.will_reset = True
@@ -780,6 +812,8 @@ class Fight:
             return None
         if t.clash_round == self.round or not self.interrupt_free(t):
             return None
+        if self.R.get('clash_rule', 'margin') == 'margin':
+            return self.clash_margin(a, t, wager)
         need = self.guard_vs(t, a)
         if t.F < need or t.F < 1:
             return None
@@ -808,6 +842,45 @@ class Fight:
             t.F = 2
         return 'def'
 
+    def clash_bid(self, a, t, wager):
+        """The least Flame t must wager to win a clash against a's Strike (ties go to t)."""
+        bonus_t = 2 if t.has('Command Presence') else 0
+        bonus_a = 2 if a.has('Command Presence') else 0
+        return max(1, wager + a.T + bonus_a - t.T - bonus_t)
+
+    def clash_margin(self, a, t, wager):
+        """Clash as combat.md has it now: declared before the roll, the clasher wagers
+        just enough to win, and the counter-Strike deals the winning margin + Edge -
+        Armor, only if the attacker is within the clasher's reach."""
+        bid = self.clash_bid(a, t, wager)
+        if bid > t.F:
+            return None
+        if t.side == 'foe' and self.rng.random() >= 0.85:
+            return None  # the same GM habit as play mode
+        if t.side == 'pc':
+            self.metrics['interrupt_prompts'] += 1
+        self.spend_interrupt(t)
+        t.clash_round = self.round
+        self.metrics['clashes'] += 1
+        self.metrics['clash_won_def'] += 1
+        bonus_t = 2 if t.has('Command Presence') else 0
+        bonus_a = 2 if a.has('Command Presence') else 0
+        margin = bid + t.T + bonus_t - (wager + a.T + bonus_a)
+        t.F -= bid
+        self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
+        if t.side == 'pc':
+            use(t, 'Clash of wills')
+            self.gain_halo(t)
+        if band(t, a) <= t.reach:
+            d = margin + t.Edge - max(0, a.armor())
+            if d > 0:
+                self.damage(a, d, t)
+        else:
+            self.L(f'      {a.name} is out of reach: no counter-Strike.')
+        if t.has('Sheathe After the Clash'):
+            t.F = max(t.F, 2)
+        return 'def'
+
     def int_ready(self, p, t, a):
         """Does character p hold an interrupt that applies to a Strike from a on t?"""
         if not p.alive() or not self.interrupt_free(p):
@@ -815,6 +888,8 @@ class Fight:
         if p is t:
             own = ('Cut the Arrow', 'Anything Is a Weapon', 'Bad Time to Swing', 'Drunken Stagger', 'Foreseen', 'Grit Teeth',
                    'Stagger Aside', 'Afterimage', 'Stone, Fire and Darkness', 'Flicker Away', 'Like Water')
+            if self.R.get('clash_rule', 'margin') == 'margin':
+                return any(p.has(k) for k in own) or (self.R['clash'] and p.F >= 1)
             return any(p.has(k) for k in own) or (self.R['clash'] and p.F >= self.guard_vs(p, a) and p.F >= 1)
         ally = ('Fold Away', 'Plant the Staff', 'Shelter in Light', 'Martyrdom', 'Meat Shield', 'Light Before the Dark')
         return any(p.has(k) for k in ally)
@@ -891,6 +966,13 @@ class Fight:
             self.L(f'    {t.name} ({nm}): +{t.foreseen} Defense.')
         return curse, miss, redirect
 
+    def cover(self, a, t):
+        """Cover (combat.md, from Exalted): light +1, heavy +2 Defense against attacks from
+        Short or further; nothing at Close. Ranged characters are the ones who take it."""
+        if band(a, t) < 1 or t.reach < 2 or t.mob:
+            return 0
+        return self.R.get('cover_foes' if t.side == 'foe' else 'cover_pcs', 0)
+
     def attack_roll(self, a, t, extra_boons=0, art=False):
         net = self.scale(a, t, art) + extra_boons
         if t.S('Stunned'):
@@ -910,6 +992,13 @@ class Fight:
             pass
         if art and a.origin == 'Human':
             net += 1  # Strong Will
+        if (a.side == 'foe' and t.side == 'pc' and self.R.get('shaken') and t.halo >= 6 and a.T < t.T
+                and a.once[('shaken', id(t))] != self.round):
+            a.once[('shaken', id(t))] = self.round  # body-flame shakes lower-Tier foes: first attack each round
+            net -= 1
+        if getattr(a, 'aim', False) and band(a, t) >= 1:
+            a.aim = False  # Aim: +1 boon on the next Strike or Press at Short or further
+            net += 1
         r, nat = roll(net, self.rng)
         if a.side == 'foe':
             r += self.R['foe_hit'] + round(self.R['foe_hit_T'] * a.T) + (self.R['foe_hit_big'] if a.kind in ('elite', 'Legend') else 0)
@@ -932,7 +1021,7 @@ class Fight:
             a.once['mq_r'] = self.round
         if a.has('Wolf Pair') and any(x.alive() and x is not a and at_close(x, t) for x in self.allies(a)):
             boons += 1
-        defend = t.defense(a) + getattr(t, 'foreseen', 0)
+        defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
         r, nat = self.attack_roll(a, t, boons)
         r += a.hit + bonus if a.side == 'pc' else bonus
         hit = r >= defend
@@ -1081,7 +1170,7 @@ class Fight:
             boons -= 1
         if a.S('Pacified'):
             boons -= 1
-        defend = t.defense(a) + getattr(t, 'foreseen', 0)
+        defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
         r, nat = self.attack_roll(a, t, boons, art)
         if twin:
             r2, _ = self.attack_roll(a, t, boons, art)
@@ -1277,7 +1366,7 @@ class Fight:
         if a.has('A Few Serious Blows') and not extra and (not a.once['afsb'] or (a.has('Serious Blow') and t.name not in a.once)):
             a.once['afsb'] = 1
             a.once[t.name] = 1
-            d += a.T if t.T > a.T else 2
+            d += a.T if t.T > a.T else 1
             notes.append('Serious Blow')
         if a.has('Blood for Blood B') and a.bloodied():
             d += 1
@@ -1403,9 +1492,13 @@ class Fight:
         if u.kind == 'Legend' and u.once['clear_r'] != self.round:
             u.once['clear_r'] = self.round  # once a round (foes.md type table and Power scale)
             bad = [s for s in ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Exposed', 'Poisoned', 'Prone', 'Pacified', 'Hatred') if u.S(s)]
+            if self.R.get('legend_window'):  # a status has to last one of the Legend's turns first
+                bad = [s for s in bad if self.fresh.get((id(u), s), -1) < getattr(u, 'turns_taken', 0)]
             if bad:
                 u.st.pop(bad[0])
                 self.L(f'  {u.name} shrugs off {bad[0]}.')
+        u.turns_taken = getattr(u, 'turns_taken', 0) + 1
+        u.ready = None  # Ready lasts until your next turn
         acts = 2
         if u.S('Poisoned'):
             pd = getattr(u, 'poison_dmg', 1)
@@ -1447,8 +1540,27 @@ class Fight:
             return False
         if u.pos == t.pos:
             return False
+        frm = u.pos
         u.pos += 1 if t.pos > u.pos else -1
+        d = self.R.get('difficult')
+        if (d == 'leave' and frm == 2) or (d == 'enter' and u.pos == 2):
+            u.move_tax = getattr(u, 'move_tax', 0) + 1  # Difficult ground: the move takes a Sprint as well
         return True
+
+    def pay_tax(self, u):
+        t = getattr(u, 'move_tax', 0)
+        u.move_tax = 0
+        return t
+
+    def check_ready(self, f):
+        """Ready: a character who named f Presses it at once when it ends a move in their
+        reach or attacks them from there. It doesn't use the interrupt."""
+        for p in self.pcs:
+            if getattr(p, 'ready', None) is f and p.alive() and f.alive() and band(p, f) <= p.reach:
+                p.ready = None
+                use(p, 'Ready')
+                self.L(f'    {p.name} was Ready: Presses {f.name} as it comes in.')
+                self.press(p, f)
 
     def reach_ok(self, u, t):
         return band(u, t) <= u.reach
@@ -1622,11 +1734,24 @@ class Fight:
             return
         struck = False
         pressed = False
+        u.held_back = False
         es = self.enemies(u)
         R = self.round
         # free move toward the target (melee); ranged characters hold back
+        u.moved_free = u.moved
+        u.sprinted = False
         if not u.moved and band(u, t) > u.reach:
             self.move_toward(u, t)
+            u.moved_free = True
+            acts -= self.pay_tax(u)
+        # Aim: a ranged character with Flame to spare and a hard shot gives up the move for a boon
+        if (self.R.get('basic') and not u.moved_free and u.reach >= 1 and 1 <= band(u, t) <= u.reach and acts >= 2
+                and not t.mob and u.F >= self.guard_vs(u, t) + 2 and not self.should_declare(u, t)):
+            u.aim = True
+            u.moved_free = True
+            use(u, 'Aim')
+            self.L(f'    {u.name} Aims at {t.name}.')
+            acts -= 1
         # Opening moves
         if u.has('Quarry') and (u.quarry is None or (not u.quarry.alive() and u.has('Two Marks'))):
             u.quarry = max(es, key=lambda e: (e.kind == 'Legend', e.kind == 'elite', not e.mob, e.maxHP))
@@ -1690,15 +1815,28 @@ class Fight:
                 elif u.disc == 'White Hand' or u.disc == 'Word-Smith':
                     pass
                 else:
+                    if (self.R.get('basic') and not pressed and u.moved_free and band(u, t) - max(u.reach, 0) >= 2
+                            and not u.S('Immobile') and getattr(u, 'sprinted', False)):
+                        u.ready = t  # still too far after a Sprint: Ready for it instead of running on
+                        pressed = True
+                        use(u, 'Ready (set)')
+                        self.L(f'    {u.name} Readies against {t.name}.')
+                        acts -= 1
+                        continue
                     self.move_toward(u, t)
                     if at_close(u, t) and not pressed:
                         self.L(f'    {u.name} Rushes {t.name}.')
-                        self.press(u, t)
+                        if self.R.get('rush'):
+                            self.press(u, t, boons=1)
+                            u.def_until_turn -= 2  # Overextended
+                        else:
+                            self.press(u, t)
                         u.press_target = t
                         pressed = True
                     else:
                         self.L(f'    {u.name} Sprints.')
-                    acts -= 1
+                        u.sprinted = True
+                    acts -= 1 + self.pay_tax(u)
                     continue
             # rescue
             downed = [p for p in self.pcs if p.down and p.HP <= 0 and not getattr(p, 'rescued', False)]
@@ -1764,12 +1902,29 @@ class Fight:
                 struck = True
                 acts -= 1
                 continue
+            # an action with nothing better to do: Guard Up if a foe can reach you, else Gather
+            if self.R.get('basic') and not getattr(u, 'held_back', False):
+                u.held_back = True
+                nxt = u.F + fpt(u.T)
+                near = any(band(e, u) <= max(e.reach, 0) + 1 for e in es)
+                if near and not (not struck and nxt < g <= nxt + 1):
+                    u.def_until_turn = max(0, u.def_until_turn) + 2
+                    use(u, 'Guard Up')
+                    self.L(f'    {u.name}: Guard Up.')
+                else:
+                    self.add_flame(u, 1)
+                    use(u, 'Gather')
+                    self.L(f'    {u.name} gathers Flame ({u.F}).')
+                acts -= 1
+                continue
             break
 
     def clash_risk(self, u, t, wager, check_only=False):
         """Would the target win a clash against this Strike?"""
         if not self.R['clash'] or t.mob or u.has('Imperceptible') or not self.interrupt_free(t) or t.clash_round == self.round:
             return False
+        if self.R.get('clash_rule', 'margin') == 'margin':
+            return t.F >= self.clash_bid(u, t, wager)
         return t.F >= self.guard_vs(t, u) and t.F + t.T >= wager + u.T
 
     def should_declare(self, u, t, boons=0, bonus=0):
@@ -2265,20 +2420,32 @@ class Fight:
             acts -= 1
         if not f.moved and band(f, t) > f.reach:
             self.move_toward(f, t)
+            acts -= self.pay_tax(f)
+            self.check_ready(f)
         attacks = self.R['mob_attacks'] if f.mob else 9
         pressed = struck = False
-        while acts > 0 and attacks > 0 and t.alive():
+        while acts > 0 and attacks > 0 and t.alive() and f.alive():
             if band(f, t) > f.reach:
                 if f.S('Immobile') or f.held_by is not None:
                     break
                 self.move_toward(f, t)
+                self.check_ready(f)
+                if not f.alive():
+                    break
                 if at_close(f, t) and not pressed and f.reach == 0:
                     self.L(f'    {f.name} Rushes {t.name}.')
-                    self.press(f, t)
+                    if self.R.get('rush'):
+                        self.press(f, t, boons=1)
+                        f.def_until_turn -= 2  # Overextended
+                    else:
+                        self.press(f, t)
                     pressed = True
                     attacks -= 1
-                acts -= 1
+                acts -= 1 + self.pay_tax(f)
                 continue
+            self.check_ready(f)  # it attacks a Ready character from within reach
+            if not f.alive():
+                break
             if f.held_by is not None and f.held_by.alive() and f.held_by is not t:
                 t = f.held_by
             g = self.guard_vs(f, t)
@@ -2473,6 +2640,8 @@ def one_fight(party, label, foes_db, seed=None, rules=RULES, log=False, party_ti
     fight = Fight(pcs, fs, rng, rules)
     random.seed(seed)
     r, w = fight.run()
+    for p in pcs:
+        HALO_END[p.name] = p.halo
     return fight, r, w
 
 
@@ -2484,6 +2653,7 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
             if encounters and label not in encounters:
                 continue
             W, R, H = 0, [], []
+            HALO_END.clear()
             agg = defaultdict(list)
             cnt = Counter()
             for i in range(N):
@@ -2526,6 +2696,22 @@ VARIANTS = {
                                  outliers='old', scar_ready=1.0, nuke_halo=0, foe_hp=1.0, foe_hit_T=0, foe_edge_T=0),
     'no Scars': dict(scar=False),
     'GM focuses the most hurt': dict(gm='focus'),
+    # December 2026 rules update (clash margin, Rush, basic actions, cover, Difficult, Halo cooling)
+    'before the December update': dict(clash_rule='old', rush=False, basic=False, halo_carry=False, shaken=False, legend_window=False),
+    'old: clash bids the whole pool': dict(clash_rule='old'),
+    'no Rush trade-off': dict(rush=False),
+    'no Guard Up, Gather, Ready or Aim': dict(basic=False),
+    'no Halo carried between fights': dict(halo_carry=False),
+    'no shaken foes': dict(shaken=False),
+    'ranged foes in light cover': dict(cover_foes=1),
+    'ranged foes in heavy cover': dict(cover_foes=2),
+    'ranged characters on both sides in light cover': dict(cover_foes=1, cover_pcs=1),
+    'Difficult ground: Sprint to leave (current)': dict(difficult='leave'),
+    'Difficult ground: Sprint to enter (old)': dict(difficult='enter'),
+    # open proposals
+    'Guard floor 1 against Presses': dict(guard_floor=1),
+    'Guard floor = Tier against Presses': dict(guard_floor='tier'),
+    'old: Legends clear fresh statuses': dict(legend_window=False),
 }
 
 
@@ -2546,7 +2732,11 @@ if __name__ == '__main__':
         scale(int(args[1]) if len(args) > 1 else 400)
     elif args[0] == 'variants':
         N = int(args[1]) if len(args) > 1 else 300
+        pick = args[2:]
         for name, v in VARIANTS.items():
+            if pick and not any(k.lower() in name.lower() for k in pick):
+                continue
+            HALO_END.clear()
             print('==', name)
             scale(N, rules=dict(RULES, **v))
     elif args[0] == 'usage':

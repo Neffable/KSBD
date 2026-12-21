@@ -266,7 +266,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn. |
-| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame, add your Tier to the damage again. |
+| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame, add half your Tier (rounded up) to the damage again. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
 | IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier. |
@@ -530,11 +530,11 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | --- | --- | --- | --- | --- |
 | I | **First Blood** | Passive | Form | +1 starting Flame. |
 | I | **Low Oak Opening** | Upgrade of *Sword Hand* | Form | In rounds 1–3, your unarmed Strikes get +1 to hit. |
-| II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +2 damage, or +Tier against a foe of a higher Tier. |
+| II | **A Few Serious Blows** | Passive | First Blood | Your first Strike each fight deals +1 damage, or +Tier against a foe of a higher Tier. |
 | II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
 | II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
-| III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame and clears the round-4 curse. |
+| III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 1 Flame and clears the round-4 curse. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
 | III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
 | IV | **Terrible Sight** | Active · Strike | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike again at another foe in reach. |
@@ -666,7 +666,7 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 | III | **Brow Like a Wall** | Upgrade of *Take It on the Brow* | Take It on the Brow | Take It on the Brow can also block a Strike aimed at an ally at Close. |
 | III | **Brow Takes the Answer** | Passive | Take It on the Brow | When you lose a clash and the clasher's counter-Strike lands on you, it becomes a Press hit instead: no damage, the clasher gains 2 Flame and your Guard drops by 1. |
 | III | **Twenty-Five Studs** | Passive | Impervious + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | Edged weapons can't crit you. |
-| III | **Skull Like a Stone** | Passive | Impervious | You ignore Wound penalties, and you get +1 Armor while bloodied. |
+| III | **Skull Like a Stone** | Passive | Impervious | You ignore Wound penalties, and while bloodied you can't be knocked Prone. |
 | IV | **No Blade Cuts It** | Passive | Uncomfortable in Cold or Brow Like a Wall | Your Armor counts double against crits. |
 
 **Branch: Third Stud: The Sense** (awareness). Keystone **Four Weeks** adds to the Form: +1 Defense.
@@ -1342,7 +1342,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | --- | --- | --- | --- | --- |
 | I | **Scent of Blood** | Passive | Form | +1 to hit bloodied foes. |
 | I | **Bloodhound** | Passive | Form | You can follow the trail of anyone you've cut, across any distance, for a day. |
-| II | **Frenzy** | Passive | Scent of Blood | +1 Edge for each foe you've dropped this fight (max Tier). |
+| II | **Frenzy** | Passive | Scent of Blood | +1 Edge for each foe you've dropped or left bloodied this fight (each foe counts once; max Tier). |
 | II | **Smell It Miles Off** | Upgrade of *Scent of Blood* | Scent of Blood | You always know where the nearest bloodied creature is, and your free move toward a bloodied foe ignores Withdraw. |
 | II | **Choke on It** | Passive | Scent of Blood or Bloodhound | A Strike that leaves a foe bloodied also makes it Dazed. |
 | II | **Taste the Wound** | Gambit (2 Flame) | Scent of Blood | Open a wound to drink from: the target is Vulnerable, and until the end of the round Drinking Edge regains vigor equal to the full damage you deal it. |

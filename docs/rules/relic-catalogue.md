@@ -465,7 +465,7 @@ A length of black chain with a devil pinned inside it by vacus needles. The devi
 | I | **The Devil's Whisper** | Passive | — | Out of a fight, once a session, ask the devil one question about devils, contracts or the Hells. It answers truly, but only what you asked. |
 | II | **Loosen a Needle** | Active · Action | Hungry Links | Once a fight, take 1 Debt to the devil: the chain lashes out on its own in a Sweep that reaches Short, wagering your Tier + 2 Flame (not yours). |
 | II | **Coil** | Interrupt | Hungry Links | When a foe within Short moves, Hook it at no Flame cost. On a hit, the move is cancelled. |
-| III | **Pull Every Needle** | Upgrade of *Loosen a Needle* | Loosen a Needle | Loosen a Needle works twice a fight. The second time costs another Debt. Resonant: the second time is free. |
+| III | **Pull Every Needle** | Upgrade of *Loosen a Needle* | Loosen a Needle | Loosen a Needle works twice a fight, and since it's now a repeatable area, both Sweeps deal half damage. The second time costs another Debt. Resonant: the second time is free. |
 | III | **Knows Its Own Kind** | Passive | The Devil's Whisper or Coil | You can force a breach (see [Debt and contracts](beyond-combat.md#debt-and-contracts)) on any devil the chain has hit this fight, without knowing its terms. |
 
 ### A chain-blade of the Count
