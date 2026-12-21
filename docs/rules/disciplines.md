@@ -106,7 +106,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *a gang leader who fights with their crew.* A leader whose crew fights for them.
 
 - **Heroics trigger**: When you lose a lackey or a foe falls.
-- **Core trait, *The Crew***: You come with a **Lackeys** mob that acts on your turn and is yours alone. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
+- **Core trait, *The Crew***: You come with a **Lackeys** mob of four bodies that acts on your turn and is yours alone. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well. *Rung 3:* It also gives the lackey's target −1 Guard.
 - **Signature, *That's Our Boss!*** · Action: The whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame. *Rung 5 Ultimate: the crew comes back to full first, and the target is also Stunned.*
 
