@@ -16,6 +16,7 @@ import re
 CREATOR_PAGE = "rules/creator.md"
 PLACEHOLDER = "<!-- ksbd-creator-data -->"
 PLAY_PAGE = "rules/play.md"
+APP_PAGE = "app/index.md"
 PLAY_PLACEHOLDER = "<!-- ksbd-play -->"
 
 _data = None
@@ -666,7 +667,7 @@ def _hash(docs, rel):
 def on_config(config, **kwargs):
     global _data
     _data = build(config["docs_dir"])
-    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js"):
+    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js", "assets/play-app.css"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
 
@@ -698,6 +699,9 @@ def on_post_page(output, page, **kwargs):
     if page.file.src_uri == CREATOR_PAGE:
         link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
+    if page.file.src_uri == APP_PAGE:
+        for rel in ("assets/play.css", "assets/play-app.css", "assets/play.js"):
+            output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
     if page.file.src_uri == PLAY_PAGE:
         link = '<link rel="stylesheet" href="../../assets/play.css?v=' + _versions["assets/play.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
