@@ -52,6 +52,9 @@ That comes to about 3–5 XP a session.
 | A Word of the Art, deepening a Word, or a working | 3 XP | See [Words of the Art](art.md) for their Tiers |
 | An extra Discipline ability, with one talent | 3 XP | From your Discipline's list |
 | Opening the Art, for a non-Art character | 6 XP | Gives a d4 Will die and one subject. Not for angels |
+| An action dot | 3 XP | No action above 3 at creation; only one action can reach 4 (see [Actions](beyond-combat.md#actions)) |
+| A specialty | 2 XP | See [Specialties](beyond-combat.md#specialties) |
+| A Merit dot | 3 XP | Needs a story reason the GM accepts; no Merit above 3 (see [Merits](beyond-combat.md#merits)) |
 | An Attribute dot | 6 XP | At most one bought dot per Tier you've reached; no Attribute above 5 (see [Attributes](characters.md#attributes)) |
 | Swap a node or ability you own for another of the same cost | 1 XP | Once per Tier |
 
@@ -84,6 +87,8 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 
 The usual XP marks follow the pace of Exalted Third Edition, where Essence 2 to 5 take 50, 125, 200 and 300 XP at 5 XP a session, so a long campaign of more than a year reaches the top. Ours keep the same shape (steps of about 1 : 2.5 : 4 : 6) at our own earn rate: Tier V comes after about 150 XP, roughly 28–46 sessions, which the GM can stretch or shorten by spacing milestones. By then a character owns about 30 purchases, enough for most of one tree and part of a second.
 
 Design decision (December 2026): node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities and Attribute dots keep their flat costs.
+
+Design decision (December 2026): action dots, specialties and Merits can be bought with XP, as Abilities, specialties and Merits are in Exalted. Before, actions grew only at a Tier climb and Merits came only from the story. Climbing still gives an action dot and a specialty free, and the GM can still grant Merits. Exalted prices an Ability dot at twice its current rating; ours is a flat 3 XP, the same as a Discipline ability, because actions only matter outside combat. A Merit dot is 3 XP as in Exalted, and a specialty is 2 XP, a little cheaper than a dot because it only fits some rolls.
 
 ## Discipline ladders
 

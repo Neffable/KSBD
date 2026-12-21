@@ -27,11 +27,13 @@ Every character rates ten **actions** from 0 to 4 dots. Actions are this game's 
 | **Command** | Leading, ordering, running a guild or a gang | Presence |
 | **Make** | Crafting, repairing, binding devils into engines, alchemy | Wits |
 
-**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 when the character is made, whatever Tier they start at; only one action can ever reach 4, and only in play. Each Tier gives 1 more dot.
+**At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. No action above 3 when the character is made, whatever Tier they start at; only one action can ever reach 4, and only in play. Each Tier climbed gives 1 more dot free.
+
+**Buying dots**: an action dot costs **3 XP** in downtime, like a Discipline ability or a Word of the Art. The same caps hold: none above 3 at creation, and only one action at 4. Training needs a reason the story can show: a teacher, practice, or a scene where you used the action and learned from it.
 
 ### Specialties
 
-A specialty is a narrow focus inside one action, written as the action and a few words: *Sway: haggling*, *Sense: tracking devils*, *Make: devil-drive engines*. When a specialty fits the roll, add **1 die**. Pick **2 specialties** at creation and 1 more each time you climb a Tier. A specialty can sit on an action with 0 dots, which makes it a narrow knack rather than a skill.
+A specialty is a narrow focus inside one action, written as the action and a few words: *Sway: haggling*, *Sense: tracking devils*, *Make: devil-drive engines*. When a specialty fits the roll, add **1 die**. Pick **2 specialties** at creation and 1 more each time you climb a Tier. More cost **2 XP** each. A specialty can sit on an action with 0 dots, which makes it a narrow knack rather than a skill.
 
 ### The action roll
 
@@ -88,7 +90,9 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifact, Command, Contacts, Followers, Influence, Resources**, and **Devil Bound** (a devil serving you under contract). Each is rated 1–3.
 
 - **Using one**: add its rating as dice to an action roll it fits.
-- **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3). More come from the story, not XP.
+- **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3).
+- **Growing**: a Merit dot costs **3 XP**, up to 3 in any one Merit. You need a story reason the GM accepts: you can't buy Allies without someone to ally with, or Influence in a city you've never visited. The XP turns what you did in play into something you keep.
+- **From the story**: the GM can still grant a Merit or a dot for free when the story hands you one, such as a gang that swears to you or a relic taken from a dead king.
 - The GM can threaten or complicate a Merit, but not just take it away.
 - **Artifact** gives a wonder, a relic or a great relic by rating; **Resources** buys consumables. See [Equipment](equipment.md).
 

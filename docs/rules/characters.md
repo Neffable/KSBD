@@ -63,8 +63,8 @@ The [character creator](creator.md) walks through these steps, checks the number
 2. Pick a **Path** and a **Discipline**: take its Tier I rung (core trait and 2 abilities).
 3. Rate your **Attributes**: 3 dots in Body and 3 in Spirit, on top of 1 in each.
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
-5. Spend **12 XP** on tree nodes, Discipline abilities or an Attribute dot (see [Experience](trees.md#experience-growing-between-tiers)).
-6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence).
+5. Spend **12 XP** on tree nodes, Discipline abilities, an Attribute dot, action dots, specialties or Merit dots (see [Experience](trees.md#experience-growing-between-tiers)).
+6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence; more cost XP).
 7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon), HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
 8. Choose your **loadout**: six active abilities, a Form and your Signature. Interrupts don't need a slot.
 
@@ -74,6 +74,6 @@ The GM picks the Tier the game starts at. Tier I is the default. A group that wa
 
 - **XP**: instead of 12, spend the XP a character has usually earned by that Tier: **25** for Tier II, **62** for III, **100** for IV, **150** for V. The usual limits hold: a node's Tier can't be above yours, and you can buy at most one Attribute dot per Tier.
 - **Each Tier climbed** gives what a climb in play gives: the Tier's numbers, the next Discipline rung, an action dot and a specialty.
-- **Action cap**: no action above 3, whatever the starting Tier. An action reaches 4 only in play, so a new character is broad rather than peaked.
+- **Action cap**: no action above 3, whatever the starting Tier, even with bought dots. An action reaches 4 only in play, so a new character is broad rather than peaked.
 
 The [character creator](creator.md) does this when you pick a Tier: it sets the XP to that Tier's total and applies the cap.
