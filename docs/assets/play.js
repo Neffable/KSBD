@@ -1494,6 +1494,21 @@
   // does this action aim at a foe? (then tapping a foe on the map starts it)
   function targets(a, u) { try { return a.avail(u, null) === "pick a foe"; } catch (e) { return true; } }
   function minWager(u, t, ignoreGuard) { if (ignoreGuard) return 1; return Math.max(1, guardOf(t, u)); }
+  // the wager choices for a Strike-like action, best first: one row per amount with rough damage
+  function wagerChoices(u, t, min, max, o) {
+    o = o || {};
+    var arm = o.ignoreArmor ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
+    var base = u.edge + (u.nextEdge || 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) + (o.will || 0);
+    for (var x = max; x >= min; x--) {
+      var all = x === u.F && x > 0 && !o.artless;
+      out.push({ label: "Wager " + x + (all ? " (all in: Declared)" : ""), v: x,
+        text: "About " + Math.max(0, x * (o.doubleWager ? 2 : 1) + base + (all ? u.T : 0) - arm) + " damage on a hit" + (all ? "; a miss loses all your Flame" : "") });
+    }
+    return out;
+  }
+  function wagerIntro(u, t, min, max, capText, lead, noOdds) {
+    return (lead || "You have <b>" + u.F + "</b> Flame.") + " Wager " + min + (max > min ? "–" + max : "") + " (" + (min > 0 ? "Guard " + guardOf(t, u) : "no minimum") + (capText ? ", " + capText : "") + ")." + (noOdds ? "" : " " + hitChance(u, t, "strike").p + "% to hit.");
+  }
   function wagerOk(u, t, ignoreGuard, cap) {
     if (!t) return "pick a foe";
     var m = minWager(u, t, ignoreGuard);
@@ -1530,10 +1545,9 @@
         var cap = u.T + 2, m = minWager(u, t), top = Math.min(cap, u.F), w;
         if (top < m) { log("info", "Not enough Flame to cut through (Guard " + guardOf(t, u) + ")."); afterPress(u); return; }
         if (u.ctrl === "me") {
-          var arm = Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), ch = [];
-          for (var x = top; x >= m; x--) ch.push({ label: "Wager " + x + (x === u.F ? " (all in: Declared)" : ""), text: "About " + Math.max(0, x + u.edge + (u.nextEdge || 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) - arm) + " damage on a hit" + (x === u.F ? "; a miss loses all your Flame" : ""), v: x });
+          var ch = wagerChoices(u, t, m, top);
           ch.push({ label: "Don't cut", text: "Keep your Flame; the Strike is spent", v: 0 });
-          w = await askModal("Draw and Cut: the cut", "You have <b>" + u.F + "</b> Flame after the Press. Wager " + m + "–" + top + " (Guard " + guardOf(t, u) + ", cap Tier + 2 = " + cap + "). " + hitChance(u, t, "strike").p + "% to hit.", ch);
+          w = await askModal("Draw and Cut: the cut", wagerIntro(u, t, m, top, "cap Tier + 2 = " + cap + (u.F > cap ? ", so not all in" : ""), "You have <b>" + u.F + "</b> Flame after the Press."), ch);
           if (!w) { log("info", nm(u) + " holds the cut."); afterPress(u); return; }
         } else w = clamp(o.wager || u.F, m, top);
         await doHeroStrike(u, t, w, { label: "Draw and Cut" });
@@ -2717,12 +2731,15 @@
       var min = a.artless ? 0 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard);
       var max = a.artless ? u.F - 3 : a.cap ? Math.min(u.F, a.cap(u)) : u.F;
       p.wager = clamp(p.wager, min, Math.max(min, max));
-      var dmg = t ? Math.max(0, p.wager + u.edge + (u.nextEdge || 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) - Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0))) : 0;
-      var declared = p.wager === u.F && p.wager > 0 && !a.artless;
-      out += '<div class="kp-wager"><button type="button" class="kp-btn" data-w="-1">−</button><b>' + p.wager + "</b> Flame" +
-        '<button type="button" class="kp-btn" data-w="1">+</button><span class="kp-hint">' +
-        ("min " + min + ", max " + max + ". " + (declared ? "<b>All in: Declared</b> (+" + u.T + " damage; a miss loses all)." : "")) +
-        (t ? " About " + dmg + " damage on a hit." : "") + "</span></div>";
+      if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (+" + u.will + " Edge)</label>";
+      if (u.key === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
+      // the same card as Draw and Cut's: pick the amount and it goes
+      var capText = a.artless ? "Artless Strike keeps 3 Flame back" : a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "";
+      out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + " Pick how much:</p>" +
+        wagerChoices(u, t, min, max, { artless: a.artless, will: a.will && p.spendWill ? u.will : 0, ignoreArmor: p.id === "Judgment" || (p.holy && u.key === "angel") }).map(function (c) {
+          return '<button type="button" class="kp-btn kp-mopt kp-main" data-wgo="' + c.v + '"><span>' + esc(c.label) + "</span><small>" + esc(c.text) + "</small></button>";
+        }).join("") + '<button type="button" class="kp-btn kp-mopt" data-cancel="1"><span>Back</span><small>Keep your Flame and pick something else</small></button></div></div>';
+      return out;
     }
     if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (+" + u.will + " Edge)</label>";
     if (u.key === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
@@ -3451,6 +3468,7 @@
     if (UI.pending) {
       var pd = UI.pending;
       if (ds.w) { pd.wager += +ds.w; render(); return; }
+      if (ds.wgo !== undefined) { var wo = Object.assign({}, pd, { wager: +ds.wgo }); delete wo.preview; delete wo.off; exec(pd.id, wo); return; }
       if (ds.n) { pd.n = (pd.n || 1) + +ds.n; render(); return; }
       if (ds.ally) { pd.ally = ds.ally; render(); return; }
       if (ds.mode) { pd.mode = ds.mode; render(); return; }
