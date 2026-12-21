@@ -124,7 +124,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn | Everyone |
 | Disarm | 3 | **Disarmed**: Weakened until they spend an action to recover | A Hooked weapon |
 | Hook | 3 | Immobile (can't change band) until the end of their next turn | A Hooked weapon |
-| Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage (3 with a Smashing weapon) | Everyone |
+| Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage | Everyone |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
 
 Techniques create other gambits or make these cheaper.
