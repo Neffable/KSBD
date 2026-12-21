@@ -527,6 +527,7 @@ def link_trees(trees, fname_of, words=()):
 # ---------------------------------------------------------------- Relics
 
 RELIC_PAGE = "relics.md"
+CATALOGUE_PAGE = "relic-catalogue.md"
 RELIC_TYPES = ("Passive", "Active", "Interrupt", "Gambit", "Upgrade", "Legend")
 
 
@@ -536,7 +537,7 @@ def parse_relics(docs):
     Needs name powers of the same relic; a dash means none."""
     text = read(docs, RELIC_PAGE)
     top = dict(sections(text, 2))
-    _need("Sample relics" in top and "Awakening powers" in top, RELIC_PAGE, "the 'Awakening powers' and 'Sample relics' sections")
+    _need("Awakening powers" in top, RELIC_PAGE, "the 'Awakening powers' section")
     lm = re.search(r"The legend power \(great relics only\) \| \*\*(\d+)\*\* XP", top["Awakening powers"])
     _need(lm, RELIC_PAGE, "the cost of a legend power")
     _need("Materials" in top, RELIC_PAGE, "the 'Materials' section")
@@ -545,14 +546,16 @@ def parse_relics(docs):
     materials = [{"name": plain(m), "what": plain(w), "trait": plain(t), "themes": plain(th),
                   "resonant": plain(r), "dissonant": "" if plain(d) in ("—", "-") else plain(d)} for m, w, t, th, r, d in rows[1:]]
     relics = []
-    for head, body in sections(top["Sample relics"], 3):
-        where = f"{RELIC_PAGE} ({head})"
+    catalogue = [(g, h, b) for g, gb in sections(read(docs, CATALOGUE_PAGE), 2) for h, b in sections(gb, 3)]
+    _need(catalogue, CATALOGUE_PAGE, "the relics ('## Group' then '### Relic')")
+    for group, head, body in catalogue:
+        where = f"{CATALOGUE_PAGE} ({head})"
         hm = re.search(r"^\*(Great relic|Relic): (.+)\*$", body, flags=re.M)
         _need(hm, where, "the italic 'Relic:' or 'Great relic:' line")
         line = hm.group(2)
         rm = re.search(r"Resonates with (.+?)\.", line)
         dm = re.search(r"Dissonant with (.+?)(?::|\.)", line)
-        r = {"name": plain(head), "rating": 3 if hm.group(1) == "Great relic" else 2,
+        r = {"name": plain(head), "group": plain(group), "rating": 3 if hm.group(1) == "Great relic" else 2,
              "item": plain(line.split(". ")[0].rstrip(".")), "resonates": plain(rm.group(1)) if rm else "",
              "dissonant": plain(dm.group(1)) if dm else ""}
         mm = re.search(r"Made of (.+?)\.", line)
@@ -583,7 +586,7 @@ def parse_relics(docs):
                     _need(a["t"] is None and a["n"] in names, where, f"the power '{a['n']}' that {n['name']} needs")
         r["powers"] = powers
         relics.append(r)
-    _need(relics, RELIC_PAGE, "the sample relics")
+    _need(len({r["name"] for r in relics}) == len(relics), CATALOGUE_PAGE, "unique relic names")
     return {"legendCost": int(lm.group(1)), "materials": materials, "samples": relics}
 
 
