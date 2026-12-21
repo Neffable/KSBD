@@ -747,8 +747,6 @@
   function checks() {
     var w = [], x = xp(), st = stats();
     if (x.spent > x.budget) w.push(["bad", "You've spent " + x.spent + " XP but only have " + x.budget + "."]);
-    if (S.tier > 1 && x.spent < D.xp.thresholds[S.tier - 1])
-      w.push(["warn", "Reaching Tier " + ROMAN[S.tier] + " takes " + D.xp.thresholds[S.tier - 1] + " XP spent in total; this build has spent " + x.spent + "."]);
     if (x.spent < x.budget) w.push(["todo", (x.budget - x.spent) + " XP left to spend."]);
     var ta = takenAbilities().length, fa = freeAbilities();
     if (ta < fa) w.push(["todo", "Pick " + (fa - ta) + " more free Discipline abilit" + (fa - ta > 1 ? "ies" : "y") + "."]);
@@ -953,8 +951,6 @@
   }
   function climbWhy() {
     if (S.tier >= 5) return "Tier V is the top of the scale.";
-    var need = D.xp.thresholds[S.tier], spent = xp().spent;
-    if (!S.override && spent < need) return "Tier " + ROMAN[S.tier + 1] + " needs " + need + " XP spent in total (you've spent " + spent + "), plus a story milestone.";
     return "";
   }
   function advBar() {
@@ -964,6 +960,7 @@
       '<div class="kc-adv-add"><input type="number" min="1" max="50" value="3" data-k="advAmount" aria-label="XP to add"><input data-k="advNote" placeholder="What for (optional)"><button type="button" class="kc-btn"' + attrs("advadd") + ">Add XP</button></div>" +
       '<button type="button" class="kc-btn' + (cw ? " no" : " primary") + '"' + attrs("climb") + blocked(cw) + ">Climb to Tier " + ROMAN[Math.min(5, S.tier + 1)] + "</button>" +
       '<button type="button" class="kc-btn"' + attrs("advdone") + ">Finish level-up</button></div>";
+    if (S.tier < 5) h += '<p class="kc-hint">Climbing is the GM\'s call at a story milestone. Characters usually have about ' + D.xp.thresholds[S.tier] + " XP earned by Tier " + ROMAN[S.tier + 1] + "; this one has " + x.budget + ".</p>";
     if (S.adv.log.length) h += '<p class="kc-hint kc-advlog">This session: ' + esc(S.adv.log.map(function (l) { return l.text; }).join(" · ")) + "</p>";
     return h;
   }
@@ -1070,7 +1067,7 @@
     var tiers = [];
     for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
     h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
-      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP it takes to reach it (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. No action goes above 3 at creation. Going back down drops nodes the character can no longer hold.</p>');
+      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. No action goes above 3 at creation. Going back down drops nodes the character can no longer hold.</p>');
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
       var lw = S.origin !== x.name ? lockedWhy("core") : "";
@@ -1841,7 +1838,7 @@
       h += '<div class="ac">' + L(a ? a.name + " (" + a.type + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node 3 XP · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at ' + D.xp.thresholds.slice(1).join(" / ") + " XP spent + a story milestone</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node 3 XP · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
