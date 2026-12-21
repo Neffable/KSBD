@@ -327,7 +327,8 @@
     if (n < 4) log("info", "Scaled for " + n + " hero" + (n > 1 ? "es" : "") + ": fewer foes and smaller mobs.");
     var gub = byKey("monk");
     if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
-    UI.sel = null; UI.pending = null;
+    UI.sel = null; UI.pending = null; UI.card = null;
+    fxQueue.length = 0; fxLayer.textContent = "";
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
@@ -398,6 +399,7 @@
     }
     if (left === undefined) left = 1;
     if (G.turn && G.turn.u === t && left < 50) left += 1;
+    if (!t.st[s]) fx("float", { on: t.id, text: s, cls: "status" });
     t.st[s] = { left: left, src: src ? src.id : null };
   }
   function clearStatus(t, s) { delete t.st[s]; if (s === "Immobile" && t.heldBy) releaseHold(t); }
@@ -462,6 +464,9 @@
       log("pc", nm(a) + " holds two outcomes at once (Atru Mystic) and rolls again: " + t2 + ".");
       if (t2 > total) { nat = nat2; bd = bd2; total = t2; res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= 20, exceed: total >= 15, why: bc.why }; }
     }
+    fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : kind === "press" ? "press" : "hit") : "miss" });
+    if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
+    else if (res.crit && kind === "strike") fx("float", { on: t.id, text: "Crit!", cls: "crit" });
     res.txt = "d20 " + nat + (mod ? " +" + mod : "") + bd.txt + " = <b>" + total + "</b> vs Defense " + def + (bc.why.length ? ' <span class="kp-why">(' + esc(bc.why.join(", ")) + ")</span>" : "");
     return res;
   }
@@ -470,12 +475,13 @@
   function damage(t, n, src, o) {
     o = o || {};
     if (!alive(t)) return 0;
-    if (n <= 0) { log("info", nm(t) + " takes no damage."); return 0; }
+    if (n <= 0) { log("info", nm(t) + " takes no damage."); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
     if (t.kind === "mob") {
       var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
       if (o.oneBody) k = 1;
       k = Math.min(k, t.bodies);
       t.fx = { kind: "hit", at: Date.now() };
+      fx("float", { on: t.id, text: "−" + k + " bod" + (k > 1 ? "ies" : "y"), cls: "dmg" });
       stat(src, "bodies", k); stat(src, "dealt", n); stat(t, "taken", n);
       if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
       t.bodies -= k;
@@ -486,6 +492,7 @@
       return n;
     }
     t.fx = { kind: "hit", at: Date.now() };
+    fx("float", { on: t.id, text: "−" + n, cls: n >= 8 ? "big" : "dmg" });
     stat(src, "dealt", n); stat(t, "taken", n);
     if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
     var v = Math.min(t.vig, n);
@@ -505,6 +512,7 @@
       t.once.scar = true;
       t.HP = 1;
       log("pc", nm(t) + " refuses to fall and takes a <b>Scar</b> (once a session): back to 1 HP.");
+      fx("float", { on: t.id, text: "Scar!", cls: "crit" });
       moment(t.name + " took a Scar rather than fall.");
       return n;
     }
@@ -788,6 +796,8 @@
       if (r.exceed) { gain += 1; if (a.path === "Edge") gain += 1; if (t.F > 0) t.F -= 1; }
       if (G.bossPile && G.bossPile === t.id) gain *= 2;
       addFlame(a, gain);
+      fx("float", { on: a.id, text: "+" + gain + " Flame", cls: "flame" });
+      fx("float", { on: t.id, text: "Guard −1", cls: "status" });
       t.pressHits += 1;
       if (t.kind === "mob" && r.exceed) damage(t, 1, a, { oneBody: true });
       if (a.def && a.def.holyWater && r.exceed) { setStatus(t, "Dazed", 1, a); log("foe", nm(t) + " is splashed with holy water: Dazed."); }
@@ -2016,7 +2026,9 @@
       modalHtml() + "</div>";
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
+    if (fxQueue.length) flushFx();
     animateTokens(before);
+    placePop();
   }
   // slide tokens from where they were to where they are now; shake the ones just hit or shoved
   function animateTokens(before) {
@@ -2036,8 +2048,156 @@
     });
   }
 
+  // ------------------------------------------------------------ map effects
+  // Attack lines and floating numbers. They live in a layer outside the
+  // board, so re-rendering the board doesn't cut them short.
+  var fxLayer = document.createElement("div");
+  fxLayer.className = "kp-fxl";
+  document.body.appendChild(fxLayer);
+  var fxQueue = [], fxFlushing = false;
+  function fx(kind, o) {
+    if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
+    fxQueue.push(Object.assign({ kind: kind }, o));
+    // draw on the next render, so tokens are where the event left them
+    if (!fxFlushing) { fxFlushing = true; setTimeout(function () { if (fxQueue.length) render(); }, 0); }
+  }
+  function tokRect(id) {
+    var el = root.querySelector('.kp-board .kp-tok[data-unit="' + id + '"] .kp-av');
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    if (!r.width) return null;
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height };
+  }
+  function flushFx() {
+    fxFlushing = false;
+    var q = fxQueue; fxQueue = [];
+    var dur = Math.round(1100 / Math.max(0.5, UI.setup.speed || 1));
+    var stack = {};
+    q.forEach(function (e) {
+      if (e.kind === "line") {
+        var a = tokRect(e.from), b = tokRect(e.to);
+        if (!a || !b) return;
+        var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
+        if (len < 4) return;
+        var ln = document.createElement("div");
+        ln.className = "kp-fx-line kp-fx-" + (e.cls || "hit");
+        ln.style.left = a.x + "px"; ln.style.top = a.y + "px"; ln.style.width = len + "px";
+        ln.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+        ln.style.animationDuration = Math.round(dur * 0.7) + "ms";
+        fxLayer.appendChild(ln);
+        setTimeout(function () { ln.remove(); }, dur);
+      } else if (e.kind === "float") {
+        var t = tokRect(e.on);
+        if (!t) return;
+        var n = stack[e.on] = (stack[e.on] || 0) + 1;
+        var f = document.createElement("div");
+        f.className = "kp-fx-float kp-fx-" + (e.cls || "dmg");
+        f.textContent = e.text;
+        f.style.left = t.x + "px"; f.style.top = (t.y - t.h / 2 - 4 - (n - 1) * 16) + "px";
+        f.style.animationDuration = Math.round(dur * 1.3) + "ms";
+        fxLayer.appendChild(f);
+        setTimeout(function () { f.remove(); }, dur * 1.3);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------ map cards
+  // Tap a zone's name for a card about that zone; long-press (or hover with a
+  // mouse) a token for its full card, in place on the map.
+  var pop = document.createElement("div");
+  pop.className = "kp-pop";
+  pop.hidden = true;
+  document.body.appendChild(pop);
+  function zoneCard(c) {
+    var z = G.enc.map ? G.enc.map[c] : null;
+    var me = (G.waiting && G.waiting.kind === "act") ? G.waiting.u : (G.turn && G.turn.u && G.turn.u.side === "pc" ? G.turn.u : null);
+    var who = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
+    var fs = featsAt(c), later = (G.enc.field || []).filter(function (f) { return f.col === c && f.from && G.round < f.from; });
+    var mi = moveInfo(c);
+    return "<b>" + esc(z ? z[1] : "Band " + (c + 1)) + "</b>" +
+      (me ? ' <span class="kp-hint">' + bandName(c - me.pos) + " from " + esc(me.name) + "</span>" : "") +
+      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + FEAT[f.type].icon + " " + esc(f.name) + "</span> " + esc(FEAT[f.type].label + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + FEAT[f.type].text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
+      (later.length ? '<p class="kp-hint">From round ' + later[0].from + ": " + esc(later.map(function (f) { return f.name + " (" + FEAT[f.type].label + ")"; }).join(", ")) + ".</p>" : "") +
+      (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
+      (mi ? '<p class="kp-mvp">' + esc(myStepTo(c)) + ". Tap the zone to go.</p>" : "");
+  }
+  function unitCard(u) {
+    var me = (G.waiting && G.waiting.kind === "act") ? G.waiting.u : null;
+    var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
+    var extra = u.side === "foe" ? "" : "<p>" + (u.kind === "mob" ? u.bodies + "/" + u.startBodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ", vigor " + u.vig : "")) +
+      ", Flame " + u.F + (u.side === "pc" && !u.crew ? ", Halo " + u.halo : "") + (u.will ? ", Will die " + u.will : "") + (u.wounds ? ", " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</p>";
+    var stl = sts.length ? "<ul>" + sts.map(function (x) { return "<li><b>" + esc(x) + "</b>: " + esc(STATUS[x] || "") + "</li>"; }).join("") + "</ul>" : "";
+    var rng = me && me !== u && u.side === "foe" ? '<p class="kp-hint">' + bandName(u.pos - me.pos) + " from " + esc(me.name) + (band(me, u) <= reachOf(me) ? ": in reach" : ": out of reach (reach " + bandName(reachOf(me)) + ")") + ", Guard against " + esc(me.name) + " " + guardOf(u, me) + ".</p>" : "";
+    var conv = u.conv ? '<p class="kp-hint">Conviction: <i>' + esc(u.conv) + "</i> (+1 Flame once a round when " + esc(u.convWhen) + ")</p>" : "";
+    return foeCard(u).replace(/^<div class="kp-card">/, "").replace(/<\/div>$/, "") + extra + stl + rng + conv;
+  }
+  function placePop() {
+    if (!UI.card || !G || UI.screen === "setup") { pop.hidden = true; return; }
+    var html, anchor;
+    if (UI.card.type === "zone") { html = zoneCard(UI.card.col); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"] .kp-colh'); }
+    else {
+      var u = byId(UI.card.id);
+      if (!u || u.gone) { UI.card = null; pop.hidden = true; return; }
+      html = unitCard(u); anchor = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]');
+    }
+    if (!anchor) { pop.hidden = true; return; }
+    pop.innerHTML = '<button type="button" class="kp-popx" aria-label="Close">×</button>' + html;
+    pop.hidden = false;
+    var r = anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    if (vw < 640) { pop.classList.add("kp-sheet"); pop.style.left = pop.style.top = ""; return; }
+    pop.classList.remove("kp-sheet");
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var left = r.right + 8, top = r.top;
+    if (left + pw > vw - 8) left = r.left - pw - 8;
+    if (left < 8) { left = Math.max(8, Math.min(vw - pw - 8, r.left)); top = r.bottom + 8; }
+    if (top + ph > vh - 8) top = Math.max(8, vh - ph - 8);
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  pop.addEventListener("click", function (ev) { if (ev.target.closest(".kp-popx")) { UI.card = null; placePop(); } });
+  document.addEventListener("click", function (ev) {
+    if (!UI.card) return;
+    if (pop.contains(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
+    UI.card = null; placePop();
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } });
+  window.addEventListener("scroll", function () { if (UI.card) placePop(); }, { passive: true });
+  window.addEventListener("resize", function () { if (UI.card) placePop(); });
+  // long-press a token on touch; hover with a mouse
+  var pressTimer = null, hoverTimer = null, suppressClick = false;
+  root.addEventListener("pointerdown", function (ev) {
+    var tk = ev.target.closest(".kp-board .kp-tok");
+    if (!tk || ev.pointerType === "mouse") return;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(function () { suppressClick = true; UI.card = { type: "unit", id: tk.dataset.unit }; placePop(); }, 450);
+  });
+  ["pointerup", "pointercancel", "pointermove"].forEach(function (n) {
+    root.addEventListener(n, function (ev) { if (n === "pointermove" && ev.pointerType === "mouse") return; if (n !== "pointermove" || (Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6)) clearTimeout(pressTimer); });
+  });
+  root.addEventListener("contextmenu", function (ev) { if (ev.target.closest(".kp-board .kp-tok")) ev.preventDefault(); });
+  root.addEventListener("pointerover", function (ev) {
+    if (ev.pointerType !== "mouse") return;
+    var tk = ev.target.closest(".kp-board .kp-tok");
+    clearTimeout(hoverTimer);
+    if (!tk) return;
+    hoverTimer = setTimeout(function () { UI.card = { type: "unit", id: tk.dataset.unit, hover: true }; placePop(); }, 450);
+  });
+  root.addEventListener("pointerout", function (ev) {
+    if (ev.pointerType !== "mouse") return;
+    var tk = ev.target.closest(".kp-board .kp-tok");
+    if (!tk || (ev.relatedTarget && tk.contains(ev.relatedTarget))) return;
+    clearTimeout(hoverTimer);
+    if (UI.card && UI.card.hover) { UI.card = null; placePop(); }
+  });
+
   // ------------------------------------------------------------ events
   root.addEventListener("click", function (ev) {
+    if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
+    var zh = ev.target.closest(".kp-board .kp-colh");
+    if (zh && G && UI.screen !== "setup") {
+      var zc = +zh.parentNode.dataset.col;
+      UI.card = UI.card && UI.card.type === "zone" && UI.card.col === zc ? null : { type: "zone", col: zc };
+      placePop(); return;
+    }
     var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach");
     if (!el || !root.contains(el)) return;
     var ds = el.dataset;
