@@ -37,6 +37,8 @@ The page follows [Combat](combat.md): rounds alternate one character at a time f
 
 **Stat cards.** Hover any character on the map (or long-press it on a phone) for its full card: HP or bodies, Flame and Halo, Defense, Guard (with what lowered it), Edge, Armor, reach and to-hit, every status with how long it lasts, its abilities, and, from the acting hero, the range and your chance to Press it. The Foes sheet on a phone shows the same cards.
 
+**Reading the log.** Each line of the combat log has an icon (🗡 Strike, ✊ Press, 💨 miss, 🩸 damage, 💀 defeat, ✨ status, 👣 movement, 🔥 Flame or a scene change) and a colour band for its side. Lines marked ⓘ show the maths when you hover them (tap on a phone): the d20, to-hit bonus, boon or curse dice and why, Defense and what it's made of, and what you needed; damage lines break down wager + Edge, every bonus, Armor, Cover and vigor.
+
 **Undo.** On your turn, *↶ Undo* (beside *End turn*) takes back your last move or action, one step at a time, back to the start of the turn. Dice stay rolled: an attack you take back and make again gets the same roll, so undo fixes a misclick, not a bad roll. Once you end the turn, it's done.
 
 **Solo.** Pick *Solo (one hero)* on the setup screen, or just take one hero. A hero fighting alone is a **Lone Hero**: half again their max HP and +2 starting Flame. The foes are the one-hero version of the fight without the full-party bonus HP (mobs keep their smallest size), and an elite acts once a round instead of twice, with three quarters of its HP. In all-AI test fights a lone hero wins the alley and Praman fights almost every time, the bridge and the Hollows about three times in four, and Oscar's betrayal about half the time (Gub wins it every time, Seo almost never).
