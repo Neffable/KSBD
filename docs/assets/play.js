@@ -218,7 +218,7 @@
     "Make an Example": "Active. Spend a lackey to gain 3 Flame.",
     "Artless Strike": "Gambit, 3 Flame. The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored.",
     "No Form at All": "+1 Defense against foes of a higher Tier.",
-    "Shove": "Gambit, 2 Flame (Smashing). Push the target one band.",
+    "Shove": "Gambit, 3 Flame (2 with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage (3 with Smashing).",
     "Sweep": "Gambit, 4 Flame (Smashing). The target is Prone and Dazed.",
     "Judgment": "Active. A Strike against a Guilty foe that ignores Armor.",
     "Shield Wall": "Active. You and allies at Close gain +1 Defense until your next turn.",
@@ -1414,9 +1414,9 @@
         u.F -= 3;
         await strike(u, t, w, { label: "Artless Strike", ignoreScale: true, paid: true });
       } },
-    { id: "Shove", group: "abil", cost: 2, show: function (u) { return u.smashing; },
-      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 2 ? "" : "needs 2 Flame"); },
-      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 2, "Shove", function (x) { moveAway(x, u, 1, true, true); }); } },
+    { id: "Shove", group: "attack", cost: function (u) { return u.smashing ? 2 : 3; },
+      avail: function (u, t) { var c = u.smashing ? 2 : 3; return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= c ? "" : "needs " + c + " Flame", t && S(t, "Immobile") ? "it can't be moved" : ""); },
+      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, u.smashing ? 2 : 3, "Shove", function (x) { moveAway(x, u, 1, true, true); }); } },
     { id: "Sweep", group: "abil", cost: 4, show: function (u) { return u.smashing; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 4 ? "" : "needs 4 Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 4, "Sweep", function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is swept off its feet: Prone and Dazed."); }); } },
@@ -1702,6 +1702,8 @@
       if (!T().struck && u.key === "hunter" && t.id === u.quarry && !S(t, "Immobile") && await aiDo(u, "Hamstring", t)) continue;
       if (!T().struck && u.key === "boss" && u.F >= 3 && await aiDo(u, "Artless Strike", t, { wager: u.F - 3 })) continue;
       if (!T().struck && u.key === "white" && u.F >= 3 && await aiDo(u, "Shared Stillness", t)) continue;
+      // shove a foe into a hazard next to it when the Flame won't make a Strike
+      if (!T().struck && u.F < Math.max(1, g)) { var sh = awayCell(t, u, true); if (sh && feat(sh.c, 0, "hazard", t) && await aiDo(u, "Shove", t)) continue; }
       if (!T().struck && t.kind !== "mob" && u.F >= u.feintCost && sideOf("pc").filter(function (p) { return !p.acted && p !== u; }).length && await aiDo(u, "Feint", t)) continue;
       if (u.key === "angel" && await aiDo(u, "Petal Shield", t)) continue;
       if (u.path === "Breath" && u.F >= 2) {
