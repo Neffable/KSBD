@@ -571,7 +571,6 @@
   #ksbd-play .kp-amb, #ksbd-play .kp-dmap .kp-col::after, #ksbd-play .kp-tok .kp-av, #ksbd-play .kp-board.kp-shake { animation: none !important; }
 }
 
-<<<<<<< Updated upstream
 /* ---- full stat card (token hover / long-press, phone Foes sheet) ---- */
 .kp-pop { width: 21rem; }
 .kp-sc .kp-sch { display: flex; align-items: center; gap: 0.55rem; margin-right: 1.2rem; }
@@ -603,7 +602,6 @@
 .kp-sc .kp-scab p { margin: 0.2rem 0 0; }
 .kp-sc .kp-scab span[title] { text-decoration: underline dotted; cursor: help; }
 #ksbd-play .kpa-foe .kp-sc { background: #1c1917; color: #e8dfd0; border-radius: 8px; padding: 0.5rem 0.6rem; margin: 0.3rem 0 0.6rem; }
-=======
 /* ---- readable combat log: icons, colour bands, hover maths ---- */
 #ksbd-play .kp-log li { display: flex; gap: 0.35rem; align-items: baseline; padding: 0.12rem 0.3rem; border-radius: 0 4px 4px 0; }
 #ksbd-play .kp-log li .kp-li { flex: 0 0 1.1rem; text-align: center; font-size: 0.78rem; }
@@ -619,4 +617,3 @@
 .kp-tip .kp-mh { color: #a99f90; font-size: 0.68rem; }
 .kp-tip .kp-mt { font-weight: 700; color: #fff3dc; border-top: 1px solid #4a423b; padding-top: 0.25rem; }
 .kp-tip .kp-mr { color: #8fe0b0; }
->>>>>>> Stashed changes

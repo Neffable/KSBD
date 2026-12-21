@@ -35,11 +35,9 @@ The page follows [Combat](combat.md): rounds alternate one character at a time f
 
 **Living scenes.** Every fight changes as it goes on. In the alley a lamp falls and the fire spreads to the crates, the toll booth on the Broken Bridge collapses and the mid deck sags, fat catches fire in the Hollows butchery, the spice stalls burn in Praman's market and the airship's engine catches fire. A banner and the log say when it happens, the zone changes on the map, and the scene list shows what's coming ("From round 3") and what's gone. Hits flash and shake the token, crits shake the map, and the fallen burst away. Sound effects are made in your browser (no files): 🔊 in the top bar turns them off.
 
-<<<<<<< Updated upstream
 **Stat cards.** Hover any character on the map (or long-press it on a phone) for its full card: HP or bodies, Flame and Halo, Defense, Guard (with what lowered it), Edge, Armor, reach and to-hit, every status with how long it lasts, its abilities, and, from the acting hero, the range and your chance to Press it. The Foes sheet on a phone shows the same cards.
-=======
+
 **Reading the log.** Each line of the combat log has an icon (🗡 Strike, ✊ Press, 💨 miss, 🩸 damage, 💀 defeat, ✨ status, 👣 movement, 🔥 Flame or a scene change) and a colour band for its side. Lines marked ⓘ show the maths when you hover them (tap on a phone): the d20, to-hit bonus, boon or curse dice and why, Defense and what it's made of, and what you needed; damage lines break down wager + Edge, every bonus, Armor, Cover and vigor.
->>>>>>> Stashed changes
 
 **Undo.** On your turn, *↶ Undo* (beside *End turn*) takes back your last move or action, one step at a time, back to the start of the turn. Dice stay rolled: an attack you take back and make again gets the same roll, so undo fixes a misclick, not a bad roll. Once you end the turn, it's done.
 
