@@ -11,7 +11,7 @@ hide:
 
     This is a first version. It plays the draft rules and will change with them. Only the six quick-start heroes at Tier I and five compendium encounters are in it so far.
 
-Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe to target it, tap a button to act. Hover or long-press a button to read the rule behind it. Nothing leaves your browser.
+Pick a party of quick-start heroes from the [character creator](creator.md), pick a fight from the [sample encounters](compendium/encounters.md), and play it against the computer, with a party or solo. You choose who acts on your side's turn, the foes play themselves, and every roll is shown in the combat log. Tap a foe (on the map or in the Target row) to target it, then tap an action: a card shows what it does, what it costs and your chance to hit, with a button to use it (you can turn that step off on the setup screen). Actions are colour-coded: red attacks, purple gambits, blue support, teal movement, grey other. Your hero's resources sit above the actions: HP and vigor, Flame, Halo, Will, what's left of the turn, and once-a-fight powers. Nothing leaves your browser.
 
 <noscript><p>Play mode needs JavaScript.</p></noscript>
 
