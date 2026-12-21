@@ -2076,10 +2076,27 @@
   }
 
   // ------------------------------------------------------------ render
+  // who a status points at: Hatred names the one it hates, Quarry the hunter,
+  // a hold the holder, and any other status the character who put it there
+  function statusLink(u, s) {
+    var o = null, how = "from";
+    if (s === "Hatred") { o = byId(u.hated) || (u.st.Hatred && byId(u.st.Hatred.src)); how = "hates"; }
+    else if (s === "Quarry") { o = G.units.filter(function (h) { return h.quarry === u.id; })[0]; how = "hunted by"; }
+    else if (s === "Immobile" && u.heldBy) { o = byId(u.heldBy); how = "held by"; }
+    else if (u.st[s] && u.st[s].src) o = byId(u.st[s].src);
+    if (!o || o === u || o.gone) return null;
+    return { u: o, how: how };
+  }
+  function linkName(o) { return o.name.length > 14 ? o.name.split(/\s+/)[0] : o.name; }
+  function stChip(u, s, title) {
+    var l = statusLink(u, s), named = l && (s === "Hatred" || s === "Quarry" || l.how === "held by");
+    return '<span class="kp-st kp-st-' + s.toLowerCase() + (l ? " kp-stl" : "") + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") +
+      (title ? ' title="' + esc(title + (l ? " (" + l.how + " " + l.u.name + ")" : "")) + '"' : "") + ">" + esc(s) + (named ? '<i>: ' + esc(linkName(l.u)) + "</i>" : "") + "</span>";
+  }
   function statusChips(u) {
-    var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return '<span class="kp-st kp-st-' + s.toLowerCase() + '" title="' + esc(STATUS[s] || s) + '">' + esc(s) + "</span>"; });
+    var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: Ithiel Strikes it at Guard − 2">Guilty</span>');
-    if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push('<span class="kp-st kp-st-quarry">Quarry</span>');
+    if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (u.pressHits) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
     return out.join("");
   }
@@ -2089,7 +2106,7 @@
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
-    Weakened: "Its Strikes deal half damage"
+    Weakened: "Its Strikes deal half damage", Quarry: "The Hunter's marked prey: her Finishing Blow adds her Halo"
   };
 
   function bar(v, max, cls) { var p = max ? clamp(Math.round(100 * v / max), 0, 100) : 0; return '<span class="kp-bar ' + cls + '"><i style="width:' + p + '%"></i></span>'; }
@@ -2566,7 +2583,7 @@
         '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>" +
         '<span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" +
       (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
-      (Object.keys(u.st).length ? '<div class="kp-r"><b>Status</b>' + Object.keys(u.st).map(function (k) { return '<span class="kp-slot kp-bad">' + esc(k) + "</span>"; }).join("") + "</div>" : "") +
+      (Object.keys(u.st).length ? '<div class="kp-r"><b>Status</b>' + Object.keys(u.st).map(function (k) { var l = statusLink(u, k); return '<span class="kp-slot kp-bad' + (l ? ' kp-stl" data-from="' + u.id + '" data-link="' + l.u.id : "") + '">' + esc(k) + (l ? ": " + esc(l.how === "from" ? "from " : "") + esc(l.u.name) : "") + "</span>"; }).join("") + "</div>" : "") +
       "</div>";
   }
 
@@ -2982,6 +2999,51 @@
     var order = ["miss", "press", "hit", "crit", "big", "flame", "ko", "fire", "rumble"], k = 0;
     order.forEach(function (n) { if (sounds[n]) { var d = 60 * k++; setTimeout(function () { sfx(n); }, d); } });
   }
+  // hover a linked status (a chip, or its line on a stat card) to see who it points at
+  var linkEls = [];
+  function clearLinks() { linkEls.forEach(function (e) { e.remove(); }); linkEls = []; }
+  function showLinks(pairs) {
+    clearLinks();
+    pairs.forEach(function (p) {
+      var a = tokRect(p[0]), b = tokRect(p[1]);
+      if (!a || !b) return;
+      var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
+      [a, b].forEach(function (r, i) {
+        var ring = document.createElement("div");
+        ring.className = "kp-linkring" + (i ? " kp-linkto" : "");
+        ring.style.left = r.x + "px"; ring.style.top = r.y + "px"; ring.style.width = ring.style.height = (r.h + 10) + "px";
+        document.body.appendChild(ring); linkEls.push(ring);
+      });
+      if (len < 4) return;
+      var ln = document.createElement("div");
+      ln.className = "kp-linkline";
+      ln.style.left = a.x + "px"; ln.style.top = a.y + "px"; ln.style.width = len + "px";
+      ln.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+      document.body.appendChild(ln); linkEls.push(ln);
+    });
+  }
+  function linksOf(u) {
+    var out = [];
+    Object.keys(u.st).concat(G.units.some(function (h) { return h.quarry === u.id; }) ? ["Quarry"] : []).forEach(function (s) {
+      var l = statusLink(u, s);
+      if (l && !out.some(function (p) { return p[1] === l.u.id; })) out.push([u.id, l.u.id]);
+    });
+    return out;
+  }
+  document.addEventListener("pointerover", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".kp-stl[data-link]");
+    if (el) { showLinks([[el.dataset.from, el.dataset.link]]); return; }
+    if (linkEls.length && !(ev.target.closest && ev.target.closest(".kp-board .kp-tok, .kp-pop"))) clearLinks();
+  });
+  document.addEventListener("pointerout", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".kp-stl[data-link]");
+    if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) cardLinks();
+  });
+  // an open token card shows every link of that character
+  function cardLinks() {
+    var u = UI.card && UI.card.type === "unit" && !pop.hidden ? byId(UI.card.id) : null;
+    if (u && G) showLinks(linksOf(u)); else clearLinks();
+  }
   function soundBtn() { var on = soundOn(); return '<button type="button" class="kp-btn kp-sm kp-snd" data-cmd="sound" aria-pressed="' + on + '" title="Sound effects ' + (on ? "on" : "off") + '">' + (on ? "🔊" : "🔇") + "</button>"; }
   function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
@@ -3070,10 +3132,12 @@
     // statuses with how long they last
     var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
     if (u.guilty) sts.push("Guilty");
+    if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) sts.push("Quarry");
     if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
       var st = u.st[x], left = st ? st.left : 99;
       var when = x === "Overextended" ? "until its next turn" : left >= 50 ? "until removed" : left === 1 ? "until the end of its next turn" : "for " + left + " more turns";
-      return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: Ithiel Strikes it at Guard − 2" : STATUS[x] || "") + ' <small>(' + when + ")</small></div>";
+      var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
+      return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: Ithiel Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
     // what it can do
     if (h) {
@@ -3088,6 +3152,7 @@
   }
   function unitCard(u) { return statCard(u); }
   function placePop() {
+    clearLinks();
     if (!UI.card || !G || UI.screen === "setup") { pop.hidden = true; return; }
     var html, anchor;
     if (UI.card.type === "zone") { html = zoneCard(UI.card.col, UI.card.row); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"][data-row="' + UI.card.row + '"] .kp-colh'); }
@@ -3100,6 +3165,7 @@
     pop.innerHTML = '<button type="button" class="kp-popx" aria-label="Close">×</button>' + html;
     pop.hidden = false;
     var r = anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    if (UI.card.type === "unit") cardLinks();
     if (vw < 640) { pop.classList.add("kp-sheet"); pop.style.left = pop.style.top = ""; return; }
     pop.classList.remove("kp-sheet");
     var pw = pop.offsetWidth, ph = pop.offsetHeight;
