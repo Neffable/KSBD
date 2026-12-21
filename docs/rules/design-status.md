@@ -17,13 +17,13 @@ Every open question in the first draft now has a decision. Each one is marked on
 | Grid or range bands? | Exalted's range bands, no grid | [Combat](combat.md#range-bands-exalted) |
 | Five Tiers or three? | Five Tiers | [Power scale](power-scale.md) |
 | How much system outside combat? | Light, in the style of ICON: ten actions and one d6 roll, with Attributes and specialties adding dice | [Beyond combat](beyond-combat.md) |
-| Attributes and Abilities? | Six Attributes in two even groups (Body, Spirit) that feed action rolls and a few sheet numbers but never add a choice in a turn; actions are the Abilities, with specialties | [Characters](characters.md#attributes) |
+| Attributes and Abilities? | Six Attributes in two even groups (Body, Spirit) that feed action rolls and a few sheet numbers but never add a choice in a turn; actions are the Abilities, with specialties. Action dots, specialties and Merits can be bought with XP, as in Exalted | [Characters](characters.md#attributes) |
 | How much XP at creation? | 12 XP (was 6); the usual XP marks for each Tier are 25 / 62 / 100 / 150, an Exalted 3e pace of about 28–46 sessions to Tier V | [Trees and ladders](trees.md#experience-growing-between-tiers) |
 | Is the Art a Path? | Yes (the Art Path), but anyone can open the Art for XP. It isn't a tree: it's Words of the Art (verbs and subjects that combine into spells), plus workings outside combat | [Words of the Art](art.md) |
 | A shared party resource? | No. Teamwork comes from Kindle (Flame sharing), focused Presses and Exposed | [Combat](combat.md) |
 | When do characters grow? | Every session, with XP; Tiers climb only at milestones the GM decides | [Trees and ladders](trees.md#experience-growing-between-tiers) |
 | When can you hold a Key? | At any Tier, as a story event; Authority scales with Tier | [Keys](keys.md) |
-| What Tier do characters start at? | The GM picks; Tier I by default. A higher start gives that Tier's XP total, and no action goes above 3 at creation | [Characters](characters.md#starting-above-tier-i) |
+| What Tier do characters start at? | The GM picks; Tier I by default. A higher start gives that Tier's XP total. Actions go to 5, but free dots stop at 3 | [Characters](characters.md#starting-above-tier-i) |
 | When is the game set? | Around Allison's rise, with a loose timeline the group can change | [Rules](index.md#when-the-game-is-set) |
 
 ## Theme systems

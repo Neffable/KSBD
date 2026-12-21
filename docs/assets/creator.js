@@ -15,6 +15,8 @@
   var SLOT_TYPES = { Active: 1, Gambit: 1 };  // interrupts are an action type everyone has: no slot
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
+  var ACTION_TOP = 5, ACTION_FREE_TOP = 3; // free dots stop at 3; the 4th and 5th are bought
+  var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3; // XP prices past the free dots, specialties and Merit points
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
   var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 gambit cost", Resolve: "±2 Vigor · ±1 Debt" };
@@ -55,7 +57,7 @@
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
       attributes: attrs, specialties: [],
-      actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "",
+      actions: acts, convictions: ["", "", ""], creed: "", merits: {}, meritNotes: "", meritStory: 0,
       weapon: { name: "", size: "Medium", ranged: false, tags: [], relic: false },
       armour: "None", relicArmour: false, relicName: "", consumables: [],
       key: { has: false, name: "", voices: "", domain: "" },
@@ -209,14 +211,9 @@
     if (!S.override) S.weapon.tags = S.weapon.tags.slice(0, maxTags);
     if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
     if (!S.override) S.consumables = S.consumables.slice(0, 3);
-    // Actions: respect the caps if Tier went down.
-    var cap = actionCap();
-    D.actions.forEach(function (a) { S.actions[a.name] = Math.min(+S.actions[a.name] || 0, 4); });
-    while (!S.override && actionDots() > cap.total) {
-      var top = D.actions.slice().sort(function (a, b) { return S.actions[b.name] - S.actions[a.name]; })[0];
-      S.actions[top.name]--;
-    }
-    if (S.tier < 2 && !S.override) D.actions.forEach(function (a) { if (S.actions[a.name] > 3) S.actions[a.name] = 3; });
+    // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
+    D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
+    S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
     // Attributes: 1 to 5 at every Tier, and no more bought dots than the Tier allows.
     D.attributes.forEach(function (a) {
       var v = Math.round(+S.attributes[a.name] || 2);
@@ -230,7 +227,6 @@
     S.specialties = S.specialties.filter(function (q) { return q && typeof q === "object"; }).map(function (q) {
       return { a: byName(D.actions, q.a) ? q.a : D.actions[0].name, t: String(q.t || "") };
     });
-    if (!S.override) S.specialties = S.specialties.slice(0, specialtyMax());
   }
 
   // ------------------------------------------------------------ Words of the Art
@@ -540,6 +536,18 @@
   }
   function meritMax() { return Math.max(0, MERIT_BASE + shift("Presence")); }
   function specialtyMax() { return S.tier + 1; }
+  function meritFree() { return meritMax() + S.meritStory; }
+  function actionBought(acts) {
+    // Free dots only fill an action up to 3, so dots above 3 are always bought.
+    acts = acts || S.actions;
+    var total = 0, fillable = 0;
+    D.actions.forEach(function (a) { var v = +acts[a.name] || 0; total += v; fillable += Math.min(v, ACTION_FREE_TOP); });
+    return total - Math.min(fillable, actionCap().total);
+  }
+  function actionFreeUsed() { return actionDots() - actionBought(); }
+  function specCount() { return S.specialties.filter(function (q) { return q.t.trim(); }).length; }
+  function specBought() { return Math.max(0, specCount() - specialtyMax()); }
+  function meritBought() { return Math.max(0, meritPoints() - meritFree()); }
   function meritPoints() { return Object.keys(S.merits).reduce(function (n, k) { return n + (+S.merits[k] || 0); }, 0); }
   function takenAbilities() { return disc(S).abilities.filter(function (a) { return S.abilities[a.name]; }); }
   function freeAbilities() { return S.tier + 1; }
@@ -557,6 +565,12 @@
     if (extra) { spent += 3 * extra; lines.push(extra + " extra Discipline abilit" + (extra > 1 ? "ies" : "y") + ": " + 3 * extra); }
     var ab = attrBought();
     if (ab) { spent += ATTR_COST * ab; lines.push(ab + " Attribute dot" + (ab > 1 ? "s" : "") + ": " + ATTR_COST * ab); }
+    var acb = actionBought();
+    if (acb) { spent += ACTION_COST * acb; lines.push(acb + " action dot" + (acb > 1 ? "s" : "") + ": " + ACTION_COST * acb); }
+    var spb = specBought();
+    if (spb) { spent += SPEC_COST * spb; lines.push(spb + " specialt" + (spb > 1 ? "ies" : "y") + ": " + SPEC_COST * spb); }
+    var mb = meritBought();
+    if (mb) { spent += MERIT_COST * mb; lines.push(mb + " Merit dot" + (mb > 1 ? "s" : "") + ": " + MERIT_COST * mb); }
     var both = takenAbilities().filter(function (a) { return S.abilities[a.name].both; }).length;
     if (both) { spent += 3 * both; lines.push(both + " second talent" + (both > 1 ? "s" : "") + ": " + 3 * both); }
     Object.keys(S.nodes).forEach(function (t) {
@@ -758,14 +772,13 @@
       var k = D.attributes.filter(function (a) { return a.group === g; }).length, n = groupDots(g) - k, want = ATTR_GROUP_DOTS - k;
       if (n < want) w.push(["todo", "Place " + (want - n) + " more " + g + " Attribute dot" + (want - n > 1 ? "s" : "") + "."]);
     });
-    var sp = S.specialties.filter(function (q) { return q.t.trim(); }).length;
+    var sp = specCount();
     if (sp < specialtyMax()) w.push(["todo", "Write " + (specialtyMax() - sp) + " more specialt" + (specialtyMax() - sp > 1 ? "ies" : "y") + "."]);
-    var dots = actionDots(), cap = actionCap().total;
+    var dots = actionFreeUsed(), cap = actionCap().total;
     if (dots < cap) w.push(["todo", "Place " + (cap - dots) + " more action dot" + (cap - dots > 1 ? "s" : "") + "."]);
     var mp = meritPoints();
     var mx = meritMax();
-    if (mp < mx) w.push(["todo", "Spend " + (mx - mp) + " more Merit point" + (mx - mp > 1 ? "s" : "") + "."]);
-    if (mp > mx) w.push(["warn", "Merits come to " + mp + " points; creation gives " + mx + " (3 + Presence shift; more come from the story)."]);
+    if (mp < meritFree()) w.push(["todo", "Spend " + (meritFree() - mp) + " more Merit point" + (meritFree() - mp > 1 ? "s" : "") + "."]);
     if (!S.creed) w.push(["todo", "Pick a Creed."]);
     if (!S.convictions[0]) w.push(["todo", "Write a Major Conviction."]);
     if (S.artNote) w.push(["warn", "Your old Art tree is now Words of the Art: check your Words on the Art step."]);
@@ -903,7 +916,7 @@
     shuffle(disc(S).abilities).forEach(function (a) {
       if (!S.abilities[a.name] && !abilityBlock(a)) S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false };
     });
-    // Actions: spread the dots, none above 3.
+    // Actions: spread the free dots, none above 3.
     var dots = actionCap().total, acts = shuffle(D.actions);
     for (var k = 0; k < dots; k++) {
       var a = acts[k % 4];
@@ -934,6 +947,7 @@
     var nodes = {};
     Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
     return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, attributes: Object.assign({}, S.attributes),
+      actions: Object.assign({}, S.actions), merits: Object.assign({}, S.merits),
       words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), artOpen: S.artOpen };
   }
   function lockedWhy(kind, a, b) {
@@ -944,6 +958,8 @@
     if (kind === "both") return base.abilities[a] && base.abilities[a].both ? msg : "";
     if (kind === "talent") return base.abilities[a] ? msg : "";
     if (kind === "node") return (base.nodes[a] || []).indexOf(b) >= 0 ? msg : "";
+    if (kind === "action") return base.actions && b < (base.actions[a] || 0) ? msg : "";
+    if (kind === "merit") return base.merits && b < (base.merits[a] || 0) ? msg : "";
     if (kind === "attr") return base.attributes && b < (base.attributes[a] || 0) ? msg : "";
     if (kind === "word") return (base.words || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "deep") return (base.deep || []).indexOf(a) >= 0 ? msg : "";
@@ -1041,9 +1057,9 @@
       case "discipline": return takenAbilities().length >= freeAbilities() && (S.tier < 4 || !!S.mastery);
       case "trees": return formOptions().length > 0 && x.spent <= x.budget && x.budget - x.spent < 3;
       case "art": return S.path === "Art" ? artColours().length > 0 : true;
-      case "attributes": return attrGroups().every(function (g) { return groupDots(g) >= ATTR_GROUP_DOTS; }) && actionDots() === actionCap().total &&
-        S.specialties.filter(function (q) { return q.t.trim(); }).length >= specialtyMax();
-      case "life": return meritPoints() === meritMax() && !!S.creed && !!S.convictions[0];
+      case "attributes": return attrGroups().every(function (g) { return groupDots(g) >= ATTR_GROUP_DOTS; }) && actionFreeUsed() >= actionCap().total &&
+        specCount() >= specialtyMax();
+      case "life": return meritPoints() >= meritFree() && !!S.creed && !!S.convictions[0];
       case "gear": return !!(S.weapon.name || S.weapon.tags.length);
       case "loadout": var c = loadoutCandidates().length; return !!S.form && S.loadout.length >= Math.min(LOADOUT_MAX, c);
       default: return false;
@@ -1070,7 +1086,7 @@
     var tiers = [];
     for (var t = 1; t <= 5; t++) tiers.push({ v: t, label: '<b class="kc-roman">' + ROMAN[t] + "</b><span>" + TIER_NAMES[t] + "</span>" });
     h += section("Tier", S.adv ? "use Climb a Tier in the level-up bar" : "", seg(tiers, S.tier, "tier") +
-      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. No action goes above 3 at creation. Going back down drops nodes the character can no longer hold.</p>');
+      '<p class="kc-hint">The GM picks the starting Tier; Tier I is the default. A higher Tier gives the XP characters usually have by then (' + D.xp.thresholds.slice(1).join(" / ") + '), plus each Tier\'s rung, action dot and specialty. Free action dots stop at 3; higher ones cost XP. Going back down drops nodes the character can no longer hold.</p>');
     var cards = '<div class="kc-cards kc-cards4">';
     D.origins.forEach(function (x) {
       var lw = S.origin !== x.name ? lockedWhy("core") : "";
@@ -1305,10 +1321,11 @@
       '</span><span class="kc-node-f">' + esc(foot) + "</span></button>";
   }
 
-  function dotRow(name, value, max, act, hint, whyFor) {
+  function dotRow(name, value, max, act, hint, whyFor, lowerWhy) {
+    // whyFor(i): why dot i can't be raised to; lowerWhy(n): why the rating can't drop to n.
     var h = '<div class="kc-dotrow"><span class="kc-dn">' + esc(name) + '</span><span class="kc-dots">';
     for (var i = 1; i <= max; i++) {
-      var why = i > value && whyFor ? whyFor(i) : "";
+      var why = i > value ? (whyFor ? whyFor(i) : "") : lowerWhy ? lowerWhy(i === value ? i - 1 : i) : "";
       h += '<button type="button" aria-label="' + esc(name) + " " + i + '" class="kc-dot' + (i <= value ? " on" : "") + (why ? " no" : "") + '"' + attrs(act, i, ' data-a="' + esc(name) + '"') + blocked(why) + "></button>";
     }
     return h + "</span>" + (hint ? '<span class="kc-dh">' + esc(hint) + "</span>" : "") + "</div>";
@@ -1316,11 +1333,12 @@
 
   function actionWhy(name, i) {
     if (S.override) return "";
-    var cur = S.actions[name] || 0;
-    if (actionDots() - cur + i > actionCap().total) return "You have " + actionCap().total + " action dots at Tier " + ROMAN[S.tier] + ". Take one from another action first.";
-    if (i === 4 && !S.adv) return "No action goes above 3 when a character is made, at any starting Tier. One action can reach 4 later, in level-up mode.";
-    if (i === 4 && D.actions.some(function (q) { return q.name !== name && S.actions[q.name] >= 4; })) return "Only one action can reach 4.";
-    return "";
+    var next = Object.assign({}, S.actions); next[name] = i;
+    var extra = actionBought(next) - actionBought();
+    if (extra <= 0) return "";
+    var why = xpBlock(ACTION_COST * extra, extra > 1 ? "Buying " + extra + " action dots" : "Another action dot");
+    if (!why) return "";
+    return (i > ACTION_FREE_TOP ? "Free dots stop at 3: the 4th and 5th are bought. " : "Your " + actionCap().total + " free action dots are placed. ") + why;
   }
 
   function attrWhy(name, i) {
@@ -1361,19 +1379,23 @@
       (st.flameSkip ? '<p class="kc-hint">* Low Wits: you start at 0 Flame and gain none at the start of your first turn.</p>' : "");
     h += section("What your Attributes set", "", res);
     var cap = actionCap().total;
-    var acts = '<p class="kc-hint">Your Abilities. Outside combat, roll a d6 per action dot plus a d6 per dot of the Attribute that fits (usual pairing shown). At creation: 1 dot from your people, 2 from your Path, 3 anywhere, none above 3. Each Tier above I adds a dot, and one action may reach 4.</p><div class="kc-dotgrid">';
+    var acts = '<p class="kc-hint">Your Abilities. Outside combat, roll a d6 per action dot plus a d6 per dot of the Attribute that fits (usual pairing shown). At creation: 1 dot from your people, 2 from your Path, 3 anywhere. Each Tier above I adds a dot free. Free dots fill an action up to 3; more dots, and the 4th and 5th, cost ' + ACTION_COST + ' XP each.</p><div class="kc-dotgrid">';
     D.actions.forEach(function (a) {
-      acts += dotRow(a.name, S.actions[a.name] || 0, 4, "dot", a.text + " · " + a.attribute + " " + attr(a.attribute) + " → " + ((S.actions[a.name] || 0) + attr(a.attribute)) + " dice", function (i) { return actionWhy(a.name, i); });
+      acts += dotRow(a.name, S.actions[a.name] || 0, ACTION_TOP, "dot", a.text + " · " + a.attribute + " " + attr(a.attribute) + " → " + ((S.actions[a.name] || 0) + attr(a.attribute)) + " dice", function (i) { return actionWhy(a.name, i); },
+        function (n) { return lockedWhy("action", a.name, n); });
     });
-    h += section("Actions", counter(actionDots(), cap, "dots"), acts + "</div>");
-    var sm = specialtyMax(), sp = '<p class="kc-hint">A narrow focus inside one action, such as Sway: haggling. +1 die when it fits. 2 at creation and 1 more per Tier climbed.</p>';
+    h += section("Actions", counter(actionFreeUsed(), cap, "free dots") + (actionBought() ? ' <span class="kc-pill">+' + actionBought() + " bought</span>" : ""), acts + "</div>");
+    var sm = specialtyMax(), sp = '<p class="kc-hint">A narrow focus inside one action, such as Sway: haggling. +1 die when it fits. 2 at creation and 1 more per Tier climbed; more cost ' + SPEC_COST + " XP each.</p>";
     for (var j = 0; j < Math.max(sm, S.specialties.length); j++) {
       var q = S.specialties[j] || { a: D.actions[0].name, t: "" };
-      sp += '<div class="kc-spec' + (j >= sm ? " over" : "") + '"><select data-k="spec-a" data-i="' + j + '" aria-label="Specialty action">';
+      sp += '<div class="kc-spec"><select data-k="spec-a" data-i="' + j + '" aria-label="Specialty action">';
       D.actions.forEach(function (a) { sp += opt(a.name, a.name, q.a === a.name); });
       sp += '</select><input data-k="spec-t" data-i="' + j + '" value="' + esc(q.t) + '" placeholder="' + (j ? "e.g. tracking devils" : "e.g. haggling") + '" aria-label="Specialty"></div>';
     }
-    h += section("Specialties", counter(S.specialties.filter(function (x) { return x.t.trim(); }).length, sm), sp);
+    var spWhy = xpBlock(SPEC_COST, "Another specialty");
+    if (!S.specialties.slice(sm).some(function (x) { return !x.t.trim(); }))
+      sp += '<div class="kc-abil-x">' + chip(false, "specadd", "", "Add a specialty · " + SPEC_COST + " XP", "", spWhy) + "</div>";
+    h += section("Specialties", counter(Math.min(specCount(), sm), sm) + (specBought() ? ' <span class="kc-pill">+' + specBought() + " bought</span>" : ""), sp);
     return h;
   }
 
@@ -1390,15 +1412,19 @@
         '<span class="kc-card-b">' + esc(c.belief) + '</span><span class="kc-kv"><b>XP</b> ' + esc(c.xp) + '</span><span class="kc-kv"><b>Fight</b> ' + esc(c.fight) + "</span></button>";
     });
     h += section("Creed", S.creed ? esc(S.creed) : "choose one", cr + "</div>");
-    var m = '<div class="kc-dotgrid kc-dotgrid3">';
+    var m = '<p class="kc-hint">Creation gives ' + meritMax() + " Merit points (3 + Presence shift). More cost " + MERIT_COST + " XP a dot, with a story reason the GM accepts. Points the GM grants from the story are free: add them here.</p>" +
+      '<label class="kc-story"><span>Free points from the story</span><input type="number" min="0" max="30" data-k="meritStory" value="' + S.meritStory + '"></label>' +
+      '<div class="kc-dotgrid kc-dotgrid3">';
     D.merits.forEach(function (x) {
       m += dotRow(x, +(S.merits[x] || 0), 3, "merit", "", function (i) {
-        var over = meritPoints() - (+(S.merits[x] || 0)) + i > meritMax();
-        return !S.override && over ? "Creation gives " + meritMax() + " Merit points (3 + Presence shift); more come from the story. Turn on GM override to add them." : "";
-      });
+        var extra = Math.max(0, meritPoints() - (+(S.merits[x] || 0)) + i - meritFree()) - meritBought();
+        if (S.override || extra <= 0) return "";
+        var why = xpBlock(MERIT_COST * extra, extra > 1 ? "Buying " + extra + " Merit dots" : "Another Merit dot");
+        return why ? "Your " + meritFree() + " free Merit points are spent. " + why : "";
+      }, function (n) { return lockedWhy("merit", x, n); });
     });
     m += '</div><label class="kc-field"><span>Details</span><textarea data-k="meritNotes" rows="2" placeholder="Who your allies are, what your artifact is…">' + esc(S.meritNotes) + "</textarea></label>";
-    h += section("Merits", counter(meritPoints(), meritMax(), "points"), m);
+    h += section("Merits", counter(Math.min(meritPoints(), meritFree()), meritFree(), "points") + (meritBought() ? ' <span class="kc-pill">+' + meritBought() + " bought</span>" : ""), m);
     h += section("Lineage", "", '<div class="kc-grid2"><label class="kc-field"><span>Lineage (X ten Y)</span><input data-k="lineage" value="' + esc(S.lineage) + '" placeholder="e.g. Mathangi ten Meti"></label>' +
       '<label class="kc-field"><span>Lineage node, if any</span><input data-k="lineageNode" value="' + esc(S.lineageNode) + '"></label></div>');
     return h;
@@ -1841,7 +1867,7 @@
       h += '<div class="ac">' + L(a ? a.name + " (" + a.type + ")" : "") + '</div><div class="ac">' + L(a ? (m.both ? "Both" : a.talents[m.talent]) : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
@@ -1856,7 +1882,7 @@
     h += '<div class="two"><div class="panel"><h4>Actions <span class="hint">roll action + Attribute dice · 6 success · 5 with a cost · 1–4 it goes wrong</span></h4><div class="acts">';
     D.actions.forEach(function (ac) {
       h += '<div class="act"><span class="an">' + esc(ac.name) + "</span>";
-      for (var j = 1; j <= 4; j++) h += '<span class="dot' + (j <= (S.actions[ac.name] || 0) ? " x" : "") + '"></span>';
+      for (var j = 1; j <= ACTION_TOP; j++) h += '<span class="dot' + (j <= (S.actions[ac.name] || 0) ? " x" : "") + '"></span>';
       h += "</div>";
     });
     h += "</div><h4>Convictions</h4>";
@@ -2097,11 +2123,7 @@
       }
       case "dot": {
         var an = el.getAttribute("data-a"), n = +v, cur = S.actions[an] || 0, nv = cur === n ? n - 1 : n;
-        var others = actionDots() - cur, fours = D.actions.filter(function (q) { return q.name !== an && S.actions[q.name] >= 4; }).length;
-        if (!S.override) {
-          if (nv > 3 && (S.tier < 2 || fours)) nv = 3;
-          nv = Math.min(nv, actionCap().total - others);
-        }
+        if (!S.override && nv > cur && actionWhy(an, nv)) return;
         S.actions[an] = Math.max(0, nv);
         break;
       }
@@ -2116,6 +2138,7 @@
         if (!S.merits[mn]) delete S.merits[mn];
         break;
       }
+      case "specadd": specAt(Math.max(specialtyMax(), S.specialties.length)); break;
       case "creed": S.creed = S.creed === v ? "" : v; break;
       case "size": S.weapon.size = v; break;
       case "ranged": S.weapon.ranged = !S.weapon.ranged; break;
@@ -2169,6 +2192,7 @@
     else if (a === "portrait") { loadPortrait(el.files[0]); return; }
     else if (k === "heirloom") S.heirloom = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
+    else if (k === "meritStory") S.meritStory = Math.max(0, parseInt(el.value, 10) || 0);
     else if (k === "xpEarned") S.xpEarned = el.value === "" ? null : Math.max(0, +el.value);
     else return;
     render();
