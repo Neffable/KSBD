@@ -358,9 +358,9 @@ def parse_trees(docs, fname, kind):
         m = re.search(r"root needs Tier (I+V?)", needs)
         if m:
             rules["rootTier"] = roman(m.group(1))
-        m = re.search(r"(humans and devils) pay (\d+) XP a node", needs)
+        m = re.search(r"humans and devils pay (\d+) XP more a node", needs)
         if m:
-            rules["nodeCostFor"] = {"Human": int(m.group(2)), "Devil": int(m.group(2))}
+            rules["nodeExtraFor"] = {"Human": int(m.group(1)), "Devil": int(m.group(1))}
         t["rules"] = rules
         trees.append(t)
     return trees

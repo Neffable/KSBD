@@ -48,7 +48,7 @@ That comes to about 3–5 XP a session.
 
 | Purchase | Cost | Limit |
 | --- | --- | --- |
-| A tree node (martial style) | 3 XP | Its Tier can't be above your Tier; needs a manual or teacher |
+| A tree node (martial style) | Its Tier + 2 XP: **3** at Tier I, **4** at II, **5** at III, **6** at IV, **7** at V. A keystone costs 2 more (**8**) | Its Tier can't be above your Tier; needs a manual or teacher |
 | A Word of the Art, deepening a Word, or a working | 3 XP | See [Words of the Art](art.md) for their Tiers |
 | An extra Discipline ability, with one talent | 3 XP | From your Discipline's list |
 | Opening the Art, for a non-Art character | 6 XP | Gives a d4 Will die and one subject. Not for angels |
@@ -64,11 +64,11 @@ Climbing is a **story milestone, and the GM decides when it happens**. XP never 
 | Climbing to | Usual XP earned by now | Roughly |
 | --- | --- | --- |
 | Tier II | 15 | 1 session after creation |
-| Tier III | 24 | 3–4 sessions in |
-| Tier IV | 36 | 6–8 sessions in |
-| Tier V | 48 | 10–14 sessions in |
+| Tier III | 27 | 3–5 sessions in |
+| Tier IV | 44 | 7–10 sessions in |
+| Tier V | 62 | 11–16 sessions in |
 
-The XP column counts everything earned, including the 12 at creation: about **15** for Tier II, **24** for III, **36** for IV, **48** for V. Other signs to watch for:
+The XP column counts everything earned, including the 12 at creation: about **15** for Tier II, **27** for III, **44** for IV, **62** for V. Other signs to watch for:
 
 - **Little left to buy.** The character owns most of what interests them at their current Tier and keeps banking XP because the next nodes are out of reach.
 - **The table is ahead of the foes.** Fights at the party's Tier have stopped feeling dangerous.
@@ -81,7 +81,9 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 
 
 **At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i). Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build. The usual XP marks for each Tier rose by the same 6.
 
-The usual XP marks come out at about 16 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 10–14 sessions to reach Demigod, which the GM can stretch or shorten by spacing milestones.
+The usual XP marks come out at about 16 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 11–16 sessions to reach Demigod, which the GM can stretch or shorten by spacing milestones.
+
+Design decision (December 2026): node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. The XP marks above were worked out from the sample builds in the combat sim at the new prices: buying the same nodes now takes about 3 more XP by Tier III, 8 more by Tier IV and 14 more by Tier V. Words of the Art, Discipline abilities and Attribute dots keep their flat costs.
 
 ## Discipline ladders
 
@@ -133,7 +135,7 @@ The full rules, every spell and the workings are on [Words of the Art](art.md).
 
 **Getting nodes**
 
-- **XP** buys nodes in any tree you have access to, 3 XP each. XP can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second, often to reach a node that links the two.
+- **XP** buys nodes in any tree you have access to, at the node's Tier + 2 (a keystone 2 more). XP can be spread across several trees, but you hold only one Form at a time, so most characters go deep in one style and dip into a second, often to reach a node that links the two.
 - **Entry requirements** (in place of Exalted's complementary Abilities): a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
 - **Manuals as loot.** A found manual lets you buy a tree's root and its Tier I nodes. Deeper nodes need a living teacher, or a manual of that depth.
 - **Lineage.** Styles pass from teacher to student, in the setting's "X ten Y" naming ("X, student of Y"). A student of a named lineage gets one free **lineage node**, a technique unique to that line and outside the normal tree. Meti's sword line is the obvious first example.
