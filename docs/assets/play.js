@@ -99,7 +99,7 @@
     cover: { label: "Cover", icon: "▣", text: "Halves damage from attacks made from Short or further away." },
     high: { label: "High ground", icon: "▲", text: "+1 boon on attacks against anyone not on high ground." },
     difficult: { label: "Difficult", icon: "≈", text: "Moving into or out of it takes your Sprint as well as your move." },
-    hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2, +1 from a Smashing weapon) or end your turn in it." },
+    hazard: { label: "Hazard", icon: "✕", text: "Deals damage when you're pushed into it (at least 2) or end your turn in it." },
     conceal: { label: "Concealment", icon: "◐", text: "Attacks against you from Medium or further take a curse." }
   };
   // small top-down drawings for map zones (viewBox 0 0 40 40)
@@ -218,7 +218,7 @@
     "Make an Example": "Active. Spend a lackey to gain 3 Flame.",
     "Artless Strike": "Gambit, 3 Flame. The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored.",
     "No Form at All": "+1 Defense against foes of a higher Tier.",
-    "Shove": "Gambit, 3 Flame (2 with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage (3 with Smashing).",
+    "Shove": "Gambit, 3 Flame (2 with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage.",
     "Sweep": "Gambit, 4 Flame (Smashing). The target is Prone and Dazed.",
     "Judgment": "Active. A Strike against a Guilty foe that ignores Armor.",
     "Shield Wall": "Active. You and allies at Close gain +1 Defense until your next turn.",
@@ -1071,7 +1071,7 @@
       log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(band(t, from)) + " from " + nm(from) + ".");
       var hz = push && feat(np.c, np.r, "hazard", t);
       if (hz) {
-        var hd = Math.max(2, hz.dmg || 2) + (from.smashing ? 1 : 0);
+        var hd = Math.max(2, hz.dmg || 2);
         log("dmg", nm(t) + " is shoved into the " + esc(hz.name.toLowerCase()) + " (Hazard).");
         damage(t, hd, from);
       }
