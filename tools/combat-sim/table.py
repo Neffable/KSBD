@@ -389,11 +389,11 @@ def hunter(T):
     u.reach = 2  # throwing knives
     u.loadout = ['Hamstring']
     if T >= 3:
-        give(u, 'Slow Rot', 'Two Venoms', 'Paralysing Dose', 'Mark the Quarry', "Hunter's Patience", 'Martyrdom')
-        u.loadout += ['Paralysing Dose']
+        give(u, 'Slow Rot', 'Two Venoms', 'Paralysing Dose', 'Mark the Quarry', "Hunter's Patience", 'Pack')
+        u.loadout += ['Paralysing Dose', 'Pack']
     if T >= 5:
         give(u, 'Screaming Dose', 'Black Lotus', 'Lizard Patience', 'Four Knives', 'Wolf Pair', 'Two Marks',
-             'Silver Blades of Ovis', "Wasp's Eye", 'Pack', 'Unseen mastery')
+             'Silver Blades of Ovis', "Wasp's Eye", 'Trap', 'Unseen mastery')
         u.loadout = ['Hamstring', 'Paralysing Dose', 'Black Lotus', 'Four Knives', 'Pack', "Wasp's Eye"]
     return u
 
@@ -789,7 +789,7 @@ class Fight:
         if a.path == 'Art' and a.disc == 'Word-Smith':
             a.will_reset = True
             use(a, 'Will rider (reset)')
-        if a.has('Two Marks') and a.quarry is t:
+        if (a.has('Two Marks') or (a.has('Quarry') and a.T >= 2)) and a.quarry is t:
             a.quarry = None
 
     def on_bloodied(self, t):
@@ -926,6 +926,8 @@ class Fight:
             if self.R.get('clash_rule', 'margin') == 'margin':
                 return any(p.has(k) for k in own) or (self.R['clash'] and p.F >= 1)
             return any(p.has(k) for k in own) or (self.R['clash'] and p.F >= self.guard_vs(p, a) and p.F >= 1)
+        if p.has('Anything Is a Weapon') and at_close(p, t):
+            return True
         ally = ('Fold Away', 'Plant the Staff', 'Shelter in Light', 'Martyrdom', 'Meat Shield', 'Light Before the Dark')
         return any(p.has(k) for k in ally)
 
@@ -956,6 +958,14 @@ class Fight:
             for w in self.pcs:
                 if w is t or not w.alive():
                     continue
+                # Iron Monk's Anything Is a Weapon also covers an ally at Close
+                if w.has('Anything Is a Weapon') and at_close(w, t) and w.once['aiw'] < (2 if w.T >= 2 else 1) \
+                        and self.interrupt_free(w) and t.HP < t.maxHP * 0.6:
+                    w.once['aiw'] += 1
+                    self.spend_interrupt(w)
+                    use(w, 'Anything Is a Weapon')
+                    self.L(f'    {w.name} breaks a stool across the blow meant for {t.name}: the Strike is cancelled.')
+                    return 0, True, None
                 if w.has('Plant the Staff') and (at_close(w, t) or w.has('Oath of Service') or (w.has('Plant the Staff mastery') and band(w, t) <= 1)) \
                         and self.interrupt_free(w) and w.HP > w.maxHP * 0.4 and t.HP < t.maxHP * 0.8:
                     self.spend_interrupt(w)
@@ -1132,6 +1142,9 @@ class Fight:
                 boons += 1
             a.sheathed = False
             use(a, 'Blade at Rest')
+        if a.side == 'pc' and a.disc == 'The Hunter' and a.halo >= 3 and a.quarry is t:
+            boons += 1  # Shadow-Step: in at Close from an angle it didn't expect
+            use(a, 'Shadow-Step (Halo)')
         if a.has('Clan Initiate') and a.S('Concealed') and not a.once['ci']:
             ignore_guard = True
             a.once['ci'] = 1
@@ -1411,6 +1424,9 @@ class Fight:
         if a.oath is t:
             d += 2
         # Hunter
+        if a.has('Quarry') and a.quarry is t:
+            d += 2 if a.T >= 2 else 1
+            notes.append('Quarry')
         if a.has('Unseen Blade') and label == 'Strike' and getattr(a, 'unseen_now', False):
             d += a.T
             a.unseen_now = False
@@ -1792,7 +1808,7 @@ class Fight:
             self.L(f'    {u.name} Aims at {t.name}.')
             acts -= 1
         # Opening moves
-        if u.has('Quarry') and (u.quarry is None or (not u.quarry.alive() and u.has('Two Marks'))):
+        if u.has('Quarry') and (u.quarry is None or (not u.quarry.alive() and (u.has('Two Marks') or u.T >= 2))):
             u.quarry = max(es, key=lambda e: (e.kind == 'Legend', e.kind == 'elite', not e.mob, e.maxHP))
             if u.has('Mark the Quarry'):
                 pass
@@ -1993,6 +2009,13 @@ class Fight:
             self.press(u, t)
             if t.alive():
                 self.press(u, t, bonus=1)
+            return
+        if u.has('Pack') and 'Pack' in u.loadout and u.quarry is t:
+            use(u, 'Pack')
+            self.L(f'    {u.name} and the pack-mate close on {t.name}: Pack.')
+            self.press(u, t)
+            if t.alive():
+                self.press(u, t, label='Pack')
             return
         if u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.struck_this_turn():
             pass
@@ -2202,7 +2225,7 @@ class Fight:
             if F >= 3 and not t.S('Dazed') and not u.S('Sealed'):
                 return go(2 if u.has('Bind deep') else 3, 'FALL', ['Prone', 'Dazed'], art=True)
         if u.has('Hamstring') and 'Hamstring' in u.loadout and F >= 2 and t.reach == 0 and not t.S('Immobile') and band(u, t) >= 1:
-            return go(2, 'Hamstring', 'Immobile')
+            return go(2, 'Hamstring', ['Immobile', 'Exposed'])
         if u.has('Arrest') and 'Arrest' in u.loadout and F >= 3 and t.guilty and not t.S('Sealed'):
             return go(3, 'Arrest', ['Immobile', 'Sealed'])
         if u.has('Pankration Hold') and 'Pankration Hold' in u.loadout and F >= 3 and t.held_by is None and t.kind != 'Legend' and at_close(u, t):

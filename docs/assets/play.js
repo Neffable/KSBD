@@ -194,7 +194,7 @@
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 Edge.",
       form: "Clan Initiate", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
       loadout: ["Hamstring"],
-      halo3: "Shadow-Step: once a round, teleport to Close with your Quarry.",
+      halo3: "Shadow-Step: once a round, teleport to Close with your Quarry. Your Strikes against it get +1 boon.",
       sig: "The Empty One Watches", conv: "The contract is sacred", convWhen: "she attacks her Quarry"
     }
   };
@@ -224,7 +224,7 @@
     "Bottle to the Head": "Press and break an improvised weapon: on a hit the target is Dazed.",
     "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free.",
     "Kindle": "Give an ally within Medium Flame, give vigor equal to twice the Flame spent, or clear one status for 2 Flame. Gub can Kindle himself: 2 Flame for 1 vigor.",
-    "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you.",
+    "Anything Is a Weapon": "Once a fight, break an improvised weapon to cancel a Strike against you or an ally at Close to you.",
     "The Circle": "Your first attack each round against a foe who has attacked you (or an ally at Close to you) gets +1 boon.",
     "Get Him!": "Every lackey Presses one foe you name.",
     "Make an Example": "Spend a lackey to gain 3 Flame.",
@@ -252,13 +252,13 @@
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
-    "Hamstring": "Gambit: the Quarry is Immobile.",
+    "Hamstring": "Gambit: the Quarry is Immobile and Exposed.",
     "Unseen Blade": "A foe that hasn't noticed you counts as Exposed to your first Strike.",
-    "Quarry": "Mark one foe per fight. Finishing Blow against your Quarry adds your Halo to the damage.",
+    "Quarry": "Mark one foe per fight. Your Strikes against it get +1 Edge (+2 from Tier II, when you also mark a new Quarry as soon as yours falls). Finishing Blow against your Quarry adds your Halo to the damage.",
     "Lizard Skin": "Become Concealed as a free action whenever no foe is at Close.",
     "Coated Edge": "Your Strikes that hit make the target Poisoned.",
     "Clan Initiate": "Begin the fight Concealed. Your first Strike from concealment ignores Guard.",
-    "Shadow-Step": "Halo 3+: once a round, teleport to Close with your Quarry.",
+    "Shadow-Step": "Halo 3+: once a round, teleport to Close with your Quarry. Your Strikes against your Quarry get +1 boon.",
     "Signature": "Halo 6+: your Signature. It drops Halo to 0."
   };
   var SIGTEXT = {
@@ -678,6 +678,7 @@
     if (a.has && a.has["Law in the Bones"] && t.guilty && !t.once["law" + a.id]) { b++; why.push("Law in the Bones"); t.once["law" + a.id] = true; }
     if (a.cupCurse) { c++; why.push("one more cup"); a.cupCurse = false; }
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
+    if (kind === "strike" && a.disc === "The Hunter" && a.quarry === t.id && haloLit(a, 3)) { b++; why.push("Shadow-Step"); }
     if (o.boons) { b += o.boons; why.push("charge"); }
     return { net: b - c, why: why };
   }
@@ -860,8 +861,10 @@
         if (p.key === "white" && p === t)
           out.push({ id: "likewater", who: p, label: "Like Water (Will " + p.will + ")", text: TEXT["Like Water"] });
       });
-      if (t.key === "monk" && kind === "strike" && !t.once.anything)
-        out.push({ id: "anything", who: t, label: "Anything Is a Weapon (once a fight)", text: TEXT["Anything Is a Weapon"], noInt: true });
+      pcs.forEach(function (p) {
+        if (p.key === "monk" && alive(p) && kind === "strike" && !p.once.anything && (p === t || band(p, t) === 0))
+          out.push({ id: "anything", who: p, label: "Anything Is a Weapon (" + p.name + ", once a fight)", text: TEXT["Anything Is a Weapon"], noInt: true });
+      });
     }
     return out;
   }
@@ -1003,8 +1006,8 @@
         if (band(a, p) > (a.reach || 0)) { log("info", "The attack lands on the shade and finds nothing."); out.miss = true; }
         break;
       case "anything":
-        t.once.anything = true;
-        log("pc", nm(t) + " smashes the jug across the blow (Anything Is a Weapon): the Strike is cancelled.");
+        p.once.anything = true;
+        log("pc", nm(p) + " smashes the jug across the blow" + (p === t ? "" : " meant for " + nm(t)) + " (Anything Is a Weapon): the Strike is cancelled.");
         out.cancel = true;
         break;
     }
@@ -1156,6 +1159,7 @@
     if (a.has && a.has["One Cut"] && a.firstStrike) { dmg += a.T; notes.push("One Cut +" + a.T); }
     if (a.has && a.has["Clean Line"] && G.turn && G.turn.u === a && G.turn.pressHits) { dmg += G.turn.pressHits; notes.push("Clean Line +" + G.turn.pressHits); }
     if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
+    if (a.disc === "The Hunter" && a.quarry === t.id) { var qe = a.T >= 2 ? 2 : 1; dmg += qe; notes.push("Quarry +" + qe); }
     if (a.side === "pc" && a.path === "Edge" && bloodied(t)) {
       if (a.disc === "Cutter") { dmg += a.T; pen += 1; notes.push("Finishing Blow +" + a.T); }
       if (a.disc === "The Hunter" && a.quarry === t.id && a.halo) { dmg += a.halo; notes.push("Finishing Blow +" + a.halo + " (Halo)"); }
@@ -1526,7 +1530,7 @@
     if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
     if (u.vanished) await reappear(u);
     log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs ? " (Dazed: one action)" : "") + ".");
-    if (u.key === "hunter" && !u.quarry) autoQuarry(u);
+    if (u.key === "hunter" && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
     render();
     if (u.ctrl === "me" && alive(u)) await playerTurn(u);
     else if (alive(u)) await aiHeroTurn(u);
@@ -1745,7 +1749,7 @@
     // ---- Hunter
     { id: "Hamstring", group: "abil", cost: 2, show: function (u) { return inLoadout(u, "Hamstring"); },
       avail: function (u, t) { return first(foeTarget(t), t && t.id !== u.quarry ? "only on your Quarry" : "", needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 2 ? "" : "needs 2 Flame"); },
-      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 2, "Hamstring", function (x) { setStatus(x, "Immobile", 1, u); log("pc", nm(x) + " is hamstrung: Immobile."); }); } },
+      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 2, "Hamstring", function (x) { setStatus(x, "Immobile", 1, u); if (x.kind !== "mob") setStatus(x, "Exposed", 1, u); log("pc", nm(x) + " is hamstrung: Immobile" + (x.kind !== "mob" ? " and Exposed." : ".")); }); } },
     { id: "Hide", group: "free", label: "Hide (Lizard Skin)", textId: "Lizard Skin", show: function (u) { return u.key === "hunter"; },
       avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", foesAtClose(u).length ? "a foe is at Close" : "", usedName("Hide")); },
       run: async function (u) { T().used.Hide = true; u.st.Concealed = { left: 99 }; log("pc", nm(u) + " melts into the shadows: Concealed."); } },
@@ -2208,7 +2212,7 @@
     Hatred: "A curse on attacks that don't target the one it hates", Immobile: "Can't change band", Pacified: "A curse on Strikes and gambits",
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
-    Weakened: "Its Strikes deal half damage", Quarry: "The Hunter's marked prey: her Finishing Blow adds her Halo"
+    Weakened: "Its Strikes deal half damage", Quarry: "The Hunter's marked prey: her Strikes against it get +1 Edge, and her Finishing Blow adds her Halo"
   };
 
   function bar(v, max, cls) { var p = max ? clamp(Math.round(100 * v / max), 0, 100) : 0; return '<span class="kp-bar ' + cls + '"><i style="width:' + p + '%"></i></span>'; }
