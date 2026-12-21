@@ -1,0 +1,514 @@
+---
+title: Relic catalogue
+---
+
+# Relic catalogue
+
+!!! warning "Draft"
+
+    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
+
+Sample relics for the [Relics](relics.md) rules, grouped by Path and by faction. **The groups are for finding ideas, not rules.** Anyone can attune to any relic. How well it fits you is handled by [resonance](relics.md#resonance), and where it comes from is handled by the story: carrying a knightly order's relic works for anyone, but the order will want to know how you got it.
+
+Each relic lists its powers as a short tree (Tier | Power | Type | Needs | Effect). A dash under Needs means no other power is needed. Every relic also has its [material's](relics.md#materials) trait for free. Take one as written, or use it as a model for your own.
+
+| Group | Relics |
+| --- | --- |
+| [Iron Path](#iron-path) | An iron feather nail, A Universal War standard, The Wall's tower shield, A boss's signet ring |
+| [Edge Path](#edge-path) | A broken heirloom blade, A plain jian with a long name, A puresilver pistol, A Shadeside needle |
+| [Breath Path](#breath-path) | A halo-glass lantern, A two-faced coin, An iron begging bowl, A teacher's staff of notches |
+| [Art Path](#art-path) | A mirror of turning, A stick of white chalk, A fan of red paper, A contract pen |
+| [Knightly orders](#knightly-orders) | A Peregrine bell, A shard of the listening skull, A gourd that is never empty |
+| [Angels and their orders](#angels-and-their-orders) | Thorn-plate, A Root Knight's halo-ring, The comb of Prim |
+| [Guilds and gangs](#guilds-and-gangs) | A gang coat that says EVIL, The Holy Ledger, A Gun Witch's pair, A stoker's Everflame lamp |
+| [Devils, the dead and the Seven](#devils-the-dead-and-the-seven) | A devil-bound chain, A chain-blade of the Count, A crown of grave-iron, A veil of the Eye Revealed |
+
+## Iron Path
+
+Relics for holding the line, hitting hard and leading a crew.
+
+### An iron feather nail
+
+*Relic: a nail forged from an angel's feather and driven into the bearer's flesh (worn; it adds no Guard). Made of angel-stuff. Resonates with the Juggernaut.*
+
+The feather was given, not taken, and it has never forgiven anyone. Pulling it out costs a Scar.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Nailed Flesh** | Passive | — | +1 HP per Tier. |
+| I | **Iron Will** | Passive | — | Once a fight, at the start of your turn, end being Dazed or Stunned. |
+| II | **Not Yet** | Interrupt | Nailed Flesh | Once a fight, when a hit would defeat you, take half its damage instead (round down). |
+| II | **The Feather's Spite** | Passive | Iron Will | Your Strikes against angels deal +2 damage. |
+| III | **Deathless Hour** | Upgrade of *Not Yet* | Not Yet | Not Yet works twice a fight. Resonant: the second time, also gain vigor equal to your Tier. |
+| III | **Iron Stride** | Active | The Feather's Spite or Nailed Flesh | Once a fight, Rush without becoming Overextended. If the Press hits, the target is Prone. |
+
+### A Universal War standard
+
+*Great relic: medium spear, Reach, Piercing, with a banner of a dead demiurge's host. Made of war-relic iron. Resonates with the Belligerent Knight.*
+
+Carried at the head of an army that crossed a hundred universes, and planted in the ruins of each. Its demiurge is long dead, but the spear still wants a host behind it.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Rally to the Banner** | Passive | — | At the start of a fight, one ally within Short gains 1 Flame. |
+| I | **Reach of Armies** | Passive | — | Against a foe of a higher Tier, your Presses with it exceed on 14+. |
+| II | **Plant the Standard** | Active | Rally to the Banner | Once a fight, plant it. Until you pull it up (your free move), you can't move, and you and allies at Close to you can't be pushed and get +1 Defense. |
+| II | **Charge of the Host** | Active | Reach of Armies | Once a fight, Rush two bands instead of one, without becoming Overextended. The Press gets +2 boons. |
+| III | **Marked for Conquest** | Passive | Plant the Standard or Charge of the Host | A foe of a higher Tier at Close to you takes +1 damage from your allies' Strikes. Resonant: +2. |
+| IV | **Break the Line** | Active | Charge of the Host | Once a fight, Strike in a Wave out to Short, at full damage. Each foe hit is pushed one band. |
+| V | **Conqueror's Due** | Passive | Break the Line + Marked for Conquest | When you defeat a foe of a higher Tier, gain 3 Flame and 1 Halo. |
+| IV | **The Host Returns** | Legend | Break the Line + Plant the Standard | Once a story, the dead host marches again: for the rest of the fight, you and every ally ignore Scale against foes of a higher Tier. |
+
+### The Wall's tower shield
+
+*Great relic: a tower shield and short spear (light weapon, Shield, Reach). Made of deed-steel. Resonates with the Wall of Throne.*
+
+A plain shield that stood in the same gate for so long that the gate started to remember it. Every dent is a night someone didn't get through.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Wall of Shields** | Passive | — | Allies at Close to you get +1 Defense against ranged attacks. |
+| I | **Rooted in the Gate** | Passive | — | While you aren't Overextended, you can't be pushed or knocked Prone. |
+| II | **Take the Blow** | Interrupt | Wall of Shields | When a Strike hits an ally at Close to you, it hits you instead. |
+| II | **Gatekeeper** | Active | Rooted in the Gate | Once a fight, until your next turn, a foe that moves to Close with you or an ally at Close to you stops there and takes a curse on its next attack. |
+| III | **Shield Bash** | Gambit (3 Flame) | Rooted in the Gate | The target is pushed one band and Dazed. |
+| IV | **The Gate Holds** | Upgrade of *Take the Blow* | Take the Blow + Gatekeeper | You take half damage (round down) from a Strike you take with Take the Blow. |
+| V | **Nothing Passes** | Passive | The Gate Holds | +1 Armor. |
+| IV | **Wall of the Throne** | Legend | The Gate Holds + Shield Bash | Once a story, for the rest of the fight, foes can't attack your allies at Close to you: their attacks must target you, and Areas skip those allies. |
+
+### A boss's signet ring
+
+*Relic: a heavy gold ring (worn). Made of war-relic gold. Resonates with the Boss.*
+
+Pressed into wax, it means a debt is owed. Pressed into a face, it means the debt is due. It has belonged to a long line of bosses, none of whom retired.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Kiss the Ring** | Passive | — | Out of a fight, a boon on Command and Sway rolls with people who know whose ring it is. |
+| I | **My People** | Passive | — | When an ally within Short defeats a foe, gain 1 Flame. |
+| II | **Point and Order** | Active | Kiss the Ring | Once a fight, an ally within Medium makes a Press at once, with +1 boon. |
+| II | **An Example Made** | Passive | My People | When you defeat a foe, every other foe that saw it takes a curse on its next attack. |
+| III | **Collect** | Upgrade of *Point and Order* | Point and Order + An Example Made | Point and Order works twice a fight. The second time, the ally may Strike instead of Press. |
+
+## Edge Path
+
+Relics for precision, ambush and the hunt.
+
+### A broken heirloom blade
+
+*Great relic: medium sword, Balanced, Piercing. Made of heartsblood. Resonates with The Art of Cutting.*
+
+Forged in secret by its first owner and broken on its first use, it cuts along an edge far longer than the steel that's left. It passes from teacher to student, and each one leaves a little of their will in it.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Projected Edge** | Passive | — | Your Strikes with it reach Short. |
+| I | **Heir's Grip** | Passive | — | Once a fight, a Declared Strike with it gets +1 boon. Resonant: that Strike also ignores 1 Armor. |
+| II | **Maybe Cut** | Active | Projected Edge | Once a fight, Strike. If it hits, the target chooses: take the damage again, or be Exposed until your next turn. |
+| III | **Turns Bullets** | Interrupt | Heir's Grip | A ranged Strike against you misses. |
+| III | **Longer Than the Steel** | Upgrade of *Projected Edge* | Projected Edge + Maybe Cut | Projected Edge reaches Medium. |
+| IV | **Divide the Room** | Active | Maybe Cut | Once a fight, Strike in a Wave out to Medium, at full damage. |
+| V | **Owner's Will** | Passive | Divide the Room or Turns Bullets | When you clash while holding it, add your Tier twice. |
+| IV | **The Cut That Might Be** | Legend | Divide the Room + Turns Bullets | Once a story, declare a Strike before you roll. If it hits, it ignores Guard, Armor and Scale. If it misses, it lands anyway at half damage. |
+
+### A plain jian with a long name
+
+*Relic: medium sword, Balanced. Made of deed-steel. Resonates with the Duellist.*
+
+Ordinary steel from an ordinary forge. Then someone won a hundred duels with it, and the sword started to remember them.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Known Weight** | Passive | — | A Press with it that misses gives 2 Flame instead of 1. |
+| I | **The Name Spreads** | Passive | — | Out of a fight, a boon on Sway rolls with fighters who've heard of the sword. |
+| II | **Answer the Challenge** | Interrupt | Known Weight | When a foe at Close Strikes you and misses, Press it. |
+| II | **A Hundred Duels** | Passive | The Name Spreads | +1 Defense against a foe you've fought in an earlier fight. |
+| III | **Every Cut Remembered** | Upgrade of *Answer the Challenge* | Answer the Challenge | If Answer the Challenge hits, the foe is also Exposed. |
+| III | **Famous Edge** | Active | A Hundred Duels | Once a fight, name a foe. Until the end of your next turn your Strikes with it deal +Tier damage to that foe, and it gets Hatred toward you. |
+
+### A puresilver pistol
+
+*Relic: light ranged weapon, Gun, Concealable, Piercing. Made of angel-stuff. Resonates with the Hunter.*
+
+A small gun that fires blessed silver, carried by people who hunt devils for pay. Ordinary bullets do nothing to devils. These do.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Puresilver Rounds** | Passive | — | Your Strikes against devils ignore their Armor. |
+| I | **Quick from the Coat** | Passive | — | Drawing it costs nothing. Your first attack of a fight with it gets +1 boon if the target didn't know you were armed. |
+| II | **Unbinding Shot** | Gambit (3 Flame) | Puresilver Rounds | The target is Exposed. A devil is also Sealed. |
+| II | **Steady Hand** | Passive | Quick from the Coat | An Art user can't turn your shots aside with the Gun tag's clash. |
+| III | **Blessed Volley** | Active | Unbinding Shot or Steady Hand | Once a fight, Strike in a Wave out to Medium. Devils in it take full damage. Resonant: the Wave reaches Long. |
+| III | **Last Round** | Interrupt | Steady Hand | When a foe at Medium or closer Strikes an ally, Press it first. On a hit, its Strike takes a curse. |
+
+### A Shadeside needle
+
+*Relic: light weapon, Concealable, Thrown. Made of devil-bound bone. Resonates with the Shadeside Knife.*
+
+A sliver of devil-bone the length of a finger. No search ever finds it, and it is always thirsty.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Never Found** | Passive | — | No search finds it, however thorough. Your first attack of a fight with it gets +1 boon if the target didn't know you were armed. |
+| I | **Thirsty Point** | Passive | — | Once a fight, a Strike with it that hits also leaves the target Poisoned. |
+| II | **Into the Shade** | Active | Never Found | Once a fight, become Concealed and move one band, ignoring Withdraw. |
+| II | **Between the Ribs** | Passive | Thirsty Point | Your Strikes with it ignore 1 Armor against Poisoned foes. |
+| III | **Debt in the Blood** | Gambit (3 Flame) | Between the Ribs | Take 1 Debt: the target is Poisoned and Vulnerable. Resonant: no Debt. |
+
+## Breath Path
+
+Relics for atum, paradox, empty hands and teaching.
+
+### A halo-glass lantern
+
+*Relic: a lantern of halo-glass, carried or hung from the belt. Made of angel-stuff. Resonates with the Halo-Bearer.*
+
+Its glass was shed by an angel who burned too brightly. The flame inside is the same colour as the holder's atum.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Kindled** | Passive | — | You start each fight with 1 Halo. |
+| I | **Lamp in the Dark** | Passive | — | Darkness and Concealment don't hide foes within Short from you or from allies at Close to you. |
+| II | **Share the Light** | Active | Kindled | Once a fight, give an ally within Short 2 Halo. |
+| II | **Burns Devils** | Passive | Lamp in the Dark | A devil that ends its turn at Close to you takes 1 damage. |
+| III | **Brighter Than It Should Be** | Upgrade of *Kindled* | Kindled + Share the Light | Kindled starts you at 3 Halo instead. Resonant: and 1 Flame. |
+
+### A two-faced coin
+
+*Relic: a coin with the same face on both sides (worn). Made of Art-worked silver. Resonates with the Atru Mystic.*
+
+Every toss comes up the same, and every toss comes up both. Atru teachers hand one to a student who can't stop choosing.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Heads and Heads** | Passive | — | Once a fight, reroll one of your d20 rolls and keep either result. |
+| I | **Both Answers** | Passive | — | Out of a fight, once a session, when the GM offers you two choices, take both and pay for both. |
+| II | **Paradox Guard** | Interrupt | Heads and Heads | When a Strike targets you, the attacker rolls twice and keeps the lower result. |
+| II | **Spent and Kept** | Passive | Both Answers | Once a fight, when a Strike of yours misses, keep all the Flame you wagered. |
+| III | **True and Not** | Active | Paradox Guard or Spent and Kept | Once a fight, a foe within Medium is both Exposed and Concealed until the end of your next turn. |
+
+### An iron begging bowl
+
+*Relic: an iron bowl, also a light improvised weapon. Made of deed-steel. Resonates with the Iron Monk.*
+
+A monk carried it from door to door for sixty years and never once asked for anything. It rings like a temple bell when struck.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Nothing in the Bowl** | Passive | — | While you carry no other weapon and no consumables, +1 Defense. |
+| I | **Alms** | Passive | — | Out of a fight, in any town, someone always fills the bowl: you never go hungry or without a roof. |
+| II | **Ring the Rim** | Gambit (2 Flame) | Nothing in the Bowl | The target is Dazed and can't use interrupts until its next turn. |
+| II | **Catch the Blade** | Interrupt | Nothing in the Bowl | When a melee Strike targets you, it takes a curse. If it misses, the attacker is Disarmed. |
+| III | **Nothing to Take** | Passive | Catch the Blade + Alms | Gambits against you cost 1 more Flame, and you can't be Disarmed. |
+
+### A teacher's staff of notches
+
+*Great relic: medium staff, Balanced, Reach. Made of heartsblood. Resonates with the Master.*
+
+The first teacher cut it from a tree they had planted as a child. Every student who held it left a notch, and there are a great many notches.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **First Lesson** | Passive | — | Once a fight, when an ally within Short misses an attack, they gain 1 Flame. |
+| I | **Correct the Stance** | Passive | — | Allies at Close to you can't be knocked Prone. |
+| II | **Show, Don't Tell** | Active | First Lesson | Once a fight, Press. If it hits, an ally within Short gets +2 boons on their next attack against that foe. |
+| II | **Rap the Knuckles** | Gambit (2 Flame) | Correct the Stance | The target is Weakened. |
+| III | **A Hundred Notches** | Passive | Show, Don't Tell | When an ally within Short crits, gain 2 Flame. |
+| IV | **The Student Surpasses** | Active | A Hundred Notches + Rap the Knuckles | Once a fight, an ally within Short makes a Strike at once, adding your Tier to its damage. |
+| V | **Lineage Staff** | Passive | The Student Surpasses | Allies within Short who share your lineage, or whom you have taught, get +1 Edge. |
+| IV | **The Last Lesson** | Legend | The Student Surpasses | Once a story, choose an ally. Until the end of the fight, they may use one active or gambit from your loadout as their own, with their own Flame. |
+
+## Art Path
+
+Relics for sorcerers, and for anyone who wants a little of the Art in hand.
+
+### A mirror of turning
+
+*Relic: a brass-rimmed mirror worn on the forearm (light weapon, Shield, Concealable). Made of Art-worked brass and glass. Resonates with the Word-Smith.*
+
+Made by a vatra who was tired of being shot at. It shows what's really there, and it doesn't like to keep what's thrown at it.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Silvered Face** | Passive | — | When you clash against a spell, add 1 to your total. |
+| I | **What the Glass Sees** | Passive | — | You see Concealed foes and things hidden by the Art in the mirror. |
+| II | **Turn It Back** | Interrupt | Silvered Face | When a spell or a ranged Strike targets you alone, it takes a curse. If it misses, its effects hit the attacker instead, at half damage. |
+| II | **Hall of Mirrors** | Active | What the Glass Sees | Once a fight, swap places with an ally within Short, and become Concealed. |
+| III | **Glass Prison** | Gambit (4 Flame) | Turn It Back or Hall of Mirrors | The target is Sealed and Immobile. |
+| III | **Both Faces** | Upgrade of *Turn It Back* | Turn It Back | Turn It Back also works on Strikes from Close. Resonant: and on spells that hit an area. |
+
+### A stick of white chalk
+
+*Relic: a stick of chalk that never wears down. Made of Art-worked chalk. Resonates with the White Hand.*
+
+White Hand sorcerers say space is only a line someone agreed to. This chalk draws lines that everyone agrees to.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Chalk Line** | Passive | — | Out of a fight, a chalk line across a door holds it shut until someone spends a scene breaking it. |
+| I | **Measured Space** | Passive | — | Once a fight, a White spell you cast costs 1 less Flame (to a minimum of 0). |
+| II | **Circle of Chalk** | Active | Chalk Line | Once a fight, draw a circle at your band. It's Difficult ground for foes, and foes in it can't teleport. |
+| II | **Divided Room** | Interrupt | Measured Space | When a foe moves toward you, it stops one band short. |
+| III | **Erase** | Active | Circle of Chalk or Divided Room | Once a fight, remove one feature of the scene (Cover, high ground, a hazard) or end one spell you can see. |
+
+### A fan of red paper
+
+*Great relic: a folding fan of red paper (light weapon, Concealable). Made of Art-worked paper. Resonates with the Red Hand.*
+
+Folded and unfolded by a Red Hand court sorcerer until the paper forgot it was ever soft. Open, it's a blade. Shut, it's a contract with the wind.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Paper Edge** | Passive | — | The fan counts as a light blade, and your Strikes with it reach Short. |
+| I | **Folded Flat** | Passive | — | Out of a fight, fold any paper into the fan and unfold it later, unchanged and unfound. |
+| II | **Gust of Paper** | Gambit (3 Flame) | Paper Edge | The target is pushed one band and Blinded. |
+| II | **Paper Wall** | Interrupt | Folded Flat | When an attack from Short or further targets you or an ally at Close to you, the target counts as in Cover against it. |
+| III | **Thousand Cranes** | Active | Gust of Paper | Once a fight, Strike in a Sweep that reaches Short, at full damage. |
+| IV | **Fold the Field** | Active | Thousand Cranes + Paper Wall | Once a fight, add or remove Cover, high ground or Difficult ground at any band within Medium. |
+| V | **Red Origami** | Passive | Fold the Field | Your Red spells cost 1 less Flame (to a minimum of 1). |
+| IV | **The World Is Paper** | Legend | Fold the Field | Once a story, fold the scene: move every foe within Medium to any band you choose. Each is Immobile until the end of its next turn. |
+
+### A contract pen
+
+*Relic: a pen whose ink is the writer's own blood. Made of devil-bound gold. Resonates with the Refined.*
+
+The devil inside is a minor clerk of the Hells who wrote one contract too many. It reads everything the pen touches.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Binding Ink** | Passive | — | Anyone who signs a contract written with it knows they'll be held to it. Breaking it costs them 1 Debt to you. |
+| I | **Fine Print** | Passive | — | You always know the terms of any contract you can read, including ones hidden by the Art. |
+| II | **Call In the Clause** | Gambit (3 Flame) | Binding Ink | Only against a foe who owes you Debt: it is Pacified and loses 1 Flame. |
+| II | **Signed in Advance** | Interrupt | Fine Print | When a foe you've forced a breach on (see [Debt and contracts](beyond-combat.md#debt-and-contracts)) attacks you, the attack takes a curse. |
+| III | **Collect in Blood** | Active | Call In the Clause | Once a fight, a foe who owes you Debt pays it in blood: it takes damage equal to twice your Tier, and the Debt is cleared. |
+
+## Knightly orders
+
+Relics of the four mortal orders: Geas, Belligerent, Peregrine and Mendicant knights.
+
+### A Peregrine bell
+
+*Relic: a bronze bell worn at the belt. Made of deed-steel. Resonates with the Hunter.*
+
+The bell of a knight who walked the King's Road for forty years and kept its shrines. It rings at the crack of breaking day, wherever you are.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Breaking Day** | Passive | — | Out of a fight, you always know the way back to the King's Road, and the bell wakes you before any ambush. |
+| I | **Walking Pace** | Passive | — | Your free move ignores Difficult ground. |
+| II | **Ring Out** | Active | Breaking Day | Once a fight, every ally who can hear it ends being Dazed or Stunned. |
+| II | **The Road Never Ends** | Passive | Walking Pace | Withdrawing from a foe at Close costs your free move, not an action. |
+| III | **The Bell Tolls** | Gambit (3 Flame) | Ring Out | The target is Dazed. A devil is Stunned instead. |
+
+### A shard of the listening skull
+
+*Great relic: a shard of skull worn on a cord. Made of war-relic bone. Resonates with the Juggernaut.*
+
+Geas Knights don't choose their quests: they're tapped out of an ancient skull by the Bone Listeners. This shard broke off long ago, and it still gives orders.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **The Task** | Passive | — | Name your geas, one task. Your attacks against a foe that stands between you and it get +1 boon. |
+| I | **Bone Listener** | Passive | — | Out of a fight, once a session, ask the shard which way your geas lies. It points. |
+| II | **Unswerving** | Passive | The Task | You can't be Pacified, and you ignore Hatred. |
+| II | **Through, Not Around** | Active | The Task | Once a fight, Rush two bands instead of one, ignoring Difficult ground and Withdraw. |
+| III | **Oath Over Pain** | Passive | Unswerving | While Bloodied, +1 Armor. |
+| IV | **Nothing Else Matters** | Active | Oath Over Pain or Through, Not Around | Once a fight, until the end of your next turn, your Strikes against a foe that stands in the way of your geas need no Guard. |
+| V | **Made for This** | Passive | Nothing Else Matters | +1 Edge and +1 Guard. |
+| IV | **Am-Ayr** | Legend | Nothing Else Matters | Once a story, if this fight decides your geas, you can't be defeated until it ends: at 0 HP you keep fighting, and fall when the fight is over. Then take a Wound. |
+
+### A gourd that is never empty
+
+*Relic: a drinking gourd (worn). Made of heartsblood clay. Resonates with the Cutter.*
+
+Mendicant Knights own nothing but a blade and something to drink from. This gourd belonged to one of the strongest of them, depending on how drunk they were.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Never Empty** | Passive | — | Once a fight, drink (free): gain 1 Flame, and take a curse on your next attack. Resonant: no curse. |
+| I | **Holy Drunkard** | Passive | — | Once you've drunk this fight, the first Strike against you each round takes a curse. |
+| II | **Nothing to Cling To** | Passive | Never Empty | While you have 0 Flame, +2 Defense. |
+| II | **Stagger Step** | Interrupt | Holy Drunkard | When a melee attack misses you, move one band, ignoring Withdraw. |
+| III | **Seek Heaven Through Violence** | Active | Nothing to Cling To | Once a fight, make a Declared Strike with all your Flame, even none. It needs no Guard. |
+
+## Angels and their orders
+
+Relics shed, given or lost by angels and the knights who serve them.
+
+### Thorn-plate
+
+*Great relic: heavy armour of living puresilver. Made of angel-stuff. Resonates with the Wall of Throne. Dissonant with devils: a devil wearing it takes 1 damage at the start of each of its turns.*
+
+Armour exhaled, not forged, of the kind the Thorn Knights wear. It has no seams and no face, and it remembers the silence before there were mortals in Throne.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Breath-Forged** | Passive | — | Strikes from devils deal 2 less damage to you. |
+| I | **Faceless Helm** | Passive | — | You can't be Blinded, and Concealment doesn't hide foes at Short or closer from you. |
+| II | **Puresilver Skin** | Upgrade of *Breath-Forged* | Breath-Forged | Breath-Forged also works against spells, and your Strikes ignore a devil's Armor. |
+| II | **Steed of Glass and Fire** | Active | Faceless Helm | Once a fight, your steed comes: move up to three bands, ignoring Withdraw and Difficult ground, then Rush without becoming Overextended. |
+| III | **Silence of Thorns** | Interrupt | Breath-Forged | When a foe at Short or closer casts a spell, it takes a curse on that spell and is Sealed until the end of its next turn. Resonant: also at Medium. |
+| IV | **Sterile Ground** | Active | Puresilver Skin or Silence of Thorns | Once a fight, a Field: every foe in it is Sealed, and each devil in it takes damage equal to twice your Tier. |
+| V | **The Path of Thorns** | Passive | Sterile Ground | +1 Armor. |
+| IV | **Before Zoss** | Legend | Sterile Ground + Steed of Glass and Fire | Once a story, the scene falls into the silence before mortals: until the end of the next round no one can use the Art, Fold or teleport, and weapons made by the Art or by a Key's Universal Fire go out. |
+
+### A Root Knight's halo-ring
+
+*Great relic: a ring of pale light that hangs over the head (worn). Made of angel-stuff. Resonates with the Wall of Throne.*
+
+Root Knights keep the old law of the Concordance, from before the Universal War broke it. The ring was given to a mortal who kept that law better than the angels did.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Old Law** | Passive | — | Foes take a curse on attacks against allies at Close to you who haven't attacked this fight. |
+| I | **Light of the Concordance** | Passive | — | Out of a fight, angels and Concordant knights treat you as one of their own until you give them reason not to. |
+| II | **Judgement** | Gambit (3 Flame) | Old Law | The target is Pacified. |
+| II | **Ring of Ash** | Interrupt | Light of the Concordance | Once a fight, when you'd take damage, take your Tier less. |
+| III | **Root and Branch** | Passive | Judgement | Pacified foes take +2 damage from your Strikes. |
+| IV | **Wheel of Light** | Active | Root and Branch + Ring of Ash | Once a fight, a Field: every foe in it is Pacified, and every ally in it gains 1 Flame. |
+| V | **Secondborn** | Passive | Wheel of Light | +1 Guard. |
+| IV | **Restore the Concordance** | Legend | Wheel of Light | Once a story, declare a truce: until the end of the next round, no one in the scene may Strike. Anyone who breaks it is Exposed to everyone until the end of the fight. |
+
+### The comb of Prim
+
+*Relic: a comb-shaped badge (worn). Made of angel-stuff. Resonates with the Concordant Creed.*
+
+The badge of the Concordant Harmonies and their knights. "The Oath is to preserve and glorify the works of God, not to covet or control them."
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Preserve the Works** | Passive | — | You and allies at Close to you take no damage from hazards. |
+| I | **Badge of the Harmonies** | Passive | — | Out of a fight, a boon on Sway rolls with angels, and on rolls to stop a crime in progress. |
+| II | **Peacekeeper's Hand** | Gambit (2 Flame) | Badge of the Harmonies | The target is Pacified. |
+| II | **Defend the Weak** | Interrupt | Preserve the Works | When a foe attacks an ally within Short whose Tier is lower than yours, the attack takes a curse. |
+| III | **Glorify, Not Covet** | Passive | Peacekeeper's Hand | When a Pacified foe attacks anyway, gain 2 Flame. |
+
+## Guilds and gangs
+
+Relics of the syndicates that run Throne, and the crews beneath them.
+
+### A gang coat that says EVIL
+
+*Relic: a long coat with {EVIL} on the back (light armour). Made of devil-bound leather. Resonates with the Knight Belligerent Creed.*
+
+Lower Shades gangs don't do subtle. This coat's first owner had a slogan stitched inside it: "Money and Power Through Homicide!"
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Unsubtle** | Passive | — | At the start of a fight, every foe that can see you gets Hatred toward you. |
+| I | **Money and Power** | Passive | — | Out of a fight, a boon on rolls to threaten, extort or hire muscle. |
+| II | **Through Homicide** | Passive | Unsubtle | When you defeat a foe, gain 1 Flame. |
+| II | **Bad Man** | Interrupt | Unsubtle | When a foe that hates you attacks an ally instead, Press it at once. |
+| III | **The Gang's All Here** | Active | Money and Power | Once a fight, your gang turns up and starts a brawl: every foe at Close to you is Dazed. |
+
+### The Holy Ledger
+
+*Great relic: a ledger bound in green leather. Made of Art-worked vellum. Resonates with the Concordant Creed.*
+
+Accountants of the guild swear by the Holy Ledger, under hoods that hide their faces. This is one of its volumes, and every debt in it is still open.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Every Debt Recorded** | Passive | — | You know how much Debt anyone you've met owes, and to whom. |
+| I | **Balance the Books** | Passive | — | Once a round, when a foe hits you, your next Strike against it deals +2 damage. |
+| II | **Audit** | Gambit (3 Flame) | Every Debt Recorded | The target is Exposed and can't use interrupts until its next turn. |
+| II | **Good Credit** | Passive | Balance the Books | Your Debt limit is 2 higher. |
+| III | **Compound Interest** | Upgrade of *Balance the Books* | Balance the Books + Audit | Balance the Books deals +2 more against an Exposed foe. |
+| IV | **Foreclose** | Active | Compound Interest | Once a fight, Strike a foe that has hit you this fight. It deals +2 damage for each time that foe has hit you, up to twice your Tier. |
+| V | **The Books Must Balance** | Passive | Foreclose | Once a fight, when a hit would defeat you, the foe that dealt it takes the same damage. |
+| IV | **Write It Off** | Legend | Foreclose + Good Credit | Once a story, strike a name from the ledger: one foe of your Tier or lower loses all its Flame and is Weakened until the end of the fight. |
+
+### A Gun Witch's pair
+
+*Great relic: two light ranged weapons, Gun, Paired, Point-Blank. Made of war-relic steel. Resonates with the Hunter.*
+
+Gun Witches juggle their guns while they fire. These two are said to be cut from the corpse of the Gun God that their order lives inside.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Juggled Fire** | Passive | — | Changing weapons costs you nothing, and your Paired exceed gives 2 Flame instead of 1. |
+| I | **Two Barrels** | Passive | — | Your attacks with them reach Long. |
+| II | **Gun Kata** | Interrupt | Juggled Fire | When a foe at Close attacks you, Press it first. |
+| II | **Witch's Shot** | Gambit (3 Flame) | Two Barrels | The target is pinned down: Immobile. |
+| III | **Bullets Don't Turn** | Passive | Two Barrels | An Art user can't turn your shots aside with the Gun tag's clash. |
+| IV | **Hail of Lead** | Active | Gun Kata + Witch's Shot | Once a fight, Strike in a Wave out to Medium, at full damage. |
+| V | **Fourth Order** | Passive | Hail of Lead | +1 Edge. |
+| IV | **The Gun God's Due** | Legend | Hail of Lead | Once a story, Strike every foe you can see, at full damage, wagering the same Flame against each. |
+
+### A stoker's Everflame lamp
+
+*Relic: an iron lamp holding a flame from Furnace. Made of war-relic iron. Resonates with the Juggernaut.*
+
+Hearth Stokers swear by the Everflame. This lamp's flame was lit in Furnace when the district was young, and it has never gone out.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Everflame** | Passive | — | It never goes out. Fire hazards deal you no damage, and out of a fight you never freeze. |
+| I | **Stoke** | Passive | — | Once a fight, Gather gives you 2 Flame instead of 1. |
+| II | **Furnace Breath** | Gambit (3 Flame) | Everflame | The target takes 2 damage and is Blinded. |
+| II | **Bank the Fire** | Passive | Stoke | Flame over 10 turns into Halo at 1 for 1, not 2 for 1. |
+| III | **Open the Grate** | Active | Furnace Breath or Bank the Fire | Once a fight, add a fire hazard at any band within Short. |
+
+## Devils, the dead and the Seven
+
+Relics of the Hells, the Undying Lords, and the cults of the Seven.
+
+### A devil-bound chain
+
+*Relic: light weapon, Hooked, Paired, Reach. Made of devil-bound iron. Resonates with the Shadeside Knife.*
+
+A length of black chain with a devil pinned inside it by vacus needles. The devil talks. It wants out, and it will help you if helping is the shortest way there.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Hungry Links** | Passive | — | When your Hook hits, gain 1 Flame. |
+| I | **The Devil's Whisper** | Passive | — | Out of a fight, once a session, ask the devil one question about devils, contracts or the Hells. It answers truly, but only what you asked. |
+| II | **Loosen a Needle** | Active | Hungry Links | Once a fight, take 1 Debt to the devil: the chain lashes out on its own in a Sweep that reaches Short, wagering your Tier + 2 Flame (not yours). |
+| II | **Coil** | Interrupt | Hungry Links | When a foe within Short moves, Hook it at no Flame cost. On a hit, the move is cancelled. |
+| III | **Pull Every Needle** | Upgrade of *Loosen a Needle* | Loosen a Needle | Loosen a Needle works twice a fight. The second time costs another Debt. Resonant: the second time is free. |
+| III | **Knows Its Own Kind** | Passive | The Devil's Whisper or Coil | You can force a breach (see [Debt and contracts](beyond-combat.md#debt-and-contracts)) on any devil the chain has hit this fight, without knowing its terms. |
+
+### A chain-blade of the Count
+
+*Relic: a medium spear tipped with a chainsaw, Reach. Made of war-relic iron. Resonates with the Demiurge cult Creed.*
+
+"IA! IA! Sharpen your chain-blades!" The priests who keep the Grand Dragon's vault carry these, and are promoted when the priest above them dies.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Recite the Count** | Passive | — | Out of a fight, you can recite the Count. The Dragon's servants treat you as a priest until you prove otherwise. |
+| I | **Teeth Turning** | Passive | — | Your Strikes with it ignore 1 Armor. |
+| II | **Excise the Weakness** | Gambit (3 Flame) | Teeth Turning | The target is Vulnerable. |
+| II | **Martyr's Promotion** | Passive | Recite the Count | When an ally is defeated, gain 2 Flame. |
+| III | **Uphold the Dragon** | Active | Excise the Weakness | Once a fight, Strike. If the target is Vulnerable, the Strike counts as Declared without going all in. |
+
+### A crown of grave-iron
+
+*Great relic: a crown (worn). Made of war-relic iron. Resonates with the Dead Man Creed. Dissonant with angels.*
+
+The Undying Lords are kings of the dead who rule from Throne. A crown like this one marks a king whose shade outlasted its kingdom.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Speak to Shades** | Passive | — | Out of a fight, you can see and speak with shades, the lingering dead. |
+| I | **Cold Blood** | Passive | — | You ignore Poisoned. |
+| II | **Command the Dead** | Active | Speak to Shades | Once a fight, a shade fights beside you until the end of the next round, making one Press at your band on each of your turns. |
+| II | **Already Dead** | Interrupt | Cold Blood | Once a fight, when a hit would defeat you, take no damage from it, and become Weakened until the end of your next turn. |
+| III | **Court of Bones** | Passive | Command the Dead | An ally defeated within Short of you takes one more action before falling. |
+| IV | **Lord of the Lingering** | Upgrade of *Command the Dead* | Court of Bones | Command the Dead lasts the whole fight, and the shade may Strike instead, wagering Flame equal to your Tier. |
+| V | **Undying** | Passive | Lord of the Lingering | +2 HP per Tier. |
+| IV | **The Dead Remember** | Legend | Lord of the Lingering | Once a story, call up the dead of this place: every foe in the scene takes damage equal to twice your Tier and is Immobile until the end of its next turn. |
+
+### A veil of the Eye Revealed
+
+*Relic: a veil worn over the face. Made of Art-worked silk. Resonates with the Atru Mystic.*
+
+The temple that rules a demiurge's worlds for her travels with her and guards her body. Its priests see through everything, and no one sees through their veils.
+
+| Tier | Power | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Eye Revealed** | Passive | — | Out of a fight, a boon on rolls to see through lies and disguises. |
+| I | **Behind the Veil** | Passive | — | Foes can't read your face: Feints against you cost 1 more Flame. |
+| II | **Unveil** | Gambit (3 Flame) | Eye Revealed | The target is Exposed, and any Concealment or disguise it has ends. |
+| II | **Repose** | Interrupt | Behind the Veil | When a foe makes a Declared Strike against you, it takes a curse. |
+| III | **Infinite Repose** | Active | Unveil or Repose | Once a fight, a foe within Short is Stunned. Resonant: also Sealed. |

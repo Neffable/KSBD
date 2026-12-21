@@ -1565,13 +1565,20 @@
 
   function relicPanel() {
     var art = artifactRating();
-    if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="../relics/">Relics</a>.</p>';
+    if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="../relics/">Relics</a> and the <a href="../relic-catalogue/">relic catalogue</a>.</p>';
     var h = '<label class="kc-field"><span>' + (art >= 2 ? "Relic" : "Wonder") + ': name and history</span><input data-k="relicName" value="' + esc(S.relicName) + '" placeholder="' + (art >= 2 ? "e.g. a broken heirloom blade" : "e.g. a compass that points to a door") + '"></label>';
     if (art < 2) return h + '<p class="kc-hint">A wonder does one thing and has no powers. Artifact 2 gives a relic whose powers you awaken with XP.</p>';
     var rs = relicSample();
     h += '<label class="kc-field"><span>Powers</span><select data-act="rsample">' + opt("", "My own relic (write its powers)", !rs);
-    D.relics.samples.forEach(function (x) {
-      h += opt(x.name, x.name + " · " + (x.rating === 3 ? "great relic" : "relic") + (x.rating > art ? " (needs Artifact 3)" : ""), rs && rs.name === x.name);
+    // Grouped by Path and faction, as on the catalogue page: the groups only help you find one.
+    var groups = [];
+    D.relics.samples.forEach(function (x) { if (groups.indexOf(x.group) < 0) groups.push(x.group); });
+    groups.forEach(function (g) {
+      h += '<optgroup label="' + esc(g) + '">';
+      D.relics.samples.filter(function (x) { return x.group === g; }).forEach(function (x) {
+        h += opt(x.name, x.name + " · " + (x.rating === 3 ? "great relic" : "relic") + (x.rating > art ? " (needs Artifact 3)" : ""), rs && rs.name === x.name);
+      });
+      h += "</optgroup>";
     });
     h += "</select></label>";
     h += '<p class="kc-hint">Awaken one power a session, after a fight or scene with the relic. A power costs its Tier + 2 XP, the legend power ' + D.relics.legendCost + ". Your first Tier I power is the waking gift, free. " +
