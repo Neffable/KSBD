@@ -36,7 +36,7 @@ Distance is always between two characters (or a character and a feature). Keep i
 - **Sprint** (1 action): move one more band.
 - **Withdraw**: if a foe is at Close with you, moving away costs 1 action instead of your free move. Teleporting and *slip* effects ignore this.
 - **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
-- **Rush** (1 action): move one band toward a foe and, if that puts you at Close, Press them as part of the same action.
+- **Rush** (1 action and your free move): charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can't Rush into or out of Difficult ground. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
 
 **Push and pull**
 
@@ -127,6 +127,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Concealed** | Counts as standing in Concealment wherever you are; ends when you attack |
 | **Dazed** | Only one action on your turn (the free move still works) |
 | **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
+| **Overextended** | −2 Defense until the start of your next turn (from a Rush) |
 | **Hatred** | A curse on attacks that don't target the creature you hate |
 | **Immobile** | Can't change band, even when pushed |
 | **Pacified** | A curse on Strikes and gambits, and your Strikes can't be Declared |
