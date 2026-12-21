@@ -456,7 +456,7 @@
   function S(u, s) { return !!u.st[s]; }
 
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
-  function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] += n; }
+  function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] = (x[k] || 0) + n; }
   function log(cls, html) { G.logN = (G.logN || 0) + 1; G.log.push({ cls: cls, html: html, r: G.round }); if (G.log.length > 400) G.log.shift(); }
   function nm(u) { return '<b class="kp-n kp-' + u.side + '">' + esc(u.name) + "</b>"; }
   function pause(ms) {
@@ -718,7 +718,7 @@
       // Clash
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !t.crew && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t);
-        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier; ties go to you. Win and the Strike is cancelled; " + (counterReach(t, a) ? "if your wager also meets their Guard (" + need + "), your Strike lands on them instead." : "they're beyond your reach, so there's no counter-Strike.") + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
+        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier; ties go to you. Win and the Strike is cancelled; " + (counterReach(t, a) ? "your counter-Strike then deals your winning margin + Edge, minus their Armor." : "they're beyond your reach, so there's no counter-Strike.") + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
@@ -798,7 +798,7 @@
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !o.noClash && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t), w = o.wager || 0;
         var cw = Math.max(1, w + a.T - t.T);
-        if (t.F >= need && counterReach(t, a)) cw = Math.max(cw, need);
+        if (TEST.oldClash && t.F >= need && counterReach(t, a)) cw = Math.max(cw, need);
         if (cw >= 1 && cw <= t.F && rnd() < 0.85) { await clash(a, t, w, cw, o); out.clashDone = true; }
       }
       return out;
@@ -822,11 +822,12 @@
         var need2 = guardOf(a, t), w2 = o.wager || 0;
         var cw2 = clamp(overbearMax(a, w2) + a.T - t.T, 1, t.F);
         var reach2 = counterReach(t, a);
-        if (t.F >= need2 && reach2) cw2 = Math.max(cw2, need2);
+        if (TEST.oldClash && t.F >= need2 && reach2) cw2 = Math.max(cw2, need2);
+        if (TEST.turtle) cw2 = t.F;
         if (p.ctrl === "me" && UI.setup.ask) {
           var choices = [];
-          for (var x = 1; x <= t.F; x++) choices.push({ label: "Wager " + x + (x + t.T >= w2 + a.T ? (x >= need2 && reach2 ? " (you win and strike back)" : " (you win: their Strike is cancelled)") : " (you lose)"), v: x });
-          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ".  Ties go to you. " + (reach2 ? "To strike back you also need to wager their Guard (" + need2 + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more, so it could reach " + (a.F + a.T) + "." : ""), choices)) || cw2;
+          for (var x = 1; x <= t.F; x++) choices.push({ label: "Wager " + x + (x + t.T >= w2 + a.T ? (reach2 && counterDmg(t, a, x + t.T - w2 - a.T) ? " (you win and counter for " + counterDmg(t, a, x + t.T - w2 - a.T) + ")" : " (you win: their Strike is cancelled)") : " (you lose)"), v: x });
+          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ".  Ties go to you. " + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more, so it could reach " + (a.F + a.T) + "." : ""), choices)) || cw2;
         }
         await clash(a, t, w2, cw2, o);
         out.clashDone = true;
@@ -876,6 +877,9 @@
   function overbearMax(a, w) { return canOverbear(a) ? a.F : w; }
   // a clasher's counter-Strike needs its own reach to the attacker
   function counterReach(t, a) { return band(t, a) <= reachOf(t); }
+  // a won clash's counter-Strike deals the winning margin + Edge, minus Armor
+  function counterDmg(t, a, margin) { var d = margin + t.edge - armorOf(a); if (S(t, "Weakened")) d = Math.floor(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
+  var TEST = { oldClash: false, turtle: false };
   async function clash(a, t, w, cw, o) {
     G.clashRound = G.round + ":" + t.id;
     t.F -= cw; gainHalo(t);
@@ -891,11 +895,15 @@
     if (dt >= at) {
       a.F = Math.max(0, a.F - w); gainHalo(a);
       if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but " + nm(a) + " is out of reach (" + bandName(band(t, a)) + "): no counter-Strike."); return; }
-      if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return; }
-      log("info", nm(t) + " wins the clash, and their Strike lands instead.");
-      var dmg = cw + t.edge - armorOf(a);
-      if (S(t, "Weakened")) dmg = Math.floor(dmg / 2);
-      if (S(a, "Vulnerable")) dmg += 2;
+      if (TEST.oldClash) {
+        if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return; }
+        var od = cw + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
+        stat(t, "counter", od); damage(a, od, t); return;
+      }
+      var dmg = counterDmg(t, a, dt - at);
+      if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the Strike aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return; }
+      log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands.");
+      stat(t, "counter", dmg);
       damage(a, dmg, t);
     } else {
       log("info", nm(a) + " wins the clash, and the Strike lands.");
@@ -1771,7 +1779,7 @@
       if (!T().pressed && await aiDo(u, "Press", t)) continue;
       g = guardOf(t, u);
       if (!T().struck && u.key === "angel" && t.guilty && u.F >= g && await aiDo(u, "Judgment", t, { wager: u.F })) continue;
-      if (!T().struck && u.F >= Math.max(1, g)) {
+      if (!T().struck && u.F >= Math.max(1, g) && !TEST.turtle) {
         var x = strikeExtras(u, t);
         if (await aiDo(u, "Strike", t, { wager: u.F, holy: u.key === "angel" && !u.once.holy && t.armor > 0 })) continue;
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
@@ -2838,7 +2846,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, undo: undo, canUndo: canUndo, rng: RNG }
+    _t: { moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, undo: undo, canUndo: canUndo, rng: RNG }
   };
 
   UI.screen = "setup";
