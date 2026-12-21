@@ -209,6 +209,7 @@
     "Guard Up": "1 action: +2 Defense until the start of your next turn. Cancels Overextended.",
     "Ready": "1 action, uses your Press: the first time before your next turn that the target ends a move within your reach, or attacks you from within your reach, you Press it at once.",
     "Gather": "1 action: gain 1 Flame.",
+    "Aim": "1 action, and you give up your free move this turn: your next Strike or Press this turn against a foe at Short or further gets +1 boon.",
     "Rescue": "1 action and 3 Flame: an ally at Close who is down comes back at a quarter HP.",
     "Purge": "1 action: purge the poison (ends Poisoned).",
     "Break free": "1 action: break a hold (ends Immobile from a hold).",
@@ -597,6 +598,7 @@
     }
     if (S(t, "Prone") && band(a, t) === 0) { b++; why.push("Prone"); }
     if (S(t, "Stunned")) { b++; why.push("Stunned"); }
+    if (a.roundFlags && a.roundFlags.aim && (kind === "press" || kind === "strike") && band(a, t) >= 1) { b++; why.push("Aimed"); delete a.roundFlags.aim; }
     if (S(a, "Blinded")) { c++; why.push("Blinded"); }
     if (S(a, "Pacified") && kind !== "press") { c++; why.push("Pacified"); }
     if (S(a, "Hatred") && a.hated && a.hated !== t.id) { c++; why.push("Hatred"); }
@@ -1251,6 +1253,7 @@
     return acts;
   }
   function endTurn(u) {
+    if (u.roundFlags) delete u.roundFlags.aim;
     var hz = alive(u) && featU(u, "hazard", u);
     if (hz) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase()) + " (Hazard)."); damage(u, hz.dmg || 2, null); }
     Object.keys(u.st).forEach(function (s) {
@@ -1686,6 +1689,9 @@
       run: async function (u) { T().used["Guard Up"] = true; T().acts--; delete u.st.Overextended; u.st.Guarded = { left: 99 }; log("info", nm(u) + " guards up: +2 Defense until their next turn."); } },
     { id: "Ready", group: "other", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), usedName("Ready")); },
       run: async function (u, t) { T().used.Ready = true; T().pressed = true; T().acts--; u.readyOn = t.id; u.st.Ready = { left: 99 }; log("info", nm(u) + " readies a Press against " + nm(t) + "."); } },
+    { id: "Aim", group: "other", show: function (u) { return reachOf(u) >= 1; },
+      avail: function (u) { return first(needAct(), usedName("Aim"), T().moved ? "you've already used your free move" : "", enemies(u).some(function (f) { return alive(f) && band(u, f) >= 1 && band(u, f) <= reachOf(u); }) ? "" : "no foe at Short or further in your reach"); },
+      run: async function (u) { T().used.Aim = true; T().acts--; T().moved = true; u.roundFlags.aim = true; log("info", nm(u) + " stands still and takes aim: +1 boon on the next Strike or Press at range this turn."); } },
     { id: "Gather", group: "other", avail: function (u) { return first(needAct(), usedName("Gather")); },
       run: async function (u) { T().used.Gather = true; T().acts--; addFlame(u, 1); log("info", nm(u) + " gathers themself: +1 Flame."); } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { return first(needAct(), u.F >= 3 ? "" : "needs 3 Flame", heroes().some(function (x) { return x.down && band(x, u) === 0; }) ? "" : "no fallen ally at Close"); },
@@ -2397,7 +2403,7 @@
     "Get Him!": "📣", "Make an Example": "💀", "Artless Strike": "💥", Shove: "✋", Sweep: "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Shadow-Step": "👤", "Divided Self": "👥",
-    Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟"
+    Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
