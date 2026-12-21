@@ -713,7 +713,7 @@
       // Clash
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !t.crew && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t);
-        if (t.F >= Math.max(1, need)) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager at least " + need + " Flame. Both add Flame + Tier; ties go to you. The winner's Strike lands." });
+        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier; ties go to you. Win and the Strike is cancelled; if your wager also meets their Guard (" + need + "), your Strike lands on them instead." });
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
@@ -792,7 +792,8 @@
       // foes may clash a Strike when they would win
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !o.noClash && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t), w = o.wager || 0;
-        var cw = Math.max(need, w + a.T - t.T);
+        var cw = Math.max(1, w + a.T - t.T);
+        if (t.F >= need) cw = Math.max(cw, need);
         if (cw >= 1 && cw <= t.F && Math.random() < 0.85) { await clash(a, t, w, cw, o); out.clashDone = true; }
       }
       return out;
@@ -814,11 +815,12 @@
     switch (choice.id) {
       case "clash":
         var need2 = guardOf(a, t), w2 = o.wager || 0;
-        var cw2 = clamp(Math.max(need2, w2 + a.T - t.T), 1, t.F);
+        var cw2 = clamp(w2 + a.T - t.T, 1, t.F);
+        if (t.F >= need2) cw2 = Math.max(cw2, need2);
         if (p.ctrl === "me" && UI.setup.ask) {
           var choices = [];
-          for (var x = Math.max(1, need2); x <= t.F; x++) choices.push({ label: "Wager " + x + (x + t.T >= w2 + a.T ? " (you win)" : " (you lose)"), v: x });
-          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ". Ties go to you.", choices)) || cw2;
+          for (var x = 1; x <= t.F; x++) choices.push({ label: "Wager " + x + (x + t.T >= w2 + a.T ? (x >= need2 ? " (you win and strike back)" : " (you win: their Strike is cancelled)") : " (you lose)"), v: x });
+          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ". Ties go to you. To strike back you also need to wager their Guard (" + need2 + ").", choices)) || cw2;
         }
         await clash(a, t, w2, cw2, o);
         out.clashDone = true;
@@ -872,6 +874,7 @@
     await pause(500);
     if (dt >= at) {
       a.F = Math.max(0, a.F - w); gainHalo(a);
+      if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return; }
       log("info", nm(t) + " wins the clash, and their Strike lands instead.");
       var dmg = cw + t.edge - armorOf(a);
       if (S(t, "Weakened")) dmg = Math.floor(dmg / 2);
