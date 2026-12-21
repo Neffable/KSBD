@@ -22,7 +22,7 @@ Design decision (December 2026): Ethan felt that sorcery shouldn't be a tree. Th
 
 **Words**
 
-- Each verb and each subject is a **Word**, bought for **3 XP** in downtime like a tree node. A Word's Tier is the lowest Tier that can learn it, and it needs a teacher or a written grammar.
+- Each verb and each subject is a **Word**, bought for **3 XP** in downtime, whatever its Tier. A Word's Tier is the lowest Tier that can learn it, and it needs a teacher or a written grammar.
 - **Verbs have no colour**: Cut works on Space as well as on Flesh. **Subjects have a colour**: White (the self, space, time and sight), Red (matter) or Red-White (other beings' bodies, minds and souls).
 - You may learn the subjects of your own colour (your Discipline's, or the colour you opened the Art with). Learning a subject of a **second colour makes you a vatra**, which is forbidden (see [vatra](disciplines.md#art)). There's no Word for nothing: the Black Art has no subjects, and stays with villains, legends and the Seven.
 - **Deepening a Word** costs 3 XP more and needs a Tier two above the Word's own (Tier V at most). A deepened Word adds its *Deepened* line to every spell that uses it. Like a tree upgrade, it never takes a loadout slot.

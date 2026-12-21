@@ -72,7 +72,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 
 The GM picks the Tier the game starts at. Tier I is the default. A group that wants to begin as seasoned fighters, or to drop into the story nearer its height, can start higher. Make the character at Tier I as above, then climb to the starting Tier on paper:
 
-- **XP**: instead of 12, spend the XP a character has usually earned by that Tier: **15** for Tier II, **24** for III, **36** for IV, **48** for V. The usual limits hold: a node's Tier can't be above yours, and you can buy at most one Attribute dot per Tier.
+- **XP**: instead of 12, spend the XP a character has usually earned by that Tier: **15** for Tier II, **27** for III, **44** for IV, **62** for V. The usual limits hold: a node's Tier can't be above yours, and you can buy at most one Attribute dot per Tier.
 - **Each Tier climbed** gives what a climb in play gives: the Tier's numbers, the next Discipline rung, an action dot and a specialty.
 - **Action cap**: no action above 3, whatever the starting Tier. An action reaches 4 only in play, so a new character is broad rather than peaked.
 
