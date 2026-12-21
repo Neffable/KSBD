@@ -25,7 +25,7 @@ Design decision (signature styles, December 2026): a single skeleton for all 24 
 
 1. **Each node lists what it needs.** "A or B" means either one; "A + B" means both. Most needs are in the same tree. A few nodes need a node from another tree (written "Node (Tree)"), which rewards mixing styles; owning that node is enough, whichever Form you're in.
 2. **Tier is the only gate for depth.** Exalted uses two gates (Ability dots for depth, Essence for power). Here one number does both: a Tier N node needs Tier N.
-3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). By Tier V a character owns about 16 purchases, so nobody finishes a whole tree: two students of one style end up with different builds.
+3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). A whole tree costs about 150 XP, so even by Tier V a character who also buys Discipline abilities, Words or Attribute dots hasn't finished one: two students of one style end up with different builds.
 4. **Upgrades never cost a slot.** An upgrade adds to a technique you already own (or to the Form). It works whenever that technique is in your loadout, or, for a Form or passive, while you're in the Form. Upgrades are written as automatic riders, so they add no new decision at the table.
 5. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline, all your trees and your prepared spells, the passives, interrupts and upgrades of your Discipline and current Form, one Form, and your Signature. Deep build, shallow turn.
 
@@ -63,12 +63,12 @@ Climbing is a **story milestone, and the GM decides when it happens**. XP never 
 
 | Climbing to | Usual XP earned by now | Roughly |
 | --- | --- | --- |
-| Tier II | 15 | 1 session after creation |
-| Tier III | 27 | 3–5 sessions in |
-| Tier IV | 44 | 7–10 sessions in |
-| Tier V | 62 | 11–16 sessions in |
+| Tier II | 25 | 3–4 sessions in |
+| Tier III | 62 | 10–17 sessions in |
+| Tier IV | 100 | 18–29 sessions in |
+| Tier V | 150 | 28–46 sessions in |
 
-The XP column counts everything earned, including the 12 at creation: about **15** for Tier II, **27** for III, **44** for IV, **62** for V. Other signs to watch for:
+The XP column counts everything earned, including the 12 at creation: about **25** for Tier II, **62** for III, **100** for IV, **150** for V. Other signs to watch for:
 
 - **Little left to buy.** The character owns most of what interests them at their current Tier and keeps banking XP because the next nodes are out of reach.
 - **The table is ahead of the foes.** Fights at the party's Tier have stopped feeling dangerous.
@@ -79,11 +79,11 @@ A climb well before these marks makes a character strong in numbers but thin in 
 
 On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next Tier of nodes in every tree.
 
-**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i). Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build. The usual XP marks for each Tier rose by the same 6.
+**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i). Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build.
 
-The usual XP marks come out at about 16 purchases by Tier V, enough to master one tree completely, or most of one and part of a second. Over a campaign that's roughly 11–16 sessions to reach Demigod, which the GM can stretch or shorten by spacing milestones.
+The usual XP marks follow the pace of Exalted Third Edition, where Essence 2 to 5 take 50, 125, 200 and 300 XP at 5 XP a session, so a long campaign of more than a year reaches the top. Ours keep the same shape (steps of about 1 : 2.5 : 4 : 6) at our own earn rate: Tier V comes after about 150 XP, roughly 28–46 sessions, which the GM can stretch or shorten by spacing milestones. By then a character owns about 30 purchases, enough for most of one tree and part of a second.
 
-Design decision (December 2026): node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. The XP marks above were worked out from the sample builds in the combat sim at the new prices: buying the same nodes now takes about 3 more XP by Tier III, 8 more by Tier IV and 14 more by Tier V. Words of the Art, Discipline abilities and Attribute dots keep their flat costs.
+Design decision (December 2026): node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities and Attribute dots keep their flat costs.
 
 ## Discipline ladders
 
