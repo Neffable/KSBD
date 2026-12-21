@@ -56,7 +56,7 @@ Distance is always between two characters (or a character and a feature). Keep i
 **Push and pull**
 
 - A **push** moves the target one band away from you; a **pull** moves it one band closer.
-- If there's more than one way to push the target, you choose which way it goes. That includes when you're both at Close. You can drive it into a hazard next to it, but not back past you.
+- You choose where it lands: any zone next to the target that's further from you. When you're both at Close, that's any zone next to yours except the one you just came from (you can't push it back past you). You can drive it into a hazard next to it.
 - **Knockback**: when a Strike with a Smashing weapon crits, you can also push the target one band, free. It's your choice, made after the damage, and works like any other push.
 - Pushing a foe into a **hazard** (fire, a drop, deep water, a spike wall) deals 2 damage, or the hazard's own damage if it's worse. Its tags can add more: see [Hazards](#hazards). This replaces ICON's collisions.
 

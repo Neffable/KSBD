@@ -82,6 +82,31 @@
     });
     return best === null ? null : { c: best, r: 0 };
   }
+  // every hex a push could send t into: a neighbour further from the pusher
+  // (when they share a hex, any neighbour but the one the pusher came from)
+  function pushChoices(t, from) {
+    var d0 = dist(t.pos, from.pos);
+    return links(t.pos).filter(function (z) { return dist(z, from.pos) > d0 && !(d0 === 0 && z === from.prevPos); });
+  }
+  // Where a push sends t. A player's hero picks the hex on the map when
+  // there's more than one; everyone else takes awayCell's pick (a hazard
+  // if one is next to the target, else straight away). `opt` adds a
+  // "leave it" choice (knockback is optional): returns null if taken.
+  async function pushPick(t, from, opt) {
+    opt = opt || {};
+    var auto = awayCell(t, from, true);
+    if (!auto || from.ctrl !== "me" || G.fast) return auto;
+    var cs = pushChoices(t, from);
+    if (cs.length < 2 && !opt.optional) return auto;
+    return new Promise(function (resolve) {
+      UI.pushPick = { t: t.id, from: from.id, opts: cs, title: opt.title || "Push " + t.name, optional: !!opt.optional,
+        resolve: function (c) { UI.pushPick = null; render(); resolve(c === null ? null : { c: c, r: 0 }); } };
+      render();
+      // bring the target's hex into view if the page has scrolled past it
+      var tk = root.querySelector('.kp-board .kp-tok[data-unit="' + t.id + '"]'), tr = tk && tk.getBoundingClientRect();
+      if (tr && (tr.bottom < 60 || tr.top > window.innerHeight - 120)) tk.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }
   // Each map is a grid of hexes ("grid": [columns, rows]), one zone to a
   // hex ("h": [column, row]); odd rows sit half a hex to the right. Hexes
   // with no zone are scenery. "odd": 1 shifts the even rows instead, so a
@@ -1236,7 +1261,7 @@
         gmatch(a, "onhit", "press", t, pctx).forEach(function (c) { onceUse(a, c); c.st.forEach(function (st) { setStatus(t, st, 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); });
         gtrig(a, "pressHit", t, pctx);
       }
-      if (o.gHit) gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain });
+      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain });
     } else {
       addFlame(a, 1);
       if (rx.likeWater) moveAway(t, a, 1, true);
@@ -1345,9 +1370,9 @@
       gtrig(a, "strikeHit", t, Object.assign({ wager: w }, gx));
       gmatch(a, "onhit", "strike", t, gx).forEach(function (c) { onceUse(a, c); if (alive(t)) { c.st.forEach(function (st) { setStatus(t, st, c.st.indexOf("Poisoned") >= 0 && st === "Poisoned" ? 99 : 1, a); }); log("pc", nm(t) + " is " + c.st.join(" and ") + " (" + esc(c.src) + ")."); } });
       var gpu = gsum(a, "push", "strike", t, gx);
-      if (gpu.n && alive(t) && !gpushImmune(t)) moveAway(t, a, gpu.n, true, true);
+      if (gpu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, gpu.n);
     }
-    if (o.gHit) gApply(a, t, Object.assign({}, o.gHit, { kind: "strike", dmg: 0, slay: 0, move: 0 }), r.crit);
+    if (o.gHit) await gApply(a, t, Object.assign({}, o.gHit, { kind: "strike", dmg: 0, slay: 0, move: 0 }), r.crit);
     if (t.gp && t.gp.length) { gtrig(t, "hit", a, {}); if (dealt > 0) gtrig(t, "hurt", a, {}); }
     await settleScars();
     if (o.declared && a.creed === "Royalty") { addFlame(a, 2); log("pc", nm(a) + " takes 2 Flame back from the Declared hit (Royalty)."); }
@@ -1357,16 +1382,16 @@
       if (a.def && a.def.weaken) { setStatus(t, "Weakened", 1, a); log("foe", nm(t) + " is Weakened by the cleaver."); }
       if (a.def && a.def.grab) { setStatus(t, "Immobile", 1, a); log("foe", nm(t) + " is grabbed: Immobile."); }
       if (a.def && a.def.jaws && band(a, t) === 0 && !t.heldBy) { t.heldBy = a.id; a.holding = t.id; t.st.Immobile = { left: 99 }; log("foe", nm(a) + "'s jaws lock on " + nm(t) + ": held."); }
-      if (a.def && a.def.knuckle) { moveAway(t, a, 1, true, true); }
+      if (a.def && a.def.knuckle) await pushAway(t, a);
       if (o.onHit) o.onHit(t);
       // a crit with a Smashing weapon may knock the target back one band, free
       if (r.crit && a.smashing && alive(t) && !S(t, "Immobile")) {
-        var kb = awayCell(t, a, true), go = false;
+        var kb = awayCell(t, a, true);
         if (kb) {
-          var kz = ZS()[kb.c], khz = feat(kb.c, 0, "hazard", t);
-          if (a.ctrl === "me" && UI.setup.ask) go = await askModal("Knockback", "A crit with a Smashing weapon: you can knock " + t.name + " back one band, free.", [{ label: "Knock it back to " + kz.name + (khz ? " (Hazard)" : ""), v: true }, { label: "Leave it where it is", v: null }]);
-          else go = !!khz;
-          if (go) { log("pc", nm(a) + "'s blow knocks " + nm(t) + " back."); moveAway(t, a, 1, true, true); }
+          // the player picks the hex (or none); otherwise only into a hazard
+          if (a.ctrl === "me" && UI.setup.ask) kb = await pushPick(t, a, { optional: true, title: "Knockback: " + t.name });
+          else if (!feat(kb.c, 0, "hazard", t)) kb = null;
+          if (kb && alive(t)) { log("pc", nm(a) + "'s blow knocks " + nm(t) + " back."); moveAway(t, a, 1, true, true, kb); }
         }
       }
     }
@@ -1381,7 +1406,7 @@
       a.autoGambit = false;
       noteAttack(a, t);
       log("roll", nm(a) + " uses " + esc(label) + " on " + nm(t) + ": it hits automatically (Make an Example).");
-      effect(t); return { hit: true };
+      await effect(t); return { hit: true };
     }
     var rx = await reactions(a, t, "gambit", o);
     t = rx.t;
@@ -1390,7 +1415,7 @@
     var r = rollAttack(a, t, "gambit", Object.assign({}, o, { defBonus: rx.defBonus }));
     log("roll", nm(a) + " uses " + esc(label) + " on " + nm(t) + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
     await pause(350);
-    if (r.hit) effect(t);
+    if (r.hit) await effect(t);
     else { a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); }
     rx.after.forEach(function (f) { f(); });
     return r;
@@ -1404,12 +1429,12 @@
     if (teleport && S(u, "Knotted")) return "can't teleport";
     return null;
   }
-  function moveAway(t, from, n, free, push) {
+  function moveAway(t, from, n, free, push, to) {
     if (!alive(t)) return;
     if (push && S(t, "Immobile")) return;
     if (push && t.gp && gpushImmune(t)) { log("pc", nm(t) + " can't be pushed."); return; }
     var moved = false, np = null;
-    for (var i = 0; i < n; i++) { var ac = awayCell(t, from, push); if (!ac) break; setCell(t, ac.c, ac.r); np = ac; moved = true; }
+    for (var i = 0; i < n; i++) { var ac = i === 0 && to ? to : awayCell(t, from, push); if (!ac) break; setCell(t, ac.c, ac.r); np = ac; moved = true; }
     if (!moved && push) log("info", nm(t) + " has nowhere further to be pushed.");
     if (moved) {
       if (t.heldBy) releaseHold(t);
@@ -1423,6 +1448,11 @@
         if (hazOf(hz).prone && alive(t)) { setStatus(t, "Prone", 1, from); log("info", nm(t) + " lands Prone."); }
       }
     }
+  }
+  // a push the pusher aims (Shove, Knuckle Iron)
+  async function pushAway(t, from) {
+    if (!alive(t) || S(t, "Immobile")) return moveAway(t, from, 1, true, true);
+    moveAway(t, from, 1, true, true, await pushPick(t, from));
   }
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
@@ -1881,7 +1911,7 @@
       } },
     { id: "Shove", group: "attack", cost: function (u) { return u.smashing ? 2 : 3; },
       avail: function (u, t) { var c = u.smashing ? 2 : 3; return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= c ? "" : "needs " + c + " Flame", t && S(t, "Immobile") ? "it can't be moved" : ""); },
-      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, u.smashing ? 2 : 3, "Shove", function (x) { moveAway(x, u, 1, true, true); }); } },
+      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, u.smashing ? 2 : 3, "Shove", function (x) { return pushAway(x, u); }); } },
     { id: "Sweep", group: "abil", cost: 4, show: function (u) { return u.smashing; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 4 ? "" : "needs 4 Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 4, "Sweep", function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is swept off its feet: Prone and Dazed."); }); } },
@@ -2297,7 +2327,7 @@
     return x;
   }
   // a hit from a generic ability: statuses, pushes, Flame
-  function gApply(u, t, at, crit) {
+  async function gApply(u, t, at, crit) {
     if (!alive(t)) return;
     (at.st || []).forEach(function (s) { setStatus(t, s, 1, u); });
     if (crit && at.critSt) at.critSt.forEach(function (s) { setStatus(t, s, 1, u); });
@@ -2309,9 +2339,11 @@
     if (at.dmg && at.kind === "gambit") damage(t, gv(at.dmg, u), u);
     if (at.noInt) { t.intReady = false; log("info", nm(t) + " loses its interrupt."); }
     if (at.slay && t.T <= u.T - at.slay) { log("pc", nm(t) + " is struck down outright."); defeat(t, u); }
-    if (at.push && alive(t) && !gpushImmune(t)) moveAway(t, u, at.push, true, true);
+    if (at.push && alive(t) && !gpushImmune(t)) await gPush(t, u, at.push);
     if (at.move) T().extraMove = (T().extraMove || 0) + at.move;
   }
+  // a one-band push the pusher aims, like Shove; longer pushes go straight back
+  async function gPush(t, u, n) { if (n === 1) await pushAway(t, u); else moveAway(t, u, n, true, true); }
   function gpushImmune(t) { return !!t.noPush || gimmune(t, "push"); }
   // everyone an area attack hits besides its target
   function gArea(u, t, at) {
@@ -2335,7 +2367,7 @@
     if (at.kind === "gambit") {
       T().struck = true; T().acts--;
       var tg = [t].concat(gArea(u, t, at));
-      await gambit(u, t, cost, label, function (x) { gApply(u, x, at); tg.slice(1).forEach(function (y) { gApply(u, y, at); }); }, { art: at.art, label: label });
+      await gambit(u, t, cost, label, async function (x) { await gApply(u, x, at); for (var gi = 1; gi < tg.length; gi++) await gApply(u, tg[gi], at); }, { art: at.art, label: label });
       return;
     }
     if (at.kind === "press") {
@@ -2405,7 +2437,7 @@
         if (x.pull === -1) { setCell(u, t.pos); log("pc", nm(u) + " closes in on " + nm(t) + "."); }
         (x.st || []).forEach(function (st) { setStatus(t, st, 1, u); });
         if ((x.st || []).length) log("pc", nm(t) + " is " + x.st.join(" and ") + " (" + esc(name) + ").");
-        if (x.push && !gpushImmune(t)) moveAway(t, u, x.push, true, true);
+        if (x.push && !gpushImmune(t)) await gPush(t, u, x.push);
         if (x.hazDmg && alive(t) && featU(t, "hazard", t)) damage(t, gv(x.hazDmg, u), u);
       } else if (x.x === "foes") {
         var fs = enemies(u).filter(function (f) { return band(f, u) <= x.r; });
@@ -2415,7 +2447,7 @@
           if (x.hatred) { f.hated = u.id; setStatus(f, "Hatred", 1, u); }
           (x.st || []).forEach(function (st) { setStatus(f, st, 1, u); });
           if (x.dmg) damage(f, gv(x.dmg, u), u);
-          if (x.push && alive(f) && !gpushImmune(f)) moveAway(f, u, x.push, true, true);
+          if (x.push && alive(f) && !gpushImmune(f)) await gPush(f, u, x.push);
         }
         if (fs.length && (x.hatred || (x.st || []).length)) log("pc", fs.map(nm).join(", ") + (x.hatred ? " gain Hatred of " + nm(u) : " are " + x.st.join(" and ")) + " (" + esc(name) + ").");
         await settleScars();
@@ -2976,7 +3008,7 @@
         var sh = awayCell(t, f, true), shz = sh && feat(sh.c, 0, "hazard", t);
         if (shz) {
           struck = true; tt.acts--;
-          await gambit(f, t, 3, "Shove", function (x) { moveAway(x, f, 1, true, true); });
+          await gambit(f, t, 3, "Shove", function (x) { return pushAway(x, f); });
           continue;
         }
       }
@@ -3272,8 +3304,11 @@
       // keep the name and tokens inside the hex (padding % is of the board's width)
       var pad = pt ? [0.07 * bx[3], 0.1 * bx[2], 0.1 * bx[3], 0.1 * bx[2]] : [0.13 * bx[3], 0.05 * bx[2], 0.2 * bx[3], 0.05 * bx[2]];
       var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join("");
+      var pp = UI.pushPick && UI.pushPick.opts.indexOf(c) >= 0 ? pushHz(c) : null;
+      if (pp) evs += " kp-pushopt kp-aoe kp-aoe-" + (pp.hz ? "danger" : "push");
       boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + evs + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
+        (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips + "</div>" +
         (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
@@ -3501,15 +3536,17 @@
     // pushes: where the target ends up
     var pushOn = id === "Shove" || ((id === "Strike" || a.wager) && u.smashing);
     if (pushOn && !S(t, "Immobile")) {
-      var ac = awayCell(t, u, true);
-      if (ac) {
-        var hz = feat(ac.c, 0, "hazard", t);
-        zone(ac.c, hz ? "danger" : "push", (id === "Shove" ? "pushed here" : "crit: knock here") + (hz ? " ⚠ " + (hz.dmg || 2) + " dmg" : ""));
-      }
+      // a player picks among every hex the push could reach; the AI's is set
+      var ac = awayCell(t, u, true), cs = u.ctrl === "me" ? pushChoices(t, u) : ac ? [ac.c] : [];
+      cs.forEach(function (c) {
+        var hz = feat(c, 0, "hazard", t);
+        zone(c, hz ? "danger" : "push", (id === "Shove" ? (cs.length > 1 ? "push here?" : "pushed here") : (cs.length > 1 ? "crit: knock here?" : "crit: knock here")) + (hz ? " ⚠ " + Math.max(2, hz.dmg || 2) + " dmg" : ""));
+      });
     }
     return out;
   }
   function clearArea() {
+    if (UI.pushPick) return; // the push choices stay lit
     root.querySelectorAll(".kp-aoe").forEach(function (e) { e.className = e.className.replace(/\s*kp-aoe(-\w+)?/g, ""); });
     root.querySelectorAll(".kp-aoetag, .kp-utag").forEach(function (e) { e.remove(); });
   }
@@ -3853,9 +3890,23 @@
       '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n ? "" : " disabled") + ">Start the fight</button></div></div>";
   }
 
+  // a push choice's hazard and map label
+  function pushHz(c) {
+    var t = byId(UI.pushPick.t), hz = t && feat(c, 0, "hazard", t);
+    return { hz: hz, tag: hz ? "push here ⚠ " + Math.max(2, hz.dmg || 2) + " dmg" : "push here" };
+  }
+  // picking where a push sends its target: the map stays live, so this is
+  // a bar rather than a dialog; tap a gold hex or a button
+  function pushBarHtml() {
+    var p = UI.pushPick; if (!p) return "";
+    var t = byId(p.t);
+    return '<div class="kp-pushbar" role="group" aria-label="' + esc(p.title) + '"><b>' + esc(p.title) + "</b><span>Tap a gold hex or a name:</span>" +
+      p.opts.map(function (c) { var h = pushHz(c); return '<button type="button" class="kp-btn kp-sm' + (h.hz ? " kp-pushhz" : "") + '" data-pushto="' + c + '">' + esc(ZS()[c].name) + (h.hz ? " ⚠ " + Math.max(2, h.hz.dmg || 2) + " dmg" : "") + "</button>"; }).join("") +
+      (p.optional ? '<button type="button" class="kp-btn kp-sm" data-pushto="none">Leave ' + esc(t ? t.name : "it") + " where it is</button>" : "") + "</div>";
+  }
   function modalHtml() {
     var m = UI.modal;
-    if (!m) return "";
+    if (!m) return pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox"><h3>' + esc(m.title) + "</h3><p>" + m.body + "</p>" +
       m.opts.map(function (o, i) { return '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '" data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div>";
   }
@@ -4392,17 +4443,25 @@
   });
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
+    // picking where a push goes: a tap anywhere in a lit hex picks it
+    var pz = UI.pushPick && !UI.modal && ev.target.closest(".kp-board .kp-col.kp-pushopt");
+    if (pz && root.contains(pz)) { UI.pushPick.resolve(+pz.dataset.col); return; }
     var zh = ev.target.closest(".kp-board .kp-colh");
     if (zh && G && UI.screen !== "setup") {
       var zc = +zh.parentNode.dataset.col, zr = +zh.parentNode.dataset.row;
       UI.card = UI.card && UI.card.type === "zone" && UI.card.col === zc && UI.card.row === zr ? null : { type: "zone", col: zc, row: zr };
       placePop(); return;
     }
-    var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach");
+    var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach, .kp-col.kp-pushopt");
     if (!el || !root.contains(el)) return;
     var ds = el.dataset;
     if (ds.mopt !== undefined && UI.modal) { UI.modal.resolve(UI.modal.opts[+ds.mopt].v); return; }
     if (UI.modal) return;
+    if (UI.pushPick) {
+      if (ds.pushto !== undefined) UI.pushPick.resolve(ds.pushto === "none" ? null : +ds.pushto);
+      else if (ds.col !== undefined && UI.pushPick.opts.indexOf(+ds.col) >= 0) UI.pushPick.resolve(+ds.col);
+      return;
+    }
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.forget) { forgetCustom(ds.forget); saveSetup(); render(); return; }
     if (ds.party) {
@@ -4505,7 +4564,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG }
+    _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG }
   };
 
   UI.screen = "setup";
