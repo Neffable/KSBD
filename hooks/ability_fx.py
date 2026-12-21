@@ -35,7 +35,8 @@ BAND = {"Close": 0, "Short": 1, "Medium": 2, "Long": 3, "Extreme": 4}
 BANDS = r"(Close|Short|Medium|Long|Extreme)"
 N = r"(a|an|one|two|three|four|\d+)"
 # an amount: 2, your Tier, Tier x 2, twice your Tier, Tier + 1, your Edge, your Halo
-VAL = r"(\d+|(?:your )?Tier(?: (?:×|x) 2| \+ \d)?|twice your Tier|half your Tier(?: \(round(?:ed)? up\))?|your (?:Edge|Halo))"
+VAL = (r"(\d+|twice your Tier plus your Will die|your Tier plus your Will die|your Will die \+ Tier|(?:your )?Tier(?: (?:×|x) 2| \+ \d)?|"
+       r"twice your Tier|half your Tier(?: \(round(?:ed)? up\))?|your (?:Edge|Halo))")
 RULE_WORDS = re.compile(
     r"\b(Strike|Press|Flame|Defense|Armor|Guard|Edge|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
     r"interrupt|action|move|foe|ally|allies|attack|hit|miss|push|round|turn|Withdraw|Rush|clash|gambit|status|"
@@ -63,6 +64,10 @@ def val(s):
         return "T+" + m.group(1)
     if s.startswith("half your Tier"):
         return "hT"
+    if s in ("Tier plus your Will die", "Will die + Tier"):
+        return "TW"
+    if s == "twice your Tier plus your Will die":
+        return "2TW"
     return {"Tier": "T", "Edge": "E", "Halo": "H"}[s]
 
 
@@ -79,11 +84,21 @@ COND = [
     (r"against (?:unbound )?devils(?: and (?:anything|things) of (?:black flame|the void))?|against devils and anything of black flame", "devil"),
     (r"(?:to|against) (?:foes|a foe) with Hatred of you", "tHatesMe"),
     (r"after moving two or more bands|on a turn you move two bands or more", "moved2"),
-    (r"against attacks from (?:Medium|Short) or further|against foes at Medium or further", "farDef"),
+    (r"against attacks from (?:Medium|Short) or further|against foes at Medium or further|from Medium", "farDef"),
     (r"with a light weapon", "light"),
     (r"in rounds 1-3", "round<=3"),
     (r"(?:on|for) (?:your )?Declared Strikes?|Declared", "declared"),
-    (r"while (?:you're|you are) bloodied|if you're bloodied|while bloodied", "bloodied"),
+    (r"while (?:you're|you are) bloodied|if you're bloodied|while [Bb]loodied", "bloodied"),
+    (r"(?:against|to) (?:foes|a foe) (?:at Close to|next to) an ally|on attacks against foes at Close to an ally", "tAllyClose"),
+    (r"(?:against|from) ranged attacks", "far"),
+    (r"while an ally at Close to you is bloodied", "allyBloodied"),
+    (r"while three or more foes are at Close to you", "crowd:3"),
+    (r"while two or more foes are at Close to you|each round you're in reach of two or more foes", "crowd:2"),
+    (r"(?:on any turn|each round) you (?:don't|didn't) (?:Strike|attack)(?: with your hands)?|on any turn you made only one attack", "noStrike"),
+    (r"(?:while (?:you're |you are )?in|[Ii]n) (Gem Skin|Lam Tavern Stance|Crown of Blades|Road Stance|Pursuit Stance|this Form)", "form"),
+    (r"against angels", "angel"),
+    (r"against living foes", "living"),
+    (r"(?:against |to )?bloodied foes", "tBloodied"),
     (r"against an? (?:bloodied|wounded) (?:foe|target)|to a bloodied foe|against bloodied foes", "tBloodied"),
     (r"against (?:a |an )?foes? (?:of|with) a higher Tier|to foes of a higher Tier|against a foe of a higher Tier|against foes bigger than you or of a higher Tier", "higher"),
     (r"against (?:a |an )?foes? of a lower Tier", "lower"),
@@ -96,12 +111,11 @@ COND = [
     (r"against (?:a |an )?foes? at Close(?: to you)?|at Close|to foes at Close", "close"),
     (r"(?:against foes |from )(?:at )?Short or further|at range", "far"),
     (r"after a Press hit this turn|after you hit with a Press this turn", "pressHit"),
-    (r"while you have (\d) Flame or less", "lowFlame"),
+    (r"while you have (\d) Flame(?: or less)?", "lowFlame"),
     (r"against (?:a |an )?(?:foe|target) (?:that|who) hasn't acted yet this round|to a foe that hasn't acted yet this round", "notActed"),
-    (r"against (?:foes|a foe) (?:at Close to|next to) an ally|on attacks against foes at Close to an ally", "tAllyClose"),
     (r"against (?:a |an )?Guilty (?:foe|target)", "tGuilty"),
 ]
-TSTAT = rf"(?:against|to) (?:a |an )?({ST})(?: or ({ST}))? (?:foe|target|foes)s?"
+TSTAT = rf"(?:(?:against|to) (?:a |an )?|^)({ST})(?: or ({ST}))? (?:foe|target|foes)s?"
 
 
 def take_conds(s):
@@ -156,6 +170,7 @@ def riders(s, kind="strike"):
     sub(r"(?:with |gets? |deals? )?\+(\d+|Tier) damage", lambda m: add("dmg", val(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+|a) boons?", lambda m: add("boons", num(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+) to hit", lambda m: add("hit", int(m.group(1))))
+    sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)])))
     sub(r"(?:that |and |it )?(?:reach(?:es|ing)?) " + BANDS, lambda m: o.__setitem__("reach", BAND[m.group(1)]))
     sub(r"(?:that |and |it )?(?:also )?(?:may )?push(?:es)? (?:the target|it|a foe|the foe) (?:up to )?" + N + r" bands?",
         lambda m: o.__setitem__("push", num(m.group(1))))
@@ -172,6 +187,12 @@ def riders(s, kind="strike"):
     sub(r"(?:that )?(?:also )?knocks (?:the target|it) Prone(?: on a hit)?", lambda m: o.setdefault("st", []).append("Prone"))
     sub(r"(?:that )?(?:hits|against) every foe at Close to you(?: \(Sweep\))?|in a Sweep area|against every foe at Close(?: to you)?", lambda m: o.__setitem__("area", "sweep"))
     sub(r"(?:that )?hits (?:as )?a Burst", lambda m: o.__setitem__("area", "burst"))
+    sub(r",? at full damage", lambda m: o.__setitem__("full", 1))
+    sub(r"(?:at )?every foe you can see", lambda m: o.__setitem__("area", "all"))
+    sub(r",? wagering the same Flame against each", lambda m: None)
+    sub(r"[Ee]ach foe hit is pushed (one|two) bands?|(?:that )?pushes everything (one|two) bands?",
+        lambda m: o.__setitem__("push", num(m.group(1) or m.group(2))))
+    sub(r",? and all foes in it are " + STLIST, lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
     sub(r"in a Wave(?: out to " + BANDS + r")?|against every foe at one band from you, up to " + BANDS + r" \(Wave\)",
         lambda m: (o.__setitem__("area", "wave"), o.__setitem__("reach", BAND[m.group(1) or m.group(2)]) if (m.group(1) or m.group(2)) else None))
     sub(r"(?:that )?deals your full damage to the target and half to every foe at Close to it|(?:that )?also deals half damage to every foe at Close to the target",
@@ -179,6 +200,8 @@ def riders(s, kind="strike"):
     sub(r",? each(?: foe)? for half damage", lambda m: o.__setitem__("half", 1))
     sub(r"Your wager must meet each target's Guard", lambda m: None)
     sub(r"(?:that )?lowers the target's Armor by (\d) for the rest of the fight", lambda m: o.__setitem__("sunder", int(m.group(1))))
+    sub(r"(?:that )?steals? (\d) Flame(?: from the target)?", lambda m: o.__setitem__("steal", int(m.group(1))))
+    sub(r"\bto each foe\b", lambda m: None)
     sub(r"using your (Guard|Halo) as Edge", lambda m: o.__setitem__("edgeFrom", m.group(1)))
     sub(r"counts? as Declared", lambda m: o.__setitem__("declared", 1))
     return s, o
@@ -204,7 +227,7 @@ def split(text):
 
 
 def once_of(s):
-    m = re.search(r"(?:^|\(|, |\. )(?:[Oo]nce (?:a|per|each) (fight|round|turn))(?:\)|,)?", s)
+    m = re.search(r"(?:^|\(|, |\. )(?:[Oo]nce (?:a|per|each) (fight|round|turn|story))(?:\)|,)?", s)
     if not m:
         m = re.search(r"\(once a (fight|round|turn)\)", s)
     if not m:
@@ -217,26 +240,30 @@ def once_of(s):
 # reads as something outside these lists counts as not read.
 FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "immune",
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
-         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int"}
+         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
-           "turnEnd", "strikeMiss", "declMiss", "lowRoll"}
+           "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
+           "strikeBloodied", "fightStart", "press", "teleport"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
-             "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move"}
-GIVE = {"vig", "def", "flame", "hp", "act", "clear"}
-SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop"}
+             "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal"}
+GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half"}
+SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
-          "critSt", "uses", "guardMinus", "to", "x", "once"}
-FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg"}
+          "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
+          "strip", "full", "noLeave", "dmgFoes"}
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
-           "aExposedByMe", "aClose"}
+           "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
+           "noAttackNow", "art", "tAlone"}
 
 
 def conds_ok(cs):
-    return all(c.split(":")[0] in COND_OK for c in (cs or []))
+    return all(c.split(":")[0].lstrip("!") in COND_OK for c in (cs or []))
 
 
 def record_ok(x):
@@ -253,8 +280,10 @@ def record_ok(x):
         return set(x) <= FOE_OK
     if k == "rider":
         return set(x) <= ATK_OK and conds_ok(x.get("if"))
+    if k == "aura":
+        return x["what"] in ("def", "armor", "hit", "edge")
     if k == "immune":
-        return all(s in STATUS or s == "push" for s in x["st"])
+        return all(s in STATUS or s in ("push", "Disarmed", "Hatred") for s in x["st"])
     if k == "int":
         return int_ok(x)
     return True
@@ -395,8 +424,17 @@ class Reader:
                     for x in recs:
                         x.setdefault("if", []).append(c)
         if recs is None:
+            # any other leading condition: "In Gem Skin, ...", "Against a Prone foe, ..."
+            m = re.match(r"^([^,]{4,60}), (.+)$", s)
+            c = cond_list(m.group(1)) if m else None
+            if c:
+                recs = passive_records(m.group(2))
+                if recs is not None:
+                    for x in recs:
+                        x.setdefault("if", []).extend(c)
+        if recs is None:
             # "A, and B" / "A; B": every part must be read
-            parts = [p for p in re.split(r",? and (?=you |your |difficult |foes |it |Withdraw )|; |, (?=you |your )", s) if p.strip()]
+            parts = [p for p in re.split(r",? and (?=you |your |difficult |foes |it |Withdraw |a foe )|; |, (?=you |your )", s) if p.strip()]
             if len(parts) > 1:
                 got = []
                 for p in parts:
@@ -530,6 +568,18 @@ def gambit_effects(s):
             s = s[: m.start()] + " " + s[m.end():]
             m = re.search(rx, s)
 
+    s = re.sub(r"^[Tt]he target (?=can't|gains|takes|is pushed|is pinned)", "", s)
+    sub(r"(?:is )?pinned down: " + STLIST, lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
+    sub(r"(?:is )?pushed (one|two) bands?(?: and (" + ST + r"))?",
+        lambda m: (o.__setitem__("push", num(m.group(1))), o.setdefault("st", []).extend(stlist(m.group(2) or ""))))
+    sub(r"^takes (\d) damage", lambda m: o.__setitem__("dmg", int(m.group(1))))
+    sub(r"^gains Hatred of an ally you choose", lambda m: o.__setitem__("hatredAlly", 1))
+    sub(r"^gains Hatred of a creature you name", lambda m: o.__setitem__("hatred", 1))
+    sub(r"(?:[Tt]he target|[Ii]t) loses (\d) Flame and its interrupt", lambda m: (o.__setitem__("drain", int(m.group(1))), o.__setitem__("noInt", 1)))
+    sub(r"(?:[Tt]he target|[Ii]t) loses its interrupt(?: this round| until its next turn)?", lambda m: o.__setitem__("noInt", 1))
+    sub(r"; if it's Guilty, also " + STLIST, lambda m: o.__setitem__("guiltySt", stlist(m.group(1))))
+    sub(r",? and any Concealment or disguise it has ends", lambda m: o.__setitem__("unconceal", 1))
+    sub(r"; a weakened devil or angel \(bloodied\) is banished from the scene", lambda m: o.__setitem__("banish", 1))
     sub(r"(?:Every|every) foe at Close (?:is|are) " + STLIST, lambda m: (o.__setitem__("area", "close"), o.setdefault("st", []).extend(stlist(m.group(1)))))
     sub(r"Everyone at Close is " + STLIST + r"(?: until your next turn)?(?: \(not you\))?",
         lambda m: (o.__setitem__("area", "close"), o.setdefault("st", []).extend(stlist(m.group(1)))))
@@ -545,9 +595,9 @@ def gambit_effects(s):
         lambda m: (o.__setitem__("drain", int(m.group(1))), o.__setitem__("gain", int(m.group(2))) if m.group(2) else None))
     sub(r"(?:and )?takes damage equal to your Tier(?: (?:x|×) 2)?",
         lambda m: o.__setitem__("dmg", "2T" if "2" in m.group(0) else "T"))
-    sub(r"(?:and )?(?:it )?can't use interrupts(?: until (?:the end of its next turn|your next turn))?|loses its interrupt(?: this round)?",
+    sub(r"(?:and )?(?:it )?can't use interrupts(?: until (?:the end of (?:its|your) next turn|(?:its|your) next turn|the end of the round))?|loses its interrupt(?: this round)?",
         lambda m: o.__setitem__("noInt", 1))
-    sub(r"(?:and )?can't gain Flame(?: from Presses)?(?: until (?:your|its) next turn)?", lambda m: o.__setitem__("noFlame", 1))
+    sub(r"(?:and )?can't gain Flame(?: from Presses)?(?: until (?:the end of )?(?:your|its) next turn)?", lambda m: o.__setitem__("noFlame", 1))
     sub(r"(?:and )?can't use the Art(?: until the end of its next turn)?", lambda m: o.setdefault("st", []).append("Sealed"))
     sub(r"If it's at Close to you, it's also Prone", lambda m: o.__setitem__("proneClose", 1))
     sub(r"(?:and )?you move one band", lambda m: o.__setitem__("move", 1))
@@ -628,6 +678,35 @@ ACTIONS = [
     (r"Move up to two bands in a straight line and end at Close to a foe: it's Immobile until the end of its next turn",
      lambda m: dict(x="foe", r=2, pull=-1, st=["Immobile"])),
     (r"Nobody is hurt", lambda m: dict(x="self", what="noop", n=0)),
+    (r"(?:An ally|[Gg]ive an ally) within (Short|Medium) (?:gains )?(?:(\d) Flame and )?(\d) Halo",
+     lambda m: ([dict(x="give", what="flame", n=int(m.group(2)), who="ally", r=BAND[m.group(1)])] if m.group(2) else []) +
+               [dict(x="give", what="halo", n=int(m.group(3)), who="ally", r=BAND[m.group(1)])]),
+    (r"Every ally within (Short|Medium) gains (\d) Flame and ends " + STLIST,
+     lambda m: [dict(x="give", what="flame", n=int(m.group(2)), who="allies", r=BAND[m.group(1)]),
+                dict(x="give", what="clearSt", st=stlist(m.group(3)), n=1, who="allies", r=BAND[m.group(1)])]),
+    (r"[Ee]very ally who can hear it ends being " + STLIST, lambda m: dict(x="give", what="clearSt", st=stlist(m.group(1)), n=1, who="team", r=9)),
+    (r"Every foe (?:at Short or closer|within Short) is " + STLIST + r", and none of them can use interrupts until the end of the round",
+     lambda m: dict(x="foes", r=1, st=stlist(m.group(1)), noInt=1)),
+    (r"(?:[Ee]very foe at Close to you is|[Ee]very foe at Close is) " + STLIST, lambda m: dict(x="foes", r=0, st=stlist(m.group(1)))),
+    (r"(?:[Ee]very foe at Short or closer|[Ee]very foe within Short) takes " + VAL + r" in damage",
+     lambda m: dict(x="foes", r=1, dmg=val(m.group(1)))),
+    (r"(?:[Bb]ecome|[Yy]ou're) Concealed and move (one|two) bands?, ignoring Withdraw",
+     lambda m: [dict(x="self", what="conceal", n=1), dict(x="self", what="move", n=num(m.group(1)))]),
+    (r"(?:It|it) takes " + VAL + r" in damage, ignoring Armor and Guard", lambda m: dict(x="foe", r=2, dmg=val(m.group(1)), pierce=1)),
+    (r"The target is " + STLIST + r", and takes " + VAL + r" in damage", lambda m: dict(x="foe", r=2, st=stlist(m.group(1)), dmg=val(m.group(2)))),
+    (r"(?:A|The air leaves a) Burst area within (Short|Medium)(?: collapses)?: everyone in it (?:is " + STLIST + r" and )?takes " + VAL +
+     r" in damage(, ignoring Armor)?(?:, and is " + STLIST + r")?",
+     lambda m: dict(x="foes", at="t", r=0, rng=BAND[m.group(1)], dmg=val(m.group(3)), st=stlist((m.group(2) or "") + " " + (m.group(5) or "")),
+                    **({"pierce": 1} if m.group(4) else {}))),
+    (r"[Aa]n ally within (Short|Medium) makes a (Press|Strike) at once(?:, with \+(\d) boons?|, (adding your Tier to its damage))?",
+     lambda m: dict(x="give", what=m.group(2).lower(), n=int(m.group(3) or 0), who="ally", r=BAND[m.group(1)], **({"dmg": "T"} if m.group(4) else {}))),
+    (r"[Ee]very ally within (Short|Medium) takes one action now", lambda m: dict(x="give", what="act", n=1, who="allies", r=BAND[m.group(1)])),
+    (r"[Ss]wap places with an ally within (Short|Medium), and become Concealed",
+     lambda m: [dict(x="give", what="swap", n=1, who="ally", r=BAND[m.group(1)]), dict(x="self", what="conceal", n=1)]),
+    (r"(?:Hide an ally or yourself|[Yy]ou or an ally within (Short|Medium) is): Concealed until it attacks|"
+     r"[Yy]ou or an ally within (Short|Medium) is Concealed until it attacks",
+     lambda m: dict(x="give", what="conceal", n=1, who="ally", r=BAND[m.group(1) or m.group(2) or "Short"], me=1)),
+    (r"Teleport up to (Medium|Long)(?:, ignoring Withdraw)?", lambda m: dict(x="self", what="move", n=BAND[m.group(1)], tp=1)),
 ]
 
 
@@ -645,10 +724,24 @@ def cond_list(s):
 
 PASSIVES = [
     # stat lines with conditions (flat ones are already in the creator's numbers)
-    (r"\+(\d) (Defense|Armor)(?: (.+?))?", lambda m: (lambda c: None if c is None else P(m.group(2).lower(), n=int(m.group(1)), **({"if": c} if c else {})))(cond_list(m.group(3)))),
+    (r"\+(\d) (Defense|Armor)(?: (.+?))?", lambda m: (lambda c: None if c is None else P({"Defense": "def"}.get(m.group(2), "armor"), n=int(m.group(1)), **({"if": c} if c else {})))(cond_list(m.group(3)))),
     (r"\+(\d) (Edge|to hit|boons?|damage)(?: on (?:your )?(?:Strikes|attacks))?(?: (.+?))?",
      lambda m: (lambda c: None if c is None else P({"Edge": "edge", "to hit": "hit", "damage": "dmg"}.get(m.group(2), "boon"), n=int(m.group(1)), on="strike" if m.group(2) in ("Edge", "damage") else "attack", **({"if": c} if c else {})))(cond_list(m.group(3)))),
-    (r"(?:You can't be|You're immune to|[Ii]mmune to) " + STLIST + r"(?: by it)?", lambda m: P("immune", st=stlist(m.group(1)))),
+    (r"(?:You (?:also )?can't be|You're immune to|[Ii]mmune to|You ignore) " + STLIST + r"(?: by it)?", lambda m: P("immune", st=re.findall(ST, m.group(1)))),
+    (r"You (?:also )?can't be given Hatred|[Yy]ou ignore Hatred", lambda m: P("immune", st=["Hatred"])),
+    (r"Allies at Close(?: to you)? can't be (pushed|knocked Prone|" + STLIST + r")",
+     lambda m: P("immune", st=["push"] if m.group(1) == "pushed" else ["Prone"] if "Prone" in m.group(1) else re.findall(ST, m.group(1)), aura=0)),
+    (r"Crits against you (?:count as normal hits|deal normal damage(?: the first time each fight)?)",
+     lambda m: P("nocrit", n=1, **({"once": "fight"} if "first time" in m.group(0) else {}))),
+    (r"You start each fight with (\d) Halo", lambda m: P("startHalo", n=int(m.group(1)))),
+    (r"(?:Gain \+1 Flame|\+1 Flame) each round you're in reach of two or more foes",
+     lambda m: P("trig", on="turn", what="flame", n=1, **{"if": ["crowd:2"]})),
+    (r"At the start of your turn, gain (\d) Flame for every two foes at Close to you",
+     lambda m: P("trig", on="turn", what="flame", n="crowdHalf")),
+    (r"({ST}|[Bb]loodied) foes take \+(\d) damage from your Strikes".replace("{ST}", ST),
+     lambda m: P("dmg", n=int(m.group(2)), on="strike", **{"if": ["tBloodied" if m.group(1).lower() == "bloodied" else "tSt:" + m.group(1)]})),
+    (r"Your Strikes against (devils|angels) (?:ignore their Armor|deal \+(\d) damage)",
+     lambda m: P("dmg" if m.group(2) else "pierce", n=int(m.group(2)) if m.group(2) else "all", on="strike", **{"if": [m.group(1)[:-1]]})),
     (r"You can't be (pushed|knocked Prone)(?:, (?:pulled )?or made Immobile| or made Immobile)?",
      lambda m: P("immune", st=(["push"] if "push" in m.group(1) else ["Prone"]) + (["Immobile"] if "Immobile" in m.group(0) else []))),
     (r"You can't be pushed while you haven't moved this turn", lambda m: P("immune", st=["push"], **{"if": ["still"]})),
@@ -702,6 +795,21 @@ PASSIVES = [
     (r"Crowd Is a Wall: .*|\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
      lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
     (r"\+1 Edge for each foe at Close to you beyond the first \(max Tier\)", lambda m: P("edge", n="crowd", on="strike", max="T")),
+    (r"Your area Strikes deal full damage instead of half", lambda m: P("fullArea", n=1)),
+    # Art Forms (art.md)
+    (r"Your spells aimed at a creature add your Will die to hit", lambda m: P("hit", n="W", on="attack", **{"if": ["art"]})),
+    (r"A target of a higher Tier resists with a curse per Tier of difference", lambda m: P("artResist", n=1)),
+    (r"[Ss]pend your Will die to teleport one band per point shown(?: \(Medium at most\))?, ignoring Withdraw and features",
+     lambda m: P("divided", n=2)),
+    (r"[Aa]dd or remove one feature(?: \(cover, high ground, difficult, hazard\))? at a band up to Medium", lambda m: P("command", n=2)),
+    (r"Spending your Will die makes it two features", lambda m: P("stat", n=0)),
+    (r"Your attacks with (?:it|them) reach " + BANDS, lambda m: [P("reach", n=BAND[m.group(1)], on="strike"), P("reach", n=BAND[m.group(1)], on="press")]),
+    (r"Your first Strike each fight deals \+1 damage, or \+Tier against a foe of a higher Tier",
+     lambda m: [P("dmg", n=1, on="strike", **{"if": ["first", "!higher"]}), P("dmg", n="T", on="strike", **{"if": ["first", "higher"]})]),
+    (r"Allies at Close(?: to you)? get \+(\d) (Defense|Armor|to hit|Edge)(?: (.+?))?",
+     lambda m: (lambda c: None if c is None else P("aura", what={"Defense": "def", "Armor": "armor", "to hit": "hit", "Edge": "edge"}[m.group(2)],
+                                                   n=int(m.group(1)), r=0, **({"if": c} if c else {})))(cond_list(m.group(3)))),
+    (r"[Aa] foe that Strikes you from Close takes (\d) damage", lambda m: P("trig", on="hit", what="hurtSrc", n=int(m.group(1)), **{"if": ["close"]})),
 ]
 
 
@@ -744,7 +852,7 @@ def attack_passive(r, s, once):
     for k, v in o.items():
         x = {"x": {"edge": "edge", "dmg": "dmg", "boons": "boon", "hit": "hit", "pierce": "pierce", "ignGuard": "ignGuard",
                    "ignScale": "ignScale", "ignCover": "ignCover", "reach": "reach", "push": "push", "st": "onhit", "mult": "mult",
-                   "noInt": "noInt", "declared": "declared"}.get(k)}
+                   "noInt": "noInt", "declared": "declared", "steal": "steal", "sunder": "sunder"}.get(k)}
         if not x["x"]:
             return False
         x["on"] = on
@@ -799,6 +907,20 @@ def passive_records(s):
 
 # when something happens (an event), something else follows (an effect)
 EVENTS = [
+    (r"[Ww]hen you defeat a foe of a higher Tier", "drop", ["higher"]),
+    (r"[Ww]hen you defeat a foe|[Dd]ropped foes", "drop", None),
+    (r"[Ww]hen an ally is defeated", "allyDownAny", None),
+    (r"[Ww]hen an ally within Short defeats a foe", "allyDrop", ["near:1"]),
+    (r"[Ww]hen a foe hits you", "hit", None),
+    (r"[Ww]hen you'd be bloodied", "bloodied", None),
+    (r"[Ww]hen a Strike of yours misses", "strikeMiss", None),
+    (r"[Ww]hen you choose not to Strike on a turn", "turnEnd", ["noStrikeNow"]),
+    (r"[Ww]hen you spend a turn without attacking", "turnEnd", ["noAttackNow"]),
+    (r"[Ww]hen your Hook hits", "hookHit", None),
+    (r"[Tt]he first time each fight you leave a foe bloodied", "foeBloodied", None),
+    (r"[Aa] Strike that leaves a foe bloodied(?: also)?", "strikeBloodied", None),
+    (r"[Aa] foe your Strike leaves bloodied", "strikeBloodied", None),
+    (r"[Aa]t the start of (?:a|each|the) fight", "fightStart", None),
     (r"(?:[Ww]hen you drop a foe|[Dd]ropping a foe|[Ww]hen your Strike drops a foe|[Ee]ach foe you drop)", "drop", None),
     (r"(?:[Ww]hen|[Ww]henever) (?:a foe|an attack|an enemy) (?:at Close )?misses you|[Ww]hen a foe at Close misses you|[Ee]very attack that misses you|[Tt]he first attack that misses you each round", "missed", None),
     (r"[Ww]hen a foe at Close misses you", "missed", ["close"]),
@@ -841,6 +963,16 @@ EFFECTS = [
     (r"one ally at Close gains (\d) Flame", lambda m: [("allyFlame", int(m.group(1)))]),
     (r"your next Strike this turn (?:deals|gets) \+(Tier|\d) (damage|Edge)", lambda m: [("nextStrike" + m.group(2).title(), val(m.group(1)))]),
     (r"(?:also )?gain \+(\d) Flame", lambda m: [("flame", int(m.group(1)))]),
+    (r"(?:they|you) gain (\d) Flame", lambda m: [("flame", int(m.group(1)))]),
+    (r"your next Strike against it (?:deals|gets) \+(Tier|\d) damage", lambda m: [("nextVs", val(m.group(1)))]),
+    (r"(?:also )?makes it " + STLIST, lambda m: [("stSrc", stlist(m.group(1)))]),
+    (r"takes a curse on its next attack", lambda m: [("curseSrc", 1)]),
+    (r"every other foe (?:that saw it|at Close to it) (?:takes a curse on its next attack|loses (\d) Flame)",
+     lambda m: [("curseFoes", 1)] if "curse" in m.group(0) else [("drainNear", int(m.group(1)))]),
+    (r"one ally within (Short|Medium) gains (\d) Flame", lambda m: [("allyFlame", int(m.group(2)), {"r": BAND[m.group(1)]})]),
+    (r"you and each ally at Close gain (\d) Flame", lambda m: [("teamFlame", int(m.group(1)))]),
+    (r"every foe that can see you gets Hatred toward you", lambda m: [("hatredAll", 1)]),
+    (r"you may begin Concealed", lambda m: [("conceal", 1)]),
 ]
 
 
@@ -849,25 +981,37 @@ def trigger(s):
         m = re.match(r"^(?:" + rx + r")(?: \((?:once a (?:round|turn))\))?,? (.+)$", s)
         if not m:
             continue
-        rest = m.groups()[-1]
-        rest, more = take_conds(rest)
-        recs = []
-        for part in re.split(r",? and (?=you |gain|it |regain|move|clear|keep|the )|, (?=and )", rest):
-            part = re.sub(r"^and ", "", part.strip(" ,"))
-            for erx, fn in EFFECTS:
-                em = re.fullmatch(erx, part)
-                if em:
-                    for what, n in fn(em):
-                        x = {"x": "trig", "on": ev, "what": what, "n": n}
-                        c = (conds or []) + more
-                        if c:
-                            x["if"] = c
-                        recs.append(x)
-                    break
-            else:
-                return None
-        return recs or None
+        rest0 = m.groups()[-1]
+        once = "fight" if re.search(r"first time (?:each fight|you're bloodied each fight)", m.group(0)) else None
+        for rest, more in ((rest0, []), take_conds(rest0)):
+            recs = _trig_effects(rest, ev, (conds or []) + more, once)
+            if recs:
+                return recs
+        return None
     return None
+
+
+def _trig_effects(rest, ev, c, once):
+    """The effects after a trigger's event -> records, or None if any part isn't read."""
+    recs = []
+    for part in re.split(r",? and (?=you |gain|it |regain|move|clear|keep|the )|, (?=and )", rest):
+        part = re.sub(r"^and ", "", part.strip(" ,"))
+        for erx, fn in EFFECTS:
+            em = re.fullmatch(erx, part)
+            if em:
+                for what, n, *extra in fn(em):
+                    x = {"x": "trig", "on": ev, "what": what, "n": n}
+                    if extra:
+                        x.update(extra[0])
+                    if c:
+                        x["if"] = list(c)
+                    if once:
+                        x["once"] = once
+                    recs.append(x)
+                break
+        else:
+            return None
+    return recs or None
 
 
 # ---------------------------------------------------------------- interrupts
@@ -884,10 +1028,10 @@ def trigger(s):
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
 # bloody you), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
 # foe moves), clash (your Strike is clashed).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash"}
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
-          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop"}
+          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act"}
 INT_IF = {"aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
 
 # (pattern, what it says about the moment)
@@ -925,6 +1069,8 @@ INT_TRIG = [
     (r"[Ww]hen a foe moves toward you", dict(on="foeMove", tag="toward")),
     (r"[Ww]hen your Strike is clashed and the clasher's total matches or beats yours", dict(on="clash")),
     (r"[Ww]hen a foe blocks or clashes your Strike", dict(on="clash")),
+    (r"[Ww]hen a foe within Short starts an action", dict(on="foeTurn", **{"if": ["aWithin:1"]})),
+    (r"[Aa]t the start of any foe's turn", dict(on="foeTurn")),
 ]
 
 # (pattern, effects, what it says about the moment)
@@ -989,6 +1135,11 @@ INT_FX = [
     (r"(?:it|the attacker) takes damage equal to your Tier anyway", [dict(e="hurtSrc", n="T")], None),
     (r"add more Flame to your total", [dict(e="overbear")], None),
     (r"clash it", [dict(e="clashWin")], None),
+    # turn order: act out of turn
+    (r"act out of turn order right after an ally", [dict(e="turn")], dict(on="allyTurnEnd")),
+    (r"take one action at the start of any foe's turn", [dict(e="act")], dict(on="foeTurn")),
+    (r"take one action", [dict(e="act")], None),
+    (r"you or an ally within Short takes one action first", [dict(e="act", who="any", r=1)], None),
 ]
 # what a sentence after the first adds: (pattern, where the effects go)
 INT_MORE = [
