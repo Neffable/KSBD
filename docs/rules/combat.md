@@ -29,7 +29,7 @@ Every ability that you use, rather than one that's always on, carries a **turn s
 | **Interrupt** | Your one interrupt a round. Every interrupt is tagged by its type. |
 | **Free** | No action and no slot. The text says how often (once a turn, once a fight). |
 
-Tags join with **+** when an ability spends more than one: *Press + Move* is a Rush, *Strike + Action* takes both actions with the Strike as one of them. Unless the text says otherwise, an ability that spends both your Press and your Strike (*Press + Strike*) still takes a single action. A Flame cost follows in brackets: *Gambit (3 Flame)*, *Active · Action (4 Flame)*. Passives, upgrades and Forms have no tag: they're always on, or add to the ability they name.
+Tags join with **+** when an ability spends more than one: *Press + Move* is a Rush, *Strike + Action* takes both actions with the Strike as one of them. Unless the text says otherwise, an ability that spends both your Press and your Strike (*Press + Strike*) still takes a single action. A Flame cost follows in brackets: *Gambit (3 Flame)*, *Active · Action (4 Flame)*. Passives, upgrades and Forms have no turn slot: they're always on, or add to the ability they name. A style passive may carry an [attack tag](equipment.md#attack-tags) instead (*Passive · Bladed*): it works for attacks with that tag, in any Form (see [Martial style trees](styles.md#attack-tags)).
 
 ## Range bands (Exalted)
 
@@ -126,7 +126,7 @@ Design decision: these exist so a turn spent waiting still does something, and s
 | --- | --- | --- |
 | **Defense** | Target number for attacks. Set by Path, barely moved by Tier. | 6–10 |
 | **Guard** | Minimum Flame to Strike you. 2 + Tier + armour (0–2). | Heroic 3–5, Demigod 7–9 |
-| **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). | 1–7 |
+| **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
 | **Armor** | Subtracted from every instance of damage (ICON). | 0–2 |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |

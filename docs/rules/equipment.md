@@ -54,52 +54,70 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 
 Gambit discounts from tags and from techniques stack, but no gambit can cost less than 1 Flame.
 
+## Attack tags
+
+Every attack also carries **attack tags** that say what it's made with. They're free and don't count toward a weapon's two tags. Style passives use them to work across styles (see [Martial style trees](styles.md#attack-tags)): a sword passive helps any Bladed Strike, whichever Form you're in.
+
+| Tag | Attacks that carry it |
+| --- | --- |
+| **Bladed** | An edge or a point: swords, knives, axes, spears, claws, bladed rings. A broken blade still counts |
+| **Unarmed** | Fists, feet, knees, elbows and heads, and natural weapons such as claws, horns and teeth |
+| **Bow** | Bows and crossbows |
+| **Thrown** | A Thrown weapon when you throw it, and anything a style lets you throw |
+| **Smashing** | A weapon with the Smashing tag |
+
+- An attack can carry more than one: devil claws are Bladed and Unarmed.
+- Some style abilities add a tag. Pattram Sword Hand's Form, Pankrash's *No Sword Needed* and Sword Law's *The Hand Becomes the Sword* make your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
+- A staff, a club or a whip carries no kind tag unless it has the Smashing tag. That's fine: it just doesn't pick up blade or fist passives.
+
+Design decision (December 2026): attack tags follow *Exalted*'s weapon keywords. Only five, and three of them already existed as weapon tags or style needs, so nobody has to learn a new list.
+
 Design decision: these follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: there are no mounted combat rules, and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
 ## Example weapons
 
-If you'd rather not build a weapon from scratch, pick one of these and rename it. They're examples, not a shopping list: a heavy dart or a light crossbow is fine if you can describe it.
+If you'd rather not build a weapon from scratch, pick one of these and rename it. **Kind** is its [attack tags](#attack-tags), which are free. They're examples, not a shopping list: a heavy dart or a light crossbow is fine if you can describe it.
 
-| Weapon | Size | Tags | What it is |
-| --- | --- | --- | --- |
-| Bare hands | Light | Worn | Fists, knees and elbows. Unarmed styles add their own bonuses |
-| Iron-shod gauntlets | Light | Worn, Smashing | Plates over the knuckles for an Iron Monk who wants more than skin |
-| Devil claws | Light | Worn, Paired | Hooked blades on the fingers, or a devil's own talons |
-| Knife | Light | Thrown, Concealable | The most common weapon in Throne |
-| Throwing knives | Light | Thrown, Concealable | A bandolier of them, so throwing one doesn't leave you empty-handed |
-| Short sword | Light | Balanced, Piercing | A sidearm for a knight or a guild enforcer |
-| Pair of hook swords | Light | Paired, Hooked | Hooked blades used together to catch and pull |
-| Wind-and-fire wheels | Light | Paired, Hooked | Bladed rings for slashing and disarming |
-| Cudgel | Light | Smashing, Concealable | A short club, a sap, a wine jug with intent |
-| Tower shield and short spear | Light | Shield, Reach | A wall to hide behind and a jab around its edge |
-| Whip | Light | Pulling, Flexible | Leather or chain that curls round cover and drags you in |
-| Poison needle | Light | Concealable, Piercing | Liminal Blossom's kind of weapon. Coat it with blade poison |
-| Throne-steel jian | Medium | Balanced, Piercing | A straight double-edged sword, the classic duellist's blade |
-| Broadsword | Medium | Balanced, Chopping | A heavier blade for cutting through a crowd |
-| Hatchet | Medium | Chopping, Thrown | A one-handed axe for wood or people |
-| Mace | Medium | Smashing, Piercing | A flanged head made to crack armour and shells |
-| Knight's spear | Medium | Reach, Piercing | The spear of the Throne knights |
-| Spear and shield | Medium | Reach, Shield | A soldier's pair: one hand to hold the line, one to reach past it |
-| Fighting chain | Medium | Pulling, Flexible | A weighted chain for tangling and dragging |
-| Seven-section staff | Medium | Flexible, Defensive | A jointed staff that fights as a staff and a flail |
-| Fighting staff | Medium | Two-handed, Defensive | A length of hardwood, a monk's or a watchman's weapon |
-| War fan and buckler | Medium | Shield, Defensive | A fan of steel ribs and a small round shield, all defence |
-| Count-priest's chain-blade spear | Heavy | Reach, Chopping | A spear tipped with a roaring chainsaw, the Priests of the Count's favourite |
-| Greatsword | Heavy | Two-handed, Balanced | Enough length and weight to cut a person in half |
-| Belligerent Knight's maul | Heavy | Two-handed, Smashing | A hammer the size of a person |
-| Cleaver-axe | Heavy | Two-handed, Chopping | A forward-heavy blade for hacking through soldiers |
-| Halberd | Heavy | Reach, Hooked | An axe on a pole with a hook for dragging riders and shields down |
-| Sling | Light (ranged) | Concealable | A strip of leather and a pocket of stones |
-| Throwing rings | Light (ranged) | Paired, Concealable | Bladed discs thrown two at a time |
-| Bolas | Light (ranged) | Pulling | Weighted cords that tangle legs and drag a target in |
-| Petal Knight's pistol | Light (ranged) | Gun, Concealable | A sidearm that fits under a sash |
-| Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | For gunfighting in arm's reach, the gun as a melee weapon |
-| Crossbow | Medium (ranged) | Balanced | Easy to aim, slow to load |
-| Rifle | Medium (ranged) | Gun, Chopping | A long gun, braced for a heavy shot (Chopping on a gun is called Powerful) |
-| Blunderbuss | Medium (ranged) | Gun, Point-Blank | A wide-mouthed scattergun for close quarters |
-| Fire-lance | Medium (ranged) | Flame, Two-handed | A tube of fire dust that throws a sheet of flame |
-| Silverwood greatbow | Heavy (ranged) | Two-handed | A bow taller than its archer |
-| Hand cannon | Heavy (ranged) | Gun, Chopping | A cannon carried by someone strong or foolish enough |
+| Weapon | Size | Tags | Kind | What it is |
+| --- | --- | --- | --- | --- |
+| Bare hands | Light | Worn | Unarmed | Fists, knees and elbows. Unarmed styles add their own bonuses |
+| Iron-shod gauntlets | Light | Worn, Smashing | Unarmed | Plates over the knuckles for an Iron Monk who wants more than skin |
+| Devil claws | Light | Worn, Paired | Bladed, Unarmed | Hooked blades on the fingers, or a devil's own talons |
+| Knife | Light | Thrown, Concealable | Bladed | The most common weapon in Throne |
+| Throwing knives | Light | Thrown, Concealable | Bladed | A bandolier of them, so throwing one doesn't leave you empty-handed |
+| Short sword | Light | Balanced, Piercing | Bladed | A sidearm for a knight or a guild enforcer |
+| Pair of hook swords | Light | Paired, Hooked | Bladed | Hooked blades used together to catch and pull |
+| Wind-and-fire wheels | Light | Paired, Hooked | Bladed | Bladed rings for slashing and disarming |
+| Cudgel | Light | Smashing, Concealable | — | A short club, a sap, a wine jug with intent |
+| Tower shield and short spear | Light | Shield, Reach | Bladed | A wall to hide behind and a jab around its edge |
+| Whip | Light | Pulling, Flexible | — | Leather or chain that curls round cover and drags you in |
+| Poison needle | Light | Concealable, Piercing | Bladed | Liminal Blossom's kind of weapon. Coat it with blade poison |
+| Throne-steel jian | Medium | Balanced, Piercing | Bladed | A straight double-edged sword, the classic duellist's blade |
+| Broadsword | Medium | Balanced, Chopping | Bladed | A heavier blade for cutting through a crowd |
+| Hatchet | Medium | Chopping, Thrown | Bladed | A one-handed axe for wood or people |
+| Mace | Medium | Smashing, Piercing | — | A flanged head made to crack armour and shells |
+| Knight's spear | Medium | Reach, Piercing | Bladed | The spear of the Throne knights |
+| Spear and shield | Medium | Reach, Shield | Bladed | A soldier's pair: one hand to hold the line, one to reach past it |
+| Fighting chain | Medium | Pulling, Flexible | — | A weighted chain for tangling and dragging |
+| Seven-section staff | Medium | Flexible, Defensive | — | A jointed staff that fights as a staff and a flail |
+| Fighting staff | Medium | Two-handed, Defensive | — | A length of hardwood, a monk's or a watchman's weapon |
+| War fan and buckler | Medium | Shield, Defensive | Bladed | A fan of steel ribs and a small round shield, all defence |
+| Count-priest's chain-blade spear | Heavy | Reach, Chopping | Bladed | A spear tipped with a roaring chainsaw, the Priests of the Count's favourite |
+| Greatsword | Heavy | Two-handed, Balanced | Bladed | Enough length and weight to cut a person in half |
+| Belligerent Knight's maul | Heavy | Two-handed, Smashing | — | A hammer the size of a person |
+| Cleaver-axe | Heavy | Two-handed, Chopping | Bladed | A forward-heavy blade for hacking through soldiers |
+| Halberd | Heavy | Reach, Hooked | Bladed | An axe on a pole with a hook for dragging riders and shields down |
+| Sling | Light (ranged) | Concealable | — | A strip of leather and a pocket of stones |
+| Throwing rings | Light (ranged) | Paired, Concealable | Bladed | Bladed discs thrown two at a time |
+| Bolas | Light (ranged) | Pulling | — | Weighted cords that tangle legs and drag a target in |
+| Petal Knight's pistol | Light (ranged) | Gun, Concealable | — | A sidearm that fits under a sash |
+| Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | — | For gunfighting in arm's reach, the gun as a melee weapon |
+| Crossbow | Medium (ranged) | Balanced | Bow | Easy to aim, slow to load |
+| Rifle | Medium (ranged) | Gun, Chopping | — | A long gun, braced for a heavy shot (Chopping on a gun is called Powerful) |
+| Blunderbuss | Medium (ranged) | Gun, Point-Blank | — | A wide-mouthed scattergun for close quarters |
+| Fire-lance | Medium (ranged) | Flame, Two-handed | — | A tube of fire dust that throws a sheet of flame |
+| Silverwood greatbow | Heavy (ranged) | Two-handed | Bow | A bow taller than its archer |
+| Hand cannon | Heavy (ranged) | Gun, Chopping | — | A cannon carried by someone strong or foolish enough |
 
 ## Armour
 

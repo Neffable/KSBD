@@ -44,6 +44,17 @@ SLOTS = ("Strike", "Press", "Action", "Move", "Interrupt", "Free")
 TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +]+?))?(?: \((\d+) Flame\))?(?: of (.+))?$")
 
 
+# Attack tags (equipment.md#attack-tags): a style passive tagged with one
+# ("Passive · Bladed") works in any Form, for attacks that carry the tag.
+ATTACK_TAGS = ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing")
+
+
+def attack_tags(cell):
+    """'Unarmed or Thrown' -> ['Unarmed', 'Thrown'], or None if any part is unknown."""
+    parts = [p.strip() for p in cell.split(" or ")]
+    return parts if all(p in ATTACK_TAGS for p in parts) else None
+
+
 def slot_ok(slot):
     """'Press + Move' -> True when every part is a known slot."""
     return bool(slot) and all(p in SLOTS for p in slot.split(" + "))
@@ -370,6 +381,10 @@ def parse_trees(docs, fname, kind):
                 n = {"name": plain(name), "tier": roman(tier.strip()), "branch": bi, "type": tc[0], "slot": tc[1],
                      "cost": tc[2], "upgrades": tc[3],
                      "needs": _needs(needs), "text": plain(eff)}
+                if n["type"] == "Passive" and n["slot"]:
+                    n["tag"] = attack_tags(n["slot"])
+                    _need(n["tag"], where, f"the attack tag of passive {n['name']} (Passive · Bladed, say)")
+                    n["slot"] = None
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
                 nodes.append(n)
             branches.append(br)
@@ -638,9 +653,15 @@ def parse_equipment(docs):
                       "tradeoff": plain(trade), "hit": 1 if "+1 to hit" in trade else 0,
                       "defense": -2 if "−2 Defense" in trade else 0})
     tags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Weapon tags"])[1:]]
+    _need("Attack tags" in secs, "equipment.md", "the Attack tags section")
+    atags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Attack tags"])[1:]]
+    _need([a["name"] for a in atags] == list(ATTACK_TAGS), "equipment.md", "the attack tags " + ", ".join(ATTACK_TAGS))
     samples = []
     for row in table(secs["Example weapons"])[1:]:
-        samples.append({"name": plain(row[0]), "size": plain(row[1]), "tags": [plain(x) for x in row[2].split(",")]})
+        kinds = [plain(x) for x in row[3].split(",") if plain(x) not in ("", "—")]
+        _need(all(k in ATTACK_TAGS for k in kinds), "equipment.md", f"the Kind of example weapon {plain(row[0])}")
+        samples.append({"name": plain(row[0]), "size": plain(row[1]), "tags": [plain(x) for x in row[2].split(",")],
+                        "kinds": kinds})
     armour = []
     for w, g, c in table(secs["Armour"])[1:]:
         wm = re.match(r"\*\*(\w+)\*\*\s*\((.+)\)", w)
@@ -650,7 +671,7 @@ def parse_equipment(docs):
                    for t, e in table(secs["Armour"].split("one **tag**", 1)[1])[1:]]
     consumables = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e)) for i, e in table(secs["Consumables"])[1:]]
     _need(len(sizes) == 3 and tags and samples and armour and armour_tags and consumables, "equipment.md", "the gear tables")
-    return {"sizes": sizes, "tags": tags, "samples": samples, "armour": armour, "armourTags": armour_tags,
+    return {"sizes": sizes, "tags": tags, "attackTags": atags, "samples": samples, "armour": armour, "armourTags": armour_tags,
             "consumables": consumables}
 
 
