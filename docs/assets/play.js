@@ -880,29 +880,40 @@
     if (o.noReact) return out;
     var opts = reactionOptions(a, t, kind, o);
     if (!opts.length) return out;
-    var choice;
-    if (reactionAsker(opts)) {
-      var desc = nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
-        (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (" + Math.max(0, (o.wager || 0) + a.edge + (a.kind === "mob" ? Math.floor(a.bodies / 3) : 0) - armorOf(t)) + " damage if it hits)." : ".");
-      choice = await askModal("Reaction", desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x }; }).concat([{ label: "Let it happen", v: null }]));
-    } else {
-      choice = aiPickReaction(opts, a, t, kind, o);
+    var choice, cw2 = 0, w2 = o.wager || 0, reach2 = counterReach(t, a);
+    // a hero can back out of the clash card to the reaction card: nothing is spent until a wager is picked
+    for (;;) {
+      if (reactionAsker(opts)) {
+        var desc = nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
+          (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (" + Math.max(0, (o.wager || 0) + a.edge + (a.kind === "mob" ? Math.floor(a.bodies / 3) : 0) - armorOf(t)) + " damage if it hits)." : ".");
+        choice = await askModal("Reaction", desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x }; }).concat([{ label: "Let it happen", v: null }]));
+      } else {
+        choice = aiPickReaction(opts, a, t, kind, o);
+      }
+      if (!choice || choice.id !== "clash") break;
+      cw2 = clamp(overbearMax(a, w2) + a.T - t.T, 1, t.F);
+      if (TEST.oldClash && t.F >= guardOf(a, t) && reach2) cw2 = Math.max(cw2, guardOf(a, t));
+      if (TEST.turtle) cw2 = t.F;
+      if (!(choice.who.ctrl === "me" && UI.setup.ask)) break;
+      var choices = [], wins = 0, theirs = w2 + a.T;
+      for (var x = t.F; x >= 1; x--) {
+        var win = x + t.T >= theirs, cd = win && reach2 ? counterDmg(t, a, x + t.T - theirs) : 0;
+        if (win) wins++;
+        choices.push({ label: "Wager " + x + (win ? (cd ? ": you win and counter for " + cd : ": you win, their Strike is cancelled") : ": you lose"), v: x, dim: !win,
+          text: win ? (canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past you" : "") : "Their Strike lands anyway and the Flame is gone" });
+      }
+      choices.push({ label: "Back", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 });
+      var picked = await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". Ties go to you. " + (wins ? "" : "<b>You can't win this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      if (picked) { cw2 = picked; break; }
+      // back to the reaction card, without the clash if it can't be won
+      if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
+      if (!opts.length) { choice = null; break; }
     }
     if (!choice) return out;
     var p = choice.who;
     if (!choice.noInt) p.intReady = false;
     switch (choice.id) {
       case "clash":
-        var need2 = guardOf(a, t), w2 = o.wager || 0;
-        var cw2 = clamp(overbearMax(a, w2) + a.T - t.T, 1, t.F);
-        var reach2 = counterReach(t, a);
-        if (TEST.oldClash && t.F >= need2 && reach2) cw2 = Math.max(cw2, need2);
-        if (TEST.turtle) cw2 = t.F;
-        if (p.ctrl === "me" && UI.setup.ask) {
-          var choices = [];
-          for (var x = 1; x <= t.F; x++) choices.push({ label: "Wager " + x + (x + t.T >= w2 + a.T ? (reach2 && counterDmg(t, a, x + t.T - w2 - a.T) ? " (you win and counter for " + counterDmg(t, a, x + t.T - w2 - a.T) + ")" : " (you win: their Strike is cancelled)") : " (you lose)"), v: x });
-          cw2 = (await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + (w2 + a.T) + ".  Ties go to you. " + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more, so it could reach " + (a.F + a.T) + "." : ""), choices)) || cw2;
-        }
         await clash(a, t, w2, cw2, o);
         out.clashDone = true;
         break;
@@ -2854,7 +2865,7 @@
     var m = UI.modal;
     if (!m) return "";
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox"><h3>' + esc(m.title) + "</h3><p>" + m.body + "</p>" +
-      m.opts.map(function (o, i) { return '<button type="button" class="kp-btn kp-mopt' + (o.v === null ? "" : " kp-main") + '" data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div>";
+      m.opts.map(function (o, i) { return '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '" data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div>";
   }
 
   function render() {
