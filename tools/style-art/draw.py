@@ -1,535 +1,554 @@
 """Draw the inked martial style pictures.
 
-    python3 tools/style-art/draw.py [out-dir] [slug ...]
+    python3 tools/style-art/draw.py [slug ...] [--small] [--out DIR]
 
-They are original fan art in homage to Kill Six Billion Demons: nothing in
-them is traced or copied from the comic. The default out-dir is where the site
-reads them, docs/assets/art/styles.
+Each picture is a small 3D scene (distance functions in GLSL), so that hands,
+stone and steel have real perspective and shadow. pen.py then draws over it:
+thin broken pen lines, solid blacks and layered marker tones. They are original
+fan art in homage to Kill Six Billion Demons; nothing is traced or copied.
+
+Needs numpy, scipy, Pillow, and Node with Playwright's Chromium (gbuffer.js).
+Writes docs/assets/art/styles/<slug>.webp.
 """
+import argparse
 import math
 import os
-import sys
+import random
+import re
+import subprocess
+import tempfile
 
-from ink import INK, Picture, curve
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+from hand import hand, m3, v3
+from pen import Scene, over, ramp, rgb, smooth, strokes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "..", "..", "docs", "assets", "art", "styles")
+unit = lambda v: np.array(v, float) / np.linalg.norm(v)
 
 
-def finger(base, tip, w0, w1, bow=0.0):
-    """Outline of a straight-ish finger, open at the base, and its joints.
-
-    Returns (points from one side of the base round the tip to the other,
-    a function giving the point at (share of the length, share of the half width)).
-    """
-    (x0, y0), (x1, y1) = base, tip
-    d = math.dist(base, tip)
-    ux, uy = (x1 - x0) / d, (y1 - y0) / d
-    nx, ny = -uy, ux
-
-    def at(t, v):
-        half = (w0 + (w1 - w0) * t) / 2
-        half *= 1 + .08 * math.exp(-((t - .42) / .07) ** 2) + .05 * math.exp(-((t - .73) / .06) ** 2) \
-            - .05 * math.exp(-((t - .22) / .1) ** 2)
-        b = bow * math.sin(math.pi * t * .9) * d
-        return x0 + ux * d * t + nx * (half * v + b), y0 + uy * d * t + ny * (half * v + b)
-
-    ts = (0, .22, .42, .58, .73, .86)
-    pts = [at(t, -1) for t in ts] + [at(.96, -.66), at(1, 0), at(.96, .66)] + [at(t, 1) for t in reversed(ts)]
-    return pts, at
+def frame(y, x):
+    """Axes for an object whose own y points along `y` and whose x leans towards `x`."""
+    y = unit(y)
+    x = unit(np.array(x, float) - y * np.dot(x, y))
+    return np.stack([x, y, np.cross(x, y)], 1)
 
 
-def medicine_palm(p):
-    p.wash(p.gradient([(0, "#20474b"), (.5, "#5d8a86"), (.85, "#c9c3a4"), (1, "#d8c7a0")]))
-    p.dabs(26, "#16393e", (0, 0, 800, 200), op=.16)
-    p.glow(420, 300, 330, "#e6e2c4", .75)
-    p.dabs(30, "#f3efd8", (120, 150, 700, 460), op=.13)
-    # a halo of stars behind the hand
-    for rad, w in ((232, 5), (214, 1.6), (262, 1.6)):
-        ring = [(425 + rad * math.cos(a * math.tau / 24), 285 + rad * math.sin(a * math.tau / 24)) for a in range(25)]
-        p.line(ring, w, "#f3ead0", taper=(0, 0), weigh=False, wobble=1)
-    for k in range(24):
-        a = k * math.tau / 24 + .06
-        z = 252 if k % 2 else 278
-        p.line([(425 + 238 * math.cos(a), 285 + 238 * math.sin(a)), (425 + z * math.cos(a), 285 + z * math.sin(a))],
-               5 if k % 2 else 8, "#f3ead0", taper=(.05, .9), weigh=False)
-    for x, w, h, k in ((70, 58, 250, 0), (168, 36, 150, 1), (640, 40, 190, 1), (726, 66, 300, 0)):
-        tower(p, x, 520, w, h, *(("#6f9490", "#587c7a") if k else ("#4d7371", "#3a5c5d")), 1.5 if k else 2)
-    p.cloud(-30, 500, 400, 70, "#94aa9b", "#c4cdb3", "#1d3437", 1.5, 30)
-    p.cloud(470, 505, 380, 70, "#94aa9b", "#c4cdb3", "#1d3437", 1.5, 30)
-    p.cloud(-40, 590, 480, 60, "#4f716f", "#7d9b92", "#0f2225", 1.9, 40, low="#3c5b5b")
-    p.cloud(430, 590, 420, 60, "#4f716f", "#7d9b92", "#0f2225", 1.9, 40, low="#3c5b5b")
+class Camera:
+    def __init__(self, ro, ta, fov, roll=0.0):
+        self.ro, self.ta, self.fov, self.roll = np.array(ro, float), np.array(ta, float), fov, roll
+        self.f = unit(self.ta - self.ro)
+        self.r = unit(np.cross(self.f, (math.sin(roll), math.cos(roll), 0)))
+        self.v = np.cross(self.r, self.f)
 
-    skin, dark, deep = "#a9765a", "#7d4f41", "#5b3733"
-    # sleeve behind and round the wrist
-    fingers = [((372, 262), (330, 92), 50, 36, .012), ((420, 246), (411, 52), 51, 37, 0),
-               ((468, 252), (484, 74), 49, 35, -.008), ((510, 280), (556, 142), 43, 30, -.02)]
-    joints = []
-    for base, tip, w0, w1, bow in fingers:
-        pts, at = finger(base, tip, w0, w1, bow)
-        joints.append(at)
-        p.fill([(*at(-.14, -.9), 1), *pts, (*at(-.14, .9), 1)], skin)
-        p.clip(curve([(*pts[0], 1)] + pts[1:-1] + [(*pts[-1], 1)], True))
-        p.fill([at(-.1, .25), at(.2, .42), at(.42, .2), at(.6, .45), at(.75, .22), at(.9, .5), at(1.02, .3), at(1.1, 2), at(-.1, 2)], dark)
-        p.end()
-        p.line(pts, 3.2, taper=(.04, .04))
-        for t in (.42, .73):
-            p.line([at(t, -.72), at(t - .012, 0), at(t, .8)], 2.2, taper=(.4, .3))
-            p.line([at(t + .03, -.3), at(t + .022, .1), at(t + .03, .55)], 1.4, taper=(.5, .5))
-        p.hatch(at(.05, .95), at(.38, .95), 11, math.degrees(math.atan2(tip[1] - base[1], tip[0] - base[0])) - 120, 6, 1.3)
-        p.line([at(.88, -.35), at(.95, 0), at(.89, .35)], 1.1, taper=(.5, .5))
-    # thumb
-    thumb = [(372, 420), (322, 392), (276, 340), (240, 292), (222, 254), (224, 232), (242, 226), (262, 240),
-             (288, 274), (318, 304), (346, 314), (380, 300)]
-    p.fill(thumb, skin)
-    p.clip(curve(thumb, True))
-    p.fill([(224, 262), (252, 290), (290, 336), (340, 372), (400, 400), (380, 440), (300, 410), (220, 320)], dark)
-    p.end()
-    p.line(thumb[:], 3.3, taper=(.05, .05))
-    p.line([(268, 296), (276, 282), (290, 274)], 2.2, taper=(.4, .4))
-    p.line([(276, 302), (282, 292), (292, 286)], 1.3, taper=(.5, .5))
-    # palm
-    palm = [(347, 262, 1), (394, 250), (444, 248), (492, 260), (531, 284, 1), (540, 330), (532, 384), (506, 432),
-            (494, 480), (496, 560, 1), (376, 560, 1), (374, 480), (358, 430), (338, 392), (334, 340)]
-    p.fill(palm, skin)
-    p.clip(curve(palm, True))
-    p.fill([(535, 270), (508, 300), (506, 350), (492, 396), (462, 428), (446, 470), (448, 570), (560, 570), (570, 280)], dark)
-    p.fill([(372, 470), (400, 452), (440, 452), (500, 440), (500, 600), (370, 600)], dark)
-    p.fill([(352, 330), (384, 338), (402, 372), (396, 420), (380, 444), (410, 400), (412, 362), (392, 326)], dark)
-    p.end()
-    p.line([(531, 284), (540, 330), (532, 384), (506, 432), (494, 480), (496, 560)], 3.6, taper=(.05, 0))
-    p.line([(338, 396), (358, 430), (374, 480), (376, 560)], 3.2, taper=(.2, 0))
-    p.line([(347, 262), (337, 290), (335, 316)], 3.6, taper=(.05, .4))
-    for a, m, b in (((394, 268), (396, 247), (397, 226)), ((444, 266), (444, 246), (445, 228)), ((489, 280), (489, 262), (492, 244))):
-        p.line([a, m, b], 4, taper=(.5, .1), weigh=False)
-    p.line([(352, 322), (386, 330), (408, 364), (404, 414), (388, 452)], 2.8, taper=(.2, .5))
-    p.line([(350, 318), (400, 322), (452, 350), (498, 386)], 2.2, taper=(.2, .5))
-    p.line([(400, 280), (440, 300), (490, 304), (528, 298)], 2.2, taper=(.5, .15))
-    p.hatch((520, 330), (500, 420), 20, 150, 9, 1.5)
-    p.hatch((362, 350), (384, 420), 13, 40, 7, 1.3)
+    def defines(self, sun, step=.7, far=60, ao=.06):
+        return (f"#define RO {v3(self.ro)}\n#define TA {v3(self.ta)}\n#define ROLL {self.roll:.4f}\n#define FOV {self.fov:.3f}\n"
+                f"#define SUN {v3(sun)}\n#define STEP {step}\n#define FAR {far:.1f}\n#define AO {ao}\n")
 
-    p.hatch((470, 446), (386, 452), 17, 70, 12, 1.3)
-    p.hatch((250, 292), (330, 372), 15, -50, 12, 1.3)
-    p.nicks(26, (350, 290, 520, 440), (3, 7), 1.1)
-    p.nicks(12, (240, 250, 320, 340), (3, 6), 1)
-
-    # wrappings at the wrist
-    cloth, clothd = "#cfc3a2", "#9a8d73"
-    for k, y in enumerate((468, 494, 520)):
-        band = [(368, y, 1), (430, y + 11), (502, y - 5, 1), (505, y + 21, 1), (432, y + 39), (366, y + 27, 1)]
-        p.shape(band, cloth, clothd, [[(448, y - 20), (462, y + 60), (560, y + 60), (560, y - 20)]], 3)
-        p.hatch((380, y + 12), (490, y + 14), 14, 12, 5, 1.2)
-    p.line([(376, 545), (352, 570), (350, 600)], 6, taper=(0, .2))
-    rim = [(300, 620, 1), (316, 560), (352, 536, 1), (400, 556), (450, 560), (508, 532, 1), (560, 556), (596, 620, 1)]
-    p.shape(rim, "#7c2f2a", "#4d1a1b", [[(450, 540), (470, 640), (620, 640), (590, 530)]], 4.4,
-            detail=lambda: [p.line([(x, 545 + abs(x - 440) * .05), (x + (x - 440) * .12, 585), (x + (x - 440) * .3, 640)], 2.6, taper=(.3, 0))
-                            for x in (340, 366, 398, 428, 470, 500, 532, 560)])
-    p.line([(330, 566), (400, 580), (452, 583), (556, 566)], 2, "#d9a75a", taper=(.05, .05))
-
-    # meridians: thin light running from the flower to every fingertip
-    lit = "#7ff0e4"
-    fc = (436, 338)
-    ends = [at(.88, -.05) for at in joints] + [(243, 252)]
-    vias = [[at(.05, 0), at(.42, 0)] for at in joints] + [[(352, 344), (300, 308)]]
-    for e, v in zip(ends, vias):
-        path = [fc, *v, e]
-        p.line(path, 9, "#2fb9b4", taper=(.1, .1), weigh=False, op=.35)
-        p.line(path, 3, lit, taper=(.1, .1), weigh=False)
-    p.line([fc, (440, 420), (436, 466)], 9, "#2fb9b4", taper=(.1, .1), weigh=False, op=.35)
-    p.line([fc, (440, 420), (436, 466)], 3, lit, taper=(.1, .1), weigh=False)
-    for x, y in ends + [at(.42, 0) for at in joints] + [(300, 308), (440, 440)]:
-        p.glow(x, y, 26, lit, .85)
-        p.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6.5" fill="{INK}"/><circle cx="{x:.1f}" cy="{y:.1f}" r="4.4" fill="#f2fffb"/>')
-
-    # the blood flower
-    flower(p, *fc, 66)
-    for x, y, s, a in ((214, 420, 24, 30), (640, 250, 26, 200), (690, 400, 20, 120), (128, 250, 20, 310), (606, 470, 24, 70),
-                       (168, 130, 15, 20), (660, 110, 16, 250)):
-        petal(p, x, y, s, a, "#c3242c", "#7d1220", 2.4)
-    p.specks(90, "#f6f2e2", (.8, 4), op=.9)
+    def at(self, p, w, h):
+        q = np.array(p, float) - self.ro
+        z = q @ self.f
+        return w / 2 + (q @ self.r) / z * self.fov * h / 2, h / 2 - (q @ self.v) / z * self.fov * h / 2
 
 
-def tower(p, x, y, w, h, color, dark, lw):
-    """One of Throne's old stone towers, stacked in shrinking tiers."""
-    r = p.r
-    top, n = y - h, 5
+def march(code, cam, sun, w, h, seed, **k):
+    # GLSL won't mix whole numbers with floats, so write every bare number as a float
+    code = re.sub(r"(for\(int[^)]*\))|(?<![\w.])(\d+)(?![\w.])", lambda m: m.group(1) or m.group(2) + ".", code)
+    read = lambda n: open(os.path.join(HERE, n), encoding="utf-8").read()
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "s.glsl"), os.path.join(d, "g.bin")
+        with open(src, "w", encoding="utf-8") as fh:
+            fh.write(read("lib.glsl") + cam.defines(sun, **k) + code + read("main.glsl"))
+        subprocess.run(["node", os.path.join(HERE, "gbuffer.js"), src, out, str(w), str(h)], check=True)
+        return Scene(out, w, h, seed)
+
+
+def puffs(r, n, box, size, heap=None):
+    """A bank of cloud as GLSL: balls heaped under a ragged skyline, for billow() to break up."""
+    out = []
+    (x0, x1), (y0, y1), (z0, z1) = box
+    heap = heap or (lambda t: .55 + .45 * math.sin(7 * t + 1) * math.sin(3.1 * t + .4))
     for i in range(n):
-        a, b = y - h * i / n, y - h * (i + 1) / n
-        z = w / 2 * (1 - i * .13) * r.uniform(.92, 1.06)
-        body = [(x - z * .8, a, 1), (x - z * .74, b + 6, 1), (x + z * .74, b + 6, 1), (x + z * .8, a, 1)]
-        p.shape(body, color, dark, [[(x + z * .15, a + 4, 1), (x + z * .1, b, 1), (x + z * 2, b, 1), (x + z * 2, a + 4, 1)]], lw)
-        for k in (-.4, 0, .4):
-            p.line([(x + z * k, a - 5), (x + z * k, a - (a - b) * .5), (x + z * k + 3, b + 14)], lw * 2.4, dark if k < 0 else INK, taper=(0, .2), weigh=False, op=.75)
-        eave = [(x - z * 1.12, b + 3, 1), (x - z * .8, b - 5), (x, b - 8), (x + z * .8, b - 5), (x + z * 1.12, b + 3, 1), (x + z * .7, b + 11), (x, b + 9), (x - z * .7, b + 11)]
-        p.shape(eave, color, dark, [[(x, b + 3), (x + z * 1.3, b), (x + z, b + 20), (x - z, b + 20), (x - z, b + 5)]], lw)
-    p.line([(x, top), (x + 1, top - h * .16)], lw * 2.2, INK, taper=(0, .8), weigh=False)
+        t = (i + r.random()) / n
+        top = y0 + (y1 - y0) * heap(t)
+        c = (x0 + (x1 - x0) * t, y0 + (top - y0) * r.random() ** .6, r.uniform(z0, z1))
+        out.append((c, size * r.uniform(.7, 1.15)))
+        for k in range(1, int((c[1] - y0) / size) + 1):  # nothing floats: fill in below
+            out.append(((c[0] + r.uniform(-.4, .4) * size, c[1] - k * size, c[2] - .2 * size), size * r.uniform(.9, 1.25)))
+    return "".join(f" d=smin(d,length(p-{v3(c)})-{q:.3f},{size * .25:.3f});\n" for c, q in out)
 
 
-def petal(p, x, y, size, angle, color, dark, w=3):
-    """One ragged, cupped petal growing from (x, y)."""
-    q = math.radians(angle)
-
-    def at(u, v):
-        return x + (u * math.cos(q) - v * math.sin(q)) * size, y + (u * math.sin(q) + v * math.cos(q)) * size
-    j = [p.r.uniform(-.05, .05) for _ in range(6)]
-    pts = [(*at(0, 0), 1), at(.25, -.2 + j[0]), at(.62, -.38 + j[1]), at(.9, -.24), (*at(1.06 + j[2], -.04), 1),
-           at(.93, .2), at(.64, .36 + j[3]), at(.25, .2)]
-    p.shape(pts, color, dark, [[at(0, 0), at(.4, .06 + j[4]), at(.72, .1), at(1.02, .02), at(1, .6), at(0, .6)]], w,
-            detail=lambda: [p.line([at(.12, v * .3), at(.5, v), at(.8, v * .8)], w * .5, taper=(.1, .7), weigh=False)
-                            for v in (-.17, -.02, .15)])
+def billow(size):
+    """Rounded lumps with sharp folds between them, in three sizes."""
+    f = 1 / size
+    return (f" if(d<{size * 2:.2f}){{ vec3 w=p+{size * .25:.3f}*noise(p*{f * .8:.3f}); d-={size * .62:.3f}*abs(noise(w*{f * 1.0:.3f}))+{size * .30:.3f}*abs(noise(w*{f * 2.3:.3f}+4.))+{size * .10:.3f}*abs(noise(w*{f * 5.1:.3f}+9.)); d*=.6; }}"
+            f" else d-={size * 1.05:.2f};")
 
 
-def flower(p, x, y, size):
-    p.glow(x, y, size * 1.7, "#e33a34", .5)
-    for k in range(8):
-        petal(p, x, y, size * p.r.uniform(.93, 1.08), k * 45 + 22 + p.r.uniform(-6, 6), "#8e1523", "#570c18", 3.2)
-    for k in range(7):
-        petal(p, x, y, size * p.r.uniform(.68, .8), k * 51.4 + p.r.uniform(-6, 6), "#d42c31", "#8e1523", 3)
-    for k in range(5):
-        petal(p, x, y, size * .42, k * 72 + 15, "#ee5a45", "#b51f28", 2.4)
-    for k in range(12):
-        a = k * math.tau / 12 + p.r.uniform(-.1, .1)
-        z = size * p.r.uniform(.3, .46)
-        ex, ey = x + math.cos(a) * z, y + math.sin(a) * z
-        p.line([(x, y), (ex, ey)], 2, INK, taper=(0, .2), weigh=False)
-        p.add(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="3.4" fill="{INK}"/><circle cx="{ex:.1f}" cy="{ey:.1f}" r="2" fill="#f4c65a"/>')
-    p.blob(x, y, size * .13, size * .13, "#f4c65a")
+def base(s, palettes, lit=(.12, .38, .72), **k):
+    """Marker tones for each material, laid on in slightly see-through layers."""
+    tone = s.tones(lit, **k)
+    wash = np.clip(s.value * 3.2, 0, 3)  # a smooth pass underneath keeps the steps from looking printed
+    tone = tone * .72 + wash * .28 + .05 * s.noise(110, 22, -20) + .05 * s.noise(18)
+    img = np.zeros((s.h, s.w, 3), np.float32)
+    for i, colours in palettes.items():
+        m = s.id == i
+        img[m] = ramp(tone[m], colours)
+    return img
 
 
-def murderous_blade(p):
-    r = p.r
-    p.wash(p.gradient([(0, "#4a0d0f"), (.35, "#a81a17"), (.7, "#ef3a22"), (1, "#ff8a4a")]))
-    p.glow(430, 330, 300, "#ffb06a", .8)
-    p.dabs(26, "#2c0608", (0, 0, 800, 170), op=.2)
-    p.dabs(34, "#ffc58a", (180, 180, 680, 430), op=.13)
-    for x, y, w, c, lit, ink in ((-50, 110, 330, "#3f0e11", "#641717", "#120405"), (540, 100, 330, "#3f0e11", "#641717", "#120405"),
-                                 (-60, 215, 330, "#581314", "#861f1a", "#180607"), (560, 205, 330, "#581314", "#861f1a", "#180607"),
-                                 (-60, 315, 330, "#74191a", "#b03022", "#1d0708"), (560, 310, 330, "#74191a", "#b03022", "#1d0708"),
-                                 (-60, 415, 370, "#962420", "#dc4c2e", "#2a0909"), (545, 410, 370, "#962420", "#dc4c2e", "#2a0909")):
-        p.cloud(x, y, w, 46, c, lit, ink, 1.6, 27, deep=130)
-    # far hill of old weapons
-    far = "#3c1012"
-    p.fill([(-20, 470, 1), (120, 430), (300, 442), (470, 424), (640, 440), (830, 410, 1), (830, 640, 1), (-20, 640, 1)], far)
-    for x, y, h, a in ((70, 440, 90, -12), (130, 436, 60, 14), (205, 440, 100, 6), (290, 446, 56, -20), (560, 436, 70, 16),
-                       (625, 440, 104, -8), (690, 432, 66, 22), (752, 426, 92, 4)):
-        q = math.radians(a)
-        dx, dy = math.sin(q), -math.cos(q)
-        p.line([(x, y + 10), (x + dx * h, y + dy * h)], 5.5, far, taper=(0, 0), weigh=False)
-        gx, gy = x + dx * h * .72, y + dy * h * .72
-        p.line([(gx + dy * 13, gy - dx * 13), (gx - dy * 13, gy + dx * 13)], 5, far, taper=(0, 0), weigh=False)
-
-    # the mound
-    mound = [(-20, 640, 1), (-20, 545, 1), (90, 520), (210, 500), (310, 470), (420, 455), (530, 474), (640, 508), (820, 540, 1), (820, 640, 1)]
-    p.shape(mound, "#4b3a3a", "#2b2023", [[(430, 440), (470, 500), (560, 520), (650, 560), (660, 640), (900, 660), (900, 440)],
-                                         [(-20, 580), (100, 560), (200, 590), (330, 570), (400, 610), (380, 680), (-20, 680)]], 4.6)
-    for _ in range(26):
-        x = r.uniform(10, 790)
-        y = 470 + abs(x - 420) * .16 + r.uniform(14, 100)
-        stone(p, x, y, r.uniform(7, 20), "#6a5450", "#3a2b2d")
-
-    for x, y, a in ((150, 540, -50), (640, 548, -140), (690, 575, -120), (240, 580, -70)):
-        p.crack(x, y, a + 180, 70, 3)
-    p.hatch((20, 556), (300, 500), 26, 14, 16, 1.6)
-    p.hatch((560, 505), (790, 552), 30, 18, 18, 1.8)
-    p.nicks(60, (10, 510, 790, 595), (4, 12), 1.4, angle=5)
-    old_sword(p, 118, 545, 190, -22)
-    old_sword(p, 236, 520, 120, 13)
-    old_sword(p, 700, 548, 205, 19)
-    skull(p, 196, 552, 30)
-    skull(p, 628, 562, 25, -1)
-
-    # the sword, in its own frame: u runs down the blade, v across it
-    q = math.radians(8)
-    ox, oy, big = 462, 146, .86
-
-    def at(u, v, c=None):
-        u, v = u * big, v * big
-        x, y = ox - u * math.sin(q) + v * math.cos(q), oy + u * math.cos(q) + v * math.sin(q)
-        return (x, y, 1) if c else (x, y)
-
-    # pool at its foot
-    p.shape([(300, 512), (340, 490), (400, 480), (470, 484), (530, 500), (560, 516), (520, 532), (450, 540), (370, 538), (318, 528)],
-            "#a3101a", "#6b0912", [[(300, 516), (400, 520), (560, 512), (560, 560), (300, 560)]], 3.6)
-    p.line([(352, 506), (392, 497), (440, 497)], 3, "#ff6a55", taper=(.4, .4), weigh=False)
-
-    blade = [at(0, -36, 1), at(120, -40), at(250, -44), at(330, -42), at(384, -26), at(410, 2, 1), at(396, 22), at(372, 36), at(330, 40),
-             at(300, 38, 1), at(290, 29, 1), at(280, 38, 1), at(205, 36, 1), at(196, 24, 1), at(182, 36, 1), at(110, 34, 1), at(104, 27, 1),
-             at(96, 34, 1), at(0, 32, 1)]
-    p.fill(blade, "#7f8a8c")
-    p.clip(curve(blade, True))
-    p.fill([at(-10, 12, 1), at(420, 14, 1), at(420, 80, 1), at(-10, 80, 1)], "#c5cbc4")  # ground edge
-    p.fill([at(-10, -60, 1), at(420, -60, 1), at(420, -30), at(200, -24), at(-10, -22, 1)], "#4a5559")
-    p.fill([at(-10, -60, 1), at(60, -60, 1), at(46, 0), at(56, 40), at(-10, 50, 1)], "#3b4448")
-    # blood climbing the fuller
-    p.fill([at(16, -13, 1), at(200, -15), at(372, -11), at(388, 0, 1), at(372, 8), at(200, 6), at(16, 5, 1)], "#5e0a12")
-    p.fill([at(40, -8), at(60, -11), at(200, -12), at(372, -9), at(388, 0), at(372, 6), at(200, 3), at(60, 2)], "#e0202a")
-    # veins out of it
-    for u in range(70, 380, 26):
-        s = 1 if (u // 26) % 2 else -1
-        a = r.uniform(16, 25)
-        p.line([at(u, 2 * s), at(u - 10, a * s * .7), at(u - 24, a * s), at(u - 30, (a + 9) * s)], 4, "#c51a25", taper=(.05, .7), weigh=False)
-    p.fill([at(338, -60), at(330, -22), at(346, -6), at(334, 14), at(350, 26), at(340, 60), at(430, 60), at(430, -60)], "#c51a25", .93)
-    p.hatch(at(40, -34), at(330, -40), 16, 95, 26, 1.5)
-    for _ in range(9):
-        u, v = r.uniform(30, 320), r.uniform(-30, 30)
-        p.line([at(u, v), at(u + r.uniform(-14, 14), v + r.uniform(5, 12))], 1.4, taper=(.4, .4), weigh=False)
-    p.end()
-    p.line([at(0, 13), at(200, 15), at(384, 12)], 1.8, taper=(.05, .4))
-    p.outline([at(10, -14, 1), at(200, -16), at(374, -12), at(390, 0, 1), at(374, 9), at(200, 7), at(10, 6, 1)], 2)
-    p.outline(blade, 4.6)
-
-    # guard with an eye in it, then grip and pommel
-    p.shape([at(-128, -13, 1), at(-128, 13, 1), at(-22, 15, 1), at(-22, -15, 1)], "#5b2620", "#331417", [[at(-140, 3), at(-10, 3), at(-10, 40), at(-140, 40)]], 4)
-    for u in range(-120, -24, 14):
-        p.line([at(u, -14), at(u + 9, 0), at(u + 4, 14)], 3, taper=(.1, .1))
-        p.line([at(u + 6, -11), at(u + 13, 0)], 1.4, "#b56a4c", taper=(.3, .5), weigh=False)
-    p.shape([at(-150, 0), at(-144, -19), at(-128, -21), at(-118, -13), at(-116, 0), at(-118, 13), at(-128, 21), at(-144, 19)], "#b98a45", "#6e4a2a",
-            [[at(-160, 4), at(-110, 4), at(-110, 40), at(-160, 40)]], 3.6)
-    guard = [at(-24, -78), at(-34, -96), at(-14, -104), at(4, -78), at(6, -44), at(24, -24), at(30, 0), at(24, 24), at(6, 42), at(4, 76),
-             at(-14, 102), at(-34, 94), at(-24, 76), at(-30, 36), at(-36, 0), at(-30, -38)]
-    p.shape(guard, "#b98a45", "#6e4a2a", [[at(-2, -110), at(4, -40), at(14, 0), at(4, 40), at(-4, 110), at(60, 110), at(60, -110)]], 4.4)
-    p.line([at(-18, -88), at(-12, -56), at(-14, -36)], 2, taper=(.3, .4))
-    p.line([at(-18, 86), at(-12, 56), at(-14, 36)], 2, taper=(.3, .4))
-    lid = [at(-3, -31, 1), at(-19, -14), at(-22, 0), at(-19, 14), at(-3, 31, 1), at(12, 15), at(15, 0), at(12, -15)]
-    p.shape(lid, "#f7e6cf", "#e0a08a", [[at(-30, -40), at(-14, -10), at(-14, 12), at(-30, 40)]], 4)
-    ex, ey = at(-3, 0)
-    p.glow(ex, ey, 60, "#ff2a1c", .55)
-    p.add(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="14" fill="{INK}"/><circle cx="{ex:.1f}" cy="{ey:.1f}" r="11.5" fill="#e8231f"/>')
-    p.fill([at(-15, 0, 1), at(-3, 4), at(9, 0, 1), at(-3, -4)], INK)
-    p.add(f'<circle cx="{ex - 5:.1f}" cy="{ey - 5:.1f}" r="2.6" fill="#fff"/>')
-
-    # blood running up out of the pool into the steel
-    for s, reach, top, w in ((-1, 204, 60, 7), (1, 158, 104, 9), (-1, 138, 196, 11), (1, 108, 214, 8), (-1, 78, 284, 7), (1, 192, 34, 6)):
-        x0, y1 = 430 + s * reach * .55, at(top, 0)[1]
-        ex, ey = at(top, s * 36)
-        pts = [(x0 - s * 20, 508), (x0 + s * reach * .3, 484), (430 + s * reach, 484 - (484 - y1) * .3), (430 + s * reach * .92, 484 - (484 - y1) * .62),
-               (ex + s * reach * .22, y1 + (484 - y1) * .13), (ex, ey)]
-        p.line(pts, w + 4.5, INK, taper=(.12, .6), weigh=False, wobble=.9)
-        p.line(pts, w, "#d81c26", taper=(.12, .6), weigh=False, wobble=.9)
-        p.line([(x - 1.5, y - 1) for x, y in pts], w * .24, "#ff8a74", taper=(.3, .6), weigh=False)
-    p.splat(430, 430, 250, 60, "#8e0d17", size=(1, 7))
-    p.splat(430, 470, 170, 26, "#e3222b", angle=-90, spread=80, size=(1.5, 6))
-    p.specks(70, "#ffd9a0", (.8, 3), op=.85)
-    p.letters("GLK", 92, 262, 46, -14, 6, grow=.1)
-    p.letters("GLK", 636, 262, 38, 12, 5, grow=.1)
+def dabs(s, img, colour, amount, mask, sizes=((420, 90, -9), (230, 46, -14), (120, 26, -6))):
+    """Loose overlapping brush marks."""
+    for q in sizes:
+        a = np.clip((s.noise(*q) - .45) / .10, 0, 1) * amount * s.r.uniform(.7, 1.2)
+        img = over(img, colour, a * mask)
+    return img
 
 
-def old_sword(p, x, y, h, lean):
-    """A rusted sword left standing in the ground."""
-    q = math.radians(lean)
-
-    def at(u, v):
-        return x + u * math.sin(q) + v * math.cos(q), y - u * math.cos(q) + v * math.sin(q)
-    w = h * .045
-    blade = [(*at(0, -w), 1), (*at(h * .7, -w * 1.1), 1), (*at(h * .7, w * 1.1), 1), (*at(h * .3, w), 1), (*at(h * .27, w * .3), 1),
-             (*at(h * .23, w), 1), (*at(0, w), 1)]
-    p.shape(blade, "#6f6460", "#40363a", [[at(-5, 0), at(h * .8, 0), at(h * .8, w * 3), at(-5, w * 3)]], 2.6)
-    p.nicks(7, (min(at(0, 0)[0], at(h * .6, 0)[0]) - 3, y - h * .6, max(at(0, 0)[0], at(h * .6, 0)[0]) + 3, y - 8), (3, 7), 1.2)
-    p.line([at(h * .72, 0), at(h, 0)], w * 1.9, INK, taper=(0, 0), weigh=False)
-    p.line([at(h * .74, 0), at(h * .98, 0)], w * .9, "#5b2a22", taper=(0, 0), weigh=False)
-    p.line([at(h * .7, -w * 4), at(h * .72, 0), at(h * .7, w * 4)], w * 2, INK, taper=(.05, .05), weigh=False)
-    p.line([at(h * .7, -w * 3.6), at(h * .72, 0), at(h * .7, w * 3.6)], w, "#7a5a3a", taper=(.05, .05), weigh=False)
-    g = at(-h * .02, 0)
-    p.line([(g[0] - w * 4, g[1] + 3), (g[0] - w, g[1] - 4), (g[0] + w * 2, g[1] - 2), (g[0] + w * 5, g[1] + 4)], 3, taper=(.3, .3))
+def ink(img, s, a, fade=None, colour="#0e0c0f"):
+    return over(img, colour, a * (1 if fade is None else fade) * .96)
 
 
-def skull(p, x, y, s, face=1):
-    """A half-buried skull, looking left (face 1) or right (face -1)."""
-    def at(u, v):
-        return x + u * s * face, y + v * s
-    pts = [(*at(-.55, .55), 1), at(-.62, .2), (*at(-.86, .12), 1), at(-.8, -.2), at(-.72, -.6), at(-.2, -.98), at(.5, -.9), at(.95, -.4), at(.92, .15), (*at(.6, .5), 1)]
-    p.shape(pts, "#d8c3a4", "#8d6f62", [[at(.1, -1), at(.35, -.4), at(.2, .1), at(-.2, .3), at(-.6, .3), at(-.6, .8), at(1.2, .8), at(1.2, -1)]], 2.8)
-    p.fill([at(-.66, -.3), at(-.4, -.42), at(-.16, -.22), at(-.24, .04), at(-.52, .04)], INK)
-    p.fill([at(-.76, .08), at(-.66, -.08), at(-.6, .12)], INK)
-    for u in (-.45, -.3, -.15):
-        p.line([at(u, .3), at(u + .02, .58)], 1.6, taper=(.1, .3), weigh=False)
-    p.crack(*at(.3, -.85), 80 if face > 0 else 100, s * .7, 1.8)
+def snow(s, n, big, colour="#ffffff", drift=.35):
+    paths = []
+    for _ in range(n):
+        x, y = s.r.uniform(0, s.w), s.r.uniform(0, s.h)
+        z = s.k * (1.2 + big * s.r.random() ** 5)
+        paths.append(([(x, y), (x + z * drift, y + z * .3)], z, 1))
+    return strokes((s.h, s.w), paths, .5)
 
 
-def stone(p, x, y, s, color, dark):
-    r = p.r
-    k = [r.uniform(.8, 1.15) for _ in range(6)]
-    pts = [(x - s * k[0], y + s * .3, 1), (x - s * .7, y - s * .4 * k[1]), (x - s * .1, y - s * .62 * k[2], 1), (x + s * .7, y - s * .35 * k[3]),
-           (x + s * k[4], y + s * .3, 1), (x, y + s * .42)]
-    p.shape(pts, color, dark, [[(x, y - s), (x + s * .1, y), (x - s, y + s * .3), (x, y + s), (x + 2 * s, y + s), (x + 2 * s, y - s)]], max(1.8, s * .13))
-
-
-def ki_rata(p):
-    r = p.r
-    p.wash(p.gradient([(0, "#8fa3a8"), (.5, "#dfe7e6"), (1, "#c3d0d1")]))
-    p.dabs(30, "#6f868c", (0, 0, 800, 130), op=.16)
-    p.dabs(46, "#ffffff", (0, 60, 800, 420), op=.22)
-    p.cloud(-40, 330, 260, 70, "#dfe8e7", "#fbfdfb", "#6d8086", 1.2, 26)
-    p.cloud(180, 380, 330, 60, "#e4ecea", "#fcfefc", "#6d8086", 1.2, 24)
-    for x, y, w, h, c, d, lw in ((186, 470, 70, 190, "#a5b7ba", "#879da2", 1.5), (330, 480, 88, 270, "#93a9ad", "#718a90", 1.8), (62, 480, 120, 380, "#7d959a", "#597076", 2.4)):
-        pillar(p, x, y, w, h, c, d, lw)
-    p.cloud(-40, 500, 520, 40, "#dbe5e4", "#fbfdfb", "#3c4b50", 1.4, 24)
-    ground = [(-20, 640, 1), (-20, 520, 1), (140, 530), (330, 516), (520, 528), (820, 512, 1), (820, 640, 1)]
-    p.shape(ground, "#c3d0d1", "#94a7ab", [[(-20, 570), (160, 552), (360, 578), (470, 560), (560, 590), (820, 574), (820, 660), (-20, 660)]], 2.4)
-    p.dabs(16, "#ffffff", (0, 530, 800, 590), op=.5, tilt=0)
-    p.nicks(70, (10, 532, 790, 592), (5, 16), 1.3, angle=0)
-    for _ in range(16):
-        stone(p, r.uniform(10, 790), r.uniform(535, 590), r.uniform(6, 20), "#7d9297", "#4c5f65")
-
-    # the boulder, and its far side coming apart
-    hit = (478, 285)
-    for k in range(26):
-        a = math.radians(-62 + k * 5)
-        z = r.uniform(190, 250)
-        p.line([(560 + math.cos(a) * z, 285 + math.sin(a) * z), (560 + math.cos(a) * 420, 285 + math.sin(a) * 420)],
-               r.uniform(1, 4.5), "#20292d", taper=(.5, .1), weigh=False)
-    p.glow(690, 285, 210, "#ffffff", .95)
-    for x, y, w in ((640, 200, 130), (650, 330, 150), (640, 440, 140), (650, 120, 90)):
-        p.cloud(x, y, w, 40, "#cfdcdc", "#ffffff", "#2f3b40", 1.6, 20, rows=2, deep=60)
-    rock, rockd, rockl = "#5f7479", "#36454b", "#8ba0a3"
-    face = [(500, 560, 1), (487, 500), (496, 430), (481, 372), (485, 320), (477, 285), (486, 230), (479, 178), (498, 120), (532, 76), (574, 56), (604, 58, 1),
-            (618, 92, 1), (600, 108, 1), (638, 128, 1), (644, 168, 1), (616, 196, 1), (628, 214, 1), (672, 222, 1), (664, 262, 1), (626, 280, 1),
-            (640, 318, 1), (630, 336, 1), (676, 352, 1), (682, 392, 1), (644, 418, 1), (652, 452, 1), (640, 470, 1), (688, 490, 1), (700, 536, 1), (686, 566, 1)]
-    p.fill(face, rock)
-    p.clip(curve(face, True))
-    p.fill([(560, 30), (548, 120), (582, 200), (566, 290), (594, 380), (570, 470), (580, 580), (760, 580), (760, 30)], rockd)
-    p.fill([(476, 160), (500, 120), (540, 74), (560, 60), (536, 120), (512, 190), (516, 250), (470, 280)], rockl)
-    p.fill([(478, 330), (500, 340), (508, 420), (498, 500), (520, 560), (480, 580)], rockl)
-    p.dabs(16, "#a9babb", (480, 80, 570, 560), (10, 34), .3, -70)
-    p.dabs(14, "#1e282c", (590, 80, 690, 560), (14, 44), .35, -70)
-    for y in (100, 142, 190, 226, 352, 398, 446, 492, 530):
-        p.line([(478, y + 12), (516, y + r.uniform(-4, 10)), (566, y + 8), (620, y - 8), (670, y - 2)], r.uniform(1.1, 2), taper=(.2, .6))
-    p.hatch((606, 80), (606, 560), 46, 158, 40, 1.8)
-    p.hatch((640, 90), (650, 550), 40, 150, 30, 2.4)
-    p.hatch((562, 330), (556, 550), 24, 160, 22, 1.4)
-    p.nicks(60, (486, 80, 640, 550), (3, 9), 1.3, angle=70)
-    p.glow(*hit, 170, "#b44cf0", .55)
-    for a, z, w in ((-72, 190, 7), (-46, 230, 9), (-22, 210, 7), (-2, 230, 11), (20, 220, 8), (44, 240, 9), (70, 230, 7)):
-        s = r.getstate()
-        p.crack(*hit, a, z, w + 6)
-        r.setstate(s)
-        p.crack(*hit, a, z, w * .55, "#c77bff")
-    p.end()
-    p.outline(face, 3.6)
-    for x, y, rx in ((500, 566, 34), (560, 572, 46), (630, 568, 40), (692, 572, 36)):
-        p.blob(x, y, rx, 13, "#eaf1f0")
-    p.line([(470, 566), (500, 554), (530, 562), (566, 556), (600, 565), (636, 556), (676, 564), (716, 560)], 1.8, "#3c4b50", taper=(.3, .3))
-    # the pieces that were its far side
-    for k in range(58):
-        d = r.random() ** 1.3
-        a = math.radians(r.uniform(-58, 58))
-        z = 165 + d * 200
-        x, y = 520 + math.cos(a) * z, 285 + math.sin(a) * z * 1.15
-        s = r.choice((5, 7, 9, 12, 17, 25, 34)) * (1.05 - d * .45)
-        q = r.uniform(0, 6)
-        n = r.choice((4, 5, 6))
-        pts = [(x + s * r.uniform(.6, 1.15) * math.cos(q + i * math.tau / n), y + s * r.uniform(.5, .95) * math.sin(q + i * math.tau / n), 1) for i in range(n)]
-        p.shape(pts, rock, rockd, [[(x, y - s * 1.4), (x + s * .1, y), (x - s, y + s * 1.4), (x + 2 * s, y + s * 1.4), (x + 2 * s, y - s * 1.4)]], max(1.4, s * .09))
-        if s > 14:
-            p.line([(x - s * .5, y - s * .2), (x, y), (x + s * .1, y + s * .6)], 1.3, taper=(.1, .5))
-            p.line([(x + s * 1.2, y + math.sin(a) * s), (x + s * 2.6, y + math.sin(a) * s * 2.2)], 1.8, taper=(.1, .8), weigh=False)
-
-    pointing_hand(p)
-
-    # the touch itself
-    p.glow(*hit, 90, "#a12cf0", .8)
-    p.glow(*hit, 34, "#ffffff", 1, .2)
-    for k in range(11):
-        a = math.radians(98 + k * 16.4)
-        z0, z1 = 30 + r.uniform(0, 8), 52 + r.uniform(0, 26)
-        p.line([(hit[0] + math.cos(a) * z0, hit[1] + math.sin(a) * z0), (hit[0] + math.cos(a) * z1, hit[1] + math.sin(a) * z1)],
-               3, INK, taper=(.2, .7), weigh=False)
-    p.letters("TOK", 366, 150, 34, -10, 4.4, grow=.06)
-    p.specks(150, "#ffffff", (1, 5.5), streak=.25)
-
-
-def pillar(p, x, y, w, h, color, dark, lw):
-    """A weathered stone stack, pitted by practice blows."""
-    r = p.r
-    left, right = [], []
-    n = 6
-    for i in range(n + 1):
-        t = i / n
-        half = w / 2 * (1.15 - .5 * t) * (1.16 if i % 2 else .86) * r.uniform(.94, 1.06)
-        left.append((x - half, y - h * t * .95))
-        right.append((x + half * r.uniform(.9, 1.1), y - h * t * .95))
-    pts = [(*left[0], 1), *left[1:], (x - w * .02, y - h), *right[:0:-1], (*right[0], 1)]
-    p.shape(pts, color, dark, [[(x + w * .2, y - h * 1.1)] + [(x + w * (.02 + .16 * (i % 2)), y - h * i / 6) for i in range(5, 0, -1)]
-                               + [(x + w * .05, y + 9), (x + w * 2, y + 9), (x + w * 2, y - h * 1.1)]], lw)
-    for i in range(1, n):
-        f = i / n * .95
-        z = w * (.52 - .2 * f)
-        p.line([(x - z, y - h * f - 4), (x - z * .3, y - h * f + w * .09), (x + z * .8, y - h * f)], lw * .8, taper=(.2, .5))
-    for i in (1, 3, 4):
-        cy, rx = y - h * (i + .5) / n * .95, w * r.uniform(.13, .19)
-        cx = x + w * r.uniform(-.14, .06)
-        ring = [(cx + rx * math.cos(k * math.tau / 10), cy + rx * 1.15 * math.sin(k * math.tau / 10)) for k in range(10)]
-        p.shape(ring, dark, INK, [[(cx - rx * 1.2, cy - rx * 1.5), (cx + rx * .7, cy - rx * 1.5), (cx - rx * .3, cy), (cx - rx * .6, cy + rx * 1.4), (cx - rx * 1.4, cy + rx)]], lw * .9)
-        p.line([(px + (px - cx) * .4, py + (py - cy) * .4) for px, py in ring[1:6]], lw * .6, taper=(.4, .4))
-
-
-def pointing_hand(p):
-    skin, dark = "#7b4c42", "#4f2e31"
-    cloth, clothd = "#d9d3c2", "#9da09b"
-    # forearm
-    arm = [(-20, 352, 1), (70, 326), (150, 306), (226, 292, 1), (240, 372, 1), (170, 402), (80, 446), (-20, 486, 1)]
-    p.shape(arm, skin, dark, [[(-20, 430), (90, 392), (180, 356), (250, 342), (250, 420), (60, 480), (-20, 500)]], 3.6)
-    # the fist: three fingers folded under, bottom one first
-    back = [(222, 292, 1), (262, 268), (308, 254), (346, 256), (372, 280), (372, 330), (356, 386), (318, 404), (270, 392), (236, 374, 1)]
-    p.shape(back, skin, dark, [[(230, 340), (280, 336), (330, 350), (380, 330), (380, 430), (220, 420)]], 3.4)
-    for x0, x1, y, h in ((286, 368, 384, 29), (290, 388, 356, 32), (296, 402, 325, 34)):
-        g = [(x0, y - h * .34), (x0 + 34, y - h * .5), (x1 - 22, y - h * .52), (x1 - 3, y - h * .3), (x1, y + h * .1), (x1 - 13, y + h * .47),
-             (x0 + 38, y + h * .5), (x0 + 6, y + h * .4), (x0 - 5, y)]
-        p.shape(g, skin, dark, [[(x0 - 10, y + h * .08), (x0 + 40, y + h * .2), (x1 - 24, y + h * .12), (x1 - 12, y - h * .3), (x1 + 9, y - h * .3), (x1 + 9, y + h), (x0 - 10, y + h)]], 3)
-        p.line([(x1 - 30, y - h * .42), (x1 - 25, y - h * .1), (x1 - 31, y + h * .15)], 1.7, taper=(.3, .5))
-        p.hatch((x0 + 30, y + h * .42), (x1 - 26, y + h * .42), 9, -75, 7, 1.3)
-    # index finger, straight as a nail
-    index = [(300, 262, 1), (336, 252), (372, 258), (398, 263), (420, 262), (446, 270), (464, 276), (473, 285), (466, 296), (446, 300),
-             (420, 301), (396, 306), (366, 308), (326, 312, 1)]
-    p.shape(index, skin, dark, [[(310, 296), (366, 288), (396, 290), (420, 285), (450, 289), (476, 286), (476, 330), (310, 330)]], 3.4)
-    p.fill([(446, 271), (463, 276), (472, 283), (458, 283)], "#c79a84")
-    p.line([(446, 271), (455, 281), (472, 284)], 1.8, taper=(.2, .2))
-    for x in (396, 432):
-        p.line([(x - 3, 265), (x + 2, 271), (x, 279)], 1.8, taper=(.3, .5))
-        p.line([(x + 5, 266), (x + 9, 272)], 1.3, taper=(.3, .5))
-    p.hatch((330, 306), (440, 298), 10, -70, 9, 1.4)
-    # thumb lying across the fold
-    thumb = [(238, 324), (262, 300), (294, 296), (322, 306), (350, 311), (368, 320), (370, 332), (354, 340), (326, 338), (298, 336), (270, 352), (246, 356)]
-    p.fill(thumb, skin)
-    p.clip(curve(thumb, True))
-    p.fill([(240, 346), (270, 334), (300, 324), (330, 328), (356, 330), (376, 322), (376, 360), (240, 370)], dark)
-    p.end()
-    p.line(thumb[1:11], 3.2, taper=(.25, .2))
-    p.line([(348, 313), (354, 323), (368, 325)], 1.7, taper=(.2, .3))
-    p.line([(312, 306), (318, 314), (316, 322)], 1.8, taper=(.3, .5))
-    p.hatch((240, 372), (320, 398), 24, -72, 12, 1.5)
-    p.nicks(22, (250, 270, 370, 390), (3, 7), 1.1)
-    # wrappings
-    for k in range(8):
-        x = 232 - k * 27
-        y0, y1 = 289 + k * 7.5, 376 + k * 12.5
-        t = [(x - 6, y0 - 3, 1), (x + 24, y0 - 9, 1), (x + 34, (y0 + y1) / 2), (x + 18, y1 - 6, 1), (x - 16, y1 + 7, 1), (x + 6, (y0 + y1) / 2)]
-        p.shape(t, cloth, clothd, [[(x - 20, y1 - 32), (x + 50, y1 - 48), (x + 40, y1 + 30), (x - 30, y1 + 30)]], 2.6)
-        p.hatch((x + 14, y0 + 10), (x + 14, y1 - 20), 12, 25, 6, 1.2)
-        p.hatch((x + 4, y1 - 6), (x + 22, y1 - 12), 24, -96, 6, 1.5)
-    p.line([(40, 440), (30, 480), (52, 520), (34, 556)], 9, INK, taper=(.05, .2))
-    p.line([(40, 440), (30, 480), (52, 520), (34, 556)], 5, cloth, taper=(.05, .2), weigh=False)
-    # bruised light under the skin
-    for pts in ([(250, 312), (296, 280), (350, 276), (410, 280), (466, 285)], [(300, 280), (326, 268), (356, 270)]):
-        p.line(pts, 8, "#a12cf0", taper=(.5, .1), weigh=False, op=.4)
-        p.line(pts, 2.4, "#e3b4ff", taper=(.5, .1), weigh=False)
-
-
-PICTURES = {
-    "medicine-palm": (medicine_palm, "An open hand with light running from a red flower in its palm to every fingertip", "#174b50", 11),
-    "murderous-blade": (murderous_blade, "A notched sword with an eye in its guard, drinking blood up out of the ground", "#4e110b", 5),
-    "ki-rata": (ki_rata, "A fingertip touches a boulder, and the far side of it bursts", "#2f2140", 9),
+GLYPHS = {
+    "t": [[(.45, 0), (.42, .8), (.6, 1), (.85, .92)], [(.1, .3), (.8, .24)]],
+    "o": [[(.5, .3), (.12, .62), (.42, 1), (.82, .7), (.5, .3)]],
+    "k": [[(.15, -.05), (.18, 1)], [(.75, .3), (.2, .68), (.8, 1)]],
+    "g": [[(.8, .35), (.35, .3), (.15, .65), (.5, .95), (.8, .6), (.8, .35), (.82, 1.2), (.4, 1.45), (.1, 1.25)]],
+    "l": [[(.4, -.1), (.38, .8), (.6, 1)]],
+    "u": [[(.12, .3), (.15, .8), (.45, 1), (.75, .75), (.76, .3), (.8, 1)]],
 }
 
 
+def scrawl(img, s, text, x, y, size, tilt=0, w=5.0, colour="#f6f2ec"):
+    """A small hand-written sound."""
+    paths, size, a = [], size * s.k, math.radians(tilt)
+    x, y = x * s.w, y * s.h
+    for ch in text:
+        q = a + s.r.uniform(-.14, .14)
+        for g in GLYPHS.get(ch, []):
+            pts = [(x + (u * .7 * math.cos(q) - v * math.sin(q)) * size, y + (u * .7 * math.sin(q) + v * math.cos(q)) * size) for u, v in g]
+            paths.append((smooth(pts, 3), w * s.k * s.r.uniform(.85, 1.15), 1))
+        x, y = x + math.cos(a) * size * .82, y + math.sin(a) * size * .82
+    c = strokes((s.h, s.w), paths, .6)
+    img = over(img, "#0e0c0f", np.clip(nd.gaussian_filter(c, 4 * s.k) * 2.0, 0, .75))
+    return over(img, colour, c)
+
+
+def bolt(r, x, y, angle, length, w, depth=0):
+    """A forked, jagged line, for cracks."""
+    pts, out, left = [(x, y)], [], length
+    while left > 0:
+        z = r.uniform(.03, .13) * length + 2
+        a = angle + r.uniform(-.6, .6)
+        x, y = x + math.cos(a) * z, y + math.sin(a) * z
+        pts.append((x, y))
+        left -= z
+        if depth < 2 and left > length * .1 and r.random() < .26:
+            out += bolt(r, x, y, angle + r.choice((-1, 1)) * r.uniform(.4, 1.1), left * .7, w * .6, depth + 1)
+    n = len(pts) - 1
+    return out + [([pts[i], pts[i + 1]], max(.8, w * (1 - i / n)), 1) for i in range(n)]
+
+
+# ------------------------------------------------------------------ Ki Rata
+
+def ki_rata(w, h):
+    r = random.Random(4)
+    code, joints = hand("hand", {"index": (2, 5, 9, 4), "middle": (0, 70, 98, 52), "ring": (-2, 76, 98, 52), "pinky": (-5, 80, 95, 50)},
+                        ((34, 66, 16), 30, 40))
+    m = frame((.95, .10, -.22), (0, .80, .62))
+    tip = np.array([.05, .02, 0])
+    local = joints["index"][-1] + np.array([.03, .09, -.05])
+    o = tip - m @ local
+    world = lambda p: o + m @ np.array(p)
+    rocks = []
+    for _ in range(46):
+        d = r.random() ** 1.4
+        a = r.uniform(-1.05, 1.05)
+        z = 2.4 + 3.6 * d
+        c = (.9 + math.cos(a) * z, .5 + math.sin(a) * z, r.uniform(-3.2, -.3))
+        s = r.choice((.05, .07, .10, .14, .2, .3, .42)) * (1.1 - .5 * d)
+        rocks.append(f" put(h,box(rk(p-{v3(c)},{r.uniform(0, 6):.2f},{r.uniform(0, 6):.2f}),vec3({s:.3f},{s * r.uniform(.5, .9):.3f},{s * r.uniform(.6, 1):.3f}),{s * .12:.3f})+{s * .3:.3f}*abs(noise(p*{1.1 / s:.2f})),4.);")
+    pillars = ""
+    for x, z, ph, pr in ((-6.5, -13, 8.6, 1.35), (-2.2, -21, 7.6, 1.3), (-12.5, -26, 11, 2.0), (1.6, -30, 7, 1.3), (-7.5, -36, 8, 1.6)):
+        pillars += (f" {{vec3 q=p-vec3({x},-3.,{z}); q.x+=.5*noise(q*vec3(.2,.45,.2)+{x}); float g=q.y/{ph:.1f};"
+                    f" float c=max(length(q.xz)-{pr:.2f}*(1.25-.75*g+.28*sin(q.y*1.5+{x})),q.y-{ph:.1f}); c+=.16*noise(q*1.1);"
+                    + "".join(f" c=smax(c,-(length(q-vec3({r.uniform(-.5, .5):.2f},{ph * f:.2f},{pr * (1.2 - .6 * f):.2f}))-{pr * r.uniform(.33, .5):.2f}),.12);" for f in (.2, .45, .68, .86))
+                    + " put(h,c*.8,12.);}\n")
+    code += f"""
+vec3 rk(vec3 p,float a,float b){{ p.xy=rot(a)*p.xy; p.yz=rot(b)*p.yz; return p; }}
+float land(vec2 x){{ float far=smoothstep(26.,52.,-x.y); float g=-3.3+.35*noise(vec3(x*.22,1.))+.10*noise(vec3(x*.9,4.))+.05*abs(noise(vec3(x*2.2,9.)));
+  float ridge=1.-abs(noise(vec3(x*.055,3.))); return g+far*(ridge*ridge*9.+1.4*noise(vec3(x*.22,8.))-2.5); }}
+vec2 map(vec3 p){{
+  vec2 h=vec2(1e3,0.);
+  put(h,(p.y-land(p.xz))*.7,5.);
+  {{ vec3 q=(p-{v3(o)})*{m3(m)}; float b=length(p-{v3(o + m @ np.array([0, .1, 0]))})-2.6; if(b>.4) put(h,b,1.); else {{
+     vec2 e=hand(q); float y=-q.y; float w=length(vec2(q.x*.80,q.z+.02)); float an=atan(q.z,q.x);
+     float turn=(y+.055*an+.03*sin(an*2.+y*9.))/.15; float lap=fract(turn);
+     float c=max(w-(.245+.055*smoothstep(.1,1.6,y))-.018*lap-.006*noise(q*14.),.02-y);
+     put(e,c*.8,2.); put(h,e.x,e.y); }} }}
+  {{ vec3 q=p-vec3(2.42,-.5,-1.25); float b=length(q)-4.6; if(b>.6) put(h,b,4.); else {{
+     q.xy=rot(-.10)*q.xy; vec3 u=q; u.xy=rot(.22)*u.xy; float e=box(q,vec3(2.1-.28*q.y,2.75,1.7),.9)+.42*noise(q*.62+2.)+.24*abs(noise(q*1.15+5.))+.11*abs(noise(u*vec3(1.4,4.6,1.4)+3.3))+.07*abs(noise(q*3.7))+.025*abs(noise(q*9.));
+     float cut=q.x-.55+.9*noise(vec3(q.yz*.75,2.))+.55*abs(noise(q*1.9+8.))+.18*abs(noise(q*5.));
+     e=max(e,cut); put(h,e*.62,4.); }} }}
+  if(p.x>1.) {{ {''.join(rocks)} }}
+{pillars}
+  {{ float d=1e3;
+{puffs(r, 26, ((-16, 9), (-4.2, -.6), (-19, -15)), 1.1)}
+{puffs(r, 18, ((2.6, 7.5), (-3.4, 2.9), (-4.9, -3.4)), .6, lambda t: .95 - .35 * t + .1 * math.sin(14 * t))}
+    {billow(.6)} put(h,d,6.); }}
+  return h; }}
+"""
+    cam = Camera((.30, .72, 5.0), (.86, .02, -.6), 1.80, .06)
+    s = march(code, cam, (-.72, .70, .28), w, h, 7, step=.8, far=75, ao=.09)
+    pal = {0: ["#dfe6e6"] * 4, 1: ["#38242a", "#66403f", "#8f5c55", "#b98474"], 2: ["#6a7274", "#959b98", "#c2c4bb", "#e6e4da"],
+           3: ["#4a2e33", "#7c5453", "#a37b72", "#c7a294"], 4: ["#1d272b", "#3b4b51", "#5d7177", "#8ba0a3"],
+           5: ["#7f9196", "#a3b3b6", "#c5d1d2", "#e8eeed"], 6: ["#b9c6c8", "#d3dddd", "#ebf0ef", "#fcfdfc"],
+           12: ["#4f6268", "#6b7f85", "#8ea1a5", "#b2c1c3"]}
+    img = base(s, pal)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = yy / h, xx / w
+    sky = s.id == 0
+    img[sky] = (rgb("#93a4a8") * (1 - np.clip(yy * 1.9, 0, 1))[..., None] + rgb("#eef3f2") * np.clip(yy * 1.9, 0, 1)[..., None])[sky]
+    img = dabs(s, img, "#ffffff", .14, sky)
+    img = dabs(s, img, "#7c9095", .08, sky * np.clip(1 - yy * 2.2, 0, 1))
+    img = dabs(s, img, "#22303a", .05, (s.id == 4) | (s.id == 5))
+    img = dabs(s, img, "#dfe9ea", .10, (s.id == 4) | (s.id == 12))
+    fog = np.where(sky, 0, 1 - np.exp(-np.maximum(s.t - 7, 0) * .024))
+    img = over(img, "#e3eaea", fog * .9)
+    fade = np.clip(1 - fog * .85, .1, 1)
+    near = (s.id == 1) | (s.id == 2) | (s.id == 3)
+    # snow lying on the stone
+    up = np.clip((s.noise(26) * .25 + (s.n[..., 1]) - .98) * 9, 0, 1) * ((s.id == 4) | (s.id == 12))
+    img = over(img, "#eef3f3", up * .85)
+
+    hx, hy = cam.at(tip, w, h)
+    k = s.k
+    dist = np.hypot(xx * w - hx, yy * h - hy) / h
+    lit = np.exp(-dist * 5.5) * np.where(sky, .35, .45 + .55 * s.tones((.2,), rough=.1))
+    img = over(img, "#7a2bd0", np.clip(lit * .62, 0, .8) * np.where(near, .55, np.where(s.id == 4, 1, .5)))
+    s.tones()
+    lines = s.lines(.8, crease=.30, gap=.30)
+    img = ink(img, s, s.blacks(.065) * ((s.id == 4) * .9 + near * .85), fade)
+    shade = np.clip((.42 - s.value) * 2.4, 0, 1)
+    img = ink(img, s, s.ticks(shade * (s.id == 4), 900, 30, 2.4), fade)
+    img = ink(img, s, s.ticks(shade * near, 170, 20, 2.0), fade)
+    img = ink(img, s, s.ticks(.05 * (s.id == 5) + .10 * (s.id == 12), 520, 34, 2.0, along=False), fade)
+    img = ink(img, s, s.ticks(.35 * near, 60, 8, 2.0, along=True), fade)
+    img = ink(img, s, np.maximum(lines, s.restate(lines)), fade)
+
+    # the cracks, white at the heart and purple as they run
+    rock = nd.gaussian_filter(((s.id == 4) & (s.t < 9)).astype(np.float32), 1)
+    cr = []
+    for a, z, wd in ((-1.45, .30, 7), (-1.0, .42, 9), (-.55, .40, 8), (-.12, .46, 11), (.3, .40, 8), (.75, .46, 9), (1.2, .36, 7), (1.6, .24, 5)):
+        cr += bolt(r, hx, hy, a, z * h, wd * k)
+    c = strokes((h, w), cr, .4) * rock
+    img = over(img, "#0e0a14", np.clip(nd.gaussian_filter(c, 2.4 * k) * 3.0, 0, 1) * rock)
+    img = np.clip(img + nd.gaussian_filter(c, 9 * k)[..., None] * rgb("#8a35ff") * 1.1, 0, 1)
+    img = over(img, "#c58cff", c)
+    img = over(img, "#ffffff", c * np.exp(-dist * 9))
+    # light in the channels of the arm
+    vein = []
+    for f, off in (("index", 0), ("index", 1)):
+        j = [world(q + np.array([.03, 0, .06])) for q in ([.12 - .1 * off, -1.2, .05], [.2, -.4, .12], [.22 - .06 * off, .3, .1], *joints[f][:4])]
+        pts = smooth([cam.at(q, w, h) for q in j], 4)
+        ph = r.uniform(0, 6)
+        vein.append(([(x + 5 * k * math.sin(i * .16 + ph) + 3 * k * math.sin(i * .41), y + 6 * k * math.sin(i * .13 + ph)) for i, (x, y) in enumerate(pts)], 2.6 * k))
+    v = strokes((h, w), vein, .4) * near
+    img = np.clip(img + nd.gaussian_filter(v, 6 * k)[..., None] * rgb("#8a35ff") * .8, 0, 1)
+    img = over(img, "#d9b0ff", v * .9)
+    img = np.clip(img + (np.exp(-(dist * 48) ** 2) + .32 * np.exp(-(dist * 14) ** 2))[..., None] * np.array([.95, .8, 1.0]), 0, 1)
+    # force running out of the far side
+    sp = []
+    for _ in range(46):
+        a, z = r.uniform(-.75, .75), r.uniform(.50, .75)
+        x, y = hx + math.cos(a) * z * h, hy + math.sin(a) * z * h
+        ln = r.uniform(.05, .22) * h
+        sp.append(([(x, y), (x + math.cos(a) * ln * .5, y + math.sin(a) * ln * .5), (x + math.cos(a) * ln, y + math.sin(a) * ln)], r.uniform(1.5, 4.5) * k))
+    far = strokes((h, w), sp, .4) * ((s.id == 0) | (s.id == 6) | (s.id == 5)) * (xx > .6)
+    img = over(img, "#ffffff", far * .85)
+    img = over(img, "#5a6a70", np.clip(yy - .62, 0, 1) * .8)
+    img = over(img, "#ffffff", snow(s, 520, 9))
+    return scrawl(img, s, "tok", .325, .20, 66, -12, 4.6)
+
+
+# ------------------------------------------------------------- Medicine Palm
+
+def medicine_palm(w, h):
+    r = random.Random(21)
+    code, joints = hand("hand", {"index": (6, 8, 17, 10), "middle": (1, 15, 24, 14), "ring": (-6, 24, 32, 18), "pinky": (-15, 30, 36, 22)},
+                        ((10, 60, 47), 12, 18))
+    m = frame((.10, 1, .12), (-1, .05, -.42))
+    o = np.array([.05, -.95, 0])
+    world = lambda p: o + m @ np.array(p)
+    # the flower sits in the hollow of the palm: rings of cupped petals
+    fc = np.array([.03, .56, -.41])
+    fm = frame(m @ np.array([.10, .12, -1.0]), m @ np.array([1.0, 0, 0]))  # its axis points out of the palm
+    petals = ""
+    for ring, (n, ln, wd, rise, lift) in enumerate(((7, .42, .165, .52, .06), (6, .33, .145, .86, .08), (5, .22, .11, 1.18, .09))):
+        for i in range(n):
+            a = i * math.tau / n + ring * .5 + r.uniform(-.13, .13)
+            e, z = rise + r.uniform(-.13, .13), ln * r.uniform(.9, 1.1)
+            petals += (f" {{vec3 e=q-vec3(0.,{lift},0.); e.xz=rot({a:.3f})*e.xz; e.xy=rot({-e:.3f})*e.xy; float u=e.x/{z:.3f};"
+                       f" e.y+=-.10*u*u*{z:.3f}-{.9 / wd * .10:.3f}*e.z*e.z*4.+.012*noise(vec3(e.xz*14.,{a:.1f}));"
+                       f" float wd={wd:.3f}*pow(clamp(u*1.0,.02,1.),.55)*sqrt(clamp(1.02-u*u*u*u,.0,1.))*(1.+.10*noise(vec3(u*9.,{a:.1f},2.)));"
+                       f" float d=max(max(abs(e.y)-.010,abs(e.z)-wd),max(e.x-{z:.3f},-e.x)); put(h,d*.6,7.);}}\n")
+    towers = ""
+    for x, z, th, tr in ((-9.5, -24, 13, 1.1), (-5.4, -34, 11, 1.1), (10.5, -27, 15, 1.25), (6.6, -40, 12, 1.2), (14, -38, 12, 1.4), (-14.5, -36, 15, 1.5)):
+        towers += (f" {{vec3 q=p-vec3({x},-6.,{z}); if(abs(q.x)<4.){{ float g=clamp(q.y/{th}.,0.,1.); float c=fract(q.y/{th / 7:.2f});"
+                   f" float rr={tr}*(1.-.62*g)*(1.+.34*smoothstep(.74,.98,c)); q.xz=rot(({x})*.3)*q.xz; float d=max(max(abs(q.x),abs(q.z))*.7+length(q.xz)*.3-rr,q.y-{th}.);"
+                   f" vec2 k=vec2(fract((atan(q.z,q.x)+3.1416)*1.2732)-.5,c-.38); d=max(d,-max(max(abs(k.x)-.17,abs(k.y)-.17)*.6,-d-.35)); d=min(d,length(q.xz)-.10*{tr}*+.10*{tr}*clamp((q.y-{th:.1f})/{th * .16:.2f},0.,1.)+max(q.y-{th * 1.16:.1f},0.)); put(h,d*.55,12.);}} }}\n")
+    code += f"""
+vec2 map(vec3 p){{
+  vec2 h=vec2(1e3,0.);
+  {{ float b=length(p-{v3(o + m @ np.array([0, .3, 0]))})-2.7; if(b>.4) put(h,b,1.); else {{ vec3 q=(p-{v3(o)})*{m3(m)};
+     vec2 e=hand(q); float y=-q.y; float an=atan(q.z,q.x); float w=length(vec2(q.x*.80,q.z+.02));
+     float turn=(y-.05*an+.03*sin(an*2.+y*8.))/.13; float c=max(max(w-(.262+.05*smoothstep(.1,1.6,y))-.018*fract(turn)-.006*noise(q*14.),.06-y),y-1.1);
+     put(e,c*.8,2.);
+     // the sleeve: a heavy cone of cloth, pulled into folds
+     float f=.055*sin(an*5.+2.5*noise(vec3(y*1.3,an,1.))+y*2.)+.035*sin(an*11.+y*3.)+.05*noise(q*2.6);
+     float s=abs(length(q.xz*vec2(.86,1.))-(.36+.62*max(y-.42,0.)+f*(.6+y)))-.018; s=max(s,.46+.05*sin(an*3.+1.)+.03*noise(q*7.)-y); put(e,s*.55,13.);
+     put(h,e.x,e.y); }} }}
+  {{ vec3 q=(p-{v3(o + m @ fc)})*{m3(fm)}; float b=length(q)-.55; if(b>.1) put(h,b,7.); else {{
+{petals}
+     float s=length(q-vec3(0.,.10,0.))-.055+.015*noise(q*60.); put(h,s*.7,8.); }} }}
+{towers}
+  {{ float d=1e3;
+{puffs(r, 34, ((-17, 17), (-9.0, -3.0), (-22, -17)), 1.7)}
+{puffs(r, 22, ((-9, 9), (-5.6, -2.5), (-11, -8)), .95)}
+    {billow(1.2)} put(h,d,6.); }}
+  return h; }}
+"""
+    cam = Camera((-.25, -.55, 4.6), (.02, .06, 0), 2.55, .03)
+    s = march(code, cam, (-.7, .75, .55), w, h, 5, step=.8, far=75, ao=.07)
+    pal = {0: ["#8a9a92"] * 4, 1: ["#2b211f", "#59423a", "#8a6a58", "#b8967c"], 2: ["#5f625a", "#8f8f80", "#bdb9a3", "#e2dcc6"],
+           3: ["#4d3a33", "#806354", "#ab8b77", "#d2b7a0"], 6: ["#5d7570", "#7d958c", "#a5b7a8", "#d3d9c4"],
+           7: ["#2c0509", "#6e0b14", "#b3151d", "#e23a30"], 8: ["#6a3a10", "#b67a22", "#e6b444", "#ffe28a"],
+           12: ["#33494a", "#48605f", "#64807b", "#86a097"], 13: ["#171c1e", "#2a3335", "#424d4d", "#647069"]}
+    img = base(s, pal)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = yy / h, xx / w
+    sky = s.id == 0
+    f = np.clip(yy * 1.5, 0, 1)[..., None]
+    img[sky] = (rgb("#4a605f") * (1 - f) + rgb("#dfe0cb") * f)[sky]
+    img = dabs(s, img, "#2f4547", .22, sky * np.clip(1.1 - yy * 2.4, 0, 1))
+    img = dabs(s, img, "#f0eed8", .20, sky)
+    # a halo, drawn with one loose turn of the brush
+    k, (cx, cy) = s.k, cam.at((.1, .52, -1), w, h)
+    ring = []
+    for rad, wd in ((.415, 7), (.436, 2.2), (.398, 1.8)):
+        a0, ph = r.uniform(0, 6), r.uniform(0, 6)
+        pts = [(cx + (rad + .004 * math.sin(3 * a + ph)) * h * math.cos(a + a0), cy + (rad + .004 * math.sin(2 * a + ph)) * h * math.sin(a + a0))
+               for a in np.linspace(0, 6.12, 150)]
+        ring.append((pts, wd * k))
+    c = strokes((h, w), ring, .6)
+    back = sky | (s.t > 14)
+    img = np.clip(img + nd.gaussian_filter(c, 16 * k)[..., None] * rgb("#fff6d8") * .9 * back[..., None], 0, 1)
+    img = over(img, "#fffbea", c * back)
+    fog = np.where(sky, 0, 1 - np.exp(-np.maximum(s.t - 8, 0) * .035))
+    img = over(img, "#c9d0bb", fog * .85)
+    fade = np.clip(1 - fog * .85, .1, 1)
+    near = (s.id == 1) | (s.id == 3)
+    bloom = s.id == 7
+    # red thrown back from the flower on to the skin
+    fx, fy = cam.at(world(fc), w, h)
+    dist = np.hypot(xx * w - fx, yy * h - fy) / h
+    img = over(img, "#8e1a1c", np.exp(-(dist * 6) ** 2) * .5 * near)
+    lines = s.lines(.8, crease=.26, gap=.25)
+    img = ink(img, s, s.blacks(.055) * (near * .9 + bloom * .8 + (s.id == 13) * 1.0 + (s.id == 12) * .5), fade)
+    shade = np.clip((.42 - s.value) * 2.4, 0, 1)
+    img = ink(img, s, s.ticks(shade * near, 420, 18, 2.0), fade)
+    img = ink(img, s, s.ticks(shade * (s.id == 13), 260, 44, 2.6, along=False), fade)
+    img = ink(img, s, s.ticks(.25 * near, 90, 9, 2.0, along=True), fade)
+    img = ink(img, s, s.ticks(.4 * bloom, 130, 16, 1.6, along=True), fade)
+    img = ink(img, s, np.maximum(lines, s.restate(lines)), fade)
+    # the channels of the Atum: thin, wandering light from the flower to each fingertip
+    paths, dots = [], []
+    for f in ("index", "middle", "ring", "pinky", "thumb"):
+        j = joints[f]
+        under = np.array([0, 0, -.09])
+        q = [cam.at(world(p), w, h) for p in (fc, *[np.array(x) + under for x in j[(1 if f == "thumb" else 0):]])]
+        q[-1] = tuple(np.array(q[-2]) * .25 + np.array(q[-1]) * .75)
+        ph = r.uniform(0, 6)
+        pts = [(x + 4 * k * math.sin(i * .21 + ph) + 2 * k * math.sin(i * .57), y + 3 * k * math.sin(i * .17 + ph)) for i, (x, y) in enumerate(smooth(q, 4))]
+        paths.append((pts, 2.6 * k))
+        dots += [([(x - .5, y), (x + .5, y)], z * k, 1) for (x, y), z in ((pts[-1], 9), (pts[int(len(pts) * .62)], 7))]
+    on = nd.gaussian_filter(near.astype(np.float32), 1)
+    c = np.maximum(strokes((h, w), paths, .4) * .9, strokes((h, w), dots, .5)) * on
+    img = np.clip(img + nd.gaussian_filter(c, 8 * k)[..., None] * rgb("#2fd0c4") * 1.2, 0, 1)
+    img = over(img, "#e4fff8", c)
+    # loose petals on the wind
+    leaf, dark = [], []
+    for x, y, z, a in ((.17, .30, 17, .5), (.24, .62, 24, 2.2), (.80, .24, 15, -.6), (.86, .55, 27, .9), (.70, .74, 18, 2.6), (.09, .78, 21, .2), (.93, .83, 14, 1.4), (.31, .13, 12, 1.)):
+        z *= k
+        p = [(x * w + math.cos(a) * z * u - math.sin(a) * z * .35 * u * u, y * h + math.sin(a) * z * u + math.cos(a) * z * .35 * u * u) for u in np.linspace(-1, 1, 15)]
+        leaf += [([p[i], p[i + 1]], z * 1.0 * math.sin((i + 1.2) / 15 * 3.0) ** .8, 1) for i in range(14)]
+        dark.append((p[2:9], 1.5 * k))
+    c = strokes((h, w), leaf, .5)
+    img = ink(img, s, np.clip(nd.gaussian_filter(c, 1.6 * k) * 3.2, 0, 1))
+    img = over(img, "#b3151d", c)
+    img = ink(img, s, strokes((h, w), dark, .3))
+    img = over(img, "#101a1c", np.clip(yy - .60, 0, 1) * 1.1)
+    return over(img, "#f8f6e8", snow(s, 210, 7))
+
+
+# ----------------------------------------------------------- Murderous Blade
+
+def murderous_blade(w, h):
+    r = random.Random(8)
+    lean = frame((.13, 1, -.10), (1, 0, .45))
+    top = np.array([.10, .02, 0])  # where the point goes into the ground
+    swords = ""
+    for x, z, sz, a, b in ((-2.1, .6, .62, .32, -.2), (-3.4, -1.5, .7, -.2, .1), (2.35, .9, .55, -.38, .15), (3.5, -1.2, .72, .22, -.1), (-1.5, -3.0, .66, .12, .1),
+                           (1.9, -3.4, .7, -.14, .0), (-5.2, -4.5, .8, .3, 0), (5.4, -4.2, .8, -.3, 0), (.4, -6., .8, .2, 0), (-3.2, -7.5, .9, -.1, 0), (3.6, -8., .9, .16, 0),
+                           (-7.6, -8., 1., .2, 0), (7.8, -8.5, 1., -.24, 0)):
+        swords += f" sw(h,p-vec3({x},hill(vec2({x},{z})),{z}),{a},{b},{sz});\n"
+    bodies = ""
+    for x, z, sz, a in ((-1.25, 1.35, .27, .4), (1.45, 1.55, .25, -.5), (-3.0, .8, .32, 1.2), (3.1, 1.2, .3, 2.), (-.95, -1.5, .3, .2), (2.7, -2., .33, 2.7), (-4.4, -2.6, .36, .6), (4.8, -2.6, .36, 1.9)):
+        bodies += (f" {{vec3 q=p-vec3({x},hill(vec2({x},{z}))+{sz * .35:.2f},{z}); q.xz=rot({a})*q.xz; q.xy=rot({a}*.5)*q.xy; float d=length(q*vec3(1.,.92,1.12))-{sz}; d=max(d,-(length(q-vec3(0,-.1,0))-{sz * .86:.3f}));"
+                   f" d=max(d,-q.y-{sz * .5:.3f}); d=max(d,-box(q-vec3(0.,-.02,{sz}),vec3({sz * .62:.3f},{sz * .12:.3f},{sz}),.02)); d=max(d,-box(q-vec3(0.,-{sz * .4:.3f},{sz}),vec3({sz * .09:.3f},{sz * .4:.3f},{sz}),.02));"
+                   f" d=min(d,max(abs(q.x)-{sz * .05:.3f},length(q)-{sz * 1.13:.3f})); d=max(d,-q.y-{sz * .5:.3f}); put(h,d*.7,9.);}}\n")
+    notch = "".join(f" b=max(b,-(length(vec3(q.x-({side})*wd,q.y-{y},q.z*.5))-{z}));" for side, y, z in ((1, .82, .05), (1, 1.25, .035), (-1, 1.05, .045), (1, 1.7, .06), (-1, 1.95, .03), (1, 2.12, .03)))
+    code = f"""
+float hill(vec2 x){{ float d=length(x*vec2(1.,.8)); return -.075*d*d/(1.+.10*d)+.10*noise(vec3(x*.8,2.))*smoothstep(.3,1.5,d)+.05*noise(vec3(x*2.3,5.))+.025*abs(noise(vec3(x*5.,1.))); }}
+void sw(inout vec2 h,vec3 p,float a,float b,float s){{ float o=length(p-vec3(0,s,0))-1.5*s; if(o>.3){{put(h,o,10.);return;}}
+  p.xy=rot(a)*p.xy; p.yz=rot(b)*p.yz; p.xz=rot(a*4.)*p.xz; p/=s;
+  float d=box(p-vec3(0,.5,0),vec3(.062+.012*noise(p*9.),.95,.014),.008); put(h,d*s*.7,8.);
+  d=box(p-vec3(0,1.47,0),vec3(.27,.035,.04),.02); put(h,d*s*.8,10.); d=max(length(p.xz)-.036-.006*sin(p.y*70.),abs(p.y-1.66)-.19); d=min(d,length(p-vec3(0,1.88,0))-.06); put(h,d*s*.7,9.); }}
+vec2 map(vec3 p){{
+  vec2 h=vec2(1e3,0.);
+  float g=(p.y-hill(p.xz))*.75; put(h,g,5.);
+  {{ vec3 q=(p-{v3(top)})*{m3(lean)}; float o=length(q-vec3(0.,1.6,0.))-2.1; if(o>.3) put(h,o,14.); else {{
+     float wd=.215+.03*sin(q.y*1.7+.6)+.05*smoothstep(1.2,.3,q.y)-.012*noise(vec3(q.y*7.,1.,2.)); float thick=.055*(1.-abs(q.x)/wd*.93);
+     float b=max(max(abs(q.x)-wd,abs(q.z)-thick),max(q.y-2.42,-.5-q.y));
+     b=max(b,-max(abs(q.x)-.048,.030-abs(q.z)))+.004*noise(q*13.);
+{notch}
+     put(h,b*.6,14.);
+     float blood=max(max(abs(q.x)-.045,abs(q.z)-.037),max(q.y-2.36,-.2-q.y)); put(h,blood*.7,11.);
+     vec3 e=q-vec3(0.,2.50,0.); e.y-=-.16*e.x*e.x*1.6+.03*sin(e.x*9.);
+     float c=box(e,vec3(.66,.075-.03*abs(e.x),.095),.035)+.012*noise(q*12.); c=smin(c,ell(q-vec3(0.,2.50,0.),vec3(.25,.19,.15)),.06);
+     c=max(c,-ell(q-vec3(0.,2.50,.15),vec3(.17,.10,.09))); put(h,c*.7,10.);
+     put(h,length(q-vec3(0.,2.50,.04))-.105,15.);
+     float gr=max(length(q.xz*vec2(1.,1.15))-.072-.012*fract((q.y*1.+.03*atan(q.z,q.x))/.075),abs(q.y-2.98)-.42); put(h,gr*.7,9.);
+     float pm=smin(length(q-vec3(0.,3.45,0.))-.105,box(q-vec3(0,3.4,0),vec3(.09,.05,.09),.02),.05); put(h,pm*.8,10.);
+     // threads of blood climbing from the ground into the steel
+     for(int i=0;i<4;i++){{ float f=float(i); float y=q.y+.12*noise(vec3(q.y*2.,f,1.)); float R=.30+.95*pow(clamp(1.-y/(1.95-.22*f),0.,1.),1.7)+.05*sin(y*7.+f*2.);
+        float a=atan(q.z,q.x)-(y*(1.7+.35*f)+f*1.75+.35*sin(y*4.+f)); a=mod(a+3.1416,6.2832)-3.1416;
+        float len=length(q.xz); vec2 z=vec2(len-R,a*max(len,.1)); float t=.020+.030*pow(clamp(1.-y/1.6,0.,1.),2.)+.008*noise(vec3(y*11.,f,3.));
+        float th=max(length(z)-t,max(y-(1.9-.22*f),-.4-y)); put(h,th*.42,11.); }} }} }}
+  {{ float d=ell(p-vec3(.1,hill(p.xz)-.01,.05),vec3(1.05+.25*noise(vec3(p.xz*2.,1.)),.045,.72+.2*noise(vec3(p.xz*2.4,5.)))); put(h,d*.5,11.); }}
+{swords}{bodies}
+  {{ float d=1e3;
+{puffs(r, 22, ((-24, -3), (-7, 7.5), (-27, -21)), 1.9, lambda t: .95 - .75 * t + .16 * math.sin(9 * t))}
+{puffs(r, 22, ((5, 25), (-7, 7.0), (-27, -21)), 1.9, lambda t: .28 + .7 * t + .14 * math.sin(11 * t))}
+{puffs(r, 16, ((-13, 13), (-5, -.4), (-19, -16)), 1.4)}
+    {billow(1.7)} put(h,d,6.); }}
+  return h; }}
+"""
+    cam = Camera((-.75, .62, 5.3), (.17, 1.70, 0), 2.75, .09)
+    s = march(code, cam, (-.75, .62, .40), w, h, 11, step=.8, far=60, ao=.07)
+    pal = {0: ["#0b090c"] * 4, 5: ["#150f13", "#2c2126", "#4c393b", "#7a5d56"], 6: ["#3d0f14", "#741a1c", "#ab2a26", "#d9503f"],
+           8: ["#1b2023", "#3b4547", "#66726f", "#a3aca2"], 9: ["#120c0f", "#2b1b1d", "#4a302b", "#73503f"],
+           10: ["#1e1512", "#443021", "#735636", "#ab8b57"], 11: ["#2e0308", "#6c0711", "#b80f1b", "#ea3a33"],
+           14: ["#1c2629", "#435356", "#7f908e", "#d3dcd2"], 15: ["#b5a58a", "#d9ccb0", "#efe6d0", "#fffaf0"]}
+    img = base(s, pal)
+    k = s.k
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    yy, xx = yy / h, xx / w
+    sky = s.id == 0
+    f = np.clip((yy - .15) * 1.7, 0, 1)[..., None]
+    img[sky] = (rgb("#0b090c") * (1 - f) + rgb("#c23a2c") * f)[sky]
+    img = dabs(s, img, "#5a1418", .5, sky * np.clip(yy * 2.4 - .15, 0, 1) * .7)
+    img = dabs(s, img, "#e8694a", .20, sky * np.clip(yy * 2.4 - .7, 0, 1))
+    cloud = s.id == 6
+    img = over(img, "#0b090c", cloud * np.clip(.62 - yy * 1.55, 0, .85))
+    img = over(img, "#ef6a4a", cloud * np.clip(yy * 1.6 - .55, 0, .55))
+    fog = np.where(sky | cloud, 0, 1 - np.exp(-np.maximum(s.t - 6.5, 0) * .10))
+    img = over(img, "#8a2622", fog * .8)
+    fade = np.where(cloud, .75, np.clip(1 - fog * .7, .15, 1))
+    img = dabs(s, img, "#a92a22", .16, (s.id == 5))
+    # cold light along the edges that face away from the fire
+    rim = np.clip((s.n[..., 0] - .35) * 1.6, 0, 1) * np.clip(1.15 - s.n[..., 2], 0, 1)
+    img = over(img, "#5f8f92", rim * .55 * ((s.id == 8) | (s.id == 14) | (s.id == 9) | (s.id == 10)))
+    # blood on the lower blade
+    m = s.id == 14
+    wet = np.clip((.95 + .45 * s.noise(22, 130) + .15 * s.noise(9, 40) - s.p[..., 1]) * 5, 0, 1) * m
+    img = over(img, ramp(s.tones(rough=.03), ["#2a0308", "#5e0710", "#990d18", "#c8202a"]), wet * .9)
+    spots = np.clip((s.noise(11) + .8 * s.noise(90) - 1.95) * 5, 0, 1) * ((s.id == 5) | m | (s.id == 8) | (s.id == 9))
+    img = over(img, "#a00f19", spots * .8)
+
+    lines = s.lines(.8, crease=.30, gap=.30)
+    solid = ~(sky | cloud)
+    img = ink(img, s, s.blacks(.10) * solid * np.where((s.id == 11) | m, .55, .95), fade)
+    shade = np.clip((.42 - s.value) * 2.4, 0, 1)
+    img = ink(img, s, s.ticks((shade * .7 + .12) * (s.id == 5), 1500, 22, 2.2), fade)
+    img = ink(img, s, s.ticks(shade * ((s.id == 9) | (s.id == 10)), 300, 12, 1.8), fade)
+    img = ink(img, s, s.ticks(.5 * m, 120, 16, 1.6, along=True), fade)
+    img = ink(img, s, np.maximum(lines, s.restate(lines)), fade)
+    # the eye in the guard
+    ex, ey = cam.at(top + lean @ np.array([0, 2.50, .14]), w, h)
+    d = np.hypot((xx * w - ex) / .95, yy * h - ey) / k
+    eye = s.id == 15
+    img = over(img, "#c1121c", np.clip(15.5 - d, 0, 1) * eye)
+    img = ink(img, s, np.clip((np.abs(d - 15.5) < 1.6) * 1.0, 0, 1) * eye)
+    img = ink(img, s, np.clip(4.2 - np.abs(xx * w - ex) / k + 0 * d, 0, 1) * (d < 14) * eye)
+    img = np.clip(img + (np.exp(-(d / 60) ** 2) * .38)[..., None] * rgb("#ff2a1c"), 0, 1)
+    wet = (s.id == 11) & (s.n[..., 1] > .45) & (s.noise(30) > .1)
+    img = over(img, "#ff9a86", nd.gaussian_filter(wet.astype(np.float32), .8) * np.clip((s.light - .55) * 3, 0, 1) * .8)
+    # drops torn upward, and ash
+    drops = []
+    for _ in range(80):
+        a, z = r.uniform(-2.9, -.2), r.random() ** .7 * .34 * h
+        x, y = .52 * w + math.cos(a) * z * 1.1, .80 * h + math.sin(a) * z
+        ln = r.uniform(3, 17) * k
+        drops.append(([(x, y), (x - ln * .12, y - ln * .5), (x - ln * .1, y - ln)], r.uniform(1.6, 6) * k))
+    c = strokes((h, w), drops, .4)
+    img = ink(img, s, np.clip(nd.gaussian_filter(c, 1.2 * k) * 1.6, 0, .8))
+    img = over(img, "#c4141f", c)
+    img = over(img, "#08070a", np.clip(yy - .70, 0, 1) * 1.6)
+    img = over(img, "#f3b08a", snow(s, 170, 5) * .85)
+    img = scrawl(img, s, "glug", .245, .44, 50, -14, 4.2)
+    return scrawl(img, s, "glug", .70, .56, 38, 9, 3.6)
+
+
+PICTURES = {"medicine-palm": medicine_palm, "murderous-blade": murderous_blade, "ki-rata": ki_rata}
+
+
+def border(img):
+    """An uneven white panel edge."""
+    h, w = img.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    m = h * .013
+    e = np.minimum(np.minimum(x - m * (1 + .25 * np.sin(y / h * 5)), w - m * (1 + .3 * np.sin(y / h * 4 + 2)) - x),
+                   np.minimum(y - m * (1 + .25 * np.sin(x / w * 6 + 1)), h - m * (1.1 + .25 * np.sin(x / w * 5 + 3)) - y))
+    img = over(img, "#0e0c0f", np.clip(1.5 + h * .0016 - e, 0, 1))
+    return over(img, "#f7f5f1", np.clip(.5 - e, 0, 1))
+
+
 def main():
-    args = sys.argv[1:]
-    out = args.pop(0) if args and args[0] not in PICTURES else SITE
-    for slug in args or PICTURES:
-        fn, title, band, seed = PICTURES[slug]
-        p = Picture(title, band, seed)
-        fn(p)
-        p.save(os.path.join(out, slug + ".svg"))
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("slugs", nargs="*")
+    a.add_argument("--small", action="store_true", help="half size, for trying things out")
+    a.add_argument("--out", default=SITE)
+    a = a.parse_args()
+    w, h = (800, 600) if a.small else (1600, 1200)
+    for slug in a.slugs or PICTURES:
+        img = border(PICTURES[slug](w, h))
+        im = Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype(np.uint8))
+        if not a.small:
+            im = im.resize((1200, 900), Image.LANCZOS)
+        im.save(os.path.join(a.out, slug + ".webp"), quality=86, method=6)
 
 
 if __name__ == "__main__":

@@ -16,9 +16,10 @@ hook cuts it up instead of copying it by hand:
   card. docs/assets/style-tree.js opens the card's text beside the box
   instead; without scripts the link jumps down to the card.
 
-A picture is docs/assets/art/styles/<slug>.svg, and the data-band attribute on
-its <svg> is the colour of the page's band. A style without one gets a build
-warning (an error with --strict).
+A picture is docs/assets/art/styles/<slug>.webp (drawn by tools/style-art, its
+band colour in INKED below) or, failing that, <slug>.svg, where the data-band
+attribute on its <svg> is the colour of the page's band. A style without one
+gets a build warning (an error with --strict).
 """
 import html
 import importlib.util
@@ -36,6 +37,7 @@ SOURCE = "rules/styles.md"
 FOLDER = "rules/styles/"
 ART = "assets/art/styles/"
 DEFAULT_BAND = "#5c1a12"
+INKED = {"ki-rata": "#2b2338", "medicine-palm": "#2c4446", "murderous-blade": "#3a0f10"}
 FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
 PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:"
@@ -81,14 +83,17 @@ def _load(docs_dir):
         style = {"name": name, "kind": m.group(1), "lore": m.group(3), "lead": _plain(lead), "body": rest,
                  "band": DEFAULT_BAND, "picture": None}
         svg = os.path.join(docs_dir, ART, slug + ".svg")
-        if os.path.exists(svg):
+        if os.path.exists(svg[:-3] + "webp"):
+            style["picture"] = ART + slug + ".webp"
+            style["band"] = INKED.get(slug, DEFAULT_BAND)
+        elif os.path.exists(svg):
             style["picture"] = ART + slug + ".svg"
             with open(svg, encoding="utf-8") as fh:
                 band = re.search(r'data-band="(#[0-9a-fA-F]{6})"', fh.read())
             if band:
                 style["band"] = band.group(1)
         else:
-            log.warning("%s has no picture: add docs/%s%s.svg", name, ART, slug)
+            log.warning("%s has no picture: add docs/%s%s.webp", name, ART, slug)
         _styles[slug] = style
 
 
