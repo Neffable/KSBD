@@ -5,7 +5,7 @@ workers_dev = true
 
 [vars]
 # the pages allowed to connect, separated by spaces
-ORIGINS = "https://neffable.github.io"
+ORIGINS = "https://ksbd.neffable.au https://neffable.github.io"
 
 [[durable_objects.bindings]]
 name = "ROOMS"
