@@ -113,6 +113,9 @@ COND = [
     (r"after a Press hit this turn|after you hit with a Press this turn", "pressHit"),
     (r"while you have (\d) Flame(?: or less)?", "lowFlame"),
     (r"against (?:a |an )?(?:foe|target) (?:that|who) hasn't acted yet this round|to a foe that hasn't acted yet this round", "notActed"),
+    (r"against (?:a |an |your )?Marked foe", "tMarked"),
+    (r"(?:that|who) hasn't acted yet this fight|if the target hasn't acted yet this fight", "tFresh"),
+    (r"against (?:a |an )?foe you(?:'re| are) holding|against a foe you hold", "tHeld"),
     (r"against (?:a |an )?Guilty (?:foe|target)", "tGuilty"),
 ]
 TSTAT = rf"(?:(?:against|to) (?:a |an )?|^)({ST})(?: or ({ST}))? (?:foe|target|foes)s?"
@@ -198,12 +201,15 @@ def riders(s, kind="strike"):
     sub(r"(?:that )?deals your full damage to the target and half to every foe at Close to it|(?:that )?also deals half damage to every foe at Close to the target",
         lambda m: (o.__setitem__("area", "burst"), o.__setitem__("mainFull", 1)))
     sub(r",? each(?: foe)? for half damage", lambda m: o.__setitem__("half", 1))
+    sub(r"(?:that )?(?:also )?hits everything in a line to the target \(Wave\) for half damage",
+        lambda m: (o.__setitem__("area", "wave"), o.__setitem__("half", 1)))
     sub(r"Your wager must meet each target's Guard", lambda m: None)
     sub(r"(?:that )?lowers the target's Armor by (\d) for the rest of the fight", lambda m: o.__setitem__("sunder", int(m.group(1))))
     sub(r"(?:that )?steals? (\d) Flame(?: from the target)?", lambda m: o.__setitem__("steal", int(m.group(1))))
     sub(r"\bto each foe\b", lambda m: None)
     sub(r"using your (Guard|Halo) as Edge", lambda m: o.__setitem__("edgeFrom", m.group(1)))
     sub(r"counts? as Declared", lambda m: o.__setitem__("declared", 1))
+    sub(r"(?:and )?removes one feature at the target's band", lambda m: o.__setitem__("breakFeat", 1))
     return s, o
 
 
@@ -240,26 +246,28 @@ def once_of(s):
 # reads as something outside these lists counts as not read.
 FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "immune",
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
-         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command"}
+         "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
+         "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
+         "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
-             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal"}
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half"}
-SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt"}
+SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
-          "strip", "full", "noLeave", "dmgFoes"}
-FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse"}
+          "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind"}
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "noAttackNow", "art", "tAlone"}
+           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut"}
 
 
 def conds_ok(cs):
@@ -335,6 +343,7 @@ class Reader:
             (r"^Make (two|three) Presses(?: against (?:one foe|foes at Close))?", "press", "n"),
             (r"^Make a Press", "press", None),
             (r"^Leave Gem Skin and Strike", "strike", None),
+            (r"^A drawn Strike", "strike", "drawn"),
         ]
         if kind != "gambit" or self.atk is None:
             for rx, k, extra in heads:
@@ -345,6 +354,8 @@ class Reader:
                     self.atk = self.atk or {"kind": k}
                     if extra == "tp":
                         self.atk["tp"] = BAND[m.group(1)]
+                    if extra == "drawn":
+                        self.atk.setdefault("if", []).append("drawn")
                     if extra == "n":
                         self.atk["n"] = num(m.group(1))
                     if " at Close" in m.group(0):
@@ -568,6 +579,10 @@ def gambit_effects(s):
             s = s[: m.start()] + " " + s[m.end():]
             m = re.search(rx, s)
 
+    sub(r"^End one (?:stance, mark or summon|ongoing effect, stance or summoned thing) on the target|^(?:also )?ends one ongoing Art effect on the target",
+        lambda m: o.__setitem__("dispel", 1))
+    sub(r"^Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame",
+        lambda m: o.__setitem__("unbind", 1))
     s = re.sub(r"^[Tt]he target (?=can't|gains|takes|is pushed|is pinned)", "", s)
     sub(r"(?:is )?pinned down: " + STLIST, lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
     sub(r"(?:is )?pushed (one|two) bands?(?: and (" + ST + r"))?",
@@ -707,6 +722,45 @@ ACTIONS = [
      r"[Yy]ou or an ally within (Short|Medium) is Concealed until it attacks",
      lambda m: dict(x="give", what="conceal", n=1, who="ally", r=BAND[m.group(1) or m.group(2) or "Short"], me=1)),
     (r"Teleport up to (Medium|Long)(?:, ignoring Withdraw)?", lambda m: dict(x="self", what="move", n=BAND[m.group(1)], tp=1)),
+    # traps and lines: something set on a band that springs when a foe comes
+    (r"Set a trap at a band (?:up to|within) (Short|Medium)(?:: the first foe to enter is (Immobile) and takes your Edge)?",
+     lambda m: dict(x="trap", r=BAND[m.group(1)], **({"st": ["Immobile"], "dmg": "E"} if m.group(2) else {}))),
+    (r"The first foe to enter or leave that band is Immobile until it spends an action",
+     lambda m: dict(x="trapFx", st=["Immobile"], leave=1, hold=1)),
+    (r"Cut a line across one band within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)], line=1)),
+    (r"Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there",
+     lambda m: dict(x="trapFx", dmg="T", stop=1, every=1, till=1, across=1)),
+    (r"Until your next turn, any foe that moves to Close with you must stop there, and can't move past you to reach an ally",
+     lambda m: dict(x="self", what="gate", n=1)),
+    # the shape of the field: add or remove features
+    (r"[Aa]dd or remove one feature(?: \(cover, high ground, difficult, hazard\))? at a band within (Short|Medium)",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="any", types=["cover", "high", "difficult", "hazard"])),
+    (r"[Aa]dd or remove Cover, high ground or Difficult ground at any band within (Short|Medium)",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="any", types=["cover", "high", "difficult"])),
+    (r"[Rr]emove one feature of the scene(?: \(Cover, high ground, a hazard\))? or end one spell you can see",
+     lambda m: dict(x="terrain", r=9, op="remove", types=["cover", "high", "hazard", "difficult"])),
+    (r"[Aa]dd a fire hazard at any band within (Short|Medium)",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["hazard"], name="Fire", lingering=1)),
+    (r"Raise cover at a band within (Short|Medium) that blocks movement through it",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["cover", "difficult"], name="Wall")),
+    (r"Make a band within (Short|Medium) difficult and a hazard; everyone there is Prone",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["difficult", "hazard"], name="Quicksand", prone=1)),
+    (r"A Burst area within (Short|Medium) becomes difficult and everyone in it is Prone",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["difficult"], name="Broken ground", prone=1)),
+    (r"[Dd]raw a circle at your band", lambda m: dict(x="terrain", r=0, op="add", types=["difficult"], name="Chalk circle", here=1)),
+    (r"It's Difficult ground for foes, and foes in it can't teleport", lambda m: dict(x="terrainFx", foesOnly=1)),
+    # summons
+    (r"Summon (?:up to )?two paper soldiers(?: \(one hit each\))?(?:; they act on your turn and can Press, giving you the Flame)?",
+     lambda m: dict(x="summon", what="paper", n=2)),
+    (r"They act on your turn, take one hit each, and can Press(?: \(their hits give you the Flame\))?", lambda m: dict(x="self", what="noop", n=0)),
+    (r"Summon an illusory double you can swap places with", lambda m: dict(x="summon", what="double", n=1)),
+    (r"A foe that attacks the double loses 1 Flame", lambda m: dict(x="self", what="noop", n=0)),
+    # holds
+    (r"Push a held foe two bands; into a hazard, double damage", lambda m: dict(x="foe", r=0, push=2, need=["held"], hazx2=1)),
+    # a sheathed blade
+    (r"[Ss]heathe your blade mid-fight", lambda m: dict(x="self", what="sheathe", n=1)),
+    (r"Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of (.+?) if you've spent it",
+     lambda m: dict(x="self", what="regain", n=1, name=m.group(1))),
 ]
 
 
@@ -810,6 +864,36 @@ PASSIVES = [
      lambda m: (lambda c: None if c is None else P("aura", what={"Defense": "def", "Armor": "armor", "to hit": "hit", "Edge": "edge"}[m.group(2)],
                                                    n=int(m.group(1)), r=0, **({"if": c} if c else {})))(cond_list(m.group(3)))),
     (r"[Aa] foe that Strikes you from Close takes (\d) damage", lambda m: P("trig", on="hit", what="hurtSrc", n=int(m.group(1)), **{"if": ["close"]})),
+    # traps, the field, pushes into hazards
+    (r"You can keep two traps set at once", lambda m: P("traps", n=2)),
+    (r"Your Strikes remove one feature(?: \(cover, high ground\))? at the target's band", lambda m: P("breakFeat", on="strike", types=["cover", "high"])),
+    (r"A Strike that hits a foe in cover also removes that cover", lambda m: P("breakFeat", on="strike", types=["cover"], need="cover")),
+    (r"Your Strikes ignore cover and destroy one feature at Close",
+     lambda m: [P("ignCover", n=1, on="strike"), P("breakFeat", on="strike", types=["cover", "high", "difficult"], **{"if": ["close"]})]),
+    (r"Features you remove with Break the Ground become hazards", lambda m: P("breakHaz", n=1)),
+    (r"Your Areas destroy features and leave hazards", lambda m: [P("breakFeat", on="strike", types=["cover", "high"], **{"if": ["area"]}), P("breakHaz", n=1)]),
+    (r"A Strike that pushes a foe into a hazard deals \+Tier damage", lambda m: P("hazPush", n="T")),
+    (r"Pushing a foe into a hazard deals your Tier \+ 2 damage(?: instead of 2)?", lambda m: P("hazPushSet", n="T+2")),
+    (r"When you push a foe into a band that holds another foe, both take your Edge as damage", lambda m: P("pushCrash", n="E")),
+    # marks
+    (r"You always know where it is", lambda m: P("stat", n=0)),
+    (r"[Yy]our first attack against it each round gets \+(\d) to hit", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tMarked", "firstRound"]})),
+    # holds and the gate
+    (r"A foe you hold takes damage equal to your Tier at the start of each of its turns", lambda m: P("holdDmg", n="T")),
+    (r"A Strike against a foe you're holding pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike")),
+    (r"A Sweep against a foe you're holding also pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike", **{"if": ["area"]})),
+    (r"Foes can't move past you at Close without spending an action", lambda m: P("gate", n=1)),
+    # drawing a bow over several actions
+    (r"If you spend an action drawing, your next Strike gets \+(\d) Edge and reaches Extreme", lambda m: P("draw", n=int(m.group(1)))),
+    (r"You can keep a draw over several turns; each extra action drawing adds \+1 Edge \(max Tier\)", lambda m: P("holdDraw", n=1)),
+    (r"Taking damage doesn't break your draw", lambda m: P("drawKeep", n=1)),
+    (r"Each extra action spent drawing also gives \+1 to hit \(max \+(\d)\)", lambda m: P("drawHit", n=1, max=int(m.group(1)))),
+    (r"[Yy]our next drawn Strike gets \+1 boon", lambda m: P("boon", n=1, on="strike", **{"if": ["drawn"]})),
+    (r"Drawn Strikes reach any distance in the scene and beyond, if you know where the target is", lambda m: P("stat", n=0)),
+    (r"Using Pin doesn't spend or break your draw", lambda m: P("stat", n=0)),
+    # a blade drawn from its sheath
+    (r"Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: \+1 boon, or \+Tier damage instead if the target hasn't acted yet this fight or you've sheathed since your last Strike",
+     lambda m: [P("boon", n=1, on="strike", **{"if": ["first", "!drawCut"]}), P("dmg", n="T", on="strike", **{"if": ["first", "drawCut"]})]),
 ]
 
 
@@ -909,6 +993,7 @@ def passive_records(s):
 EVENTS = [
     (r"[Ww]hen you defeat a foe of a higher Tier", "drop", ["higher"]),
     (r"[Ww]hen you defeat a foe|[Dd]ropped foes", "drop", None),
+    (r"[Ww]hen your Marked foe drops", "drop", ["tMarked"]),
     (r"[Ww]hen an ally is defeated", "allyDownAny", None),
     (r"[Ww]hen an ally within Short defeats a foe", "allyDrop", ["near:1"]),
     (r"[Ww]hen a foe hits you", "hit", None),
@@ -973,6 +1058,7 @@ EFFECTS = [
     (r"you and each ally at Close gain (\d) Flame", lambda m: [("teamFlame", int(m.group(1)))]),
     (r"every foe that can see you gets Hatred toward you", lambda m: [("hatredAll", 1)]),
     (r"you may begin Concealed", lambda m: [("conceal", 1)]),
+    (r"name one foe as Marked|Mark another foe at once", lambda m: [("markFoe", 1)]),
 ]
 
 

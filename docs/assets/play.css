@@ -665,3 +665,15 @@
 #ksbd-play .kp-crewcmd { white-space: nowrap; font-size: 0.9em; }
 #ksbd-play .kpa-tgtrow .kp-crewcmd { margin: 0 0 0 0.5rem; flex: none; }
 #ksbd-play .kpa-barrow [data-cmd="crewauto"] { white-space: nowrap; }
+/* keyboard shortcuts (desktop): the list "?" shows under the turn panel */
+#ksbd-play .kp-keys { display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; margin-top: 0.5rem; padding: 0.4rem 0.55rem; border: 1px solid var(--kp-line, #3a332c); border-radius: 6px; font-size: 0.72rem; color: var(--kp-muted); }
+#ksbd-play .kp-keys b { width: 100%; color: inherit; }
+#ksbd-play .kp-keys kbd { font: inherit; font-weight: 600; padding: 0 0.3rem; border: 1px solid currentColor; border-radius: 3px; }
+@media (hover: none) { #ksbd-play .kp-keys { display: none; } }
+/* a trap or a line set on a zone */
+#ksbd-play .kp-f-trap { color: #e0b14a; }
+/* the zones an ability being aimed can pick (a trap, the ground): gold, the picked one solid */
+#ksbd-play .kp-dmap .kp-zpick .kp-hexp { stroke: #d8b24a; stroke-width: 4; stroke-dasharray: 8 5; cursor: pointer; }
+#ksbd-play .kp-dmap .kp-zpick .kp-colh { cursor: pointer; }
+#ksbd-play .kp-dmap .kp-zpick:hover .kp-hexp { fill: rgba(216,178,74,0.16); }
+#ksbd-play .kp-dmap .kp-zpick.kp-zpick-on .kp-hexp { stroke-dasharray: none; stroke-width: 5; fill: rgba(216,178,74,0.14); }
