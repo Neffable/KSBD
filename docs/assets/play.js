@@ -917,6 +917,7 @@
     var gub = byKey("monk");
     if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
+    G.units.forEach(function (u) { if (u.form === "Drinking Edge" && u.has && u.has["Drinking Edge"] && !u.iron) log("info", nm(u) + "'s weapon can't drink, so Drinking Edge does nothing: it needs iron or steel that touches the wound."); });
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
     root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = UI.call = null;
@@ -1625,7 +1626,15 @@
     G.units.forEach(function (x) {
       if (x === t || !x.gp || !x.gp.length || !alive(x)) return;
       if (x.side === t.side) { if (band(x, t) === 0) gtrig(x, "allyDown", t, {}); gtrig(x, "allyDownAny", t, {}); }
-      else if (src && x !== src && src.side === x.side) gtrig(x, "allyDrop", src, {});
+      else if (src && x !== src && src.side === x.side) {
+        gtrig(x, "allyDrop", src, {});
+        // Fading Flame, the Drain keystone: Drinking Edge works on what an ally drops beside you
+        if (x.has && x.has["Fading Flame"] && band(x, t) === 0 && gtag(x, "drinks")) {
+          sated(x, " (Fading Flame)");
+          var sip = Math.min(x.T, x.maxHP - x.HP);
+          if (sip > 0) { x.HP += sip; log("pc", nm(x) + " drinks the last flame of " + nm(t) + ": +" + sip + " HP (Fading Flame)."); }
+        }
+      }
     });
     if (t.lieut) {
       t.down = true; t.HP = 0; t.vig = 0;
@@ -3104,6 +3113,7 @@
       setStatus(t, "Pacified", 1, a); setStatus(t, "Stunned", 1, a); t.subdued = true;
       log("pc", nm(a) + " ends it without harm (Without Harm): " + nm(t) + " is Pacified and can't act on its next turn.");
     }
+    if (dealt > 0 && a.roundFlags) a.roundFlags.bled = 1; // fresh blood, for Drinking Edge
     if (dealt > 0 && t.drinkBy === a.id && t.drinkRd === G.round && a.vig < a.vigmax) { var dv = Math.min(a.vigmax - a.vig, dealt); a.vig += dv; log("pc", nm(a) + " drinks from the wound: +" + dv + " vigor (Taste the Wound)."); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
     if (o.area && a.side === "pc" && alive(t) && gtag(a, "poem")) { t.noIntBy = a.id; log("pc", nm(t) + " can't interrupt until " + nm(a) + "'s next turn (Poem of Steel)."); }
@@ -3818,6 +3828,50 @@
     });
   }
 
+  // Murderous Blade (Drinking Edge). u.thirst is the weapon's Hunger, 0 to 3.
+  // The weapon has to be iron and touch the wound: a bow, a gun, a bare fist or
+  // a weapon named for another material can't drink.
+  function ironArm(gear, tags) {
+    var g = (gear || "").split(/[(.]/)[0], iron = /iron|steel/i.test(g);
+    if (tags.indexOf("Bow") >= 0 || tags.indexOf("Gun") >= 0 || /\b(bow|gun|pistol|rifle|musket)\b/i.test(g)) return false;
+    if (iron) return true;
+    if (tags.indexOf("Unarmed") >= 0 && !/claw|gauntlet|knuckle|stud/i.test(g)) return false;
+    return !/\b(wood(en)?|stone|silver|bone|glass|bare)\b/i.test(g);
+  }
+  function sated(u, why) {
+    var low = u.has && u.has["Never Sated"] ? 1 : 0; // the Hunger keystone
+    if ((u.thirst || 0) <= low) return;
+    u.thirst = low; log("pc", nm(u) + "'s weapon is fed: Hunger falls to " + low + why + ".");
+  }
+  // the end of the turn: no blood drawn this round makes it hungrier, and at 3 it drinks
+  async function bladeThirst(u) {
+    if (!G || G.over || !alive(u) || !gtag(u, "drinks")) return;
+    if (!(u.roundFlags && u.roundFlags.bled) && (u.thirst || 0) < 3) { u.thirst = (u.thirst || 0) + 1; log("pc", nm(u) + " drew no blood this round: the weapon's Hunger rises to " + u.thirst + " (Drinking Edge)."); }
+    if ((u.thirst || 0) < 3) return;
+    var n = u.T + 1, rec = gtagRec(u, "drinkFoe"), foe = rec && foesAtClose(u).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
+    var near = [u].concat(allies(u).filter(function (a) { return a !== u && !a.crew && !a.summon && alive(a) && band(a, u) === 0; })), who = null;
+    if (foe && !(u.ctrl === "me" && asks())) who = foe;
+    else if ((near.length > 1 || foe) && u.ctrl === "me" && asks()) {
+      var tok = G.token;
+      who = await askModal(u, "The weapon is starving", nm(u) + "'s weapon is at Hunger 3 and takes a drink: <b>" + n + " HP</b>, past vigor and Armor. From whom?",
+        (foe ? [{ label: foe.name, text: "Thirsting Steel, once a fight: " + u.name + " regains what it drinks", v: foe }] : []).concat(near.map(function (a) { return { label: a === u ? u.name + " (you)" : a.name, text: a.HP + " of " + a.maxHP + " HP", v: a }; })));
+      if (G.token !== tok) return;
+    }
+    // the computer pays itself while it can, then asks whoever has the most to spare
+    if (!who) who = u.HP > u.maxHP / 2 ? u : near.sort(function (a, b) { return b.HP / b.maxHP - a.HP / a.maxHP; })[0];
+    if (who === foe && foe) {
+      onceUse(u, rec);
+      log("pc", nm(u) + "'s weapon drinks from " + nm(foe) + " instead (Thirsting Steel).");
+      damage(foe, n, u, { past: true });
+      if (alive(u) && u.HP < u.maxHP) { var h = Math.min(n, u.maxHP - u.HP); u.HP += h; log("pc", nm(u) + " regains " + h + " HP."); }
+      return;
+    }
+    log("pc", nm(u) + "'s weapon drinks from " + (who === u ? "its own bearer" : nm(who)) + ": " + n + " HP (Hunger 3).");
+    damage(who, n, null, { past: true });
+    if (u.has["Thirsting Steel"]) { addFlame(u, 2); log("pc", nm(u) + " gains 2 Flame from the drink (Thirsting Steel)."); }
+    if (who !== u && alive(who) && gtag(u, "bloodLoan")) { addFlame(who, 2); log("pc", nm(who) + " gains 2 Flame for the blood (Borrowed Blood)."); }
+  }
+
   // Impatient, mastered: the first turn of the fight is theirs
   function goesFirst(u) { return G.round === 1 && gtag(u, "headStart") && !(u.gonce && u.gonce.headStart); }
   // `again`: the turn is already under way (taken back with Undo past End turn)
@@ -3847,7 +3901,7 @@
     }
     else if (alive(u)) await aiHeroTurn(u);
     if (G.token !== myToken) return;
-    if (!bonusActs) endTurn(u);
+    if (!bonusActs) { await bladeThirst(u); endTurn(u); }
     await settleScars();
     G.turn = prev;
     UI.pending = null;
@@ -4435,6 +4489,7 @@
     if (!h.custom) { if (!h.lootKit) return; h = h.lootKit; } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
     u.atags = (h.atags || []).slice();
     u.light = /\(Light/.test(h.gear || "");
+    u.iron = ironArm(h.gear, u.atags);
     var on = {}, texts = {}, pl = h.plan;
     if (pl) {
       // a build saved before the creator sent the once-a-fight passives along:
@@ -4772,6 +4827,8 @@
       case "HS": return (u.store || 0) + (u.halo || 0); // stored breath and Halo
       case "flaws": return Math.max(1, u.flawN || 0);
       case "blades3": return Math.floor((u.blades || 0) / 3);
+      case "blade": return u.thirst || 0; // Murderous Blade's Hunger
+      case "2blade": return 2 * (u.thirst || 0);
       case "blades2": return Math.floor((u.blades || 0) / 2);
     }
     var m = /^(2?)T([+|])(\d)$/.exec(v); // T+1, 2T+2, and T|3: your Tier, or 3 if that's more
@@ -4888,6 +4945,9 @@
       case "tAtkAlly": return !!t && allies(u).some(function (x) { return !x.crew && band(x, u) <= +arg && (x.atkBy || {})[t.id] === G.round; });
       // Sword Souls: your weapons answer a voice, then a gesture, then your will alone
       case "voice": return !S(u, "Sealed") || gtag(u, "willAlone") || gtag(u, "gesture") && !S(u, "Immobile");
+      // Murderous Blade: the weapon can drink; it's this hungry
+      case "iron": return !!u.iron;
+      case "blade": return (u.thirst || 0) >= +arg;
       case "walls": return !!(G.enc && G.enc.map) && G.enc.map.bg === "wall";
       case "fromHigh": return !!t && band(u, t) === 0 && !!(G.turn && G.turn.u === u && G.turn.drop);
       case "noAtkLast": return (u.turnsDone || 0) > 0 && !u.atkLast;
@@ -5018,7 +5078,7 @@
         case "hp":
           if (n >= u.maxHP && ev === "drop") n = Math.max(gv("2T", u), u.maxHP - u.HP);
           var over = u.HP + n - u.maxHP;
-          u.HP = Math.min(u.maxHP, u.HP + n); log("pc", nm(u) + " regains " + (n - Math.max(0, over)) + " HP" + why + ".");
+          u.HP = Math.min(u.maxHP, u.HP + n); if (n > over) log("pc", nm(u) + " regains " + (n - Math.max(0, over)) + " HP" + why + ".");
           if (over > 0 && ev === "drop" && gtag(u, "hoard") && u.vig < (u.vigmax || 0)) { u.vig = Math.min(u.vigmax, u.vig + over); log("pc", nm(u) + " keeps the rest as vigor (Soul Hoard)."); }
           break;
         case "extraAct": if (G.turn && G.turn.u === u) { T().acts++; if (gtag(u, "extraStrike")) T().struck = false; log("pc", nm(u) + " gets an extra action" + (gtag(u, "extraStrike") ? ", which can be a second Strike" : "") + why + "."); } break;
@@ -5067,6 +5127,8 @@
         case "freeRush": if (G.turn && G.turn.u === u && enemies(u).length) { T().freeRush = true; log("pc", nm(u) + " can Rush another foe for free" + why + "."); } break;
         case "store": var st0 = u.store || 0; u.store = Math.min(2 * u.T, st0 + n); if (u.store > st0) log("pc", nm(u) + " holds the breath: " + u.store + " Flame stored" + why + "."); break;
         case "force": var fo0 = u.force || 0; u.force = Math.min(u.T, fo0 + n); if (u.force > fo0) log("pc", nm(u) + " stores force: +" + u.force + " on the next Shatter Out" + why + "."); break;
+        case "sate": sated(u, why); break;
+        case "starve": u.thirst = Math.max(u.thirst || 0, n); log("pc", nm(u) + "'s weapon starts the fight at Hunger " + u.thirst + why + "."); break;
         case "hunger":
           var fed = gtag(u, "bellyFire"); addFlame(u, fed ? 2 : 1);
           log("pc", nm(u) + " fights hungry: +" + (fed ? "2 Flame (Fire in the Belly)" : "1 Flame, −1 HP" + why) + ".");
@@ -5415,6 +5477,7 @@
     var allDecl = at.area && gtag(u, "areaDecl") && (w === u.F && w > 0 || !!x.declared || !!u.gdecl);
     u.inArea = !!at.area;
     var r1 = await strike(u, t, w, main);
+    if (at.unleash && u.thirst) { u.thirst = 0; log("pc", nm(u) + "'s weapon has had its fill: Hunger falls to 0 (" + esc(name) + ")."); }
     if (r1 && r1.hit) hits.push(t);
     if (at.dmg === "HS") {
       var spent = u.store || 0; u.store = 0;
@@ -5964,6 +6027,7 @@
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
         else if (x.what === "sheathe") { u.firstStrike = true; u.nAtk = 0; u.resheathed = true; log("pc", nm(u) + " sheathes the blade: the next attack and Strike count as the first of the fight again (" + esc(name) + ")."); }
         else if (x.what === "regain") { var rk = "a:" + x.name; if (u.gonce[rk]) { u.gonce[rk]--; log("pc", nm(u) + " can use " + esc(x.name) + " again."); } }
+        else if (x.what === "feed") { if (u.thirst) { u.thirst = Math.max(0, u.thirst - n2); log("pc", nm(u) + "'s weapon calms: Hunger " + u.thirst + " (" + esc(name) + ")."); } }
         else if (x.what === "taunt") { u.taunt = name; log("pc", nm(u) + " stands in the way: until their next turn, foes at Close to them take a curse on attacks against anyone else (" + esc(name) + ")."); }
       } else if (x.x === "foe") {
         // an extra that takes a foe if there is one in reach (Wrong Note)
@@ -6508,6 +6572,7 @@
       if (phase === "rush" && k === "rush" && t && at.cap && (T().acts > 1 && u.F > gCap(u, at) || guardOf(t, u) > gCap(u, at) + 1)) continue;
       if (phase === "rush" && k === "rush" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
       if (phase === "press" && k === "press" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
+      if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
       if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: u.F, spendWill: u.will >= 3 })) return true;
       if (phase === "gambit" && k === "gambit" && !T().struck && !goneQuiet() && !(at.st || []).every(function (x) { return S(t, x); }) && await aiDo(u, ownId(name), t)) return true;
       // an action that hurts or hinders foes (most spells): once a turn, when a foe is in its reach
@@ -6528,7 +6593,7 @@
           if (x.x === "give" && x.what === "def") need = need || foesAtClose(u).length > 0;
           if (x.x === "give" && x.what === "flame") need = true;
           if (x.x === "self" && (x.what === "flame")) need = need || u.F < 3;
-          if (x.x === "self" && (x.what === "vig" || x.what === "hp")) need = need || bloodied(u);
+          if (x.x === "self" && (x.what === "vig" || x.what === "hp")) need = need || x.n !== "-T" && bloodied(u);
           if (x.contest && goneQuiet() || x.learn === "terms") return;
           if (x.unhide) { need = need || enemies(u).some(function (f) { return band(f, u) <= x.r && (S(f, "Concealed") || f.def && f.def.invisible && !(f.lit >= G.round)); }); return; }
           if ((x.x === "foe" || x.x === "foes" || x.x === "mark" || x.x === "hex") && t) need = true;
@@ -6551,6 +6616,7 @@
           if (x.x === "self" && x.what === "conceal") need = need || (bloodied(u) && !S(u, "Concealed"));
           if (x.x === "self" && x.what === "move" && x.tp) need = need || (!!t && band(u, t) > reachOf(u));
         });
+        if (bloodied(u) && fx.some(function (x) { return x.x === "self" && x.n === "-T"; })) need = false; // it costs HP they can't spare
         if (need && await aiDo(u, ownId(name), t)) return true;
       }
     }
@@ -8391,6 +8457,7 @@
   }
   function statusChips(u) {
     var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
+    if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + u.thirst + " Edge" + (u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
@@ -10156,7 +10223,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { gmTool: gmTool, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,

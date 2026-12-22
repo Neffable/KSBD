@@ -79,7 +79,7 @@ Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-
 
 After the tree redesign, a second script, `tools/combat-sim/builds.py`, adds real tree builds to the bare engine. Each build is a party of four built the same way, with the nodes a character can afford at that Tier (about 7 nodes at Tier III, about 13 at Tier V, the rest of the XP going to Discipline abilities). Only the flat, always-on part of each node is modelled: Edge, Armor, Defense, HP, starting Flame, damage and Flame riders, and the built-in costs of Pattram's round-4 curse and Single Point's self-damage. Each cell is the win rate from 1,500 fights, with the average number of rounds in brackets.
 
-These tables are from the December 2026 style pass (2,000 fights a cell); see the December 2026 bullet below for what changed. The Ki Rata rows are newer (5,000 fights a cell): see [The deadliest style](#the-deadliest-style).
+These tables are from the December 2026 style pass (2,000 fights a cell); see the December 2026 bullet below for what changed. The Ki Rata rows are newer (5,000 fights a cell): see [The deadliest style](#the-deadliest-style). So are the Murderous Blade rows (3,000 fights a cell): see [The hungry blade](#the-hungry-blade).
 
 **Tier III**
 
@@ -91,7 +91,7 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 | Pattram Sword Hand | 84% (4.4r) | 93% (3.0r) | 70% (4.1r) |
 | Ki Rata, first fight of a session | 74% (3.7r) | 93% (2.2r) | 72% (3.1r) |
 | Ki Rata, later fights | 80% (3.7r) | 95% (2.1r) | 79% (3.0r) |
-| Murderous Blade | 86% (4.5r) | 83% (3.7r) | 62% (4.4r) |
+| Murderous Blade | 84% (4.2r) | 83% (3.1r) | 62% (3.9r) |
 | Krayu Mat | 59% (5.7r) | 90% (3.7r) | 54% (4.8r) |
 | Head of John | 85% (5.7r) | 94% (3.9r) | 68% (5.1r) |
 
@@ -105,7 +105,7 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 | Pattram Sword Hand | 82% (4.8r) | 99% (2.4r) | 82% (4.1r) |
 | Ki Rata, first fight of a session | 90% (3.5r) | 98% (1.7r) | 91% (2.5r) |
 | Ki Rata, later fights | 92% (3.5r) | 99% (1.7r) | 93% (2.5r) |
-| Murderous Blade | 82% (5.1r) | 91% (3.4r) | 70% (4.5r) |
+| Murderous Blade | 88% (4.5r) | 91% (3.0r) | 75% (3.9r) |
 | Krayu Mat | 60% (6.3r) | 95% (3.6r) | 66% (5.1r) |
 | Head of John | 78% (6.3r) | 97% (3.7r) | 74% (5.2r) |
 
@@ -136,7 +136,7 @@ The script counts the self-damage, and the "first fight" rows have the GM spendi
 | Pankrash | 62% | 82% | 78% / 88% | 51% / 62% |
 
 - **It kills fastest, everywhere.** A lone Legend falls in 2.2 rounds at Tier III and 1.7 at Tier V, against 3.0 and 2.4 for Pattram.
-- **It isn't the best at everything.** At Tier III, against 2 elites and 2 standard foes, Murderous Blade (88%), Pattram (86%) and Head of John (83%) still beat it (74% to 80%). In the first fight of a session at Tier III, four Ki Rata fighters are only level with those styles, because the GM has four Doom to spend.
+- **It isn't the best at everything.** At Tier III, against 2 elites and 2 standard foes, Murderous Blade (84%), Pattram (86%) and Head of John (83%) still beat it (74% to 80%). In the first fight of a session at Tier III, four Ki Rata fighters are only level with those styles, because the GM has four Doom to spend.
 - **Watch it at Tier V.** One Legend may not last long enough to be fun. If so, lower *Eight Points* to your Tier first: that brings Deadly at Tier V back to about 84% to 87%.
 - The 46th Strike, Ten-Point Blow's area, Stop Time and the capstone aren't in these numbers, nor is being hunted.
 
@@ -174,6 +174,27 @@ One character with the build in a bare party, which is closer to a real one:
 - **The crowd numbers are the upper end.** The script has no range bands, so it counts half the living foes as at Close to every fighter, and only this build's area Strikes are modelled. Other styles' areas (*Wide Arc*, *Terrible Sight*, *Ten-Point Blow*) would close some of the gap.
 - **Watch it at Tier V.** If crowds melt too fast at the table, take the damage out of *Hungry Steel* first.
 - Being Sealed, riding, reach, the shield branch and the capstone aren't in these numbers. Sealed matters most at Tiers I and II, where it switches the whole Form off.
+
+### The hungry blade
+
+[Murderous Blade](styles.md#murderous-blade) used to need feeding only at rests, so its price hardly ever mattered in a fight, and from Tier II every kill healed all your HP. Now it has Hunger: up to +3 Edge, paid for in blood. It's meant to be strong, but behind Ki Rata against one great foe and behind Sword Souls against anything. 3,000 fights a cell. *Murderous Blade* here is Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire, Starve the Blade, Choke on It and Feed Now at Tier III; Tier V adds Soul Draw, Never Sated, Long Draught, Loose the Leash, Deep Cut and Red Mouth.
+
+| Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Murderous Blade | 84% | 83% | 62% | 88% | 91% | 75% |
+| Ki Rata, first fight of a session | 74% | 92% | 72% | 90% | 98% | 91% |
+| Sword Souls | 91% | 96% | 63% | 99% | 99% | 86% |
+| Pattram Sword Hand | 86% | 93% | 71% | 84% | 99% | 84% |
+| Cutting | 63% | 82% | 42% | 65% | 94% | 63% |
+
+With one character of the build in a bare party, Deadly comes out at 36% and 46% (Tier III and V), against 46% and 63% for Ki Rata and 38% and 52% for Sword Souls.
+
+- **Hunger is worth having, and it costs.** Without Hunger the same party wins 58% of Deadly fights at Tier III and 71% at Tier V, about 5 points less. In return the weapon drinks about 3 HP a fight from each fighter's side at Tier III, and about 4 at Tier V.
+- **The drink sets the balance.** At twice your Tier in HP, starting a fight hungry was worse than starting it fed. At your Tier + 1, it's about even, so *Starve the Blade* is a gamble and not a trap or a free bonus.
+- **Tier I is safe.** With only *Drinking Edge* and *Scent of Blood*, a Tier I party wins 34% of Deadly fights, against 40% for Sword Law. *Hunger* adds about 14 points there, more than at any other Tier.
+- **Frenzy now stops at +2** (was your Tier), because Hunger does the same job.
+- **The script plays it plainly.** It never holds back a Strike on purpose to get hungrier, and a real player will. If the style looks too strong at the table, raise the drink first.
+- The Bargain, the capstone, and feeding at rests aren't in these numbers.
 
 ## Tree builds, round 2: statuses, interrupts and support
 

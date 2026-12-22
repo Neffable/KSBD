@@ -61,14 +61,16 @@ BUILDS = {
     'Ki Rata': lambda T: dict(dmg_press=T, pen=9, first_touch=1, eight=2 * T, drain=1, flame0=1, press_flame=1,
                               selfdmg8=T if T < 5 else (T + 1) // 2, channel=T >= 5, doom=1),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
-    #      Choke on It, Feed Now.
-    # V adds Soul Draw, Red Haze, Never Sated, Long Draught, Deep Cut, Red Mouth.
-    # (December 2026: Feed Now and Choke on It are now modelled; Frenzy counts foes
-    #  you've dropped or left bloodied.)
-    # (December 2026, lore pass: Drinking Edge heals 2 x Tier on a drop, Soul Draw
-    #  makes that a full heal, and the per-hit drain moved to Red Mouth.)
-    'Murderous Blade': lambda T: dict(vigor_drink=T >= 5, kill_heal='full' if T >= 5 else 2 * T,
-                                      frenzy=2, drop_flame=3, bloodied_hit=1, feed_now=T >= 3, choke=T >= 3),
+    #      Starve the Blade, Choke on It, Feed Now.
+    # V adds Soul Draw, Never Sated (keystone), Long Draught, Loose the Leash,
+    #      Deep Cut, Red Mouth.
+    # (December 2026, "the hungry blade": Hunger 0 to 3 gives that much Edge, rises on a
+    #  turn without a Strike that hits, and at 3 drinks your Tier + 1 in HP from you or
+    #  an ally. A drop empties it (to 1 with the keystone) and heals your Tier; Soul Draw
+    #  heals fully once a fight; Frenzy stops at +2.)
+    'Murderous Blade': lambda T: dict(hunger=dict(start=1, drink=T + 1, floor=int(T >= 5), leash=2 if T >= 5 else 0),
+                                      vigor_drink=T >= 5, kill_heal=T, soul_draw=T >= 5,
+                                      frenzy=2, frenzy_max=2, drop_flame=3, bloodied_hit=1, feed_now=T >= 3, choke=T >= 3),
     # III: Resplendent Soul, Primal Movement, Older Than Gods, Twin Soul Form,
     #      Old Shell, Made Against Giants, Shell of Ages.
     # V adds Soul Leads, Ten Thousand Places (keystone), Remembered Lives,
@@ -178,6 +180,7 @@ def pc(path, T, cfg, mods):
     c.sweeps = m.get('free_sweep', 0)
     c.hit_by = 0
     c.drops = 0
+    c.hungry = m['hunger']['start'] if m.get('hunger') else 0
     c.st = {}
     return c
 
@@ -358,7 +361,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if r >= 20 else 0)
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
-                    d += min(a.T, a.drops + len(getattr(a, 'blooded', ())))
+                    d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
+                if m.get('hunger'):
+                    d += a.hungry
+                    a.fed = True
+                    if m['hunger']['leash'] and a.hungry == 3:  # Loose the Leash
+                        d += m['hunger']['leash'] * a.hungry
+                        a.hungry = 0
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if m.get('both_hit') and press_hits:
@@ -420,7 +429,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.drops += 1
                     a.F_next = m.get('drop_flame', 0)
                     if m.get('kill_heal'):  # Drinking Edge: the dying foe's soul flame
-                        a.HP = a.maxHP if m['kill_heal'] == 'full' else min(a.maxHP, a.HP + m['kill_heal'])
+                        if m.get('soul_draw') and 'soul' not in a.used and a.HP <= a.maxHP // 2:
+                            a.used.add('soul')  # Soul Draw: once a fight, all your HP
+                            a.HP = a.maxHP
+                        a.HP = min(a.maxHP, a.HP + m['kill_heal'])
+                    if m.get('hunger'):
+                        a.hungry = min(a.hungry, m['hunger']['floor'])
                 t.press = 0
                 a.F = 0 + getattr(a, 'F_next', 0)
                 a.F_next = 0
@@ -462,6 +476,20 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts -= 1
     if hasattr(a, 'st'):
         tick(a)
+
+
+def hunger(a, allies):
+    """Murderous Blade: the end of the turn. No blood drawn: hungrier. At 3 it drinks,
+    from you while you're above half HP, or else from the healthiest one standing."""
+    h = getattr(a, 'm', {}).get('hunger')
+    if not h or not a.alive():
+        return
+    if not getattr(a, 'fed', False):
+        a.hungry = min(3, a.hungry + 1)
+    a.fed = False
+    if a.hungry == 3:
+        who = a if a.HP > a.maxHP // 2 else max((p for p in allies if p.alive()), key=lambda p: p.HP / p.maxHP)
+        who.HP -= h['drink']  # vigor and Armor don't stop it
 
 
 def at_close(foes):
@@ -531,6 +559,7 @@ def fight_b(pcs, foes, cfg, maxr=15):
             if p.alive():
                 turn(p, pcs, foes, cfg, foes_acted=i > 0)
                 orbit(p, foes)
+                hunger(p, pcs)
             if i < len(foes) and foes[i].alive():
                 for _ in range(foes[i].turns):
                     turn(foes[i], foes, pcs, cfg, True)
