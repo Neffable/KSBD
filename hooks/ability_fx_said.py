@@ -393,6 +393,7 @@ SAID = {
     "Your Strikes deal the same damage with any weapon or none, as in The Circle": NOTE,
 
     # ---- Ki Rata, Empty Palms
+    "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
     "Once a fight, learn a foe's Armor and Guard": NOTE,  # the foe's card shows them
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "On a hit, its Guard drops by your Tier instead of 1": [A(guardDrop="T")],

@@ -827,6 +827,7 @@
   // current Form's: they work in any Form (styles.md#attack-tags).
   function travelling() {
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "", out = [];
+    if (ft && (tree(ft).rules || {}).alone) return out; // Ki Rata stands alone
     Object.keys(S.nodes).forEach(function (t) {
       if (t === ft || !tree(t) || tree(t).kind !== "style") return;
       (S.nodes[t] || []).forEach(function (id) {

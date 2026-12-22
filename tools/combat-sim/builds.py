@@ -24,7 +24,9 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 #   on the first Strike of the fight), bloodied_dmg, both_hit (damage when the
 #   Press and the Strike hit the same foe this turn), drop_flame (Flame on a
 #   drop), press_flame (Flame on a Press hit), drain (target loses Flame on a
-#   Press hit), halve (halve one hit a fight), vigor_drink (heal half damage)
+#   Press hit), selfdmg8 (damage to yourself when you Strike with 8+ Flame),
+#   channel (once a fight, it doesn't hurt), doom (Doom the GM gets to spend),
+#   halve (halve one hit a fight), vigor_drink (heal half damage)
 BUILDS = {
     'Bare engine': lambda T: {},
     # III: First Cut, Clean Line, Edge of Intent, Through the Guard, Half-Step,
@@ -51,8 +53,12 @@ BUILDS = {
     #      Breathing Method, Empty the Lungs, Eight Points.
     # V adds Pin-Prick, Four Points, Ten-Point Blow (keystone), Second
     #      Breath, Stolen Moment, Hidden Channel.
-    # (December 2026: Eight Points adds half the Tier, rounded up.)
-    'Ki Rata': lambda T: dict(dmg_press=1, pen=9, first_touch=1, eight=(T + 1) // 2, drain=1, flame0=1, selfdmg8=T < 5),
+    # (December 2026, "the deadliest style": Single Point gives Tier in Edge on a foe
+    #  you've Pressed, Eight Points 2 x Tier, Breathing Method 1 Flame on a Press that
+    #  hits. The price: Tier in self-damage at 8+ Flame (half with the keystone, and
+    #  not once a fight with Hidden Channel), and 1 Doom each, all spent in this fight.)
+    'Ki Rata': lambda T: dict(dmg_press=T, pen=9, first_touch=1, eight=2 * T, drain=1, flame0=1, press_flame=1,
+                              selfdmg8=T if T < 5 else (T + 1) // 2, channel=T >= 5, doom=1),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Choke on It, Feed Now.
     # V adds Soul Draw, Red Haze, Never Sated, Long Draught, Deep Cut, Red Mouth.
@@ -92,6 +98,9 @@ BUILDS = {
     'Shadow Arts': lambda T: dict(ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
                                   gambit=(2, 'Stunned', 1) if T >= 3 else None, gambit_need='Poisoned'),
 }
+
+# Doom comes once a session: this is every fight after the first.
+BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 
 
 # Cross-style combos (styles.md#attack-tags): a Form's build plus tagged
@@ -307,6 +316,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
             bl = t.mob is None and t.HP <= t.maxHP // 2
+            f0 = a.F  # the Flame you Strike with
             r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0)
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
@@ -340,8 +350,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += m['first_touch']
                 if m.get('eight') and a.F >= 8:
                     d += m['eight']
-                if m.get('selfdmg8') and a.F >= 8:
-                    a.HP -= 2  # Single Point: Striking with 8+ Flame hurts you
                 if m.get('edge_legend') and t.mob is None and t.T >= a.T and t.turns > 2:
                     d += m['edge_legend']
                 if m.get('higher_dmg') and t.T > a.T:
@@ -401,6 +409,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F = 0 if m.get('allin') else max(0, a.F - 1)
             struck = True
             a.first_done = True
+            if m.get('selfdmg8') and f0 >= 8:  # Single Point: hit or miss, ignoring Armor
+                if m.get('channel') and 'channel' not in a.used:
+                    a.used.add('channel')  # Hidden Channel: once a fight, it doesn't hurt
+                else:
+                    a.HP -= m['selfdmg8']
+                    if not a.alive():
+                        break
         elif not pressed:
             # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
             r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0)
@@ -431,8 +446,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
 
 
 def fight_b(pcs, foes, cfg, maxr=15):
+    doom = sum(getattr(p, 'm', {}).get('doom', 0) for p in pcs)
     for r in range(1, maxr + 1):
         ROUND[0] = r
+        if doom:  # the GM spends 1 Doom a round: 2 Flame to the biggest foe standing
+            big = max((f for f in foes if f.alive()), key=lambda f: (f.mob is None, f.turns, f.HP))
+            big.F = min(10, big.F + 2)
+            doom -= 1
         for i, p in enumerate(pcs):
             # PCs and foes alternate; a foe has acted before the second PC goes.
             if p.alive():
@@ -517,6 +537,6 @@ if __name__ == '__main__':
             cells = [run(T, ENCOUNTERS[e], b, 1500) for e in pick]
             print(f'{b:28s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
         print('  one of the build + three bare characters:')
-        for b in ('Bare engine', 'Medicine Palm', 'Pilgrim Fist', 'Pankrash', 'Shadow Arts'):
+        for b in BUILDS:
             cells = [run(T, ENCOUNTERS[e], b, 1500, mixed=True) for e in pick]
             print(f'  {b:26s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))

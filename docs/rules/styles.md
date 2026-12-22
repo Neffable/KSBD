@@ -15,7 +15,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 **Stances.** Pankrash Circle Fighting, Sword Souls and Diamond Soul each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, switching between a tree's two Forms takes one action. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. A stance doesn't take a loadout slot.
 
-**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either.
+**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either. One Form refuses all of this: [Ki Rata](#ki-rata) stands alone.
 { #attack-tags }
 
 **Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+1 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +1 Edge, not +2. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
@@ -258,13 +258,19 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
 Force focused on a point smaller than a pin-prick. The most dangerous fist art on the Wheel, and dangerous to its user.
 
-**Needs:** Unarmed. Taught by the Monks of the Silent Voice or their heirs; learning it any other way makes you their target. GM approval required: ask your GM before you learn it.
+**Needs:** Unarmed. Taught by the last of the Monks of the Silent Voice or their heirs; learning it any other way gets you hunted. GM approval required: ask your GM before you learn it.
 
 !!! warning "GM approval required"
 
-    Ki Rata is the most dangerous fist art on the Wheel, and the Monks of the Silent Voice hunt anyone who learns it without their leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
+    Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes gain +1 Edge per Press you hit this turn. If you Strike with 8+ Flame, take 2 damage yourself.
+**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you have 8+ Flame when you Strike, hit or miss, take damage equal to your Tier, ignoring Armor. While you're in this Form, passives from your other styles don't work, whatever their attack tag. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+
+**The price.** Ki Rata hits harder than any other style, and it costs more than XP:
+
+- **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you. *Eight Points* and Single Point's self-damage both start at 8, so your best Strikes cost you blood.
+- **It stands alone.** The breathing method fills the whole body and leaves no room for another school. Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
+- **It gets you hunted.** The Monks of the Silent Voice used their power for one thing only: to kill anyone who learned a technique without their training. The order is all but gone. Solomon David, their own student, is said to have killed them once he had mastered the art, and one Old Monk is known to survive, in Throne. The rule didn't die with them. Your GM decides who keeps it now: the Old Monk, someone Solomon trained, or a stranger who learned the way you did. The GM can spend the [Doom](foes.md#doom) as usual, or keep the point for the hunter's arrival.
 
 ???+ info "Tree diagram"
 
@@ -272,7 +278,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/ki-rata.svg).
 
-**Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: the self-damage at 8+ Flame is gone.
+**Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: the self-damage at 8+ Flame is half your Tier (rounded up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -282,10 +288,10 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn. |
-| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame, add half your Tier (rounded up) to the damage again. |
+| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals extra damage equal to twice your Tier. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
-| IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier. |
+| IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier, on top of Single Point's. |
 | IV | **The Points Close** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | A foe Ten-Point Blow damages is also Poisoned and Sealed. |
 | IV | **Doubling** | Upgrade of *Ten-Point Blow* | Ten-Point Blow | Ten-Point Blow can be used twice a fight, and each use costs you its self-damage. Reeve calls this a rumour; it isn't. |
 
@@ -307,8 +313,8 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Breathing Method** | Passive | Form | Start each fight with +1 Flame. |
-| I | **Hidden Channel** | Upgrade of *Single Point* | Form | Single Point's self-damage starts at 10 Flame instead of 8. |
+| I | **Breathing Method** | Passive | Form | Start each fight with +1 Flame. Once a turn, when your Press hits, gain 1 Flame. |
+| I | **Hidden Channel** | Upgrade of *Single Point* | Form | Once a fight, Single Point's self-damage doesn't hurt you. |
 | II | **Stolen Moment** | Interrupt | Breathing Method | Once a fight, take one action at the start of any foe's turn. |
 | II | **Second Breath** | Upgrade of *Breathing Method* | Breathing Method | Also gain 1 Flame the first time you're bloodied each fight. |
 | II | **Empty the Lungs** | Passive | Breathing Method | A Press that hits also makes the target lose 1 Flame. |

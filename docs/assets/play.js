@@ -754,6 +754,8 @@
   function woundsOf(k) { return (UI.setup.wounds && UI.setup.wounds[k]) || 0; }
   // a Scar is once a session: remembered between fights until a new session
   function scarOf(k) { return (UI.setup.scars && UI.setup.scars[k]) || ""; }
+  // Ki Rata gives the GM its Doom once a session, kept the same way
+  function kiSeen(k) { return !!(UI.setup.seen && UI.setup.seen[k]); }
   // Convictions: the computer can't read a Conviction a player wrote, so each
   // of your own characters names the moment their Major Conviction fires.
   var CONV_TRIGGERS = {
@@ -2959,7 +2961,12 @@
     if (a.side === "foe") a.once.firstStrike = true;
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
       var rc = gmatch(a, "recoil", null, t, {}).filter(function (c) { return F0 >= c.at; })[0];
-      if (rc) { log("pc", nm(a) + "'s own body pays for it (" + esc(rc.src) + ")."); damage(a, rc.n, null); await settleScars(); }
+      if (rc && rc.spare) { rc.spare--; log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time (Hidden Channel)."); }
+      else if (rc) {
+        var rcn = gv(rc.n, a), half = a.has && a.has["Ten-Point Blow"]; // the Points keystone
+        if (half) rcn = Math.ceil(rcn / 2);
+        log("pc", nm(a) + "'s own body pays for it: " + rcn + " damage (" + esc(rc.src) + (half ? ", halved by Ten-Point Blow" : "") + ")."); damage(a, rcn, null); await settleScars();
+      }
       if (r.hit && !G.over) await gAgain(a, t, w, r, declared, o);
     }
     return r;
@@ -4398,11 +4405,18 @@
       });
     } else h.abil.forEach(function (n) { on[n] = 1; });
     if (h.form) on[h.form] = 1;
+    // Ki Rata stands alone: in its Form, passives from other styles don't work
+    // (nor do their upgrades), hand-written ones included
+    var fs = h.form && afx(h.form);
+    if (fs && (fs.fx || []).some(function (x) { return x.x === "tag" && x.k === "alone"; })) h.abil.forEach(function (n) {
+      var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null;
+      if (s && s.g === "s" && s.src !== fs.src && (s.t === "P" || s.t === "I" || up && up.t !== "A" && up.t !== "G")) { delete on[n]; delete u.has[n]; u.alone = u.alone || []; u.alone.push(n); }
+    });
     // a stance is a second Form of its tree: both are here, and only the one you're in works
     u.stances = stancesOf(h);
     if (u.stances) u.stances.forEach(function (n) { on[n] = 1; u.has[n] = true; });
     // an upgrade works with what it upgrades
-    h.abil.forEach(function (n) { var s = afx(n); if (s && s.t === "U" && s.up && (on[s.up] || inLoadout(u, s.up))) on[n] = 1; });
+    h.abil.forEach(function (n) { var s = afx(n); if (s && s.t === "U" && s.up && (on[s.up] || inLoadout(u, s.up)) && !(u.alone && u.alone.indexOf(n) >= 0)) on[n] = 1; });
     // every interrupt your Discipline gives is ready without a loadout slot (combat.md)
     h.abil.forEach(function (n) { var s = afx(n); if (s && s.t === "I" && s.g === "d") on[n] = 1; });
     var changes = []; u.friders = {};
@@ -5019,6 +5033,12 @@
           if (pz) { setCell(u, pz.i); log("pc", nm(u) + " is already up at " + esc(pz.name) + why + "."); } break;
         case "bell": enemies(u).filter(function (f) { return (S(f, "Concealed") || f.def && f.def.concealed) && sideOf(u.side).some(function (p) { return !p.crew && band(p, f) <= 2; }); }).forEach(function (f) { delete f.st.Concealed; f.once.firstStrike = true; f.wasSeen = true; log("pc", "The bells give " + nm(f) + " away" + why + "."); }); break;
         case "unhide": if (other && alive(other)) showUp(other, why); break;
+        // once a session, the GM's Doom, spent at once: 2 Flame for the biggest foe (foes.md, Doom)
+        case "doom":
+          if (kiSeen(u.key)) break;
+          (UI.setup.seen = UI.setup.seen || {})[u.key] = 1; saveSetup();
+          var df = enemies(u).sort(function (a, b) { return (b.kind === "Legend" ? 1 : 0) - (a.kind === "Legend" ? 1 : 0) || (b.kind === "mob" ? 0 : 1) - (a.kind === "mob" ? 0 : 1) || b.T - a.T || (b.HP || 0) - (a.HP || 0); })[0];
+          if (df) { addFlame(df, 2 * n); log("foe", "Ki Rata has been seen: the GM gains " + n + " Doom and spends it. " + nm(df) + " gains " + 2 * n + " Flame" + why + "."); } break;
       }
       if (c.plus) { addFlame(u, c.plus); log("pc", nm(u) + " gains " + c.plus + " Flame" + why + "."); }
     });
@@ -9093,6 +9113,7 @@
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
     var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
     var anyScar = Object.keys(HEROES).some(scarOf);
+    var anySeen = !camp && Object.keys(HEROES).some(kiSeen);
     if (camp) anyWounds = anyHalo = anyScar = false; // rests and new sessions come in the story
     if (camp && !(sv && sv.camp && sv.camp.id === camp.id)) svEnc = null;
     return '<div class="kp-setup">' +
@@ -9104,7 +9125,8 @@
         '<p class="kp-hint">Pick up to four heroes: the quick-start heroes at Tier I, II or III, or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
       (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +
-      (anyScar ? ' A hero who took a Scar can\'t take another this session. <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
+      (anySeen ? " Ki Rata has been seen this session, so it won't give the GM Doom again until the next one." : "") +
+      (anyScar || anySeen ? (anyScar ? " A hero who took a Scar can't take another this session." : "") + ' <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
       (n ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
@@ -9902,7 +9924,7 @@
       if (ds.cmd === "resume") { if (G) G.token = {}; resumeFight(); return; }
       if (ds.cmd === "discard") { dropFight(); render(); return; }
       if (ds.cmd === "rest" || ds.cmd === "downtime") { restUp(ds.cmd === "downtime"); saveSetup(); render(); return; }
-      if (ds.cmd === "newsession") { UI.setup.scars = {}; saveSetup(); render(); return; }
+      if (ds.cmd === "newsession") { UI.setup.scars = {}; UI.setup.seen = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }

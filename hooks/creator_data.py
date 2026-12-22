@@ -405,6 +405,8 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Human", "Devil"]
         if re.search(r"GM approval required", needs):
             rules["gmApproval"] = True
+        if "passives from your other styles don't work" in t["form"]["text"]:
+            rules["alone"] = True  # Ki Rata: no tagged passives from other trees in this Form
         m = re.search(r"root costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
