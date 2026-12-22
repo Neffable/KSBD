@@ -728,7 +728,7 @@
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = u.name + "'s crew"; c.crew = true; c.owner = u.id;
-        c.edge = FOES.thugs.edge; c.hit = 0; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
+        c.edge = FOES.thugs.edge; c.hit = 0; c.thr = u.T + 2; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
         if (u.T >= 2) c.Def += 1;
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
