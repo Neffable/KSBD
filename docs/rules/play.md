@@ -59,6 +59,8 @@ Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic
 
 **The Boss's crew.** A Boss (Vorga, or one of your own characters with the Boss Discipline) brings a crew of four lackeys that acts right after the Boss, as [The Crew](disciplines.md#the-boss) says. Its threshold is the Boss's Tier + 2. By default the crew plays itself: it goes after the foe you have targeted (or the nearest one), moves toward it and makes its one attack. Tick *Command crew* (in the options on the setup screen, or on the Boss's turn) to play it yourself: on its turn you get its free move, a Sprint, and one attack, a Press or a Strike with the crew's own Flame. *Let them loose* hands the rest of that turn back to the computer, and *Crew done* ends it.
 
+**The Lieutenant.** With *Lieutenant*, one of the lackeys is an elite with its own token, HP and Flame: the elite row of the [foe-building table](foes.md#building-a-foe) at the Boss's Tier, every number 1 lower, without the extras foes get against a full party. It takes the place of one body in the crew. Like any elite it acts twice a round, once right after the crew and once more later (once if the Boss fights alone), and *Command crew* covers it too. Its talents ask, before the first round, which Form it fights in and which two of the Boss's style nodes it uses; next time you can keep the same answer. A Lieutenant that drops counts as a lost lackey: *Rally* brings it back first, at a quarter of its HP, or in full with the mastery.
+
 **Convictions.** Each hero has the Major Conviction from their template, and the computer judges it by one trigger shown on the setup screen (Mathra's *I will master the cut* fires on a Declared Strike, for example). Your own characters bring their Major Conviction from the creator, and you pick its trigger on the setup screen: attacking a foe that has already attacked the party, shielding or rescuing an ally, a Declared Strike, dropping a foe, attacking while bloodied, or using your Signature. Acting on it gives +1 Flame, once a round.
 
 **Defeat, Scars and Wounds.** When a hero you play drops to 0 HP and hasn't used their Scar this session, you choose: take a Scar (stay up at 1 HP and pick its cost: a broken weapon, a lost name, a hurt ally or a debt to a devil) or fall and take a Wound, keeping the Scar for later. Heroes the computer plays always take the Scar. A used Scar stays used between fights until you press *New session* on the setup screen. Otherwise each defeat is a Wound. Wounds stay between fights in this browser, each locking a quarter of the hero's HP, until you take a long rest on the setup screen. Four Wounds and the hero is out of the story. Halo carries over the same way: it cools by 2 after each fight (never above 5), and a short or long rest on the setup screen puts it out. At Halo 6 or more, lower-Tier enemies are shaken (a curse on their first attack each round against them). Elites build Halo too and show it on their token and stat card, so Oscar (Tier II) shakes Tier I heroes once he reaches Halo 6.
@@ -67,7 +69,7 @@ Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic
 
 **Between turns.** The bar above the map shows who has acted this round. The fight is saved in your browser at the start of each turn, so a reload can pick it up again from the setup screen. When a fight ends you get a summary: damage dealt and taken, Flame wagered, hits, Wounds and the turning points.
 
-**Not in this version yet:** the Hollows lamp, the compendium's hired killers in Oscar's fight, a Legend's extra interrupts, items to steal (the cutpurses' *Lift* and the imp's *Shiny*), Discipline talents, and quick-start heroes above Tier III.
+**Not in this version yet:** the Hollows lamp, the compendium's hired killers in Oscar's fight, a Legend's extra interrupts, items to steal (the cutpurses' *Lift* and the imp's *Shiny*), and quick-start heroes above Tier III.
 
 ## Tier II and III heroes
 
@@ -106,7 +108,8 @@ Every character you name in the [character creator](creator.md) is copied, on th
 - **Before the fight**, play mode asks what only you know: is this your ground (*Turf*), did you plan the ambush (*Killing Ground*), does this fight stand in the way of your geas (*The Task*).
 - **Clashes of wills** over an effect (*Break the Spirit*, *Fold*, *Pocket of Now*) ask for your wager, and foes that can afford to resist do.
 - **Given actions.** An action someone gives you (*Haste*, *Quicken*, *The Long Second*) can't be used to give another one, so two characters can't pass it back and forth forever.
-- **Debt** you take on for a power is written in the log. Mark it on your sheet.
+- **[Debt](beyond-combat.md#debt-and-contracts)** is counted for you and stays between fights, with the limit next to it (at the limit, every roll takes a curse). *Borrow*, on your turn, takes 1 Debt to refill your Flame to 10 or gain 3 Halo. Press *Pay 1* on the setup screen when the story clears some. The computer's characters never borrow. Paying a creditor back is between you and the GM.
+- **Forcing a breach** appears as a gambit once your side knows a foe's terms: from *Read the Contract*, *Fine Print* (it asks before the fight whose contract you've read), *Knows Its Own Kind* or *By hand*. Play mode assumes every foe is bound by something, and that each has one contract to break. Mobs can't be breached.
 
 **Style trees.** All but five style nodes that matter in a fight run too. A few need something from you:
 
@@ -117,7 +120,7 @@ Every character you name in the [character creator](creator.md) is copied, on th
 
 The five left by hand are *Law in the Bones*, *Tyrant's Bane*, *Warden of the King's Road*, *Song Before the Knife* and *Blade Remembers*: they depend on what a foe has done, what it knows or where the fight is, or on a passive the GM picks.
 
-What's left by hand elsewhere is mostly about the story too: reading a contract, moving a debt, copying someone else's technique.
+What's left by hand elsewhere is mostly about the story too: knowing who owes whom, copying someone else's technique.
 
 **By hand.** Whatever play mode doesn't run for one of your characters is still theirs to use. The 📜 **By hand** tile, on your turn, lists it with its rules text, talents and masteries included. Pick an ability and it spends what it costs (action, attack, Flame, a once-a-fight or once-a-round use), writes its text in the fight log, and lets you make the changes it calls for: damage, HP, vigor, Flame, Halo, Guard, Defense, statuses, places and actions, on anyone in the fight. *Change a number or status* does the same without an ability. Interrupts by hand that answer an attack are offered on the Reaction card when a foe attacks, and a Signature play mode can't run plays by hand from its own button. *Undo* takes any of it back. A character the computer plays doesn't use its by-hand abilities.
 

@@ -456,7 +456,7 @@
         vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
         gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
         halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-        conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+        forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
         relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit
       };
       if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
@@ -668,6 +668,7 @@
     if (h.will) u.will = 1;
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
+    u.debt = debtOf(key);
     if (u.wounds) { u.woundHP = u.wounds * Math.floor(h.HP / 4); u.maxHP = u.HP = h.HP - u.woundHP; }
     if (h.cup) u.cupCurse = true;
     // weapon tags that give gambits (combat.md): Hooked (Disarm, Hook), Flexible (Hook), Pulling (Pull)
@@ -752,6 +753,7 @@
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
         G.units.push(c);
+        if (gtag(u, "lieut")) addLieuts(u, c, solo);
       }
     });
     var count = {};
@@ -794,6 +796,108 @@
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
 
+  // The Lieutenant (disciplines.md, The Boss): one of the lackeys is an elite, two with the
+  // mastery. It has the elite row of the foe-building table (foes.md) at the Boss's Tier with
+  // every number one lower, and none of the extras foes get against a full party. Each one takes
+  // the place of a body in the crew.
+  var LIEUT = { turns: 2 };
+  function addLieuts(boss, c, solo) {
+    Object.assign(LIEUT, { turns: 2 }, UI.setup.lieutTune || {});
+    var n = gtag(boss, "lieut2") ? 2 : 1, T = boss.T;
+    c.bodies = c.startBodies = c.startBodies - n;
+    boss.lieuts = [];
+    for (var i = 0; i < n; i++) {
+      var l = baseUnit({
+        key: "lieut", tpl: "lieut", side: "pc", ctrl: "ai", kind: "elite", role: "lieutenant", lieut: true, owner: boss.id, no: i, custom: true,
+        name: boss.name + "'s Lieutenant" + (n > 1 ? " " + (i + 1) : ""), title: "elite lackey", T: T,
+        Def: 7 + (T >= 2 ? 1 : 0), armor: 0, guard: T + 2, edge: T, hit: 0, F: T - 1, vigmax: 0, reach: boss.reach, has: {}, loadout: [], form: "",
+        feintCost: 2, pierce: 0, smashing: boss.smashing, hooked: boss.hooked, flexible: boss.flexible, pulling: boss.pulling, firstStrike: true, firstAttack: true
+      });
+      l.maxHP = l.HP = Math.round((6 + 3 * T) * 1.5) - 1;
+      l.once.scar = true; // a Scar is for heroes
+      if (solo || LIEUT.turns === 1) l.oneTurn = true;
+      lieutKit(l, boss, "", []);
+      setCell(l, boss.pos, boss.row);
+      l.ctrl = crewCommanded(boss) ? "me" : "ai";
+      boss.lieuts.push(l.id);
+      G.units.push(l);
+    }
+  }
+  // what Rally could bring back, and whether its mastery has a Lieutenant to heal
+  function lostLackeys(boss) { var c = byId(boss.crewId); return (c ? c.startBodies - Math.max(0, c.bodies) : 0) + lieutsOf(boss).filter(function (l) { return l.down; }).length; }
+  function lieutHurt(boss) { return gtag(boss, "rallyLieut") && lieutsOf(boss).some(function (l) { return alive(l) && l.HP < l.maxHP; }); }
+  function lieutsOf(boss) { return ((boss && boss.lieuts) || []).map(byId).filter(Boolean); }
+  // every lackey still standing: the crew and the Lieutenants
+  function lackeysOf(boss) { return [byId(boss.crewId)].concat(lieutsOf(boss)).filter(function (c) { return c && alive(c); }); }
+  // whose lackey this is, if it's one
+  function bossOf(u) { return (u.crew && !u.summon || u.lieut) && u.owner ? byId(u.owner) : null; }
+  // give it a Form and abilities of the Boss's (its talents): they run as they do for your own characters
+  function lieutKit(l, boss, form, abil) {
+    var h = HEROES[boss.key] || {};
+    var acts = abil.filter(function (n) { return isActive(afx(n)) || actionById(n); });
+    // what the Boss has learned to improve an ability comes with it
+    var ups = (h.abil || []).filter(function (n) { var s = afx(n); return s && s.t === "U" && abil.indexOf(s.up) >= 0; });
+    var k = { custom: true, flat: true, abil: abil.concat(ups), loadout: acts, form: form, disc: "", relic: "", atags: h.atags || boss.atags || [], gear: h.gear || "", plan: null };
+    l.form = form; l.loadout = acts.slice(); l.kit = abil.slice(); l.has = {};
+    k.abil.concat(form ? [form] : []).forEach(function (n) { l.has[n] = true; });
+    if (form === "Clan Initiate") { l.st.Concealed = { left: 99 }; l.clanFirst = true; }
+    if (form === "First Purity") l.armor += 1; // its flat bonus: a character's is in the creator's numbers
+    genSetup(l, k);
+  }
+  // the root Forms of the style trees a character knows
+  function formsKnown(h) {
+    if (h.forms && h.forms.length) return h.forms.filter(function (n) { return afx(n) && afx(n).t === "F"; });
+    var srcs = {};
+    h.abil.concat(h.form ? [h.form] : []).forEach(function (n) { var s = afx(n); if (s && s.g === "s") srcs[s.src] = 1; });
+    return Object.keys(AFX).filter(function (n) { return n.indexOf("::") < 0 && AFX[n].t === "F" && srcs[AFX[n].src]; });
+  }
+  // the abilities a Boss can lend: style nodes play mode runs. The Boss's own Discipline
+  // abilities all need a crew, a relic's powers need the relic, and a spell needs a Will die.
+  function lendable(h) {
+    return h.abil.filter(function (n, i) { var s = afx(n); return s && s.g === "s" && "AGPI".indexOf(s.t) >= 0 && playLevel(n) && s.s !== "story" && h.abil.indexOf(n) === i; });
+  }
+  // the computer's pick: things to do before things that just are
+  function lendRank(n) { var s = afx(n), at = s.atk || {}; return at.kind === "strike" || at.kind === "press" ? 5 - (s.c || 0) * 0.5 : s.t === "I" ? 3.5 : s.t === "G" ? 3 : s.t === "A" ? 2 : 1; }
+  // before the first round: which Form it fights in and which two abilities it uses
+  async function lieutSetup(boss, me, tok) {
+    var h = HEROES[boss.key], ls = lieutsOf(boss);
+    if (!h || !ls.length) return;
+    var forms = gtag(boss, "lieutForm") ? formsKnown(h) : [], abil = gtag(boss, "lieutAbil") ? lendable(h) : [];
+    if (!forms.length && !abil.length) return;
+    var mem = (UI.setup.lieut || {})[boss.key] || [];
+    for (var i = 0; i < ls.length; i++) {
+      var l = ls[i], was = mem[i] || {};
+      var form = forms.indexOf(was.form) >= 0 ? was.form : forms.indexOf(h.form) >= 0 ? h.form : forms[0] || "";
+      var picks = (was.abil || []).filter(function (n) { return abil.indexOf(n) >= 0; }).slice(0, 2);
+      abil.slice().sort(function (a, b) { return lendRank(b) - lendRank(a); }).forEach(function (n) { if (picks.length < 2 && picks.indexOf(n) < 0) picks.push(n); });
+      if (me && (forms.length > 1 || abil.length > 2)) {
+        var keep = await askModal(l.name, "How does " + nm(l) + " fight?", [{ label: [form, picks.join(" and ")].filter(Boolean).join(", with "), text: was.abil || was.form ? "As last time" : "The computer's pick", v: 1 }, { label: "Choose", text: [forms.length > 1 ? "its Form" : "", abil.length > 2 ? "its two abilities" : ""].filter(Boolean).join(" and "), v: 2 }]);
+        if (G.token !== tok) return;
+        if (keep === 2) {
+          if (forms.length > 1) form = await askModal(l.name + ": its Form", "It fights in a Form from a tree " + nm(boss) + " knows.", forms.map(function (n) { return { label: n, text: afx(n).src, v: n }; }), forms.length > 4 ? "kp-mgrid" : "");
+          if (G.token !== tok) return;
+          if (abil.length > 2) {
+            picks = [];
+            for (var k = 0; k < 2; k++) {
+              picks.push(await askModal(l.name + ": " + (k ? "second" : "first") + " ability", "It can use two of " + nm(boss) + "'s abilities.", abil.filter(function (n) { return picks.indexOf(n) < 0; }).map(function (n) { return { label: n, text: TEXT[n] || abilText(h, n), v: n }; }), "kp-mgrid"));
+              if (G.token !== tok) return;
+            }
+          }
+        }
+      }
+      mem[i] = { form: form, abil: picks };
+      lieutKit(l, boss, form, picks);
+      if (l.gp && l.gp.length) gtrig(l, "fightStart", null, {});
+      log("pc", nm(l) + " fights" + (form ? " in " + esc(form) : "") + (picks.length ? " with " + picks.map(esc).join(" and ") : "") + " (Lieutenant).");
+    }
+    if (me) { (UI.setup.lieut = UI.setup.lieut || {})[boss.key] = mem; saveSetup(); }
+  }
+  function abilText(h, n) {
+    var out = "", pl = h.plan || {};
+    Object.keys(pl).forEach(function (k) { (pl[k] || []).forEach(function (x) { if (x.name === n) out = out || x.text || ""; }); });
+    return out || (afx(n) || {}).src || "";
+  }
+
   // put a unit on a zone, or the nearest one that isn't a hazard for it
   function place(u, c) {
     // a concealed foe may start in a hazard it's immune to; anyone else
@@ -809,7 +913,7 @@
   function sideOf(side) { return G.units.filter(function (u) { return u.side === side && alive(u); }); }
   function enemies(u) { return sideOf(u.side === "pc" ? "foe" : "pc").filter(function (x) { return !x.vanishTill; }); }
   function allies(u) { return sideOf(u.side).filter(function (x) { return x !== u; }); }
-  function heroes() { return G.units.filter(function (u) { return u.side === "pc" && !u.crew && !u.gone; }); }
+  function heroes() { return G.units.filter(function (u) { return u.side === "pc" && !u.crew && !u.lieut && !u.gone; }); }
   function bloodied(u) { return u.kind !== "mob" && u.HP <= Math.floor(u.maxHP / 2); }
   function S(u, s) { return !!u.st[s]; }
 
@@ -1011,6 +1115,8 @@
       if (me || friend) { b++; why.push("The Circle"); a.roundFlags.circle = true; }
     }
     if (a.has && a.has["Law in the Bones"] && t.guilty && !t.once["law" + a.id]) { b++; why.push("Law in the Bones"); t.once["law" + a.id] = true; }
+    if (turfBoon(a)) { b++; why.push("Turf"); }
+    if (inDebt(a)) { c++; why.push("too much Debt"); }
     if (a.cupCurse) { c++; why.push("one more cup"); a.cupCurse = false; }
     if (a.nextBoon) { b++; why.push(a.nextBoonWhy || "an opening"); if (!o.preview) a.nextBoon--; }
     if (t.gp && t.gp.length) { var gbi = gsum(t, "boonIn", null, a, gctx(t, a, kind, o)); if (gbi.n) { b += gbi.n; why.push(gbi.why.join(", ")); } }
@@ -1028,7 +1134,7 @@
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && a.disc === "The Hunter" && a.quarry === t.id && haloLit(a, 3)) { b++; why.push("Shadow-Step"); }
     if (kind === "strike" && a.has && a.has["Read the Line"] && G.turn && G.turn.u === a && G.turn.readLine) { b++; why.push("Read the Line"); if (!gtag(a, "readAll")) G.turn.readLine = false; }
-    if (a.side === "foe" && G.units.some(function (c) { return c.crew && alive(c) && c.bodies >= 2 && band(c, a) === 0 && byId(c.owner) && byId(c.owner).has["Swarm"]; })) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
+    if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
     if (a.side === "foe" && a.guilty && t.side === "pc" && G.units.some(function (w) { return w.tpl === "angel" && w.side === "pc" && alive(w) && w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
@@ -1051,7 +1157,14 @@
   }
 
   // foes pinned by a crew with Swarm, and what its talents add
-  function swarmed(f, k) { return G.units.some(function (c) { var b = c.crew && alive(c) && c.bodies >= 2 && band(c, f) === 0 && byId(c.owner); return b && b.has && b.has.Swarm && gtag(b, k); }); }
+  function swarmed(f, k) {
+    return G.units.some(function (b) {
+      if (!b.crewId && !b.lieuts || !b.has || !b.has.Swarm || k && !gtag(b, k)) return false;
+      return lackeysOf(b).filter(function (c) { return band(c, f) === 0; }).reduce(function (n, c) { return n + (c.kind === "mob" ? c.bodies : 1); }, 0) >= 2;
+    });
+  }
+  // Turf's talent: the Boss's lackeys get the same boon on the same ground
+  function turfBoon(a) { var b = bossOf(a); return !!b && !!(b.facts && b.facts.turf) && gtag(b, "turfCrew") && (gtag(b, "turfAll") || !(a.roundFlags && a.roundFlags.turf)); }
   // the lowest total that crits or exceeds (20 and 15, unless an ability says so)
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
   function rollAttack(a, t, kind, o) {
@@ -1070,6 +1183,7 @@
       if (icv) onceUse(a, icv);
       if (o.ignCover || icv) def -= cov;
     }
+    if (a.roundFlags && bossOf(a)) a.roundFlags.turf = true;
     if (a.roundFlags) a.roundFlags["ro:" + t.id] = true; // it has attacked them this round (Hear the Heartbeat)
     if (nat <= 5 && a.gp) gtrig(a, "lowRoll", t);
     if (a.has && a.has["Dedicated to Foolishness"] && nat <= 5 && kind !== "clash") { var laugh = nat === 1 && gtag(a, "holyFool") ? 3 : 1; addFlame(a, laugh); log("pc", nm(a) + " rolls a " + nat + " and laughs it off: +" + laugh + " Flame (" + (laugh > 1 ? "Holy Fool" : "Dedicated to Foolishness") + ")."); }
@@ -1250,6 +1364,13 @@
       if (x.side === t.side) { if (band(x, t) === 0) gtrig(x, "allyDown", t, {}); gtrig(x, "allyDownAny", t, {}); }
       else if (src && x !== src && src.side === x.side) gtrig(x, "allyDrop", src, {});
     });
+    if (t.lieut) {
+      t.down = true; t.HP = 0; t.vig = 0;
+      log("dmg", nm(t) + " goes down." + (byId(t.owner) && inLoadout(byId(t.owner), "Rally") ? " Rally can bring them back." : ""));
+      moment(t.name + " went down" + (src ? " to " + src.name : "") + ".");
+      if (byId(t.owner)) heroics(byId(t.owner), "lackey");
+      return;
+    }
     if (t.side === "pc") {
       t.down = true; t.HP = Math.min(t.HP, 0); t.vig = 0;
       if (!t.crew && sideOf("pc").some(function (p) { return p !== t && band(p, t) <= 1 && gtag(p, "lastAct"); })) (G.lastActs = G.lastActs || []).push(t.id);
@@ -1273,8 +1394,7 @@
       }
       if (src && src.side === "pc") {
         convIf(src, "fell");
-        var boss = byKey("boss");
-        if (boss && alive(boss)) heroics(boss, "fall");
+        sideOf("pc").filter(function (p) { return p.disc === "The Boss"; }).forEach(function (p) { heroics(p, "fall"); });
         if (src.creed === "Concordant") {
           var ally = sideOf("pc").filter(function (x) { return Object.keys(x.st).some(bad); })[0];
           if (ally) { var s = Object.keys(ally.st).filter(bad)[0]; clearStatus(ally, s); log("pc", nm(src) + "'s penance lifts " + s + " from " + nm(ally) + " (Concordant)."); }
@@ -1599,6 +1719,8 @@
         case "aHatred": return a.hated === p.id && S(a, "Hatred");
         case "devil": return a.origin === "Devil" || !!(a.def && a.def.devil);
         case "gemOff": return p.formOff === "Gem Skin";
+        case "aBreached": return !!a.breachBy && a.breachBy === p.id;
+        case "tDebt": return !!t && t.debt > 0;
         case "form": return p.form === arg;
       }
       return false;
@@ -1672,6 +1794,7 @@
         case "hook": return "Hook it, at no Flame cost";
         case "lackey": return "a lackey takes it instead";
         case "soldier": return "a paper soldier takes the whole hit";
+        case "debt": return "1 of " + who + "'s Debt (" + ((t && t.debt) || 0) + ") moves onto it: a curse on its attacks for the rest of the fight";
         case "clearSelf": return "end one status on you";
         case "flameTgt": return "+" + x.n + " Flame for " + who;
         case "drainSrc": return "it loses " + x.n + " Flame";
@@ -1854,6 +1977,7 @@
         case "pushSrc": v += 0.5; break;
         case "flame": v += e.n; break;
         case "stay1": v += 12; break;
+        case "debt": v += a.kind === "mob" || a.T > p.T || a.HP > a.maxHP / 2 ? 3 : 1.5; break;
         case "heal": v += gv(e.n, p); break;
         case "strike": v += 4; break;
         case "selfSt": v -= 1; break;
@@ -1939,6 +2063,11 @@
   async function gIntAlso(p, c, x, a, t, after) {
     switch (x.e) {
       case "shadePress": if (alive(a)) { log("pc", nm(p) + "'s shade stays behind and Presses " + nm(a) + "."); await press(p, a, { label: "The Shade Cuts", noReact: true }); } break;
+      case "debt":
+        if (!alive(a) || !(t.debt > 0)) break;
+        t.debt--; (a.owes = a.owes || {}).other = (a.owes.other || 0) + 1;
+        gHold(p, a, [{ x: "curseSelf", n: 1, on: "attack" }], "fight", c.src);
+        log("pc", "1 of " + nm(t) + "'s Debt is " + nm(a) + "'s now (" + nm(t) + " has " + t.debt + " left): it takes a curse on attacks until the end of the fight (" + esc(c.src) + ")."); break;
       case "curseNext": if (alive(a)) { a.nextCurse = (a.nextCurse || 0) + 1; log("pc", nm(a) + " takes a curse on its next attack (" + esc(c.src) + ")."); } break;
       case "hurtSrc": if (alive(a) && !(x.close && band(p, a) > 0)) { log("pc", nm(a) + " is hurt by " + esc(c.src) + "."); damage(a, gv(x.n, p), p); } break;
       case "disarm": if (alive(a)) disarm(a, p); break;
@@ -1998,7 +2127,7 @@
     if (kind === "strike" && est >= gLeft(t)) opts = opts.concat(gIntOpts("defeat", a, t, kind, o));
     else if (kind === "strike" && !bloodied(t) && t.HP - Math.max(0, est - (t.vig || 0)) <= Math.floor(t.maxHP / 2)) opts = opts.concat(gIntOpts("bloodied", a, t, kind, o));
     // a Press or gambit deals no damage: only what turns it aside or moves you counts
-    if (kind !== "strike") opts = opts.filter(function (x) { return x.c.do.some(function (e) { return ["miss", "reroll", "redirect", "reflect", "move", "conceal", "pushSrc"].indexOf(e.e) >= 0; }); });
+    if (kind !== "strike") opts = opts.filter(function (x) { return x.c.do.some(function (e) { return ["miss", "reroll", "redirect", "reflect", "move", "conceal", "pushSrc", "debt"].indexOf(e.e) >= 0; }); });
     if (!opts.length) return hx;
     var desc = nm(a) + " hits " + nm(t) + (kind === "strike" ? ": about <b>" + est + "</b> damage" + (est >= gLeft(t) ? ", enough to drop them" : "") + "." : " with a " + (kind === "press" ? "Press" : "gambit") + ".");
     var ch = await gIntChoose(opts, "Reaction", desc, function (x) { return gIntScoreHit(x, a, t, kind, est); });
@@ -2329,7 +2458,7 @@
       t.pressHits += 1;
       if (t.kind === "mob" && r.exceed) damage(t, 1, a, { oneBody: true });
       if (a.def && a.def.holyWater && r.exceed) { setStatus(t, "Dazed", 1, a); log("foe", nm(t) + " is splashed with holy water: Dazed."); }
-      if (a.crew && !a.summon) { var boss = byId(a.owner); if (boss && haloLit(boss, 3)) { addFlame(boss, 1); if (boss.T >= 3) t.pressHits += 1; } if (boss) convIf(boss, "crew"); }
+      if (bossOf(a)) { var boss = bossOf(a); if (boss && haloLit(boss, 3)) { addFlame(boss, 1); if (boss.T >= 3) t.pressHits += 1; } if (boss) convIf(boss, "crew"); }
       if (o.onHit) o.onHit(t, r);
       if (o.guardDrop) t.pressHits += Math.max(0, gv(o.guardDrop, a) - 1);
       log("info", nm(fa) + " gains " + gain + " Flame (" + fa.F + "). " + nm(t) + "'s Guard is now " + guardOf(t, a) + ".");
@@ -3053,7 +3182,7 @@
   function canUndo() {
     if (!G || G.over || G.busy || !G.waiting || UI.modal || UI.pushPick) return false;
     if (inTurnUndo()) return true;
-    return !!(G.hist && G.hist.length && (G.waiting.kind === "act" || G.waiting.kind === "choose") && !(G.turn && G.turn.u && G.turn.u.crew));
+    return !!(G.hist && G.hist.length && (G.waiting.kind === "act" || G.waiting.kind === "choose") && !(G.turn && G.turn.u && (G.turn.u.crew || G.turn.u.lieut)));
   }
   function undoLabel() {
     if (inTurnUndo()) return G.undo.list[G.undo.list.length - 1].label;
@@ -3079,7 +3208,7 @@
   }
   // End turn saves the fight: the hero's turn as it stood, and its own undo list
   function checkpoint() {
-    if (!G || !G.turn || !G.turn.u || G.turn.bonus || G.turn.u.crew || G.turn.u.ctrl !== "me") return;
+    if (!G || !G.turn || !G.turn.u || G.turn.bonus || G.turn.u.crew || G.turn.u.lieut || G.turn.u.ctrl !== "me") return;
     var t = Object.assign({}, G.turn); delete t.u;
     var g = { round: G.round, side: G.side };
     UNDO_G.forEach(function (k) { g[k] = G[k]; });
@@ -3193,7 +3322,7 @@
       while (!G.over) {
         await settleScars();
         if (G.token !== myToken) return;
-        var pcsReady = sideOf("pc").filter(function (u) { return !u.crew && !u.acted; });
+        var pcsReady = sideOf("pc").filter(function (u) { return u.lieut ? lieutReady(u) : !u.crew && !u.acted; });
         var foesReady = sideOf("foe").filter(function (u) { return u.acted < foeTurns(u); }).sort(function (a, b) { return a.acted - b.acted; });
         if (cont) side = "pc";
         else {
@@ -3211,6 +3340,10 @@
           await takeTurn(u, 0, again);
           if (G.token !== myToken) return;
           if (u.crewId) { var crew = byId(u.crewId); if (alive(crew)) await crewTurn(crew, u); }
+          for (var li = 0, ls = lieutsOf(u); li < ls.length && !G.over && G.token === myToken; li++) {
+            // the first of its two turns: with the crew, on the Boss's turn
+            if (alive(ls[li]) && !ls[li].acted && enemies(ls[li]).length) { ls[li].ctrl = crewCommanded(u) ? "me" : "ai"; await takeTurn(ls[li]); }
+          }
           if (u.summons && !G.over && G.token === myToken) await summonTurns(u);
           if (!G.over && G.token === myToken) await gIntAfterAlly(u);
         } else {
@@ -3230,6 +3363,13 @@
 
   // turns a round: an elite two (one in solo), a Legend one per hero, anyone else one
   function foeTurns(u) { return u.kind === "elite" && !u.oneTurn ? 2 : u.kind === "Legend" ? Math.max(1, G.pcCount || 1) : 1; }
+  // A Lieutenant's second turn is its own, later in the round. With the Boss down, it still gets one.
+  function lieutReady(l) {
+    var boss = byId(l.owner);
+    if (!alive(boss)) { l.ctrl = "ai"; return !l.acted; }
+    l.ctrl = crewCommanded(boss) ? "me" : "ai";
+    return l.acted === 1 && !l.oneTurn;
+  }
   function checkOver() {
     if (G.over) return;
     if (!sideOf("foe").length) { G.units.forEach(function (u) { if (u.undFell && !u.down) { u.down = true; u.wounds = (u.wounds || 0) + 1; u.newWounds = (u.newWounds || 0) + 1; log("dmg", "The fight is over, and " + nm(u) + " falls at last: a <b>Wound</b>."); } }); G.over = "win"; log("round", "Victory in " + G.round + " round" + (G.round > 1 ? "s" : "") + "."); }
@@ -3238,6 +3378,8 @@
       G.waiting = null;
       UI.setup.wounds = UI.setup.wounds || {};
       heroes().forEach(function (u) { if (u.wounds) UI.setup.wounds[u.key] = u.wounds; });
+      UI.setup.debt = UI.setup.debt || {};
+      heroes().forEach(function (u) { UI.setup.debt[u.key] = u.debt || 0; });
       UI.setup.halo = UI.setup.halo || {};
       heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp(u.halo - 2, 0, 5); });
       saveSetup(); saveFight();
@@ -3259,7 +3401,7 @@
   async function takeTurn(u, bonusActs, again) {
     var prev = again ? null : G.turn;
     if (!again) {
-      if (!bonusActs) u.acted = 1;
+      if (!bonusActs) u.acted = u.lieut ? (u.acted || 0) + 1 : 1;
       var acts = bonusActs ? bonusActs : startTurn(u);
       G.turn = newTurnCtx(u, acts, !!bonusActs);
       if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
@@ -3273,7 +3415,10 @@
     }
     var myToken = G.token;
     render();
-    if (u.ctrl === "me" && alive(u)) await playerTurn(u);
+    if (u.ctrl === "me" && alive(u)) {
+      await playerTurn(u);
+      if (u.lieut && G.token === myToken && G.turn && G.turn.crewAuto && alive(u) && !G.over) await aiHeroTurn(u); // "Let them loose"
+    }
     else if (alive(u)) await aiHeroTurn(u);
     if (G.token !== myToken) return;
     if (!bonusActs) endTurn(u);
@@ -3448,19 +3593,22 @@
       } },
     // ---- Boss
     { id: "Get Him!", group: "abil", show: function (u) { return inLoadout(u, "Get Him!"); },
-      avail: function (u, t) { var c = byId(u.crewId); return first(foeTarget(t), needAct(), usedName("Get Him!"), alive(c) ? "" : "the crew is gone", c && band(c, t) <= c.reach + 1 ? "" : "the crew can't reach"); },
+      avail: function (u, t) { var ls = lackeysOf(u); return first(foeTarget(t), needAct(), usedName("Get Him!"), ls.length ? "" : "the crew is gone", ls.some(function (c) { return band(c, t) <= c.reach + 1; }) ? "" : "the crew can't reach"); },
       run: async function (u, t) {
         T().used["Get Him!"] = true; T().acts--;
-        var c = byId(u.crewId);
         log("pc", nm(u) + ": <b>“Get him!”</b> Every lackey Presses " + nm(t) + ".");
-        if (band(c, t) > c.reach) setCell(c, t.pos, rowOf(t));
-        var n = c.bodies, got = 0;
-        for (var i = 0; i < n && alive(t) && alive(c); i++) {
-          var r = rollAttack(c, t, "press", { hit: gtag(u, "getHimHit") ? 1 : 0 });
-          if (r.hit) { got++; t.pressHits += 1; if (haloLit(u, 3)) addFlame(u, 1); }
-        }
-        if (got) addFlame(c, 2);
-        noteAttack(c, t);
+        var n = 0, got = 0;
+        lackeysOf(u).filter(function (c) { return band(c, t) <= c.reach + 1; }).forEach(function (c) {
+          if (band(c, t) > c.reach) setCell(c, t.pos, rowOf(t));
+          var k = c.kind === "mob" ? c.bodies : 1, hits = 0;
+          for (var i = 0; i < k && alive(t) && alive(c); i++) {
+            var r = rollAttack(c, t, "press", { hit: gtag(u, "getHimHit") ? 1 : 0 });
+            if (r.hit) { hits++; t.pressHits += 1; if (haloLit(u, 3)) addFlame(u, 1); }
+          }
+          if (hits) addFlame(c, 2);
+          noteAttack(c, t);
+          n += k; got += hits;
+        });
         log("roll", "The crew lands " + got + " of " + n + " Presses. " + nm(t) + "'s Guard is now " + guardOf(t, u) + ".");
         if (gtag(u, "getHimInt") && alive(t)) { t.intReady = false; log("pc", nm(t) + " loses its interrupt this round (Get Him!)."); }
         await pause(400);
@@ -3480,14 +3628,25 @@
         heroics(u, "lackey");
       } },
     { id: "Rally", group: "abil", show: function (u) { return inLoadout(u, "Rally"); },
-      avail: function (u) { var c = byId(u.crewId); return first(needAct(), usedName("Rally"), c && c.bodies < c.startBodies ? "" : "the crew is whole"); },
+      avail: function (u) { return first(needAct(), usedName("Rally"), lostLackeys(u) || lieutHurt(u) ? "" : "the crew is whole"); },
       run: async function (u) {
         T().used["Rally"] = true; T().acts--;
-        var c = byId(u.crewId), n = Math.min(gtag(u, "rally3") ? 3 : 2, c.startBodies - Math.max(0, c.bodies));
-        if (c.gone || c.bodies <= 0) { c.gone = false; c.routed = false; c.bodies = 0; setCell(c, u.pos); }
-        c.bodies += n;
-        if (gtag(u, "rallyClose")) setCell(c, u.pos);
-        log("pc", nm(u) + " whistles up the crew: " + n + " lackey" + (n > 1 ? "s" : "") + " back (" + c.bodies + " now).");
+        var c = byId(u.crewId), left = gtag(u, "rally3") ? 3 : 2, full = gtag(u, "rallyLieut");
+        // a fallen Lieutenant is one of the lost lackeys, and the first one back
+        lieutsOf(u).filter(function (l) { return l.down; }).slice(0, left).forEach(function (l) {
+          left--; l.down = false; l.st = {}; l.pressHits = 0; l.vig = 0;
+          l.HP = full ? l.maxHP : Math.ceil(l.maxHP / 4); setCell(l, u.pos);
+          log("pc", nm(u) + " hauls " + nm(l) + " back up (" + l.HP + "/" + l.maxHP + " HP).");
+        });
+        if (full) lieutsOf(u).filter(function (l) { return alive(l) && l.HP < l.maxHP; }).forEach(function (l) { l.HP = l.maxHP; log("pc", nm(l) + " is back to full HP (Rally)."); });
+        if (gtag(u, "rallyClose")) lieutsOf(u).filter(alive).forEach(function (l) { setCell(l, u.pos); });
+        var n = c ? Math.min(left, c.startBodies - Math.max(0, c.bodies)) : 0;
+        if (n > 0) {
+          if (c.gone || c.bodies <= 0) { c.gone = false; c.routed = false; c.bodies = 0; setCell(c, u.pos); }
+          c.bodies += n;
+          log("pc", nm(u) + " whistles up the crew: " + n + " lackey" + (n > 1 ? "s" : "") + " back (" + c.bodies + " now).");
+        }
+        if (c && alive(c) && gtag(u, "rallyClose")) setCell(c, u.pos);
       } },
     { id: "Artless Strike", group: "abil", wager: true, artless: true, cost: 3, show: function (u) { return inLoadout(u, "Artless Strike"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 3 ? "" : "needs 3 Flame"); },
@@ -3504,6 +3663,27 @@
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= gambitCost(u, "Smashing Sweep", t) ? "" : "needs " + gambitCost(u, "Smashing Sweep", t) + " Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, gambitCost(u, "Smashing Sweep", t), "Sweep", function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is swept off its feet: Prone and Dazed."); }); } },
     // ---- gambits from weapon tags (combat.md): Disarm, Hook, Pull
+    { id: "Force a breach", group: "attack", cost: function () { return breachCost(byId(UI.sel)); },
+      show: function (u) { return enemies(u).some(function (f) { return knowsTerms(u, f) && f.kind !== "mob"; }); },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", t && t.breachBy ? "its contract is already broken" : "", t && !knowsTerms(u, t) ? "you don't know its terms" : "", t && t.kind === "mob" ? "a mob can't be Exposed" : "", u.F >= breachCost(t) ? "" : "needs " + breachCost(t) + " Flame"); },
+      run: async function (u, t) {
+        T().struck = true; T().acts--;
+        await gambit(u, t, breachCost(t), "Force a breach", function (x) {
+          x.breachBy = u.id; setStatus(x, "Exposed", 1, u);
+          log("pc", nm(u) + " turns " + nm(x) + "'s own contract against it: the breach is forced" + (S(x, "Exposed") ? ", and it's <b>Exposed</b>." : "."));
+          if (isDevil(x)) log("hand", "A bound devil whose contract is broken is unbound: " + nm(x) + " answers to no one now. What it does with that is up to the table.");
+        });
+      } },
+    { id: "Borrow", group: "other", show: function (u) { return u.ctrl === "me" && u.kind === "pc"; }, avail: function (u) { return u.F >= 10 && u.halo >= 10 ? "nothing to borrow" : ""; },
+      run: async function (u) {
+        var after = (u.debt || 0) + 1, lim = debtLimit(u);
+        var v = await askModal("Borrow", "Take 1 Debt: " + nm(u) + " will have " + after + " of " + lim + "." + (after >= lim ? " <b>That's too much</b>: every roll takes a curse until some is paid." : "") + " Note who it's owed to: a devil, the Bank, a patron, a guild or a crime boss.",
+          [u.F < 10 && { label: "Refill Flame to 10", text: "You have " + u.F, v: "F" }, u.halo < 10 && { label: "Gain 3 Halo", text: "You have " + u.halo, v: "H" }, { label: "Back", v: null }].filter(Boolean));
+        if (!v) return;
+        takeDebt(u, "borrowed");
+        if (v === "F") u.F = 10; else addHalo(u, 3);
+        log("pc", nm(u) + (v === "F" ? "'s Flame is back to 10." : " gains 3 Halo (" + u.halo + ")."));
+      } },
     { id: "Disarm", group: "abil", cost: function (u) { return gambitCost(u, "Disarm", byId(UI.sel)); }, show: function (u) { return !!u.hooked; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= gambitCost(u, "Disarm", t) ? "" : "needs " + gambitCost(u, "Disarm", t) + " Flame", t && S(t, "Weakened") ? "already Weakened" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, gambitCost(u, "Disarm", t), "Disarm", function (x) { disarm(x, u); }); } },
@@ -3595,7 +3775,7 @@
         u.F += n; T().bloodF = n;
       } },
     { id: "Drop the curse", group: "free", label: "Ignore the round-4 curse (1 Debt)", show: function (u) { return gtag(u, "monks") && G.round >= 4 && !(u.facts && u.facts.monks); }, avail: function () { return ""; },
-      run: async function (u) { (u.facts = u.facts || {}).monks = true; u.debt = (u.debt || 0) + 1; log("hand", nm(u) + " takes on 1 Debt to the school and fights on without the curse (Three Monks): mark it on the sheet."); } },
+      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); log("pc", nm(u) + " fights on without the curse."); } },
     // ---- Command Matter (an Art Form): add or remove a feature
     { id: "Command Matter", group: "free", show: function (u) { return !!u.custom && u.form === "Command Matter"; },
       avail: function (u, t) { return first(T().used["Command Matter"] ? "once a turn" : "", S(u, "Sealed") ? "Sealed" : "", commandPlan(u, t) ? "" : "nothing to shape in reach"); },
@@ -3751,11 +3931,11 @@
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
     { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Bladeless Cut", "Sparrow Pecks the Ox", "The Empty One Watches"].indexOf(u.sig) >= 0; },
       avail: function (u, t) {
-        var base = first(haloLit(u, 6) ? "" : "needs Halo 6", needAct());
+        var base = first(u.sig ? "" : "no Signature", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
         if (base) return base;
         if (u.sig === "Bladeless Cut") return first(foeTarget(t), strikeSlot(), wagerOk(u, t));
         if (u.sig === "Sparrow Pecks the Ox") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach");
-        if (u.sig === "That's Our Boss!") return first(foeTarget(t), alive(byId(u.crewId)) ? "" : "the crew is gone");
+        if (u.sig === "That's Our Boss!") return first(foeTarget(t), lackeysOf(u).length ? "" : "the crew is gone");
         if (u.sig === "The Empty One Watches") return first(alive(byId(u.quarry)) ? "" : "no Quarry", strikeSlot());
         if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 1 ? "" : "needs 1 Flame");
         if (u.custom && u.ctrl !== "me") return "played by hand"; // the computer can't
@@ -3843,7 +4023,7 @@
       x = Object.assign({}, x);
       var st = u.stances && (u.stances.indexOf(n) >= 0 ? n : s.t === "U" && u.stances.indexOf(s.up) >= 0 ? s.up : null);
       // a flat bonus is in the creator's numbers already; a stance's has to come and go
-      if (s.inStats && (x.x === "armor" || x.x === "def" || x.x === "edge" || x.x === "hit")) {
+      if (s.inStats && !h.flat && (x.x === "armor" || x.x === "def" || x.x === "edge" || x.x === "hit")) {
         if (!st) return;
         if (h.form === n && x.x === "armor") u.armor -= x.n;
       }
@@ -4039,7 +4219,7 @@
       }
       var mob = who.kind === "mob", mine = G.turn && G.turn.u === who;
       var what = await askModal(who.name, statLine(who), [["dmg", "Take damage"], !mob && ["hp", "Regain HP"], mob && ["body", "Regain bodies"], !mob && who.side === "pc" && ["vig", "Gain vigor"], ["flame", "Gain Flame"], ["unflame", "Lose Flame"], buildsHalo(who) && ["halo", "Gain Halo"], buildsHalo(who) && ["unhalo", "Lose Halo"], ["guard", "Lose Guard"], who.pressHits > 0 && ["unguard", "Regain Guard"],
-        ["def", "Gain Defense until their next turn"], ["st", "Add a status"], Object.keys(who.st).length > 0 && ["unst", "End a status"], ["move", "Move them"], mine && ["act", "Gain an action"]].filter(Boolean).map(function (x) { return { label: x[1], v: x[0] }; }).concat([{ label: "Someone else", v: "who" }, { label: "Done", v: null }]), grid);
+        ["def", "Gain Defense until their next turn"], ["st", "Add a status"], Object.keys(who.st).length > 0 && ["unst", "End a status"], ["move", "Move them"], who.side === "foe" && u.side === "pc" && ["owes", "They owe " + u.name + " 1 Debt"], who.side === "foe" && !who.terms && ["terms", "Your side knows their contract"], who.kind === "pc" && who.debt > 0 && ["pay", "Pay off 1 Debt"], mine && ["act", "Gain an action"]].filter(Boolean).map(function (x) { return { label: x[1], v: x[0] }; }).concat([{ label: "Someone else", v: "who" }, { label: "Done", v: null }]), grid);
       if (!what) return;
       if (what === "who") { who = null; last = null; continue; }
       await fixOne(u, who, what, grid);
@@ -4052,6 +4232,9 @@
   }
   async function fixOne(u, x, what, grid) {
     var by = " <small>(by hand)</small>", back = { label: "Back", v: null };
+    if (what === "owes") { owe(x, u, "by hand"); return; }
+    if (what === "terms") { x.terms = "known"; log("hand", "Your side knows the terms " + nm(x) + " is bound by" + by + "."); return; }
+    if (what === "pay") { x.debt--; log("hand", nm(x) + " pays off 1 Debt" + by + ": " + x.debt + " left."); return; }
     if (what === "act") { T().acts++; log("hand", nm(x) + " gains an action" + by + "."); return; }
     if (what === "st" || what === "unst") {
       var s = await askModal(what === "st" ? "Add a status to " + x.name : "End a status on " + x.name, "", (what === "st" ? FIX_ST.filter(function (q) { return !x.st[q]; }) : Object.keys(x.st)).map(function (q) { return { label: q, v: q }; }).concat([back]), grid);
@@ -4243,6 +4426,7 @@
       case "word": return !!(afx(ctx.label) || {}).word;
       case "armored": return !!t && t.armor > 0;
       case "tQuarry": return !!t && u.quarry === t.id;
+      case "tOwes": return owed(t, u);
       case "is": return !!t && t.id === arg;
       case "round": return G.round === +arg;
       case "always": return true;
@@ -4560,7 +4744,7 @@
     var bad1 = at.if.filter(function (k) { return !gcond(k, u, t, ctx); })[0];
     if (!bad1) return "";
     var k = bad1.split(":");
-    return k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
+    return k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
   }
   // what a strike-like generic ability adds to a Strike
   function gStrikeOpts(u, name, at, o) {
@@ -4710,7 +4894,7 @@
       await gEffects(u, t, gfx(u, name), name, o);
       return;
     }
-    if (at.debt && !(at.debt2 && (u.gonce["a:" + name] || 0) > 1)) { u.debt = (u.debt || 0) + 1; log("hand", nm(u) + " takes on 1 Debt (" + esc(name) + "): mark it on the sheet."); }
+    if (at.debt && !(at.debt2 && (u.gonce["a:" + name] || 0) > 1)) takeDebt(u, name);
     if (at.kind === "rush") { await gRush(u, t, at, name); return; }
     if (at.kind === "gambit") {
       T().struck = true; T().acts--;
@@ -4934,6 +5118,25 @@
       return true;
     });
   }
+  // Debt (beyond-combat.md, Debt and contracts). A hero's Debt is a number that stays with them
+  // between fights; at their limit every roll takes a curse. A foe's is kept by who it's owed to.
+  function debtOf(k) { return (UI.setup.debt && UI.setup.debt[k]) || 0; }
+  // 3 + Tier + the Resolve shift. A quick-start hero's shift is in their vigor (a quarter of HP, 2 a dot)
+  function debtBase(h) { return h.debtMax || Math.max(1, 3 + (h.T || 1) + Math.round(((h.vigmax || 0) - Math.floor(h.HP / 4)) / 2)); }
+  function debtLimit(u) { var h = HEROES[u.key]; return (h ? debtBase(h) : 3 + u.T) + (gtag(u, "credit") ? 2 : 0); }
+  function inDebt(u) { return u.side === "pc" && !u.lieut && (u.debt || 0) > 0 && u.debt >= debtLimit(u); }
+  function takeDebt(u, why) {
+    var was = inDebt(u); u.debt = (u.debt || 0) + 1;
+    log("pc", nm(u) + " takes on 1 Debt (" + esc(why) + "): " + u.debt + " of " + debtLimit(u) + "." + (inDebt(u) && !was ? " <b>That's too much</b>: every roll takes a curse until some is paid." : ""));
+  }
+  function owe(f, u, why) { f.owes = f.owes || {}; f.owes[u.id] = (f.owes[u.id] || 0) + 1; log("pc", nm(f) + " owes " + nm(u) + " " + f.owes[u.id] + " Debt" + (why ? " (" + esc(why) + ")" : "") + "."); }
+  function owed(f, u) { return !!f && !!f.owes && f.owes[u.id] > 0; }
+  // Forcing a breach: you need the terms of what the foe is bound by. Play mode takes it that
+  // every foe is bound to someone, that one breach is all there is to break, and that the terms
+  // are known once somebody has read them (Read the Contract, or you before the fight).
+  function isDevil(f) { return f.origin === "Devil" || !!(f.def && f.def.devil); }
+  function knowsTerms(u, f) { return !!f && !f.breachBy && (!!f.terms || gtag(u, "devilTerms") && isDevil(f) && !!(u.hitsOn || {})[f.id]); }
+  function breachCost(f) { return f && f.terms === "read" ? 2 : 3; }
   // Contract, Binding Terms: a thing the target must not do
   async function setTerm(u, t, x, name) {
     var pcs = sideOf("pc").filter(function (p) { return !p.crew; }), near = pcs.slice().sort(function (a, b) { return band(a, t) - band(b, t); })[0];
@@ -4945,7 +5148,7 @@
   function breach(f, how) {
     var tm = f.term, by = byId(tm.by); f.term = null;
     log("pc", nm(f) + " " + how + " and breaks the term (" + esc(tm.name) + ").");
-    if (tm.out) { tm.out.split(" and ").forEach(function (s) { setStatus(f, s, 1, by); }); log("hand", nm(f) + " owes " + nm(by) + " 1 Debt."); }
+    if (tm.out) { tm.out.split(" and ").forEach(function (s) { setStatus(f, s, 1, by); }); if (alive(f)) owe(f, by); }
     if (tm.dmg) damage(f, tm.dmg, by);
   }
   // Bend the Mind: Hatred of a creature you choose, or Pacified (2: both)
@@ -5006,7 +5209,7 @@
   }
   // Before the first round, one question at a time: what only the player knows (is this your turf, did
   // you plan the ambush, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "ambush", "geas", "hungry", "fed", "vow", "drank", "blades", "partner", "arrow", "loose"];
+  var ASKS = ["turf", "ambush", "geas", "hungry", "fed", "vow", "drank", "blades", "partner", "arrow", "loose", "owes", "terms"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { turf: "Is this " + u.name + "'s ground: their territory, or a scene they started?", ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?",
       hungry: "Has " + u.name + " skipped their meals? Hungry, they gain 1 Flame and lose 1 HP a round.", fed: "Did " + u.name + " eat their full meals before the fight? Then they start it with 1 more Flame.",
@@ -5029,6 +5232,18 @@
       }
       return;
     }
+    if (k === "owes" || k === "terms") {
+      // the story decides these, so the computer doesn't guess
+      while (me) {
+        var left = enemies(u).filter(function (f) { return k === "owes" ? !owed(f, u) : !f.terms; });
+        if (!left.length) return;
+        var fo = await ask(k === "owes" ? "Has anyone here broken a contract written with " + nm(u) + "'s ink? Each one owes them 1 Debt." : "Whose contract has " + nm(u) + " read? Your side can force a breach on them.",
+          [{ label: left.length === enemies(u).length ? "No one" : "That's all", v: null }].concat(left.map(function (f) { return { label: f.name, v: f }; })));
+        if (G.token !== tok || !fo) return;
+        if (k === "owes") owe(fo, u, src); else { fo.terms = "known"; log("pc", nm(u) + " knows the terms " + nm(fo) + " is bound by (" + esc(src) + ")."); }
+      }
+      return;
+    }
     if (k === "blades") {
       var had = (UI.setup.blades || {})[u.key];
       u.blades = had === undefined ? 6 : had;
@@ -5041,7 +5256,7 @@
       log("info", nm(u) + " carries " + u.blades + " blades.");
     }
     if (k === "partner") {
-      var ws = allies(u).filter(function (a) { return !a.crew; }), w = ws[0];
+      var ws = allies(u).filter(function (a) { return !a.crew && !a.lieut; }), w = ws[0];
       if (me && ws.length > 1) w = await ask("Who is " + nm(u) + "'s partner? While they're both at Close to the same foe, each gets +1 Defense.", ws.map(function (a) { return { label: a.name, v: a }; }));
       if (G.token !== tok || !w) return;
       u.mateId = w.id; w.mateId = u.id;
@@ -5091,6 +5306,7 @@
     var hs = heroes().filter(function (u) { return u.gp && u.gp.length && alive(u); });
     for (var i = 0; i < hs.length; i++) {
       var u = hs[i], me = u.ctrl === "me" && UI.setup.ask;
+      if (lieutsOf(u).length) { await lieutSetup(u, me, tok); if (G.token !== tok) return; }
       u.facts = u.facts || {};
       var asks = {}; // one question each, however many abilities ask it
       u.gp.forEach(function (c) { if (c.x === "trig" && c.what === "ask" && !asks[c.ask]) asks[c.ask] = c.src; });
@@ -5251,6 +5467,8 @@
         }
         if (!t || !alive(t)) continue;
         if (x.if && !x.if.every(function (k) { return gcond(k, u, t, {}); })) { log("info", esc(name) + " does nothing to " + nm(t) + "."); continue; }
+        if (x.learn === "terms") { t.terms = "read"; log("pc", nm(u) + " reads every contract and binding on " + nm(t) + ": your side knows the terms, and can force a breach for 2 Flame until the end of the fight (" + esc(name) + ")."); continue; }
+        if (x.clearDebt) { t.owes[u.id] = 0; log("pc", nm(t) + " pays its Debt in blood."); }
         if (x.learn) gLearn(u, t, x.learn, name);
         if (!lands(t, x)) continue;
         if (x.contest && !(await contest(u, [t], name)).length) continue;
@@ -5676,7 +5894,7 @@
       if (area) return first(foeTarget(t), t && band(u, t) > fxReach(u, name, area.rng) ? "out of reach (" + bandName(fxReach(u, name, area.rng)) + ")" : "");
       var foe = fx.filter(function (x) { return x.x === "foe" || x.x === "mark" || x.x === "swapTwo" || x.x === "hex" && x.who === "foe"; })[0];
       var fr0 = foe && foe.r !== undefined ? fxReach(u, name, foe.r) : 4;
-      if (foe && !(foe.x === "foe" && foe.if && fx.some(function (x) { return x.x === "foes"; }))) return first(foeTarget(t), t && band(u, t) > fr0 ? "out of reach (" + bandName(fr0) + ")" : "", foe.if && t && foe.if.indexOf("below:0") >= 0 && t.T > u.T ? "only a foe of your Tier or lower" : "", foe.turncoat && t && !turnMate(t) ? "it has no ally in reach to turn on" : "", foe.need && t && !foe.need.some(function (st) { return st === "held" ? t.heldBy === u.id : S(t, st); }) ? (foe.need[0] === "held" ? "only against a foe you're holding" : "only against a " + foe.need.join(" or ") + " foe") : "");
+      if (foe && !(foe.x === "foe" && foe.if && fx.some(function (x) { return x.x === "foes"; }))) return first(foeTarget(t), t && band(u, t) > fr0 ? "out of reach (" + bandName(fr0) + ")" : "", foe.if && t && foe.if.indexOf("below:0") >= 0 && t.T > u.T ? "only a foe of your Tier or lower" : "", foe.learn === "terms" && t && (t.terms || t.breachBy) ? "its terms are known" : "", foe.if && t && foe.if.indexOf("tOwes") >= 0 && !owed(t, u) ? "it owes you no Debt" : "", foe.turncoat && t && !turnMate(t) ? "it has no ally in reach to turn on" : "", foe.need && t && !foe.need.some(function (st) { return st === "held" ? t.heldBy === u.id : S(t, st); }) ? (foe.need[0] === "held" ? "only against a foe you're holding" : "only against a " + foe.need.join(" or ") + " foe") : "");
       var rsc = fx.filter(function (x) { return x.x === "give" && x.what === "rescue"; })[0];
       if (rsc) return first(u.F >= rsc.n ? "" : "needs " + rsc.n + " Flame", heroes().some(function (a) { return a.down && band(a, u) <= rsc.r; }) ? "" : "no fallen ally in reach");
       var trp = fx.filter(function (x) { return x.x === "trap" || x.x === "terrain"; })[0];
@@ -5729,7 +5947,8 @@
       h.loadout.concat(h.abil).forEach(function (name) {
         var s = afx(name);
         if (HAND[name] && !OWN[name] || !genUsable(s)) return;
-        if (h.loadout.indexOf(name) < 0 && !(s.slot === "Free" && (s.g === "r" || s.pas))) return;
+        // (a Boss's Lieutenant can use what the Boss knows, prepared or not)
+        if (h.loadout.indexOf(name) < 0 && !(s.slot === "Free" && (s.g === "r" || s.pas)) && h.abil.indexOf("Lieutenant") < 0) return;
         GEN_TEXT[name] = (texts[name] || GEN_TEXT[name] || "") + (s.s === "part" ? " (Play mode does part of this; the rest is shown in the log for you to apply.)" : "");
         if (actionById(ownId(name))) return;
         var at = s.atk || {};
@@ -5765,7 +5984,7 @@
       if (phase === "gambit" && k === "gambit" && !T().struck && !goneQuiet() && !(at.st || []).every(function (x) { return S(t, x); }) && await aiDo(u, ownId(name), t)) return true;
       // an action that hurts or hinders foes (most spells): once a turn, when a foe is in its reach
       if (phase === "blast" && !k && t && !T().used["gb:" + name]) {
-        var bx = gfx(u, name).filter(function (x) { return (x.x === "foe" || x.x === "foes") && (x.dmg || (x.st || []).length || x.noInt || x.sunder || x.unbind || x.law || x.brk || x.term) && (!x.if || x.if.every(function (k0) { return gcond(k0, u, t, {}); })) || x.x === "scatter" && foesAtClose(u).length > 1; })[0];
+        var bx = gfx(u, name).filter(function (x) { return (x.x === "foe" || x.x === "foes") && (x.dmg || (x.st || []).length || x.noInt || x.sunder || x.unbind || x.law || x.brk || x.term || x.learn === "terms" && !t.terms && !t.breachBy && t.kind !== "mob" && mateReady(u)) && (!x.if || x.if.every(function (k0) { return gcond(k0, u, t, {}); })) || x.x === "scatter" && foesAtClose(u).length > 1; })[0];
         var some = bx && (bx.x === "foe" ? band(u, t) <= bx.r && !(bx.st || []).every(function (st) { return S(t, st); }) || !!bx.dmg
           : bx.x === "scatter" ? true : bx.at === "t" ? band(u, t) <= bx.rng : enemies(u).some(function (f) { return band(f, u) <= bx.r; }));
         // a status alone isn't worth giving up a Strike the character can make now
@@ -5782,7 +6001,7 @@
           if (x.x === "give" && x.what === "flame") need = true;
           if (x.x === "self" && (x.what === "flame")) need = need || u.F < 3;
           if (x.x === "self" && (x.what === "vig" || x.what === "hp")) need = need || bloodied(u);
-          if (x.contest && goneQuiet()) return;
+          if (x.contest && goneQuiet() || x.learn === "terms") return;
           if (x.unhide) { need = need || enemies(u).some(function (f) { return band(f, u) <= x.r && (S(f, "Concealed") || f.def && f.def.invisible && !(f.lit >= G.round)); }); return; }
           if ((x.x === "foe" || x.x === "foes" || x.x === "mark" || x.x === "hex") && t) need = true;
           if (x.x === "buff") need = need || foesAtClose(u).length > 0 || x.till === "fight" && x.r > 0;
@@ -5870,7 +6089,7 @@
     await pause(500);
     if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", ignoreArmor: true }); }
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
-    else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; var c = byId(u.crewId); if (c) setCell(c, t.pos, rowOf(t)); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
+    else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
     else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: true, ignoreScale: true, ignoreArmor: true, edge: u.T }); }
@@ -6031,9 +6250,12 @@
     if (miss > 0 && miss <= 3 && u.HP > u.maxHP * 0.6 && T().acts > 0 && u.F + miss <= 10) await aiDo(u, "Pay in blood", t, { n: miss });
     if (u.store >= 2 && !u.relOn && u.F >= Math.max(1, guardOf(t, u))) await aiDo(u, "Release breath", t);
   }
+  // someone else on your side still to act this round, to use what you set up
+  function mateReady(u) { return sideOf("pc").some(function (p) { return !p.acted && p !== u; }); }
   async function aiHeroTurn(u) {
     var t0 = T();
-    var t = nearestFoe(u);
+    var said = u.lieut && (byId(u.owner) || {}).ctrl === "me" && byId(UI.sel);
+    var t = said && said.side === "foe" && alive(said) ? said : nearestFoe(u);
     if (!t) return;
     if (u.petalTo && alive(byId(u.petalTo)) && !foesAtClose(u).length && reachOf(u) === 0 && !bloodied(u) && await aiDo(u, "Petal move", t)) { t = nearestFoe(u); if (!t) return; }
     // support first
@@ -6074,8 +6296,8 @@
       if (!alive(u) || G.over) break;
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
       var g = guardOf(t, u);
-      if (u.tpl === "boss" && byId(u.crewId) && byId(u.crewId).startBodies - Math.max(0, byId(u.crewId).bodies) >= 2 && await aiDo(u, "Rally", t)) continue;
-      if (u.tpl === "boss" && await aiDo(u, "Get Him!", t)) continue;
+      if (u.disc === "The Boss" && (lostLackeys(u) >= 2 || lieutsOf(u).some(function (l) { return l.down || lieutHurt(u) && bloodied(l); })) && await aiDo(u, "Rally", t)) continue;
+      if (u.disc === "The Boss" && await aiDo(u, "Get Him!", t)) continue;
       if (u.tpl === "cutter" && !T().pressed && !T().struck && await aiDo(u, "Draw and Cut", t, { wager: Math.min(u.F + 3, u.T + 2) })) continue;
       if (u.tpl === "white") {
         if (!T().struck && u.F >= g && band(u, t) > 1 && await aiDo(u, "Blink Strike", t, { wager: u.F })) continue;
@@ -6113,6 +6335,7 @@
       if (!T().struck && u.F < Math.max(1, g)) { var sh = awayCell(t, u, true); if (sh && feat(sh.c, 0, "hazard", t) && await aiDo(u, "Shove", t)) continue; }
       if (!T().struck && u.F < Math.max(1, g) && u.pulling && band(u, t) >= 1 && await aiDo(u, "Pull", t)) continue;
       if (!T().struck && u.F < Math.max(1, g) && u.hooked && !goneQuiet() && t.kind !== "mob" && t.edge >= 4 && !S(t, "Weakened") && await aiDo(u, "Disarm", t)) continue;
+      if (!T().struck && u.F < Math.max(1, g) && mateReady(u) && await aiDo(u, "Force a breach", t)) continue;
       if (!T().struck && t.kind !== "mob" && u.F >= feintCost(u, t) && sideOf("pc").filter(function (p) { return !p.acted && p !== u; }).length && await aiDo(u, "Feint", t)) continue;
       if (u.tpl === "angel" && await aiDo(u, "Petal Shield", t)) continue;
       if (u.path === "Breath" && u.F >= 2) {
@@ -6194,7 +6417,7 @@
         var boss = byId(c.owner), mine = boss ? boss.F + boss.T : 0, his = f.F + f.T;
         if (boss && alive(boss) && mine >= his) { log("pc", nm(boss) + " stares the crew down (" + mine + " against " + his + "): they stay loyal."); return; }
         c.side = "foe"; c.crew = false; c.ctrl = "ai"; c.owner = null; c.acted = 1; c.name = "Bought lackeys";
-        if (boss) boss.crewId = null;
+        if (boss) { boss.crewId = null; lieutsOf(boss).filter(alive).forEach(function (l) { log("pc", nm(l) + " spits at the money and stays with " + nm(boss) + "."); }); }
         log("foe", "Double pay: " + nm(c) + " switch sides (" + mine + " against " + his + ").");
       });
       return;
@@ -6668,7 +6891,7 @@
   function token(u) {
     var act = G.turn && G.turn.u === u;
     var sel = UI.sel === u.id;
-    var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew ? " kp-crew" : "") + (u.vanished ? " kp-gone" : "");
+    var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew || u.lieut ? " kp-crew" : "") + (u.vanished ? " kp-gone" : "");
     var ready = G.waiting && G.waiting.kind === "choose" && G.waiting.ready.indexOf(u) >= 0;
     if (ready) cls += " kp-ready";
     var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
@@ -7154,7 +7377,7 @@
       var ready = w && w.kind === "choose" && w.ready.indexOf(u) >= 0, act = me === u;
       var frac = clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
       var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
-      var done = !act && !ready && (u.acted || 0) >= 1;
+      var done = !act && !ready && (u.acted || 0) >= (u.lieut && !u.oneTurn ? 2 : 1);
       return '<button type="button" class="kp-pp' + (act ? " kp-pp-act" : "") + (ready ? " kp-pp-ready" : "") + (done ? " kp-pp-done" : "") + (u.down ? " kp-pp-down" : "") + '" ' + (ready ? 'data-pick="' + u.id + '"' : 'data-unit="' + u.id + '"') +
         ' title="' + esc(u.name + ": HP " + Math.max(0, u.HP) + "/" + u.maxHP + ", Flame " + u.F + ", Halo " + u.halo + (ready ? ". Tap to act." : act ? ". Acting now." : done ? ". Has acted." : "")) + '">' +
         '<span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + esc(initials(u.name)) + "</span></span>" +
@@ -7176,8 +7399,9 @@
     return '<div class="kp-res">' +
       '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (bloodied(u) ? ' <span class="kp-bad">bloodied</span>' : "") + "</div>" +
       '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
-      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
+      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
       (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
+      (u.debt ? '<div class="kp-r" title="Debt: power borrowed against the future. At the limit every roll takes a curse. It stays between fights; pay it off on the setup screen."><b>Debt</b>' + u.debt + " of " + debtLimit(u) + (inDebt(u) ? ' <span class="kp-bad">too much: a curse on every roll</span>' : "") + "</div>" : "") +
       '<div class="kp-r kp-r-turn" title="This turn: two actions, a free move, one Press and one Strike (or gambit)."><b>Turn</b>' +
         '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
         '<span class="kp-slot' + (tt.moved && !tt.halfStep && !tt.extraMove ? "" : " kp-ok") + '">' + (tt.moved ? (tt.halfStep ? "Half-Step move" : tt.extraMove ? "Will rider move" : "move used") : "free move") + "</span>" +
@@ -7205,7 +7429,7 @@
         (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + crewToggle(u);
+    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + crewToggle(u);
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -7228,7 +7452,7 @@
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      '</div><div class="kp-row kp-endrow">' + undoBtn() + (u.crew ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + '<button type="button" class="kp-btn kp-main" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Crew done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
+      '</div><div class="kp-row kp-endrow">' + undoBtn() + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + '<button type="button" class="kp-btn kp-main" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Crew done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
   }
   // the crew's numbers, in place of a hero's HP, Halo and turn slots
   function crewResHtml(u, tt) {
@@ -7246,8 +7470,8 @@
   }
   // "Command crew": shown on the Boss's turn and the crew's own
   function crewToggle(u) {
-    var boss = u.crew ? byId(u.owner) : u.crewId ? u : null;
-    if (!boss || boss.ctrl !== "me" || !alive(byId(boss.crewId))) return "";
+    var boss = u.crew || u.lieut ? byId(u.owner) : u.crewId || u.lieuts ? u : null;
+    if (!boss || boss.ctrl !== "me" || !lackeysOf(boss).length) return "";
     return '<label class="kp-chk kp-crewcmd" title="Off: the crew goes after your target on its own right after your turn. On: you move it and pick its attack."><input type="checkbox" data-cmdcrew ' + (UI.setup.cmdCrew ? "checked" : "") + "> Command crew</label>";
   }
 
@@ -7257,7 +7481,7 @@
       if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
       if (a.show && !a.show(u)) return;
       if (TUT.on && !TUT.shows(a.id)) return;
-      if (a.id === "Signature") { if (u.halo < 6) return; }
+      if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
       var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
       var label = a.id === "Signature" ? u.sig : (a.label || a.id);
       groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
@@ -7281,7 +7505,7 @@
     return '<div class="kpa-bar">' +
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + esc(initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
-        '<span class="kp-sp"></span>' + (u.crew ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
+        '<span class="kp-sp"></span>' + (u.crew || u.lieut ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + " · Def " + defense(t, u) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" +
       '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
   }
@@ -7453,6 +7677,7 @@
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
         (sc ? ' <span class="kp-pill kp-scar" title="Once a session; Scars clear at story milestones">Scar: ' + esc(sc) + "</span>" : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
+        (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + '</span> <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
         '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
     };
@@ -7799,7 +8024,7 @@
   function statCard(u) {
     var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
     var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", h = pc ? HEROES[u.key] : null;
-    var sub = h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : "Tier " + u.T + " " + u.kind + ", " + u.role;
+    var sub = h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
     var frac = mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
     var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
     var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + esc(mob ? u.bodies : initials(u.name)) + "</span></span>" +
@@ -7807,7 +8032,11 @@
     // health and resources
     out += '<div class="kp-scbar"><span class="kp-bar"><span style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></span></span><span>' +
       (mob ? u.bodies + "/" + u.startBodies + " bodies · threshold " + u.thr : Math.max(0, u.HP) + "/" + u.maxHP + " HP" + (u.vig ? " +" + u.vig + " vigor" : "")) + "</span></div>";
-    out += '<div class="kp-scres">🔥 ' + u.F + " Flame" + (buildsHalo(u) ? " · ✦ Halo " + u.halo : "") + (u.will ? " · ◆ Will " + u.will : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + "</div>";
+    out += '<div class="kp-scres">🔥 ' + u.F + " Flame" + (buildsHalo(u) ? " · ✦ Halo " + u.halo : "") + (u.will ? " · ◆ Will " + u.will : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + (u.debt ? " · Debt " + u.debt + " of " + debtLimit(u) + (inDebt(u) ? " (too much)" : "") : "") + "</div>";
+    if (!pc) {
+      var ow = Object.keys(u.owes || {}).filter(function (k) { return u.owes[k] > 0; }).map(function (k) { return u.owes[k] + " Debt to " + (byId(k) ? byId(k).name : "someone else's creditor"); });
+      if (ow.length || u.terms || u.breachBy) out += '<div class="kp-scres">' + esc([ow.length ? "Owes " + ow.join(", ") : "", u.breachBy ? "Its contract is broken" : u.terms ? "You know its contract's terms" : ""].filter(Boolean).join(" · ")) + "</div>";
+    }
     // the numbers that matter in a fight
     var g0 = u.guard, g = guardOf(u, ref), d = defense(u, ref), ar = armorOf(u);
     var cells = [["Defense", d, d !== u.Def ? "base " + u.Def : ""], ["Guard", g, g !== g0 ? "base " + g0 + (S(u, "Exposed") ? ", Exposed" : u.pressHits ? ", Pressed −" + u.pressHits : "") : ""],
@@ -8105,6 +8334,7 @@
     }
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.qstier) { UI.setup.qsTier = +ds.qstier; saveSetup(); render(); return; }
+    if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); saveSetup(); render(); return; }
     if (ds.forget) { forgetCustom(ds.forget); saveSetup(); render(); return; }
     if (ds.party) {
       if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
@@ -8141,7 +8371,7 @@
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
       if (ds.cmd === "end" && G.waiting && G.waiting.kind === "act" && !G.busy) { endMine(); return; }
-      if (ds.cmd === "crewauto" && G.waiting && G.waiting.kind === "act" && G.waiting.u.crew && !G.busy) { UI.pending = null; G.turn.crewAuto = true; G.waiting.resolve(); return; }
+      if (ds.cmd === "crewauto" && G.waiting && G.waiting.kind === "act" && (G.waiting.u.crew || G.waiting.u.lieut) && !G.busy) { UI.pending = null; G.turn.crewAuto = true; G.waiting.resolve(); return; }
     }
     if (!G) return;
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
@@ -8219,7 +8449,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, setup: UI.setup }
+      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
   };
 
   UI.screen = "setup";

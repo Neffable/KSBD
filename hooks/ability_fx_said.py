@@ -232,6 +232,18 @@ SAID = {
     "Command the Dead lasts the whole fight, and the shade may Strike instead, wagering Flame equal to your Tier": [tag("shadeLord")],
     "Once a story, call up the dead of this place: every foe in the scene takes damage equal to twice your Tier and is Immobile until the end of its next turn":
         [P("foes", r=9, dmg="2T", st=["Immobile"])],
+    # A contract pen, The Holy Ledger, A devil-bound chain: Debt and contracts
+    "Anyone who signs a contract written with it knows they'll be held to it": NOTE,
+    "Breaking it costs them 1 Debt to you": [trig("fightStart", "ask", ask="owes")],
+    "You always know the terms of any contract you can read, including ones hidden by the Art": [trig("fightStart", "ask", ask="terms")],
+    "Only against a foe who owes you Debt: it is Pacified and loses 1 Flame": [A(kind="gambit", st=["Pacified"], drain=1, **iff("tOwes"))],
+    "When a foe you've forced a breach on (see Debt and contracts) attacks you, the attack takes a curse":
+        [dict(x="int", on="attacked", who="self", do=[dict(e="curse")], **iff("aBreached"))],
+    "Once a fight, a foe who owes you Debt pays it in blood: it takes damage equal to twice your Tier, and the Debt is cleared":
+        [P("foe", r=9, dmg="2T", clearDebt=1, **iff("tOwes"))],
+    "You know how much Debt anyone you've met owes, and to whom": STORY,
+    "Your Debt limit is 2 higher": [tag("credit")],
+    "You can force a breach (see Debt and contracts) on any devil the chain has hit this fight, without knowing its terms": [tag("devilTerms")],
     # A veil of the Eye Revealed
     "Foes can't read your face: Feints against you cost 1 more Flame": NOTE,  # foes never Feint in play mode
     "Once a fight, a foe within Short is Stunned": [P("foe", r=1, st=["Stunned"])],
@@ -250,6 +262,7 @@ SAID = {
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
     "Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor": [A(split=1)],
     "A lackey takes a Strike meant for you": [dict(x="int", on="attacked", k="strike", who="self", do=[dict(e="lackey")])],
+    "One lackey is a Lieutenant: an elite with your Tier's stats - 1 that can Strike": [tag("lieut")],
     "On ground you've claimed (your territory or a scene you started), +1 boon on your first attack each round":
         [trig("fightStart", "ask", ask="turf"), P("boon", n=1, on="attack", **iff("firstRound", "fact:turf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
@@ -287,6 +300,10 @@ SAID = {
     "Name a term to a foe; if it breaks it this fight, it becomes Exposed and owes you Debt": [P("foe", r=1, term="fight", out="Exposed")],
 
     # ------------------------------------------------------------ spells
+    "When a foe hits an ally within Short, move 1 of that ally's Debt onto the foe: it takes a curse on attacks until the end of the fight":
+        [dict(x="int", on="hit", who="ally", r=1, do=[dict(e="debt")], **iff("tDebt"))],
+    "Learn the terms of every contract and binding on the target; until the end of the fight your side can force a breach (see Debt and contracts) for 1 less Flame":
+        [P("foe", r=1, learn="terms")],
     "You align your atum: until your next turn, +1 Defense, your free move is two bands and you ignore difficult features":
         [buff("self", 0, "next", P("def", n=1), P("freeMove", n=2), P("nodiff", n=1))],
     "Spend your Will die to also gain vigor equal to it": [me("vig", "W", w=1)],
@@ -717,10 +734,16 @@ TALENTS = {
         "Then make a Strike against the foe as part of the same action": [tag("getHimStrike")]},
     "Rally": {
         "Bring back three lost lackeys": [tag("rally3")],
-        "They come back at Close to you": [tag("rallyClose")]},
+        "They come back at Close to you": [tag("rallyClose")],
+        "Rally also heals your Lieutenant fully": [tag("rallyLieut")]},
+    "Lieutenant": {
+        "It fights in a Form from a tree you know": [tag("lieutForm")],
+        "It can use two of your abilities": [tag("lieutAbil")],
+        "You have two Lieutenants": [tag("lieut2")]},
     "Turf": {
         "You also get +1 Defense on your ground": [P("def", n=1, **iff("fact:turf"))],
-        "The boon applies to every attack you make there": [prider("Turf", on="boon", swap={"firstRound": "always"})]},
+        "The boon applies to every attack you make there": [prider("Turf", on="boon", swap={"firstRound": "always"}), tag("turfAll")],
+        "Your lackeys get the boon too": [tag("turfCrew")]},
     "Swarm": {
         "Those foes also can't Withdraw": [tag("swarmHold")],
         "Those foes also have -1 Guard": [tag("swarmGuard")],
