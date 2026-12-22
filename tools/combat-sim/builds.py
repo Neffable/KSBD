@@ -13,6 +13,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py doctors     (Medicine Palm's three ways)
      python3 tools/combat-sim/builds.py pilgrims    (Pilgrim Fist's three ways)
      python3 tools/combat-sim/builds.py cursed      (Howl of the Cursed's three ways)
+     python3 tools/combat-sim/builds.py gunfighters (Vertigo Bullet's three ways)
      python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
 """
 import random
@@ -199,6 +200,33 @@ BUILDS = {
         edge=3 if T >= 5 else 2, flame0=2,
         orbit=dict(dmg=(T + 1) // 2, blood=1, pierce=int(T >= 5), drink=int(T >= 5)),
         **(dict(drop_flame=2, scatter=1, cleave=1) if T >= 5 else {})),
+    # The three ways to fight with Vertigo Bullet. Every one circles each turn, so the
+    # first attack gives 1 Vertigo (vert, below). Nobody else here pays for loading:
+    # this script has no bands and no free move, so it leaves out Both Barrels (a push and
+    # Prone) and the curse from Elbow, Barrel, Knee.
+    # The gun as a fist. I: Pistol-Whip, Powder Burn.  III adds Muzzle to the Ribs,
+    #      Elbow, Barrel, Knee, Both Barrels, Juggler's Hands, Reload on the Beat, Call
+    #      the Shot.  V adds Point of Contact (keystone), Second Barrel, Long Barrel,
+    #      Round the Corner, Through One, Into the Next, Will in the Bullet (keystone).
+    'Vertigo Bullet, fist': lambda T: dict(
+        vert={}, dmg=1, whip=1,
+        **(dict(pen=1, hit_flame=1, first_boon=1) if T >= 3 else {}),
+        **(dict(edge=1, declared=1, through=1) if T >= 5 else {})),
+    # The one who makes your head spin. I: Turn Them Round, Off the Wall.  III adds Spin
+    #      Step, Slide Under, Sick to the Stomach, Lost Their Footing, Which Way Is Down,
+    #      Wrong One.  V adds The Room Spins (keystone), Powder Burn, Muzzle to the Ribs,
+    #      Both Barrels, Point of Contact (keystone), Nobody Left Standing.
+    'Vertigo Bullet, vertigo': lambda T: dict(
+        vert=dict(sick=T >= 3, down=T >= 3, wrong=T >= 3, room=T >= 5), **{'def': 1},
+        **(dict(edge=1, dmg=1, pen=1) if T >= 5 else {})),
+    # The one whose bullets listen. I: Call the Shot, Long Barrel.  III adds Say It and
+    #      Fire, Round the Corner, Through One, Into the Next, Fire Without Looking,
+    #      Powder Burn, Old Argument.  V adds Will in the Bullet (keystone), It Knows Your
+    #      Name, Muzzle to the Ribs, Both Barrels, Point of Contact (keystone).
+    'Vertigo Bullet, will': lambda T: dict(
+        vert={}, first_boon=1,
+        **(dict(dmg=1, declared=2 if T >= 5 else 1, through=1) if T >= 3 else {}),
+        **(dict(edge=1, pen=1, keep=1) if T >= 5 else {})),
 }
 # Doom comes once a session: this is every fight after the first.
 BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
@@ -599,6 +627,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale -= 1
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
+    if a.side == 'foe' and getattr(a, 'vert', 0) >= 2 and (t.m.get('vert') or {}).get('sick'):
+        scale -= 1  # Sick to the Stomach
+    vt = m.get('vert')
+    if vt is not None and acts:
+        circled(a, t, enemies)
     ls = m.get('lesson') or {}
     if ls.get('know') and t.mob is None and not a.lessons:
         a.lessons[id(t if len(tgts) < 2 else max(tgts, key=lambda e: (e.turns, e.HP)))] = 1  # Know the Style
@@ -627,6 +660,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
         exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
         feed = m.get('feed_now') and t.mob is None and t.HP <= t.maxHP // 2  # Feed Now: ignore Guard vs bloodied
         g = m.get('gambit')
+        if (vt and vt.get('down') and not struck and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
+                and not exposed and not has(t, 'Stunned')):
+            a.F -= 3  # Which Way Is Down
+            if roll(scale + sim.attack_bonus(a)) + aim + 1 >= t.Def:
+                t.st['Stunned'] = 1
+                t.vert = 0
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
         if (not struck and g and t.mob is None and not has(t, g[1]) and a.F >= g[0] and a.F < t.guard and not exposed
                 and (not m.get('gambit_need') or has(t, m['gambit_need']))
                 and getattr(a, 'gambits_used', 0) < m.get('gambit_max', 99)):
@@ -671,7 +715,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
                 kept, a.F = a.F - w, w
             f0 = a.F  # the Flame you Strike with
-            r = roll(scale + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
+            sb = m.get('first_boon', 0) if not a.first_done else 0
+            r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
+            says = 0
+            if m.get('declared'):  # Declare it only when that's worth losing all your Flame on a miss
+                p = min(0.95, max(0.05, (21 - t.Def + getattr(a, 'strike_hit', 0) + aim + 3.5 * (scale + sb)) / 20))
+                says = 'name' not in a.used and m.get('keep') or p * m['declared'] > (1 - p) * max(0, a.F - 2)
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
                 t.rint = ROUND[0]  # relic interrupts: once a round, a Strike at you rolls twice (keep lower) or takes a curse
@@ -691,6 +740,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if random.randint(1, 6) >= tm['stagger']:
                     r = -1
                     t.F = min(10, t.F + tm.get('stagger_flame', 0))
+            if r < tdef and (tm.get('vert') or {}).get('wrong') and getattr(a, 'vert', 0) >= 2 and getattr(t, 'intr_round', 0) != ROUND[0]:
+                t.intr_round = ROUND[0]  # Wrong One
+                near = [e for e in allies if e is not a and e.alive()]
+                take(random.choice(near) if near else a, t.T)
             if r >= t.Def:
                 d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if r >= 20 else 0)
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
@@ -709,6 +762,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if m['hunger']['leash'] and a.hungry == 3:  # Loose the Leash
                         d += m['hunger']['leash'] * a.hungry
                         a.hungry = 0
+                if vt is not None:
+                    d += max(0, getattr(t, 'vert', 0) - 1)  # +1 damage at 2 Vertigo, +2 at 3
+                d += m.get('declared', 0) if says else 0
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if rd:
@@ -754,6 +810,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 take(t, d, a if a.side == 'foe' else None)
                 if a.side == 'foe' and getattr(t, 'beast', False) and tm['howl'].get('thorns'):
                     take(a, 1)  # Bad Blood
+                if m.get('through') and getattr(a, 'through_r', 0) != ROUND[0]:
+                    near = [e for e in at_close([e for e in enemies if e.alive()]) if e is not t]
+                    if near:
+                        a.through_r = ROUND[0]  # Through One, Into the Next
+                        take(near[0], (a.T + 1) // 2)
+                if vt and vt.get('catch') and not t.alive():
+                    left = [e for e in enemies if e.alive()]
+                    if left:  # It's Catching
+                        left[0].vert, left[0].vert_r = min(3, getattr(left[0], 'vert', 0) + getattr(t, 'vert', 0)), ROUND[0]
                 if m.get('double_once') and 'dbl' not in a.used and t.alive():
                     a.used.add('dbl')  # the damage again
                     take(t, d)
@@ -807,7 +872,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F = 0 + getattr(a, 'F_next', 0)
                 a.F_next = 0
             else:
-                a.F = 0 if m.get('allin') else max(0, a.F - 1)
+                if says and m.get('keep') and 'name' not in a.used:
+                    a.used.add('name')  # It Knows Your Name: once a fight, a miss costs no Flame
+                else:
+                    a.F = 0 if m.get('allin') or says else max(0, a.F - 1)
             if rd and (r >= t.Def or not rd.get('brakes')):
                 a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
             struck = True
@@ -836,7 +904,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if a.path == 'Edge' and r >= 15:
                     a.F += 1
                 if t.mob is None:
-                    t.press += 1
+                    t.press += 1 + m.get('whip', 0)
                 elif r >= 15:
                     t.mob -= 1
             else:
@@ -895,6 +963,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
             take(big, max(0, (2 if a.T >= 4 else 1) - getattr(big, 'Armor', 0)))  # it bites when you hit nobody
     if hasattr(a, 'st'):
         tick(a)
+
+
+def circled(a, t, enemies):
+    """Vertigo Bullet: the free move goes on circling, so the turn's first attack gives 1 Vertigo."""
+    v, first = a.m['vert'], id(t) not in getattr(a, 'spun', set())
+    a.spun = getattr(a, 'spun', set()) | {id(t)}
+    for e in [t] + ([e for e in at_close([e for e in enemies if e.alive()]) if e is not t] if v.get('room') else []):
+        if getattr(e, 'vert_r', 0) < ROUND[0] - 1:
+            e.vert = 0  # a whole round without a gunfighter on it
+        e.vert = min(3, getattr(e, 'vert', 0) + 1 + (1 if e is t and v.get('room') and first else 0))
+        e.vert_r = ROUND[0]
 
 
 def bonus_strike(q, foes):
@@ -1280,6 +1359,9 @@ def pilgrims(N=2000):
 def cursed(N=2000):
     """Howl of the Cursed three ways, whole parties and one in a bare party, against its rivals."""
     names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Howl')] + ['Murderous Blade', 'Pankrash', 'Pattram Sword Hand', 'Ki Rata, later fights']
+def gunfighters(N=2000):
+    """Vertigo Bullet three ways, whole parties and one in a bare party, against its rivals."""
+    names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Vertigo Bullet')] + ['Pankrash', 'Pattram Sword Hand', 'Murderous Blade', 'Sword Souls', 'Ki Rata, later fights']
     versus(names, N)
 
 
@@ -1330,6 +1412,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['pilgrims']:
         pilgrims()
+        sys.exit()
+    if sys.argv[1:] == ['gunfighters']:
+        gunfighters()
         sys.exit()
     if sys.argv[1:] == ['attributes']:
         attributes()

@@ -198,6 +198,10 @@ Matches what little exists: Weishu Haoyang, one knight against Kin Kiran and 130
 
 Gaps: the Mendicant Knights have lore the tree doesn't use. They are penniless and drunk, the strongest order "modulo their level of drunkenness", and Dyon taught that "greater still is the power drawn from ultimate weakness. When a man has nothing to cling to, he has taken the first step to becoming Royalty." Proposed: a branch or keystone that grows stronger the less you carry and the more you've drunk (Begging Bowl already hints at it), and a cross-link to Demon Flips the Cart, which the Mendicants favour.
 
+### 22. Vertigo Bullet (Good, thin lore)
+
+Added in December 2026. *Broken Worlds* gives it two things: guns used in arm's reach as precise melee weapons, and no loading for a master. Both are the Form. Vertigo is read from the name, and *Will in the Bullet* answers the argument that a bullet carries no will. The Gun Witches as its practitioners are a decision for this game, so it's on the rules pages and not on the lore pages.
+
 ## Styles in the lore with no tree
 
 Not errors, listed for completeness: Unfolding Death (Xixo Vong clutch-sisters), Ecstasy Dart, Hundred Wind Ghost Blade, Horse Style (Zao Xu), Long Boxing (Kin Kiran's first order), Five Elements Internal Technique [BW].

@@ -209,7 +209,7 @@ window.KSBDItems = function (api) {
       h.reach = h.reach === o.reach ? n.reach : Math.max(h.reach, n.reach);
       if (n.balanced !== o.balanced) h.feintCost = Math.max(1, (h.feintCost || 2) + (o.balanced ? 1 : -1));
       h.pierce = g.tags.indexOf("Piercing") >= 0 ? 1 : 0; h.smashing = g.tags.indexOf("Smashing") >= 0;
-      h.atags = g.kinds.concat(g.tags.filter(function (t) { return t === "Thrown" || t === "Smashing"; }));
+      h.atags = g.kinds.concat(g.tags.filter(function (t) { return t === "Thrown" || t === "Smashing" || t === "Gun"; }));
     }
     if (got.armour) h.guard += guardAdd(gearOf(got.armour).weight) - guardAdd(was ? was.weight : "None") + (got.armour.k === "relic" ? 1 : 0) - (b.armRelic ? 1 : 0);
     var gw = got.weapon && gearOf(got.weapon), rest = was ? was.rest : ", " + (b.gear || ""), aw = got.armour && nameOf(got.armour) + " (" + gearOf(got.armour).weight.toLowerCase() + " armour)";
