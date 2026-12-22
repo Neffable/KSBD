@@ -95,6 +95,11 @@ SAID = {
     "Resonant: the second time, also gain vigor equal to your Tier": [irider("Not Yet", do=[dict(e="vigor2", n="T")], **RES)],
     "Once a fight, Rush without becoming Overextended": [rush(noOver=1)],
     "If the Press hits, the target is Prone": [A(st=["Prone"])],
+    # the materials' traits (relics.md)
+    "+1 boon on Presses against devils": [P("boon", n=1, on="press", **iff("devil"))],
+    "Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive": [P("trig", on="bloodied", what="flame", n=2, once="fight")],
+    "When you clash while holding it, add 1 to your total": [P("clash", n=1)],
+    "Until it has a Tier III power awake, the Art can't sense it and its old enemies don't recognise it": STORY,
     # A Universal War standard
     "Against a foe of a higher Tier, your Presses with it exceed on 14+": [P("exceedOn", n=14, on="press", **iff("higher"))],
     "Once a fight, plant it": [me("plant")],

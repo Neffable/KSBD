@@ -51,6 +51,7 @@
     return {
       v: 1, tab: "origin",
       name: "", player: "", tier: 1, xpEarned: null,
+      xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
       origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
       path: D.paths[0].name, discipline: first.name,
       abilities: {}, mastery: "",
@@ -79,7 +80,28 @@
   // ------------------------------------------------------------ play mode roster
   // Every named build is copied, with its worked-out numbers, to a list the
   // play mode (rules/play/ and app/) reads, so you can fight with it there.
-  var PLAY_ROSTER = "ksbd-play-roster-v1";
+  var PLAY_ROSTER = "ksbd-play-roster-v1", PLAY_XP = "ksbd-play-xp-v1";
+  function playId() { return (S.name + "-" + S.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  // XP a game master gives in play mode waits in a list there (play-items.js).
+  // Whatever this character hasn't had yet goes onto their XP, once.
+  var gift = null;
+  function takeXp() {
+    var r, list, n = 0, why = [];
+    if (!Array.isArray(S.xpGot)) S.xpGot = [];
+    if (!S.name || !byName(D.disciplines, S.discipline)) return false;
+    try { r = (JSON.parse(localStorage.getItem(PLAY_XP) || "{}") || {})[playId()]; } catch (e) { return false; }
+    list = (r && Array.isArray(r.list) ? r.list : []).filter(function (e) { return e && typeof e.a === "string" && Math.round(+e.n) && +e.t >= (+S.born || 0) && S.xpGot.indexOf(e.a) < 0; });
+    if (!list.length) return false;
+    list.forEach(function (e) { n += Math.round(+e.n); S.xpGot.push(e.a); if (e.w) why.push((e.n > 0 ? "+" : "−") + Math.abs(e.n) + " " + e.w); });
+    S.xpGot = S.xpGot.slice(-200);
+    if (n) { S.xpEarned = Math.max(0, (S.xpEarned == null || S.xpEarned === "" ? defaultXp() : +S.xpEarned) + n); gift = { n: n + (gift ? gift.n : 0), why: (gift ? gift.why : []).concat(why).slice(-4) }; }
+    return true;
+  }
+  function giftBar() {
+    if (!gift || !gift.n) return "";
+    var one = Math.abs(gift.n);
+    return '<div class="kc-advbar kc-inbar"><div class="kc-adv-t"><b>' + (gift.n > 0 ? esc(S.name) + " got " + one + " XP in play mode" : esc(S.name) + " spent " + one + " XP in play mode") + "</b><span>" + esc(gift.why.join(", ")) + (gift.why.length ? ". " : "") + 'It\'s on this sheet now.</span></div><button type="button" class="kc-btn"' + attrs("giftok") + ">OK</button></div>";
+  }
   function playSnapshot() {
     var d = disc(S); if (!d || !S.name) return null;
     var st = stats(), sz = weaponSize(), aw = armourWeight(), plan = turnPlan(), cands = loadoutCandidates();
@@ -90,7 +112,7 @@
     var form = S.form ? formInfo(S.form) : null;
     function items(list) { return list.filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }
     return {
-      id: (S.name + "-" + S.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      id: playId(),
       name: S.name, tier: S.tier, path: S.path, disc: S.discipline, origin: S.origin, creed: S.creed || "",
       title: S.origin || S.discipline,
       Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, hit: st.hit || 0, F: st.flameStart, halo: st.haloStart,
@@ -102,6 +124,10 @@
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
       plan: { actions: items(plan.actions), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
+      // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
+      kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
+      relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : "worn", relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
+      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0,
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
@@ -1086,6 +1112,7 @@
   function applyTemplate(t) {
     var keep = { tier: 1, player: S.player };
     S = Object.assign(blank(), keep, {
+      born: Date.now(),
       name: "", origin: t.origin, people: t.people || "", order: t.order || "", path: t.path, discipline: t.discipline,
       armour: t.armour, creed: t.creed, convictions: t.convictions.slice(), merits: Object.assign({}, t.merits), tab: "origin"
     });
@@ -1116,7 +1143,7 @@
 
   function randomCharacter() {
     var tier = S.tier, player = S.player;
-    S = Object.assign(blank(), { tier: tier, player: player, tab: "origin" });
+    S = Object.assign(blank(), { tier: tier, player: player, tab: "origin", born: Date.now() });
     var o = pick(D.origins);
     S.origin = o.name;
     if (o.peoples) S.people = pick(o.peoples).name;
@@ -2366,7 +2393,7 @@
     var fn = { origin: panelOrigin, discipline: panelDiscipline, attributes: panelAttributes, trees: panelTrees, art: panelArt, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet, play: panelPlay }[S.tab] || panelOrigin;
     var s = STEPS[stepIndex()];
     panel.innerHTML = '<header class="kc-phead"><h2>' + esc(s.label) + "</h2><p>" + esc(s.hint) + "</p></header>" + fn();
-    root.querySelector(".kc-bars").innerHTML = incomingBar() + advBar();
+    root.querySelector(".kc-bars").innerHTML = incomingBar() + giftBar() + advBar();
     sheet.innerHTML = sheetHTML();
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");
     root.classList.toggle("kc-wide", S.tab === "trees");
@@ -2417,7 +2444,8 @@
         });
         return;
       }
-      case "inopen": S = Object.assign(blank(), incoming, { tab: "sheet" }); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
+      case "inopen": S = Object.assign(blank(), incoming, { tab: "sheet" }); gift = null; takeXp(); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
+      case "giftok": gift = null; break;
       case "inkeep": incoming = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "origin": S.origin = v; break;
       case "people": S.people = v; break;
@@ -2507,7 +2535,7 @@
       case "print": S.tab = "sheet"; render(); window.print(); return;
       case "export": exportBuild(); return;
       case "reset":
-        if (el.getAttribute("data-confirm") === "1") { S = blank(); viewTree = null; break; }
+        if (el.getAttribute("data-confirm") === "1") { S = blank(); S.born = Date.now(); viewTree = null; break; }
         el.setAttribute("data-confirm", "1"); el.textContent = "Click again to clear everything"; return;
       default: return;
     }
@@ -2617,6 +2645,7 @@
         var data = JSON.parse(r.result);
         if (!data || data.v !== 1) throw new Error("not a build");
         S = Object.assign(blank(), data, { tab: "sheet" });
+        gift = null; takeXp();
         viewTree = null;
       } catch (err) {
         panel.insertAdjacentHTML("afterbegin", '<p class="kc-warn">That file isn\'t a character build from this page.</p>');
@@ -2627,8 +2656,13 @@
     r.readAsText(file);
   }
 
+  takeXp();
   shell();
   render();
   checkIncoming();
   window.addEventListener("hashchange", checkIncoming);
+  // XP given while this page is open: pick it up when they look at it again, but not from under a half-typed field
+  function lookForXp() { var f = document.activeElement; if (f && root.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return; if (takeXp()) render(); }
+  window.addEventListener("focus", lookForXp);
+  window.addEventListener("storage", function (e) { if (e.key === PLAY_XP) lookForXp(); });
 })();
