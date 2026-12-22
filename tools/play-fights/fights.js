@@ -30,6 +30,11 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
       const lo = pick(act, 7), ab = pick(pas, 30).concat(lo);
       roster[id] = { id, name: 'Test ' + id, tier: T, path: 'Blood', disc: 'Test', origin: 'Human', Def: 8 + Math.floor(rnd() * 3), HP: 14 + 4 * T, armor: Math.floor(rnd() * 2), guard: 3 + T, edge: T + 1, hit: 0, F: 3, halo: 0, vigmax: 2 + T, reach: rnd() < 0.2 ? 2 : 0, will: rnd() < 0.5, feintCost: 2, smashing: rnd() < 0.3, atags: pick(['Bladed', 'Unarmed', 'Bow', 'Thrown', 'Smashing'], 2), gear: 'Blade (Medium; ' + pick(['Hooked', 'Flexible', 'Pulling', 'Reach', 'Smashing'], 2).join(', ') + '), light armour.', form: pick(forms, 1)[0], abil: ab, loadout: lo, sig: 'Big Hit', sigText: 'A Strike.', sigSlot: 'Strike', plan: null };
       party['c:' + id] = 'ai';
+      // half of them know their relic, and have every talent of what they carry
+      if (rnd() < 0.5) {
+        const say = n => ({ name: n, text: ((afx[n].tal || []).map(t => t.text)).join('. ') });
+        Object.assign(roster[id], { resonant: true, noKit: rnd() < 0.5, plan: { always: ab.filter(n => !lo.includes(n)).map(say), actions: lo.map(say) } });
+      }
     }
     const enc = pick(encs, 1)[0];
     const cdp = await pg.context().newCDPSession(pg); await cdp.send('Debugger.enable');
