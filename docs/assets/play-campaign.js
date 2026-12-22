@@ -58,7 +58,7 @@ window.KSBDCampaigns = function (api) {
   };
   var KINDS = { story: "Story", check: "Skill check", fight: "Fight", rest: "Rest", chapter: "Chapter", grow: "Level up", dungeon: "Dungeon" };
   var GW = 5, GH = 6, MAXROOMS = 24, MAXLOOT = 4;
-  var CARRIED = ["wounds", "halo", "scars", "debt", "packs"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
+  var CARRIED = ["wounds", "halo", "scars", "seen", "debt", "packs"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
   var ED = null, del = null, said = "", note = "";
   UI.kept = UI.kept || {};
 
@@ -384,7 +384,7 @@ window.KSBDCampaigns = function (api) {
     else if (skip) { if (!done) r.res[s.id] = "skip"; }
     else {
       if (s.t === "rest") api.restUp(s.down);
-      if (s.t === "chapter") UI.setup.scars = {};
+      if (s.t === "chapter") { UI.setup.scars = {}; UI.setup.seen = {}; }
       if (s.t === "grow" && !done) { earn(s.xp, label(s)); if (s.tier) climb(); }
       r.res[s.id] = "done";
     }

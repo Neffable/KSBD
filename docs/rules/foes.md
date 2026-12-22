@@ -109,7 +109,7 @@ A template turns any foe into a member of a faction. Add it on top of a stat blo
 
 ## Doom
 
-The GM has a **Doom** pool, which some player options feed (a vatra using both colours, a Refined calling on a pact). The GM also gains 1 Doom at the start of a fight for every Legend in it.
+The GM has a **Doom** pool, which some player options feed (a vatra using both colours, a Refined calling on a pact, [Ki Rata](styles.md#ki-rata) used in front of witnesses). The GM also gains 1 Doom at the start of a fight for every Legend in it.
 
 Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or bring a mob's routed bodies back as reinforcements. Doom empties at the end of the session.
 

@@ -271,7 +271,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "burnShort", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbitOne", "unhide"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbitOne", "unhide"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "undying", "cursed", "vanish", "sink"}
@@ -633,7 +633,7 @@ class Reader:
 
     def passive_rider(self, s):
         """A later sentence of an active ability that adds to its attack."""
-        if s == "You take damage equal to your Tier":
+        if re.fullmatch(r"You take damage equal to your Tier(?:, on top of Single Point's)?", s):
             self.atk["selfDmg"] = "T"
             return True
         s2, o = riders(s)
@@ -1066,9 +1066,13 @@ LINKS = [
      irider("Stagger Aside", works=[dict(e="hold")])),
     (r"Your misses still deal your Tier in damage", P("missDmg", n="T")),
     # Ki Rata
-    (r"If you Strike with 8\+ Flame, take 2 damage yourself", P("recoil", n=2, at=8)),
-    (r"Single Point's self-damage starts at 10 Flame instead of 8", prider("Single Point", on="recoil", set={"at": 10})),
-    (r"When you wager 8\+ Flame, add half your Tier \(rounded up\) to the damage again", P("dmg", n="hT", on="strike", **iff("wager:8"))),
+    (r"your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn",
+     P("edge", n="T", on="strike", tag="Unarmed", **iff("tPressed"))),
+    (r"If you have 8\+ Flame when you Strike, hit or miss, take damage equal to your Tier, ignoring Armor", P("recoil", n="T", at=8)),
+    (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag", tag("alone")),
+    (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
+    (r"When you wager 8\+ Flame on a Strike at one foe, it deals extra damage equal to twice your Tier",
+     P("dmg", n="2T", on="strike", **iff("wager:8", "!area"))),
     (r"A One-Point Blow against a Weakened foe also leaves it Sealed" + UNTIL, rider("One-Point Blow", st=["Sealed"], **iff("tSt:Weakened"))),
     (r"Ten-Point Blow can be used twice a fight, and each use costs you its self-damage", rider("Ten-Point Blow", set={"uses": 2})),
     (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),

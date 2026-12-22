@@ -372,7 +372,7 @@ window.KSBDTogether = function (NET, A) {
   // the setup without the heroes guests brought: what this browser remembers
   NET.ownSetup = function (s) {
     var out = Object.assign({}, s);
-    ["party", "wounds", "halo", "scars", "debt", "convOn", "lieut", "packs", "xp"].forEach(function (f) {
+    ["party", "wounds", "halo", "scars", "seen", "debt", "convOn", "lieut", "packs", "xp"].forEach(function (f) {
       if (!s[f] || s.camp && f !== "party" && f !== "convOn") return; // a campaign remembers what its guests carry
       out[f] = {}; Object.keys(s[f]).forEach(function (k) { if (!netHeroes[k]) out[f][k] = s[f][k]; });
     });
@@ -461,7 +461,7 @@ window.KSBDTogether = function (NET, A) {
     sendKeep();
   }
   // what a guest needs to take over
-  var KEPT = ["party", "wounds", "halo", "scars", "debt", "packs", "xp", "gave", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "cmdCrew", "netLimit", "gm", "tier", "camp", "hideFoes"];
+  var KEPT = ["party", "wounds", "halo", "scars", "seen", "debt", "packs", "xp", "gave", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "cmdCrew", "netLimit", "gm", "tier", "camp", "hideFoes"];
   function sendKeep() {
     if (!RELAY || !altId) return;
     var f = inFight() && !G().over ? A.saved() : null, setup = {};

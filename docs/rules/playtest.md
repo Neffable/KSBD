@@ -79,7 +79,7 @@ Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-
 
 After the tree redesign, a second script, `tools/combat-sim/builds.py`, adds real tree builds to the bare engine. Each build is a party of four built the same way, with the nodes a character can afford at that Tier (about 7 nodes at Tier III, about 13 at Tier V, the rest of the XP going to Discipline abilities). Only the flat, always-on part of each node is modelled: Edge, Armor, Defense, HP, starting Flame, damage and Flame riders, and the built-in costs of Pattram's round-4 curse and Single Point's self-damage. Each cell is the win rate from 1,500 fights, with the average number of rounds in brackets.
 
-These tables are from the December 2026 style pass (2,000 fights a cell); see the last bullet below for what changed.
+These tables are from the December 2026 style pass (2,000 fights a cell); see the December 2026 bullet below for what changed. The Ki Rata rows are newer (5,000 fights a cell): see [The deadliest style](#the-deadliest-style).
 
 **Tier III**
 
@@ -89,7 +89,8 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 | Cutting | 62% (5.0r) | 84% (3.5r) | 42% (4.6r) |
 | Sword Law | 74% (4.9r) | 90% (3.3r) | 55% (4.5r) |
 | Pattram Sword Hand | 84% (4.4r) | 93% (3.0r) | 70% (4.1r) |
-| Ki Rata | 71% (4.7r) | 92% (2.9r) | 62% (4.1r) |
+| Ki Rata, first fight of a session | 74% (3.7r) | 93% (2.2r) | 72% (3.1r) |
+| Ki Rata, later fights | 80% (3.7r) | 95% (2.1r) | 79% (3.0r) |
 | Murderous Blade | 86% (4.5r) | 83% (3.7r) | 62% (4.4r) |
 | Krayu Mat | 59% (5.7r) | 90% (3.7r) | 54% (4.8r) |
 | Head of John | 85% (5.7r) | 94% (3.9r) | 68% (5.1r) |
@@ -102,7 +103,8 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 | Cutting | 68% (5.7r) | 94% (3.2r) | 65% (4.7r) |
 | Sword Law | 68% (5.1r) | 93% (3.2r) | 60% (4.6r) |
 | Pattram Sword Hand | 82% (4.8r) | 99% (2.4r) | 82% (4.1r) |
-| Ki Rata | 74% (4.8r) | 97% (2.6r) | 74% (4.0r) |
+| Ki Rata, first fight of a session | 90% (3.5r) | 98% (1.7r) | 91% (2.5r) |
+| Ki Rata, later fights | 92% (3.5r) | 99% (1.7r) | 93% (2.5r) |
 | Murderous Blade | 82% (5.1r) | 91% (3.4r) | 70% (4.5r) |
 | Krayu Mat | 60% (6.3r) | 95% (3.6r) | 66% (5.1r) |
 | Head of John | 78% (6.3r) | 97% (3.7r) | 74% (5.2r) |
@@ -111,9 +113,32 @@ What this showed, and what changed:
 
 - **HP nodes were too strong.** In this engine an extra 2 HP per Tier on every character moved a Deadly fight by 25 to 30 points, more than any damage node. Every "+2 HP per Tier" tree node is now "+1 HP per Tier" (Old Shell, Ancient Hide, Train Until You Vomit, Steaming Body, Starve Untroubled, Gem Weight, Mendicant's Body). The same bonus on the Kind Person Origin and the Iron Body talent is unchanged for now.
 - **Some new riders stacked too well.** These were cut back: *All or Nothing* (now +2 damage, and only on a Declared all-in Strike), *Three Blows* and *Exhausted Killer* (+2, not +Tier), *Predator's Hunger* (+1 to hit, not Edge), *First Touch* (+1), *First Blood* (+1 starting Flame, +2 with its upgrade), *A Few Serious Blows* (+2, or +Tier against a higher-Tier foe), and *Older Than Gods* (now extends Primal Movement to every Legend instead of adding Edge).
-- **Read the spread with care.** Trees whose nodes are mostly flat numbers (Pattram, Ki Rata, Head of John) look strongest here, because the script can credit them in full. Trees built on movement, statuses, gambits and areas (Cutting's Severance, Murderous Blade's drain, Krayu Mat's protection, and most of the Art) look weaker than they are, because it can't. The result to trust is that no build now wins more than about 85–90% of Deadly fights, and that nothing else stands out the way the uncut Pattram build did (it won 99%).
+- **Read the spread with care.** Trees whose nodes are mostly flat numbers (Pattram, Ki Rata, Head of John) look strongest here, because the script can credit them in full. Trees built on movement, statuses, gambits and areas (Cutting's Severance, Murderous Blade's drain, Krayu Mat's protection, and most of the Art) look weaker than they are, because it can't. The result to trust is that no build but Ki Rata, which is meant to, wins more than about 85–90% of Deadly fights, and that nothing else stands out the way the uncut Pattram build did (it won 99%).
 - **December 2026 style pass.** Before it, Deadly at Tier III / V was Pattram Sword Hand 78% / 87%, Ki Rata 69% / 90%, Head of John 73% / 78% and Murderous Blade 42% / 46%. Three trims and one boost: *A Few Serious Blows* +1 (was +2; still +Tier against a higher-Tier foe), *Kill to Rest* 1 Flame (was 2), *Eight Points* adds half your Tier, rounded up (was your Tier), *Skull Like a Stone* no longer adds Armor while bloodied (it now stops you being knocked Prone while bloodied), and *Frenzy* counts foes you've left bloodied as well as foes you've dropped. The script also got more honest: Murderous Blade's *Feed Now* and *Choke on It* are now played (most of its gain came from that), and Pattram's round-4 curse now applies at Tier V too, lifted only while bloodied, as the build has no *Terrible Sight*. After: Pattram 70% / 82%, Ki Rata 62% / 74%, Head of John 68% / 74%, Murderous Blade 62% / 70%. Pattram's Tier V number is now level with Pankrash (84%) and Medicine Palm (80%) rather than above them.
 - Every build sits well above the bare engine. That's expected, since the bare engine was always meant as a floor. If table play finds fights too easy, raise encounter budgets before cutting tree nodes.
+
+### The deadliest style
+
+In the lore Ki Rata is the most dangerous fist art there is, but in the tables above it used to trail Pattram Sword Hand (Deadly 62% against 70% at Tier III, 74% against 82% at Tier V). Now it's built to lead, by hitting one foe harder, and its price went up with it.
+
+- **Stronger:** *Single Point* gives your Tier in Edge against a foe you've Pressed this turn (was +1 per Press), *Eight Points* adds twice your Tier against one foe (was half your Tier), and *Breathing Method* also gives 1 Flame on a Press that hits.
+- **More dangerous:** a Strike with 8+ Flame costs you your Tier in HP (was 2). *Ten-Point Blow*'s keystone halves that instead of removing it, and *Hidden Channel* spares you once a fight instead of raising the threshold to 10. The Form shuts out your other styles' passives, and the GM gains 1 Doom the first time it's seen each session.
+
+The script counts the self-damage, and the "first fight" rows have the GM spending every Ki Rata fighter's Doom in that one fight, 1 a round, on Flame for the biggest foe. 5,000 fights a cell. The last two columns put one Ki Rata fighter with three bare characters, which is closer to a real party, and average the three fights.
+
+| Build | Tier III Deadly | Tier V Deadly | Three-fight average, III / V | One in a bare party, III / V |
+| --- | --- | --- | --- | --- |
+| Ki Rata, first fight of a session | 72% | 91% | 80% / 93% | 64% / 73% |
+| Ki Rata, later fights | 79% | 93% | 85% / 95% | 68% / 75% |
+| Pattram Sword Hand | 71% | 83% | 84% / 88% | 56% / 57% |
+| Head of John | 72% | 78% | 83% / 84% | 53% / 52% |
+| Medicine Palm | 34% | 81% | 56% / 90% | 60% / 73% |
+| Pankrash | 62% | 82% | 78% / 88% | 51% / 62% |
+
+- **It kills fastest, everywhere.** A lone Legend falls in 2.2 rounds at Tier III and 1.7 at Tier V, against 3.0 and 2.4 for Pattram.
+- **It isn't the best at everything.** At Tier III, against 2 elites and 2 standard foes, Murderous Blade (88%), Pattram (86%) and Head of John (83%) still beat it (74% to 80%). In the first fight of a session at Tier III, four Ki Rata fighters are only level with those styles, because the GM has four Doom to spend.
+- **Watch it at Tier V.** One Legend may not last long enough to be fun. If so, lower *Eight Points* to your Tier first: that brings Deadly at Tier V back to about 84% to 87%.
+- The 46th Strike, Ten-Point Blow's area, Stop Time and the capstone aren't in these numbers, nor is being hunted.
 
 ## Tree builds, round 2: statuses, interrupts and support
 

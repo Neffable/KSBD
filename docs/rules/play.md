@@ -64,7 +64,7 @@ Each fight has the [scene features](combat.md#range-bands-exalted) from its comp
 - **Fight**: one of your own saved fights or a compendium encounter, with text before it. The campaign keeps its own copy of your fight and its map, so it still works if you delete them.
 - **Dungeon**: rooms on a map, uncovered one at a time (below).
 - **Rest**: a [long rest](beyond-combat.md#recovery) clears one Wound from each hero, and downtime (between adventures) clears them all. Both put out Halo. Aim for about one long rest every three fights.
-- **Chapter**: a title card that starts a new session, so a hero who took a Scar can take one again.
+- **Chapter**: a title card that starts a new session, so a hero who took a Scar can take one again, and Ki Rata gives the GM Doom again.
 - **Level up**: XP for each hero, a climb to the next Tier, or both. Quick-start heroes climb by themselves, as far as Tier III. XP goes straight onto your own characters, and you spend it in the [character creator](creator.md).
 
 Any scene can lead to a scene other than the next one, or to the end, and a fight can lead somewhere else if it's lost. Every scene has room for *Game master's notes*. Friends in your room aren't shown them, apart from the one who runs the foes; on your own device they stay folded until you open them.
@@ -188,6 +188,7 @@ Every character you name in the [character creator](creator.md) is copied, on th
 - **Before the fight** it also asks whether you're hungry or well fed (*Kindled Flesh*, *Eat Like Three*), keeping your vow (*Mendicant's Vow*), how many blades you carry (*Many Edges*), who your partner is (*Wolf's Partner*), whose name is on your arrow (*Named Arrow*), and where an arrow comes down (*Nowhere to Hide*). *Cut Before the Bow* is offered before the first round.
 - **Two stances.** If you have two Forms from trees that let you change between them, *Change stance* spends an action to switch.
 - **On and off.** *Hold back* (*Teacher's Bruise*), *Subdue* (*Without Harm*) and *Release the stored breath* (*Store the Breath*) are free buttons that change your next Strikes. *Pay in blood* (*Blood Price*) turns HP into Flame for this turn's Strike.
+- **Ki Rata.** The first fight of a session in Ki Rata's Form gives the GM 1 Doom, and play mode spends it at once: the biggest foe starts with 2 more Flame. It won't happen again until you press *New session* on the setup screen, or a campaign reaches its next chapter. While you're in that Form, your other styles' tagged passives are off.
 - **Walls and ceilings** (*Spider Climb*) count on maps that are indoors, and water (*Tide Pulls In*) where the scene has some.
 
 The five left by hand are *Law in the Bones*, *Tyrant's Bane*, *Warden of the King's Road*, *Song Before the Knife* and *Blade Remembers*: they depend on what a foe has done, what it knows or where the fight is, or on a passive the GM picks.
