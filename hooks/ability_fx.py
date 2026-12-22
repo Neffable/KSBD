@@ -24,7 +24,15 @@ longer matches, that ability just drops from full to part. Run
 
 to print the coverage and the sentences that are not read yet.
 """
+import importlib.util
+import os
 import re
+
+# the sentences read whole (importlib: MkDocs loads this file by path)
+_spec = importlib.util.spec_from_file_location("ability_fx_said", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ability_fx_said.py"))
+_said = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_said)
+SAID, TALENTS = _said.SAID, _said.TALENTS
 
 NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 STATUS = ("Blinded", "Dazed", "Exposed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned",
@@ -250,30 +258,44 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit",
          "irider", "frider", "prider", "tag", "again", "lunge", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
-         "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "areaPull", "pushMore"}
+         "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "areaPull", "pushMore",
+         "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
+         "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "absorb", "wordReach", "missWord", "clashBoon",
+         "sealedWord", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
-           "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg"}
+           "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
-             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "burnShort", "nameFoe", "extraAct"}
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "burnShort", "nameFoe", "extraAct",
+             "clearSt", "ask", "theirFlame", "nextBoon"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
-SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom"}
+SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
+        "plant", "undying", "cursed", "vanish"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "pressCurse", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
-          "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back"}
-FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt"}
+          "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back",
+          # rush: move, Press and perhaps a Strike in one action
+          "bands", "noOver", "slip", "then",
+          "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
+          "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
+          "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
+          "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll"}
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
+          "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
-           "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did"}
+           "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
+           "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "isStrike", "notAttacked", "gnext", "hitMe",
+           "word", "armored", "tQuarry", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed"}
 
 
 def conds_ok(cs):
@@ -295,9 +317,11 @@ def record_ok(x):
     if k == "rider":
         return set(x) <= ATK_OK and conds_ok(x.get("if"))
     if k == "aura":
-        return x["what"] in ("def", "armor", "hit", "edge", "high")
+        return x["what"] in ("def", "armor", "hit", "edge", "high", "curseIn", "nohaz", "haloUp")
     if k == "immune":
         return all(s in STATUS or s in ("push", "Disarmed", "Hatred") for s in x["st"])
+    if k in ("buff", "hex"):
+        return all(record_ok(y) for y in x["fx"])
     if k == "int":
         return int_ok(x)
     return True
@@ -526,12 +550,19 @@ class Reader:
             if any(self.upgrades and x.get("to", self.upgrades) != self.upgrades for x in recs):
                 continue
             for x in recs:
-                if x["x"] == "atk":
+                if x["x"] == "atk+":
+                    self.atk = self.atk or {}
+                    for k, v in x.items():
+                        if k == "st":
+                            self.atk["st"] = list(dict.fromkeys(self.atk.get("st", []) + v))
+                        elif k != "x":
+                            self.atk[k] = v
+                elif x["x"] == "atk":
                     self.atk = x["atk"]
                     self.once = once or self.once
                 else:
                     self.add(x)
-            if once and self.typ == "Active":
+            if once and self.typ in ("Active", "Gambit", "Legend") and (s in SAID or self.typ == "Active"):
                 self.once = once
             if kind == STORY_LINE:
                 self.story += 1
@@ -545,6 +576,12 @@ class Reader:
                 self.once = rec.pop("once", None)
                 self.fx = [rec]
             self.story = sum(1 for s in split(self.text) if STORY.search(s))
+            for s in list(self.left):
+                got = link(s)
+                if got and all(record_ok(x) for x in got[0]):
+                    self.fx.extend(got[0])
+                    self.left.remove(s)
+                    self.read += 1
             return self
         sents = split(self.text)
         if self.verb == "Cut":
@@ -552,10 +589,10 @@ class Reader:
         elif self.verb == "Bind":
             self.atk = {"kind": "gambit", "art": 1}
         for i, s in enumerate(sents):
-            if STORY.search(s) and not re.search(r"\b(once a fight|Strike|Press)\b", s):
+            if s not in SAID and STORY.search(s) and not re.search(r"\b(once a fight|Strike|Press)\b", s):
                 self.story += 1
                 continue
-            if i and not RULE_WORDS.search(s):
+            if i and s not in SAID and not RULE_WORDS.search(s):
                 continue  # flavour
             ok = False
             import copy
@@ -1247,12 +1284,16 @@ CODED = {
     "Two Steps", "Again, Stupidly", "Lord Intra's Circle", "Second Petal", "Shell of Ages", "Divide the Many", "Knock Them Together",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
     "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Artless Strike", "Pankration Hold", "Lizard Skin", "Only Shadows",
+    "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Pack", "Hunter's Patience",
 }
 
 
 def link(s):
     """A sentence about another ability -> (records, "" | "story" | "note") or None."""
     import copy
+    r = SAID.get(s)
+    if r is not None:
+        return ([], r) if isinstance(r, str) else (copy.deepcopy(r), "")
     for rx, r in LINKS:
         if re.fullmatch(rx, s):
             if isinstance(r, str):
@@ -1478,11 +1519,12 @@ def _trig_effects(rest, ev, c, once):
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
 # bloody you), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
 # foe moves), clash (your Strike is clashed).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn"}
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
-          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance"}
+          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance",
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf"}
 INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
 
 # (pattern, what it says about the moment)
@@ -1505,6 +1547,7 @@ INT_TRIG = [
     (r"[Ww]hen an ally is attacked", dict(on="attacked", who="ally", r=9)),
     (r"[Ww]hen a Strike hits an ally at Close to you", dict(on="hit", who="ally", r=0, k="strike")),
     (r"[Ww]hen a melee Strike targets you", dict(on="attacked", k="strike", tag="melee")),
+    (r"[Ww]hen a spell or a ranged Strike targets you alone", dict(on="attacked", k="strike", tag="ranged")),
     (r"[Ww]hen a Strike targets you", dict(on="attacked", k="strike")),
     (r"[Ww]hen a foe makes a Declared Strike against you", dict(on="attacked", k="strike", tag="declared")),
     (r"[Ww]hen a foe attacks an ally within Short whose Tier is lower than yours", dict(on="attacked", who="ally", r=1, **{"if": ["tLower"]})),
@@ -1517,6 +1560,7 @@ INT_TRIG = [
     (r"[Ww]hen a foe Withdraws from Close", dict(on="foeLeaves", **{"if": ["aClose"]})),
     (r"[Ww]hen a foe Withdraws or moves away from you", dict(on="foeLeaves")),
     (r"[Ww]hen a foe moves", dict(on="foeMove")),
+    (r"[Ww]hen a foe within Short moves", dict(on="foeMove", **{"if": ["aWithin:1"]})),
     (r"[Ww]hen a foe moves toward you", dict(on="foeMove", tag="toward")),
     (r"[Ww]hen your Strike is clashed and the clasher's total matches or beats yours", dict(on="clash")),
     (r"[Ww]hen a foe blocks or clashes your Strike", dict(on="clash")),
@@ -1569,6 +1613,7 @@ INT_FX = [
     (r"Strike it|make a Strike first", [dict(e="strike")], None),
     (r"Press it(?: first| at once)?", [dict(e="press")], None),
     (r"follow it to Close", [dict(e="follow")], None),
+    (r"[Hh]ook it at no Flame cost", [dict(e="hook")], None),
     (r"it stops one band short", [dict(e="stop")], None),
     (r"shoot it: it's Immobile", [dict(e="stSrc", st=["Immobile"])], None),
     (r"it must reroll and keep the lower", [dict(e="reroll")], None),
@@ -1594,6 +1639,8 @@ INT_FX = [
 ]
 # what a sentence after the first adds: (pattern, where the effects go)
 INT_MORE = [
+    (r"If it misses, its effects hit the attacker instead, at half damage", "reflect"),
+    (r"On a hit, the move is cancelled", "skip"),
     (r"If it misses, (.+)", "miss"),
     (r"If you win, (.+)", "win"),
     (r"On a hit, (.+)", "onHit"),
@@ -1691,6 +1738,9 @@ def read_interrupt(text):
                     continue
                 if where == "skip":
                     ok = True
+                elif where == "reflect":
+                    rec["miss"] = rec.get("miss", []) + [dict(e="reflectHalf")]
+                    ok = True
                 elif where == "wall":
                     # Rising Wall: heavy cover from range, the Will die at Close
                     rec["do"] = [dict(e="def", n="W", far=2)]
@@ -1741,11 +1791,52 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         spec["atk"] = r.atk
     if r.fx:
         spec["fx"] = r.fx
+    if typ == "Passive" and any(x["x"] == "self" for x in r.fx):
+        spec.update(t="A", slot="Free")  # a passive with something to use (Never Empty's drink)
+    if re.search(r"\bWord\b", text) or (tree == "Word-Smith" and name.isupper()):
+        spec["word"] = 1  # a Word of power, for the abilities about Words
     if upgrades:
         spec["up"] = upgrades
     if tree:
         spec["src"] = tree
     return spec, r
+
+
+# Talents and masteries most abilities word the same way: a new cost, a longer
+# reach, or something a passive would say about the ability's own attack.
+def read_talent(name, spec, text):
+    """A talent or mastery -> (status, records)."""
+    import copy
+    s = split(text)[0] if split(text) else ""
+    r = TALENTS.get(name, {}).get(s)
+    if isinstance(r, str):
+        return ("full" if r == NOTE else "story"), []
+    if r is not None:
+        return "full", copy.deepcopy(r)
+    if spec["s"] == "story":
+        return "story", []
+    me_ = r"(?:It|The (?:Strike|Wave)|" + re.escape(name) + ")"
+    m = re.fullmatch(me_ + r" costs (\d) Flame", s)
+    if m:
+        return "full", [dict(x="cost", to=name, set=int(m.group(1)))]
+    m = re.fullmatch(me_ + r" reaches (?:allies within )?" + BANDS, s)
+    if m:
+        n, fx = BAND[m.group(1)], spec.get("fx") or []
+        if spec.get("atk"):
+            return "full", [dict(x="rider", to=name, reach=n)]
+        if any(x["x"] == "int" for x in fx):
+            return "full", [dict(x="irider", to=name, set={"r": n})]
+        if any(x["x"] == "give" for x in fx):
+            return "full", [dict(x="frider", to=name, on="give", set={"r": n})]
+        if name == "Pack":
+            return "none", []
+    if out_of_fight(s):
+        return "story", []
+    return "none", []
+
+
+def out_of_fight(s):
+    return bool(STORY.search(s)) and not re.search(r"\b(once a fight|Strike|Press)\b", s)
 
 
 def compile_all(data):
@@ -1755,7 +1846,7 @@ def compile_all(data):
     def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None):
         spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
         spec["g"] = {"spell": "m"}.get(group, group[0])
-        if name in CODED and group in ("style", "discipline"):
+        if name in CODED and group in ("style", "discipline", "spell"):
             spec["s"], r.left = "full", []
             spec.pop("fx", None)
         if tag:
@@ -1790,17 +1881,27 @@ def compile_all(data):
         for a in d["abilities"]:
             spec = put(a["name"], a["type"], a.get("slot"), a.get("cost"), a["text"], "discipline", tree=d["name"], bonus=a.get("bonus"))
             tal = []
-            for i, tt in enumerate(a.get("talents") or []):
-                ts, _ = read_ability(a["name"], a["type"] if a["type"] != "Active" else "Passive", None, None, tt)
-                tal.append({"text": tt, "s": ts["s"], **({"fx": ts["fx"]} if ts.get("fx") else {})})
+            for i, tt in enumerate((a.get("talents") or []) + [a.get("mastery")]):
+                if not tt:
+                    continue
+                st, fx = read_talent(a["name"], spec, tt)
+                bad = [x for x in fx if not record_ok(x)]
+                if bad:
+                    raise ValueError(f"ability_fx: {a['name']}: play mode has no {bad[0]} ({tt})")
+                if st == "none" and (a.get("masteryBonus") if i == 2 else (a.get("talentBonus") or [None, None])[i]):
+                    st = "full"  # a flat bonus the creator already counts
+                tal.append({"text": tt, "s": st, **({"fx": fx} if fx else {})})
+                report.append(("talent", a["name"] + ": " + tt, "Talent", st, [tt] if st == "none" else []))
             if tal:
                 spec["tal"] = tal
     art = data["art"]
     verbs = {v["name"]: v for v in art["verbs"]}
+    colours = {v["name"]: v["colour"] for v in art["subjects"]}
     for key, sp in art["spells"].items():
         verb = verbs[key.split("|")[0]]
-        put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
-        out[sp["name"]]["verb"] = verb["name"]
+        spec = put(sp["name"], verb["type"], verb.get("slot"), verb.get("cost"), sp["text"], "spell", tree="Art:" + key, verb=verb["name"])
+        spec["verb"] = verb["name"]
+        spec["col"] = colours[key.split("|")[1]]
     for f in art["forms"]:
         put(f["name"], "Form", f.get("slot"), None, f["text"], "art form", tree="Art", bonus=f.get("bonus"))
     for rel in data["relics"]["samples"]:

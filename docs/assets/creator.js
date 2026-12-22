@@ -100,6 +100,7 @@
       form: form ? form.name : "", formText: form ? form.text : "",
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
       plan: { actions: items(plan.actions), watch: items(plan.watch), opening: items(plan.opening), always: items(plan.always), bloodied: items(plan.bloodied) },
+      relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now()
     };
@@ -645,6 +646,21 @@
     if (artifactRating() < 2) return null;
     var rs = relicSample();
     return byName(D.relics.materials, rs ? rs.material : S.relic.material);
+  }
+  // Does the relic know its bearer? They match its material, or what its
+  // heading says it resonates with: a style, Discipline, Origin or Creed
+  // (rules/relics.md, Resonance).
+  function relicResonant() {
+    var m = relicMaterial(), rs = relicSample();
+    if (!m) return false;
+    if (/^Everyone/.test(m.resonant)) return true;
+    var bare = function (x) { return x.toLowerCase().replace(/^the /, "").trim(); };
+    var mine = [S.discipline, S.origin, S.creed && S.creed + " Creed", S.path && S.path + " Path"].concat(Object.keys(S.nodes).filter(function (t) { return tree(t) && S.nodes[t].length; })).filter(Boolean).map(bare);
+    if (rs && mine.indexOf(bare(rs.resonates)) >= 0) return true;
+    return m.resonant.split(/, and |, /).some(function (x) {
+      var k = bare(x).replace(/^(angel|devil)s$/, "$1");
+      return mine.indexOf(k) >= 0 || /Devil Bound Merit/.test(x) && +(S.merits["Devil Bound"] || 0) > 0;
+    });
   }
   function relicLabel() { var rs = relicSample(); return S.relicName || (rs ? rs.name : "Relic"); }
   function actionDots() { return D.actions.reduce(function (n, a) { return n + (+S.actions[a.name] || 0); }, 0); }
