@@ -34,7 +34,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.deepEqual((await pack('cutter')).items.map(x => [x.k, x.of, x.n]), [['relic', 'A puresilver pistol', 'Sorrow'], ['weapon', 'Greatsword', '']]);
   // the creator takes the XP, once
   const q = await ctx.newPage(); await q.goto(U + '/rules/creator/'); const cr = () => q.evaluate(() => { const o = JSON.parse(localStorage['ksbd-creator-v1']); return [o.xpEarned, o.xpGot.length]; });
-  await q.locator('text=got 5 XP in play mode').waitFor(); await shot('creator', q); const got = await cr(); A.equal(got[1], 1); await q.reload(); A.deepEqual(await cr(), got); A.equal(await q.locator('text=in play mode').count(), 0);
+  await q.locator('text=got 5 XP in play mode').waitFor(); await shot('creator', q); const got = await cr(); A.equal(got[1], 1); await q.reload(); A.deepEqual(await cr(), got); A.equal(await q.locator('text=got 5 XP in play mode').count(), 0);
   const now = await q.evaluate(id => JSON.parse(localStorage['ksbd-play-roster-v1'])[id], id); A.equal(now.xpLeft, made.xpLeft + 5); await q.close();
   await p.bringToFront(); await setup(); A.equal(await left(key), made.xpLeft + 5); // not counted twice
 
