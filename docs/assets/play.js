@@ -3567,11 +3567,15 @@
 
   // Blades That Drink: a storm of cuts feeds you
   function drinkBlades(u, n) { var v = Math.min(n, u.vigmax - u.vig); if (v > 0) { u.vig += v; log("pc", nm(u) + " drinks from " + n + " wounds: +" + v + " vigor (Blades That Drink)."); } }
-  // the blades around you catch a foe: Armor counts, as for any damage
+  // the weapons around you catch a foe: Armor counts, as for any damage
   function orbit(u, f, n, why) {
-    n = Math.max(0, n - Math.max(0, armorOf(f) - (gtag(u, "orbitPierce") ? 1 : 0))) + (gtag(u, "orbitBlood") && bloodyTo(u, f) ? 1 : 0);
+    var bl = bloodyTo(u, f), keystone = u.has && u.has["Crushing Weight"], pressed = G.turn && G.turn.u === u && G.turn.pHit && G.turn.pHit[f.id];
+    n = Math.max(0, n - Math.max(0, armorOf(f) - (keystone ? 1 : 0))) + (gtag(u, "orbitBlood") && bl ? 1 : 0) + (gtag(u, "orbitPressed") && pressed ? 1 : 0);
     log("pc", nm(f) + " is caught" + why + ".");
-    if (damage(f, n, u) > 0) G.orbited = (G.orbited || 0) + 1;
+    if (damage(f, n, u) > 0) {
+      G.orbited = (G.orbited || 0) + 1;
+      if (bl && gtag(u, "orbitDrain") && u.vig < u.vigmax) { u.vig += 1; log("pc", nm(u) + " drinks: +1 vigor (Blood Draining Sword Soul)."); }
+    }
     if (!alive(f) && gtag(u, "orbitDrink") && u.HP < u.maxHP) { var h = Math.min(u.T, u.maxHP - u.HP); u.HP += h; log("pc", nm(u) + " regains " + h + " HP (Devil-King's Thirst)."); }
   }
   function newTurnCtx(u, acts, bonus) {
@@ -4939,7 +4943,8 @@
       case "tRead": return !!t && u.readId === t.id;
       case "aFirst": return !!t && !(t.roundFlags && t.roundFlags["ro:" + u.id]);
       case "tAtkAlly": return !!t && allies(u).some(function (x) { return !x.crew && band(x, u) <= +arg && (x.atkBy || {})[t.id] === G.round; });
-      case "blades": return (u.blades || 0) >= +arg;
+      // Sword Souls: your weapons answer a voice, then a gesture, then your will alone
+      case "voice": return !S(u, "Sealed") || gtag(u, "willAlone") || gtag(u, "gesture") && !S(u, "Immobile");
       case "walls": return !!(G.enc && G.enc.map) && G.enc.map.bg === "wall";
       case "fromHigh": return !!t && band(u, t) === 0 && !!(G.turn && G.turn.u === u && G.turn.drop);
       case "noAtkLast": return (u.turnsDone || 0) > 0 && !u.atkLast;
@@ -5074,7 +5079,6 @@
           if (over > 0 && ev === "drop" && gtag(u, "hoard") && u.vig < (u.vigmax || 0)) { u.vig = Math.min(u.vigmax, u.vig + over); log("pc", nm(u) + " keeps the rest as vigor (Soul Hoard)."); }
           break;
         case "extraAct": if (G.turn && G.turn.u === u) { T().acts++; if (gtag(u, "extraStrike")) T().struck = false; log("pc", nm(u) + " gets an extra action" + (gtag(u, "extraStrike") ? ", which can be a second Strike" : "") + why + "."); } break;
-        case "burnShort": enemies(u).filter(function (f) { return band(f, u) === 1 && (u.atkBy || {})[f.id] === G.round; }).forEach(function (f) { if (c.tr === "Sword Souls") { orbit(u, f, n, why); return; } log("pc", nm(f) + " is caught" + why + "."); damage(f, n, u); }); break;
         case "nameFoe":
           var nf = enemies(u).sort(function (a, b) { return (b.kind === "Legend" ? 1 : 0) - (a.kind === "Legend" ? 1 : 0) || b.T - a.T || (b.HP || 0) - (a.HP || 0); })[0];
           if (nf) { u.gnamed = nf.id; log("pc", nm(u) + " knows " + nm(nf) + "'s style" + why + "."); } break;
@@ -5087,7 +5091,7 @@
         case "keep": addFlame(u, Math.min(n, ctx && ctx.wager || 0)); break;
         case "keepHalf": if (ctx && ctx.lost) { addFlame(u, Math.floor(ctx.lost / 2)); log("pc", nm(u) + " keeps half the Flame" + why + "."); } break;
         case "keepAll": if (ctx && ctx.lost) { addFlame(u, ctx.lost); log("pc", nm(u) + " keeps the Flame" + why + "."); } break;
-        case "burnClose": foesAtClose(u).forEach(function (f) { if (c.tr === "Sword Souls") { orbit(u, f, n, why); return; } log("pc", nm(f) + " is caught" + why + "."); damage(f, n, u); }); break;
+        case "burnClose": foesAtClose(u).forEach(function (f) { log("pc", nm(f) + " is caught" + why + "."); damage(f, n, u); }); break;
         case "nextStrikeDamage": case "nextStrikeEdge": u.nextEdge += n; log("pc", nm(u) + "'s next Strike gets +" + n + why + "."); break;
         case "move": if (G.turn && G.turn.u === u) T().extraMove = (T().extraMove || 0) + n; else { var mf = other || nearestFoe(u); if (mf) moveAway(u, mf, n, true); } break;
         case "nextVs": if (other) { u.gnext = { id: other.id, n: n, why: c.src }; log("pc", nm(u) + "'s next Strike against " + nm(other) + " gets +" + n + " damage" + why + "."); } break;
@@ -5101,9 +5105,12 @@
         case "clearSt": (c.st || []).forEach(function (s) { if (S(u, s)) { clearStatus(u, s); log("pc", nm(u) + " is no longer " + s + why + "."); } }); break;
         case "theirFlame": if (other) { addFlame(other, n); log("pc", nm(u) + " gives " + nm(other) + " " + n + " Flame" + why + "."); } break;
         case "nextBoon": u.nextBoon = (u.nextBoon || 0) + n; u.nextBoonWhy = c.src; break;
-        // Crown of Blades: one foe at Short or Medium, the one you're aiming at if it's there
-        case "orbitOne":
-          var os = enemies(u).filter(function (f) { return band(f, u) >= 1 && band(f, u) <= 2; }).sort(function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
+        // Answering Blade: one foe at Short or closer, the one you're aiming at if it's there;
+        // with Blades in Orbit, every foe at Close instead if there is one
+        case "orbit":
+          var near = gtag(u, "orbitMany") ? foesAtClose(u) : [];
+          if (near.length) { near.forEach(function (f) { orbit(u, f, n, why); }); break; }
+          var os = enemies(u).filter(function (f) { return band(f, u) <= 1; }).sort(function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
           if (os) orbit(u, os, n, why); break;
         case "wise":
           u.wise = enemies(u).slice().sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, gtag(u, "wiseTwo") ? 2 : 1).map(function (f) { return f.id; });
@@ -5819,11 +5826,11 @@
       u.blades = had === undefined ? 6 : had;
       if (me) {
         var ns = [0, 2, 3, 4, 6, 8, 9, 10, 12, 15]; if (had !== undefined) ns = [had].concat(ns.filter(function (n) { return n !== had; }));
-        u.blades = (await ask("How many blades is " + nm(u) + " carrying?" + (had !== undefined ? " Last time it was " + had + "." : ""), ns.map(function (n) { return { label: String(n), v: n + 1 }; }))) - 1;
+        u.blades = (await ask("How many weapons does " + nm(u) + " keep in the air?" + (had !== undefined ? " Last time it was " + had + "." : ""), ns.map(function (n) { return { label: String(n), v: n + 1 }; }))) - 1;
         if (G.token !== tok) return;
         (UI.setup.blades = UI.setup.blades || {})[u.key] = u.blades; saveSetup();
       }
-      log("info", nm(u) + " carries " + u.blades + " blades.");
+      log("info", nm(u) + " keeps " + u.blades + " weapons in the air.");
     }
     if (k === "partner") {
       var ws = allies(u).filter(function (a) { return !a.crew && !a.lieut; }), w = ws[0];

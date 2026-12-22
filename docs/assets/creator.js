@@ -268,6 +268,9 @@
     if (S.tier < 4 || !S.abilities[S.mastery]) S.mastery = "";
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
+    // the stance you fight in, renamed since
+    var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
+    if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
     pruneArt();
     normalizeRelic();
     S.loadout = S.loadout.map(function (id) {
