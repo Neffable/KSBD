@@ -5310,7 +5310,7 @@
       var sm = fx.filter(function (x) { return x.x === "summon"; })[0], tp = fx.filter(function (x) { return x.x === "trap"; })[0], tr = fx.filter(function (x) { return x.x === "terrain"; })[0];
       var go = false;
       if (sm) go = !(u.summons || []).some(function (id) { var c = byId(id); return c && alive(c) && c.summon === sm.what; });
-      if (tp) go = tp.line ? band(u, t) === 1 && !trapsOf(u).some(function (q) { return q.line; }) : trapsOf(u).filter(function (q) { return !q.line; }).length === 0 && band(u, t) >= 1;
+      if (tp) go = goneQuiet() ? false : tp.line ? band(u, t) === 1 && !trapsOf(u).some(function (q) { return q.line; }) : trapsOf(u).filter(function (q) { return !q.line; }).length === 0 && band(u, t) >= 1;
       if (tr) { var pl = groundPlans(u, tr, null, t)[0]; go = !!pl && pl.v >= 3; }
       if (fx.some(function (x) { return x.x === "self" && x.what === "gate"; })) go = foesAtClose(u).length === 0 && sideOf("pc").some(function (p) { return p !== u && !p.crew && band(p, u) <= 1; });
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; })) go = foesAtClose(u).length > 0 && pressAllies(u).length > 0;
@@ -5521,6 +5521,9 @@
     var hid = function (x) { return !!(x.def && x.def.invisible); };
     var r = hid(t) ? 0 : reachOf(u);
     if (u.tpl === "white" && !hid(t)) r = Math.max(r, 2);
+    // an archer whose foes won't come out runs dry shooting at them: go and Press
+    var walkUp = goneQuiet() && u.F < guardOf(t, u) && reachOf(u) > reachOf(u, "press");
+    if (walkUp) r = reachOf(u, "press");
     if (u.tpl === "hunter" && u.halo >= 3) await aiDo(u, "Shadow-Step", t);
     // charge a foe one zone away when healthy and it's worth the risk
     if (band(u, t) >= 1 && reachOf(u) === 0 && !bloodied(u) && !t0.moved && !T().pressed) await aiGeneric(u, t, "rush");
@@ -5543,7 +5546,7 @@
         if (!T().struck && u.F >= g && t.armor + coverBonus(t, u) > 0 && await aiDo(u, "Space Cut", t, { wager: u.F })) continue;
         if (!T().struck && u.F >= g && await aiDo(u, "Distance Cut", t, { wager: u.F, spendWill: u.will >= 3 })) continue;
       }
-      if (band(u, t) > (hid(t) ? 0 : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
+      if (band(u, t) > (hid(t) ? 0 : walkUp ? r : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
         var st1 = bestStep(u, t, null, "sprint");
         if (st1 && await aiDo(u, "Sprint", t, { dir: st1 })) continue;
@@ -5573,7 +5576,7 @@
       // shove a foe into a hazard next to it when the Flame won't make a Strike
       if (!T().struck && u.F < Math.max(1, g)) { var sh = awayCell(t, u, true); if (sh && feat(sh.c, 0, "hazard", t) && await aiDo(u, "Shove", t)) continue; }
       if (!T().struck && u.F < Math.max(1, g) && u.pulling && band(u, t) >= 1 && await aiDo(u, "Pull", t)) continue;
-      if (!T().struck && u.F < Math.max(1, g) && u.hooked && t.kind !== "mob" && t.edge >= 4 && !S(t, "Weakened") && await aiDo(u, "Disarm", t)) continue;
+      if (!T().struck && u.F < Math.max(1, g) && u.hooked && !goneQuiet() && t.kind !== "mob" && t.edge >= 4 && !S(t, "Weakened") && await aiDo(u, "Disarm", t)) continue;
       if (!T().struck && t.kind !== "mob" && u.F >= feintCost(u, t) && sideOf("pc").filter(function (p) { return !p.acted && p !== u; }).length && await aiDo(u, "Feint", t)) continue;
       if (u.tpl === "angel" && await aiDo(u, "Petal Shield", t)) continue;
       if (u.path === "Breath" && u.F >= 2) {
