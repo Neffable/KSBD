@@ -264,14 +264,16 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "sealedWord", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
-           "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack"}
+           "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
+           "struck", "allyStrike"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "burnShort", "nameFoe", "extraAct",
-             "clearSt", "ask", "theirFlame", "nextBoon"}
+             "clearSt", "ask", "theirFlame", "nextBoon",
+             "wise", "readFoe", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbitOne", "unhide"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish"}
+        "plant", "undying", "cursed", "vanish", "sink"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -284,9 +286,12 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
-          "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll"}
+          "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
+          # styles
+          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "useForce", "like", "drink", "water", "pullIn"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
-          "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind"}
+          "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
+          "unhide", "turncoat", "puppet"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
@@ -295,7 +300,8 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "armored", "tQuarry", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed"}
+           "word", "armored", "tQuarry", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "blades", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
 
 
 def conds_ok(cs):
@@ -1281,6 +1287,7 @@ LINKS = [
 # Abilities play.js has written out by hand and looks up by name (u.has): full
 # there, so no records are read for them, or they would count twice.
 CODED = {
+    "No Form at All",
     "Two Steps", "Again, Stupidly", "Lord Intra's Circle", "Second Petal", "Shell of Ages", "Divide the Many", "Knock Them Together",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
     "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Artless Strike", "Pankration Hold", "Lizard Skin", "Only Shadows",
@@ -1524,7 +1531,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor"}
 INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
 
 # (pattern, what it says about the moment)
@@ -1791,11 +1798,15 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         spec["atk"] = r.atk
     if r.fx:
         spec["fx"] = r.fx
-    if typ == "Passive" and any(x["x"] == "self" for x in r.fx):
+    if typ == "Passive" and any(x["x"] in ("self", "foe") for x in r.fx):
         # a passive with something to use (Never Empty's drink)
-        spec.update(t="A", slot="Free")
-        if once_of(text)[1]:
-            spec["once"] = once_of(text)[1]
+        spec.update(t="A", slot="Free", pas=1)
+        lim = re.search(r"\bonce a (fight|round|turn)\b", text, re.I)
+        if lim:
+            spec["once"] = lim.group(1).lower()
+    if typ == "Active" and r.fx and not r.atk and all(x["x"] == "trig" and x["on"] == "fightStart" for x in r.fx):
+        spec["t"] = "P"  # done before the fight (Named Arrow): nothing to press during it
+        spec.pop("slot", None)
     if re.search(r"\bWord\b", text) or (tree == "Word-Smith" and name.isupper()):
         spec["word"] = 1  # a Word of power, for the abilities about Words
     if upgrades:
@@ -1879,7 +1890,9 @@ def compile_all(data):
             up = n.get("upgrades")
             if up == "root":
                 up = t["form"]["name"]
-            put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
+            spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
+            if n.get("keystone"):
+                spec["key"] = 1
     for d in data["disciplines"]:
         for a in d["abilities"]:
             spec = put(a["name"], a["type"], a.get("slot"), a.get("cost"), a["text"], "discipline", tree=d["name"], bonus=a.get("bonus"))
