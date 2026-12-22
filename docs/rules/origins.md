@@ -40,7 +40,7 @@ Formless chaos given identity by a **mask** and limited by its **names**. A devi
 - **Passive Halo, Black Flame**: your Strikes deal +1 damage to angels and anything of white flame.
 - **Nature, Appetite**. Trigger: being offered something you want (a soul, a deal, a treasure), or going a session without payment. You take it, or bargain for it, whatever the cost to your friends. Ends when you're paid.
 - **Upkeep**: red devils and above need payment (offerings, contracts honoured); Ebon devils need sacrifice. Missing upkeep for a session gives a curse on every roll until it's paid.
-- **Death**: if your mask survives, you return after the fight's next long rest, **one Tier lower**, with a name forced back on you. If the mask is shattered, you can be rebuilt over months by someone who cares to.
+- **Death**: if your mask survives, you return after the party's next long rest or downtime, **one Tier lower**, with a name forced back on you. If the mask is shattered, you can be rebuilt over months by someone who cares to.
 - **Contracts**: a devil bound by contract who sees it broken is unbound from it at once (see [Debt and contracts](beyond-combat.md#debt-and-contracts)).
 - **As a foe template**: returns a Tier lower if its mask isn't destroyed; vulnerable to anyone who knows a secret name (they can make it Exposed as a gambit for 2 Flame).
 

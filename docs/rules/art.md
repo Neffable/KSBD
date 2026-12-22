@@ -77,7 +77,7 @@ Knowing any subject of a colour gives you that colour's Form, which you can stan
 | **Steel** | Red | I | You can tell what metal someone carries at Short, and a lock opens for you with a minute's work. | A foe you've hit with a Steel spell this fight takes a curse on Strikes against you. |
 | **Paper** | Red | I | You can fold a paper messenger that flies a short message to anyone you know in the same city. | Your paper soldiers take two hits each. |
 | **Air** | Red | II | Sound doesn't carry from your band unless you let it, and you can light or snuff any fire you see. | A foe you've Sealed takes your Tier in damage at the start of each of its turns. |
-| **Flesh** | Red-White | I | During a short rest, an ally you tend heals one more quarter of their HP. | Your Flesh spells add your Tier to the damage they deal and the HP they heal. |
+| **Flesh** | Red-White | I | After a fight, an ally you tend heals one more quarter of their HP. | Your Flesh spells add your Tier to the damage they deal and the HP they heal. |
 | **Mind** | Red-White | I | You can wear any face and voice for a scene. | +1 to your total in clashes of wills. |
 | **Heart** | Red-White | II | You can tell what a creature you've spoken with wants most, and what it fears. | Hatred and Pacified from your spells last one round longer. |
 | **Soul** | Red-White | III | You see a creature's atum: its Tier, whether it holds a Key, and how much Debt it owes and to whom. | Against a foe that owes Debt to anyone, your spells get +1 boon. |
@@ -263,8 +263,8 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 | Working | Words | Time | Roll | Effect | Price |
 | --- | --- | --- | --- | --- | --- |
 | **Wall into Door** | Open + Stone | A minute | Make | A wall, floor or locked door you touch becomes an open doorway for a scene. | It's loud as a gong. Backfire: the wall comes down on you (twice your Tier in damage). |
-| **Scrying** | Open + Sight | An hour | Sense | See and hear a place you've been, or a person whose true name you know, for a few minutes. | A night's sleep (no long rest tonight). Backfire: something looks back, and knows you and where you are. |
-| **Mend the Wound** | Shape + Flesh | An hour | Study | Clear one Wound now instead of at a long rest. | Your blood: 1 damage per Tier. Backfire: the wound festers, and the patient starts the next fight Poisoned. |
+| **Scrying** | Open + Sight | An hour | Sense | See and hear a place you've been, or a person whose true name you know, for a few minutes. | A night's sleep (a long rest tonight does nothing for you). Backfire: something looks back, and knows you and where you are. |
+| **Mend the Wound** | Shape + Flesh | An hour | Study | Clear one Wound now. A patient can be mended once an adventure. | Your blood: 1 damage per Tier. Backfire: the wound festers, and the patient starts the next fight Poisoned. |
 | **Glamour** | Shape + Mind | Ten minutes | Sway | An illusion that lasts a day: a disguise for up to five people, or a false room, sign or face. A touch or a clash of wills sees through it. | A lie spoken aloud that you must keep. Backfire: the illusion shows something true you wanted hidden. |
 | **Ward of Folds** | Turn + Space | An hour | Make | Seal a building for a day: nothing teleports in or out, and scrying into it fails. | Chalk, salt and silver (Resources 1, or 1 Debt). Backfire: the ward shuts you in instead. |
 
@@ -272,7 +272,7 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 
 | Working | Words | Time | Roll | Effect | Price |
 | --- | --- | --- | --- | --- | --- |
-| **Reshape a Room** | Shape + Stone | An hour | Make | Rewrite a room or a small building (walls, doors, stairs, windows) as you choose, for good. In a fight there, you set its features. | A curse on every roll until your next long rest. Backfire: the building settles wrong and part of it collapses. |
+| **Reshape a Room** | Shape + Stone | An hour | Make | Rewrite a room or a small building (walls, doors, stairs, windows) as you choose, for good. In a fight there, you set its features. | A curse on every roll until you next sleep. Backfire: the building settles wrong and part of it collapses. |
 | **Bind a Devil** | Bind + Soul | A night, with a mask | Command | Bind a devil to serve under a contract you write: Devil Bound 2 (see [Merits](beyond-combat.md#merits)) for a story. | 1 Debt to the devil. Backfire: it goes free, knows your name, and you owe it 2 Debt. |
 | **Read a Soul** | Open + Soul | An hour, while the subject sleeps or is held | Study | Learn the subject's true name, its Creed and Convictions, and every contract it's bound by. | You dream its dreams: a curse on rolls the next day. Backfire: its soul reads yours as well. |
 | **Floating Box** | Shape + Air | Three days | Make | Carve a floating box that ignores the pull of the world: enough to lift a skiff, or with ten of them, a ship. | Rare woods and guild fees (Resources 2). Backfire: it fails at the worst moment, in the air. |
@@ -283,7 +283,7 @@ Workings are the slow, grand sorcery of the comic, cast outside combat. Each is 
 | Working | Words | Time | Roll | Effect | Price |
 | --- | --- | --- | --- | --- | --- |
 | **Door Between Worlds** | Open + Space | Hours | Travel | Open a way to another universe you have a name, map or token for. It stays open an hour. | 1 Debt, or the GM gains a Doom point for something that comes through later. Backfire: the door opens somewhere else. |
-| **Remake a Street** | Shape + Stone | An hour | Make | Rewrite the matter of a whole street, ship or palace, for good. | A curse on every roll until your next long rest, and the place's owners will know. Backfire: it shifts at random, and the GM says what it becomes. |
+| **Remake a Street** | Shape + Stone | An hour | Make | Rewrite the matter of a whole street, ship or palace, for good. | A curse on every roll until you next sleep, and the place's owners will know. Backfire: it shifts at random, and the GM says what it becomes. |
 | **Turn a Body** | Unmake + Flesh | Ten minutes, while the target is held | Force | Turn a being of a lower Tier into a tree, a beast or a drift of petals, for good, as Mottom does. | The GM gains a Doom point, and it's murder in most cities. Backfire: the change stops halfway, and what's left hates you. |
 | **The Long Contract** | Bind + Heart | A day of talks | Sway | Bind a household, crew or guild of up to a hundred to an oath you write. Whoever breaks it owes you 1 Debt and knows it. | You're bound too: break your side and owe 2 Debt to each of them. Backfire: the oath binds you alone. |
 | **Turn Back the Hour** | Unmake + Time | A scene of chanting | Endure | Once a story, undo the last scene: it never happened, and only you remember it. The White Art's rumoured height, never seen. | A Scar, and the GM gains three Doom points. Backfire: you're unmade from the hour instead, gone for a scene, and back with a Scar. |

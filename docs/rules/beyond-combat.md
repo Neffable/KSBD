@@ -98,6 +98,18 @@ Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifa
 
 ## Recovery
 
-- **Short rest** (a scene of rest): HP climbs to the next quarter of your bar, and your Halo goes out.
-- **Long rest** (a night somewhere safe): full HP, all Wounds clear, and your Halo goes out.
+An **adventure** is a run of trouble with one goal, from setting out to being safe again. It can take several sessions.
+
+| When | HP | Wounds | Halo |
+| --- | --- | --- | --- |
+| **After every fight** (free, no rest needed) | Climbs to the next quarter of your bar, or to half if you're at a quarter or lower | Stay | Drops by 2, to 5 at most |
+| **Long rest** (a night somewhere safe) | Full | Clear one | Goes out |
+| **Downtime** (between adventures) | Full | Clear all | Goes out |
+
+- **HP never climbs past your Wounds.** Each one locks off a quarter of the bar until it clears.
+- **Long rests are limited.** The GM says how many an adventure has when it starts: about one for every three fights, and none for a short or rushed one. Any other night is only sleep, and restores nothing.
+- **Choosing when**: the party decides when to use a long rest, if there's somewhere safe. Resting early wastes HP you hadn't lost and puts out Halo you'd built.
+
+Design decision, December 2026: this is ICON's camp and interlude, except that a long rest clears one Wound. ICON keeps every Wound until the adventure ends, and in [linked mock fights](simulated-playtest.md#rests-and-wounds) that let one bad fight drag down the rest of the adventure.
+
 - **Scars**: clear one at each Tier climb, or by a story of its own.

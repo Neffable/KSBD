@@ -446,6 +446,34 @@ All six quick-start heroes, 60 all-AI solo fights per encounter (300 each), with
 
 Gub no longer wins every solo fight: since the margin clash and the other December changes, he wins Oscar's betrayal a third of the time, in the middle of the pack. Nothing needs cutting. The spread that's left is in Oscar's betrayal: Nix wins two in three, Seo almost never, Mathra one in eight.
 
+### Rests and Wounds
+
+`adventure.py` links fights into an adventure: Standard, Hard, Standard, a long rest, then Standard, Hard and Deadly. HP, Wounds, Halo and Scars carry from fight to fight. Each row is 1,500 adventures: both parties at all five Tiers. The old rules cleared every Wound at any long rest.
+
+| Rest rule | Wins the last, Deadly fight | Wounds in the party going into it | Loses a hero (four Wounds) |
+| --- | --- | --- | --- |
+| Old, a long rest after every fight | 85% | 0.0 | 0% |
+| Old, one long rest in the adventure | 62% | 0.8 | 6% |
+| ICON: Wounds last the whole adventure | 61% | 2.0 | 31% |
+| **Now: a long rest clears one Wound** | **66%** | **1.1** | **15%** |
+| Now, and at most one Wound a fight | 67% | 0.8 | 1% |
+
+The same adventure when everyone already has one Wound, as after a fight that went badly (1,000 adventures):
+
+| Rest rule | Wins the second Hard fight | Wins the Deadly fight | Loses a hero |
+| --- | --- | --- | --- |
+| Old, one long rest in the adventure | 95% | 56% | 17% |
+| ICON: Wounds last the whole adventure | 84% | 32% | 76% |
+| **Now: a long rest clears one Wound** | **92%** | **52%** | **48%** |
+| Now, and at most one Wound a fight | 96% | 59% | 26% |
+
+- **Lasting Wounds spiral after a bad fight.** Smaller HP bars mean more defeats, and each defeat is another Wound: the party reaches the last fight with 7.5 Wounds between them. Letting a long rest clear one Wound brings that down to 3.1.
+- **Limiting long rests matters more than the Wound rule.** With a rest after every fight nothing carries over, and the last fight is won 85% of the time.
+- **A Wound hurts most in Deadly fights.** From full HP otherwise, four Wounds in the party take Standard fights from 100% to 100%, Hard from 95% to 88% and Deadly from 80% to 65%.
+- **Longer adventures** (nine fights, two long rests; 800 adventures) hold up: 63% win the last fight and 22% lose a hero, against 47% and 54% when Wounds last.
+- **Tier III is the hardest on heroes** (31% lose one in the six-fight adventure), with Tier V next (20%).
+- **What it leaves out**: healing between fights (*Warm Hands*, *Herb Lore*, the Flesh Word, *Mend the Wound*), so a party with a healer does better. Tier I has no Deadly encounter, so its second Hard one stands in. A party that loses a fight gets away and carries on, and nobody replaces a lost hero.
+
 ## Round 1 battle logs
 
 These logs and the round 1 sections below were made under the first rules: one interrupt a turn, seven shared gambits, Declare as a choice, Signatures at Halo 10 and foes as in their stat blocks.
