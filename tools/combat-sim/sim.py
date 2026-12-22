@@ -6,7 +6,7 @@ Run: python3 tools/combat-sim/sim.py            (encounter tuning)
      python3 tools/combat-sim/sim.py equipment  (weapon and armour test)
 """
 import random, statistics as st
-PATHS={'Iron':(6,14,2),'Edge':(10,10,0,1),'Breath':(8,14,0),'Art':(7,14,0)}  # Defense, HP, Armor, Edge bonus
+PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus
 def roll(net):
     r=random.randint(1,20)
     if net>0: r+=max(random.randint(1,6) for _ in range(net))

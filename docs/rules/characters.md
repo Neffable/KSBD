@@ -16,10 +16,10 @@ Seven layers, each simple on its own. Depth comes from how they combine.
 
     | Path | Role | Base Def / HP | Path mechanic |
     | --- | --- | --- | --- |
-    | **Iron** | Knight, juggernaut, line-holder | 6 / 14, Armor 2 | *Heroics*: bonus effects when its Discipline's condition is met |
+    | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: bonus effects when its Discipline's condition is met |
     | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Finishing Blow* vs bloodied targets; an exceed on a Press gives +1 more Flame |
-    | **Breath** | Atum cultivator, Atru priest, healer | 8 / 14 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
-    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 14 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
+    | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
+    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
 4. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md) and [Trees and ladders](trees.md) below.
 5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Trees and ladders](trees.md) below.

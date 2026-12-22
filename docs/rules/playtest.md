@@ -172,7 +172,7 @@ What this showed:
 
 ## Path balance
 
-Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.
+Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.
 
 That run leaves out abilities, and real parties mix Paths. So `python3 tools/combat-sim/paths.py compare` plays the Hard and Deadly encounters of the [Simulated playtest](simulated-playtest.md) with its two parties (one character of each Path, every ability counted), then again with one Path's character left at home, foes still built for four. The drop in the party's win rate is the hole that Path leaves: equal holes mean each Path pulls equal weight. 600 fights per cell:
 
@@ -189,6 +189,25 @@ What this showed:
 - **Path numbers move a mixed party very little.** Taking 4 HP off Iron or adding 2 Edge to Edge moved a hole by 1 to 3 points.
 - **Art isn't the one that falls.** In a mixed party the sorcerers stand back and go down least; Iron, at the front, goes down most. So Iron keeps its numbers, and its Armor stays as it is.
 - **The change:** Edge gets +1 Edge, a Path that hits harder rather than dodges more, and Art goes from 12 to 14 base HP. This closes the bare-engine gap where it was widest without moving the mixed-party holes: Edge 80% → 84% and Art 75% → 81% on average, and at Tier I Deadly Edge 35% → 49% and Art 20% → 38%. Iron and Breath don't change.
+
+### HP pass: Iron the toughest
+
+After that pass Iron, Breath and Art all had 14 base HP, so on paper a sorcerer was as tough as a knight before Armor. Base HP is now **Iron 16, Breath 12, Art 12, Edge 10**. Edge stays lowest because it is the hardest to hit: with Defense 10 it already lasts about as long as Art does with 12.
+
+300 fights per cell. The holes are measured as above; the win rates of parties of one Path come from `paths.py bare` (1,000 fights per cell) and `paths.py mono`, a new run with every ability counted, where the party is the Path's four Disciplines in the Hard and Deadly encounters.
+
+| | Iron | Edge | Breath | Art |
+| --- | --- | --- | --- | --- |
+| Hole, HP 14 / 10 / 14 / 14 | 46% | 50% | 55% | 37% |
+| Hole, HP 16 / 10 / 12 / 12 | 48% | 48% | 53% | 36% |
+| Four of one Path, every ability, before | 95% | 82% | 96% | 87% |
+| Four of one Path, every ability, after | 96% | 82% | 95% | 81% |
+| Four of one Path, bare engine, before | 96% | 84% | 88% | 81% |
+| Four of one Path, bare engine, after | 97% | 84% | 79% | 74% |
+
+- **Mixed parties barely notice.** The two full parties win 89% on average instead of 90%, and no hole moves by more than 2 points. The Discipline spreads stay within 5 points.
+- **Four sorcerers pay for it.** They drop 6 points, to level with four Edge characters. The harshest fights take most of it: Deadly at Tier II goes from 36% to 25%, and Deadly at Tier IV from 72% to 53%. If that shows at the table, strengthen Art's magic rather than its HP. Starting the Will die at 2 gave back only 1 point; +1 Edge gave back 3.
+- **Four Breath characters** lose 1 point with their abilities, though 9 in the bare engine: healing and Kindle cover the lost HP.
 
 ## Discipline balance
 

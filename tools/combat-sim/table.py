@@ -286,7 +286,7 @@ def at_close(a, b):
 
 # Path base Defense, HP, Armor and (optional) Edge (characters.md). paths.py swaps these to test changes.
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
-PATH_BASE = {'Iron': (6, 14, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 14, 0), 'Art': (7, 14, 0)}
+PATH_BASE = {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0), 'Art': (7, 12, 0)}
 
 
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):

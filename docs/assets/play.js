@@ -235,7 +235,7 @@
     },
     monk: {
       name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human", creed: "Dead Man",
-      Def: 8, HP: 19, armor: 1, guard: 3, edge: 1, hit: 1, F: 1, halo: 1, vigmax: 4, reach: 0,
+      Def: 8, HP: 17, armor: 1, guard: 3, edge: 1, hit: 1, F: 1, halo: 1, vigmax: 4, reach: 0,
       gear: "Fists and a wine jug (Light). Iron Body: +1 Armor. One More Cup: +2 starting Flame, a curse on the first attack.",
       form: "The Circle", abil: ["Bottle to the Head", "Pankration Hold", "Kindle", "Anything Is a Weapon", "One More Cup", "Lord Intra's Circle"],
       loadout: ["Bottle to the Head", "Pankration Hold"], cup: true,
@@ -244,7 +244,7 @@
     },
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
-      Def: 5, HP: 19, armor: 2, guard: 4, edge: 2, hit: 0, F: 0, halo: 1, vigmax: 2, reach: 0,
+      Def: 5, HP: 21, armor: 2, guard: 4, edge: 2, hit: 0, F: 0, halo: 1, vigmax: 3, reach: 0,
       gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of four lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Artless Strike", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold", "Artless Strike"],
@@ -253,7 +253,7 @@
     },
     angel: {
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
-      Def: 5, HP: 20, armor: 2, guard: 5, edge: 2, hit: 0, F: 0, halo: 0, vigmax: 7, reach: 1,
+      Def: 5, HP: 22, armor: 2, guard: 5, edge: 2, hit: 0, F: 0, halo: 0, vigmax: 7, reach: 1,
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
@@ -262,7 +262,7 @@
     },
     white: {
       name: "Seo", title: "White Hand sorcerer", path: "Art", disc: "White Hand", origin: "Human", creed: "Atru Mystic",
-      Def: 7, HP: 17, armor: 0, guard: 3, edge: 1, hit: 1, F: 1, halo: 0, vigmax: 4, reach: 0, will: true,
+      Def: 7, HP: 15, armor: 0, guard: 3, edge: 1, hit: 1, F: 1, halo: 0, vigmax: 3, reach: 0, will: true,
       gear: "Knife (Light). Words: Space, Self; Cut, Bind, Turn.",
       form: "Divided Self", abil: ["Blink Strike", "Haste", "Fold Away", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance", "Fold Aside", "Like Water", "Imperceptible Speed", "Fold Space"],
       loadout: ["Blink Strike", "Haste", "Distance Cut", "Blade of the Self", "Shared Stillness", "Knot of Distance"],
@@ -383,16 +383,16 @@
       { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Still Mind", "All or Nothing", "Read the Line", "Two Steps", "Divide the Many"], buys: "Grace 4, Resolve 4. Rung 3: Hair-Fine Edge ignores 2 Armor and reaches Medium; Read the Line. Nodes: All or Nothing, Two Steps, Divide the Many." }
     ],
     monk: [
-      { d: { HP: 5, guard: 1, edge: 1, vigmax: 2 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Anything Is a Weapon twice a fight; Hundred Fists. Node: Ringside Crowd." },
-      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 1, vigmax: 5 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Drunken Flow also gives 1 Flame; Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
+      { d: { HP: 5, guard: 1, edge: 1, vigmax: 1 }, abil: ["Hundred Fists", "Ringside Crowd"], load: ["Hundred Fists"], buys: "Might 4. Rung 2: Anything Is a Weapon twice a fight; Hundred Fists. Node: Ringside Crowd." },
+      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 1, vigmax: 4 }, abil: ["Hundred Fists", "Ringside Crowd", "Mockery", "Bear Hug", "Vagrant in a Barrel"], load: ["Hundred Fists", "Mockery"], buys: "Might 4, Resolve 3. Rung 3: Drunken Flow also gives 1 Flame; Mockery. Nodes: Ringside Crowd, Bear Hug, Vagrant in a Barrel (+1 Defense, counted)." }
     ],
     boss: [
-      { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Swarm", "Again, Stupidly"], buys: "Might 4. Rung 2: the crew grows by two and gets +1 Defense; Swarm. Node: Again, Stupidly." },
-      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Swarm", "Again, Stupidly", "Rally", "Dedicated to Foolishness", "Knock Them Together"], load: ["Rally"], buys: "Might 4, Grace 2. Rung 3: Loyalty also drops the target's Guard; Rally. Nodes: Again, Stupidly, Dedicated to Foolishness, Knock Them Together." }
+      { d: { HP: 5, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Swarm", "Again, Stupidly"], buys: "Might 4. Rung 2: the crew grows by two and gets +1 Defense; Swarm. Node: Again, Stupidly." },
+      { d: { Def: 1, HP: 9, guard: 2, edge: 2, F: 2, vigmax: 2 }, abil: ["Swarm", "Again, Stupidly", "Rally", "Dedicated to Foolishness", "Knock Them Together"], load: ["Rally"], buys: "Might 4, Grace 2. Rung 3: Loyalty also drops the target's Guard; Rally. Nodes: Again, Stupidly, Dedicated to Foolishness, Knock Them Together." }
     ],
     angel: [
-      { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Arrest", "Second Petal"], load: ["Arrest"], buys: "Might 4. Rung 2: Guilty foes take a curse on attacks against her allies; Arrest. Node: Second Petal." },
-      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 2 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], load: ["Arrest"], buys: "Might 4, Grace 2. Rung 3: Burning Emblem reaches Short and gives 1 vigor; Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
+      { d: { HP: 6, guard: 1, edge: 1, F: 1, vigmax: 2 }, abil: ["Arrest", "Second Petal"], load: ["Arrest"], buys: "Might 4. Rung 2: Guilty foes take a curse on attacks against her allies; Arrest. Node: Second Petal." },
+      { d: { Def: 1, HP: 11, guard: 2, edge: 2, F: 2, vigmax: 3 }, abil: ["Arrest", "Second Petal", "Oath of Service", "Stiff Sadness", "Shell of Ages"], load: ["Arrest"], buys: "Might 4, Grace 2. Rung 3: Burning Emblem reaches Short and gives 1 vigor; Oath of Service. Nodes: Second Petal, Stiff Sadness, Shell of Ages." }
     ],
     white: [
       { d: { HP: 4, guard: 1, edge: 1, F: 2, vigmax: 1 }, abil: ["Slow Time"], load: ["Slow Time"], buys: "Wits 4. Rung 2: Imperceptible Speed teleports; Slow Time." },
