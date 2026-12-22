@@ -4,6 +4,11 @@ title: Maya
 
 # Maya
 
+<figure class="kx-portrait" markdown>
+  ![Maya, older and shaven-headed, with a red bindi and a burn scar, looking down](../../assets/art/characters/maya.jpg)
+  <figcaption>Maya as Allison's teacher [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 **Mathangi Mantra**, "Auntie Maya": a heavyset, foul-mouthed, habitually drunk **Mendicant Knight** who eats noodles in Hell 71 and can cut an angel in half with a broken sword. Long ago she was a demiurge who conquered 20,000 worlds. She gave it all up when she could not answer one question from her teacher, [Meti](meti.md): "What do you think about death?" ([Fandom: Maya][f-maya]; [TV Tropes characters][tvt])
 
 ## At a glance
@@ -39,6 +44,11 @@ She and Incubus left Meti and wandered as swordsmen, Maya as **Dark Cloud** (for
 
 She became one of the last demiurges, inheritor of the word **Flame**, and with Incubus at her side commanded the **Middle Army**, the greatest fighting force the Wheel had ever seen: five million soldiers, thousands of chariots and war shades, and fifty excellent swords.
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![Maya sits on a canopied throne carried through a vast army, with Incubus standing at the right](../../assets/art/characters/maya-middle-army.jpg)
+  <figcaption>Maya as a demiurge, at the head of the Middle Army. Incubus stands at the right [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 ### "What do you think about death?"
 
 At the height of her power she went back to Meti and offered her anything she wanted. Meti asked her to move, because she was blocking the sun, and told her that her whole family had died while she was busy conquering. Maya swore she would become a god and rule the world. Meti asked her one question: "What do you think about death?" Maya had no answer, saw that everything she had done as a demiurge had no purpose, and fled from Meti's laughter.
@@ -50,6 +60,11 @@ She threw away her crown and sword and went to a small world called **Daitu**, w
 ### The Maybe Sword
 
 Barely alive, she went to **Manamun Mana**, the greatest blacksmith on the Wheel, and begged for a weapon that could kill a god. His price was her company for three days, and it turned into six years of abuse and forced drink. At the end he gave her a worthless sword made by an apprentice, which shattered the moment she struck him with it. But in secret she had been forging her own: the **Heartsblood Blade**, the **Maybe Sword**. With the broken hilt she unleashed the **Life Cut** and split Mana and his whole building in half.
+
+<figure class="kx-plate" markdown>
+  ![Maya, her face in shadow behind long dark hair, holds up a broken sword](../../assets/art/characters/maya-maybe-sword.jpg)
+  <figcaption>Maya with the broken Maybe Sword [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
 
 ## In the story
 

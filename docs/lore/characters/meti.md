@@ -4,6 +4,11 @@ title: Meti
 
 # Meti
 
+<figure class="kx-portrait" markdown>
+  ![Meti, shaven-headed in a fur cloak, staring ahead under red light](../../assets/art/characters/meti.jpg)
+  <figcaption>Meti in the years she trained Maya [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 **Meti ten Ryo**, the **Sword Saint**: a legendary swordswoman of the Yellow City who lived in a barrel in a marketplace, wrote that swords are ugly and swordsmen are idiots, and took only one student, [Maya](maya.md). Her death is disputed: the comic blames Incubus, but the wiki notes it is unclear who killed her ([TV Tropes characters][tvt]; [Fandom: Meti][f-meti]; [Liturgy archive: Meti][lit-meti]).
 
 ## At a glance
@@ -29,6 +34,11 @@ title: Meti
 - **Dogs and rats.** She preferred dogs to men, and was fond of rats for the same reasons. She despised bows, guns and slings.
 - **Driftwood.** She once fought off a band of skilled assassins with driftwood, then "had clams for dinner" (KoS 10-158).
 - **Her corpse.** She told her student to feed her body to dogs, since she would be "insensate".
+
+<figure class="kx-plate" markdown>
+  ![Meti sits in a fur cloak with a white rat in front of her, facing her two students](../../assets/art/characters/meti-rat.jpg)
+  <figcaption>The lesson of the rat, with Incubus on the left and Maya on the right [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
 
 ## Meti's Sword Manual
 

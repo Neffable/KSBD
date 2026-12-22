@@ -507,6 +507,7 @@
 /* Tall scene picture, centred in the text */
 .md-typeset figure.kx-plate { width: min(100%, 28rem); max-width: none; margin: 1rem auto 1.4rem; clear: both; }
 .md-typeset figure.kx-plate--wide { width: 100%; }
+.md-typeset figure.kx-plate--narrow { width: min(100%, 14rem); }
 .md-typeset figure.kx-plate img {
   display: block;
   width: 100%;

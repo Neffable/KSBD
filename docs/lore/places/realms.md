@@ -71,6 +71,11 @@ More from the wiki ([Fandom: Celestial Empire](https://killsixbilliondemons.fand
 
 ### The orbital cities
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![Maya, in white with a wide headdress, stands in a bleached and ruined city square under an orange sky](../../assets/art/places/yellow-city.jpg)
+  <figcaption>The ruined Yellow City, when Maya went back to find Meti [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The demiurges built seven cities in orbit around Throne, immense projects that took hundreds of years of planning and housed hundreds of thousands each. Throne's moon had its own kingdom. All were lost in the Universal War ([Fandom: Vesh](https://killsixbilliondemons.fandom.com/wiki/Vesh); [Fandom: Lam](https://killsixbilliondemons.fandom.com/wiki/Lam); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne)).
 
 - **Vesh, the Yellow City**, is Meti's home. Au Vam is called its Pankrator and king, Par Vam was once its Undersecretary, and the title **Hierophant of Vesh** still exists. The Middle Army had a presence there, and it was possible to walk from the Yellow City to "the Lunar dominions". It was once known for duels between fantastically skilled martial artists, and a Void Trader's manual could be bought in its underwarrens.

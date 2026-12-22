@@ -27,6 +27,19 @@ CROPS = {
     "peoples/four-peoples": ("peoples/four-peoples-1.jpg", (0, 0, 850, 1100)),
     "peoples/yis-and-un": ("peoples/yis-and-un-1.jpg", (10, 10, 470, 585)),
     "peoples/yisun": ("peoples/yisun-1.jpg", (313, 12, 627, 702)),
+    "characters/maya": ("characters/maya-story-10.jpg", (702, 940, 992, 1238)),
+    "characters/maya-middle-army": ("characters/maya-story-1.jpg", (0, 686, 1000, 1077)),
+    "characters/maya-maybe-sword": ("characters/maya-story-5.jpg", (472, 1134, 1000, 1546)),
+    "characters/meti": ("characters/meti-2.jpg", (618, 1130, 946, 1425)),
+    "characters/meti-rat": ("characters/meti-2.jpg", (24, 22, 537, 555)),
+    "characters/zoss": ("characters/zoss-2.jpg", (645, 718, 965, 1086)),
+    "characters/zoss-conquest": ("characters/zoss-3.jpg", (9, 668, 842, 1086)),
+    "characters/metatron": ("characters/metatron-1.png", (0, 782, 980, 1515)),
+    "characters/demiurges-fighting": ("characters/meti-1.jpg", (0, 711, 980, 1264)),
+    "characters/demiurges-golden-age": ("characters/demiurges-1.jpg", (12, 514, 571, 1082)),
+    "characters/four-orders-of-knights": ("characters/demiurges-1.jpg", (583, 59, 838, 524)),
+    "places/the-wheel": ("places/the-wheel-1.jpg", (0, 0, 900, 976)),
+    "places/yellow-city": ("characters/maya-story-2.jpg", (0, 0, 1000, 911)),
 }
 
 for name, (source, box) in CROPS.items():

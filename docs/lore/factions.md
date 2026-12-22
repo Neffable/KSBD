@@ -39,6 +39,11 @@ All major criminal ventures need the approval of Himself ([Fandom: Himself](http
 | **Peregrine Knights** | Walk forever; keep the King's Road and its shrines; work with angels | Kierinsaval |
 | **Mendicant ("Beggar") Knights** | Penniless and drunk; the strongest order, "depending on how drunk they are" | Maya |
 
+<figure class="kx-plate kx-plate--narrow" markdown>
+  ![Four knights in very different armor, labelled Geas, Belligerent, Peregrine and Mendicant](../assets/art/characters/four-orders-of-knights.jpg)
+  <figcaption>The four orders of knights [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 A children's rhyme names the four orders: "What makes a knight? A shining blade, or bloody battered steel? Let us name the Orders Four and the truth within reveal" (KSBD 3-44). More on each ([Fandom: Knights](https://killsixbilliondemons.fandom.com/wiki/Knights); [Fandom: Geas Knights](https://killsixbilliondemons.fandom.com/wiki/Geas_Knights); [Fandom: Belligerent Knights](https://killsixbilliondemons.fandom.com/wiki/Belligerent_Knights); [Fandom: Peregrine Knights](https://killsixbilliondemons.fandom.com/wiki/Peregrine_Knights); [Fandom: Mendicant Knights](https://killsixbilliondemons.fandom.com/wiki/Mendicant_Knights)):
 
 - **Geas Knights** were among the first military orders, raised when the demiurges brought prosperity to Throne. They do not choose their quests: the **Bone Listeners** tap them out of the **Skull of Un-Sivran**. A quest can be as broad as protecting the weak or as consuming as finding a fabled sword or restoring a king. When it is done, a knight traditionally commits ritual suicide, called **Am-Ayr**, becomes a hermit, joins a monastery, or returns to the order's skull-fortress to become a Bone Listener. Rhyme: "His endless quest hath rent the stars yet known is he by few."
