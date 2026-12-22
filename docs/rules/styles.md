@@ -33,6 +33,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands |
 | [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
+| [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none |
 | [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you |
 | [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
@@ -57,7 +58,7 @@ Design decision (December 2026): attack tags let styles combo where the fiction 
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
+Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
 ## The Art of Cutting
 
@@ -1473,6 +1474,93 @@ Design decision (December 2026): the lore only says that the blade drinks and mu
 
 **Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, Hunger rises to 3. For the rest of the round every Strike you make drains its full damage as HP, and the weapon doesn't drink from you or your allies.
 
+## Howl of the Cursed
+
+*A curse, not a school.* Lore: [Howl of the Cursed](../lore/martial-arts/howl-of-the-cursed.md).
+
+Nobody teaches this. Something bit you, or someone cursed you, and now moonlight or a mouthful of the wrong drink turns you into a monster. It hurts. The beast is stronger than you, it's very hard to put down, and the longer it's out the less it cares who your friends are.
+
+**Needs:** To be cursed: bitten, hexed, or born to it. Settle your trigger, your beast and your craving with the GM. Any weapon, or none.
+
+**Form (root):** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast. The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get Edge from its Wildness. When you drop a foe as the beast, the Hide regains HP equal to your Tier.
+
+**The curse.** You choose what it looks like. It decides the rest.
+{ #the-curse }
+
+- **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
+- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway. The beast can use any weapon you can.
+- **The beast's tree.** Everything else in this tree works only while you're the beast, unless it says *in either shape*.
+- **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Healing and vigor never mend the Hide. Only this tree does.
+- **Beaten back.** When the Hide reaches 0 you turn human where you stand, and any damage left over comes off your own HP. You're Dazed until the end of your next turn.
+- **Wildness** runs from 0 to 3. It's 0 when you change, and it rises by 1 at the end of each of your turns as the beast.
+- **Lost.** At Wildness 3 the beast chooses its own prey. At the start of your turn that's the nearest creature, friend or foe, and a foe if they're equally near. Until your next turn you can't attack anyone else, and you must attack your prey if you can reach it, with a Strike if you have the Flame. If it drops, the beast chooses again.
+- **Calling you back.** An ally within Short can spend an action to call your name, and your Wildness falls by 1. It works once a round.
+- **The craving.** You stay the beast after a fight, and nothing gives you back HP between fights, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
+
+| Wildness | What it gives you | What it costs you |
+| --- | --- | --- |
+| 0 or 1 | +1 Edge | Nothing: you're still in there |
+| 2 | +2 Edge | Nothing yet, but someone should start calling |
+| 3 | +3 Edge | You're Lost |
+
+Design decision (December 2026): *Broken Worlds* gives the trigger, the pain, the monstrous shape and the vile meal. The Hide, Wildness and the three branches are this game's own. The Hide isn't vigor, because vigor is small and allies can hand it out, and it isn't extra max HP, because then turning human could kill you.
+
+???+ info "Tree diagram"
+
+    ![Howl of the Cursed tree diagram](tree-diagrams/howl-of-the-cursed.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/howl-of-the-cursed.svg).
+
+**Branch: The Beast** (raw power). Keystone **Bigger Than the Door** adds to the Form: the Hide has 1 more HP per Tier.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Claws Come Out** | Passive | Form | Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed. |
+| I | **Thick Pelt** | Upgrade of *Cursed Flesh* | Form | The Hide has 2 more HP. |
+| II | **Feed** | Upgrade of *Cursed Flesh* | Claws Come Out | Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier. |
+| II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. |
+| II | **Shrug Off the Spears** | Passive | Thick Pelt | You can't be pushed or made Immobile. |
+| II | **Eat Like a Beast** | Passive | Claws Come Out + Eat Like Three ([Demon Flips the Cart](#demon-flips-the-cart)) | When you drop a foe, gain 2 Flame. |
+| III | **Maul** | Active · Strike | Feed or Pounce | A Strike with +2 Edge that knocks the target Prone. |
+| III | **Flesh Knits** | Upgrade of *Cursed Flesh* | Feed or Shrug Off the Spears | At the start of your turn, the Hide regains 1 HP. |
+| III | **Cornered** | Passive | Pounce or Shrug Off the Spears | While the Hide is at half its HP or less, your Strikes get +1 Edge. |
+| IV | **Bigger Than the Door** | Active · Strike | Maul or Flesh Knits or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
+| IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also Prone. |
+
+**Branch: The Leash** (control). Keystone **It Knows My Name** adds to the Form: while you're Lost, your prey is always the nearest foe, never a friend.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Bite Your Tongue** | Upgrade of *Cursed Flesh* | Form | At the end of your turn, you can spend 2 Flame to stop your Wildness rising. |
+| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | An ally who calls you back lowers your Wildness by 2 instead of 1, and gains 1 Flame. |
+| I | **Know the Signs** | Passive | Form | In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
+| II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Turn human by choice: regain HP equal to half of what's left of the Hide (round up). You aren't Dazed. |
+| II | **Eyes Stay Yours** | Passive | A Name to Answer To | While your Wildness is 0 or 1, you get +1 to hit. |
+| II | **Breathe First** | Passive | Bite Your Tongue + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | You can't be Dazed or Pacified. |
+| III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | When you're beaten back, gain 2 Flame. |
+| III | **Second Skin** | Upgrade of *Cursed Flesh* | Come Back | When you're beaten back, you can spend 2 Flame not to be Dazed. |
+| III | **Half-Changed** | Upgrade of *Cursed Flesh* | Come Back + Claws Come Out | In either shape, you keep your claws, and your Strikes in your own shape get +1 Edge. |
+| IV | **It Knows My Name** | Passive | Wake Up Swinging or Second Skin or Half-Changed | When your Wildness would rise, you can keep it where it is. |
+| IV | **On My Terms** | Upgrade of *Cursed Flesh* | It Knows My Name | Once a session, after you've been beaten back, you can change a second time in the same fight. |
+
+**Branch: The Curse** (spread it, and make them afraid of it). Keystone **The Pack** adds to the Form: when a foe you've Bitten drops, whoever drops it, the Hide regains HP equal to your Tier.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. |
+| I | **Bad Blood** | Passive | Form | A foe that Strikes you from Close takes 1 damage. |
+| I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, every foe at Close loses 1 Flame. |
+| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight. |
+| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives each ally within Short 1 Flame. |
+| II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Foes The Howl reaches also lose 1 Flame. |
+| III | **Fever** | Upgrade of *The Bite* | The Bite + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | A foe you Bite is also Poisoned. |
+| III | **Blood Calls to Blood** | Passive | The Bite | Your Strikes against a foe you've Bitten deal +2 damage. |
+| III | **Turn on Them** | Active · Action (3 Flame) | The Bite | Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once. |
+| III | **Old Fear** | Passive | Answering Howl or Hackles Up | While you're Lost, foes at Close take a curse on attacks against you. |
+| IV | **The Pack** | Active · Action | Blood Calls to Blood or Turn on Them or Old Fear | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight it makes one Press at your band on each of your turns. |
+| IV | **Litter** | Upgrade of *The Pack* | The Pack | The Pack brings back two beasts, if two foes you've Bitten have dropped. |
+
+**Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never Lost, and when you change you choose the Wildness you start at. *The beast wins*: you start every fight as the beast, at Wildness 3, with twice the HP in your Hide. Nobody can call you back, It Knows My Name does nothing, and your own shape only returns when the Hide breaks, until the fight ends.
 ## Vertigo Bullet
 
 *Gun Witches' gun art.* Lore: [Vertigo Bullet](../lore/martial-arts/other-styles.md).

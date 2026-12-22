@@ -153,4 +153,4 @@ Design decision (December 2026): a few arts in the lore are something a fighter 
 
 **Worked example: a Tier I Cutting student.** With 12 creation XP, a player buys the Form *First Cut* (3 XP), then *Clean Line* and its sister entry *Edge of Intent* in the Division branch, and *Half-Step* in Imperceptible Step. None of those takes a loadout slot (two passives and an upgrade), so the loadout still holds only Discipline abilities. At Tier II the same student could take *Through the Guard* (an active, which takes a slot) or *Ryam's Lesson*, which needs *Naked Instrument* from Sword Law: a reason to visit Ryo's school. Another Cutting student who started in Severance with *Cut the Thread* and *Unravel* plays a completely different fight.
 
-All 23 styles, and the first companion art, are written out on [Martial style trees](styles.md). The Art is on [Words of the Art](art.md).
+All 24 styles, and the first companion art, are written out on [Martial style trees](styles.md). The Art is on [Words of the Art](art.md).
