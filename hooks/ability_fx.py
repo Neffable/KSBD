@@ -1792,7 +1792,10 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
     if r.fx:
         spec["fx"] = r.fx
     if typ == "Passive" and any(x["x"] == "self" for x in r.fx):
-        spec.update(t="A", slot="Free")  # a passive with something to use (Never Empty's drink)
+        # a passive with something to use (Never Empty's drink)
+        spec.update(t="A", slot="Free")
+        if once_of(text)[1]:
+            spec["once"] = once_of(text)[1]
     if re.search(r"\bWord\b", text) or (tree == "Word-Smith" and name.isupper()):
         spec["word"] = 1  # a Word of power, for the abilities about Words
     if upgrades:

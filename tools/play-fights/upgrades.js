@@ -2,7 +2,7 @@
 // creator character carrying just those abilities, one or two foes, fixed dice.
 // usage: mkdocs build -q -d /tmp/site && node tools/play-fights/upgrades.js /tmp/site
 // everything in tests() runs in the page; bench.js has mk() and the rest
-function tests({ X, mk, diff, HIT }) {
+function tests({ K, X, mk, diff, HIT }) {
   const T = {};
   // ---- The Art of Cutting, Sword Law
   T['Ahead of the Blade'] = async () => await diff({ abil: ['Clean Line', 'Ahead of the Blade'], F: 6 }, { abil: ['Clean Line'] }, async c => { c.f.F = 1; c.G.turn.pressHits = 2; c.hit(); return c.strike(3); }) === 2;

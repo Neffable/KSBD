@@ -966,7 +966,7 @@
     if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal")) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal").name); }
     if ((featU(a, "high") || (a.gp && gflag(a, "high"))) && !featU(t, "high")) { b++; why.push("high ground"); }
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
-    if (t.gp && t.gp.length) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
+    if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
     if (a.gp && a.gp.length) { var gcs = gsum(a, "curseSelf", kind, t, gctx(a, t, kind, o)); if (gcs.n) { c += gcs.n; why.push(gcs.why.join(", ")); } }
     if (a.gboon && a.gboon.id === t.id && (!a.gboon.only || a.gboon.only === o.label)) { b++; why.push(a.gboon.why); if (!o.preview) a.gboon = null; }
     if (a.pressCurse && kind === "press") { c++; why.push(a.pressCurse); if (!o.preview) a.pressCurse = null; }
@@ -1700,7 +1700,7 @@
     if (o.wagerMult) n = Math.floor(w * o.wagerMult);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
     if (a.gmark && a.gmark.id === t.id) n += a.gmark.edge;
-    if (a.gp && a.gp.length) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n + gsum(a, "dmg", "strike", t, gx).n; }
+    if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n + gsum(a, "dmg", "strike", t, gx).n; }
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
     if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
@@ -2229,7 +2229,7 @@
         var ppu = gsum(a, "push", "press", t, pctx);
         if (ppu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, ppu.n);
       }
-      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressCurse: o.gHit.pressCurse, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, label: o.gHit.label });
+      if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressCurse: o.gHit.pressCurse, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label });
       if (a.has && a.has["Read the Line"] && gtag(a, "readHit") && G.turn && G.turn.u === a) G.turn.readLine = true;
     } else {
       addFlame(a, 1 + (a.gp && a.gp.length ? gsum(a, "missFlame", null, t, {}).n : 0));
@@ -3538,6 +3538,14 @@
   Object.keys(TEXT).forEach(function (n) { HAND[n] = 1; });
   ACTIONS.forEach(function (a) { HAND[a.id] = 1; });
   function afx(n) { return AFX[n] || null; }
+  // a spell that shares its name with a Discipline ability (Rekindle) goes by
+  // "Rekindle (spell)" for everyone but that Discipline
+  Object.keys(AFX).forEach(function (k) { if (k.indexOf("Art:") === 0) AFX[k.split("::")[1] + " (spell)"] = AFX[k]; });
+  function nameSpells(h) {
+    function fix(n) { return AFX[n + " (spell)"] && AFX[n] && AFX[n].src !== h.disc ? n + " (spell)" : n; }
+    h.abil = h.abil.map(fix); h.loadout = h.loadout.map(fix);
+    Object.keys(h.plan || {}).forEach(function (k) { h.plan[k] = (h.plan[k] || []).map(function (x) { return Object.assign({}, x, { name: fix(x.name) }); }); });
+  }
   // Discipline actions and spells written out by hand for the quick-start
   // heroes that your own characters run from the rules, so that a talent can
   // change them. ownId is the action's id: the plain name is the quick-start one.
@@ -3545,7 +3553,7 @@
   ACTIONS.forEach(function (a) { var s = afx(a.id); if (s && (s.g === "d" || s.g === "m") && s.s === "full" && genUsable(s)) OWN[a.id] = 1; });
   function ownId(n) { return OWN[n] ? "own:" + n : n; }
   Object.keys(OWN).forEach(function (n) { var a = actionById(n), sh = a.show; a.show = function (u) { return !u.custom && sh(u); }; });
-  // written out by hand, but only for a quick-start hero: your own characters use these by hand
+  // written out by hand, but only for a quick-start hero: your own characters run them from the rules, or by hand
   var HAND_ONLY_QUICK = { "Law in the Bones": 1, "Hunter's Patience": 1, "Oath of Service": 1, "Unseen Blade": 1 };
   function isActive(s) { return s && (s.t === "A" || s.t === "G" || s.t === "L"); }
   function genUsable(s) {
@@ -3593,16 +3601,16 @@
       u.gp.push(c);
     }
     Object.keys(on).forEach(function (n) {
-      var s = afx(n) || relicFx(h, n);
+      var s = relicFx(h, n) || afx(n);
       // hand-written interrupts belong to the quick-start heroes; yours run from the rules
-      if (!s || (HAND[n] && s.t !== "I") || isActive(s) || !s.fx) return;
+      if (!s || (HAND[n] && !HAND_ONLY_QUICK[n] && s.t !== "I") || isActive(s) || !s.fx) return;
       s.fx.forEach(function (x) { keep(n, s, x); });
     });
     // talents and masteries: the creator writes the ones you have into the
     // ability's text; the ones play mode can't run go to the "By hand" tile
     u.talhand = {};
     Object.keys(texts).forEach(function (n) {
-      var s = afx(n);
+      var s = relicFx(h, n) || afx(n);
       if (!s || !s.tal) return;
       s.tal.forEach(function (tl, i) {
         if (texts[n].indexOf(tl.text) < 0) return;
@@ -3634,9 +3642,9 @@
 
   // "Resonant:" in a relic power: only for a bearer the relic knows
   function resFits(u, x) { return !(x.if || []).some(function (k) { return k === "resonant" && !u.reso || k === "!resonant" && u.reso; }); }
-  // two powers can share a name with something else in the rules: those are
-  // kept under the relic's own name
-  function relicFx(h, n) { return h.relic ? AFX[h.relic + "::" + n] || null : null; }
+  // two abilities can share a name: the second is kept as "where it's from::name".
+  // Yours is the one your relic or your Discipline gives you
+  function relicFx(h, n) { return (h.relic && AFX[h.relic + "::" + n]) || (h.disc && AFX[h.disc + "::" + n]) || null; }
 
   // ------------------------------------------------------------ by hand
   // Whatever on a character's sheet play mode can't run (or runs only in part)
@@ -3649,7 +3657,7 @@
       if (!n || seen[n]) return;
       seen[n] = 1;
       if (playLevel(n) === "hand" || playLevel(n) === "full") return;
-      var s = afx(n) || relicFx(h, n);
+      var s = relicFx(h, n) || afx(n);
       if (s && s.s === "full") return;
       if (!s) { if (texts[n]) out.push(n); return; } // a power the player wrote
       if (s.s === "story") return;
@@ -3916,7 +3924,8 @@
       case "wager": return (ctx.wager || 0) >= +arg;
       case "by": return !!t && !!(t.by && t.by[u.id + "|" + arg]);
       case "extraTurn": return !!(G.turn && G.turn.u === u && G.turn.extra === "Stop Time");
-      case "below": return !!t && t.T <= u.T - (+arg || 1);
+      case "below": return !!t && t.T <= u.T - (arg === "" ? 1 : +arg);
+      case "resonant": return !!u.reso;
       case "bigger": return !!t && (t.T > u.T || t.kind === "Legend" || t.origin === "Devil" || !!(t.def && t.def.devil));
       case "legend": return !!t && t.kind === "Legend";
       case "tHolds": return !!t && !!t.holding && !!byId(t.holding) && byId(t.holding).side === u.side;
@@ -4384,7 +4393,7 @@
     // a Strike
     T().struck = true; T().acts--;
     if (at.tp !== undefined && band(u, t) > 0) { var from = { c: u.pos, r: 0 }; o.from0 = u.pos; setCell(u, t.pos); markShade(u, from); log("pc", nm(u) + " is at Close with " + nm(t) + " in a blink."); gtrig(u, "teleport", t, {}); }
-    var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F, back0 = o.from0;
+    var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F;
     var x = gStrikeOpts(u, name, at, Object.assign({ t: t }, o));
     if (at.autoW) x.noPay = true;
     var others = at.area ? gArea(u, t, at) : [];
@@ -4418,7 +4427,7 @@
       sp.forEach(function (f) { damage(f, Math.max(0, u.T - armorOf(f)), u); });
       await settleScars();
     }
-    if (at.goBack && back0 === undefined && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && UI.setup.ask ? await askModal(name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
+    if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && UI.setup.ask ? await askModal(name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
     if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); damage(u, gv(at.selfDmg, u), null); await settleScars(); }
     if (at.chain) await gChain(u, t, at, name, x);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
@@ -4754,7 +4763,7 @@
         }
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
-        else if (x.what === "gate") { u.gateOn = true; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there (" + esc(name) + ")."); }
+        else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
         else if (x.what === "sheathe") { u.firstStrike = true; u.nAtk = 0; u.resheathed = true; log("pc", nm(u) + " sheathes the blade: the next attack and Strike count as the first of the fight again (" + esc(name) + ")."); }
         else if (x.what === "regain") { var rk = "a:" + x.name; if (u.gonce[rk]) { u.gonce[rk]--; log("pc", nm(u) + " can use " + esc(x.name) + " again."); } }
         else if (x.what === "taunt") { u.taunt = name; log("pc", nm(u) + " stands in the way: until their next turn, foes at Close to them take a curse on attacks against anyone else (" + esc(name) + ")."); }
@@ -4824,7 +4833,7 @@
         if (fs.length && (x.guard || x.vigPer)) log("pc", (x.guard ? "Each loses " + x.guard + " Guard. " : "") + (x.vigPer ? nm(u) + " drinks it in: +" + x.vigPer * fs.length + " vigor." : ""));
         await settleScars();
       } else if (x.x === "mark") {
-        if (t && alive(t)) { u.gmark = { id: t.id, edge: x.edge }; log("pc", nm(u) + " names " + nm(t) + ": +" + x.edge + " Edge on Strikes against it until it falls (" + esc(name) + ")."); }
+        if (t && alive(t)) { u.gmark = { id: t.id, edge: x.edge }; (x.st || []).forEach(function (st) { setStatus(t, st, 99, u); }); log("pc", nm(u) + " names " + nm(t) + ": +" + x.edge + " Edge on Strikes against it until it falls (" + esc(name) + ")."); }
       } else if (x.x === "trap") {
         setTrap(u, x, fx.filter(function (y) { return y.x === "trapFx"; })[0], name, o);
       } else if (x.x === "terrain") {
@@ -4987,8 +4996,17 @@
       if (tr.stop || tr.st.indexOf("Immobile") >= 0) stop = true;
     });
     // Hold the Gate: a foe that comes to Close with you stops there
-    var gate = sideOf("pc").filter(function (p) { return p.pos === z && (p.gateOn || (p.gp && gflag(p, "gate"))); })[0];
-    if (gate && alive(u)) { stop = true; log("pc", nm(gate) + " holds the gate: " + nm(u) + " stops there."); }
+    var gate = null, gx = null;
+    sideOf("pc").forEach(function (p) {
+      if (gate) return;
+      gx = p.gp && p.gp.length ? gmatch(p, "gate", null, null, {})[0] : null;
+      if (dist(p.pos, z) <= (gx && gx.r || 0) && (p.gateOn || gx)) gate = p;
+    });
+    if (gate && alive(u)) {
+      stop = true; log("pc", nm(gate) + " holds the gate: " + nm(u) + " stops there" + (gate.gateOn && gate.gateOn.curse ? ", and takes a curse on its next attack" : "") + ".");
+      if (gate.gateOn && gate.gateOn.curse) u.nextCurse = (u.nextCurse || 0) + 1;
+      if (gx && gx.flame) { addFlame(gate, gx.flame); log("pc", nm(gate) + " gains " + gx.flame + " Flame (" + esc(gx.src) + ")."); }
+    }
     if (stop && alive(u) && G.turn) u.stopNo = G.turn.no;
   }
   // a foe attacks across a line: it takes the line's damage
@@ -5196,6 +5214,7 @@
     Object.keys(HEROES).forEach(function (k) {
       var h = HEROES[k];
       if (!h.custom) return;
+      nameSpells(h);
       var texts = {};
       ((h.plan && h.plan.actions) || []).forEach(function (x) { texts[x.name] = x.text; });
       h.loadout.concat(h.abil).forEach(function (name) {
