@@ -576,3 +576,35 @@
 .kx-styles .kx-tile:hover img { transform: none; filter: none; }
 .kx-styles .kx-tile p strong { color: var(--md-default-fg-color); font-weight: 600; }
 .md-typeset .kx-node .headerlink { position: absolute; top: 0.65rem; right: 0.6rem; margin: 0; }
+
+/* Tree diagram on a style page: a link over every box, and the popup it opens
+   (docs/assets/style-tree.js) */
+.ktree-map { display: block; position: relative; width: var(--w); }
+.md-typeset .ktree-map img.ktree { display: block; width: 100%; max-width: 100%; }
+@media screen and (min-width: 60em) { .ktree-map { max-width: 100%; } }
+.ktree-node { position: absolute; border-radius: 7px; cursor: pointer; }
+.ktree-node:hover { background: #ffffff14; box-shadow: 0 0 0 1.5px var(--ksbd-link-dark); }
+.ktree-node[aria-expanded="true"],
+.ktree-node:focus-visible { box-shadow: 0 0 0 2.5px var(--ksbd-link-dark); outline: none; }
+.ktree-pop {
+  position: absolute;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: min(20rem, calc(100vw - 20px));
+  max-height: calc(100vh - 5rem);
+  overflow: auto;
+  border: 1px solid var(--ksbd-link);
+  border-radius: var(--kx-r);
+  background: var(--kx-card);
+  color: var(--md-typeset-color);
+  box-shadow: 0 12px 36px #000a;
+}
+.ktree-pop:focus { outline: none; }
+.ktree-pop .kx-node { border: 0; padding-bottom: 0.2rem; }
+.ktree-pop .kx-node--plain { padding-left: 0.8rem; }
+.md-typeset.ktree-pop .kx-node p:not(.kx-node__kind) { font-size: 0.78rem; }
+.md-typeset.ktree-pop .ktree-pop__foot { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0.8rem 0.5rem; font-size: 0.7rem; }
+.ktree-pop__foot button { padding: 0.35rem 0.7rem; border: 1px solid var(--kx-line); border-radius: 999px; color: inherit; font-size: 0.7rem; cursor: pointer; }
+.ktree-pop__foot button:hover { border-color: var(--ksbd-link); }
+.md-typeset .kx-node h3, .md-typeset #form-text, .md-typeset #capstone-text { scroll-margin-top: 4rem; }
