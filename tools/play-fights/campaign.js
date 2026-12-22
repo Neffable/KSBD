@@ -76,7 +76,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await tap('[data-cmd=start]'); await p.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over && KSBDPlay.state().waiting); A.deepEqual((await S()).wounds, {});
   await end('lose'); await over(); await camp('next');
   A.deepEqual([(await S()).wounds, (await S()).camp.i], [{ cutter: 1, angel: 1 }, 3]); await shot('rest'); A.match(await text(), /Mathra: 1 Wound/);
-  await camp('next'); A.deepEqual((await S()).wounds, {});
+  // a long rest clears one Wound each, but doesn't bring back a hero with four
+  await p.evaluate(() => { const s = KSBDPlay.ui.setup; s.wounds = { cutter: 1, angel: 2, monk: 4 }; s.halo = { cutter: 5 }; });
+  await camp('next'); A.deepEqual([(await S()).wounds, (await S()).halo], [{ angel: 1, monk: 4 }, {}]); await p.evaluate(() => { KSBDPlay.ui.setup.wounds = {}; });
   await p.evaluate(() => { KSBDPlay.ui.setup.scars = { cutter: 'a lost name' }; KSBDPlay.ui.setup.debt = { cutter: 2 }; }); await shot('chapter');
   await camp('next'); A.deepEqual((await S()).scars, {});
   // edited while under way: a scene goes in before the place it's at
@@ -89,6 +91,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await camp('del', c.id); await camp('del', c.id); A.equal(await p.evaluate(() => KSBDPlay.campaigns.all().length), 0);
 
   // junk in storage is cleaned, not thrown at
+  // rests saved before the rest rules changed: a long one stays, a short one becomes a story
+  A.deepEqual(await p.evaluate(() => { localStorage['ksbd-play-campaigns-v1'] = JSON.stringify({ 'k:y': { scenes: [{ t: 'rest', long: true }, { t: 'rest', long: false, text: 'Tea' }, { t: 'rest', down: true }] } }); return KSBDPlay.campaigns.all()[0].scenes.map(s => [s.t, s.title, s.text, s.down === true]); }),
+    [['rest', '', '', false], ['story', 'A short rest', 'Tea', false], ['rest', '', '', true]]);
   A.deepEqual(await p.evaluate(() => { localStorage['ksbd-play-campaigns-v1'] = JSON.stringify({ 'k:x': { scenes: [{ t: 'fight', src: 'own', fb: { foes: [['nobody', 3]] } }, { t: 'nope' }, null, { t: 'rest', text: 5 }] }, bad: 1 }); return KSBDPlay.campaigns.all()[0].scenes.map(s => [s.t, s.enc, s.text]); }), [['fight', 'alley', ''], ['rest', undefined, '5']].map(x => x.map(y => y === undefined ? undefined : y)));
 
   // ---- the rules page, on a wide screen
