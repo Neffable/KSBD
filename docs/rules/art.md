@@ -44,7 +44,7 @@ Design decision (December 2026): Ethan felt that sorcery shouldn't be a tree. Th
 
 **Forms of the Art**
 
-Knowing any subject of a colour gives you that colour's Form, which you can stand in between fights like a martial style's Form. A sorcerer who knows subjects of two colours (a vatra) has two Forms to pick from.
+Knowing any subject of a colour gives you that colour's Form, which you choose between fights like a martial style's Form, and can [change to in one](styles.md#change-form) for an action. A sorcerer who knows subjects of two colours (a vatra) has two Forms to pick from.
 
 | Colour | Form | Effect |
 | --- | --- | --- |

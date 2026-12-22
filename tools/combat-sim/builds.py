@@ -17,6 +17,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
      python3 tools/combat-sim/builds.py focus       (Ki Rata against foes that break its focus)
      python3 tools/combat-sim/builds.py companions  (Five Elements beside each strong style)
+     python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
 """
 import random
 import statistics as st
@@ -644,6 +645,33 @@ def daze(a, enemies):
     return not free
 
 
+RESTART = [False]  # what if changing Form gave you its start-of-fight bonuses and spent uses again?
+
+
+def change_form(a, to):
+    """Swap the numbers of one Form for another's (styles.md#change-form). Nothing
+    starts over: spent uses stay spent, and starting Flame came with the first Form."""
+    old, new = a.m, a.forms[to]
+    a.Edge += new.get('edge', 0) - old.get('edge', 0)
+    a.Armor = min(3, a.raw_armor + new.get('armor', 0))
+    a.Def += new.get('def', 0) - old.get('def', 0)
+    a.maxHP += (new.get('hp_t', 0) - old.get('hp_t', 0)) * a.T
+    a.HP = min(a.HP, a.maxHP)
+    a.left[a.now] = a.halves
+    a.halves = a.left.get(to, new.get('halve', 0))
+    if new.get('hunger') and not a.left.get('hunger'):
+        a.left['hunger'], a.hungry = True, 0  # the blade starts at 0: Starve the Blade is for a fight's start
+    if RESTART[0]:
+        a.halves = new.get('halve', 0)
+        a.F = min(10, a.F + new.get('flame0', 0))
+        a.used.clear()
+        a.first_done = False
+    a.m, a.now, a.changes = new, to, a.changes + 1
+    if old.get('focus'):  # leaving Ki Rata breaks your focus
+        a.unfocused = True
+        a.st['Exposed'] = 1
+
+
 def turn(a, allies, enemies, cfg, foes_acted):
     a.F = min(10, a.F + cfg['fpt'](a.T))
     if a.side == 'pc' and getattr(a, 'unfocused', False):
@@ -652,8 +680,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
     tgts = [e for e in enemies if e.alive()]
     if not tgts:
         return
-    m = getattr(a, 'm', {})
     acts, dazed = 2, False
+    plan, after = getattr(a, 'plan', None), None
+    if plan and not has(a, 'Stunned') and not has(a, 'Dazed'):
+        to, when = plan(a, tgts)
+        if to is not None:  # Change Form: an action, before you attack or after
+            acts -= 1
+            if when == 'first':
+                change_form(a, to)
+            else:
+                after = to
+    m = getattr(a, 'm', {})
     if has(a, 'Poisoned'):
         a.HP -= a.st['Poisoned']  # 1, or the poisoner's Tier with Black Lotus
         acts -= a.st.get('purge', 1)  # an action to purge it (two with Two Venoms)
@@ -935,6 +972,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += 2
                 if has(a, 'Weakened'):
                     d //= 2
+                if m.get('gem'):
+                    d = max(1, d // 2)  # Gem Skin: your Strikes deal half damage
                 pen = m.get('pen', 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
                 if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
                     a.miles -= ls['pen']  # Lesson of the Silent Monk
@@ -1104,6 +1143,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             take(big, max(0, (2 if a.T >= 4 else 1) - getattr(big, 'Armor', 0)))  # it bites when you hit nobody
     if hasattr(a, 'st'):
         tick(a)
+    if after is not None and a.alive():
+        change_form(a, after)
 
 
 def circled(a, t, enemies):
@@ -1568,6 +1609,96 @@ def worth():
             print(f'{h:38s}' + '  '.join(f'{got[h, s, m]:4.0%}' for s in styles))
 
 
+# Changing Form (styles.md#change-form). Each plan is what a player would try: it
+# looks at the character and the foes and says which Form to change to, and
+# whether to do it before attacking or after. 0 and 1 are the two Forms.
+def plan_opener(a, foes):
+    """Fight in the first Form until its best is behind you, then settle in the second."""
+    if a.now == 0 and (ROUND[0] >= 4 if a.m.get('r4curse') else a.first_done):
+        return 1, 'first'
+    return None, ''
+
+
+def plan_hurt(a, foes):
+    """Attack in the first Form, and go to the second when bloodied."""
+    return (1, 'first') if a.now == 0 and a.HP <= a.maxHP // 2 else (None, '')
+
+
+def plan_dance(a, foes):
+    """Every turn: one attack in the first Form, and the foes' turns in the second whenever you can."""
+    return (1, 'after') if a.now == 0 else (0, 'first')
+
+
+def plan_cash(a, foes):
+    """Build Flame in the second Form and change to the first for the big Strike."""
+    ready = a.F >= min(e.guard for e in foes) + 2
+    if a.now == 1 and ready:
+        return 0, 'first'
+    if a.now == 0 and not ready:
+        return 1, 'first'
+    return None, ''
+
+
+PLANS = {'opener': plan_opener, 'hurt': plan_hurt, 'dance': plan_dance, 'cash': plan_cash}
+CHANGERS = ['Sword Law', 'Pattram Sword Hand', 'Murderous Blade', 'Krayu Mat', 'Head of John', 'Pankrash',
+            'Shadow Arts', 'Sword Souls', 'Cutting', 'Gem Skin', 'Ki Rata']
+# Diamond Soul's Form with its skin on: III: Gem Skin, Gem Weight.  V adds Unbreakable.
+GEM = lambda T: dict(armor=3, gem=True, hp_t=1)
+
+
+def change_cell(job):
+    """One pair of styles and one plan. deep: every node of both, whatever they cost, or
+    'dip': every node of the second and a Tier III start on the first.
+    Otherwise the pair has the nodes of two Tier III styles, about what one style costs at Tier V."""
+    T, enc, a, b, plan, deep, mixed, again, N = job
+    random.seed(str(job))
+    BUILDS['Gem Skin'] = GEM
+    RESTART[0] = again
+    lv = [T if deep is True or deep and i or not b else Shallow(T) for i in (0, 1)]
+    forms = [dict(BUILDS['Ki Rata, later fights' if s == 'Ki Rata' else s](n)) for s, n in zip((a, b), lv) if s]
+    won = 0
+    for _ in range(N):
+        pcs = []
+        for i, p in enumerate(PATHS):
+            c = pc(p, T, TUNED, forms[int(plan == 'cash')] if i == 0 or not mixed else {})
+            if b and (i == 0 or not mixed):
+                c.forms, c.plan, c.now, c.left, c.changes = forms, PLANS[plan], int(plan == 'cash'), {}, 0
+                c.raw_armor = sim.pc(p, T, TUNED).Armor
+                c.left['hunger'] = bool(c.m.get('hunger'))
+            pcs.append(c)
+        for c in pcs:
+            c.team = pcs
+        foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in ENCOUNTERS[enc]]
+        for f in foes:
+            f.m, f.drops, f.first_done, f.halves, f.st = {}, 0, True, 0, {}
+        won += fight_b(pcs, foes, TUNED)[1] is True
+    return won / N
+
+
+def changers(N=2000):  # about 20 minutes on 4 cores
+    """Every pair of strong styles, every plan: does changing Form beat staying in the better one?"""
+    enc = 'Deadly: Legend + 1 standard'
+    names = CHANGERS
+    pairs = [(a, b) for a in names for b in names if a != b]
+    for T, deep, mixed in ((5, False, True), (5, False, False), (3, True, True), (5, True, True), (5, True, False)):
+        alone = [(T, enc, a, '', '', True, mixed, False, N * 2) for a in names]
+        jobs = [(T, enc, a, b, p, deep, mixed, again, N) for again in (False, True) for p in PLANS for a, b in pairs]
+        with Pool() as pool:
+            won = dict(zip(alone + jobs, pool.map(change_cell, alone + jobs, 4)))
+        own = {j[2]: won[j] for j in alone}
+        print(f"== Tier {T} Deadly, {'one changer + three bare' if mixed else 'four changers'}, "
+              + ('every node of both styles' if deep else 'two styles to Tier III depth, for about the XP of one full style'))
+        print('one style, never changing: ' + ', '.join(f'{k} {v:.0%}' for k, v in sorted(own.items(), key=lambda x: -x[1])))
+        for again in (False, True):
+            for p in PLANS:
+                got = sorted(((won[T, enc, a, b, p, deep, mixed, again, N], a, b) for a, b in pairs), reverse=True)
+                over = [g - max(own[a], own[b]) for g, a, b in got]
+                rata = [x for x in got if 'Ki Rata' in x[1:]]
+                rest = [x for x in got if 'Ki Rata' not in x[1:]]
+                print(f"  {p:7s}{' (bonuses start over)' if again else '':23s} beats the better style by {max(over):+4.0%} at most, {st.mean(over):+4.0%} on average | "
+                      + ', '.join(f'{a} > {b} {g:.0%}' for g, a, b in rest[:3]) + ' | ' + ', '.join(f'{a} > {b} {g:.0%}' for g, a, b in rata[:2]), flush=True)
+
+
 def cell(job):
     """One win rate, in its own process and with its own dice."""
     T, enc, build, N, mixed = job
@@ -1637,6 +1768,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['riders']:
         riders()
+        sys.exit()
+    if sys.argv[1:] == ['changers']:
+        changers()
         sys.exit()
     if sys.argv[1:] == ['companions']:
         worth()
