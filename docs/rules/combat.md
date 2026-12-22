@@ -99,6 +99,25 @@ Every hazard hurts when you're pushed into it: 2 damage, or its own damage if th
 
 The edge of something is ordinary ground (a railing is light cover); the hazard is the place beyond it, the water or the fall. Stepping into a hazard on your own is a normal move and does no damage.
 
+## Mounts
+
+A mount is anything you ride that moves under its own power: a horse, a giant lizard, a motorbike, a bound shade. Anyone can ride one. A rider and a mount share **one place and one turn**. The mount has no turn of its own, and anything that moves, pushes or pulls one of you moves both.
+
+- **Getting on** takes your free move, at Close to the mount. You can do it while Prone, and it stands you up. Getting off is free.
+- **Riding.** Once a turn, you can Sprint without spending an action.
+- **In the saddle.** You get +1 Defense against attacks made at Close by foes on foot, unless their weapon has Reach.
+- **Falling off.** If you become Prone, you fall off. You land at Close to the mount.
+- **Tight spaces.** In a stairwell, a cellar or a packed crowd, you lose the free Sprint and the Defense. The GM can say that a mount doesn't fit at all.
+- **Passengers.** An ordinary mount carries one more person, and a big one carries four. A passenger moves when you do and takes their own turns, but gets nothing else from the mount. Everyone aboard falls when it goes down.
+
+**Hurting the mount.** A mount has HP equal to 4 + its rider's Tier × 2, no Armor, and its rider's Defense and Guard. A foe can attack it instead of you. An Area that hits you both only hurts you. At 0 HP the mount **goes down**: you take 2 damage and you're Prone. It isn't dead. An ordinary mount that went down can be ridden again after a rest, and one still standing has all its HP back after each fight.
+
+**Flying and huge mounts.** A flying mount crosses drops, water and Difficult ground, and leaves Close without a Withdraw. If it goes down in the air, you also take a Falling [hazard](#hazards)'s damage. On a huge mount, such as a war elephant, you and foes on foot can only reach each other at Close with a Reach weapon.
+
+**Foes who ride.** A foe's stat block already counts its mount, so don't add anything. Unhorse still works on it: it loses any ability that comes from its mount until it spends its free move to get back on.
+
+Design decision (December 2026): the free Sprint, the Defense against foes on foot, and Unhorse come from *Exalted: Essence*; sharing one place and one turn comes from ICON. Essence also makes mounted attacks hit harder. That is left out on purpose: hitting harder from the saddle belongs to the [Rider of the Endless Path](styles.md#rider-of-the-endless-path).
+
 ## Flame (Exalted's Power, made faster)
 
 Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the start of each of your turns by **1 at Tiers I–II, 2 at Tiers III–IV and 3 at Tier V** (so nobody is ever stuck at zero, and Flame keeps pace with rising Guard), and caps at **10**. Flame over the cap turns into Halo at 2 for 1. It is lost at the end of the fight.
@@ -149,7 +168,7 @@ Design decision: these exist so a turn spent waiting still does something, and s
 
 A gambit is an attack that spends Flame for an effect instead of damage. One d20 roll against Defense; on a miss you lose 1 Flame. Every effect is an existing ICON status, so there's only one list of conditions to learn.
 
-**Everyone knows two gambits: Feint and Shove.** The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
+**Everyone knows two gambits: Feint and Shove.** Everyone can also Unhorse a foe who is [riding](#mounts). The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
 
 | Gambit | Flame | Effect on a hit | Who has it |
 | --- | --- | --- | --- |
@@ -159,6 +178,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Pull | 2 | Drag 1 band toward you; into a hazard, 2 damage | A Pulling weapon |
 | Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage | Everyone |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
+| Unhorse | 3 (2 with a Reach or Hooked weapon) | A mounted target is thrown off: Prone at Close to its mount | Everyone |
 
 Techniques create other gambits or make these cheaper.
 

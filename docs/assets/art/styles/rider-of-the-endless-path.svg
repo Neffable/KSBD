@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" data-band="#3d3a78">
+<title>A rider with a lance on a motorbike, racing off the end of a road into the stars</title>
+<circle cx="318" cy="74" r="44" fill="#e7b84f"/><path d="M318 14V-10M362 34L382 14M376 78H400M256 74H238M274 32L256 14" stroke="#e7b84f" stroke-width="7" stroke-linecap="round"/><g fill="#ead9c2"><circle cx="48" cy="40" r="4"/><circle cx="112" cy="22" r="3"/><circle cx="176" cy="48" r="4"/><circle cx="226" cy="18" r="3"/><circle cx="378" cy="150" r="4"/><circle cx="350" cy="190" r="3"/><circle cx="24" cy="104" r="3"/></g>
+<path d="M0 262L286 236L304 246L292 256L318 262L300 274L324 284L306 300H0Z" fill="#1f1d42"/><path d="M0 276L60 270V277L0 283ZM92 267L156 261V268L92 274ZM188 258L248 252V259L188 265Z" fill="#e7b84f"/>
+<path d="M4 156H70M0 184H54M14 212H60" stroke="#8f8ad0" stroke-width="6" stroke-linecap="round"/>
+<path d="M112 100C78 96 60 112 30 104C44 122 66 126 82 122C70 134 56 136 44 134C66 150 96 144 124 130Z" fill="#d8404a"/>
+<circle cx="112" cy="218" r="37" fill="#141226"/><circle cx="112" cy="218" r="21" fill="#a8a4c4"/><circle cx="112" cy="218" r="8" fill="#141226"/>
+<circle cx="258" cy="204" r="37" fill="#141226"/><circle cx="258" cy="204" r="21" fill="#a8a4c4"/><circle cx="258" cy="204" r="8" fill="#141226"/>
+<path d="M258 204L226 134" stroke="#a8a4c4" stroke-width="10" stroke-linecap="round"/>
+<path d="M112 218L150 192L204 196L186 222Z" fill="#6b6790"/><path d="M80 172C104 162 128 172 152 168C172 148 206 142 232 146L240 166C226 176 214 200 200 204L146 202C130 184 104 184 80 172Z" fill="#d8404a"/><path d="M152 168C172 148 206 142 232 146L236 156C206 154 180 162 164 178Z" fill="#f0776f"/>
+<path d="M232 140L250 146L248 162L234 160Z" fill="#e7b84f"/><path d="M226 136L206 122" stroke="#a8a4c4" stroke-width="7" stroke-linecap="round"/>
+<path d="M124 168L166 160L182 192L172 214L190 216V226H156L160 192L136 186Z" fill="#2f5f73"/>
+<path d="M112 172C108 136 120 106 148 94L176 104C172 130 164 150 154 172Z" fill="#ead9c2"/><path d="M112 172C108 136 120 106 148 94L158 98C138 114 130 140 132 172Z" fill="#b7a48c"/>
+<path d="M150 104C166 122 186 126 208 122" fill="none" stroke="#ead9c2" stroke-width="13" stroke-linecap="round"/>
+<circle cx="172" cy="74" r="21" fill="#2f5f73"/><path d="M174 66H194V80H176Z" fill="#e7b84f"/>
+<path d="M92 146L366 118L396 112L368 128L94 154Z" fill="#a87a26"/><path d="M352 112L398 111L356 130Z" fill="#ead9c2"/><circle cx="196" cy="140" r="9" fill="#ead9c2"/>
+</svg>

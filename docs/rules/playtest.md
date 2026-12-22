@@ -331,7 +331,7 @@ Four of the build together:
 
 ## Guns and Vertigo
 
-[Vertigo Bullet](styles.md#vertigo-bullet) is the 22nd style, added with the [Loading](equipment.md#loading) rule in December 2026. The script plays three gunfighters: the *fist*, who uses the gun as a melee weapon, the one who lives on *vertigo*, and the one with a *will* in every bullet. All three circle a foe each turn. 2,000 fights a cell.
+[Vertigo Bullet](styles.md#vertigo-bullet) is a new style, added with the [Loading](equipment.md#loading) rule in December 2026. The script plays three gunfighters: the *fist*, who uses the gun as a melee weapon, the one who lives on *vertigo*, and the one with a *will* in every bullet. All three circle a foe each turn. 2,000 fights a cell.
 
 One of the build in a bare party:
 
@@ -367,6 +367,44 @@ Four of the build together:
 `python3 tools/combat-sim/builds.py gunfighters` prints the tables.
 
 **Rifles against bows.** The same fights were run in play mode by the computer, 40 or 60 each, with three bow or three gun fighters of equal numbers and one swordfighter. Guns that load won as often as bows in all six fights tried, from the Broken Bridge to the Prison of Air, where they took half a round longer (5.1 against 4.7). So gun damage stays as it was. The computer rarely steps back between shots, so a player who uses a bow's distance well will get more from it than this shows.
+
+## The rider and the mount
+
+[Rider of the Endless Path](styles.md#rider-of-the-endless-path) is new, and so are the [rules for mounts](combat.md#mounts). The script plays three characters: the *lancer*, who rides a beast and hits hard, the *keeper*, whose machine takes blows for them, and the *courier*, who rides a shade and helps the others. 2,000 fights a cell.
+
+One of the build in a bare party, which is closer to a real one:
+
+| One of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rider, lancer | 55% | 78% | 33% | 53% | 81% | 37% |
+| Rider, keeper | 54% | 71% | 29% | 49% | 80% | 39% |
+| Rider, courier | 55% | 77% | 31% | 54% | 81% | 43% |
+| Pankrash | 55% | 70% | 30% | 54% | 87% | 46% |
+| Pattram Sword Hand | 62% | 73% | 31% | 48% | 85% | 39% |
+| Pilgrim Fist, pilgrim | 54% | 74% | 30% | 53% | 82% | 42% |
+| Ki Rata, later fights | 62% | 83% | 48% | 68% | 90% | 63% |
+
+Four of the build together:
+
+| Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rider, lancer | 79% | 91% | 60% | 92% | 98% | 83% |
+| Rider, keeper | 79% | 94% | 65% | 88% | 100% | 90% |
+| Rider, courier | 75% | 90% | 54% | 87% | 98% | 82% |
+| Pankrash | 83% | 91% | 61% | 84% | 97% | 84% |
+| Pattram Sword Hand | 87% | 92% | 72% | 83% | 99% | 82% |
+| Pilgrim Fist, pilgrim | 74% | 92% | 59% | 84% | 96% | 78% |
+| Ki Rata, later fights | 77% | 96% | 75% | 87% | 99% | 87% |
+
+- **One rider is worth about as much as one pilgrim**, a few points less than one Pankrash fighter at Tier V, and much less than one Ki Rata fighter. Four riders together at Tier V reach Ki Rata's numbers, because four mounts shield four people. The keeper is the strongest in fours, at 90% against 87%.
+- **Speed after the first band only.** When every band gave Speed, and the mount took a whole blow, four riders won 93% or more of Tier III Deadly fights. The free Sprint made it too easy.
+- **The mount takes 2 damage of a blow, not all of it.** One whole blow a fight was already worth 35 points at Tier III.
+- **A beast bites only when you hit nobody.** One sure damage every turn took four riders at Tier I from about 45% to 85% in Deadly fights.
+- **What to lower first.** If keepers don't go down at your table, make *Between You and the Blade* cost 2 Flame. If a lancer hits too hard, drop *Run Them Down*'s 5 Speed to 4.
+- **An ordinary mount is a small edge.** Four people with no style who ride win 32% of Tier V Deadly fights instead of 26%. One rider among them makes a point or two of difference.
+- **What the script leaves out.** Foes never Unhorse a rider or attack the mount, and the +1 Defense counts against everyone, so the real numbers should be a little lower. *Too Fast to Hit*, *Ram*, the areas, carrying allies, tight spaces and the Void aren't counted.
+
+`python3 tools/combat-sim/builds.py riders` prints the tables, with Tier I.
 
 ## Path balance
 
