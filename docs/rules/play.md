@@ -102,7 +102,16 @@ Every character you name in the [character creator](creator.md) is copied, on th
 - **Given actions.** An action someone gives you (*Haste*, *Quicken*, *The Long Second*) can't be used to give another one, so two characters can't pass it back and forth forever.
 - **Debt** you take on for a power is written in the log. Mark it on your sheet.
 
-What's left by hand is mostly about the story: reading a contract, moving a debt, copying someone else's technique.
+**Style trees.** All but five style nodes that matter in a fight run too. A few need something from you:
+
+- **Before the fight** it also asks whether you're hungry or well fed (*Kindled Flesh*, *Eat Like Three*), keeping your vow (*Mendicant's Vow*), how many blades you carry (*Many Edges*), who your partner is (*Wolf's Partner*), whose name is on your arrow (*Named Arrow*), and where an arrow comes down (*Nowhere to Hide*). *Cut Before the Bow* is offered before the first round.
+- **Two stances.** If you have two Forms from trees that let you change between them, *Change stance* spends an action to switch.
+- **On and off.** *Hold back* (*Teacher's Bruise*), *Subdue* (*Without Harm*) and *Release the stored breath* (*Store the Breath*) are free buttons that change your next Strikes. *Pay in blood* (*Blood Price*) turns HP into Flame for this turn's Strike.
+- **Walls and ceilings** (*Spider Climb*) count on maps that are indoors, and water (*Tide Pulls In*) where the scene has some.
+
+The five left by hand are *Law in the Bones*, *Tyrant's Bane*, *Warden of the King's Road*, *Song Before the Knife* and *Blade Remembers*: they depend on what a foe has done, what it knows or where the fight is, or on a passive the GM picks.
+
+What's left by hand elsewhere is mostly about the story too: reading a contract, moving a debt, copying someone else's technique.
 
 **By hand.** Whatever play mode doesn't run for one of your characters is still theirs to use. The 📜 **By hand** tile, on your turn, lists it with its rules text, talents and masteries included. Pick an ability and it spends what it costs (action, attack, Flame, a once-a-fight or once-a-round use), writes its text in the fight log, and lets you make the changes it calls for: damage, HP, vigor, Flame, Halo, Guard, Defense, statuses, places and actions, on anyone in the fight. *Change a number or status* does the same without an ability. Interrupts by hand that answer an attack are offered on the Reaction card when a foe attacks, and a Signature play mode can't run plays by hand from its own button. *Undo* takes any of it back. A character the computer plays doesn't use its by-hand abilities.
 
