@@ -517,3 +517,62 @@
   cursor: auto;
 }
 .md-typeset figure.kx-plate figcaption { font-size: 0.62rem; margin-top: 0.4rem; }
+
+/* Martial style pages (hooks/style_pages.py, overrides/style.html): a band in
+   the style's own colour with its picture, then a card for every node */
+.kx-stylehero { background: var(--band); color: #f1ebe1; }
+.kx-stylehero .kx-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  align-items: center;
+  gap: 1.2rem clamp(1.5rem, 5vw, 4rem);
+  padding-block: clamp(1.2rem, 3vw, 2rem);
+}
+.kx-stylehero img { display: block; background: #00000026; order: 2; width: 100%; height: auto; border-radius: var(--kx-r); }
+.kx-stylehero h1 { margin: 0; font: 800 clamp(1.5rem, 4.6vw, 2.6rem)/1.1 var(--kx-serif); color: #f6efe2; text-wrap: balance; }
+.kx-stylehero p { margin: 0.7rem 0 0; }
+.kx-stylehero .kx-stylehero__kind { font-size: 0.75rem; font-weight: 600; color: #f0cf88; }
+.kx-stylehero .kx-lead { color: #f1ebe1; text-shadow: none; }
+.kx-stylehero__links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.75rem; }
+.kx-stylehero__links a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 47.9375em) {
+  .kx-stylehero .kx-wrap { grid-template-columns: minmax(0, 1fr); }
+  .kx-stylehero img { order: 0; width: min(100%, 17rem); margin-inline: auto; }
+}
+
+.kx-nodes {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1em 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+.kx-node {
+  position: relative;
+  padding: 0.7rem 0.8rem 0.75rem 2.6rem;
+  border: 1px solid var(--kx-line);
+  border-radius: var(--kx-r);
+  background: var(--kx-card);
+}
+.kx-node--key { border-color: var(--kx-gilt); }
+.md-typeset .kx-node h3 { margin: 0; font-size: 0.85rem; line-height: 1.3; }
+.md-typeset .kx-node p { margin: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.5; }
+.md-typeset .kx-node p.kx-node__kind { margin-top: 0.1rem; font-size: 0.66rem; color: var(--kx-mute); }
+.kx-node__tier {
+  position: absolute;
+  top: 0.65rem;
+  left: 0;
+  width: 2.6rem;
+  text-align: center;
+  font: 800 0.9rem/1.3 var(--kx-serif);
+  color: var(--kx-gilt);
+}
+[data-md-color-scheme="default"] .kx-node__tier { color: #7a5410; }
+.kx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The styles page: picture cards, each on its style's colour */
+.md-typeset .kx-styles { margin: 1.2em 0; }
+.md-typeset .kx-styles .kx-tile { color: var(--md-default-fg-color); scroll-margin-top: 4rem; }
+.kx-styles .kx-tile img { background: var(--band); aspect-ratio: 4 / 3; object-fit: contain; filter: none; }
+.kx-styles .kx-tile:hover img { transform: none; filter: none; }
+.kx-styles .kx-tile p strong { color: var(--md-default-fg-color); font-weight: 600; }
+.md-typeset .kx-node .headerlink { position: absolute; top: 0.65rem; right: 0.6rem; margin: 0; }

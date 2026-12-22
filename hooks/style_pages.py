@@ -1,0 +1,200 @@
+"""Give every martial style its own rules page, built from docs/rules/styles.md.
+
+styles.md stays the only place the trees are written: the character creator,
+play mode, the simulator and the tree diagrams all read it. At build time this
+hook cuts it up instead of copying it by hand:
+
+* each "## Style" section that has a "**Form (root):**" line becomes the page
+  rules/styles/<slug>.md, shown with overrides/style.html: a coloured band
+  with the style's picture, then its Form, its diagram and a card per node;
+* on the styles page itself the style table becomes a grid of picture cards,
+  and the sections are left out. Each card keeps the old "#<slug>" anchor;
+* links written as styles.md#<slug>, on any page, go to the style's own page;
+* the pages are added to the navigation under "Martial style trees".
+
+A picture is docs/assets/art/styles/<slug>.svg, and the data-band attribute on
+its <svg> is the colour of the page's band. A style without one gets a build
+warning (an error with --strict).
+"""
+import html
+import json
+import logging
+import os
+import re
+
+from markdown.extensions.toc import slugify
+from mkdocs.structure.files import File
+
+log = logging.getLogger("mkdocs.hooks.style_pages")
+
+SOURCE = "rules/styles.md"
+FOLDER = "rules/styles/"
+ART = "assets/art/styles/"
+DEFAULT_BAND = "#5c1a12"
+FORM = re.compile(r"^\*\*Form \(root\):\*\*", re.M)
+BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.\s*Keystone \*\*(.+?)\*\*(.*)$", re.M)
+NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
+STYLE_HEAD = "| Style | Kind | Needs |"
+TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+HERE = re.compile(r"\]\(((?:\.\./|[\w-]+/)*)styles\.md#([\w-]+)\)")
+
+_styles = {}  # slug -> {name, body, kind, lore, lead, band, picture}
+
+
+def _rows(table):
+    return [[c.strip() for c in line.strip().strip("|").split("|")] for line in table.split("\n")[2:]]
+
+
+def _plain(text):
+    return re.sub(r"[*`]", "", re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)).strip()
+
+
+def _need(ok, name, what):
+    if not ok:
+        raise ValueError(f"style_pages: {SOURCE} ({name}): can't read {what}")
+
+
+def _load(docs_dir):
+    _styles.clear()
+    with open(os.path.join(docs_dir, SOURCE), encoding="utf-8") as fh:
+        text = fh.read()
+    for part in re.split(r"^## ", text, flags=re.M)[1:]:
+        name, _, body = part.partition("\n")
+        name, body = name.strip(), body.strip()
+        if not FORM.search(body):
+            continue
+        slug = slugify(name, "-")
+        first, lead, rest = body.split("\n\n", 2)
+        m = re.match(r"\*(.+?)\.?\* Lore: \[(.+?)\]\((.+?)\)\.$", first)
+        _need(m, name, "the '*Kind.* Lore: [...](...)' line")
+        _need(not lead.startswith(("**", "!!!", "|", "-")), name, "the opening paragraph")
+        style = {"name": name, "kind": m.group(1), "lore": m.group(3), "lead": _plain(lead), "body": rest,
+                 "band": DEFAULT_BAND, "picture": None}
+        svg = os.path.join(docs_dir, ART, slug + ".svg")
+        if os.path.exists(svg):
+            style["picture"] = ART + slug + ".svg"
+            with open(svg, encoding="utf-8") as fh:
+                band = re.search(r'data-band="(#[0-9a-fA-F]{6})"', fh.read())
+            if band:
+                style["band"] = band.group(1)
+        else:
+            log.warning("%s has no picture: add docs/%s%s.svg", name, ART, slug)
+        _styles[slug] = style
+
+
+def on_config(config, **kwargs):
+    _load(config["docs_dir"])
+    pages = [{s["name"]: f"{FOLDER}{slug}.md"} for slug, s in _styles.items()]
+
+    def walk(items):
+        for i, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            for title, value in item.items():
+                if value == SOURCE:
+                    items[i] = {title: [{"All styles": SOURCE}] + pages}
+                    return True
+                if isinstance(value, list) and walk(value):
+                    return True
+        return False
+
+    _need(walk(config["nav"]), "mkdocs.yml", "the nav entry for the styles page")
+    return config
+
+
+# ---------------------------------------------------------------- One style's page
+
+def _relink(text, body):
+    """Links written for styles.md, rewritten for a page one folder deeper."""
+    own = set(re.findall(r"\{[^}\n]*#([\w-]+)[^}\n]*\}", body))
+
+    def sub(m):
+        url = m.group(1)
+        if url.startswith("#"):
+            anchor = url[1:]
+            if anchor in _styles:
+                return f"]({anchor}.md)"
+            return m.group(0) if anchor in own else f"](../styles.md{url})"
+        return m.group(0) if re.match(r"[a-z]+:", url) else f"](../{url})"
+
+    return LINK.sub(sub, text)
+
+
+def _cards(table, keystone):
+    out = ['<div class="kx-nodes" markdown>']
+    for tier, name, kind, needs, effect in _rows(table):
+        key = _plain(name) == keystone
+        out.append(f'<div class="kx-node{" kx-node--key" if key else ""}" markdown>\n\n'
+                   f"### {_plain(name)}\n\n"
+                   f'<span class="kx-node__tier"><span class="kx-sr">Tier </span>{tier}</span>'
+                   f'{"**Keystone.** " if key else ""}{kind}. Needs {needs}.\n{{ .kx-node__kind }}\n\n'
+                   f"{effect}\n\n</div>")
+    out.append("</div>")
+    return "\n\n".join(out)
+
+
+def _page(style):
+    name, body = style["name"], style["body"]
+    diagram = re.search(r'^\?\?\?\+ info "Tree diagram"\n(?:\n| {4}.*\n)+', body, re.M)
+    _need(diagram, name, "the tree diagram box")
+    heads = list(BRANCH.finditer(body))
+    cap = re.search(r"^\*\*Capstone \(", body, re.M)
+    _need(heads and cap, name, "the branches and the capstone")
+    _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
+    out = ["## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
+    for i, head in enumerate(heads):
+        stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
+        branch, theme, keystone, bonus = head.groups()
+        text = body[head.end():stop].strip()
+        _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
+        text = TABLE.sub(lambda m: _cards(m.group(0), keystone) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
+        lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
+        out += [f"## {branch}", f"{lead}Keystone **{keystone}**{bonus}", text]
+    out += ["## Capstone", body[cap.start():].strip()]
+    meta = {"title": name, "template": "style.html", "hide": ["toc"], "description": style["lead"],
+            "style": {k: style[k] for k in ("kind", "lead", "band", "picture")}}
+    lore = re.sub(r"\.md$", "/", style["lore"].replace("../", "", 1))
+    meta["style"]["lore"] = lore
+    # JSON is valid YAML, so quotes and colons in the text need no care here
+    front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
+    return f"---\n{front}\n---\n\n" + _relink("\n\n".join(out), body) + "\n"
+
+
+def on_files(files, config, **kwargs):
+    for slug, style in _styles.items():
+        files.append(File.generated(config, f"{FOLDER}{slug}.md", content=_page(style)))
+    return files
+
+
+# ---------------------------------------------------------------- The styles page, and links to it
+
+def _grid(table):
+    out = ['<div class="kx-tiles kx-styles">']
+    seen = set()
+    for link, kind, needs in _rows(table):
+        slug = re.search(r"\(#([\w-]+)\)", link).group(1)
+        _need(slug in _styles, slug, "the style this row of the table names")
+        seen.add(slug)
+        s = _styles[slug]
+        pic = (f'<img src="../../{s["picture"]}" alt="" loading="lazy" width="400" height="300">' if s["picture"] else "")
+        out.append(f'<a class="kx-tile" id="{slug}" href="{slug}/" style="--band:{s["band"]}">{pic}'
+                   f'<div><h3>{html.escape(s["name"])}</h3><p><strong>{html.escape(_plain(kind))}</strong></p>'
+                   f"<p>{html.escape(_plain(needs))}</p></div></a>")
+    _need(seen == set(_styles), ", ".join(set(_styles) - seen), "its row in the style table")
+    return "\n".join(out + ["</div>"])
+
+
+def on_page_markdown(markdown, page, config, files, **kwargs):
+    src = page.file.src_uri
+    if src == SOURCE:
+        parts = re.split(r"^(?=## )", markdown, flags=re.M)
+        markdown = "".join(p for p in parts if not FORM.search(p))
+        _need(markdown.count(STYLE_HEAD) == 1, "the top of the page", "the style table")
+        markdown = TABLE.sub(lambda m: _grid(m.group(0)) if m.group(0).startswith(STYLE_HEAD) else m.group(0), markdown)
+        return LINK.sub(lambda m: f"](styles/{m.group(1)[1:]}.md)" if m.group(1)[1:] in _styles and m.group(1)[0] == "#" else m.group(0), markdown)
+    if src.startswith(FOLDER):
+        # "Edit this page" opens the file the page is cut from
+        page.edit_url = files.get_file_from_path(SOURCE).page.edit_url
+        return markdown
+    return HERE.sub(lambda m: f"]({m.group(1)}styles/{m.group(2)}.md)" if m.group(2) in _styles else m.group(0), markdown)
