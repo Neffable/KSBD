@@ -5613,7 +5613,7 @@
       return;
     }
     if (sg.name === "Not Paid Enough") {
-      var crews = G.units.filter(function (x) { return x.crew && alive(x); });
+      var crews = G.units.filter(function (x) { return x.crew && !x.summon && alive(x); });
       if (!crews.length) { log("foe", "No one on your side is for hire. The offer hangs in the air."); return; }
       crews.forEach(function (c) {
         var boss = byId(c.owner), mine = boss ? boss.F + boss.T : 0, his = f.F + f.T;
