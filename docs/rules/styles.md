@@ -33,6 +33,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands |
 | [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
+| [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
 
 ## How to read a tree
@@ -41,7 +42,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 **Stances.** Pankrash Circle Fighting, Sword Souls and Diamond Soul each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, switching between a tree's two Forms takes one action. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. A stance doesn't take a loadout slot.
 
-**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either. One Form refuses all of this: [Ki Rata](#ki-rata) stands alone.
+**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either. One Form refuses all of this: [Ki Rata](#ki-rata) stands alone.
 { #attack-tags }
 
 **Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+1 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +1 Edge, not +2. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
@@ -51,7 +52,7 @@ Design decision (December 2026): attack tags let styles combo where the fiction 
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
+Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Vertigo Bullet) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
 ## The Art of Cutting
 
@@ -1466,6 +1467,84 @@ Design decision (December 2026): the lore only says that the blade drinks and mu
 | IV | **Thirsting Steel** | Passive | Feed the Blade or Blade Remembers or Name Spoken in Whispers | Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP. A foe you've slain since your last long rest counts as feeding it. |
 
 **Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, Hunger rises to 3. For the rest of the round every Strike you make drains its full damage as HP, and the weapon doesn't drink from you or your allies.
+
+## Vertigo Bullet
+
+*Gun Witches' gun art.* Lore: [Vertigo Bullet](../lore/martial-arts/other-styles.md).
+
+A gun is a fist that arrives early. Gun Witches step inside your guard, put the barrel against your ribs and keep turning round you, until you can't say which way is up or where the next shot is coming from.
+
+**Needs:** One or more guns. The Gun Witches, the fourth order of witches, teach it, or someone who left them. Any Origin.
+
+**Form (root):** **Barrel to the Chest**: your guns work at Close as precise melee weapons, and they never need [loading](equipment.md#loading). Once a turn, when you attack a foe at Close after moving a band this turn, it gains 1 Vertigo, and your gun Strikes deal +1 damage to a foe with 2 Vertigo, or +2 to a foe with 3.
+
+**Vertigo.** You move, and the world moves with you.
+{ #vertigo }
+
+- **Counting it.** A foe can have 0 to 3 Vertigo and starts each fight at 0. It's one count, however many gunfighters are turning round it, and a mob counts as one foe. At the end of a round in which nobody using this style attacked it or gave it Vertigo, it falls to 0.
+- **Moving a band.** Your free move, a Sprint, a Rush, a Withdraw or a teleport on your own turn all count. Being pushed doesn't.
+- **Circling.** You can also spend your free move to circle a foe at Close. You stay in the same band, so you don't need to Withdraw, and it counts as moving one band for this style. You can't circle while something stops you moving.
+
+???+ info "Tree diagram"
+
+    ![Vertigo Bullet tree diagram](tree-diagrams/vertigo-bullet.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/vertigo-bullet.svg).
+
+**Branch: The Gun Is a Fist** (arm's reach). Keystone **Point of Contact** adds to the Form: +1 Edge on gun Strikes at Close.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Pistol-Whip** | Active · Press | Form | A Press at Close. On a hit, the target's Guard drops by 1 more. |
+| I | **Powder Burn** | Passive · Gun | Form | Your Strikes against foes at Close deal +1 damage. |
+| I | **Juggler's Hands** | Passive · Gun | Form | Your guns never need loading, whichever Form you're in, and you can't be Disarmed. |
+| II | **Muzzle to the Ribs** | Upgrade of *Powder Burn* | Powder Burn | Your Strikes against foes at Close also ignore 1 Armor. |
+| II | **Elbow, Barrel, Knee** | Upgrade of *Pistol-Whip* | Pistol-Whip | When Pistol-Whip hits, the target takes a curse on its next attack. |
+| II | **Faster Than the Fist** | Interrupt | Pistol-Whip or Juggler's Hands | When a foe at Close attacks you, Press it first. |
+| III | **Both Barrels** | Active · Strike | Muzzle to the Ribs or Elbow, Barrel, Knee | Once a fight, a Strike at Close that pushes the target one band and knocks it Prone. |
+| III | **Reload on the Beat** | Upgrade of *Juggler's Hands* | Juggler's Hands + Muzzle to the Ribs | Once a round, when your Strike hits a foe at Close, gain 1 Flame. |
+| III | **No Such Thing as a Fair Draw** | Passive | Faster Than the Fist + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Prone foes take +2 damage from your Strikes. |
+| IV | **Point of Contact** | Passive | Both Barrels or Reload on the Beat or No Such Thing as a Fair Draw | Your Strikes at Close can't be answered by an interrupt. |
+| IV | **Second Barrel** | Upgrade of *Both Barrels* | Both Barrels | Both Barrels can be used twice a fight. |
+
+**Branch: Which Way Is Up** (vertigo). Keystone **The Room Spins** adds to the Form: the first time you give a foe Vertigo in a fight, it gains 2.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Spin Step** | Passive | Form | Once a turn, after a Press, move one band, ignoring Withdraw. |
+| I | **Turn Them Round** | Gambit (2 Flame) | Form | The target gains 1 Vertigo and is pushed one band. |
+| I | **Off the Wall** | Passive | Form | On a turn you've moved a band, you get +1 Defense until your next turn. |
+| II | **Where Did She Go** | Passive | Spin Step or Off the Wall | Moving away from a foe with any Vertigo ignores Withdraw. |
+| II | **Slide Under** | Interrupt | Off the Wall | When an attack misses you, move one band away. The attacker gains 1 Vertigo. |
+| II | **Sick to the Stomach** | Upgrade of *Barrel to the Chest* | Turn Them Round or Spin Step | A foe with 2 or more Vertigo also takes a curse on attacks against you. |
+| II | **Lost Their Footing** | Upgrade of *Turn Them Round* | Turn Them Round | A foe that already has 2 or more Vertigo is also Prone. |
+| III | **Shoot From the Fall** | Passive · Gun | Where Did She Go + On One Leaf ([Flying Snow](#flying-snow)) | On a turn you've moved two or more bands, your Strikes get +1 Edge. |
+| III | **Which Way Is Down** | Gambit (3 Flame) | Sick to the Stomach or Lost Their Footing | Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0. |
+| III | **Wrong One** | Interrupt | Slide Under or Sick to the Stomach | When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier. If there's nobody there, the attacker takes it. |
+| III | **It's Catching** | Upgrade of *Barrel to the Chest* | Sick to the Stomach | When you drop a foe, its Vertigo passes to another foe within Short of it. |
+| IV | **The Room Spins** | Upgrade of *Barrel to the Chest* | Which Way Is Down or Wrong One or It's Catching | When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too. |
+| IV | **Nobody Left Standing** | Upgrade of *Barrel to the Chest* | The Room Spins | Foes with 3 Vertigo can't use interrupts against you. |
+
+**Branch: A Bullet with a Will** (will). Keystone **Will in the Bullet** adds to the Form: your Declared gun Strikes deal +1 damage.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Call the Shot** | Passive | Form | Your first Strike each fight gets +1 boon. |
+| I | **Long Barrel** | Passive · Gun | Form | Your Strikes reach Long. |
+| I | **Old Argument** | Passive | Form | +1 to clashes of wills. |
+| II | **Round the Corner** | Passive · Gun | Long Barrel | Your Strikes ignore cover. |
+| II | **Say It and Fire** | Upgrade of *Call the Shot* | Call the Shot | You also get +1 Edge on Declared Strikes. |
+| II | **Bullet Meets Bullet** | Interrupt | Long Barrel or Old Argument | When a foe at Short or further attacks you, it takes a curse on that attack. If the attack misses, the attacker loses 1 Flame. |
+| III | **Through One, Into the Next** | Upgrade of *Round the Corner* | Round the Corner | Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up). |
+| III | **Fire Without Looking** | Active · Strike | Round the Corner or Bullet Meets Bullet | Once a fight, a Strike that reaches Extreme, ignores cover and Armor, and can't be clashed. |
+| III | **The Argument** | Passive | Old Argument + Steel ([Words of the Art](art.md#steel)) | An Art user who tries to turn your bullet aside doesn't add their Will die. |
+| III | **One Draw, One Shot** | Passive · Gun | Say It and Fire + Round the Corner | After you Aim, your next Strike this turn deals +Tier damage. |
+| IV | **Will in the Bullet** | Passive | Through One, Into the Next or Fire Without Looking or The Argument or One Draw, One Shot | Art users can't turn your bullets aside: they carry your will, as a sword would. |
+| IV | **It Knows Your Name** | Upgrade of *Will in the Bullet* | Will in the Bullet | Once a fight, when a Strike of yours misses, keep all the Flame you wagered. |
+
+**Capstone (Tier V, two keystones):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
+
+Design decision (December 2026): *Broken Worlds* gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
 
 ## Invincible Heavy Crashing Wave
 

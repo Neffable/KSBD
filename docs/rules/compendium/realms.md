@@ -94,7 +94,7 @@ Lore: [Factions](../../lore/factions.md).
 
 **Attacks.** Cannon (Gun).
 
-- *Broadside*: its attacks reach Extreme. A Strike that hits is a Burst.
+- *Broadside*: its attacks reach Extreme. A Strike that hits is a Burst. Its crew loads the cannon, so it's always ready to fire.
 - *Hull of a God*: it can't be pushed, made Prone or Immobile, and attacks from Close (boarders on its deck) ignore its Armor.
 - *Devil Engines*: once a round, move one band for free.
 - **Signature, Main Gun**: once a fight, a Field out to Extreme: Strike damage at its full Flame to everyone in one band.

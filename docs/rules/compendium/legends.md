@@ -196,6 +196,7 @@ Lore: [Factions](../../lore/factions.md).
 **Attacks.** Guns (Gun).
 
 - *Gun Kata*: her attacks reach Long, and she can Press and Strike different targets in the same turn.
+- *Vertigo Bullet*: her guns work at Close and never need loading, and moving away from a foe ignores Withdraw. She practises [Vertigo Bullet](../styles.md#vertigo-bullet), the Gun Witches' own style.
 - *Juggles While Firing*: once a round, interrupt, after a foe misses her, Press that foe.
 - *Bounty Known*: her first Strike against her named target treats it as Exposed.
 - **Signature, Brimstone**: once a fight, a Strike in a Wave out to Long, and every target hit is Vulnerable for 2 rounds.

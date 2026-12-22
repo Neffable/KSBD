@@ -804,6 +804,7 @@
     var t = S.weapon.kinds.slice();
     if (hasTag("Thrown")) t.push("Thrown");
     if (hasTag("Smashing")) t.push("Smashing");
+    if (hasTag("Gun")) t.push("Gun");
     if (t.indexOf("Unarmed") >= 0 && t.indexOf("Bladed") < 0 && unarmedIsBladed()) t.push("Bladed");
     return t;
   }

@@ -39,7 +39,7 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Defensive** | Guard Up gives you +3 Defense instead of +2 |
 | **Flame** | Ranged, but reaches only Short. +1 Edge at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
 | **Flexible** | Your attacks ignore the Defense bonus from light and heavy cover (full cover still blocks them), and you can use the Hook gambit |
-| **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't) |
+| **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), and Hook costs you 1 less Flame |
 | **Paired** | Once a turn, a Press exceed (15+) gives you 1 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
@@ -54,6 +54,21 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 
 Gambit discounts from tags and from techniques stack, but no gambit can cost less than 1 Flame.
 
+## Loading
+
+Guns hit hard and have to be loaded between shots. This is part of the Gun tag, so it doesn't take a tag of its own.
+
+- A gun starts each fight loaded. A Strike with it, hit or miss, on anyone's turn, leaves it **empty**, and it can't Strike again until you load it.
+- **Loading** costs your free move. If you've already used your free move this turn, it costs an action instead. You can load on the same turn, before or after you shoot.
+- Presses and gambits don't empty a gun. They're warning shots, shoves and the butt of the weapon, so an empty gun can still make them.
+- You can still clash with an empty gun to turn a blow aside, but if you win, your counter-Strike does nothing.
+- Nobody counts bullets. You have enough for the fight unless the story says otherwise.
+- Foes load their guns too, unless their stat block says they don't. A gun with a crew, such as a godship's cannon, is loaded by the crew.
+
+Masters of [Vertigo Bullet](styles.md#vertigo-bullet) never have to stop to load.
+
+Design decision (December 2026): the free move is the price because a bow's reach is its safety. An archer can shoot and step back; a rifle shooter chooses between stepping back and shooting again next turn. Ammunition isn't counted, because it adds bookkeeping without adding a choice.
+
 ## Attack tags
 
 Every attack also carries **attack tags** that say what it's made with. They're free and don't count toward a weapon's two tags. Style passives use them to work across styles (see [Martial style trees](styles.md#attack-tags)): a sword passive helps any Bladed Strike, whichever Form you're in.
@@ -65,13 +80,14 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 | **Bow** | Bows and crossbows |
 | **Thrown** | A Thrown weapon when you throw it, and anything a style lets you throw |
 | **Smashing** | A weapon with the Smashing tag |
+| **Gun** | A weapon with the Gun tag |
 
 - An attack can carry more than one: devil claws are Bladed and Unarmed.
 - Foes have them too: every stat block has an **Attacks** line (see [Foes and encounters](foes.md#building-a-foe)).
 - Some style abilities add a tag. Pattram Sword Hand's Form, Pankrash's *No Sword Needed* and Sword Law's *The Hand Becomes the Sword* make your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
 - A staff, a club or a whip carries no kind tag unless it has the Smashing tag. That's fine: it just doesn't pick up blade or fist passives.
 
-Design decision (December 2026): attack tags follow *Exalted*'s weapon keywords. Only five, and three of them already existed as weapon tags or style needs, so nobody has to learn a new list.
+Design decision (December 2026): attack tags follow *Exalted*'s weapon keywords. Only six, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list.
 
 Design decision: these follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: there are no mounted combat rules, and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
@@ -112,7 +128,7 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 | Throwing rings | Light (ranged) | Paired, Concealable | Bladed | Bladed discs thrown two at a time |
 | Bolas | Light (ranged) | Pulling | — | Weighted cords that tangle legs and drag a target in |
 | Petal Knight's pistol | Light (ranged) | Gun, Concealable | — | A sidearm that fits under a sash |
-| Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | — | For gunfighting in arm's reach, the gun as a melee weapon |
+| Gun Witch's pistols | Light (ranged) | Gun, Point-Blank | — | For gunfighting in arm's reach, the gun as a melee weapon. The witches' own style is [Vertigo Bullet](styles.md#vertigo-bullet) |
 | Crossbow | Medium (ranged) | Balanced | Bow | Easy to aim, slow to load |
 | Rifle | Medium (ranged) | Gun, Chopping | — | A long gun, braced for a heavy shot (Chopping on a gun is called Powerful) |
 | Blunderbuss | Medium (ranged) | Gun, Point-Blank | — | A wide-mouthed scattergun for close quarters |

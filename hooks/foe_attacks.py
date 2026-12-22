@@ -5,7 +5,7 @@ Every block in docs/rules/foes.md and docs/rules/compendium/ has a line like
     **Attacks.** Hatchets, swung or thrown (Bladed, Thrown).
     **Attacks.** Fire and molten gold (no tag); at Close, claws (Bladed, Unarmed).
 
-The brackets hold attack tags from docs/rules/equipment.md, plus Gun. A foe
+The brackets hold attack tags from docs/rules/equipment.md. A foe
 that never attacks has "None". The build fails on a block without the line or
 with a tag the rules don't have. play.js gets one list of tags per foe, all its
 ways of attacking together.
@@ -41,7 +41,7 @@ def _tags(name, text, known):
 
 def load(docs, attack_tags):
     """{foe name: {"text": what it attacks with, "tags": [...]}} for every stat block."""
-    known = tuple(attack_tags) + ("Gun",)
+    known = tuple(attack_tags)
     rules = os.path.join(docs, "rules")
     folder = os.path.join(rules, "compendium")
     pages = [os.path.join(rules, "foes.md")]
@@ -70,5 +70,5 @@ def load(docs, attack_tags):
 if __name__ == "__main__":
     import sys
 
-    for foe, a in load(sys.argv[1] if len(sys.argv) > 1 else "docs", ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing")).items():
+    for foe, a in load(sys.argv[1] if len(sys.argv) > 1 else "docs", ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun")).items():
         print(f"{foe}: {', '.join(a['tags']) or '-'}  [{a['text']}]")

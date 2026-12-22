@@ -26,7 +26,7 @@ Every ability that you use, rather than one that's always on, carries a **turn s
 | **Strike** | One action, and it's your Strike this turn. Every gambit is a Strike, so gambits don't repeat the tag. |
 | **Press** | One action, and it's your Press this turn. |
 | **Action** | One of your two actions, and nothing else. |
-| **Move** | Your free move. |
+| **Move** | Your free move. It's also what [loading](equipment.md#loading) a gun costs. |
 | **Interrupt** | Your one interrupt a round. Every interrupt is tagged by its type. |
 | **Free** | No action and no slot. The text says how often (once a turn, once a fight). |
 
