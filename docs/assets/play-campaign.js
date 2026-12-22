@@ -27,6 +27,8 @@
  * the side towards the room east or south is walled }. The run keeps maps, by scene:
  * { at, was, seen, took, open (secret rooms uncovered), res: how each room went },
  * and bag, what the party has found. Friends are only sent the rooms uncovered.
+ * A rest is a long rest, or downtime if down is true. Short rests (long: false) went
+ * with the December 2026 rest rules, so an old one becomes a story scene.
  * Any new field must be added to clean() or it is dropped.
  */
 window.KSBDCampaigns = function (api) {
@@ -89,11 +91,12 @@ window.KSBDCampaigns = function (api) {
   }
   function cleanScene(s) {
     if (!isObj(s) || !has(KINDS, s.t)) return null;
+    if (s.t === "rest" && s.long === false) s = Object.assign({}, s, { t: "story", title: s.title || "A short rest" });
     var o = { id: typeof s.id === "string" && /^\w{1,30}$/.test(s.id) ? s.id : newId(), t: s.t, title: line(s.title, 80), text: prose(s.text), gm: prose(s.gm), to: ref(s.to) };
     if (s.t === "story") o.ways = (Array.isArray(s.ways) ? s.ways : []).filter(isObj).slice(0, MAXWAYS).map(function (w) { return { text: line(w.text, 120), to: ref(w.to) }; });
     if (s.t === "check") cleanCheck(o, s, true);
     if (s.t === "dungeon") o.rooms = cleanRooms(s.rooms);
-    if (s.t === "rest") o.long = s.long !== false;
+    if (s.t === "rest") o.down = s.down === true;
     if (s.t === "grow") { o.tier = s.tier !== false; o.xp = int(s.xp, 0, 99); }
     if (s.t === "fight") {
       o.lose = ref(s.lose); cleanFight(o, s);
@@ -157,7 +160,7 @@ window.KSBDCampaigns = function (api) {
   // ------------------------------------------------------------ playing one
   function run() { return UI.setup.camp || null; }
   function scene(r) { r = r || run(); return r && r.scenes[r.i] || null; }
-  function label(s) { return s.title || (!s.t ? "Room " + s.id.slice(1) : s.t === "fight" ? fightName(s) : s.t === "rest" ? (s.long ? "Long rest" : "Short rest") : KINDS[s.t]); }
+  function label(s) { return s.title || (!s.t ? "Room " + s.id.slice(1) : s.t === "fight" ? fightName(s) : s.t === "rest" ? (s.down ? "Downtime" : "Long rest") : KINDS[s.t]); }
   function fightName(s) { return s.src === "own" ? FIGHTS.title(s.fb) : api.ENCOUNTERS.filter(function (e) { return e.id === s.enc; })[0].name; }
   function put(from, fields) { fields.forEach(function (f) { if (from[f] === undefined) delete UI.setup[f]; else UI.setup[f] = copy(from[f]); }); }
   function take(fields) { var o = {}; fields.forEach(function (f) { if (UI.setup[f] !== undefined) o[f] = copy(UI.setup[f]); }); return o; }
@@ -324,7 +327,7 @@ window.KSBDCampaigns = function (api) {
     if (s.t === "fight") { if (r.res[s.id] !== "lose") r.res[s.id] = "skip"; }
     else if (skip) { if (!done) r.res[s.id] = "skip"; }
     else {
-      if (s.t === "rest") { UI.setup.halo = {}; if (s.long) UI.setup.wounds = {}; }
+      if (s.t === "rest") api.restUp(s.down);
       if (s.t === "chapter") UI.setup.scars = {};
       if (s.t === "grow" && !done) { r.xp += s.xp; if (s.tier) climb(); }
       r.res[s.id] = "done";
@@ -375,7 +378,7 @@ window.KSBDCampaigns = function (api) {
   }
   function restHtml(s) {
     var w = team().filter(function (k) { return (UI.setup.wounds || {})[k]; }).map(function (k) { var x = UI.setup.wounds[k]; return esc(HEROES[k].name) + ": " + x + (x > 1 ? " Wounds" : " Wound"); });
-    return '<p class="kp-hint">' + (s.long ? "A long rest clears every Wound and puts out any Halo." + (w.length ? " Now: " + w.join(", ") + "." : "") : "A short rest puts out any Halo. Wounds stay until a long rest.") + "</p>";
+    return '<p class="kp-hint">' + (s.down ? "Downtime clears every Wound and puts out any Halo." : "A long rest clears one Wound from each hero and puts out any Halo. A hero with four Wounds stays out until downtime.") + (w.length ? " Now: " + w.join(", ") + "." : "") + "</p>";
   }
   function growHtml(s) {
     var done = run().res[s.id] === "done";
@@ -529,7 +532,7 @@ window.KSBDCampaigns = function (api) {
     if (s.t === "check") { f = checkFields(s); more = endFields(s, true); }
     if (s.t === "fight") { f = fightFields(s); more = "<label>If they lose and go on, it leads to " + toHtml("lose", s.lose, "The same place") + "</label>"; }
     if (s.t === "dungeon") more = gridHtml(s);
-    if (s.t === "rest") f = '<label>Which rest <select data-kpc="long">' + opt("1", "Long: clears Wounds and Halo", s.long) + opt("", "Short: puts out Halo", !s.long) + "</select></label>";
+    if (s.t === "rest") f = '<label>Which rest <select data-kpc="down">' + opt("", "Long rest: clears one Wound each, and Halo", !s.down) + opt("1", "Downtime: clears all Wounds, and Halo", s.down) + "</select></label>";
     if (s.t === "chapter") f = '<p class="kp-hint">A title card that starts a new session, so everyone can take a Scar again.</p>';
     if (s.t === "grow") f = '<label class="kp-chk"><input type="checkbox" data-kpc="climb"' + (s.tier ? " checked" : "") + '> Everyone climbs a Tier</label><label>XP for each hero <input type="number" inputmode="numeric" min="0" max="99" data-kpc="xp" value="' + s.xp + '"></label><p class="kp-hint">Quick-start heroes climb by themselves, as far as Tier III. Players raise their own characters in the character creator.</p>';
     return '<div class="kpc-body"><label>Title <input type="text" maxlength="80" data-kpc="title" placeholder="' + esc(label(Object.assign({}, s, { title: "" }))) + '" value="' + esc(s.title) + '"></label>' + f +
@@ -664,7 +667,7 @@ window.KSBDCampaigns = function (api) {
     else if (k === "act") s.act = v;
     else if (k === "attr") s.attr = v;
     else if (k === "climb") s.tier = el.checked;
-    else if (k === "long") s.long = !!v;
+    else if (k === "down") s.down = !!v;
     else if (k === "tier") s.tier = int(v, 0, 5);
     else if (k === "fight" && v !== "keep") {
       var f = FIGHTS.saved().filter(function (x) { return x.id === v; })[0];

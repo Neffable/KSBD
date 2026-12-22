@@ -731,8 +731,15 @@
     }, o);
   }
 
-  // Halo cools between fights: −2 after each, never above 5; a rest puts it out
+  // Halo cools between fights: −2 after each, never above 5; a long rest or downtime puts it out
   function haloCarried(k) { return (UI.setup.halo && UI.setup.halo[k]) || 0; }
+  // Recovery (beyond-combat.md): a long rest clears one Wound, downtime clears them
+  // all, and either puts Halo out. At four Wounds only downtime brings a hero back.
+  function restUp(downtime) {
+    var w = UI.setup.wounds || {}, left = {};
+    if (!downtime) Object.keys(w).forEach(function (k) { var n = w[k] >= 4 ? w[k] : w[k] - 1; if (n > 0) left[k] = n; });
+    UI.setup.wounds = left; UI.setup.halo = {};
+  }
   function woundsOf(k) { return (UI.setup.wounds && UI.setup.wounds[k]) || 0; }
   // a Scar is once a session: remembered between fights until a new session
   function scarOf(k) { return (UI.setup.scars && UI.setup.scars[k]) || ""; }
@@ -1606,7 +1613,7 @@
       t.down = true; t.HP = Math.min(t.HP, 0); t.vig = 0;
       if (!t.crew && sideOf("pc").some(function (p) { return p !== t && band(p, t) <= 1 && gtag(p, "lastAct"); })) (G.lastActs = G.lastActs || []).push(t.id);
       t.wounds = (t.wounds || 0) + 1; t.newWounds = (t.newWounds || 0) + 1;
-      log("dmg", nm(t) + " is <b>defeated</b> and takes a <b>Wound</b> (a quarter of their HP is locked until a long rest). An ally at Close can Rescue them (1 action, 3 Flame).");
+      log("dmg", nm(t) + " is <b>defeated</b> and takes a <b>Wound</b> (a quarter of their HP is locked until it clears). An ally at Close can Rescue them (1 action, 3 Flame).");
       moment(t.name + " was defeated" + (src ? " by " + src.name : "") + " and took a Wound.");
       sideOf("pc").forEach(function (w) {
         if (w !== t && w.has && w.has["Stiff Sadness"] && band(w, t) === 0) { addFlame(w, 3); w.halo = Math.min(10, w.halo + 2); log("pc", nm(w) + " grieves in silence: +3 Flame and 2 Halo (Stiff Sadness)."); if (gtag(w, "griefFire")) { w.gdecl = { why: "Grief Becomes Fire" }; log("pc", nm(w) + "'s next Strike counts as Declared (Grief Becomes Fire)."); } }
@@ -8483,8 +8490,8 @@
     var wounded = heroes().filter(function (u) { return u.wounds; });
     return '<div class="kp-sum"><table>' + head + us.filter(function (u) { return u.side === "pc"; }).map(row).join("") + us.filter(function (u) { return u.side === "foe"; }).map(row).join("") + "</table>" +
       (G.moments.length ? "<h4>Turning points</h4><ol>" + G.moments.map(function (m) { return "<li><small>Round " + m.r + ".</small> " + esc(m.text) + "</li>"; }).join("") + "</ol>" : "") +
-      (wounded.length ? '<p class="kp-hint">Wounds stay until a long rest: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? " (out of the story)" : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". " + (G.camp ? "The next long rest in the story clears them" : "Take a long rest on the setup screen to clear them") + ".</p>" : "") +
-      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp(u.halo - 2, 0, 5); }).join(", ") + (G.camp ? "" : ". A rest on the setup screen puts it out") + ".</p>" : "") +
+      (wounded.length ? '<p class="kp-hint">A long rest clears one Wound, and downtime clears them all: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? " (out of the story)" : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". " + (G.camp ? "Rests come in the story" : "Rest on the setup screen") + ".</p>" : "") +
+      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp(u.halo - 2, 0, 5); }).join(", ") + (G.camp ? "" : ". A long rest on the setup screen puts it out") + ".</p>" : "") +
       "</div>";
   }
 
@@ -8978,7 +8985,7 @@
       var wd = woundsOf(k), sc = scarOf(k);
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + (h.base ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" : "") + (h.custom ? ' <span class="kp-pill">Tier ' + ROMAN[h.T] + '</span> <button type="button" class="kp-btn kp-sm kp-forget" data-forget="' + esc(k) + '" title="Remove from this list (the creator keeps the build)">Remove</button>' : "") + (wd ? ' <span class="kp-wound">' + (wd >= 4 ? "4 Wounds: out of the story" : wd + " Wound" + (wd > 1 ? "s" : "") + ", max HP " + (h.HP - wd * Math.floor(h.HP / 4)) + "/" + h.HP) + "</span>" : "") +
         (sc ? ' <span class="kp-pill kp-scar" title="Once a session; Scars clear at story milestones">Scar: ' + esc(sc) + "</span>" : "") +
-        (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
+        (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
         (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + '</span> <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
         '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
@@ -9007,8 +9014,8 @@
       '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four heroes: the quick-start heroes at Tier I, II or III, or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
-      (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> puts it out.') : "") +
-      (anyWounds ? ' Wounds from earlier fights stay until a long rest. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button>' + (anyHalo ? ' <button type="button" class="kp-btn kp-sm" data-cmd="shortrest">Short rest</button> (Halo only)' : "") : "") +
+      (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
+      (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +
       (anyScar ? ' A hero who took a Scar can\'t take another this session. <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
@@ -9703,9 +9710,8 @@
       if (ds.cmd === "setup") { if (CAMP.run() && GAME.tab) GAME.tab(G && G.over === "lose" ? "party" : "fight"); if (G) { G.token = {}; if (G.waiting) G.waiting = null; } UI.screen = "setup"; UI.modal = null; render(); return; }
       if (ds.cmd === "resume") { if (G) G.token = {}; resumeFight(); return; }
       if (ds.cmd === "discard") { dropFight(); render(); return; }
-      if (ds.cmd === "rest") { UI.setup.wounds = {}; UI.setup.halo = {}; saveSetup(); render(); return; }
+      if (ds.cmd === "rest" || ds.cmd === "downtime") { restUp(ds.cmd === "downtime"); saveSetup(); render(); return; }
       if (ds.cmd === "newsession") { UI.setup.scars = {}; saveSetup(); render(); return; }
-      if (ds.cmd === "shortrest") { UI.setup.halo = {}; saveSetup(); render(); return; }
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
@@ -9789,7 +9795,7 @@
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: APP ? APP_HOME + "rules/creator/" : "../creator/", HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: APP ? APP_HOME + "rules/creator/" : "../creator/", HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render });
 
   // a fight with friends: what play-together.js works with
