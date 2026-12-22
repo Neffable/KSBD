@@ -469,7 +469,7 @@ The same adventure when everyone already has one Wound, as after a fight that we
 
 - **Lasting Wounds spiral after a bad fight.** Smaller HP bars mean more defeats, and each defeat is another Wound: the party reaches the last fight with 7.5 Wounds between them. Letting a long rest clear one Wound brings that down to 3.1.
 - **Limiting long rests matters more than the Wound rule.** With a rest after every fight nothing carries over, and the last fight is won 85% of the time.
-- **A Wound hurts most in Deadly fights.** From full HP otherwise, four Wounds in the party take Standard fights from 100% to 100%, Hard from 95% to 88% and Deadly from 80% to 65%.
+- **A Wound hurts most in Deadly fights.** From full HP otherwise, four Wounds in the party take Hard fights from 95% to 88% and Deadly from 80% to 65%. Standard fights stay at 100%.
 - **Longer adventures** (nine fights, two long rests; 800 adventures) hold up: 63% win the last fight and 22% lose a hero, against 47% and 54% when Wounds last.
 - **Tier III is the hardest on heroes** (31% lose one in the six-fight adventure), with Tier V next (20%).
 - **What it leaves out**: healing between fights (*Warm Hands*, *Herb Lore*, the Flesh Word, *Mend the Wound*), so a party with a healer does better. Tier I has no Deadly encounter, so its second Hard one stands in. A party that loses a fight gets away and carries on, and nobody replaces a lost hero.
