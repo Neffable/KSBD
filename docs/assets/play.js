@@ -14,6 +14,8 @@
   // map, and on phones an action bar with sheets for the rest.
   var APP = root.hasAttribute("data-app");
   var APP_HOME = root.getAttribute("data-app") || "../";
+  // the app has the creator as a screen of its own (overrides/creator-app.html)
+  var CREATOR = APP ? root.getAttribute("data-creator") || APP_HOME + "rules/creator/" : "../creator/";
 
   // ------------------------------------------------------------ helpers
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -9071,7 +9073,7 @@
     var heroRows = templateKeys().filter(function (k) { return (HEROES[k].T || 1) === qsT; }).map(heroRow).join("");
     var otherT = templateKeys().filter(function (k) { return (HEROES[k].T || 1) !== qsT && s.party[k] && s.party[k] !== "off"; }).map(function (k) { return HEROES[k].name + " (Tier " + ROMAN[HEROES[k].T || 1] + ")"; });
     var mine = Object.keys(HEROES).filter(isCustom).sort(function (a, b) { return (HEROES[b].saved || 0) - (HEROES[a].saved || 0); });
-    var creatorHref = APP ? APP_HOME + "rules/creator/" : "../creator/";
+    var creatorHref = CREATOR;
     var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k]; }).length;
     var solo = s.mode === "solo", built = s.enc === "fb";
     var encRows = ENCOUNTERS.map(function (e) {
@@ -9975,14 +9977,14 @@
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
-  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, creator: APP ? APP_HOME + "rules/creator/" : "../creator/",
+  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
       first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
   registerRoster();
 
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: APP ? APP_HOME + "rules/creator/" : "../creator/", BAG: BAG, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+  CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the game master's menus keep what was picked, and stay open, when the page is drawn again
   root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.tooladd; if (!k) return; (UI.toolAdd = UI.toolAdd || {})[k] = ev.target.value; if (k !== "gz") return; root.querySelectorAll("[data-keep]").forEach(function (d) { UI.kept[d.dataset.keep] = d.open; }); render(); });

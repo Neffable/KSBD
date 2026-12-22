@@ -90,6 +90,7 @@ window.KSBDIcons = {
   "friends": "shaking-hands",
   "options": "cog",
   "site": "secret-book",
+  "hero": "visored-helm",
   "save": "save",
   "win": "laurel-crown",
   "lose": "broken-skull"
