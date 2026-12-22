@@ -2983,6 +2983,7 @@
   }
 
   async function runGame(resume, cont) {
+    givenDepth = 0;
     var myToken = G.token;
     if (!resume) await gBefore(myToken);
     if (G.token !== myToken) return;
@@ -3474,7 +3475,7 @@
         if (!fs) T().acts--;
         T().used.Sprint = true; if (await stepUnit(u, o.dir, gtag(u, "sprintSlip") ? "slip" : "sprint")) log("info", nm(u) + " sprints" + (fs ? " for free (Chariot Sprint)" : "") + ".");
       } },
-    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 0 ? "already at Close" : band(u, t) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), featU(u, "difficult") ? "can't charge out of Difficult ground" : ""); },
+    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 0 ? "already at Close" : band(u, t) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
       run: async function (u, t) {
         T().acts--; T().pressed = true; T().moved = true;
         if (band(u, t) > 1) {
@@ -4471,14 +4472,20 @@
     if (!st || !alive(st)) { st = await pickAlly(u, name, 9, "Who is your student?"); if (st) u.student = st.id; }
     if (!st) return;
     if (hit) { addFlame(st, at.student); log("pc", nm(st) + " watches and learns: +" + at.student + " Flame (" + esc(name) + ")."); }
-    if (at.studentAct && !G.over) { log("pc", nm(st) + " tries it right away."); await giveTurn(st, 1); }
+    if (at.studentAct && !G.over && !givenDepth) { log("pc", nm(st) + " tries it right away."); await giveTurn(st, 1); }
   }
   // someone else takes an action (or a full turn) now
+  // An action someone gave you can't give one in turn, or two people who can
+  // both do it (Haste, Quicken, Lesson by Pain) would never stop
+  var givenDepth = 0;
+  function givesAct(fx) { return fx.some(function (x) { return x.x === "give" && x.what === "act"; }); }
   async function giveTurn(a, n, full) {
     if (!alive(a) || G.over) return;
     var w0 = G.waiting, b0 = G.busy;
     G.busy = false; if (full) a.bonusFull = true;
+    givenDepth++;
     await takeTurn(a, n);
+    givenDepth = Math.max(0, givenDepth - 1);
     G.busy = b0; if (!G.over) G.waiting = w0;
   }
   // an ally of the player's choice (the computer picks who needs Flame most)
@@ -4883,7 +4890,7 @@
         var sols = soldiersOf(u);
         for (var si = 0; si < sols.length; si++) for (var sb = 0; sb < sols[si].bodies && !G.over; sb++) { var sf = nearestFoe(sols[si]); if (sf && band(sf, sols[si]) <= 1) await strike(sols[si], sf, 0, { label: name, edge: u.T, noPay: true, noReact: true }); }
       } else if (x.x === "actAt") {
-        var at2 = t ? sideOf(u.side).filter(function (a) { return a !== u && !a.crew && a.pos === t.pos; }) : [];
+        var at2 = t && !givenDepth ? sideOf(u.side).filter(function (a) { return a !== u && !a.crew && a.pos === t.pos; }) : [];
         for (var q2 = 0; q2 < at2.length; q2++) { log("pc", nm(at2[q2]) + " moves while time stands still."); await giveTurn(at2[q2], 1); }
       } else if (x.x === "lend") {
         var bo = await pickAlly(u, name, 9, "Who learns it?"), ls = (u.gacts || []).filter(function (n) { return n !== name && !(afx(n) || {}).verb; });
@@ -5170,9 +5177,10 @@
     var hush = (at.art || s.verb || s.word) && S(u, "Sealed") && !(s.word && gmatch(u, "sealedWord", null, null, {}).some(function (c) { return (u.gonce.sealedWord || 0) < c.n; }));
     var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : needAct(), at.leave && u.form !== at.leave ? "only while in " + at.leave : "", cost && u.F < cost ? "needs " + cost + " Flame" : "", hush ? "Sealed" : "");
     if (base) return base;
-    if (at.kind === "rush") return first(foeTarget(t), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
+    if (at.kind === "rush") return first(foeTarget(t), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
     if (!at.kind) {
       var fx = gfx(u, name).filter(function (x) { return !x.opt; });
+      if (givenDepth && givesAct(fx)) return "you're using an action someone gave you";
       var area = fx.filter(function (x) { return x.x === "foes" && x.at === "t"; })[0];
       if (area) return first(foeTarget(t), t && band(u, t) > fxReach(u, name, area.rng) ? "out of reach (" + bandName(fxReach(u, name, area.rng)) + ")" : "");
       var foe = fx.filter(function (x) { return x.x === "foe" || x.x === "mark" || x.x === "swapTwo" || x.x === "hex" && x.who === "foe"; })[0];
@@ -5265,6 +5273,7 @@
         // a status alone isn't worth giving up a Strike the character can make now
         var canStrike = !T().struck && band(u, t) <= reachOf(u) && u.F >= Math.max(1, guardOf(t, u));
         if (some && !bx.dmg && canStrike) some = false;
+        if (bx && bx.contest && goneQuiet()) some = false; // it keeps being resisted: save the Flame for a Strike
         if (some && (s.c || 0) <= u.F) { T().used["gb:" + name] = true; if (await aiDo(u, ownId(name), t)) return true; }
       }
       if (phase === "support" && !k) {

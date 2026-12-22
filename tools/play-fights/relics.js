@@ -102,6 +102,10 @@ function tests({ X, mk, diff }) {
   T['... and from a build saved before it sent them'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'lost', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
   T['A talent play mode can\'t run goes to By hand'] = async () => mk({ abil: ['Oath of Service'], tal: { 'Oath of Service': ['Name two allies'] } }).u.byhand.includes('Oath of Service (talent)');
 
+  T['No charge out of deep mud, unless nothing slows you'] = async () => { const f = async ab => { const c = mk({ abil: ab, at: 1 }); c.Z[0].feats = [{ type: 'difficult', name: 'Mud' }]; c.hit(); return c.run('Rush'); }; return /Difficult/.test(await f([])) && await f(['Battering Ram']) === ''; };
+
+  T["A given action can't give another"] = async () => { const c = mk({ lo: ['Haste'], ally: 1 }); c.b.gacts = ['Haste']; c.b.loadout = ['Haste']; c.hit(); const r = await c.run('Haste', { ally: c.b.id }); return r === '' && c.log().split('an action now').length <= 3 && !c.has('Bob gives'); };
+
   // ---- spells
   T['Greater Form'] = async () => { const c = spell('Greater Form'); const d = c.X.defense(c.u, c.f); c.u.will = 4; const r = await c.run('Greater Form', { spendWill: true }); const up = c.X.defense(c.u, c.f) - d; c.X.startTurn(c.u); return r === '' && up === 1 && c.u.vig >= 4 && c.X.defense(c.u, c.f) === d; };
   T['Step Between'] = async () => { const c = spell('Step Between', { at: 2 }); const r = await c.run('Step Between', { dest: c.f.pos }); return r === '' && c.u.pos === c.f.pos; };

@@ -99,6 +99,7 @@ Every character you name in the [character creator](creator.md) is copied, on th
 - **Resonance.** A power's *Resonant* line applies when the creator finds that your relic matches you: its material, or the style, Discipline, Origin or Creed it resonates with.
 - **Before the fight**, play mode asks what only you know: is this your ground (*Turf*), did you plan the ambush (*Killing Ground*), does this fight stand in the way of your geas (*The Task*).
 - **Clashes of wills** over an effect (*Break the Spirit*, *Fold*, *Pocket of Now*) ask for your wager, and foes that can afford to resist do.
+- **Given actions.** An action someone gives you (*Haste*, *Quicken*, *The Long Second*) can't be used to give another one, so two characters can't pass it back and forth forever.
 - **Debt** you take on for a power is written in the log. Mark it on your sheet.
 
 What's left by hand is mostly about the story: reading a contract, moving a debt, copying someone else's technique.
