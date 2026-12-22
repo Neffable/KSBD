@@ -429,6 +429,34 @@ Party win rate with each Discipline in the Breath seat, both parties averaged (6
 
 `TUNE=breath_review=False` runs the old text.
 
+### The Art review
+
+The same review for the four Art Disciplines:
+
+- **White Hand.** *Pocket of Now* costs 4 Flame and works once a fight. *Fold Away* only makes the attack miss if it takes the ally out of reach; otherwise the attack takes a curse. *Slow Time* also makes the target act last next round. *Second Sight* sees Concealed foes from the start, and its talent B is new.
+- **Red Hand.** *Iron to Gold* turns one feature into another as a single change. *Turn to Salt*'s mastery Stuns each foe once a fight. *Quicksand* rolls against each foe's Defense and leaves allies alone. *Reshape Ground* changes two features for a Red Hand, or three with the Will die. *Shape Weapon*'s mastery also ignores 1 Armor.
+- **Word-Smith.** *BURN* is a Strike with one roll against everyone in the area. *Ringing Voice*'s mastery ignores 2 Armor, not all of it. *Echo*'s mastery rerolls a Word that misses once a fight. *BREAK* lowers Armor or Edge for the fight. *Hoarse* lets you cast while Sealed, with new talents. A Legend shakes off *SILENCE*'s mastery after a round. *Shout Down* also answers a Signature.
+- **The Refined.** *Lovely Lie* costs 1 Flame. *Contract* names one thing a foe must not do on its next turn, once a fight for each foe. *Double*'s mastery gives Flame when you Press. *Mirage*'s mastery keeps allies Concealed after their first attack.
+
+Party win rate with each Discipline in the Art seat, both parties averaged (600 fights per encounter):
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| Red Hand | 93% | 93% |
+| White Hand | 93% | 93% |
+| Word-Smith | 90% | 89% |
+| The Refined | 89% | 87% |
+| *spread* | *3.8 points* | *6.4 points* |
+
+- **Three of the four hold.** The Refined is the lightest, and pays for *Lovely Lie*. Parties of four Art characters win 70% (80% before).
+- **Lovely Lie was tried another way first.** Adding the Will die to the target's Defense brought The Refined down to 84% and four Art characters to 52%, because the die is usually back at 1 after the caster's own spell. `TUNE=lie_cost=0` runs that version.
+- **BURN deals full damage.** At half damage (`TUNE=burn_half=True`), the Word-Smith drops about 3 points.
+- **Art still carries the least of a mixed party.** Leave out the Art character and the party's odds fall 34 points, against 49 to 52 for the other Paths. That was so before the review too (35 points).
+- **What the simulation can't show.** *Quicksand*, *Reshape Ground*, *Iron to Gold*, *Second Sight*, *Hoarse* and the masteries of *Turn to Salt*, *Shape Weapon*, *Echo*, *Ringing Voice*, *Double* and *Mirage* aren't in it. *BREAK*, *Shout Down*, *Contract* and *Pocket of Now* are, but rarely come up.
+- **Corrected in the engine for both columns:** *Slow Time* costs its 3 Flame and takes the foe's interrupt, and *BURN* only adds the Will die with its talent.
+
+`TUNE=art_review=False` runs the old text.
+
 ### First pass: two Disciplines a Path
 
 Before the second pass, each Path had two Disciplines in the simulation: one in each table party (Wall of Throne and Belligerent Knight, Cutter and The Hunter, Iron Monk and Halo-Bearer, White Hand and Word-Smith). The test swapped one party's character for the other party's character of the same Path, as built (whole build) or keeping the tree and taking only the other's Discipline (same tree).

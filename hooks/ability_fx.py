@@ -243,7 +243,7 @@ def split(text):
 
 
 def once_of(s):
-    m = re.search(r"(?:^|\(|, |\. )(?:[Oo]nce (?:a|per|each) (fight|round|turn|story))(?:\)|,)?", s)
+    m = re.search(r"(?:^|\(|, |\. )(?:[Oo]nce (?:a|per|each) (fight|round|turn|story))(?! for each foe)(?:\)|,)?", s)
     if not m:
         m = re.search(r"\(once a (fight|round|turn)\)", s)
     if not m:
@@ -263,7 +263,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "areaPull", "pushMore",
          "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "wordReach", "missWord", "clashBoon",
-         "sealedWord", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
+         "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
@@ -284,7 +284,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "pressCurse", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back",
           # rush: move, Press and perhaps a Strike in one action
-          "bands", "noOver", "slip", "then", "cap", "perFoe", "stOnce", "edgeMax",
+          "bands", "noOver", "slip", "then", "cap", "perFoe", "stOnce", "stAlso", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
@@ -293,7 +293,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "useForce", "like", "drink", "water", "pullIn"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
-          "unhide", "turncoat", "puppet", "clearDebt", "path"}
+          "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty", "unseen",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
@@ -833,8 +833,8 @@ ACTIONS = [
      lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["hazard"], name="Fire", lingering=1)),
     (r"Raise cover at a band within (Short|Medium) that blocks movement through it",
      lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["cover", "difficult"], name="Wall")),
-    (r"Make a band within (Short|Medium) difficult and a hazard; everyone there is Prone",
-     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["difficult", "hazard"], name="Quicksand", prone=1)),
+    (r"Make a band within (Short|Medium) difficult and a hazard",
+     lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["difficult", "hazard"], name="Quicksand", roll=1)),
     (r"A Burst area within (Short|Medium) becomes difficult and everyone in it is Prone",
      lambda m: dict(x="terrain", r=BAND[m.group(1)], op="add", types=["difficult"], name="Broken ground", prone=1)),
     (r"[Dd]raw a circle at your band", lambda m: dict(x="terrain", r=0, op="add", types=["difficult"], name="Chalk circle", here=1)),
@@ -1532,12 +1532,12 @@ def _trig_effects(rest, ev, c, once):
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
 # bloody you), area (an Area is about to be rolled), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
 # foe moves), clash (your Strike is clashed).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area"}
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area", "signature"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout"}
 INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
 
 # (pattern, what it says about the moment)
@@ -1658,6 +1658,7 @@ INT_MORE = [
     (r"If it misses, its effects hit the attacker instead, at half damage", "reflect"),
     (r"On a hit, the move is cancelled", "skip"),
     (r"If it misses, (.+)", "miss"),
+    (r"If that takes them out of its reach, the attack misses; if not, it takes a curse", "outMiss"),
     (r"If you win, (.+)", "win"),
     (r"On a hit, (.+)", "onHit"),
     (r"A foe that misses you in that time loses (\d) Flame", "kettleDrain"),
@@ -1761,6 +1762,10 @@ def read_interrupt(text):
                 elif where == "wall":
                     # Rising Wall: heavy cover from range, the Will die at Close
                     rec["do"] = [dict(e="def", n="W", far=2)]
+                    ok = True
+                elif where == "outMiss":
+                    # Fold Away: a miss if they land out of its reach, else a curse
+                    rec["do"].append(dict(e="outMiss"))
                     ok = True
                 elif where == "kettleDrain":
                     rec["miss"] = rec.get("miss", []) + [dict(e="drainSrc", n=int(mm.group(1)))]
