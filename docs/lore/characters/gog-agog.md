@@ -15,7 +15,7 @@ The Green demiurge of Envy, **the Queen of Worms**: the oldest of the Seven by f
 
 - **Also called:** Queen of Worms (King of Worms in early concept art)
 - **Color and sin:** Green, Envy
-- **Word:** Not found
+- **Word:** BEAST
 - **Seat:** The Court of Worms in **Charnel**, Throne's entertainment district. Her capital is a district, not a world.
 - **Holdings:** Throne's entertainment industry; she is a celebrity there. Her other worlds are consuming themselves.
 - **Status:** Active [B6]

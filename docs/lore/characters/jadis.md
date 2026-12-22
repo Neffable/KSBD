@@ -15,7 +15,7 @@ The Blue demiurge of Sloth, **the Witch in Glass**: once the greatest spellcaste
 
 - **Also called:** Bearer of the Shape; Lady of Infinite Repose; the Witch in Glass; once a "wizard king"
 - **Color and sin:** Blue, Sloth
-- **Word:** Not named; her epithet is "Bearer of the Shape"
+- **Word:** MIND, formerly; the comic now titles her "Bearer of the Shape, and former bearer of the word Mind" [B5]
 - **Seat in Throne:** The Temple-Ziggurat of Jadis
 - **Cult:** The Sisters of Infinite Repose; the Temple of the Eye Revealed [BW]
 - **Status:** Active

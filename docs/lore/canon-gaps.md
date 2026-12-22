@@ -20,7 +20,7 @@ title: Canon gaps
 - **"Demon Flips the Cart", Jagganoth's "80,000 blows" and his time-stopping.** Unsourced. Candidate pages to check: [KoS 2-24](https://killsixbilliondemons.com/comic/king-of-swords-2-24/), [KoS 6-55](https://killsixbilliondemons.com/comic/king-of-swords-6-55/).
 - **The Blade of Want.** How Allison obtains it and what it does are unsourced.
 - **The Art.** Rhyme as a spell component, and any backlash or cost, are unsourced.
-- **Key words.** The words for Jadis and Gog-Agog are missing. Jagganoth's "Blade" comes only from an epithet.
+- **Key words.** *Resolved:* the nameplates in the comic give Gog-Agog BEAST, Jagganoth BLADE, and Jadis MIND, as its former bearer.
 - **Key fate.** What happens to a Key when its holder dies and no one extracts it is unknown.
 
 **Contradictions in canon or sources**
