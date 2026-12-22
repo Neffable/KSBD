@@ -147,7 +147,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Cut | **Rising Spike** | A Strike from the ground that reaches Medium. On a hit the target is Prone. |
 | Bind | **Stone Grip** | The ground takes the target's feet: it's Immobile and Prone. |
 | Turn | **Rising Wall** | When you or an ally within Short is attacked from Short or further, stone rises in the way: they have heavy cover against it. Against a Close attack, add your Will die to their Defense instead. |
-| Shape | **Reshape Ground** | Add or remove one feature (cover, high ground, difficult, hazard) at a band within Medium. Spend your Will die for two features. |
+| Shape | **Reshape Ground** | Add or remove one feature (cover, high ground, difficult, hazard) at a band within Medium. Spend your Will die for two features. A Red Hand changes two features, or three by spending their Will die (their Will rider is counted in the three). |
 | Open | **Ground Opens** | A Burst area within Medium becomes difficult and everyone in it is Prone. |
 | Unmake | **Fall of Stone** | A Burst area within Medium collapses: everyone in it takes your Tier plus your Will die in damage, ignoring Armor, and is Prone and Immobile. |
 

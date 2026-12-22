@@ -342,12 +342,12 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | --- | --- | --- | --- | --- | --- |
 | **Divination** | Passive | At the start of a fight, ask the GM which foe is most dangerous and which is weakest. | You also learn one ability of each of those foes | Allies get +1 boon on their first attack | Ask any question once a fight |
 | **Blink Strike** | Active · Strike | Teleport to Close with a foe within Long and Strike it. | The Strike adds your Will die to damage | Afterwards, teleport back to where you started | It never counts as Withdrawing, and foes can't use interrupts against it |
-| **Slow Time** | Gambit (3 Flame) | The target is Dazed and can't use interrupts. | Slow Time reaches Long | Slow Time costs 2 Flame | It affects two targets |
+| **Slow Time** | Gambit (3 Flame) | The target is Dazed and can't use interrupts, and it acts last next round. | Slow Time reaches Long | Slow Time costs 2 Flame | It affects two targets |
 | **Haste** | Active · Action | An ally within Short takes one action now. | It affects two allies | It reaches allies within Medium | Once a fight, the ally takes a full turn instead |
-| **Fold Away** | Interrupt (2 Flame) | When an ally is attacked, teleport them one band; the attack misses. | Teleport them two bands | It works on allies within Long | It costs 1 Flame |
-| **Second Sight** | Passive | You see through illusions and walls up to Short. | You see through walls up to Medium | You also see invisible and Concealed creatures | You can't be surprised |
+| **Fold Away** | Interrupt (2 Flame) | When an ally is attacked, teleport them one band. If that takes them out of its reach, the attack misses; if not, it takes a curse. | Teleport them two bands | It works on allies within Long | It costs 1 Flame |
+| **Second Sight** | Passive | You see through illusions, and through walls up to Short, and you see invisible and Concealed creatures. | You see through walls up to Medium | You see blows coming: the first attack against you each round takes a curse | You can't be surprised |
 | **Space Cut** | Active · Strike | A Strike that divides space: it ignores Armor and cover, reaching Medium. | It reaches Long | It adds your Will die to damage | It hits every foe at Close to you as a Sweep |
-| **Pocket of Now** | Active · Action | A Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist). | You can centre the Burst within Medium | Allies inside it each take one action right away | It covers a Field area |
+| **Pocket of Now** | Active · Action (4 Flame) | Once a fight, a Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist). | You can centre the Burst within Medium | Allies inside it each take one action right away | It covers a Field area |
 
 ### Red Hand
 
@@ -355,7 +355,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 - **Will rider**: Spending your Will die on a Red spell also adds one feature.
 - **Core trait, *Transmute*** · Free: Once a turn, add or remove one feature of the scene (cover, high ground, difficult, hazard) up to Medium away. *Rung 2:* Two features.
-- *Iron to Gold*: changes within one material family cost no Will.
+- *Iron to Gold*: turning one feature into another at the same band, such as cover into a hazard, counts as one change, not two.
 - **Halo active, *Living Ground***: Features you've made also count as hazards for foes (2 damage). *Rung 3:* Hazards you've made deal your Tier + 2.
 - **Signature, *Remake the Field*** · Action: Rewrite every feature at Short or closer, and up to three foes there are Immobile. *Rung 5 Ultimate: every band in the scene, every foe Immobile.*
 
@@ -365,10 +365,10 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | **Stone Fist** | Active · Strike | A Strike from the ground: reaches Medium, +Will die Edge. | It reaches Long | On a hit the target is also Immobile | It hits as a Burst |
 | **Melt Armour** | Gambit (3 Flame) | The target's Armor is 0 until your next turn. | The Armor stays at 0 for the fight | Melt Armour costs 2 Flame | The target is also Vulnerable |
 | **Wall** | Active · Action | Raise cover at a band within Medium that blocks movement through it. | Raise two walls | A wall can take one hit meant for an ally behind it | Topple a wall onto its band: Strike damage to every foe there |
-| **Shape Weapon** | Passive | Shape any metal into a weapon: +1 Edge for you or an ally. | +2 Edge instead | Arm two allies at once | It returns to you when thrown |
-| **Turn to Salt** | Gambit (4 Flame) | The target is Immobile and Weakened. | Turn to Salt costs 3 Flame | It reaches Long | The target is also Stunned |
+| **Shape Weapon** | Passive | Shape any metal into a weapon: +1 Edge for you or an ally. | +2 Edge instead | Arm two allies at once | It ignores 1 Armor, and returns to you when thrown |
+| **Turn to Salt** | Gambit (4 Flame) | The target is Immobile and Weakened. | Turn to Salt costs 3 Flame | It reaches Long | The target is also Stunned, once a fight for each foe |
 | **Mend Matter** | Passive | Out of combat, repair or reshape any object you can touch. | Make simple tools from the materials around you | Repair or reshape a whole building | Reshape a whole street |
-| **Quicksand** | Active · Action | Make a band within Medium difficult and a hazard; everyone there is Prone. | Affect two bands | Foes there are also Immobile | It covers a Field area |
+| **Quicksand** | Active · Action | Make a band within Medium difficult and a hazard. Roll once against the Defense of every foe there: those you beat are Prone. | Affect two bands | Foes you beat are also Immobile | It covers a Field area |
 
 ### Word-Smith
 
@@ -381,14 +381,14 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Ringing Voice** | Passive | Your Words reach Long and ignore cover. | Your Words reach Extreme | They also ignore Concealment | They also ignore Armor |
-| **Echo** | Passive | A Word that misses still deals your Tier in damage. | A miss deals twice your Tier | A miss also pushes the target one band | The Word repeats next turn for free |
-| **BREAK** | Active · Action | A Word that destroys a weapon, armour piece or feature. | Breaking armour also lowers the target's Armor by 1 for the fight | BREAK reaches Long | Breaks a summon or construct outright |
-| **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight |
-| **Shout Down** | Interrupt | Cancel a foe's Art power or Word with a clash of wills (you add your Will die). | If you win, gain the Flame the foe spent | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
-| **BURN** | Active · Action | A Word in a Burst area at Short; targets are also Poisoned (burning). | You can centre the Burst within Medium | It adds your Will die to damage | It hits as a Wave |
+| **Ringing Voice** | Passive | Your Words reach Long and ignore cover. | Your Words reach Extreme | They also ignore Concealment | They also ignore 2 Armor |
+| **Echo** | Passive | A Word that misses still deals your Tier in damage. | A miss deals twice your Tier | A miss also pushes the target one band | Once a fight, reroll a Word that misses |
+| **BREAK** | Active · Action | A Word that destroys a weapon, armour piece or feature. Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its Edge by 1 for the fight, once for each foe. | Breaking armour lowers its Armor by 2 instead | BREAK reaches Long | Breaks a summon or construct outright |
+| **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight, but a Legend shakes it off after one round |
+| **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die). | If you win, gain the Flame the foe spent | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
+| **BURN** | Active · Strike | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | It adds your Will die to damage | It hits as a Wave |
 | **Command Presence** | Passive | +1 boon on clashes of wills. | +2 boons instead | Out of combat, people obey simple commands | Lesser beings must obey |
-| **Hoarse** | Passive | When you're Sealed, you can still speak one Word a fight. | Two Words a fight | Words don't need a voice | Immune to Sealed |
+| **Hoarse** | Passive | You can cast even while Sealed or gagged. | Your Words get +1 boon while you're bloodied | Start each fight with your Will die at 3 | Once a fight, a Word that uses your Will die doesn't lower it |
 
 ### The Refined
 
@@ -402,14 +402,14 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Double** | Active · Action | Summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame. | Summon two doubles | You can swap places as an interrupt | Your doubles each make a Press when you do |
+| **Double** | Active · Action | Summon an illusory double you can swap places with. A foe that attacks the double loses 1 Flame. | Summon two doubles | You can swap places as an interrupt | When you Press, gain 1 extra Flame for each double |
 | **Pact** | Passive | You have a patron (a devil, a master or a ruler) who grants a favour each session while pleased and asks one when displeased. Once per fight, call on the pact to refill your Will die; the GM gains a Doom point. | Call on it twice a fight | Calling on it also gives 3 Flame | Once a story, the GM gains no Doom point for it |
 | **Bend the Mind** | Gambit (3 Flame) | The target gains Hatred of a creature you choose, or is Pacified. | Bend the Mind costs 2 Flame | It reaches Long | The target gains Hatred and is Pacified |
 | **Charm** | Passive | Out of combat, a clash of wills makes someone treat you as a friend for a scene. | It lasts a day | Charm two people at once | Until you betray them |
-| **Mirage** | Active · Action | Hide an ally or yourself: Concealed until it attacks. | Hide two allies | Hidden allies also gain +1 Defense | Hide the whole party |
+| **Mirage** | Active · Action | Hide an ally or yourself: Concealed until it attacks. | Hide two allies | Hidden allies also gain +1 Defense | Hidden allies stay Concealed after their first attack |
 | **Whisper Doubt** | Gambit (2 Flame) | The target loses 2 Flame and its interrupt. | The target loses 3 Flame instead | It reaches Long | Its Strikes can't be Declared for the rest of the fight |
-| **Contract** | Active · Action | Name a term to a foe; if it breaks it this fight, it becomes Exposed and owes you Debt. | Name two terms | Lesser foes must agree | It's also Stunned on breaking it |
-| **Lovely Lie** | Interrupt | When a foe attacks you or an ally within Short, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | Gain 1 Flame when you use it | Use it twice a round |
+| **Contract** | Active · Action | Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally. If it does, it becomes Exposed and owes you Debt. | Name two things | It lasts for the foe's next two turns | It's also Stunned on breaking it |
+| **Lovely Lie** | Interrupt (1 Flame) | When a foe attacks you or an ally within Short, it attacks an illusion instead: the attack misses. | The attacker is also Dazed | It protects allies within Medium | Once a fight, it costs no Flame and doesn't use your interrupt |
 
 ## The Fated: a Nature anyone can take
 
