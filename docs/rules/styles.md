@@ -264,11 +264,11 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you have 8+ Flame when you Strike, hit or miss, take damage equal to your Tier, ignoring Armor. While you're in this Form, passives from your other styles don't work, whatever their attack tag. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 5, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. While you're in this Form, passives from your other styles don't work, whatever their attack tag. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The price.** Ki Rata hits harder than any other style, and it costs more than XP:
 
-- **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you. *Eight Points* and Single Point's self-damage both start at 8, so your best Strikes cost you blood.
+- **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you, and you choose how far to go. Up to 5 Flame is safe at Tiers I to III, 6 at Tier IV and 7 at Tier V. At Tier III a Strike with 8 Flame costs you 3 HP, and one with 10 costs you 5. Practice widens the channels, but never enough for *Eight Points* to be free.
 - **It stands alone.** The breathing method fills the whole body and leaves no room for another school. Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
 - **It gets you hunted.** The Monks of the Silent Voice used their power for one thing only: to kill anyone who learned a technique without their training. The order is all but gone. Solomon David, their own student, is said to have killed them once he had mastered the art, and one Old Monk is known to survive, in Throne. The rule didn't die with them. Your GM decides who keeps it now: the Old Monk, someone Solomon trained, or a stranger who learned the way you did. The GM can spend the [Doom](foes.md#doom) as usual, or keep the point for the hunter's arrival.
 
@@ -278,7 +278,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/ki-rata.svg).
 
-**Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: the self-damage at 8+ Flame is half your Tier (rounded up).
+**Branch: Points** (damage). Keystone **Ten-Point Blow** adds to the Form: the self-damage from putting in too much Flame is halved (rounded up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -288,7 +288,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn. |
-| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals extra damage equal to twice your Tier. |
+| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals 5 extra damage. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
 | IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier, on top of Single Point's. |

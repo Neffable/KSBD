@@ -79,7 +79,7 @@ Deadly is a Legend + 1 standard. Old-rule cells are from 1,500 fights each, new-
 
 After the tree redesign, a second script, `tools/combat-sim/builds.py`, adds real tree builds to the bare engine. Each build is a party of four built the same way, with the nodes a character can afford at that Tier (about 7 nodes at Tier III, about 13 at Tier V, the rest of the XP going to Discipline abilities). Only the flat, always-on part of each node is modelled: Edge, Armor, Defense, HP, starting Flame, damage and Flame riders, and the built-in costs of Pattram's round-4 curse and Single Point's self-damage. Each cell is the win rate from 1,500 fights, with the average number of rounds in brackets.
 
-These tables are from the December 2026 style pass (2,000 fights a cell); see the December 2026 bullet below for what changed. The Ki Rata rows are newer (5,000 fights a cell): see [The deadliest style](#the-deadliest-style). So are the Murderous Blade rows (3,000 fights a cell): see [The hungry blade](#the-hungry-blade).
+These tables are from the December 2026 style pass (2,000 fights a cell); see the December 2026 bullet below for what changed. The Ki Rata rows are newer (8,000 fights a cell): see [The deadliest style](#the-deadliest-style). So are the Murderous Blade rows (3,000 fights a cell): see [The hungry blade](#the-hungry-blade).
 
 **Tier III**
 
@@ -89,8 +89,8 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 | Cutting | 62% (5.0r) | 84% (3.5r) | 42% (4.6r) |
 | Sword Law | 74% (4.9r) | 90% (3.3r) | 55% (4.5r) |
 | Pattram Sword Hand | 84% (4.4r) | 93% (3.0r) | 70% (4.1r) |
-| Ki Rata, first fight of a session | 74% (3.7r) | 93% (2.2r) | 72% (3.1r) |
-| Ki Rata, later fights | 80% (3.7r) | 95% (2.1r) | 79% (3.0r) |
+| Ki Rata, first fight of a session | 69% (3.8r) | 91% (2.3r) | 69% (3.1r) |
+| Ki Rata, later fights | 77% (3.8r) | 95% (2.3r) | 77% (3.1r) |
 | Murderous Blade | 84% (4.2r) | 83% (3.1r) | 62% (3.9r) |
 | Krayu Mat | 59% (5.7r) | 90% (3.7r) | 54% (4.8r) |
 | Head of John | 85% (5.7r) | 94% (3.9r) | 68% (5.1r) |
@@ -103,8 +103,8 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 | Cutting | 68% (5.7r) | 94% (3.2r) | 65% (4.7r) |
 | Sword Law | 68% (5.1r) | 93% (3.2r) | 60% (4.6r) |
 | Pattram Sword Hand | 82% (4.8r) | 99% (2.4r) | 82% (4.1r) |
-| Ki Rata, first fight of a session | 90% (3.5r) | 98% (1.7r) | 91% (2.5r) |
-| Ki Rata, later fights | 92% (3.5r) | 99% (1.7r) | 93% (2.5r) |
+| Ki Rata, first fight of a session | 84% (3.8r) | 98% (1.9r) | 86% (3.0r) |
+| Ki Rata, later fights | 88% (3.8r) | 98% (1.9r) | 89% (2.9r) |
 | Murderous Blade | 88% (4.5r) | 91% (3.0r) | 75% (3.9r) |
 | Krayu Mat | 60% (6.3r) | 95% (3.6r) | 66% (5.1r) |
 | Head of John | 78% (6.3r) | 97% (3.7r) | 74% (5.2r) |
@@ -121,23 +121,30 @@ What this showed, and what changed:
 
 In the lore Ki Rata is the most dangerous fist art there is, but in the tables above it used to trail Pattram Sword Hand (Deadly 62% against 70% at Tier III, 74% against 82% at Tier V). Now it's built to lead, by hitting one foe harder, and its price went up with it.
 
-- **Stronger:** *Single Point* gives your Tier in Edge against a foe you've Pressed this turn (was +1 per Press), *Eight Points* adds twice your Tier against one foe (was half your Tier), and *Breathing Method* also gives 1 Flame on a Press that hits.
-- **More dangerous:** a Strike with 8+ Flame costs you your Tier in HP (was 2). *Ten-Point Blow*'s keystone halves that instead of removing it, and *Hidden Channel* spares you once a fight instead of raising the threshold to 10. The Form shuts out your other styles' passives, and the GM gains 1 Doom the first time it's seen each session.
+- **Stronger:** *Single Point* gives your Tier in Edge against a foe you've Pressed this turn (was +1 per Press), *Eight Points* adds 5 damage against one foe (was half your Tier), and *Breathing Method* also gives 1 Flame on a Press that hits.
+- **More dangerous:** every Flame you put into a Strike over your Tier + 2 (or 5, if that's higher) costs you 1 HP. *Ten-Point Blow*'s keystone halves that, and *Hidden Channel* spares you once a fight. The Form shuts out your other styles' passives, and the GM gains 1 Doom the first time it's seen each session.
 
-The script counts the self-damage, and the "first fight" rows have the GM spending every Ki Rata fighter's Doom in that one fight, 1 a round, on Flame for the biggest foe. 5,000 fights a cell. The last two columns put one Ki Rata fighter with three bare characters, which is closer to a real party, and average the three fights.
+The script counts the self-damage, and the "first fight" rows have the GM spending every Ki Rata fighter's Doom in that one fight, 1 a round, on Flame for the biggest foe. Its Ki Rata fighters choose their wager: at most 8 Flame until the keystone, and never enough to drop themselves if they can help it. 8,000 fights a cell. The last two columns put one Ki Rata fighter with three bare characters, which is closer to a real party, and average the three fights.
 
 | Build | Tier III Deadly | Tier V Deadly | Three-fight average, III / V | One in a bare party, III / V |
 | --- | --- | --- | --- | --- |
-| Ki Rata, first fight of a session | 72% | 91% | 80% / 93% | 64% / 73% |
-| Ki Rata, later fights | 79% | 93% | 85% / 95% | 68% / 75% |
-| Pattram Sword Hand | 71% | 83% | 84% / 88% | 56% / 57% |
-| Head of John | 72% | 78% | 83% / 84% | 53% / 52% |
-| Medicine Palm | 34% | 81% | 56% / 90% | 60% / 73% |
-| Pankrash | 62% | 82% | 78% / 88% | 51% / 62% |
+| Ki Rata, first fight of a session | 69% | 86% | 77% / 89% | 61% / 72% |
+| Ki Rata, later fights | 77% | 89% | 83% / 92% | 65% / 74% |
+| Pattram Sword Hand | 72% | 82% | 84% / 88% | 55% / 58% |
+| Head of John | 72% | 76% | 84% / 84% | 52% / 53% |
+| Sword Souls | 63% | 85% | 83% / 95% | 62% / 72% |
 
-- **It kills fastest, everywhere.** A lone Legend falls in 2.2 rounds at Tier III and 1.7 at Tier V, against 3.0 and 2.4 for Pattram.
-- **It isn't the best at everything.** At Tier III, against 2 elites and 2 standard foes, Murderous Blade (84%), Pattram (86%) and Head of John (83%) still beat it (74% to 80%). In the first fight of a session at Tier III, four Ki Rata fighters are only level with those styles, because the GM has four Doom to spend.
-- **Watch it at Tier V.** One Legend may not last long enough to be fun. If so, lower *Eight Points* to your Tier first: that brings Deadly at Tier V back to about 84% to 87%.
+Deadly at the other Tiers, four of the build:
+
+| Build | Tier I | Tier II | Tier IV |
+| --- | --- | --- | --- |
+| Ki Rata, first fight / later fights | 67% / 77% | 64% / 75% | 79% / 85% |
+| Pattram Sword Hand | 76% | 74% | 75% |
+
+- **It kills big foes fastest.** A lone Legend falls in 2.3 rounds at Tier III and 1.9 at Tier V, against 3.0 and 2.4 for Pattram.
+- **It isn't the best at everything.** At Tier III, against 2 elites and 2 standard foes, Murderous Blade (84%), Pattram (87%) and Head of John (83%) still beat it (69% to 77%). In the first fight of a session at Tiers I to III, four Ki Rata fighters fall a little behind Pattram, because the GM has four Doom to spend. One in a mixed party still wins more Deadly fights at Tiers III and V than any style but Medicine Palm, whose doctors do more at Tier V.
+- **What the last change did.** Self-damage was first your Tier in HP at 8+ Flame, and *Eight Points* was twice your Tier. That made one HP cost cover every big Strike, and Tier V too strong (91% to 93% of Deadly fights). Now you choose how much to pay, and *Eight Points* is a flat 5: the same as your Tier at Tier V, and nearly what it was at Tier III, where cutting it to your Tier dropped Ki Rata 5 points.
+- **Why the limit is never under 5.** With Tier + 2 alone, a Tier I fighter paid blood for any Strike that could get past a Legend's Guard, and Deadly wins fell to 51% to 60%.
 - The 46th Strike, Ten-Point Blow's area, Stop Time and the capstone aren't in these numbers, nor is being hunted.
 
 ### The style for crowds
@@ -147,8 +154,8 @@ The script counts the self-damage, and the "first fight" rows have the GM spendi
 | Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
 | --- | --- | --- | --- | --- | --- | --- |
 | Sword Souls | 92% | 96% | 64% | 99% | 100% | 84% |
-| Ki Rata, first fight of a session | 74% | 93% | 73% | 90% | 98% | 91% |
-| Ki Rata, later fights | 80% | 95% | 79% | 92% | 99% | 92% |
+| Ki Rata, first fight of a session | 69% | 91% | 69% | 84% | 98% | 86% |
+| Ki Rata, later fights | 77% | 95% | 77% | 88% | 98% | 89% |
 | Pattram Sword Hand | 87% | 93% | 72% | 84% | 99% | 83% |
 
 One character with the build in a bare party, which is closer to a real one:
@@ -156,8 +163,8 @@ One character with the build in a bare party, which is closer to a real one:
 | One of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
 | --- | --- | --- | --- | --- | --- | --- |
 | Sword Souls | 68% | 82% | 35% | 72% | 92% | 53% |
-| Ki Rata, first fight of a session | 61% | 84% | 50% | 67% | 91% | 63% |
-| Ki Rata, later fights | 66% | 84% | 52% | 68% | 93% | 65% |
+| Ki Rata, first fight of a session | 59% | 81% | 45% | 66% | 90% | 61% |
+| Ki Rata, later fights | 63% | 84% | 49% | 68% | 91% | 63% |
 | Pattram Sword Hand | 62% | 73% | 33% | 50% | 83% | 35% |
 
 `python3 tools/combat-sim/builds.py crowds` plays three fights far over budget, with four of each build:
@@ -165,7 +172,7 @@ One character with the build in a bare party, which is closer to a real one:
 | Four of the build | Tier III: 4 mobs of 6 + 2 standard | Tier III: 7 standard | Tier III: 2 elites + 3 mobs of 6 | Tier V: 4 mobs of 6 + 2 standard | Tier V: 7 standard | Tier V: 2 elites + 3 mobs of 6 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Sword Souls | 100% | 99% | 41% | 100% | 100% | 100% |
-| Ki Rata, first fight of a session | 12% | 39% | 4% | 46% | 72% | 14% |
+| Ki Rata, first fight of a session | 11% | 39% | 2% | 29% | 61% | 6% |
 | Pattram Sword Hand | 31% | 47% | 13% | 40% | 28% | 14% |
 | Pankrash | 41% | 56% | 12% | 59% | 53% | 24% |
 
@@ -182,12 +189,12 @@ One character with the build in a bare party, which is closer to a real one:
 | Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
 | --- | --- | --- | --- | --- | --- | --- |
 | Murderous Blade | 84% | 83% | 62% | 88% | 91% | 75% |
-| Ki Rata, first fight of a session | 74% | 92% | 72% | 90% | 98% | 91% |
+| Ki Rata, first fight of a session | 69% | 91% | 69% | 84% | 98% | 86% |
 | Sword Souls | 91% | 96% | 63% | 99% | 99% | 86% |
 | Pattram Sword Hand | 86% | 93% | 71% | 84% | 99% | 84% |
 | Cutting | 63% | 82% | 42% | 65% | 94% | 63% |
 
-With one character of the build in a bare party, Deadly comes out at 36% and 46% (Tier III and V), against 46% and 63% for Ki Rata and 38% and 52% for Sword Souls.
+With one character of the build in a bare party, Deadly comes out at 36% and 46% (Tier III and V), against 45% and 61% for Ki Rata and 38% and 52% for Sword Souls.
 
 - **Hunger is worth having, and it costs.** Without Hunger the same party wins 58% of Deadly fights at Tier III and 71% at Tier V, about 5 points less. In return the weapon drinks about 3 HP a fight from each fighter's side at Tier III, and about 4 at Tier V.
 - **The drink sets the balance.** At twice your Tier in HP, starting a fight hungry was worse than starting it fed. At your Tier + 1, it's about even, so *Starve the Blade* is a gamble and not a trap or a free bonus.
@@ -264,7 +271,7 @@ One doctor in a bare party, which is closer to a real one:
 | Medicine Palm, fallen doctor | 54% | 82% | 41% | 51% | 89% | 54% |
 | Pattram Sword Hand | 61% | 74% | 34% | 51% | 85% | 37% |
 | Pankrash | 53% | 70% | 29% | 54% | 87% | 46% |
-| Ki Rata, later fights | 66% | 86% | 52% | 67% | 92% | 65% |
+| Ki Rata, later fights | 63% | 84% | 49% | 68% | 91% | 63% |
 
 Four doctors together:
 
@@ -275,7 +282,7 @@ Four doctors together:
 | Medicine Palm, fallen doctor | 68% | 95% | 67% | 83% | 98% | 86% |
 | Pattram Sword Hand | 87% | 94% | 71% | 83% | 99% | 82% |
 | Pankrash | 82% | 91% | 62% | 85% | 98% | 80% |
-| Ki Rata, later fights | 80% | 95% | 80% | 93% | 99% | 92% |
+| Ki Rata, later fights | 77% | 95% | 77% | 88% | 98% | 89% |
 
 - **Sleep doesn't lock a fight down.** It takes three different statuses from the same doctor, so usually two turns on one foe, while everyone else is still being hit. Hard fights with four sworn doctors last 5.5 rounds, longer than with fighters. In the full-rules table, one doctor who works for it puts a foe to sleep in about one fight in five to one in two where the fight has a foe that can sleep.
 - **Bosses stay bosses.** A Legend is only Stunned, once a fight, and it clears a status each round. Sworn doctors alone are poor at Tier III against one, which is the price of the style.

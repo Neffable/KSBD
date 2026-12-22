@@ -26,7 +26,8 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 #   on the first Strike of the fight), bloodied_dmg, both_hit (damage when the
 #   Press and the Strike hit the same foe this turn), drop_flame (Flame on a
 #   drop), press_flame (Flame on a Press hit), drain (target loses Flame on a
-#   Press hit), selfdmg8 (damage to yourself when you Strike with 8+ Flame),
+#   Press hit), safe (Flame you can wager unhurt: 1 damage to you for each
+#   over it), selfhalf (half that damage, rounded up),
 #   channel (once a fight, it doesn't hurt), doom (Doom the GM gets to spend),
 #   halve (halve one hit a fight), vigor_drink (heal half damage)
 BUILDS = {
@@ -56,11 +57,12 @@ BUILDS = {
     # V adds Pin-Prick, Four Points, Ten-Point Blow (keystone), Second
     #      Breath, Stolen Moment, Hidden Channel.
     # (December 2026, "the deadliest style": Single Point gives Tier in Edge on a foe
-    #  you've Pressed, Eight Points 2 x Tier, Breathing Method 1 Flame on a Press that
-    #  hits. The price: Tier in self-damage at 8+ Flame (half with the keystone, and
-    #  not once a fight with Hidden Channel), and 1 Doom each, all spent in this fight.)
-    'Ki Rata': lambda T: dict(dmg_press=T, pen=9, first_touch=1, eight=2 * T, drain=1, flame0=1, press_flame=1,
-                              selfdmg8=T if T < 5 else (T + 1) // 2, channel=T >= 5, doom=1),
+    #  you've Pressed, Eight Points 5 damage, Breathing Method 1 Flame on a Press that
+    #  hits. The price: 1 damage to you for each Flame wagered over Tier + 2, or 5 if higher (half with
+    #  the keystone, none once a fight with Hidden Channel), and 1 Doom each, all spent
+    #  in this fight.)
+    'Ki Rata': lambda T: dict(dmg_press=T, pen=9, first_touch=1, eight=5 if T >= 3 else 0, drain=1, flame0=1, press_flame=1,
+                              safe=max(5, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Starve the Blade, Choke on It, Feed Now.
     # V adds Soul Draw, Never Sated (keystone), Long Draught, Loose the Leash,
@@ -236,6 +238,14 @@ def take(t, d):
         t.F = min(10, t.F + m['bloodied_flame'])  # Devil-bound: the devil wants you alive
 
 
+def self_cost(a, m, w):
+    """Single Point: 1 damage to you for each Flame wagered over your safe limit."""
+    over = max(0, w - m['safe'])
+    if m.get('channel') and 'channel' not in a.used:
+        return 0
+    return (over + 1) // 2 if m.get('selfhalf') else over
+
+
 ROUND = [1]
 
 
@@ -360,6 +370,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 acts -= 1
                 continue
             bl = t.mob is None and t.HP <= t.maxHP // 2
+            kept = 0
+            if m.get('safe'):  # Single Point: no more Flame than you need or can survive
+                # past 8, each Flame is 1 damage for 1 HP: a fair trade only once the keystone halves it
+                w = min(a.F, max(8, m['safe'])) if m.get('eight') and not m.get('selfhalf') else a.F
+                if self_cost(a, m, w) >= a.HP:
+                    w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
+                kept, a.F = a.F - w, w
             f0 = a.F  # the Flame you Strike with
             r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0)
             tm = getattr(t, 'm', None) or {}
@@ -464,13 +481,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F = 0 if m.get('allin') else max(0, a.F - 1)
             struck = True
             a.first_done = True
-            if m.get('selfdmg8') and f0 >= 8:  # Single Point: hit or miss, ignoring Armor
-                if m.get('channel') and 'channel' not in a.used:
-                    a.used.add('channel')  # Hidden Channel: once a fight, it doesn't hurt
-                else:
-                    a.HP -= m['selfdmg8']
+            if m.get('safe'):  # Single Point: hit or miss, ignoring Armor
+                a.F = min(10, a.F + kept)
+                hurt = self_cost(a, m, f0)
+                if hurt:
+                    a.HP -= hurt
                     if not a.alive():
                         break
+                elif f0 > m['safe']:
+                    a.used.add('channel')  # Hidden Channel: once a fight, it doesn't hurt
         elif not pressed:
             # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
             r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0)

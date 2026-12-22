@@ -3051,16 +3051,28 @@
     if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
     if (a.side === "foe") a.once.firstStrike = true;
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
-      var rc = gmatch(a, "recoil", null, t, {}).filter(function (c) { return F0 >= c.at; })[0];
-      if (rc && rc.spare) { rc.spare--; log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time (Hidden Channel)."); }
-      else if (rc) {
-        var rcn = gv(rc.n, a), half = a.has && a.has["Ten-Point Blow"]; // the Points keystone
-        if (half) rcn = Math.ceil(rcn / 2);
-        log("pc", nm(a) + "'s own body pays for it: " + rcn + " damage (" + esc(rc.src) + (half ? ", halved by Ten-Point Blow" : "") + ")."); damage(a, rcn, null); await settleScars();
-      }
+      var rc = overFlame(a, w);
+      if (rc && rc.spare) { rc.by.spare--; log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time (Hidden Channel)."); }
+      else if (rc) { log("pc", nm(a) + "'s own body pays for it: " + rc.n + " damage (" + rc.why + ")."); damage(a, rc.n, null); await settleScars(); }
       if (r.hit && !G.over) await gAgain(a, t, w, r, declared, o);
     }
     return r;
+  }
+
+  // Single Point: each Flame wagered over your Tier + 2 costs you 1 HP (what a
+  // Strike with that wager costs, or null)
+  function overFlame(u, w) {
+    var c = u.gp && u.gp.length ? gmatch(u, "recoil", null, null, {})[0] : null, safe = c ? Math.max(c.floor, u.T + c.over) : 0;
+    if (!c || w <= safe) return null;
+    var half = !!(u.has && u.has["Ten-Point Blow"]); // the Points keystone
+    return { by: c, safe: safe, spare: c.spare > 0, n: half ? Math.ceil((w - safe) / 2) : w - safe, why: esc(c.src) + ": " + w + " Flame, and " + safe + " is safe" + (half ? ", halved by Ten-Point Blow" : "") };
+  }
+  // how much Flame the computer puts into a Strike like that: not enough to
+  // fall over, and past 8 only when the damage is worth the blood
+  function aiFlame(u, t, w) {
+    var c = overFlame(u, w); if (!c || c.spare) return w;
+    if (w > 8 && c.n === w - c.safe && u.has["Eight Points"]) { w = 8; c = overFlame(u, w); }
+    return c && c.n >= u.HP + (u.vig || 0) ? Math.min(w, Math.max(c.safe, t ? minWager(u, t) : 0)) : w;
   }
 
   // Blood Price: Flame paid for in HP is for this Strike only
@@ -4037,8 +4049,9 @@
       if (u.relOn) gb += u.store || 0;
       var dm = Math.max(0, Math.floor(x * (o.doubleWager ? 2 : ga.wagerMult || 1)) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
       if (ga.mult) dm *= ga.mult;
+      var ov = overFlame(u, x);
       out.push({ label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
-        text: "About " + dm + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") });
+        text: "About " + dm + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
     }
     return out;
   }
@@ -7107,6 +7120,7 @@
   async function aiDo(u, id, t, o) {
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
+    if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
     await a.run(u, t, o || {});
     afterAction(u, id);
     await pause(300);
@@ -10501,7 +10515,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { gmTool: gmTool, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
