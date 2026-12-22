@@ -185,7 +185,7 @@ Every character you name in the [character creator](creator.md) is copied, on th
 
 **Style trees.** All but five style nodes that matter in a fight run too. A few need something from you:
 
-- **Before the fight** it also asks whether you're hungry or well fed (*Kindled Flesh*, *Eat Like Three*), keeping your vow (*Mendicant's Vow*), how many blades you carry (*Many Edges*), who your partner is (*Wolf's Partner*), whose name is on your arrow (*Named Arrow*), and where an arrow comes down (*Nowhere to Hide*). *Cut Before the Bow* is offered before the first round.
+- **Before the fight** it also asks whether you're hungry or well fed (*Kindled Flesh*, *Eat Like Three*), keeping your vow (*Mendicant's Vow*), how many weapons you keep in the air (*Many Edges*), who your partner is (*Wolf's Partner*), whose name is on your arrow (*Named Arrow*), and where an arrow comes down (*Nowhere to Hide*). *Cut Before the Bow* is offered before the first round.
 - **Two stances.** If you have two Forms from trees that let you change between them, *Change stance* spends an action to switch.
 - **On and off.** *Hold back* (*Teacher's Bruise*), *Subdue* (*Without Harm*) and *Release the stored breath* (*Store the Breath*) are free buttons that change your next Strikes. *Pay in blood* (*Blood Price*) turns HP into Flame for this turn's Strike.
 - **Ki Rata.** The first fight of a session in Ki Rata's Form gives the GM 1 Doom, and play mode spends it at once: the biggest foe starts with 2 more Flame. It won't happen again until you press *New session* on the setup screen, or a campaign reaches its next chapter. While you're in that Form, your other styles' tagged passives are off.

@@ -103,7 +103,7 @@ COND = [
     (r"while three or more foes are at Close to you", "crowd:3"),
     (r"while two or more foes are at Close to you|each round you're in reach of two or more foes", "crowd:2"),
     (r"(?:on any turn|each round) you (?:don't|didn't) (?:Strike|attack)(?: with your hands)?|on any turn you made only one attack", "noStrike"),
-    (r"(?:while (?:you're |you are )?in|[Ii]n) (Gem Skin|Lam Tavern Stance|Crown of Blades|Road Stance|Pursuit Stance|this Form)", "form"),
+    (r"(?:while (?:you're |you are )?in|[Ii]n) (Gem Skin|Lam Tavern Stance|Ride the Blade|Answering Blade|Road Stance|Pursuit Stance|this Form)", "form"),
     (r"against angels", "angel"),
     (r"against living foes", "living"),
     (r"(?:against |to )?bloodied foes", "tBloodied"),
@@ -269,9 +269,9 @@ TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin",
            "struck", "allyStrike"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
-             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "burnShort", "nameFoe", "extraAct",
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbitOne", "unhide"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "undying", "cursed", "vanish", "sink"}
@@ -302,7 +302,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "blades", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
 
 
 def conds_ok(cs):
@@ -711,7 +711,7 @@ def gambit_effects(s):
     sub(r"The target's Armor is 0 until your next turn", lambda m: o.__setitem__("strip", 1))
     sub(r"Against a foe at least two Tiers below you, defeat it outright", lambda m: o.__setitem__("slay", 2))
     s = re.sub(r"^(?:A chop to the wrist|Two fingers on the right nerve|Your walking staff takes the target's legs|"
-               r"Your blades ring the target|The blades pin the target|One look of pure contempt for the impure|"
+               r"Your weapon circles the target faster than it can follow|One look of pure contempt for the impure|"
                r"An arrow close enough to brush the lashes|A thrown charge|Your stillness spreads to the target|"
                r"Open a wound to drink from|Flick shards of your skin at a foe within Short|Your stillness)\b", "", s)
     return s, o
@@ -771,7 +771,7 @@ ACTIONS = [
      lambda m: dict(x="self", what="taunt", n=1)),
     (r"(?:slap your studded skull like a bell: )?every foe at Short or closer takes a curse on its next attack",
      lambda m: dict(x="foes", r=1, curse=1)),
-    (r"(?:The blades pin the target: )?it's Immobile and Vulnerable", lambda m: dict(x="foe", r=1, st=["Immobile", "Vulnerable"])),
+    (r"(?:Your weapons bear down on a foe within Short: )?it's Immobile and Vulnerable", lambda m: dict(x="foe", r=1, st=["Immobile", "Vulnerable"])),
     (r"Rescue an ally at any range within Medium, for 2 Flame", lambda m: dict(x="give", what="rescue", n=2, who="ally", r=2)),
     (r"Spit burning wine: Burst at Short, your Tier in damage, all Blinded",
      lambda m: dict(x="foes", r=1, dmg="T", st=["Blinded"])),
@@ -1218,7 +1218,7 @@ LINKS = [
     (r"Against a Marked foe that hasn't acted yet this fight, or that can't see you because you're Concealed, Silver Blades of Ovis adds twice your Tier instead",
      [P("dmg", n="T", on="strike", **iff("tMarked", "tFresh")), P("dmg", n="2T", on="strike", **iff("tMarked", "!tFresh", "concealed"))]),
     # Sword Souls
-    (r"Orbit damage also hits foes at Short that attacked you this round", P("trig", on="turnEnd", what="burnShort", n="T")),
+    (r"Spinning Ward can protect an ally at Short or closer instead of you", irider("Spinning Ward", set={"who": "any", "r": 1})),
     (r"When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier",
      irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)])),
     (r"Woven Steel also gives \+1 Armor against Areas", P("areaArmor", n=1)),
