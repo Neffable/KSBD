@@ -1,5 +1,5 @@
 """Rules sentences play mode reads whole: relic powers, Discipline abilities,
-their talents and masteries, and spells.
+their talents and masteries, spells, and the style nodes with a rule of their own.
 
 hooks/ability_fx.py reads most abilities with patterns. The ones here say
 something only one ability says, so each sentence is written out exactly as the
@@ -347,6 +347,263 @@ SAID = {
     "If it does before the end of its next turn, it takes damage equal to your Will die + Tier": NOTE,
     "Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame":
         [P("foe", r=1, unbind=1)],
+
+    # ---- styles: The Art of Cutting, Sword Law
+    "If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
+    "Your first turn then has one action instead of two": NOTE,  # cutFirst does both
+    "Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn": [tag("lifeCut", once="fight")],
+    "That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared": NOTE,  # lifeCut does it
+    "With hate, anything is a weapon": NOTE,
+    "Once a round, when you use an interrupt, also end one stance or mark on a foe at Close, at no Flame": [tag("cutMoment", once="round")],
+    # no foe in play mode casts the Art
+    "Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier)": NOTE,
+    "If you win, it fails": NOTE,
+    "Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed": [tag("alsoBladed"), P("immune", st=["Disarmed"])],
+    "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
+
+    # ---- Pankrash Circle Fighting (its stance is a second Form: genSetup in play.js)
+    "When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up)": [tag("falseOpening")],
+    "A clasher who wins by only 1 gets no counter-Strike": [tag("noCounter1")],
+    "Once a fight, a Strike that ignores Scale and size, and treats the target as Tier I for Guard": [strike(ignScale=1, asTier1=1)],
+    "Your Unarmed attacks are also Bladed, with your best weapon's Edge": [tag("alsoBladed")],
+    "A second Form: you sway like a drunk at closing time": NOTE,
+    "Attacks against you take a curse, and you can't Withdraw": [P("curseIn", n=1), tag("noWithdraw")],
+    "Your Strikes deal the same damage with any weapon or none, as in The Circle": NOTE,
+
+    # ---- Ki Rata, Empty Palms
+    "Once a fight, learn a foe's Armor and Guard": NOTE,  # the foe's card shows them
+    "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
+    "On a hit, its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
+    "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
+    "Attacks against you never get boons from your being Prone or Blinded, or from high ground": [tag("readAir")],
+    "Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon":
+        [trig("fightStart", "wise"), P("boon", n=1, on="attack", **iff("tWise", "tNew"))],
+    "Wisdom also tells you that foe's Guard and Armor, and works twice a fight": [tag("wiseTwo")],
+    "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
+    "You can't be Dazed or Pacified, and when Restraint gives you Flame you also get +1 Defense until your next turn":
+        [P("immune", st=["Dazed", "Pacified"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],
+    "Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon": [tag("mercy")],
+
+    # ---- Krayu Mat and Aguray Mat
+    "Once a turn, when you drop a foe, Rush another foe for free": [trig("drop", "freeRush", once="turn")],
+    "When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it": [tag("petals")],
+    "Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them":
+        [dict(x="int", on="attacked", who="ally", r=0, k="strike", once="round", do=[dict(e="clashFor")], **iff("devil"))],
+    "When you use Petal Shield, you can also use Set the Bone on one ally it reaches, without spending an action": [tag("plumMercy")],
+    "Foes you've made Immobile take a curse on attacks against your allies": [tag("pinned")],
+    "You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby": NOTE,
+    "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
+
+    # ---- Fierce Horse Soul
+    "After your free move covers two bands, your next Quick Shot this turn gets +1 to hit": [P("hit", n=1, on="press", only="Quick Shot", **iff("moved2"))],
+    "You can end any Strike by subduing instead of damaging; the target is Pacified and can't act on its next turn": [tag("subdue")],
+    "Subdued or Immobile foes are Exposed to you": [P("ignGuard", n=1, on="strike", **iff("tTaken")), P("ignScale", n=1, on="strike", **iff("tTaken"))],
+    "Once a fight, at the start of your turn, regain HP equal to your Tier x 2 if you didn't attack on your last turn":
+        [trig("turn", "hp", "2T", once="fight", **iff("noAtkLast", "hurt"))],
+    "Each round you don't Strike, put 1 Flame in a store (max your Tier x 2)": [trig("turnEnd", "store", 1, **iff("noStrikeNow"))],
+    "Release it all into one Strike": [tag("release")],
+    "Once a fight, a Strike at Close that adds your whole store and your Halo to the damage": [strike(close=1, dmg="HS")],
+    "After Evil-Quelling Fist, regain HP equal to the store you released": [tag("storeHeal")],
+
+    # ---- Pattram Sword Hand, Leisure Kicks
+    "Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close":
+        [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
+    "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
+    "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
+    "You may ignore the round-4 curse for the rest of the fight by taking 1 Debt to your school":
+        [tag("monks"), prider("Sword Hand", on="curseSelf", addIf=["!fact:monks"])],
+    "your Presses with kicks get +1 to hit": [P("hit", n=1, on="press", tag="Unarmed")],
+    "Once a turn, a Strike made with your hands after a Press hit this turn gets +Tier damage":
+        [P("dmg", n="T", on="strike", tag="Unarmed", once="turn", **iff("pressHit"))],
+    "After your second Press hit in a turn, move one band for free, ignoring Withdraw": [trig("pressHit", "move", 1, once="turn", **iff("pressHit"))],
+    "The target is Weakened and can't use its Form until your next turn": [A(kind="gambit", st=["Weakened"])],  # foes have no Form
+    "A foe you've knocked Prone loses 1 Flame at the start of its turn and needs an action, not its free move, to stand": [tag("heel")],
+
+    # ---- Head of John
+    "You can't be beheaded or killed by a single blow while you have HP left; a hit that would take you from full to zero leaves you at 1": [tag("skull")],
+    "Crits against you never ignore your Armor": [tag("studs")],
+    "When you lose a clash and the clasher's counter-Strike lands on you, it becomes a Press hit instead: no damage, the clasher gains 2 Flame and your Guard drops by 1":
+        [tag("brow")],
+    "You ignore Wound penalties, and while bloodied you can't be knocked Prone": [tag("noWound"), P("immune", st=["Prone"], **iff("bloodied"))],
+    "Your Armor counts double against crits": [P("armorX", n=2, **iff("crit"))],
+    "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
+    "Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
+        [trig("fightStart", "readFoe"), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
+    "+1 Defense against the first attack each round from a foe you've read with Read the Heart":
+        [trig("fightStart", "readFoe"), P("def", n=1, **iff("tRead", "aFirst"))],
+
+    # ---- Demon Flips the Cart
+    "Each fight you start Hungry (skipped your meals), gain +1 Flame a round and lose 1 HP a round":
+        [trig("fightStart", "ask", ask="hungry"), trig("turn", "hunger", 1, **iff("fact:hungry"))],
+    "While bloodied, you lose no HP from going Hungry and gain 2 Flame a round from it instead of 1": [tag("bellyFire", **iff("bloodied"))],
+    "If you ate your full meals before the fight, start it with +1 Flame": [trig("fightStart", "ask", ask="fed")],
+    "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
+    "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage (+2 from Tier III), and Hook costs you 1 less Flame":
+        [P("dmg", n=1, on="strike"), P("dmg", n=1, on="strike", **iff("tier:3")), cost("Hook", less=1, min=1)],
+    "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed":
+        [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
+    "Thrown objects hit as a Burst": [tag("boulder")],
+    "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
+
+    # ---- Flying Snow
+    "Areas can't target you unless you're at their centre": [tag("noArea")],
+    "Once a fight, become Concealed as a free action, even with foes at Close": [me("conceal")],
+    "Once a round, an attack that would hit you misses instead on a d6 roll of 5-6": [P("dodge", n=5, once="round")],
+    "You hear anything that moves within Medium, so Concealed foes there get no boon against you": [tag("windEar")],
+    "A move of two or more bands counts as a teleport for your abilities, and the first time you teleport each round, gain 1 Flame":
+        [tag("foldWind"), trig("teleport", "flame", 1, once="round")],
+    "A Rush from above: the Press hits on a 15+ for +2 Flame and the target is Prone": [rush(exGain=2, exSt=["Prone"])],
+    "Descend also deals your Edge as damage to a Prone target": [rider("Descend", proneDmg="E")],
+    "You start each fight on high ground if there is any in the scene": [trig("fightStart", "perch")],
+    "Bands you cover with Fingertip Push count double for Weightless Blade (still max Tier)": [prider("Weightless Blade", on="edge", set={"n": "bands2"})],
+
+    # ---- Shivering Arrow
+    "Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight": [tag("eyeSeen")],
+    "An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded": [A(kind="gambit", st=["Blinded"])],
+    "Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see":
+        [P("ignCover", n=1, on="strike", once="fight", **iff("drawn"))],
+    "Once a fight, after drawing for two full turns, a drawn Strike at Extreme or beyond counts as a crit if it hits": [tag("horizon", once="fight")],
+    "If it drops the foe, start a fresh draw on another foe for free": NOTE,  # horizon does it
+    # no foe turns an ally's will against them
+    "You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries": NOTE,
+    "You can name two foes": STORY,
+    "You aim by the life in things: darkness, smoke and fog never curse your Bow attacks against a living or undead foe": [tag("lifeAim")],
+    "A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep")],
+    "In a rest, purify one arrow speaking a name; it can't miss that creature": [trig("fightStart", "ask", ask="arrow")],
+    "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
+    "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane": NOTE,
+    "If no one enters, it falls harmlessly when the fight ends": NOTE,
+    "Your arrows bend around cover and concealment": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
+    "A Press with the bow at Medium; on a hit move one band": [A(kind="press", reach=2, hitMove=1)],
+    "For when the knight must act now": NOTE,
+    "You wear the order's bells": NOTE,
+    "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
+    "When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 Edge":
+        [P("edge", n=2, on="strike", once="round", **iff("tAtkAlly:2"))],
+    "Quick Shot's move ignores Withdraw and can end on high ground": NOTE,
+    "Once a fight, a Strike at a foe within Long that has attacked an ally this round": [strike(reach=3, **iff("tAtkAlly:9"))],
+    "It counts as drawn and can't be clashed": [A(asDrawn=1, noClash=1)],
+
+    # ---- Twenty Five Purities Path
+    "You ignore hazards and push effects": [tag("nohaz"), P("immune", st=["push"])],
+    "Hazards of heat and cold don't hurt you, and you take no damage for ending your turn in a hazard": [tag("nofire"), tag("noEndHaz")],
+    "Once a fight, ignore a curse on one roll": [tag("bowl", once="fight")],
+    "Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind)": STORY,
+    "Powers aimed straight at you still work, and it doesn't undo a change you already have": STORY,
+    "Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed": [P("foes", r=1, unhide=1)],
+    "Once a fight, ignore the effect of the Art on you": NOTE,
+    "Your crits happen on 18+ against anyone who hasn't read the manual": [P("critOn", n=18)],
+    "Your first Strike each fight gets +1 to hit for each Flaw this path has given you (at least +1)": [P("hit", n="flaws", on="strike", **iff("first"))],
+    "You need no water, and you can hold your breath for a full scene": STORY,
+    "Still Water also clears one status from you": [trig("turnEnd", "clear", 1, once="fight", **iff("noAttackNow", "hasBad"))],
+    "When Still Water gives you Flame, also gain 1 Halo": [trig("turnEnd", "halo", 1, once="fight", **iff("noAttackNow"))],
+    "See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon": [tag("flawTold")],
+
+    # ---- The Shadow Arts
+    "You see in total darkness and can't be Blinded by it": STORY,
+    "Walls and ceilings count as high ground and never slow you": [P("nodiff", n=1, **iff("walls")), P("high", n=1, **iff("walls"))],
+    "Once a fight, when you become Concealed, step out wearing the face of someone a foe trusts: its next attack must target someone else":
+        [tag("borrowed", once="fight")],
+    "While you're on a wall or ceiling, attacks against you from Close take a curse": [P("curseIn", n=1, **iff("walls", "aClose"))],
+    "Mimic any voice; once a fight, a foe who hears it acts against its own ally (clash of wills to resist)": [P("foe", r=2, contest=1, turncoat=1)],
+    "A foe you've Poisoned also loses 1 Flame at the start of each of its turns": [tag("venomDrain")],
+    "The Toad school grows venom in your body": NOTE,
+    "Hold weapons in teeth and toes; +1 Edge with a light weapon": [P("edge", n=1, on="strike", **iff("light"))],
+    "At the start of a fight, name an ally": [trig("fightStart", "ask", ask="partner")],
+    "While you're both at Close to the same foe, you each get +1 Defense": [P("def", n=1, **iff("mateClose"))],
+    "A Strike that splits its wager across up to four foes at Close (each part must beat that foe's Guard)": [strike(close=1, knives=4)],
+    "Four Knives used from concealment doesn't end it": [rider("Four Knives", stay=1)],
+    "Four Knives can split among foes at Short, not just at Close": [rider("Four Knives", set={"close": 0, "reach": 1})],
+    "You make no sound": NOTE,
+    "Foes don't notice you until you attack, and becoming Concealed never needs cover at Close": [trig("fightStart", "conceal"), tag("hideClose")],
+    "You walk on water, take no damage from falls, and difficult features never slow you": [P("nodiff", n=1), tag("noFall")],
+    "Your first Press from concealment each fight can't be answered by an interrupt and doesn't end concealment":
+        [P("noInt", n=1, on="press", once="fight", **iff("concealed")), P("stay", n=1, on="press", once="fight", **iff("concealed"))],
+    "Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you": [tag("syncHeart")],
+    "Descending onto a foe from high ground or a wall makes your Strike ignore Guard": [P("ignGuard", n=1, on="strike", **iff("fromHigh"))],
+    "Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist)":
+        [P("foe", r=4, contest=1, puppet=1, need=["Marked"])],
+
+    # ---- Sword Souls
+    "+1 Edge per three blades you carry (max Tier)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max="T", on="strike")],
+    "Many Edges counts one per two blades instead of three": [prider("Many Edges", on="edge", set={"n": "blades2"})],
+    "+1 Defense while you carry six or more blades": [trig("fightStart", "ask", ask="blades"), P("def", n=1, **iff("blades:6"))],
+    "You always know where every blade within Medium is, held or hidden": STORY,
+    "A second Form: the blades rise and wheel overhead": NOTE,
+    "Your Strikes reach Medium, and at the end of your turn one foe at Short or Medium of your choice takes damage equal to your Tier (instead of the foes at Close)":
+        [P("reach", n=2, on="strike"), trig("turnEnd", "orbitOne", "T")],
+    "Your orbit damage ignores 1 Armor": [tag("orbitPierce")],
+    "Your orbit damage gets +1 against a bloodied foe": [tag("orbitBlood")],
+    "When your orbit damage drops a foe, regain HP equal to your Tier": [tag("orbitDrink")],
+    "A Strike that may push the target up to two bands; into a hazard it takes Edge damage again": [strike(push=2, crash="E", crashHaz=1)],
+    "Once a fight, you can use two interrupts in one round": [P("extraInt", n=1, once="fight")],
+    "Foes hit by your area Strikes can't use interrupts until your next turn": [tag("poem")],
+
+    # ---- Medicine Palm
+    "You know every ally's HP and statuses at a glance, and once a fight a foe's too": NOTE,
+    "An ally you use Set the Bone on can't be Poisoned or Dazed until the end of the round": [frider("Set the Bone", on="give:clear", set={"pure": 1})],
+    "Your Re-align and your Knit spell also clear one status":
+        [frider("Re-align", on="give:hp", also="clear"), frider("Knit", on="give:hp", also="clear")],
+    "Your gambits cost 1 less against a foe you hit with a Press this turn": [cost("gambits", less=1, min=1, **iff("tPressed"))],
+    "You and allies recover one Wound each week of travel": STORY,
+    "Your healing works on angels, devils and anything with Atum": STORY,
+
+    # ---- Diamond Soul
+    "In Gem Skin, your Armor can't be ignored or lowered": [tag("adamant", **iff("form:Gem Skin"))],
+    "In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move": [me("sink")],
+    "Once a fight, ignore a clash of wills you'd lose": [tag("facet", once="fight")],
+    "Each round you spend in Gem Skin without attacking gives you 1 Halo": [trig("turnEnd", "halo", 1, **iff("form:Gem Skin", "noAttackNow"))],
+    "Your Strikes make spirits, ghosts and Concealed foes solid and visible until the end of their next turn": [trig("strikeHit", "unhide")],
+    "Once a fight, turn an Art power aimed at you back on its user": NOTE,
+    "A crit with Shatter Out breaks the target's weapon: it's Weakened until it finds another": [rider("Shatter Out", critDisarm=1)],
+    "Each round in Gem Skin adds 1 to the next Shatter Out (max Tier)": [trig("turnEnd", "force", 1, **iff("form:Gem Skin")), rider("Shatter Out", useForce=1)],
+    "A second Form: your gem skin cracks into cutting edges. +1 Armor": [P("armor", n=1)],
+    "You can't use Gem Skin while in it": NOTE,
+    "Your Strikes at Close deal +Tier damage, and a foe that Strikes you from Close takes 1 damage":
+        [P("dmg", n="T", on="strike", **iff("close")), trig("struck", "hurtSrc", 1, **iff("close"))],
+    "Shatter Out hits as a Burst": [strike(like="Shatter Out", area="burst")],
+
+    # ---- Pilgrim Fist
+    # Shield: +1 Defense, -1 Edge; a medium weapon: +1 Edge, without a light one's +1 to hit
+    "Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance":
+        [P("def", n=1, **iff("form:Road Stance", "staff")), P("edge", n=-1, on="strike", **iff("form:Road Stance", "staff", "!light")),
+         P("hit", n=-1, on="attack", **iff("form:Road Stance", "staff", "light"))],
+    "Travel never tires you": STORY,
+    "Heal on the Road also heals each ally who fought beside you, for half as much": STORY,
+    "Clear one Wound after any rest": STORY,
+    "In any town you can find a bed, a meal and one friendly face who owes the order": STORY,
+    "Once a fight, when an ally at Close hits with a Strike, gain 1 Flame": [trig("allyStrike", "flame", 1, once="fight", **iff("aClose"))],
+    "Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total": [tag("shareWager", once="round")],
+    "It doesn't use your interrupt": NOTE,
+    "Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn":
+        [frider("Marching Song", add=[buff("allies", "same", "next", P("hit", n=1, on="attack", **iff("far")))])],
+    "Once a fight, after a foe's Strike hits you, your next Strike against it ignores Armor": [P("pierce", n="all", on="strike", once="fight", **iff("struckMe"))],
+    "Allies at Close to you also get Know the Style's +1 Defense": [P("aura", what="def", n=1, r=0, **iff("named"))],
+    "Once a fight, an ally avoids an ambush or a surprise effect": NOTE,
+
+    # ---- Murderous Blade
+    "When your orbit or area damage hurts two or more foes, regain 1 vigor for each": [tag("bladesDrink")],
+    "You can follow the trail of anyone you've cut, across any distance, for a day": STORY,
+    "Open a wound to drink from: the target is Vulnerable, and until the end of the round your Strikes against it regain vigor equal to the full damage they deal":
+        [A(kind="gambit", st=["Vulnerable"], drink=1)],
+    "Poisoned foes count as bloodied for your abilities": [tag("poisonBlood")],
+    "Once a round, spend HP instead of Flame for a Strike (2 HP per Flame)": [tag("bloodPrice")],
+    "While you're above half HP, Blood Price costs 1 HP per Flame": [tag("bloodCheap")],
+    "Blood Price can also pay for gambits": [tag("bloodAny")],
+
+    # ---- Invincible Heavy Crashing Wave
+    "Your push Strikes reach Medium": [P("reach", n=2, on="strike", **iff("pressHit"))],
+    "While you haven't moved this turn, allies at Close to you can't be pushed": [P("immune", st=["push"], aura=0, **iff("still"))],
+    "+1 Guard while you carry nothing of value but your weapon (GM's call)": [trig("fightStart", "ask", ask="vow")],
+    "Greater still is the power drawn from ultimate weakness: while Mendicant's Vow holds, you also get +1 Edge, and +1 more if you drank before the fight":
+        [trig("fightStart", "ask", ask="drank"), P("edge", n=1, on="strike", **iff("fact:vow")), P("edge", n=1, on="strike", **iff("fact:vow", "fact:drank"))],
+    "Mobs can't hurt you unless three or more attack you in one round": [tag("mobProof")],
+    "Foes pushed off Extreme or into a drop are out of the fight": [tag("cliff")],
+    "Elite foes your Areas push off a drop are also out of the fight (not Legends)": [tag("waveOff")],
+    "Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier":
+        [tag("pushScale"), P("pushCrash", n="T")],
+    "Needs water in the scene (a pool, a cistern, rain)": [A(water=1)],
+    "A lash of it grabs a foe at Short: pull it to Close and it's Immobile": [A(kind="gambit", reach=1, pullIn=1, st=["Immobile"])],
 }
 
 # ------------------------------------------------------------ talents and masteries
