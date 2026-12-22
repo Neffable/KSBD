@@ -528,7 +528,9 @@
   gap: 1.2rem clamp(1.5rem, 5vw, 4rem);
   padding-block: clamp(1.2rem, 3vw, 2rem);
 }
-.kx-stylehero img { display: block; background: #00000026; order: 2; width: 100%; height: auto; border-radius: var(--kx-r); }
+.kx-stylehero figure { order: 2; width: 100%; max-width: none; margin: 0; }
+.kx-stylehero img { display: block; background: #00000026; width: 100%; height: auto; border-radius: var(--kx-r); }
+.kx-stylehero figcaption { max-width: none; margin: 0.35rem 0 0; font-size: 0.65rem; font-style: normal; text-align: left; color: #f1ebe1; }
 .kx-stylehero h1 { margin: 0; font: 800 clamp(1.5rem, 4.6vw, 2.6rem)/1.1 var(--kx-serif); color: #f6efe2; text-wrap: balance; }
 .kx-stylehero p { margin: 0.7rem 0 0; }
 .kx-stylehero .kx-stylehero__kind { font-size: 0.75rem; font-weight: 600; color: #f0cf88; }
@@ -537,7 +539,7 @@
 .kx-stylehero__links a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
 @media (max-width: 47.9375em) {
   .kx-stylehero .kx-wrap { grid-template-columns: minmax(0, 1fr); }
-  .kx-stylehero img { order: 0; width: min(100%, 17rem); margin-inline: auto; }
+  .kx-stylehero figure { order: 0; width: min(100%, 17rem); margin-inline: auto; }
 }
 
 .kx-nodes {

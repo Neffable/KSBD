@@ -225,7 +225,7 @@ def _grid(table):
                    f'<div><h3>{html.escape(s["name"])}</h3><p><strong>{html.escape(_plain(kind))}</strong></p>'
                    f"<p>{html.escape(_plain(needs))}</p></div></a>")
     _need(seen == set(_styles), ", ".join(set(_styles) - seen), "its row in the style table")
-    return "\n".join(out + ["</div>"])
+    return "\n".join(out + ["</div>", "", "The pictures are fan art made for this site, not by Abbadon."])
 
 
 def on_page_markdown(markdown, page, config, files, **kwargs):
