@@ -13,9 +13,11 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py doctors     (Medicine Palm's three ways)
      python3 tools/combat-sim/builds.py pilgrims    (Pilgrim Fist's three ways)
      python3 tools/combat-sim/builds.py cursed      (Howl of the Cursed's three ways)
+     python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
 """
 import random
 import statistics as st
+from multiprocessing import Pool
 
 import sim
 from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
@@ -154,6 +156,33 @@ BUILDS = {
     #      Answering Howl, Hackles Up, Blood Calls to Blood.  V adds Old Fear, Turn
     #      on Them, The Pack (keystone: a Bitten foe's drop mends the Hide), Litter.
     'Howl of the Cursed, curse': lambda T: dict(howl=dict(hide=3, call=1 + (T >= 3), bitten=2 if T >= 3 else 0, thorns=1, pack=T >= 5)),
+    # Three riders (Rider of the Endless Path, `mounted` below). Every one has the
+    # Form. The free move and the mount's free Sprint cross two bands a turn, and
+    # each band after the first is 1 Speed.
+    # The lancer, on a beast. III: Couched Blow, Ride Through, Full Tilt, No
+    #      Brakes, Lance Through Plate, Kick Up Dust, Ram.
+    # V adds Wheel Around, Trample, Run Them Down (keystone: hold up to 5 Speed),
+    #      Between You and the Blade, Feed and Oil, Shared Pulse, Patch It Up.
+    'Rider, lancer': lambda T: dict(ride=dict(
+        nature='beast', cap=5 if T >= 5 else 3, hit=1, brakes=T >= 3, lance=1 if T >= 3 else 0,
+        wheel=int(T >= 5), rush=T >= 5, guard=T >= 5, hp=T if T >= 5 else 0, pulse=int(T >= 5))),
+    # The keeper, on a machine. III: Between You and the Blade, Feed and Oil,
+    #      Shared Pulse, Patch It Up, Stubborn Thing, Couched Blow, Ride Through.
+    # V adds Get Up, Old Friend, Nothing Kills It (keystone: +1 Armor), Carry Me
+    #      Home, Full Tilt, No Brakes, Lance Through Plate, Ram.
+    'Rider, keeper': lambda T: dict(ride=dict(
+        nature='machine', cap=3, hit=int(T >= 3), guard=True, hp=T if T >= 3 else 0, pulse=int(T >= 3), patch=2 * T if T >= 3 else 0, stubborn=T >= 3,
+        getup=T >= 5, nothing=T >= 5, armor=int(T >= 5), brakes=T >= 5, lance=1 if T >= 5 else 0)),
+    # The courier, on a shade. III: Room for One More, Any Road Will Do, Up the
+    #      Wall, Slipstream, Too Fast to Hit, Swing from the Saddle, Ride Through.
+    # V adds Off the Edge of the Map (keystone: start each fight with 3 Speed), No
+    #      Horizon, Couched Blow, Full Tilt, Between You and the Blade, Feed and
+    #      Oil, Snatch Them Up.
+    # Too Fast to Hit isn't counted: the script has no bands, so the +1 Defense
+    # every rider has against foes on foot already counts against everyone.
+    'Rider, courier': lambda T: dict(ride=dict(
+        nature='shade', cap=3, start=3 if T >= 5 else 0, high=T >= 3, slip=T >= 3, swing=T >= 3,
+        hit=int(T >= 5), guard=T >= 5, hp=T if T >= 5 else 0)),
     # III: Clan Initiate, Coated Edge, Slow Rot, Two Venoms, Lizard Skin,
     #      Lizard Patience, Paralysing Dose.  V adds Black Lotus (keystone:
     #      poison deals Tier), Screaming Dose, Mark the Quarry, Silver Blades.
@@ -244,7 +273,65 @@ def pc(path, T, cfg, mods):
     c.miles = 0
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
+    c.speed = 0
+    c.mount = None
+    if m.get('ride'):
+        rd = m['ride']
+        c.speed = rd.get('start', 0)
+        machine = rd['nature'] == 'machine'
+        c.mount = c.mount_max = MOUNT_HP[0] + MOUNT_HP[1] * T + rd.get('hp', 0) + (T if machine else 0)
+        c.mount_armor = (1 if machine else 0) + rd.get('armor', 0)
     return c
+
+
+MOUNT_HP = [4, 2]  # a mount's HP: this much, and this much more a Tier
+
+
+def riding(c):
+    return bool(getattr(c, 'mount', None))
+
+
+def mount_hit(t, d):
+    """The mount takes it. Wrecked at 0, and its rider is thrown."""
+    rd = t.m['ride']
+    t.mount = max(0, t.mount - max(0, d - t.mount_armor))
+    if t.mount == 0 and rd.get('stubborn') and 'stub' not in t.used:
+        t.used.add('stub')  # Stubborn Thing
+        t.mount = 1
+    if t.mount == 0:
+        t.speed = 0
+        t.st['Prone'] = 9
+        t.HP -= 2
+
+
+def mounted(t, d, src):
+    """Rider of the Endless Path: a foe's Strike has hit someone riding."""
+    rd = t.m['ride']
+    if rd.get('guard') and getattr(t, 'intr_round', 0) != ROUND[0] and d >= 3 and t.F >= 1:
+        t.intr_round = ROUND[0]  # Between You and the Blade: the mount takes part of the blow
+        t.F -= 1
+        t.speed = min(rd['cap'], t.speed + rd.get('pulse', 0))  # Shared Pulse
+        part = min(d, 2, t.mount)
+        d -= part
+        mount_hit(t, part + t.mount_armor)  # its Armor doesn't help here
+        if not t.mount:
+            return d
+    if rd.get('nothing') and t.mount * 2 > t.mount_max and t.F >= 3 and d >= t.HP + getattr(t, 'vig', 0) and 'nki' not in t.used:
+        t.used.add('nki')  # Nothing Kills It
+        t.mount, t.speed = 0, 0
+        t.st['Prone'] = 9
+        t.HP, t.F = 1, 0
+        return 0
+    return d
+
+
+def ride_def(t):
+    """+1 against foes on foot while mounted, and a rider's Slipstream for allies on foot at Close."""
+    if not getattr(t, 'm', None) or t.side != 'pc':
+        return 0
+    if riding(t):
+        return 1
+    return (1 if any(p is not t and p.alive() and riding(p) and p.m['ride'].get('slip') and t in at_close([q for q in p.team if q is not p]) for p in t.team) else 0)
 
 
 def take(t, d, src=None):
@@ -262,6 +349,8 @@ def take(t, d, src=None):
     v = getattr(t, 'vig', 0)
     if m is not None and m.get('road') and src is not None:
         d = on_the_road(t, d, src)
+    if m is not None and riding(t) and src is not None:
+        d = mounted(t, d, src)
     if m is not None and d >= t.HP + v + getattr(t, 'hide', 0):
         if getattr(t, 'saves', 0):
             t.saves -= 1
@@ -369,7 +458,7 @@ def lesson_def(t, a):
     ls = getattr(t, 'm', {}).get('lesson')
     if ls is not None and id(a) in t.lessons:
         n = 2 if ls.get('deep') and t.lessons[id(a)] >= 2 else 1
-    return n + getattr(t, 'song_def', 0)
+    return n + getattr(t, 'song_def', 0) + ride_def(t)
 
 
 def self_cost(a, m, w):
@@ -439,6 +528,22 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.miles -= 1  # Walk It Off
             a.st.pop('Stunned' if has(a, 'Stunned') else 'Dazed')
             acts = 2
+    rd = m.get('ride')
+    if rd:
+        ride_hp = sum(e.HP for e in enemies)
+        if a.mount and has(a, 'Prone'):
+            a.st.pop('Prone')
+        elif a.mount:
+            a.speed = min(rd['cap'], a.speed + 1)
+        elif rd.get('getup') and 'up' not in a.used and a.F >= 3 and acts:
+            a.used.add('up')  # Get Up, Old Friend
+            a.F -= 3
+            acts -= 1
+            a.st.pop('Prone', None)
+            a.mount = a.mount_max // 2
+        else:
+            a.st.pop('Prone', None)
+        rd = rd if a.mount else None
     sg = m.get('song')
     mates = [p for p in allies if p is not a and p.alive()] if sg else []
     if sg:
@@ -502,6 +607,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale = 0
     sung = 1 if a.side == 'pc' and any(p is not a and p.alive() and p.m.get('song', {}).get('beat') and a in at_close([q for q in allies if q is not p]) for p in allies) else 0
     aim = sung + (ls.get('hit', 0) if known else 0)
+    if rd:
+        if rd.get('high') and 'wall' not in a.used and any(a.F >= e.guard for e in enemies if e.alive()):
+            a.used.add('wall')  # Up the Wall: high ground, once a fight
+            scale += 1
     if (m.get('r4curse') and ROUND[0] >= 4 and not a.drops
             and not (m['r4curse'] == 'bloodied' and a.HP <= a.maxHP // 2)):
         scale -= 1  # Sword Hand: a curse from round 4 until you drop a foe (Exhausted Killer: not while bloodied)
@@ -562,7 +671,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
                 kept, a.F = a.F - w, w
             f0 = a.F  # the Flame you Strike with
-            r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
+            r = roll(scale + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
                 t.rint = ROUND[0]  # relic interrupts: once a round, a Strike at you rolls twice (keep lower) or takes a curse
@@ -602,6 +711,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         a.hungry = 0
                 if m.get('first') and not a.first_done:
                     d += m['first']
+                if rd:
+                    d += a.speed
                 if known:
                     d += ls.get('edge', 0)
                 if m.get('road', {}).get('blow') and a.miles > (m['road'].get('up') or 0):
@@ -634,6 +745,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
                     a.miles -= ls['pen']  # Lesson of the Silent Monk
                     pen = 9
+                if rd and a.speed >= 2:
+                    pen += rd.get('lance', 0)  # Lance Through Plate
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
                 before = t.alive()
@@ -695,6 +808,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F_next = 0
             else:
                 a.F = 0 if m.get('allin') else max(0, a.F - 1)
+            if rd and (r >= t.Def or not rd.get('brakes')):
+                a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
             struck = True
             a.first_done = True
             if m.get('safe'):  # Single Point: hit or miss, ignoring Armor
@@ -760,6 +875,24 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.F -= hw['hold']  # Bite Your Tongue
         else:
             a.wild += 1
+    if rd and a.alive():
+        up = [p for p in allies if p is not a and p.alive()]
+        f = [e for e in enemies if e.alive()]
+        if acts > 0 and rd.get('swing') and a.F >= 2 and up and f and not struck:
+            q = max(up, key=lambda p: p.F + p.Edge)  # Swing from the Saddle
+            if q.F >= min(e.guard for e in f):
+                a.F -= 2
+                acts -= 1
+                q.Edge += a.speed
+                bonus_strike(q, f)
+                q.Edge -= a.speed
+                a.speed = 0
+        if acts > 0 and rd.get('patch') and a.F >= 1 and a.mount <= a.mount_max - rd['patch']:
+            a.F -= 1
+            a.mount += rd['patch']
+        if rd['nature'] == 'beast' and f and f[0].alive() and sum(e.HP for e in enemies) >= ride_hp:
+            big = t if t.alive() else f[0]
+            take(big, max(0, (2 if a.T >= 4 else 1) - getattr(big, 'Armor', 0)))  # it bites when you hit nobody
     if hasattr(a, 'st'):
         tick(a)
 
@@ -1150,14 +1283,27 @@ def cursed(N=2000):
     versus(names, N)
 
 
+def riders(N=2000):
+    """Rider of the Endless Path three ways, whole parties and one in a bare party, against its rivals."""
+    versus(['Bare engine'] + [b for b in BUILDS if b.startswith('Rider')] + ['Pankrash', 'Pattram Sword Hand', 'Murderous Blade', 'Pilgrim Fist, pilgrim', 'Ki Rata, later fights'], N)
+
+
+def cell(job):
+    """One win rate, in its own process and with its own dice."""
+    T, enc, build, N, mixed = job
+    random.seed(f'{T} {enc} {build} {mixed}')
+    return run(T, ENCOUNTERS[enc], build, N, mixed=mixed)
+
+
 def versus(names, N):
     pick = ['Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
-    for T in (1, 3, 5):
-        for mixed in (False, True):
+    tables = [(T, mixed) for T in (1, 3, 5) for mixed in (False, True)]
+    with Pool() as pool:  # one process a core: the cells don't depend on each other
+        cells = pool.imap(cell, [(T, e, b, N, mixed) for T, mixed in tables for b in names for e in pick])
+        for T, mixed in tables:
             print(f'== Tier {T}, ' + ('one of the build + three bare' if mixed else 'four of the build') + '   ' + ' | '.join(pick))
             for b in names:
-                cells = [run(T, ENCOUNTERS[e], b, N, mixed=mixed) for e in pick]
-                print(f'{b:30s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
+                print(f'{b:30s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in (next(cells) for _ in pick)), flush=True)
 
 
 def crowds(N=1500):
@@ -1178,6 +1324,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['cursed']:
         cursed()
+        sys.exit()
+    if sys.argv[1:] == ['riders']:
+        riders()
         sys.exit()
     if sys.argv[1:] == ['pilgrims']:
         pilgrims()

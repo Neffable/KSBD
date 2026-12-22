@@ -273,9 +273,9 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
              "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "hide", "bite"}
-GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
+GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "fetch", "press", "strike", "swap", "conceal", "half", "zero"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish", "sink", "feed", "human"}
+        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -291,7 +291,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "unleash", "useForce", "like", "drink", "water", "pullIn",
-          "sleep", "eachFoe", "stopHeart", "noHeal"}
+          "sleep", "eachFoe", "stopHeart", "noHeal", "ram"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
@@ -304,7 +304,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "speed", "rode2", "mounted",
            "beast", "claws", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost"}
 
 
@@ -1525,8 +1525,8 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout"}
-INT_IF = {"gemOff", "lesson", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "mount", "speed"}
+INT_IF = {"mounted", "gemOff", "lesson", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

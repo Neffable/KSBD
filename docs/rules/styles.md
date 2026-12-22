@@ -34,6 +34,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands |
 | [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
 | [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none |
+| [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
 
 ## How to read a tree
@@ -52,7 +53,7 @@ Design decision (December 2026): attack tags let styles combo where the fiction 
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
+Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Rider of the Endless Path) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
 ## The Art of Cutting
 
@@ -1555,6 +1556,88 @@ Design decision (December 2026): *Broken Worlds* gives the trigger, the pain, th
 | IV | **Litter** | Upgrade of *The Pack* | The Pack | The Pack brings back two beasts, if two foes you've Bitten have dropped. |
 
 **Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never Lost, and when you change you choose the Wildness you start at. *The beast wins*: you start every fight as the beast, at Wildness 3, with twice the HP in your Hide. Nobody can call you back, It Knows My Name does nothing, and your own shape only returns when the Hide breaks, until the fight ends.
+
+## Rider of the Endless Path
+
+*Mounted art; two bodies, one fighter.* Lore: [Rider of the Endless Path](../lore/martial-arts/other-styles.md).
+
+You and your mount are one fighter with two bodies. The further you ride before the blow, the harder it lands. On foot you are half of yourself.
+
+**Needs:** A mount bonded to you: a warhorse, a motorbike, a car, a monster, a bound shade. Any weapon.
+
+**Form (root):** **Two Bodies, One Road**: each band you ride on your own turn after the first gives you 1 Speed, and you can hold up to 3. Your Strikes deal +1 damage for each Speed. After you Strike, hit or miss, your Speed drops to 0.
+
+**The mount.** The basic rules for riding are under [Mounts](combat.md#mounts). A bonded mount adds these.
+{ #the-mount }
+
+- **The bond.** You have one bonded mount at a time. Bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2, as any mount does.
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you both count as standing in Concealment.
+- **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 when a turn ends in which you didn't ride, and when you're no longer mounted.
+- **Wrecked.** At 0 HP a bonded mount is wrecked, not dead. It's out of action until you take a long rest.
+- **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
+
+???+ info "Tree diagram"
+
+    ![Rider of the Endless Path tree diagram](tree-diagrams/rider-of-the-endless-path.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/rider-of-the-endless-path.svg).
+
+**Branch: The Charge** (ramming and running down). Keystone **Run Them Down** adds to the Form: you can hold up to 5 Speed.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Couched Blow** | Passive | Form | Your Strikes get +1 to hit while you have 2 or more Speed. |
+| I | **Ride Through** | Passive | Form | Your free move ignores Withdraw. |
+| I | **Kick Up Dust** | Passive | Form | A Rush doesn't leave you Overextended. |
+| II | **Ram** | Gambit (2 Flame) | Couched Blow or Ride Through | Your mount hits the target: push it one band and deal 1 damage for each Speed you have. Your Speed drops to 0. |
+| II | **Full Tilt** | Passive | Couched Blow | When you spend an action to Sprint, gain 1 more Speed. |
+| II | **No Brakes** | Upgrade of *Two Bodies, One Road* | Couched Blow or Kick Up Dust | When your Strike misses, you keep your Speed. |
+| II | **Shot from the Saddle** | Passive | Couched Blow + Horse Archer ([Fierce Horse Soul](#fierce-horse-soul)) | Your ranged attacks get +1 to hit on a turn you've ridden two or more bands. |
+| III | **Ride Them Under** | Active · Strike | Ram | Strike in a Sweep. Each foe you hit takes half damage and is Prone. |
+| III | **Off Their Feet** | Upgrade of *Ram* | Ram | Ram also leaves the target Prone. |
+| III | **Wheel Around** | Passive | Full Tilt or No Brakes | After your Strike, you can ride one band, ignoring Withdraw. It gives you 1 Speed. |
+| III | **Lance Through Plate** | Passive | Full Tilt | Your Strikes ignore 1 Armor while you have 2 or more Speed. |
+| IV | **Run Them Down** | Active · Strike | Ride Them Under or Wheel Around or Lance Through Plate | Once a fight, a Strike in a Wave out to Medium. |
+| IV | **Nothing Left Standing** | Upgrade of *Run Them Down* | Run Them Down | Run Them Down also pushes each foe it hits one band. |
+
+**Branch: The Bond** (a mount that won't leave you). Keystone **Nothing Kills It** adds to the Form: your mount has +1 Armor.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Between You and the Blade** | Interrupt (1 Flame) | Form | When a Strike hits you, your mount takes 2 of the damage for you. Its Armor doesn't help. |
+| I | **Feed and Oil** | Passive | Form | Your mount has extra HP equal to your Tier. If it was wrecked, it's back at half HP after the fight. |
+| I | **It Knows Your Whistle** | Passive | Form | Works on foot. Your mount comes to you from anywhere in the scene, and getting on doesn't take your free move. |
+| II | **Patch It Up** | Active · Action (1 Flame) | Feed and Oil | Your mount regains HP equal to your Tier × 2. |
+| II | **Shared Pulse** | Upgrade of *Between You and the Blade* | Between You and the Blade | Between You and the Blade also gives you 1 Speed. |
+| II | **Roll with the Wreck** | Passive | Between You and the Blade or It Knows Your Whistle | Works on foot. When you're thrown or your mount goes down, you take no damage and you aren't Prone. |
+| II | **Horse Doctor** | Upgrade of *Patch It Up* | Patch It Up + Set the Bone ([Medicine Palm](#medicine-palm)) | Patch It Up also gives you vigor equal to your Tier. |
+| III | **Cover Them Too** | Upgrade of *Between You and the Blade* | Between You and the Blade + Room for One More | You can also use Between You and the Blade when a Strike hits an ally at Close to you. |
+| III | **Get Up, Old Friend** | Active · Action (3 Flame) | Patch It Up or Roll with the Wreck | Works on foot. Once a fight, your wrecked mount gets up with half its HP and you're mounted. |
+| III | **Stubborn Thing** | Passive | Patch It Up or Shared Pulse | Once a fight, when your mount would be wrecked, it stays up at 1 HP. |
+| IV | **Nothing Kills It** | Passive | Cover Them Too or Get Up, Old Friend or Stubborn Thing | Once a fight, when a hit would defeat you and your mount has more than half its HP, you can spend all your Flame, at least 3. Your mount is wrecked instead and you're Prone at 1 HP. |
+| IV | **Carry Me Home** | Upgrade of *Nothing Kills It* | Nothing Kills It | When you use Nothing Kills It, you aren't Prone and you land up to two bands away. |
+
+**Branch: The Endless Road** (allies, walls and worlds). Keystone **Off the Edge of the Map** adds to the Form: you start each fight with 3 Speed.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Room for One More** | Passive | Form | When you ride on your turn, one ally at Close can come with you. |
+| I | **Any Road Will Do** | Passive | Form | Difficult ground doesn't slow you. You can ride over water, ice and rubble. |
+| I | **No Fare, No Toll** | Passive | Form | Travel costs you and your companions nothing, and you arrive in half the time. |
+| II | **Up the Wall** | Passive | Any Road Will Do | You can ride up walls and across ceilings. Once a fight, one of your Strikes gets the boon for high ground. |
+| II | **Slipstream** | Passive | Room for One More | Allies on foot at Close to you get +1 Defense. |
+| II | **Snatch Them Up** | Active · Action | Room for One More | An ally within Short comes to Close to you and clears one status. |
+| II | **Pilgrim's Shortcut** | Passive | No Fare, No Toll + Useful News ([Pilgrim Fist](#pilgrim-fist)) | Once a session, ask the GM for a road nobody else knows to a place you've heard of. There is one. |
+| III | **Too Fast to Hit** | Passive | Up the Wall or Slipstream | Your +1 Defense in the saddle counts against every attack, not only foes on foot at Close. |
+| III | **Swing from the Saddle** | Active · Action (2 Flame) | Slipstream or Snatch Them Up | An ally at Close can Strike now, with +1 damage for each Speed you have. Your Speed drops to 0. |
+| III | **Crack in the World** | Active · Move | Up the Wall + Space ([Words of the Art](art.md#space)) | Once a fight, teleport within Long. Room for One More works with it. |
+| III | **Every Gate Is Open** | Passive | No Fare, No Toll or Any Road Will Do | Once a story, ride through a sealed gate, a locked border or a closed King's Road with your companions, as if it were open. |
+| IV | **Off the Edge of the Map** | Passive | Too Fast to Hit or Swing from the Saddle or Crack in the World or Every Gate Is Open | Foes can't use interrupts against you on a turn you've ridden two or more bands. |
+| IV | **No Horizon** | Upgrade of *Off the Edge of the Map* | Off the Edge of the Map | Your free move can cover two bands. |
+
+**Capstone (Tier V, two keystones):** **Into the Void** · Move: once a fight, ride out of the world into the Void between worlds. You're gone until the start of your next turn, and nothing can touch you. You come back at any band, with as much Speed as you can hold, and your next Strike ignores Guard. Outside a fight, once a story, ride with your companions to any world on the Wheel.
+
+Design decision (December 2026): the lore gives this style one line, so the tree is mostly invented. *Broken Worlds* supplies only the picture of a rider with one of many kinds of mount, never its rules. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
 
 ## Invincible Heavy Crashing Wave
 

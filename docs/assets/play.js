@@ -753,6 +753,7 @@
     var w = UI.setup.wounds || {}, left = {};
     if (!downtime) Object.keys(w).forEach(function (k) { var n = w[k] >= 4 ? w[k] : w[k] - 1; if (n > 0) left[k] = n; });
     UI.setup.wounds = left; UI.setup.halo = {};
+    UI.setup.mounts = {}; // a wrecked mount is mended, and a new one can be bonded
     // a broken oath is whole again after a long rest; a renounced one never is
     var o = UI.setup.oath || {};
     Object.keys(o).forEach(function (k) { if (o[k] === "broken") delete o[k]; });
@@ -1188,7 +1189,7 @@
     if (t.holding && ffx(t).bloat) x -= ffx(t).bloat;
     if (t.st && t.st.Overextended) x -= 2;
     if (t.st && t.st.Guarded) x += 2;
-    x += coverBonus(t, a);
+    x += coverBonus(t, a) + saddle(t, a);
     if (t.gp) x += gsum(t, "def", null, a, { preview: true }).n;
     x += wardCover(t, a);
     return x;
@@ -1204,6 +1205,7 @@
     if (ringside(t)) out.push("+" + ringside(t) + " Ringside Crowd");
     if (t.st && t.st.Overextended) out.push("−2 Overextended");
     if (t.st && t.st.Guarded) out.push("+2 Guard Up");
+    if (saddle(t, a)) out.push("+1 in the saddle");
     var cb = coverBonus(t, a); if (cb) out.push("+" + cb + " " + featLabel(featU(t, "cover", t)).toLowerCase());
     var gd = t.gp ? gsum(t, "def", null, a, { preview: true }) : { n: 0 };
     if (gd.n) out.push("+" + gd.n + " " + gd.why.join(", "));
@@ -1298,6 +1300,7 @@
       var shr = gsum(t, "shrug", null, null, { preview: true });
       if (shr.n > (t.shrugged || 0)) { t.shrugged = (t.shrugged || 0) + 1; log("pc", nm(t) + " shrugs off " + s + " (" + esc(shr.why.join(", ")) + ")."); return; }
     }
+    if (s === "Prone" && riding(t) && !throwRider(t)) return; // knocked down is knocked off
     if (left === undefined) left = 1;
     if (G.turn && G.turn.u === t && left < 50) left += 1;
     if (!t.st[s]) fx("float", { on: t.id, text: s, cls: "status" });
@@ -1342,7 +1345,7 @@
       G.roundShaken = G.roundShaken || {};
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
-    if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal")) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal").name); }
+    if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal") || shadeRide(t)) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal") ? featU(t, "conceal").name : "shade mount"); }
     if ((featU(a, "high") || (a.gp && gflag(a, "high"))) && !featU(t, "high") && !still) { b++; why.push("high ground"); }
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
@@ -1534,9 +1537,12 @@
     if (lc) { onceUse(t, lc); t.HP = 1; t.lifeCut = { on: false }; log("pc", nm(t) + " should be dead and isn't (The Life Cut): 1 HP, and nothing drops them until the end of their next turn."); }
     var gotUp = t.HP <= 0 && t.miles >= GETUP && src && src.side !== t.side && gtag(t, "getUp");
     if (gotUp) t.HP = t.T;
+    var saved = t.HP <= 0 && src && src.side !== t.side && !t.undying ? rideSaves(t) : null;
+    if (saved) t.HP = 1;
     log("dmg", nm(t) + " takes <b>" + n + "</b> damage" + (v || pelt ? " (" + [v ? v + " to vigor" : "", pelt ? pelt + " to the Hide" : ""].filter(Boolean).join(", ") + ")" : "") + "." + veil(t, " HP " + Math.max(0, t.HP) + "/" + t.maxHP + "."), o.math ? o.math.concat(v ? ["Vigor soaks " + v + ", " + (rest + pelt) + " left"] : [], pelt ? ["The Hide takes " + pelt + ", " + rest + " to HP"] : []) : null);
     if (pelt && t.hide <= 0) beatenBack(t);
     if (gotUp) roadGetUp(t);
+    if (saved) rideSave(t, saved, src);
     if (t.holding && ffx(t).gam && ffx(t).gam.some(function (m) { return m.held && m.held.free && n >= m.held.free; })) { var cut = byId(t.holding); if (cut) { log("pc", nm(cut) + " is cut free."); releaseHold(cut); } }
     if (t.HP <= 0 && t.hold1) { log("pc", nm(t) + " stays up at 1 HP (" + esc(t.hold1) + ")."); t.HP = 1; t.hold1 = null; }
     if (!wasBloodied && bloodied(t) && t.HP > 0) {
@@ -2100,6 +2106,7 @@
         case "aWithin": return band(a, p) <= +arg;
         case "aHatred": return a.hated === p.id && S(a, "Hatred");
         case "devil": return a.origin === "Devil" || !!(a.def && a.def.devil);
+        case "mounted": return riding(p);
         case "gemOff": return p.formOff === "Gem Skin";
         case "lesson": return knowsLesson(p, a);
         case "aBreached": return !!a.breachBy && a.breachBy === p.id;
@@ -2360,6 +2367,8 @@
         case "reroll": v += est * 0.5; break;
         case "half": v += est / 2; break;
         case "zero": v += est; break;
+        case "mount": v += Math.min(est, e.n, p.mount.HP) * (p.mount.HP > e.n ? 1.2 : 0.3); break;
+        case "speed": if ((p.speed || 0) < speedCap(p)) v += 0.5; break;
         case "cut": v += Math.min(est, Math.max(e.n === "W" ? p.will || 0 : gv(e.n, p), e.orHalf ? est / 2 : 0)); break;
         case "redirect": if (p !== t && gLeft(p) > est && (bloodied(t) || dies)) v += est * 0.8; break;
         case "reflect": v += est * 1.5; break;
@@ -2591,6 +2600,8 @@
         case "half": hx.half = c.src; break;
         case "zero": hx.zero = c.src; break;
         case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; hx.cutHalf = !!x.orHalf; break;
+        case "mount": var mn = Math.min(gv(x.n, p), est, p.mount.HP); hx.cut += mn; hx.cutWhy = c.src; mountHurt(p, mn, c.src); break;
+        case "speed": if (riding(p)) { addSpeed(p, x.n); log("pc", nm(p) + " gains " + x.n + " Speed (Shared Pulse)."); } break;
         case "redirect": hx.t = p; log("pc", nm(p) + " takes the blow meant for " + nm(t) + "."); break;
         case "reflect": hx.t = a; log("pc", "The blow turns back on " + nm(a) + "."); break;
         case "move": (function (n) { hx.after.push(function () { if (alive(p)) moveAway(p, a, n, true); }); })(x.n || 1); break;
@@ -2936,6 +2947,7 @@
 
   // who has hit whom, and how often this fight
   function noteHit(a, t) {
+    if (G.turn && G.turn.u === a) G.turn.anyHit = 1;
     if (a.side === "foe" && t.side === "pc") sideOf("pc").forEach(function (p) { if (p !== t && band(p, t) === 0 && gtag(p, "petals")) p.petalTo = a.id; }); // Falling Petals
     a.hitsOn = a.hitsOn || {}; a.hitsOn[t.id] = (a.hitsOn[t.id] || 0) + 1;
   }
@@ -2968,6 +2980,7 @@
     o = o || {};
     o.wager = w;
     var F0 = a.F, land = null;
+    if (o.noPay && o.area && riding(a)) a.speed = a.speedRun || 0;
     if (ffx(a).adv) o.adv = true;
     if (a.gp && a.gp.length) {
       if (gNoAnswer(a, t, "strike", o)) o.noReact = true;
@@ -3066,6 +3079,7 @@
     }
     bloodSpent(a, w);
     if (t.gp && t.gp.length && a.side !== t.side && alive(t) && alive(a)) gtrig(t, "struck", a, {});
+    if (riding(a)) rideStrike(a, o, r.hit);
     a.resheathed = false;
     if (a.firstStrike) a.firstStrike = false;
     if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
@@ -3396,8 +3410,8 @@
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
-  function slowU(u) { if (u.gp && gflag(u, "nodiff") || ffx(u).noDiff) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
-  function sprintFree(u) { return !!(u.gp && u.gp.length) && gflag(u, "freeSprint") && !(G.turn && G.turn.used.Sprint); } // Chariot Sprint
+  function slowU(u) { if (u.gp && gflag(u, "nodiff") || shadeRide(u) || ffx(u).noDiff) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
+  function sprintFree(u) { return (riding(u) || !!(u.gp && u.gp.length) && gflag(u, "freeSprint")) && !(G.turn && G.turn.used.Sprint); } // in the saddle, or Chariot Sprint
   // Pursuit Stance, Scent of Blood: a free move toward a foe can ignore Withdraw
   // (and Difficult ground, unless it only smells blood)
   function pursues(u, c) {
@@ -3459,9 +3473,10 @@
       var blm = bloomBlock(u, np.c); if (blm) { log("pc", nm(u) + " can't step into the flower of holy fire around " + nm(blm) + "."); return false; }
     }
     var leaving = foesAtClose(u), high0 = !!featU(u, "high") || !!u.gp && gflag(u, "high");
+    var tc = G.turn && G.turn.u === u ? G.turn : null, along = tc && u.mount ? await rideWith(u, tc, teleport) : null;
     setCell(u, np.c, np.r);
-    var tc = G.turn && G.turn.u === u ? G.turn : null;
-    if (tc && u.gp) roadMile(u, tc, from0.c, np.c, teleport);
+    if (along) { setCell(along, np.c, np.r); log("pc", nm(along) + " rides along with " + nm(u) + " (Room for One More)."); }
+    if (tc && u.gp) { roadMile(u, tc, from0.c, np.c, teleport); rideBand(u, tc, from0.c, np.c, teleport); }
     if (tc) {
       tc.drop = high0 && !featU(u, "high"); // Weightless Drop
       // Fold the Wind: two bands in one move is a teleport
@@ -3595,6 +3610,7 @@
     }
     if (alive(u) && !(G.turn && G.turn.bonus)) foeEnd(u);
     if (u.oath && !(G.turn && G.turn.bonus)) palmEnd(u);
+    if (u.mount && alive(u) && G.turn && G.turn.u === u) rideEnd(u);
     if (u.side === "foe" && alive(u)) sideOf("pc").forEach(function (p) {
       if (!p.gp || !p.gp.length || !alive(u)) return;
       gmatch(p, "endHurt", null, u, {}).forEach(function (c) { if (alive(u)) { log("pc", nm(u) + " burns in the light around " + nm(p) + " (" + esc(c.src) + ")."); damage(u, gv(c.n, p), p); } });
@@ -3915,6 +3931,8 @@
       heroes().forEach(function (u) { UI.setup.debt[u.key] = u.debt || 0; });
       UI.setup.oath = UI.setup.oath || {};
       heroes().forEach(function (u) { if (u.oath && u.oath !== "kept") UI.setup.oath[u.key] = u.oath; });
+      UI.setup.mounts = UI.setup.mounts || {};
+      heroes().forEach(function (u) { if (u.mount) { var bk = UI.setup.mounts[u.key] = Object.assign({}, UI.setup.mounts[u.key]); bk.out = u.mount.HP > 0 ? 0 : u.has["Feed and Oil"] ? 2 : 1; } });
       UI.setup.halo = UI.setup.halo || {};
       heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp(u.halo - 2, 0, 5); });
       if (!TUT.on) BAG.settle(heroes());
@@ -3932,6 +3950,109 @@
       if (!UI.sel || !alive(byId(UI.sel)) || byId(UI.sel).side !== "foe") UI.sel = null;
       render();
     });
+  }
+
+  // Rider of the Endless Path and riding (combat.md, Mounts). u.mount is the
+  // bonded mount: { kind, HP, max, up (in the saddle), pos (where it stands when
+  // its rider is off it) }. u.speed is the Speed they hold. Mounts for other
+  // characters, and foes that ride, are left to the table.
+  var RIDER = "Rider of the Endless Path";
+  function riding(u) { return !!(u && u.mount && u.mount.up && u.mount.HP > 0); }
+  function shadeRide(u) { return riding(u) && u.mount.kind === "shade"; }
+  // the nodes that work without the mount
+  var FOOTED = { "It Knows Your Whistle": 1, "Roll with the Wreck": 1, "Get Up, Old Friend": 1 };
+  function speedCap(u) { return u.has && u.has["Run Them Down"] ? 5 : 3; } // the charge's keystone
+  function addSpeed(u, n) { u.speed = clamp((u.speed || 0) + n, 0, speedCap(u)); }
+  // the bond: what the last fight left of it, or a fresh one
+  function mountSetup(u) {
+    var was = (UI.setup.mounts || {})[u.key] || {};
+    u.speed = 0;
+    u.mount = { kind: "", HP: 0, max: 0, up: true, pos: u.pos };
+    mountKind(u, was.kind || "beast");
+    if (was.out) { u.mount.HP = was.out === 2 ? Math.ceil(u.mount.max / 2) : 0; u.mount.up = was.out === 2; }
+    if (riding(u) && u.has["Off the Edge of the Map"]) addSpeed(u, 3); // the road's keystone
+  }
+  function mountKind(u, kind) {
+    var m = u.mount, full = m.HP >= m.max;
+    m.kind = kind; m.max = 4 + 2 * u.T + (kind === "machine" ? u.T : 0) + (u.has["Feed and Oil"] ? u.T : 0);
+    if (full) m.HP = m.max;
+  }
+  // +1 Defense from the saddle: foes on foot at Close without Reach, or everyone (Too Fast to Hit)
+  function saddle(t, a) { return riding(t) && a && (gtag(t, "tooFast") || band(a, t) === 0 && !(a.reach > 0)) ? 1 : 0; }
+  // a band ridden on your own turn: after the first, each is 1 Speed. Teleports don't count
+  function rideBand(u, tc, from, to, teleport) {
+    if (from === to || teleport || tc.bonus || !riding(u)) return;
+    tc.rode = (tc.rode || 0) + 1;
+    var n = tc.wheel || tc.rode > 1 ? 1 : 0, was = u.speed || 0; tc.wheel = 0;
+    if (!n) return;
+    addSpeed(u, n);
+    if (u.speed > was) log("pc", nm(u) + " gathers Speed (" + u.speed + " of " + speedCap(u) + ").");
+  }
+  // Room for One More: who comes along, asked once a turn as you set off
+  async function rideWith(u, tc, teleport) {
+    if (teleport || tc.bonus || !riding(u) || !gtag(u, "roomForOne")) return null;
+    if (tc.pillion === undefined) {
+      var near = pressAllies(u), a = null;
+      if (!near.length) return null;
+      if (u.ctrl === "me" && asks()) a = await askModal(u, "Room for One More", "Take an ally at Close along as you ride this turn?", [{ label: "Ride alone", v: null }].concat(near.map(function (x) { return { label: x.name, v: x }; })));
+      tc.pillion = a ? a.id : 0;
+    }
+    var p = tc.pillion && byId(tc.pillion);
+    return p && alive(p) && band(p, u) === 0 && !p.heldBy && !S(p, "Immobile") ? p : null;
+  }
+  // off the mount, which stays where it is. True if the fall leaves them Prone
+  function throwRider(u) {
+    u.mount.up = false; u.mount.pos = u.pos; u.speed = 0;
+    var ok = gtag(u, "rollWreck");
+    log(u.side, nm(u) + " is thrown from the saddle" + (ok ? " and lands on their feet (Roll with the Wreck)." : "."));
+    return !ok;
+  }
+  // the mount is hurt; at 0 it's wrecked and its rider comes off
+  function mountHurt(u, n, why) {
+    var m = u.mount; if (!m || m.HP <= 0 || n <= 0) return;
+    var st = gtagRec(u, "stubborn"); // asked first: a wrecked mount's tree is off
+    m.HP = Math.max(0, m.HP - n);
+    if (m.HP > 0) st = null;
+    if (st) { onceUse(u, st); m.HP = 1; }
+    log("dmg", nm(u) + "'s mount takes <b>" + n + "</b> damage (" + esc(why) + "). HP " + m.HP + "/" + m.max + (st ? ": it won't go down (Stubborn Thing)" : "") + ".");
+    if (m.HP > 0) return;
+    log("dmg", nm(u) + "'s mount is <b>wrecked</b>: out of action until a long rest."); moment(u.name + "'s mount was wrecked.");
+    if (!m.up || !throwRider(u)) return;
+    damage(u, 2, null);
+    if (alive(u) && u.HP > 0) setStatus(u, "Prone", 1, null);
+  }
+  // Nothing Kills It: the mount goes instead of you, for all your Flame
+  function rideSaves(u) { return riding(u) && u.F >= 3 && u.mount.HP * 2 > u.mount.max ? gtagRec(u, "nothingKills") : null; }
+  function rideSave(u, c, src) {
+    var home = gtag(u, "carryHome");
+    onceUse(u, c); u.F = 0; u.mount.HP = 0; u.mount.up = false; u.mount.pos = u.pos; u.speed = 0;
+    log("pc", nm(u) + "'s mount takes the blow meant to end them and is wrecked: they're alive at 1 HP (Nothing Kills It)."); moment(u.name + "'s mount died for them, nearly.");
+    if (home) { moveAway(u, src, 2, true); log("pc", nm(u) + " is carried clear before it falls (Carry Me Home)."); }
+    else setStatus(u, "Prone", 1, null);
+  }
+  // a Strike spends all your Speed, hit or miss. The other foes of an area feel the same Speed
+  function rideStrike(u, o, hit) {
+    if (o.noPay) { u.speed = 0; return; }
+    if (hit || !gtag(u, "noBrakes")) { u.speedRun = u.speed || 0; u.speed = 0; } else log("pc", nm(u) + " doesn't slow down (No Brakes).");
+    if (gtag(u, "wheel") && G.turn && G.turn.u === u && !G.turn.bonus && alive(u)) { G.turn.halfStep = 1; G.turn.wheel = 1; }
+  }
+  // the end of your turn: Speed is lost standing still, and a beast bites if you hit nobody
+  function rideEnd(u) {
+    if (!riding(u) || G.turn.bonus) return;
+    if (!G.turn.rode && u.speed) { u.speed = 0; log("info", nm(u) + " didn't ride this turn and loses their Speed."); }
+    if (u.mount.kind !== "beast" || G.turn.anyHit) return;
+    var f = foesAtClose(u).sort(function (a, b) { return armorOf(a) - armorOf(b) || a.HP - b.HP; })[0], n = f ? (u.T >= 4 ? 2 : 1) - armorOf(f) : 0;
+    if (n > 0) { log("pc", nm(u) + "'s mount goes for " + nm(f) + " on its own."); damage(f, n, u); }
+  }
+  // the computer gets back in the saddle, and rides out and back for Speed when leaving Close is free
+  async function rideAi(u, t) {
+    if (!u.mount || goneQuiet()) return;
+    if (!riding(u)) { if (u.mount.HP <= 0) await aiDo(u, "own:Get Up, Old Friend", t) || await aiDo(u, "Get Up, Old Friend", t); else await aiDo(u, "Mount up", t); return; }
+    if (T().moved || !sprintFree(u) || band(u, t) > 0 || (u.speed || 0) >= speedCap(u) || !gflag(u, "freeWithdraw") || canMove(u) || S(u, "Prone")) return;
+    var home = u.pos, z = links(home).filter(function (q) { return !feat(q, 0, "hazard", u) && (!feat(q, 0, "difficult", u) || !slowU(u)) && !enemies(u).some(function (f) { return f.pos === q; }); })[0];
+    if (z === undefined || slowU(u)) return;
+    await freeMove(u, { to: z });
+    if (alive(u) && u.pos === z) await aiDo(u, "Sprint", t, { dir: { to: home } });
   }
 
   // Pilgrim Fist (Road Stance). u.miles is how many Miles they hold, and
@@ -4766,7 +4887,15 @@
         if (why) { log("info", esc(why) + "."); return; }
         var fs = sprintFree(u);
         if (!fs) { T().acts--; T().paidSprint = true; }
-        T().used.Sprint = true; if (await stepUnit(u, o.dir, gtag(u, "sprintSlip") ? "slip" : "sprint")) log("info", nm(u) + " sprints" + (fs ? " for free (Chariot Sprint)" : "") + ".");
+        T().used.Sprint = true; if (await stepUnit(u, o.dir, gtag(u, "sprintSlip") ? "slip" : "sprint")) { log("info", nm(u) + " sprints" + (fs ? riding(u) ? " for free, in the saddle" : " for free (Chariot Sprint)" : "") + "."); if (!fs && gtag(u, "fullTilt")) { addSpeed(u, 1); log("pc", nm(u) + " rides flat out: Speed " + u.speed + " (Full Tilt)."); } }
+      } },
+    { id: "Mount up", group: "move", show: function (u) { return !!u.mount && !riding(u); },
+      avail: function (u) { var w = gtag(u, "whistle"); return first(u.mount.HP > 0 ? "" : "your mount is wrecked", !w && dist(u.pos, u.mount.pos) > 0 ? "your mount is at " + ZS()[u.mount.pos].name : "", !w && T().moved ? "uses your free move, already spent" : "", u.heldBy ? "held" : ""); },
+      run: async function (u) {
+        if (!gtag(u, "whistle")) T().moved = true;
+        u.mount.up = true; u.mount.pos = u.pos;
+        if (S(u, "Prone")) clearStatus(u, "Prone");
+        log("pc", nm(u) + " is back in the saddle.");
       } },
     { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 0 ? "already at Close" : band(u, t) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
       run: async function (u, t) {
@@ -4778,6 +4907,7 @@
         }
         if (alive(u) && band(u, t) > 0) await stepUnit(u, toward(u, t), "rush");
         if (gtag(u, "pounce")) log("info", nm(u) + " pounces, and isn't Overextended (Pounce).");
+        else if (gtag(u, "steadyRush")) log("info", nm(u) + " charges in behind a cloud of dust, and isn't Overextended (Kick Up Dust).");
         else { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
         if (alive(u) && band(u, t) === 0) { var r = await press(u, t, { boons: 1, label: "Rush" }); if (r.hit) T().pressHits++; }
       } },
@@ -4872,8 +5002,9 @@
     u.light = /\(Light/.test(h.gear || "");
     if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === "Medicine Palm"; })) u.oath = (UI.setup.oath || {})[u.key] || "kept";
     u.iron = ironArm(h.gear, u.atags);
-    u.miles = 0; u.lessons = {};
     u.unarmed = u.atags.indexOf("Unarmed") >= 0;
+    u.miles = 0; u.lessons = {}; u.mount = null;
+    if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === RIDER; })) mountSetup(u);
     var on = {}, texts = {}, pl = h.plan;
     if (pl) {
       // a build saved before the creator sent the once-a-fight passives along:
@@ -4911,6 +5042,7 @@
       if (s.beast) x.if = (x.if || []).concat(["beast"]); // Howl of the Cursed: only in the beast's shape
       if (st && !(x.if || []).some(function (k) { return k.indexOf("form:") === 0; })) x.if = (x.if || []).concat(["form:" + st]);
       if (x.if) { x.if = x.if.filter(function (k) { return k !== "resonant" && k !== "!resonant"; }); if (!x.if.length) delete x.if; }
+      if (s.src === RIDER && !FOOTED[n] && !(x.x === "trig" && x.what === "ask")) x.if = (x.if || []).concat(["mounted"]);
       if (x.x === "rider") { (u.riders[x.to] = u.riders[x.to] || []).push(x); return; }
       if (x.x === "frider") { (u.friders[x.to] = u.friders[x.to] || []).push(Object.assign({ src: n }, x)); return; }
       if (x.x === "irider" || x.x === "prider") { changes.push(x); return; }
@@ -5217,6 +5349,7 @@
       case "blade": return u.thirst || 0; // Murderous Blade's Hunger
       case "2blade": return 2 * (u.thirst || 0);
       case "wild": return wildEdge(u.wild); // Howl of the Cursed's Edge
+      case "speed": return riding(u) ? u.speed || 0 : 0;
       case "blades2": return Math.floor((u.blades || 0) / 2);
     }
     var m = /^(2?)T([+|])(\d)$/.exec(v); // T+1, 2T+2, and T|3: your Tier, or 3 if that's more
@@ -5236,6 +5369,9 @@
       case "noArmor": return !!t && t.armor + t.armorBonus - (t.sunder || 0) <= 0;
       case "still": return !u.movedTurn;
       case "moved2": return (u.bandsTurn || 0) >= 2;
+      case "mounted": return riding(u);
+      case "speed": return riding(u) && (u.speed || 0) >= +arg;
+      case "rode2": return !!(G.turn && G.turn.u === u && G.turn.rode >= 2);
       case "concealed": return S(u, "Concealed") || !!ctx.wasConcealed;
       case "unseen": return S(u, "Concealed") || !!ctx.wasConcealed || !!t && S(t, "Blinded");
       case "unarmoured": return !u.armor;
@@ -5401,11 +5537,11 @@
       if (a === u || a.side !== u.side || !alive(a) || !a.gp) return;
       a.gp.forEach(function (c) {
         if (c.x !== "aura" || c.what !== x || band(a, u) > c.r) return;
-        var own = (c.if || []).filter(function (k) { return /^(form|own):/.test(k); });
+        var own = (c.if || []).filter(function (k) { return /^((form|own):|mounted$)/.test(k); });
         if (!own.every(function (k) { return gcond(k, a, null, {}); })) return;
         if ((c.if || []).indexOf("oathOf") >= 0 && a.oath !== u.id) return; // only the ally you swore to
         // a "lesson" is one the ability's owner knows, whoever it's helping
-        var rest = (c.if || []).filter(function (k) { return !/^(form|own):/.test(k) && k !== "oathOf"; }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id + "|0" : k === "lesson:2" ? "lessonOf:" + a.id + "|2" : k; });
+        var rest = (c.if || []).filter(function (k) { return !/^((form|own):|mounted$)/.test(k) && k !== "oathOf"; }).map(function (k) { return k === "lesson" ? "lessonOf:" + a.id + "|0" : k === "lesson:2" ? "lessonOf:" + a.id + "|2" : k; });
         out.push(Object.assign({}, c, { x: x, if: rest.length ? rest : undefined, src: c.src + " (" + a.name + ")" }));
       });
     });
@@ -5765,6 +5901,7 @@
     if (at.noHeal) { t.noHeal = true; log("pc", nm(t) + " can't regain HP or vigor for the rest of the fight (Seal the Spring)."); }
     if (at.stopHeart) palmStop(u, t, gv(at.dmg, u));
     else if (at.dmg && at.kind === "gambit") damage(t, gv(at.dmg, u), u);
+    if (at.ram) u.speed = 0;
     if (at.sleep) palmSleep(u, t, at.label);
     if (at.palm !== undefined) palmPoints(u, t);
     if (at.noInt) { t.intReady = false; log("info", nm(t) + " loses its interrupt."); }
@@ -6332,7 +6469,7 @@
   }
   // Before the first round, one question at a time: what only the player knows (is this your turf, did
   // you plan the ambush, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "ambush", "geas", "hungry", "fed", "vow", "drank", "blades", "partner", "arrow", "loose", "owes", "terms"];
+  var ASKS = ["turf", "ambush", "geas", "hungry", "fed", "vow", "drank", "blades", "partner", "arrow", "loose", "owes", "terms", "mount"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?",
       hungry: "Has " + u.name + " skipped their meals? Hungry, they gain 1 Flame and lose 1 HP a round.", fed: "Did " + u.name + " eat their full meals before the fight? Then they start it with 1 more Flame.",
@@ -6375,6 +6512,20 @@
         if (G.token !== tok || !fo) return;
         if (k === "owes") owe(fo, u, src); else { fo.terms = "known"; log("pc", nm(u) + " knows the terms " + nm(fo) + " is bound by (" + esc(src) + ")."); }
       }
+      return;
+    }
+    if (k === "mount") {
+      if (!u.mount) return;
+      var bond = (UI.setup.mounts || {})[u.key];
+      if (me && !(bond && bond.kind)) {
+        var mk = await ask("What does " + nm(u) + " ride? The bond lasts until a long rest.", [
+          { label: "A machine", text: "+1 Armor and " + u.T + " more HP", v: "machine" },
+          { label: "A beast", text: "Bites a foe at Close at the end of a turn when you hit nobody", v: "beast" },
+          { label: "A shade", text: "Ignores Difficult ground, and is hard to see from Medium or further", v: "shade" }]);
+        if (G.token !== tok) return;
+        mountKind(u, mk || "beast"); (UI.setup.mounts = UI.setup.mounts || {})[u.key] = { kind: u.mount.kind }; saveSetup();
+      }
+      log("info", u.mount.HP > 0 ? nm(u) + " rides a " + u.mount.kind + " (HP " + u.mount.HP + "/" + u.mount.max + ")." : nm(u) + "'s mount is still wrecked, and they fight on foot until a long rest.");
       return;
     }
     if (k === "blades") {
@@ -6542,7 +6693,7 @@
           if (band(al, ft) > reachOf(al, x.what)) { log("info", nm(ft) + " is out of " + nm(al) + "'s reach (" + esc(name) + ")."); continue; }
           log("pc", nm(u) + " sends " + nm(al) + " in (" + esc(name) + ").");
           if (x.what === "press") await press(al, ft, { label: name, boons: x.n || 0, gen: name });
-          else await strike(al, ft, al.F, { label: name, dmg: x.dmg ? gv(x.dmg, u) : 0 });
+          else { await strike(al, ft, al.F, { label: name, dmg: x.dmg ? gv(x.dmg, u) : 0 }); if (x.dmg === "speed") u.speed = 0; }
           continue;
         }
         if (x.what === "swap") {
@@ -6563,6 +6714,7 @@
           else if (x.what === "clear") { var bs = Object.keys(a.st).filter(bad)[0]; if (bs) clearStatus(a, bs); if (x.pure) gHold(u, a, [{ x: "immune", st: ["Poisoned", "Dazed"] }], "round", "Pure Physician"); }
           else if (x.what === "clearSt") (x.st || []).forEach(function (st) { if (S(a, st)) clearStatus(a, st); });
           else if (x.what === "conceal") a.st.Concealed = { left: 99, keep: x.keep || 0 };
+          else if (x.what === "fetch") { if (a.heldBy) releaseHold(a); setCell(a, u.pos); var b3 = Object.keys(a.st).filter(bad)[0]; if (b3) clearStatus(a, b3); }
           else if (x.what === "half") { a.halfBy = u.id; a.halfWhy = name; }
           else if (x.what === "zero") { a.zeroBy = u.id; a.zeroWhy = "flower of holy fire"; }
           if (sp.palm === 0 && sp.src === "Medicine Palm" && (x.what === "hp" || x.what === "vig") && a === needy) palmGift(u, a, x.what);
@@ -6572,17 +6724,19 @@
         });
         var said = { vig: "gain " + half(amt(x.n)) + " vigor", def: "gain +" + amt(x.n) + " Defense until " + (x.long ? "the end of the next round" : esc(u.name) + "'s next turn"), flame: "gain " + amt(x.n) + " Flame",
           halo: "gain " + amt(x.n) + " Halo", hp: "regain " + half(amt(x.n)) + " HP", clear: "shake off a status", clearSt: "shake off " + (x.st || []).join(" and "),
-          conceal: "become Concealed", half: "take half damage until " + esc(u.name) + "'s next turn", zero: "take no damage until " + esc(u.name) + "'s next turn" }[x.what];
+          conceal: "become Concealed", fetch: "is swept up to Close and shakes off a status", half: "take half damage until " + esc(u.name) + "'s next turn", zero: "take no damage until " + esc(u.name) + "'s next turn" }[x.what];
         if (who.length) log("pc", nm(u) + " uses " + esc(name) + ": " + who.map(nm).join(", ") + " " + said + ".");
         else log("info", "No one is in reach of " + esc(name) + ".");
       } else if (x.x === "self") {
         if (x.w && !o.spendWill) continue;
         var n2 = x.w ? spendWill(u) : amt(x.n);
         if (x.what === "plant") { u.planted = true; log("pc", nm(u) + " plants the standard. Until they pull it up with their free move, they can't move, and they and allies at Close hold fast."); }
+        else if (x.what === "mount") { var mh = Math.min(n2, u.mount.max - u.mount.HP); u.mount.HP += mh; log("pc", nm(u) + "'s mount regains " + mh + " HP (" + esc(name) + ")."); }
+        else if (x.what === "remount") { u.mount.HP = Math.ceil(u.mount.max / 2); u.mount.up = true; u.mount.pos = u.pos; if (S(u, "Prone")) clearStatus(u, "Prone"); log("pc", nm(u) + "'s mount gets up one more time, and they're in the saddle (" + esc(name) + ")."); }
         else if (x.what === "undying") { u.undying = true; log("pc", nm(u) + " can't be defeated until this fight ends (" + esc(name) + ")."); }
         else if (x.what === "cursed") { u.nextCurse = (u.nextCurse || 0) + 1; log("pc", nm(u) + " takes a curse on their next attack (" + esc(name) + ")."); }
         else if (x.what === "vanish") { u.vanishTill = true; log("pc", nm(u) + " is gone: until their next turn nothing can target or harm them (" + esc(name) + ")."); }
-        else if (x.what === "move" && x.tp && (x.wn || x.carry || x.team)) await gCarry(u, t, x, name, o);
+        else if (x.what === "move" && x.tp && (x.wn || x.carry || x.team || x.one)) await gCarry(u, t, x, name, o);
         else if (x.what === "flame") { addFlame(u, n2); log("pc", nm(u) + " gains " + n2 + " Flame (" + esc(name) + ")."); }
         else if (x.what === "vig") { u.vig = Math.min(Math.max(u.vigmax || 0, n2), u.vig + n2); log("pc", nm(u) + " gains " + n2 + " vigor (" + esc(name) + ")."); }
         else if (x.what === "hp") { if (n2 < 0) damage(u, -n2, null); else { u.HP = Math.min(u.maxHP, u.HP + n2); log("pc", nm(u) + " regains " + n2 + " HP (" + esc(name) + ")."); } }
@@ -6825,6 +6979,10 @@
     var n = x.n, me = u.ctrl === "me" && asks(), who = [u], close = pressAllies(u);
     if (x.wn && o.spendWill) { spendWill(u); n = x.wn; }
     if (x.team) who = who.concat(close);
+    else if (x.one) {
+      var wo = gtag(u, "roomForOne") && close.length && me ? await askModal(u, name, "Take an ally at Close with you?", [{ label: "Ride alone", v: null }].concat(close.map(function (a) { return { label: a.name, v: a }; }))) : null;
+      if (wo) who.push(wo);
+    }
     else if (x.wally && o.spendWill && close.length) {
       var wc = me ? await askModal(u, name, "Take an ally at Close with you?", close.map(function (a) { return { label: a.name, v: a }; }).concat([{ label: "Go alone", v: null }])) : close.filter(bloodied)[0];
       if (wc) who.push(wc);
@@ -7091,6 +7249,9 @@
     if (s.palm === 0 && u.oath === "broken") return OATHLESS;
     if (s.beast && !u.beast) return "only as the beast";
     if (name === "The Pack" && !bittenDead(u).length) return "no foe you've Bitten has dropped";
+    if (s.src === RIDER && u.mount && !riding(u) && !FOOTED[name]) return "only in the saddle";
+    if (name === "Get Up, Old Friend" && !(u.mount && u.mount.HP <= 0)) return "your mount isn't wrecked";
+    if (name === "Patch It Up" && u.mount.HP >= u.mount.max) return "your mount isn't hurt";
     if (at.eachFoe && t && u.gonce["ef:" + name + t.id]) return "once a fight against each foe";
     if (at.kind === "rush") return first(foeTarget(t), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
     if (!at.kind) {
@@ -7227,6 +7388,8 @@
           if (x.x === "lend") need = true;
           if (x.x === "self" && x.what === "vanish") need = need || bloodied(u) && foesAtClose(u).length > 0;
           if (x.x === "self" && x.what === "undying") need = need || bloodied(u);
+          if (x.x === "self" && x.what === "mount") need = need || u.mount.HP <= u.mount.max / 2;
+          if (x.x === "self" && x.what === "remount") need = true;
           var near = sideOf(u.side).filter(function (a) { return !a.crew && a !== u && band(a, u) <= (x.r || 0); });
           if (x.x === "give" && x.what === "halo") need = need || near.length > 0;
           if (x.x === "give" && x.what === "rescue") need = need || heroes().some(function (a) { return a.down && band(a, u) <= x.r; });
@@ -7516,6 +7679,7 @@
       if (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.F >= guardOf(t, u)) await aiDo(u, "Signature", t, { wager: u.F });
     }
     await aiFetchCoin(u);
+    if (u.mount) { await rideAi(u, t); if (!alive(u) || G.over) return; if (!alive(t)) t = nearestFoe(u); if (!t) return; }
     // close the distance
     // an invisible foe can only be found and fought at Close
     var hid = function (x) { return !!(x.def && x.def.invisible); };
@@ -9115,6 +9279,11 @@
       out.push('<span class="kp-st kp-st-beast" title="+' + wildEdge(u.wild) + " Edge. " + (u.moon === "win" ? "You're never Lost" : lost ? "Lost: you can only attack the nearest creature, and you have to" : "It rises at the end of each of your turns. At 3 you're Lost") + '">Wildness ' + u.wild + (lost && pr ? ", Lost: " + esc(pr.name) : "") + "</span>");
     }
     if (u.bitten) out.push('<span class="kp-st kp-st-beast" title="Bitten until the end of the fight (The Bite)">Bitten</span>');
+    if (u.mount) {
+      var mt = u.mount;
+      if (riding(u)) out.push('<span class="kp-st kp-st-road" title="Speed: each band you ride on your turn after the first adds 1. Your Strikes deal +1 damage for each, and then it drops to 0">Speed ' + (u.speed || 0) + "/" + speedCap(u) + "</span>");
+      out.push('<span class="kp-st kp-st-road" title="' + (mt.HP <= 0 ? "Your mount is out of action until a long rest" : mt.up ? "Your mount: a free Sprint each turn, and +1 Defense against foes on foot at Close" : "Your mount is waiting: Mount up uses your free move") + '">' + (mt.HP <= 0 ? "Mount wrecked" : (mt.up ? "Mount " : "On foot, mount ") + mt.HP + "/" + mt.max) + "</span>");
+    }
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
@@ -10885,7 +11054,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

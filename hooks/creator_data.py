@@ -397,7 +397,7 @@ def parse_trees(docs, fname, kind):
         t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": COUNTS[cm.group(1)], "slot": cm.group(3)}
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|The curse\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|The curse\.|The mount\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # Entry rules written into the Needs line.
