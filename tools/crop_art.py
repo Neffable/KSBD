@@ -1,0 +1,38 @@
+"""Crop the lore page pictures from the originals in art/.
+
+    python3 tools/crop_art.py
+
+Run it from the repository root. Each crop keeps its section folder, so
+art/characters/ goes to docs/assets/art/characters/. The crops leave out nameplates,
+small panels and, where possible, speech bubbles. PIL writes no EXIF unless asked, so
+they carry no metadata.
+"""
+import os
+
+from PIL import Image
+
+OUT = "docs/assets/art"
+MAX_WIDTH = 850
+PORTRAIT_WIDTH = 640
+# site picture: (source picture, (left, top, right, bottom) in source pixels)
+CROPS = {
+    "characters/jagganoth": ("characters/jagganoth-1.jpg", (1020, 10, 1870, 1143)),
+    "characters/mottom": ("characters/mottom-1.jpg", (300, 20, 680, 527)),
+    "characters/incubus": ("characters/incubus-1.jpg", (392, 473, 922, 1180)),
+    "characters/mammon": ("characters/mammon-1.jpg", (485, 20, 960, 425)),
+    "characters/solomon-david": ("characters/solomon-david-1.jpg", (180, 20, 765, 800)),
+    "characters/jadis": ("characters/jadis-1.jpg", (350, 80, 800, 680)),
+    "characters/gog-agog": ("characters/gog-agog-1.jpg", (598, 45, 980, 554)),
+    "characters/the-seven": ("characters/the-seven-1.jpg", (12, 484, 841, 894)),
+    "peoples/four-peoples": ("peoples/four-peoples-1.jpg", (0, 0, 850, 1100)),
+    "peoples/yis-and-un": ("peoples/yis-and-un-1.jpg", (10, 10, 470, 585)),
+    "peoples/yisun": ("peoples/yisun-1.jpg", (313, 12, 627, 702)),
+}
+
+for name, (source, box) in CROPS.items():
+    im = Image.open(f"art/{source}").convert("RGB").crop(box)
+    limit = PORTRAIT_WIDTH if im.height > im.width and name.startswith("characters/") else MAX_WIDTH
+    if im.width > limit:
+        im = im.resize((limit, round(im.height * limit / im.width)), Image.LANCZOS)
+    os.makedirs(os.path.dirname(f"{OUT}/{name}"), exist_ok=True)
+    im.save(f"{OUT}/{name}.jpg", quality=84, progressive=True)
