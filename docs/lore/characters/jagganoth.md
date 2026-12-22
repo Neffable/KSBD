@@ -4,6 +4,11 @@ title: Jagganoth
 
 # Jagganoth
 
+<figure class="kx-portrait" markdown>
+  ![Jagganoth in his war form, red-skinned under a crown of horned skulls, ringed with fire](../../assets/art/characters/jagganoth.jpg)
+  <figcaption>Jagganoth in his war form, Chakravartin [B5]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 **The Red God**, the most powerful of the Seven: born **Yaun**, a peasant boy press-ganged into a mercenary company, now a thirty-foot armored giant who is immune to harm and means to tear down creation. He breaks the Pact in Book 5 and kills two of the Seven ([Fandom: Jagganoth][f-jagg]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance

@@ -4,6 +4,11 @@ title: Jadis
 
 # Jadis
 
+<figure class="kx-portrait" markdown>
+  ![Jadis in blue robes patterned with koi, resting her chin on her hand](../../assets/art/characters/jadis.jpg)
+  <figcaption>Jadis, the Witch in Glass [B5]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The Blue demiurge of Sloth, **the Witch in Glass**: once the greatest spellcaster of the demiurges, who built a machine to see the Shape of the Universe, saw it, and has barely moved since ([Fandom: Jadis][f-jadis]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance

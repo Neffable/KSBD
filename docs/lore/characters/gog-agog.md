@@ -4,6 +4,11 @@ title: Gog-Agog
 
 # Gog-Agog
 
+<figure class="kx-portrait" markdown>
+  ![Gog-Agog saluting in a green jester's hood and costume](../../assets/art/characters/gog-agog.jpg)
+  <figcaption>Gog-Agog in her jester's costume [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The Green demiurge of Envy, **the Queen of Worms**: the oldest of the Seven by far, a hive mind of parasitic worms who remembers the cycles everyone else forgets, and who treats the universe as a stage for a farce ([Fandom: Gog-Agog][f-gog]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance

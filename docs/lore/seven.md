@@ -8,6 +8,19 @@ The Seven are the demiurges who survived the Universal War and swore the **Pact 
 
 Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Book 5. Everything after that is a late-story spoiler; see [History](history.md#the-discordance) for how it unfolds.
 
+<figure class="kx-faces" markdown>
+<div class="kx-faces__row" markdown="span">
+[![](../assets/art/characters/jagganoth.jpg)Jagganoth](characters/jagganoth.md)
+[![](../assets/art/characters/mottom.jpg)Mottom](characters/mottom.md)
+[![](../assets/art/characters/incubus.jpg)Incubus](characters/incubus.md)
+[![](../assets/art/characters/mammon.jpg)Mammon](characters/mammon.md)
+[![](../assets/art/characters/solomon-david.jpg)Solomon David](characters/solomon-david.md)
+[![](../assets/art/characters/jadis.jpg)Jadis](characters/jadis.md)
+[![](../assets/art/characters/gog-agog.jpg)Gog-Agog](characters/gog-agog.md)
+</div>
+<figcaption>Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>. Jagganoth is shown in his war form [B5].</figcaption>
+</figure>
+
 ## At a glance
 
 | Demiurge | Color / Sin | Word | Throne seat | Origin | Status |

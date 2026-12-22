@@ -20,6 +20,8 @@ Source pictures for the website and the play app. This folder sits outside `docs
 
 Copy only the chosen picture to `docs/assets/art/`, shrink it there, and credit the artist in plain text on the page. Leave the original here.
 
+Character portraits are cropped by `tools/crop_portraits.py`: add the picture and its crop box there, then run it.
+
 ## Credits
 
 The comic's art is by Abbadon (Tom Bloom), from *Kill Six Billion Demons*. Anything by someone else needs a line below with the file name and the artist.

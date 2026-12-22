@@ -4,6 +4,11 @@ title: Incubus
 
 # Incubus
 
+<figure class="kx-portrait" markdown>
+  ![Incubus, pale and scarred in a hooded robe, leaning on a sheathed sword](../../assets/art/characters/incubus.jpg)
+  <figcaption>Incubus, Sword King of the Middle Army [B3]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The Pink demiurge of Lust: a starving orphan of the Universal War who became Meti's first student, Maya's closest friend, and then the man who murdered her family and took her throne. He deals in dreams and plants pieces of himself in people ([Fandom: Incubus][f-incubus]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance
