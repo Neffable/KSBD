@@ -547,7 +547,7 @@
       foes: [["oscar", 1], ["badstar", 3]],
       map: {"bg":"sky","grid":[5,4],"zones":[{"id":"gang","name":"Gangway","t":"plank","h":[0,2],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","h":[0,1]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","h":[1,2]},{"id":"hold","name":"Cargo hold","t":"straw","h":[1,1],"feats":[{"type":"cover","name":"Cargo hold","grade":"heavy"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","h":[2,2]},{"id":"waistP","name":"Waist, port","t":"plank","h":[2,1]},{"id":"waistS","name":"Waist, starboard","t":"plank","h":[3,2]},{"id":"smokeP","name":"Engine smoke","t":"plank","h":[3,1],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","h":[4,2],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","h":[4,1]},{"id":"overP","name":"Over the side, port","t":"void","h":[3,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"tags":["falling"]}]},{"id":"overS","name":"Over the side, starboard","t":"void","h":[3,3],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"tags":["falling"]}]},{"id":"overB","name":"Over the bow","t":"void","h":[4,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"tags":["falling"]}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} },
     { id: "nightout", tier: 2, name: "Devils' night out", level: "Tier II Standard", text: "A red devil company celebrates a payday on Old King's Road, and someone insults one of them. Guild war is forbidden here; brawling is not. Stop it before the angels' bells bring the Traveling Hours down the road.",
-      foes: [["warband", 1], ["wardevil", 1], ["cutpurses", 3], ["imp", 4]],
+      foes: [["warband", 1], ["wardevil", 1], ["cutpurses", 3], ["imp", 4], ["imp", 4]],
       map: {"bg":"roof","grid":[6,4],"zones":[{"id":"alley","name":"Side alley","t":"cobble","h":[0,0],"prop":"door"},{"id":"tobacco","name":"Tobacco stalls","t":"straw","h":[1,0],"feats":[{"type":"cover","name":"Tobacco stalls","grade":"light"}],"prop":"stall"},{"id":"meat","name":"Meat stalls","t":"straw","h":[2,0],"feats":[{"type":"cover","name":"Meat stalls","grade":"light"}],"prop":"hooks"},{"id":"bells","name":"Bell shrine steps","t":"stone","h":[3,0],"feats":[{"type":"high","name":"Bell shrine steps"}],"prop":"stair"},{"id":"lantern","name":"Lantern stalls","t":"straw","h":[4,0],"feats":[{"type":"cover","name":"Lantern stalls","grade":"light"}],"prop":"stall"},{"id":"roadNE","name":"Road toward Throne","t":"cobble","h":[5,0]},{"id":"roadW","name":"Road, west","t":"cobble","h":[0,1]},{"id":"road1","name":"Old King's Road","t":"cobble","h":[1,1]},{"id":"road2","name":"Road, middle","t":"cobble","h":[2,1]},{"id":"road3","name":"Road, east","t":"cobble","h":[3,1]},{"id":"road4","name":"Road by the tavern","t":"cobble","h":[4,1]},{"id":"roadE","name":"Road, far east","t":"cobble","h":[5,1]},{"id":"porch","name":"Tavern porch","t":"plank","h":[0,2],"prop":"door"},{"id":"cart","name":"Spilled tobacco cart","t":"mud","h":[1,2],"feats":[{"type":"difficult","name":"Spilled tobacco"}],"prop":"rubbish"},{"id":"jewel","name":"Jewellers' stalls","t":"straw","h":[2,2],"feats":[{"type":"cover","name":"Jewellers' stalls","grade":"light"}],"prop":"stall"},{"id":"fount","name":"Public fountain","t":"stone","h":[3,2],"feats":[{"type":"cover","name":"Fountain","grade":"heavy"}]},{"id":"tavern","name":"Devils' tavern","t":"plank","h":[4,2],"prop":"door"},{"id":"roadSE","name":"Road toward the gates","t":"cobble","h":[5,2]},{"id":"lane","name":"Back lane","t":"cobble","h":[1,3]},{"id":"yard","name":"Tavern yard","t":"cobble","h":[2,3]},{"id":"barrels","name":"Beer barrels","t":"plank","h":[3,3],"feats":[{"type":"cover","name":"Beer barrels","grade":"light"}],"prop":"rubbish"},{"id":"cellar","name":"Cellar hatch","t":"stone","h":[4,3],"prop":"door"}],"pcs":["roadW","alley","porch","roadW"],"foes":["road3","tavern","road2","bells"]} },
     { id: "pearl", tier: 2, name: "Raid on the Golden Pearl", level: "Tier II Deadly", text: "You break into the Golden Pearl to get to Omun Vash. He smells you coming, and his hired devil, KILL BOSS, quits when bloodied.",
       foes: [["vash", 1], ["killboss", 1], ["imp", 3]],
@@ -574,10 +574,10 @@
       ["lane", { type: "conceal", name: "Spice smoke", from: 5, ev: "smoke", say: "Choking spice smoke rolls down the market lane." }]],
     oscar: [["smokeP", { type: "hazard", name: "Engine fire", tags: ["lingering"], dmg: 2, from: 3, ev: "fire", say: "The engine coughs fire across the port deck." }],
       ["waistP", { type: "conceal", name: "Black smoke", from: 4, ev: "smoke", say: "Black smoke pours over the port waist." }]],
-    nightout: [["road1", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse", say: "The angels' bells ring and the Traveling Hours roll down Old King's Road: anyone on the road is trampled." }],
-      ["road2", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse" }],
-      ["road3", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse" }],
-      ["road4", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse" }]],
+    nightout: [["road1", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse", say: "The angels' bells ring and the Traveling Hours roll down Old King's Road: anyone on the road is trampled." }],
+      ["road2", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse" }],
+      ["road3", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse" }],
+      ["road4", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse" }]],
     pearl: [["floor", { type: "conceal", name: "Hookah smoke", from: 3, ev: "smoke", say: "Sweet smoke from the olfactory hookahs drifts over the gambling floor." }],
       ["lounge", { type: "hazard", name: "Burning cushions", tags: ["lingering"], dmg: 2, from: 4, ev: "fire", say: "A hookah tips over and the silk cushions in the lounge go up." }]],
     prison: [["c1", { type: "hazard", name: "Swaying bridge", tags: ["falling"], dmg: 2, from: 4, ev: "collapse", say: "The hanging bridge over the shaft starts to sway and buck." }]],
@@ -2441,7 +2441,7 @@
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
-  function slowU(u) { if (u.gp && gflag(u, "nodiff")) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult") || (hz && hazOf(hz).slow ? hz : null); }
+  function slowU(u) { if (u.gp && gflag(u, "nodiff")) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
   function sprintFree(u) { return !!(u.gp && u.gp.length) && gflag(u, "freeSprint") && !(G.turn && G.turn.used.Sprint); } // Chariot Sprint
   // Pursuit Stance, Scent of Blood: a free move toward a foe can ignore Withdraw
   // (and Difficult ground, unless it only smells blood)
@@ -4670,7 +4670,7 @@
       if (haz && !stale) return;
       if (how && diffNeed(u, { c: c, r: 0 }, how)) return;
       var nb = wd[c] !== undefined ? wd[c] : dist(c, t.pos);
-      var score = nb * 10 + (haz ? 5 : 0) + (feat(c, 0, "difficult") ? 3 : 0) + (feat(c, 0, "cover") ? -1 : 0);
+      var score = nb * 10 + (haz ? 5 : 0) + (feat(c, 0, "difficult", u) ? 3 : 0) + (feat(c, 0, "cover") ? -1 : 0);
       if (nb < bd && score < bscore) { bscore = score; best = { to: c }; }
     });
     return best;
@@ -4697,6 +4697,16 @@
     return q && band(q, u) <= 2 ? q : foes[0];
   }
 
+  // The Prison of Air: while the coin lies there, the computer's nearest free
+  // hero goes and gets it, so the party isn't stuck in Difficult ground all fight
+  async function aiFetchCoin(u) {
+    var c = G.enc.map.coin ? G.enc.zid[G.enc.map.coin] : undefined;
+    if (c === undefined || G.coinBy || T().moved || canMove(u) || foesAtClose(u).length) return;
+    var d = dist(u.pos, c);
+    if (heroes().some(function (x) { return x !== u && !x.down && alive(x) && !x.acted && !foesAtClose(x).length && dist(x.pos, c) < d; })) return;
+    var st = bestStep(u, { pos: c }, null, "move");
+    if (st) await freeMove(u, st);
+  }
   async function aiDo(u, id, t, o) {
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
@@ -4723,6 +4733,7 @@
     if (haloLit(u, 6) && !actionById("Signature").avail(u, t)) {
       if (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.F >= guardOf(t, u)) await aiDo(u, "Signature", t, { wager: u.F });
     }
+    await aiFetchCoin(u);
     // close the distance
     // an invisible foe can only be found and fought at Close
     var hid = function (x) { return !!(x.def && x.def.invisible); };
@@ -4749,7 +4760,7 @@
       }
       if (band(u, t) > (hid(t) ? 0 : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
-        var st1 = bestStep(u, t);
+        var st1 = bestStep(u, t, null, "sprint");
         if (st1 && await aiDo(u, "Sprint", t, { dir: st1 })) continue;
         break;
       }
@@ -5535,7 +5546,7 @@
     if (S(u, "Prone") && !t.moved) return null;
     var leaving = foesAtClose(u).length > 0;
     var info = { how: "move", cost: "", notes: [] };
-    var df = featU(u, "difficult");
+    var df = featU(u, "difficult", u);
     // a picked Sprint or Rush: the lit zones are where that action takes you
     var pend = UI.pending ? UI.pending.id : null;
     if (pend === "Sprint") {
