@@ -1707,7 +1707,7 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 **Needs:** A teacher of the exercises, and time to do them. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
 
-**Practice (root):** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 2 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
+**Practice (root):** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 1 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
 
 **The five seals.** You have one seal for each element from the day you learn the practice, and each one breaks once a fight.
 
@@ -1769,6 +1769,6 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 **Capstone (Tier V, needs Each Feeds the Next):** **Five Breaths, One Body**: when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend.
 
-**An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 4 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
+**An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
 
 Design decision (December 2026): the lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.

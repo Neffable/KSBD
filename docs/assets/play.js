@@ -9273,7 +9273,7 @@
     if (u.seals) {
       var whole = CYCLE.filter(function (e) { return !u.seals.broken[e]; }).map(function (e) { return SEALS[e].name; });
       if (u.seals.held) out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: your next attack that hits lets it go, and lands its answer if you know it">Holds ' + SEALS[u.seals.held].name + "</span>");
-      out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: each seal takes 2 damage off one hit of its element. ' + (whole.length ? "Whole: " + whole.join(", ") : "All broken") + (sealFed(u) ? ". Fed: " + SEALS[sealFed(u)].name + ", which any hit can break" : "") + '">Seals ' + whole.length + "/5</span>");
+      out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: each seal takes 1 damage off one hit of its element. ' + (whole.length ? "Whole: " + whole.join(", ") : "All broken") + (sealFed(u) ? ". Fed: " + SEALS[sealFed(u)].name + ", which any hit can break" : "") + '">Seals ' + whole.length + "/5</span>");
     }
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));

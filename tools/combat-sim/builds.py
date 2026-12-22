@@ -357,6 +357,8 @@ def take(t, d, src=None):
     if m is not None and t.halves and d >= 6:
         t.halves -= 1
         d //= 2
+        if m.get('halve') and m.get('seals'):
+            t.intr_round = ROUND[0]  # Take It on the Brow is an interrupt, so no seal breaks this round
     if m is not None and getattr(t, 'ash', 0) and d >= 2 * t.T:
         t.ash -= 1
         d = max(0, d - t.T)
@@ -395,7 +397,7 @@ def take(t, d, src=None):
 # ten bodies, and the rest split between the other three.
 CYCLE = ('wood', 'fire', 'earth', 'metal', 'water')
 ELEMENTS = ('metal',) * 10 + ('wood',) * 8 + ('fire', 'earth', 'water')
-SOFTEN = [2]   # what a seal takes off a hit
+SOFTEN = [1]   # what a seal takes off a hit
 BUSY = [0.0]   # how often your interrupt is already spent on something else
 
 
@@ -1382,20 +1384,22 @@ def worth_cell(job):
     how, style, mixed = job
     random.seed(str(job))
     BUSY[0] = 0.5 if how == 'companion, half the interrupts spent' else 0.0
-    if how == 'eight more of its own':
+    if how == 'Ki Rata instead':
+        cfg = BUILDS['Ki Rata, later fights']
+    elif how == 'eight more of its own':
         cfg = BUILDS[style]
     elif how == 'nothing more':
         cfg = lambda T: BUILDS[style](Shallow(T))
     else:
         cfg = lambda T: dict(BUILDS[style](Shallow(T)), seals=seals(T))
     BUILDS['_'] = cfg
-    return run(5, ENCOUNTERS['Deadly: Legend + 1 standard'], '_', 2000, mixed=mixed)[0]
+    return run(5, ENCOUNTERS['Deadly: Legend + 1 standard'], '_', 5000, mixed=mixed)[0]
 
 
 def worth():
     """The same XP spent two ways at Tier V: the companion art, or eight more nodes of one's own style."""
-    styles = ['Sword Law', 'Murderous Blade', 'Krayu Mat', 'Head of John', 'Pattram Sword Hand']
-    hows = ['nothing more', 'eight more of its own', 'companion', 'companion, half the interrupts spent']
+    styles = ['Sword Law', 'Murderous Blade', 'Krayu Mat', 'Head of John', 'Pattram Sword Hand', 'Rider, keeper']
+    hows = ['nothing more', 'eight more of its own', 'companion', 'companion, half the interrupts spent', 'Ki Rata instead']
     jobs = [(h, s, m) for m in (True, False) for h in hows for s in styles]
     with Pool() as pool:
         got = dict(zip(jobs, pool.map(worth_cell, jobs)))

@@ -802,8 +802,8 @@ SAID = {
     # ---- Five Elements Internal Technique, a companion art. The interrupt is here; what a held
     # element does when it's let go, the cycle and the capstone are in play.js (sealGo, sealAnswer)
     "when a hit damages you, break your seal of its element": [
-        dict(x="int", on="hit", k="strike", who="self", do=[dict(e="seal", n=2)], **{"if": ["seal"]})],
-    "You take 2 less damage and hold that element": NOTE,
+        dict(x="int", on="hit", k="strike", who="self", do=[dict(e="seal", n=1)], **{"if": ["seal"]})],
+    "You take 1 less damage and hold that element": NOTE,
     "Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it": NOTE,
     "When you let Wood go, gain vigor equal to your Tier": NOTE,
     "One ally at Close to you gains the same vigor": NOTE,
