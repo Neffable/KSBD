@@ -291,6 +291,31 @@ In the second pass the crew kept a threshold of 3 at every Tier, so from Tier II
 - **Steeper thresholds went too far.** 2 × Tier + 1 and 3 × Tier put the Boss at 87% and Iron's spread at about 10 points.
 - **Trimming its abilities doesn't offset it.** Taking away *Get Him!*, *Meat Shield*, *Make an Example*, *Rally* or *Turf* moved the Boss by less than half a point each, and *Swarm* by about 1. The crew's worth is the hits it soaks.
 
+### The Edge review
+
+In December 2026 Ethan went through the four Edge Disciplines ability by ability. The changes fix abilities that rarely did anything, clear up vague wording and rein in one that did too much:
+
+- **Cutter.** *Bladeless Cut* can't be clashed and always gets *One Cut*'s bonus. *Read the Line* works after any Press. *Still Mind* also gives 1 Flame on a turn that starts with no foe at Close.
+- **Shadeside Knife.** *Finishing Blow* drops mobs and standard foes, and adds twice your Tier in damage against elites and Legends (it used to drop elites and do nothing to the other two). "Can't see you" is now defined. *Slip Away* always halves the damage.
+- **Duellist.** *Parry* and *Riposte* can share one interrupt. *Perfect Counter* is paid for once, and your challenged foe must attack you.
+- **The Hunter.** You can mark a new Quarry at Tier I for an action. *Hunter's Patience* also saves up Edge. Each Shadow School has one effect in a fight and one outside it. *Killing Ground* gives one extra action and Dazed foes, where it gave a whole extra turn and Stunned ones.
+
+Party win rate with each Discipline in the Edge seat, both parties averaged (600 fights per encounter):
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| The Hunter | 89% | 91% |
+| Duellist | 89% | 90% |
+| Cutter | 85% | 86% |
+| Shadeside Knife | 85% | 86% |
+| *spread* | *4.6 points* | *4.8 points* |
+
+- **Everyone gains a point or two**, and the four stay as close together as before.
+- **The Shadow Schools are close.** With each school in turn, the Hunter's party wins 89% (Moth, Panther and Wasp), 90% (Scorpion and Toad) or 91% (Wolf). The simulation has one line of bands and starts this Hunter hidden anyway, so it can't show what Moth and Panther are worth.
+- **Not simulated:** the new talents and masteries these builds don't take, and *Killing Ground*, which depends on planning an ambush.
+
+`TUNE=edge_review=False` runs the old text and `TUNE=school=Toad` picks a school.
+
 ### First pass: two Disciplines a Path
 
 Before the second pass, each Path had two Disciplines in the simulation: one in each table party (Wall of Throne and Belligerent Knight, Cutter and The Hunter, Iron Monk and Halo-Bearer, White Hand and Word-Smith). The test swapped one party's character for the other party's character of the same Path, as built (whole build) or keeping the tree and taking only the other's Discipline (same tree).

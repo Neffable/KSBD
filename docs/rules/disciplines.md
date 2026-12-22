@@ -8,7 +8,7 @@ title: Disciplines
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
-Design decision: the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, four become new Disciplines, the Hunger's pact magic folds into the Refined, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 6). Each also has a Path rider, a ladder of upgrades and a list of eight abilities with talents and masteries.
+Design decision: the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, four become new Disciplines, the Hunger's pact magic folds into the Refined, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 6). Each also has a Path rider, a ladder of upgrades and a list of abilities (eight for most) with talents and masteries.
 
 | Path | Disciplines | From Broken Worlds |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Design decision: Art has four Disciplines, one per colour of the Art that player
 - An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
 - More abilities from the list cost 3 XP each (see [Trees and ladders](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
-Design decision: each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out.
+Design decision: each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out. The [Duellist](#duellist) has ten, because two of them (*Overbear* and *Hidden Reserve*) only matter in clashes.
 
 
 ## Iron
@@ -134,15 +134,15 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 - **Finishing Blow**: Finishing Blow against a bloodied foe adds +Tier damage and ignores 1 Armor.
 - **Core trait, *One Cut***: Your first Strike each fight gets +Tier Edge. *Rung 2:* Also on your first Strike after each foe falls.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor and reach Short. *Rung 3:* Ignore 2 Armor and reach Medium.
-- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
+- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s bonus, even if that's already spent. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. | Remove the cap on the wager | Both attacks get +1 to hit | Twice a fight, use it without spending an action |
-| **Read the Line** | Passive | After a Press that misses, your next Strike this turn gets +1 boon. | It also works after a Press that hits | That Strike also gets +1 Edge | The boon applies to all your Strikes this round |
+| **Read the Line** | Passive | After any Press, hit or miss, your next Strike this turn gets +1 boon. | If you don't Strike this turn, the boon waits until you do | That Strike also gets +1 Edge | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit the foe is also Immobile | It doesn't use your interrupt |
 | **Sever** | Gambit (3 Flame) | End one ongoing effect, stance or summoned thing on the target. | Sever costs 2 Flame | A summoned creature it hits is destroyed outright | It ends every ongoing effect on the target |
-| **Still Mind** | Passive | You can't be Dazed. | You also can't be Pacified | Gain 1 Flame whenever a foe tries to Daze you | You also can't be given Hatred |
+| **Still Mind** | Passive | You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame. | You also can't be Pacified | Gain 1 Flame whenever a foe tries to Daze you | You also can't be given Hatred |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
 | **Through Many** | Active · Strike | A Strike against up to three foes at one band you choose, out to Short (Wave). Your wager must meet each target's Guard. Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor. | Choose one of the targets: it takes the full damage, and the others still take their even share | The Wave reaches Medium | Every target takes the full damage |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
@@ -151,19 +151,20 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 *a stealth killer of the Shades.* A stealth killer who steps between shadows and strikes the distracted.
 
-- **Finishing Blow**: Finishing Blow against a foe that can't see you drops it outright if it's a mob or elite.
+- **Finishing Blow**: Finishing Blow against a foe that can't see you drops it outright if it's a mob or a standard foe. An elite or a Legend takes + twice your Tier damage instead.
+- *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Finishing Blow*, *Backstab* and *Mark the Throat* all use this.
 - **Core trait, *Shade-Step*** · Free: Once a turn, teleport one band if you start and end in shadow or Concealment. *Rung 2:* Two bands, from anywhere.
 - **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
 - **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard. *Rung 5 Ultimate: full wager against each.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Backstab** | Active · Strike | A Strike from Concealment with +Tier Edge. | It also ignores Armor | You stay Concealed after the Strike | Add twice your Tier to Edge instead |
+| **Backstab** | Active · Strike | A Strike against a foe that can't see you, with +Tier Edge. | It also ignores Armor | You stay Concealed after the Strike | Add twice your Tier to Edge instead |
 | **Fade** | Active · Action | Become Concealed and move one band. | Move two bands | You also gain 1 Flame | Once a round it costs no action |
 | **Poisoned Knife** | Passive | Strikes that hit make the target Poisoned. | Your poison deals damage equal to your Tier, not 1 | Poisoned foes also take a curse on attacks | The poison can't be purged until the fight ends |
 | **Distraction** | Gambit (2 Flame) | The target gains Hatred of an ally you choose. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
-| **Slip Away** | Interrupt | When hit, move one band and become Concealed. | You also take only half the damage | You also gain 1 Flame | Use it before the damage: on a d6 roll of 4–6 the attack misses |
-| **Mark the Throat** | Passive | Your crits happen on 18+ against foes that can't see you. | You crit on 17+ instead | Those crits deal +2 damage | You crit on 16+ instead |
+| **Slip Away** | Interrupt | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | You also gain 1 Flame | Use it before the damage: on a d6 roll of 4–6 the attack misses |
+| **Mark the Throat** | Passive | Your crits happen on 18+ against foes that can't see you. | You crit on 17+ instead | Those crits deal +2 damage | Those crits also ignore Armor |
 | **Many Knives** | Active · Press | Press two foes within Short with thrown knives. | Press three foes | Each hit gives 1 more Flame | Then make a Strike against one of them as part of the same action |
 | **Whisper Network** | Passive | Out of combat, once a session, learn where a person sleeps or hides. | You also learn who guards them | You also learn one of their weaknesses | Use it twice a session |
 
@@ -174,12 +175,12 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 - **Finishing Blow**: Finishing Blow against your challenged foe is a crit on any hit.
 - **Core trait, *Challenge***: Name one foe a fight: you get +1 Defense and +1 to hit against it, and it takes a curse attacking anyone else. *Rung 2:* When your challenged foe falls, Challenge another at once.
 - **Halo active, *Riposte*** · Interrupt: Once a round, when your challenged foe misses you, Strike it. *Rung 3:* Riposte against any foe that misses you.
-- **Signature, *Perfect Counter*** · Action: Until your next turn, every attack against you misses and is answered by a Strike with your full Flame. *Rung 5 Ultimate: the counters ignore Guard and Armor.*
+- **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost. Your challenged foe must attack you if it can. *Rung 5 Ultimate: the counters ignore Guard and Armor.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Parry** | Interrupt | Add +3 to your Defense against one attack. | Add your Tier instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
-| **Feint Master** | Passive | Feint costs you 1 less. | The Exposed you cause lasts until the end of the round | Your Feints also Daze the target | Once a fight, a Feint costs no Flame |
+| **Parry** | Interrupt | Add +3 to your Defense against one attack. If it misses and you could *Riposte* that foe, you can do so as part of the same interrupt. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
+| **Feint Master** | Passive | Feint costs you 1 less. | The Exposed you cause lasts until the end of the round | Your Feints also Daze the target | A foe you Feint can't use interrupts until your next turn |
 | **Measure** | Active · Action | Learn the challenged foe's Defense, Guard and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target also drops its weapon | Bind the Blade costs 1 Flame | The target stays Weakened for the rest of the fight |
 | **Footwork** | Passive | Free move doesn't trigger Withdraw. | Your free move covers two bands | You get +1 Defense until your next turn after you move | Your movement ignores scene features |
@@ -194,21 +195,27 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
 
 - **Finishing Blow**: Finishing Blow against your Quarry adds your Halo to the damage.
-- **Core trait, *Quarry*** · Free: Mark one foe per fight. You always know where it is, it can't hide from you, and your Strikes against it get +1 Edge. *Rung 2:* +2 Edge instead, and when your Quarry falls you mark a new one at once.
-- *Shadow School*: choose one school at creation; others are abilities. *Moth* (weightless movement, walk on water), *Panther* (silent; stealth on the move), *Wasp* (brand a foe by touch and see through its eyes), *Scorpion* (lay traps before a fight), *Toad* (hidden body-weapons), *Wolf* (a pack-mate ally).
+- **Core trait, *Quarry*** · Free: Mark one foe at the start of a fight. You always know where it is, it can't hide from you, and your Strikes against it get +1 Edge. When it falls, you can spend an action to mark a new one. *Rung 2:* +2 Edge instead, and when your Quarry falls you mark a new one at once, for free.
+- *Shadow School*: choose one of the six schools below at creation. *Second School* teaches you more. Each gives you one effect in a fight and one outside it.
+- *Moth*: **In a fight**, your free move can cover two bands, and difficult features never slow you. **Outside**, you walk on water and along ropes and ledges, and no fall hurts you.
+- *Panther*: **In a fight**, you start Concealed. **Outside**, you make no sound at all, and get +1 die to Sneak.
+- *Wasp*: **In a fight**, your first hit on your Quarry brands it: you see through its eyes, and get +1 Defense against it for the rest of the fight. **Outside**, brand someone with a touch, and for a day you can look through their eyes for a moment at a time. You can keep one brand like this.
+- *Scorpion*: **In a fight**, set one trap before the first round, at any band out to Medium: the first foe to enter is Immobile and takes your Edge. **Outside**, with a few minutes' work you can rig a door or a path, and you know at once when it's sprung.
+- *Toad*: **In a fight**, your body hides its own weapons: you can't be Disarmed, and your first hit each fight leaves the foe Poisoned. **Outside**, no search finds what you carry, and you can hide one small thing inside your body.
+- *Wolf*: **In a fight**, a pack-mate (a beast or a person) harries your Quarry: your first Press against it each round gets +1 boon. The pack-mate can't be targeted, takes no turns of its own, and uses your numbers when *Pack* has it attack. **Outside**, it scouts, guards and carries messages for you.
 - **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon. *Rung 3:* Teleport any number of times a round, ignoring Withdraw.
 - **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice. *Rung 5 Ultimate: the Strike can't be clashed and ignores Guard.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Unseen Blade** | Passive | A foe that hasn't noticed you counts as Exposed to your first Strike. | That Strike also adds your Tier to damage | You stay hidden after it | Once a fight, treat any foe as unaware of you |
-| **Second School** | Passive | Learn another Shadow School. | Learn two more schools | Each school's effect reaches one band further or gets +1 | You know all six schools |
+| **Second School** | Passive | Learn another Shadow School. | Learn two more schools instead of one | After a long rest, you can swap one of your schools for another | You know all six schools |
 | **Trap** | Active · Action | Set a trap at a band within Short: the first foe to enter is Immobile and takes your Edge. | Set two traps | Foes can't see your traps | Your traps also Stun the foe |
-| **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier). | The cap is twice your Tier | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
+| **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier). | You can gain up to twice your Tier in Flame | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
 | **Hamstring** | Gambit (2 Flame) | The Quarry is Immobile and Exposed. | It lasts two rounds | Hamstring costs 1 Flame | The Quarry is also knocked Prone |
 | **Track** | Passive | Out of combat, follow any trail no older than a week. | Follow trails up to a month old | You also learn how hurt or afraid the quarry is | You can follow a trail through doors to other worlds |
 | **Pack** | Active · Press | You and your Wolf pack-mate (or an ally) each Press your Quarry; you gain the Flame from both hits. | The pack-mate's Press gets +1 to hit | The pack-mate also makes a Strike using your Edge | You have two pack-mates |
-| **Killing Ground** | Passive | Choose the band where a fight starts, if you planned the ambush. | Foes start Prone | You act twice in the first round | Foes start Stunned |
+| **Killing Ground** | Passive | Choose the band where a fight starts, if you planned the ambush. | Foes start Prone | You get one extra action in the first round | Foes start Dazed |
 
 ## Breath
 

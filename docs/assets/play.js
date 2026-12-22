@@ -353,7 +353,7 @@
     "Fold Space": "Your free move can be a teleport, up to Medium.",
     "Hamstring": "Gambit: the Quarry is Immobile and Exposed.",
     "Unseen Blade": "A foe that hasn't noticed you counts as Exposed to your first Strike.",
-    "Quarry": "Mark one foe per fight. Your Strikes against it get +1 Edge (+2 from Tier II, when you also mark a new Quarry as soon as yours falls). Finishing Blow against your Quarry adds your Halo to the damage.",
+    "Quarry": "Mark one foe. Your Strikes against it get +1 Edge (+2 from Tier II). When it falls, marking a new one takes an action (from Tier II it's free and at once). Finishing Blow against your Quarry adds your Halo to the damage.",
     "Lizard Skin": "Become Concealed as a free action whenever no foe is at Close.",
     "Coated Edge": "Your Strikes that hit make the target Poisoned.",
     "Clan Initiate": "Begin the fight Concealed. Your first Strike from concealment ignores Guard.",
@@ -361,7 +361,7 @@
     "Signature": "Halo 6+: your Signature. It drops Halo to 0."
   };
   var SIGTEXT = {
-    "Bladeless Cut": "A Strike at any foe in sight. It ignores Armor and cover.",
+    "Bladeless Cut": "A Strike at any foe in sight. It ignores Armor and cover, it can't be clashed, and it always gets One Cut's bonus.",
     "Sparrow Pecks the Ox": "A Strike that ignores Guard and Scale. The target is knocked Prone and Stunned.",
     "That's Our Boss!": "The whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
     "Pillar of Basalt": "Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.",
@@ -413,9 +413,9 @@
     });
   });
   Object.assign(TEXT, {
-    "Still Mind": "You can't be Dazed.",
+    "Still Mind": "You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame.",
     "All or Nothing": "Your Declared Strikes deal +2 damage.",
-    "Read the Line": "After a Press that misses, your next Strike this turn gets +1 boon.",
+    "Read the Line": "After any Press, hit or miss, your next Strike this turn gets +1 boon.",
     "Two Steps": "Half-Step also works after a Strike, hit or miss.",
     "Divide the Many": "A Strike also hits a second foe at Close to the target, for half damage.",
     "Hundred Fists": "Make three Presses against foes at Close.",
@@ -435,7 +435,7 @@
     "Shell of Ages": "+1 Armor against Areas.",
     "Slow Time": "Gambit (3 Flame). The target is Dazed and can't use interrupts.",
     "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium.",
-    "Hunter's Patience": "Each round you don't attack your Quarry, gain +1 Flame (max Tier).",
+    "Hunter's Patience": "Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier).",
     "Lizard Patience": "Your first Strike from concealment each fight also ignores Armor.",
     "Pack": "You and an ally each Press your Quarry; you gain the Flame from both hits.",
     "Only Shadows": "Becoming Concealed also gives +1 Defense until your next turn.",
@@ -780,6 +780,7 @@
       custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
+    if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true; // the core trait isn't in the creator's list of abilities
     if (h.will) u.will = 1;
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
@@ -1331,7 +1332,7 @@
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
     if (a.gp && a.gp.length) { var gcs = gsum(a, "curseSelf", kind, t, gctx(a, t, kind, o)); if (gcs.n) { c += gcs.n; why.push(gcs.why.join(", ")); } }
-    if (a.gboon && a.gboon.id === t.id && (!a.gboon.only || a.gboon.only === o.label)) { b++; why.push(a.gboon.why); if (!o.preview) a.gboon = null; }
+    if (a.gboon && a.gboon.id === t.id && (!a.gboon.only || a.gboon.only === o.label) && (!a.gboon.kind || a.gboon.kind === kind)) { b++; why.push(a.gboon.why); if (!o.preview) a.gboon = null; }
     if (a.pressCurse && kind === "press") { c++; why.push(a.pressCurse); if (!o.preview) a.pressCurse = null; }
     if (a.curseVs && a.curseVs.id === t.id) { c++; why.push(a.curseVs.why); if (!o.preview) a.curseVs = null; }
     if (a.kind === "mob" && a.bodies >= 6) { b++; why.push("big mob"); }
@@ -1366,7 +1367,7 @@
     if (o.art && a.gp && t.T > a.T && gflag(a, "artResist")) { c += t.T - a.T; why.push("resists the Art (Voice of Command)"); }
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && a.disc === "The Hunter" && a.quarry === t.id && haloLit(a, 3)) { b++; why.push("Shadow-Step"); }
-    if (kind === "strike" && a.has && a.has["Read the Line"] && G.turn && G.turn.u === a && G.turn.readLine) { b++; why.push("Read the Line"); if (!gtag(a, "readAll")) G.turn.readLine = false; }
+    if (kind === "strike" && a.has && a.has["Read the Line"] && a.readLine && (gtag(a, "readKeep") || G.turn && G.turn.u === a && a.readLine === G.turn.no)) { b++; why.push("Read the Line"); if (!o.preview) a.readLine = 0; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
     if (a.side === "foe" && a.guilty && t.side === "pc" && G.units.some(function (w) { return w.tpl === "angel" && w.side === "pc" && alive(w) && w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
@@ -1402,6 +1403,7 @@
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
   function rollAttack(a, t, kind, o) {
     var bc = boons(a, t, kind, o), mx = gctx(a, t, kind, o), cAt = markAt(a, "critOn", kind, t, mx, 20), eAt = markAt(a, "exceedOn", kind, t, mx, 15);
+    if (kind === "strike" && bc.why.indexOf("Read the Line") >= 0 && gtag(a, "readCrit")) cAt = Math.min(cAt, 18);
     var nat = o.nat || TUT.on && TUT.nat(a, t, kind) || d(20), bd = boonDie(bc.net);
     var low = 0;
     if (o.adv) { var nat2a = d(20); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
@@ -2404,6 +2406,7 @@
       case "hurtSrc": if (alive(a) && !(x.close && band(p, a) > 0)) { log("pc", nm(a) + " is hurt by " + esc(c.src) + "."); damage(a, gv(x.n, p), p); } break;
       case "disarm": if (alive(a)) disarm(a, p); break;
       case "flame": addFlame(p, x.n); log("pc", nm(p) + " gains " + x.n + " Flame (" + esc(c.src) + ")."); break;
+      case "boonVs": if (alive(a)) { p.gboon = { id: a.id, only: "", kind: x.kind || "", why: "after " + c.src }; log("pc", nm(p) + "'s next " + (x.kind === "strike" ? "Strike" : "attack") + " against " + nm(a) + " gets +1 boon (" + esc(c.src) + ")."); } break;
       case "startFlame": if (p.F < (p.F0 || 0)) { p.F = p.F0; log("pc", nm(p) + "'s Flame is back to " + p.F + " (" + esc(c.src) + ")."); } break;
       case "stance": gemSet(p, true); break;
       case "vigor2": if ((p.gonce["i:" + c.src] || 0) >= 2) { var vg = gv(x.n, p); p.vig = Math.max(p.vig, Math.min(p.vigmax || vg, p.vig + vg)); log("pc", nm(p) + " gains " + vg + " vigor (" + esc(c.src) + ")."); } break;
@@ -2749,7 +2752,7 @@
     if (a.roundFlags) a.roundFlags["at:" + t.id] = (a.roundFlags["at:" + t.id] || 0) + 1;
     if (G.turn && G.turn.u === a) {
       G.turn.nAny = (G.turn.nAny || 0) + 1;
-      if (kind === "press") { G.turn.nPress = (G.turn.nPress || 0) + 1; delete G.turn.pursued; }
+      if (kind === "press") { G.turn.nPress = (G.turn.nPress || 0) + 1; delete G.turn.pursued; if (a.has && a.has["Read the Line"]) a.readLine = G.turn.no; }
       if (kind === "strike") G.turn.nStrike = (G.turn.nStrike || 0) + 1;
     }
     a.nAtk = (a.nAtk || 0) + 1;
@@ -2805,7 +2808,6 @@
         if (ppu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, ppu.n);
       }
       if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressCurse: o.gHit.pressCurse, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label });
-      if (a.has && a.has["Read the Line"] && gtag(a, "readHit") && G.turn && G.turn.u === a) G.turn.readLine = true;
     } else {
       addFlame(a, 1 + (a.gp && a.gp.length ? gsum(a, "missFlame", null, t, {}).n : 0));
       gAllyTrig(a, "allyMiss");
@@ -2814,7 +2816,6 @@
       gMissHurt(a, t);
       await gIntMissed(a, t, "press", o, rx);
       if (t.def && t.def.fx) await foeMissed(a, t, "press");
-      if (a.has && a.has["Read the Line"] && G.turn && G.turn.u === a) G.turn.readLine = true;
     }
     if (a.tpl === "monk" && haloLit(a, 3)) {}
     if (!r.hit && t.tpl === "monk" && haloLit(t, 3)) drunkenFlow(t);
@@ -2873,7 +2874,7 @@
     if (a.subdueOn && !o.noPay && gtag(a, "subdue")) { o.subdue = true; a.subdueOn = false; }
     if (a.gdecl && (!a.gdecl.id || a.gdecl.id === t.id) && w > 0) { o.declared = true; o.softMiss = a.gdecl.why; a.gdecl = null; }
     var rx = await reactions(a, t, "strike", o);
-    if (rx.clashDone) { noteAttack(a, t, "strike"); bloodSpent(a, w); return { hit: true }; }
+    if (rx.clashDone) { if (a.quarry === t.id) a.patEdge = 0; noteAttack(a, t, "strike"); bloodSpent(a, w); return { hit: true }; }
     t = rx.t;
     a.keepHid = !!o.stay && S(a, "Concealed");
     // treating a foe as unaware of you, or any other Guard you ignore only so often
@@ -2954,6 +2955,7 @@
     if (t.gp && t.gp.length && a.side !== t.side && alive(t) && alive(a)) gtrig(t, "struck", a, {});
     a.resheathed = false;
     if (a.firstStrike) a.firstStrike = false;
+    if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
     if (a.side === "foe") a.once.firstStrike = true;
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
       var rc = gmatch(a, "recoil", null, t, {}).filter(function (c) { return F0 >= c.at; })[0];
@@ -3016,14 +3018,14 @@
     else if (r.crit) { dmg += a.T; notes.push("crit +" + a.T); }
     if (a.gnext && a.gnext.id === t.id) { dmg += a.gnext.n; notes.push(a.gnext.why + " +" + a.gnext.n); a.gnext = null; }
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
-    if (a.has && a.has["One Cut"] && (a.firstStrike || a.oneCutAgain)) { dmg += a.T; notes.push("One Cut +" + a.T); }
+    if (a.has && a.has["One Cut"] && (a.firstStrike || a.oneCutAgain) || o.label === "Bladeless Cut") { dmg += a.T; notes.push("One Cut +" + a.T); }
     a.oneCutAgain = false;
     if (a.has && a.has["All or Nothing"] && o.declared) { dmg += 2; notes.push("All or Nothing +2"); }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (a.has && a.has["Clean Line"] && G.turn && G.turn.u === a && G.turn.pressHits) { var cl = G.turn.pressHits * (gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1); dmg += cl; notes.push("Clean Line +" + cl); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
     if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
-    if (a.disc === "The Hunter" && a.quarry === t.id) { var qe = a.T >= 2 ? 2 : 1; dmg += qe; notes.push("Quarry +" + qe); }
+    if (a.disc === "The Hunter" && a.quarry === t.id) { var qe = a.T >= 2 ? 2 : 1; dmg += qe; notes.push("Quarry +" + qe); if (a.patEdge) { dmg += a.patEdge; notes.push("Hunter's Patience +" + a.patEdge); } }
     if (a.side === "pc" && a.path === "Edge" && bloodyTo(a, t)) {
       if (a.disc === "Cutter") { dmg += a.T; pen += 1; notes.push("Finishing Blow +" + a.T); }
       if (a.disc === "The Hunter" && a.quarry === t.id && a.halo) { dmg += a.halo; notes.push("Finishing Blow +" + a.halo + " (Halo)"); }
@@ -3404,6 +3406,7 @@
     if (u.swallowDmg && u.heldBy && alive(u)) { log("dmg", nm(u) + " is being eaten alive."); damage(u, u.swallowDmg, byId(u.heldBy)); }
     if (u.pillar) u.pillar = false;
     if (S(u, "Poisoned") && alive(u)) { log("dmg", nm(u) + " suffers the poison."); var ven = byId(u.st.Poisoned.src); damage(u, ven && gtag(ven, "venomTier") ? ven.T : 1, null); }
+    if (u.has && u.has["Still Mind"] && alive(u) && !foesAtClose(u).length) { addFlame(u, 1); log("pc", nm(u) + " breathes before the cut: +1 Flame (Still Mind)."); }
     [["Poisoned", "venomDrain", "the poison"], ["Prone", "heel", "a heel on its neck"]].forEach(function (q) {
       var by = S(u, q[0]) && byId(u.st[q[0]].src);
       if (by && by !== u && alive(u) && u.F > 0 && gtag(by, q[1])) { u.F -= 1; log("pc", nm(u) + " loses 1 Flame to " + q[2] + " (" + nm(by) + ")."); }
@@ -3461,9 +3464,11 @@
       if (u.noAtkOn && (u.noAtkOn.no || 0) < (G.turn ? G.turn.no : 0)) u.noAtkOn = null;
     }
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck);
-    if (u.has && u.has["Hunter's Patience"] && alive(u) && !u.roundFlags.hitQuarry && alive(byId(u.quarry)) && (u.patience || 0) < u.T * (gtag(u, "patience2") ? 2 : 1)) {
-      u.patience = (u.patience || 0) + 1; addFlame(u, 1);
-      log("pc", nm(u) + " waits for the moment: +1 Flame (Hunter's Patience).");
+    if (u.has && u.has["Hunter's Patience"] && alive(u) && !u.roundFlags.hitQuarry && alive(byId(u.quarry))) {
+      var more = (u.patience || 0) < u.T * (gtag(u, "patience2") ? 2 : 1);
+      if (more) { u.patience = (u.patience || 0) + 1; addFlame(u, 1); }
+      u.patEdge = Math.min(u.T, (u.patEdge || 0) + 1);
+      log("pc", nm(u) + " waits for the moment: " + (more ? "+1 Flame, and " : "") + "+" + u.patEdge + " Edge on the next Strike against the Quarry (Hunter's Patience).");
     }
     var hz = alive(u) && featU(u, "hazard", u);
     if (hz && hazOf(hz).lasting && !gtag(u, "noEndHaz")) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase().replace(/^the /, "")) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
@@ -3780,6 +3785,7 @@
       if (!bonusActs) u.acted = u.lieut ? (u.acted || 0) + 1 : 1;
       var acts = bonusActs ? bonusActs : startTurn(u);
       G.turn = newTurnCtx(u, acts, !!bonusActs);
+      if (!bonusActs && G.round === 1 && u.facts && u.facts.ambush && gtag(u, "ambushExtra") && !u.gonce0) { u.gonce0 = 1; G.turn.acts++; log("pc", nm(u) + " has an extra action from ambush (Killing Ground)."); }
       if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
       if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
       await settleScars();
@@ -3802,11 +3808,12 @@
     await settleScars();
     G.turn = prev;
     UI.pending = null;
-    if (!bonusActs && G.round === 1 && !u.gonce0 && u.facts && u.facts.ambush && gtag(u, "ambushTwice") && alive(u) && !G.over) { u.gonce0 = 1; log("pc", nm(u) + " acts twice from ambush (Killing Ground)."); await takeTurn(u); }
     if (G.extraTurn === u.id && !bonusActs) { G.extraTurn = null; u.extraNow = u.extraBy || "extra"; u.extraBy = null; log("pc", nm(u) + " cuts the moment and acts again."); await takeTurn(u); }
     render();
   }
 
+  // at Tier I, marking a new Quarry once yours has fallen takes an action
+  function quarryFell(u) { return !!u.quarry && !alive(byId(u.quarry)); }
   function autoQuarry(u) {
     var foes = enemies(u);
     if (!foes.length) return;
@@ -3847,7 +3854,7 @@
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
     var dark = secret(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (u.has["One Cut"] && u.firstStrike ? u.T : 0) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (u.has["One Cut"] && u.firstStrike || o.bladeless ? u.T : 0) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -3910,7 +3917,7 @@
       run: async function (u, t) {
         var fc = feintCost(u, t); if (u.gp) gCostUse(u, "Feint", t);
         T().struck = true; T().acts--;
-        await gambit(u, t, fc, "Feint", function (x) { setStatus(x, "Exposed", gtag(u, "feintLong") ? 2 : 1, u); if (gtag(u, "feintDaze")) setStatus(x, "Dazed", 1, u); log("info", nm(x) + " is <b>Exposed</b>" + (gtag(u, "feintDaze") ? " and Dazed" : "") + "."); });
+        await gambit(u, t, fc, "Feint", function (x) { setStatus(x, "Exposed", gtag(u, "feintLong") ? 2 : 1, u); if (gtag(u, "feintDaze")) setStatus(x, "Dazed", 1, u); if (gtag(u, "feintHush")) { x.noIntBy = u.id; log("pc", nm(x) + " can't interrupt until " + nm(u) + "'s next turn (Feint Master)."); } log("info", nm(x) + " is <b>Exposed</b>" + (gtag(u, "feintDaze") ? " and Dazed" : "") + "."); });
       } },
     // ---- Cutter
     { id: "Draw and Cut", group: "abil", cap: function (u) { return gtag(u, "drawFree") ? 99 : u.T + 2; }, show: function (u) { return inLoadout(u, "Draw and Cut"); },
@@ -4254,8 +4261,8 @@
       avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", foesAtClose(u).length && !gtag(u, "hideClose") ? "a foe is at Close" : "", usedName("Hide")); },
       run: async function (u) { T().used.Hide = true; u.st.Concealed = { left: 99 }; if (u.has["Only Shadows"]) u.tempDef = (u.tempDef || 0) + 1; log("pc", nm(u) + " melts into the shadows: Concealed" + (u.has["Only Shadows"] ? ", and +1 Defense until the next turn (Only Shadows)" : "") + "."); } },
     { id: "Mark Quarry", group: "free", textId: "Quarry", show: function (u) { return u.tpl === "hunter" || u.custom && u.disc === "The Hunter"; },
-      avail: function (u, t) { return first(foeTarget(t), u.quarryLocked ? "the Quarry is set for this fight" : "", t && t.id === u.quarry ? "already your Quarry" : ""); },
-      run: async function (u, t) { u.quarry = t.id; u.quarryLocked = true; log("pc", nm(u) + " marks " + nm(t) + " as the Quarry."); } },
+      avail: function (u, t) { return first(foeTarget(t), quarryFell(u) ? u.T < 2 ? needAct() : "" : u.quarryLocked ? "the Quarry is set until it falls" : "", t && t.id === u.quarry ? "already your Quarry" : ""); },
+      run: async function (u, t) { if (quarryFell(u) && u.T < 2) T().acts--; u.quarry = t.id; u.quarryLocked = true; log("pc", nm(u) + " marks " + nm(t) + " as the Quarry."); } },
     { id: "Shadow-Step", group: "free", show: function (u) { return u.tpl === "hunter"; },
       avail: function (u) { var q = byId(u.quarry); return first(haloLit(u, 3) ? "" : "needs Halo 3", u.roundFlags.shadow && u.T < 3 ? "once a round" : "", alive(q) ? "" : "no Quarry", q && band(q, u) === 0 ? "already at Close" : ""); },
       run: async function (u) { u.roundFlags.shadow = true; var q = byId(u.quarry); setCell(u, q.pos, rowOf(q)); log("pc", nm(u) + " shadow-steps to Close with " + nm(q) + "."); } },
@@ -4731,6 +4738,7 @@
       case "still": return !u.movedTurn;
       case "moved2": return (u.bandsTurn || 0) >= 2;
       case "concealed": return S(u, "Concealed") || !!ctx.wasConcealed;
+      case "unseen": return S(u, "Concealed") || !!ctx.wasConcealed || !!t && S(t, "Blinded");
       case "unarmoured": return !u.armor;
       case "allyClose": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0; });
       case "close": case "aClose": return !!t && band(u, t) === 0;
@@ -5127,7 +5135,7 @@
     var bad1 = at.if.filter(function (k) { return !gcond(k, u, t, ctx); })[0];
     if (!bad1) return "";
     var k = bad1.split(":");
-    return k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
+    return k[0] === "tOwes" ? "only against a foe who owes you Debt" : k[0] === "tAtkAlly" ? "only against a foe that has attacked an ally this round" : k[0] === "tSt" ? "only against a " + k[1].split("|").join(" or ") + " foe" : k[0] === "tBloodied" ? "only against a bloodied foe" : k[0] === "tGuilty" ? "only against a Guilty foe" : k[0] === "bloodied" ? "only while you're bloodied" : k[0] === "drawn" ? "draw first" : k[0] === "tMarked" ? "only against your Marked foe" : k[0] === "did" ? "only after " + k[1] + " this turn" : k[0] === "unseen" ? "only against a foe that can't see you" : k[0] === "tQuarry" ? "only on your Quarry" : k[0] === "hitMe" ? "only against a foe that has hit you" : "not right now";
   }
   // what a strike-like generic ability adds to a Strike
   function gStrikeOpts(u, name, at, o) {
@@ -5611,7 +5619,7 @@
         if (G.token !== tok) return;
         enemies(u).forEach(function (f) { place(f, z); });
         log("pc", nm(u) + " springs the ambush: the foes are caught at " + esc(ZS()[z].name) + ".");
-        enemies(u).forEach(function (f) { if (gtag(u, "ambushStun")) setStatus(f, "Stunned", 1, u); else if (gtag(u, "ambushProne")) setStatus(f, "Prone", 1, u); });
+        enemies(u).forEach(function (f) { if (gtag(u, "ambushDaze")) setStatus(f, "Dazed", 1, u); if (gtag(u, "ambushProne")) setStatus(f, "Prone", 1, u); });
       }
       return;
     }
@@ -6478,7 +6486,7 @@
     u.halo = 0;
     log("sig", nm(u) + " uses their Signature: <b>" + esc(u.sig) + "</b>.");
     await pause(500);
-    if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", ignoreArmor: true }); }
+    if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", ignoreArmor: true, ignCover: true, noClash: true }); }
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
@@ -6751,6 +6759,7 @@
     while (T().acts > 0 && alive(u) && !G.over && g2++ < 3) {
       if (t && !alive(t)) t = nearestFoe(u);
       if (await aiGeneric(u, t, "support")) continue;
+      if (quarryFell(u) && await aiDo(u, "Mark Quarry", nearestFoe(u))) continue;
       if ((bloodied(u) || foesAtClose(u).length) && await aiDo(u, "Guard Up", t)) continue;
       if (t && band(u, t) > reachOf(u) && await aiDo(u, "Ready", t)) continue;
       if (await aiDo(u, "Gather", t)) continue;
@@ -8952,7 +8961,7 @@
       // the same card as Draw and Cut's: pick the amount and it goes
       var capText = a.artless ? "Artless Strike keeps 3 Flame back" : a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "";
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + " Pick how much:</p>" +
-        wagerChoices(u, t, min, max, { artless: a.artless, will: a.will && p.spendWill && !a.wtext ? u.will : 0, ignoreArmor: p.id === "Judgment" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat }).map(function (c) {
+        wagerChoices(u, t, min, max, { artless: a.artless, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat }).map(function (c) {
           return '<button type="button" class="kp-btn kp-mopt kp-main" data-wgo="' + c.v + '"><span>' + esc(c.label) + "</span><small>" + esc(c.text) + "</small></button>";
         }).join("") + '<button type="button" class="kp-btn kp-mopt" data-cancel="1"><span>Back</span><small>Keep your Flame and pick something else</small></button></div></div>';
       return out;
