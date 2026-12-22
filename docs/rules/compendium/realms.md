@@ -17,6 +17,8 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 *Tier I mob, controller.* Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 8 bodies.
 
+**Attacks.** Teeth (Unarmed).
+
 - *Furniture*: starts the fight Concealed as coins, tiles and chairs. Mindless; never routs. Each body removed might be a real chair (the GM may rule that a Strike hits furniture and removes nothing; at most once a round).
 
 **Where and who.** Yre (the Mimic Rooms). Beasts.
@@ -28,6 +30,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 ### Face Door
 
 *Tier II standard, controller.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
+
+**Attacks.** None.
 
 - *Alarm*: at the end of the first round it raises the alarm: a mob of *Priests of the Count* (on [Foes and encounters](../foes.md#sample-foes)) arrives in two rounds.
 - *Scream* · Gambit (3 Flame): a Burst at Close, everyone hit is Dazed.
@@ -43,6 +47,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 *Tier III mob, skirmisher; Priest of the Count template.* Def 8, Guard 4, Edge 3, Armor 0, threshold 5, 6 bodies.
 
+**Attacks.** Blades through hidden doors (Bladed).
+
 - *Invisible Blades*: its attacks come through hidden doors: it can't be targeted from beyond Close, and the whole Prison is Difficult to anyone without a coin from the Labyrinth.
 
 **Where and who.** Yre (the Prison of Air). Priests of the Count.
@@ -57,6 +63,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 *Tier II standard, leader.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
+**Attacks.** A lotus staff (no tag).
+
 - *Mykossian Signs* · Action: an ally who can see it gains 2 Flame or moves one band.
 - *Lotus Staff*: a Press that hits on an exceed leaves the target Prone.
 
@@ -70,6 +78,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#mottoms-palace-of-radia
 
 *Tier II mob, brute.* Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 7 bodies.
 
+**Attacks.** Falchions (Bladed).
+
 - *Pacifiers*: +1 damage against a target that is Prone or Immobile. Routs at half unless paid; the guild has never not been paid.
 
 **Where and who.** Mottom's frontier worlds. Guild of the Crimson Lamb.
@@ -81,6 +91,8 @@ Lore: [Factions](../../lore/factions.md).
 ### Godship
 
 *Tier V elite, artillery.* Def 7, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
+
+**Attacks.** Cannon (Gun).
 
 - *Broadside*: its attacks reach Extreme. A Strike that hits is a Burst.
 - *Hull of a God*: it can't be pushed, made Prone or Immobile, and attacks from Close (boarders on its deck) ignore its Armor.
@@ -99,6 +111,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#mottoms-palace-of-radia
 
 *Tier III mob, defender.* Def 7, Guard 5, Edge 3, Armor 0, threshold 5, 8 bodies.
 
+**Attacks.** Spears and shields (Bladed).
+
 - *Law of Kings*: never routs while an officer (a satrap, champion or emissary) is in the scene. Feints against it fail.
 
 **Where and who.** The Celestial Empire, Rayuba. Celestial Empire.
@@ -110,6 +124,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 ### Ring of Power champion
 
 *Tier III elite, brute.* Def 6, Guard 6, Edge 5, Armor 1, HP 34, Flame 3.
+
+**Attacks.** Ki Rata fists (Unarmed).
 
 - *Ki Rata Basics*: a Press that hits lowers the target's Guard by 2 instead of 1.
 - *Crowd's Favourite*: when it hits with a Strike, it gains 1 Flame.
@@ -126,6 +142,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 *Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
 
+**Attacks.** A jian (Bladed).
+
 - *Chosen for Violence*: +1 boon on Strikes against foes of its own Tier or higher.
 - *Decree* · Action: every ally within Long gains 2 Flame, and a legion it leads attacks now.
 - *Class Six Offence* · Gambit (5 Flame): the target is Immobile and Sealed until the end of its next turn.
@@ -140,6 +158,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 ### Star Emperor's emissary
 
 *Tier V elite, controller.* Def 8, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
+
+**Attacks.** Fists, after its master (Unarmed).
 
 - *Borrowed Key*: it has Key rank V Authority (see [Keys](../keys.md#authority)), but Solomon can see through it and call it back.
 - *Diamond Word* · Gambit (6 Flame): at Long, the target is Stunned.
@@ -156,6 +176,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier V mob, defender.* Def 7, Guard 7, Edge 5, Armor 0, threshold 7, 6 bodies.
 
+**Attacks.** Ki Rata fists (Unarmed).
+
 - *Silent Voice Drill*: trained in the basics of Ki Rata. A Press that hits lowers the target's Guard by 2 instead of 1. Never routs while its charge is in the scene.
 
 **Where and who.** The Celestial Hall, the Republic's embassy in Throne. Celestial Empire.
@@ -169,6 +191,8 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 ### Golden Army warlord
 
 *Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
+
+**Attacks.** A gilded halberd (Bladed).
 
 - *Warlord Accountant* · Action: an ally mob regains two bodies, or an ally gains 3 Flame.
 - *Middle Army Drill*: allies within Short can't be made Exposed by a Feint.
@@ -185,6 +209,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 23, Flame 2.
 
+**Attacks.** Bare hands (Unarmed).
+
 - *Fragment Inside*: it starts every fight at Halo 3 and can't be Pacified.
 - *Ambition's Price*: when it drops, Incubus learns everything it saw.
 
@@ -199,6 +225,8 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 ### Void-drift devils
 
 *Tier IV mob, skirmisher.* Def 8, Guard 5, Edge 4, Armor 0, threshold 6, 6 bodies.
+
+**Attacks.** Shapeless claws and mouths (Bladed, Unarmed).
 
 - *Formless*: mindless and unmasked. It can't be Feinted, Pacified or made to rout, and its attacks reach Short.
 

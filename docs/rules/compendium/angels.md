@@ -17,6 +17,8 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 *Tier II standard, defender; Concordant Knight template.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
 
+**Attacks.** Armoured fists (Unarmed).
+
 - *Prayer for Forgiveness*: on its first turn it only defends: it makes no attack, gains 2 Flame and +1 Guard until its next turn. Throne's criminals call this the grace period.
 - *Arrest* · Gambit (3 Flame): Immobile and Sealed.
 
@@ -29,6 +31,8 @@ Lore: [Peoples](../../lore/peoples.md#angels-controlled-nuclear-explosions-in-ar
 ### Root warden
 
 *Tier III elite, defender; Root Knight template.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
+
+**Attacks.** Krayu Mat fists (Unarmed).
 
 - *Heat Eater*: a Press that hits also takes 1 Flame from the target (its armour is so cold that people call Root Knights heat eaters).
 - *Krayu Mat Form*: its Strikes ignore Armor against devils.
@@ -44,6 +48,8 @@ Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).
 ### Guild attack angel
 
 *Tier III elite, brute.* Def 6, Guard 6, Edge 5, Armor 1, HP 34, Flame 3.
+
+**Attacks.** Shell fists (Unarmed).
 
 - *Devil in the Shell*: a prime-angel shell driven by a bound devil. It has no Old Law and no prayer. Puresilver deals +2 damage to it.
 - *Shell Fist*: a Strike that pushes its target one band.
@@ -62,6 +68,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III standard, skirmisher; Petal Knight template.* Def 10, Guard 5, Edge 4, Armor 0, HP 11, Flame 2.
 
+**Attacks.** Throwing needles (Bladed, Thrown).
+
 - *Thrown Needles*: its attacks reach Short. A Strike that hits leaves the target Blinded until the end of its next turn.
 - *Red Smoke* · Interrupt: once a fight, when bloodied, it becomes Concealed and moves one band.
 
@@ -77,6 +85,8 @@ Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).
 
 *Tier III standard, skirmisher; Thorn Knight template.* Def 10, Guard 5, Edge 4, Armor 1, HP 11, Flame 2.
 
+**Attacks.** A lance (Bladed).
+
 - *Steed of Glass and Fire*: once a round, move one band for free before or after attacking. It ignores Difficult features.
 - *Sterilize*: its Strikes leave the target Poisoned.
 
@@ -89,6 +99,8 @@ Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).
 ### Thorn lance
 
 *Tier IV mob, brute; Thorn Knight template.* Def 7, Guard 5, Edge 4, Armor 1, threshold 6, 5 bodies.
+
+**Attacks.** Lances (Bladed).
 
 - *Purge Formation*: its Strikes leave the target Poisoned, and on an Area it takes no extra body loss (its Puresilver armour). Never routs; Thorn Knights are rumoured to lose their free will.
 

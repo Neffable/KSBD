@@ -17,6 +17,8 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 *Tier II elite, leader.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 2.
 
+**Attacks.** A cane (no tag).
+
 - *Smells Everything*: eyeless, he navigates by smell. He ignores Concealment and Blinded and knows every foe by smell.
 - *Obstacle Eliminator* · Action: an ally within Long makes a Strike now.
 - *Charges Never Stick*: once a fight, when he would be Immobile or Sealed, he isn't (someone has been bribed).
@@ -32,6 +34,8 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 
 *Tier III elite, brute; Devil gang template.* Def 6, Guard 6, Edge 5, Armor 1, HP 40, Flame 3.
 
+**Attacks.** Fists, in the Demon Flips the Cart style (Unarmed).
+
 - *Kill*: a Strike with +2 Edge.
 - *Boss*: if he drops a foe, every other foe of his at Close is pushed one band.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
@@ -46,6 +50,8 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 ### Oscar (Dhuutholmel)
 
 *Tier II elite, leader; Devil gang template.* Def 8, Guard 5, Edge 3, Armor 1, HP 22, Flame 2.
+
+**Attacks.** Pistols (Gun).
 
 - *Money and Power Through Homicide* · Action: a Badstar mob (use *Red devil war-band* with the {EVIL} coats) attacks now and gains 1 Flame.
 - *Shoot the Help*: a Strike at Medium (pistols) with +1 boon against a target that is already hurt.
@@ -63,6 +69,8 @@ Lore: [More people](../../lore/characters/others.md#oscar-dhuutholmel).
 
 *Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 9, Flame 1.
 
+**Attacks.** Grasping viscera (Unarmed).
+
 - *Sisters*: run as two standard foes with this block. When one drops, the other gains 3 Flame and Hatred of whoever did it.
 - *Viscera Grab*: a Strike that, on a hit, leaves the target Immobile until the end of its next turn.
 
@@ -75,6 +83,8 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 ### Praman Nand
 
 *Tier III Legend, leader.* Def 9, Guard 7, Edge 5, Armor 2, HP 11 × player characters (44 for four), Flame 4.
+
+**Attacks.** Breath of fire (no tag).
 
 - **Phase 1, Guild Master Supreme**: *Open the Bidding* (action, every hired foe in the scene gains 2 Flame), *Lord Androsphinx* (gambit, 4 Flame: the target is pushed one band and Prone).
 - **Phase 2, Bloodied: The Gold Devil Shows**: his Strikes become a Burst of fire, and a mob of guild thugs arrives at Medium.
@@ -93,6 +103,8 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
 *Tier III elite, skirmisher; Petal Knight template.* Def 10, Guard 6, Edge 4, Armor 1, HP 17, Flame 3.
 
+**Attacks.** Throwing needles (Bladed, Thrown).
+
 - *Needle Through the Eye*: its attacks reach Short; a Strike that hits leaves the target Blinded for 2 rounds.
 - *Deliciously* · Gambit (3 Flame): at Close, a kiss. The target is Pacified and loses 2 Flame.
 - *Red Smoke* · Interrupt: once a fight, become Concealed and move two bands.
@@ -107,6 +119,8 @@ Lore: [23 Liminal Blossom](../../lore/characters/liminal-blossom.md).
 ### 10 Vigilant Gaze
 
 *Tier IV elite, defender; Root Knight template.* Def 8, Guard 8, Edge 5, Armor 2, HP 27, Flame 4.
+
+**Attacks.** Fists (Unarmed).
 
 - *Prayer for Forgiveness*: on its first turn it only defends: no attacks, +2 Flame and +1 Guard. It is famously long-winded.
 - *Fierce Horse Soul* · Press + Strike + Move: Rush, then a Strike that pushes its target two bands.
@@ -123,6 +137,8 @@ Lore: [More people](../../lore/characters/others.md#10-vigilant-gaze-purges-the-
 
 *Tier V Legend, skirmisher; Thorn Knight template.* Def 11, Guard 9, Edge 7, Armor 3, HP 12 × player characters (48 for four), Flame 6.
 
+**Attacks.** Pattram Sword Hand, hands that cut like blades (Bladed, Unarmed).
+
 - **Phase 1, In Armour**: *Pattram Sword Hand* (a Strike that, if it hits, lets it make a second Press against the same target for free), *Bio-Organic Motorcycle* (once a round, move two bands for free), *Overbear* (when its Strike is clashed and it's tied or losing, it adds more Flame to its total, plus its Tier; once a round this doesn't use its interrupt).
 - **Phase 2, Bloodied: "MISTAKE."**: its armour explodes: Strike damage equal to its Tier × 2 to everyone at Close. It comes back out of its wheel: Defense +2, Guard −2, and its Strikes ignore Armor.
 - **Phase 3, Quarter HP: The Wheel**: its true body is the wheel. Unless someone pulls it from the wheel (a gambit, 5 Flame, that makes it Exposed), it can leave the fight at the end of any round and return another day.
@@ -137,6 +153,8 @@ Lore: [6 Juggernaut Star](../../lore/characters/juggernaut-star.md).
 ### 2 Michael
 
 *Tier V Legend, defender; Root Knight template.* Def 9, Guard 10, Edge 7, Armor 3, HP 16 × player characters (64 for four), Flame 6.
+
+**Attacks.** A cross-shaped sword (Bladed).
 
 - **Phase 1, First Among the Secondborn**: *Cross Sword* (a Strike that ignores Armor against devils and humans who broke the Compact), *Wielder of the White Flame* (every ally angel within Long gains 2 Flame at the start of his turn).
 - **Phase 2, Bloodied: Rage**: he flies into a rage when contradicted. +2 Edge; every foe who speaks against him gains his Hatred, and he gains theirs.
@@ -158,6 +176,8 @@ About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Blac
 
 *Tier III elite, controller; Pursuer template.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
 
+**Attacks.** Black magic (no tag).
+
 - *Third Eye*: she ignores Concealment and knows one foe's weakness: that foe is Exposed to her first Strike (the Pursuer template).
 - *Mirror Ward*: once a round, an attack that misses her is turned back on the attacker at half damage.
 - *Black Magic* · Gambit (4 Flame): at Medium, the target is Sealed and Poisoned. The GM gains 1 Doom.
@@ -172,6 +192,8 @@ Lore: [Factions](../../lore/factions.md).
 ### Layla Brimstone
 
 *Tier III elite, artillery; Pursuer template.* Def 7, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+
+**Attacks.** Guns (Gun).
 
 - *Gun Kata*: her attacks reach Long, and she can Press and Strike different targets in the same turn.
 - *Juggles While Firing*: once a round, interrupt, after a foe misses her, Press that foe.
@@ -188,6 +210,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III elite, defender; Pursuer template.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
 
+**Attacks.** A greatsword (Bladed).
+
 - *The Geas*: while pursuing his named target he can't be Pacified, pushed or made to rout.
 - *Guild Plate*: Shove and Sweep gambits against him cost 2 more.
 - *Shield the Hunt* · Interrupt: take a Strike meant for a Pursuer ally at Close.
@@ -203,6 +227,8 @@ Lore: [More people](../../lore/characters/others.md#the-pursuers).
 
 *Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 18, Flame 1.
 
+**Attacks.** Fists (Unarmed).
+
 - *A Pair*: run as two standard foes with this block. While both stand, each gets +1 boon against a foe the other hit this round.
 - *Ape Strength*: a Strike that pushes its target one band.
 
@@ -215,6 +241,8 @@ Lore: [More people](../../lore/characters/others.md#the-pursuers).
 ### Kierinsaval of the Golden Feather
 
 *Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
+
+**Attacks.** A walking staff (no tag).
 
 - *The Bell at Daybreak*: once a fight, action: every ally within Short clears one status.
 - *Walk Forever*: it never tires; Dazed and Weakened last only until the start of its next turn.
@@ -229,6 +257,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier II standard, artillery.* Def 7, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
 
+**Attacks.** Everflame (no tag).
+
 - *Everflame*: her attacks reach Medium. A Strike that hits leaves fire on the target's band: a Lingering hazard (2 damage) until the end of the next round.
 - *Stoke*: once a fight, action, an ally gains 3 Flame.
 
@@ -241,6 +271,8 @@ Lore: [Factions](../../lore/factions.md).
 ### Elemvy Guile
 
 *Tier III elite, controller.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+
+**Attacks.** Needle limbs (Bladed, Unarmed).
 
 - *Spider School*: starts Concealed. Her Strikes leave the target Immobile until the end of its next turn.
 - *Shed the Wound*: once a fight, halve the damage of one Strike against her.
@@ -259,6 +291,8 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 *Tier IV Legend, defender.* Def 9, Guard 9, Edge 6, Armor 3, HP 14 × player characters (56 for four), Flame 5.
 
+**Attacks.** A flaming axe, then a flaming sword from Phase 3 (Bladed).
+
 - **Phase 1, High Priestess**: *Axe of Judication* (a Strike of Universal Fire that ignores Armor), *Number One* (every priest of the Count within Long gets +1 boon).
 - **Phase 2, Bloodied: Protector and Nursemaid**: she Folds to stand between the party and Mammon (or whatever she guards). She gets +2 Guard and her interrupts can take Strikes for any ally within Short.
 - **Phase 3, Quarter HP: The Flaming Sword**: she draws the flaming sword. Her Strikes become a Sweep, and each one that hits leaves the target Vulnerable.
@@ -273,6 +307,8 @@ Lore: [000001](../../lore/characters/000001.md).
 ### Yemmod the Defiler
 
 *Tier V Legend, brute.* Def 7, Guard 9, Edge 8, Armor 2, HP 20 × player characters (80 for four), Flame 6.
+
+**Attacks.** The spear Amija (Bladed).
 
 - **Phase 1, Storm-Crowned**: *Amija* (his spear: attacks reach Short, and a Strike that hits pushes the target one band), *Siege* (every foe at Medium or further takes 3 damage at the start of his turn).
 - **Phase 2, Bloodied: The Defiler**: +2 Edge, and his Strikes become a Sweep.
@@ -300,6 +336,8 @@ The Seven never fight alone. A Hard or Deadly fight against one of them is the L
 
 *Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
 
+**Attacks.** A fiery whip (no tag).
+
 - **Phase 1, GLORY**: *Fiery Whip* (her scepter's whip reaches Medium; a Strike that hits pulls the target one band), *Petals* (Red and White Art, gambit, 6 Flame: the target turns slowly into a tree: Immobile and Weakened until a Clash of wills frees it).
 - **Phase 2, Bloodied: I Do Not Rule, I Feed**: the terrain obeys her. At the start of each of her turns, she rewrites one feature and one foe is Immobile.
 - **Phase 3, Quarter HP: A Peach from the Tree**: once, she eats a peach of the Tree of Woe and regains a quarter of her HP, unless the Tree has been cut or burned.
@@ -314,6 +352,8 @@ Lore: [Mottom](../../lore/characters/mottom.md).
 ### Mammon
 
 *Beyond the scale (counts as Tier VI) Legend, artillery.* Def 7, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+
+**Attacks.** Fire and molten gold (no tag); at Close, claws (Bladed, Unarmed).
 
 - **Phase 1, Counting**: *Meteor Storm* (a Wave out to Extreme: Strike damage to everyone in one band), *Size* (he can't be pushed, Prone or Immobile, and ordinary weapons deal 2 less damage).
 - **Phase 2, Bloodied: Molten Gold**: the gold fields become a Lingering hazard (5 damage). His fire leaves everyone it hits Vulnerable.
@@ -330,6 +370,8 @@ Lore: [Mammon](../../lore/characters/mammon.md).
 
 *Beyond the scale (counts as Tier VI) Legend, skirmisher.* Def 12, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
 
+**Attacks.** A sword (Bladed).
+
 - **Phase 1, FLAME**: *Run Along the Sword* (once a round, move two bands for free; leaving Close with him costs nothing), *Drink* (his Strikes heal him for half the damage they deal).
 - **Phase 2, Bloodied: Dream-Walker**: gambit, 6 Flame: the target is Stunned, and Incubus learns one of its wishes. A foe who has ever taken a deal from him is Exposed to him.
 - **Phase 3, Quarter HP: Head of John**: his head is invulnerable. His Strikes ignore Scale; he takes no damage from crits.
@@ -344,6 +386,8 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 ### Solomon David
 
 *Beyond the scale (counts as Tier VI) Legend, brute.* Def 9, Guard 11, Edge 9, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+
+**Attacks.** Ki Rata fists (Unarmed).
 
 - **Phase 1, DIAMOND**: *Ki Rata* (a Press that hits lowers the target's Guard by 2; a Strike after two such Presses ignores Armor), *Law of Kings* (he can't be Pacified or Dazed).
 - **Phase 2, Bloodied: So Say I**: once a round, he may declare a hit against him a miss. A Clash of wills contests it.
@@ -360,6 +404,8 @@ Lore: [Solomon David](../../lore/characters/solomon-david.md).
 
 *Beyond the scale (counts as Tier VI) Legend, brute.* Def 8, Guard 11, Edge 10, Armor 3, HP 22 × player characters (88 for four), Flame 7.
 
+**Attacks.** The great sword Ruin (Bladed).
+
 - **Phase 1, The Red God**: *Detonating Arrival* (once a round, Fold to any band; everyone at Close where he lands takes 5 damage), *His Passing* (foes at Close at the start of his turn are Weakened).
 - **Phase 2, Bloodied: Blood Draining Sword Soul**: a Tier V mob of 8 flying swords orbits him (use the *Sword souls* block below). They attack on his turns.
 - **Phase 3, Quarter HP: Nails of Angel Feathers**: he can't drop below 1 HP until the nails are pulled (a gambit at Close costing 6 Flame per nail, three nails).
@@ -375,6 +421,8 @@ Lore: [Jagganoth](../../lore/characters/jagganoth.md).
 
 *Tier V mob, skirmisher.* Def 8, Guard 6, Edge 5, Armor 0, threshold 7, 8 bodies.
 
+**Attacks.** Flying swords (Bladed).
+
 - *Orbit and Cut*: its attacks reach Short and it can't be Feinted or routed. When Jagganoth leaves the fight, it goes with him.
 
 **Where and who.** Wherever Jagganoth fights. The Seven.
@@ -386,6 +434,8 @@ Lore: [Jagganoth](../../lore/characters/jagganoth.md).
 ### Gog-Agog
 
 *Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+
+**Attacks.** Worms (Unarmed); from Phase 2, a scythe (Bladed).
 
 - **Phase 1, Entertainment**: *Mimic* (she copies the last technique a foe used against her and uses it back, once a round), *Worms* (a Strike that leaves the target Poisoned; anyone who drops while Poisoned by her becomes part of her).
 - **Phase 2, Bloodied: The Scythe**: she draws the scythe from the Universal War. Her Strikes become a Sweep at Short.
