@@ -637,7 +637,24 @@ SAID = {
     "Allies at Close to you also get Know the Style's +1 Defense": [P("aura", what="def", n=1, r=0, **iff("named"))],
     "Once a fight, an ally avoids an ambush or a surprise effect": NOTE,
 
-    # ---- Murderous Blade
+    # ---- Murderous Blade ("iron": the weapon can drink, "blade:2": Hunger 2 or more; play.js gcond)
+    "your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +1 Edge for each point of it":
+        [tag("drinks", **iff("iron")), P("edge", n="blade", on="strike", **iff("iron"))],
+    "At the end of your turn, Hunger rises by 1 if none of your Strikes drew blood this round": NOTE,
+    "Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which)": NOTE,
+    "When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier":
+        [trig("drop", "sate", **iff("iron")), trig("drop", "hp", "T", **iff("iron"))],
+    "Once a fight, when you drop a foe while bloodied, regain all your HP": [trig("drop", "hp", "full", once="fight", **iff("bloodied"))],
+    "You start each fight at Hunger 1": [trig("fightStart", "starve", 1, **iff("iron"))],
+    "A Strike that deals +2 damage for each point of Hunger": [A(kind="strike", dmg="2blade", unleash=1)],
+    "Hit or miss, Hunger then falls to 0": NOTE,
+    "While Hunger is 2 or more, you can't be Pacified or Dazed": [P("immune", st=["Pacified", "Dazed"], **iff("blade:2"))],
+    "An ally the weapon drinks from gains 2 Flame": [tag("bloodLoan")],
+    "Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1":
+        [me("hp", "-T"), me("flame", "T"), me("feed", 1)],
+    "Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP":
+        [tag("drinkFoe", once="fight")],
+    "A foe you've slain since your last long rest counts as feeding it": STORY,
     "When your orbit or area damage hurts two or more foes, regain 1 vigor for each": [tag("bladesDrink")],
     "You can follow the trail of anyone you've cut, across any distance, for a day": STORY,
     "Open a wound to drink from: the target is Vulnerable, and until the end of the round your Strikes against it regain vigor equal to the full damage they deal":
