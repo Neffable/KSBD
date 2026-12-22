@@ -1,0 +1,26 @@
+{% extends "main.html" %}
+
+{#- One martial style's page (hooks/style_pages.py cuts it out of
+    docs/rules/styles.md): a band in the style's colour with its picture,
+    then the rules. The band holds the page's h1. -#}
+
+{% block tabs %}
+{{ super() }}
+{% set s = page.meta.style %}
+<section class="kx-stylehero" style="--band:{{ s.band }}">
+  <div class="kx-wrap">
+    {% if s.picture %}<img src="{{ s.picture | url }}" alt="" width="400" height="300">{% endif %}
+    <div>
+      <h1>{{ page.title }}</h1>
+      <p class="kx-stylehero__kind">{{ s.kind }}</p>
+      <p class="kx-lead">{{ s.lead }}</p>
+      <p class="kx-stylehero__links"><a href="{{ s.lore | url }}">Read the lore</a> <a href="{{ 'rules/styles/' | url }}">All martial styles</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+  {% include "partials/actions.html" %}
+  {{ page.content }}
+{% endblock %}
