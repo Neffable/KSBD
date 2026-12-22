@@ -366,7 +366,7 @@ window.KSBDMaps = function (api) {
   function listHtml() {
     var ms = all();
     return '<div class="kpm-list"><div class="kp-row"><button type="button" class="kp-btn kp-sm" data-do="back">‹ Back to the fight</button></div><h3>Your maps</h3>' +
-      '<p class="kp-hint">Maps you build are kept in this browser. Use one in any fight from the compendium.</p>' +
+      '<p class="kp-hint">Maps you build are kept in this browser. Use one in any fight from the compendium, or in a fight you build.</p>' +
       '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-do="new">New map</button></div>' +
       (LIST.msg ? '<p class="kpm-warn">' + esc(LIST.msg) + "</p>" : "") +
       '<div class="kpm-cards">' + ms.map(function (m) {
@@ -523,5 +523,5 @@ window.KSBDMaps = function (api) {
     UI.setup.map = v; api.saveSetup(); api.render();
   }
 
-  return { draw: draw, setupRow: setupRow, pick: pick, withMap: withMap, walls: walls, check: check, clean: clean, all: all, open: open, toCode: toCode, fromCode: fromCode };
+  return { draw: draw, thumb: thumb, byId: byId, setupRow: setupRow, pick: pick, withMap: withMap, walls: walls, check: check, clean: clean, all: all, open: open, toCode: toCode, fromCode: fromCode };
 };
