@@ -97,6 +97,11 @@ function tests({ X, mk, diff }) {
   T['Contract'] = async () => { const c = mk({ lo: ['Contract'], F: 5 }); const r = await c.run('Contract'); c.miss(); await c.foeStrike(3); return r === '' && c.S(c.f, 'Exposed') && c.has('Debt'); };
   T['Lovely Lie: Dazed'] = async () => int(mk({ abil: ['Lovely Lie'], tal: { 'Lovely Lie': ['The attacker is also Dazed'] } }), 'Lovely Lie').do.some(e => e.e === 'stSrc' && e.st[0] === 'Dazed');
 
+  // ---- what the creator sends along
+  T['A once-a-fight passive arrives from the creator'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'once', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
+  T['... and from a build saved before it sent them'] = async () => { const c = mk({ abil: ['Heads and Heads'], plan: 'lost', F: 5 }); c.q(0, 0.72, 0.72, 0.72); await c.strike(4); return c.f.HP < 200; };
+  T['A talent play mode can\'t run goes to By hand'] = async () => mk({ abil: ['Oath of Service'], tal: { 'Oath of Service': ['Name two allies'] } }).u.byhand.includes('Oath of Service (talent)');
+
   // ---- spells
   T['Greater Form'] = async () => { const c = spell('Greater Form'); const d = c.X.defense(c.u, c.f); c.u.will = 4; const r = await c.run('Greater Form', { spendWill: true }); const up = c.X.defense(c.u, c.f) - d; c.X.startTurn(c.u); return r === '' && up === 1 && c.u.vig >= 4 && c.X.defense(c.u, c.f) === d; };
   T['Step Between'] = async () => { const c = spell('Step Between', { at: 2 }); const r = await c.run('Step Between', { dest: c.f.pos }); return r === '' && c.u.pos === c.f.pos; };

@@ -3577,7 +3577,10 @@
     u.light = /\(Light/.test(h.gear || "");
     var on = {}, texts = {}, pl = h.plan;
     if (pl) {
-      ["always", "opening", "bloodied", "watch", "actions"].forEach(function (k) {
+      // a build saved before the creator sent the once-a-fight passives along:
+      // the ones from your Discipline and relic are always yours
+      if (!pl.once) h.abil.forEach(function (n) { var s = relicFx(h, n) || afx(n); if (s && s.t === "P" && (s.g === "d" || s.g === "r")) on[n] = 1; });
+      ["always", "opening", "once", "bloodied", "watch", "actions"].forEach(function (k) {
         (pl[k] || []).forEach(function (x) { texts[x.name] = x.text || ""; if (k !== "actions") on[x.name] = 1; });
       });
     } else h.abil.forEach(function (n) { on[n] = 1; });
@@ -3674,7 +3677,7 @@
     if (u.talhand && u.talhand[n]) return { n: n, text: u.talhand[n], slot: "", kind: "", c: 0, passive: true };
     if (n === "Halo 3") return { n: n, text: h.halo3 || "", slot: "", kind: "", c: 0, passive: true };
     var pl = h.plan || {};
-    ["actions", "watch", "opening", "always", "bloodied"].forEach(function (k) { (pl[k] || []).forEach(function (x) { if (x.name === n) { text = text || x.text || ""; if (!s.t && k === "actions") slot = x.slot || "Action"; } }); });
+    ["actions", "watch", "opening", "always", "once", "bloodied"].forEach(function (k) { (pl[k] || []).forEach(function (x) { if (x.name === n) { text = text || x.text || ""; if (!s.t && k === "actions") slot = x.slot || "Action"; } }); });
     if (s.s === "part") text = s.rest || text;
     return { n: n, text: text || s.text || "", slot: slot, kind: s.t || (slot ? "A" : "P"), c: s.c || 0, passive: !(isActive(s) || s.t === "I" || slot), part: s.s === "part" };
   }
@@ -7286,7 +7289,7 @@
       out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + "</p><p><b>Gear:</b> " + esc(h.gear) + "</p>" +
         (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + mark(n); }).join(", ") + "</p>" : "") +
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
-        ((pl.always || []).concat(pl.opening || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.bloodied || [])) + "</p>" : "") +
+        ((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +
         "<p><b>Halo 3:</b> " + esc(h.halo3) + ' <small class="kp-why">(by hand)</small></p><p><b>Signature (Halo 6):</b> ' + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (h.convText ? "<p><b>Convictions:</b> <i>" + esc(h.convText) + "</i>" + (u && u.conv ? ". The Major gives +1 Flame once a round when " + esc(u.convWhen) + " (pick when on the setup screen)" : "") + "</p>" : "") + "</div>";
     } else if (h) {
