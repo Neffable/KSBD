@@ -48,7 +48,7 @@ VAL = (r"(\d+|twice your Tier plus your Will die|your Tier plus your Will die|yo
 RULE_WORDS = re.compile(
     r"\b(Strike|Press|Flame|Defense|Armor|Guard|Edge|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
     r"interrupt|action|move|foe|ally|allies|attack|hit|miss|push|round|turn|Withdraw|Rush|clash|gambit|status|"
-    + "|".join(STATUS) + r"|Hatred|Guilty)", re.I)
+    + "|".join(STATUS) + r"|Hatred|Guilty|focus would)", re.I)
 STORY = re.compile(
     r"\b(out of combat|out of a fight|once a session|once a scene|once a story|between fights|in a rest|at rest|after a scene|"
     r"the GM|ask the GM|GM's call|for the story|in the story|downtime|a day spent|long rest)\b", re.I)
@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "beast", "claws", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost"}
+           "beast", "claws", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
 
 
 def conds_ok(cs):
@@ -1069,9 +1069,16 @@ LINKS = [
     (r"Your misses still deal your Tier in damage", P("missDmg", n="T")),
     # Ki Rata
     (r"your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn",
-     P("edge", n="T", on="strike", tag="Unarmed", **iff("tPressed"))),
-    (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 5, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
-     P("recoil", over=2, floor=5)),
+     P("edge", n="T", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
+    (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 6, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
+     P("recoil", over=2, floor=6)),
+    (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
+     r"until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you", tag("focus")),
+    (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
+    # a second way to spend Coil Away's one use ("with")
+    (r"When you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
+     dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
+    (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 5 extra damage",
@@ -1526,7 +1533,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal"}
-INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal"}
+INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

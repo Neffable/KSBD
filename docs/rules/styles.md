@@ -273,11 +273,12 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 5, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 6, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you. While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The price.** Ki Rata hits harder than any other style, and it costs more than XP:
 
-- **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you, and you choose how far to go. Up to 5 Flame is safe at Tiers I to III, 6 at Tier IV and 7 at Tier V. At Tier III a Strike with 8 Flame costs you 3 HP, and one with 10 costs you 5. Practice widens the channels, but never enough for *Eight Points* to be free.
+- **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you, and you choose how far to go. Up to 6 Flame is safe at Tiers I to IV, and 7 at Tier V. At Tier III a Strike with 8 Flame costs you 2 HP, and one with 10 costs you 4. Practice widens the channels, but never enough for *Eight Points* to be free.
+- **It takes total concentration.** One break, and you're open for a split second. The next Strike against you needs no Guard and ignores Scale, so a foe that Dazes you or beats you in a clash sets up its friends. Pain alone doesn't break your focus: only being Dazed, Stunned, knocked Prone or beaten in a clash does. Focus that's already broken can't break again until it comes back. *Monk's Silence* holds it once a fight, and while it's broken you can't use *Outside the Moment* to slip away.
 - **It stands alone.** The breathing method fills the whole body and leaves no room for another school, not even a [companion art](#companion-arts). Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
 - **It gets you hunted.** The Monks of the Silent Voice used their power for one thing only: to kill anyone who learned a technique without their training. The order is all but gone. Solomon David, their own student, is said to have killed them once he had mastered the art, and one Old Monk is known to survive, in Throne. The rule didn't die with them. Your GM decides who keeps it now: the Old Monk, someone Solomon trained, or a stranger who learned the way you did. The GM can spend the [Doom](foes.md#doom) as usual, or keep the point for the hunter's arrival.
 
@@ -309,7 +310,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Slow, Frightening Form** | Gambit (2 Flame) | Form | The target is Pacified. |
-| I | **Monk's Silence** | Passive | Form | +1 to clashes of will. |
+| I | **Monk's Silence** | Passive | Form | +1 to clashes of will. Once a fight, when your focus would break, it holds. |
 | II | **Conservation of Life** | Passive | Slow, Frightening Form | You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene. |
 | II | **Terror of Stillness** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | Its target also takes a curse on its next Press. |
 | II | **Numbing Point** | Gambit (3 Flame) | Slow, Frightening Form | The target is Weakened and Immobile. |
@@ -318,18 +319,19 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | III | **Lasting Numbness** | Upgrade of *Numbing Point* | Numbing Point | Numbing Point lasts until the target spends an action to shake it off. |
 | IV | **Silent Voice** | Gambit (4 Flame) | The 46th Strike or Mercy of the Temple | The target is Sealed and Stunned. |
 
-**Branch: Time Stop** (speed). Keystone **Stop Time** adds to the Form: +1 Defense and +1 interrupt.
+**Branch: Time Stop** (speed and evasion). Keystone **Stop Time** adds to the Form: +1 Defense and +1 interrupt.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Breathing Method** | Passive | Form | Start each fight with +1 Flame. Once a turn, when your Press hits, gain 1 Flame. |
 | I | **Hidden Channel** | Upgrade of *Single Point* | Form | Once a fight, Single Point's self-damage doesn't hurt you. |
 | II | **Stolen Moment** | Interrupt | Breathing Method | Once a fight, take one action at the start of any foe's turn. |
+| II | **Coil Away** | Interrupt | Breathing Method | Once a fight, after a Strike hits you, halve its damage. |
 | II | **Second Breath** | Upgrade of *Breathing Method* | Breathing Method | Also gain 1 Flame the first time you're bloodied each fight. |
 | II | **Empty the Lungs** | Passive | Breathing Method | A Press that hits also makes the target lose 1 Flame. |
 | III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | A Press against one foe at Close: ten thousand blows in a moment. On a hit, its Guard drops by your Tier instead of 1. |
 | III | **Unseen Fingers** | Passive | Stolen Moment + Slow, Frightening Form | Foes you've Pacified can't use interrupts against you. |
-| III | **Coil Away** | Interrupt | Stolen Moment | Once a fight, after a Strike hits you, halve its damage. |
+| III | **Outside the Moment** | Upgrade of *Coil Away* | Coil Away | When you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band. You can't do this while your focus is broken. |
 | IV | **Stop Time** | Active · Action | Ten Thousand Blows or Unseen Fingers | Once a fight, take a full extra turn. Foes can't use interrupts during it. |
 | IV | **The Clock Forgets** | Upgrade of *Stop Time* | Stop Time | During the extra turn from Stop Time, a missed Strike costs you no Flame. |
 | IV | **Total Life Obliteration** | Upgrade of *Stop Time* | Stop Time | During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright. |
