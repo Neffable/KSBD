@@ -617,10 +617,14 @@
   function findEnc(id) { return ENCOUNTERS.filter(function (e) { return e.id === id; })[0] || null; }
 
   // ------------------------------------------------------------ state
+  // The tutorial (play-tutorial.js) plugs in here. While its fight is on it can
+  // bring its own encounter, set a die, hide tiles and moves it hasn't taught
+  // yet, and draw its coach card after each render. Empty outside the tutorial.
+  var TUT = {};
   var G = null;
   var UI = { sel: null, pending: null, logOpen: true, setup: { party: { cutter: "me", monk: "me", angel: "me", white: "me" }, enc: "bridge", ask: true, speed: 1 } };
   try { var saved = JSON.parse(localStorage.getItem("ksbd-play-v1") || "null"); if (saved) Object.assign(UI.setup, saved); } catch (e) { /* no storage */ }
-  function saveSetup() { try { localStorage.setItem("ksbd-play-v1", JSON.stringify(UI.setup)); } catch (e) { /* no storage */ } }
+  function saveSetup() { if (TUT.on) return; try { localStorage.setItem("ksbd-play-v1", JSON.stringify(UI.setup)); } catch (e) { /* no storage */ } }
 
   var uid = 0;
   function baseUnit(o) {
@@ -730,7 +734,7 @@
     registerRoster(); registerGen();
     var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k] && woundsOf(k) < 4; });
     if (!party.length) party = ["cutter"];
-    var enc = MAPS.withMap(findEnc(UI.setup.enc) || ENCOUNTERS[0], UI.setup.map);
+    var enc = TUT.on && TUT.enc || MAPS.withMap(findEnc(UI.setup.enc) || ENCOUNTERS[0], UI.setup.map);
     var n = party.length;
     var solo = soloOn(n), tune = Object.assign({}, SOLO, UI.setup.soloTune || {});
     var FT = fightTier();
@@ -1165,7 +1169,7 @@
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
   function rollAttack(a, t, kind, o) {
     var bc = boons(a, t, kind, o), mx = gctx(a, t, kind, o), cAt = markAt(a, "critOn", kind, t, mx, 20), eAt = markAt(a, "exceedOn", kind, t, mx, 15);
-    var nat = o.nat || d(20), bd = boonDie(bc.net);
+    var nat = o.nat || TUT.on && TUT.nat(a, t, kind) || d(20), bd = boonDie(bc.net);
     var low = 0;
     if (o.adv) { var nat2a = d(20); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
     if (o.worse) { var nat2w = d(20); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
@@ -1565,7 +1569,7 @@
       }
       return out;
     }
-    if (o.noReact) return out;
+    if (o.noReact || TUT.on && !TUT.reacts()) return out;
     var opts = reactionOptions(a, t, kind, o);
     if (UI.setup.ask) opts = opts.concat(handInts(a, t));
     if (!opts.length) return out;
@@ -3245,6 +3249,7 @@
   // again at the start of the turn that was being played.
   var FIGHT_KEY = "ksbd-play-fight-v3";
   function saveFight() {
+    if (TUT.on) return; // it would replace a real fight waiting to be resumed
     try {
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
       var units = G.units.map(function (u) { var c = Object.assign({}, u); if (c.def) { c.defKey = c.key; delete c.def; } delete c.fx; return c; });
@@ -7100,6 +7105,7 @@
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
   function moveInfo(c, r) {
     if (!G.waiting || G.waiting.kind !== "act" || G.busy) return null;
+    if (TUT.on && !TUT.moves(c)) return null;
     var u = G.waiting.u, t = G.turn;
     if (!u) return null;
     var dd = dist(u.pos, c);
@@ -7474,6 +7480,7 @@
     ACTIONS.forEach(function (a) {
       if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
       if (a.show && !a.show(u)) return;
+      if (TUT.on && !TUT.shows(a.id)) return;
       if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
       var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
       var label = a.id === "Signature" ? u.sig : (a.label || a.id);
@@ -7736,8 +7743,9 @@
   }
 
   function render() {
+    if (TUT.before) TUT.before();
     if (UI.screen === "maps") { MAPS.draw(); return; }
-    if (!G || UI.screen === "setup") { root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>"; return; }
+    if (!G || UI.screen === "setup") { root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>"; if (TUT.after) TUT.after(); return; }
     var sel = byId(UI.sel);
     var keepLog = root.querySelector(".kp-log ol");
     var logScroll = keepLog ? keepLog.scrollTop : null;
@@ -7753,6 +7761,7 @@
       orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
+    if (TUT.after) TUT.after();
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     fitZones();
@@ -8428,13 +8437,15 @@
     }
   });
 
+  // what play-tutorial.js works with
+  TUT.api = { ui: UI, root: root, app: APP, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, guardOf: guardOf, band: band };
   // the map builder: its screen, and the player's own maps
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS,
+    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, tut: TUT,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
