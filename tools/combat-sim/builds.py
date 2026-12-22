@@ -32,7 +32,9 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 #   drop), press_flame (Flame on a Press hit), drain (target loses Flame on a
 #   Press hit), safe (Flame you can wager unhurt: 1 damage to you for each
 #   over it), selfhalf (half that damage, rounded up),
-#   channel (once a fight, it doesn't hurt), doom (Doom the GM gets to spend),
+#   channel (once a fight, it doesn't hurt), focus (Dazed breaks it: Exposed to the
+#   next Strike until your next turn), hold_focus (once a fight it doesn't break),
+#   doom (Doom the GM gets to spend),
 #   halve (halve one hit a fight), vigor_drink (heal half damage)
 BUILDS = {
     'Bare engine': lambda T: {},
@@ -62,11 +64,11 @@ BUILDS = {
     #      Breath, Stolen Moment, Hidden Channel.
     # (December 2026, "the deadliest style": Single Point gives Tier in Edge on a foe
     #  you've Pressed, Eight Points 5 damage, Breathing Method 1 Flame on a Press that
-    #  hits. The price: 1 damage to you for each Flame wagered over Tier + 2, or 5 if higher (half with
+    #  hits. The price: 1 damage to you for each Flame wagered over Tier + 2, or 6 if higher (half with
     #  the keystone, none once a fight with Hidden Channel), and 1 Doom each, all spent
     #  in this fight.)
     'Ki Rata': lambda T: dict(dmg_press=T, pen=9, first_touch=1, eight=5 if T >= 3 else 0, drain=1, flame0=1, press_flame=1,
-                              safe=max(5, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1),
+                              safe=max(6, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1, focus=True),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Starve the Blade, Choke on It, Feed Now.
     # V adds Soul Draw, Never Sated (keystone), Long Draught, Loose the Leash,
@@ -450,13 +452,50 @@ def tick(c):
                 del c.st[k]
 
 
+# Foes that break concentration (builds.py focus): once a round each elite and
+# Legend tries to leave a target Dazed. 'gambit' costs it 3 Flame and its Strike;
+# 'free' is a rider on something it was doing anyway, the harshest case.
+BREAKERS = [None]
+
+
+def break_focus(t):
+    """Ki Rata's total concentration: Dazed, so Exposed to the next Strike until its next turn."""
+    if not t.m.get('focus') or getattr(t, 'unfocused', False):
+        return
+    if t.m.get('hold_focus') and 'focus' not in t.used:
+        t.used.add('focus')  # Monk's Silence: once a fight, it holds
+        return
+    t.unfocused = True
+    t.st['Exposed'] = 1
+
+
+def daze(a, enemies):
+    """A breaker's gambit. True if it was tried."""
+    free = BREAKERS[0] == 'free'
+    if a.turns < 2 or a.F < 3 and not free or getattr(a, 'dazed_on', 0) == ROUND[0]:
+        return False
+    up = [e for e in enemies if e.alive()]
+    t = random.choice([e for e in up if e.m.get('focus')] or up)
+    a.dazed_on = ROUND[0]
+    a.F -= 0 if free else 3
+    if roll(max(-3, min(3, a.T - t.T))) >= t.Def:
+        t.st['Dazed'] = 1
+        break_focus(t)
+    elif not free:
+        a.F = max(0, a.F - 1)
+    return not free
+
+
 def turn(a, allies, enemies, cfg, foes_acted):
     a.F = min(10, a.F + cfg['fpt'](a.T))
+    if a.side == 'pc' and getattr(a, 'unfocused', False):
+        a.unfocused = False
+        a.st.pop('Exposed', None)  # a split second: over by your next turn
     tgts = [e for e in enemies if e.alive()]
     if not tgts:
         return
     m = getattr(a, 'm', {})
-    acts = 2
+    acts, dazed = 2, False
     if has(a, 'Poisoned'):
         a.HP -= a.st['Poisoned']  # 1, or the poisoner's Tier with Black Lotus
         acts -= a.st.get('purge', 1)  # an action to purge it (two with Two Venoms)
@@ -546,7 +585,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if a.side == 'pc':
         t = min(tgts, key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
     else:
-        t = random.choice(tgts)
+        if BREAKERS[0] and acts and not any(has(e, 'Exposed') for e in tgts) and daze(a, tgts):
+            acts -= 1
+            dazed = True
+        t = random.choice([e for e in tgts if has(e, 'Exposed')] or tgts)
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
         scale = 0
@@ -577,7 +619,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
     a.pressed_ally = False
     if pressed:
         acts -= 1
-    struck = False
+    struck = dazed  # a gambit takes the Strike's place
     press_hits = 0
     armor_t = getattr(t, 'Armor', 0)
     if getattr(t, 'm', None) is not None and t.HP <= t.maxHP // 2:
@@ -1293,10 +1335,38 @@ def crowds(N=1500):
             print(f'{b:28s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
 
 
+FOCUS = {None: 'no Dazing', 'gambit': 'Daze instead of a Strike', 'free': 'Daze on top of a Strike'}
+
+
+def focus_cell(job):
+    T, b, how, mx, N = job
+    BUILDS['Ki Rata, no concentration rule'] = lambda T: dict(BUILDS['Ki Rata, later fights'](T), focus=False)
+    BUILDS["Ki Rata, with Monk's Silence"] = lambda T: dict(BUILDS['Ki Rata, later fights'](T), hold_focus=True)
+    BREAKERS[0] = how
+    return run(T, ENCOUNTERS['Deadly: Legend + 1 standard'], b, N, mixed=mx)[0]
+
+
+def focus(N=4000):
+    """What Ki Rata's total concentration costs when foes can Daze: Deadly wins,
+    with the rule and without it, for four of the build / one in a bare party."""
+    from multiprocessing import Pool
+    names = ['Pattram Sword Hand', 'Ki Rata, no concentration rule', 'Ki Rata, later fights', "Ki Rata, with Monk's Silence"]
+    jobs = [(T, b, how, mx, N) for T in (3, 5) for b in names for how in FOCUS for mx in (False, True)]
+    with Pool() as p:
+        won = dict(zip(jobs, p.map(focus_cell, jobs, 1)))
+    for T in (3, 5):
+        print(f'== Tier {T}, Deadly   ' + ' | '.join(FOCUS.values()))
+        for b in names:
+            print(f'{b:32s} ' + ' | '.join(' / '.join(f'{won[T, b, how, mx, N]:4.0%}' for mx in (False, True)) for how in FOCUS))
+
+
 if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['crowds']:
         crowds()
+        sys.exit()
+    if sys.argv[1:] == ['focus']:
+        focus()
         sys.exit()
     if sys.argv[1:] == ['doctors']:
         doctors()

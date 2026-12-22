@@ -21,6 +21,7 @@ title: Ki Rata
     - A **two-point** blow can decapitate a man with the air pressure of a flicked finger (KoS 10-155).
     - Legend says **ten-point** blows levelled cities. Reeve doubts it.
 - **Danger to the user.** Used wrongly, a technique "will literally tear a man's own body into pieces".
+- **Total concentration.** Ki Rata "requires total concentration". After any break, the practitioner "may become vulnerable for a split second".
 - **Doubling.** Reeve dismisses a rumour that a skilled master can double any Ki Rata technique: "who among the whole wheel would need to harness the use of that scale of destructive power?" (BoI 1-27).
 - **The gentle forms.** The lower techniques are deliberately slow and frightening, "aimed at the conservation of life" (WSL 5-146).
 - **The 46th strike.** Meant for apprentices who know three strikes or fewer, it "causes instant death" (WSL 3-103).

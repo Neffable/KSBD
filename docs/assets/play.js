@@ -1304,6 +1304,20 @@
     if (G.turn && G.turn.u === t && left < 50) left += 1;
     if (!t.st[s]) fx("float", { on: t.id, text: s, cls: "status" });
     t.st[s] = { left: left, src: src ? src.id : null };
+    if (s === "Dazed" || s === "Stunned" || s === "Prone") breakFocus(t, s === "Prone" ? "knocked Prone" : s);
+  }
+  // Ki Rata takes total concentration: Dazed, Stunned, knocked Prone or beaten in
+  // a clash, you lose the Form's Edge and the next Strike finds you Exposed. Both
+  // end when your next turn starts, and focus that's already broken can't break again
+  function breakFocus(u, how) {
+    if (!alive(u) || u.unfocused || !gtag(u, "focus")) return;
+    var hold = gtagRec(u, "holdFocus");
+    if (hold) { onceUse(u, hold); log("pc", nm(u) + " is " + how + ", but keeps their focus (Monk's Silence)."); return; }
+    u.unfocused = true;
+    log("pc", nm(u) + " is " + how + ", and their focus breaks: no Edge from Single Point until their next turn.");
+    if (S(u, "Exposed")) return;
+    setStatus(u, "Exposed", 99);
+    if (S(u, "Exposed")) u.st.Exposed.focus = true;
   }
   function clearStatus(t, s) { delete t.st[s]; if (s === "Immobile" && t.heldBy) releaseHold(t); }
   function releaseHold(t) {
@@ -2805,6 +2819,7 @@
       if (falseOp) { addFlame(a, falseOp); log("pc", nm(a) + " takes back " + falseOp + " of the wager (False Opening)."); }
     } else if (dt >= at) {
       a.F = Math.max(0, a.F - w); gainHalo(a);
+      if (dt > at) breakFocus(a, "beaten in the clash");
       if (gtag(a, "overbearHalf") && w > 1) { addFlame(a, Math.floor(w / 2)); log("pc", nm(a) + " keeps half the wager (Overbear)."); }
       if (falseOp) { addFlame(a, falseOp); log("pc", nm(a) + " takes back " + falseOp + " of the wager (False Opening)."); }
       if (dt === at + 1 && gtag(a, "noCounter1")) { log("info", nm(t) + " wins the clash by 1 and turns the Strike aside, but there's no opening for a counter-Strike (False Opening)."); return; }
@@ -2830,6 +2845,7 @@
     } else {
       log("info", nm(a) + " wins the clash, and the Strike lands.");
       await landStrike(a, o.landOn || t, w, Object.assign({}, o, { clashWon: true }), { crit: false, total: 0 });
+      breakFocus(t, "beaten in the clash"); // after the Strike that won it: the opening is for the next one
     }
   }
 
@@ -3542,6 +3558,7 @@
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0;
     if (u.lifeCut) { u.lifeCut.on = true; u.gdecl = { why: "The Life Cut" }; }
     if (u.side === "foe" && !S(u, "Concealed") && !(u.def && u.def.invisible)) u.wasSeen = true;
+    if (u.unfocused) { u.unfocused = false; if (S(u, "Exposed") && u.st.Exposed.focus) delete u.st.Exposed; }
     if (u.st.Overextended) delete u.st.Overextended;
     if (u.st.Guarded) delete u.st.Guarded;
     if (u.st.Ready) delete u.st.Ready;
@@ -5318,6 +5335,7 @@
       case "tNew": return !!t && ((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id] + (ctx.pre || 0) <= 1 || !!t && !((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id];
       case "tRound": return !!t && ((u.roundFlags && u.roundFlags["at:" + t.id]) || 0) + (ctx.pre || 0) <= 1;
       case "firstTurn": return !!(G.turn && G.turn.u === u) && ((ctx.kind === "press" ? G.turn.nPress : ctx.kind === "strike" ? G.turn.nStrike : G.turn.nAny) || 0) + (ctx.pre || 0) <= (+arg || 1);
+      case "focused": return !u.unfocused;
       case "tPressed": return !!t && !!(G.turn && G.turn.u === u && G.turn.pHit && G.turn.pHit[t.id]);
       case "crit": return !!ctx.crit;
       case "wager": return (ctx.wager || 0) >= +arg;
@@ -10496,7 +10514,7 @@
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) sts.push("Quarry");
     if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
       var st = u.st[x], left = st ? st.left : 99;
-      var when = x === "Overextended" ? "until its next turn" : left >= 50 ? "until removed" : left <= 0 ? "until the end of " + (byId(st.src) || {}).name + "'s next turn" : left === 1 ? "until the end of its next turn" : "for " + left + " more turns";
+      var when = x === "Overextended" || st && st.focus ? "until its next turn" : left >= 50 ? "until removed" : left <= 0 ? "until the end of " + (byId(st.src) || {}).name + "'s next turn" : left === 1 ? "until the end of its next turn" : "for " + left + " more turns";
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
       return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
