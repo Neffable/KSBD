@@ -1,0 +1,54 @@
+// Makes docs/assets/play-icons.js: the drawn icons of the play app.
+// usage: npm pack @iconify-json/game-icons, unpack it, then
+//        node tools/play-icons/make.js <that folder>/package/icons.json
+// The icons are from game-icons.net (Lorc, Delapouite and others, CC BY 3.0).
+// The app's title screen carries the credit: keep it there.
+const fs = require('fs'), path = require('path');
+const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+
+// the emoji play.js uses for actions, the log and resources -> an icon
+const EMOJI = {
+  '🔥': 'flame', '✦': 'sun', '◆': 'third-eye', '🎯': 'archery-target', '⚔': 'crossed-swords', '⚠': 'hazard-sign', '✊': 'fist', '🎭': 'drama-masks', '🗡': 'katana', '🍾': 'broken-bottle',
+  '🤼': 'grab', '📣': 'shouting', '💀': 'death-skull', '💥': 'spiky-explosion', '✋': 'push', '🌀': 'whirlwind', '⚖': 'scales', '🛡': 'shield', '🌸': 'lotus-flower', '⚡': 'lightning-trio',
+  '💨': 'wind-slap', '🌙': 'crescent-blade', '🔪': 'sword-brandish', '🧘': 'meditation', '➰': 'bowen-knot', '🦵': 'bleeding-wound', '🌫': 'fog', '👤': 'cloak-dagger', '👥': 'two-shadows',
+  '🏃': 'sprint', '⏩': 'wingfoot', '🔰': 'vibrating-shield', '⏳': 'hourglass', '🕯': 'candle-flame', '🏹': 'bow-arrow', '🤝': 'shaking-hands', '💧': 'droplets', '⛓': 'breaking-chain', '🌟': 'justice-star',
+  '🔓': 'drop-weapon', '🪝': 'meat-hook', '🧲': 'magnet', '🪨': 'rock', '🪞': 'mirror-mirror', '🤲': 'healing', '📜': 'scroll-quill', '💎': 'gems', '🔄': 'yin-yang', '🕊': 'dove', '🤚': 'hand',
+  '🌬': 'fluffy-wing', '🩸': 'drop', '🎲': 'perspective-dice-six-faces-random', '✚': 'healing-shield', '👣': 'footsteps', '⚙': 'cog', '⏱': 'hourglass', '✨': 'sparkles', '🔊': 'speaker', '🔇': 'speaker-off'
+};
+// scene features, swapped only inside their own chips
+const FEAT = { '▣': 'stone-wall', '▲': 'mountaintop', '≈': 'swamp', '✕': 'spikes', '◐': 'fog', '✸': 'fire', '⤓': 'falling', '≋': 'big-wave' };
+// the menus
+const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', resume: 'hourglass', learn: 'open-book', map: 'treasure-map', log: 'scroll-unfurled', full: 'expand', leave: 'exit-door', party: 'three-friends', fight: 'battle-gear', friends: 'shaking-hands', options: 'cog', site: 'secret-book', win: 'laurel-crown', lose: 'broken-skull' };
+// a crest for each hero and Discipline
+const HERO = { cutter: 'katana', monk: 'sake-bottle', boss: 'crown', angel: 'angel-wings', white: 'magic-palm', hunter: 'thrown-daggers' };
+const DISC = { 'Belligerent Knight': 'crossed-swords', 'Wall of Throne': 'angel-wings', Juggernaut: 'mailed-fist', 'The Boss': 'crown', Cutter: 'katana', 'Shadeside Knife': 'cloak-dagger', Duellist: 'sword-clash', 'The Hunter': 'hunter-eyes',
+  'Halo-Bearer': 'sun', 'Atru Mystic': 'yin-yang', 'Iron Monk': 'mailed-fist', 'The Master': 'meditation', 'White Hand': 'magic-palm', 'Red Hand': 'evil-hand', 'Word-Smith': 'scroll-quill', 'The Refined': 'gems' };
+// foes: the first pattern found at the start of a word in the name, then their role
+const FOE = [
+  ['king\\b|satrap|emperor|solomon', 'crown'], ['axe gang', 'battle-axe'], ['canallan|flinderfish', 'fish-monster'], ['butchers?|flayer', 'meat-cleaver'], ['bound shades|puppeted|hollowed', 'shadow-grasp'], ['gutternight|gutlicker', 'poison-bottle'],
+  ['gossip dog|old dewclaw', 'hound'], ['sweetie|incubus', 'imp-laugh'], ['bruiser|kill boss|badstar|devil|imp\\b|pit champion|blue bellied', 'devil-mask'], ['rog\\b', 'croc-jaws'], ['oscar|omun|praman', 'coins'], ['market cutpurses|prison of air', 'robber-mask'],
+  ['chain-blade|void-drift', 'crossed-chains'], ['silver spike|gun witch|godship|krismayana', 'musket'], ['black cat|androsphinx', 'lion'], ['white crest|tarry|peregrine|verdant', 'eagle-head'], ['skull-elephant|pale beast', 'elephant-head'],
+  ['bone worms|swallower|puppet wasp', 'sand-snake'], ['halitoad', 'frog'], ['the widow|infinite mother', 'spider-mask'], ['gossilob|gog-agog|mimic|face door|kiine', 'duality-mask'], ['basilisk|ssyleth', 'snake'], ['monkey', 'monkey'],
+  ['judge|concordant', 'scales'], ['root|petal|thorn|23 liminal', 'thorny-vine'], ['guild attack angel|10 vigilant|6 juggernaut|2 michael|herald|celestial|dragon knight|000001', 'angel-wings'], ['inquisitor|eye\\b|mind jacker', 'all-seeing-eye'], ['gun witch|blade witch|elemvy|eris', 'pointy-hat'],
+  ['low-number|priest|twenty five', 'monk-face'], ['city of knives|sword|duelist', 'sword-clash'], ['mottom|incubus', 'crowned-heart'], ['mammon|clerk|hunger ledger', 'coins'], ['jagganoth|yemmod', 'horned-skull'], ['imperial|golden army|clerk|belligerent|ring of', 'visored-helm'],
+  ['ssyleth|hunter school|pursuer|crimson lamb', 'hooded-assassin'], ['guild|penitent', 'brass-knuckles']];
+const ROLE = { brute: 'mailed-fist', skirmisher: 'cloak-dagger', controller: 'evil-eyes', defender: 'shield', leader: 'crown', artillery: 'bow-arrow' };
+
+// drawn here
+const OWN = { 'kg-back': '<path d="M330 70 392 132 268 256 392 380 330 442 144 256z"/>' };
+
+const names = new Set(), miss = [];
+[EMOJI, FEAT, UI, HERO, DISC, ROLE].forEach(m => Object.values(m).forEach(n => names.add(n)));
+FOE.forEach(f => names.add(f[1]));
+const body = {};
+[...names].sort().forEach(n => {
+  if (OWN[n]) { body[n] = OWN[n]; return; }
+  const i = src.icons[n] || src.aliases && src.aliases[n] && src.icons[src.aliases[n].parent];
+  if (!i) return miss.push(n);
+  body[n] = i.body.replace(/ fill="currentColor"/g, '');
+});
+if (miss.length) { console.error('no such icon: ' + miss.join(', ')); process.exit(1); }
+const out = '/* Made by tools/play-icons/make.js: edit that, not this.\n * Icons from game-icons.net by Lorc, Delapouite and contributors, CC BY 3.0. */\nwindow.KSBDIcons = ' +
+  JSON.stringify({ emoji: EMOJI, feat: FEAT, ui: UI, hero: HERO, disc: DISC, foe: FOE, role: ROLE, body }, null, 1) + ';\n';
+fs.writeFileSync(path.join(__dirname, '../../docs/assets/play-icons.js'), out);
+console.log(names.size + ' icons, ' + Math.round(out.length / 1024) + ' KB');

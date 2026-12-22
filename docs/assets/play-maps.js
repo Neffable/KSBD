@@ -229,8 +229,8 @@ window.KSBDMaps = function (api) {
     }
     return out;
   }
-  function thumb(map) {
-    var e = built(map), pt = api.portrait(); // on its side on a phone, like the map itself
+  function thumb(map, flat) {
+    var e = built(map), pt = !flat && api.portrait(); // on its side on a phone, like the map itself
     return '<svg class="kpm-thumb" viewBox="0 0 ' + (pt ? e.H + " " + api.MAPW : api.MAPW + " " + e.H) + '" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + '><rect width="' + api.MAPW + '" height="' + e.H + '" fill="' + FLAT[map.bg] + '"/>' +
       e.Z.map(function (z) {
         var hz = (z.feats || []).some(function (f) { return f.type === "hazard"; });

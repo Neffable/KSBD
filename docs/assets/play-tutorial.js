@@ -152,7 +152,7 @@
     root.classList.toggle("kp-tut", !!TUT.on);
     root.classList.toggle("kp-tut-hold", !!TUT.on && guided() && !game.over);
     root.classList.toggle("kp-tut-end", !!TUT.on && !!step().end);
-    if (!TUT.on) { if (UI.screen === "setup") invite(); return; }
+    if (!TUT.on) { if (UI.screen === "setup" && !A.title) invite(); return; }
     var html = game.over ? endCard() : card();
     if (html) {
       var c = document.createElement("div");
