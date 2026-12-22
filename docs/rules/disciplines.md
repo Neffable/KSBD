@@ -47,14 +47,14 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 - **Heroics trigger**: When a Strike damages you.
 - **Core trait, *Fed by Wounds***: When a Strike damages you, gain 2 Flame. *Rung 2:* Gain 3 Flame instead, and 1 Halo.
 - *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3).
-- **Halo active, *Battle Trance***: +2 Edge on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 Edge, and you ignore Wound penalties.
+- **Halo active, *Battle Trance***: +2 Edge on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 Edge, and +1 more while you carry any Wound.
 - **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed. *Rung 5 Ultimate: every foe of your Tier or lower is Dazed whether or not the target falls, and you regain half your HP.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Bloody Charge** | Active · Press + Strike + Move | Rush, then Strike the same foe with +1 Edge. | The Rush moves one extra band | +2 Edge if you're bloodied | The Strike also pushes the target one band |
+| **Bloody Charge** | Active · Press + Strike + Move | Rush, then Strike the same foe with +1 Edge. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. | The Rush moves one extra band | +2 Edge if you're bloodied | The Strike also pushes the target one band |
 | **Roar** | Active · Action | Every foe within Short gains Hatred of you. | Also gain 1 Flame per foe affected (max 3) | Allies within Short gain 1 vigor each | Foes of a lower Tier are also Dazed |
-| **Grit Teeth** | Interrupt | When hit, reduce the damage by your Tier. | You also gain 1 Flame | You also clear one status from yourself | Reduce the damage by your Tier + 2 instead |
+| **Grit Teeth** | Interrupt | When hit, reduce the damage by your Tier + 2. The hit still counts for *Fed by Wounds*, even if you reduce it to nothing. | You also gain 1 Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
 | **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You also get +1 Edge while bloodied | Each bonus becomes +2 |
 | **Belligerent Oath** | Active · Action | Name a foe: your Strikes against it get +2 Edge until it falls. | Once a fight, move the oath to a new foe at no cost | Gain 2 Flame when the named foe falls | The named foe is also Vulnerable while the oath lasts |
 | **Shrug It Off** | Passive | Once a fight, end a status on yourself at the start of your turn. | Use it twice a fight | Gain 1 Flame each time you use it | You also can't be Dazed |
@@ -66,19 +66,19 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *absorbs the Law: keeper of the Old Law in a corrupt city.* A protector who holds the line and punishes those who break the law.
 
 - **Heroics trigger**: When an ally at Close to you is attacked.
-- **Core trait, *Tenets***: Write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**: you may Strike them at Guard − 2. *Rung 2:* Guilty foes also take a curse on attacks against your allies.
+- **Core trait, *Tenets***: Write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**, and so does a foe that attacks an ally at Close to you. You may Strike a Guilty foe at Guard − 2. *Rung 2:* Guilty foes also take a curse on attacks against your allies.
 - **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor. *Rung 3:* The Armor reaches allies within Short, and they gain 1 vigor at the start of your turn.
-- **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage. *Rung 5 Ultimate: the pillar lasts until the end of the fight or until you fall.*
+- **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage. *Rung 5 Ultimate: the pillar lasts until the end of the fight or until you fall, but a foe can force its way to Close by spending 3 Flame.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Plant the Staff** | Interrupt | Take a Strike meant for an ally at Close to you. | You take only half its damage | Gain 2 Flame when you use it | It also works for allies within Short: move to Close with them first |
-| **Shield Wall** | Active · Action | You and allies at Close gain +1 Defense until your next turn. | They also gain +1 Armor | Each of them also gains 1 Flame | The bonus lasts until the end of the following round |
+| **Shield Wall** | Active · Action | You and allies at Close gain +2 Defense until your next turn. | They also gain +1 Armor | Each of them also gains 1 Flame | The bonus lasts until the end of the following round |
 | **Arrest** | Gambit (3 Flame) | The target is Immobile; if it's Guilty, also Sealed. | Arrest costs 2 Flame against Guilty foes | Arrest reaches Short | An Arrested foe is also Exposed to your allies' next Strike |
 | **Vigilance** | Passive | You can't be surprised, and you act first in an ambush. | You get one extra interrupt in the first round | Allies at Close can't be surprised either | You get one extra interrupt every round |
 | **Hold the Gate** | Passive | Foes can't move past you at Close without spending an action. | It also blocks foes at Short | Gain 1 Flame each time a foe tries to pass | A foe that tries to pass stops at your band |
 | **Judgment** | Active · Strike | A Strike against a Guilty foe that ignores Armor. | It also adds your Tier to the damage | Allies get +1 boon against it until your next turn | The foe also loses all its Flame |
-| **Oath of Service** | Passive | Name an ally at the start of a fight: you can Plant the Staff for them at any range. | Name two allies | Named allies also gain +1 Defense | Once a round, Plant the Staff for them doesn't use your interrupt |
+| **Oath of Service** | Passive | Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability. | Name two allies | Named allies also gain +1 Defense | Once a round, Plant the Staff for them doesn't use your interrupt |
 | **Recite the Law** | Active · Action | Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack. | It affects foes within Medium | A foe that picks the curse is also Pacified | Foes of a lower Tier have no choice: they become both |
 
 ### Juggernaut
@@ -94,11 +94,11 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | --- | --- | --- | --- | --- | --- |
 | **Collide** | Active · Action | Push a foe at Close one band; if it hits a creature or hazard, both take your Edge as damage. | Push the foe two bands | Gain 2 Flame on a collision | The foe is also Dazed |
 | **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. | Allies who move with you also ignore difficult features | Gain 1 Flame for each feature you break | You can also break high ground by moving through it |
-| **Trample** | Active · Action | Move through foes' bands; each foe you pass takes your Tier in damage. | Each foe you pass is also knocked Prone | Gain 1 Flame for each foe you pass | Each foe takes twice your Tier instead |
-| **Iron Hide** | Passive | +1 Armor. | You get +2 Armor against Areas instead | You also can't be pushed or pulled | The bonus becomes +2 Armor against everything |
+| **Trample** | Active · Action | Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage. | Each foe you pass is also knocked Prone | Gain 1 Flame for each foe you pass | Each foe takes twice that damage instead |
+| **Iron Hide** | Passive | +1 Armor. | You also take half damage from hazards and falls | You also can't be pushed or pulled | The bonus becomes +2 Armor against everything |
 | **Grab and Throw** | Gambit (3 Flame) | Throw the target two bands; into a hazard, double damage. | You can throw it into another foe: both take your Edge as damage | Grab and Throw costs 2 Flame | Throw it three bands |
-| **Momentum** | Passive | Strikes after moving two or more bands get +2 Edge. | The bonus is your Tier in Edge instead of +2 | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
-| **Brace** | Interrupt | When a foe Rushes or pushes you, it's pushed back instead. | The attacker also takes your Edge as damage | Gain 2 Flame when it happens | The attacker is also knocked Prone |
+| **Momentum** | Passive | Strikes after moving two or more bands get +2 Edge. | The bonus is +3 Edge instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
+| **Brace** | Interrupt | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes your Edge as damage | Gain 2 Flame when it happens | The attacker is also knocked Prone |
 | **Wrecking Ball** | Active · Strike | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. | Each foe hit is also pushed one band | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
 
 ### The Boss
@@ -108,16 +108,16 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 - **Heroics trigger**: When you lose a lackey or a foe falls.
 - **Core trait, *The Crew***: You come with a **Lackeys** mob of four bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well. *Rung 3:* It also gives the lackey's target −1 Guard.
-- **Signature, *That's Our Boss!*** · Action: The whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame. *Rung 5 Ultimate: the crew comes back to full first, and the target is also Stunned.*
+- **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame. *Rung 5 Ultimate: the crew comes back to full first, even if none were standing, and the target is also Stunned.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Make an Example** | Active · Action | Spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You also Daze one foe at Close to you | Once a fight it costs no lackey |
 | **Meat Shield** | Interrupt | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
 | **Get Him!** | Active · Action | Every lackey Presses one foe you name. | Your lackeys get +1 to hit on these Presses | The named foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
-| **Lieutenant** | Passive | One lackey is a Lieutenant: an elite with your Tier's stats − 1 that can Strike. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants |
-| **Rally** | Active · Action | Bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully |
-| **Turf** | Passive | On ground you've claimed (your territory or a scene you started), +1 boon on your first attack each round. | You also get +1 Defense on your ground | Your lackeys get the boon too | The boon applies to every attack you make there |
+| **Lieutenant** | Passive | One lackey is a Lieutenant: an elite with your Tier's stats − 1 that can Strike. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
+| **Rally** | Active · Action | Bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
+| **Turf** | Passive | At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. | You also get +1 Defense on your turf | Your lackeys get the boon too | The boon applies to every attack you make there |
 | **Protection Money** | Passive | Out of combat, once a session, your crew turns up money, a favour or a rumour. | The crew turns up two of these each session | They can also find you a hiding place | Once a story, a whole district owes you a large favour |
 | **Swarm** | Passive | Foes at Close to two or more lackeys take a curse on attacks. | Those foes also can't Withdraw | Those foes also have −1 Guard | They take two curses instead of one |
 

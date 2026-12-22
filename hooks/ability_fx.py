@@ -283,7 +283,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "pressCurse", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back",
           # rush: move, Press and perhaps a Strike in one action
-          "bands", "noOver", "slip", "then",
+          "bands", "noOver", "slip", "then", "cap",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
@@ -292,7 +292,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "useForce", "like", "drink", "water", "pullIn"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
-          "unhide", "turncoat", "puppet", "clearDebt"}
+          "unhide", "turncoat", "puppet", "clearDebt", "path"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty", "unseen",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
@@ -300,7 +300,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
-           "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "isStrike", "notAttacked", "gnext", "hitMe",
+           "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "blades", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
 
@@ -1604,6 +1604,7 @@ INT_FX = [
     (r"(?:take half its damage instead|it deals half)", [dict(e="half")], None),
     (r"take no damage from (?:a hit|it)", [dict(e="zero")], dict(on="hit")),
     (r"cancel all damage from one hit", [dict(e="zero")], dict(on="hit")),
+    (r"reduce the damage by your Tier \+ (\d)", lambda m: [dict(e="cut", n="T+" + m.group(1))], None),
     (r"reduce the damage by your (Tier|Will die)", lambda m: [dict(e="cut", n="T" if m.group(1) == "Tier" else "W")], None),
     (r"take your Tier less", [dict(e="cut", n="T")], None),
     (r"[Aa]dd \+(\d) to your Defense against one attack", lambda m: [dict(e="def", n=int(m.group(1)))], dict(on="attacked")),
@@ -1655,6 +1656,7 @@ INT_MORE = [
     (r"A foe that misses you in that time loses (\d) Flame", "kettleDrain"),
     (r"Then the clash resolves; it can't be answered again", "skip"),
     (r"Only for yourself", "skip"),
+    (r"The hit still counts for Fed by Wounds, even if you reduce it to nothing", "skip"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
 ]
 INT_MISS = [

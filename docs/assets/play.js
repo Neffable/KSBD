@@ -321,10 +321,10 @@
     "Recover weapon": "Spend an action to pick your weapon back up and end being Disarmed.",
     "Command Matter": "Art Form. Once a turn, free: take away the cover a foe within Medium hides behind, or raise cover where you stand. (Play mode picks: a foe's cover first.)",
     "Judgment": "A Strike against a Guilty foe that ignores Armor.",
-    "Shield Wall": "You and allies at Close gain +1 Defense until your next turn.",
+    "Shield Wall": "You and allies at Close gain +2 Defense until your next turn.",
     "Plant the Staff": "Interrupt. Take a Strike meant for an ally at Close to you.",
     "Petal Shield": "You and allies at Close gain vigor equal to your Tier.",
-    "Tenets": "A foe you see break a tenet of the Old Law becomes Guilty: you may Strike it at Guard − 2. Here a foe turns Guilty when it attacks someone who is bloodied, Prone, Stunned or Immobile.",
+    "Tenets": "A foe you see break a tenet of the Old Law becomes Guilty, and so does a foe that attacks an ally at Close to you: you may Strike it at Guard − 2. Here a foe also turns Guilty when it attacks someone who is bloodied, Prone, Stunned or Immobile.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
     "Resplendent Soul": "Your Strikes ignore Armor against devils.",
@@ -363,7 +363,7 @@
   var SIGTEXT = {
     "Bladeless Cut": "A Strike at any foe in sight. It ignores Armor and cover, it can't be clashed, and it always gets One Cut's bonus.",
     "Sparrow Pecks the Ox": "A Strike that ignores Guard and Scale. The target is knocked Prone and Stunned.",
-    "That's Our Boss!": "The whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
+    "That's Our Boss!": "With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
     "Pillar of Basalt": "Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.",
     "Cut the Moment": "Take a full extra turn immediately after this one.",
     "The Empty One Watches": "Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice."
@@ -430,7 +430,7 @@
     "Knock Them Together": "A Strike against a foe at Close to another foe also deals half its damage to that second foe.",
     "Arrest": "Gambit (3 Flame). The target is Immobile; if it's Guilty, also Sealed.",
     "Second Petal": "Petal Shield reaches allies at Short.",
-    "Oath of Service": "Name an ally at the start of a fight: you can Plant the Staff for them at any range.",
+    "Oath of Service": "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability.",
     "Stiff Sadness": "When an ally at Close is defeated, gain 3 Flame and 2 Halo.",
     "Shell of Ages": "+1 Armor against Areas.",
     "Slow Time": "Gambit (3 Flame). The target is Dazed and can't use interrupts.",
@@ -780,7 +780,9 @@
       custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
     h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
-    if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true; // the core trait isn't in the creator's list of abilities
+    // these core traits aren't in the creator's list of abilities
+    if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true;
+    if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
     if (h.will) u.will = 1;
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
@@ -971,7 +973,7 @@
       });
       l.maxHP = l.HP = Math.round((6 + 3 * T) * 1.5) - 1;
       l.once.scar = true; // a Scar is for heroes
-      if (solo || LIEUT.turns === 1) l.oneTurn = true;
+      if (solo || LIEUT.turns === 1 || i > 0) l.oneTurn = true; // the second one takes a single turn a round
       lieutKit(l, boss, "", []);
       setCell(l, boss.pos, boss.row);
       l.ctrl = crewCommanded(boss) ? "me" : "ai";
@@ -1169,7 +1171,7 @@
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
   function defense(t, a) {
     var x = t.Def + t.defBonus;
-    if (t.shieldBy && alive(byId(t.shieldBy))) x += 1;
+    if (t.shieldBy && alive(byId(t.shieldBy))) x += 2;
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
     if (t.tempDef) x += t.tempDef;
     x += ringside(t);
@@ -1185,7 +1187,7 @@
   function defLines(t, a) {
     var out = ["base " + t.Def];
     if (t.defBonus) out.push((t.defBonus > 0 ? "+" : "") + t.defBonus + " gear/abilities");
-    if (t.shieldBy && alive(byId(t.shieldBy))) out.push("+1 Shield Wall");
+    if (t.shieldBy && alive(byId(t.shieldBy))) out.push("+2 Shield Wall");
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) out.push("+1 No Form at All");
     if (t.tempDef) out.push("+" + t.tempDef + " this round");
     if (t.holding && ffx(t).bloat) out.push("−" + ffx(t).bloat + " Bloated");
@@ -1200,6 +1202,8 @@
   }
   // Ringside Crowd: +1 Defense for each foe at Close beyond the first
   function ringside(t) { return t.has && t.has["Ringside Crowd"] && G && G.units ? Math.max(0, foesAtClose(t).length - 1) : 0; }
+  // the Walls of Throne still standing: the ones who judge by the Old Law
+  function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
   // the Wall's Burning Emblem: +1 Armor to allies at Close (within Short from rung 3)
   function emblemOn(t) {
     var angel = G.units.filter(function (x) { return x.tpl === "angel" && x.side === "pc" && alive(x); })[0];
@@ -1213,6 +1217,7 @@
     if (n > 0 && falls(hz) && gtag(t, "noFall")) { log("pc", nm(t) + " lands as lightly as a moth (Moth Step)."); return 0; }
     if (gtag(t, "nohaz") || gAuras(t, "nohaz").length || hz && gtag(t, "nofire") && /fire|flame|burn|furnace|coal|ember|oil/i.test(hz.name || "")) { log("pc", nm(t) + " takes no harm from it."); return 0; }
     if (gtag(t, "hazSoft")) n = Math.max(0, n - 2);
+    if (n > 1 && gtag(t, "hazHalved")) { n = Math.ceil(n / 2); log("pc", nm(t) + " takes half damage from it (Iron Hide)."); }
     if (n > 1 && t.intReady && !S(t, "Stunned") && gtag(t, "hazHalf")) { useInt(t); n = Math.ceil(n / 2); log("pc", nm(t) + " answers with <b>Stone, Fire and Darkness</b>: half damage from it."); }
     return n;
   }
@@ -1369,7 +1374,7 @@
     if (kind === "strike" && a.disc === "The Hunter" && a.quarry === t.id && haloLit(a, 3)) { b++; why.push("Shadow-Step"); }
     if (kind === "strike" && a.has && a.has["Read the Line"] && a.readLine && (gtag(a, "readKeep") || G.turn && G.turn.u === a && a.readLine === G.turn.no)) { b++; why.push("Read the Line"); if (!o.preview) a.readLine = 0; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
-    if (a.side === "foe" && a.guilty && t.side === "pc" && G.units.some(function (w) { return w.tpl === "angel" && w.side === "pc" && alive(w) && w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
+    if (a.side === "foe" && a.guilty && t.side === "pc" && wallsOf().some(function (w) { return w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
     if (o.boons) { b += o.boons; why.push(o.gen ? o.gen : "charge"); }
     if (o.curseX) { c += o.curseX; why.push(o.curseWhy || "interrupt"); }
@@ -1397,8 +1402,11 @@
       return lackeysOf(b).filter(function (c) { return band(c, f) === 0; }).reduce(function (n, c) { return n + (c.kind === "mob" ? c.bodies : 1); }, 0) >= 2;
     });
   }
+  // Turf: the zone a Boss claimed as the fight began, and the ones touching it
+  function onTurf(u, boss) { return !!(boss.facts && boss.facts.turf) && dist(u.pos, boss.facts.turf - 1) <= 1; }
+  function turfZones(boss) { return ZS().filter(function (q) { return onTurf({ pos: q.i }, boss); }); }
   // Turf's talent: the Boss's lackeys get the same boon on the same ground
-  function turfBoon(a) { var b = bossOf(a); return !!b && !!(b.facts && b.facts.turf) && gtag(b, "turfCrew") && (gtag(b, "turfAll") || !(a.roundFlags && a.roundFlags.turf)); }
+  function turfBoon(a) { var b = bossOf(a); return !!b && onTurf(a, b) && gtag(b, "turfCrew") && (gtag(b, "turfAll") || !(a.roundFlags && a.roundFlags.turf)); }
   // the lowest total that crits or exceeds (20 and 15, unless an ability says so)
   function markAt(a, x, kind, t, ctx, n) { if (a.gp && a.gp.length) gmatch(a, x, kind, t, ctx).forEach(function (c) { n = Math.min(n, gv(c.n, a)); }); return n; }
   function rollAttack(a, t, kind, o) {
@@ -1870,6 +1878,9 @@
       // Wall of the Throne: attacks on your allies at Close must target you
       var wl = a.side === "foe" && !t.crew && !gflag2(t, "wall") && sideOf("pc").filter(function (p) { return p !== t && band(p, t) === 0 && gflag2(p, "wall"); })[0];
       if (wl) { log("pc", nm(wl) + " is the wall: the attack on " + nm(t) + " has to go through them."); t = out.t = wl; }
+      // Tenets: whoever attacks an ally at Close to a Wall is Guilty once the attack is made
+      var warder = a.side === "foe" && wallsOf().filter(function (w) { return w !== t && band(w, t) === 0; })[0];
+      a.atWard = warder ? warder.id : null;
       // heroics trigger for the Wall: an ally at Close is attacked
       var angel = byKey("angel");
       if (angel && alive(angel) && angel !== t && band(angel, t) === 0) heroics(angel, "ally");
@@ -2005,6 +2016,7 @@
   function gIntUsable(p, c) {
     if (!alive(p) || !(p.intReady || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
     if (c.cost && p.F < c.cost) return false;
+    if (c.unless && p.has && p.has[c.unless]) return false;
     if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
     return onceFree(p, c);
   }
@@ -2032,6 +2044,7 @@
   function gIntWho(p, c, t) {
     if (c.who === "self") return p === t;
     if (c.who === "ally" && p === t) return false;
+    if (c.ward) return !!t && p.oath === t.id && alive(t); // only for the ally you named
     if (t && p.oath === t.id && gIntHas(c, "redirect")) return alive(t); // Oath of Service: at any range
     return !!t && t.side === p.side && !t.crew && band(p, t) <= c.r;
   }
@@ -2098,7 +2111,7 @@
         case "redirect": return p.name + " takes it instead";
         case "half": return "half damage";
         case "zero": return "no damage";
-        case "cut": return "−" + (x.n === "W" ? p.will || 0 : gv(x.n, p)) + " damage" + (x.n === "W" ? " (spends the Will die)" : "");
+        case "cut": return "−" + (x.n === "W" ? p.will || 0 : gv(x.n, p)) + " damage" + (x.n === "W" ? " (spends the Will die)" : "") + (x.orHalf ? ", or half if that's more" : "");
         case "move": return "move one band away";
         case "moveTgt": return (t ? t.name : "they") + " moves one band away";
         case "conceal": return "become Concealed";
@@ -2303,7 +2316,7 @@
         case "reroll": v += est * 0.5; break;
         case "half": v += est / 2; break;
         case "zero": v += est; break;
-        case "cut": v += Math.min(est, e.n === "W" ? p.will || 0 : gv(e.n, p)); break;
+        case "cut": v += Math.min(est, Math.max(e.n === "W" ? p.will || 0 : gv(e.n, p), e.orHalf ? est / 2 : 0)); break;
         case "redirect": if (p !== t && gLeft(p) > est && (bloodied(t) || dies)) v += est * 0.8; break;
         case "reflect": v += est * 1.5; break;
         case "move": v += band(p, a) === 0 && bloodied(p) ? 1 : 0.3; break;
@@ -2493,7 +2506,7 @@
           break;
         case "half": hx.half = c.src; break;
         case "zero": hx.zero = c.src; break;
-        case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; break;
+        case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; hx.cutHalf = !!x.orHalf; break;
         case "redirect": hx.t = p; log("pc", nm(p) + " takes the blow meant for " + nm(t) + "."); break;
         case "reflect": hx.t = a; log("pc", "The blow turns back on " + nm(a) + "."); break;
         case "move": (function (n) { hx.after.push(function () { if (alive(p)) moveAway(p, a, n, true); }); })(x.n || 1); break;
@@ -2544,6 +2557,9 @@
   // a foe moved one step (from zone `from0`): Parting Cut, Run It Down, Pin...
   async function gIntMove(u, from0, leaving, how) {
     if (!alive(u) || u.side !== "foe" || !sideOf("pc").some(function (p) { return p.gints && p.gints.length; })) return;
+    // Brace: a foe that has just come to Close is pushed back
+    var here = sideOf("pc").filter(function (p) { return p.gints && alive(p) && band(u, p) === 0 && cellBand(from0.c, 0, p) > 0; });
+    for (var bi = 0; bi < here.length; bi++) if (await gBraced(u, here[bi])) return;
     var opts = [];
     sideOf("pc").forEach(function (p) {
       (p.gints || []).forEach(function (c) {
@@ -2599,7 +2615,7 @@
       else await gIntAlso(p, c, x, u, p, []);
     }
   }
-  // Brace: a foe that Rushes or pushes you is pushed back instead
+  // Brace: a foe that Rushes you, pushes you or moves to Close is pushed back instead
   async function gBraced(f, t) {
     var opts = [];
     (t.gints || []).forEach(function (c) { if (c.on === "pushed" && gIntUsable(t, c)) opts.push({ id: "gint", who: t, c: c, label: c.src + " (" + t.name + "): " + gIntSays(t, c, f, t), text: c.text || "" }); });
@@ -2741,9 +2757,11 @@
     }
     t.cowed = false;
     // Tenets: a foe that attacks someone helpless becomes Guilty
-    if (a.side === "foe" && !a.guilty && byKey("angel") && alive(byKey("angel")) && (bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
-      a.guilty = true; log("pc", nm(a) + " breaks a tenet of the Old Law: <b>Guilty</b>.");
+    // (someone at Close to a Wall counts whatever their state; reactions() saw who was aimed at)
+    if (a.side === "foe" && !a.guilty && wallsOf().length && (a.atWard || bloodied(t) || S(t, "Prone") || S(t, "Stunned") || S(t, "Immobile"))) {
+      a.guilty = true; log("pc", nm(a) + (a.atWard ? " attacks someone under " + nm(byId(a.atWard)) + "'s protection" : " breaks a tenet of the Old Law") + ": <b>Guilty</b>.");
     }
+    a.atWard = null;
     a.firstAttack = false;
     // who has attacked whom, for "your first attack against each foe" and the like
     a.atkOn = a.atkOn || {}; a.atkOn[t.id] = (a.atkOn[t.id] || 0) + 1;
@@ -2910,7 +2928,7 @@
         t = hx.t;
         if (hx.half) { ho.half = true; ho.halfWhy = hx.half; }
         if (hx.zero) ho.zeroWhy = hx.zero;
-        if (hx.cut) { ho.cutDmg = hx.cut; ho.cutWhy = hx.cutWhy; }
+        if (hx.cut) { ho.cutDmg = hx.cut; ho.cutWhy = hx.cutWhy; ho.cutHalf = hx.cutHalf; }
       }
       rx.after = rx.after.concat(hx.after);
     }
@@ -3057,7 +3075,7 @@
     if (hw) { o = Object.assign({}, o, { half: true, halfWhy: hw.src }); }
     if (o.half) { dmg = Math.ceil(dmg / 2); notes.push(o.halfWhy ? o.halfWhy + ", half" : "half"); }
     if ((t.kettle || t.halfBy) && !o.half) { dmg = Math.ceil(dmg / 2); notes.push((t.kettle || t.halfWhy) + ", half"); }
-    if (o.cutDmg) { dmg -= o.cutDmg; notes.push(o.cutWhy + " −" + o.cutDmg); }
+    if (o.cutDmg) { var cutN = o.cutHalf ? Math.max(o.cutDmg, Math.floor(dmg / 2)) : o.cutDmg; dmg -= cutN; notes.push(o.cutWhy + " −" + cutN); }
     if (t.def && t.def.fx) dmg = foeSoak(t, dmg, o, notes);
     if (o.zeroWhy) { dmg = 0; notes.push(o.zeroWhy + ": no damage"); }
     if (!o.noPay) { a.F = Math.max(0, a.F - w); stat(a, "wager", w); }
@@ -4019,7 +4037,7 @@
       avail: function (u) { return first(needAct(), usedName("Rally"), lostLackeys(u) || lieutHurt(u) ? "" : "the crew is whole"); },
       run: async function (u) {
         T().used["Rally"] = true; T().acts--;
-        var c = byId(u.crewId), left = gtag(u, "rally3") ? 3 : 2, full = gtag(u, "rallyLieut");
+        var c = byId(u.crewId), full = gtag(u, "rallyLieut"), left = full && !lieutsOf(u).length ? 99 : gtag(u, "rally3") ? 3 : 2;
         // a fallen Lieutenant is one of the lost lackeys, and the first one back
         lieutsOf(u).filter(function (l) { return l.down; }).slice(0, left).forEach(function (l) {
           left--; l.down = false; l.st = {}; l.pressHits = 0; l.vig = 0;
@@ -4186,7 +4204,7 @@
         T().used["Shield Wall"] = true; T().acts--;
         var who = sideOf("pc").filter(function (x) { return band(x, u) === 0; });
         who.forEach(function (x) { x.shieldBy = u.id; });
-        log("pc", nm(u) + " raises the shield wall: +1 Defense for " + who.map(nm).join(", ") + " until his next turn.");
+        log("pc", nm(u) + " raises the shield wall: +2 Defense for " + who.map(nm).join(", ") + " until his next turn.");
         gainHalo(u);
       } },
     { id: "Petal Shield", group: "abil", show: function (u) { return inLoadout(u, "Petal Shield"); },
@@ -4720,8 +4738,8 @@
       case "blades3": return Math.floor((u.blades || 0) / 3);
       case "blades2": return Math.floor((u.blades || 0) / 2);
     }
-    var m = /^T\+(\d)$/.exec(v);
-    return m ? T + +m[1] : 0;
+    var m = /^(2?)T([+|])(\d)$/.exec(v); // T+1, 2T+2, and T|3: your Tier, or 3 if that's more
+    return !m ? 0 : m[2] === "|" ? Math.max(T, +m[3]) : (m[1] ? 2 : 1) * T + +m[3];
   }
   // a condition written by the reader; u owns the ability, t is the other side
   function gcond(c, u, t, ctx) {
@@ -4807,6 +4825,7 @@
       case "clasher": return !!ctx.clasher;
       case "lost": return (ctx.lost || 0) >= +arg;
       case "noKit": return !!u.noKit;
+      case "onTurf": return onTurf(u, u);
       case "fact": return !!(u.facts && u.facts[arg]);
       case "used": return !!u.gonce["a:" + arg];
       case "isStrike": return ctx.kind === "strike";
@@ -5411,18 +5430,20 @@
     if (r.hit && r.exceed && at.exGain) { addFlame(u, at.exGain); log("pc", nm(u) + " gains " + at.exGain + " more Flame (" + esc(name) + ")."); }
     if (r.hit && r.exceed && at.exSt && alive(t)) { at.exSt.forEach(function (st) { setStatus(t, st, 1, u); }); log("pc", nm(t) + " is " + at.exSt.join(" and ") + " (" + esc(name) + ")."); }
     if (r.hit && at.proneDmg && alive(t) && S(t, "Prone")) { log("pc", nm(u) + " lands on " + nm(t) + " (Fall on Them)."); damage(t, Math.max(0, gv(at.proneDmg, u) - armorOf(t)), u); await settleScars(); }
-    if (at.then) await gThen(u, t, at.then, name);
+    if (at.then) await gThen(u, t, at.cap ? Object.assign({ cap: at.cap }, at.then) : at.then, name);
     afterPress(u);
   }
+  // the most an ability lets you wager: Bloody Charge's cap is off while you're bloodied
+  function gCap(u, at) { return at.cap && !bloodied(u) ? gv(at.cap, u) : 99; }
   // "then make a Strike as part of the same action"
   async function gThen(u, t, th, name) {
     if (!alive(u) || T().struck) return;
     var reach = Math.max(reachOf(u), th.reach || 0);
     if (!alive(t) || band(u, t) > reach) t = enemies(u).filter(function (f) { return band(u, f) <= reach; })[0];
     if (!t) return;
-    var m = minWager(u, t), w = u.F;
-    if (w < m) { log("info", "Not enough Flame for the Strike that follows (Guard " + guardOf(t, u) + ")."); return; }
-    if (u.ctrl === "me" && asks()) w = await askModal(u, name + ": the Strike", wagerIntro(u, t, m, u.F, ""), wagerChoices(u, t, m, u.F, { gen: th }).concat([{ label: "Don't Strike", text: "Keep your Flame, and your Strike for later", v: 0 }]));
+    var m = minWager(u, t), cap = gCap(u, th), w = Math.min(u.F, cap);
+    if (w < m) { log("info", u.F < m ? "Not enough Flame for the Strike that follows (Guard " + guardOf(t, u) + ")." : esc(name) + " can't wager more than " + cap + ", and Guard is " + guardOf(t, u) + ": no Strike follows."); return; }
+    if (u.ctrl === "me" && asks()) w = await askModal(u, name + ": the Strike", wagerIntro(u, t, m, w, cap < u.F ? "cap " + cap : ""), wagerChoices(u, t, m, w, { gen: th }).concat([{ label: "Don't Strike", text: "Keep your Flame, and your Strike for later", v: 0 }]));
     if (!w) return;
     T().struck = true;
     await strike(u, t, w, { label: name, edge: th.edge || 0 });
@@ -5602,7 +5623,7 @@
   // you plan the ambush, does this fight decide your geas), and turns taken early
   var ASKS = ["turf", "ambush", "geas", "hungry", "fed", "vow", "drank", "blades", "partner", "arrow", "loose", "owes", "terms"];
   async function gAsk(u, k, src, me, tok) {
-    var yn = { turf: "Is this " + u.name + "'s ground: their territory, or a scene they started?", ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?",
+    var yn = { ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?",
       hungry: "Has " + u.name + " skipped their meals? Hungry, they gain 1 Flame and lose 1 HP a round.", fed: "Did " + u.name + " eat their full meals before the fight? Then they start it with 1 more Flame.",
       vow: "Is " + u.name + " carrying nothing of value but their weapon? Then the vow holds: +1 Guard.", drank: "Did " + u.name + " drink before the fight? While Mendicant's Vow holds, that's 1 more Edge." }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
@@ -5621,6 +5642,16 @@
         log("pc", nm(u) + " springs the ambush: the foes are caught at " + esc(ZS()[z].name) + ".");
         enemies(u).forEach(function (f) { if (gtag(u, "ambushDaze")) setStatus(f, "Dazed", 1, u); if (gtag(u, "ambushProne")) setStatus(f, "Prone", 1, u); });
       }
+      return;
+    }
+    if (k === "turf") {
+      // the computer claims the next zone toward the foes: the one it stands in touches it
+      var nf0 = nearestFoe(u), claim = nf0 && band(u, nf0) > 0 ? toward(u, nf0).to : u.pos;
+      if (claim === undefined) claim = u.pos;
+      if (me) claim = (await ask("Which zone does " + nm(u) + " claim? That zone and the ones touching it are their turf.", [ZS()[claim]].concat(ZS().filter(function (q) { return q.i !== claim; })).map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
+      if (G.token !== tok) return;
+      u.facts.turf = claim + 1;
+      log("pc", nm(u) + " claims " + esc(ZS()[claim].name) + ": their turf is " + turfZones(u).map(function (q) { return esc(q.name); }).join(", ") + " (" + esc(src) + ").");
       return;
     }
     if (k === "owes" || k === "terms") {
@@ -5891,7 +5922,18 @@
         if (x.term) await setTerm(u, t, { till: x.term, out: x.out }, name);
         if (x.terms > 1 && t.term) t.term.what2 = t.term.what === "leave" ? u.id : "leave";
         if (x.pull === 1) { setCell(t, u.pos); log("pc", nm(u) + " pulls " + nm(t) + " to Close."); }
-        if (x.pull === -1) { setCell(u, t.pos); log("pc", nm(u) + " closes in on " + nm(t) + "."); }
+        if (x.path) {
+          // Trample: through one zone after another, hitting whoever is in each
+          var passed = band(u, t) === 0 ? enemies(u).filter(function (f) { return band(f, u) === 0; }) : [], stuck = canMove(u);
+          if (stuck) log("info", nm(u) + " can't move: " + esc(stuck) + ".");
+          for (var pi2 = 0; !stuck && pi2 < x.r && alive(u) && band(u, t) > 0; pi2++) {
+            var at0 = u.pos;
+            if (!await stepUnit(u, toward(u, t), "slip", true) || u.pos === at0) break;
+            enemies(u).forEach(function (f) { if (band(f, u) === 0 && passed.indexOf(f) < 0) passed.push(f); });
+          }
+          u.passed = passed.map(function (f) { return f.id; });
+          log("pc", nm(u) + " tramples through to " + esc(ZS()[u.pos].name) + ".");
+        } else if (x.pull === -1) { setCell(u, t.pos); log("pc", nm(u) + " closes in on " + nm(t) + "."); }
         (x.st || []).forEach(function (st) { setStatus(t, st, st === "Concealed" || st === "Poisoned" ? 99 : x.turns || 1, u); });
         if ((x.st || []).some(function (st) { return S(t, st); })) log("pc", nm(t) + " is " + x.st.join(" and ") + " (" + esc(name) + ").");
         if (x.dmg) { log("pc", nm(u) + " uses " + esc(name) + " on " + nm(t) + "."); hurt(t, x); }
@@ -5904,6 +5946,7 @@
         if (x.hazDmg && alive(t) && featU(t, "hazard", t)) damage(t, gv(x.hazDmg, u), u);
       } else if (x.x === "foes") {
         var fs = x.pre && moved ? moved : x.at === "t" ? (t ? enemies(u).filter(function (f) { return band(f, t) <= x.r || x.wave && band(f, u) === band(t, u); }) : [])
+          : x.path ? enemies(u).filter(function (f) { return (u.passed || []).indexOf(f.id) >= 0; })
           : enemies(u).filter(function (f) { return band(f, u) <= fxReach(u, name, x.r); });
         if (x.if) fs = fs.filter(function (f) { return x.if.every(function (k) { return gcond(k, u, f, {}); }); });
         if (x.contest) {
@@ -6377,6 +6420,8 @@
     if (!u.gacts || !u.gacts.length) return false;
     for (var i = 0; i < u.gacts.length; i++) {
       var name = u.gacts[i], s = afx(name), at = gatk(u, name), k = at.kind;
+      // with two actions and more Flame than the cap allows, an ordinary Rush and then a full Strike hits harder
+      if (phase === "rush" && k === "rush" && t && at.cap && (T().acts > 1 && u.F > gCap(u, at) || guardOf(t, u) > gCap(u, at) + 1)) continue;
       if (phase === "rush" && k === "rush" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
       if (phase === "press" && k === "press" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
       if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: u.F, spendWill: u.will >= 3 })) return true;
@@ -6985,6 +7030,7 @@
         tt.acts--; tt.used.Sprint = true;
         if (!await stepUnit(f, { to: path[i] }, "sprint")) return false;
       }
+      if (f.pos !== path[i]) return false; // thrown back on the way (Brace)
     }
     return path.length > 0;
   }
@@ -8252,7 +8298,7 @@
   }
   function statusChips(u) {
     var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
-    if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: Ithiel Strikes it at Guard − 2">Guilty</span>');
+    if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
     if (u.pressHits) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
@@ -8483,7 +8529,8 @@
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
-        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + "</div>" +
+        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
+        heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
         G.units.filter(function (u) { return u.tpl === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + face(u, initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
@@ -8691,7 +8738,7 @@
     // allies at Close (shields)
     if (id === "Shield Wall" || id === "Petal Shield") {
       zone(u.pos, "ally", "");
-      sideOf("pc").filter(function (x) { return band(x, u) === 0 && !(id === "Petal Shield" && x.crew); }).forEach(function (x) { unit(x, id === "Shield Wall" ? "+1 Def" : "+" + u.T + " vigor"); });
+      sideOf("pc").filter(function (x) { return band(x, u) === 0 && !(id === "Petal Shield" && x.crew); }).forEach(function (x) { unit(x, id === "Shield Wall" ? "+2 Def" : "+" + u.T + " vigor"); });
       return out;
     }
     if (!targets(a, u)) return null;
@@ -9575,7 +9622,7 @@
       var st = u.st[x], left = st ? st.left : 99;
       var when = x === "Overextended" ? "until its next turn" : left >= 50 ? "until removed" : left === 1 ? "until the end of its next turn" : "for " + left + " more turns";
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
-      return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: Ithiel Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
+      return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
     if (pc && !u.crew && ((u.bag || []).length || (u.wear || {}).g)) out += '<div class="kp-scab">' + ((u.wear || {}).g || []).filter(function (x) { return x.k === "relic"; }).map(function (x) { return "<p><b>" + esc(BAG.nameOf(x)) + ":</b> " + esc((x.pw || []).join(", ") || "attuned, no power awake") + "</p>"; }).join("") +
       ((u.bag || []).length ? "<p><b>One-use items:</b> " + u.bag.map(function (x) { return esc((x.n || x.of) + (x.spell ? ": " + x.spell : "")) + (x.used ? " (used)" : ""); }).join(", ") + "</p>" : "") + "</div>";
@@ -10012,7 +10059,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { gmTool: gmTool, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      dist: dist, toward: toward, hazHurt: hazHurt, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
