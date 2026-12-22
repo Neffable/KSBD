@@ -2115,6 +2115,7 @@
         case "aBreached": return !!a.breachBy && a.breachBy === p.id;
         case "tDebt": return !!t && t.debt > 0;
         case "form": return p.form === arg;
+        case "seal": return sealChoices(p, a).length > 0;
       }
       return false;
     });
@@ -2150,6 +2151,7 @@
       switch (x.e) {
         case "def": return "+" + gIntDefN(p, x, a, t) + " Defense" + (p !== t ? " for " + who : "") + (gIntDefWill(x, a, t) ? " (spends the Will die)" : "");
         case "curse": return "the attack takes a curse";
+        case "seal": return x.n + " less damage, and you hold " + sealChoices(p, a).map(function (e) { return SEALS[e].name; }).join(" or ");
         case "clashFor": return "clash it yourself, with the Flame it takes to win";
         case "worse": return "the attacker rolls twice and keeps the worse";
         case "miss": return c.chance ? "on a d6 of " + c.chance + "–6 it's a miss" : "the attack misses";
@@ -2310,7 +2312,7 @@
     if (a.kind === "mob" && a.bodies >= 3) n += Math.floor(a.bodies / 3);
     if (r && r.crit) n += a.T;
     if (o.declared || (w > 0 && w >= a.F && !S(a, "Pacified"))) n += a.T;
-    n -= o.ignoreArmor ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
+    n -= o.ignoreArmor || metalOn(a, t) ? 0 : Math.max(0, armorOf(t) - (o.pierce || 0) - (a.pierce || 0));
     if (S(a, "Weakened")) n = Math.floor(n / 2);
     if (S(t, "Vulnerable")) n += 2;
     if (o.mult >= 2) n *= o.mult;
@@ -2374,6 +2376,7 @@
         case "zero": v += est; break;
         case "mount": v += Math.min(est, e.n, p.mount.HP) * (p.mount.HP > e.n ? 1.2 : 0.3); break;
         case "speed": if ((p.speed || 0) < speedCap(p)) v += 0.5; break;
+        case "seal": v += Math.min(est, e.n) + (p.seals.held ? 0.5 : 1); break;
         case "cut": v += Math.min(est, Math.max(e.n === "W" ? p.will || 0 : gv(e.n, p), e.orHalf ? est / 2 : 0)); break;
         case "redirect": if (p !== t && gLeft(p) > est && (bloodied(t) || dies)) v += est * 0.8; break;
         case "reflect": v += est * 1.5; break;
@@ -2402,6 +2405,102 @@
     var ph = gHitP(a, t, kind, o), best = 0;
     gIntOpts("hit", a, t, kind, o).filter(function (x) { return x.who === p; }).forEach(function (x) { best = Math.max(best, gIntScoreHit(x, a, t, kind, est) * ph); });
     return best;
+  }
+
+  // ---- Five Elements Internal Technique (styles.md#five-elements-internal-technique)
+  // u.seals: {broken: {wood: 1}, held, last, run, whole}. A foe's Strike breaks
+  // the seal of its element, for your interrupt; your next attack that hits
+  // lets the element go. All five are whole again when a fight starts.
+  var CYCLE = ["wood", "fire", "earth", "metal", "water"];
+  var SEALS = {
+    wood: { name: "Wood", answer: "Answer in Wood", up: "Shelter of the Branches" },
+    fire: { name: "Fire", answer: "Answer in Fire", up: "Fire Finds Fuel" },
+    earth: { name: "Earth", answer: "Answer in Earth", up: "The Mountain Leans" },
+    metal: { name: "Metal", answer: "Answer in Metal", up: "Filed to an Edge" },
+    water: { name: "Water", answer: "Answer in Water", up: "Water Takes Any Shape" }
+  };
+  function sealAfter(e) { return CYCLE[(CYCLE.indexOf(e) + 1) % 5]; }
+  // the elements a foe's attack could be, from the Attacks line of its stat
+  // block ("Sterilizing light (no tag); at Close, a lance (Bladed)")
+  function elementsOf(a, t) {
+    var close = band(a, t) === 0, ways = (a.side === "foe" ? foeAttacks(a.key).text : "").split("; ").filter(Boolean);
+    var here = ways.filter(function (w) { return close ? /^at Close/i.test(w) : /^past Close/i.test(w); });
+    ways = here.length ? here : ways.filter(function (w) { return !(close ? /^past Close/i : /^at Close/i).test(w); });
+    if (!ways.length) ways = ["(" + (a.atags || []).join(", ") + ")"];
+    var out = {};
+    ways.forEach(function (w) {
+      if (/Bladed|Gun/.test(w)) out.metal = 1;
+      if (/Unarmed|Bow|staff|staves|cane|poison/i.test(w)) out.wood = 1;
+      if (/Smashing|\bstones?\b/i.test(w)) out.earth = 1;
+      if (/\b(fire|fiery|flam\w*|everflame|molten|lightning|light)\b/i.test(w)) out.fire = 1;
+    });
+    var list = CYCLE.filter(function (e) { return out[e]; });
+    return list.length ? list : ["water"];
+  }
+  // the element the cycle feeds next, if that seal is whole
+  function sealFed(p) { var s = p.seals, e = s && s.last && p.has["Each Feeds the Next"] ? sealAfter(s.last) : ""; return e && !s.broken[e] ? e : ""; }
+  // the seals this foe's hit could break, the best one first
+  function sealChoices(p, a) {
+    if (!p.seals) return [];
+    var fed = sealFed(p), can = elementsOf(a, p).filter(function (e) { return !p.seals.broken[e] && e !== fed; });
+    can.sort(function (x, y) { return (p.has[SEALS[y].answer] ? 1 : 0) - (p.has[SEALS[x].answer] ? 1 : 0); });
+    return fed ? [fed].concat(can) : can;
+  }
+  async function sealPick(p, a) {
+    var can = sealChoices(p, a), e = can[0];
+    if (can.length > 1 && p.ctrl === "me" && asks()) e = await askModal(p, "Which seal?", nm(a) + "'s hit can break more than one seal. You hold the element that breaks.", can.map(function (x) { return { label: SEALS[x].name + (x === sealFed(p) ? " (fed by the cycle: +1 Flame)" : ""), text: p.has[SEALS[x].answer] ? "You know " + SEALS[x].answer + "." : "You don't know its answer yet.", v: x }; })) || e;
+    if (e) breakSeal(p, e);
+  }
+  function breakSeal(p, e, self) {
+    var s = p.seals, next = !!s.last && e === sealAfter(s.last), feeds = next && !!p.has["Each Feeds the Next"];
+    s.run = next ? s.run + 1 : 1;
+    s.broken[e] = 1; s.held = s.last = e;
+    log("pc", nm(p) + (self ? " breaks their own seal of " : "'s seal of ") + "<b>" + SEALS[e].name + "</b>" + (self ? "" : " breaks") + ", and they hold it.");
+    if (feeds && !self) { addFlame(p, 1); log("pc", nm(p) + " gains 1 Flame (Each Feeds the Next)."); }
+    if (s.run >= 5 && p.has["Five Breaths, One Body"]) { s.whole = true; s.run = 0; log("pc", "All five, in order: " + nm(p) + "'s next hit can land every answer at once (Five Breaths, One Body, at Halo 6)."); }
+  }
+  function metalOn(a, t) { return !!a.metalOn && a.metalOn.id === t.id && a.metalOn.no === G.turnNo; }
+  // an attack has hit: the held element goes. Returns the answers to land once the blow is done, or null
+  function sealGo(a, t) {
+    var s = a.seals; if (!s || a.side === t.side) return null;
+    var all = s.whole && a.halo >= 6;
+    if (!s.held && !all) return null;
+    var list = (all ? CYCLE : [s.held]).filter(function (e) { return a.has[SEALS[e].answer]; });
+    if (all) { s.whole = false; s.broken = {}; log("pc", nm(a) + " breathes out five times at once (<b>Five Breaths, One Body</b>). All five seals mend."); }
+    else log("pc", nm(a) + " lets " + SEALS[s.held].name + " go" + (list.length ? "." : ", with no answer to land."));
+    s.held = "";
+    if (list.indexOf("metal") >= 0) a.metalOn = { id: t.id, no: G.turnNo };
+    return list.length ? list : null;
+  }
+  async function sealAnswer(a, t, list) {
+    var mine = G.turn && G.turn.u === a, ask = a.ctrl === "me" && asks();
+    var up = function (e) { return !!a.has[SEALS[e].up]; }, why = function (e) { return " (" + SEALS[e].answer + ")."; };
+    var near = enemies(a).filter(function (f) { return f !== t && band(f, t) === 0; }); // before anyone is pushed
+    if (list.indexOf("wood") >= 0) {
+      var pal = up("wood") && allies(a).filter(function (x) { return !x.crew && band(x, a) === 0; }).sort(function (x, y) { return x.HP + x.vig - y.HP - y.vig; })[0];
+      [a].concat(pal ? [pal] : []).forEach(function (x) { x.vig = Math.max(x.vig, Math.min(x.vigmax || a.T, x.vig + a.T)); log("pc", nm(x) + " has " + x.vig + " vigor" + why("wood")); });
+    }
+    if (list.indexOf("fire") >= 0) [t].concat(up("fire") ? near : []).forEach(function (f) { if (alive(f)) { log("pc", nm(f) + " burns" + why("fire")); damage(f, 2, a); } });
+    if (list.indexOf("metal") >= 0 && up("metal") && alive(t)) { t.pressHits += 1; log("pc", nm(t) + "'s Guard is now " + guardOf(t, a) + " (Filed to an Edge)."); }
+    if (list.indexOf("earth") >= 0 && alive(t)) {
+      // the computer pushes when that won't cost it its own next blow
+      var push = band(a, t) > 0 || !mine || T().struck;
+      if (gpushImmune(t, a)) push = false;
+      else if (ask) push = await askModal(a, "Answer in Earth", "Push " + nm(t) + " one band?", [{ label: "Push", v: true }, { label: "Leave it there", v: false }]);
+      if (push) await gPush(t, a, 1);
+      if (up("earth") && alive(t)) { setStatus(t, "Prone", 1, a); if (S(t, "Prone")) log("pc", nm(t) + " is Prone (The Mountain Leans)."); }
+    }
+    if (list.indexOf("water") >= 0) {
+      if (mine) { T().extraMove = (T().extraMove || 0) + 1; log("pc", nm(a) + " can move one band now, ignoring Withdraw" + why("water")); }
+      var st = up("water") && Object.keys(a.st).filter(bad)[0];
+      if (st) { clearStatus(a, st); log("pc", nm(a) + " is no longer " + st + " (Water Takes Any Shape)."); }
+    }
+    var next = sealFed(a);
+    if (next && a.F >= 1 && !a.roundFlags.fedSeal && alive(a) && !G.over) {
+      var go = !mine || T().struck || !alive(t) || a.F - 1 >= Math.max(1, guardOf(t, a));
+      if (ask) go = await askModal(a, "Each Feeds the Next", SEALS[next].name + " is fed. Spend 1 Flame to break its seal yourself and hold it?" + (a.has[SEALS[next].answer] ? "" : " You don't know its answer yet."), [{ label: "Break it (1 Flame)", v: true }, { label: "Not now", v: false }]);
+      if (go) { a.roundFlags.fedSeal = true; a.F -= 1; gainHalo(a); breakSeal(a, next, true); }
+    }
   }
 
   // before the roll: apply the chosen interrupt to the reaction result `out`
@@ -2611,6 +2710,7 @@
         case "cut": var cn = x.n === "W" ? p.will || 0 : gv(x.n, p); if (x.n === "W") p.will = 1; hx.cut += cn; hx.cutWhy = c.src; hx.cutHalf = !!x.orHalf; break;
         case "mount": var mn = Math.min(gv(x.n, p), est, p.mount.HP); hx.cut += mn; hx.cutWhy = c.src; mountHurt(p, mn, c.src); break;
         case "speed": if (riding(p)) { addSpeed(p, x.n); log("pc", nm(p) + " gains " + x.n + " Speed (Shared Pulse)."); } break;
+        case "seal": hx.cut += x.n; hx.cutWhy = c.src; await sealPick(p, a); break;
         case "redirect": hx.t = p; log("pc", nm(p) + " takes the blow meant for " + nm(t) + "."); break;
         case "reflect": hx.t = a; log("pc", "The blow turns back on " + nm(a) + "."); break;
         case "move": (function (n) { hx.after.push(function () { if (alive(p)) moveAway(p, a, n, true); }); })(x.n || 1); break;
@@ -2913,7 +3013,7 @@
     stat(a, r.hit ? "hits" : "misses", 1);
     if (r.hit) {
       noteHit(a, t);
-      var gain = 2 + (o.hitFlame || 0);
+      var letGo = sealGo(a, t), gain = 2 + (o.hitFlame || 0);
       if (r.exceed) { gain += 1 + (a.gp ? gsum(a, "exceedFlame", null, t, {}).n : 0); if (a.path === "Edge") gain += 1; if (t.F > 0) t.F -= 1; }
       if (G.bossPile && G.bossPile === t.id) gain *= 2;
       if (t.gp && t.gp.length) { var less = gsum(t, "pressLess", null, a, {}); if (less.n) { gain = Math.max(0, gain - less.n); log("pc", nm(a) + " gets less out of it (" + esc(less.why.join(", ")) + ")."); } }
@@ -2941,6 +3041,7 @@
         if (ppu.n && alive(t) && !gpushImmune(t)) await gPush(t, a, ppu.n);
       }
       if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressCurse: o.gHit.pressCurse, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label, stOnce: o.gHit.stOnce });
+      if (letGo) await sealAnswer(a, t, letGo);
     } else {
       addFlame(a, 1 + (a.gp && a.gp.length ? gsum(a, "missFlame", null, t, {}).n : 0));
       gAllyTrig(a, "allyMiss");
@@ -3062,7 +3163,9 @@
       if (r.crit) gAllyTrig(a, "allyCrit");
       gAllyTrig(a, "allyStrike");
       if (a.side !== t.side) { roadLesson(t, a); await roadAsk(a, t, w, ho, r); await roadStrike(a, t, ho); }
+      var letGo = sealGo(a, t);
       r.dealt = await landStrike(a, t, w, ho, r);
+      if (letGo) await sealAnswer(a, t, letGo);
       if (t.hold1) t.hold1 = null;
       t.mileUse = undefined;
     } else {
@@ -3158,6 +3261,7 @@
     if (o.road) { dmg += o.road; notes.push("Road Behind the Blow +" + o.road); }
     if (o.subdue) { o = Object.assign({}, o, { zeroWhy: "subduing, not hurting" }); }
     if (o.pierce) pen += o.pierce;
+    if (metalOn(a, t)) { ignore = true; notes.push("Answer in Metal: ignores Armor"); }
     if (a.gmark && a.gmark.id === t.id) { dmg += a.gmark.edge; notes.push("named foe +" + a.gmark.edge); }
     if (gx) {
       var ge = gsum(a, "edge", "strike", t, gx); if (ge.n) { dmg += ge.n; notes.push(ge.why.join(", ") + " +" + ge.n + " Edge"); }
@@ -5143,6 +5247,7 @@
         s.fx.forEach(function (x) { keep(n, s, x); });
       });
     });
+    u.seals = u.gints.some(function (c) { return gIntHas(c, "seal"); }) ? { broken: {}, held: "", last: "", run: 0, whole: false } : null;
     // talents and masteries: the creator writes the ones you have into the
     // ability's text; the ones play mode can't run go to the "By hand" tile
     u.talhand = {};
@@ -9387,6 +9492,11 @@
       if (riding(u)) out.push('<span class="kp-st kp-st-road" title="Speed: each band you ride on your turn after the first adds 1. Your Strikes deal +1 damage for each, and then it drops to 0">Speed ' + (u.speed || 0) + "/" + speedCap(u) + "</span>");
       out.push('<span class="kp-st kp-st-road" title="' + (mt.HP <= 0 ? "Your mount is out of action until a long rest" : mt.up ? "Your mount: a free Sprint each turn, and +1 Defense against foes on foot at Close" : "Your mount is waiting: Mount up uses your free move") + '">' + (mt.HP <= 0 ? "Mount wrecked" : (mt.up ? "Mount " : "On foot, mount ") + mt.HP + "/" + mt.max) + "</span>");
     }
+    if (u.seals) {
+      var whole = CYCLE.filter(function (e) { return !u.seals.broken[e]; }).map(function (e) { return SEALS[e].name; });
+      if (u.seals.held) out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: your next attack that hits lets it go, and lands its answer if you know it">Holds ' + SEALS[u.seals.held].name + "</span>");
+      out.push('<span class="kp-st kp-st-road" title="Morning Calisthenics: each seal takes 1 damage off one hit of its element. ' + (whole.length ? "Whole: " + whole.join(", ") : "All broken") + (sealFed(u) ? ". Fed: " + SEALS[sealFed(u)].name + ", which any hit can break" : "") + '">Seals ' + whole.length + "/5</span>");
+    }
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
@@ -11158,7 +11268,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

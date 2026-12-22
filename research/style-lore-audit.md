@@ -204,7 +204,7 @@ Added in December 2026. *Broken Worlds* gives it two things: guns used in arm's 
 
 ## Styles in the lore with no tree
 
-Not errors, listed for completeness: Unfolding Death (Xixo Vong clutch-sisters), Ecstasy Dart, Hundred Wind Ghost Blade, Horse Style (Zao Xu), Long Boxing (Kin Kiran's first order), Five Elements Internal Technique [BW].
+Not errors, listed for completeness: Unfolding Death (Xixo Vong clutch-sisters), Ecstasy Dart, Hundred Wind Ghost Blade, Horse Style (Zao Xu), Long Boxing (Kin Kiran's first order). (Five Elements Internal Technique [BW] got a companion art in December 2026.)
 
 ## Cross-cutting notes
 

@@ -15,6 +15,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py cursed      (Howl of the Cursed's three ways)
      python3 tools/combat-sim/builds.py gunfighters (Vertigo Bullet's three ways)
      python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
+     python3 tools/combat-sim/builds.py companions  (Five Elements beside each strong style)
 """
 import random
 import statistics as st
@@ -287,6 +288,7 @@ def pc(path, T, cfg, mods):
     c.F += m.get('flame0', 0) + m.get('party_flame0', 0)
     c.first_done = False
     c.halves = m.get('halve', 0)
+    c.breathed = 0
     c.G += m.get('guard', 0)
     c.saves = m.get('already_dead', 0)       # relic: a hit that would defeat you deals nothing
     c.not_yet = m.get('not_yet', 0)          # relic: a hit that would defeat you deals half
@@ -301,6 +303,7 @@ def pc(path, T, cfg, mods):
     c.miles = 0
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
+    c.broken, c.held, c.last, c.run, c.whole = set(), None, None, 0, False  # Five Elements: its seals
     c.speed = 0
     c.mount = None
     if m.get('ride'):
@@ -371,6 +374,8 @@ def take(t, d, src=None):
     if m is not None and t.halves and d >= 6:
         t.halves -= 1
         d //= 2
+        if m.get('halve') and m.get('seals'):
+            t.intr_round = ROUND[0]  # Take It on the Brow is an interrupt, so no seal breaks this round
     if m is not None and getattr(t, 'ash', 0) and d >= 2 * t.T:
         t.ash -= 1
         d = max(0, d - t.T)
@@ -379,6 +384,8 @@ def take(t, d, src=None):
         d = on_the_road(t, d, src)
     if m is not None and riding(t) and src is not None:
         d = mounted(t, d, src)
+    if m is not None and m.get('seals') and src is not None:
+        d = soften(t, d, src)
     if m is not None and d >= t.HP + v + getattr(t, 'hide', 0):
         if getattr(t, 'saves', 0):
             t.saves -= 1
@@ -403,6 +410,79 @@ def take(t, d, src=None):
     if was_up and m.get('bloodied_flame') and 0 < t.HP <= t.maxHP // 2 and 'bf' not in t.used:
         t.used.add('bf')
         t.F = min(10, t.F + m['bloodied_flame'])  # Devil-bound: the devil wants you alive
+
+
+# Five Elements Internal Technique, a companion art (styles.md#companion-arts):
+# seals=dict(answers=..., ups=..., cycle=..., cap=...). A foe's element is drawn
+# to match the compendium's Attacks lines: about half blades and guns, four in
+# ten bodies, and the rest split between the other three.
+CYCLE = ('wood', 'fire', 'earth', 'metal', 'water')
+ELEMENTS = ('metal',) * 10 + ('wood',) * 8 + ('fire', 'earth', 'water')
+SOFTEN = [1]   # what a seal takes off a hit
+BUSY = [0.0]   # how often your interrupt is already spent on something else
+
+
+def after(el):
+    return CYCLE[(CYCLE.index(el) + 1) % 5]
+
+
+def break_seal(c, el, self_made=False):
+    s = c.m['seals']
+    fed = c.last is not None and el == after(c.last)
+    c.run = c.run + 1 if fed else 1
+    c.broken.add(el)
+    c.held = c.last = el
+    if fed and s.get('cycle'):  # Each Feeds the Next
+        c.F = min(10, c.F + FEED[self_made])
+    if s.get('cap') and c.run == 5:  # Five Breaths, One Body
+        c.whole, c.run, c.broken = True, 0, set()
+
+
+def soften(t, d, src):
+    """A foe's hit breaks a seal, for your interrupt."""
+    s = t.m['seals']
+    if d < 2 or getattr(t, 'intr_round', 0) == ROUND[0]:
+        return d
+    if BUSY[0] and random.random() < BUSY[0]:
+        t.intr_round = ROUND[0]
+        return d
+    if not hasattr(src, 'element'):
+        src.element = random.choice(ELEMENTS)
+    can = [src.element] if src.element not in t.broken else []
+    if s.get('cycle') and t.last and after(t.last) not in t.broken:
+        can = [after(t.last)]  # fed: any hit will do
+    if not can:
+        return d
+    t.intr_round = ROUND[0]
+    break_seal(t, can[0])
+    return max(0, d - SOFTEN[0])
+
+
+def answer(a, t, enemies):
+    """The next attack that hits lets the element go. Returns True if it ignores Armor this turn.
+    Water's step and Earth's push aren't counted: there are no bands here."""
+    s = getattr(a, 'm', {}).get('seals')
+    if not s or not a.held:
+        return False
+    known = [e for e in (CYCLE if a.whole else (a.held,)) if e in s['answers']]
+    first = a.held if a.held in s['answers'] else None
+    a.held, a.whole = None, False
+    if 'wood' in known:
+        a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + a.T)
+    if 'fire' in known:
+        for e in [t] + ([e for e in at_close(enemies) if e is not t] if s.get('ups') else []):
+            if e.alive():
+                take(e, FIRE[0])
+    if 'metal' in known and s.get('ups') and t.mob is None:
+        t.press += 1
+    if s.get('cycle') and first and a.breathed != ROUND[0] and after(a.last) not in a.broken and a.F + FEED[1] >= 0:
+        a.breathed = ROUND[0]
+        break_seal(a, after(a.last), True)
+    return 'metal' in known
+
+
+FIRE = [2]    # damage from Answer in Fire, ignoring Armor
+FEED = [1, -1]  # Flame for the next seal in the cycle: broken by a hit, and by yourself
 
 
 def on_the_road(t, d, src):
@@ -653,6 +733,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts -= 1
     struck = False
     press_hits = 0
+    metal = False
     armor_t = getattr(t, 'Armor', 0)
     if getattr(t, 'm', None) is not None and t.HP <= t.maxHP // 2:
         armor_t = min(3, armor_t + t.m.get('armor_bloodied', 0))
@@ -745,6 +826,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 near = [e for e in allies if e is not a and e.alive()]
                 take(random.choice(near) if near else a, t.T)
             if r >= t.Def:
+                metal = answer(a, t, enemies) or metal
                 d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if r >= 20 else 0)
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
@@ -803,6 +885,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9
                 if rd and a.speed >= 2:
                     pen += rd.get('lance', 0)  # Lance Through Plate
+                if metal:
+                    pen = 9  # Answer in Metal
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
                 before = t.alive()
@@ -907,6 +991,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.press += 1 + m.get('whip', 0)
                 elif r >= 15:
                     t.mob -= 1
+                metal = answer(a, t, enemies) or metal
             else:
                 a.F += 1 + m.get('press_miss_flame', 0)
             a.F = min(10, a.F)
@@ -1370,6 +1455,63 @@ def riders(N=2000):
     versus(['Bare engine'] + [b for b in BUILDS if b.startswith('Rider')] + ['Pankrash', 'Pattram Sword Hand', 'Murderous Blade', 'Pilgrim Fist, pilgrim', 'Ki Rata, later fights'], N)
 
 
+# What Five Elements holds at each Tier: two answers from the start, all five
+# with their upgrades and the cycle at Tier III, everything at Tier V.
+def seals(T):
+    return dict(answers=CYCLE if T >= 3 else ('metal', 'wood'), ups=T >= 3, cycle=T >= 3, cap=T >= 5)
+
+
+def with_seals(style):
+    return lambda T: dict(BUILDS[style](T), seals=seals(T))
+
+
+STRONG = ['Bare engine', 'Sword Law', 'Pattram Sword Hand', 'Pankrash', 'Krayu Mat', 'Murderous Blade', 'Head of John', 'Rider, keeper']
+
+
+def companions(N=2000):
+    """Each strong style with and without the companion art, against Ki Rata, which shuts it out."""
+    names = []
+    for b in STRONG:
+        BUILDS[b + ' + Five Elements'] = with_seals(b)
+        names += [b, b + ' + Five Elements']
+    versus(names + ['Ki Rata, later fights'], N)
+
+
+class Shallow(int):
+    """Tier V numbers with only the nodes a style has at Tier III."""
+    def __ge__(self, other): return 3 >= other
+    def __lt__(self, other): return 3 < other
+
+
+def worth_cell(job):
+    how, style, mixed = job
+    random.seed(str(job))
+    BUSY[0] = 0.5 if how == 'companion, half the interrupts spent' else 0.0
+    if how == 'Ki Rata instead':
+        cfg = BUILDS['Ki Rata, later fights']
+    elif how == 'eight more of its own':
+        cfg = BUILDS[style]
+    elif how == 'nothing more':
+        cfg = lambda T: BUILDS[style](Shallow(T))
+    else:
+        cfg = lambda T: dict(BUILDS[style](Shallow(T)), seals=seals(T))
+    BUILDS['_'] = cfg
+    return run(5, ENCOUNTERS['Deadly: Legend + 1 standard'], '_', 5000, mixed=mixed)[0]
+
+
+def worth():
+    """The same XP spent two ways at Tier V: the companion art, or eight more nodes of one's own style."""
+    styles = ['Sword Law', 'Murderous Blade', 'Krayu Mat', 'Head of John', 'Pattram Sword Hand', 'Rider, keeper']
+    hows = ['nothing more', 'eight more of its own', 'companion', 'companion, half the interrupts spent', 'Ki Rata instead']
+    jobs = [(h, s, m) for m in (True, False) for h in hows for s in styles]
+    with Pool() as pool:
+        got = dict(zip(jobs, pool.map(worth_cell, jobs)))
+    for m in (True, False):
+        print(f"== Tier 5 Deadly, {'one of the build + three bare' if m else 'four of the build'}: " + ', '.join(styles))
+        for h in hows:
+            print(f'{h:38s}' + '  '.join(f'{got[h, s, m]:4.0%}' for s in styles))
+
+
 def cell(job):
     """One win rate, in its own process and with its own dice."""
     T, enc, build, N, mixed = job
@@ -1409,6 +1551,10 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['riders']:
         riders()
+        sys.exit()
+    if sys.argv[1:] == ['companions']:
+        worth()
+        companions()
         sys.exit()
     if sys.argv[1:] == ['pilgrims']:
         pilgrims()

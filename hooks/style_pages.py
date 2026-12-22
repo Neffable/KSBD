@@ -4,7 +4,8 @@ styles.md stays the only place the trees are written: the character creator,
 play mode, the simulator and the tree diagrams all read it. At build time this
 hook cuts it up instead of copying it by hand:
 
-* each "## Style" section that has a "**Form (root):**" line becomes the page
+* each "## Style" section that has a "**Form (root):**" line (or a companion
+  art's "**Practice (root):**") becomes the page
   rules/styles/<slug>.md, shown with overrides/style.html: a coloured band
   with the style's picture, then its Form, its diagram and a card per node;
 * on the styles page itself the style table becomes a grid of picture cards,
@@ -35,8 +36,10 @@ SOURCE = "rules/styles.md"
 FOLDER = "rules/styles/"
 ART = "assets/art/styles/"
 DEFAULT_BAND = "#5c1a12"
-FORM = re.compile(r"^\*\*Form \(root\):\*\*", re.M)
-BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\.\s*Keystone \*\*(.+?)\*\*(.*)$", re.M)
+FORM = re.compile(r"^\*\*(?:Form|Practice) \(root\):\*\*", re.M)
+PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
+# a companion art's branches have no keystone, and its last one is "Shared:"
+BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*(.*))?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
 STYLE_HEAD = "| Style | Kind | Needs |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
@@ -174,8 +177,10 @@ def _page(style):
     heads = list(BRANCH.finditer(body))
     cap = re.search(r"^\*\*Capstone \(", body, re.M)
     _need(heads and cap, name, "the branches and the capstone")
+    side = bool(PRACTICE.search(body))
+    _need(all(bool(h.group(3)) != side for h in heads), name, "a keystone in every branch (or in none, for a companion art)")
     _need(not body[diagram.end():heads[0].start()].strip(), name, "text between the diagram and the first branch")
-    out = ["## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
+    out = ["## The practice" if side else "## The Form", body[: diagram.start()].strip(), "## The tree", diagram.group(0).strip()]
     for i, head in enumerate(heads):
         stop = heads[i + 1].start() if i + 1 < len(heads) else cap.start()
         branch, theme, keystone, bonus = head.groups()
@@ -183,11 +188,11 @@ def _page(style):
         _need(text.count(NODE_HEAD) == 1, name, f"the node table of branch {branch}")
         text = TABLE.sub(lambda m: _cards(m.group(0), keystone) if m.group(0).startswith(NODE_HEAD) else m.group(0), text)
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
-        out += [f"## {branch}", f"{lead}Keystone **{keystone}**{bonus}", text]
+        out += [f"## {branch}", f"{lead}Keystone **{keystone}**{bonus}" if keystone else lead.strip(), text]
     out += ["## Capstone", body[cap.start():].strip()]
     text = "\n\n".join(out)
     # ids the diagram's Form and capstone boxes open
-    text = re.sub(r"^(\*\*Form \(root\):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
+    text = re.sub(r"^(\*\*(?:Form|Practice) \(root\):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
     text = re.sub(r"^(\*\*Capstone \(.*)$", r"\1\n{ #capstone-text }", text, count=1, flags=re.M)
     text = text.replace("Scroll sideways on a small screen, or", "Pick a node to read it. Scroll sideways on a small screen, or", 1)
     meta = {"title": name, "template": "style.html", "hide": ["toc"], "description": style["lead"],

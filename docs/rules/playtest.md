@@ -446,6 +446,59 @@ Four of the build together:
 
 `python3 tools/combat-sim/builds.py riders` prints the tables, with Tier I.
 
+## A companion beside every style
+
+[Five Elements Internal Technique](styles.md#five-elements-internal-technique) is the first [companion art](styles.md#companion-arts): twelve abilities that work beside any Form. That makes it a danger to every other style at once, so it was run beside the strongest ones. Each cell shows the build without it, then with it. The script gives it the practice and two answers at Tier I, everything but the capstone at Tier III, and all of it at Tier V. 2,000 fights a cell.
+
+One of the build in a bare party, which is closer to a real one:
+
+| One of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Deadly | Tier V Hard (2 elites) | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- |
+| No style | 17% / 22% | 42% / 51% | 22% / 26% | 32% / 40% | 23% / 30% |
+| Sword Law | 27% / 31% | 54% / 62% | 31% / 39% | 47% / 57% | 34% / 40% |
+| Pattram Sword Hand | 40% / 44% | 62% / 66% | 31% / 38% | 48% / 60% | 39% / 48% |
+| Pankrash | 29% / 28% | 55% / 54% | 30% / 30% | 54% / 51% | 46% / 46% |
+| Krayu Mat | 23% / 26% | 47% / 55% | 26% / 33% | 40% / 52% | 32% / 42% |
+| Murderous Blade | 28% / 34% | 63% / 71% | 37% / 45% | 63% / 73% | 46% / 58% |
+| Head of John | 24% / 30% | 54% / 57% | 32% / 34% | 43% / 49% | 38% / 37% |
+| Rider, keeper | 23% / 29% | 54% / 58% | 29% / 31% | 49% / 54% | 39% / 40% |
+| Ki Rata, which shuts it out | 49% | 62% | 48% | 68% | 63% |
+
+Four of the build together, every one of them with the companion:
+
+| Four of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Deadly | Tier V Hard (2 elites) | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- |
+| No style | 16% / 33% | 44% / 69% | 22% / 45% | 32% / 65% | 25% / 53% |
+| Sword Law | 53% / 67% | 72% / 86% | 55% / 73% | 66% / 85% | 57% / 76% |
+| Pattram Sword Hand | 76% / 84% | 87% / 93% | 72% / 83% | 83% / 92% | 82% / 90% |
+| Pankrash | 66% / 68% | 83% / 82% | 61% / 61% | 84% / 84% | 84% / 81% |
+| Krayu Mat | 42% / 57% | 66% / 82% | 56% / 74% | 67% / 89% | 68% / 88% |
+| Murderous Blade | 50% / 67% | 84% / 92% | 62% / 80% | 88% / 97% | 72% / 88% |
+| Head of John | 72% / 81% | 83% / 92% | 72% / 81% | 79% / 88% | 79% / 83% |
+| Rider, keeper | 58% / 68% | 79% / 84% | 65% / 70% | 88% / 90% | 90% / 91% |
+| Ki Rata, which shuts it out | 76% | 77% | 75% | 87% | 87% |
+
+- **These tables hand the companion over free.** It costs 50 XP in play. Up to Tier III few characters could afford it on top of the style shown, so those columns run high.
+- **For the same XP it's about as good as your own style.** At Tier V, six styles bought to Tier III depth were given either the companion or eight more nodes of their own, and fought Deadly fights (5,000 a cell):
+
+| At Tier V, Deadly | Sword Law | Murderous Blade | Krayu Mat | Head of John | Pattram Sword Hand | Rider, keeper |
+| --- | --- | --- | --- | --- | --- | --- |
+| One: nothing more | 33% | 36% | 27% | 36% | 25% | 31% |
+| One: eight more nodes | 35% | 47% | 31% | 36% | 37% | 38% |
+| One: the companion | 37% | 44% | 36% | 37% | 34% | 34% |
+| One: Ki Rata instead | 63% | 63% | 62% | 62% | 63% | 62% |
+| Four: eight more nodes | 57% | 76% | 68% | 77% | 82% | 89% |
+| Four: the companion | 76% | 78% | 81% | 79% | 83% | 73% |
+| Four: Ki Rata instead | 89% | 89% | 89% | 88% | 88% | 88% |
+
+- **Ki Rata stays on top at equal XP.** One Ki Rata fighter wins far more than anyone with the companion, and a party of four with it wins 73 to 83% against Ki Rata's 88 or 89%. Four veterans who own the companion as well as a deep style come level with Ki Rata: 91% for the Rider and 90% for Pattram are the highest, against 87%.
+- **It wants an interrupt you may need.** The script leaves out clashes and most other interrupts. With half of the rounds' interrupts already spent, one character with it gains 1 to 5 points over having nothing more. Pankrash uses its interrupt every round already and gains nothing.
+- **Earlier drafts were too strong.** First a seal took off your Tier + 1, *Answer in Wood* gave Tier + 2 vigor, and *Each Feeds the Next* gave Flame for the seals you broke yourself. Then a seal took off 2, and a party with the companion passed Ki Rata for most styles. A seal now takes off 1. Cutting the vigor, the Flame or the capstone as well barely moved the numbers.
+- **What to change next.** If a party with it still runs away with your fights, make breaking a seal yourself cost 2 Flame. If nobody bothers to learn it, put the seal back to 2.
+- **What the script leaves out.** It has no bands, so *Answer in Earth* and *Answer in Water* do nothing in it. It doesn't ask for Halo 6 before the capstone either.
+
+`python3 tools/combat-sim/builds.py companions` prints the tables, with the Legend alone, and the comparison by XP.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.
