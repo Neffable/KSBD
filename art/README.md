@@ -5,6 +5,7 @@ Source pictures for the website and the play app. This folder sits outside `docs
 ## Where things go
 
 - `characters/`: one or more pictures per person, such as `solomon-david-1.jpg`
+- `peoples/`: whole races and the gods who made them, such as `four-peoples-1.jpg`
 - `martial-arts/`: a panel showing the style in use, such as `ki-rata-1.jpg`
 - `places/`: scenery and fight backgrounds
 - `foes/`: angels, devils, guild thugs and monsters
@@ -13,6 +14,7 @@ Source pictures for the website and the play app. This folder sits outside `docs
 ## Adding pictures
 
 - Name files in lower case with dashes, for what they show, and number them if there are several.
+- If you have a page with and without its text, add both and end the text one in `-text`. The site uses the clean one.
 - Keep the largest version you have. Pictures can be shrunk later but not sharpened.
 - To upload in the browser, open a section, then choose **Add file > Upload files**. GitHub takes up to 25 MB per file this way.
 
@@ -20,7 +22,7 @@ Source pictures for the website and the play app. This folder sits outside `docs
 
 Copy only the chosen picture to `docs/assets/art/`, shrink it there, and credit the artist in plain text on the page. Leave the original here.
 
-Character portraits are cropped by `tools/crop_portraits.py`: add the picture and its crop box there, then run it.
+Site pictures are cropped by `tools/crop_art.py`: add the picture and its crop box there, then run it.
 
 ## Credits
 

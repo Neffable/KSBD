@@ -43,6 +43,11 @@ The wiki's timeline, which fills in some steps the table leaves out ([Fandom: Hi
 
 ## The Universal War in the sources
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![The Seven stand in a row, each holding a burning Key, with Incubus in the centre. Cio, in a blue mask, and Allison are in the foreground](../assets/art/characters/the-seven.jpg)
+  <figcaption>The Seven with their Keys. From left: Mammon, Jadis, Jagganoth, Incubus, Mottom, Solomon David and Gog-Agog. Cio, in front, is telling Allison the story [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 - **How long.** Mottom says it lasted "a Thousand Years" before "we Seven sorry souls left to lord it over Creation" reached a balance in which "each of us was able to squash any other. So there has been peace" (WoN 4-75).
 - **Why.** Most scholars in the setting blame corruption after the Second Conquest and the Magus Gates. Once Throne opened, many seized power and became demiurges "of a lesser power and mental purity". The angels' heavy losses caused a schism that still divides them. White Chain: "At first, they pretended their war was civilized. But then their singular hunger for dominion consumed them. And they went mad. Worlds BURNED" (KSBD 3-47).
 - **Who fought.** Besides the future Seven, the wiki names the Concordant Knights, and Maya with the Middle Army.

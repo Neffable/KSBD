@@ -6,6 +6,11 @@ title: Peoples
 
 ## The four orders of Inheritors
 
+<figure class="kx-plate" markdown>
+  ![YISUN stands over a stone altar with the gods behind, while Koss and Aesma work the falling flame. Below are glowing angels, a group of servants, a seated human, and horned devils in the foreground](../assets/art/peoples/four-peoples.jpg)
+  <figcaption>The Flame Immortal, worked by Koss (left) and Aesma (right). Below them are the angels at either side, the servants, a human, and the devils in the foreground [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The wiki sorts the Wheel's major races into four orders, each made from one of the Flames of Creation ([Fandom: Inheritors](https://killsixbilliondemons.fandom.com/wiki/Inheritors)):
 
 | Order | Common name | Flame | Maker | Core traits |

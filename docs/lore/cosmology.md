@@ -6,6 +6,11 @@ title: Cosmology and faith
 
 ## YISUN and the First Division
 
+<figure class="kx-portrait" markdown>
+  ![YISUN, pale and hairless, balanced on one foot above a fire with a line of other figures fanned out behind](../assets/art/peoples/yisun.jpg)
+  <figcaption>YISUN, with the endless line of people behind them [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 **YISUN** is the supreme God of the omniverse. YISUN is said to have "always existed and never existed", to be neither good nor evil, and is usually shown as a teacher whose lessons are deliberately incoherent ([Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)). Scripture calls YISUN "the supreme king" and in the same breath "the weakest thing there is and the smallest crawling thing", and says YISUN "once told four lies" ([Liturgy](https://killsixbilliondemons.com/liturgy/)). The Psalms also give YISUN "nine hundred and ninety nine thousand names" ([Liturgy archive: Psalms](https://ksbd-liturgy-cef94d.gitlab.io/Psalms.html)).
 
 Creation began with a suicide. "Tired of a meaningless, circular existence," YISUN destroyed themself in the **First Division**. This produced two deities: **YIS** (or YS), goddess of substance, and **UN**, god of absence ([Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)). YIS and UN "warred for 7 years and then made love for 7 hours". Their children were the **777,777 gods** of the Multiplicity ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/Webcomic/KillSixBillionDemons)).
@@ -13,6 +18,11 @@ Creation began with a suicide. "Tired of a meaningless, circular existence," YIS
 Scripture will not call this a beginning. "YISUN said: let there not be a genesis, for beginnings are false and I am a consummate liar," and "the circular suicide of God is the perfection of matter" (Psalms Book I, I.1–I.2) ([Liturgy](https://killsixbilliondemons.com/liturgy/)). **Division**, "the greatest violence", is therefore a sacred symbol ([Fandom: Atru](https://killsixbilliondemons.fandom.com/wiki/Atru)).
 
 **How YISUN is shown.** A pale, sexless being with countless features, with an endless line of people behind them, of every shape and size, each with its own face, weapon and expression. White Chain says YISUN controls reality absolutely, burns with "immeasurable fractal fire", and knows every syllable of royalty and every universal song. In one tale YISUN turned the Wheel on its side "with the force of a falling feather"; in another, meditated on a spear of crystallized time thirty acres long. The creator calls YISUN "the most ecstatic liar to have never existed". Some schools in the setting hold that YISUN is a metaphor and that the deeds credited to YISUN were done by other gods; the only act that can be pinned on YISUN alone is the First Division. YISUN is based mainly on Vishnu, and the many-faced image on his universal form, Vishvarupa ([Fandom: YISUN](https://killsixbilliondemons.fandom.com/wiki/YISUN)).
+
+<figure class="kx-plate" markdown>
+  ![UN, a pale jointed figure hung with blue beads, sits facing YIS, a dark figure adorned with red flowers and orange tassels](../assets/art/peoples/yis-and-un.jpg)
+  <figcaption>White UN and black YIS, just after the First Division [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
 
 ## Royalty and the Seven-Part Name
 

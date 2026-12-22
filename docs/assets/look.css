@@ -503,3 +503,16 @@
 @media (max-width: 47.9375em) {
   .kx-faces__row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Tall scene picture, centred in the text */
+.md-typeset figure.kx-plate { width: min(100%, 28rem); max-width: none; margin: 1rem auto 1.4rem; clear: both; }
+.md-typeset figure.kx-plate--wide { width: 100%; }
+.md-typeset figure.kx-plate img {
+  display: block;
+  width: 100%;
+  border-radius: var(--kx-r);
+  border: 1px solid var(--kx-line);
+  border-bottom: 3px solid var(--ksbd-red);
+  cursor: auto;
+}
+.md-typeset figure.kx-plate figcaption { font-size: 0.62rem; margin-top: 0.4rem; }
