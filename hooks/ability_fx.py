@@ -1074,6 +1074,10 @@ LINKS = [
     (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
      r"until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you", tag("focus")),
     (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
+    # a second way to spend Coil Away's one use ("with")
+    (r"When you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
+     dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
+    (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 5 extra damage",
@@ -1528,7 +1532,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed"}
-INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted"}
+INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "focused"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

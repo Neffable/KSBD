@@ -45,7 +45,7 @@ Her stone armor is grey and full of holes, with a feminine cast that makes peopl
 - **47 Empty Palms**, invoked with the **Prayer of Forgiveness**: "Pree Aesma, Ys-Asram (the Blooded One), Ys-Prama, Hansa, and Prat Payam (who temper my heart), YISUN Atru Vyam. Forgive me for this violence I am about to inflict." Its finisher, **Empty Palm Vanquishes the Wicked**, displaces the air in a small sonic boom. She can stop a sword point with her little finger.
 - **Leisure Kicks** and **Krayu Mat**, including an improvised **Krayu Mat, Twin Soul Form**.
 - **The Trigram Mantra**, which she drills into Allison: Wisdom, Restraint, Emptiness, "the foundation of all righteous fist arts".
-- **Ki Rata** in Book 6 [B6]. Musko Reeve's manual notes in alt text that she calls out her technique names, the mark of a low-ranked user ([Liturgy archive: Musko Reeve][lit-reeve]).
+- **Ki Rata** in Book 6 [B6]. Solomon shows her the forty-five strikes; she manages nine, and swears to be its only wielder after him (see [Ki Rata](../martial-arts/ki-rata.md#white-chains-training)). Musko Reeve's manual notes in alt text that she calls out her technique names, the mark of a low-ranked user ([Liturgy archive: Musko Reeve][lit-reeve]).
 
 ## Notes
 

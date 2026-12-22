@@ -2063,11 +2063,14 @@
     if (!alive(p) || !(p.intReady || gIntFree(p, c)) || S(p, "Sealed") || S(p, "Stunned")) return false;
     if (c.cost && p.F < c.cost && !(c.freeCost && gIntFree(p, c))) return false;
     if (c.miles && (p.miles || 0) < c.miles) return false;
+    if (c.with && !gIntWith(p, c)) return false;
     if (c.unless && p.has && p.has[c.unless]) return false;
     if (c.src === "Last Press" && (p.oath === "broken" || G.lastPress)) return false; // one a fight for the whole side
     if (c.uses && (p.gonce["n:" + c.src] || 0) >= gv(c.uses, p)) return false;
     return onceFree(p, c);
   }
+  // an upgrade that spends another interrupt's own use (Outside the Moment, with Coil Away)
+  function gIntWith(p, c) { return p.gints.filter(function (x) { return x.src === c.with && onceFree(p, x); })[0]; }
   // spend the round's interrupt, or an extra one (Vigilance)
   function useInt(p) {
     var x = p.gp && p.gp.length && p.roundFlags ? gsum(p, "extraInt", null, null, { preview: true }).n : 0;
@@ -2114,6 +2117,7 @@
         case "aHatred": return a.hated === p.id && S(a, "Hatred");
         case "devil": return a.origin === "Devil" || !!(a.def && a.def.devil);
         case "mounted": return riding(p);
+        case "focused": return !p.unfocused;
         case "gemOff": return p.formOff === "Gem Skin";
         case "lesson": return knowsLesson(p, a);
         case "aVert": return (a.vertigo || 0) >= +arg;
@@ -2230,6 +2234,7 @@
     p.gonce["i:" + c.src] = (+p.gonce["i:" + c.src] || 0) + 1;
     if (c.sameFoe && a) (p.gsame = p.gsame || {})[c.src] = a.id;
     onceUse(p, c);
+    if (c.with) onceUse(p, gIntWith(p, c));
     if (c.src === "Last Press") G.lastPress = p.id;
     if (c.uses) p.gonce["n:" + c.src] = (p.gonce["n:" + c.src] || 0) + 1;
     if (c.cost && !noCost) { p.F = Math.max(0, p.F - c.cost); gainHalo(p); }

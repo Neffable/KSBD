@@ -24,6 +24,7 @@ title: Ki Rata
 - **Total concentration.** Ki Rata "requires total concentration". After any break, the practitioner "may become vulnerable for a split second".
 - **Doubling.** Reeve dismisses a rumour that a skilled master can double any Ki Rata technique: "who among the whole wheel would need to harness the use of that scale of destructive power?" (BoI 1-27).
 - **The gentle forms.** The lower techniques are deliberately slow and frightening, "aimed at the conservation of life" (WSL 5-146).
+- **The forty-five strikes.** Solomon shows White Chain "the forty five strikes". She manages nine and survives, which he calls "enough for an apprentice".
 - **The 46th strike.** Meant for apprentices who know three strikes or fewer, it "causes instant death" (WSL 3-103).
 - **Time Stop.** Solomon pairs Ki Rata with a time-stopping technique and the punishment of **Ten Thousand Blows**.
 - **Slayer of Immortals.** The perfect technique opens every energy channel in the body, so the Atum runs wild and burns the user from within, multiplying their strength ten thousand times. "Who prepares for the gods coming back?"
@@ -33,6 +34,14 @@ title: Ki Rata
 The monks were staunch pacifists and chose their students with great care. By legend they culled their own order down to a single community on Rayuba. They took apprentices only to replace masters who died, so that someone would always be there to make sure Ki Rata did not spread. Their one use of their power was to kill anyone who learned a technique without their training. Supplicants still came, and sometimes forced duels on them. Reeve watched a short, low-ranking monk vaporize the bones in both arms of a Pilgrim Fist master within three moves.
 
 They refused to fight the demiurge Yemmod when he took Rayuba. Incubus says that [Solomon David](../characters/solomon-david.md), their disciple, killed the whole order once he mastered the art. One **Old Monk** survives in Throne, in a tower in Ashton's 17th district, guarding its green space and giving advice to all who come (SoT 5-43; official map of Ashton).
+
+## White Chain's training
+
+Solomon teaches [White Chain](../characters/white-chain.md) among broken trees and cratered rock in the snow. By the end she is on her hands and knees, bleeding and shaking.
+
+- **The oath.** He makes her swear to cultivate the knowledge "to its utmost" and to be its only wielder after he has passed on. "All others who learn it must die." She swears.
+- **Tiger and Wolf Killing Medicine.** He then gives her a small green pill. It "will burn about five days of your lifespan", but without it she "will run out of time". It leaves her screaming on the ground. For "a regular human of your level of atum refinement", he says, it would have made the heart instantly explode.
+- **The time it took.** "Two days to train. Now five to recover. And one to return."
 
 ## In the story
 

@@ -14,6 +14,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py pilgrims    (Pilgrim Fist's three ways)
      python3 tools/combat-sim/builds.py gunfighters (Vertigo Bullet's three ways)
      python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
+     python3 tools/combat-sim/builds.py focus       (Ki Rata against foes that break its focus)
 """
 import random
 import statistics as st
@@ -34,6 +35,8 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 #   over it), selfhalf (half that damage, rounded up),
 #   channel (once a fight, it doesn't hurt), focus (Dazed breaks it: Exposed to the
 #   next Strike until your next turn), hold_focus (once a fight it doesn't break),
+#   outside ('coil': Coil Away halves a hit once a fight; 'step': Outside the Moment
+#   makes it miss instead, for 3 Flame and only with your focus whole),
 #   doom (Doom the GM gets to spend),
 #   halve (halve one hit a fight), vigor_drink (heal half damage)
 BUILDS = {
@@ -216,6 +219,9 @@ BUILDS = {
 }
 
 # Doom comes once a session: this is every fight after the first.
+# Down the Time Stop branch as well: Coil Away and Outside the Moment. At Tier III they
+# take the place of First Touch and Empty the Lungs; at Tier V there's room for all.
+BUILDS['Ki Rata, dodging'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0, outside='step', **({} if T >= 5 else dict(first_touch=0, drain=0)))
 BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 
 
@@ -353,6 +359,14 @@ def take(t, d, src=None):
         t.mob = max(0, t.mob - k)
         return
     m = getattr(t, 'm', None)
+    if m is not None and m.get('outside') and src is not None and getattr(t, 'intr_round', 0) != ROUND[0]:
+        if 'coil' not in t.used and (d >= 6 or d >= t.HP + getattr(t, 'vig', 0)):
+            t.used.add('coil')
+            t.intr_round = ROUND[0]
+            if m['outside'] == 'step' and t.F >= 3 and not getattr(t, 'unfocused', False):
+                t.F -= 3  # Outside the Moment: the Strike misses
+                return
+            d //= 2  # Coil Away
     if m is not None and t.halves and d >= 6:
         t.halves -= 1
         d //= 2
@@ -1342,6 +1356,7 @@ def focus_cell(job):
     T, b, how, mx, N = job
     BUILDS['Ki Rata, no concentration rule'] = lambda T: dict(BUILDS['Ki Rata, later fights'](T), focus=False)
     BUILDS["Ki Rata, with Monk's Silence"] = lambda T: dict(BUILDS['Ki Rata, later fights'](T), hold_focus=True)
+    BUILDS['Ki Rata, dodging, no concentration rule'] = lambda T: dict(BUILDS['Ki Rata, dodging'](T), focus=False)
     BREAKERS[0] = how
     return run(T, ENCOUNTERS['Deadly: Legend + 1 standard'], b, N, mixed=mx)[0]
 
@@ -1350,14 +1365,15 @@ def focus(N=4000):
     """What Ki Rata's total concentration costs when foes can Daze: Deadly wins,
     with the rule and without it, for four of the build / one in a bare party."""
     from multiprocessing import Pool
-    names = ['Pattram Sword Hand', 'Ki Rata, no concentration rule', 'Ki Rata, later fights', "Ki Rata, with Monk's Silence"]
+    names = ['Pattram Sword Hand', 'Ki Rata, no concentration rule', 'Ki Rata, later fights', "Ki Rata, with Monk's Silence",
+             'Ki Rata, dodging, no concentration rule', 'Ki Rata, dodging']
     jobs = [(T, b, how, mx, N) for T in (3, 5) for b in names for how in FOCUS for mx in (False, True)]
     with Pool() as p:
         won = dict(zip(jobs, p.map(focus_cell, jobs, 1)))
     for T in (3, 5):
         print(f'== Tier {T}, Deadly   ' + ' | '.join(FOCUS.values()))
         for b in names:
-            print(f'{b:32s} ' + ' | '.join(' / '.join(f'{won[T, b, how, mx, N]:4.0%}' for mx in (False, True)) for how in FOCUS))
+            print(f'{b:40s} ' + ' | '.join(' / '.join(f'{won[T, b, how, mx, N]:4.0%}' for mx in (False, True)) for how in FOCUS))
 
 
 if __name__ == '__main__':

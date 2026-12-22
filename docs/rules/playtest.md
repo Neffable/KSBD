@@ -149,12 +149,15 @@ Deadly at the other Tiers, four of the build:
 
 | Build | Tier III: Daze instead of a Strike | Tier III: Daze as well as a Strike | Tier V: Daze instead of a Strike | Tier V: Daze as well as a Strike |
 | --- | --- | --- | --- | --- |
-| Ki Rata, without the rule | 90% / 73% | 72% / 43% | 93% / 74% | 83% / 51% |
-| Ki Rata | 91% / 66% | 72% / 30% | 93% / 64% | 82% / 36% |
-| Ki Rata, with *Monk's Silence* | 90% / 67% | 73% / 34% | 92% / 66% | 82% / 38% |
-| Pattram Sword Hand | 85% / 58% | 62% / 24% | 91% / 54% | 76% / 27% |
+| Ki Rata, without the rule | 91% / 73% | 73% / 45% | 92% / 74% | 84% / 50% |
+| Ki Rata | 91% / 66% | 72% / 32% | 93% / 65% | 83% / 35% |
+| Ki Rata, with *Monk's Silence* | 90% / 67% | 72% / 31% | 92% / 67% | 82% / 39% |
+| Ki Rata with *Outside the Moment* | 99% / 73% | 92% / 39% | 99% / 73% | 97% / 46% |
+| Pattram Sword Hand | 86% / 58% | 62% / 26% | 91% / 53% | 73% / 25% |
 
-- **It's a price for the lone master.** One Ki Rata fighter whose foes go after their focus wins 7 to 15 fewer Deadly fights in a hundred, and is still ahead of Pattram. Four of them hardly notice, since only one is open at a time and they hit back just as hard. Foes that give up a Strike to do it are easier to beat overall, so it pays most for a foe whose Strike Dazes or knocks Prone by itself, with a friend to take the opening. `python3 tools/combat-sim/builds.py focus` runs this table.
+- **It's a price for the lone master.** One Ki Rata fighter whose foes go after their focus wins 7 to 15 fewer Deadly fights in a hundred, and is still ahead of Pattram. *Monk's Silence* makes little difference here. Four of them hardly notice, since only one is open at a time and they hit back just as hard. Foes that give up a Strike to do it are easier to beat overall, so it pays most for a foe whose Strike Dazes or knocks Prone by itself, with a friend to take the opening. `python3 tools/combat-sim/builds.py focus` runs this table.
+- **Why the dodge costs 3 Flame.** *Outside the Moment* was first a free miss once a fight, on top of *Coil Away*. One fighter with both in a bare party won 70% / 78% of Deadly fights at Tiers III / V (55% / 63% without), and four of them won every fight. Now it spends *Coil Away*'s one use and 3 Flame: 58% / 69%. At Tier III the fighter gives up *First Touch* and *Empty the Lungs* for the branch.
+- **Halving one Strike is strong in fours, whoever has it.** *Coil Away* alone takes four Ki Rata fighters from about 80% to 96% of Deadly fights at Tier III, and it would take four Pattram fighters from 71% to 89%. The rows in the tables above don't have it. If a whole table plays this branch, raise the budget. At Tier II, where *Coil Away* now sits, one fighter who takes it wins no more than one who doesn't.
 - The 46th Strike, Ten-Point Blow's area, Stop Time and the capstone aren't in these numbers, nor is being hunted.
 
 ### The style for crowds
