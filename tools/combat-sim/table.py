@@ -114,7 +114,8 @@ TUNE = dict(
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
     jugg_momentum1=False,      # tried: Momentum after moving one band
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
-    knife_std=False,           # tried: Shadeside's Finishing Blow also drops standard foes
+    edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
+    school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
     if '=' in _kv:
@@ -212,6 +213,7 @@ class U:
         self.exposed_to = None  # Bad Time to Swing: Exposed to one character's next Strike
         self.patience = 0
         self.hated = None
+        self.school = ''        # the Hunter's Shadow School
         self.vanished = False
         self.lackeys = None
         self.disc, self.path, self.origin, self.hit, self.guile = '', '', '', 0, 0
@@ -259,6 +261,8 @@ class U:
             d += 1
         if att is not None and getattr(self, 'challenged', None) is att:
             d += 2 if (self.T >= 2 and TUNE['challenge2']) else 1  # Duellist's Challenge
+        if att is not None and getattr(self, 'brand', None) is att:
+            d += 1  # Wasp school
         if self.disc == 'Shadeside Knife' and self.halo >= 3 and self.T >= 3 and self.S('Concealed'):
             d += 1  # Smokeless Dark, rung 3
         return d
@@ -1314,8 +1318,10 @@ class Fight:
                 else:
                     self.spend_interrupt(t)
                 use(t, 'Parry')
-                t.foreseen = getattr(t, 'foreseen', 0) + 3
-                self.L(f'    {t.name} parries: +3 Defense.')
+                t.parrying = True
+                n = 3 if not t.has('Parry A') else 5 if TUNE['edge_review'] else t.T
+                t.foreseen = getattr(t, 'foreseen', 0) + n
+                self.L(f'    {t.name} parries: +{n} Defense.')
             sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and m.T >= 5
                        and (m is t or t in getattr(m, 'students', []))), None)
             if sp is not None and self.rng.randint(1, 6) >= 3:
@@ -1491,6 +1497,11 @@ class Fight:
         if a.has('Mark the Quarry') and a.quarry is t and a.once['mq_r'] != self.round:
             bonus += 1
             a.once['mq_r'] = self.round
+        if a.quarry is t:
+            a.at_quarry = True
+        if a.school == 'Wolf' and a.quarry is t and a.once['wolf_r'] != self.round:
+            boons += 1  # the pack-mate harries the Quarry
+            a.once['wolf_r'] = self.round
         if a.has('Wolf Pair') and any(x.alive() and x is not a and at_close(x, t) for x in self.allies(a)):
             boons += 1
         if t.side == 'pc':
@@ -1506,6 +1517,7 @@ class Fight:
         hit = r >= defend
         a.pressed = True
         if hit:
+            self.school_hit(a, t)
             g = 2
             if r >= 15:
                 g += 1
@@ -1554,13 +1566,29 @@ class Fight:
             t.attacked_me.add(a)
             a.hit_ally_round = self.round
         t.foreseen = 0
+        t.parrying = False
         return hit
+
+    def school_hit(self, a, t):
+        """Shadow Schools that work on the Hunter's first hit: Wasp's brand and Toad's venom."""
+        if a.school == 'Wasp' and a.quarry is t:
+            a.brand = t
+        if a.school == 'Toad' and not a.once['toad']:
+            a.once['toad'] = 1
+            use(a, 'Toad school')
+            self.status(t, 'Poisoned', src=a)
 
     def counter(self, t, a, kind):
         """Perfect Counter: the attack misses and the Duellist answers with a Strike at full Flame."""
         self.L(f'    {a.name}\'s {kind} against {t.name} misses: Perfect Counter.')
         use(t, 'Perfect Counter')
         ult = t.T >= 5
+        if TUNE['edge_review']:  # one wager, paid once, for every counter
+            w = t.counter_wager
+            if a.alive() and band(t, a) <= t.reach and w >= 1 and (ult or w >= self.guard_vs(t, a) or a.mob):
+                self.strike(t, a, wager=w, single=False, no_clash=True, ignore_guard=ult, ignore_armor=ult,
+                            label='Perfect Counter', declare=False)
+            return
         if a.alive() and band(t, a) <= t.reach and t.F >= 1 and (ult or t.F >= self.guard_vs(t, a) or a.mob):
             self.strike(t, a, wager=t.F, single=False, no_clash=True, ignore_guard=ult, ignore_armor=ult,
                         label='Perfect Counter', declare=False)
@@ -1585,11 +1613,14 @@ class Fight:
         return False
 
     def on_missed(self, t, a):
+        parried = TUNE['edge_review'] and getattr(t, 'parrying', False)  # Parry and Riposte are one interrupt
+        t.parrying = False
         if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
-                and self.interrupt_free(t) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
+                and (parried or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
             t.once['riposte_r'] = self.round  # Riposte
-            self.spend_interrupt(t)
+            if not parried:
+                self.spend_interrupt(t)
             use(t, 'Riposte (Halo)')
             self.L(f'    {t.name} ripostes:')
             self.strike(t, a, label='Riposte', no_clash=False)
@@ -1627,6 +1658,13 @@ class Fight:
                 boons += 1
             a.sheathed = False
             use(a, 'Blade at Rest')
+        if a.quarry is t:
+            a.at_quarry = True
+        if getattr(a, 'slip_from', None) is t:
+            boons += 1  # Slip Away, talent A
+            a.slip_from = None
+        if label == 'Bladeless Cut' and TUNE['edge_review']:
+            no_clash = True
         if a.side == 'pc' and a.disc == 'The Hunter' and a.halo >= 3 and a.quarry is t:
             boons += 1  # Shadow-Step: in at Close from an angle it didn't expect
             use(a, 'Shadow-Step (Halo)')
@@ -1655,6 +1693,7 @@ class Fight:
             boons -= 1
             a.first_curse = False
         a.was_concealed = a.S('Concealed')
+        a.unseen = a.was_concealed or (TUNE['edge_review'] and t.S('Blinded'))  # the target can't see them
         if a.S('Concealed'):
             a.st.pop('Concealed')  # attacking ends concealment
         if ex:
@@ -1745,6 +1784,9 @@ class Fight:
         if t.side == 'pc':
             t.attacked_me.add(a)
             a.hit_ally_round = self.round
+        self.waited = getattr(a, 'patience_edge', 0) if a.quarry is t else 0
+        if a.quarry is t:
+            a.patience_edge = 0  # Hunter's Patience: spent on this Strike, hit or miss
         if r < defend:
             # miss
             if a.side == 'pc' and a.has('Second Intention') and single:
@@ -1788,8 +1830,11 @@ class Fight:
         # hit
         if t.side == 'pc':
             t.mirror_by = None
-        crit_at = 18 if (a.has('Mark the Throat') and a.was_concealed) else 20
+        if t.side == 'pc':
+            t.parrying = False
+        crit_at = 18 if (a.has('Mark the Throat') and a.unseen) else 20
         crit = r >= crit_at
+        self.school_hit(a, t)
         if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied():
             crit = True  # Duellist's Finishing Blow
             use(a, 'Finishing Blow')
@@ -1822,7 +1867,7 @@ class Fight:
         if double:
             d *= 2
         tarm = t.armor()
-        if ignore_armor:
+        if ignore_armor or (crit and a.has('Mark the Throat mastery') and a.unseen):
             armor_ignore = 9
         if t.side == 'pc' and t.has('Burning Emblem'):
             pass
@@ -1853,8 +1898,10 @@ class Fight:
             notes.append('Martyrdom halves it')
         if t.side == 'pc' and t.has('Slip Away') and self.interrupt_free(t) and d >= 4 and t.alive():
             self.spend_interrupt(t)
-            if t.has('Slip Away A'):
+            if TUNE['edge_review'] or t.has('Slip Away A'):
                 d = (d + 1) // 2
+            if TUNE['edge_review'] and t.has('Slip Away A'):
+                t.slip_from = a
             t.st['Concealed'] = 99
             t.pos += 1 if t.pos >= a.pos and a.pos != t.pos else -1
             use(t, 'Slip Away')
@@ -1892,7 +1939,8 @@ class Fight:
     def pc_strike_mods(self, a, t, d, pen, notes, declare, wager, label, both, crit):
         # Discipline cores and finishing blows
         extra = label in EXTRA_STRIKES and self.R['outliers'] == 'fixed'  # extra Strikes don't repeat riders
-        if a.has('One Cut') and not extra and (not a.once['onecut'] or (a.T >= 2 and a.after_drop)):
+        if a.has('One Cut') and not extra and (not a.once['onecut'] or (a.T >= 2 and a.after_drop)
+                                               or (label == 'Bladeless Cut' and TUNE['edge_review'])):
             a.once['onecut'] = 1
             a.after_drop = False
             d += a.T
@@ -1911,7 +1959,11 @@ class Fight:
                 d += a.halo
                 notes.append(f'Finishing Blow +{a.halo}')
             use(a, 'Finishing Blow')
-        if a.disc == 'Shadeside Knife' and a.was_concealed and t.kind in (('elite', 'mob', 'standard') if TUNE['knife_std'] else ('elite', 'mob')) \
+        if a.disc == 'Shadeside Knife' and a.unseen and TUNE['edge_review'] and t.kind in ('elite', 'Legend') and t.bloodied():
+            d += 2 * a.T  # Finishing Blow against a foe too big to drop
+            notes.append('Finishing Blow')
+            use(a, 'Finishing Blow')
+        if a.disc == 'Shadeside Knife' and a.unseen and t.kind in (('standard', 'mob') if TUNE['edge_review'] else ('elite', 'mob')) \
                 and (t.bloodied() or (t.mob and t.bodies <= (t.start_bodies + 1) // 2)):
             d = max(d, (t.bodies * t.thr if t.mob else t.HP + t.vig) + t.armor() + 1)  # Finishing Blow: drops it
             notes.append('Finishing Blow: dropped')
@@ -1975,6 +2027,7 @@ class Fight:
         if a.has('Quarry') and a.quarry is t:
             d += 2 if a.T >= 2 else 1
             notes.append('Quarry')
+            d += self.waited  # Hunter's Patience
         if a.has('Unseen Blade') and label == 'Strike' and getattr(a, 'unseen_now', False):
             d += a.T
             a.unseen_now = False
@@ -2129,8 +2182,9 @@ class Fight:
                 u.vig = min(u.vigmax, u.vig + 1)
         if u.has('Lizard Skin') and not any(at_close(u, e) for e in self.enemies(u)):
             u.st['Concealed'] = 99
-        if u.has("Hunter's Patience") and u.quarry is not None and not getattr(u, 'hit_quarry_last', True):
-            u.patience = min(2 * u.T, u.patience + 1)
+        if TUNE['edge_review'] and u.has('Still Mind') and not any(at_close(u, e) for e in self.enemies(u)):
+            self.add_flame(u, 1)
+            use(u, 'Still Mind')
         if u.kind == 'Legend' and u.once['clear_r'] != self.round:
             u.once['clear_r'] = self.round  # once a round (foes.md type table and Power scale)
             bad = [s for s in ('Stunned', 'Dazed', 'Immobile', 'Sealed', 'Vulnerable', 'Weakened', 'Exposed', 'Poisoned', 'Prone', 'Pacified', 'Hatred') if u.S(s)]
@@ -2170,6 +2224,14 @@ class Fight:
     def end_turn(self, u):
         if TUNE['knife_end'] and u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive():
             u.st['Concealed'] = 99  # Smokeless Dark: back into the dark as the turn ends
+        if u.has("Hunter's Patience") and u.quarry is not None and u.quarry.alive():
+            if not getattr(u, 'at_quarry', False) and u.patience < u.T:
+                u.patience += 1
+                self.add_flame(u, 1)
+                use(u, "Hunter's Patience")
+            if TUNE['edge_review'] and not getattr(u, 'at_quarry', False):
+                u.patience_edge = min(u.T, getattr(u, 'patience_edge', 0) + 1)
+        u.at_quarry = False
         for k in list(u.st):
             if k in ('Poisoned', 'Concealed'):
                 continue
@@ -2518,6 +2580,8 @@ class Fight:
             u.F = 0
         elif d == 'Duellist':
             u.perfect_counter = True
+            if TUNE['edge_review']:
+                u.counter_wager, u.F = u.F, 0
             self.L('    Perfect Counter: every attack on the Duellist misses until their next turn.')
         elif d == 'Atru Mystic':
             self.answer = (u, 99 if ult else self.round + 1)
@@ -2579,6 +2643,13 @@ class Fight:
             if u.has('Mark the Quarry'):
                 pass
             self.L(f'    {u.name} marks {u.quarry.name} as Quarry.')
+            t = u.quarry
+        if TUNE['edge_review'] and u.has('Quarry') and u.T < 2 and u.quarry is not None and not u.quarry.alive() and acts >= 2 \
+                and (band(u, t) > u.reach or (not t.mob and u.F + 3 < self.guard_vs(u, t))):
+            u.quarry = max(es, key=lambda e: (e.kind == 'Legend', e.kind == 'elite', not e.mob, e.maxHP))
+            use(u, 'Quarry (new)')
+            self.L(f'    {u.name} spends an action to mark {u.quarry.name} as the new Quarry.')
+            acts -= 1
             t = u.quarry
         if u.has('Belligerent Oath') and u.oath is None and 'Belligerent Oath' in u.loadout and acts > 0 and R == 1:
             u.oath = max(es, key=lambda e: (not e.mob, e.kind == 'Legend', e.maxHP))
@@ -2925,7 +2996,7 @@ class Fight:
                                 edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
                 u.F -= w
                 return
-        if 'Backstab' in u.loadout and u.S('Concealed'):
+        if 'Backstab' in u.loadout and (u.S('Concealed') or (TUNE['edge_review'] and t.S('Blinded'))):
             use(u, 'Backstab')
             self.strike(u, t, label='Backstab', edge=u.T * (2 if u.has('Backstab mastery') else 1),
                         ignore_armor=u.has('Backstab A'), declare=dec)
@@ -3495,6 +3566,9 @@ class Fight:
         # pick a target: Hatred first, then the nearest, at random among them
         if f.S('Hatred') and f.hated is not None and f.hated.alive():
             t = f.hated
+        elif TUNE['edge_review'] and any(getattr(p, 'perfect_counter', False) and getattr(p, 'challenged', None) is f for p in pcs):
+            # Perfect Counter: the challenged foe must attack the Duellist if it can
+            t = next(p for p in pcs if getattr(p, 'perfect_counter', False) and p.challenged is f)
         else:
             dmin = min(band(f, p) for p in pcs)
             near = [p for p in pcs if band(f, p) <= max(dmin, f.reach) + (1 if self.R['gm'] == 'focus' else 0)]
@@ -3658,6 +3732,17 @@ class Fight:
         big = [f for f in self.foes if not f.mob] or self.foes
         if p.disc == 'Duellist' and big:
             p.challenged = max(big, key=lambda f: (f.kind == 'Legend', f.kind == 'elite', f.maxHP))
+        if p.disc == 'The Hunter' and TUNE['edge_review']:
+            p.school = TUNE['school']
+            if p.school == 'Panther':
+                p.st['Concealed'] = 99
+            if p.school == 'Scorpion' and self.foes:  # a trap where the first foe will step
+                near = [f for f in self.foes if band(p, f) <= 2] or self.foes
+                f = min(near, key=lambda x: band(p, x))
+                use(p, 'Scorpion trap')
+                self.L(f"    {f.name} walks into {p.name}'s trap.")
+                self.damage(f, max(0, p.Edge - f.armor()), p)
+                self.status(f, 'Immobile', src=p)
         if p.disc == 'The Master':
             others = [q for q in self.pcs if q is not p]
             rank = sorted(others, key=lambda q: ({'Edge': 0, 'Iron': 1}.get(q.path, 2), -q.Edge))

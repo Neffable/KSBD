@@ -271,7 +271,7 @@ SAID = {
     "On ground you've claimed (your territory or a scene you started), +1 boon on your first attack each round":
         [trig("fightStart", "ask", ask="turf"), P("boon", n=1, on="attack", **iff("firstRound", "fact:turf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
-    "Your crits happen on 18+ against foes that can't see you": [P("critOn", n=18, on="strike", **iff("concealed"))],
+    "Your crits happen on 18+ against foes that can't see you": [P("critOn", n=18, on="strike", **iff("unseen"))],
     "Press two foes within Short with thrown knives": [A(kind="press", many=2, reach=1)],
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
@@ -758,9 +758,9 @@ TALENTS = {
         "Both attacks get +1 to hit": [P("hit", n=1, on="attack", only="Draw and Cut")],
         "Twice a fight, use it without spending an action": [tag("drawTwice")]},
     "Read the Line": {
-        "It also works after a Press that hits": [tag("readHit")],
+        "If you don't Strike this turn, the boon waits until you do": [tag("readKeep")],
         "That Strike also gets +1 Edge": [tag("readEdge")],
-        "The boon applies to all your Strikes this round": [tag("readAll")]},
+        "That Strike also crits on 18+": [tag("readCrit")]},
     "Parting Cut": {
         "Add up to your Tier to the wager without spending that Flame": [irider("Parting Cut", set={"freeW": "T"})],
         "On a hit the foe is also Immobile": [irider("Parting Cut", onHit=[dict(e="stSrc", st=["Immobile"])])],
@@ -799,25 +799,25 @@ TALENTS = {
     "Distraction": {
         "It affects two targets": [rider("Distraction", also=1)]},
     "Slip Away": {
-        "You also take only half the damage": [irider("Slip Away", do=[dict(e="half")])],
+        "Your next Strike against the attacker gets +1 boon": [irider("Slip Away", do=[dict(e="boonVs", kind="strike")])],
         "You also gain 1 Flame": [irider("Slip Away", do=[dict(e="flame", n=1)])],
         "Use it before the damage: on a d6 roll of 4-6 the attack misses": [irider("Slip Away", set={"chance": 4}, do=[dict(e="miss")])]},
     "Mark the Throat": {
         "You crit on 17+ instead": [prider("Mark the Throat", set={"n": 17})],
-        "Those crits deal +2 damage": [P("dmg", n=2, on="strike", **iff("crit", "concealed"))],
-        "You crit on 16+ instead": [prider("Mark the Throat", set={"n": 16})]},
+        "Those crits deal +2 damage": [P("dmg", n=2, on="strike", **iff("crit", "unseen"))],
+        "Those crits also ignore Armor": [P("pierce", n=99, on="strike", **iff("crit", "unseen"))]},
     "Many Knives": {
         "Press three foes": [rider("Many Knives", set={"many": 3})],
         "Each hit gives 1 more Flame": [rider("Many Knives", hitFlame=1)],
         "Then make a Strike against one of them as part of the same action": [rider("Many Knives", then={"reach": 1})]},
     "Parry": {
-        "Add your Tier instead of 3": [irider("Parry", swapDef="T")],
+        "Add 5 instead of 3": [irider("Parry", swapDef=5)],
         "Gain 1 Flame if the attack misses": [irider("Parry", miss=[dict(e="flame", n=1)])],
         "Once a round it doesn't use your interrupt": [irider("Parry", set={"free": "round"})]},
     "Feint Master": {
         "The Exposed you cause lasts until the end of the round": [tag("feintLong")],
         "Your Feints also Daze the target": [tag("feintDaze")],
-        "Once a fight, a Feint costs no Flame": [cost("Feint", set=0, once="fight")]},
+        "A foe you Feint can't use interrupts until your next turn": [tag("feintHush")]},
     "Measure": {
         "You also get +1 boon on your next attack against it": [frider("Measure", add=[hexed("foe", 9, "fight", P("boonIn", n=1, uses=1, **iff("@me")))])],
         "Once a fight it costs no action": [frider("Measure", freeOnce=1)],
@@ -853,7 +853,7 @@ TALENTS = {
         "Foes can't see your traps": NOTE,  # foes never steer round a trap in play mode
         "Your traps also Stun the foe": [frider("Trap", on="trap", st=["Stunned"])]},
     "Hunter's Patience": {
-        "The cap is twice your Tier": [tag("patience2")],
+        "You can gain up to twice your Tier in Flame": [tag("patience2")],
         "You also get +1 Defense in those rounds": [P("def", n=1, **iff("!hitQuarry"))]},
     "Hamstring": {
         "It lasts two rounds": [rider("Hamstring", stTurns=2)],
@@ -864,8 +864,8 @@ TALENTS = {
         "The pack-mate also makes a Strike using your Edge": [tag("packStrike")]},
     "Killing Ground": {
         "Foes start Prone": [tag("ambushProne")],
-        "You act twice in the first round": [tag("ambushTwice")],
-        "Foes start Stunned": [tag("ambushStun")]},
+        "You get one extra action in the first round": [tag("ambushExtra")],
+        "Foes start Dazed": [tag("ambushDaze")]},
     "Vigor Wash": {
         "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
         "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},

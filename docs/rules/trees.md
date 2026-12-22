@@ -103,7 +103,7 @@ A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tier
 | 4 | IV | A mastery on one Discipline ability (ICON's third upgrade); +1 ability |
 | 5 | V | The Signature gains its **Ultimate** form (ICON's chapter III upgrade); +1 ability |
 
-Each Discipline ability has two talents and you pick one (ICON). Abilities beyond the ladder's free ones cost XP. A Discipline list has eight abilities, so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
+Each Discipline ability has two talents and you pick one (ICON). Abilities beyond the ladder's free ones cost XP. A Discipline list has eight abilities (the Duellist's has ten), so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
 
 ## The Art is not a tree
 
