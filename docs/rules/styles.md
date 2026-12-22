@@ -45,7 +45,7 @@ Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diam
 | [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual |
 | [The Shadow Arts](#the-shadow-arts) | Assassin schools | Initiation into one of the thirteen hidden clans, and its clan law |
 | [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade |
-| [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you |
+| [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm |
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants |
 | [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
@@ -1158,11 +1158,19 @@ Design decision (December 2026): this tree used to start at Tier III with at lea
 
 *Healing art of travelling doctors.* Lore: [Medicine Palm](../lore/martial-arts/medicine-palm.md).
 
-Re-align the Atum with precise presses of the fingers. The same touch that heals can, pressed carelessly, ruin.
+An art of healing and medicine first. Its doctors re-align the Atum with precise presses of the fingers, for people of every race. The same fingers can numb an arm, cripple it for good or stop a heart, and every student learns where those points are. That's why they all swear to do no harm.
 
-**Needs:** A copy of the Blood Flower Manual or a doctor of the order to teach you.
+**Needs:** A copy of the Blood Flower Manual or a doctor of the order to teach you, and the oath.
 
-**Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1.
+**Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. It works on every race with an Atum: humans, servants, devils and angels alike.
+
+**The oath: do no harm.** Everyone who learns this style swears it.
+{ #the-doctors-oath }
+
+- **While you keep it**, any foe you drop in this Form is knocked out, not killed. Each foe you drop or put to sleep gives you **Mercy**: the next time you heal with this style, one ally regains your Tier more. You hold one Mercy at a time, and it's gone when the fight ends.
+- **Using a Forbidden Point breaks it**, whether it hits or misses. That means any gambit in the Forbidden Points branch. Knowing its passives doesn't. You lose Mercy, and Healing Press and the whole Blood Flower Manual branch stop working until the end of your next long rest. Then the oath is whole again.
+- **Killing with one** also turns the order against you. Until you make amends, no doctor shelters or teaches you: *Doctor's Welcome* does nothing, and you can't learn new nodes in the first two branches.
+- **Renouncing it** is for good, and you can do it whenever you like. The order never takes you back, and you never gain Mercy again. Your healing works at half strength (round down, at least 1), and Forbidden Points no longer cost you anything but Flame. That's the fallen doctor.
 
 ???+ info "Tree diagram"
 
@@ -1170,52 +1178,61 @@ Re-align the Atum with precise presses of the fingers. The same touch that heals
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/medicine-palm.svg).
 
-**Branch: Blood Flower Manual** (healing). Keystone **Last Press** adds to the Form: Healing Press also gives 1 Flame.
+**Branch: Blood Flower Manual** (the healer). Keystone **Last Press** adds to the Form: Healing Press also gives 1 Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Set the Bone** | Active · Action | Form | An ally at Close clears one status or a Wound penalty until the end of the fight. |
+| I | **Set the Bone** | Active · Action | Form | An ally at Close clears one status. |
 | I | **Doctor's Eye** | Passive | Form | You know every ally's HP and statuses at a glance, and once a fight a foe's too. |
+| I | **Walk On** | Passive | Form | You and allies recover one Wound each week of travel. |
 | II | **Herb Lore** | Passive | Set the Bone or Doctor's Eye | Allies you treat between fights regain 2 extra HP each. |
 | II | **Physician, Heal Yourself** | Passive | Set the Bone | Once a fight, use Healing Press on yourself. |
 | II | **Pure Physician** | Passive | Set the Bone + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | An ally you use Set the Bone on can't be Poisoned or Dazed until the end of the round. |
+| II | **Doctor's Welcome** | Passive | Walk On | Once a session, a community gives you shelter or one piece of news. |
 | III | **Re-align** | Active · Action | Herb Lore or Two Hands | An ally at Close regains HP equal to your Tier × 2. |
 | III | **Knit the Meridians** | Passive | Herb Lore + Flesh ([Words of the Art](art.md#flesh)) | Your Re-align and your *Knit* spell also clear one status. |
 | III | **Set It Right** | Upgrade of *Set the Bone* | Set the Bone | Set the Bone also gives the ally 1 Flame. |
 | III | **Two Hands** | Upgrade of *Healing Press* | Set the Bone | Healing Press can also reach a second ally at Close, who regains half as much. |
-| IV | **Last Press** | Interrupt | Re-align or Knit the Meridians or Set It Right | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. |
-| IV | **Pressed Back to Life** | Upgrade of *Last Press* | Last Press | The ally also regains HP equal to your Tier. |
+| III | **Triage** | Active · Action | Herb Lore or Doctor's Welcome | Up to three allies within Short regain vigor equal to your Tier. |
+| IV | **Last Press** | Interrupt | Re-align or Knit the Meridians or Triage | Once a fight, when an ally at Close would be defeated, they stay at 1 HP. The ally also regains HP equal to your Tier. Only one Last Press works in a fight, however many doctors are in it. |
 
-**Branch: Careless Press** (harm). Keystone **Stop the Heart** adds to the Form: Careless Press gambits ignore Guard.
+**Branch: Quiet Hands** (the sworn doctor). Keystone **Still the Heart** adds to the Form: +1 to hit with Quiet Hands gambits.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Wrong Meridian** | Gambit (2 Flame) | Form | The target is Weakened. |
-| I | **Point of Pain** | Passive | Form | Once a fight, a Press that hits makes the target Dazed. |
-| II | **Close the Channel** | Gambit (3 Flame) | Wrong Meridian or Point of Pain | The target is Sealed. |
-| II | **Long Ache** | Upgrade of *Wrong Meridian* | Wrong Meridian | Wrong Meridian's Weakened lasts two rounds. |
-| II | **Blood Runs Backward** | Upgrade of *Wrong Meridian* | Wrong Meridian | Wrong Meridian also deals damage equal to your Tier. |
-| III | **Doctor's Knowledge** | Passive | Close the Channel | Your Strikes ignore 2 Armor against living foes. |
-| III | **Diagnosis** | Passive | Close the Channel + Herb Lore | Your gambits cost 1 less against a foe you hit with a Press this turn. |
-| III | **Seal the Spring** | Upgrade of *Close the Channel* | Close the Channel | The target also can't regain HP or vigor while Sealed. |
+| I | **Wrong Meridian** | Gambit (2 Flame) | Form | A numb arm: the target is Weakened. |
+| I | **Lock the Knee** | Passive | Form | Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead. |
+| II | **Close the Channel** | Gambit (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
+| II | **Long Ache** | Passive | Wrong Meridian or Lock the Knee | Statuses you give with this style last at least until the end of your next turn. |
+| II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | If that Press exceeds (15+), Lock the Knee also leaves the target Dazed. |
+| II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. |
+| III | **Sleeping Draught** | Upgrade of *Three Points* | Three Points + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned counts for Three Points if the poison is yours. |
+| III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, an ally at Close regains vigor equal to your Tier. |
+| III | **Unclench the Fist** | Gambit (2 Flame) | Close the Channel | The fight goes out of its hands: the target is Pacified. |
 | III | **Douse the Fire** | Upgrade of *Close the Channel* | Close the Channel | Close the Channel also ends one stance or ongoing technique on the target. |
-| IV | **Stop the Heart** | Gambit (4 Flame) | Doctor's Knowledge or Diagnosis or Seal the Spring | The target is Stunned and takes damage equal to your Tier × 2. |
+| III | **Diagnosis** | Passive | Close the Channel + Doctor's Eye | Your gambits cost 1 less against a foe you hit with a Press this turn. |
+| IV | **Still the Heart** | Gambit (4 Flame) | Unclench the Fist or Diagnosis or Catch Them Falling | A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed. A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight. |
 
-**Branch: The King's Road** (travel). Keystone **Many Races** adds to the Form: +1 Defense.
+**Branch: Forbidden Points** (the oathbreaker). Keystone **Stop the Heart** adds to the Form: Forbidden Points cost 1 Flame less.
+
+Every gambit here breaks [the oath](#the-doctors-oath).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Walk On** | Passive | Form | You and allies recover one Wound each week of travel. |
-| I | **Bedside Manner** | Passive | Form | +1 Defense while an ally at Close to you is bloodied. |
-| II | **Doctor's Welcome** | Passive | Walk On | Once a session, a community gives you shelter or one piece of news. |
-| II | **Road Medicine** | Upgrade of *Walk On* | Walk On | Allies you tend also clear one more Wound at a long rest in shelter. |
-| III | **Triage** | Active · Action | Doctor's Welcome | Up to three allies within Short regain vigor equal to your Tier. |
-| III | **Owed a Life** | Upgrade of *Doctor's Welcome* | Doctor's Welcome | Once a story, someone you once healed joins you for one fight as an ally (your Tier − 2). |
-| III | **Calm Hands** | Passive | Doctor's Welcome | +1 Defense on any turn you used Healing Press. |
-| IV | **Many Races** | Passive | Triage or Owed a Life | Your healing works on angels, devils and anything with Atum. |
-| IV | **Field Hospital** | Upgrade of *Triage* | Triage | Triage also clears one status from each ally it heals. |
+| I | **Blood Runs Backward** | Gambit (2 Flame) | Form | The target takes damage equal to your Tier + 2, ignoring Armor. |
+| I | **Cripple the Arm** | Gambit (3 Flame) | Form | The target is Weakened for the rest of the fight. |
+| II | **Seal the Spring** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | The target also can't regain HP or vigor for the rest of the fight. |
+| II | **No Going Back** | Passive | Blood Runs Backward or Cripple the Arm | The first Forbidden Point you use each fight costs no Flame. |
+| III | **Doctor's Knowledge** | Passive | No Going Back | Your Strikes ignore 2 Armor against living foes. |
+| III | **Bare the Nerve** | Upgrade of *Blood Runs Backward* | Blood Runs Backward | Blood Runs Backward also leaves the target Vulnerable. |
+| III | **Cripple the Leg** | Upgrade of *Cripple the Arm* | Cripple the Arm | Cripple the Arm also leaves the target Immobile for the rest of the fight. |
+| III | **Know Where It Hurts** | Passive | No Going Back + Diagnosis | Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands. |
+| IV | **Stop the Heart** | Gambit (4 Flame) | Doctor's Knowledge or Bare the Nerve or Cripple the Leg | Once a fight against each foe: it takes damage equal to your Tier × 3, ignoring Armor, and is Stunned. A bloodied foe of your Tier or lower dies, unless it's a Legend. |
+| IV | **No Pulse** | Upgrade of *Stop the Heart* | Stop the Heart | A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack. |
 
-**Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore every ally in the scene to full HP, clear all statuses, and remove one Scar from someone.
+**Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore every ally in the scene to full HP, clear all statuses, and remove one Scar from someone. It's healing, so a broken oath stops it, and a fallen doctor restores half of each ally's HP instead.
+
+Design decision (December 2026): the oath only means something if the killing points are real, so they're in the tree and every doctor could learn them. *Three Points* works only on statuses from this style, so allies can't fill in the third for you.
 
 ## Diamond Soul
 

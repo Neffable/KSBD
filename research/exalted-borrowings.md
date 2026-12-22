@@ -101,11 +101,8 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Sword Souls | Reaping Ring | Bleeding Crescent Strike (White Reaper) |
 | Sword Souls | Wheel of Heads | Whirling Guillotine Dance (Steel Devil) |
 | Medicine Palm | Physician, Heal Yourself | Mind-Over-Body Meditation (Wood Dragon) |
-| Medicine Palm | Pressed Back to Life | Wood Dragon Succor (Wood Dragon) |
 | Medicine Palm | Blood Runs Backward | Flow Reversal Strike (Water Dragon) |
 | Medicine Palm | Douse the Fire | Essence-Dousing Wave Attack (Water Dragon) |
-| Medicine Palm | Calm Hands | Wood Dragon Vitality (Wood Dragon) |
-| Medicine Palm | Field Hospital | Wood Dragon Succor (Wood Dragon) |
 | Diamond Soul | No Pain in Stone | Stone Dragon's Skin (Earth Dragon) |
 | Diamond Soul | Stone All Through | Perfection of Earth Body (Earth Dragon) |
 | Diamond Soul | Weight of the World | Ghost-Grounding Blow (Earth Dragon) |

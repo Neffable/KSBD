@@ -31,10 +31,10 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 | --- | --- | --- | --- |
 | **Grest**, devil brawler | Iron / Belligerent Knight, Pattram Sword Hand | Def 5, HP 22, Guard 4, Armor 2 | Bloody Charge, Belligerent Oath, Cleave Bone, Sever Rock, Terrible Sight, Knight's Fury |
 | **Nim**, goblin hunter | Edge / The Hunter (template), The Shadow Arts | Def 11, HP 13, Guard 4 | Hamstring, Paralysing Dose, Black Lotus, Four Knives, Pack, Wasp's Eye |
-| **Ama**, cultivator | Breath / Halo-Bearer, Medicine Palm | Def 8, HP 16, Guard 4 | Wrong Meridian, Vigor Wash, Flame Lance, Stop the Heart, Re-align, Rekindle |
+| **Ama**, cultivator | Breath / Halo-Bearer, Medicine Palm | Def 8, HP 16, Guard 4 | Wrong Meridian, Close the Channel, Still the Heart, Re-align, Vigor Wash, Flame Lance |
 | **Ves**, sorcerer of Words | Art / Word-Smith, [Words of the Art](art.md) (Red-White) | Def 8, HP 15, Guard 3 | *PERISH*, BURN, *FALL*, *Unmake the Body*, *House of Mirrors*, BREAK |
 
-Seo and Ves were rebuilt when the Art trees became [Words of the Art](art.md) (spells in italics). The battle logs further down were recorded with their old tree builds.
+Seo and Ves were rebuilt when the Art trees became [Words of the Art](art.md) (spells in italics). Ama's build changed when [Medicine Palm](styles.md#medicine-palm) was rebuilt around its oath. The battle logs further down were recorded with their old tree builds.
 
 The HP above uses the current Path numbers (Iron 16, Breath and Art 12, Edge 10). The results and logs on this page were recorded before that change; [Path balance](playtest.md#path-balance) has what it did.
 

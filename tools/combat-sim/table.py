@@ -118,6 +118,8 @@ TUNE = dict(
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
     iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
     breath_review=True,        # the same review of the four Breath Disciplines (before: False, the old text)
+    palm=True,                 # Medicine Palm rebuilt around the doctor's oath, December 2026 (before: False, the old text)
+    palm_quiet=True,           # policy: Ama picks a patient and works to put it to sleep, before Strikes and small heals
     art_review=True,           # the same review of the four Art Disciplines (before: False, the old text)
     burn_half=False,           # tried: BURN deals half damage to each foe, as most repeatable areas do
     lie_cost=1,                # Lovely Lie always makes the attack miss, for this much Flame (tried: 0, it adds the Will die to Defense)
@@ -186,6 +188,7 @@ class U:
         self.Def, self.maxHP, self.HP, self.Armor, self.G, self.Edge = Def, HP, HP, Armor, guard, Edge
         self.F, self.kind, self.turns, self.reach = F, kind, turns, reach
         self.press = 0          # Press hits since the last Strike landed (Guard −1 each)
+        self.palm_turns = 0     # Medicine Palm: turns this doctor has ended
         self.st = {}            # status -> turns left (ticks at the end of the bearer's turn)
         self.halo = 0
         self.vig = 0
@@ -460,16 +463,30 @@ def halobearer(T):
     """Halo-Bearer (custom): Medicine Palm."""
     u = base_pc('Ama', 'Breath', T, (2, 2, 2, 3, 1, 2), 'medium', 'light')
     u.disc = 'Halo-Bearer'
-    give(u, 'Healing Press', 'Set the Bone', 'Wrong Meridian', 'Point of Pain', 'Burn Bright A', 'Shelter in Light',
+    if not TUNE['palm']:
+        give(u, 'Healing Press', 'Set the Bone', 'Wrong Meridian', 'Point of Pain', 'Burn Bright A', 'Shelter in Light',
+             'Shared Flame')
+        u.loadout = ['Wrong Meridian', 'Set the Bone']
+        if T >= 3:
+            give(u, 'Two Hands', 'Long Ache', 'Blood Runs Backward', 'Physician, Heal Yourself', 'Vigor Wash', 'Flame Lance')
+            u.loadout += ['Vigor Wash', 'Flame Lance']
+        if T >= 5:
+            give(u, 'Close the Channel', "Doctor's Knowledge", 'Re-align', 'Set It Right', 'Last Press', 'Herb Lore',
+                 'Stop the Heart', 'Diagnosis', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
+            u.loadout = ['Wrong Meridian', 'Vigor Wash', 'Flame Lance', 'Stop the Heart', 'Re-align', 'Rekindle']
+            u.halo = 3
+        return u
+    # Ama keeps the oath: healing and Quiet Hands, never a Forbidden Point
+    give(u, 'Healing Press', 'Set the Bone', 'Wrong Meridian', 'Lock the Knee', 'Burn Bright A', 'Shelter in Light',
          'Shared Flame')
     u.loadout = ['Wrong Meridian', 'Set the Bone']
     if T >= 3:
-        give(u, 'Two Hands', 'Long Ache', 'Blood Runs Backward', 'Physician, Heal Yourself', 'Vigor Wash', 'Flame Lance')
-        u.loadout += ['Vigor Wash', 'Flame Lance']
+        give(u, 'Two Hands', 'Long Ache', 'Three Points', 'Close the Channel', 'Point of Pain', 'Vigor Wash', 'Flame Lance')
+        u.loadout += ['Vigor Wash', 'Flame Lance', 'Close the Channel']
     if T >= 5:
-        give(u, 'Close the Channel', "Doctor's Knowledge", 'Re-align', 'Set It Right', 'Last Press', 'Herb Lore',
-             'Stop the Heart', 'Diagnosis', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
-        u.loadout = ['Wrong Meridian', 'Vigor Wash', 'Flame Lance', 'Stop the Heart', 'Re-align', 'Rekindle']
+        give(u, "Doctor's Eye", 'Physician, Heal Yourself', 'Re-align', 'Herb Lore', 'Last Press',
+             'Diagnosis', 'Still the Heart', 'Rekindle', 'Blaze of Glory', 'Burn Bright mastery')
+        u.loadout = ['Wrong Meridian', 'Close the Channel', 'Still the Heart', 'Re-align', 'Vigor Wash', 'Flame Lance']
         u.halo = 3
     return u
 
@@ -1130,6 +1147,8 @@ class Fight:
                 a.F = min(10, a.F + 3)
             return
         a.after_drop = True
+        if TUNE['palm'] and a.has('Healing Press'):
+            a.mercy_up = True
         if a.has('Kill to Rest'):
             self.add_flame(a, 1)
             use(a, 'Kill to Rest')
@@ -1622,6 +1641,14 @@ class Fight:
         if hit:
             self.school_hit(a, t)
             g = 2
+            if TUNE['palm'] and a.has('Healing Press'):
+                a.touched = (self.turn_id, id(t))
+            lock = []
+            if TUNE['palm'] and a.has('Lock the Knee') and not t.mob and t.kind != 'Legend' and a.F >= 2 \
+                    and (a.F + 3 < self.guard_vs(a, t) or self.quiet(a, t)) and a.once['lock'] != self.turn_id:
+                # Lock the Knee, Point of Pain: no Flame, a status instead, when a Strike is out of reach anyway
+                lock = ['Immobile', 'Dazed'] if a.has('Point of Pain') and r >= 15 else ['Immobile']
+                a.once['lock'] = self.turn_id
             if r >= 15:
                 g += 1
                 t.F = max(0, t.F - 1)
@@ -1638,6 +1665,10 @@ class Fight:
                 g *= 2  # That's Our Boss!
             if a.owner is not None and a.kind_minion == 'paper':
                 self.add_flame(a.owner, g)  # paper soldiers' hits give the Red Hand the Flame
+            elif lock:
+                use(a, 'Lock the Knee')
+                for s_ in lock:
+                    self.palm_status(a, t, s_)
             else:
                 self.add_flame(a, g)
             if a.owner is not None and a.kind_minion == 'crew' and a.owner.halo >= 3 and a.owner.alive():
@@ -2338,6 +2369,8 @@ class Fight:
         return acts
 
     def end_turn(self, u):
+        if TUNE['palm'] and u.has('Healing Press'):
+            self.palm_end(u)
         if TUNE['knife_end'] and u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive():
             u.st['Concealed'] = 99  # Smokeless Dark: back into the dark as the turn ends
         if u.has("Hunter's Patience") and u.quarry is not None and u.quarry.alive():
@@ -2563,6 +2596,13 @@ class Fight:
             return u.quarry
         if getattr(u, 'challenged', None) is not None and u.challenged.alive():
             return u.challenged
+
+        if self.quiet(u):
+            taken = lambda e: any(w is not u and e.S(s) for s, (w, _) in getattr(e, 'palm', {}).items())
+            pat = [e for e in es if not e.mob and e.kind != 'Legend' and e.T <= u.T and band(u, e) <= 1 and not taken(e)]
+            if pat:  # finish the patient you've begun, else the toughest in reach
+                return max(pat, key=lambda e: (sum(1 for s, (w, _) in getattr(e, 'palm', {}).items() if w is u and e.S(s)),
+                                               e.kind == 'elite', e.HP))
 
         def key(e):
             g = self.guard_vs(u, e)
@@ -2917,6 +2957,12 @@ class Fight:
             # one strike only
             can_strike = not struck and (u.F >= g or (exposed and u.F >= 1) or (pressed and u.F >= 2 and self.humble(u, t)))
             want_strike = can_strike and (pressed or exposed or u.F >= g + 2 or t.mob or acts == 1)
+            if want_strike and self.quiet(u, t) and not t.S('Exposed') and self.quiet_ready(u, t):
+                want_strike = False
+                if self.gambit(u, t, 99, pressed) if pressed else False:
+                    struck = True
+                    acts -= 1
+                    continue
             if want_strike and self.clash_risk(u, t, u.F):
                 want_strike = False if not pressed else want_strike
             if want_strike and pressed and u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and acts >= 1:
@@ -3275,6 +3321,14 @@ class Fight:
             return False
         if u.has('Paralysing Dose') and 'Paralysing Dose' in u.loadout and t.S('Poisoned') and F >= 2 and not t.S('Stunned'):
             return go(2, 'Paralysing Dose', 'Stunned', also=(lambda: self.damage(t, 2 * u.T, u)) if u.has('Screaming Dose') else None)
+        if TUNE['palm'] and u.has('Healing Press'):  # Quiet Hands
+            less = 1 if u.has('Diagnosis') and getattr(u, 'touched', None) == (self.turn_id, id(t)) else 0
+            slept = u.once[('slept', id(t))]
+            if u.has('Still the Heart') and 'Still the Heart' in u.loadout and F >= 4 - less and t.bloodied() and not slept:
+                return go(4 - less, 'Still the Heart', [], also=lambda: self.sleep(u, t, 'Still the Heart'))
+            for name, cost, s_ in (('Wrong Meridian', 2, 'Weakened'), ('Close the Channel', 3, 'Sealed')):
+                if u.has(name) and name in u.loadout and F >= cost - less and not t.S(s_):
+                    return go(cost - less, name, [], also=lambda s_=s_: self.palm_status(u, t, s_))
         if u.has('Stop the Heart') and 'Stop the Heart' in u.loadout and F >= 4 and not t.S('Stunned'):
             return go(4, 'Stop the Heart', 'Stunned', also=lambda: self.damage(t, 2 * u.T, u))
         bind = 2 if u.has('Bind deep') else 3
@@ -3290,7 +3344,7 @@ class Fight:
             return go(2 if u.has('Slow Time B') else 3, 'Slow Time', 'Dazed', art=True, also=slow)
         if u.has('Mockery') and 'Mockery' in u.loadout and F >= 1 and not t.S('Dazed') and t.kind in ('elite', 'Legend', 'standard'):
             return go(1, 'Mockery', ['Dazed', 'Hatred'])
-        if u.has('Wrong Meridian') and 'Wrong Meridian' in u.loadout and F >= 2 and not t.S('Weakened'):
+        if not TUNE['palm'] and u.has('Wrong Meridian') and 'Wrong Meridian' in u.loadout and F >= 2 and not t.S('Weakened'):
             return go(2, 'Wrong Meridian', 'Weakened', dur=2 if u.has('Long Ache') else 1,
                       also=(lambda: self.damage(t, u.T, u)) if u.has('Blood Runs Backward') else None)
         if u.has('FALL') or (u.has('BIND/FALL') and 'FALL' in u.loadout):
@@ -3344,6 +3398,58 @@ class Fight:
             return go(ftf, 'Find the flaw', 'Vulnerable', dur=2)
         return False
 
+    # --- Medicine Palm
+    def quiet(self, u, t=None):
+        """Is this doctor working to put foes to sleep (and is t one who can be)?"""
+        return TUNE['palm'] and TUNE['palm_quiet'] and u.has('Three Points') and \
+            (t is None or not t.mob and t.kind != 'Legend' and t.T <= u.T)
+
+    def quiet_ready(self, u, t):
+        """A Quiet Hands gambit is worth more than a Strike that won't drop the foe."""
+        return u.F < 10 and u.F + u.Edge - t.armor() < t.HP and not (t.S('Weakened') and t.S('Sealed'))
+
+    def palm_status(self, u, t, s):
+        """A status given with the style: Long Ache keeps it to the end of your next turn, and three put the foe to sleep."""
+        had = t.S(s)
+        self.status(t, s, 99 if u.has('Long Ache') else 1, src=u)
+        if not t.S(s) or had:
+            return
+        t.palm = getattr(t, 'palm', {})
+        t.palm[s] = (u, u.palm_turns)
+        if u.has('Three Points') and sum(1 for k, (w, _) in t.palm.items() if w is u and t.S(k)) >= 3:
+            self.sleep(u, t, 'Three Points')
+
+    def palm_end(self, u):
+        """The end of a doctor's turn: statuses from the turn before run out."""
+        for t in self.foes:
+            for s, (w, n) in list(getattr(t, 'palm', {}).items()):
+                if not t.S(s):
+                    del t.palm[s]
+                elif w is u and n < u.palm_turns and t.st[s] > 50:
+                    del t.palm[s], t.st[s]
+        u.palm_turns += 1
+
+    def sleep(self, u, t, label):
+        if not t.alive():
+            return
+        if t.kind == 'Legend' or t.T > u.T:
+            if not u.once[('slept', id(t))]:
+                u.once[('slept', id(t))] = 1
+                use(u, label + ' (Stunned)')
+                self.status(t, 'Stunned', src=u)
+            return
+        use(u, label)
+        self.L(f'      {t.name} falls asleep ({label}).')
+        self.defeat(t, u)
+
+    def mercy(self, u):
+        """The oath: the next heal after a foe goes down alive restores your Tier more."""
+        n = u.T if getattr(u, 'mercy_up', False) else 0
+        if n:
+            u.mercy_up = False
+            use(u, 'Mercy')
+        return n
+
     def support(self, u, t, acts, struck, pressed):
         """Non-attack actives worth an action right now."""
         R = self.round
@@ -3353,12 +3459,12 @@ class Fight:
         # Halo-Bearer and healers
         if u.has('Healing Press') and not getattr(u, 'hp_turn', -1) == self.turn_id:
             near = sorted([p for p in self.pcs if p.alive() and at_close(p, u) and p.vig < p.vigmax and p.HP < p.maxHP and (p is not u or u.has('Physician, Heal Yourself') and not u.once['phy'])], key=lambda p: p.HP / p.maxHP)
-            if near and near[0].HP < near[0].maxHP * 0.75 and not pressed:
+            if near and near[0].HP < near[0].maxHP * (0.5 if self.quiet(u, t) else 0.75) and not pressed:
                 u.hp_turn = self.turn_id
                 amt = u.T + 1
                 tgts = near[:2] if u.has('Two Hands') else near[:1]
                 for i, p in enumerate(tgts):
-                    a = amt if i == 0 else amt // 2
+                    a = amt + self.mercy(u) if i == 0 else amt // 2
                     p.vig = min(p.vigmax, p.vig + a)
                     if p is u:
                         u.once['phy'] = 1
@@ -3371,7 +3477,7 @@ class Fight:
             low = [p for p in self.pcs if p.alive() and at_close(p, u) and p.HP < p.maxHP * 0.4]
             if low:
                 p = low[0]
-                p.HP = min(p.maxHP, p.HP + 2 * u.T)
+                p.HP = min(p.maxHP, p.HP + 2 * u.T + self.mercy(u))
                 use(u, 'Re-align')
                 self.L(f'    {u.name} re-aligns {p.name}: +{2 * u.T} HP.')
                 return True
@@ -4050,7 +4156,7 @@ LOADOUT_COST = {'Judgment': 0, 'Shield Wall': 0, 'Petal Shield': 0, 'Arrest': 3,
                 'Hasten': 0, 'Bloody Charge': 0, 'Belligerent Oath': 0, 'Cleave Bone': 0, 'Sever Rock': 0,
                 'Terrible Sight': 0, "Knight's Fury": 0, 'Hamstring': 2, 'Paralysing Dose': 2, 'Black Lotus': 0,
                 'Four Knives': 0, 'Pack': 0, "Wasp's Eye": 0, 'Wrong Meridian': 2, 'Set the Bone': 0,
-                'Vigor Wash': 0, 'Flame Lance': 0, 'Stop the Heart': 4, 'Re-align': 0, 'Rekindle': 2,
+                'Vigor Wash': 0, 'Flame Lance': 0, 'Stop the Heart': 4, 'Close the Channel': 3, 'Still the Heart': 4, 'Re-align': 0, 'Rekindle': 2,
                 'PERISH': 0, 'BURN': 0, 'FALL': 3, 'SILENCE': 2, 'SHATTER': 0, 'House of Mirrors': 4, 'BREAK': 0,
                 'Distance Cut': 0, 'Blade of the Self': 0, 'Shared Stillness': 3, 'Held Instant': 3, 'Annihilation': 4,
                 'Unmake the Body': 4}

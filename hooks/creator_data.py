@@ -396,6 +396,10 @@ def parse_trees(docs, fname, kind):
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
         t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": COUNTS[cm.group(1)], "slot": cm.group(3)}
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
+        # A vow the style asks for, with a bullet for each thing that happens to it
+        om = re.search(r"^\*\*(The oath: .+?)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        if om:
+            t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # Entry rules written into the Needs line.
         needs = t["needs"]
         rules = {}

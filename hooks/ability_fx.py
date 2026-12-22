@@ -290,7 +290,8 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
           "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "unleash", "useForce", "like", "drink", "water", "pullIn"}
+          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "unleash", "useForce", "like", "drink", "water", "pullIn",
+          "sleep", "eachFoe", "stopHeart", "noHeal"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
@@ -1230,12 +1231,8 @@ LINKS = [
     (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
     (r"Healing Press can also reach a second ally at Close, who regains half as much", tag("healSecond")),
     (r"use Healing Press on yourself", tag("healSelf")),
-    (r"\+1 Defense on any turn you used Healing Press", tag("calmHands")),
     (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
-    (r"Wrong Meridian's Weakened lasts two rounds", rider("Wrong Meridian", stTurns=2)),
-    (r"Wrong Meridian also deals damage equal to your Tier", rider("Wrong Meridian", dmg="T")),
     (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
-    (r"Triage also clears one status from each ally it heals", frider("Triage", on="give", also="clear")),
     # Diamond Soul
     (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
     (r"Entering or leaving the stance is free once a turn", tag("gemToggle")),
@@ -1904,6 +1901,10 @@ def compile_all(data):
             spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
             if n.get("keystone"):
                 spec["key"] = 1
+            if t["name"] == "Medicine Palm":
+                spec["palm"] = n["branch"]  # heals, quiets or is forbidden: the oath asks which
+                if n["type"] == "Gambit":
+                    spec.pop("once", None)  # "once a fight" there is about a boss or a single foe
     for d in data["disciplines"]:
         for a in d["abilities"]:
             spec = put(a["name"], a["type"], a.get("slot"), a.get("cost"), a["text"], "discipline", tree=d["name"], bonus=a.get("bonus"))

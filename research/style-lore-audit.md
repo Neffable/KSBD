@@ -168,7 +168,7 @@ Gaps:
 
 ### 17. Medicine Palm (Good, thin lore)
 
-Matches: travelling doctors on the King's Road, the Blood Flower Manual, re-aligning Atum with presses, a careless press leaves the patient worse off until they rest (Wrong Meridian's Weakened), all races (Many Races). Everything else is invented and consistent.
+Matches: travelling doctors on the King's Road, the Blood Flower Manual, re-aligning Atum with presses, a careless press leaves the patient worse off until they rest (Wrong Meridian's Weakened), all races. Everything else is invented and consistent. (Rebuilt in December 2026 around the oath to do no harm; healing every race is now part of the Form.)
 
 ### 18. Pankrash Circle Fighting (Mixed)
 
