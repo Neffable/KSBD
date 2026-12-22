@@ -815,8 +815,9 @@ def on_config(config, **kwargs):
     global _data, _fx_blob
     _data = build(config["docs_dir"])
     fx, _ = _ability_fx().compile_all(_data)
-    # play mode needs only what it can run: drop the abilities it can't read at all
-    fx = {k: v for k, v in fx.items() if v["s"] in ("full", "part")}
+    # play mode runs the full and part ones and offers the unread ones by hand,
+    # with their text; one with nothing to do in a fight is only named
+    fx = {k: v if v["s"] != "story" else {"s": "story", "t": v["t"]} for k, v in fx.items()}
     _fx_blob = json.dumps(fx, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js", "assets/play-app.css"):
         _versions[rel] = _hash(config["docs_dir"], rel)
