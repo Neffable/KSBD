@@ -20,21 +20,23 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 
 | Character | Build | Tier I | Tier V loadout |
 | --- | --- | --- | --- |
-| **Ithiel**, angel of the Thorn | Iron / Wall of Throne, Krayu Mat and Aguray Mat | Def 5, HP 20, Guard 5, Armor 2 | Judgment, Twin Soul Form, Petal Shield, Blossoming Fire, Aguray Mat, Ten Thousand Places, capstone *What They Would Wreak Upon Flesh* |
+| **Ithiel**, angel of the Thorn | Iron / Wall of Throne, Krayu Mat and Aguray Mat | Def 5, HP 22, Guard 5, Armor 2 | Judgment, Twin Soul Form, Petal Shield, Blossoming Fire, Aguray Mat, Ten Thousand Places, capstone *What They Would Wreak Upon Flesh* |
 | **Mathra**, Maya-style cutter | Edge / Cutter, The Art of Cutting | Def 11, HP 13, Guard 3 | Draw and Cut, Through the Guard, both keystones and the *Bladeless Cut* capstone |
-| **Gub**, Iron Monk brawler | Breath / Iron Monk, Pankrash Circle Fighting | Def 8, HP 19, Guard 3, Armor 2 | Bottle to the Head, Artless Strike, Mockery, Hundred Fists, The Beetle Cuts the Lion, capstone *Royalty Has No Steps* |
-| **Seo**, White Hand sorcerer | Art / White Hand, [Words of the Art](art.md) (White) | Def 7, HP 17, Guard 3 | Blink Strike, Haste, Space Cut, *Distance Cut*, Pocket of Now, *Annihilation* |
+| **Gub**, Iron Monk brawler | Breath / Iron Monk, Pankrash Circle Fighting | Def 8, HP 17, Guard 3, Armor 2 | Bottle to the Head, Artless Strike, Mockery, Hundred Fists, The Beetle Cuts the Lion, capstone *Royalty Has No Steps* |
+| **Seo**, White Hand sorcerer | Art / White Hand, [Words of the Art](art.md) (White) | Def 7, HP 15, Guard 3 | Blink Strike, Haste, Space Cut, *Distance Cut*, Pocket of Now, *Annihilation* |
 
 **Custom builds** (one Discipline per Path that the templates don't use):
 
 | Character | Build | Tier I | Tier V loadout |
 | --- | --- | --- | --- |
-| **Grest**, devil brawler | Iron / Belligerent Knight, Pattram Sword Hand | Def 5, HP 20, Guard 4, Armor 2 | Bloody Charge, Belligerent Oath, Cleave Bone, Sever Rock, Terrible Sight, Knight's Fury |
+| **Grest**, devil brawler | Iron / Belligerent Knight, Pattram Sword Hand | Def 5, HP 22, Guard 4, Armor 2 | Bloody Charge, Belligerent Oath, Cleave Bone, Sever Rock, Terrible Sight, Knight's Fury |
 | **Nim**, goblin hunter | Edge / The Hunter (template), The Shadow Arts | Def 11, HP 13, Guard 4 | Hamstring, Paralysing Dose, Black Lotus, Four Knives, Pack, Wasp's Eye |
-| **Ama**, cultivator | Breath / Halo-Bearer, Medicine Palm | Def 8, HP 18, Guard 4 | Wrong Meridian, Vigor Wash, Flame Lance, Stop the Heart, Re-align, Rekindle |
-| **Ves**, sorcerer of Words | Art / Word-Smith, [Words of the Art](art.md) (Red-White) | Def 8, HP 17, Guard 3 | *PERISH*, BURN, *FALL*, *Unmake the Body*, *House of Mirrors*, BREAK |
+| **Ama**, cultivator | Breath / Halo-Bearer, Medicine Palm | Def 8, HP 16, Guard 4 | Wrong Meridian, Vigor Wash, Flame Lance, Stop the Heart, Re-align, Rekindle |
+| **Ves**, sorcerer of Words | Art / Word-Smith, [Words of the Art](art.md) (Red-White) | Def 8, HP 15, Guard 3 | *PERISH*, BURN, *FALL*, *Unmake the Body*, *House of Mirrors*, BREAK |
 
 Seo and Ves were rebuilt when the Art trees became [Words of the Art](art.md) (spells in italics). The battle logs further down were recorded with their old tree builds.
+
+The HP above uses the current Path numbers (Iron 16, Breath and Art 12, Edge 10). The results and logs on this page were recorded before that change; [Path balance](playtest.md#path-balance) has what it did.
 
 **Words of the Art rerun** (2,000 fights per line, before → after the change; only lines that moved by 5 points or more):
 

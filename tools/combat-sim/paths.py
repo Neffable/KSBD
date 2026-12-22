@@ -15,22 +15,33 @@ holds its builds; reading both parties side by side keeps that in view.
 A second test (`bare`) plays parties of four of the same Path in sim.py's
 bare engine, with no abilities: there Iron is meant to come out on top.
 
+A third (`mono`) plays parties of four of the same Path with every ability
+counted: the Path's four Disciplines, on the two table parties' characters.
+
 Run: python3 tools/combat-sim/paths.py [N]               (current Path numbers)
-     python3 tools/combat-sim/paths.py [N] compare       (before the December 2026 pass, then now)
-     python3 tools/combat-sim/paths.py [N] bare          (bare engine, four of one Path, before and now)
+     python3 tools/combat-sim/paths.py [N] compare       (each earlier set of Path numbers, then now)
+     python3 tools/combat-sim/paths.py [N] bare          (bare engine, four of one Path, the same sets)
+     python3 tools/combat-sim/paths.py [N] mono          (full rules, four of one Path, the same sets)
 """
 import random
 import sys
 import statistics as st
+from multiprocessing import Pool
 
+import disciplines
 import sim
 import table
 from table import PARTIES, ENCOUNTERS, Fight, build_foes, load_foes, HALO_END, RULES
 
 ORDER = ['Iron', 'Edge', 'Breath', 'Art']
 CURRENT = dict(table.PATH_BASE)
-# Path base Defense, HP, Armor before the December 2026 balance pass (Edge +1 Edge, Art 14 HP).
-BEFORE = {'Iron': (6, 14, 2), 'Edge': (10, 10, 0), 'Breath': (8, 14, 0), 'Art': (7, 12, 0)}
+# Every set of Path numbers so far: base Defense, HP, Armor and (optional) Edge.
+STAGES = [
+    ('Before the first pass', {'Iron': (6, 14, 2), 'Edge': (10, 10, 0), 'Breath': (8, 14, 0), 'Art': (7, 12, 0)}),
+    ('First pass: Edge +1 Edge, Art 14 HP',
+     {'Iron': (6, 14, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 14, 0), 'Art': (7, 14, 0)}),
+    ('Now', CURRENT),
+]
 
 
 def play(party, enc, N, leave_out=None):
@@ -115,20 +126,44 @@ def bare(N, base):
     print()
 
 
+def _mono_job(args):
+    base, path, enc, N = args
+    table.PATH_BASE.clear()
+    table.PATH_BASE.update(base)
+    db = load_foes()
+    i = ORDER.index(path)
+    a, b = PARTIES['templates'][i], PARTIES['custom'][i]
+    return st.mean(disciplines.win([disciplines.seat(body, d) for body, d in zip(bodies, disciplines.DISCIPLINES[path])],
+                                   enc, N, db) for bodies in ((a, b, a, b), (b, a, b, a)))
+
+
+def mono(N, base):
+    """Parties of four of one Path with full rules: Hard and Deadly at every Tier."""
+    encs = disciplines.encounters()
+    with Pool() as pool:
+        res = pool.map(_mono_job, [(base, p, e, N) for p in ORDER for e in encs], chunksize=1)
+    print(f'{"":8s} avg win  ' + ' '.join(f'T{e[1]} {e[2]:6s}' for e in encs))
+    for i, p in enumerate(ORDER):
+        ws = res[i * len(encs):(i + 1) * len(encs)]
+        print(f'{p:8s} {st.mean(ws):6.0%}   ' + ' '.join(f'{w:9.0%}' for w in ws))
+    print()
+
+
 FOES = None
 
 if __name__ == '__main__':
     args = sys.argv[1:]
     N = int(args[0]) if args and args[0].isdigit() else 300
-    if 'bare' in args:
-        print('== Bare engine, before the December 2026 pass', BEFORE)
-        bare(N, BEFORE)
-        print('== Bare engine, now', CURRENT)
-        bare(N, CURRENT)
-        raise SystemExit
+    for mode, run in (('bare', bare), ('mono', mono)):
+        if mode in args:
+            for title, base in STAGES:
+                print(f'== {mode}: {title}', base)
+                run(N, base)
+            raise SystemExit
     FOES = load_foes()
     if 'compare' in args:
-        report('Before the December 2026 pass ' + str(BEFORE), measure(N, BEFORE))
+        for title, base in STAGES[:-1]:
+            report(f'{title} {base}', measure(N, base))
     report('Current Path numbers ' + str(CURRENT), measure(N, CURRENT))
     table.PATH_BASE.clear()
     table.PATH_BASE.update(CURRENT)
