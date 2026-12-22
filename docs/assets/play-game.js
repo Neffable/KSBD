@@ -242,7 +242,7 @@ window.KSBDGame = (function () {
     if (!el || el.kgDone || !el.classList || el.classList.contains("kg-title")) return;
     if (UI.screen === "setup" && S.toTitle) { S.toTitle = false; UI.screen = "title"; title(); return; }
     el.kgDone = true;
-    if (UI.screen === "maps") S.tab = "fight"; // where the builder's own way back leads
+    if (UI.screen === "maps" || UI.screen === "monsters") S.tab = "fight"; // where the builder's own way back leads
     var home = el.querySelector(".kpa-home"), play = !!el.querySelector(".kpa-main"), n = document.createElement("button");
     n.type = "button"; n.className = "kg-round kpa-home";
     var camp = !play && UI.screen === "setup" && UI.setup.camp && !A.NET.guest;

@@ -82,7 +82,7 @@ It saves as you type, and you can move, add and delete scenes even while you're 
 
 **Make your own monsters.** *Make your own monsters*, in the fight builder, starts from nearly any foe in the compendium. Change its name, Tier, kind, role and numbers: a new Tier, kind or role moves the numbers by what [Building a foe](foes.md#building-a-foe) gives, and *Set the usual numbers* starts again from that table. Take moves out, borrow moves from other foes, and write moves of your own. The computer plays the borrowed ones. It can't play what you write, so those are buttons in the game master's tools, which say in the log that the move was used. Your monsters are saved in your browser and listed with the rest of the foes. A fight or campaign that has one carries its own copy, so it still works for your friends, or if you delete the monster.
 
-- A foe whose moves come as a set keeps them all, a Legend stays a Legend, and the two foes whose own fights are built around them (Nand and the Sisters) can't be a starting point.
+- A foe whose moves come as a set keeps them all, a Legend stays a Legend, and the two foes whose own fights are built around them (Praman Nand, and Sweetie Pie with Honey Bunch) can't be a starting point.
 
 **What foes can't do yet.** Play mode runs 239 of the 312 moves in the compendium's stat blocks whole and 43 in part. It doesn't run 21, and 9 are story. Every foe's stat block, in the builder and on its card in the fight, marks the moves that don't run or only partly run, and says what is left out.
 

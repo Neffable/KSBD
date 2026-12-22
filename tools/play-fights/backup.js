@@ -17,7 +17,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
 (async () => {
   // every key the page's scripts save is in a backup, or left out on purpose
-  const src = ['creator', 'play', 'play-maps', 'play-fights', 'play-campaign', 'play-tutorial', 'play-together'].map(f => fs.readFileSync(path.join(__dirname, '../../docs/assets', f + '.js'), 'utf8')).join('\n');
+  const src = ['creator', 'play', 'play-maps', 'play-monsters', 'play-fights', 'play-campaign', 'play-tutorial', 'play-together'].map(f => fs.readFileSync(path.join(__dirname, '../../docs/assets', f + '.js'), 'utf8')).join('\n');
   const used = [...new Set(src.match(/"ksbd-[a-z-]+(?:-v\d+)?"/g).map(s => s.slice(1, -1)))].filter(k => /-v\d+$|-name$/.test(k));
   A.deepEqual(used.sort(), [...KEYS].sort(), 'a saved key is missing from the backup page');
 
@@ -45,7 +45,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await p.evaluate(() => {
     const M = KSBDPlay.maps, e = KSBDPlay.encounters.find(x => x.id === 'alley');
     M.open({ id: 'm:abc', name: 'Étage <b>', map: M.clean(e.map) });
-    const C = KSBDPlay.campaigns; C.store(C.clean({ id: 'k:abc', name: 'Étage', scenes: [{ t: 'story' }] })); C.enter('k:abc'); C.leave();
+    const C = KSBDPlay.campaigns; C.store(C.clean({ id: 'k:abc', name: 'Étage', scenes: [{ t: 'story' }] })); C.enter('k:abc'); C.leave(); KSBDPlay.monsters.store(KSBDPlay.monsters.clean({ id: 'mo_abc', base: 'rog', name: 'Étage' }));
     localStorage['ksbd-play-tutorial-v1'] = '1'; localStorage['ksbd-play-name'] = 'Kay';
     const s = JSON.parse(localStorage['ksbd-play-v1'] || '{}');
     localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: true, speed: 1 }, s, { wounds: { monk: 2 }, halo: { cutter: 4 } }));
