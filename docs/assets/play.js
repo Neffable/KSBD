@@ -367,6 +367,8 @@
     "The Empty One Watches": "Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice."
   };
 
+  var OWNSIG = Object.assign({}, SIGTEXT); // the ones play mode has rules for
+
   // Tier II and III builds of the same six heroes, made in the character
   // creator with "Starting above Tier I" (25 and 62 XP): each Tier's numbers,
   // Discipline rung (the core trait's or Halo active's upgrade and one more
@@ -453,7 +455,7 @@
   }
   function registerOne(key, c) {
     if (!c || !c.name) return;
-    var generic = !SIGTEXT[c.sig];
+    var generic = !OWNSIG[c.sig]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
@@ -678,7 +680,7 @@
   var NET = {};
   function pidOf(u) {
     var o = u && u.owner ? byId(u.owner) || u : u, p = o && o.pid;
-    return p && NET.here(p) ? p : NET.HOST; // whoever leaves, the host plays for them
+    return p && NET.plays(p) ? p : NET.HOST; // whoever leaves, the host plays for them
   }
   // `NET.as` is set while the host carries out what another player asked for
   function mineU(u) { return !NET.on || pidOf(u) === (NET.as || NET.me); }
@@ -1470,7 +1472,7 @@
       if (t.once.scar) { defeat(t, src); continue; }
       render();
       var v = await askModal(t, t.name + " is going down", nm(t) + " drops to 0 HP" + (src ? " from " + nm(src) + "'s attack" : "") + ". Once a session, instead of falling, a hero can take a <b>Scar</b>: back up at 1 HP, at a lasting cost in the story. Scars clear at story milestones.",
-        SCAR_COSTS.map(function (c) { return { label: "Take a Scar: " + c[0], text: c[1], v: c[0] }; }).concat([{ label: "Fall", text: "Defeated: take a Wound (" + (t.wounds + 1) + " of 4) and keep the Scar for later. An ally at Close can Rescue you.", v: null, dim: true }]));
+        SCAR_COSTS.map(function (c) { return { label: "Take a Scar: " + c[0], text: c[1], v: c[0] }; }).concat([{ label: "Fall", text: "Defeated: take a Wound (" + (t.wounds + 1) + " of 4) and keep the Scar for later. An ally at Close can Rescue you.", v: null, dim: true }]), "kp-mscar");
       if (v) takeScar(t, v); else defeat(t, src);
       render();
     }
@@ -1664,6 +1666,7 @@
     return new Promise(function (resolve) {
       var ids = who ? [who.id] : opts.map(function (o) { return o.who; }).filter(function (id, i, all) { return id && all.indexOf(id) === i; });
       UI.modal = { title: title, body: body, opts: opts, cls: cls || "", who: ids, passed: {}, resolve: function (v) { UI.modal = null; render(); resolve(v); } };
+      if (NET.host) NET.asked(UI.modal);
       render();
     });
   }
@@ -3446,8 +3449,8 @@
     } catch (e) { /* no storage */ }
   }
   function savedFight() { try { return JSON.parse(localStorage.getItem(FIGHT_KEY) || "null"); } catch (e) { return null; } }
-  function resumeFight() {
-    var d = savedFight();
+  function resumeFight(from) {
+    var d = from || savedFight();
     if (!d) return;
     var enc = d.built ? FIGHTS.unpack(d.built) : MAPS.withMap(findEnc(d.enc), d.mapRef, d.map);
     if (!enc) { localStorage.removeItem(FIGHT_KEY); return; }
@@ -3602,7 +3605,8 @@
     render();
     if (u.ctrl === "me" && alive(u)) {
       await playerTurn(u);
-      if (u.lieut && G.token === myToken && G.turn && G.turn.crewAuto && alive(u) && !G.over) await aiHeroTurn(u); // "Let them loose"
+      // "Let them loose", or the computer takes over for a player who left
+      if ((u.lieut && G.turn && G.turn.crewAuto || G.turn && G.turn.handed) && G.token === myToken && alive(u) && !G.over) await aiHeroTurn(u);
     }
     else if (alive(u)) await aiHeroTurn(u);
     if (G.token !== myToken) return;
@@ -8472,7 +8476,7 @@
   function modalHtml() {
     var m = askedMe();
     if (!m) return pushBarHtml();
-    return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + '<div class="kp-mopts">' +
+    return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
   }
 
@@ -9201,7 +9205,7 @@
   if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
     state: function () { return G; }, saved: savedFight, resume: resumeFight, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
     packFight: FIGHTS.pack, roster: roster, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
-    encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
+    encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, awayCell: awayCell, log: log, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
     exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, looseCrew: looseCrew, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
 
   // test hook: lets an automated check read the state and run fights
@@ -9210,7 +9214,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
+      askModal: askModal, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, NET: NET, TUT: TUT,

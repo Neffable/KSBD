@@ -9,9 +9,11 @@
  * worked out from their key, so knowing someone's id doesn't let you be them.
  *
  * Frames are text: a name, a line break, then the message.
- *   to the relay:   "<id, or empty for everyone>\n<message>"; also "ping", and "!close" from the host
+ *   to the relay:   "<id, or empty for everyone>\n<message>"; also "ping", "!close" from the host,
+ *                   and "!host <key>" from a guest who wants to take over
  *   from the relay: "<id>\n<message>"; also "pong", and "\n{...}" for the relay's own news:
- *                   {k:"in", me, here}, {k:"up", id}, {k:"down", id}, {k:"end", code}
+ *                   {k:"in", me, here}, {k:"up", id}, {k:"down", id}, {k:"end", code},
+ *                   {k:"yours"} or {k:"no"} in answer to "!host"
  *
  * docs/assets/play-together.js is the other end.
  */
@@ -22,6 +24,7 @@ const MAX_GUESTS = 8;
 const MAX_HOST = 1000000, MAX_GUEST = 300000; // characters in one message
 const RATE_MS = 5000, RATE_HOST = 150, RATE_GUEST = 40; // messages in RATE_MS
 const CHECK_MS = 60000, QUIET_MS = 75000; // players ping every 20 seconds
+const CLAIM_MS = 8000; // how long a new host has to connect before someone else may ask
 const KEEP_MS = 24 * 3600 * 1000;
 // close codes the page acts on
 const NO_ROOM = 4404, NOT_HOST = 4403, REPLACED = 4409, CLOSED = 4410, FULL = 4429, TOO_FAST = 4408, TOO_BIG = 4413;
@@ -80,7 +83,7 @@ export class Room extends DurableObject {
     before.forEach((x) => this.drop(x, REPLACED, "connected again"));
 
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ id, at: Date.now() });
+    ws.serializeAttachment({ id, at: Date.now(), room: url.pathname.slice(6) });
     this.send(ws, "\n" + JSON.stringify({ k: "in", me: id, here: [...new Set(this.all().map((x) => this.idOf(x)))] }));
     this.news({ k: "up", id }, ws);
     await this.ctx.storage.setAlarm(Date.now() + CHECK_MS);
@@ -105,6 +108,15 @@ export class Room extends DurableObject {
       for (const x of this.all()) this.drop(x, CLOSED, "the host closed the room");
       await this.ctx.storage.deleteAlarm();
       await this.ctx.storage.deleteAll();
+      return;
+    }
+    // a guest takes over a room with no host: from now on its host is whoever has this key
+    const claim = /^!host ([a-f0-9]{32})$/.exec(data);
+    if (claim) {
+      const room = await this.ctx.storage.get("room"), now = Date.now();
+      const no = isHost || !room || now - (room.claim || 0) < CLAIM_MS || this.all().some((x) => this.idOf(x) === HOST);
+      if (!no) await this.ctx.storage.put("room", { hash: await hash("/room/" + me.room + " " + claim[1]), claim: now });
+      this.send(ws, "\n" + JSON.stringify({ k: no ? "no" : "yours" }));
       return;
     }
     const cut = data.indexOf("\n");
@@ -139,7 +151,7 @@ export class Room extends DurableObject {
     const room = await this.ctx.storage.get("room");
     if (!room) return;
     if (this.all().length) {
-      if (room.empty) await this.ctx.storage.put("room", { hash: room.hash });
+      if (room.empty) await this.ctx.storage.put("room", { ...room, empty: undefined });
       await this.ctx.storage.setAlarm(now + CHECK_MS);
     } else if (!room.empty) {
       await this.ctx.storage.put("room", { hash: room.hash, empty: now });
