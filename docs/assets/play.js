@@ -345,7 +345,7 @@
     "Mending Press": "Healing Press. Press an ally at Close, with no roll: they regain vigor equal to your Tier + 1.",
     "By hand": "What's on this sheet that play mode doesn't run. Pick one and it spends what it costs and goes in the log, then you change the numbers and statuses it changes.",
     "Gem form": "Gem Skin. Enter or leave the stance, free, once a turn: +3 Armor while it's on, but your Strikes deal half damage.",
-    "Switch stance": "One action. Change which Form of this style you fight in: the other one's effects and upgrades stop until you change back.",
+    "Change Form": "One action. Switch to another Form you know. Its passives, interrupts and upgrades take over from the old one's. Your loadout stays the same, and anything you've already used up stays used.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "Petal move": "Falling Petals. Move to Close with the foe that hit an ally at your side, as your free move, even if you've used it.",
     "Hold back": "Teacher's Bruise. While it's on, your Strikes get +1 boon and a foe they drop is beaten, not dead.",
@@ -470,6 +470,15 @@
     return out;
   }
   function names(l, n) { return (Array.isArray(l) ? l : []).slice(0, n).map(String); }
+  // the other Forms a character can change to, as the creator wrote them down
+  function altForms(c) {
+    var num = function (x) { return Math.round(+x) || 0; };
+    return (Array.isArray(c.alts) ? c.alts : []).filter(function (a) { return a && a.form; }).slice(0, 40).map(function (a) {
+      var pl = a.plan && typeof a.plan === "object" ? {} : null;
+      if (pl) Object.keys(a.plan).forEach(function (k) { pl[k] = (Array.isArray(a.plan[k]) ? a.plan[k] : []).filter(function (x) { return x && x.name; }); });
+      return { form: String(a.form), formText: String(a.formText || ""), Def: num(a.Def), HP: num(a.HP), armor: num(a.armor), guard: num(a.guard), edge: num(a.edge), vigmax: num(a.vigmax), atags: names(a.atags, 12), plan: pl };
+    });
+  }
   function registerOne(key, c) {
     if (!c || !c.name) return;
     var generic = !OWNSIG[c.sig]; // SIGTEXT won't do: registering a hero twice finds its own entry there
@@ -480,7 +489,7 @@
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
       halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-      forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      alts: altForms(c), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
@@ -781,6 +790,13 @@
     var v = UI.setup.convOn && UI.setup.convOn[k];
     return CONV_TRIGGERS[v] ? v : "avenge";
   }
+  function heroHas(u, h) {
+    u.has = {};
+    h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
+    // these core traits aren't in the creator's list of abilities
+    if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true;
+    if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
+  }
   function mkHero(key, ctrl) {
     var h = HEROES[key];
     var u = baseUnit({
@@ -790,10 +806,7 @@
       sig: h.sig, conv: h.conv, convOn: convOnOf(key), convWhen: h.custom ? CONV_TRIGGERS[convOnOf(key)] : h.convWhen, feintCost: h.feintCost || 2, pierce: h.pierce || 0, smashing: !!h.smashing, firstStrike: true, firstAttack: true,
       custom: !!h.custom, sigGeneric: !!h.sigGeneric
     });
-    h.abil.concat([h.form]).forEach(function (a) { u.has[a] = true; });
-    // these core traits aren't in the creator's list of abilities
-    if (h.custom && h.disc === "Cutter") u.has["One Cut"] = true;
-    if (h.custom && h.disc === "Wall of Throne") u.has.Tenets = true;
+    heroHas(u, h);
     if (h.will) u.will = 1;
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
@@ -879,7 +892,7 @@
       BAG.arm(u, k);
       if (NET.on && !TUT.on) u.pid = NET.seat(k);
       place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
-      if (solo) { u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; if (u.woundHP) u.woundHP = Math.round(u.woundHP * tune.hp); u.F += tune.flame; u.lone = true; }
+      if (solo) { u.hpk = tune.hp; u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; if (u.woundHP) u.woundHP = Math.round(u.woundHP * tune.hp); u.F += tune.flame; u.lone = true; }
       G.units.push(u);
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
@@ -2655,11 +2668,11 @@
   // Gem Skin is a stance: its Form is on (u.form) or put away (u.formOff)
   function gemSet(u, on) {
     if (on === (u.form === "Gem Skin") || on && u.form === "Razor Facets") return;
-    var before = gtag(u, "noWound");
+    var before = gtag(u, "noWound"), hp = u.HP;
     if (on) { u.form = "Gem Skin"; u.formOff = null; } else { u.formOff = u.form; u.form = null; }
     log("pc", nm(u) + (on ? " turns to gem: +3 Armor, and Strikes deal half damage (Gem Skin)." : " lets the gem skin go."));
     var after = gtag(u, "noWound"), w = u.woundHP || 0; // No Pain in Stone
-    if (w && before !== after) { u.maxHP += after ? w : -w; u.HP = after ? u.HP + w : Math.max(1, Math.min(u.HP, u.maxHP)); }
+    if (w && before !== after) { u.maxHP += after ? w : -w; u.HP = Math.min(hp, u.maxHP); } // a bigger maximum doesn't heal you
   }
   // statuses an interrupt puts on someone (only the ones that stick are named)
   function gIntSt(u, st, by, c) {
@@ -4921,17 +4934,16 @@
         log("pc", nm(u) + " calls " + nm(who) + " by name: Wildness falls to " + who.wild + (deep ? " (A Name to Answer To)" : "") + ".");
         if (deep) { addFlame(u, 1); log("pc", nm(u) + " gains 1 Flame (A Name to Answer To)."); }
       } },
-    // ---- a tree with a stance: change which Form you fight in
-    { id: "Switch stance", group: "free", label: "Change stance", show: function (u) { return !!u.stances; },
-      avail: function (u) { return first(needAct(), usedName("Switch stance"), S(u, "Stunned") ? "Stunned" : ""); },
+    // ---- Change Form: another style's, or a second stance of this one
+    { id: "Change Form", group: "other", show: function (u) { return formsOf(u).length > 0; },
+      avail: function (u) { return first(formWhy(u), needAct(), usedName("Change Form")); },
       run: async function (u) {
-        var now = u.form || u.formOff, list = u.stances.filter(function (n) { return n !== now; }), to = list[0];
-        if (list.length > 1) to = await askModal(u, "Change stance", nm(u) + " is in " + esc(now) + ".", list.map(function (n) { return { label: n, text: TEXT[n] || "", v: n }; }).concat([{ label: "Stay in it", v: null }]));
+        var now = u.form || u.formOff, list = formsOf(u), to = list[0];
+        if (list.length > 1 || u.ctrl === "me" && asks()) to = await askModal(u, "Change Form", nm(u) + " is in <b>" + esc(now) + "</b>. Changing takes an action." + (gtag(u, "focus") ? " Leaving it breaks their focus: they're Exposed to the next Strike until their next turn." : ""),
+          list.map(function (n) { var a = altOf(HEROES[u.key], n), s = afx(n); return { label: n + (s && s.src && s.src !== "Art" ? " (" + s.src + ")" : ""), text: a && a.formText || TEXT[n] || "", v: n }; }).concat([{ label: "Stay in " + now, v: null }]));
         if (!to) return;
-        T().used["Switch stance"] = true; T().acts--;
-        if (now === "Gem Skin") gemSet(u, false);
-        u.form = to; u.formOff = null;
-        log("pc", nm(u) + " changes stance: <b>" + esc(to) + "</b>.");
+        T().used["Change Form"] = true; T().acts--;
+        await changeForm(u, to);
       } },
     // ---- free choices some style nodes give you
     { id: "Free Rush", group: "free", label: "Rush another foe (free)", show: function (u) { return !!(G.turn && G.turn.u === u && G.turn.freeRush); },
@@ -5179,7 +5191,7 @@
   function nameSpells(h) {
     function fix(n) { return AFX[n + " (spell)"] && AFX[n] && AFX[n].src !== h.disc ? n + " (spell)" : n; }
     h.abil = h.abil.map(fix); h.loadout = h.loadout.map(fix);
-    Object.keys(h.plan || {}).forEach(function (k) { h.plan[k] = (h.plan[k] || []).map(function (x) { return Object.assign({}, x, { name: fix(x.name) }); }); });
+    [h].concat(h.alts || []).forEach(function (o) { Object.keys(o.plan || {}).forEach(function (k) { o.plan[k] = (o.plan[k] || []).map(function (x) { return Object.assign({}, x, { name: fix(x.name) }); }); }); });
   }
   // Discipline actions and spells written out by hand for the quick-start
   // heroes that your own characters run from the rules, so that a talent can
@@ -5205,7 +5217,8 @@
 
   // Set up a character's abilities from the rules data (your own characters:
   // the quick-start heroes run on the hand-written code alone).
-  function genSetup(u, h) {
+  function genSetup(u, h, again) {
+    u.stanceArmor = 0;
     u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {}; u.gints = []; u.reso = !!h.resonant; u.noKit = !!h.noKit; u.resoOf = h.resoOf || null;
     if (!h.custom) { if (!h.lootKit) return; h = h.lootKit; } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
     u.atags = (h.atags || []).slice();
@@ -5214,7 +5227,7 @@
     u.iron = ironArm(h.gear, u.atags);
     u.unarmed = u.atags.indexOf("Unarmed") >= 0;
     u.miles = 0; u.lessons = {}; u.mount = null;
-    if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === RIDER; })) mountSetup(u);
+    if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === RIDER; }) && !again) mountSetup(u);
     var on = {}, texts = {}, pl = h.plan;
     if (pl) {
       // a build saved before the creator sent the once-a-fight passives along:
@@ -5232,6 +5245,13 @@
       var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null;
       if (s && s.g === "s" && s.src !== fs.src && (s.t === "P" || s.t === "I" || up && up.t !== "A" && up.t !== "G")) { delete on[n]; delete u.has[n]; u.alone = u.alone || []; u.alone.push(n); }
     });
+    // in any other Form, another style's passives (but for tagged ones), interrupts and
+    // their upgrades wait until you're back in it, hand-written ones included
+    else if (fs && !h.flat) h.abil.forEach(function (n) {
+      var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null, top = up || s;
+      if (!s || s.g !== "s" || top.src === fs.src || !styleSrc(top.src) || fxOf(h, n).some(function (q) { return q.src === fs.src; })) return;
+      if (top.t === "F" || top.t === "S" || top.t === "I" || top.t === "P" && !top.tag) { delete on[n]; delete u.has[n]; }
+    });
     // a stance is a second Form of its tree: both are here, and only the one you're in works
     u.stances = stancesOf(h);
     if (u.stances) u.stances.forEach(function (n) { on[n] = 1; u.has[n] = true; });
@@ -5247,7 +5267,7 @@
       // a flat bonus is in the creator's numbers already; a stance's has to come and go
       if (s.inStats && !h.flat && (x.x === "armor" || x.x === "def" || x.x === "edge" || x.x === "hit")) {
         if (!st) return;
-        if (h.form === n && x.x === "armor") u.armor -= x.n;
+        if (h.form === n && x.x === "armor") { u.armor -= x.n; u.stanceArmor += x.n; }
       }
       if (s.beast) x.if = (x.if || []).concat(["beast"]); // Howl of the Cursed: only in the beast's shape
       if (st && !(x.if || []).some(function (k) { return k.indexOf("form:") === 0; })) x.if = (x.if || []).concat(["form:" + st]);
@@ -5308,6 +5328,96 @@
     u.flawN = h.abil.filter(function (n) { var s = afx(n); return s && s.key && s.src === "Twenty Five Purities Path"; }).length;
     if (gtag(u, "mercy")) u.holdBack = true;
   }
+  // a tree with a Form of its own: a companion art has none, and works beside any
+  function styleSrc(src) { return Object.keys(AFX).some(function (n) { return AFX[n].t === "F" && AFX[n].src === src; }); }
+
+  // ------------------------------------------------------------ changing Form
+  // Change Form (styles.md#change-form): an action, once a turn like any other,
+  // as often as you like in a fight. Your numbers, passives, interrupts and
+  // upgrades become the new Form's. Nothing starts over: uses that are spent stay
+  // spent, start-of-fight bonuses came with the Form you started in, and
+  // whatever a Form has stored up (Miles, Hunger, a drawn bow) waits in it.
+  // u.alt is the Form they have changed to, if it isn't the one they started in.
+  function altOf(h, name) { return (h && h.alts || []).filter(function (a) { return a.form === name; })[0] || null; }
+  // the character as they are in the Form they stand in now
+  function heroNow(u, name) {
+    var h = HEROES[u.key], to = name === undefined ? u.alt : name, a = h && to && altOf(h, to), base = a && altOf(h, h.form), b = h && h.from || h;
+    if (!a || !base) return h;
+    var o = Object.assign({}, h, { form: a.form, formText: a.formText });
+    ["Def", "HP", "guard", "edge", "vigmax"].forEach(function (k) { o[k] = h[k] + a[k] - base[k]; });
+    o.armor = clamp(h.armor + a.armor - base.armor, 0, 3);
+    o.atags = String(h.atags) === String(b.atags) ? a.atags.slice() : h.atags;
+    if (a.plan) {
+      // found gear adds to the plan, or takes their own relic out of it
+      var all = function (p) { var m = {}; Object.keys(p || {}).forEach(function (k) { p[k].forEach(function (x) { m[x.name] = 1; }); }); return m; }, was = all(b.plan), now = all(h.plan);
+      o.plan = { actions: (h.plan || {}).actions || [] };
+      ["watch", "opening", "once", "always", "bloodied"].forEach(function (k) {
+        o.plan[k] = (a.plan[k] || []).filter(function (x) { return !was[x.name] || now[x.name]; }).concat(((h.plan || {})[k] || []).filter(function (x) { return !was[x.name]; }));
+      });
+    }
+    return o;
+  }
+  // every Form they could change to now
+  function formsOf(u) {
+    var h = HEROES[u.key], now = u.form || u.formOff, l = (h && h.custom && altOf(h, h.form) ? h.alts.map(function (a) { return a.form; }) : []);
+    (u.stances || []).forEach(function (n) { if (l.indexOf(n) < 0) l.push(n); });
+    return l.filter(function (n) { return n !== now; });
+  }
+  function formWhy(u) {
+    return u.beast ? "the beast has only one way to fight" : S(u, "Stunned") ? "Stunned" : "";
+  }
+  async function changeForm(u, to) {
+    var now = u.form || u.formOff, was = heroNow(u), h = heroNow(u, to), sameTree = (afx(now) || {}).src === (afx(to) || {}).src;
+    if (gtag(u, "focus")) breakFocus(u, "changing Form"); // leaving Ki Rata
+    var pain = gtag(u, "noWound"), mercy = gtag(u, "mercy"), hp = u.HP;
+    // what waits in the Form they leave
+    u.waits = u.waits || {};
+    if (!sameTree) u.waits[(afx(now) || {}).src || now] = { drawN: u.drawN, drawT: u.drawT, drawNo: u.drawNo, clanFirst: u.clanFirst };
+    if (u.formOff) { u.form = u.formOff; u.formOff = null; }
+    if (u.vowOn) { u.guard -= 1; u.vowOn = false; }
+    var keep = {};
+    ["gonce", "miles", "lessons", "mount", "speed", "noKit", "oath", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
+    if (u.seals) u.sealsKept = u.seals;
+    u.alt = altOf(HEROES[u.key], to) ? to : u.alt; u.form = to;
+    if (h !== was || !sameTree) {
+      u.armor += u.stanceArmor || 0;
+      ["Def", "guard", "edge", "armor"].forEach(function (k) { u[k] += h[k] - was[k]; });
+      var d = Math.round(h.HP * (u.hpk || 1)) - Math.round(was.HP * (u.hpk || 1));
+      u.maxHP += d; u.vigmax = Math.max(0, u.vigmax + h.vigmax - was.vigmax);
+      heroHas(u, h); u.alone = null; u.noPush = false;
+      genSetup(u, h, true);
+      Object.keys(keep).forEach(function (k) { u[k] = keep[k]; });
+      if (u.seals && u.sealsKept) u.seals = u.sealsKept;
+    }
+    var w = u.woundHP || 0, after = gtag(u, "noWound");
+    if (w && pain !== after) u.maxHP += after ? w : -w;
+    u.HP = Math.min(hp, u.maxHP); // a bigger maximum doesn't heal you
+    if (h.vigmax < was.vigmax) u.vig = Math.min(u.vig, u.vigmax);
+    if (gtag(u, "mercy") !== mercy) u.holdBack = !mercy;
+    u.relOn = false;
+    if (!sameTree) {
+      var back = u.waits[(afx(to) || {}).src || to] || {};
+      u.drawN = back.drawN || 0; u.drawT = back.drawT || 0; u.drawNo = back.drawNo;
+      u.clanFirst = back.clanFirst === undefined ? to === "Clan Initiate" : back.clanFirst;
+    }
+    log("pc", nm(u) + " changes Form, from " + esc(now) + " to <b>" + esc(to) + "</b>.");
+    await formFacts(u);
+  }
+  // what a Form needs to know about them, if it hasn't been asked: whether they came
+  // hungry, how many weapons they keep in the air. Then the GM's Doom for a first look at Ki Rata
+  async function formFacts(u) {
+    var me = u.ctrl === "me" && asks(), tok = G.token, qs = {};
+    u.facts = u.facts || {};
+    u.gp.forEach(function (c) { if (c.x === "trig" && c.what === "ask" && !qs[c.ask]) qs[c.ask] = c.src; });
+    var ks = ["hungry", "vow", "drank", "blades"];
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i];
+      if (!qs[k]) continue;
+      if (k === "blades" ? u.blades === undefined : u.facts[k] === undefined) { await gAsk(u, k, qs[k], me, tok); if (G.token !== tok) return; }
+      else if (k === "vow" && u.facts.vow) { u.guard += 1; u.vowOn = true; }
+    }
+    gtrig(u, "fightStart", null, { only: "doom" });
+  }
   // the root Form and the stances of its tree this character has learned, if they fight in one of them
   function stancesOf(h) {
     var f = h.form && afx(h.form);
@@ -5359,7 +5469,7 @@
     return out;
   }
   function handInfo(u, n) {
-    var h = HEROES[u.key] || {}, s = afx(n) || {}, text = "", slot = s.slot || "";
+    var h = heroNow(u) || {}, s = afx(n) || {}, text = "", slot = s.slot || "";
     if (u.talhand && u.talhand[n]) return { n: n, text: u.talhand[n], slot: "", kind: "", c: 0, passive: true };
     if (n === "Halo 3") return { n: n, text: h.halo3 || "", slot: "", kind: "", c: 0, passive: true };
     var pl = h.plan || (h.lootKit || {}).plan || {};
@@ -5704,7 +5814,7 @@
       case "hurt": return u.HP < u.maxHP;
       case "knows": return !!(u.has && u.has[arg]);
       case "tTaken": return !!t && (S(t, "Immobile") || !!t.subdued && S(t, "Stunned"));
-      case "mateClose": var mt = byId(u.mateId); return !!mt && alive(mt) && enemies(u).some(function (f) { return band(f, u) === 0 && band(f, mt) === 0; });
+      case "mateClose": var mt = byId(u.mateId); return !!mt && alive(mt) && [u, mt].some(function (q) { return (q.gp || []).some(function (c) { return c.ask === "partner"; }); }) && enemies(u).some(function (f) { return band(f, u) === 0 && band(f, mt) === 0; });
       case "staff": return !!u.staffy;
     }
     return false;
@@ -5819,7 +5929,7 @@
   function gtrig(u, ev, other, ctx) {
     if (!u || !u.gp || !alive(u) && ev !== "allyDown") return;
     gmatch(u, "trig", null, other, ctx || {}).forEach(function (c) {
-      if (c.on !== ev) return;
+      if (c.on !== ev || ctx && ctx.only && c.what !== ctx.only) return;
       if (c.miles) { // Walk It Off: only when there's something to walk off
         if ((u.miles || 0) < c.miles || !Object.keys(u.st).some(bad)) return;
         spendMiles(u, c.miles);
@@ -6702,7 +6812,7 @@
       u.facts[k] = me ? !!(await ask(esc(yn), [{ label: "Yes", v: true }, { label: "No", v: null }])) : k === "hungry" ? !u.wounds : k === "fed" || k === "vow" || k === "drank";
       if (G.token !== tok || !u.facts[k]) return;
       if (k === "fed") { addFlame(u, 1); log("pc", nm(u) + " has eaten well: +1 Flame (" + esc(src) + ")."); }
-      if (k === "vow") { u.guard += 1; log("pc", nm(u) + "'s vow holds: +1 Guard (" + esc(src) + ")."); }
+      if (k === "vow") { u.guard += 1; u.vowOn = true; log("pc", nm(u) + "'s vow holds: +1 Guard (" + esc(src) + ")."); }
       if (k === "ambush") {
         var z = (await ask("Where are the foes when it starts?", ZS().filter(function (q) { return !feat(q.i, 0, "hazard"); }).map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
         if (G.token !== tok) return;
@@ -9901,14 +10011,14 @@
     "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Shadow-Step": "👤", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎",
-    "Switch stance": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️"
+    "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
   function flameCost(a, u) { var c = typeof a.cost === "number" ? a.cost : a.cost ? a.cost(u) : 0; return a.id === "Rescue" ? 3 : c; }
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
-  var SLOTS = { "By hand": "Your call", Press: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press",
+  var SLOTS = { "By hand": "Your call", "Change Form": "Action", Press: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press",
     Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move" };
   function slotWord(a, u) {
     if (a.id === "Load" && T().moved) return "Action";
@@ -10820,7 +10930,7 @@
   // the full stat card for any character on the map (hover with a mouse, long-press on touch)
   function statCard(u) {
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
-    var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", dark = hid(u), h = pc ? HEROES[u.key] : null;
+    var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", dark = hid(u), h = pc && HEROES[u.key] ? heroNow(u) : null;
     var sub = dark ? "A foe" : h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
     var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
     var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
@@ -11291,7 +11401,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

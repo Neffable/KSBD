@@ -512,6 +512,34 @@ Four of the build together, every one of them with the companion:
 
 `python3 tools/combat-sim/builds.py companions` prints the tables, with the Legend alone, and the comparison by XP.
 
+## Changing Form in a fight
+
+[*Change Form*](styles.md#change-form) lets anyone switch to another Form they know, for an action, as often as they like. The worry was a pair of styles that together beat every single style: one Form for your turn and another for everyone else's, or one Form's opening followed by another's staying power. So eleven strong styles were paired in every way and played with four plans, in Deadly fights at 2,000 a cell.
+
+- **Opener**: fight in one Form until its best is spent (the first Strike, or Pattram's first three rounds), then settle in the other.
+- **Hurt**: attack in one Form, and go to the other when bloodied.
+- **Dance**: attack in one Form and stand in the other for the foes' turns, whenever you can.
+- **Cash in**: build Flame in one Form and change for the big Strike.
+
+The numbers are how much more often a switcher won than someone who stayed in the better of the same two styles. "Best pair" is the highest of 110 pairs, so 2 or 3 points there is luck of the dice.
+
+| Best pair (average pair) | Opener | Hurt | Dance | Cash in |
+| --- | --- | --- | --- | --- |
+| Tier V, one switcher, two styles for about the XP of one | −1 (−15) | −2 (−17) | −21 (−35) | −1 (−16) |
+| Tier V, four switchers, two styles for about the XP of one | −1 (−28) | −9 (−34) | −54 (−76) | −6 (−30) |
+| Tier III, one switcher, every node of both styles free | +3 (−8) | +2 (−10) | −11 (−23) | 0 (−8) |
+| Tier V, one switcher, every node of both styles free | +1 (−10) | −2 (−12) | −14 (−32) | 0 (−11) |
+| Tier V, four switchers, every node of both styles free | +8 (−17) | 0 (−22) | −35 (−70) | +2 (−19) |
+
+- **It needs no limit on uses.** The action is price enough: a turn spent changing is a turn without a Press or without a Strike. For the same XP, no pair beat its better half. Changing back and forth, which a limit would have been there to stop, is the worst plan of the four.
+- **One pair to watch.** Four veterans who all start in Head of John, soak up the first round, and then change to Sword Souls for good win 93% of Tier V Deadly fights. Sword Souls alone wins 84% and Ki Rata 89%. It takes all of Sword Souls plus Head of John to Tier III depth (92% with only that much), all four players have to do it, and one such fighter in a mixed party does worse than plain Sword Souls (49% against 53%). They change once, so a limit wouldn't stop it. If it turns up at a table, look at *Take It on the Brow* first.
+- **Otherwise Ki Rata stays on top.** Pairing it with something else never clearly beat staying in it.
+- **Nothing may start over.** The same fights were run again with starting Flame, once-a-fight uses and first-Strike bonuses coming back at every change. Then the best pairs passed the better style by up to 16 points at Tier V. Most of them used Shadow Arts, which got a fresh ambush at every change. That's why spent uses stay spent.
+- **Switching is for the fight in front of you.** The script always meets the same kind of foe, so it doesn't show what a second Form is good for: a foe out of reach, a devil, a crowd, or an ally who needs healing.
+- **What the script leaves out.** It has no bands, few interrupts and no clashes. It doesn't pair up the styles with a mount, a beast, Miles or an oath.
+
+`python3 tools/combat-sim/builds.py changers` prints the tables.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.

@@ -1,0 +1,92 @@
+// Changing Form in the middle of a fight, from the creator to the button
+// (styles.md#change-form). A character who knows every style is built in the
+// creator, copied to play mode, and changed through every Form in turn: in each
+// one they must be exactly who they'd be if they had started the fight in it.
+// Then the button itself, on a desktop and a phone, with Undo.
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/forms.js /tmp/site [screenshot folder]
+const { chromium, devices } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
+const root = process.argv[2], shots = process.argv[3];
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, s) => {
+  let p = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+  if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+  if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
+  s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
+}).listen(0);
+
+(async () => {
+  const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
+  // a hero from the first template, who also knows these trees (all of them: every node)
+  const build = async (p, trees, form) => {
+    await p.goto(U + '/rules/creator/');
+    await p.locator('#ksbd-creator [data-act=template]').first().click();
+    await p.evaluate(([trees, form]) => {
+      const D = JSON.parse(document.getElementById('ksbd-creator-data').textContent), key = Object.keys(localStorage).find(k => { try { return JSON.parse(localStorage[k]).nodes; } catch (e) { return 0; } }), s = JSON.parse(localStorage[key]);
+      s.name = 'Ama Vantablack'; s.tier = 5; s.gm = true; s.nodes = {};
+      D.trees.forEach(t => { if (t.kind === 'style' ? !trees || trees.includes(t.name) : t.kind === 'companion' && !trees) s.nodes[t.name] = ['root'].concat(t.nodes.map(n => n.name), 'cap'); });
+      s.form = form; s.loadout = []; s.weapon.kinds = ['Unarmed']; s.weapon.name = 'Bare hands';
+      window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s))); // after the page's own last save
+    }, [trees, form]);
+    await p.reload(); await p.waitForTimeout(300);
+    return p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}'), c = Object.values(r).find(x => x.name === 'Ama Vantablack'); return c && { id: c.id, form: c.form, forms: c.alts.map(a => a.form), size: JSON.stringify(c).length }; });
+  };
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
+  p.on('pageerror', e => errs.push(e.stack));
+  const who = await build(p, null, 'Sword Law');
+  A(who && who.form === 'Law of Shape', 'the character reached play mode'); A(who.forms.length > 24, 'with every Form: ' + who.forms.length);
+  await p.goto(U + '/rules/play/');
+  const bad = await p.evaluate(async id => {
+    const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [], home = h.form;
+    const start = () => { K.setup({ party: { [key]: 'ai' }, enc: 'bridge', ask: false, speed: 0, wounds: {}, seen: { [key]: 1 }, tier: 0 }); const G = K.state(); G.token = {}; G.round = 1; const u = G.units.find(x => x.key === key); G.turn = X.newTurnCtx(u, 2); return u; };
+    // who they are in a Form: the numbers, everything always on, every interrupt, what's on the By hand tile
+    const seen = u => JSON.stringify({ form: u.form, Def: u.Def, armor: u.armor, guard: u.guard - (u.vowOn ? 1 : 0), edge: u.edge, maxHP: u.maxHP, vigmax: u.vigmax, has: Object.keys(u.has).filter(k => k !== home && k !== u.form).sort(), gp: u.gp.map(c => c.src + JSON.stringify(Object.assign({}, c, { src: 0 }))).sort(), gints: u.gints.map(c => c.src).sort(), riders: Object.keys(u.riders).sort(), tags: u.atags.slice().sort(), hand: u.byhand.slice().sort(), gacts: u.gacts.slice().sort() });
+    // the same character, saved with another Form as the one they start in
+    const fresh = {}, RK = 'ksbd-play-roster-v1', kept = localStorage[RK];
+    for (const a of h.alts) {
+      const r = JSON.parse(kept), c = r[id], x = c.alts.find(q => q.form === a.form);
+      r[id] = Object.assign({}, c, x, { plan: Object.assign({}, c.plan, x.plan || {}), alts: [] });
+      localStorage[RK] = JSON.stringify(r); fresh[a.form] = seen(start());
+    }
+    localStorage[RK] = kept;
+    const u = start(); let s = 7; const F = h.alts.map(a => a.form);
+    const walk = F.concat(Array.from({ length: 80 }, () => F[(s = (s * 1103515245 + 12345) & 0x7fffffff) % F.length]));
+    for (const f of walk) {
+      if (f === (u.form || u.formOff)) continue;
+      const from = u.form, F0 = u.F, hp = u.HP; await X.changeForm(u, f);
+      if (u.HP > hp) out.push(from + ' > ' + f + ': healed ' + (u.HP - hp));
+      if (u.F > F0) out.push(from + ' > ' + f + ': gained Flame');
+      const now = seen(u);
+      if (now !== fresh[f]) { const a = JSON.parse(now), c = JSON.parse(fresh[f]); out.push(from + ' > ' + f + ': ' + Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(c[k])).map(k => k + ' ' + (Array.isArray(a[k]) ? 'extra ' + a[k].filter(x => !c[k].includes(x)) + ' missing ' + c[k].filter(x => !a[k].includes(x)) : a[k] + ' for ' + c[k])).join('; ').slice(0, 300)); }
+    }
+    return out;
+  }, who.id);
+  A.deepEqual([...new Set(bad)], []);
+  console.log('every Form matches a fresh start in it (' + who.forms.length + ' Forms, ' + Math.round(who.size / 1024) + ' KB)');
+  await ctx.close();
+
+  // the button
+  const run = async (tag, opts) => {
+    const c = await b.newContext(opts), p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.stack));
+    const shot = async n => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, 'form-' + n + '-' + tag + '.png') }); } };
+    const who = await build(p, ['Ki Rata', 'Head of John', 'Diamond Soul'], 'Ki Rata');
+    A.deepEqual(who.forms, ['Single Point', 'Studded Skull', 'Gem Skin', 'Razor Facets']);
+    await p.goto(U + '/app/');
+    await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), who.id);
+    const me = () => p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'pc'); return { form: u.form, armor: KSBDPlay._t.armorOf(u), exposed: !!u.st.Exposed, acts: (KSBDPlay.state().turn || {}).acts }; });
+    const tile = p.locator('[data-act="Change Form"], [data-id="Change Form"]').first();
+    await p.locator('button', { hasText: 'Ama Vantablack' }).last().click();
+    await tile.waitFor({ timeout: 8000 }); const a = await me(); A.equal(a.form, 'Single Point');
+    await shot('turn'); await tile.click(); await p.getByText('Use Change Form').click(); await shot('pick');
+    await p.getByText('Studded Skull', { exact: false }).last().click(); await p.waitForTimeout(400);
+    const n = await me(); A.equal(n.form, 'Studded Skull'); A(n.armor > a.armor && n.acts === 1, JSON.stringify([a, n]));
+    // they know all of Ki Rata, so Monk's Silence holds the focus that leaving would break
+    A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their focus/.test(l.html)))); await shot('changed');
+    await p.keyboard.press('u'); await p.waitForTimeout(400); A.deepEqual(await me(), a);
+    await c.close();
+  };
+  await run('desktop', { viewport: { width: 1440, height: 900 } });
+  await run('phone', { ...devices['iPhone 13'], defaultBrowserType: undefined });
+  A.deepEqual(errs, []);
+  console.log('ok'); await b.close(); srv.close();
+})().catch(e => { console.error(e); process.exit(1); });

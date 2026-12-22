@@ -125,9 +125,9 @@
       smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0, atags: attackTags(),
       gear: (S.weapon.name || sz.name + " weapon") + " (" + sz.name + (ranged ? ", ranged" : "") + (S.weapon.tags.length ? "; " + S.weapon.tags.join(", ") : "") + "), " + (aw.name === "None" ? "no armour." : aw.name.toLowerCase() + " armour."),
       forms: Object.keys(S.nodes).filter(function (t) { return tree(t) && !isSide(t) && has(t, "root"); }).map(function (t) { return tree(t).form.name; }), debtMax: st.debt,
-      form: form ? form.name : "", formText: form ? form.text : "",
+      form: form ? form.name : "", formText: form ? form.text : "", alts: formSnapshots(),
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
-      plan: { actions: items(plan.actions), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
+      plan: { actions: items(plan.actions.filter(function (x) { return x.name !== "Change Form"; })), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
@@ -137,6 +137,22 @@
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
+  }
+  // Every Form this character can stand in, with the numbers and the always-on
+  // abilities it gives: play mode swaps to one when you Change Form in a fight
+  // (styles.md#change-form). Nothing for a character who knows one Form.
+  function formSnapshots() {
+    var list = formOptions(), now = S.form;
+    if (list.length < 2 || list.indexOf(now) < 0) return [];
+    try {
+      return list.map(function (f) {
+        S.form = f;
+        var st = stats(), info = formInfo(f), out = { form: info.name, formText: info.text, Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, vigmax: st.vigor, atags: attackTags() };
+        // the plan of the Form they start in is on the character already
+        if (f !== now) { var pl = turnPlan(); out.plan = {}; ["watch", "opening", "once", "always", "bloodied"].forEach(function (k) { out.plan[k] = pl[k].filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }); }
+        return out;
+      });
+    } finally { S.form = now; }
   }
   function saveToPlay() {
     try {
@@ -1823,7 +1839,7 @@
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
     if (!forms.length) h += section("Form", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
-    else h += section("Form", "one stance at a time", seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + "</span>" }; }), S.form, "form") +
+    else h += section("Form", forms.length > 1 ? "the one you start a fight in: changing it takes an action" : "one stance at a time", seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + "</span>" }; }), S.form, "form") +
       (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text) : ""));
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
@@ -1916,6 +1932,8 @@
         put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n));
       }
     });
+    var others = formOptions().filter(function (f) { return f !== S.form; });
+    if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its passives and interrupts take over from this Form's.", "Active", "Action");
     if (S.form && tree(formTree(S.form))) {
       var ft = formTree(S.form), tr = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
       var formText = withUps(fi.text, upsOf(ft, st || "root"));
