@@ -737,3 +737,6 @@
 #ksbd-play .kp-netroom { padding: 0.5rem 0.7rem; border: 1px solid var(--kp-accent); border-radius: var(--kp-radius); }
 #ksbd-play .kp-netcode { letter-spacing: 0.12em; }
 #ksbd-play .kp-netname { font: inherit; padding: 0.35rem 0.5rem; margin-left: 0.3rem; border: 1px solid var(--kp-line); border-radius: var(--kp-radius); background: transparent; color: inherit; }
+#ksbd-play .kp-netroom p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.4rem; }
+#ksbd-play .kp-netroom ul { margin: 0 0 0.4rem; padding-left: 1.2rem; }
+#ksbd-play a.kp-btn, #ksbd-play a.kp-btn:visited { color: inherit; text-decoration: none; }

@@ -1,12 +1,12 @@
 // Shared fights, played in two tabs of one browser by tapping what's on screen:
-//   node tools/play-fights/together.js <built site> [fights per map] [seed]
+//   node tools/play-fights/together.js <built site> [fights per map] [seed] [map ids, comma-separated]
 // First a few set checks (join, whose turn, whose question, undo, leaving and
 // coming back, bringing your own hero), then random fights on every map. After
 // each tap has settled, the guest's copy must match the host's fight, and the
 // two must never both be able to act on the same turn or question.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = process.argv[2], PER = +(process.argv[3] || 1), SEED = +(process.argv[4] || 1);
+const root = process.argv[2], PER = +(process.argv[3] || 1), SEED = +(process.argv[4] || 1), ONLY = (process.argv[5] || '').split(',').filter(Boolean);
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 
 // what a tab shows and holds, in a form two tabs can be compared by
@@ -133,7 +133,7 @@ const tap = seed => {
 
   // ---------------------------------------------------------- random fights
   await H.evaluate(() => { KSBDPlay.ui.setup.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'me' }; KSBDPlay._t.render(); });
-  const encs = await H.evaluate(() => KSBDPlay.encounters.filter(e => !e.built).map(e => e.id)), parties = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'cutter']];
+  const encs = await H.evaluate(() => KSBDPlay.encounters.filter(e => !e.built).map(e => e.id)).then(l => l.filter(id => !ONLY.length || ONLY.includes(id))), parties = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'cutter']];
   let taps = [0, 0], fights = 0;
   for (let k = 0; k < PER; k++) for (const enc of encs) {
     const party = parties[(fights + SEED) % 2], mine = [party[1], party[3 * (k % 2)]];

@@ -105,7 +105,7 @@ window.KSBDTogether = function (NET, A) {
   // the setup without the heroes guests brought: what this browser remembers
   NET.ownSetup = function (s) {
     var out = Object.assign({}, s);
-    ["party", "wounds", "halo", "scars", "convOn"].forEach(function (f) {
+    ["party", "wounds", "halo", "scars", "debt", "convOn", "lieut"].forEach(function (f) {
       if (!s[f]) return;
       out[f] = {}; Object.keys(s[f]).forEach(function (k) { if (!netHeroes[k]) out[f][k] = s[f][k]; });
     });
@@ -213,7 +213,7 @@ window.KSBDTogether = function (NET, A) {
     else if (!act) return;
     else if (m.k === "end") A.endMine();
     else if (m.k === "undo") { A.undo(); A.render(); }
-    else if (m.k === "loose") { if (act.crew) A.looseCrew(); }
+    else if (m.k === "loose") { if (act.crew || act.lieut) A.looseCrew(); }
     else if (m.k === "move") { if (g.enc.Z[m.to] && A.dist(act.pos, m.to) <= 2) A.heroMove(act, { to: +m.to, two: !!m.two }); }
     else if (m.k === "act") {
       var a = A.actionById(m.id), o = Object.assign({}, m.o);
@@ -342,7 +342,7 @@ window.KSBDTogether = function (NET, A) {
         (UI.netNote ? '<p class="kp-bad">' + esc(UI.netNote) + "</p>" : "") + '<div class="kp-row"><button type="button" class="kp-btn" data-net="open">Open a room</button></div>';
     }
     var url = location.origin + location.pathname + "?join=" + code, ps = Object.keys(players).filter(function (p) { return p !== HOST; });
-    return out + '<div class="kp-netroom"><p>Room <b class="kp-netcode">' + esc(code) + '</b> is open. <a class="kp-btn kp-sm" href="' + esc(url) + '" target="_blank" rel="noopener">Join in a second tab ↗</a> <button type="button" class="kp-btn kp-sm" data-net="copy" data-url="' + esc(url) + '">Copy the link</button> <button type="button" class="kp-btn kp-sm" data-net="close">Close the room</button></p>' +
+    return out + '<div class="kp-netroom"><p><span>Room <b class="kp-netcode">' + esc(code) + '</b> is open.</span> <a class="kp-btn kp-sm" href="' + esc(url) + '" target="_blank" rel="noopener">Join in a second tab ↗</a> <button type="button" class="kp-btn kp-sm" data-net="copy" data-url="' + esc(url) + '">Copy the link</button> <button type="button" class="kp-btn kp-sm" data-net="close">Close the room</button></p>' +
       (ps.length ? "<ul>" + ps.map(function (p) {
         var hs = partyKeys().filter(function (k) { return seats[k] === p; }).map(function (k) { return HEROES[k].name; });
         return "<li><b>" + esc(NET.name(p)) + "</b>" + (NET.here(p) ? hs.length ? ": " + esc(hs.join(", ")) : ": picking a hero" : " has left") + "</li>";
