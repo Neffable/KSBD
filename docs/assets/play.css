@@ -103,6 +103,7 @@
 #ksbd-play .kp-st-guilty { background: rgba(212, 168, 74, 0.18); }
 #ksbd-play .kp-st-press { background: var(--kp-blue-bg); }
 #ksbd-play .kp-st-road { background: #5a4520; color: #ffeecb; }
+#ksbd-play .kp-st-beast { background: #4a2f5c; color: #f3e2ff; }
 #ksbd-play .kp-st-blood { background: #7a1f1f; color: #ffe3dc; }
 
 /* panel, card and log */

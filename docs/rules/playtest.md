@@ -329,6 +329,46 @@ Four of the build together:
 
 `python3 tools/combat-sim/builds.py pilgrims` prints the tables.
 
+## The beast's Hide
+
+[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. One time in five, a Lost beast finds a friend is the nearest creature and attacks them. 3,000 fights a cell.
+
+One of the build in a bare party, which is closer to a real one:
+
+| One of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bare engine | 16% | 44% | 62% | 20% | 33% | 72% | 25% |
+| Howl of the Cursed, beast | 23% | 58% | 73% | 31% | 52% | 80% | 39% |
+| Howl of the Cursed, leash | 19% | 56% | 74% | 34% | 51% | 83% | 39% |
+| Howl of the Cursed, curse | 22% | 56% | 74% | 33% | 57% | 77% | 41% |
+| Murderous Blade | 29% | 64% | 73% | 38% | 63% | 83% | 48% |
+| Pankrash | 28% | 56% | 70% | 29% | 52% | 86% | 47% |
+| Pattram Sword Hand | 39% | 61% | 72% | 32% | 50% | 83% | 37% |
+| Ki Rata, later fights | 49% | 61% | 83% | 48% | 69% | 92% | 62% |
+
+Four of the build together:
+
+| Four of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bare engine | 16% | 42% | 63% | 23% | 33% | 70% | 24% |
+| Howl of the Cursed, beast | 49% | 86% | 92% | 70% | 93% | 98% | 86% |
+| Howl of the Cursed, leash | 36% | 89% | 95% | 74% | 90% | 98% | 81% |
+| Howl of the Cursed, curse | 32% | 84% | 90% | 68% | 90% | 93% | 75% |
+| Murderous Blade | 49% | 84% | 84% | 64% | 89% | 91% | 76% |
+| Pankrash | 68% | 83% | 90% | 63% | 84% | 97% | 82% |
+| Pattram Sword Hand | 77% | 87% | 93% | 71% | 84% | 99% | 82% |
+| Ki Rata, later fights | 77% | 77% | 95% | 76% | 87% | 99% | 88% |
+
+- **3 HP a Tier is the right size.** The three sit among the other killing arts at Tiers III and V, and behind them at Tier I. One more HP a Tier for the beast (4 at Tier III, 5 at Tier V) takes four of them from 70% to 87% in the Tier III Deadly fight, and past everything else on this page.
+- **Changing takes your free move, not an action.** When it cost an action, four cursed fighters lost their first turn and won no more Tier I Deadly fights than four with no style at all.
+- **The hit that breaks the Hide carries on into your HP.** When the Hide swallowed the rest of that hit, four of them won 98% of Tier V Deadly fights.
+- **The Bite isn't a gambit.** It started as one, for 2 Flame, and a cursed fighter who used it did worse than a bare one, because it took the place of a Strike.
+- **The last moon.** Either way of taking the capstone puts four of them at about 90% in the Tier V Deadly fight. When the beast wins, *It Knows My Name* has to stop working: with it, four beasts who could never hurt a friend won every fight.
+- **What to lower first.** If the beast won't stay down at your table, take *Flesh Knits* away before you touch the Hide. If being Lost never matters, make the nearest *ally* the prey on a tie.
+- **What the script leaves out.** Where people stand (which is what decides who a Lost beast attacks), allies calling you back, *Claws Come Out*, *Pounce*, *Old Fear*, *Turn on Them*, and going hungry between fights.
+
+`python3 tools/combat-sim/builds.py cursed` prints the tables.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.

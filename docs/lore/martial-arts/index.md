@@ -40,6 +40,7 @@ Across the Wheel, fighting is a spiritual discipline. Schools teach their studen
 | [Diamond Soul](diamond-soul.md) [BW] | Internal | Students of the Worldstone |
 | [Pilgrim Fist](pilgrim-fist.md) | Wandering order | A Pilgrim Fist master who lost to Ki Rata |
 | [Murderous Blade](murderous-blade.md) [BW] | Forbidden | Unnamed |
+| [Howl of the Cursed](howl-of-the-cursed.md) [BW] | Curse | Unnamed |
 | [Other styles](other-styles.md) | Various | Weishu Haoyang and others |
 
 ## Masters

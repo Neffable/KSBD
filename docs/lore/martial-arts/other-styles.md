@@ -19,7 +19,6 @@ Styles that are only named, or that have too little lore for a page of their own
 ## From Broken Worlds [BW]
 
 - **Five Elements Internal Technique.** Morning calisthenics align the Atum so the body shrugs off the first blow of fire, earth, water, wood or metal.
-- **Howl of the Cursed.** A painful, monstrous transformation set off by a trigger such as moonlight. The cursed heal only by eating something vile.
 - **Bearer of Legend.** A weapon or limb holding an ancient, famous power that was not first yours, and that powerful groups will try to take.
 - **Rider of the Endless Path.** A fighter bonded to a mount: a motorbike, a bound shade, a monster, a car or a warhorse.
 - **Vertigo Bullet.** Close-range gunfighting, using a gun as a melee weapon.
