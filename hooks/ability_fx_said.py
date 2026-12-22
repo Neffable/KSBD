@@ -256,20 +256,23 @@ SAID = {
 
     # ------------------------------------------------------------ Disciplines
     "Rush, then Strike the same foe with +1 Edge": [rush(then={"edge": 1})],
+    "The Strike's wager can't exceed your Tier + 2, unless you're bloodied": [A(cap="T+2")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
-    "Name an ally at the start of a fight: you can Plant the Staff for them at any range": [tag("oath")],
+    "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
+        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", do=[dict(e="redirect")])],
     "Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
-    "Move through foes' bands; each foe you pass takes your Tier in damage": [P("foe", r=1, pull=-1), P("foes", r=0, dmg="T")],
-    "When a foe Rushes or pushes you, it's pushed back instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
+    "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
+        [P("foe", r=2, pull=-1, path=1), P("foes", r=0, dmg="T+1", path=1)],
+    "When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
     "Your wager must meet each target's Guard": [A(eachGuard=1)],
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
     "Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor": [A(split=1)],
     "A lackey takes a Strike meant for you": [dict(x="int", on="attacked", k="strike", who="self", do=[dict(e="lackey")])],
     "One lackey is a Lieutenant: an elite with your Tier's stats - 1 that can Strike": [tag("lieut")],
-    "On ground you've claimed (your territory or a scene you started), +1 boon on your first attack each round":
-        [trig("fightStart", "ask", ask="turf"), P("boon", n=1, on="attack", **iff("firstRound", "fact:turf"))],
+    "At the start of a fight, claim one zone: that zone and the ones touching it are your turf": [trig("fightStart", "ask", ask="turf")],
+    "While you're on your turf, +1 boon on your first attack each round": [P("boon", n=1, on="attack", **iff("firstRound", "onTurf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
     "Your crits happen on 18+ against foes that can't see you": [P("critOn", n=18, on="strike", **iff("unseen"))],
     "Press two foes within Short with thrown knives": [A(kind="press", many=2, reach=1)],
@@ -283,12 +286,13 @@ SAID = {
     "Your Halo rises by 2 instead of 1 when you spend Flame": [P("haloUp", n=1)],
     "When you're bloodied, your Kindles give double": [tag("kindle2", **iff("bloodied"))],
     "Once a fight, roll an attack twice and keep either": [P("reroll", n=1, once="fight")],
-    "Make your band holy ground: foes there take a curse, allies a boon, until your next turn": [P("ward", r=0, curse=1, boon=1, till="next")],
+    "Make your band holy ground until your next turn: foes there take a curse, and allies who start their turn there gain vigor equal to your Tier":
+        [P("ward", r=0, curse=1, vig="T", till="next")],
     "Outside combat, the poor of any city help you, at a price to someone powerful": STORY,
-    "Foes of a higher Tier underestimate you: your first attack against each counts as against an Exposed foe":
-        [P("ignGuard", n=1, on="strike", **iff("higher", "tNew")), P("ignScale", n=1, on="attack", **iff("higher", "tNew"))],
+    "Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe":
+        [P("ignGuard", n=1, on="strike", **iff("higher", "tNew")), P("ignScale", n=1, on="strike", **iff("higher", "tNew"))],
     "A Press against a foe; on a hit, your student gains 2 Flame": [A(kind="press", student=2)],
-    "Until your next turn, absorb the first Area aimed at you or an ally at Close; gain Flame equal to its source's Tier": [buff("self", 0, "next", P("absorb", n=1, uses=1))],
+    "Make three Presses against foes at Close, no more than two of them against the same foe": [A(kind="press", n=3, close=1, perFoe=2)],
     "You see through illusions and walls up to Short": NOTE,
     "A Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist)":
         [P("foes", at="t", r=0, rng=1, st=["Stunned"], contest=1)],
@@ -664,7 +668,7 @@ TALENTS = {
     "Grit Teeth": {
         "You also gain 1 Flame": [irider("Grit Teeth", do=[dict(e="flame", n=1)])],
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
-        "Reduce the damage by your Tier + 2 instead": [irider("Grit Teeth", do=[dict(e="cut", n=2)])]},
+        "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
         "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
         "You also get +1 Edge while bloodied": [P("edge", n=1, on="strike", **iff("bloodied"))],
@@ -710,7 +714,7 @@ TALENTS = {
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
         "Named allies also gain +1 Defense": [P("aura", what="def", n=1, r=9, **iff("oathOf"))],
-        "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"})]},
+        "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"}), irider("Oath of Service", set={"free": "oath"})]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],
         "A foe that picks the curse is also Pacified": [frider("Recite the Law", on="foes", set={"lawPac": 1})],
@@ -726,16 +730,16 @@ TALENTS = {
     "Trample": {
         "Each foe you pass is also knocked Prone": [frider("Trample", on="foes", st=["Prone"])],
         "Gain 1 Flame for each foe you pass": [frider("Trample", on="foes", set={"flamePer": 1})],
-        "Each foe takes twice your Tier instead": [frider("Trample", on="foes", set={"dmg": "2T"})]},
+        "Each foe takes twice that damage instead": [frider("Trample", on="foes", set={"dmg": "2T+2"})]},
     "Iron Hide": {
-        "You get +2 Armor against Areas instead": [P("areaArmor", n=1)],
+        "You also take half damage from hazards and falls": [tag("hazHalved")],
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
         "The bonus becomes +2 Armor against everything": NOTE},
     "Grab and Throw": {
         "You can throw it into another foe: both take your Edge as damage": [rider("Grab and Throw", crash="E", crashFoe=1)],
         "Throw it three bands": [rider("Grab and Throw", set={"push": 3})]},
     "Momentum": {
-        "The bonus is your Tier in Edge instead of +2": [prider("Momentum", set={"n": "T"})],
+        "The bonus is +3 Edge instead, or your Tier if that's higher": [prider("Momentum", set={"n": "T|3"})],
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("moved2"))],
         "Moving one band is enough to trigger it": [prider("Momentum", swap={"moved2": "bands:1"})]},
     "Brace": {
@@ -761,13 +765,13 @@ TALENTS = {
     "Rally": {
         "Bring back three lost lackeys": [tag("rally3")],
         "They come back at Close to you": [tag("rallyClose")],
-        "Rally also heals your Lieutenant fully": [tag("rallyLieut")]},
+        "Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead": [tag("rallyLieut")]},
     "Lieutenant": {
         "It fights in a Form from a tree you know": [tag("lieutForm")],
         "It can use two of your abilities": [tag("lieutAbil")],
-        "You have two Lieutenants": [tag("lieut2")]},
+        "You have two Lieutenants; the second takes only one turn a round": [tag("lieut2")]},
     "Turf": {
-        "You also get +1 Defense on your ground": [P("def", n=1, **iff("fact:turf"))],
+        "You also get +1 Defense on your turf": [P("def", n=1, **iff("onTurf"))],
         "The boon applies to every attack you make there": [prider("Turf", on="boon", swap={"firstRound": "always"}), tag("turfAll")],
         "Your lackeys get the boon too": [tag("turfCrew")]},
     "Swarm": {
@@ -891,9 +895,9 @@ TALENTS = {
         "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
         "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},
     "Burn Bright": {
-        "Allies within Short also gain 2 Halo instead of 1 when they spend Flame": [P("aura", what="haloUp", n=1, r=1)],
+        "Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame": [P("aura", what="haloUp", n=1, r=1, once="round")],
         "Start fights at Halo 1": [P("startHalo", n=1)],
-        "Start at Halo 3": [P("startHalo", n=3)]},
+        "Start fights with 3 more Halo, on top of any you already have": [P("startHalo", n=3)]},
     "Shelter in Light": {
         "The ally also gains 2 Flame": [irider("Shelter in Light", do=[dict(e="flameTgt", n=2)])],
         "Once a fight, cancel the damage completely": [irider("Shelter in Light", set={"zeroOnce": 1})]},
@@ -925,7 +929,7 @@ TALENTS = {
     "Contradiction": {
         "The foe also loses 1 Flame": [irider("Contradiction", do=[dict(e="drainSrc", n=1)])],
         "It works on any foe you can see": [irider("Contradiction", set={"who": "any", "r": 9})],
-        "Use it twice a round": [irider("Contradiction", set={"free": "round"})]},
+        "Once a round, it doesn't use your interrupt": [irider("Contradiction", set={"free": "round"})]},
     "Sanctuary": {
         "It lasts until the end of the following round": [frider("Sanctuary", on="ward", set={"till": "round2"})],
         "The band also counts as cover for allies": [frider("Sanctuary", on="ward", set={"cover": 1})],
@@ -942,7 +946,7 @@ TALENTS = {
     "Bottle to the Head": {
         "A hit gives 1 more Flame": [rider("Bottle to the Head", hitFlame=1)],
         "You can throw it at a foe within Short": [rider("Bottle to the Head", reach=1)],
-        "The target is Stunned instead of Dazed": [rider("Bottle to the Head", set={"st": ["Stunned"]})]},
+        "Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes": [rider("Bottle to the Head", stOnce="Stunned")]},
     "Iron Body": {
         "+2 Armor instead": NOTE, "You also gain +2 HP per Tier": NOTE,  # in the creator's numbers
         "You also can't be Weakened": [P("immune", st=["Weakened"])]},
@@ -951,9 +955,9 @@ TALENTS = {
         "Each Press gets +1 to hit": [rider("Hundred Fists", hit=1)],
         "Then make a Strike as part of the same action": [rider("Hundred Fists", then={})]},
     "Humble": {
-        "That first attack also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("higher", "tNew"))],
-        "The effect lasts until you've hit that foe twice": [prider("Humble", swap={"tNew": "tHit<2"})],
-        "It applies to every attack until that foe is bloodied": [prider("Humble", swap={"tNew": "!tBloodied"})]},
+        "That first Strike also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("higher", "tNew"))],
+        "The effect lasts until you've hit that foe with two Strikes": [prider("Humble", swap={"tNew": "tStruck<2"})],
+        "It applies to every Strike until that foe is bloodied": [prider("Humble", swap={"tNew": "!tBloodied"})]},
     "Raining Wine": {
         "It deals twice your Tier": [frider("Raining Wine", on="foes", set={"dmg": "2T"})],
         "You can centre the Burst within Medium": [frider("Raining Wine", on="foes", set={"rng": 2, "at": "t", "r": 0})],
@@ -965,7 +969,7 @@ TALENTS = {
     "Lesson by Pain": {
         "Your student gains 3 Flame instead": [rider("Lesson by Pain", set={"student": 3})],
         "A hit also lowers the foe's Guard by 2": [rider("Lesson by Pain", guardDrop=2)],
-        "Then your student takes one action right away": [rider("Lesson by Pain", studentAct=1)]},
+        "Then your student takes one action right away; it can't use that to give another action": [rider("Lesson by Pain", studentAct=1)]},
     "Deep Root": {
         "+2 Armor instead": NOTE,
         "Allies at Close also ignore push and Prone": [P("immune", st=["push", "Prone"], aura=0)],
@@ -973,11 +977,11 @@ TALENTS = {
     "Impatient": {
         "Start with +3 Flame instead": [P("startF", n=1)],
         "You also start at Halo 1": [P("startHalo", n=1)],
-        "Take a full turn before the first round": [tag("headStart")]},
+        "You take the first turn of the fight, with one extra action": [tag("headStart")]},
     "Dragon Swallows the Mountain": {
-        "Then release it as your own Area against your foes": [frider("Dragon Swallows the Mountain", on="buff", set={"spit": 1})],
-        "It protects allies within Short": [frider("Dragon Swallows the Mountain", on="buff", set={"wide": 1})],
-        "Once a fight it costs no action": [frider("Dragon Swallows the Mountain", freeOnce=1)]},
+        "Then release it as your own Area against your foes": [irider("Dragon Swallows the Mountain", set={"spit": 1})],
+        "It protects allies within Short": [irider("Dragon Swallows the Mountain", set={"r": 1})],
+        "Once a fight, it doesn't use your interrupt": [irider("Dragon Swallows the Mountain", set={"free": "fight"})]},
     "Blink Strike": {
         "The Strike adds your Will die to damage": [rider("Blink Strike", dmgWill=1)],
         "Afterwards, teleport back to where you started": [rider("Blink Strike", goBack=1)],

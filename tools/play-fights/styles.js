@@ -88,7 +88,7 @@ function tests({ K, X, mk, diff }) {
   T['House-Sized Boulder'] = async () => { const c = mk({ abil: ['House-Sized Boulder'], atags: ['Unarmed', 'Thrown'], reach: 1, at: 1, two: 1, F: 9 }); c.f.kind = 'mob'; c.hit(); await c.run('Strike', { wager: 3 }); return c.g.HP < 200 && c.has('lands like a house'); };
 
   // ---- Flying Snow
-  T['Nothing to Strike'] = async () => { const c = mk({ abil: ['Nothing to Strike'], ally: 1 }); const l = X.gShielded(c.f, [c.u, c.b], 3); return l.length === 1 && l[0] === c.b; };
+  T['Nothing to Strike'] = async () => { const c = mk({ abil: ['Nothing to Strike'], ally: 1 }); const l = await X.gShielded(c.f, [c.u, c.b], 3); return l.length === 1 && l[0] === c.b; };
   T['Lost in the Snow'] = async () => { const c = mk({ abil: ['Lost in the Snow'] }); const a = await c.run('Lost in the Snow'), h = c.S(c.u, 'Concealed'), n = c.G.turn.acts; next(c); return a === '' && h && n === 2 && /^no/.test(await c.run('Lost in the Snow')); };
   T['Snowfall'] = async () => { const c = mk({ abil: ['Snowfall'], turn: 'foe' }); c.f.F = 9; c.q(0.72, 0.9, ...Array(20).fill(0.72)); const a = await c.foeStrike(3); c.f.F = 9; c.q(0.72, 0.9, ...Array(20).fill(0.72)); const b = await c.foeStrike(3); return a === 0 && b > 0; };
   T["Wind's Ear"] = async () => { const f = ab => { const c = mk({ abil: ab }); c.f.def.concealed = true; return net(c.f, c.u, 'strike'); }; return f([]) - f(["Wind's Ear"]) === 1; };

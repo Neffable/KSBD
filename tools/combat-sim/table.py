@@ -113,8 +113,12 @@ TUNE = dict(
     knife_end=True,            # Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
     jugg_momentum1=False,      # tried: Momentum after moving one band
+    jugg_momentum_a=False,     # build: Momentum with its first talent (its Edge is +3, or the Tier if higher)
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
+    iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
+    breath_review=True,        # the same review of the four Breath Disciplines (before: False, the old text)
+    monk_humble=False,         # build: the Iron Monk takes Humble from Tier I (for the bottle, then for Drunken Stagger)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -379,6 +383,10 @@ def monk(T):
              'Bottle mastery')
         u.loadout = ['Bottle to the Head', 'Artless Strike', 'Mockery', 'Hundred Fists', 'The Beetle Cuts the Lion',
                      'Royalty Has No Steps']
+    if TUNE['monk_humble'] and T < 5:  # at Tier V it's on the list already, and nothing outranks them
+        give(u, 'Humble')
+        u.feats.pop('Bottle to the Head' if T < 3 else 'Drunken Stagger')
+        u.loadout = [x for x in u.loadout if u.has(x)]
     return u
 
 
@@ -489,7 +497,7 @@ def wordsmith(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='
 
 def kit_juggernaut(u, T):
     u.disc = 'Juggernaut'
-    give(u, 'Momentum', 'Iron Hide')
+    give(u, 'Momentum', 'Iron Hide', *(['Momentum A'] if TUNE['jugg_momentum_a'] else []))
     u.Armor += 1  # Iron Hide
     if T >= 3:
         give(u, 'Collide', 'Collide B', 'Wrecking Ball', 'Wrecking Ball B')
@@ -848,6 +856,38 @@ class Fight:
         for w in self.pcs:
             if w is not t and w.alive() and w.disc == 'Wall of Throne' and at_close(w, t):
                 self.heroics(w, f'{t.name} attacked at Close')
+                if TUNE['iron_review'] and w.has('Tenets') and not a.guilty:
+                    a.breaks_law = True  # Guilty once this attack is rolled
+
+    def pillar_over(self, t):
+        """The Wall whose Pillar of Basalt covers a character standing with them, if there is one."""
+        return next((w for w in self.pcs if w.alive() and getattr(w, 'pillar', '') and at_close(w, t)), None)
+
+    def foe_step(self, f, t):
+        """A foe moves one band toward t. False if a Pillar of Basalt keeps it out."""
+        to = f.pos + (1 if t.pos > f.pos else -1 if t.pos < f.pos else 0)
+        w = next((w for w in self.pcs if w.alive() and getattr(w, 'pillar', '') and w.pos == to != f.pos), None)
+        if w is not None:
+            if not (TUNE['iron_review'] and w.pillar == 'fight' and f.F >= 3):
+                self.L(f'    The pillar of basalt keeps {f.name} out.')
+                return False
+            f.F -= 3
+            use(w, 'Pillar of Basalt (3 Flame paid)')
+            self.L(f'    {f.name} spends 3 Flame to force its way past the pillar.')
+        self.move_toward(f, t)
+        return True
+
+    def brace(self, f, t):
+        """Brace: a foe that comes to Close is pushed back. Returns True if it was."""
+        if not (at_close(f, t) and t.has('Brace') and self.interrupt_free(t)):
+            return False
+        self.spend_interrupt(t)
+        use(t, 'Brace')
+        self.L(f'    {t.name} braces: {f.name} is thrown back.')
+        self.push(t, f, 1, label='Brace')
+        if t.has('Brace A'):
+            self.damage(f, t.Edge, t)
+        return True
 
     def hazard_dmg(self, t, band_):
         """Damage for being pushed into this band: 2 for a hazard; a Red Hand's features are hazards for foes under Living Ground."""
@@ -912,6 +952,10 @@ class Fight:
                 return True
         return False
 
+    def humble(self, a, t):
+        """Humble: a foe of a higher Tier the Iron Monk hasn't Struck yet (the old text: hasn't attacked yet)."""
+        return a.has('Humble') and self.tier(t) > self.tier(a) and not a.once[('humble', id(t))]
+
     def scale(self, a, t, art=False):
         s = max(-3, min(3, self.tier(a) - self.tier(t)))
         if a.has('Made Against Giants') and s < 0:
@@ -953,7 +997,9 @@ class Fight:
             return
         if u.has('Burn Bright A') or u.has('Burn Bright mastery'):
             n += 1
-        elif u.side == 'pc' and any(a.has('Burn Bright A') and a.alive() and band(a, u) <= 1 for a in self.pcs if a is not u):
+        elif u.side == 'pc' and not (TUNE['breath_review'] and u.once['burn_r'] == self.round) \
+                and any(a.has('Burn Bright A') and a.alive() and band(a, u) <= 1 for a in self.pcs if a is not u):
+            u.once['burn_r'] = self.round  # once a round for each ally
             n += 1
         u.halo = min(10, u.halo + n)
         self.metrics['halo_peak'][u.name] = max(self.metrics['halo_peak'].get(u.name, 0), u.halo)
@@ -1422,6 +1468,12 @@ class Fight:
 
     def attack_roll(self, a, t, extra_boons=0, art=False):
         net = self.scale(a, t, art) + extra_boons
+        ins = getattr(a, 'instructed', None)
+        if ins is not None and ins[0] is t and ins[1] == ('strike' if getattr(self, 'striking', False) else 'press'):
+            a.instructed = None
+            net += 1
+            self.add_flame(a, 1)
+            use(a, 'Instruct (followed)')
         if a.boon_next or a.curse_next:  # Paradox Prayer, Instruct, Blessing: the next roll
             net += a.boon_next - a.curse_next
             a.boon_next = a.curse_next = 0
@@ -1441,7 +1493,8 @@ class Fight:
                     break
             if any(d.alive() and getattr(d, 'challenged', None) is a and d is not t for d in self.pcs):
                 net -= 1  # Challenge: a curse attacking anyone but the Duellist
-        if a.side == 'pc' and a.has('Turf') and getattr(a, 'turf', False) and a.once['turf_r'] != self.round:
+        if a.side == 'pc' and a.has('Turf') and a.once['turf_r'] != self.round \
+                and (abs(a.pos - a.turf_at) <= 1 if TUNE['iron_review'] else getattr(a, 'turf', False)):
             a.once['turf_r'] = self.round
             net += 1
         if 'high' in self.features.get(a.pos, ()) and a.pos != t.pos and a.side == 'pc':
@@ -1484,6 +1537,10 @@ class Fight:
             g = 3 if (nat == 1 and a.has('Holy Fool')) else 1
             self.add_flame(a, g)
             use(a, 'Dedicated to Foolishness')
+        if getattr(a, 'breaks_law', False):
+            a.breaks_law = False
+            a.guilty = True  # Tenets: it attacked someone at Close to the Wall
+            self.L(f'    {a.name} attacks someone under the Wall\'s protection: Guilty.')
         return r, nat
 
     def press(self, a, t, bonus=0, boons=0, label='Press'):
@@ -1504,6 +1561,9 @@ class Fight:
             a.once['wolf_r'] = self.round
         if a.has('Wolf Pair') and any(x.alive() and x is not a and at_close(x, t) for x in self.allies(a)):
             boons += 1
+        if not TUNE['breath_review'] and self.humble(a, t):  # the old text spent it on the first attack
+            boons -= self.scale(a, t)
+            a.once[('humble', id(t))] = 1
         if t.side == 'pc':
             self.on_pc_attacked(a, t)
             if getattr(t, 'perfect_counter', False):
@@ -1646,6 +1706,10 @@ class Fight:
             wager = a.F
         g = self.guard_vs(a, t)
         ex = exposed or t.S('Exposed') or (t.exposed_to is a)
+        if self.humble(a, t):
+            ex = True
+            a.once[('humble', id(t))] = 1
+            use(a, 'Humble')
         if a.side == 'pc' and a.has('Unseen Blade') and not a.first_strike_done and (not getattr(t, 'noticed', False) or a.S('Concealed')):
             ex = True
             a.unseen_now = True
@@ -1878,7 +1942,10 @@ class Fight:
             d += 1
         if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4:
             self.spend_interrupt(t)
-            red = (t.T + 2 if self.R['outliers'] == 'fixed' else 2 * t.T) if t.has('Grit Teeth mastery') else t.T
+            if TUNE['iron_review']:
+                red = max(t.T + 2, d // 2 if t.has('Grit Teeth mastery') else 0)
+            else:
+                red = (t.T + 2 if self.R['outliers'] == 'fixed' else 2 * t.T) if t.has('Grit Teeth mastery') else t.T
             d = max(0, d - red)
             self.add_flame(t, 1)
             use(t, 'Grit Teeth')
@@ -1906,8 +1973,8 @@ class Fight:
             t.pos += 1 if t.pos >= a.pos and a.pos != t.pos else -1
             use(t, 'Slip Away')
             notes.append('Slip Away')
-        if t.side == 'pc' and getattr(t, 'pillar_by', None) is not None and t.pillar_by.alive() and t.pillar_by is not t:
-            w = t.pillar_by
+        w = self.pillar_over(t) if t.side == 'pc' else None
+        if w is not None and w is not t:
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
             t = w
             d = (d + 1) // 2
@@ -1969,7 +2036,7 @@ class Fight:
             notes.append('Finishing Blow: dropped')
             use(a, 'Finishing Blow')
         if a.has('Momentum') and a.moved_n >= (1 if (a.has('Momentum mastery') or TUNE['jugg_momentum1']) else 2) and not extra:
-            d += 2
+            d += 2 if not a.has('Momentum A') else max(3, a.T) if TUNE['iron_review'] else a.T
             notes.append('Momentum')
             use(a, 'Momentum')
         if a.has('First Cut'):
@@ -2008,6 +2075,8 @@ class Fight:
             pen += 1
         if a.disc == 'Belligerent Knight' and a.halo >= 3:
             d += 3 if a.T >= 3 else 2
+            if TUNE['iron_review'] and a.T >= 3 and getattr(a, 'wounds', 0):
+                d += 1
             notes.append('Battle Trance')
             use(a, 'Battle Trance (Halo)')
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:
@@ -2079,7 +2148,7 @@ class Fight:
                     use(t, 'Fed by Wounds')
                     if t.T >= 2:
                         self.gain_halo(t)
-                    if t.once['heroics_r'] != self.round:
+                    if t.once['heroics_r'] != self.round and (d > 0 or not TUNE['iron_review']):
                         t.once['heroics_r'] = self.round
                         self.add_flame(t, 1)
                         t.next_edge = 1
@@ -2157,9 +2226,8 @@ class Fight:
         u.half_until_turn = False
         u.pillar_target = None
         u.quickened = False
-        for p in self.pcs:
-            if getattr(p, 'pillar_by', None) is u:
-                p.pillar_by = None
+        if getattr(u, 'pillar', '') == 'turn':
+            u.pillar = ''
         if u.noflame_first:
             u.noflame_first = False
         else:
@@ -2272,13 +2340,26 @@ class Fight:
     def reach_ok(self, u, t):
         return band(u, t) <= u.reach
 
+    def instruct(self, u, s):
+        """The Master names a foe and Press or Strike for the student (the old text: the student's next attack)."""
+        if not TUNE['breath_review']:
+            s.boon_next += 1
+            self.add_flame(s, 1)
+            return
+        t = self.pick_target(s)
+        if t is not None:
+            # a Strike, if the student can make one after a Press; otherwise the Press
+            s.instructed = (t, 'strike' if s.F + fpt(s.T) + 2 >= self.guard_vs(s, t) else 'press')
+
     def swallow(self, f, tg):
         """Dragon Swallows the Mountain: the Master takes in an Area aimed at them or an ally at Close."""
         for m in self.pcs:
-            if m.alive() and m.has('Dragon Swallows the Mountain') and getattr(m, 'dstm_ready', False):
+            if m.alive() and m.has('Dragon Swallows the Mountain') and (self.interrupt_free(m) if TUNE['breath_review'] else getattr(m, 'dstm_ready', False)):
                 safe = [x for x in tg if x is m or (at_close(m, x) and x.side == 'pc')]
                 if safe:
                     m.dstm_ready = False
+                    if TUNE['breath_review']:
+                        self.spend_interrupt(m)
                     self.add_flame(m, f.T)
                     use(m, 'Dragon Swallows the Mountain')
                     self.L(f'    {m.name} swallows the blow (Dragon Swallows the Mountain): +{f.T} Flame.')
@@ -2315,9 +2396,7 @@ class Fight:
             studs = [s_ for s_ in getattr(u, 'students', []) if s_.alive()]
             if u.T >= 2 and studs and u.once['instruct_r'] != R:
                 u.once['instruct_r'] = R
-                for s_ in studs[:1]:
-                    s_.boon_next += 1
-                    self.add_flame(s_, 1)
+                self.instruct(u, studs[0])
                 use(u, 'Instruct (free)')
             for s_ in studs:  # Kindle on the student is free once a round
                 if u.once['mkindle_r'] == R:
@@ -2509,9 +2588,7 @@ class Fight:
                     u.F = w
             u.F = 0
         elif d == 'Wall of Throne':
-            for p in self.pcs:
-                if p.alive() and p is not u and at_close(p, u):
-                    p.pillar_by = u
+            u.pillar = 'fight' if ult else 'turn'
             self.L(f'    Pillar of Basalt: Strikes on allies at Close hit {u.name} instead, at half damage.')
         elif d == 'Iron Monk':
             self.strike(u, t, wager=u.F, label='Sparrow Pecks the Ox', ignore_guard=True, exposed=True, double=ult)
@@ -2675,7 +2752,8 @@ class Fight:
             use(u, 'Return to the Scabbard')
             acts -= 1
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
-        if u.halo >= self.R['signature_halo'] and acts > 0 and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
+        crewless = TUNE['iron_review'] and u.disc == 'The Boss' and u.T < 5 and not (self.crew(u) is not None and self.crew(u).alive())
+        if u.halo >= self.R['signature_halo'] and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
                 struck = True
@@ -2713,15 +2791,21 @@ class Fight:
                 acts -= 1
                 continue
             if band(u, t) > max(u.reach, 0) and not u.S('Immobile'):
-                if not pressed and u.has('Bloody Charge') and 'Bloody Charge' in u.loadout and u.F >= guard(t) and not struck:
+                cap = u.T + 2 if TUNE['iron_review'] and not u.bloodied() else 99  # the most Bloody Charge can wager
+                if not pressed and u.has('Bloody Charge') and 'Bloody Charge' in u.loadout and guard(t) <= min(u.F, cap) \
+                        and not struck and band(u, t) == 1 and (acts < 2 or u.F <= cap):
                     self.move_toward(u, t)
-                    if at_close(u, t):
-                        use(u, 'Bloody Charge')
-                        self.L(f'    {u.name} uses Bloody Charge.')
-                        self.strike(u, t, edge=1 + (2 if u.bloodied() else 0), label='Bloody Charge', declare=self.should_declare(u, t))
-                        struck = True
-                        acts -= 1
-                        continue
+                    use(u, 'Bloody Charge')
+                    self.L(f'    {u.name} uses Bloody Charge.')
+                    self.press(u, t, boons=1)
+                    u.def_until_turn -= 2  # Overextended
+                    u.press_target = t
+                    pressed = struck = True
+                    if t.alive():
+                        self.strike(u, t, wager=min(u.F, cap), edge=2 if u.bloodied() else 1, label='Bloody Charge',
+                                    declare=self.should_declare(u, t) and u.F <= cap)
+                    acts -= 1 + self.pay_tax(u)
+                    continue
                 if u.has('Blink Strike') and not struck and (u.F >= guard(t) or t.S('Exposed')):
                     pass  # handled below, teleports
                 elif u.disc == 'White Hand' or u.disc == 'Word-Smith':
@@ -2783,7 +2867,7 @@ class Fight:
             exposed = t.S('Exposed') or t.exposed_to is u or (u.has('Unseen Blade') and not u.first_strike_done) \
                 or (u.has('Clan Initiate') and u.S('Concealed') and not u.once['ci'])
             # one strike only
-            can_strike = not struck and (u.F >= g or (exposed and u.F >= 1))
+            can_strike = not struck and (u.F >= g or (exposed and u.F >= 1) or (pressed and u.F >= 2 and self.humble(u, t)))
             want_strike = can_strike and (pressed or exposed or u.F >= g + 2 or t.mob or acts == 1)
             if want_strike and self.clash_risk(u, t, u.F):
                 want_strike = False if not pressed else want_strike
@@ -2863,6 +2947,12 @@ class Fight:
         if u.has('Hundred Fists') and 'Hundred Fists' in u.loadout and at_close(u, t):
             use(u, 'Hundred Fists')
             self.L(f'    {u.name}: Hundred Fists.')
+            if TUNE['breath_review']:  # no more than two on the same foe: the third goes to another at Close
+                near = [e for e in self.enemies(u) if e is not t and at_close(u, e)]
+                for x in [t, t] + near[:1]:
+                    if x.alive():
+                        self.press(u, x, bonus=1)
+                return
             for _ in range(3):
                 if t.alive():
                     self.press(u, t, bonus=1)
@@ -2870,7 +2960,9 @@ class Fight:
         if u.has('Bottle to the Head') and 'Bottle to the Head' in u.loadout and not t.S('Dazed') and not t.mob:
             use(u, 'Bottle to the Head')
             if self.press(u, t, label='Bottle to the Head'):
-                self.status(t, 'Stunned' if u.has('Bottle mastery') else 'Dazed')
+                stun = u.has('Bottle mastery') and not (TUNE['breath_review'] and u.once[('bottle', id(t))])
+                u.once[('bottle', id(t))] = 1
+                self.status(t, 'Stunned' if stun else 'Dazed')
             return
         if u.has("Knight's Fury") and "Knight's Fury" in u.loadout:
             use(u, "Knight's Fury")
@@ -2915,6 +3007,11 @@ class Fight:
         g = self.guard_vs(u, t)
         ex = t.S('Exposed') or t.exposed_to is u
         dec = self.should_declare(u, t) and self.R['declare'] != 'allin'
+        # Flame Lance, once the Halo is worth more than their own Edge
+        if u.has('Flame Lance') and 'Flame Lance' in u.loadout and u.halo > u.Edge:
+            use(u, 'Flame Lance')
+            self.strike(u, t, label='Flame Lance', edge=u.halo - u.Edge, declare=dec)
+            return
         # capstone: Declared Strikes ignore Guard
         if u.has('Bladeless Capstone'):
             dec = dec or not t.mob
@@ -3260,10 +3357,10 @@ class Fight:
             u.once['sw'] = 1
             for p in self.pcs:
                 if p.alive() and at_close(p, u):
-                    p.def_until_turn += 1
+                    p.def_until_turn += 2 if TUNE['iron_review'] else 1
                     p.armor_until_turn += 1
             use(u, 'Shield Wall')
-            self.L(f'    {u.name}: Shield Wall, allies at Close +1 Defense and +1 Armor.')
+            self.L(f'    {u.name}: Shield Wall, allies at Close +{2 if TUNE["iron_review"] else 1} Defense and +1 Armor.')
             return True
         # Unmake spells (Words of the Art): 4 Flame, once a fight, Halo 6
         if self.lit(u) and not u.S('Sealed') and u.F >= 4 and not u.once.get('unmake'):
@@ -3335,7 +3432,7 @@ class Fight:
                     self.status(e, 'Stunned')
                 u.will = 1
                 return True
-        # Halo-Bearer Kindle and Flame Lance handled in kindle()
+        # Halo-Bearer Kindle handled in kindle(), Flame Lance in _do_strike()
         return False
 
     def support_new(self, u, t, acts, struck, pressed, hurt):
@@ -3430,7 +3527,7 @@ class Fight:
                 use(u, 'Blessing')
                 self.L(f'    {u.name} blesses {p.name}: +{u.T + 2} vigor and a boon.')
                 return True
-        if u.has('Dragon Swallows the Mountain') and not getattr(u, 'dstm_ready', False) and pressed and not struck and u.F < g \
+        if not TUNE['breath_review'] and u.has('Dragon Swallows the Mountain') and not getattr(u, 'dstm_ready', False) and pressed and not struck and u.F < g \
                 and any(e.ftags.get('area_strike') or (e.ftags.get('signature', {}).get('area') and not e.once['sig'])
                         for e in self.enemies(u) if not e.mob):
             u.dstm_ready = True  # ready until it swallows an Area
@@ -3442,8 +3539,7 @@ class Fight:
             studs = [s_ for s_ in getattr(u, 'students', []) if s_.alive()]
             if studs:
                 u.once['instruct_r'] = R
-                studs[0].boon_next += 1
-                self.add_flame(studs[0], 1)
+                self.instruct(u, studs[0])
                 use(u, 'Instruct')
                 self.L(f'    {u.name} instructs {studs[0].name}.')
                 return True
@@ -3512,7 +3608,16 @@ class Fight:
         if u.path != 'Breath' or u.F < 2:
             return False
         if u.disc == 'Iron Monk':
-            if u.vig < u.vigmax and u.HP < u.maxHP * 0.7:
+            if TUNE['breath_review'] and u.vigmax - u.vig >= 2 and u.HP < u.maxHP * 0.7:
+                n = min(u.F, (u.vigmax - u.vig + 1) // 2)
+                u.F -= n
+                got = min(u.vigmax - u.vig, 2 * n)
+                u.vig += got
+                self.gain_halo(u)
+                use(u, 'Kindle (self)')
+                self.L(f'    {u.name} kindles their own breath: +{got} vigor for {n} Flame.')
+                return True
+            if u.vig < u.vigmax and u.HP < u.maxHP * 0.7 and not TUNE['breath_review']:
                 u.F -= 2
                 u.vig = min(u.vigmax, u.vig + u.T)
                 use(u, 'Kindle (self)')
@@ -3543,12 +3648,6 @@ class Fight:
             use(u, 'Kindle')
             self.L(f'    {u.name} kindles {p.name}: +{n} Flame for {cost}.')
             return True
-        if u.has('Flame Lance') and 'Flame Lance' in u.loadout and u.halo >= 1:
-            t = self.pick_target(u)
-            if t and u.F >= self.guard_vs(u, t):
-                use(u, 'Flame Lance')
-                self.strike(u, t, label='Flame Lance', edge=u.halo - u.Edge)
-                return True
         return False
 
     # ----------------------------------------------------------- foe turn
@@ -3610,27 +3709,40 @@ class Fight:
                         self.status(p, s, 2 if 'Vulnerable' in s else 1)
             f.F = 0
             acts -= 1
+        kept_out = False
         if not f.moved and band(f, t) > f.reach:
-            self.move_toward(f, t)
+            if not self.foe_step(f, t):
+                # the pillar is in the way: go for someone it doesn't cover, if there is anyone
+                kept_out = True
+                rest = [p for p in pcs if self.pillar_over(p) is None]
+                if rest:
+                    t = min(rest, key=lambda p: band(f, p))
+                    if band(f, t) > f.reach:
+                        kept_out = not self.foe_step(f, t)
+                    else:
+                        kept_out = False
             acts -= self.pay_tax(f)
             self.check_ready(f)
+            if TUNE['iron_review'] and f.alive():
+                b = next((p for p in pcs if p.alive() and p.has('Brace') and at_close(p, f)), None)
+                if b is not None:
+                    self.brace(f, b)
+        if kept_out:
+            self.add_flame(f, 1)  # nothing to hit: it Gathers
+            self.end_turn(f)
+            return
         attacks = self.R['mob_attacks'] if f.mob else 9
         pressed = struck = False
         while acts > 0 and attacks > 0 and t.alive() and f.alive():
             if band(f, t) > f.reach:
                 if f.S('Immobile') or f.held_by is not None:
                     break
-                self.move_toward(f, t)
+                if not self.foe_step(f, t):
+                    break
                 self.check_ready(f)
                 if not f.alive():
                     break
-                if at_close(f, t) and not pressed and f.reach == 0 and t.has('Brace') and self.interrupt_free(t):
-                    self.spend_interrupt(t)
-                    use(t, 'Brace')
-                    self.L(f'    {t.name} braces: {f.name} is thrown back.')
-                    self.push(t, f, 1, label='Brace')
-                    if t.has('Brace A'):
-                        self.damage(f, t.Edge, t)
+                if not pressed and f.reach == 0 and self.brace(f, t):
                     pressed = True
                     attacks -= 1
                     acts -= 1 + self.pay_tax(f)
@@ -3752,7 +3864,9 @@ class Fight:
             if p.has('Impatient B'):
                 p.halo = max(p.halo, 1)
         if p.has('Turf'):
-            p.turf = self.rng.random() < 0.5  # a fight on ground the Boss has claimed
+            p.turf = self.rng.random() < 0.5  # a fight on ground the Boss has claimed (the old text)
+            near = min((f.pos for f in self.foes), key=lambda b: abs(b - p.pos), default=p.pos)
+            p.turf_at = (p.pos + near) // 2  # the claimed band: this one and the ones touching it
         if p.has('Shape Weapon'):
             mel = [q for q in self.pcs if q is not p and q.reach == 0] or [p]
             max(mel, key=lambda q: q.Edge).Edge += 1
