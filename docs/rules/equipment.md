@@ -172,7 +172,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 
 ## Consumables
 
-One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight. Each one is tagged with the turn slot it uses (see [Turn slots](combat.md#turn-slots)).
+One-use items are bought with **Resources** (a fitting purchase is just made; something rare is a roll or a story). Carry up to three into a fight; anything marked *Outside a fight* doesn't count. Each one is tagged with the turn slot it uses (see [Turn slots](combat.md#turn-slots)).
 
 | Item | Effect |
 | --- | --- |
@@ -183,6 +183,58 @@ One-use items are bought with **Resources** (a fitting purchase is just made; so
 | **Black powder charge** · Action | Thrown to Short, or set as a trap: a Burst dealing your Tier + 3 damage; destroys cover |
 | **Wine of Lam** · Action | Gain 2 Flame and take a curse on your next attack. Iron Monks and Pankrash students ignore the curse |
 | **Paper talisman** | One use of a Red spell you name when it's made (*Reshape Ground* or *Fold Soldiers*, say), even if you have no Art |
+
+### Devil liquor
+
+Liquor distilled from devils, a colour for each kind. Every cup lends you something of the devil it came from, and leaves something of the devil behind.
+
+| Liquor | Resources | Effect |
+| --- | --- | --- |
+| **Blue liquor** · Outside a fight | 1 | For three days you speak and understand any language, and you have small horns. Then a little blue devil climbs out of your mouth. Eat it to keep the gift for three more days (and take another mark), or let it go |
+| **Pale liquor** · Action | 2 | Heal a quarter of your full HP, then roll for a [mutation](#pale-mutations). Once an adventure, a cup drunk outside a fight also clears one Wound |
+| **Red liquor** · Free | 2 | Until the fight ends, +2 Edge and −2 Defense. Iron Monks and Pankrash students hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
+| **Green liquor** · Outside a fight | 2 | For a scene you see what's hidden: ghosts, spirits, bound devils and the Art at work. Add 2 dice to Sense and Study rolls about them, and take a curse on everything else. Ask the GM one question: a verdant devil answers it truly, as a riddle. You shed your skin the next day |
+| **Gold liquor** · Free | 3, and a story | This turn and your next, you have a third action, and can Press or Strike one more time. On the turn after that you crash, and have only one action. Leaves **two** marks. Outside a fight, you work for three days without sleep, then sleep for one |
+
+- **Buying it**: the Resources column is the rating you need to buy a cup without trouble. Any bar in Throne sells blue. Gold is so rare that you have to find it first.
+- **Making it**: in downtime, with a still, a devil to put in it and a Make roll. On a 6 you get two cups of that devil's colour, on a 5 one cup and somebody who wants a word about it. On anything less the devil is wasted, or it gets out: the GM says which.
+- **Mixing**: a second cup in the same fight leaves one more mark than usual. Two cups of the same colour don't add up.
+
+#### Pale mutations
+
+Pale flesh grows fast and doesn't know when to stop. Roll a d6. Whatever grows shrivels and drops off a few hours after the fight or scene.
+
+| d6 | What grows |
+| --- | --- |
+| **1** | Nothing. You were lucky |
+| **2** | A second head, which argues: a curse on your next attack |
+| **3** | One leg longer than the other: −1 Defense |
+| **4** | A thick, pale hide: vigor equal to your Tier |
+| **5** | An extra arm: +1 to hit |
+| **6** | An extra arm, and it isn't finished: +1 to hit, and one more mark |
+
+#### Marks of the Devil's Kiss
+
+Every cup, of any colour, leaves a **mark**: a patch of skin gone black and hot, where your soul's flame is turning into the devils'.
+
+- **Your body holds as many marks as your Resolve.** When you have more than that, they all run together into one **growth**, the same kind that unpaid Debt leaves (see [the Devil's Kiss](beyond-combat.md#debt-and-contracts)). Your marks go back to 0.
+- **A growth from liquor is worse than one from a deal.** You count as a devil for anything that hurts devils, and it counts toward the three that give the devil the whole of you, but it gives no Edge. Nobody bargained for it.
+- **Marks fade in downtime**, all of them. Growths don't. Losing one is a story of its own.
+- Every Origin takes marks. On a devil they show as cracks in the mask, and on an angel as smoke under the stone.
+
+Design decision (December 2026): the limit works like *Exalted*'s ghost flower tea, where what your body can take in a season decides when a drug starts to change you, and gold's crash comes from its vision dust. The effects are the lore's own. Pale liquor clears a Wound only once an adventure, as ICON's elixir does for the party, because Wounds are meant to last (see [Recovery](beyond-combat.md#recovery)). See [the test below](#devil-liquor-in-a-fight).
+
+### Rare medicine
+
+These are [Wonders](#relics): one-use, worth an Artifact dot each, and never for sale. A master gives you one, or you take it from somebody who was saving it.
+
+| Medicine | Effect |
+| --- | --- |
+| **Tiger and Wolf Killing Medicine** · Outside a fight | A small green pill in a twist of paper. One night of agony does the work of days: you wake with full HP and no Wounds, and your Halo is out. It burns five days off the end of your life. Below Tier III your heart nearly bursts, and you take a Scar. So does anyone who takes a second one in the same adventure |
+| **Ebon liquor** · Outside a fight | Mostly a legend. You become a devil on the spot, and your Origin changes to Devil. Roll your Resolve dots and read the highest die: on a 6 you're still yourself; on a 5 you are, but one Conviction is gone; on anything less, whoever is behind the mask isn't you, and belongs to the GM |
+
+- The pill leaves no marks, doesn't use up a long rest, and works even at four Wounds. You can do nothing else that night, and everyone nearby hears it.
+- An ordinary person who takes the pill dies at once: their heart explodes.
 
 ## How the numbers were checked
 
@@ -205,3 +257,19 @@ With the final numbers, Hard fights won:
 | Heavy armour | 80–84% | 77–93% | 66–93% |
 
 Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist. Heavy armour stays slightly ahead in the simulation, which doesn't model its real costs: no Sprint, and curses on stealth and movement.
+
+### Devil liquor in a fight
+
+`python3 tools/combat-sim/sim.py liquor` plays the hardest three fights with a cup of one colour for everyone, or only for the Edge Path fighter (2,000 fights each). Mutations aren't counted. Fights won:
+
+| Who drinks | Colour | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- | --- |
+| Nobody | — | 48–79% | 59–90% | 56–92% |
+| One hero | Pale | 50–81% | 63–90% | 62–93% |
+| One hero | Red | 52–80% | 59–89% | 56–90% |
+| One hero | Gold | 51–85% | 62–92% | 62–95% |
+| Whole party | Pale | 60–82% | 73–94% | 70–94% |
+| Whole party | Red | 64–90% | 69–95% | 62–95% |
+| Whole party | Gold | 69–91% | 73–97% | 77–98% |
+
+One cup nudges a fight, and a cup each can turn a Deadly one. In an early test red cost an action, and the lost Press made it worse than drinking nothing, so red is Free. Gold is the strongest, which is why it's hard to find and leaves two marks.

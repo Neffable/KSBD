@@ -475,6 +475,10 @@ In a name, "X ten Y" means X is a student of Y. The form is respectful, but it d
 
 The city at the hub of the Wheel, built on the petrified corpses of the gods. See [Throne](places/throne.md).
 
+### Tiger and Wolf Killing Medicine { data-aliases="Tiger and Wolf Killing Medicine" }
+
+A small green pill that [Solomon David](characters/solomon-david.md) gives White Chain after two days of training in Ki Rata. It burns about five days of the taker's life, and leaves her screaming on the ground. He says it would have made the heart of a regular human at her level of atum refinement explode at once [B6].
+
 ### Twenty Five Purities { data-aliases="Twenty Five Purities" data-page="martial-arts/twenty-five-purities.md" }
 
 A soul-perfecting manual with only 88 copies, and the monks who guard the Font of Ovis. See [Martial arts](martial-arts/twenty-five-purities.md).

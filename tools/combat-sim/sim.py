@@ -4,6 +4,7 @@ Bare engine only: Press, Strike, Flame, Guard, Edge, Armor, Scale, mobs, elites
 and Legends. Abilities, Halo, Signatures, Declare and movement are left out.
 Run: python3 tools/combat-sim/sim.py            (encounter tuning)
      python3 tools/combat-sim/sim.py equipment  (weapon and armour test)
+     python3 tools/combat-sim/sim.py liquor     (devil liquor test, about 15 seconds)
 """
 import random, statistics as st
 PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus
@@ -48,6 +49,14 @@ def take(t,d,aT,area=False):
     if t.mob is not None:
         k=max(1,d//t.thr); t.mob=max(0,t.mob-k); return
     t.HP-=d
+def drink(a,what):
+    """Devil liquor: (actions this turn, whether gold gives an extra Press or Strike)."""
+    a.turns_in=getattr(a,'turns_in',0)+1
+    if what=='red' and a.turns_in==1: a.Edge+=2; a.Def-=2
+    if what=='pale' and a.HP<=a.maxHP/2 and not getattr(a,'healed',False):
+        a.healed=True; a.HP=min(a.maxHP,a.HP+a.maxHP//4); return 1,False
+    if what=='gold': return (3,True) if a.turns_in<3 else (1 if a.turns_in==3 else 2,False)
+    return 2,False
 def turn(a,allies,enemies,cfg):
     a.F=min(10,a.F+cfg.get('fpt',lambda T:1)(a.T))
     tgts=[e for e in enemies if e.alive()]
@@ -58,8 +67,12 @@ def turn(a,allies,enemies,cfg):
     else:
         t=random.choice(tgts)
     scale=max(-3,min(3,a.T-t.T))
-    acts=2;pressed=False;struck=False
+    acts=2;pressed=False;struck=False;extra=False
+    if a.side=='pc' and cfg.get('drink') and cfg.get('drinker',a.path)==a.path: acts,extra=drink(a,cfg['drink'])
     while acts>0 and t.alive():
+        # gold liquor: one Press or Strike more; Press again if that's what it takes to Strike
+        if extra and struck: struck=extra=False
+        elif extra and pressed and not struck and a.F<t.guard: pressed=extra=False
         if not struck and a.F>=t.guard and (pressed or a.F>=t.guard+cfg['press_first_margin'] or t.mob is not None):
             r=roll(scale+attack_bonus(a))+getattr(a,'strike_hit',0)
             if r>=t.Def:
@@ -125,10 +138,23 @@ def equipment_test():
                 print(f'Tier {T}  {key} {opt:7s} ' + '  '.join(cells))
 
 
+def liquor_test():
+    for who, opts in (('one drinker (Edge Path)', {'drinker': 'Edge'}), ('the whole party', {})):
+        for what in (None, 'pale', 'red', 'gold'):
+            row = []
+            for T in (1, 3, 5):
+                for name in ('Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard'):
+                    row.append(f"{run(T, ENCOUNTERS[name], dict(TUNED, drink=what, **opts), 2000)[1]:4.0%}")
+            print(f"{who:24s} {what or 'nothing':8s} " + ' '.join(row))
+
+
 if __name__ == '__main__':
     import sys
     if 'equipment' in sys.argv:
         equipment_test()
+        raise SystemExit
+    if 'liquor' in sys.argv:
+        liquor_test()
         raise SystemExit
     for label, cfg in (('Old numbers', OLD), ('Tuned numbers', TUNED)):
         print('==', label)

@@ -24,6 +24,10 @@
  * characters friends bring, it's UI.setup.xp; a friend's browser copies theirs into its
  * own ledger, so the XP reaches their creator too.
  *
+ * Devil liquor leaves marks of the Devil's Kiss: `marks` and `growths` in the pack, and
+ * `paled` once pale liquor has cleared its Wound this adventure. In a fight a unit counts
+ * its marks in `kissed`; settle() moves them to the pack.
+ *
  * All changes go through op(), which a friend's taps also reach (play-together.js), and
  * everything that arrives goes through clean(). Test: tools/play-fights/bags.js.
  */
@@ -57,10 +61,11 @@ window.KSBDItems = function (api) {
     if (o.of === "Paper talisman") o.spell = named(SPELLS, x.spell) ? x.spell : (SPELLS[0] || {}).name || "";
     return o;
   }
+  function whole(n, top) { return Math.max(0, Math.min(top, Math.round(+n) || 0)); }
   function cleanItems(l, n) { return (Array.isArray(l) ? l : []).map(cleanItem).filter(Boolean).slice(0, n || MAXITEMS); }
   function cleanPack(p) {
     p = isObj(p) ? p : {};
-    var o = { items: cleanItems(p.items), stay: strings(p.stay, 40), gone: strings(p.gone, 10), aside: strings(p.aside, 20), woke: {}, spell: {} };
+    var o = { items: cleanItems(p.items), stay: strings(p.stay, 40), gone: strings(p.gone, 10), aside: strings(p.aside, 20), woke: {}, spell: {}, marks: whole(p.marks, 30), growths: whole(p.growths, 9), paled: p.paled === true, pilled: p.pilled === true };
     o.on = strings(p.on, 12).filter(function (id) { var it = byId(o, id); return it && slotOf(it); });
     if (isObj(p.woke)) Object.keys(p.woke).slice(0, 40).forEach(function (id) { var l = strings(p.woke[id], 12); if (/^i\w{1,30}$/.test(id) && l.length) o.woke[id] = l; });
     if (isObj(p.spell)) Object.keys(p.spell).slice(0, 10).forEach(function (id) { if (/^own:\d$/.test(id) && named(SPELLS, p.spell[id])) o.spell[id] = p.spell[id]; });
@@ -97,7 +102,7 @@ window.KSBDItems = function (api) {
   }
   function useItems(k, p) { return ownItems(k, p).concat(p.items.filter(function (it) { return it.k === "use"; })); }
   // the ones that go into the next fight: the first three not left behind
-  function brought(k, p) { p = p || packOf(k); return useItems(k, p).filter(function (it) { return !it.gone && p.stay.indexOf(it.id) < 0; }).slice(0, BRING); }
+  function brought(k, p) { p = p || packOf(k); return useItems(k, p).filter(function (it) { return !it.gone && !entry(it).out && p.stay.indexOf(it.id) < 0; }).slice(0, BRING); }
   function count(k) { var p = packOf(k); return p.items.length + ownItems(k, p).filter(function (x) { return !x.gone; }).length; }
 
   // ------------------------------------------------------------ XP
@@ -280,7 +285,7 @@ window.KSBDItems = function (api) {
   }
 
   function hand(u, x) {
-    if (x.k !== "use" || (u.bag = u.bag || []).filter(function (b) { return !b.used; }).length >= BRING) return;
+    if (x.k !== "use" || entry(x).out || (u.bag = u.bag || []).filter(function (b) { return !b.used; }).length >= BRING) return;
     u.bag.push({ id: x.id, of: x.of, n: x.n, spell: x.spell }); u.noKit = false;
   }
   // a fight picks up from its last save: what the game master gave or took back since then still counts
@@ -320,6 +325,8 @@ window.KSBDItems = function (api) {
       if (!named(SPELLS, m.n)) return "That spell can't go on a talisman.";
       both(function (P) { var q = P(k), x = byId(q, id); if (x) { if (x.of === "Paper talisman") x.spell = m.n; } else if (/^own:\d$/.test(id)) q.spell[id] = m.n; });
     }
+    else if (m.op === "mark" || m.op === "growth") both(function (P) { var q = P(k), n = +m.n > 0 ? 1 : -1; if (m.op === "growth") q.growths = whole(q.growths + n, 9); else mark(q, n, k); });
+    else if (m.op === "take") return take(k, p, id);
     else if (!it) return "That's no longer in the bag.";
     else if (m.op === "on") {
       if (!slotOf(it)) return "";
@@ -351,6 +358,38 @@ window.KSBDItems = function (api) {
     } else return "";
     done(); return "";
   }
+  // ---- devil liquor and medicine
+  function limit(k) { return api.resolve(BASE[k]); }
+  // marks on a pack: more than their Resolve run together into a growth
+  function mark(q, n, k) { q.marks = whole(q.marks + n, 30); if (q.marks <= limit(k)) return false; q.marks = 0; q.growths = whole(q.growths + 1, 9); return true; }
+  function kissWords(q, k) { return q.marks + " of " + limit(k) + " marks of the Devil's Kiss" + (q.growths ? " and " + many(q.growths, "growth") : ""); }
+  function owned(q) { return q.growths >= 3 ? " Three growths: the devil owns them now." : ""; }
+  // the Wounds and Scars too: a lost fight that's played again starts from after the medicine
+  function kept(f, fn) { var r = UI.setup.camp; [UI.setup].concat(r && r.snap && isObj(r.snap.packs) ? [r.snap] : []).forEach(function (o) { o[f] = o[f] || {}; fn(o[f]); }); }
+  // Taken between fights: play mode does the Wounds, Scars and marks, and the table the rest. Returns what happened.
+  function take(k, p, id) {
+    var it = useItems(k, p).filter(function (x) { return x.id === id && !x.gone; })[0], nm = BASE[k].name, w = (UI.setup.wounds || {})[k] || 0, say, n = 0, r;
+    if (!it || !drinkable(it)) return "That's no longer in the bag.";
+    if (it.of === "Pale liquor") {
+      if (!w || p.paled) return w ? "Pale liquor clears a Wound once an adventure (until downtime)." : nm + " has no Wound for it to clear.";
+      if (w >= 4) return "At four Wounds it takes more than liquor.";
+      kept("wounds", function (o) { if (o[k] > 1) o[k]--; else delete o[k]; }); r = d6(); n = r === 6 ? 2 : 1; say = nm + " drinks, and a Wound closes. " + GROWS[r];
+    } else if (it.of === "Tiger and Wolf Killing Medicine") {
+      var scar = (BASE[k].T || 1) < 3 || p.pilled;
+      kept("wounds", function (o) { delete o[k]; }); kept("halo", function (o) { delete o[k]; }); if (scar) kept("scars", function (o) { o[k] = "a heart that nearly burst"; });
+      say = nm + " screams all night, and wakes with no Wounds and five days fewer to live." + (scar ? " Their heart nearly burst: a Scar." : "");
+    } else { n = /liquor$/.test(it.of) && it.of !== "Ebon liquor" ? 1 : 0; say = nm + " drinks it. " + entry(it).text + "."; }
+    both(function (P) {
+      var q = P(k); q.items = q.items.filter(function (x) { return x.id !== id; }); if (it.own) q.gone = without(q.gone, id).concat(id);
+      if (it.of === "Pale liquor") q.paled = true; if (/Medicine$/.test(it.of)) q.pilled = true;
+      if (n) mark(q, n, k);
+    });
+    done(); p = packOf(k);
+    return say + (n ? " Now " + kissWords(p, k) + "." + owned(p) : "");
+  }
+  function drinkable(it) { return it.k === "use" && (entry(it).out || it.of === "Pale liquor"); }
+  // downtime: the marks fade, and a new adventure starts
+  function rested() { both(function (P) { Object.keys(packs()).forEach(function (k) { var q = P(k); q.marks = 0; q.paled = q.pilled = false; }); }); }
   function done() { if (!inFight()) regear(); api.saveSetup(); }
   function make(v, n, spell) { var i = String(v).indexOf(":"), k = i < 0 ? String(v) : v.slice(0, i); return cleanItem({ k: k, of: i < 0 ? "" : v.slice(i + 1), n: n, spell: spell }); }
   // XP or an item, to one hero, everyone or the party's list
@@ -406,15 +445,19 @@ window.KSBDItems = function (api) {
   function settle(units) {
     var P = packs();
     units.forEach(function (u) {
-      var used = (u.bag || []).filter(function (x) { return x.used; }).map(function (x) { return x.id; }); if (!used.length || !BASE[u.key]) return;
+      var used = (u.bag || []).filter(function (x) { return x.used; }).map(function (x) { return x.id; }); if (!used.length && !u.kissed || !BASE[u.key]) return;
       var q = P[u.key] = cleanPack(P[u.key]);
       q.items = q.items.filter(function (x) { return used.indexOf(x.id) < 0; });
       if (UI.setup.camp) q.gone = q.gone.concat(used.filter(function (id) { return /^own:/.test(id) && q.gone.indexOf(id) < 0; }));
+      if (u.kissed) {
+        var grew = mark(q, u.kissed, u.key); u.kissed = 0;
+        api.log(grew ? "dmg" : "info", F.nm(u) + (grew ? "'s marks run together into a <b>growth</b> of the Devil's Kiss" : " carries " + kissWords(q, u.key)) + "." + owned(q));
+      }
     });
   }
 
   // ------------------------------------------------------------ one-use items in a fight
-  var F = api.fight, ICON = { "Blade poison": "🧪", "Herbal brew": "🍵", "Fire dust": "🎇", "Smoke pellet": "💨", "Black powder charge": "💣", "Wine of Lam": "🍶", "Paper talisman": "📜" };
+  var F = api.fight, ICON = { "Blade poison": "🧪", "Herbal brew": "🍵", "Fire dust": "🎇", "Smoke pellet": "💨", "Black powder charge": "💣", "Wine of Lam": "🍶", "Paper talisman": "📜", "Pale liquor": "🥛", "Red liquor": "🍷", "Gold liquor": "🥃" };
   function held(u, of, spell) { return (u.bag || []).filter(function (x) { return !x.used && x.of === of && (!spell || x.spell === spell); }); }
   function spend(u, of, spell) { var x = held(u, of, spell)[0]; if (x) x.used = true; return x && x.n || of; }
   // everyone in a zone, friend or foe
@@ -476,6 +519,36 @@ window.KSBDItems = function (api) {
     T().acts--; spend(u, "Wine of Lam"); F.addFlame(u, 2); var ok = drinker(u); if (!ok) u.cupCurse = true;
     api.log("pc", F.nm(u) + " drinks the Wine of Lam: +2 Flame" + (ok ? ", and holds it well." : ", and a curse on the next attack."));
   } });
+  // ---- devil liquor. A second cup in one fight leaves one more mark.
+  var GROWS = ["", "Nothing grows.", "A second head grows, and argues: a curse on the next attack.", "One leg grows longer than the other: −1 Defense.", "A thick, pale hide grows: vigor.", "An extra arm grows: +1 to hit.", "An extra arm grows, and it isn't finished: +1 to hit, and one more mark."];
+  function d6() { return 1 + Math.floor(Math.random() * 6); }
+  function cup(u, of, n) { n += u.cups ? 1 : 0; u.cups = (u.cups || 0) + 1; u.kissed = (u.kissed || 0) + n; return "<b>" + many(n, "mark") + "</b> of the Devil's Kiss"; }
+  tile("Pale liquor", { gkind: "support", text: "Heal a quarter of your full HP, then something may grow (a d6 decides). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.HP < u.maxHP ? "" : "not hurt"; },
+    run: async function (u) {
+      T().acts--; var nm = esc(spend(u, "Pale liquor")), n = Math.min(u.maxHP - u.HP, Math.max(1, Math.floor((u.maxHP + (u.woundHP || 0)) / 4))), r = d6(), marks = cup(u, "Pale liquor", r === 6 ? 2 : 1);
+      u.HP += n;
+      if (r === 2) u.cupCurse = true; else if (r === 3) u.Def -= 1; else if (r === 4) u.vig = Math.max(u.vig, Math.min(u.vigmax, u.vig + u.T)); else if (r > 4) u.hit = (u.hit || 0) + 1;
+      api.log("pc", F.nm(u) + " drinks " + nm + ": +" + n + " HP. " + GROWS[r] + " " + marks + ".");
+    } });
+  tile("Red liquor", { free: true, gkind: "support", text: "Until the fight ends, +2 Edge and −2 Defense (−1 for Iron Monks and Pankrash students). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.red ? "already drunk on it" : ""; },
+    run: async function (u) { var nm = esc(spend(u, "Red liquor")), d = drinker(u) ? 1 : 2; u.red = d; u.edge += 2; u.Def -= d; api.log("pc", F.nm(u) + " drinks " + nm + ": +2 Edge and −" + d + " Defense until the fight ends. " + cup(u, "Red liquor", 1) + "."); } });
+  tile("Gold liquor", { free: true, gkind: "support", text: "This turn and your next, a third action, and one more Press or Strike. The turn after, you crash and have one action. Leaves two marks of the Devil's Kiss", avail: function (u) { return u.gold ? "already in you" : T().bonus ? "not in a borrowed turn" : ""; },
+    run: async function (u) { var nm = esc(spend(u, "Gold liquor")); u.gold = "next"; T().acts++; goldOn(T()); api.log("pc", F.nm(u) + " drinks " + nm + ": a third action, this turn and the next. " + cup(u, "Gold liquor", 2) + "."); } });
+  // Gold: one Press or Strike more than usual. The turn's own "pressed" and "struck" stay
+  // open until the extra one is used; g counts what was really done, and goldEnd() puts that back.
+  function goldOn(t) { t.gold = { p: t.pressed ? 1 : 0, s: t.struck ? 1 : 0 }; goldSet(t); }
+  function goldSet(t) { var g = t.gold, extra = Math.max(0, g.p - 1) + Math.max(0, g.s - 1) > 0; t.pressed = g.shutP = extra && g.p > 0; t.struck = g.shutS = extra && g.s > 0; }
+  function goldCount() { var t = T(), g = t && t.gold; if (!g) return; if (t.pressed && !g.shutP) g.p++; if (t.struck && !g.shutS) g.s++; goldSet(t); }
+  function goldEnd(t) { if (!t.gold) return; t.pressed = t.pressed || t.gold.p > 0; t.struck = t.struck || t.gold.s > 0; t.gold = null; }
+  function goldTurn(u, t) {
+    if (u.gold === "next") { u.gold = "crash"; if (t.acts > 0) { t.acts++; goldOn(t); api.log("pc", F.nm(u) + " is still burning gold: a third action."); } }
+    else if (u.gold === "crash") { u.gold = "done"; t.acts = Math.min(t.acts, 1); api.log("dmg", F.nm(u) + " crashes: only one action this turn (Gold liquor)."); }
+  }
+  function chips(u) {
+    function c(text, title) { return '<span class="kp-st" title="' + esc(title) + '">' + esc(text) + "</span>"; }
+    return (u.red ? [c("Red liquor", "+2 Edge and −" + u.red + " Defense until the fight ends")] : []).concat(u.gold && u.gold !== "done" ? [c("Gold liquor", "A third action, this turn and the next, then a crash: one action")] : [],
+      u.kissed ? [c("Kissed " + u.kissed, "Marks of the Devil's Kiss from what they drank this fight")] : []);
+  }
   SPELLS.forEach(function (s) {
     var g = afx(s.name), at = g.atk || {}, base = F.spell(s.name);
     tile("Paper talisman", { spell: s.name, gkind: base.gkind, slot: base.slot, cost: g.c ? function (u) { return u && u.gp ? F.cost(u, s.name) : g.c; } : 0, art: !!at.art, wager: at.kind === "strike" && !at.allIn && !at.autoW, picker: base.picker, gzone: base.gzone, gr: base.gr, gme: base.gme,
@@ -489,6 +562,11 @@ window.KSBDItems = function (api) {
     if (close && strong) await F.aiDo(u, "use:Blade poison", t);
     if (u.HP * 2 <= u.maxHP && u.vig < 2) await F.aiDo(u, "use:Herbal brew", t);
     if (close && !strong && T().acts > 1) await F.aiDo(u, "use:Wine of Lam", t);
+    // liquor only against something that's worth it, and never enough for a growth
+    var worthy = t.kind === "elite" || t.kind === "Legend", room = BASE[u.key] ? limit(u.key) - packOf(u.key).marks - (u.kissed || 0) - (u.cups ? 1 : 0) : 0;
+    if (worthy && close && room >= 2 && !u.cups) await F.aiDo(u, "use:Gold liquor", t);
+    if (worthy && close && room >= 1 && !u.cups && u.HP * 2 > u.maxHP) await F.aiDo(u, "use:Red liquor", t);
+    if (worthy && room >= 2 && u.HP * 2 <= u.maxHP && T().acts > 1) await F.aiDo(u, "use:Pale liquor", t);
     var best = null; F.zones().forEach(function (z) { if (F.dist(u.pos, z.i) > 1) return; var w = hot(u, z.i), v = w.foes.reduce(function (n, x) { return n + (x.kind === "mob" ? 2 : 1); }, 0); if (!w.ours.length && v >= 2 && (!best || v > best.v)) best = { z: z.i, v: v }; });
     if (best && T().acts > 1 && !(await F.aiDo(u, "use:Black powder charge", t, { dest: best.z }))) await F.aiDo(u, "use:Fire dust", t, { dest: best.z });
   }
@@ -507,7 +585,7 @@ window.KSBDItems = function (api) {
     var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : gearText(gearOf(it));
     var out = '<div class="kp-tool kpb-item"><div><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + (worn ? ' <span class="kp-pill kp-good">' + (it.k === "relic" ? "Attuned" : "In use") + "</span>" : it.gone ? ' <span class="kp-pill">Used</span>' : it.k === "use" && go ? ' <span class="kp-pill kp-good">In hand</span>' : "") + "</div>" + (text ? '<p class="kp-hint">' + esc(text) + (/[.!?]$/.test(text) ? "" : ".") + "</p>" : "");
     if (it.spell && !it.gone) out += '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>";
-    out += '<div class="kp-row">' + (it.gone ? b('data-bag="again" ' + id, "Bought another") : "") + (it.k === "use" && !it.gone ? b('data-bag="stay" ' + id, p.stay.indexOf(it.id) >= 0 ? "Bring it" : "Leave it behind") : "") +
+    out += '<div class="kp-row">' + (it.gone ? b('data-bag="again" ' + id, "Bought another") : "") + (drinkable(it) && !it.gone ? b('data-bag="take" ' + id, "Take it") : "") + (it.k === "use" && !it.gone && !entry(it).out ? b('data-bag="stay" ' + id, p.stay.indexOf(it.id) >= 0 ? "Bring it" : "Leave it behind") : "") +
       (s ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") : "") +
       (it.own ? "" : (mates.length ? '<select class="kpb-give" data-bagin="give" ' + id + ' aria-label="Give ' + nm + ' to">' + opt("", "Give to…", true) + opts(mates) + "</select>" : "") + b('data-bag="drop" ' + id + ' aria-label="Throw away ' + nm + '"', UI.bagSure === it.id ? "Throw it away?" : "✕", UI.bagSure === it.id ? "kpf-sure" : "")) + "</div>";
     if (r && worn) out += relicHtml(k, p, it, r, id);
@@ -532,8 +610,14 @@ window.KSBDItems = function (api) {
       '<p class="kp-hint">' + esc(h.gear) + "<br>Edge " + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
       (h.could && (h.over || p.aside.length) ? "<h4>Abilities to bring</h4><p class=\"kp-hint\">" + (h.over ? "They know " + many(h.over, "ability").replace("abilitys", "abilities") + " too many. Six fit into a fight: untick what stays behind, or the last ones do." : "Six fit into a fight.") + "</p>" + h.could.map(function (a) { return '<label class="kp-chk"><input type="checkbox" data-bag="aside" data-k="' + esc(k) + '" data-n="' + esc(a) + '"' + (p.aside.indexOf(a) < 0 ? " checked" : "") + "> " + esc(a) + "</label>"; }).join("") : "") +
       "<h4>Weapons, armour and relics</h4>" + (gear || '<p class="kp-hint">Nothing found yet.</p>') + (list.some(function (it) { return it.k === "relic"; }) ? '<p class="kp-hint">The first relic is free to attune to. Each one more costs 1 starting Flame.</p>' : "") +
-      "<h4>One-use items</h4>" + (uses ? '<p class="kp-hint">Up to three go into a fight. In hand now: ' + n + ".</p>" + uses : '<p class="kp-hint">None.</p>') + (things ? "<h4>Other things</h4>" + things : "") +
+      "<h4>One-use items</h4>" + (uses ? '<p class="kp-hint">Up to three go into a fight. In hand now: ' + n + ".</p>" + uses : '<p class="kp-hint">None.</p>') + (things ? "<h4>Other things</h4>" + things : "") + kissHtml(k, p, uses) +
       '<div class="kp-row kp-toolend"><button type="button" class="kp-btn kp-main" data-bag="close">Done</button></div>';
+  }
+  function kissHtml(k, p, uses) {
+    if (!p.marks && !p.growths && !/liquor/i.test(uses)) return "";
+    function pm(op, what) { return b('data-bag="' + op + '" data-k="' + esc(k) + '" data-n="-1" aria-label="One ' + what + ' fewer"', "−") + " " + b('data-bag="' + op + '" data-k="' + esc(k) + '" data-n="1" aria-label="One ' + what + ' more"', "+"); }
+    return "<h4>The Devil's Kiss</h4><p class=\"kp-hint\">Each cup of devil liquor leaves a mark. More marks than their Resolve run together into a growth. Downtime clears marks, not growths." + owned(p) + "</p>" +
+      '<div class="kp-row"><span>Marks <b>' + p.marks + "</b> of " + limit(k) + "</span> " + pm("mark", "mark") + '</div><div class="kp-row"><span>Growths <b>' + p.growths + "</b> of 3</span> " + pm("growth", "growth") + "</div>";
   }
   function itemMenu(on, listed) {
     function g(name, k, list) { return '<optgroup label="' + name + '">' + list.map(function (x) { return opt(k + ":" + x.name, (k === "armour" ? x.name + " armour" : x.name) + (k === "relic" ? " (" + x.material + ")" : k === "weapon" ? " (" + x.size + (x.ranged ? ", ranged" : "") + ")" : ""), k + ":" + x.name === on); }).join("") + "</optgroup>"; }
@@ -610,6 +694,6 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
+  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };
 };
