@@ -1,0 +1,16 @@
+name = "ksbd-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# the pages allowed to connect, separated by spaces
+ORIGINS = "https://neffable.github.io"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
