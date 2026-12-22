@@ -1,13 +1,21 @@
 // Shared fights, played in two tabs of one browser by tapping what's on screen:
 //   node tools/play-fights/together.js <built site> [fights per map] [seed] [map ids, comma-separated]
+// Through the relay instead, with each player in a browser of their own:
+//   (cd relay && npx wrangler dev --port 8799 --var ORIGINS:http://localhost:8123)
+//   RELAY=ws://localhost:8799 node tools/play-fights/together.js <built site> ...
+// (PORT changes the site's port, to run several at once; list each in ORIGINS.)
 // First a few set checks (join, whose turn, whose question, undo, leaving and
 // coming back, bringing your own hero), then random fights on every map. After
 // each tap has settled, the guest's copy must match the host's fight, and the
 // two must never both be able to act on the same turn or question.
 const { chromium } = require('playwright');
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), net = require('net'), fs = require('fs'), path = require('path');
+const RELAY = process.env.RELAY || '';
 const root = process.argv[2], PER = +(process.argv[3] || 1), SEED = +(process.argv[4] || 1), ONLY = (process.argv[5] || '').split(',').filter(Boolean);
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(RELAY ? +(process.env.PORT || 8123) : 0);
+// the guest reaches the relay through here, so the checks can cut their connection
+let cutOff = false; const lines = new Set();
+const wire = RELAY && net.createServer(c => { if (cutOff) return c.destroy(); const r = net.connect(+new URL(RELAY).port, '127.0.0.1'); lines.add(c); c.on('close', () => { lines.delete(c); r.destroy(); }); r.on('close', () => c.destroy()); c.on('error', () => {}); r.on('error', () => {}); c.pipe(r); r.pipe(c); }).listen(0);
 
 // what a tab shows and holds, in a form two tabs can be compared by
 const view = () => {
@@ -15,8 +23,8 @@ const view = () => {
   if (!g || ui.screen !== 'play') return { screen: ui.screen };
   const vis = s => [...document.querySelectorAll('#ksbd-play ' + s)].filter(e => e.offsetParent && !e.disabled).length;
   return { screen: 'play', over: g.over, busy: g.busy, turnNo: g.turnNo,
-    fight: JSON.stringify({ r: g.round, o: g.over, t: g.turn && g.turn.u && g.turn.u.id, a: g.turn && g.turn.acts, w: g.waiting && [g.waiting.kind, g.waiting.u && g.waiting.u.id], m: (ui.modal || {}).title || null, p: !!ui.pushPick,
-      u: g.units.map(u => [u.id, u.name, u.pid || null, u.HP, u.bodies, u.F, u.halo, u.pos, u.acted, !!u.down, !!u.gone, Object.keys(u.st).sort()]), z: g.enc.Z.map(z => (z.feats || []).length), l: [g.log.length, (g.log[g.log.length - 1] || {}).html] }),
+    fight: JSON.stringify({ r: g.round, o: g.over, t: g.turn && g.turn.u && g.turn.u.id, a: g.turn && g.turn.acts, w: g.waiting && [g.waiting.kind, g.waiting.u && g.waiting.u.id], m: ui.modal ? [ui.modal.title, ui.modal.body, ui.modal.opts.map(o => [o.label, o.text])] : null, p: !!ui.pushPick,
+      u: g.units.map(u => [u.id, u.name, u.pid || null, u.HP, u.bodies, u.F, u.halo, u.pos, u.acted, !!u.down, !!u.gone, Object.keys(u.st).sort()]), z: g.enc.Z.map(z => (z.feats || []).length), l: [g.log.length, (g.log[g.log.length - 1] || {}).html, g.log.reduce((n, l) => n + String(l.html).length, 0)] }),
     can: { modal: vis('.kp-mopt'), push: vis('[data-pushto]'), end: vis('[data-cmd="end"]'), pick: vis('[data-pick]') } };
 };
 // tap something sensible at random
@@ -45,19 +53,20 @@ const tap = seed => {
 };
 
 (async () => {
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), errs = []; ctx.setDefaultTimeout(5000);
-  const page = async (url) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); await p.goto(url); return p; };
+  const b = await chromium.launch(), errs = [], room = async relay => { const c = await b.newContext({ viewport: { width: 1200, height: 1000 } }); c.setDefaultTimeout(RELAY ? 15000 : 5000); if (relay) await c.addInitScript(u => { window.KSBD_RELAY = u; }, relay); return c; };
+  const hostCtx = await room(RELAY), guestCtx = RELAY ? await room('ws://localhost:' + wire.address().port) : hostCtx;
+  const page = async (url, ctx) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket connection to/.test(m.text())) errs.push(m.text()); }); await p.goto(url); return p; };
   const url = 'http://localhost:' + srv.address().port + '/rules/play/';
   let bad = 0, n = 0;
   const ok = (name, v, more) => { n++; if (v !== true) { bad++; console.log('FAIL ' + name + ': got ' + JSON.stringify(v) + (more ? ' ' + more : '')); } };
-  const H = await page(url);
-  await H.click('[data-net="open"]');
+  const H = await page(url, hostCtx);
+  await H.click('[data-net="open"]'); await H.waitForFunction(() => /is open/.test(document.querySelector('.kp-netroom').textContent));
   const code = await H.textContent('.kp-netcode');
-  const guest = async (name) => { const p = await page(url + '?join=' + code); await p.fill('.kp-netname', name); await p.click('[data-net="join"]'); await p.waitForSelector('[data-net="sit"]'); return p; };
+  const guest = async (name) => { const p = await page(url + '?join=' + code, guestCtx); await p.fill('.kp-netname', name); await p.click('[data-net="join"]'); await p.waitForSelector('[data-net="sit"]'); return p; };
   let A = await guest('Ana');
   const settle = async () => { // both tabs quiet and alike
     let last = '';
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < (RELAY ? 1500 : 400); i++) {
       const [h, a] = [await H.evaluate(view), await A.evaluate(view)];
       if (h.fight === a.fight && (h.over || !h.busy || h.can && h.can.modal + h.can.push + a.can.modal + a.can.push) && h.fight === last) return [h, a];
       last = h.fight; await new Promise(r => setTimeout(r, 5));
@@ -128,6 +137,28 @@ const tap = seed => {
   await start('alley');
   ok('a guest can bring their own character', await H.evaluate(() => KSBDPlay.state().units.some(u => u.name === 'Zed ‹i›' && u.custom && u.pid !== 'host')));
   ok('the host\'s saved setup leaves it out', await H.evaluate(() => !/c:p/.test(localStorage.getItem('ksbd-play-v1'))));
+  if (RELAY) {
+    // the host's page goes and comes back: same room, same fight, same players
+    await H.reload(); await H.waitForFunction(() => KSBDPlay.ui.screen === 'play');
+    await A.waitForFunction(() => /Fight resumed/.test((KSBDPlay.state() || { log: [] }).log.map(l => l.html).join())); [h, a] = await settle();
+    ok('a host reload brings the room and the fight back', await H.evaluate(() => KSBDPlay.net.host && KSBDPlay.state().units.some(u => u.name === 'Zed ‹i›' && u.pid !== 'host')) && a.can.pick > 0);
+    // the guest's signal drops
+    const pc = () => H.evaluate(() => { const u = KSBDPlay.state().units.find(u => u.name === 'Zed ‹i›'); return KSBDPlay.net.here(u.pid); });
+    cutOff = true; lines.forEach(c => c.destroy());
+    await A.waitForFunction(() => /Connection lost/.test(document.querySelector('.kp-net').textContent)); await H.waitForFunction(() => /the host plays for them/.test(document.querySelector('.kp-net').textContent));
+    ok('a dropped player is the host\'s to play', await pc() === false);
+    await H.evaluate(() => { KSBDPlay.state().log.push({ k: 'info', html: 'while you were out' }); KSBDPlay._t.render(); });
+    cutOff = false; await A.waitForFunction(() => !/Connection lost/.test(document.querySelector('.kp-net').textContent), null, { timeout: 30000 }); [h, a] = await settle();
+    ok('and gets their hero back, and what they missed', await pc() === true && await A.evaluate(() => KSBDPlay.state().log.some(l => l.html === 'while you were out')));
+    // the host's page stays shut
+    const parked = H.url(); await H.goto('about:blank'); await A.waitForFunction(() => /the fight waits for them/.test(document.querySelector('.kp-net').textContent)); ok('the guest is told the host is away', true);
+    await H.goto(parked); await H.waitForFunction(() => KSBDPlay.ui.screen === 'play'); await A.waitForFunction(() => !/the fight waits/.test(document.querySelector('.kp-net').textContent)); await settle();
+  }
+  // a host or guest who sends scripts instead of names
+  await H.evaluate(() => { const g = KSBDPlay.state(), u = g.units[0]; window.__was = u.name; u.name = 'x" onclick="window.__x=1'; g.units[1].name += '<img src=x onerror="window.__x=1">'; g.log.push({ k: 'info', html: '<b onclick="window.__x=1">hi</b><b>ok</b><script>window.__x=1<\/script><svg/onload=window.__x=1>' }); KSBDPlay._t.render(); });
+  await A.waitForFunction(() => KSBDPlay.state().log.some(l => /ok/.test(l.html) && /&lt;b onclick/.test(l.html))); await new Promise(r => setTimeout(r, 200));
+  ok('markup from the host is made harmless', await A.evaluate(() => { const r = document.querySelector('#ksbd-play'); return !window.__x && !r.querySelector('img, script, [onclick], [onload], [onerror]') && /<b>ok<\/b>/.test(KSBDPlay.state().log.at(-1).html); }));
+  await H.evaluate(() => { const g = KSBDPlay.state(); g.units[0].name = window.__was; g.units[1].name = g.units[1].name.replace(/<.*/, ''); g.log.pop(); KSBDPlay._t.render(); }); await settle();
   await back(); await A.click('[data-net="stand"]');
   console.log((n - bad) + ' of ' + n + ' set checks passed');
 
@@ -153,5 +184,8 @@ const tap = seed => {
   }
   console.log(fights + ' shared fights: ' + taps[0] + ' taps by the host, ' + taps[1] + ' by the guest');
   [...new Set(errs)].forEach(e => { bad++; console.log('page error: ' + e); });
+  if (RELAY) { // closing the room ends it for everyone
+    await H.click('[data-net="close"]'); await A.waitForFunction(() => /closed the room/.test(document.body.textContent)); const late = await page(url + '?join=' + code, guestCtx); await late.waitForFunction(() => /isn't open/.test(document.body.textContent) || document.querySelector('.kp-netname')); if (await late.locator('.kp-netname').count()) { await late.fill('.kp-netname', 'Late'); await late.click('[data-net="join"]'); await late.waitForFunction(() => /isn't open/.test(document.body.textContent)); }
+  }
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
