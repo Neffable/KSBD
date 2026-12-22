@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {#- Saves what the creator and play mode keep in this browser to one file and
+      loads it again. It sits inside /app/ so the home-screen app can open it:
+      on an iPhone that app's storage is separate from Safari's. -#}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KSBD: Back up your characters and fights</title>
+  <meta name="theme-color" content="#141214">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KSBD Fight">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icon-192.png">
+  <link rel="apple-touch-icon" href="../icon-180.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #141214; color: #e6dccb; font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+    main { max-width: 38rem; margin: 0 auto; padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom)); }
+    a { color: #ef8366; }
+    h1 { font-size: 1.4rem; margin: 0.6rem 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 0.4rem; }
+    p, ul { margin: 0 0 0.7rem; }
+    ul { padding-left: 1.2rem; overflow-wrap: anywhere; }
+    section { background: #1c191b; border: 1px solid rgba(230, 220, 200, 0.14); border-radius: 0.6rem; padding: 0.9rem; margin: 0 0 1rem; }
+    .btn { display: inline-block; font: inherit; color: #f4ece0; background: #2a2527; border: 1px solid rgba(230, 220, 200, 0.3); border-radius: 0.5rem; padding: 0.6rem 0.9rem; margin: 0 0.4rem 0.6rem 0; cursor: pointer; }
+    .btn.main { background: #9b3220; border-color: #c9583f; font-weight: 600; }
+    .btn:focus-within, .btn:focus-visible { outline: 2px solid #ef8366; outline-offset: 2px; }
+    .btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    textarea { width: 100%; font: 0.8rem/1.3 ui-monospace, monospace; background: #141214; color: inherit; border: 1px solid rgba(230, 220, 200, 0.3); border-radius: 0.4rem; padding: 0.5rem; margin-bottom: 0.5rem; }
+    label.pick { display: block; margin: 0 0 0.6rem; }
+    summary { cursor: pointer; margin-bottom: 0.5rem; }
+    .hint { color: #b5aa9a; font-size: 0.88rem; }
+    .good { color: #8fd08a; } .bad { color: #ff9b85; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="../">← Back to the fight app</a>
+  <h1>Back up your characters and fights</h1>
+  <p>The creator and play mode save only in the browser you use them in. A backup carries it all to another browser, device or address.</p>
+  <p class="hint">On an iPhone, the app on your home screen and Safari each keep their own saves. If you've used both, make a backup in each and load both: they add up.</p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+
+  <section>
+    <h2>Save a backup</h2>
+    <p>In this browser now:</p>
+    <ul id="here"></ul>
+    <div id="save">
+      <button type="button" class="btn main" id="file">Save a backup file</button>
+      <button type="button" class="btn" id="copy">Copy as text</button>
+      <textarea id="out" rows="4" readonly hidden aria-label="Backup text"></textarea>
+    </div>
+    <p id="saved" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Load a backup</h2>
+    <p>Characters, maps and fights in the file are added to what's here. If both have the same one, the newer is kept.</p>
+    <label class="btn main">Choose a backup file<input type="file" id="pick"></label>
+    <details>
+      <summary>Or paste backup text</summary>
+      <textarea id="in" rows="4" aria-label="Paste backup text"></textarea>
+      <button type="button" class="btn" id="paste">Read it</button>
+    </details>
+    <div id="found" hidden>
+      <p id="from"></p>
+      <ul id="there"></ul>
+      <div id="picks"></div>
+      <button type="button" class="btn main" id="load">Add to this browser</button>
+    </div>
+    <p id="loaded" role="status"></p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var CREATOR = "ksbd-creator-v1", ROSTER = "ksbd-play-roster-v1", MAPS = "ksbd-play-maps-v1", FIGHTS = "ksbd-play-fights-v1",
+    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name";
+  // Every key the creator and play mode keep, except a shared room's, which is
+  // only good for a day. A new saved key has to be added here.
+  var LISTS = {}; // things by id, with the time each was saved
+  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at";
+  var ONES = [CREATOR, SETUP, FIGHT], TEXTS = [LESSON, NAME];
+  var KEYS = Object.keys(LISTS).concat(ONES, TEXTS);
+  function $(id) { return document.getElementById(id); }
+  function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
+  function say(id, text, cls) { $(id).textContent = text; $(id).className = cls || ""; }
+
+  function read() {
+    var d = {};
+    KEYS.forEach(function (k) {
+      var raw = null, v;
+      try { raw = localStorage.getItem(k); } catch (e) { /* no storage */ }
+      if (raw === null) return;
+      if (TEXTS.indexOf(k) >= 0) { d[k] = raw; return; }
+      try { v = JSON.parse(raw); } catch (e) { return; }
+      if (isObj(v)) d[k] = v;
+    });
+    return d;
+  }
+  // only the keys above, each in the shape it should have
+  function parse(text) {
+    var f; try { f = JSON.parse(text); } catch (e) { return null; }
+    if (!isObj(f) || f.ksbdBackup !== 1 || !isObj(f.data)) return null;
+    var d = {};
+    KEYS.forEach(function (k) {
+      var v = Object.prototype.hasOwnProperty.call(f.data, k) ? f.data[k] : null;
+      if (TEXTS.indexOf(k) >= 0 ? typeof v === "string" : isObj(v)) d[k] = v;
+    });
+    return { from: String(f.from || ""), at: +f.at || 0, data: d };
+  }
+  function pack() { return JSON.stringify({ ksbdBackup: 1, from: location.host, at: Date.now(), data: read() }); }
+
+  function items(d, k) { return Object.keys(d[k] || {}).map(function (id) { return d[k][id]; }).filter(isObj); }
+  function some(o) { return isObj(o) && Object.keys(o).some(function (k) { return !!o[k]; }); }
+  // Wounds, Halo, Scars and Debt that carry between fights
+  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt"].some(function (k) { return some(s[k]); }); }
+  function list(ul, d) {
+    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"]].map(function (r) {
+      var it = items(d, r[0]);
+      return it.length ? it.length + " " + (it.length === 1 ? r[1] : r[2]) + ": " + it.map(function (x) { return x.name || "unnamed"; }).join(", ") : "";
+    });
+    if (d[CREATOR] && d[CREATOR].name) rows.push("Open in the creator: " + d[CREATOR].name + (d[CREATOR].portrait ? ", with a portrait" : ""));
+    if (d[FIGHT]) rows.push("A fight in progress, round " + (+d[FIGHT].round || 1));
+    if (d[SETUP]) rows.push("Your party and options" + (carries(d[SETUP]) ? ", with Wounds, Halo, Scars or Debt" : ""));
+    rows = rows.filter(Boolean);
+    ul.textContent = "";
+    rows.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    return rows.length;
+  }
+  function here() {
+    var n = list($("here"), read());
+    $("save").hidden = !n;
+    if (!n) { var li = document.createElement("li"); li.textContent = "Nothing saved yet"; $("here").appendChild(li); }
+  }
+
+  // ---------------------------------------------------------------- saving
+  $("file").onclick = function () {
+    var name = "ksbd-backup-" + new Date().toISOString().slice(0, 10) + ".json", text = pack(), f = null;
+    var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    try { f = new File([text], name, { type: "application/json" }); } catch (e) { /* old browser */ }
+    // a home-screen app can't always download, so phones get the share sheet
+    if (touch && f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f] }).then(function () { say("saved", "Done. If you picked Save to Files, open the Files app and check that " + name + " is there.", "good"); },
+        function (e) { say("saved", e && e.name === "AbortError" ? "Not saved: the share sheet was closed." : "This browser won't share the file. Use Copy as text instead.", "bad"); });
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([text], { type: "application/json" })), a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    say("saved", "Look for " + name + " in your downloads. If it isn't there, use Copy as text.", "good");
+  };
+  $("copy").onclick = function () {
+    var out = $("out"); out.value = pack(); out.hidden = false;
+    function byHand() { out.focus(); out.select(); say("saved", "Select all of the text above and copy it.", "bad"); }
+    if (!navigator.clipboard) { byHand(); return; }
+    navigator.clipboard.writeText(out.value).then(function () { say("saved", "Copied. Paste it somewhere safe, such as a note.", "good"); }, byHand);
+  };
+
+  // ---------------------------------------------------------------- loading
+  var got = null, ASK = {};
+  ASK[CREATOR] = function (a, b) { return "Open " + (b.name || "the unnamed build") + " in the creator, replacing " + a.name + ", which is open here"; };
+  ASK[SETUP] = function () { return "Use the backup's party, options, Wounds, Halo, Scars and Debt instead of the ones here"; };
+  ASK[FIGHT] = function () { return "Use the backup's fight in progress instead of the one here"; };
+  // things there is only one of: ask when both sides have one worth keeping
+  function clash(k, now) {
+    if (!got.data[k] || !now[k] || JSON.stringify(now[k]) === JSON.stringify(got.data[k])) return false;
+    return k !== CREATOR || !!now[k].name && !!got.data[k].name;
+  }
+  function show(text) {
+    got = parse(text); $("found").hidden = !got; say("loaded", "");
+    if (!got) { say("loaded", "That isn't a backup from this page. (A single character's build file loads in the creator, on its Sheet tab.)", "bad"); return; }
+    $("from").textContent = "Backup" + (got.from ? " from " + got.from : "") + (got.at ? ", made " + new Date(got.at).toLocaleString() : "") + ":";
+    list($("there"), got.data);
+    var now = read(); $("picks").textContent = "";
+    ONES.forEach(function (k) {
+      if (!clash(k, now)) return;
+      var l = document.createElement("label"), c = document.createElement("input");
+      l.className = "pick"; c.type = "checkbox"; c.id = "pick-" + k;
+      c.checked = k === SETUP && !carries(now[k]); // nothing here but options
+      l.appendChild(c); l.appendChild(document.createTextNode(" " + ASK[k](now[k], got.data[k]) + "."));
+      $("picks").appendChild(l);
+    });
+  }
+  $("pick").onchange = function () {
+    var f = this.files[0], r = new FileReader(); if (!f) return;
+    r.onload = function () { show(String(r.result)); };
+    r.onerror = function () { say("loaded", "Couldn't read that file.", "bad"); };
+    r.readAsText(f); this.value = "";
+  };
+  $("paste").onclick = function () { show($("in").value.trim()); };
+
+  $("load").onclick = function () {
+    var now = read(), put = {}, before = {};
+    Object.keys(LISTS).forEach(function (k) {
+      if (!got.data[k]) return;
+      var o = Object.assign({}, now[k]), at = LISTS[k];
+      Object.keys(got.data[k]).forEach(function (id) {
+        var x = got.data[k][id];
+        if (isObj(x) && (!isObj(o[id]) || (+x[at] || 0) > (+o[id][at] || 0))) o[id] = x;
+      });
+      put[k] = JSON.stringify(o);
+    });
+    ONES.forEach(function (k) {
+      if (!got.data[k]) return;
+      var box = $("pick-" + k);
+      if (box ? box.checked : k !== CREATOR || !now[k] || !now[k].name) put[k] = JSON.stringify(got.data[k]);
+    });
+    TEXTS.forEach(function (k) { if (got.data[k] && !now[k]) put[k] = got.data[k]; });
+    try {
+      Object.keys(put).forEach(function (k) { before[k] = localStorage.getItem(k); localStorage.setItem(k, put[k]); });
+      if (Object.keys(put).some(function (k) { return localStorage.getItem(k) !== put[k]; })) throw new Error("not kept");
+    } catch (e) {
+      // all or nothing: put back what was here
+      Object.keys(before).forEach(function (k) { try { if (before[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, before[k]); } catch (e2) { /* no storage */ } });
+      say("loaded", "This browser wouldn't store it (it may be full, or in private mode). Nothing here was changed.", "bad"); return;
+    }
+    $("found").hidden = true; $("in").value = ""; here();
+    say("loaded", "Loaded. The list at the top shows what's here now. Reload any creator or fight page you already had open.", "good");
+  };
+  here();
+})();
+</script>
+</body>
+</html>

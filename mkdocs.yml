@@ -1,6 +1,6 @@
 site_name: Kill Six Billion Demons TTRPG
 site_description: Lore and rules knowledge base for a fan tabletop RPG set in Kill Six Billion Demons
-site_url: https://neffable.github.io/KSBD/
+site_url: https://ksbd.neffable.au/
 repo_url: https://github.com/Neffable/KSBD
 repo_name: Neffable/KSBD
 edit_uri: edit/main/docs/
@@ -197,6 +197,7 @@ nav:
       - Character creator: rules/creator.md
       - Play a fight: rules/play.md
       - Play a fight (full-screen app): app/index.md
+      - Back up your characters and fights: app/backup.md
       - Character sheet: rules/character-sheet.md
       - Design status: rules/design-status.md
   - Developer resources:

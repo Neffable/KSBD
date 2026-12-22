@@ -15,6 +15,10 @@ hide:
 
     **[Open the full-screen app](../app/index.md)**: the same fights without the site around them. On a phone the map fills the screen, your actions sit in a bar at the bottom, and details, foes, the scene and the log slide up when you need them. Add it to your home screen (Share, then *Add to Home Screen* on an iPhone) and it opens like an app.
 
+!!! note "Keep a copy"
+
+    Your characters, maps and fights are saved only in the browser you use. **[Back them up](../app/backup.md)** to one file, and load it in another browser or on another device.
+
 !!! example "New here?"
 
     **[Play the tutorial](../app/index.md#tutorial)**: one hero, one foe and about three rounds. A coach card shows what to tap and covers Press, Strike, Flame, Guard and the clash of wills. The dice are set for the first two rounds and real after that. It's also at the top of the setup screen, and nothing from it carries over: your party, Wounds and any fight in progress stay as they were.
