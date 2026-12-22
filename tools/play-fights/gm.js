@@ -1,8 +1,9 @@
 // Someone runs the foes, alone in one browser, by tapping what's on screen:
-//   node tools/play-fights/gm.js <built site> [compendium|<encounter ids>] [seed]
+//   node tools/play-fights/gm.js <built site> [compendium|interrupts|<encounter ids>] [seed]
 // Plays whole fights with the computer on the heroes and random taps on the
 // foes' turns. No fight may stall, throw, or let a foe spend more than its turn
-// holds. "compendium" puts every compendium foe in a fight of its own.
+// holds. "compendium" puts every compendium foe in a fight of its own;
+// "interrupts" gives each foe with an interrupt some company, so it gets asked.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], WHAT = process.argv[3] || '', SEED = +(process.argv[4] || 1);
@@ -22,8 +23,11 @@ const play = async ([setup, seed]) => {
     if (g.round > 25) return { round: g.round, taps, used, bad, long: true };
     if (!w && !m && !P.ui.pushPick) { idle++; if (idle % 200 === 0) await new Promise(r => setTimeout(r, 5)); continue; }
     idle = 0; taps++;
-    if (m) { if (!all('.kp-mopt').length) { bad.push('a question with no answers: ' + m.title); break; } go(all('.kp-mopt')); continue; }
-    if (P.ui.pushPick) { used.push = (used.push || 0) + 1; go(all('[data-pushto]')); continue; }
+    if (m) { if (!all('.kp-mopt').length) { bad.push('a question with no answers: ' + m.title); break; }
+      const f = g.units.find(u => u.id === m.who[0]), k = '[' + (f.side === 'foe' ? '' : 'hero: ') + m.title + ']'; used[k] = (used[k] || 0) + 1;
+      if (m.who.some(id => (g.units.find(u => u.id === id) || {}).side !== f.side)) bad.push('one question to both sides: ' + m.title);
+      const yes = all('.kp-mopt.kp-main'); go(yes.length && rnd(4) ? yes : all('.kp-mopt')); continue; }
+    if (P.ui.pushPick) { const k = P.ui.pushPick.go ? '[slip away]' : 'push'; used[k] = (used[k] || 0) + 1; go(all('[data-pushto]')); continue; }
     if (w.kind === 'choose') { if (!w.foe) { bad.push('asked to pick a hero'); break; } used.pick = (used.pick || 0) + 1; go(all('[data-pick]')); continue; }
     if (w.kind !== 'foe') { bad.push('waiting for ' + w.kind); break; }
     const t = g.turn;
@@ -53,9 +57,10 @@ const play = async ([setup, seed]) => {
   await new Promise(r => srv.listen(0, r));
   const b = await chromium.launch(), url = 'http://localhost:' + srv.address().port + '/rules/play/';
   const fresh = async () => { const p = await b.newPage({ viewport: { width: 1200, height: 1000 } }); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) p.errs.push(m.text()); }); await p.goto(url); await p.waitForFunction(() => window.KSBDPlay); return p; };
-  const p0 = await fresh(), info = await p0.evaluate(() => ({ encs: KSBDPlay.encounters.map(e => e.id), foes: Object.keys(KSBDPlay.foes).filter(k => KSBDPlay.foes[k].list).map(k => [k, KSBDPlay.foes[k].T, KSBDPlay.foes[k].kind]) }));
+  const p0 = await fresh(), info = await p0.evaluate(() => ({ encs: KSBDPlay.encounters.map(e => e.id), foes: Object.keys(KSBDPlay.foes).filter(k => KSBDPlay.foes[k].list).map(k => [k, KSBDPlay.foes[k].T, KSBDPlay.foes[k].kind, KSBDPlay.foes[k].overbear || ['shield', 'foresee', 'smoke', 'counter', 'post'].some(x => (KSBDPlay.foes[k].fx || {})[x])]) }));
   await p0.close();
-  const jobs = WHAT === 'compendium' ? info.foes.map(([k, T, kind]) => ({ name: k, setup: { enc: 'fb', qsTier: Math.min(3, T), party: T >= 2 ? { ['cutter' + Math.min(3, T)]: 'ai' } : undefined, fb: { name: k, foes: [[k, kind === 'Legend' || kind === 'elite' ? 1 : 2]], map: info.encs[0], lvl: 'standard' } } }))
+  const jobs = WHAT === 'interrupts' ? info.foes.filter(f => f[3]).map(([k, T]) => ({ name: k, setup: { enc: 'fb', fb: { name: k, foes: [[k, 1]].concat(info.foes.filter(f => f[0] !== k && f[1] === T && f[2] === 'standard').slice(0, 2).map(f => [f[0], 1])), map: info.encs[0], lvl: 'standard' } } }))
+    : WHAT === 'compendium' ? info.foes.map(([k, T, kind]) => ({ name: k, setup: { enc: 'fb', qsTier: Math.min(3, T), party: T >= 2 ? { ['cutter' + Math.min(3, T)]: 'ai' } : undefined, fb: { name: k, foes: [[k, kind === 'Legend' || kind === 'elite' ? 1 : 2]], map: info.encs[0], lvl: 'standard' } } }))
     : (WHAT ? WHAT.split(',') : info.encs).map(id => ({ name: id, setup: { enc: id } }));
   const used = {}; let bad = 0, long = 0, n = 0, next = 0;
   await Promise.all([0, 1, 2, 3].map(async () => {

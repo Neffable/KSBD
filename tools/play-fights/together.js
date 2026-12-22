@@ -205,6 +205,12 @@ const tap = seed => {
   await cheat({ k: 'foe', key: 'Strike||nobody|', w: 99 }); await cheat({ k: 'end' });
   ok('nonsense from them changes nothing', await H.evaluate(f => { const w = KSBDPlay.state().waiting; return w.kind === 'foe' && w.u.id === f[0] && w.u.pos === f[1]; }, f0));
   if (await A.locator('.kp-moves [data-gmgo]').count()) { await A.locator('.kp-moves [data-gmgo]').first().click(); await settle(); ok('a foe goes where they send it', await H.evaluate(f => KSBDPlay.state().units.find(u => u.id === f[0]).pos !== f[1], f0)); }
+  // a hero's Strike the foe could clash
+  await H.evaluate(() => { const g = KSBDPlay.state(), X = KSBDPlay._t, h = g.units.find(u => u.key === 'angel'), f = g.waiting.u; window.__w = g.waiting; window.__done = 0; g.waiting = null; g.busy = true; f.kind = 'standard'; f.F = 8; f.intReady = true; h.F = 4; h.pos = f.pos; g.clashRound = null; X.rng.queue = [0]; X.strike(h, f, 2, {}).then(() => { window.__done = 1; g.busy = false; g.waiting = window.__w; X.render(); }); });
+  [h, a] = await settle();
+  ok('they are asked about a foe\'s interrupt', a.can.modal > 0 && h.can.modal === 0 && /Clash of wills/.test(await labels(A)), await labels(A));
+  await A.locator('.kp-mopt').first().click(); await settle(); ok('and pick its wager', /Wager/.test(await labels(A)) && await labels(H) === '');
+  await A.locator('.kp-mopt').last().click(); await settle(); ok('or let it happen', await H.evaluate(() => window.__done) === 1);
   // they leave in the middle of it
   await A.goto('about:blank'); await H.waitForFunction(() => /left|the host plays/.test(document.querySelector('.kp-net').textContent) && document.querySelector('[data-gmgo="end"]'), null, { timeout: 15000 });
   ok('if they leave, the host has the foes', /the foes/.test(await H.textContent('.kp-netmenu')));
