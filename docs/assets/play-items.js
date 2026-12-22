@@ -1,0 +1,615 @@
+/* KSBD play mode: XP, bags and loot.
+ *
+ * What a hero carries is a pack, in UI.setup.packs under the hero's key:
+ *   { items: [{ id, k, of, n, spell }], on: [ids], stay: [ids], gone: [ids],
+ *     woke: { itemId: [powers] }, aside: [abilities], spell: { ownId: spell } }
+ * An item's k is "use" (a one-use item), "weapon", "armour", "relic" or "thing", and
+ * `of` names it in the rules' lists (hooks/play_items.py reads them from the pages);
+ * n is the name the game master gave it. `on` is what's worn, wielded and attuned,
+ * `stay` the one-use items left behind, `woke` the powers awakened in each relic (they
+ * stay with the hero, so a relic lent to someone else starts asleep for them).
+ *
+ * A character from the creator also has the one-use items on their sheet: the pack
+ * shows them under "own:0" and so on. They come back after a one-off fight. In a
+ * campaign they're used up (gone) until the hero buys more.
+ *
+ * What's worn changes the hero: HEROES holds the hero dressed in it, and BASE the hero
+ * as the creator or the quick-start page made them. dress() works out the difference.
+ * Gear only changes between fights; a unit carries what it wore in `wear` and its
+ * one-use items in `bag`, so a saved or shared fight doesn't depend on the packs.
+ *
+ * XP is a list of entries { a: id, n, t: time, w: why }, where n can be below zero for XP
+ * spent on a relic. For a character on this device it's the ledger "ksbd-play-xp-v1",
+ * which the character creator reads and adds to their XP. For quick-start heroes and
+ * characters friends bring, it's UI.setup.xp; a friend's browser copies theirs into its
+ * own ledger, so the XP reaches their creator too.
+ *
+ * All changes go through op(), which a friend's taps also reach (play-together.js), and
+ * everything that arrives goes through clean(). Test: tools/play-fights/bags.js.
+ */
+window.KSBDItems = function (api) {
+  "use strict";
+  var esc = api.esc, UI = api.UI, root = api.root, HEROES = api.HEROES, BASE = api.BASE, ROMAN = api.ROMAN, NET = api.NET, TUT = api.TUT, afx = api.afx;
+  var LEDGER = "ksbd-play-xp-v1", BRING = 3, SLOTS_MAX = 6, MAXITEMS = 30, MAXENTRIES = 100;
+  var D = (function () {
+    var el = document.getElementById("ksbd-play-items");
+    try { return JSON.parse(el.textContent); } catch (e) { return { use: [], sizes: [], armour: [], weapons: [], spells: [], materials: {}, relics: [], legendCost: 8 }; }
+  })();
+  var KIND = { use: "one use", weapon: "weapon", armour: "armour", relic: "relic", thing: "" };
+  var SPELLS = D.spells.filter(function (s) { return api.usable(s.name); });
+
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
+  function line(s, n) { return String(s === undefined || s === null ? "" : s).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, n); }
+  function named(list, n) { return list.filter(function (x) { return x.name === n; })[0] || null; }
+  function newId() { return "i" + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
+  function many(n, one) { return n + " " + one + (n === 1 ? "" : "s"); }
+  function strings(l, n) { return (Array.isArray(l) ? l : []).filter(function (x, i) { return typeof x === "string" && x.length < 80 && l.indexOf(x) === i; }).slice(0, n); }
+
+  // ------------------------------------------------------------ the lists, and checking what's saved
+  function listOf(k) { return k === "use" ? D.use : k === "weapon" ? D.weapons : k === "armour" ? D.armour : k === "relic" ? D.relics : []; }
+  function entry(it) { return named(listOf(it.k), it.of); }
+  function cleanItem(x) {
+    if (!isObj(x) || !has(KIND, x.k)) return null;
+    var o = { id: /^i\w{1,30}$/.test(x.id) ? x.id : newId(), k: x.k, of: line(x.of, 80), n: line(x.n, 80) };
+    if (o.k !== "thing" && !entry(o)) return null;
+    if (o.k === "thing" && !o.n) return null;
+    if (o.of === "Paper talisman") o.spell = named(SPELLS, x.spell) ? x.spell : (SPELLS[0] || {}).name || "";
+    return o;
+  }
+  function cleanItems(l, n) { return (Array.isArray(l) ? l : []).map(cleanItem).filter(Boolean).slice(0, n || MAXITEMS); }
+  function cleanPack(p) {
+    p = isObj(p) ? p : {};
+    var o = { items: cleanItems(p.items), stay: strings(p.stay, 40), gone: strings(p.gone, 10), aside: strings(p.aside, 20), woke: {}, spell: {} };
+    o.on = strings(p.on, 12).filter(function (id) { var it = byId(o, id); return it && slotOf(it); });
+    if (isObj(p.woke)) Object.keys(p.woke).slice(0, 40).forEach(function (id) { var l = strings(p.woke[id], 12); if (/^i\w{1,30}$/.test(id) && l.length) o.woke[id] = l; });
+    if (isObj(p.spell)) Object.keys(p.spell).slice(0, 10).forEach(function (id) { if (/^own:\d$/.test(id) && named(SPELLS, p.spell[id])) o.spell[id] = p.spell[id]; });
+    return o;
+  }
+  function cleanEntries(l) {
+    return (Array.isArray(l) ? l : []).filter(function (e) { return isObj(e) && /^\w{1,40}$/.test(e.a) && Math.round(+e.n); }).slice(-MAXENTRIES).map(function (e) { return { a: e.a, n: Math.max(-999, Math.min(999, Math.round(+e.n))), t: +e.t || 0, w: line(e.w, 120) }; });
+  }
+  function clean(o, fn) { var out = {}; if (isObj(o)) Object.keys(o).slice(0, 60).forEach(function (k) { if (k !== "__proto__") out[k] = fn(o[k]); }); return out; }
+  UI.setup.packs = clean(UI.setup.packs, cleanPack); UI.setup.xp = clean(UI.setup.xp, cleanEntries);
+
+  function byId(p, id) { return p.items.filter(function (x) { return x.id === id; })[0] || null; }
+  function gearOf(it) {
+    if (it.k === "weapon") { var w = entry(it); return { slot: "weapon", size: w.size, ranged: w.ranged, tags: w.tags, kinds: w.kinds }; }
+    if (it.k === "armour") return { slot: "armour", weight: it.of };
+    return it.k === "relic" ? entry(it).gear : null;
+  }
+  function slotOf(it) { var g = gearOf(it); return g ? g.slot : ""; }
+  function nameOf(it) { return typeof it === "string" ? it : it.k === "thing" ? it.n : (it.n || (it.k === "armour" ? it.of + " armour" : it.of)) + (it.spell ? ": " + it.spell : ""); }
+  function fullName(it) { return typeof it === "string" ? it : nameOf(it) + (KIND[it.k] ? " (" + KIND[it.k] + ")" : ""); }
+  function gearText(g) { return !g ? "" : g.slot === "weapon" ? [g.size + (g.ranged ? ", ranged" : "")].concat(g.tags).join(", ") : g.slot === "armour" ? g.weight + " armour" : "Worn or carried"; }
+
+  // ------------------------------------------------------------ packs
+  var far = { packs: {}, xp: {} }; // a guest's copy of the host's
+  function packs() { return NET.guest ? far.packs : UI.setup.packs = UI.setup.packs || {}; }
+  function packOf(k) { return cleanPack(packs()[k]); }
+  // the one-use items on a creator character's own sheet
+  function ownItems(k, p) {
+    return ((BASE[k] && BASE[k].kit) || []).slice(0, 6).map(function (n, i) {
+      var id = "own:" + i, it = { id: id, k: "use", of: n, n: "", own: true, gone: p.gone.indexOf(id) >= 0 };
+      if (n === "Paper talisman") it.spell = p.spell[id] || (SPELLS[0] || {}).name || "";
+      return it;
+    }).filter(entry);
+  }
+  function useItems(k, p) { return ownItems(k, p).concat(p.items.filter(function (it) { return it.k === "use"; })); }
+  // the ones that go into the next fight: the first three not left behind
+  function brought(k, p) { p = p || packOf(k); return useItems(k, p).filter(function (it) { return !it.gone && p.stay.indexOf(it.id) < 0; }).slice(0, BRING); }
+  function count(k) { var p = packOf(k); return p.items.length + ownItems(k, p).filter(function (x) { return !x.gone; }).length; }
+
+  // ------------------------------------------------------------ XP
+  function read() { var o; try { o = JSON.parse(localStorage.getItem(LEDGER) || "{}"); } catch (e) { o = null; } return isObj(o) ? o : {}; }
+  function mineHere(k) { return api.isCustom(k) && !(BASE[k] && BASE[k].net) && !NET.guest; }
+  function credit(id, name, list) {
+    var o = read(), r = isObj(o[id]) ? o[id] : {}, had = cleanEntries(r.list), add = cleanEntries(list).filter(function (e) { return !had.some(function (x) { return x.a === e.a; }); });
+    if (!add.length) return;
+    o[id] = { name: line(name, 80), at: Date.now(), list: had.concat(add).slice(-MAXENTRIES) };
+    try { localStorage.setItem(LEDGER, JSON.stringify(o)); } catch (e) { /* no storage */ }
+  }
+  function entries(k) {
+    if (mineHere(k)) { var r = read()[k.slice(2)]; return cleanEntries(r && r.list); }
+    return cleanEntries((NET.guest ? far.xp : UI.setup.xp || {})[k]);
+  }
+  function addXp(k, e) {
+    if (mineHere(k)) credit(k.slice(2), BASE[k].name, [e]);
+    else { UI.setup.xp = UI.setup.xp || {}; UI.setup.xp[k] = cleanEntries(UI.setup.xp[k]).concat(e).slice(-MAXENTRIES); }
+  }
+  // what they have left to spend: what the creator last said, and what has come since
+  function left(k) {
+    var b = BASE[k] || {}, seen = b.xpGot || [];
+    return (b.xpLeft || 0) + entries(k).reduce(function (n, e) { return n + (seen.indexOf(e.a) >= 0 || e.t < (b.born || 0) ? 0 : e.n); }, 0);
+  }
+  function give(ks, n, why, a) { a = a || newId(); ks.forEach(function (k) { addXp(k, { a: a, n: n, t: Date.now(), w: line(why, 120) }); }); return a; }
+
+  // ------------------------------------------------------------ relics
+  function bare(x) { return x.toLowerCase().replace(/\(.*?\)/g, "").replace(/^the /, "").trim().replace(/^(angel|devil)s$/, "$1"); }
+  function whoIs(h) {
+    var trees = h.abil.concat(h.form ? [h.form] : []).map(function (n) { var s = afx(n); return s && s.g === "s" ? s.src : ""; });
+    return [h.disc, h.origin, h.creed && h.creed + " Creed", h.path && h.path + " Path"].concat(trees, h.forms && h.forms.length ? h.forms.map(function (n) { return (afx(n) || {}).src; }) : []).filter(Boolean).map(bare);
+  }
+  function among(list, me) { return list.split(/, and |, /).some(function (x) { return !!x.trim() && me.indexOf(bare(x)) >= 0; }); }
+  // the relic knows them ("yes"), fights them ("no"), or neither
+  function resonance(h, r) {
+    var m = D.materials[r.material] || { resonant: "", dissonant: "" }, me = whoIs(h);
+    if (/^Everyone/.test(m.resonant) || among(r.resonates, me) || among(m.resonant, me)) return "yes";
+    return among(r.dissonant || "", me) || among(m.dissonant || "", me) ? "no" : "";
+  }
+  function price(p) { return p.type === "Legend" ? D.legendCost : p.tier + 2; }
+  function powersOf(r, names) { return r.powers.filter(function (p) { return names.indexOf(p.name) >= 0; }); }
+  function giftOf(r, names) { var g = powersOf(r, names).filter(function (p) { return p.tier === 1; })[0]; return g ? g.name : ""; }
+  function worth(r, names) { var g = giftOf(r, names); return powersOf(r, names).reduce(function (n, p) { return n + (p.name === g ? 0 : price(p)); }, 0); }
+  // why a power can't be awakened, or ""
+  function lock(k, r, names, p) {
+    var h = BASE[k];
+    if (p.tier > (h.T || 1)) return "Needs Tier " + ROMAN[p.tier];
+    if (resonance(h, r) === "no" && p.tier > 2) return "This relic fights them: nothing above Tier II";
+    for (var i = 0; i < p.needs.length; i++) if (!p.needs[i].some(function (n) { return names.indexOf(n) >= 0; })) return "Needs " + p.needs[i].join(" or ");
+    var c = worth(r, names.concat(p.name)) - worth(r, names);
+    return c > Math.max(0, left(k)) ? "Costs " + c + " XP" : "";
+  }
+  // those whose Tier and needs still hold (a hero can change under a relic)
+  function awake(h, r, names) {
+    var out = powersOf(r, names).map(function (p) { return p.name; }), n;
+    do {
+      n = out.length;
+      out = out.filter(function (x) { var p = named(r.powers, x); return p.tier <= (h.T || 1) && p.needs.every(function (g) { return g.some(function (y) { return out.indexOf(y) >= 0; }); }); });
+    } while (out.length < n);
+    return out;
+  }
+  // two relics can have a power with the same name as something else: play mode's own name for it
+  function idOf(r, n) { return afx(n + " (relic)") && api.dup(r.name, n) ? n + " (relic)" : n; }
+
+  // ------------------------------------------------------------ dressing a hero
+  // what changes a hero, or null: { g: [items, with their powers as pw], aside }
+  function wearOf(k) {
+    var p = packOf(k), g = p.on.map(function (id) { var it = byId(p, id), o = { k: it.k, of: it.of, n: it.n }; if (it.k === "relic") o.pw = awake(BASE[k], entry(it), p.woke[id] || []); return o; });
+    return g.length || p.aside.length ? { g: g, aside: p.aside } : null;
+  }
+  var ARM = /\b(no|light|medium|heavy) armour\b/i;
+  function handed(b) {
+    var m = /^(.*?) \((Light|Medium|Heavy)(, ranged)?(?:; ([^)]*))?\)(.*)$/.exec(b.gear || "");
+    if (!m) return null;
+    var a = ARM.exec(m[5]);
+    return { name: m[1], size: m[2], ranged: !!m[3], tags: m[4] ? m[4].split(", ") : [], rest: m[5], weight: a ? a[1].charAt(0).toUpperCase() + a[1].slice(1).toLowerCase() : "None" };
+  }
+  function numbers(w) {
+    var s = named(D.sizes, w.size) || D.sizes[1], t = function (n) { return w.tags.indexOf(n) >= 0 ? 1 : 0; };
+    return { edge: s.edge + t("Two-handed") + t("Gun") - t("Shield"), Def: s.defense + t("Shield"), hit: s.hit, reach: w.ranged ? (w.size === "Light" ? 2 : 3) : t("Reach"), balanced: t("Balanced") };
+  }
+  function guardAdd(weight) { var a = named(D.armour, weight); return a ? a.guard : 0; }
+  function bonus(h, x, sign) {
+    if (!x) return;
+    h.edge += sign * (x.edge || 0); h.guard += sign * (x.guard || 0);
+    h.armor = Math.max(0, Math.min(3, h.armor + sign * (x.armor || 0)));
+    var hp = sign * (x.hpPerTier || 0) * h.T;
+    if (hp) { h.vigmax = Math.max(0, h.vigmax + Math.floor((h.HP + hp) / 4) - Math.floor(h.HP / 4)); h.HP += hp; }
+  }
+  function dress(b, w) {
+    if (!w || !w.g) return b;
+    var h = Object.assign({}, b, { abil: b.abil.slice(), loadout: b.loadout.slice(), atags: (b.atags || []).slice(), wearing: JSON.stringify(w) }), was = handed(b);
+    h.T = b.T || 1;
+    if (b.plan) { h.plan = {}; Object.keys(b.plan).forEach(function (k) { h.plan[k] = (b.plan[k] || []).slice(); }); }
+    var got = {}, worn = [], kit = { abil: [], loadout: [], plan: { actions: [], watch: [], always: [] } }, reso = {}, loot = 0;
+    w.g.forEach(function (it) { var s = slotOf(it); if (s === "weapon" || s === "armour") got[s] = it; else worn.push(it); if (it.k === "relic") loot++; });
+    // their own relic, if it's the weapon or armour they've put away
+    var own = b.relicAt ? 1 + (b.relicsOther || 0) : b.relicsOther || 0, drop = b.relicAt && got[b.relicAt];
+    if (drop) {
+      var out = (b.relicPw || []).concat(b.relicTrait || []), keep = function (n) { return out.indexOf(n) < 0; }, mine = named(D.relics, b.relic);
+      h.abil = h.abil.filter(keep); h.loadout = h.loadout.filter(keep);
+      Object.keys(h.plan || {}).forEach(function (k) { h.plan[k] = h.plan[k].filter(function (x) { return keep(x.name); }); });
+      if (mine) powersOf(mine, b.relicPw || []).forEach(function (p) { bonus(h, p.bonus, -1); });
+      h.relic = ""; h.resonant = false;
+    }
+    if (got.weapon) {
+      var g = gearOf(got.weapon), n = numbers(g), o = was ? numbers(was) : { edge: 0, Def: 0, hit: h.hit, reach: h.reach, balanced: 0 };
+      h.edge += n.edge - o.edge + (got.weapon.k === "relic" ? 1 : 0) - (b.wpnRelic ? 1 : 0); h.Def += n.Def - o.Def; h.hit += n.hit - o.hit;
+      h.reach = h.reach === o.reach ? n.reach : Math.max(h.reach, n.reach);
+      if (n.balanced !== o.balanced) h.feintCost = Math.max(1, (h.feintCost || 2) + (o.balanced ? 1 : -1));
+      h.pierce = g.tags.indexOf("Piercing") >= 0 ? 1 : 0; h.smashing = g.tags.indexOf("Smashing") >= 0;
+      h.atags = g.kinds.concat(g.tags.filter(function (t) { return t === "Thrown" || t === "Smashing"; }));
+    }
+    if (got.armour) h.guard += guardAdd(gearOf(got.armour).weight) - guardAdd(was ? was.weight : "None") + (got.armour.k === "relic" ? 1 : 0) - (b.armRelic ? 1 : 0);
+    var gw = got.weapon && gearOf(got.weapon), rest = was ? was.rest : ", " + (b.gear || ""), aw = got.armour && nameOf(got.armour) + " (" + gearOf(got.armour).weight.toLowerCase() + " armour)";
+    if (aw) rest = ARM.test(rest) ? rest.replace(ARM, aw) : ", " + aw + rest;
+    h.gear = (gw ? nameOf(got.weapon) + " (" + gw.size + (gw.ranged ? ", ranged" : "") + (gw.tags.length ? "; " + gw.tags.join(", ") : "") + ")" : was ? b.gear.slice(0, b.gear.length - was.rest.length) : "") + rest;
+    if (!gw && !was) h.gear = h.gear.replace(/^, /, "");
+    if (worn.length) h.gear = h.gear.replace(/\.?$/, "") + ". Also " + worn.map(nameOf).join(", ") + ".";
+    // the powers awake in what they carry, and each material's trait
+    w.g.forEach(function (it) {
+      if (it.k !== "relic") return;
+      var r = entry(it), knows = resonance(b, r) === "yes", trait = r.material + " trait";
+      if (h.abil.concat((h.plan && h.plan.always || []).map(function (x) { return x.name; }), kit.abil).indexOf(trait) < 0 && D.materials[r.material]) { kit.abil.push(trait); kit.plan.always.push({ name: trait, sub: r.name, text: D.materials[r.material].trait + "." }); }
+      powersOf(r, it.pw || []).forEach(function (p) {
+        var id = idOf(r, p.name), act = /^(Active|Gambit|Legend)$/.test(p.type);
+        if (h.abil.indexOf(id) >= 0 || kit.abil.indexOf(id) >= 0) return;
+        kit.abil.push(id); reso[id] = knows; bonus(h, p.bonus, 1);
+        if (act && !/Free/.test(p.slot)) kit.loadout.push(id);
+        kit.plan[act ? "actions" : p.type === "Interrupt" ? "watch" : "always"].push({ name: id, sub: r.name, text: p.text, slot: p.slot });
+      });
+    });
+    // six abilities at most, their own first unless they've put some aside
+    var ready = h.loadout.concat(kit.loadout).filter(function (n) { return w.aside.indexOf(n) < 0; });
+    h.over = Math.max(0, ready.length - Math.max(SLOTS_MAX, b.loadout.length)); h.could = h.loadout.concat(kit.loadout);
+    if (h.over) ready = ready.slice(0, ready.length - h.over);
+    var idle = h.could.filter(function (n) { return ready.indexOf(n) < 0; });
+    if (h.plan && h.plan.actions) h.plan.actions = h.plan.actions.filter(function (x) { return idle.indexOf(x.name) < 0; });
+    kit.plan.actions = kit.plan.actions.filter(function (x) { return idle.indexOf(x.name) < 0; }); kit.loadout = kit.loadout.filter(function (n) { return idle.indexOf(n) < 0; });
+    h.loadout = ready; h.resoOf = reso;
+    if (kit.abil.length) {
+      if (b.custom) {
+        h.abil = h.abil.concat(kit.abil);
+        if (h.plan) Object.keys(kit.plan).forEach(function (k) { h.plan[k] = (h.plan[k] || []).concat(kit.plan[k]); });
+      } else h.lootKit = Object.assign(kit, { custom: true, only: true, form: "", disc: b.disc, relic: "", resonant: false, resoOf: reso, gear: h.gear, atags: h.atags });
+    }
+    // attunement: the first relic is free, each one more costs 1 starting Flame
+    var cost = Math.max(0, own - (drop ? 1 : 0) + loot - 1) - (b.relicAt ? own - 1 : own);
+    if (cost && b.relicAt || cost > 0) { h.slow = b.F - cost < 0; h.F = Math.max(0, b.F - cost); }
+    return h;
+  }
+  function put(k, w) {
+    var b = BASE[k], j = w ? JSON.stringify(w) : undefined, was = HEROES[k];
+    if (was && was.from === b && was.wearing === j) return false;
+    if (!w && was === b) return false;
+    HEROES[k] = dress(b, w);
+    if (HEROES[k] !== b) HEROES[k].from = b; // the same hero, dressed the same way, needs no second look
+    return true;
+  }
+  // every hero in what they wear now (in the lesson, in what they started with)
+  function regear() {
+    var p = packs();
+    Object.keys(BASE).forEach(function (k) {
+      if (!HEROES[k]) { delete BASE[k]; return; }
+      if (HEROES[k].net) BASE[k].net = true;
+      put(k, !TUT.on && p[k] ? wearOf(k) : null);
+    });
+  }
+  // a fight that was saved, or comes from the host: its heroes in what they wore for it
+  function wore(units) {
+    var any = false;
+    units.forEach(function (u) { if (u.side === "pc" && !u.crew && !u.lieut && !u.summon && BASE[u.key]) any = put(u.key, u.wear || null) || any; });
+    return any;
+  }
+  // a hero goes into a fight
+  function arm(u, k) {
+    if (TUT.on) return;
+    u.wear = wearOf(k); u.bag = brought(k).map(function (it) { return { id: it.id, of: it.of, n: it.n, spell: it.spell }; });
+    u.noKit = !u.bag.length && !!(BASE[k].noKit || (BASE[k].kit || []).length);
+  }
+
+  function hand(u, x) {
+    if (x.k !== "use" || (u.bag = u.bag || []).filter(function (b) { return !b.used; }).length >= BRING) return;
+    u.bag.push({ id: x.id, of: x.of, n: x.n, spell: x.spell }); u.noKit = false;
+  }
+  // a fight picks up from its last save: what the game master gave or took back since then still counts
+  function late(units, at) {
+    units.forEach(function (u) {
+      if (u.side !== "pc" || !BASE[u.key] || !u.bag) return;
+      var its = packOf(u.key).items, own = function (id) { return its.filter(function (x) { return x.id === id; })[0]; };
+      u.bag = u.bag.filter(function (x) { return /^own:/.test(x.id) || own(x.id); });
+      cleanGave(UI.setup.gave).reverse().forEach(function (g) {
+        if (g.t > at) g.ids.forEach(function (y) { var x = y[0] === u.key && own(y[1]); if (x && !u.bag.some(function (b) { return b.id === x.id; })) hand(u, x); });
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ changing things
+  function camp() { return NET.guest ? !!far.camp : !!UI.setup.camp; }
+  function inFight() { var G = api.state(); return !!(G && !G.over && UI.screen === "play" && !TUT.on); }
+  function team() { return Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k]; }); }
+  // a lost fight can be played again from before it: what changes now has to change there too
+  function both(fn) {
+    var r = UI.setup.camp, sets = [packs()].concat(r && r.snap && isObj(r.snap.packs) ? [r.snap.packs] : []);
+    sets.forEach(function (P) { fn(function (k) { return P[k] = cleanPack(P[k]); }); });
+  }
+  function without(l, x) { return l.filter(function (y) { return y !== x; }); }
+  // Every change: what the bags and the award panel do, here or in a friend's hands. Returns why not, or "".
+  function op(m) {
+    var k = String(m.k || ""), id = String(m.id || ""), p, it, r;
+    if (m.op === "award" || m.op === "undo") return m.op === "award" ? award(m) : takeBack(String(m.a));
+    if (m.op === "found") return handOver(+m.i, String(m.to));
+    if (inFight()) return "Gear changes between fights.";
+    if (!has(BASE, k)) return "That hero has gone.";
+    p = packOf(k); it = byId(p, id);
+    if (m.op === "aside") both(function (P) { var q = P(k), n = String(m.n); q.aside = q.aside.indexOf(n) >= 0 ? without(q.aside, n) : q.aside.concat(n).slice(-20); });
+    else if (m.op === "stay") both(function (P) { var q = P(k); q.stay = q.stay.indexOf(id) >= 0 ? without(q.stay, id) : q.stay.concat(id).slice(-40); });
+    else if (m.op === "again") both(function (P) { var q = P(k); q.gone = without(q.gone, id); });
+    else if (m.op === "spell") {
+      if (!named(SPELLS, m.n)) return "That spell can't go on a talisman.";
+      both(function (P) { var q = P(k), x = byId(q, id); if (x) { if (x.of === "Paper talisman") x.spell = m.n; } else if (/^own:\d$/.test(id)) q.spell[id] = m.n; });
+    }
+    else if (!it) return "That's no longer in the bag.";
+    else if (m.op === "on") {
+      if (!slotOf(it)) return "";
+      both(function (P) {
+        var q = P(k), s = slotOf(it); if (!byId(q, id)) return;
+        q.on = q.on.filter(function (x) { return x !== id && (s === "worn" || slotOf(byId(q, x)) !== s); }).concat(id);
+      });
+    }
+    else if (m.op === "off") both(function (P) { var q = P(k); q.on = without(q.on, id); });
+    else if (m.op === "drop") both(function (P) { var q = P(k); q.on = without(q.on, id); q.items = q.items.filter(function (x) { return x.id !== id; }); });
+    else if (m.op === "give") {
+      var to = String(m.to);
+      if (to === "party" ? !UI.setup.camp : to === k || team().indexOf(to) < 0) return "They aren't in the party.";
+      if (to !== "party" && packOf(to).items.length >= MAXITEMS) return BASE[to].name + " can't carry more.";
+      both(function (P) { var q = P(k), x = byId(q, id); if (!x) return; q.on = without(q.on, id); q.items = q.items.filter(function (y) { return y !== x; }); if (to !== "party") P(to).items.push(x); });
+      if (to === "party") UI.setup.camp.bag = (UI.setup.camp.bag || []).concat(it).slice(-60);
+    }
+    else if (m.op === "wake" || m.op === "sleep") {
+      r = it.k === "relic" && entry(it); var pw = r && named(r.powers, m.n), had = p.woke[id] || [], now, c; if (!pw) return "";
+      if (m.op === "wake") {
+        if (p.on.indexOf(id) < 0) return "Attune to it first.";
+        if (had.indexOf(m.n) >= 0) return "";
+        c = lock(k, r, had, pw); if (c) return c + ".";
+        now = had.concat(m.n);
+      } else now = awake(BASE[k], r, without(had, m.n));
+      c = worth(r, now) - worth(r, had);
+      both(function (P) { var q = P(k); if (now.length) q.woke[id] = now; else delete q.woke[id]; });
+      if (c) give([k], -c, (c > 0 ? "Awakened " : "Put back to sleep: ") + m.n + ", " + nameOf(it));
+    } else return "";
+    done(); return "";
+  }
+  function done() { if (!inFight()) regear(); api.saveSetup(); }
+  function make(v, n, spell) { var i = String(v).indexOf(":"), k = i < 0 ? String(v) : v.slice(0, i); return cleanItem({ k: k, of: i < 0 ? "" : v.slice(i + 1), n: n, spell: spell }); }
+  // XP or an item, to one hero, everyone or the party's list
+  function award(m) {
+    var G = inFight() ? api.state() : null, on = G ? G.units.filter(function (u) { return u.side === "pc" && !u.crew && !u.summon && !u.lieut && BASE[u.key]; }).map(function (u) { return u.key; }) : team();
+    var to = m.to === "all" ? on : on.filter(function (k) { return k === m.to; }), rec = { a: newId(), t: Date.now(), to: to }, n = Math.max(1, Math.min(99, Math.round(+m.n) || 0)), why = line(m.why, 100), who, it;
+    if (!to.length && !(m.to === "party" && UI.setup.camp && m.what === "item")) return "Pick a hero in the party first.";
+    who = m.to === "all" ? "everyone" : m.to === "party" ? "the party" : BASE[m.to].name;
+    if (m.what === "xp") {
+      give(to, n, why || "From the game master", rec.a); rec.xp = n; rec.x = n + " XP to " + who;
+      if (UI.setup.camp && m.to === "all") UI.setup.camp.xp = (UI.setup.camp.xp || 0) + n;
+    } else {
+      it = make(m.item, line(m.n2, 80), m.spell); if (!it) return "Say what it is.";
+      rec.x = fullName(it) + " to " + who; rec.ids = [];
+      if (m.to === "party") { UI.setup.camp.bag = (UI.setup.camp.bag || []).concat(it).slice(-60); rec.ids.push(["party", it.id]); }
+      to.forEach(function (k) {
+        var x = Object.assign({}, it, { id: newId() });
+        both(function (P) { P(k).items.push(Object.assign({}, x)); }); rec.ids.push([k, x.id]);
+        // in a fight, a one-use item goes straight to hand if there's room
+        var u = G && G.units.filter(function (y) { return y.key === k; })[0];
+        if (u) hand(u, x);
+      });
+    }
+    if (G) { G.undo = null; G.hist = []; api.log("hand", "The game master gives " + esc(rec.x) + (why ? ": " + esc(why) : "") + "."); }
+    UI.setup.gave = [rec].concat(cleanGave(UI.setup.gave)).slice(0, 12);
+    done(); return "";
+  }
+  function cleanGave(l) { return (Array.isArray(l) ? l : []).filter(function (g) { return isObj(g) && /^\w{1,40}$/.test(g.a); }).slice(0, 12).map(function (g) { return { a: g.a, t: +g.t || 0, x: line(g.x, 200), xp: Math.max(0, Math.min(99, Math.round(+g.xp) || 0)), to: strings(g.to, 8), ids: (Array.isArray(g.ids) ? g.ids : []).filter(Array.isArray).slice(0, 8).map(function (x) { return [String(x[0]), String(x[1])]; }) }; }); }
+  function takeBack(a) {
+    var g = cleanGave(UI.setup.gave).filter(function (x) { return x.a === a; })[0], G = inFight() ? api.state() : null; if (!g) return "";
+    if (g.xp) {
+      give(g.to.filter(function (k) { return BASE[k]; }), -g.xp, "Taken back", g.a + "b");
+      if (UI.setup.camp && / to everyone$/.test(g.x)) UI.setup.camp.xp = Math.max(0, (UI.setup.camp.xp || 0) - g.xp);
+    }
+    g.ids.forEach(function (x) {
+      if (x[0] === "party" && UI.setup.camp) UI.setup.camp.bag = (UI.setup.camp.bag || []).filter(function (y) { return y.id !== x[1]; });
+      both(function (P) { if (!has(packs(), x[0])) return; var q = P(x[0]); q.on = without(q.on, x[1]); q.items = q.items.filter(function (y) { return y.id !== x[1]; }); });
+      if (G) G.units.forEach(function (u) { if (u.bag) u.bag = u.bag.filter(function (y) { return y.id !== x[1]; }); });
+    });
+    UI.setup.gave = cleanGave(UI.setup.gave).filter(function (x) { return x !== g && x.a !== a; });
+    if (G) { G.undo = null; G.hist = []; api.log("hand", "The game master takes back " + esc(g.x) + "."); }
+    done(); return "";
+  }
+  // something on the party's list goes to a hero
+  function handOver(i, to) {
+    var r = UI.setup.camp, x = r && (r.bag || [])[i]; if (!x || team().indexOf(to) < 0) return "";
+    if (packOf(to).items.length >= MAXITEMS) return BASE[to].name + " can't carry more.";
+    var it = typeof x === "string" ? cleanItem({ k: "thing", n: x }) : cleanItem(x); if (!it) return "";
+    r.bag.splice(i, 1); both(function (P) { P(to).items.push(Object.assign({}, it)); });
+    done(); return "";
+  }
+  // the fight is over: what was used is gone
+  function settle(units) {
+    var P = packs();
+    units.forEach(function (u) {
+      var used = (u.bag || []).filter(function (x) { return x.used; }).map(function (x) { return x.id; }); if (!used.length || !BASE[u.key]) return;
+      var q = P[u.key] = cleanPack(P[u.key]);
+      q.items = q.items.filter(function (x) { return used.indexOf(x.id) < 0; });
+      if (UI.setup.camp) q.gone = q.gone.concat(used.filter(function (id) { return /^own:/.test(id) && q.gone.indexOf(id) < 0; }));
+    });
+  }
+
+  // ------------------------------------------------------------ one-use items in a fight
+  var F = api.fight, ICON = { "Blade poison": "🧪", "Herbal brew": "🍵", "Fire dust": "🎇", "Smoke pellet": "💨", "Black powder charge": "💣", "Wine of Lam": "🍶", "Paper talisman": "📜" };
+  function held(u, of, spell) { return (u.bag || []).filter(function (x) { return !x.used && x.of === of && (!spell || x.spell === spell); }); }
+  function spend(u, of, spell) { var x = held(u, of, spell)[0]; if (x) x.used = true; return x && x.n || of; }
+  // everyone in a zone, friend or foe
+  function burst(u, z, n, st, cover) {
+    var G = api.state(), there = G.units.filter(function (x) { return x.pos === z && F.alive(x) && !x.gone && !x.vanished; });
+    if (cover) {
+      var Z = F.zones()[z], was = Z.feats.length; Z.feats = Z.feats.filter(function (f) { return f.type !== "cover"; });
+      if (Z.feats.length < was) api.log("scene", "The cover at " + esc(Z.name) + " is blown apart.");
+    }
+    if (!there.length) api.log("info", "Nobody is caught in it.");
+    there.forEach(function (x) {
+      F.damage(x, Math.max(0, n - F.areaArmor(x)), x.side === u.side ? null : u, { area: true });
+      if (st && F.alive(x)) { F.setStatus(x, st, 1, u); if (x.st[st]) api.log("info", F.nm(x) + " is <b>" + st + "</b>."); }
+    });
+  }
+  function boom(tr, u) { var by = F.byId(tr.by); api.log("pc", "The charge goes off at " + esc(F.zones()[tr.z].name) + "."); burst(by, tr.z, F.gv(tr.dmg, by), null, true); return !F.alive(u); }
+  function where(o, u, t) { var z = o.dest; return z !== undefined && F.dist(u.pos, z) <= 1 ? z : t && F.dist(u.pos, t.pos) <= 1 ? t.pos : u.pos; }
+  function hot(u, z) { var w = api.state().units.filter(function (x) { return x.pos === z && F.alive(x); }); return { foes: w.filter(function (x) { return x.side !== u.side; }), ours: w.filter(function (x) { return x.side === u.side; }) }; }
+  // "Iron Monks and Pankrash students ignore the curse"
+  function drinker(u) { var h = HEROES[u.key]; return u.disc === "Iron Monk" || !!h && whoIs(h).some(function (x) { return /pankrash/.test(x); }); }
+  function tile(of, a) {
+    var spell = a.spell, x = named(D.use, of);
+    a.id = "use:" + (a.key || of) + (spell ? ":" + spell : ""); a.group = "abil"; a.item = of; a.label = a.label || (spell ? "Talisman: " + spell : of); a.textId = a.id; a.gkind = a.gkind || "util";
+    a.show = function (u) { return held(u, of, spell).length > 0; };
+    var why = a.avail || function () { return ""; };
+    a.avail = function (u, t) { return F.first(held(u, of, spell).length ? "" : "used up", a.free || spell ? "" : F.needAct(), why(u, t)); };
+    F.ACTIONS.push(a); F.TEXT[a.id] = "One use. " + (a.text || x && x.text) + ". "; F.ICONS[a.id] = ICON[of] || "🎒"; F.SLOTS[a.id] = a.free ? "Free" : a.slot || "Action";
+  }
+  tile("Blade poison", { free: true, text: "Coat your weapon: your first Strike that hits leaves the target Poisoned", avail: function (u) { return u.nAtk ? "only before your first attack" : u.coated ? "already coated" : ""; },
+    run: async function (u) { api.log("pc", F.nm(u) + " coats a weapon with " + esc(spend(u, "Blade poison")) + ": the first Strike that hits poisons."); u.coated = true; } });
+  tile("Herbal brew", { gkind: "support", avail: function (u) { return u.vig < u.vigmax || Object.keys(u.st).some(F.bad) ? "" : "nothing to heal"; },
+    run: async function (u) {
+      var sts = Object.keys(u.st).filter(F.bad), n = Math.min(u.T + 2, Math.max(0, u.vigmax - u.vig)), pick = sts.length ? sts[0] : "";
+      if (sts.length && u.ctrl === "me") {
+        pick = await F.askModal(u, "Herbal brew", "What does it do for " + F.nm(u) + "?", (n ? [{ label: "Gain " + n + " vigor", v: "vigor" }] : []).concat(sts.map(function (s) { return { label: "End " + s, v: s }; }), [{ label: "Back", v: null }]));
+        if (!pick) return;
+      }
+      T().acts--; var name = esc(spend(u, "Herbal brew"));
+      if (pick && pick !== "vigor") { F.clearStatus(u, pick); api.log("pc", F.nm(u) + " drinks " + name + ": " + esc(pick) + " ends."); }
+      else { u.vig += n; api.log("pc", F.nm(u) + " drinks " + name + ": +" + n + " vigor."); }
+    } });
+  function T() { return api.state().turn; }
+  var AT = { x: "trap", r: 1 };
+  tile("Fire dust", { gkind: "attack", picker: "gzone", gzone: AT, text: "Thrown to Close or Short: everyone in the zone, friend or foe, takes 2 damage and is Blinded",
+    run: async function (u, t, o) { var z = where(o, u, t); T().acts--; api.log("pc", F.nm(u) + " throws " + esc(spend(u, "Fire dust")) + " at " + esc(F.zones()[z].name) + "."); burst(u, z, 2, "Blinded"); await F.settle(); } });
+  tile("Smoke pellet", { free: true, gkind: "support", text: "You and allies at Close become Concealed until you attack",
+    run: async function (u) {
+      var who = F.sideOf(u.side).filter(function (x) { return x.pos === u.pos; }); spend(u, "Smoke pellet");
+      who.forEach(function (x) { x.st.Concealed = { left: 99 }; }); api.log("pc", F.nm(u) + " breaks a smoke pellet: " + who.map(F.nm).join(", ") + (who.length > 1 ? " are" : " is") + " Concealed.");
+    } });
+  tile("Black powder charge", { label: "Black powder: throw", gkind: "attack", picker: "gzone", gzone: AT, text: "Thrown to Close or Short: everyone in the zone, friend or foe, takes damage equal to your Tier + 3, and cover there is destroyed",
+    run: async function (u, t, o) { var z = where(o, u, t); T().acts--; spend(u, "Black powder charge"); api.log("pc", F.nm(u) + " throws a charge at " + esc(F.zones()[z].name) + "."); burst(u, z, u.T + 3, null, true); await F.settle(); } });
+  tile("Black powder charge", { key: "Black powder trap", label: "Black powder: set", gkind: "attack", picker: "gzone", gzone: AT, text: "Set as a trap at Close or Short. It goes off when a foe comes in: everyone there, friend or foe, takes damage equal to your Tier + 3, and cover there is destroyed",
+    run: async function (u, t, o) {
+      var G = api.state(), z = where(o, u, null); T().acts--; spend(u, "Black powder charge");
+      G.traps = (G.traps || []).concat({ by: u.id, z: z, name: "Black powder charge", st: [], dmg: u.T + 3, boom: true }); api.log("pc", F.nm(u) + " sets a charge at " + esc(F.zones()[z].name) + ".");
+    } });
+  tile("Wine of Lam", { gkind: "support", run: async function (u) {
+    T().acts--; spend(u, "Wine of Lam"); F.addFlame(u, 2); var ok = drinker(u); if (!ok) u.cupCurse = true;
+    api.log("pc", F.nm(u) + " drinks the Wine of Lam: +2 Flame" + (ok ? ", and holds it well." : ", and a curse on the next attack."));
+  } });
+  SPELLS.forEach(function (s) {
+    var g = afx(s.name), at = g.atk || {}, base = F.spell(s.name);
+    tile("Paper talisman", { spell: s.name, gkind: base.gkind, slot: base.slot, cost: g.c ? function (u) { return u && u.gp ? F.cost(u, s.name) : g.c; } : 0, art: !!at.art, wager: at.kind === "strike" && !at.allIn && !at.autoW, picker: base.picker, gzone: base.gzone, gr: base.gr, gme: base.gme,
+      text: s.text.replace(/\.$/, ""), avail: function (u, t) { return F.gAvail(u, t, s.name); },
+      run: async function (u, t, o) { api.log("pc", F.nm(u) + " burns a paper talisman."); spend(u, "Paper talisman", s.name); await F.gRun(u, t, o || {}, s.name); } });
+  });
+  // what the computer does with them, at the start of its turn
+  async function ai(u, t) {
+    if (!(u.bag || []).some(function (x) { return !x.used; }) || !t) return;
+    var close = F.band(u, t) <= F.reachOf(u), strong = u.F >= Math.max(1, F.guardOf(t, u));
+    if (close && strong) await F.aiDo(u, "use:Blade poison", t);
+    if (u.HP * 2 <= u.maxHP && u.vig < 2) await F.aiDo(u, "use:Herbal brew", t);
+    if (close && !strong && T().acts > 1) await F.aiDo(u, "use:Wine of Lam", t);
+    var best = null; F.zones().forEach(function (z) { if (F.dist(u.pos, z.i) > 1) return; var w = hot(u, z.i), v = w.foes.reduce(function (n, x) { return n + (x.kind === "mob" ? 2 : 1); }, 0); if (!w.ours.length && v >= 2 && (!best || v > best.v)) best = { z: z.i, v: v }; });
+    if (best && T().acts > 1 && !(await F.aiDo(u, "use:Black powder charge", t, { dest: best.z }))) await F.aiDo(u, "use:Fire dust", t, { dest: best.z });
+  }
+
+  // ------------------------------------------------------------ the screens
+  var said = "", form = { to: "all", what: "xp", n: 3, item: "use:Herbal brew", n2: "", why: "", spell: "" };
+  function b(a, text, cls) { return '<button type="button" class="kp-btn kp-sm' + (cls ? " " + cls : "") + '" ' + a + ">" + text + "</button>"; }
+  function opt(v, text, on) { return '<option value="' + esc(v) + '"' + (on ? " selected" : "") + ">" + esc(text) + "</option>"; }
+  function opts(list, on) { return list.map(function (x) { return opt(x[0], x[1], x[0] === on); }).join(""); }
+  // the button beside a hero
+  function pill(k) { var n = count(k), x = left(k); return b('data-bag="open" data-k="' + esc(k) + '" aria-label="' + esc(BASE[k].name) + "'s bag" + '"', "Bag" + (n ? " (" + n + ")" : "") + (x > 0 ? " · " + x + " XP" : ""), "kpb-open"); }
+  function awardBtn() { return b('data-bag="award"', "Award XP or an item"); }
+  function itemRow(k, p, it, mates) {
+    var id = 'data-k="' + esc(k) + '" data-id="' + it.id + '"', worn = p.on.indexOf(it.id) >= 0, s = slotOf(it), r = it.k === "relic" && entry(it), nm = esc(nameOf(it)), go = brought(k, p).some(function (x) { return x.id === it.id; });
+    var verb = it.k === "relic" ? ["Attune", "End attunement"] : s === "weapon" ? ["Wield", "Put away"] : ["Wear", "Take off"];
+    var text = it.k === "use" ? entry(it).text : it.k === "relic" ? r.item.charAt(0).toUpperCase() + r.item.slice(1) : gearText(gearOf(it));
+    var out = '<div class="kp-tool kpb-item"><div><b>' + nm + "</b>" + (it.n && it.k !== "thing" ? ' <span class="kp-hint">' + esc(it.k === "armour" ? it.of + " armour" : it.of) + "</span>" : "") + (worn ? ' <span class="kp-pill kp-good">' + (it.k === "relic" ? "Attuned" : "In use") + "</span>" : it.gone ? ' <span class="kp-pill">Used</span>' : it.k === "use" && go ? ' <span class="kp-pill kp-good">In hand</span>' : "") + "</div>" + (text ? '<p class="kp-hint">' + esc(text) + (/[.!?]$/.test(text) ? "" : ".") + "</p>" : "");
+    if (it.spell && !it.gone) out += '<label class="kpb-lab">Its spell <select data-bagin="spell" ' + id + ">" + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === it.spell); }).join("") + "</select></label>";
+    out += '<div class="kp-row">' + (it.gone ? b('data-bag="again" ' + id, "Bought another") : "") + (it.k === "use" && !it.gone ? b('data-bag="stay" ' + id, p.stay.indexOf(it.id) >= 0 ? "Bring it" : "Leave it behind") : "") +
+      (s ? b('data-bag="' + (worn ? "off" : "on") + '" ' + id, verb[worn ? 1 : 0], worn ? "" : "kp-main") : "") +
+      (it.own ? "" : (mates.length ? '<select class="kpb-give" data-bagin="give" ' + id + ' aria-label="Give ' + nm + ' to">' + opt("", "Give to…", true) + opts(mates) + "</select>" : "") + b('data-bag="drop" ' + id + ' aria-label="Throw away ' + nm + '"', UI.bagSure === it.id ? "Throw it away?" : "✕", UI.bagSure === it.id ? "kpf-sure" : "")) + "</div>";
+    if (r && worn) out += relicHtml(k, p, it, r, id);
+    return out + "</div>";
+  }
+  function relicHtml(k, p, it, r, id) {
+    var h = BASE[k], names = p.woke[it.id] || [], live = awake(h, r, names), res = resonance(h, r), m = D.materials[r.material], gift = giftOf(r, names);
+    return '<div class="kpb-relic"><p class="kp-hint">' + esc(r.material) + (m ? ": " + esc(m.trait) + "." : ".") + (res === "yes" ? " It knows " + esc(h.name) + ", so its Resonant lines work." : res === "no" ? " It fights " + esc(h.name) + ": no power above Tier II." : "") + (gift ? "" : " <b>One Tier I power is free.</b>") + "</p>" +
+      r.powers.map(function (q) {
+        var on = names.indexOf(q.name) >= 0, why = on ? "" : lock(k, r, names, q), c = on ? 0 : worth(r, names.concat(q.name)) - worth(r, names), lv = api.level(idOf(r, q.name));
+        return '<div class="kpb-pow' + (on ? " kp-on" : "") + '"><div><b>' + esc(q.name) + '</b> <span class="kp-hint">Tier ' + ROMAN[q.tier] + " " + esc(q.type) + (q.slot && q.slot !== "Interrupt" ? " · " + esc(q.slot) : "") + (q.cost ? " · " + q.cost + " Flame" : "") + (lv ? "" : " · by hand") + '</span></div><p class="kp-hint">' + esc(q.text) + "</p>" +
+          (on ? b('data-bag="sleep" ' + id + ' data-n="' + esc(q.name) + '"', q.name === gift ? "Awake (free). Put back" : "Awake. Put back for " + price(q) + " XP") + (live.indexOf(q.name) < 0 ? ' <span class="kp-bad">Not working at this Tier</span>' : "")
+            : why ? '<span class="kp-hint"><b>' + esc(why) + ".</b></span>" : b('data-bag="wake" ' + id + ' data-n="' + esc(q.name) + '"', c ? "Awaken for " + c + " XP" : "Awaken for free", "kp-main")) + "</div>";
+      }).join("") + "</div>";
+  }
+  function bagHtml(k) {
+    var p = packOf(k), h = HEROES[k], x = left(k), list = p.items, mates = (NET.guest ? far.team || [] : team().map(function (q) { return [q, HEROES[q].name]; })).filter(function (q) { return q[0] !== k; }).concat(camp() ? [["party", "The party's list"]] : []);
+    function rows(fn) { return list.filter(fn).map(function (it) { return itemRow(k, p, it, mates); }).join(""); }
+    var gear = rows(slotOf), things = rows(function (it) { return it.k === "thing"; }), uses = useItems(k, p).map(function (it) { return itemRow(k, p, it, mates); }).join(""), n = brought(k, p).length;
+    return "<h3>" + esc(h.name) + "'s bag</h3>" + (said ? '<p class="kpf-warn" role="status">' + esc(said) + "</p>" : "") +
+      "<p><b>" + x + " XP to spend.</b> " + (h.custom ? "XP from the game master goes onto their sheet in the " + (NET.guest || BASE[k].net ? "character creator" : '<a href="' + esc(api.creator) + '">character creator</a>') + ". A relic's powers can be paid for here." : "A quick-start hero can spend it on a relic's powers.") + "</p>" +
+      '<p class="kp-hint">' + esc(h.gear) + "<br>Edge " + h.edge + ", Guard " + h.guard + ", Defense " + h.Def + ", Armor " + h.armor + ", HP " + h.HP + ", starting Flame " + h.F + (h.slow ? " and none on the first turn (too many relics)" : "") + ".</p>" +
+      (h.could && (h.over || p.aside.length) ? "<h4>Abilities to bring</h4><p class=\"kp-hint\">" + (h.over ? "They know " + many(h.over, "ability").replace("abilitys", "abilities") + " too many. Six fit into a fight: untick what stays behind, or the last ones do." : "Six fit into a fight.") + "</p>" + h.could.map(function (a) { return '<label class="kp-chk"><input type="checkbox" data-bag="aside" data-k="' + esc(k) + '" data-n="' + esc(a) + '"' + (p.aside.indexOf(a) < 0 ? " checked" : "") + "> " + esc(a) + "</label>"; }).join("") : "") +
+      "<h4>Weapons, armour and relics</h4>" + (gear || '<p class="kp-hint">Nothing found yet.</p>') + (list.some(function (it) { return it.k === "relic"; }) ? '<p class="kp-hint">The first relic is free to attune to. Each one more costs 1 starting Flame.</p>' : "") +
+      "<h4>One-use items</h4>" + (uses ? '<p class="kp-hint">Up to three go into a fight. In hand now: ' + n + ".</p>" + uses : '<p class="kp-hint">None.</p>') + (things ? "<h4>Other things</h4>" + things : "") +
+      '<div class="kp-row kp-toolend"><button type="button" class="kp-btn kp-main" data-bag="close">Done</button></div>';
+  }
+  function itemMenu(on, listed) {
+    function g(name, k, list) { return '<optgroup label="' + name + '">' + list.map(function (x) { return opt(k + ":" + x.name, (k === "armour" ? x.name + " armour" : x.name) + (k === "relic" ? " (" + x.material + ")" : k === "weapon" ? " (" + x.size + (x.ranged ? ", ranged" : "") + ")" : ""), k + ":" + x.name === on); }).join("") + "</optgroup>"; }
+    return g("One-use items", "use", D.use) + g("Relics", "relic", D.relics) + g("Weapons", "weapon", D.weapons) + g("Armour", "armour", D.armour.filter(function (a) { return a.name !== "None"; })) + (listed ? "" : '<optgroup label="Anything else">' + opt("thing", "Something of your own", on === "thing") + "</optgroup>");
+  }
+  function detail(v) { var it = make(v, "x"); if (!it || it.k === "thing") return "A key, a letter, a purse of coin: write its name."; var e = entry(it); return it.k === "use" ? e.text + "." : it.k === "relic" ? e.item.charAt(0).toUpperCase() + e.item.slice(1) + "." : gearText(gearOf(it)) + "."; }
+  function awardHtml() {
+    var G = inFight(), ks = NET.guest ? far.team || [] : (G ? api.state().units.filter(function (u) { return u.side === "pc" && !u.crew && !u.summon && !u.lieut && BASE[u.key]; }).map(function (u) { return [u.key, u.name]; }) : team().map(function (k) { return [k, HEROES[k].name]; }));
+    var to = [["all", "Everyone in the party"]].concat(ks, camp() && form.what === "item" ? [["party", "The party's list"]] : []), gave = NET.guest ? far.gave || [] : cleanGave(UI.setup.gave);
+    if (!to.some(function (x) { return x[0] === form.to; })) form.to = "all";
+    return "<h3>Award XP or an item</h3>" + (said ? '<p class="kpb-said" role="status"><b>' + esc(said) + "</b></p>" : "") +
+      '<div class="kp-row">' + b('data-bag="what" data-n="xp" aria-pressed="' + (form.what === "xp") + '"', "XP", form.what === "xp" ? "kp-on" : "") + b('data-bag="what" data-n="item" aria-pressed="' + (form.what === "item") + '"', "An item", form.what === "item" ? "kp-on" : "") + "</div>" +
+      '<div class="kp-tooladd kpb-form"><label>Who gets it <select data-bagin="to">' + opts(to, form.to) + "</select></label>" +
+      (form.what === "xp" ? '<label>How much <input type="number" inputmode="numeric" min="1" max="99" data-bagin="n" value="' + form.n + '"></label>'
+        : '<label>What it is <select data-bagin="item">' + itemMenu(form.item) + "</select></label>" + (form.item === "use:Paper talisman" ? '<label>Its spell <select data-bagin="aspell">' + SPELLS.map(function (x) { return opt(x.name, x.name, x.name === form.spell); }).join("") + "</select></label>" : "") +
+          "<label>" + (form.item === "thing" ? "Its name" : "Its own name, if it has one") + ' <input type="text" maxlength="80" data-bagin="n2" value="' + esc(form.n2) + '"></label>') +
+      '<label>What for (optional) <input type="text" maxlength="100" data-bagin="why" value="' + esc(form.why) + '"></label></div>' +
+      (form.what === "item" ? '<p class="kp-hint">' + esc(detail(form.item)) + "</p>" : '<p class="kp-hint">A character from the creator gets it on their sheet. The rules suggest 3 to 5 XP a session.</p>') + (G && form.what === "item" ? '<p class="kp-hint">A one-use item can be used at once. Anything else can be worn after the fight.</p>' : "") +
+      '<p><button type="button" class="kp-btn kp-main" data-bag="give">Give it</button></p>' +
+      (gave.length ? "<h4>Given lately</h4>" + gave.map(function (g) { return '<div class="kp-tool"><div><span>' + esc(g.x) + "</span>" + b('data-bag="undo" data-id="' + esc(g.a) + '" aria-label="Take back ' + esc(g.x) + '"', "Take back") + "</div></div>"; }).join("") : "") +
+      '<div class="kp-row kp-toolend"><button type="button" class="kp-btn" data-bag="close">Close</button></div>';
+  }
+  function html() {
+    if (!UI.bag || TUT.on) return "";
+    var award = UI.bag === "award";
+    if (!award && (!HEROES[UI.bag] || !BASE[UI.bag] || inFight() || NET.guest && !(far.mine || []).some(function (k) { return k === UI.bag; }))) { UI.bag = null; return ""; }
+    if (award && NET.guest && !far.gm) { UI.bag = null; return ""; }
+    return '<div class="kp-modal kp-tools kpb" role="dialog" aria-modal="true" aria-label="' + (award ? "Award XP or an item" : "Bag") + '"><div class="kp-mbox">' + (award ? awardHtml() : bagHtml(UI.bag)) + "</div></div>";
+  }
+  // over a screen that isn't the fight (the fight draws it with its other pop-ups)
+  function over(el) { var h = html(); if (h) (el || root.firstChild || root).insertAdjacentHTML("beforeend", h); }
+  function draw(find) {
+    var bx = root.querySelector(".kpb .kp-mbox"), top = bx ? bx.scrollTop : 0; api.render();
+    bx = root.querySelector(".kpb .kp-mbox"); if (!bx) return;
+    bx.scrollTop = top; var f = find && bx.querySelector(find) || bx.querySelector("button, select, input"); if (f) f.focus({ preventScroll: true });
+  }
+  function send(m, ok) { if (NET.guest) { NET.bag(m); said = ""; return true; } said = op(m) || ok || ""; return !said || said === ok; }
+  function click(ds, el) {
+    var o = ds.bag, sure = UI.bagSure, sel = '[data-bag="' + o + '"]' + (ds.id ? '[data-id="' + ds.id + '"]' : "") + (ds.n ? '[data-n="' + String(ds.n).replace(/["\\]/g, "\\$&") + '"]' : ""); UI.bagSure = null;
+    if (o === "open" || o === "award") { said = ""; UI.bag = o === "award" ? "award" : ds.k; UI.tools = false; draw(); return; }
+    if (o === "close") { UI.bag = null; said = ""; api.render(); return; }
+    if (o === "what") { form.what = ds.n; said = ""; draw(sel); return; }
+    if (o === "drop" && sure !== ds.id) { UI.bagSure = ds.id; draw(sel); return; }
+    if (o === "give") {
+      var name = form.to === "all" ? "Everyone" : form.to === "party" ? "The party" : (HEROES[form.to] || {}).name;
+      if (send({ op: "award", what: form.what, to: form.to, n: form.n, item: form.item, n2: form.n2, spell: form.spell, why: form.why }, form.what === "xp" ? name + (form.to === "all" ? " gets " : " gets ") + form.n + " XP." : "Given.")) form.n2 = "";
+    } else if (o === "undo") send({ op: "undo", a: ds.id });
+    else send({ op: o, k: ds.k, id: ds.id, n: ds.n });
+    draw(sel);
+  }
+  root.addEventListener("change", function (ev) {
+    var el = ev.target, k = el.dataset && el.dataset.bagin; if (!k) return;
+    if (k === "give") { if (el.value) { send({ op: "give", k: el.dataset.k, id: el.dataset.id, to: el.value }); draw(); } return; }
+    if (k === "found") { if (el.value) { send({ op: "found", i: +el.dataset.id, to: el.value }); api.render(); } return; }
+    if (k === "spell") { send({ op: "spell", k: el.dataset.k, id: el.dataset.id, n: el.value }); draw('[data-bagin="spell"][data-id="' + el.dataset.id + '"]'); return; }
+    form[k === "aspell" ? "spell" : k] = k === "n" ? Math.max(1, Math.min(99, Math.round(+el.value) || 1)) : el.value;
+    if (k === "item" || k === "to") draw('[data-bagin="' + k + '"]');
+  });
+  root.addEventListener("input", function (ev) { var k = ev.target.dataset && ev.target.dataset.bagin; if (k === "n2" || k === "why") form[k] = ev.target.value; });
+  window.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.bag) { UI.bag = null; ev.stopPropagation(); api.render(); } }, true);
+
+  // ------------------------------------------------------------ with friends
+  // what a guest is sent: the party's bags and the XP of heroes that aren't the host's own characters
+  function share(keys, gm) {
+    var P = {}, X = {};
+    keys.forEach(function (k) { P[k] = packOf(k); X[k] = entries(k); });
+    return { packs: P, xp: X, camp: camp(), team: keys.map(function (k) { return [k, HEROES[k].name]; }), gave: gm ? cleanGave(UI.setup.gave) : [] };
+  }
+  // the guest's side: keep the copy, and put XP their own characters got into their own ledger
+  function arrive(m, me, mine, gm) {
+    m = isObj(m) ? m : {};
+    far = { packs: clean(m.packs, cleanPack), xp: clean(m.xp, cleanEntries), camp: !!m.camp, team: (Array.isArray(m.team) ? m.team : []).filter(Array.isArray).slice(0, 8).map(function (x) { return [String(x[0]), line(x[1], 80)]; }), gave: cleanGave(m.gave), mine: mine, gm: gm };
+    var pre = "c:" + me + "-";
+    Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
+  }
+
+  return { D: D, op: op, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
+    cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };
+};
