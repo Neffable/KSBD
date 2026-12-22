@@ -2,7 +2,7 @@
 
 Working repository for a fan tabletop RPG set in the world of *Kill Six Billion Demons* by Abbadon (Tom Bloom).
 
-The knowledge base website is published at https://neffable.github.io/KSBD/.
+The knowledge base website is published at https://ksbd.neffable.au/, a custom domain set in the repository's Pages settings. The old address, https://neffable.github.io/KSBD/, redirects there.
 
 ## Contents
 
@@ -27,4 +27,4 @@ pip install -r requirements.txt
 mkdocs serve
 ```
 
-Then open http://127.0.0.1:8000/KSBD/. Every push to `main` rebuilds and publishes the site through GitHub Actions (`.github/workflows/pages.yml`).
+Then open http://127.0.0.1:8000/. Every push to `main` rebuilds and publishes the site through GitHub Actions (`.github/workflows/pages.yml`).

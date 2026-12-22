@@ -8451,7 +8451,8 @@
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button></div></div>";
+      '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button></div>" +
+      '<p class="kp-hint">Your characters, maps and fights are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
 
   // a push choice's hazard and map label
