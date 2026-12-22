@@ -73,7 +73,7 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 
 Design decision (December 2026): attack tags follow *Exalted*'s weapon keywords. Only five, and three of them already existed as weapon tags or style needs, so nobody has to learn a new list.
 
-Design decision: these follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: there are no mounted combat rules, and a ranged weapon here doesn't need two hands unless it's Two-handed.
+Design decision: these follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
 ## Example weapons
 
