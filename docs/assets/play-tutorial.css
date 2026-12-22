@@ -1,0 +1,37 @@
+/* Play mode's tutorial fight (assets/play-tutorial.js): the coach card and
+   what it lights up. Loaded after play.css and play-app.css. */
+#ksbd-play .kp-coach { flex: 0 0 auto; margin: 0.4rem 0; padding: 0.5rem 0.7rem; border: 1px solid #d8b24a; border-left-width: 4px; border-radius: 6px; background: #2a2418; color: #f1e8d6; font-size: 0.85rem; line-height: 1.4; }
+#ksbd-play .kp-coach p { margin: 0; }
+#ksbd-play .kp-coach b { color: #f0cf7a; }
+#ksbd-play .kp-coachb { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
+#ksbd-play .kp-coachb small { color: #c9bfae; }
+#ksbd-play .kp-coachb .kp-sp { flex: 1; }
+#ksbd-play .kp-coachb .kp-btn { min-height: 2.2rem; padding: 0.2rem 0.9rem; font-size: 0.82rem; color: #f1e8d6; border-color: rgba(240, 207, 122, 0.5); }
+#ksbd-play .kp-coachb .kp-btn.kp-main { background: #d8b24a; border-color: #d8b24a; color: #1c1710; }
+#ksbd-play .kp-coachx { background: none; border: 0; padding: 0.4rem 0; font-size: 0.75rem; color: #c9bfae; text-decoration: underline; }
+#ksbd-play .kpa .kp-coach { margin: 0.35rem 0.5rem; }
+#ksbd-play .kp-mbox .kp-coach { margin: 0 0 0.7rem; }
+/* on the rules page it stays in view while you scroll to the buttons */
+#ksbd-play:not([data-app]) .kp > .kp-coach { position: sticky; top: 3rem; z-index: 6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+
+/* what to tap */
+#ksbd-play .kp-tut-hi:not(.kp-col) { outline: 3px solid #f0cf7a; outline-offset: 1px; animation: kp-tut-glow 1.2s ease-in-out infinite alternate; }
+#ksbd-play .kpa-acts .kp-tut-hi { outline-offset: -3px; }
+#ksbd-play .kp-dmap .kp-col.kp-tut-hi .kp-hexp { stroke: #f0cf7a; stroke-width: 6; fill: rgba(240, 207, 122, 0.16); }
+@keyframes kp-tut-glow { from { outline-color: rgba(240, 207, 122, 0.45); } to { outline-color: #f0cf7a; } }
+/* phones: the coach takes some of the map's room, so the action card gets more of the rest */
+@media (max-width: 40em) { #ksbd-play.kp-tut-hold .kpa-pend { max-height: 78%; } }
+/* what the lesson hasn't reached yet */
+#ksbd-play.kp-tut-hold [data-cmd="undo"] { display: none; }
+#ksbd-play.kp-tut-hold:not(.kp-tut-end) [data-cmd="end"] { opacity: 0.35; }
+#ksbd-play .kp-coach.kp-nudge { animation: kp-tut-nudge 0.35s; }
+@keyframes kp-tut-nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { #ksbd-play .kp-tut-hi:not(.kp-col), #ksbd-play .kp-coach.kp-nudge { animation: none; } }
+
+/* the way in, on the setup screen */
+#ksbd-play .kp-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; border-color: #d8b24a; background: rgba(216, 178, 74, 0.12); }
+#ksbd-play .kp-invite > span { flex: 1 1 14rem; }
+#ksbd-play .kp-invite .kp-btn { min-height: 2.2rem; }
+#ksbd-play .kp-invite-old { border-color: var(--kp-line); background: none; }
+#ksbd-play .kp-invite-old > span { flex: 0 1 auto; color: var(--kp-muted); }
+.kp-tut-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
