@@ -790,3 +790,32 @@
 #ksbd-play .kp-netroom p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.4rem; }
 #ksbd-play .kp-netroom ul { margin: 0 0 0.4rem; padding-left: 1.2rem; }
 #ksbd-play a.kp-btn, #ksbd-play a.kp-btn:visited { color: inherit; text-decoration: none; }
+
+/* ---- campaigns (play-campaign.js) ---- */
+#ksbd-play .kpc-title { margin: 0.2rem 0 0.5rem; font-size: 1.35rem; line-height: 1.25; }
+#ksbd-play .kpc-chapter { text-align: center; padding: 1.2rem 0; font-size: 1.7rem; }
+#ksbd-play .kpc-prose { max-width: 40rem; line-height: 1.6; }
+#ksbd-play .kpc-prose p { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
+#ksbd-play .kpc-fight { display: flex; gap: 0.7rem; align-items: center; margin: 0.6rem 0; }
+#ksbd-play .kpc-fight .kpm-thumb { flex: none; width: 9rem; height: 6rem; }
+#ksbd-play .kpc-fight p { margin: 0.2rem 0 0; }
+#ksbd-play .kpc-nav { margin-top: 1rem; }
+#ksbd-play .kpc-card { padding: 0.6rem 0.8rem; margin: 0.5rem 0; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); overflow-wrap: anywhere; }
+#ksbd-play .kpc-card p { margin: 0.15rem 0 0.5rem; }
+#ksbd-play .kpc-page label:not(.kp-chk) { display: block; margin: 0.6rem 0; font-size: 0.78rem; }
+#ksbd-play .kpc-page input:not([type="checkbox"]), #ksbd-play .kpc-page textarea, #ksbd-play .kpc-page select { display: block; box-sizing: border-box; width: 100%; margin-top: 0.2rem; padding: 0.45rem 0.55rem; font: inherit; font-size: 1rem; line-height: 1.45; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play .kpc-page textarea { resize: vertical; }
+#ksbd-play .kpc-page input[type="number"] { width: 6rem; }
+#ksbd-play .kpc-page option, #ksbd-play .kpc-page optgroup { color: #1b1718; background: #f4ecdd; }
+#ksbd-play .kpc-list { list-style: none; margin: 0.4rem 0; padding: 0; }
+#ksbd-play .kpc-sc { margin: 0 0 0.4rem; padding: 0.3rem 0.4rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kpc-sc.kp-on { border-color: var(--kp-accent); }
+#ksbd-play .kpc-head { display: flex; align-items: center; gap: 0.3rem; }
+#ksbd-play .kpc-head .kp-btn { flex: none; min-width: 2.4rem; min-height: 2.4rem; align-items: center; justify-content: center; }
+#ksbd-play .kpc-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.6rem; min-height: 2.6rem; padding: 0.2rem; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+#ksbd-play .kpc-tog i { flex: none; min-width: 1.4rem; font-style: normal; text-align: right; color: var(--kp-muted); }
+#ksbd-play .kpc-tog span { min-width: 0; }
+#ksbd-play .kpc-tog small { display: block; color: var(--kp-muted); }
+#ksbd-play .kpc-tog b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ksbd-play .kpc-body { padding: 0 0.3rem 0.3rem; }
+#ksbd-play .kpc-add { margin: 0.6rem 0 1.5rem; }

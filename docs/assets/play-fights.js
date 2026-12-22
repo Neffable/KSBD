@@ -57,7 +57,7 @@ window.KSBDFights = function (api) {
       if (!f || !f.list || seen[e[0]]) return;
       seen[e[0]] = 1; foes.push([e[0], single(f) ? 1 : Math.max(1, Math.min(MAXFOES, Math.round(+e[1]) || 1))]);
     });
-    return { id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard" };
+    return { id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
   }
   function cur() { return (UI.setup.fb = clean(UI.setup.fb)); }
   // the map picked: a set fight's, or one of your own while it's still there and playable
@@ -67,9 +67,12 @@ window.KSBDFights = function (api) {
     var e = api.ENCOUNTERS.filter(function (x) { return x.id === id; })[0];
     return e ? { id: id, name: MAPNAMES[id] || e.name, map: e.map, warn: [], set: true } : null;
   }
+  // a campaign's copy of a fight brings its map along
+  function mapFor(b) { return b.own ? { id: b.map, name: b.own.name, map: b.own.map, warn: [] } : mapOf(b.map); }
+  function withOwnMap(b) { var m = mapOf(b.map); b = clean(b); if (m && !m.set) b.own = { name: m.name, map: m.map }; return clean(b); }
   function autoName(b) {
     if (!b.foes.length) return "Your fight";
-    var top = b.foes.slice().sort(function (a, c) { return cost(c[0], { n: 4, T: 1 }) - cost(a[0], { n: 4, T: 1 }); })[0], m = mapOf(b.map);
+    var top = b.foes.slice().sort(function (a, c) { return cost(c[0], { n: 4, T: 1 }) - cost(a[0], { n: 4, T: 1 }); })[0], m = mapFor(b);
     return FOES[top[0]].name + (b.foes.length > 1 ? " and company" : "") + (m ? ", " + m.name : "");
   }
   function title(b) { return b.name || autoName(b); }
@@ -81,7 +84,7 @@ window.KSBDFights = function (api) {
   }
   // the encounter play.js runs; null when nothing is picked
   function encounter() {
-    var b = cur(), p = party(), m = mapOf(b.map) || mapOf("bridge"), foes = [];
+    var b = cur(), p = party(), m = mapFor(b) || mapOf("bridge"), foes = [];
     if (!b.foes.length) return null;
     b.foes.forEach(function (e) { for (var i = 0; i < e[1] * (FOES[e[0]].pairOf ? 2 : 1); i++) foes.push([e[0], 1]); });
     return shape({ name: title(b), text: names(b.foes) + ". " + m.name + ".", level: levelOf(total(b.foes, p), p.n), tier: p.T, mapId: m.set ? m.id : "", map: JSON.parse(JSON.stringify(m.map)), foes: foes });
@@ -279,7 +282,7 @@ window.KSBDFights = function (api) {
     }
     if (what === "less" && e) { e[1]--; if (e[1] < 1) b.foes.splice(b.foes.indexOf(e), 1); }
     if (what === "lvl") b.lvl = k;
-    if (what === "map") b.map = k;
+    if (what === "map") { b.map = k; delete b.own; }
     if (what === "roll") rollInto();
     if (what === "new") UI.setup.fb = clean({ lvl: b.lvl, map: b.map });
     if (what === "load") { var s = saved().filter(function (x) { return x.id === k; })[0]; if (s) UI.setup.fb = clean(s); }
@@ -309,5 +312,5 @@ window.KSBDFights = function (api) {
     if (!ev.target.querySelector(".kpf-block")) ev.target.insertAdjacentHTML("beforeend", block(id.slice(1)));
   }, true);
 
-  return { encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
+  return { clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
 };

@@ -267,3 +267,7 @@ body.kpa-page .kp-fx-float.kp-fx-flame, body.kpa-page .kp-fx-float.kp-fx-status 
 /* the cost of a step stays on one line, clear of whoever stands there */
 #ksbd-play.kg .kp-dmap:not(.kp-port) .kp-dz:has(.kp-tok) .kp-mv { flex-wrap: nowrap; white-space: nowrap; max-width: none; bottom: 9%; }
 #ksbd-play.kg .kp-dmap:not(.kp-port) .kp-dz:has(.kp-tok) .kp-mv i { display: none; }
+
+/* ---- campaigns ---- */
+#ksbd-play.kg .kpc-title { font-family: Cinzel, Georgia, serif; color: #f8e8c6; }
+#ksbd-play.kg .kpc-prose { color: #dccdb2; font-size: 1rem; }
