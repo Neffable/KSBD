@@ -216,7 +216,8 @@ def riders(s, kind="strike"):
     sub(r"(?:that )?lowers the target's Armor by (\d) for the rest of the fight", lambda m: o.__setitem__("sunder", int(m.group(1))))
     sub(r"(?:that )?steals? (\d) Flame(?: from the target)?", lambda m: o.__setitem__("steal", int(m.group(1))))
     sub(r"\bto each foe\b", lambda m: None)
-    sub(r"using your (Guard|Halo) as Edge", lambda m: o.__setitem__("edgeFrom", m.group(1)))
+    sub(r"using your (Guard|Halo) as Edge( if it's higher than your own)?",
+        lambda m: (o.__setitem__("edgeFrom", m.group(1)), o.__setitem__("edgeMax", 1) if m.group(2) else None))
     sub(r"counts? as Declared", lambda m: o.__setitem__("declared", 1))
     sub(r"(?:and )?removes one feature at the target's band", lambda m: o.__setitem__("breakFeat", 1))
     return s, o
@@ -261,7 +262,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "irider", "frider", "prider", "tag", "again", "lunge", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
          "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "areaPull", "pushMore",
          "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
-         "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "absorb", "wordReach", "missWord", "clashBoon",
+         "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "wordReach", "missWord", "clashBoon",
          "sealedWord", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
@@ -283,7 +284,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "pressCurse", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
           "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back",
           # rush: move, Press and perhaps a Strike in one action
-          "bands", "noOver", "slip", "then", "cap",
+          "bands", "noOver", "slip", "then", "cap", "perFoe", "stOnce", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
@@ -301,7 +302,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed",
+           "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "blades", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
 
 
@@ -1529,14 +1530,14 @@ def _trig_effects(rest, ev, c, once):
 #
 # Moments: attacked (before the roll), hit (after the roll, before damage),
 # missed, defeat (a hit would drop the one it lands on), bloodied (a hit would
-# bloody you), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
+# bloody you), area (an Area is about to be rolled), foeLeaves (a foe Withdraws or moves away from you), foeMove (a
 # foe moves), clash (your Strike is clashed).
-INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed"}
+INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn", "pushed", "area"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb"}
 INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
 
 # (pattern, what it says about the moment)
@@ -1555,6 +1556,7 @@ INT_TRIG = [
     (r"[Ww]hen you or an ally within Short is attacked with a weapon", dict(on="attacked", who="any", r=1, tag="weapon")),
     (r"[Ww]hen you or an ally within Short is attacked", dict(on="attacked", who="any", r=1)),
     (r"[Ww]hen you or an ally within Short is hit", dict(on="hit", who="any", r=1)),
+    (r"[Ww]hen an Area is aimed at you or an ally at Close", dict(on="area", who="any", r=0)),
     (r"[Ww]hen a foe attacks you or an ally within Short", dict(on="attacked", who="any", r=1)),
     (r"[Ww]hen an ally is attacked", dict(on="attacked", who="ally", r=9)),
     (r"[Ww]hen a Strike hits an ally at Close to you", dict(on="hit", who="ally", r=0, k="strike")),
@@ -1637,6 +1639,7 @@ INT_FX = [
     (r"[Tt]ake a hit meant for an ally within Short", [dict(e="redirect")], dict(on="hit", who="ally", r=1)),
     (r"[Tt]ake a Strike meant for an ally at Close to you", [dict(e="redirect")], dict(on="attacked", k="strike", who="ally", r=0)),
     (r"it hits you instead", [dict(e="redirect")], None),
+    (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
     (r"they stay at 1 HP", [dict(e="stay1")], None),
     (r"regain HP equal to twice your Tier instead", [dict(e="heal", n="2T")], None),
     (r"(?:and )?become Weakened until the end of your next turn", [dict(e="selfSt", st=["Weakened"])], None),

@@ -235,10 +235,10 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Vigor Wash** | Active · Action | Allies within Short gain vigor equal to your Tier. | It reaches allies within Medium | Each ally also clears one status | The vigor equals twice your Tier |
-| **Burn Bright** | Passive | Your Halo rises by 2 instead of 1 when you spend Flame. | Allies within Short also gain 2 Halo instead of 1 when they spend Flame | Start fights at Halo 1 | Start at Halo 3 |
+| **Burn Bright** | Passive | Your Halo rises by 2 instead of 1 when you spend Flame. | Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame | Start fights at Halo 1 | Start fights with 3 more Halo, on top of any you already have |
 | **Shelter in Light** | Interrupt | An ally within Short halves the damage of one hit. | The ally also gains 2 Flame | It reaches allies within Medium | Once a fight, cancel the damage completely |
-| **Flame Lance** | Active · Strike | A Strike that reaches Medium using your Halo as Edge. | It reaches Long | An ally of your choice also gains Flame equal to your Halo | It hits as a Burst |
-| **Warm Hands** | Passive | Between fights, allies regain 2 extra HP. | Allies regain 4 extra HP instead | Also clear a Wound once a session | You can also clear a Scar, at a cost of 1 Debt |
+| **Flame Lance** | Active · Strike | A Strike that reaches Medium, using your Halo as Edge if it's higher than your own. | It reaches Long | An ally of your choice also gains Flame equal to your Halo | It hits as a Burst |
+| **Warm Hands** | Passive | Between fights, allies regain 2 extra HP. | Allies regain 4 extra HP instead | Also clear one Wound, once an adventure | You can also clear a Scar, at a cost of 1 Debt |
 | **Rekindle** | Active · Action | Rescue an ally at any range within Medium, for 2 Flame. | The ally comes back at half HP | Once a fight it costs no action | It reaches allies within Long |
 | **Blaze of Glory** | Passive | When you're bloodied, your Kindles give double. | While bloodied you also get +1 Armor | When you become bloodied, gain 2 Halo | Kindle costs no action while you're bloodied |
 | **Dazzle** | Gambit (2 Flame) | Every foe at Close is Blinded. | It affects foes within Short | Dazzle costs 1 Flame | Those foes are also Dazed |
@@ -250,7 +250,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 - **Kindle rider**: Kindle can also give a boon on the ally's next roll instead of Flame.
 - **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its rolls until the end of its next turn. *Rung 2:* Both at once.
 - **Halo active, *Two Truths***: Each of your prayers affects two targets. *Rung 3:* Three targets, and the boon or curse is doubled.
-- **Signature, *Atru's Answer*** · Action: Choose a result for every roll in the next round: allies roll twice and keep the better, foes twice and keep the worse. *Rung 5 Ultimate: for the rest of the fight.*
+- **Signature, *Atru's Answer*** · Action: For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse. *Rung 5 Ultimate: it lasts for the rest of the fight, or until you're defeated.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -258,16 +258,16 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Curse** | Gambit (2 Flame) | The target is Vulnerable. | Curse reaches Medium | Curse costs 1 Flame | The target is also Weakened |
 | **Hold Both** | Passive | Once a fight, roll an attack twice and keep either. | Use it twice a fight | You can use it on an ally's attack within Short | Use it once a round instead of once a fight |
 | **Litany** | Active · Action | Every ally within Short gains 1 Flame and +1 Defense until your next turn. | Allies gain 2 Flame instead | It reaches allies within Medium | The Defense lasts until the end of the following round |
-| **Contradiction** | Interrupt | When a foe hits, it must reroll and keep the lower. | The foe also loses 1 Flame | It works on any foe you can see | Use it twice a round |
+| **Contradiction** | Interrupt | When a foe hits, it must reroll and keep the lower. | The foe also loses 1 Flame | It works on any foe you can see | Once a round, it doesn't use your interrupt |
 | **Scripture** | Passive | Out of combat, once a session, ask one question of a holy text and get a true but riddling answer. | Ask two questions | The answer comes plainly, without riddles | Once a story, put the question to a god instead |
-| **Sanctuary** | Active · Action | Make your band holy ground: foes there take a curse, allies a boon, until your next turn. | It lasts until the end of the following round | The band also counts as cover for allies | Bless every band you choose within Short |
+| **Sanctuary** | Active · Action | Make your band holy ground until your next turn: foes there take a curse, and allies who start their turn there gain vigor equal to your Tier. | It lasts until the end of the following round | The band also counts as cover for allies | Bless every band you choose within Short |
 | **Martyrdom** | Interrupt | Take a hit meant for an ally within Short; it deals half. | Gain Halo equal to the Flame the attacker wagered | It reaches allies within Medium | Once a fight, you take no damage at all |
 
 ### Iron Monk
 
 *absorbs the Beggar: a drunken, mocking street fighter.* An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
-- **Kindle rider**: Kindle can target yourself: turn 2 Flame into vigor equal to your Tier.
+- **Kindle rider**: You can Kindle yourself, at the normal rate.
 - **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you. *Rung 2:* Twice per fight.
 - **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn. *Rung 3:* Also gives you 1 Flame.
 - **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned. *Rung 5 Ultimate: the Strike's damage is doubled.*
@@ -277,10 +277,10 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Mockery** | Gambit (2 Flame) | The target is Dazed and gains Hatred of you. | Mockery costs 1 Flame | Mockery reaches Short | It affects every foe at Close |
 | **Street Friends** | Passive | Outside combat, the poor of any city help you, at a price to someone powerful. | Once a session they hide you | They bring you news | Once a story, they riot on your word |
 | **Drunken Stagger** | Interrupt | When attacked, move one band; it takes a curse. | You also gain 1 Flame | Move two bands | Once a fight, the attack misses outright |
-| **Bottle to the Head** | Active · Press | Press and break an improvised weapon: on a hit the target is Dazed. | A hit gives 1 more Flame | You can throw it at a foe within Short | The target is Stunned instead of Dazed |
+| **Bottle to the Head** | Active · Press | Press and break an improvised weapon: on a hit the target is Dazed. | A hit gives 1 more Flame | You can throw it at a foe within Short | Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes |
 | **Iron Body** | Passive | +1 Armor while unarmoured. | +2 Armor instead | You also gain +2 HP per Tier | You also can't be Weakened |
-| **Hundred Fists** | Active · Press | Make three Presses against foes at Close. | Make four Presses | Each Press gets +1 to hit | Then make a Strike as part of the same action |
-| **Humble** | Passive | Foes of a higher Tier underestimate you: your first attack against each counts as against an Exposed foe. | That first attack also adds your Tier to damage | The effect lasts until you've hit that foe twice | It applies to every attack until that foe is bloodied |
+| **Hundred Fists** | Active · Press | Make three Presses against foes at Close, no more than two of them against the same foe. | Make four Presses | Each Press gets +1 to hit | Then make a Strike as part of the same action |
+| **Humble** | Passive | Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe. | That first Strike also adds your Tier to damage | The effect lasts until you've hit that foe with two Strikes | It applies to every Strike until that foe is bloodied |
 | **Raining Wine** | Active · Action | Spit burning wine: Burst at Short, your Tier in damage, all Blinded. | It deals twice your Tier | Allies in the area gain 1 Flame instead of being hurt | You can centre the Burst within Medium |
 
 ### The Master
@@ -288,7 +288,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *a renowned, impatient teacher of a school.* A teacher who instructs a student mid-fight and turns foes' blows aside.
 
 - **Kindle rider**: Kindle on your student is free once a round.
-- **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe and an approach. Your student's next attack following it gets +1 boon and +1 Flame. *Rung 2:* Instruct is a free action once a round.
+- **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 boon and +1 Flame. *Rung 2:* Instruct is a free action once a round.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
 - **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail. *Rung 3:* Also allies at Close to you.
 - **Signature, *Sublime Parry*** · Action: Until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage. *Rung 5 Ultimate: every attack against you or your student misses on a d6 roll of 3–6.*
@@ -296,12 +296,12 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Swat Flies** | Interrupt | Once a fight, turn a hit from a foe of your Tier or lower into a miss. | It works on foes of any Tier | Gain 1 Flame each time | Use it once a round instead of once a fight |
-| **Dragon Gazes in Mirror** | Active · Action | Copy the last technique a foe used against you; use it this turn. | You can use the copied technique for the rest of the fight | Once a fight it costs no action | Learn it permanently for 3 XP |
+| **Dragon Gazes in Mirror** | Active · Action | Copy the last technique a foe used against you; use it this turn. | You can use the copied technique for the rest of the fight | Once a fight it costs no action | Learn it permanently for 3 XP. You keep one learned technique at a time: learning another replaces it |
 | **Second Student** | Passive | Choose a second student. | Choose a third student too | Your students gain +1 Defense | Every ally counts as a student |
-| **Lesson by Pain** | Active · Press | A Press against a foe; on a hit, your student gains 2 Flame. | Your student gains 3 Flame instead | A hit also lowers the foe's Guard by 2 | Then your student takes one action right away |
+| **Lesson by Pain** | Active · Press | A Press against a foe; on a hit, your student gains 2 Flame. | Your student gains 3 Flame instead | A hit also lowers the foe's Guard by 2 | Then your student takes one action right away; it can't use that to give another action |
 | **Deep Root** | Passive | +1 Armor and you ignore push and Prone. | +2 Armor instead | Allies at Close also ignore push and Prone | You also can't be made Immobile |
-| **Impatient** | Passive | Start every fight with +2 Flame. | Start with +3 Flame instead | You also start at Halo 1 | Take a full turn before the first round |
-| **Dragon Swallows the Mountain** | Active · Action | Until your next turn, absorb the first Area aimed at you or an ally at Close; gain Flame equal to its source's Tier. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight it costs no action |
+| **Impatient** | Passive | Start every fight with +2 Flame. | Start with +3 Flame instead | You also start at Halo 1 | You take the first turn of the fight, with one extra action |
+| **Dragon Swallows the Mountain** | Interrupt | When an Area is aimed at you or an ally at Close, absorb it; gain Flame equal to its source's Tier. | Then release it as your own Area against your foes | It protects allies within Short | Once a fight, it doesn't use your interrupt |
 | **Renowned** | Passive | Out of combat, your name opens doors at any school or court. | Rivals send challenges you can use | Students come to you | An order of your own |
 
 ## Art
