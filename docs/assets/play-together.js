@@ -133,7 +133,7 @@ window.KSBDTogether = function (NET, A) {
     Object.keys(g).forEach(function (k) { if (!SKIP[k] && typeof g[k] !== "function") rest[k] = g[k]; });
     if (g !== lastG) { lastG = g; fightNo++; }
     return {
-      no: fightNo, enc: g.enc.id, ref: g.enc.mapRef, map: g.enc.mapRef ? { name: g.enc.mapName, map: g.enc.map } : undefined,
+      no: fightNo, enc: g.enc.id, built: g.enc.built ? A.packFight(g.enc) : undefined, ref: g.enc.mapRef, map: g.enc.mapRef ? { name: g.enc.mapName, map: g.enc.map } : undefined,
       feats: g.enc.Z.map(function (z) { return z.feats || []; }),
       units: g.units.map(function (u) { return [JSON.parse(pack(u, units, u)), u.def ? u.key : null]; }),
       rest: JSON.parse(pack(rest, units, null)),
@@ -300,7 +300,7 @@ window.KSBDTogether = function (NET, A) {
     if (fresh) { seenNo = f.no; UI.sel = UI.card = UI.sheet = UI.rangeFrom = null; UI.pending = null; flash = {}; }
     else (m.fx || []).forEach(function (e) { A.fx(e[0], e[1]); }); // before the change, while the fallen are still on the map
     var ek = f.enc + "|" + (f.ref || "") + "|" + f.no;
-    if (!encs[ek]) { encs = {}; encs[ek] = A.encounter(f.enc, f.ref, f.map); }
+    if (!encs[ek]) { encs = {}; encs[ek] = A.encounter(f.enc, f.ref, f.map, f.built); }
     var g = f.rest, at = {};
     g.enc = encs[ek]; g.enc.Z.forEach(function (z, i) { z.feats = f.feats[i]; });
     g.units = f.units.map(function (x) {

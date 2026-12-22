@@ -795,7 +795,8 @@ def _hash(docs, rel):
 
 def _sibling(name):
     """Another module in hooks/: ability_fx (what play mode reads from each
-    ability's rules text) or foe_attacks (what each foe attacks with)."""
+    ability's rules text), foe_attacks (what each foe attacks with)
+    or foe_blocks (every foe's stat block)."""
     import importlib.util
 
     path = posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), name + ".py")
@@ -807,15 +808,17 @@ def _sibling(name):
 
 _fx_blob = ""
 _foes_blob = ""
+_blocks_blob = ""
 
 
 def _fx_script():
     return (f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
-            f'<script type="application/json" id="ksbd-play-foes">{_foes_blob}</script>')
+            f'<script type="application/json" id="ksbd-play-foes">{_foes_blob}</script>'
+            f'<script type="application/json" id="ksbd-play-blocks">{_blocks_blob}</script>')
 
 
 def on_config(config, **kwargs):
-    global _data, _fx_blob, _foes_blob
+    global _data, _fx_blob, _foes_blob, _blocks_blob
     _data = build(config["docs_dir"])
     fx, _ = _sibling("ability_fx").compile_all(_data)
     # play mode runs the full and part ones and offers the unread ones by hand,
@@ -824,7 +827,10 @@ def on_config(config, **kwargs):
     _fx_blob = json.dumps(fx, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     foes = _sibling("foe_attacks").load(config["docs_dir"], ATTACK_TAGS)
     _foes_blob = json.dumps(foes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play-maps.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
+    # every stat block and what play mode does with each move, for the fight builder
+    blocks = _sibling("foe_blocks").compile_all(config["docs_dir"])
+    _blocks_blob = json.dumps(blocks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play-maps.js", "assets/play-fights.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
                 "assets/play-tutorial.css", "assets/play-tutorial.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
@@ -858,7 +864,7 @@ def on_post_page(output, page, **kwargs):
         link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
     if page.file.src_uri == APP_PAGE:
-        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-maps.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js"):
+        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-maps.js", "assets/play-fights.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js"):
             output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
         i = output.find('assets/play.js?v=')
         j = output.rfind("<script", 0, i)
@@ -876,7 +882,7 @@ def on_page_content(html, page, **kwargs):
         if PLAY_PLACEHOLDER not in html:
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
         return html.replace(PLAY_PLACEHOLDER, _fx_script() + "".join(
-            f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-maps.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
+            f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-maps.js", "assets/play-fights.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
     if page.file.src_uri != CREATOR_PAGE:
         return html
     if PLACEHOLDER not in html:

@@ -133,14 +133,14 @@ const tap = seed => {
 
   // ---------------------------------------------------------- random fights
   await H.evaluate(() => { KSBDPlay.ui.setup.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'me' }; KSBDPlay._t.render(); });
-  const encs = await H.evaluate(() => KSBDPlay.encounters.filter(e => !e.built).map(e => e.id)).then(l => l.filter(id => !ONLY.length || ONLY.includes(id))), parties = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'cutter']];
+  const encs = await H.evaluate(() => KSBDPlay.encounters.filter(e => !e.built).map(e => e.id).concat('fb')).then(l => l.filter(id => !ONLY.length || ONLY.includes(id))), parties = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'cutter']];
   let taps = [0, 0], fights = 0;
   for (let k = 0; k < PER; k++) for (const enc of encs) {
     const party = parties[(fights + SEED) % 2], mine = [party[1], party[3 * (k % 2)]];
     await A.evaluate(() => [...document.querySelectorAll('[data-net="stand"]')].forEach(e => e.click()));
     await H.evaluate(p => { KSBDPlay.ui.setup.party = Object.fromEntries(p.map(x => [x, 'me'])); KSBDPlay.ui.setup.cmdCrew = true; KSBDPlay._t.render(); }, party);
     for (const m of mine) { await A.click('[data-net="sit"][data-key="' + m + '"]'); await A.waitForSelector('[data-net="stand"][data-key="' + m + '"]'); }
-    let [h, a] = await start(enc), stuck = 0, i = 0, lastTap = null;
+    let [h, a] = await start(enc, enc === 'fb' ? { fb: { foes: [['the-widow', 1], ['petal-knight-assassin', 1], ['priests-of-the-count', 1]], map: 'hollows', lvl: 'hard' } } : null), stuck = 0, i = 0, lastTap = null;
     for (; i < 1500 && !h.over; i++) {
       if (h.can.end && a.can.end || h.can.push && a.can.push) { bad++; console.log('FAIL ' + enc + ': both tabs can act'); break; }
       const g = (i + SEED) % 2, d = await [H, A][g].evaluate(tap, SEED * 101 + fights * 7 + g + 1);
