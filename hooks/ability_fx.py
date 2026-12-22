@@ -1071,7 +1071,7 @@ LINKS = [
      P("edge", n="T", on="strike", tag="Unarmed", **iff("tPressed"))),
     (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 5, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
      P("recoil", over=2, floor=5)),
-    (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag", tag("alone")),
+    (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 5 extra damage",
      P("dmg", n=5, on="strike", **iff("wager:8", "!area"))),
@@ -1524,8 +1524,8 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed"}
-INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal"}
+INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1890,7 +1890,11 @@ def compile_all(data):
         return spec
 
     for t in data["trees"]:
-        put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
+        if t["kind"] == "companion":  # a practice and a capstone that work in any Form
+            put(t["form"]["name"], "Interrupt", t["form"]["slot"], None, t["form"]["text"], "style", tree=t["name"])
+            put(t["capstone"]["name"], "Passive", None, None, t["capstone"]["text"], "style", tree=t["name"])
+        else:
+            put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
         for n in t["nodes"]:
             up = n.get("upgrades")
             if up == "root":

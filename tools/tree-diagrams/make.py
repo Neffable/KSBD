@@ -99,7 +99,7 @@ def draw(t):
             o.append(f'<text x="{c["x"] + 5}" y="{yy - 1}" font-size="9" fill="{MUTED}">{escape(ln)}</text>')
     o += heads_bg + heads_txt
     legend = (f'<text x="14" y="{H - 10}" font-size="9" fill="{MUTED}">Lines: what each node needs (dashed: either one will do). '
-              f'"+" chips: upgrades of that technique. Gold: keystones, and nodes needed from another tree.</text>')
+              f'"+" chips: upgrades of that technique.{"" if t["kind"] == "companion" else " Gold: keystones, and nodes needed from another tree."}</text>')
     defs = (f'<defs><marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">'
             f'<path d="M0,0 L6,3 L0,6 z" fill="{EDGE}"/></marker>'
             f'<marker id="g" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">'

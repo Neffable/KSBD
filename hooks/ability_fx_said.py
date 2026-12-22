@@ -799,6 +799,27 @@ SAID = {
     "After you Aim, your next Strike this turn deals +Tier damage": [P("dmg", n="T", on="strike", once="turn", **iff("aimed"))],
     "Art users can't turn your bullets aside: they carry your will, as a sword would": NOTE,
 
+    # ---- Five Elements Internal Technique, a companion art. The interrupt is here; what a held
+    # element does when it's let go, the cycle and the capstone are in play.js (sealGo, sealAnswer)
+    "when a hit damages you, break your seal of its element": [
+        dict(x="int", on="hit", k="strike", who="self", do=[dict(e="seal", n=2)], **{"if": ["seal"]})],
+    "You take 2 less damage and hold that element": NOTE,
+    "Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it": NOTE,
+    "When you let Wood go, gain vigor equal to your Tier": NOTE,
+    "One ally at Close to you gains the same vigor": NOTE,
+    "When you let Fire go, the target takes 2 damage, ignoring Armor": NOTE,
+    "Every other foe at Close to the target takes the same damage": NOTE,
+    "When you let Earth go, you may push the target one band": NOTE,
+    "The target is also Prone": NOTE,
+    "When you let Metal go, your attacks against the target ignore its Armor for the rest of the turn, starting with this one": NOTE,
+    "The target's Guard also drops by 1, as if you'd hit it with one more Press": NOTE,
+    "When you let Water go, you may move one band, ignoring Withdraw": NOTE,
+    "Also end one status on yourself": NOTE,
+    "After you break a seal, the next one in the cycle is fed": NOTE,
+    "You can break a fed seal against any hit that damages you, whatever its element, and you gain 1 Flame when a hit breaks it": NOTE,
+    "Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element": NOTE,
+    "when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend": NOTE,
+
     # ---- Invincible Heavy Crashing Wave
     "Your push Strikes reach Medium": [P("reach", n=2, on="strike", **iff("pressHit"))],
     "While you haven't moved this turn, allies at Close to you can't be pushed": [P("immune", st=["push"], aura=0, **iff("still"))],

@@ -406,6 +406,47 @@ Four of the build together:
 
 `python3 tools/combat-sim/builds.py riders` prints the tables, with Tier I.
 
+## A companion beside every style
+
+[Five Elements Internal Technique](styles.md#five-elements-internal-technique) is the first [companion art](styles.md#companion-arts): twelve abilities that work beside any Form. That makes it a danger to every other style at once, so it was run beside the strongest ones. Each cell shows the build without it, then with it. The script gives it the practice and two answers at Tier I, everything but the capstone at Tier III, and all of it at Tier V. 2,000 fights a cell.
+
+One of the build in a bare party, which is closer to a real one:
+
+| One of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Deadly | Tier V Hard (2 elites) | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- |
+| No style | 17% / 22% | 42% / 54% | 22% / 30% | 32% / 46% | 23% / 32% |
+| Sword Law | 27% / 32% | 54% / 65% | 31% / 42% | 47% / 60% | 34% / 46% |
+| Pattram Sword Hand | 40% / 45% | 62% / 68% | 31% / 42% | 48% / 62% | 39% / 52% |
+| Pankrash | 29% / 28% | 55% / 54% | 30% / 30% | 54% / 51% | 46% / 46% |
+| Krayu Mat | 23% / 30% | 47% / 55% | 26% / 36% | 40% / 57% | 32% / 45% |
+| Murderous Blade | 28% / 35% | 63% / 72% | 37% / 51% | 63% / 76% | 46% / 59% |
+| Head of John | 24% / 31% | 54% / 64% | 32% / 41% | 43% / 57% | 38% / 44% |
+| Rider, keeper | 23% / 30% | 54% / 60% | 29% / 33% | 49% / 55% | 39% / 41% |
+| Ki Rata, which shuts it out | 49% | 62% | 48% | 68% | 63% |
+
+Four of the build together, every one of them with the companion:
+
+| Four of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Deadly | Tier V Hard (2 elites) | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- |
+| No style | 16% / 42% | 44% / 78% | 22% / 61% | 32% / 74% | 25% / 67% |
+| Sword Law | 53% / 75% | 72% / 91% | 55% / 85% | 66% / 88% | 57% / 86% |
+| Pattram Sword Hand | 76% / 87% | 87% / 95% | 72% / 88% | 83% / 94% | 82% / 93% |
+| Pankrash | 66% / 68% | 83% / 82% | 61% / 61% | 84% / 84% | 84% / 81% |
+| Krayu Mat | 42% / 66% | 66% / 90% | 56% / 84% | 67% / 94% | 68% / 94% |
+| Murderous Blade | 50% / 73% | 84% / 95% | 62% / 86% | 88% / 98% | 72% / 91% |
+| Head of John | 72% / 89% | 83% / 98% | 72% / 95% | 79% / 98% | 79% / 97% |
+| Rider, keeper | 58% / 74% | 79% / 86% | 65% / 74% | 88% / 91% | 90% / 92% |
+| Ki Rata, which shuts it out | 76% | 77% | 75% | 87% | 87% |
+
+- **The tables flatter it, because it comes free there.** The real question is what the same XP buys elsewhere. At Tier V, five styles bought to Tier III depth were given either the companion or eight more nodes of their own (Deadly, one in a bare party): Sword Law 43% against 34%, Murderous Blade 46% against 47%, Krayu Mat 42% against 31%, Head of John 44% against 36%, Pattram 37% against 36%.
+- **It also wants an interrupt you may need.** The script leaves out clashes and most other interrupts. When half of the rounds' interrupts are already spent, the same five win 34%, 42%, 34%, 37% and 31%, about what they get from their own trees. Pankrash uses its interrupt every round already and gains nothing.
+- **One character with it stays near or behind Ki Rata.** At Tier V the best pair, Murderous Blade with the companion, wins 59% of Deadly fights against Ki Rata's 63%. At Tier III, where the script hands it over free, that pair is just ahead (51% against 48%). Four characters who all take it do pass four Ki Rata fighters, up to 97% for Head of John, because all four get to shrug off hits.
+- **The first draft was far too strong.** Its seals took off your Tier + 1, *Answer in Wood* gave Tier + 2 vigor, and *Each Feeds the Next* gave Flame for the seals you broke yourself. It was worth 25 to 36 points to one character. Breaking a seal yourself now costs 1 Flame.
+- **What to lower first.** If a whole party takes it and stops going down, make a seal take off 1 damage instead of 2. That's worth 4 to 8 points for one character.
+- **What the script leaves out.** It has no bands, so *Answer in Earth* and *Answer in Water* do nothing in it. It doesn't ask for Halo 6 before the capstone either.
+
+`python3 tools/combat-sim/builds.py companions` prints the tables, with the Legend alone, and the comparison by XP.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.

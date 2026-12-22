@@ -9,7 +9,7 @@ title: Martial style trees
 !!! warning "Draft"
     These rules are a draft and will change after playtesting.
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Pick a style to see its whole tree.
+Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. One entry is smaller on purpose: Five Elements Internal Technique is a [companion art](#companion-arts), a side tree of twelve abilities that you practise beside your main style. Pick a style to see its whole tree.
 
 | Style | Kind | Needs |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you |
 | [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
+| [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works in any Form except Ki Rata's |
 
 ## How to read a tree
 
@@ -46,6 +47,9 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 **Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either. One Form refuses all of this: [Ki Rata](#ki-rata) stands alone.
 { #attack-tags }
 
+**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot or an attack tag. Three limits keep it a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
+{ #companion-arts }
+
 **Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+1 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +1 Edge, not +2. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
 { #same-bonus-best-one }
 
@@ -53,7 +57,7 @@ Design decision (December 2026): attack tags let styles combo where the fiction 
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
+Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
 ## The Art of Cutting
 
@@ -268,12 +272,12 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 5, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. While you're in this Form, passives from your other styles don't work, whatever their attack tag. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 5, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The price.** Ki Rata hits harder than any other style, and it costs more than XP:
 
 - **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you, and you choose how far to go. Up to 5 Flame is safe at Tiers I to III, 6 at Tier IV and 7 at Tier V. At Tier III a Strike with 8 Flame costs you 3 HP, and one with 10 costs you 5. Practice widens the channels, but never enough for *Eight Points* to be free.
-- **It stands alone.** The breathing method fills the whole body and leaves no room for another school. Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
+- **It stands alone.** The breathing method fills the whole body and leaves no room for another school, not even a [companion art](#companion-arts). Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
 - **It gets you hunted.** The Monks of the Silent Voice used their power for one thing only: to kill anyone who learned a technique without their training. The order is all but gone. Solomon David, their own student, is said to have killed them once he had mastered the art, and one Old Monk is known to survive, in Throne. The rule didn't die with them. Your GM decides who keeps it now: the Old Monk, someone Solomon trained, or a stranger who learned the way you did. The GM can spend the [Doom](foes.md#doom) as usual, or keep the point for the hunter's arrival.
 
 ???+ info "Tree diagram"
@@ -1694,3 +1698,77 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | IV | **Breakers** | Upgrade of *Crushing Return* | Crushing Return | Both foes are also knocked Prone. |
 
 **Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
+
+## Five Elements Internal Technique
+
+*Companion art; internal.* Lore: [Five Elements Internal Technique](../lore/martial-arts/other-styles.md).
+
+Slow exercises, done every day, that set a seal in the body for each element. The first blow of fire, earth, water, wood or metal breaks on its seal, and a master gives it back.
+
+**Needs:** A teacher of the exercises, and time to do them. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+
+**Practice (root):** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 2 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
+
+**The five seals.** You have one seal for each element from the day you learn the practice, and each one breaks once a fight.
+
+- **Wood** breaks on living bodies (fists, feet, teeth, claws), staves, arrows and poison.
+- **Fire** breaks on flame, heat, lightning and light.
+- **Earth** breaks on stone, falls, hammers and anything else that crushes or buries.
+- **Metal** breaks on blades, spears, chains and guns.
+- **Water** breaks on water, cold, blood, the Void, the Art, and anything with no element of its own.
+- **When a hit could be two of them** (a burning sword, a stone fist), you choose.
+- **You hold one element at a time.** It stays until an attack of yours hits, or the fight ends. If you break another seal first, the new element takes its place.
+- **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises. No time, no mending: if the next fight starts at once, or you're chained to a wall, broken seals stay broken.
+
+???+ info "Tree diagram"
+
+    ![Five Elements Internal Technique tree diagram](tree-diagrams/five-elements-internal-technique.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/five-elements-internal-technique.svg).
+
+**Branch: Wood** (it grows back).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Wood** | Passive | Practice | When you let Wood go, gain vigor equal to your Tier. |
+| II | **Shelter of the Branches** | Upgrade of *Answer in Wood* | Answer in Wood | One ally at Close to you gains the same vigor. |
+
+**Branch: Fire** (it spreads).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Fire** | Passive | Practice | When you let Fire go, the target takes 2 damage, ignoring Armor. |
+| II | **Fire Finds Fuel** | Upgrade of *Answer in Fire* | Answer in Fire | Every other foe at Close to the target takes the same damage. |
+
+**Branch: Earth** (it moves you).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Earth** | Passive | Practice | When you let Earth go, you may push the target one band. |
+| II | **The Mountain Leans** | Upgrade of *Answer in Earth* | Answer in Earth | The target is also Prone. |
+
+**Branch: Metal** (it cuts through).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Metal** | Passive | Practice | When you let Metal go, your attacks against the target ignore its Armor for the rest of the turn, starting with this one. |
+| II | **Filed to an Edge** | Upgrade of *Answer in Metal* | Answer in Metal | The target's Guard also drops by 1, as if you'd hit it with one more Press. |
+
+**Branch: Water** (it finds a way).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Water** | Passive | Practice | When you let Water go, you may move one band, ignoring Withdraw. |
+| II | **Water Takes Any Shape** | Upgrade of *Answer in Water* | Answer in Water | Also end one status on yourself. |
+
+**Shared: The Cycle** (Wood feeds Fire, Fire feeds Earth, Earth feeds Metal, Metal feeds Water, Water feeds Wood).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| III | **Each Feeds the Next** | Passive | Answer in Wood + Answer in Fire + Answer in Earth + Answer in Metal + Answer in Water | After you break a seal, the next one in the cycle is *fed*. You can break a fed seal against any hit that damages you, whatever its element, and you gain 1 Flame when a hit breaks it. Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element. |
+
+**Capstone (Tier V, needs Each Feeds the Next):** **Five Breaths, One Body**: when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend.
+
+**An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 4 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
+
+Design decision (December 2026): the lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
