@@ -120,6 +120,10 @@ TUNE = dict(
     breath_review=True,        # the same review of the four Breath Disciplines (before: False, the old text)
     palm=True,                 # Medicine Palm rebuilt around the doctor's oath, December 2026 (before: False, the old text)
     palm_quiet=True,           # policy: Ama picks a patient and works to put it to sleep, before Strikes and small heals
+    art_review=True,           # the same review of the four Art Disciplines (before: False, the old text)
+    burn_half=False,           # tried: BURN deals half damage to each foe, as most repeatable areas do
+    lie_cost=1,                # Lovely Lie always makes the attack miss, for this much Flame (tried: 0, it adds the Will die to Defense)
+    lie_out=0,                 # tried, with lie_cost=0: uses a fight in which Lovely Lie makes the attack miss outright
     monk_humble=False,         # build: the Iron Monk takes Humble from Tier I (for the bottle, then for Drunken Stagger)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
@@ -1307,6 +1311,9 @@ class Fight:
                 # Fold Away: the attack misses
                 if w.has('Fold Away') and band(w, t) <= (3 if w.has('Fold Away B') else 2) and self.interrupt_free(w) and t.HP <= t.maxHP * 0.75:
                     cost = (1 if w.has('Fold Away mastery') else 2) if self.R['outliers'] == 'fixed' else 0
+                    out = band(a, t) + 1 > a.reach  # one band further is out of the attack's reach
+                    if TUNE['art_review'] and not out and t.HP > t.maxHP * 0.5:
+                        continue  # only a curse: save it for someone in real trouble
                     if (self.R['pc_interrupts'] == 'turn' or w.fold_left > 0) and w.F >= cost:
                         w.fold_left -= 1
                         w.F -= cost
@@ -1315,6 +1322,13 @@ class Fight:
                         self.spend_interrupt(w)
                         self.metrics['interrupt_prompts'] += 1
                         use(w, 'Fold Away')
+                        if TUNE['art_review']:
+                            t.pos += 1 if t.pos > a.pos else -1
+                            self.L(f'    {w.name} uses Fold Away: {t.name} blinks a band away'
+                                   + (', out of reach: the attack misses.' if out else ', still in reach: the attack takes a curse.'))
+                            if out:
+                                return 0, True, None
+                            return 1, False, None
                         self.L(f'    {w.name} uses Fold Away: {t.name} blinks a band away and the attack misses.')
                         return 0, True, None
             for w in self.pcs:
@@ -1366,6 +1380,35 @@ class Fight:
                     continue
                 if (self.interrupt_free(w) or (w.has('Lovely Lie mastery') and w.once['ll_r'] != self.round)) \
                         and (big or t.HP < t.maxHP * 0.8):
+                    if TUNE['art_review']:
+                        free = w.has('Lovely Lie mastery') and not w.once['ll_free'] and (w.will or 1) >= 4
+                        cost = int(TUNE['lie_cost'])
+                        if cost:  # mastery: once a fight it costs no Flame and doesn't use the interrupt
+                            free = w.has('Lovely Lie mastery') and not w.once['ll_free'] \
+                                and (w.F < cost or not self.interrupt_free(w))
+                        if not (cost and free) and (not self.interrupt_free(w) or (w.F < cost if cost else (w.will or 1) < 2)):
+                            continue
+                        if cost and free:
+                            w.once['ll_free'] = 1
+                            cost = 0
+                        else:
+                            self.spend_interrupt(w)
+                        use(w, 'Lovely Lie')
+                        if TUNE['lie_cost'] or w.once['ll_out'] < int(TUNE['lie_out']) and (big or t.HP < t.maxHP * 0.5):
+                            w.F -= cost
+                            w.once['ll_out'] += 1
+                            if w.has('Lovely Lie A'):
+                                self.status(a, 'Dazed', src=w)
+                            self.writhing(w, a)
+                            return 0, True, None
+                        t.foreseen = w.will or 1
+                        t.mirror_by, t.lie = w, True
+                        self.L(f'    {w.name}: Lovely Lie. +{w.will} Defense for {t.name}.')
+                        if free:
+                            w.once['ll_free'] = 1
+                        else:
+                            w.will = 1
+                        return 0, False, None
                     if self.interrupt_free(w):
                         self.spend_interrupt(w)
                     else:
@@ -1907,9 +1950,14 @@ class Fight:
             if t.side == 'pc':
                 self.on_missed(t, a)
                 if getattr(t, 'mirror_by', None) is not None:
-                    a.F = max(0, a.F - 1)  # Mirror Image: the attacker loses 1 Flame
+                    if getattr(t, 'lie', False):
+                        use(t.mirror_by, 'Lovely Lie (miss)')
+                        if t.mirror_by.has('Lovely Lie A'):
+                            self.status(a, 'Dazed', src=t.mirror_by)
+                    else:
+                        a.F = max(0, a.F - 1)  # Mirror Image: the attacker loses 1 Flame
                     self.writhing(t.mirror_by, a)
-                    t.mirror_by = None
+                    t.mirror_by, t.lie = None, False
                 sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and (m is t or t in getattr(m, 'students', []))), None)
                 if sp is not None and a.alive():
                     d = wager + a.Edge + (self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T) if a.side == 'foe' else 0)
@@ -1924,7 +1972,7 @@ class Fight:
             return None
         # hit
         if t.side == 'pc':
-            t.mirror_by = None
+            t.mirror_by, t.lie = None, False
         if t.side == 'pc':
             t.parrying = False
         crit_at = 18 if (a.has('Mark the Throat') and a.unseen) else 20
@@ -2134,7 +2182,7 @@ class Fight:
         if a.has('Silver Blades of Ovis') and a.quarry is t and not getattr(t, 'acted', False):
             d += a.T
         # Word-Smith
-        if label in ('PERISH', 'BURN', 'SHATTER', 'Great Word') and a.will:
+        if (label in ('PERISH', 'SHATTER', 'Great Word') or label == 'BURN' and a.has('BURN B')) and a.will:
             d += a.will
             notes.append(f'Will {a.will}')
             if a.has('Sharp Voice'):
@@ -3212,13 +3260,18 @@ class Fight:
             if u.has('BURN') and 'BURN' in u.loadout and band(u, t) <= 1 and len([e for e in self.enemies(u) if at_close(e, t)]) >= 2:
                 use(u, 'BURN')
                 w = u.F
+                dice = self.rng.getstate()
                 for o in self.burst(u, t):
                     if w >= self.guard_vs(u, o) or o.mob:
-                        r = self.strike(u, o, wager=w, label='BURN', art=True, single=False, area=True)
+                        if TUNE['art_review']:
+                            self.rng.setstate(dice)  # one roll, compared with each foe's Defense
+                        r = self.strike(u, o, wager=w, label='BURN', art=True, single=False, area=True,
+                                        split=2 if TUNE['burn_half'] else 1)
                         if r:
                             self.status(o, 'Poisoned', 99)
                 u.F = 0
-                u.will = 1
+                if u.has('BURN B'):
+                    u.will = 1
                 return
             use(u, 'PERISH')
             self.strike(u, t, label='PERISH', art=True, declare=dec)
@@ -3283,8 +3336,12 @@ class Fight:
             return go(bind, 'Held Instant', 'Dazed', art=True)
         if u.has('Shared Stillness') and 'Shared Stillness' in u.loadout and F >= bind and not t.S('Dazed') and not u.S('Sealed'):
             return go(bind, 'Shared Stillness', 'Dazed', art=True)
-        if u.has('Slow Time') and 'Slow Time' in u.loadout and F >= 2 and not t.S('Dazed') and t.kind != 'Legend':
-            return go(2, 'Slow Time', 'Dazed', art=True)
+        if u.has('Slow Time') and 'Slow Time' in u.loadout and F >= (2 if u.has('Slow Time B') else 3) and not t.S('Dazed') and t.kind != 'Legend':
+            def slow():
+                t.int_left = 0
+                if TUNE['art_review']:
+                    t.last_in = self.round + 1  # it acts last next round
+            return go(2 if u.has('Slow Time B') else 3, 'Slow Time', 'Dazed', art=True, also=slow)
         if u.has('Mockery') and 'Mockery' in u.loadout and F >= 1 and not t.S('Dazed') and t.kind in ('elite', 'Legend', 'standard'):
             return go(1, 'Mockery', ['Dazed', 'Hatred'])
         if not TUNE['palm'] and u.has('Wrong Meridian') and 'Wrong Meridian' in u.loadout and F >= 2 and not t.S('Weakened'):
@@ -3524,11 +3581,15 @@ class Fight:
                         p.press_hits = 0
                         self.do_strike(p, tt, 1)
                 return True
-        if u.has('Pocket of Now') and 'Pocket of Now' in u.loadout and not u.once['pon'] and u.will and u.will >= 4:
+        if u.has('Pocket of Now') and 'Pocket of Now' in u.loadout and not u.once['pon'] and u.will and u.will >= 4 \
+                and (u.F >= 4 or not TUNE['art_review']):
             grp = max(self.enemies(u), key=lambda e: len([x for x in self.enemies(u) if at_close(x, e)]))
             hit = [e for e in self.enemies(u) if at_close(e, grp) and not e.mob]
             if len(hit) >= 1 and grp.kind != 'mob':
                 u.once['pon'] = 1
+                if TUNE['art_review']:
+                    u.F -= 4
+                    self.gain_halo(u)
                 use(u, 'Pocket of Now')
                 self.L(f'    {u.name}: Pocket of Now. Time stops around {grp.name}.')
                 for e in hit:
@@ -3678,13 +3739,37 @@ class Fight:
                 self.status(o, 'Prone')
                 self.status(o, 'Immobile')
             return True
+        # Word-Smith
+        if 'BREAK' in u.loadout and TUNE['art_review'] and pressed and not struck and u.F < g and not t.mob and not u.S('Sealed') \
+                and band(u, t) <= 2 and (t.armor() > 0 or not u.once[('disarm', id(t))]):
+            use(u, 'BREAK')
+            r, _ = self.attack_roll(u, t, 0, True)
+            if r + u.hit + (u.will or 0) >= t.defense(u):
+                if t.armor() > 0:
+                    t.Armor = max(0, t.Armor - (2 if u.has('BREAK A') else 1))
+                else:
+                    u.once[('disarm', id(t))] = 1
+                    t.Edge = max(0, t.Edge - 1)
+                self.L(f'    {u.name}: BREAK. {t.name} has Armor {t.armor()} and Edge {t.Edge}.')
+            return True
         # The Refined
         if 'Double' in u.loadout and getattr(u, 'doubles', 0) == 0 and pressed and not struck and u.F < g:
             u.doubles = 2 if u.has('Double A') else 1
             use(u, 'Double (summon)')
             self.L(f'    {u.name} summons an illusory double.')
             return True
-        if 'Contract' in u.loadout and not u.once['contract']:
+        if 'Contract' in u.loadout and TUNE['art_review'] and pressed and u.F < g:
+            big = [e for e in self.enemies(u) if not e.mob and not u.once[('contract', id(e))] and band(u, e) <= 2]
+            if big:
+                e = max(big, key=lambda x: (x.kind == 'Legend', x.kind == 'elite', x.maxHP))
+                u.once[('contract', id(e))] = 1
+                front = next((p for p in self.pcs if p.alive() and p is not u and p.path == 'Iron'), None)
+                named = min([p for p in self.pcs if p.alive() and p is not front] or [u], key=lambda p: p.HP + p.vig)
+                e.term = (named, 2 if u.has('Contract B') else 1)
+                use(u, 'Contract')
+                self.L(f'    {u.name} names a term to {e.name}: it must not attack {named.name}.')
+                return True
+        if 'Contract' in u.loadout and not TUNE['art_review'] and not u.once['contract']:
             big = [e for e in self.enemies(u) if not e.mob]
             if big:
                 u.once['contract'] = 1
@@ -3781,6 +3866,18 @@ class Fight:
                 t = min(near, key=lambda p: (p.HP + p.vig, p.defense()))
             else:
                 t = self.rng.choice(near)
+        if getattr(f, 'term', None) is not None:
+            named, left = f.term  # Contract: attack someone else, or break it and be Exposed
+            f.term = (named, left - 1) if left > 1 else None
+            if t is named:
+                rest = [p for p in pcs if p is not named and band(f, p) <= max(f.reach, 1)]
+                if rest:
+                    t = min(rest, key=lambda p: band(f, p))
+                    self.L(f'    {f.name} keeps to its contract and turns to {t.name}.')
+                else:
+                    self.L(f'    {f.name} breaks its contract.')
+                    self.status(f, 'Exposed', 2)
+                    f.term = None
         if getattr(f, 'mirrored', None) is not None:
             # House of Mirrors: it attacks the nearest creature instead, friend or foe
             near = [x for x in self.pcs + self.minions + self.foes if x.alive() and x is not f]
@@ -3805,9 +3902,19 @@ class Fight:
             sig = f.ftags['signature']
             self.L(f'    ** {f.name} uses its Signature: {sig["text"].split(":")[0].strip("- *")} **')
             tg = [p for p in pcs if band(p, t) <= 1] if sig['area'] else [t]
-            if sig['area']:
-                tg = self.swallow(f, tg)
             w = f.F
+            ws = next((p for p in pcs if TUNE['art_review'] and p.has('Shout Down') and self.interrupt_free(p)
+                       and p.F + p.T + (p.will or 0) >= w + f.T), None)
+            if ws is not None:  # a clash of wills; a stand-off cancels it too
+                self.spend_interrupt(ws)
+                ws.F -= max(0, w + f.T - ws.T - (ws.will or 0))
+                self.gain_halo(ws)
+                use(ws, 'Shout Down')
+                self.L(f'    {ws.name} shouts it down: the Signature is cancelled.')
+                ws.will = 1
+                tg = []
+            elif sig['area']:
+                tg = self.swallow(f, tg)
             for p in tg:
                 self.strike(f, p, wager=w, exposed=True, single=False, area=True, label='Signature')
                 for s in sig['st']:
@@ -3943,7 +4050,8 @@ class Fight:
                 seq.append(pcs[i]); i += 1
             if j < len(spread):
                 seq.append(spread[j]); j += 1
-        return seq
+        late = [f for f in seq if getattr(f, 'last_in', 0) == self.round]  # Slow Time
+        return [f for f in seq if getattr(f, 'last_in', 0) != self.round] + late
 
     def fight_start(self, p):
         """Choices the eight newer Disciplines make as the fight starts."""
@@ -4044,7 +4152,7 @@ LOADOUT_COST = {'Judgment': 0, 'Shield Wall': 0, 'Petal Shield': 0, 'Arrest': 3,
                 'Twin Soul Form': 0, 'Aguray Mat': 0, 'Ten Thousand Places': 0, 'Draw and Cut': 0,
                 'Through the Guard': 0, 'Bottle to the Head': 0, 'Pankration Hold': 3, 'Artless Strike': 3,
                 'Mockery': 1, 'Hundred Fists': 0, 'The Beetle Cuts the Lion': 0, 'Royalty Has No Steps': 0,
-                'Blink Strike': 0, 'Haste': 0, 'Fold': 0, 'Slow Time': 2, 'Space Cut': 0, 'Pocket of Now': 0,
+                'Blink Strike': 0, 'Haste': 0, 'Fold': 0, 'Slow Time': 3, 'Space Cut': 0, 'Pocket of Now': 0,
                 'Hasten': 0, 'Bloody Charge': 0, 'Belligerent Oath': 0, 'Cleave Bone': 0, 'Sever Rock': 0,
                 'Terrible Sight': 0, "Knight's Fury": 0, 'Hamstring': 2, 'Paralysing Dose': 2, 'Black Lotus': 0,
                 'Four Knives': 0, 'Pack': 0, "Wasp's Eye": 0, 'Wrong Meridian': 2, 'Set the Bone': 0,

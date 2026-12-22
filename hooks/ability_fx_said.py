@@ -278,6 +278,7 @@ SAID = {
     "Press two foes within Short with thrown knives": [A(kind="press", many=2, reach=1)],
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
+    "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
     "Learn the challenged foe's Defense, Guard and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
     "When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it": [tag("hiddenWager")],
@@ -293,20 +294,28 @@ SAID = {
         [P("ignGuard", n=1, on="strike", **iff("higher", "tNew")), P("ignScale", n=1, on="strike", **iff("higher", "tNew"))],
     "A Press against a foe; on a hit, your student gains 2 Flame": [A(kind="press", student=2)],
     "Make three Presses against foes at Close, no more than two of them against the same foe": [A(kind="press", n=3, close=1, perFoe=2)],
-    "You see through illusions and walls up to Short": NOTE,
-    "A Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist)":
+    "You see through illusions, and through walls up to Short, and you see invisible and Concealed creatures": [tag("seeHidden")],
+    "a Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist)":
         [P("foes", at="t", r=0, rng=1, st=["Stunned"], contest=1)],
     "They act on your turn, take one hit each, and between them make one Press (its Flame is yours)": NOTE,
     "Shape any metal into a weapon: +1 Edge for you or an ally": [P("edge", n=1, on="strike")],
     "Your Words reach Long and ignore cover": [P("wordReach", n=3), P("ignCover", n=1, on="attack", **iff("word"))],
     "A Word that misses still deals your Tier in damage": [P("missWord", n="T")],
     "A Word that destroys a weapon, armour piece or feature": [P("foe", r=1, brk=1)],
-    "Cancel a foe's Art power or Word with a clash of wills (you add your Will die)": NOTE,  # no foe casts the Art in play mode
-    "A Word in a Burst area at Short; targets are also Poisoned (burning)": [P("foes", at="t", r=0, rng=1, dmg="T", st=["Poisoned"], turns=99)],
+    "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its Edge by 1 for the fight, once for each foe": NOTE,  # brk above
+    "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die)":
+        [dict(x="int", on="signature", who="any", r=9, do=[dict(e="shout")])],  # no foe casts the Art in play mode: Signatures only
+    "A Word in a Burst area at Short: a Strike with one roll against every foe there": [A(kind="strike", area="burst", reach=1, split=0, full=1)],
+    "Each foe it hits takes the full damage and is Poisoned (burning)": [A(st=["Poisoned"], stTurns=99)],
     "+1 boon on clashes of wills": [P("clashBoon", n=1)],
-    "When you're Sealed, you can still speak one Word a fight": [P("sealedWord", n=1)],
+    "You can cast even while Sealed or gagged": [tag("castSealed")],
     "The target gains Hatred of a creature you choose, or is Pacified": [A(kind="gambit", bend=1)],
-    "Name a term to a foe; if it breaks it this fight, it becomes Exposed and owes you Debt": [P("foe", r=1, term="fight", out="Exposed")],
+    "Once a fight for each foe, name one thing it must not do on its next turn, such as attack a certain ally":
+        [P("foe", r=1, term="turn", out="Exposed", perFoe=1)],
+    "If it does, it becomes Exposed and owes you Debt": NOTE,  # out, above
+    "Roll once against the Defense of every foe there: those you beat are Prone": [P("terrainFx", roll=["Prone"])],
+    "Spend your Will die for two features": [P("terrainFx", more=1)],
+    "A Red Hand changes two features, or three by spending their Will die (their Will rider is counted in the three)": NOTE,  # play.js knows a Red Hand
 
     # ------------------------------------------------------------ spells
     "When a foe hits an ally within Short, move 1 of that ally's Debt onto the foe: it takes a curse on attacks until the end of the fight":
@@ -1019,7 +1028,7 @@ TALENTS = {
         "It costs 1 Flame": [irider("Fold Away", set={"cost": 1})]},
     "Second Sight": {
         "You see through walls up to Medium": NOTE,
-        "You also see invisible and Concealed creatures": [tag("seeHidden")],
+        "You see blows coming: the first attack against you each round takes a curse": [P("curseIn", n=1, once="round")],
         "You can't be surprised": NOTE},
     "Space Cut": {
         "It adds your Will die to damage": [rider("Space Cut", dmgWill=1)],
@@ -1041,59 +1050,62 @@ TALENTS = {
         "Raise two walls": [frider("Wall", on="terrain", set={"count": 2})]},
     "Shape Weapon": {
         "+2 Edge instead": [prider("Shape Weapon", set={"n": 0})],  # the creator's Edge already has the +2
-        "It returns to you when thrown": NOTE,
+        "It ignores 1 Armor, and returns to you when thrown": [P("pierce", n=1, on="strike")],
         "Arm two allies at once": [P("aura", what="edge", n=1, r=1, on="strike")]},
     "Turn to Salt": {
-        "The target is also Stunned": [rider("Turn to Salt", st=["Stunned"])]},
+        "The target is also Stunned, once a fight for each foe": [rider("Turn to Salt", stAlso="Stunned")]},
     "Quicksand": {
         "Affect two bands": [frider("Quicksand", on="terrain", set={"count": 2})],
-        "Foes there are also Immobile": [frider("Quicksand", on="terrain", set={"fst": ["Immobile"]})],
+        "Foes you beat are also Immobile": [frider("Quicksand", on="terrainFx", set={"roll": ["Prone", "Immobile"]})],
         "It covers a Field area": [frider("Quicksand", on="terrain", set={"field": 1})]},
     "Ringing Voice": {
         "Your Words reach Extreme": [P("wordReach", n=4)],
         "They also ignore Concealment": [tag("wordSees")],
-        "They also ignore Armor": [P("pierce", n="all", on="strike", **iff("word"))]},
+        "They also ignore 2 Armor": [P("pierce", n=2, on="strike", **iff("word"))]},
     "Echo": {
         "A miss deals twice your Tier": [prider("Echo", set={"n": "2T"})],
-        "A miss also pushes the target one band": [prider("Echo", set={"push": 1})]},
+        "A miss also pushes the target one band": [prider("Echo", set={"push": 1})],
+        "Once a fight, reroll a Word that misses": [P("reroll", n=1, once="fight", **iff("word"))]},
     "BREAK": {
-        "Breaking armour also lowers the target's Armor by 1 for the fight": [frider("BREAK", on="foe", set={"brkArmor": 1})],
+        "Breaking armour lowers its Armor by 2 instead": [frider("BREAK", on="foe", set={"brk": 2})],
         "BREAK reaches Long": [frider("BREAK", on="foe", set={"r": 3})],
         "Breaks a summon or construct outright": NOTE},  # foes have none in play mode
     "SILENCE": {
         "It hits as a Burst": [rider("SILENCE", area="around")],
-        "The target stays Sealed for the fight": [rider("SILENCE", stTurns=99)]},
+        "The target stays Sealed for the fight, but a Legend shakes it off after one round": [rider("SILENCE", stTurns=99, shake=1)]},
     "Shout Down": {
-        "If you win, gain the Flame the foe spent": NOTE, "If you win, turn the power back on its user": NOTE,
-        "Against lower-Tier foes it works without a clash": NOTE},
+        "If you win, gain the Flame the foe spent": [irider("Shout Down", set={"gain": 1})],
+        "Against lower-Tier foes it works without a clash": [irider("Shout Down", set={"noClash": 1})]},
     "BURN": {
-        "You can centre the Burst within Medium": [frider("BURN", on="foes", set={"rng": 2})],
-        "It adds your Will die to damage": [frider("BURN", on="foes", set={"dmg": "TW"})],
-        "It hits as a Wave": [frider("BURN", on="foes", set={"wave": 1})]},
+        "You can centre the Burst within Medium": [rider("BURN", reach=2)],
+        "It adds your Will die to damage": [rider("BURN", dmgWill=1)],
+        "It hits as a Wave": [rider("BURN", area="wave")]},
     "Command Presence": {
         "+2 boons instead": [prider("Command Presence", set={"n": 2})],
         "Out of combat, people obey simple commands": STORY, "Lesser beings must obey": STORY},
     "Hoarse": {
-        "Two Words a fight": [prider("Hoarse", set={"n": 2})],
-        "Words don't need a voice": [prider("Hoarse", set={"n": 9})],
-        "Immune to Sealed": [P("immune", st=["Sealed"])]},
+        "Your Words get +1 boon while you're bloodied": [P("boon", n=1, on="attack", **iff("word", "bloodied"))],
+        "Start each fight with your Will die at 3": [P("startWill", n=3)],
+        "Once a fight, a Word that uses your Will die doesn't lower it": [tag("wordWill", once="fight")]},
     "Double": {
-        "Summon two doubles": [frider("Double", on="summon", set={"n": 2})]},
+        "Summon two doubles": [frider("Double", on="summon", set={"n": 2})],
+        "When you Press, gain 1 extra Flame for each double": [tag("doublePress")]},
     "Bend the Mind": {
         "The target gains Hatred and is Pacified": [rider("Bend the Mind", bend=1)]},
     "Mirage": {
         "Hide two allies": [frider("Mirage", on="give", set={"count": 2})],
         "Hidden allies also gain +1 Defense": [frider("Mirage", on="give", also="def1")],
-        "Hide the whole party": [frider("Mirage", on="give", set={"who": "team", "r": 9})]},
+        "Hide the whole party": [frider("Mirage", on="give", set={"who": "team", "r": 9})],
+        "Hidden allies stay Concealed after their first attack": [frider("Mirage", on="give", set={"keep": 1})]},
     "Whisper Doubt": {
         "The target loses 3 Flame instead": [rider("Whisper Doubt", set={"drain": 3})],
         "Its Strikes can't be Declared for the rest of the fight": [rider("Whisper Doubt", hexIn=[tag("noDeclare")], hexTill="fight")]},
     "Contract": {
         "It's also Stunned on breaking it": [frider("Contract", on="foe", set={"out": "Exposed and Stunned"})],
-        "Name two terms": [frider("Contract", on="foe", set={"terms": 2})],
-        "Lesser foes must agree": NOTE},
+        "Name two things": [frider("Contract", on="foe", set={"terms": 2})],
+        "It lasts for the foe's next two turns": [frider("Contract", on="foe", set={"turns": 2})]},
     "Lovely Lie": {
         "The attacker is also Dazed": [irider("Lovely Lie", do=[dict(e="stSrc", st=["Dazed"])])],
-        "Gain 1 Flame when you use it": [irider("Lovely Lie", do=[dict(e="flame", n=1)])],
-        "Use it twice a round": [irider("Lovely Lie", set={"free": "round"})]},
+        "It protects allies within Medium": [irider("Lovely Lie", set={"r": 2})],
+        "Once a fight, it costs no Flame and doesn't use your interrupt": [irider("Lovely Lie", set={"free": "fight", "freeCost": 1})]},
 }
