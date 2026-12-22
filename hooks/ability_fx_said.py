@@ -216,7 +216,7 @@ SAID = {
     "Once a story, strike a name from the ledger: one foe of your Tier or lower loses all its Flame and is Weakened until the end of the fight":
         [P("foe", r=4, drain=99, st=["Weakened"], turns=99, **iff("below:0"))],
     # A Gun Witch's pair, A stoker's Everflame lamp
-    "Changing weapons costs you nothing, and your Paired exceed gives 2 Flame instead of 1": [P("exceedFlame", n=1)],
+    "They never need loading, and your Paired exceed gives 2 Flame instead of 1": [tag("noLoad"), P("exceedFlame", n=1)],
     "It never goes out": STORY,
     "Fire hazards deal you no damage, and out of a fight you never freeze": [tag("nofire")],
     "Once a fight, Gather gives you 2 Flame instead of 1": [P("gather", n=1, once="fight")],
@@ -759,6 +759,45 @@ SAID = {
     "Once a round, spend HP instead of Flame for a Strike (2 HP per Flame)": [tag("bloodPrice")],
     "While you're above half HP, Blood Price costs 1 HP per Flame": [tag("bloodCheap")],
     "Blood Price can also pay for gambits": [tag("bloodAny")],
+
+    # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun:2": you've moved or circled
+    # two bands this turn). Giving Vertigo and the empty gun are in play.js: gunSpin, shotFired.
+    # The keystones' additions to the Form are here too ("own:").
+    "your guns work at Close as precise melee weapons, and they never need loading":
+        [tag("noLoad"), P("edge", n=1, on="strike", tag="Gun", **iff("close", "own:Point of Contact")),
+         P("dmg", n=1, on="strike", tag="Gun", **iff("declared", "own:Will in the Bullet"))],
+    "Once a turn, when you attack a foe at Close after moving a band this turn, it gains 1 Vertigo, and your gun Strikes deal +1 damage to a foe with 2 Vertigo, or +2 to a foe with 3":
+        [tag("vertigo")] + [P("dmg", n=1, on="strike", tag="Gun", **iff(f"vert:{k}")) for k in (2, 3)],
+    "On a hit, the target's Guard drops by 1 more": [A(guardDrop=2)],
+    "Your guns never need loading, whichever Form you're in, and you can't be Disarmed": [tag("noLoad"), P("immune", st=["Disarmed"])],
+    "Your Strikes against foes at Close deal +1 damage": [P("dmg", n=1, on="strike", **iff("close"))],
+    "Your Strikes against foes at Close also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("close"))],
+    "When Pistol-Whip hits, the target takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1)],
+    "Once a round, when your Strike hits a foe at Close, gain 1 Flame": [trig("strikeHit", "flame", 1, once="round", **iff("close"))],
+    "Your Strikes at Close can't be answered by an interrupt": [P("noInt", n=1, on="strike", **iff("close"))],
+    "Once a turn, after a Press, move one band, ignoring Withdraw": [trig("press", "move", 1, once="turn")],
+    "The target gains 1 Vertigo and is pushed one band": [A(kind="gambit", vert=1, push=1)],
+    "On a turn you've moved a band, you get +1 Defense until your next turn": [P("def", n=1, **iff("spun"))],
+    "Moving away from a foe with any Vertigo ignores Withdraw": [tag("vertSlip")],
+    "If the attack misses, the attacker loses 1 Flame": [irider("Bullet Meets Bullet", miss=[dict(e="drainSrc", n=1)])],
+    "The attacker gains 1 Vertigo": [irider("Slide Under", do=[dict(e="vertSrc", n=1)])],
+    "A foe with 2 or more Vertigo also takes a curse on attacks against you": [P("curseIn", n=1, **iff("vert:2"))],
+    "A foe that already has 2 or more Vertigo is also Prone": [rider("Turn Them Round", st=["Prone"], **iff("vert:2"))],
+    "On a turn you've moved two or more bands, your Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("spun:2"))],
+    "Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0": [A(kind="gambit", st=["Stunned"], vertClear=1, **iff("vert:3"))],
+    "When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier":
+        [dict(x="int", on="missed", who="self", do=[dict(e="vertHit", n="T")], **iff("aVert:2"))],
+    "If there's nobody there, the attacker takes it": NOTE,
+    "When you drop a foe, its Vertigo passes to another foe within Short of it": [trig("drop", "passVertigo")],
+    "When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too": [tag("vertRoom")],
+    "Foes with 3 Vertigo can't use interrupts against you": [P("noInt", n=1, **iff("vert:3"))],
+    "Your first Strike each fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
+    "You also get +1 Edge on Declared Strikes": [P("edge", n=1, on="strike", **iff("declared"))],
+    "When a foe at Short or further attacks you, it takes a curse on that attack": [dict(x="int", on="attacked", who="self", tag="ranged", do=[dict(e="curse")])],
+    "Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up)": [trig("strikeHit", "hurtNear", "hT", once="round")],
+    "An Art user who tries to turn your bullet aside doesn't add their Will die": NOTE,  # no foe casts the Art in play mode
+    "After you Aim, your next Strike this turn deals +Tier damage": [P("dmg", n="T", on="strike", once="turn", **iff("aimed"))],
+    "Art users can't turn your bullets aside: they carry your will, as a sword would": NOTE,
 
     # ---- Invincible Heavy Crashing Wave
     "Your push Strikes reach Medium": [P("reach", n=2, on="strike", **iff("pressHit"))],

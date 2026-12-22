@@ -422,11 +422,11 @@ Accountants of the guild swear by the Holy Ledger, under hoods that hide their f
 
 *Great relic: two light ranged weapons, Gun, Paired, Point-Blank. Made of war-relic steel. Resonates with the Hunter.*
 
-Gun Witches juggle their guns while they fire. These two are said to be cut from the corpse of the Gun God that their order lives inside.
+Gun Witches juggle their guns while they fire. These two are said to be cut from the corpse of the Gun God that their order lives inside. You don't have to know [Vertigo Bullet](styles.md#vertigo-bullet) to fire them, but they were made for people who do.
 
 | Tier | Power | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Juggled Fire** | Passive | — | Changing weapons costs you nothing, and your Paired exceed gives 2 Flame instead of 1. |
+| I | **Juggled Fire** | Passive | — | They never need [loading](equipment.md#loading), and your Paired exceed gives 2 Flame instead of 1. |
 | I | **Two Barrels** | Passive | — | Your attacks with them reach Long. |
 | II | **Gun Kata** | Interrupt | Juggled Fire | When a foe at Close attacks you, Press it first. |
 | II | **Witch's Shot** | Gambit (3 Flame) | Two Barrels | The target is pinned down: Immobile. |

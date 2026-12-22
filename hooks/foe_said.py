@@ -20,6 +20,7 @@ compendium foes' moves" in docs/assets/play.js:
              last {clear} (left at 1 HP once)  halve (one Strike)  mirror  ward n  areaWeak n  boarded  noCrit
              keepHid  form  bloat n  drill
   Turns      hide  prayer  clear [status] or "all"  cleanse [status]  regrow  regain  slip n (free bands)  noDiff
+             noLoad (its guns never need loading)  noWithdraw (leaving Close costs nothing)
              roar  aura {end or own, r}  siege n  startSt [status, r]  whiteFlame n  hedge n  meltHaz [name, dmg]
              webs n  pin  arrive n  rooted  alarm [foe, rounds]  named n  escape  numberOne
   Reactions  shield {half, r}  counter  smoke n  foresee n  post ("to" or "away")  overbear  blood {flame, r, st}
@@ -173,6 +174,7 @@ TEXT = {
     "once a round, interrupt, when a foe attacks an ally within Short, that ally gets +2 Defense against it (the Lady foretold it).": {"foresee": 2},
     "a mob it leads attacks now; against a witch or a user of the Art it gets +1 boon.": ({"leads": "points out a heretic: the acolytes attack now (Inquest)"}, "The mob gets no extra boon against users of the Art."),
     "its attacks reach Long, and it can Press and Strike different targets in the same turn.": {"reach": 3, "split": 1},
+    "its guns work at Close and never need loading, and moving away from a foe ignores Withdraw. It practises Vertigo Bullet, the Gun Witches' own style.": {"noLoad": 1, "noWithdraw": 1},
     "once a round, interrupt, after a foe misses it, Press that foe.": {"counter": 1},
     "some of its techniques use the Art; Silence still stops its Signature.": None,
     "once a fight, a Strike in a Wave out to Long.": {"sig": {"area": "band", "r": 3, "dmg": 1}},
@@ -189,7 +191,7 @@ TEXT = {
     "an ally who can see it gains 2 Flame or moves one band.": ({"acts": [{"flame": 2, "r": 4, "who": "one"}]}, "It always gives Flame, never the move."),
     "a Press that hits on an exceed leaves the target Prone.": {"pressSt": ["Prone"]},
     "+1 damage against a target that is Prone or Immobile. Routs at half unless paid; the guild has never not been paid.": {"vs": [{"if": "Prone|Immobile", "edge": 1}], "noRout": 1},
-    "its attacks reach Extreme. A Strike that hits is a Burst.": {"reach": 4, "burst": 1},
+    "its attacks reach Extreme. A Strike that hits is a Burst. Its crew loads the cannon, so it's always ready to fire.": {"reach": 4, "burst": 1, "noLoad": 1},
     "it can't be pushed, made Prone or Immobile, and attacks from Close (boarders on its deck) ignore its Armor.": {"steady": 1, "immune": ["Prone", "Immobile"], "boarded": 1, "flies": 1},
     "once a round, move one band for free.": {"slip": 1},
     "once a fight, a Field out to Extreme: Strike damage at its full Flame to everyone in one band.": {"sig": {"area": "band", "r": 4, "dmg": 1}},
@@ -236,6 +238,7 @@ TEXT = {
     "at Medium, the target is Sealed and Poisoned. The GM gains 1 Doom.": ({"gam": [{"cost": 4, "r": 2, "st": [["Sealed", 1], ["Poisoned", 99]]}]}, "There is no Doom pool in play mode."),
     "once a fight, she and every Pursuer ally Fold to any band from any foe.": "She stays where she is; nobody Folds.",
     "her attacks reach Long, and she can Press and Strike different targets in the same turn.": {"reach": 3, "split": 1},
+    "her guns work at Close and never need loading, and moving away from a foe ignores Withdraw. She practises Vertigo Bullet, the Gun Witches' own style.": {"noLoad": 1, "noWithdraw": 1},
     "once a round, interrupt, after a foe misses her, Press that foe.": {"counter": 1},
     "her first Strike against her named target treats it as Exposed.": {"first": {"exposed": 1}},
     "its first Strike against its named target treats the target as Exposed.": {"first": {"exposed": 1}},

@@ -150,6 +150,7 @@ Lore: [Factions](../../lore/factions.md).
 **Attacks.** Guns (Gun).
 
 - *Gun Kata*: its attacks reach Long, and it can Press and Strike different targets in the same turn.
+- *Vertigo Bullet*: its guns work at Close and never need loading, and moving away from a foe ignores Withdraw. It practises [Vertigo Bullet](../styles.md#vertigo-bullet), the Gun Witches' own style.
 - *Juggling Fire*: once a round, interrupt, after a foe misses it, Press that foe.
 - *Not a True Sorcerer*: some of its techniques use the Art; Silence still stops its Signature.
 - **Signature, Every Barrel at Once**: once a fight, a Strike in a Wave out to Long.

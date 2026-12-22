@@ -329,6 +329,45 @@ Four of the build together:
 
 `python3 tools/combat-sim/builds.py pilgrims` prints the tables.
 
+## Guns and Vertigo
+
+[Vertigo Bullet](styles.md#vertigo-bullet) is a new style, added with the [Loading](equipment.md#loading) rule in December 2026. The script plays three gunfighters: the *fist*, who uses the gun as a melee weapon, the one who lives on *vertigo*, and the one with a *will* in every bullet. All three circle a foe each turn. 2,000 fights a cell.
+
+One of the build in a bare party:
+
+| One of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vertigo Bullet, fist | 62% | 83% | 41% | 65% | 86% | 52% |
+| Vertigo Bullet, vertigo | 51% | 72% | 29% | 52% | 86% | 40% |
+| Vertigo Bullet, will | 60% | 75% | 35% | 59% | 86% | 47% |
+| Pankrash | 54% | 71% | 27% | 54% | 86% | 46% |
+| Pattram Sword Hand | 62% | 73% | 33% | 50% | 85% | 36% |
+| Murderous Blade | 64% | 76% | 39% | 62% | 81% | 46% |
+| Sword Souls | 68% | 83% | 37% | 73% | 92% | 52% |
+| Ki Rata, later fights | 62% | 84% | 48% | 68% | 93% | 61% |
+
+Four of the build together:
+
+| Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vertigo Bullet, fist | 87% | 97% | 73% | 89% | 98% | 82% |
+| Vertigo Bullet, vertigo | 60% | 86% | 55% | 93% | 99% | 80% |
+| Vertigo Bullet, will | 81% | 90% | 62% | 88% | 97% | 85% |
+| Pankrash | 82% | 89% | 64% | 84% | 97% | 82% |
+| Pattram Sword Hand | 88% | 93% | 71% | 84% | 99% | 81% |
+| Murderous Blade | 84% | 84% | 62% | 88% | 91% | 74% |
+| Sword Souls | 90% | 96% | 64% | 99% | 100% | 85% |
+| Ki Rata, later fights | 74% | 95% | 75% | 88% | 99% | 88% |
+
+- **In the same range as the other killing arts, and behind Ki Rata in Deadly fights.** The fist hits hardest early. The vertigo fighter is the weakest until Tier V and is worth most when the whole party turns round the same foe, because Vertigo is one shared count.
+- **The first draft was far too strong.** Four fists won 97% of Tier III Deadly fights and all of them at Tier V. What went: +1 to hit from the Form, +1 damage for every point of Vertigo (now +1 at 2 and +2 at 3), +Tier damage on *Both Barrels*, a boon after *Pistol-Whip*, a second point of damage from *Will in the Bullet*, and rerolls from *It Knows Your Name*. *Through One, Into the Next* deals half as much.
+- **What to lower first.** If gunfighters run away with your fights, make Vertigo worth +1 damage at 3 and nothing at 2.
+- **What the script leaves out.** It has no bands, so it can't show pushes, Prone, cover, long range or anyone stepping away from the gun. Nobody in it pays for loading either.
+
+`python3 tools/combat-sim/builds.py gunfighters` prints the tables.
+
+**Rifles against bows.** The same fights were run in play mode by the computer, 40 or 60 each, with three bow or three gun fighters of equal numbers and one swordfighter. Guns that load won as often as bows in all six fights tried, from the Broken Bridge to the Prison of Air, where they took half a round longer (5.1 against 4.7). So gun damage stays as it was. The computer rarely steps back between shots, so a player who uses a bow's distance well will get more from it than this shows.
+
 ## The rider and the mount
 
 [Rider of the Endless Path](styles.md#rider-of-the-endless-path) is new, and so are the [rules for mounts](combat.md#mounts). The script plays three characters: the *lancer*, who rides a beast and hits hard, the *keeper*, whose machine takes blows for them, and the *courier*, who rides a shade and helps the others. 2,000 fights a cell.
