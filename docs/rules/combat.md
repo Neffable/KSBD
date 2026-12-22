@@ -186,7 +186,7 @@ Design decision: these are ICON's statuses, trimmed and renamed where needed. Bi
 
 ## Halo (Exalted's anima, ICON's limit break)
 
-Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends build it too ([Foes](foes.md#building-a-foe)); standard foes and mobs don't. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It **cools rather than resets** (as in Exalted: Essence): when a fight ends, Halo drops by 2, and never stays above 5, so body-flame always has to be lit again in the new fight. A **short or long rest** puts it out (back to 0). Back-to-back fights start warmer, and running hot through a city has a cost: your atum is still showing when the next trouble finds you. Anything that starts you at a set Halo (Presence 3+, Soul Flame, Kindled and the like) is a minimum: if you are carrying more, keep it. The steps reuse the lore's atum tells:
+Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends build it too ([Foes](foes.md#building-a-foe)); standard foes and mobs don't. It rises by 1 each time you spend Flame on a Strike, gambit or technique (once per action, not per point), and from overflow Flame. It **cools rather than resets** (as in Exalted: Essence): when a fight ends, Halo drops by 2, and never stays above 5, so body-flame always has to be lit again in the new fight. A **long rest** or downtime puts it out (back to 0). Back-to-back fights start warmer, and running hot through a city has a cost: your atum is still showing when the next trouble finds you. Anything that starts you at a set Halo (Presence 3+, Soul Flame, Kindled and the like) is a minimum: if you are carrying more, keep it. The steps reuse the lore's atum tells:
 
 | Halo | Tell | Effect |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ This replaces ICON's resolve pools. The upside: a fight visibly heats up, and th
 
 ## Defeat and injury
 
-- At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your HP until a long rest (ICON). Four Wounds and the character is out of the story.
+- At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your HP until it clears (ICON). A long rest clears one Wound, and downtime clears them all (see [Recovery](beyond-combat.md#recovery)). Four Wounds and the character is out of the story.
 - Once per session, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
 - **Rescue** · Action (3 Flame): an ally at Close brings you back at a quarter HP.
 

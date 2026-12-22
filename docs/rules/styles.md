@@ -1185,7 +1185,7 @@ Re-align the Atum with precise presses of the fingers. The same touch that heals
 | I | **Walk On** | Passive | Form | You and allies recover one Wound each week of travel. |
 | I | **Bedside Manner** | Passive | Form | +1 Defense while an ally at Close to you is bloodied. |
 | II | **Doctor's Welcome** | Passive | Walk On | Once a session, a community gives you shelter or one piece of news. |
-| II | **Road Medicine** | Upgrade of *Walk On* | Walk On | Allies you tend also recover one Wound after any long rest in shelter. |
+| II | **Road Medicine** | Upgrade of *Walk On* | Walk On | Allies you tend also clear one more Wound at a long rest in shelter. |
 | III | **Triage** | Active · Action | Doctor's Welcome | Up to three allies within Short regain vigor equal to your Tier. |
 | III | **Owed a Life** | Upgrade of *Doctor's Welcome* | Doctor's Welcome | Once a story, someone you once healed joins you for one fight as an ally (your Tier − 2). |
 | III | **Calm Hands** | Passive | Doctor's Welcome | +1 Defense on any turn you used Healing Press. |
@@ -1291,7 +1291,7 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 | III | **Second Wind** | Active · Action | Pilgrim's Feet | Regain vigor equal to your Tier × 2 (once a fight). |
 | III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
-| IV | **Walk It Off** | Passive | Second Wind or Road Doctor or Bread and Salt | Clear one Wound after any rest. |
+| IV | **Walk It Off** | Passive | Second Wind or Road Doctor or Bread and Salt | At a long rest, you clear one more Wound. |
 
 **Branch: Troubadour's Rhythm** (support). Keystone **Chorus** adds to the Form: Marching Song also gives you 1 Flame.
 

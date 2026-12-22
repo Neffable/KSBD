@@ -587,7 +587,7 @@ SAID = {
          P("hit", n=-1, on="attack", **iff("form:Road Stance", "staff", "light"))],
     "Travel never tires you": STORY,
     "Heal on the Road also heals each ally who fought beside you, for half as much": STORY,
-    "Clear one Wound after any rest": STORY,
+    "At a long rest, you clear one more Wound": STORY,
     "In any town you can find a bed, a meal and one friendly face who owes the order": STORY,
     "Once a fight, when an ally at Close hits with a Strike, gain 1 Flame": [trig("allyStrike", "flame", 1, once="fight", **iff("aClose"))],
     "Once a round, when an ally at Close clashes or is clashed, add up to your Tier in Flame from your own pool to their total": [tag("shareWager", once="round")],

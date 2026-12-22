@@ -2006,9 +2006,11 @@
       case "wound": P.wounds = Math.min(4, P.wounds + 1); P.hp = maxHpNow(); P.flame = 0; P.halo = 0; P.statuses = []; break;
       case "unwound": P.wounds = Math.max(0, P.wounds - 1); break;
       case "scar": P.scar = true; P.hp = 1; P.scarsCarried = (P.scarsCarried || 0) + 1; break;
-      case "rest": P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
+      case "catchbreath": var q = Math.floor(st.hp / 4), marks = [q, Math.floor(st.hp / 2), Math.floor(st.hp * 3 / 4), st.hp]; // HP climbs a quarter (rules: Recovery)
+        P.hp = Math.min(maxHpNow(), P.hp <= q ? marks[1] : marks.filter(function (m) { return m > P.hp; })[0] || st.hp); P.vigor = 0; break;
       case "newsession": P.scar = false; break;
-      case "longrest": P.wounds = 0; P.hp = stats().hp; P.vigor = 0; P.halo = 0; break;
+      case "longrest": P.wounds = Math.max(0, P.wounds - 1); P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
+      case "downtime": P.wounds = 0; P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
     }
   }
   function panelPlay() {
@@ -2052,7 +2054,7 @@
       pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", "Take a Scar (1 HP)")) + "</div></div>";
     h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
     for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
-    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("rest", "Short rest", "sm", "Back to full HP (Wounds stay); Halo goes out") + pb("longrest", "Long rest", "sm", "Clears Wounds; Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div></section>";
+    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("catchbreath", "Heal after a fight", "sm", "HP climbs to the next quarter, or to half if you're at a quarter or lower; Wounds stay") + pb("longrest", "Long rest", "sm", "Full HP, clears one Wound, and Halo goes out") + pb("downtime", "Downtime", "sm", "Between adventures: full HP, clears every Wound, and Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div></section>";
     // Flame
     h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
     for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";
