@@ -35,6 +35,11 @@ They refused to fight the demiurge Yemmod when he took Rayuba. Incubus says that
 
 ## In the story
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![White Chain crouches trembling among cratered rocks while Solomon David, far off, raises a hand to stop](../../assets/art/martial-arts/ki-rata.jpg)
+  <figcaption>Solomon David teaching White Chain Ki Rata [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 - **The Ring of Power** [B4]. Solomon cuts through a tournament crowd untouched (KoS 10-136).
 - **Rayuba** [B5]. Solomon fights Jagganoth with ten thousand blows inside stopped time and an eight-point strike.
 - **Book 6** [B6]. White Chain fights with Ki Rata. Reeve's alt-text notes that she calls her technique names, the mark of a low-ranked user.

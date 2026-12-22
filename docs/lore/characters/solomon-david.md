@@ -40,6 +40,11 @@ A citizen-soldier of Rayuba's home guard, with a wife, daughters and a big homes
 - **Rayuba** [B5]. He invokes the Pact, calls Jagganoth by his birth name, Yaun, and fights him nearly alone: ten thousand blows in time stopped inside stopped time, an eight-point Ki Rata strike that strips his armor, and the binding wrapped round the Red God. After the defeat his people surround him, and an old woman who served 25 years for drinking tells him he failed her. He unleashes the forbidden **Slayer of Immortal Souls**, drives Jagganoth across the worlds to the sky over Throne, sees his dead wife call him pathetic, and seals them both in the **Technique of Relief**.
 - **The hermit** [B6]. He survived. He gave his Key to White Chain ("I curse you with strength") and vanished to **Svelben**, a fringe world of the old empire, where he guards the locals and is worshipped as the god of the mountain. When White Chain finds him ice fishing and demands he take the Key back, he refuses: he burned 500 years of life, his right arm is ruined, he can no longer use Ki Rata, and the seal on Jagganoth will hold for ten more days.
 
+<figure class="kx-plate" markdown>
+  ![Solomon David, wild-haired in a heavy robe and smoking a pipe, crouches over White Chain, who bows to the ground in the snow](../../assets/art/characters/solomon-david-hermit.jpg)
+  <figcaption>Solomon in exile, making White Chain swear to be the only wielder of Ki Rata after him [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 ## Ki Rata
 
 Focuses maximum force on the smallest point. It can vaporize bone or level cities, move in stopped time, and kill careless users. Its lower forms are deliberately slow and frightening, "aimed at the conservation of life" (Musko Reeve).
