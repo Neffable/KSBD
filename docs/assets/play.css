@@ -125,6 +125,7 @@
 #ksbd-play .kp-l-turn { margin-top: 0.3rem !important; color: var(--kp-muted); }
 #ksbd-play .kp-l-dmg { border-left-color: var(--kp-red) !important; }
 #ksbd-play .kp-l-sig { border-left-color: var(--kp-gold) !important; }
+#ksbd-play .kp-log li.kp-l-hand { border-left-color: #b9a0e0; background: rgba(185, 160, 224, 0.1); }
 #ksbd-play .kp-n.kp-pc { color: var(--kp-blue); }
 #ksbd-play .kp-n.kp-foe { color: var(--kp-red); }
 #ksbd-play .kp-why { color: var(--kp-muted); }
@@ -134,6 +135,10 @@
 #ksbd-play .kp-mbox { background: var(--md-default-bg-color); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); padding: 0.9rem 1rem; max-width: 30rem; width: 100%; max-height: 90vh; overflow-y: auto; }
 #ksbd-play .kp-mbox h3 { margin-top: 0; }
 #ksbd-play .kp-mopt { width: 100%; margin: 0.3rem 0; }
+/* short answers side by side (changing a number or status by hand) */
+#ksbd-play .kp-mgrid .kp-mopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.35rem; }
+#ksbd-play .kp-mgrid .kp-mopt { margin: 0; min-height: 2.5rem; }
+#ksbd-play .kp-mopt:disabled { cursor: default; }
 
 /* phones: the bands run down the screen instead of across */
 @media (max-width: 40em) {

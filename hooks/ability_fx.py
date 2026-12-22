@@ -226,7 +226,7 @@ def empty(s):
 # ---------------------------------------------------------------- sentences
 
 def split(text):
-    text = text.replace("−", "-").replace("×", "x").replace("’", "'")
+    text = text.replace("−", "-").replace("–", "-").replace("×", "x").replace("’", "'")
     text = re.sub(r"\s+", " ", text.strip())
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z\"(])", text)
     return [p.strip().rstrip(".").strip() for p in parts if p.strip()]
@@ -248,26 +248,32 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
          "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
-         "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit"}
+         "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit",
+         "irider", "frider", "prider", "tag", "again", "lunge", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
+         "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "areaPull", "pushMore"}
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
-           "strikeBloodied", "fightStart", "press", "teleport"}
+           "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
-             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe"}
-GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half"}
-SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain"}
+             "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "burnShort", "nameFoe", "extraAct"}
+GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
+SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
-          "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind"}
-FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2"}
+          "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
+          "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "pressCurse", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
+          "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back"}
+FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut"}
+           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
+           "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
+           "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did"}
 
 
 def conds_ok(cs):
@@ -289,7 +295,7 @@ def record_ok(x):
     if k == "rider":
         return set(x) <= ATK_OK and conds_ok(x.get("if"))
     if k == "aura":
-        return x["what"] in ("def", "armor", "hit", "edge")
+        return x["what"] in ("def", "armor", "hit", "edge", "high")
     if k == "immune":
         return all(s in STATUS or s in ("push", "Disarmed", "Hatred") for s in x["st"])
     if k == "int":
@@ -393,7 +399,7 @@ class Reader:
                     self.atk.setdefault("st", []).extend(v)
                 else:
                     self.atk[k] = v
-            s = re.sub(r"\bon a hit, its Guard drops by your Tier instead of 1\b",
+            s = re.sub(r"\b[Oo]n a hit, its Guard drops by your Tier instead of 1\b",
                        lambda m: (self.atk.__setitem__("guardDrop", "T"), "")[1], s)
             s = re.sub(r"\beach hit gives Flame as normal\b", "", s)
             s = re.sub(r"\bthen move (?:one band|to Close)\b|\bon a hit move one band\b",
@@ -469,6 +475,14 @@ class Reader:
         """'Wide Arc also pushes each foe it hits one band': a rider on the
         technique this upgrades."""
         t = self.upgrades
+        m = re.fullmatch(r"An? " + re.escape(t) + r" that crits leaves the target " + STLIST, s)
+        if m:
+            self.add({"x": "rider", "to": t, "critSt": stlist(m.group(1))})
+            return True
+        m = re.fullmatch(r"A foe " + re.escape(t) + r" damages is also " + STLIST, s)
+        if m:
+            self.add({"x": "rider", "to": t, "st": stlist(m.group(1))})
+            return True
         m = re.match(r"^(?:On a crit, )?(?:An? )?(?:" + re.escape(t) + r"(?:'s?)?|Its target|The target|It)\b(?: that hits)?(?: also)? ?(.*)$", s)
         if not m:
             return False
@@ -499,6 +513,31 @@ class Reader:
             return True
         return False
 
+    def linked(self, s):
+        """A sentence that changes another ability, or one play.js knows as a
+        special case (the LINKS table)."""
+        bare, once = once_of(s)
+        for v in (s, bare):
+            got = link(v)
+            if got is None:
+                continue
+            recs, kind = got
+            # "Its target also ..." only means the ability this one upgrades
+            if any(self.upgrades and x.get("to", self.upgrades) != self.upgrades for x in recs):
+                continue
+            for x in recs:
+                if x["x"] == "atk":
+                    self.atk = x["atk"]
+                    self.once = once or self.once
+                else:
+                    self.add(x)
+            if once and self.typ == "Active":
+                self.once = once
+            if kind == STORY_LINE:
+                self.story += 1
+            return kind or "read"
+        return None
+
     def run(self):
         if self.typ == "Interrupt":
             rec, self.read, self.left = read_interrupt(self.text)
@@ -522,7 +561,10 @@ class Reader:
             import copy
             before = (len(self.fx), copy.deepcopy(self.atk), self.once)
             for v in variants(s):
-                if self.typ in ("Active", "Gambit", "Legend"):
+                how = self.linked(v)
+                if how:
+                    ok = how
+                elif self.typ in ("Active", "Gambit", "Legend"):
                     if self.typ == "Gambit" or i == 0 or self.atk:
                         ok = self.active(v)
                     if not ok and self.atk is None:
@@ -540,13 +582,16 @@ class Reader:
                 del self.fx[before[0]:]
                 self.atk, self.once = copy.deepcopy(before[1]), before[2]
             if ok:
-                self.read += 1
+                self.read += ok != STORY_LINE
             else:
                 self.left.append(s)
         return self
 
     def passive_rider(self, s):
         """A later sentence of an active ability that adds to its attack."""
+        if s == "You take damage equal to your Tier":
+            self.atk["selfDmg"] = "T"
+            return True
         s2, o = riders(s)
         if o and empty(s2):
             for k, v in o.items():
@@ -897,6 +942,325 @@ PASSIVES = [
 ]
 
 
+# ---------------------------------------------------------------- abilities that change other abilities
+# Upgrades (and a few passives) whose sentence names another ability, or leans
+# on something only play.js can see. Each sentence is matched whole and gives
+# records of these kinds besides the usual ones:
+#
+#   rider   changes the attack `to` makes ("set" replaces a value, "if" limits it)
+#   irider  changes the interrupt `to`: "set" its limits, add to "do", "miss" or "works"
+#           ("works": what follows when a hit it answers turns into a miss)
+#   frider  changes what the action `to` does: "on" picks its records, "set" and "st"
+#           change them, "add" appends more
+#   prider  changes the passive records of `to`: "on" picks them, "set" or "swap"
+#           (one condition for another) changes them
+#   tag     a switch play.js looks up by name ("k")
+#
+# STORY marks a sentence with nothing to do inside a fight; NOTE one that play
+# mode already behaves as.
+STORY_LINE, NOTE = "story", "note"
+
+
+def rider(to, **k):
+    return dict(x="rider", to=to, **k)
+
+
+def irider(to, **k):
+    return dict(x="irider", to=to, **k)
+
+
+def frider(to, on=None, **k):
+    return dict(x="frider", to=to, **({"on": on} if on else {}), **k)
+
+
+def prider(to, **k):
+    return dict(x="prider", to=to, **k)
+
+
+def tag(k, **o):
+    return dict(x="tag", k=k, **o)
+
+
+def iff(*c):
+    return {"if": list(c)}
+
+
+UNTIL = r"(?: until the end of its next turn)?"
+LINKS = [
+    # The Art of Cutting
+    (r"If you have more Flame than the target, Clean Line counts each Press you hit twice", tag("cleanLine2")),
+    (r"On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent", P("again", n=1, **iff("crit"))),
+    (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
+    (r"The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame",
+     irider("Afterimage", do=[dict(e="shadePress")])),
+    (r"a Strike reaches Medium, and afterwards you stand at Close to the target", P("lunge", n=2, once="fight")),
+    # Sword Law
+    (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
+    (r"Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame", tag("hesitation")),
+    (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
+    (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
+    (r"Wide Arc deals full damage to mobs", rider("Wide Arc", mobFull=1)),
+    (r"The boon applies to your first attack against each foe, not just your first each fight", prider("Thought Is Slower", swap={"first": "tNew"})),
+    (r"You can't be pushed, and foes gain 1 less Flame from Presses that hit you while you're in this Form",
+     [P("immune", st=["push"]), P("pressLess", n=1, **iff("form:Law of Shape"))]),
+    (r"A foe with Hatred of you also can't Withdraw from you", tag("leash")),
+    (r"Your next Strike against a foe you filled with death ignores Armor",
+     P("pierce", n="all", on="strike", spend="Fill Him with Death", **iff("by:Fill Him with Death"))),
+    (r"Death is already in your body: you can't be Pacified, and while you're bloodied your Declared Strikes deal \+2 damage",
+     [P("immune", st=["Pacified"]), P("dmg", n=2, on="strike", **iff("bloodied", "declared"))]),
+    (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
+    (r"\+1 to clashes of wills? against devils and anything of black flame", P("clash", n=1, **iff("devil"))),
+    # Pankrash Circle Fighting
+    (r"On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1", tag("holyFool")),
+    (r"If the cursed attack misses, your next Strike against that foe counts as Declared, and a miss loses only 1 Flame",
+     irider("Bad Time to Swing", miss=[dict(e="hammer")])),
+    (r"When Stagger Aside works, gain 2 Flame", irider("Stagger Aside", works=[dict(e="flame", n=2)])),
+    (r"When Stagger Aside works, your next attack against that foe gets \+1 boon", irider("Stagger Aside", works=[dict(e="boonVs")])),
+    (r"When Stagger Aside turns a hit into a miss, your next One-Point Blow against that foe gets \+1 boon",
+     irider("Stagger Aside", works=[dict(e="boonVs", only="One-Point Blow")])),
+    (r"When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold(?: \(no roll, no Flame\))?",
+     irider("Stagger Aside", works=[dict(e="hold")])),
+    (r"Your misses still deal your Tier in damage", P("missDmg", n="T")),
+    # Ki Rata
+    (r"If you Strike with 8\+ Flame, take 2 damage yourself", P("recoil", n=2, at=8)),
+    (r"Single Point's self-damage starts at 10 Flame instead of 8", prider("Single Point", on="recoil", set={"at": 10})),
+    (r"When you wager 8\+ Flame, add half your Tier \(rounded up\) to the damage again", P("dmg", n="hT", on="strike", **iff("wager:8"))),
+    (r"A One-Point Blow against a Weakened foe also leaves it Sealed" + UNTIL, rider("One-Point Blow", st=["Sealed"], **iff("tSt:Weakened"))),
+    (r"Ten-Point Blow can be used twice a fight, and each use costs you its self-damage", rider("Ten-Point Blow", set={"uses": 2})),
+    (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),
+    (r"Each foe you leave alive this way gives you 2 Halo", P("trig", on="drop", what="halo", n=2)),
+    (r"Its target also takes a curse on its next Press", rider("Slow, Frightening Form", pressCurse=1)),
+    (r"Numbing Point lasts until the target spends an action to shake it off", rider("Numbing Point", untilAct=1)),
+    (r"Also gain 1 Flame the first time you're bloodied each fight", P("trig", on="bloodied", what="flame", n=1, once="fight")),
+    (r"During the extra turn from Stop Time, a missed Strike costs you no Flame", tag("noMissLoss", **iff("extraTurn"))),
+    (r"During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright",
+     [P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))]),
+    # Empty Palms
+    (r"your Unarmed Strikes reach Short and deal \+1 damage to anything bigger than you \(devils unbound, monsters, Legends\)",
+     [P("reach", n=1, on="strike", tag="Unarmed"), P("dmg", n=1, on="strike", tag="Unarmed", **iff("bigger"))]),
+    (r"Aligned Meridians' \+1 damage also applies against a foe that is holding or pinning an ally",
+     P("dmg", n=1, on="strike", tag="Unarmed", **iff("tHolds", "!bigger", "form:Aligned Meridians"))),
+    (r"Aligned Meridians' bonus damage becomes \+2 against Legends", P("dmg", n=1, on="strike", tag="Unarmed", **iff("legend", "form:Aligned Meridians"))),
+    (r"If Ovis' Palm pushes the target into a hazard or another foe, both take your Edge as damage", rider("Ovis' Palm", crash="E")),
+    (r"After Ovis' Palm, you may move one band toward the target for free", rider("Ovis' Palm", after="move")),
+    (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
+    (r"Little-Finger Parry can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0})),
+    (r"A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press", P("trig", on="missed", what="guardSrc", n=1, **iff("close"))),
+    # Krayu Mat and Aguray Mat
+    (r"Resplendent Soul also counts against the dead and anything raised or bound by the Art", tag("divineDead")),
+    (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
+    (r"Primal Movement's bonus also counts against every Legend, whatever its size or Tier", P("edge", n=1, on="strike", **iff("legend", "!higher"))),
+    (r"If both rolls of Twin Soul Form would hit, add your Tier to the damage", rider("Twin Soul Form", bothDmg="T")),
+    (r"a shield of holy fire shaped like a blossoming flower opens over everyone at Short or closer: until the start of your next turn, "
+     r"you and your allies in it take no damage, and foes can't move into it",
+     [dict(x="give", what="zero", n=1, who="team", r=1), dict(x="self", what="bloom", n=1)]),
+    (r"Foes inside the flower when it opens are Blinded", frider("Aguray Mat", add=[dict(x="foes", r=1, st=["Blinded"])])),
+    (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
+    # Fierce Horse Soul
+    (r"[Yy]our free move toward your target ignores difficult features and Withdraw", P("pursuit", n=1)),
+    (r"Sprint is free once per turn", P("freeSprint", n=1)),
+    (r"Chariot Sprint also ignores Withdraw", tag("sprintSlip")),
+    (r"your Rush can close two bands", P("rush", n=2, once="fight")),
+    (r"You can Rush foes at Medium, closing two bands", P("rush", n=2)),
+    (r"When Pursuit Stance brings you to Close with your target, your first Press this turn gets \+1 boon", P("boon", n=1, on="press", **iff("pursued"))),
+    (r"A foe you follow with Run It Down takes a curse on its next attack", irider("Run It Down", do=[dict(e="curseNext")])),
+    (r"Close and Pin lasts until the target spends an action to break free", rider("Close and Pin", untilAct=1)),
+    (r"A foe at Close to you that moves away takes damage equal to your Tier", tag("noLeaving")),
+    (r"Pull an Immobile or Pacified foe within Short to Close with you", dict(x="foe", r=1, pull=1, need=["Immobile", "Pacified"])),
+    (r"It lands Prone", dict(x="foe", r=1, st=["Prone"], need=["Immobile", "Pacified"])),
+    # Twenty Five Purities / Pattram and others
+    (r"You ignore Wound penalties and the first status each fight", [tag("noWound"), P("shrug", n=1)]),
+    (r"Hardship ignores the first two statuses each fight", P("shrug", n=1)),
+    (r"\+1 Flame at the start of your turn if you moved two or more bands on your last turn", P("trig", on="turn", what="flame", n=1, **iff("movedLast:2"))),
+    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, and your Unarmed Strikes get \+1 Edge",
+     [tag("alsoBladed"), P("edge", n=1, on="strike", tag="Unarmed")]),
+    (r"From round 4 on, take a curse on all attacks unless you've dropped a foe", P("curseSelf", n=1, on="attack", **iff("!round<=3", "!dropped"))),
+    (r"In rounds 1-3, your Unarmed Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed", **iff("round<=3"))),
+    (r"Your Strikes deal their damage straight past vigor", P("pastVig", n=1, on="strike")),
+    (r"Drawn Strikes also deal their damage straight past vigor", P("pastVig", n=1, on="strike", **iff("drawn"))),
+    (r"On a crit, Sunder Armour lowers the target's Armor by 2", P("sunder", n=1, on="strike", **iff("crit"))),
+    (r"A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return", rider("Sever Rock", noReturn=1)),
+    (r"First Blood gives \+2 starting Flame if you Strike on your first turn", P("loanF", n=1)),
+    (r"A Few Serious Blows also applies to your first Strike against each new foe", prider("A Few Serious Blows", swap={"first": "tNew"})),
+    (r"If your Press and Strike both hit the same foe in one turn, the Strike deals \+1 damage", P("dmg", n=1, on="strike", **iff("tPressed"))),
+    (r"Two Blows, One Breath adds \+2 damage instead of \+1", P("dmg", n=1, on="strike", **iff("tPressed"))),
+    (r"Each foe Terrible Sight drops gives another Strike at a new foe in reach, up to your Tier Strikes in all", rider("Terrible Sight", set={"chain": "T"})),
+    (r"Unarmed attacks deal 1 less damage to you", P("dr", n=1, **iff("aTag:Unarmed"))),
+    (r"Strike, and if it drops the target, Strike again at another foe in reach", dict(x="atk", atk={"kind": "strike", "chain": 2})),
+    # Two Kicks and the kicking trees
+    (r"Flicker Kick covers your first two Presses each turn", prider("Flicker Kick", swap={"firstTurn": "firstTurn:2"})),
+    (r"If both Presses of Two Kicks hit, the target also loses 1 Flame", rider("Two Kicks", bothDrain=1)),
+    (r"After Rain of Heels moves you, make one Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1)),
+    (r"Its target also takes a curse on its first attack against you", rider("Unworthy of My Fists", curseVs=1)),
+    (r"You gain the Flame the foe loses", prider("Mock the Fallen", on="trig", set={"gain": 1})),
+    (r"After a Press hit this turn, your hand Strikes also reach Short", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
+    (r"A Press that hits from Short also pulls the target to Close", P("pullClose", n=1, on="press", **iff("far"))),
+    (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
+    (r"While an ally is at Close to your target, your Presses from Short get \+1 to hit", P("hit", n=1, on="press", **iff("tAllyClose", "far"))),
+    # Head of John
+    (r"A Headbutt that hits makes the target Dazed", rider("Headbutt", st=["Dazed"])),
+    (r"Studded Skull's Armor also counts against Areas and hazards twice", [P("areaArmor", n=1), tag("hazSoft")]),
+    (r"(?:Impervious: )?Bladed attacks deal 2 less damage to you", P("dr", n=2, **iff("aTag:Bladed"))),
+    (r"Impervious also works against Bow, Thrown and gun attacks", P("dr", n=2, **iff("aTag:Bow|Thrown|Gun", "!aTag:Bladed"))),
+    (r"Skin Turns Blades also works against Unarmed attacks", P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed"))),
+    (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
+    (r"Bladed attacks also deal 1 less damage to you", P("dr", n=1, **iff("aTag:Bladed"))),
+    (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
+    (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
+    (r"Anticipate works once a round, not once a fight, against the same foe each time", irider("Anticipate", set={"once": "round", "sameFoe": 1})),
+    # Demon Flips the Cart
+    (r"\+2 Edge on Unarmed Strikes and thrown objects", P("edge", n=2, on="strike", tag=["Unarmed", "Thrown"])),
+    (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
+    (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
+    (r"A foe hurled into another foe deals your Edge to both", rider("Hurl a Man", crash="E", crashFoe=1)),
+    (r"Foes Throw the Ship hits are also Prone", rider("Throw the Ship", st=["Prone"])),
+    (r"hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})),
+    (r"A foe that Presses you from Close takes 1 damage", P("trig", on="pressed", what="hurtSrc", n=1, **iff("close"))),
+    (r"You can't be pushed while a foe is at Close to you", P("immune", st=["push"], **iff("crowd:1"))),
+    (r"Foes can't move past you at Close without your leave", P("gate", n=1)),
+    (r"Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press", frider("Burning Sweat", on="foes", set={"guard": 1})),
+    (r"Each foe Burning Sweat hurts gives you 1 vigor", frider("Burning Sweat", on="foes", set={"vigPer": 1})),
+    (r"Burning Sweat also hurts foes at Short", frider("Burning Sweat", on="foes", set={"r": 1})),
+    (r"Red Flush also gives \+1 to hit", P("hit", n=1, on="attack", **iff("bloodied"))),
+    # Flying Snow
+    (r"difficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
+    (r"You leave no tracks and make no sound", NOTE),
+    (r"If you start a fight standing on a feature, you may begin Concealed", P("trig", on="fightStart", what="conceal", n=1, **iff("onFeature"))),
+    (r"\+1 more Defense against attacks from Medium or further", P("def", n=1, **iff("farDef"))),
+    (r"After a Press, Withdraw costs you nothing this turn", P("freeWithdraw", n=1, **iff("pressedNow"))),
+    (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
+    (r"Drift Aside also gives you 1 Flame", irider("Drift Aside", do=[dict(e="flame", n=1)])),
+    (r"Your free move covers two bands", P("freeMove", n=2)),
+    (r"Allies at Close to you also count as having high ground", P("aura", what="high", n=1, r=0)),
+    (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
+    (r"You fly freely", P("nodiff", n=1)),
+    (r"While flying, \+1 Defense, and your free move covers two bands", [P("def", n=1), P("freeMove", n=2)]),
+    (r"Strikes after moving this turn get \+1 Edge per band moved \(max Tier\)", P("edge", n="bands", max="T", on="strike")),
+    (r"Weightless Blade's bonus also gives your Presses \+1 to hit when you've moved two or more bands", P("hit", n=1, on="press", **iff("moved2"))),
+    (r"A Strike after Leap the Field that also deals half damage to every foe at Close to the target",
+     dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "if": ["did:Leap the Field"]})),
+    (r"The main target of Avalanche is also Stunned", rider("Avalanche", mainSt=["Stunned"])),
+    # bows
+    (r"Your Bow Strikes deal \+1 damage, or \+Tier if you drew before the shot",
+     [P("dmg", n=1, on="strike", tag="Bow", **iff("!drawn")), P("dmg", n="T", on="strike", tag="Bow", **iff("drawn"))]),
+    # Twenty Five Purities, Lord Intra's manual
+    (r"Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit",
+     P("armorX", n=2, once="round", **iff("usedInt:Pure Vessel"))),
+    (r"You can't be Dazed or charmed unless you choose", P("immune", st=["Dazed"])),
+    (r"You see through illusions and concealment", tag("seeHidden")),
+    (r"You also see Concealed creatures and know a disguised one's true face", NOTE),
+    (r"learn a foe's lowest defence; your first attack gets \+1 boon", P("boon", n=1, on="attack", mark="See the Flaw", **iff("first"))),
+    (r"See the Flaw works once on each foe, not once a fight", P("boon", n=1, on="attack", mark="See the Flaw", **iff("tNew", "!first"))),
+    (r"\+1 Defense against foes you've used See the Flaw on", P("def", n=1, **iff("by:See the Flaw"))),
+    (r"For the rest of the fight, your first attack each round against a foe you've Exposed this way gets \+1 boon",
+     P("boon", n=1, on="attack", **iff("by:Strike the Imperfection", "tRound"))),
+    (r"Each round you don't move, \+1 Armor \(max \+2\), lost when you move", P("armor", n="still", max=2)),
+    (r"The Armor stays until you're pushed, not until you move", tag("stillKeeps")),
+    (r"The Font Within also restores your Flame to its starting amount", irider("The Font Within", do=[dict(e="startFlame")])),
+    # The Shadow Arts and poison
+    (r"Your first Strike from concealment each fight also ignores Armor", P("pierce", n="all", on="strike", once="fight", **iff("concealed"))),
+    (r"Purging your poison takes two actions|Poisoned foes can't regain HP or vigor|The target also can't regain HP or vigor while Sealed", NOTE),
+    (r"When a Poisoned foe is defeated, one foe at Close to it becomes Poisoned", tag("rot")),
+    (r"Paralysing Dose also deals damage equal to your Tier x 2", rider("Paralysing Dose", dmg="2T")),
+    (r"Black Lotus against a Stunned foe ignores Guard", rider("Black Lotus", ignGuard=1, **iff("tSt:Stunned"))),
+    (r"You can't be Disarmed, and drawing or throwing a blade costs no action", P("immune", st=["Disarmed"])),
+    (r"Stone Beetle Skin also turns away a melee Strike, once a fight",
+     dict(x="int", on="attacked", who="self", k="strike", tag="melee", once="fight", do=[dict(e="miss")])),
+    (r"Scorpion Wire also makes the foe Poisoned", frider("Scorpion Wire", on="trapFx", st=["Poisoned"])),
+    (r"Against a Marked foe that hasn't acted yet this fight, or that can't see you because you're Concealed, Silver Blades of Ovis adds twice your Tier instead",
+     [P("dmg", n="T", on="strike", **iff("tMarked", "tFresh")), P("dmg", n="2T", on="strike", **iff("tMarked", "!tFresh", "concealed"))]),
+    # Sword Souls
+    (r"Orbit damage also hits foes at Short that attacked you this round", P("trig", on="turnEnd", what="burnShort", n="T")),
+    (r"When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier",
+     irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)])),
+    (r"Woven Steel also gives \+1 Armor against Areas", P("areaArmor", n=1)),
+    (r"The attacker is also Disarmed \(Weakened until it spends an action to recover\)", irider("Turn All Edges", do=[dict(e="disarm")])),
+    (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
+    # Medicine Palm and Ki channels
+    (r"Set the Bone also gives the ally 1 Flame", frider("Set the Bone", add=[dict(x="give", what="flame", n=1, who="ally", r=0)])),
+    (r"[Oo]nce a turn, an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
+    (r"an ally at Close you Press \(no roll\) regains vigor equal to your Tier \+ 1", P("healPress", n="T+1")),
+    (r"Healing Press can also reach a second ally at Close, who regains half as much", tag("healSecond")),
+    (r"use Healing Press on yourself", tag("healSelf")),
+    (r"\+1 Defense on any turn you used Healing Press", tag("calmHands")),
+    (r"The ally also regains HP equal to your Tier", irider("Last Press", do=[dict(e="healTgt", n="T")])),
+    (r"Wrong Meridian's Weakened lasts two rounds", rider("Wrong Meridian", stTurns=2)),
+    (r"Wrong Meridian also deals damage equal to your Tier", rider("Wrong Meridian", dmg="T")),
+    (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
+    (r"Triage also clears one status from each ally it heals", frider("Triage", on="give", also="clear")),
+    # Diamond Soul
+    (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
+    (r"Entering or leaving the stance is free once a turn", tag("gemToggle")),
+    (r"Leave Gem Skin and Strike with \+Tier Edge", dict(x="atk", atk={"kind": "strike", "edge": "T", "leave": "Gem Skin"})),
+    (r"You can also enter Gem Skin as your interrupt, out of turn",
+     dict(x="int", on="attacked", who="self", **{"if": ["gemOff"]}, do=[dict(e="stance", form="Gem Skin")])),
+    (r"After Shatter Out, you re-enter Gem Skin for free at the end of your turn", rider("Shatter Out", back=1)),
+    (r"In Gem Skin, you ignore Wound penalties", tag("noWound", **iff("form:Gem Skin"))),
+    (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
+    (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
+    (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
+    (r"Allies at Close to you can't be pushed while you're in Gem Skin", P("immune", st=["push"], aura=0, **iff("form:Gem Skin"))),
+    (r"If you win a clash of wills while in Gem Skin, gain 2 Flame", P("trig", on="clashWin", what="flame", n=2, **iff("form:Gem Skin"))),
+    (r"In Razor Facets, a foe that Strikes you from Close takes damage equal to your Tier instead", prider("Razor Facets", on="trig", set={"n": "T"})),
+    # Pilgrim Fist and songs
+    (r"after you move at least one band on your turn, \+1 Defense and \+1 Armor until the start of your next turn",
+     [P("def", n=1, **iff("bands:1")), P("armor", n=1, **iff("bands:1"))]),
+    (r"On a turn you move two bands or more, Road Stance gives \+2 Defense instead of \+1", P("def", n=1, **iff("bands:2"))),
+    (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
+    (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
+    (r"Marching Song also gives each ally it reaches \+1 Defense until your next turn", frider("Marching Song", add=[dict(x="give", what="def", n=1, who="allies", r="same")])),
+    (r"Steady Beat also gives \+1 Defense", P("aura", what="def", n=1, r=0)),
+    (r"Chorus also makes one foe within Short lose its interrupt this round", frider("Chorus", add=[dict(x="foe", r=1, noInt=1, opt=1)])),
+    (r"name a foe's style; you get \+1 Defense against it",
+     [P("trig", on="fightStart", what="nameFoe", n=1), P("def", n=1, **iff("named:Know the Style"))]),
+    (r"Know the Style also gives you \+1 to hit against that foe", P("hit", n=1, on="attack", **iff("named:Know the Style"))),
+    (r"Know the Style gives \+2 Defense instead of \+1", P("def", n=1, **iff("named:Know the Style"))),
+    # Murderous Blade
+    (r"[Ww]hen you drop a foe, draw out its fading soul flame: regain HP equal to twice your Tier", P("trig", on="drop", what="hp", n="2T")),
+    (r"The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it", P("trig", on="strikeDmg", what="vig", n="halfDealt")),
+    (r"Drinking Edge heals all your HP instead", P("trig", on="drop", what="hp", n="full")),
+    (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
+    (r"Fading Flame also gives you 2 Flame", P("trig", on="drop", what="flame", n=2)),
+    (r"You always know where the nearest bloodied creature is, and your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
+    (r"\+1 Edge for each foe you've dropped or left bloodied this fight \(each foe counts once; max Tier\)", P("edge", n="fallen", max="T", on="strike")),
+    (r"While Frenzy gives you \+2 or more, you can't be Pacified", P("immune", st=["Pacified"], **iff("fallen:2", "tier:2"))),
+    (r"dropping a foe gives you an extra action", P("trig", on="drop", what="extraAct", n=1, once="turn")),
+    (r"The extra action from Never Sated can be a second Strike", tag("extraStrike")),
+    (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
+    (r"Mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower"))),
+    # Invincible Heavy Crashing Wave
+    (r"when your Press hits, your next Strike this turn pushes the target one band(?: \(Strikes push 0 bands normally\))?", P("push", n=1, on="strike", **iff("pressHit"))),
+    (r"When your Press hits, your next Strike this turn also gets \+Tier Edge", P("edge", n="T", on="strike", **iff("pressHit"))),
+    (r"Breaking Wave deals full damage to one foe you choose and half to the rest", rider("Breaking Wave", mainFull=1)),
+    (r"You may pull foes hit by your Areas one band toward you", P("areaPull", n=1)),
+    (r"Foes pulled by Undertow are also Prone", tag("riptide")),
+    (r"Weather the Storm also works on a single Strike", dict(x="int", on="hit", who="self", k="strike", once="fight", do=[dict(e="half")])),
+    (r"Pushes move one extra band", P("pushMore", n=1)),
+    (r"Your pushes ignore Scale", tag("pushScale")),
+    (r"Both foes are also knocked Prone", prider("Crushing Return", on="pushCrash", set={"st": ["Prone"]})),
+    (r"Areas you make deal \+2 damage", P("dmg", n=2, on="strike", **iff("area"))),
+]
+
+# Abilities play.js has written out by hand and looks up by name (u.has): full
+# there, so no records are read for them, or they would count twice.
+CODED = {
+    "Two Steps", "Again, Stupidly", "Lord Intra's Circle", "Second Petal", "Shell of Ages", "Divide the Many", "Knock Them Together",
+    "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
+    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Artless Strike", "Pankration Hold", "Lizard Skin", "Only Shadows",
+}
+
+
+def link(s):
+    """A sentence about another ability -> (records, "" | "story" | "note") or None."""
+    import copy
+    for rx, r in LINKS:
+        if re.fullmatch(rx, s):
+            if isinstance(r, str):
+                return [], r
+            return copy.deepcopy(r if isinstance(r, list) else [r]), ""
+    return None
+
+
 def attack_passive(r, s, once):
     """A passive that changes your attacks: 'Your Declared Strikes deal +2
     damage', 'Your Strikes ignore 1 Armor against ...', 'A Strike that hits
@@ -922,7 +1286,7 @@ def attack_passive(r, s, once):
     elif tag == "area":
         conds.append("area")
     if first:
-        conds.append("first" + ("Round" if per == "round" else ""))
+        conds.append("first" + ("Round" if per == "round" else "Turn" if per == "turn" else ""))
     rest = re.sub(r"\bfor each Press you hit this turn\b", " PERPRESS ", rest)
     rest2, o = riders(rest, on)
     perpress = "PERPRESS" in rest2
@@ -1117,8 +1481,9 @@ def _trig_effects(rest, ev, c, once):
 INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMove", "clash", "allyTurnEnd", "foeTurn"}
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
-          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act"}
-INT_IF = {"aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
+          "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
+          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance"}
+INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1390,14 +1755,23 @@ def compile_all(data):
     def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None):
         spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
         spec["g"] = {"spell": "m"}.get(group, group[0])
+        if name in CODED and group in ("style", "discipline"):
+            spec["s"], r.left = "full", []
+            spec.pop("fx", None)
         if tag:
             spec["tag"] = tag
         if spec["s"] == "part":
             spec["rest"] = " ".join(x + "." for x in r.left)
+        if spec["s"] == "none":
+            spec["text"] = text  # for the "By hand" menu
+            once = once_of(text)[1]
+            if once:
+                spec["once"] = once
         if bonus:
             spec["inStats"] = 1  # a flat bonus the creator already counts
             if spec["s"] in ("none",):
                 spec["s"] = "full"
+                spec.pop("text", None)
         if name in out and out[name].get("src") != tree:
             out[(tree or "") + "::" + name] = spec
         else:

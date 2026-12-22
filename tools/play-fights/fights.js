@@ -8,13 +8,13 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], N = +process.argv[3] || 20; let seed = +process.argv[4] || 1;
 function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
 function pick(a, n) { const c = a.slice(), o = []; while (o.length < n && c.length) o.push(c.splice(Math.floor(rnd() * c.length), 1)[0]); return o; }
-const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(8765);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage();
   const errs = [];
   pg.on('pageerror', e => errs.push('pageerror: ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 4).join('\n')));
   pg.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push('console: ' + m.text()); });
-  await pg.goto('http://localhost:8765/rules/play/');
+  await pg.goto('http://localhost:' + srv.address().port + '/rules/play/');
   const afx = await pg.evaluate(() => JSON.parse(document.getElementById('ksbd-play-fx').textContent));
   const hand = await pg.evaluate(() => Object.keys(KSBDPlay.heroes).length);
   const names = Object.keys(afx).filter(n => !n.includes('::') && (afx[n].s === 'full' || afx[n].s === 'part'));
