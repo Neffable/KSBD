@@ -140,6 +140,41 @@ The script counts the self-damage, and the "first fight" rows have the GM spendi
 - **Watch it at Tier V.** One Legend may not last long enough to be fun. If so, lower *Eight Points* to your Tier first: that brings Deadly at Tier V back to about 84% to 87%.
 - The 46th Strike, Ten-Point Blow's area, Stop Time and the capstone aren't in these numbers, nor is being hunted.
 
+### The style for crowds
+
+[Sword Souls](styles.md#sword-souls) had never been in the script. It's now meant to stand just behind Ki Rata against one great foe, and ahead of every style against many. 3,000 fights a cell. *Sword Souls* here is Answering Blade, Quick Whistle, A Lifted Hand, Will Alone, Blades in Orbit, Many Edges, Hungry Steel and Blades Already Drawn at Tier III; Tier V adds Crushing Weight, Thousand Edges, Blood Draining Sword Soul, Death Poetry, Scatter the Field, Wreck the Ground and Cleave the Mountain.
+
+| Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sword Souls | 92% | 96% | 64% | 99% | 100% | 84% |
+| Ki Rata, first fight of a session | 74% | 93% | 73% | 90% | 98% | 91% |
+| Ki Rata, later fights | 80% | 95% | 79% | 92% | 99% | 92% |
+| Pattram Sword Hand | 87% | 93% | 72% | 84% | 99% | 83% |
+
+One character with the build in a bare party, which is closer to a real one:
+
+| One of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sword Souls | 68% | 82% | 35% | 72% | 92% | 53% |
+| Ki Rata, first fight of a session | 61% | 84% | 50% | 67% | 91% | 63% |
+| Ki Rata, later fights | 66% | 84% | 52% | 68% | 93% | 65% |
+| Pattram Sword Hand | 62% | 73% | 33% | 50% | 83% | 35% |
+
+`python3 tools/combat-sim/builds.py crowds` plays three fights far over budget, with four of each build:
+
+| Four of the build | Tier III: 4 mobs of 6 + 2 standard | Tier III: 7 standard | Tier III: 2 elites + 3 mobs of 6 | Tier V: 4 mobs of 6 + 2 standard | Tier V: 7 standard | Tier V: 2 elites + 3 mobs of 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sword Souls | 100% | 99% | 41% | 100% | 100% | 100% |
+| Ki Rata, first fight of a session | 12% | 39% | 4% | 46% | 72% | 14% |
+| Pattram Sword Hand | 31% | 47% | 13% | 40% | 28% | 14% |
+| Pankrash | 41% | 56% | 12% | 59% | 53% | 24% |
+
+- **The old orbit was too strong.** It dealt your full Tier to every foe at Close from the first node, with no roll. Four such fighters won 82% of Deadly fights at Tier III, more than Ki Rata. Orbit damage is now half your Tier, hits one foe until *Blades in Orbit*, and no longer reaches every foe at Short.
+- **Many Edges had no real limit.** It gave up to your Tier in Edge if you carried enough blades. It now stops at +2, or +3 with *Thousand Edges*. The table assumes six weapons.
+- **The crowd numbers are the upper end.** The script has no range bands, so it counts half the living foes as at Close to every fighter, and only this build's area Strikes are modelled. Other styles' areas (*Wide Arc*, *Terrible Sight*, *Ten-Point Blow*) would close some of the gap.
+- **Watch it at Tier V.** If crowds melt too fast at the table, take the damage out of *Hungry Steel* first.
+- Being Sealed, riding, reach, the shield branch and the capstone aren't in these numbers. Sealed matters most at Tiers I and II, where it switches the whole Form off.
+
 ## Tree builds, round 2: statuses, interrupts and support
 
 The script now also models statuses on foes (Exposed, Stunned, Weakened, Vulnerable, Poisoned with its purge action, Dazed), gambits from trees, an interrupt (Stagger Aside), vigor (capped at a quarter of HP) and healing. That lets it test four trees whose value isn't in flat numbers: Pankrash (Artless Strike, Stagger Aside, The Circle), Medicine Palm (Healing Press, Two Hands, Wrong Meridian), Pilgrim Fist (Road Stance, Dance at the Crossroads) and The Shadow Arts (the ambush, Coated Edge, Paralysing Dose). Support trees are also tested as one character with the build plus three bare characters, which is closer to a real party.

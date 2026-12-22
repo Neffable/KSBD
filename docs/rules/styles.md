@@ -44,7 +44,7 @@ Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diam
 | [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights | A heavy Bow: a great bow |
 | [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual |
 | [The Shadow Arts](#the-shadow-arts) | Assassin schools | Initiation into one of the thirteen hidden clans, and its clan law |
-| [Sword Souls](#sword-souls) | Devil-king blade art | The root needs Tier III |
+| [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade |
 | [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you |
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants |
@@ -1073,13 +1073,25 @@ Move unseen, use any tool, poison anything. Each school obsesses over one techni
 
 ## Sword Souls
 
-*Devil-king blade art.* Lore: [Sword Souls](../lore/martial-arts/sword-souls.md).
+*Weapons moved by will, up to a devil-king's own art.* Lore: [Sword Souls](../lore/martial-arts/sword-souls.md).
 
-Blades levitate and orbit you, cutting everything near. At the height of the art, a single cut sates its hunger by cleaving mountains.
+Your weapon leaves your hand, cuts, and comes back because you told it to. A beginner calls one weapon with a word or a whistle. A master holds a storm of them in the air and never opens their mouth.
 
-**Needs:** The root needs **Tier III**. Many blades (at least three). These are the Red God's own Supreme Divine Arts: learn them through a Belligerent Knight's oath to Jagganoth, or from a blade he once made orbit him.
+**Needs:** A weapon of your own that you swing or throw: a sword, an axe, a hammer, even a staff, but not a bow or a gun. Learn the calls from a teacher, or live with one weapon until it answers you. Two secrets at the top are Jagganoth's own, *Blood Draining Sword Soul* and *Blood Sated Sword Soul*: to learn those you also need a Belligerent Knight's oath to him, or a blade he once made orbit him.
 
-**Form (root):** **Orbiting Blades**: at the end of your turn, foes at Close take damage equal to your Tier. Your Strikes reach Short.
+| Tier | What you move | How you command it |
+| --- | --- | --- |
+| I | One weapon that flies out, cuts and returns | Out loud, with a word or a whistle |
+| II | The same weapon, steady enough to stand on and ride | A gesture is enough (*A Lifted Hand*) |
+| III | Many weapons, circling you | *Will Alone* |
+| IV | A storm that crushes a foe, turns blows back or splits the field | Will alone |
+| V | *Blood Sated Sword Soul*, which cleaves mountains | Will alone, once a story |
+
+**Form (root):** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn it swings round once more: one foe at Short or closer takes *orbit damage* equal to half your Tier (rounded up). You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
+
+**Orbit damage** is what your weapons do by themselves at the end of your turn. It needs no roll and can't be clashed, but Armor lowers it.
+
+Design decision (December 2026): this tree used to start at Tier III with at least three blades, as Jagganoth's art and nobody else's. It now starts with one weapon. Zaid's trick is the model for the first two Tiers: he makes his blue-hilted sword fly by voice or whistle and rides it. The lore never says that this is Sword Souls; that link is this game's reading.
 
 ???+ info "Tree diagram"
 
@@ -1087,36 +1099,39 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-souls.svg).
 
-**Branch: Blood Draining** (control of blades). Keystone **Crushing Weight** adds to the Form: orbit damage reaches Short.
+**Branch: Command** (one weapon, then many). Keystone **Crushing Weight** adds to the Form: orbit damage ignores 1 Armor.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Many Edges** | Passive · Bladed | Form | +1 Edge per three blades you carry (max Tier). |
-| I | **Blade Sense** | Passive | Form | You always know where every blade within Medium is, held or hidden. |
-| II | **Turn Back the Parry** | Interrupt | Many Edges or Blade Sense | When a foe blocks or clashes your Strike, it takes damage equal to your Tier anyway. |
-| II | **Wider Orbit** | Upgrade of *Orbiting Blades* | Many Edges | Orbit damage also hits foes at Short that attacked you this round. |
-| II | **Lesson of the Law** | Passive | Many Edges + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
-| II | **Blades Already Drawn** | Passive | Many Edges | Start each fight with +2 Flame. |
-| II | **Crown of Blades** | Stance | Many Edges | A second Form: the blades rise and wheel overhead. Your Strikes reach Medium, and at the end of your turn one foe at Short or Medium of your choice takes damage equal to your Tier (instead of the foes at Close). |
-| II | **Ten Thousand Clean Lines** | Passive | Many Edges + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage ignores 1 Armor. |
-| III | **Drive Into the Sea** | Active · Strike | Turn Back the Parry or Lesson of the Law | A Strike that may push the target up to two bands; into a hazard it takes Edge damage again. |
-| III | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two blades instead of three. |
-| III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
-| III | **Falling Crown** | Upgrade of *Crown of Blades* | Crown of Blades | In Crown of Blades, your area Strikes reach Long. |
-| IV | **Crushing Weight** | Active · Action | Drive Into the Sea or Thousand Edges | The blades pin the target: it's Immobile and Vulnerable. |
+| I | **Quick Whistle** | Passive | Form | Your Presses against foes at Short get +1 to hit. |
+| I | **Blade Sense** | Passive | Form | You always know where every weapon within Medium is, held or hidden. Yours comes when you call: you can't be Disarmed. |
+| II | **A Lifted Hand** | Passive | Quick Whistle or Blade Sense | A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
+| II | **Ride the Blade** | Stance | Quick Whistle or Blade Sense | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
+| II | **Ten Thousand Clean Lines** | Passive | Quick Whistle + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage gets +1 against a foe you've hit with a Press this turn. |
+| III | **Will Alone** | Passive | A Lifted Hand | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
+| III | **Blades in Orbit** | Upgrade of *Answering Blade* | Will Alone | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
+| III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 Edge per three weapons you keep in the air (max +2). |
+| III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it takes Edge damage again. |
+| III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
+| IV | **Crushing Weight** | Active · Action | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
+| IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +3). |
+| IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
 **Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Spinning Ward** | Interrupt | Form | Once a round, halve a Strike's damage. |
-| I | **Blades Like a Crown** | Passive | Form | +1 Defense while you carry six or more blades. |
+| I | **Blade at Your Shoulder** | Passive | Form | Your weapon hovers beside you and bats missiles out of the air: +1 Defense against attacks from Short or further. |
 | II | **Red God** | Passive | Spinning Ward | Bladed attacks can't crit against you. |
-| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your blades ring the target: it's Immobile and Sealed. |
+| II | **Cage of Blades** | Gambit (3 Flame) | Spinning Ward | Your weapon circles the target faster than it can follow: it's Immobile and Sealed. |
 | II | **Ward of Knives** | Upgrade of *Spinning Ward* | Spinning Ward | When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier. |
+| II | **Go to Them** | Upgrade of *Spinning Ward* | Spinning Ward | Spinning Ward can protect an ally at Short or closer instead of you. |
+| II | **Turn Back the Parry** | Interrupt | Spinning Ward or Blade at Your Shoulder | When a foe blocks or clashes your Strike, it takes damage equal to your Tier anyway. |
 | III | **Woven Steel** | Passive | Red God or Ward of Knives | +2 Guard. |
 | III | **Red God's Mantle** | Upgrade of *Red God* | Red God | Bladed attacks also deal 1 less damage to you. |
 | III | **Shroud of Steel** | Upgrade of *Woven Steel* | Woven Steel | Woven Steel also gives +1 Armor against Areas. |
+| III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
 | IV | **Turn All Edges** | Interrupt | Woven Steel or Red God's Mantle | Once a fight, an attack against you hits its own maker instead. |
 | IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed (Weakened until it spends an action to recover). |
 
@@ -1127,15 +1142,17 @@ Blades levitate and orbit you, cutting everything near. At the height of the art
 | I | **Death Poetry** | Passive | Form | When you drop a foe, gain 2 Flame and 1 Halo. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
 | II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
-| II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
+| II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | Start each fight with +2 Flame. |
 | II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | +1 to hit against mobs. |
+| II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
+| II | **Lesson of the Law** | Passive | Scatter the Field + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |
 | III | **Wreck the Ground** | Passive | Scatter the Field | Your Areas destroy features and leave hazards. |
 | III | **Field of Red** | Upgrade of *Scatter the Field* | Scatter the Field | Scatter the Field also hits foes at Short to you, for half damage. |
 | III | **Poem of Steel** | Passive | Scatter the Field + Red God | Foes hit by your area Strikes can't use interrupts until your next turn. |
 | IV | **Cleave the Mountain** | Active · Strike | Wreck the Ground or Field of Red or Poem of Steel | Once a fight, a Strike in a Wave out to Extreme. |
 | IV | **Wheel of Heads** | Upgrade of *Cleave the Mountain* | Cleave the Mountain | Cleave the Mountain may push each foe it hits one band. |
 
-**Capstone (Tier V, two keystones):** **Blood Sated Sword Soul** · Strike: once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous. Eighty thousand blows land at once, leaving no space that is not a sword: it can't be clashed, blocked or turned.
+**Capstone (Tier V, two keystones):** **Blood Sated Sword Soul** · Strike: Jagganoth's own secret: it needs his oath or his blade. Once a story, a Strike that hits every foe in the scene at full damage and breaks the battlefield: all bands become difficult and hazardous. Eighty thousand blows land at once, leaving no space that is not a sword: it can't be clashed, blocked or turned.
 
 ## Medicine Palm
 
@@ -1359,7 +1376,7 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | II | **Long Draught** | Upgrade of *Taste* | Taste | On a crit, Taste steals 2 Flame. |
 | II | **Drink the Fire** | Passive | Taste | When you drop a foe, gain 3 Flame. |
 | II | **Sip the Flame** | Gambit (2 Flame) | Taste | The blade drinks the target's fire: it loses 3 Flame and you gain 2. |
-| II | **Blades That Drink** | Passive | Taste + Many Edges ([Sword Souls](#sword-souls)) | When your orbit or area damage hurts two or more foes, regain 1 vigor for each. |
+| II | **Blades That Drink** | Passive | Taste + Scatter the Field ([Sword Souls](#sword-souls)) | When your orbit or area damage hurts two or more foes, regain 1 vigor for each. |
 | III | **Deep Cut** | Active · Strike | Soul Draw | A Strike that steals Flame equal to your Tier. |
 | III | **Soul Hoard** | Upgrade of *Drinking Edge* | Soul Draw | Healing from Drinking Edge above your max HP becomes vigor. |
 | IV | **Fading Flame** | Passive | Deep Cut or Soul Hoard | Dropped foes give you 2 Halo. |

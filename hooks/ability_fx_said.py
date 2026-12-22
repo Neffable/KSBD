@@ -551,15 +551,35 @@ SAID = {
     "Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist)":
         [P("foe", r=4, contest=1, puppet=1, need=["Marked"])],
 
-    # ---- Sword Souls
-    "+1 Edge per three blades you carry (max Tier)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max="T", on="strike")],
-    "Many Edges counts one per two blades instead of three": [prider("Many Edges", on="edge", set={"n": "blades2"})],
-    "+1 Defense while you carry six or more blades": [trig("fightStart", "ask", ask="blades"), P("def", n=1, **iff("blades:6"))],
-    "You always know where every blade within Medium is, held or hidden": STORY,
-    "A second Form: the blades rise and wheel overhead": NOTE,
-    "Your Strikes reach Medium, and at the end of your turn one foe at Short or Medium of your choice takes damage equal to your Tier (instead of the foes at Close)":
-        [P("reach", n=2, on="strike"), trig("turnEnd", "orbitOne", "T")],
-    "Your orbit damage ignores 1 Armor": [tag("orbitPierce")],
+    # ---- Sword Souls ("voice": your weapons still hear you, play.js gcond)
+    "your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand":
+        [P("reach", n=1, on="strike", **iff("voice")), P("reach", n=1, on="press", **iff("voice"))],
+    "At the end of your turn it swings round once more: one foe at Short or closer takes orbit damage equal to half your Tier (rounded up)":
+        [trig("turnEnd", "orbit", "hT", **iff("voice"))],
+    "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
+    "Your Presses against foes at Short get +1 to hit": [P("hit", n=1, on="press", **iff("far", "near:1"))],
+    "You always know where every weapon within Medium is, held or hidden": STORY,
+    "Yours comes when you call: you can't be Disarmed": [P("immune", st=["Disarmed"])],
+    "A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile": [tag("gesture")],
+    "You need no word and no gesture: being Sealed never stops your weapons": [tag("willAlone")],
+    "In Answering Blade, your Strikes and Presses reach Medium":
+        [P("reach", n=2, on="strike", **iff("form:Answering Blade")), P("reach", n=2, on="press", **iff("form:Answering Blade"))],
+    "A second Form: you stand on your weapon and fly": NOTE,
+    "Your free move covers two bands and ignores Withdraw, and difficult features never slow you":
+        [P("freeMove", n=2, **iff("voice")), P("freeWithdraw", n=1, **iff("voice")), P("nodiff", n=1, **iff("voice"))],
+    "While you're flying, +1 Defense": [P("def", n=1, **iff("voice"))],
+    "Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage": NOTE,
+    "You command it the same way, so being Sealed grounds you": NOTE,
+    "In Ride the Blade, you always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
+    "Many weapons circle you now, not one": NOTE,
+    "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
+    "+1 Edge per three weapons you keep in the air (max +2)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=2, on="strike")],
+    "Many Edges counts one per two weapons instead of three (max +3)": [prider("Many Edges", on="edge", set={"n": "blades2", "max": 3})],
+    "Jagganoth's own secret: it needs his oath or his blade": STORY,
+    "When your orbit damage hurts a bloodied foe, regain 1 vigor for each": [tag("orbitDrain")],
+    "Your orbit damage gets +1 against a foe you've hit with a Press this turn": [tag("orbitPressed")],
+    "Your weapon hovers beside you and bats missiles out of the air: +1 Defense against attacks from Short or further":
+        [P("def", n=1, **iff("far"))],
     "Your orbit damage gets +1 against a bloodied foe": [tag("orbitBlood")],
     "When your orbit damage drops a foe, regain HP equal to your Tier": [tag("orbitDrink")],
     "A Strike that may push the target up to two bands; into a hazard it takes Edge damage again": [strike(push=2, crash="E", crashHaz=1)],

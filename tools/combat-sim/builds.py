@@ -9,6 +9,7 @@ nodes that stack too well.
 Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py attributes  (Body spreads)
      python3 tools/combat-sim/builds.py combos      (cross-style combos, attack tags)
+     python3 tools/combat-sim/builds.py crowds      (fights with many foes)
 """
 import random
 import statistics as st
@@ -97,6 +98,17 @@ BUILDS = {
     #      poison deals Tier), Screaming Dose, Mark the Quarry, Silver Blades.
     'Shadow Arts': lambda T: dict(ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
                                   gambit=(2, 'Stunned', 1) if T >= 3 else None, gambit_need='Poisoned'),
+    # III: Answering Blade, Quick Whistle, A Lifted Hand, Will Alone, Blades in
+    #      Orbit, Many Edges (six weapons), Hungry Steel, Blades Already Drawn.
+    # V adds Crushing Weight (keystone: orbit damage ignores 1 Armor), Thousand
+    #      Edges, Blood Draining Sword Soul, Death Poetry, Scatter the Field,
+    #      Wreck the Ground, Cleave the Mountain (keystone).
+    # Orbit damage never rolls. With no bands here, half the living foes (rounded
+    # up) count as at Close.
+    'Sword Souls': lambda T: dict(
+        edge=3 if T >= 5 else 2, flame0=2,
+        orbit=dict(dmg=(T + 1) // 2, blood=1, pierce=int(T >= 5), drink=int(T >= 5)),
+        **(dict(drop_flame=2, scatter=1, cleave=1) if T >= 5 else {})),
 }
 
 # Doom comes once a session: this is every fight after the first.
@@ -115,7 +127,7 @@ COMBOS = {
     'Cutting + Sword Law dip': ('Cutting', lambda T: dict(edge=1, pen=1)),
     # A Sword Law fighter with Clean Line (+1 damage per Press hit).
     'Sword Law + Clean Line': ('Sword Law', lambda T: dict(dmg_press=1)),
-    # Sword Law with Many Edges (six blades carried; Thousand Edges at Tier V).
+    # Sword Law with Many Edges (six weapons in the air; Thousand Edges at Tier V).
     'Sword Law + Many Edges': ('Sword Law', lambda T: dict(edge=min(T, 3 if T >= 5 else 2))),
     # Pankrash with No Sword Needed, Naked Instrument and Iron Wrist.
     'Pankrash + Sword Law dip': ('Pankrash', lambda T: dict(edge=1, pen=1)),
@@ -315,6 +327,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
+            wide = area_strike(a, enemies, scale) if a.side == 'pc' else None
+            if wide is not None:
+                a.F = min(10, getattr(a, 'F_next', 0)) if wide else max(0, a.F - 1)
+                a.F_next = 0
+                struck = a.first_done = True
+                acts -= 1
+                continue
             bl = t.mob is None and t.HP <= t.maxHP // 2
             f0 = a.F  # the Flame you Strike with
             r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0)
@@ -445,6 +464,60 @@ def turn(a, allies, enemies, cfg, foes_acted):
         tick(a)
 
 
+def at_close(foes):
+    """The foes at Close, for a script with no bands: half the living, rounded up."""
+    up = [f for f in foes if f.alive()]
+    return up[:(len(up) + 1) // 2]
+
+
+def orbit(a, enemies):
+    """Sword Souls: what the flying weapons do by themselves at the end of the turn."""
+    o = getattr(a, 'm', {}).get('orbit')
+    if not o or not a.alive():
+        return
+    for e in at_close(enemies):
+        bl = e.mob is None and e.HP <= e.maxHP // 2
+        d = max(0, o['dmg'] - max(0, getattr(e, 'Armor', 0) - o['pierce'])) + (o['blood'] if bl else 0)
+        if d <= 0:
+            continue
+        if bl and o['drink']:  # Blood Draining Sword Soul: vigor, capped at a quarter of HP
+            a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + o['drink'])
+        take(e, d)
+        if not e.alive():
+            a.drops += 1
+            a.F = min(10, a.F + a.m.get('drop_flame', 0))
+
+
+def area_strike(a, enemies, scale):
+    """Cleave the Mountain (once a fight, full damage) or Scatter the Field (half)
+    in place of a Strike at one foe, when enough foes are in reach. None if not."""
+    m = getattr(a, 'm', {})
+    if not m.get('cleave') and not m.get('scatter'):
+        return None
+    near = at_close(enemies)
+    full = m.get('cleave') and 'cleave' not in a.used and ROUND[0] >= 2 and len(near) >= 2
+    if full:
+        a.used.add('cleave')
+    else:
+        if not m.get('scatter') or len(near) < 3:
+            return None
+    w, any_hit = a.F, False
+    for e in near:
+        if e.mob is None and w < e.guard:
+            continue
+        r = roll(scale + sim.attack_bonus(a))
+        if r < e.Def:
+            continue
+        any_hit = True
+        d = max(1, w + a.Edge + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
+        take(e, d if full else (d + 1) // 2)
+        e.press = 0
+        if not e.alive():
+            a.drops += 1
+            a.F_next = getattr(a, 'F_next', 0) + m.get('drop_flame', 0)
+    return any_hit
+
+
 def fight_b(pcs, foes, cfg, maxr=15):
     doom = sum(getattr(p, 'm', {}).get('doom', 0) for p in pcs)
     for r in range(1, maxr + 1):
@@ -457,6 +530,7 @@ def fight_b(pcs, foes, cfg, maxr=15):
             # PCs and foes alternate; a foe has acted before the second PC goes.
             if p.alive():
                 turn(p, pcs, foes, cfg, foes_acted=i > 0)
+                orbit(p, foes)
             if i < len(foes) and foes[i].alive():
                 for _ in range(foes[i].turns):
                     turn(foes[i], foes, pcs, cfg, True)
@@ -522,8 +596,27 @@ def attributes():
         print(f'{str(s):13s} ' + '  '.join(f'{run_spread(T, ENCOUNTERS[e], s, 2000):7.0%}' for T in (1, 3) for e in pick))
 
 
+# Fights with many foes, where styles that cut everything at once should lead.
+CROWDS = {
+    'Crowd: 4 mobs of 6 + 2 standard': [('mob', 0, '', 6)] * 4 + [('std', 0)] * 2,
+    'Crowd: 7 standard': [('std', 0)] * 7,
+    'Crowd: 2 elites + 3 mobs of 6': [('elite', 0)] * 2 + [('mob', 0, '', 6)] * 3,
+}
+
+
+def crowds(N=1500):
+    for T in (3, 5):
+        print(f'== Tier {T}  (win % / rounds)   ' + ' | '.join(CROWDS))
+        for b in BUILDS:
+            cells = [run(T, e, b, N) for e in CROWDS.values()]
+            print(f'{b:28s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
+
+
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] == ['crowds']:
+        crowds()
+        sys.exit()
     if sys.argv[1:] == ['attributes']:
         attributes()
         sys.exit()
