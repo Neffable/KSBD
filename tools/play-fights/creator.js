@@ -28,6 +28,20 @@ const srv = http.createServer((q, s) => {
     A(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the builder is wider than the screen');
     A(await p.evaluate(() => [...document.querySelectorAll('.kc-step')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1; })), 'a step is off the screen');
     await shot('builder');
+    // a new character starts with every Attribute at 1 and 3 dots a group to place; a build saved before Attributes existed stays at 2
+    const dots = () => p.evaluate(() => [...document.querySelectorAll('.kc-attr .kc-dots')].map(d => d.querySelectorAll('.on').length));
+    const step = () => p.locator('#ksbd-creator .kc-step', { hasText: /Attributes|Actions/ }).first().click();
+    await step(); A.deepEqual(await dots(), [1, 1, 1, 1, 1, 1]);
+    const count = () => p.evaluate(() => document.querySelector('#ksbd-creator .kc-panel').textContent.match(/\d \/ 3 ?dots/g).map(t => t[0]).join());
+    A.equal(await count(), '0,0'); await shot('attributes');
+    for (const n of ['Might 3', 'Grace 2']) await p.locator('.kc-attr [aria-label="' + n + '"]').click();
+    A.deepEqual(await dots(), [3, 2, 1, 1, 1, 1]);
+    A.equal(await count(), '3,0');
+    const fresh = await p.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage)) o[k] = localStorage[k]; return o; });
+    await p.evaluate(() => { for (const k of Object.keys(localStorage)) { let s; try { s = JSON.parse(localStorage[k]); } catch (e) { continue; } if (s && s.v === 1 && s.attributes) { delete s.attributes; localStorage[k] = JSON.stringify(s); } } });
+    await p.reload(); await step(); A.deepEqual(await dots(), [2, 2, 2, 2, 2, 2]);
+    await p.evaluate(o => { for (const k in o) localStorage[k] = o[k]; }, fresh); await p.reload(); await step(); A.deepEqual(await dots(), [3, 2, 1, 1, 1, 1]);
+    await p.locator('#ksbd-creator .kc-step').first().click();
     await p.locator('#ksbd-creator [data-act=template]').first().click();
     await p.locator('#ksbd-creator [data-act=tab][data-v=origin], #ksbd-creator .kc-step').first().click();
     const field = p.locator('#ksbd-creator [data-k=name]');

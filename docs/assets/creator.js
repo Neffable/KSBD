@@ -48,7 +48,7 @@
   function blank() {
     var acts = {}, attrs = {};
     D.actions.forEach(function (a) { acts[a.name] = 0; });
-    D.attributes.forEach(function (a) { attrs[a.name] = 2; });
+    D.attributes.forEach(function (a) { attrs[a.name] = 1; });
     var first = discsFor(D.paths[0].name)[0];
     return {
       v: 1, tab: "origin",
@@ -71,10 +71,13 @@
     };
   }
 
+  // A saved build over a blank one. Builds saved before Attributes existed keep
+  // the baseline of 2 in each (normalize fills it in), not a new character's 1.
+  function fromSaved(s) { return Object.assign(blank(), { attributes: {} }, s); }
+
   var S;
   try { S = JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
-  if (!S || S.v !== 1) S = blank();
-  S = Object.assign(blank(), S);
+  S = S && S.v === 1 ? fromSaved(S) : blank();
   normalize();
 
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
@@ -2446,7 +2449,7 @@
         });
         return;
       }
-      case "inopen": S = Object.assign(blank(), incoming, { tab: "sheet" }); gift = null; takeXp(); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
+      case "inopen": S = Object.assign(fromSaved(incoming), { tab: "sheet" }); gift = null; takeXp(); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "giftok": gift = null; break;
       case "inkeep": incoming = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "origin": S.origin = v; break;
@@ -2654,7 +2657,7 @@
       try {
         var data = JSON.parse(r.result);
         if (!data || data.v !== 1) throw new Error("not a build");
-        S = Object.assign(blank(), data, { tab: "sheet" });
+        S = Object.assign(fromSaved(data), { tab: "sheet" });
         gift = null; takeXp();
         viewTree = null;
       } catch (err) {
