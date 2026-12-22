@@ -53,7 +53,7 @@ const tap = seed => {
 };
 
 (async () => {
-  const b = await chromium.launch(), errs = [], room = async relay => { const c = await b.newContext({ viewport: { width: 1200, height: 1000 } }); c.setDefaultTimeout(RELAY ? 15000 : 5000); if (relay) await c.addInitScript(u => { window.KSBD_RELAY = u; }, relay); return c; };
+  const b = await chromium.launch(), errs = [], room = async relay => { const c = await b.newContext({ viewport: { width: 1200, height: 1000 } }); c.setDefaultTimeout(RELAY ? 15000 : 5000); await c.addInitScript(u => { window.KSBD_RELAY = u; }, relay); return c; };
   const hostCtx = await room(RELAY), guestCtx = RELAY ? await room('ws://localhost:' + wire.address().port) : hostCtx;
   const page = async (url, ctx) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket connection to/.test(m.text())) errs.push(m.text()); }); await p.goto(url); return p; };
   const url = 'http://localhost:' + srv.address().port + '/rules/play/';
