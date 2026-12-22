@@ -1,0 +1,303 @@
+/* KSBD play mode: the look of the full-screen app (docs/app/).
+ *
+ * play.js runs the fights and writes the screens; this turns them into a game:
+ * a title screen, a menu in the fight, party and fight select in steps, drawn
+ * icons for the emoji and a crest for every character. It's loaded before
+ * play.js, which calls it through its GAME object, and only by the app: the
+ * rules page doesn't have it. The styles are in play-game.css, the icons in
+ * play-icons.js (made by tools/play-icons/make.js).
+ */
+window.KSBDGame = (function () {
+  "use strict";
+  var IC = window.KSBDIcons, A = null, root = null, UI = null;
+  var S = { tab: "party", menu: false, toTitle: false, open: {}, banner: "" };
+
+  // ------------------------------------------------------------ icons
+  var sprite = document.createElement("div");
+  sprite.hidden = true;
+  sprite.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + Object.keys(IC.body).map(function (n) { return '<symbol id="kg-' + n + '" viewBox="0 0 512 512">' + IC.body[n] + "</symbol>"; }).join("") + "</svg>";
+  document.body.appendChild(sprite);
+  function icon(name, cls) { return '<svg class="kg-i kg-i-' + name + (cls ? " " + cls : "") + '" aria-hidden="true" focusable="false"><use href="#kg-' + name + '"/></svg>'; }
+  function ui(k, cls) { return icon(IC.ui[k], cls); }
+  // two badges on a token draw their icon from CSS
+  ["flame", IC.emoji["✦"]].forEach(function (n, i) {
+    document.documentElement.style.setProperty(i ? "--kg-halo" : "--kg-flame", 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + IC.body[n] + "</svg>") + '")');
+  });
+  var EMO = new RegExp("(" + Object.keys(IC.emoji).join("|") + ")\\uFE0F?", "gu"), FEA = new RegExp("(" + Object.keys(IC.feat).join("|") + ")", "g");
+  function swap(el) {
+    if (el.nodeType === 3) return swapText(el);
+    if (el.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|svg|SELECT)$/.test(el.tagName)) return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(swapText);
+  }
+  function swapText(t) {
+    var p = t.parentNode, s = t.nodeValue;
+    if (!p || !/[^\u0000-\u024f]/.test(s) || p.closest("svg, select, textarea, script, style")) return;
+    var feat = p.closest(".kp-feat"), re = feat ? FEA : EMO, map = feat ? IC.feat : IC.emoji;
+    re.lastIndex = 0;
+    if (!re.test(s) || s === "◆" && p.classList.contains("kp-li")) return; // in the log a ◆ only marks a hero's line
+    re.lastIndex = 0;
+    var span = document.createElement("span"), last = 0, m;
+    span.className = "kg-t";
+    while ((m = re.exec(s))) {
+      span.appendChild(document.createTextNode(s.slice(last, m.index)));
+      span.insertAdjacentHTML("beforeend", icon(map[m[1]]));
+      last = m.index + m[0].length;
+    }
+    span.appendChild(document.createTextNode(s.slice(last)));
+    p.replaceChild(span, t);
+  }
+
+  // ------------------------------------------------------------ crests
+  function heroCrest(h, key) {
+    var base = String((h && h.base) || key || "").replace(/\d+$/, "");
+    return IC.hero[base] || (h && IC.disc[h.disc]) || "crossed-swords";
+  }
+  function foeCrest(f) {
+    var n = String(f.name).toLowerCase();
+    for (var i = 0; i < IC.foe.length; i++) if (new RegExp("\\b(" + IC.foe[i][0] + ")").test(n)) return IC.foe[i][1];
+    return IC.role[f.role] || "death-skull";
+  }
+  function crest(u) {
+    if (u.crew || u.lieut) return "brass-knuckles";
+    return u.side === "pc" ? heroCrest(A.HEROES[u.key] || { disc: u.disc }, u.tpl || u.key) : foeCrest(u.def || u);
+  }
+  // inside a character's disc: the crest, with a mob's bodies or its number when there are several alike
+  function face(u) {
+    var no = /\s(\d+)$/.exec(u.name || "");
+    return icon(crest(u), "kg-crest") + (u.kind === "mob" ? '<span class="kg-n">' + u.bodies + "</span>" : no ? '<span class="kg-n kg-no">' + no[1] + "</span>" : "");
+  }
+
+  // ------------------------------------------------------------ the title screen
+  var CAN_FULL = !!(document.documentElement.requestFullscreen && document.fullscreenEnabled);
+  function standalone() { return !!(navigator.standalone || window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches); }
+  function learned() { try { return !!localStorage.getItem("ksbd-play-tutorial-v1"); } catch (e) { return false; } }
+  function item(attrs, ic, label, note, main) {
+    return '<button type="button" class="kg-item' + (main ? " kg-main" : "") + '" ' + attrs + ">" + ui(ic) + "<span><b>" + label + "</b>" + (note ? "<small>" + note + "</small>" : "") + "</span></button>";
+  }
+  function title() {
+    var sv = A.saved(), enc = null;
+    try { enc = sv && (sv.built || A.encOf(sv.enc)); } catch (e) { /* a fight that no longer exists */ }
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
+    S.menu = false;
+    var back = root.querySelector(".kg-title");
+    root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + '"><div class="kg-wheel"></div><canvas class="kg-embers" aria-hidden="true"></canvas>' +
+      '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
+      '<nav class="kg-items" aria-label="Main menu">' +
+        (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
+        item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first) +
+        item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
+        item('data-mapset="build"', "map", "Map builder") +
+        (root.dataset.backup ? '<a class="kg-item" href="' + A.esc(root.dataset.backup) + '">' + ui("save") + "<span><b>Back up</b><small>Save or load your characters, maps and fights</small></span></a>" : "") +
+        '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
+        (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
+        '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a></div></nav>" +
+      (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0.</p></div></div>';
+    var wheel = document.getElementById("kg-wheel");
+    if (wheel) root.querySelector(".kg-wheel").appendChild(wheel.content.cloneNode(true));
+    embers(root.querySelector(".kg-embers"));
+  }
+  // sparks rising behind the menu, for as long as its canvas is on the page
+  function embers(cv) {
+    if (!cv || A.reducedMotion()) return;
+    var cx = cv.getContext("2d"), ps = [], last = 0;
+    if (!cx) return;
+    function spark(anyY) { return { x: Math.random(), y: anyY ? Math.random() : 1.03, v: 0.03 + Math.random() * 0.07, r: 0.6 + Math.random() * 1.8, s: Math.random() * 6.3, w: 0.4 + Math.random() }; }
+    for (var i = 0; i < 46; i++) ps.push(spark(true));
+    requestAnimationFrame(function step(t) {
+      if (!cv.isConnected) return;
+      requestAnimationFrame(step);
+      if (t - last < 30) return; // about 30 frames a second is plenty
+      var dt = Math.min(0.1, (t - last) / 1000), w = cv.clientWidth, h = cv.clientHeight;
+      last = t;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      cx.clearRect(0, 0, w, h);
+      cx.globalCompositeOperation = "lighter";
+      ps.forEach(function (p, i) {
+        p.y -= p.v * dt; p.s += dt * p.w;
+        if (p.y < -0.03) p = ps[i] = spark();
+        var a = Math.min(1, p.y * 1.6) * (0.55 + 0.45 * Math.sin(p.s * 3)), x = (p.x + Math.sin(p.s) * 0.012) * w, y = p.y * h;
+        cx.fillStyle = "rgba(255,140,60," + (a * 0.16).toFixed(3) + ")"; cx.beginPath(); cx.arc(x, y, p.r * 4, 0, 6.3); cx.fill();
+        cx.fillStyle = "rgba(255,205,130," + a.toFixed(3) + ")"; cx.beginPath(); cx.arc(x, y, p.r, 0, 6.3); cx.fill();
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ party and fight select
+  var TABS = [["party", "Party"], ["fight", "Fight"], ["friends", "Friends"], ["options", "Options"]];
+  var thumbs = {};
+  function setup(el) {
+    var box = el.querySelector(".kp-setup"), sec = { party: [], fight: [], friends: [], options: [] }, at = "party";
+    // the screen is one long page: each heading starts a step
+    Array.prototype.slice.call(box.children).forEach(function (c) {
+      if (c.tagName === "H3") { at = c.id === "kp-together" ? "friends" : /^2/.test(c.textContent) ? "fight" : /^3/.test(c.textContent) ? "options" : "party"; if (at !== "friends") c.remove(); }
+      if (c.parentNode) sec[at].push(c);
+    });
+    TABS.forEach(function (t) {
+      var d = document.createElement("section");
+      d.className = "kg-sec kg-sec-" + t[0]; d.hidden = t[0] !== S.tab;
+      sec[t[0]].forEach(function (c) { d.appendChild(c); });
+      box.appendChild(d);
+    });
+    var bar = document.createElement("nav");
+    bar.className = "kg-tabs"; bar.setAttribute("aria-label", "Setup");
+    bar.innerHTML = TABS.map(function (t) { return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === S.tab ? ' class="kg-on" aria-current="step"' : "") + ">" + ui(t[0]) + "<span>" + t[1] + "</span></button>"; }).join("");
+    el.insertBefore(bar, el.querySelector(".kpa-scroll"));
+
+    box.querySelectorAll(".kp-hero").forEach(function (h) {
+      var b = h.querySelector("[data-party]"), k = b && b.dataset.party, H = A.HEROES[k];
+      if (!H) return;
+      var v = UI.setup.party[k] || "off";
+      h.classList.add("kg-hero"); h.classList.toggle("kg-in", v !== "off"); h.classList.toggle("kg-open", !!S.open[k]);
+      h.firstChild.dataset.game = "hero"; h.firstChild.dataset.k = k;
+      h.insertAdjacentHTML("afterbegin", '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '">' + icon(heroCrest(H, k), "kg-crest") + "</span>");
+      // "Mathra, Maya-style Cutter" -> two lines
+      var c = h.querySelector("b").nextSibling;
+      if (c && c.nodeType === 3) { var s = document.createElement("span"); s.className = "kg-role"; s.textContent = c.nodeValue.replace(/^,\s*/, ""); c.parentNode.replaceChild(s, c); }
+    });
+    box.querySelectorAll(".kp-enc[data-enc]").forEach(function (b) {
+      var e = A.ENCOUNTERS.filter(function (x) { return x.id === b.dataset.enc; })[0];
+      if (!e) return;
+      if (!thumbs[e.id]) thumbs[e.id] = A.MAPS.thumb(A.MAPS.clean(e.map), true);
+      var seen = {}, cs = e.foes.map(function (f) { return A.FOES[f[0]]; }).filter(function (f) { return f && !seen[f.name] && (seen[f.name] = 1); });
+      b.insertAdjacentHTML("afterbegin", '<span class="kg-shot">' + thumbs[e.id] + '<span class="kg-foes">' + cs.slice(0, 5).map(function (f) { return '<span class="kg-face kg-foe" title="' + A.esc(f.name) + '">' + icon(foeCrest(f), "kg-crest") + "</span>"; }).join("") + "</span></span>");
+    });
+
+    // the way into the fight stays in reach, whichever step you're on
+    var go = box.querySelector('[data-cmd="start"]'), foot = document.createElement("footer"), en = null;
+    try { en = A.encOf(UI.setup.enc); } catch (e2) { /* an empty built fight */ }
+    var ks = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && A.HEROES[k]; });
+    foot.className = "kg-foot";
+    foot.innerHTML = '<div class="kg-pick"><span class="kg-team">' + (ks.length ? ks.map(function (k) { var H = A.HEROES[k]; return '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '" title="' + A.esc(H.name) + '">' + icon(heroCrest(H, k), "kg-crest") + "</span>"; }).join("") : "Pick a hero") + "</span><small>" + A.esc(UI.setup.enc === "fb" ? "Your own fight" : en ? en.name : "") + "</small></div>";
+    if (go) { go.classList.add("kg-go"); foot.appendChild(go); }
+    el.appendChild(foot);
+  }
+
+  // ------------------------------------------------------------ the fight screen
+  function low() { return window.innerHeight < 500 && window.innerWidth > 640; } // a phone on its side
+  function resized() { return low() !== S.low; }
+  function fight(el) {
+    S.low = low();
+    var G = A.state(), top = el.querySelector(".kpa-top"), b = top.querySelector("b"), wide = el.classList.contains("kpa-wide"), guest = A.NET.guest;
+    var ttl = document.createElement("div"), mine = G.side !== "foe";
+    ttl.className = "kg-ttl";
+    b.parentNode.insertBefore(ttl, b); ttl.appendChild(b);
+    ttl.insertAdjacentHTML("beforeend", "<small>Round " + G.round + (G.over ? "" : ' <i class="' + (mine ? "kg-ours" : "kg-theirs") + '">' + (mine ? "Your side" : "The foes") + "</i>") + (G.solo && !A.TUT.on ? " Solo" : "") + "</small>");
+    top.querySelectorAll(".kp-pill, .kp-snd, [data-cmd=setup]").forEach(function (x) { x.remove(); });
+    // a wide window has room for the turn order in the header, and a phone on its side has none anywhere else
+    var order = el.querySelector(".kp-order"), oh = order && order.querySelector(".kp-oh"), from = oh && oh.querySelector("b");
+    if (order && (wide || low())) {
+      el.classList.add("kg-topped");
+      oh.innerHTML = from ? "Ranges from <b>" + from.innerHTML + "</b>" : ""; order.appendChild(oh);
+      top.insertBefore(order, top.querySelector(".kp-sp"));
+    }
+    var ask = UI.modal && UI.modal.title, box = el.querySelector(".kp-mbox");
+    if (box && ask !== S.asked) box.classList.add("kg-new");
+    S.asked = ask;
+    var hp = el.querySelector(".kpa-bar .kpa-hp");
+    if (hp) hp.parentNode.classList.add("kg-vitals");
+    var end = el.querySelector(".kp-end, .kpa-bar");
+    if (G.over && end) el.classList.add("kg-over", "kg-" + G.over);
+    if (G.over) el.querySelectorAll(".kp-end h3").forEach(function (h) { h.insertAdjacentHTML("afterbegin", ui(G.over === "win" ? "win" : "lose")); });
+    if (S.menu) {
+      var m = document.createElement("div");
+      m.className = "kg-menu" + (S.menuUp ? "" : " kg-new"); m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Menu");
+      m.innerHTML = '<div class="kg-mbox"><h2>Menu</h2>' + item('data-game="menu"', "back", "Back to the fight", "", true) +
+        (wide || UI.modal ? "" : item('data-sheet="log"', "log", "Combat log")) +
+        '<button type="button" class="kg-item" data-game="sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "<span><b>Sound: " + (A.soundOn() ? "on" : "off") + "</b></span></button>" +
+        (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
+        item('data-cmd="setup"', "leave", guest ? "Leave the shared fight" : A.TUT.on ? "Leave the tutorial" : "Leave the fight", guest || A.TUT.on || G.over || !A.saved() ? "" : "Continue it from the title screen") + "</div>";
+      el.appendChild(m);
+    }
+    S.menuUp = S.menu;
+    banner(G);
+  }
+  // a word across the map when a round starts or the fight ends
+  var bn = document.createElement("div");
+  bn.className = "kg-banner"; bn.hidden = true; bn.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bn);
+  var bnGame = null, bnTimer = null;
+  function banner(G) {
+    var key = G.over || "r" + G.round;
+    if (bnGame === G && S.banner === key) return;
+    var first = bnGame !== G;
+    bnGame = G; S.banner = key;
+    if (!UI.setup.speed || G.fast || UI.modal || !G.over && (A.TUT.on || !G.round)) return;
+    bn.className = "kg-banner" + (G.over ? " kg-" + G.over : "");
+    bn.innerHTML = "<b>" + (G.over === "win" ? "Victory" : G.over ? "Defeat" : "Round " + G.round) + "</b>" + (first && !G.over ? "<small>" + A.esc(G.enc.name) + "</small>" : "");
+    bn.hidden = true; void bn.offsetWidth; bn.hidden = false;
+    clearTimeout(bnTimer);
+    bnTimer = setTimeout(function () { bn.hidden = true; }, G.over ? 2400 : 1500);
+  }
+
+  // ------------------------------------------------------------ after each draw
+  function after() {
+    var el = root.firstChild;
+    if (!el || el.kgDone || !el.classList || el.classList.contains("kg-title")) return;
+    if (UI.screen === "setup" && S.toTitle) { S.toTitle = false; UI.screen = "title"; title(); return; }
+    el.kgDone = true;
+    if (UI.screen === "maps") S.tab = "fight"; // where the builder's own way back leads
+    var home = el.querySelector(".kpa-home"), play = !!el.querySelector(".kpa-main"), n = document.createElement("button");
+    n.type = "button"; n.className = "kg-round kpa-home";
+    n.dataset.game = play ? "menu" : "title";
+    n.setAttribute("aria-label", play ? "Menu" : "Back to the title screen");
+    n.innerHTML = ui(play ? "menu" : "back");
+    if (home) { if (A.NET.guest && !play) home.remove(); else home.parentNode.replaceChild(n, home); }
+    if (play) fight(el);
+    else if (el.querySelector(".kg-sec")) return;
+    else if (UI.screen === "setup" && el.querySelector(".kp-setup")) setup(el);
+    swap(el);
+  }
+
+  function click(ev) {
+    var b = ev.target.closest("[data-game]"), t = ev.target.closest("button, a");
+    // anything picked from the menu closes it, except its own switches
+    if (S.menu && t && t.closest(".kg-menu") && !b) {
+      S.menu = false;
+      // leaving works in the middle of a question too
+      if (t.dataset.cmd === "setup") { S.toTitle = !A.NET.guest; if (!A.NET.guest) UI.modal = UI.pushPick = null; }
+    }
+    if (t && t.closest(".kg-title")) A.sfx("press");
+    if (!b || b.dataset.game === "hero" && ev.target.closest("button, select, a, input")) {
+      if (ev.target.classList.contains("kg-menu")) { S.menu = false; A.render(); }
+      return;
+    }
+    ev.stopPropagation();
+    var k = b.dataset.game;
+    if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
+    else if (k === "title") { UI.screen = "title"; A.render(); }
+    else if (k === "menu") { S.menu = !S.menu; A.render(); }
+    else if (k === "hero") { S.open[b.dataset.k] = !S.open[b.dataset.k]; b.closest(".kg-hero").classList.toggle("kg-open", S.open[b.dataset.k]); }
+    else if (k === "sound") { UI.setup.sound = !A.soundOn(); A.saveSetup(); if (UI.setup.sound) A.sfx("blip"); A.render(); }
+    else if (k === "full") {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () { /* the browser said no */ });
+    }
+    else if (k === "tab") {
+      S.tab = b.dataset.k;
+      root.querySelectorAll(".kg-sec").forEach(function (s) { s.hidden = !s.classList.contains("kg-sec-" + S.tab); s.classList.add("kg-new"); });
+      root.querySelectorAll(".kg-tabs button").forEach(function (x) { var on = x === b; x.classList.toggle("kg-on", on); if (on) x.setAttribute("aria-current", "step"); else x.removeAttribute("aria-current"); });
+      root.querySelector(".kpa-scroll").scrollTop = 0;
+    }
+  }
+
+  function init(api) {
+    A = api; root = A.root; UI = A.UI;
+    root.classList.add("kg");
+    root.addEventListener("click", click, true);
+    document.addEventListener("fullscreenchange", function () { if (S.menu || UI.screen === "title") A.render(); });
+    // Escape opens the menu when there's nothing else for it to close
+    window.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape" || UI.screen !== "play" || !A.state()) return;
+      if (S.menu) { S.menu = false; ev.stopPropagation(); A.render(); }
+      else if (!UI.pending && !UI.card && !UI.modal && !UI.sheet && !UI.pushPick) { S.menu = true; ev.stopPropagation(); A.render(); }
+    }, true);
+    // the map builder, the shared-fight screen and the pop-up cards draw themselves
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.parentNode === root) after(); else if (n.isConnected) swap(n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  return { init: init, title: title, after: after, face: face, resized: resized };
+})();

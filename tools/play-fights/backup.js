@@ -39,6 +39,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   }
   await p.locator('#ksbd-creator input[data-act=portrait]').first().setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
   await p.waitForFunction(() => JSON.parse(localStorage['ksbd-creator-v1']).portrait);
+  // the app may open on a title screen, with the setup in tabs behind it (PR 161)
+  const setup = async tab => { for (const s of ['[data-game=new]', '[data-game=tab][data-k=' + tab + ']']) if (await p.locator(s).count()) await p.locator(s).tap(); };
   await p.goto(OLD + '/app/');
   await p.evaluate(() => {
     const M = KSBDPlay.maps, e = KSBDPlay.encounters.find(x => x.id === 'alley');
@@ -48,7 +50,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: true, speed: 1 }, s, { wounds: { monk: 2 }, halo: { cutter: 4 } }));
   });
   await p.reload();
-  await p.locator('[data-enc=fb]').tap();
+  await setup('fight'); await p.locator('[data-enc=fb]').tap();
   await p.locator('[data-kpf]', { hasText: /random|roll/i }).first().tap();
   await p.locator('[data-kpf]', { hasText: /save/i }).first().tap();
   await p.locator('[data-cmd=start]').tap();
@@ -79,6 +81,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   same(had, await store(p)); await shot(p, 'backup-loaded');
   // and the real pages there use it
   await p.goto(NEW + '/app/');
+  await setup('party');
   A.match(await p.locator('.kp-setup').innerText(), /Ama Vantablack[\s\S]*Second Hand|Second Hand[\s\S]*Ama Vantablack/);
   await p.locator('[data-cmd=resume]').tap(); await p.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().units.length);
   A.equal(await p.evaluate(() => KSBDPlay.maps.all().length), 1);
