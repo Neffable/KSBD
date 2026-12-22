@@ -343,6 +343,32 @@ Party win rate with each Discipline in the Iron seat, both parties averaged (600
 
 `TUNE=iron_review=False` runs the old text.
 
+### The Breath review
+
+The same review for the four Breath Disciplines:
+
+- **Halo-Bearer.** *Flame Lance* uses your Halo only when it's higher than your Edge. *Burn Bright*'s mastery adds 3 starting Halo to what you have, and its party talent works once a round for each ally. *Warm Hands* clears one Wound an adventure.
+- **Atru Mystic.** *Sanctuary* gives allies vigor in place of a boon, because boons from several sources don't add up. *Contradiction*'s mastery is one use a round without your interrupt. The Ultimate ends if you're defeated.
+- **Iron Monk.** You Kindle yourself at the normal rate. *Humble* works on your first Strike against each higher-Tier foe. *Bottle to the Head*'s mastery Stuns each foe once a fight. *Hundred Fists* Presses the same foe at most twice.
+- **The Master.** *Instruct* names a foe and either Press or Strike. *Dragon Swallows the Mountain* is an interrupt. *Impatient*'s mastery is the first turn with one extra action. *Dragon Gazes in Mirror* keeps one learned technique at a time.
+
+Party win rate with each Discipline in the Breath seat, both parties averaged (600 fights per encounter):
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| Halo-Bearer | 92% | 92% |
+| Iron Monk | 91% | 91% |
+| The Master | 91% | 91% |
+| Atru Mystic | 88% | 88% |
+| *spread* | *4.2 points* | *3.9 points* |
+
+- **The changes don't move the balance.** The Atru Mystic is still the lightest, mostly at Tier IV.
+- **The Iron Monk comes out even.** With *Humble* taken from Tier I (`TUNE=monk_humble=True`), the Monk wins 90% before and after. Without *Hundred Fists*, so that the mastered bottle gets used, it's 91% before and after. At Tier V, where both limits bite, parties win about 97% either way, so the test can't tell small differences apart there.
+- **What the simulation can't show.** *Sanctuary*, *Impatient*'s mastery, *Dragon Gazes in Mirror* and *Warm Hands* aren't in its builds. *Dragon Swallows the Mountain* never fired in a sample of 200 Tier V fights. *Contradiction*'s mastery and the Atru Ultimate already ran the new way. The Monk's own Kindle comes up in fewer than one fight in ten.
+- **Corrected in the engine for both columns:** *Flame Lance* now takes the place of the Strike. Before, it could be a second one in the same turn.
+
+`TUNE=breath_review=False` runs the old text.
+
 ### First pass: two Disciplines a Path
 
 Before the second pass, each Path had two Disciplines in the simulation: one in each table party (Wall of Throne and Belligerent Knight, Cutter and The Hunter, Iron Monk and Halo-Bearer, White Hand and Word-Smith). The test swapped one party's character for the other party's character of the same Path, as built (whole build) or keeping the tree and taking only the other's Discipline (same tree).
