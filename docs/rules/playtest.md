@@ -262,7 +262,7 @@ Every Path's four Disciplines now sit within about 5 points (Iron 6, the rest 4 
 
 How the simulation plays the eight newer Disciplines, where the rules leave it open:
 
-- **The Boss's crew** is the Lackeys mob from the rules: four Tier I Guild thugs (six with +1 Defense from rung 2) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (*Turf* counts in half of fights). *Lieutenant* isn't simulated.
+- **The Boss's crew** is the Lackeys mob from the rules: four Tier I Guild thugs (six with +1 Defense from rung 2) that act on the Boss's turn and that foes can target. The simulated Boss takes *Get Him!* and *Meat Shield* at Tier I, *Make an Example* and *Swarm* at Tier III, and *Rally* and *Turf* at Tier V (it claims the ground between the Boss and the foes). *Lieutenant* isn't simulated.
 - **Pushes and features** sit on the one line of bands: a push moves a foe one band away, and it hits a creature if another stands in the band it lands in. A Red Hand's *Transmute* and *Command Matter* raise high ground and cover at its own band and a hazard behind the foes.
 - **Paper soldiers** have the Red Hand's Tier and Defense 7. **Doubles** take an attack on the Refined half the time. A **Contract** is accepted by a lower-Tier foe and by others half the time, and the foe breaks it with its first Strike on the party.
 - **Students:** the Master teaches the party's Edge or Iron character, and *Instruct* and the free Kindle go to them.
@@ -315,6 +315,33 @@ Party win rate with each Discipline in the Edge seat, both parties averaged (600
 - **Not simulated:** the new talents and masteries these builds don't take, and *Killing Ground*, which depends on planning an ambush.
 
 `TUNE=edge_review=False` runs the old text and `TUNE=school=Toad` picks a school.
+
+### The Iron review
+
+The same review for the four Iron Disciplines:
+
+- **Belligerent Knight.** *Battle Trance* at rung 3 gives +1 more Edge while you carry a Wound, in place of ignoring a penalty that doesn't exist. *Bloody Charge* can't wager more than your Tier + 2 unless you're bloodied. *Grit Teeth* takes off your Tier + 2, or half the hit with its mastery.
+- **Wall of Throne.** A foe that attacks an ally at Close to you is Guilty. *Oath of Service* works without *Plant the Staff*. *Shield Wall* gives +2 Defense, as *Guard Up* does. The Ultimate's pillar can be forced for 3 Flame.
+- **Juggernaut.** *Brace* also answers a foe that moves to Close. *Trample* covers two bands for your Tier + 1. One talent each of *Momentum* and *Iron Hide* is no longer a trap.
+- **The Boss.** A second Lieutenant takes one turn a round. *Turf* is a zone you claim as the fight starts. *Rally*'s mastery works without a Lieutenant. The Signature needs a lackey standing.
+
+Party win rate with each Discipline in the Iron seat, both parties averaged (600 fights per encounter):
+
+| Discipline | Before | After |
+| --- | --- | --- |
+| The Boss | 93% | 94% |
+| Belligerent Knight | 90% | 91% |
+| Wall of Throne | 89% | 90% |
+| Juggernaut | 89% | 89% |
+| *spread* | *4.2 points* | *4.7 points* |
+
+- **The changes barely move the balance.** The Boss still leads and the Juggernaut is still the lightest.
+- **What the simulation can't show for the Juggernaut.** Its heroes almost always reach the foes first, so *Brace* never fired in a sample of 100 Tier V fights. *Trample* and *Iron Hide*'s talent aren't simulated. Taking *Momentum*'s first talent left it at 89% (`TUNE=jugg_momentum_a=True`).
+- **The second Lieutenant is still very strong.** The simulation has no Lieutenants, so play mode ran it: five fights, 100 times each. Two Lieutenants win 95% where they won 96%, against 91% with one. The party ends with 52% of its HP, down from 57%.
+- **Not simulated:** *Rally*'s mastery. Nobody in the simulation starts a fight with a Wound.
+- **Corrected in the engine for both columns:** *Bloody Charge* now makes its Press before the Strike, and *Pillar of Basalt* keeps foes out and lasts all fight at rung 5.
+
+`TUNE=iron_review=False` runs the old text.
 
 ### First pass: two Disciplines a Path
 

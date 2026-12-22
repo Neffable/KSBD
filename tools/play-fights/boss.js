@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], T = +process.argv[3] || 1, N = +process.argv[4] || 30, W = +process.env.W || 4, CAP = 25;
 const ENC = (process.argv[5] || { 1: 'hollows,praman', 2: 'oscar,pearl', 3: 'hell71' }[T]).split(',');
 const PARTIES = [['hunter', 'angel', 'white'], ['cutter', 'hunter', 'monk']];
-const form = 'It fights in a Form from a tree you know', two = 'It can use two of your abilities', both = 'You have two Lieutenants';
+const form = 'It fights in a Form from a tree you know', two = 'It can use two of your abilities', both = 'You have two Lieutenants; the second takes only one turn a round';
 // name: [abilities added, their talents, options]
 const KITS = {
   'no fifth ability': [[], {}],

@@ -113,8 +113,10 @@ TUNE = dict(
     knife_end=True,            # Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
     jugg_momentum1=False,      # tried: Momentum after moving one band
+    jugg_momentum_a=False,     # build: Momentum with its first talent (its Edge is +3, or the Tier if higher)
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
+    iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -489,7 +491,7 @@ def wordsmith(T, attrs=(1, 3, 2, 2, 2, 2), weapon='light', armour='none', name='
 
 def kit_juggernaut(u, T):
     u.disc = 'Juggernaut'
-    give(u, 'Momentum', 'Iron Hide')
+    give(u, 'Momentum', 'Iron Hide', *(['Momentum A'] if TUNE['jugg_momentum_a'] else []))
     u.Armor += 1  # Iron Hide
     if T >= 3:
         give(u, 'Collide', 'Collide B', 'Wrecking Ball', 'Wrecking Ball B')
@@ -848,6 +850,38 @@ class Fight:
         for w in self.pcs:
             if w is not t and w.alive() and w.disc == 'Wall of Throne' and at_close(w, t):
                 self.heroics(w, f'{t.name} attacked at Close')
+                if TUNE['iron_review'] and w.has('Tenets') and not a.guilty:
+                    a.breaks_law = True  # Guilty once this attack is rolled
+
+    def pillar_over(self, t):
+        """The Wall whose Pillar of Basalt covers a character standing with them, if there is one."""
+        return next((w for w in self.pcs if w.alive() and getattr(w, 'pillar', '') and at_close(w, t)), None)
+
+    def foe_step(self, f, t):
+        """A foe moves one band toward t. False if a Pillar of Basalt keeps it out."""
+        to = f.pos + (1 if t.pos > f.pos else -1 if t.pos < f.pos else 0)
+        w = next((w for w in self.pcs if w.alive() and getattr(w, 'pillar', '') and w.pos == to != f.pos), None)
+        if w is not None:
+            if not (TUNE['iron_review'] and w.pillar == 'fight' and f.F >= 3):
+                self.L(f'    The pillar of basalt keeps {f.name} out.')
+                return False
+            f.F -= 3
+            use(w, 'Pillar of Basalt (3 Flame paid)')
+            self.L(f'    {f.name} spends 3 Flame to force its way past the pillar.')
+        self.move_toward(f, t)
+        return True
+
+    def brace(self, f, t):
+        """Brace: a foe that comes to Close is pushed back. Returns True if it was."""
+        if not (at_close(f, t) and t.has('Brace') and self.interrupt_free(t)):
+            return False
+        self.spend_interrupt(t)
+        use(t, 'Brace')
+        self.L(f'    {t.name} braces: {f.name} is thrown back.')
+        self.push(t, f, 1, label='Brace')
+        if t.has('Brace A'):
+            self.damage(f, t.Edge, t)
+        return True
 
     def hazard_dmg(self, t, band_):
         """Damage for being pushed into this band: 2 for a hazard; a Red Hand's features are hazards for foes under Living Ground."""
@@ -1441,7 +1475,8 @@ class Fight:
                     break
             if any(d.alive() and getattr(d, 'challenged', None) is a and d is not t for d in self.pcs):
                 net -= 1  # Challenge: a curse attacking anyone but the Duellist
-        if a.side == 'pc' and a.has('Turf') and getattr(a, 'turf', False) and a.once['turf_r'] != self.round:
+        if a.side == 'pc' and a.has('Turf') and a.once['turf_r'] != self.round \
+                and (abs(a.pos - a.turf_at) <= 1 if TUNE['iron_review'] else getattr(a, 'turf', False)):
             a.once['turf_r'] = self.round
             net += 1
         if 'high' in self.features.get(a.pos, ()) and a.pos != t.pos and a.side == 'pc':
@@ -1484,6 +1519,10 @@ class Fight:
             g = 3 if (nat == 1 and a.has('Holy Fool')) else 1
             self.add_flame(a, g)
             use(a, 'Dedicated to Foolishness')
+        if getattr(a, 'breaks_law', False):
+            a.breaks_law = False
+            a.guilty = True  # Tenets: it attacked someone at Close to the Wall
+            self.L(f'    {a.name} attacks someone under the Wall\'s protection: Guilty.')
         return r, nat
 
     def press(self, a, t, bonus=0, boons=0, label='Press'):
@@ -1878,7 +1917,10 @@ class Fight:
             d += 1
         if t.side == 'pc' and t.has('Grit Teeth') and self.interrupt_free(t) and d >= 4:
             self.spend_interrupt(t)
-            red = (t.T + 2 if self.R['outliers'] == 'fixed' else 2 * t.T) if t.has('Grit Teeth mastery') else t.T
+            if TUNE['iron_review']:
+                red = max(t.T + 2, d // 2 if t.has('Grit Teeth mastery') else 0)
+            else:
+                red = (t.T + 2 if self.R['outliers'] == 'fixed' else 2 * t.T) if t.has('Grit Teeth mastery') else t.T
             d = max(0, d - red)
             self.add_flame(t, 1)
             use(t, 'Grit Teeth')
@@ -1906,8 +1948,8 @@ class Fight:
             t.pos += 1 if t.pos >= a.pos and a.pos != t.pos else -1
             use(t, 'Slip Away')
             notes.append('Slip Away')
-        if t.side == 'pc' and getattr(t, 'pillar_by', None) is not None and t.pillar_by.alive() and t.pillar_by is not t:
-            w = t.pillar_by
+        w = self.pillar_over(t) if t.side == 'pc' else None
+        if w is not None and w is not t:
             self.L(f'    Pillar of Basalt: the blow lands on {w.name} instead, at half damage.')
             t = w
             d = (d + 1) // 2
@@ -1969,7 +2011,7 @@ class Fight:
             notes.append('Finishing Blow: dropped')
             use(a, 'Finishing Blow')
         if a.has('Momentum') and a.moved_n >= (1 if (a.has('Momentum mastery') or TUNE['jugg_momentum1']) else 2) and not extra:
-            d += 2
+            d += 2 if not a.has('Momentum A') else max(3, a.T) if TUNE['iron_review'] else a.T
             notes.append('Momentum')
             use(a, 'Momentum')
         if a.has('First Cut'):
@@ -2008,6 +2050,8 @@ class Fight:
             pen += 1
         if a.disc == 'Belligerent Knight' and a.halo >= 3:
             d += 3 if a.T >= 3 else 2
+            if TUNE['iron_review'] and a.T >= 3 and getattr(a, 'wounds', 0):
+                d += 1
             notes.append('Battle Trance')
             use(a, 'Battle Trance (Halo)')
         if a.has('Two Blows, One Breath') and a.press_target is t and a.press_hits:
@@ -2079,7 +2123,7 @@ class Fight:
                     use(t, 'Fed by Wounds')
                     if t.T >= 2:
                         self.gain_halo(t)
-                    if t.once['heroics_r'] != self.round:
+                    if t.once['heroics_r'] != self.round and (d > 0 or not TUNE['iron_review']):
                         t.once['heroics_r'] = self.round
                         self.add_flame(t, 1)
                         t.next_edge = 1
@@ -2157,9 +2201,8 @@ class Fight:
         u.half_until_turn = False
         u.pillar_target = None
         u.quickened = False
-        for p in self.pcs:
-            if getattr(p, 'pillar_by', None) is u:
-                p.pillar_by = None
+        if getattr(u, 'pillar', '') == 'turn':
+            u.pillar = ''
         if u.noflame_first:
             u.noflame_first = False
         else:
@@ -2509,9 +2552,7 @@ class Fight:
                     u.F = w
             u.F = 0
         elif d == 'Wall of Throne':
-            for p in self.pcs:
-                if p.alive() and p is not u and at_close(p, u):
-                    p.pillar_by = u
+            u.pillar = 'fight' if ult else 'turn'
             self.L(f'    Pillar of Basalt: Strikes on allies at Close hit {u.name} instead, at half damage.')
         elif d == 'Iron Monk':
             self.strike(u, t, wager=u.F, label='Sparrow Pecks the Ox', ignore_guard=True, exposed=True, double=ult)
@@ -2675,7 +2716,8 @@ class Fight:
             use(u, 'Return to the Scabbard')
             acts -= 1
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
-        if u.halo >= self.R['signature_halo'] and acts > 0 and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
+        crewless = TUNE['iron_review'] and u.disc == 'The Boss' and u.T < 5 and not (self.crew(u) is not None and self.crew(u).alive())
+        if u.halo >= self.R['signature_halo'] and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
                 struck = True
@@ -2713,15 +2755,21 @@ class Fight:
                 acts -= 1
                 continue
             if band(u, t) > max(u.reach, 0) and not u.S('Immobile'):
-                if not pressed and u.has('Bloody Charge') and 'Bloody Charge' in u.loadout and u.F >= guard(t) and not struck:
+                cap = u.T + 2 if TUNE['iron_review'] and not u.bloodied() else 99  # the most Bloody Charge can wager
+                if not pressed and u.has('Bloody Charge') and 'Bloody Charge' in u.loadout and guard(t) <= min(u.F, cap) \
+                        and not struck and band(u, t) == 1 and (acts < 2 or u.F <= cap):
                     self.move_toward(u, t)
-                    if at_close(u, t):
-                        use(u, 'Bloody Charge')
-                        self.L(f'    {u.name} uses Bloody Charge.')
-                        self.strike(u, t, edge=1 + (2 if u.bloodied() else 0), label='Bloody Charge', declare=self.should_declare(u, t))
-                        struck = True
-                        acts -= 1
-                        continue
+                    use(u, 'Bloody Charge')
+                    self.L(f'    {u.name} uses Bloody Charge.')
+                    self.press(u, t, boons=1)
+                    u.def_until_turn -= 2  # Overextended
+                    u.press_target = t
+                    pressed = struck = True
+                    if t.alive():
+                        self.strike(u, t, wager=min(u.F, cap), edge=2 if u.bloodied() else 1, label='Bloody Charge',
+                                    declare=self.should_declare(u, t) and u.F <= cap)
+                    acts -= 1 + self.pay_tax(u)
+                    continue
                 if u.has('Blink Strike') and not struck and (u.F >= guard(t) or t.S('Exposed')):
                     pass  # handled below, teleports
                 elif u.disc == 'White Hand' or u.disc == 'Word-Smith':
@@ -3260,10 +3308,10 @@ class Fight:
             u.once['sw'] = 1
             for p in self.pcs:
                 if p.alive() and at_close(p, u):
-                    p.def_until_turn += 1
+                    p.def_until_turn += 2 if TUNE['iron_review'] else 1
                     p.armor_until_turn += 1
             use(u, 'Shield Wall')
-            self.L(f'    {u.name}: Shield Wall, allies at Close +1 Defense and +1 Armor.')
+            self.L(f'    {u.name}: Shield Wall, allies at Close +{2 if TUNE["iron_review"] else 1} Defense and +1 Armor.')
             return True
         # Unmake spells (Words of the Art): 4 Flame, once a fight, Halo 6
         if self.lit(u) and not u.S('Sealed') and u.F >= 4 and not u.once.get('unmake'):
@@ -3610,27 +3658,40 @@ class Fight:
                         self.status(p, s, 2 if 'Vulnerable' in s else 1)
             f.F = 0
             acts -= 1
+        kept_out = False
         if not f.moved and band(f, t) > f.reach:
-            self.move_toward(f, t)
+            if not self.foe_step(f, t):
+                # the pillar is in the way: go for someone it doesn't cover, if there is anyone
+                kept_out = True
+                rest = [p for p in pcs if self.pillar_over(p) is None]
+                if rest:
+                    t = min(rest, key=lambda p: band(f, p))
+                    if band(f, t) > f.reach:
+                        kept_out = not self.foe_step(f, t)
+                    else:
+                        kept_out = False
             acts -= self.pay_tax(f)
             self.check_ready(f)
+            if TUNE['iron_review'] and f.alive():
+                b = next((p for p in pcs if p.alive() and p.has('Brace') and at_close(p, f)), None)
+                if b is not None:
+                    self.brace(f, b)
+        if kept_out:
+            self.add_flame(f, 1)  # nothing to hit: it Gathers
+            self.end_turn(f)
+            return
         attacks = self.R['mob_attacks'] if f.mob else 9
         pressed = struck = False
         while acts > 0 and attacks > 0 and t.alive() and f.alive():
             if band(f, t) > f.reach:
                 if f.S('Immobile') or f.held_by is not None:
                     break
-                self.move_toward(f, t)
+                if not self.foe_step(f, t):
+                    break
                 self.check_ready(f)
                 if not f.alive():
                     break
-                if at_close(f, t) and not pressed and f.reach == 0 and t.has('Brace') and self.interrupt_free(t):
-                    self.spend_interrupt(t)
-                    use(t, 'Brace')
-                    self.L(f'    {t.name} braces: {f.name} is thrown back.')
-                    self.push(t, f, 1, label='Brace')
-                    if t.has('Brace A'):
-                        self.damage(f, t.Edge, t)
+                if not pressed and f.reach == 0 and self.brace(f, t):
                     pressed = True
                     attacks -= 1
                     acts -= 1 + self.pay_tax(f)
@@ -3752,7 +3813,9 @@ class Fight:
             if p.has('Impatient B'):
                 p.halo = max(p.halo, 1)
         if p.has('Turf'):
-            p.turf = self.rng.random() < 0.5  # a fight on ground the Boss has claimed
+            p.turf = self.rng.random() < 0.5  # a fight on ground the Boss has claimed (the old text)
+            near = min((f.pos for f in self.foes), key=lambda b: abs(b - p.pos), default=p.pos)
+            p.turf_at = (p.pos + near) // 2  # the claimed band: this one and the ones touching it
         if p.has('Shape Weapon'):
             mel = [q for q in self.pcs if q is not p and q.reach == 0] or [p]
             max(mel, key=lambda q: q.Edge).Edge += 1

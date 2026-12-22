@@ -256,20 +256,23 @@ SAID = {
 
     # ------------------------------------------------------------ Disciplines
     "Rush, then Strike the same foe with +1 Edge": [rush(then={"edge": 1})],
+    "The Strike's wager can't exceed your Tier + 2, unless you're bloodied": [A(cap="T+2")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
-    "Name an ally at the start of a fight: you can Plant the Staff for them at any range": [tag("oath")],
+    "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability":
+        [tag("oath"), dict(x="int", on="attacked", k="strike", who="ally", r=0, ward=1, unless="Plant the Staff", do=[dict(e="redirect")])],
     "Every foe within Short who hears you must choose: become Guilty or take a curse on its next attack": [P("foes", r=1, law=1)],
     "You ignore difficult features and break cover by moving through it": [P("nodiff", n=1), P("ram", n=1, types=["cover"])],
-    "Move through foes' bands; each foe you pass takes your Tier in damage": [P("foe", r=1, pull=-1), P("foes", r=0, dmg="T")],
-    "When a foe Rushes or pushes you, it's pushed back instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
+    "Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage":
+        [P("foe", r=2, pull=-1, path=1), P("foes", r=0, dmg="T+1", path=1)],
+    "When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead": [dict(x="int", on="pushed", who="self", do=[dict(e="pushSrc", n=1)])],
     "Your wager must meet each target's Guard": [A(eachGuard=1)],
     "A Strike against up to three foes at one band you choose, out to Short (Wave)": [strike(area="wave", reach=1, max=3)],
     "Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor": [A(split=1)],
     "A lackey takes a Strike meant for you": [dict(x="int", on="attacked", k="strike", who="self", do=[dict(e="lackey")])],
     "One lackey is a Lieutenant: an elite with your Tier's stats - 1 that can Strike": [tag("lieut")],
-    "On ground you've claimed (your territory or a scene you started), +1 boon on your first attack each round":
-        [trig("fightStart", "ask", ask="turf"), P("boon", n=1, on="attack", **iff("firstRound", "fact:turf"))],
+    "At the start of a fight, claim one zone: that zone and the ones touching it are your turf": [trig("fightStart", "ask", ask="turf")],
+    "While you're on your turf, +1 boon on your first attack each round": [P("boon", n=1, on="attack", **iff("firstRound", "onTurf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
     "Your crits happen on 18+ against foes that can't see you": [P("critOn", n=18, on="strike", **iff("unseen"))],
     "Press two foes within Short with thrown knives": [A(kind="press", many=2, reach=1)],
@@ -643,7 +646,7 @@ TALENTS = {
     "Grit Teeth": {
         "You also gain 1 Flame": [irider("Grit Teeth", do=[dict(e="flame", n=1)])],
         "You also clear one status from yourself": [irider("Grit Teeth", do=[dict(e="clearSelf")])],
-        "Reduce the damage by your Tier + 2 instead": [irider("Grit Teeth", do=[dict(e="cut", n=2)])]},
+        "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
         "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
         "You also get +1 Edge while bloodied": [P("edge", n=1, on="strike", **iff("bloodied"))],
@@ -689,7 +692,7 @@ TALENTS = {
         "The foe also loses all its Flame": [rider("Judgment", drain=99)]},
     "Oath of Service": {
         "Named allies also gain +1 Defense": [P("aura", what="def", n=1, r=9, **iff("oathOf"))],
-        "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"})]},
+        "Once a round, Plant the Staff for them doesn't use your interrupt": [irider("Plant the Staff", set={"free": "oath"}), irider("Oath of Service", set={"free": "oath"})]},
     "Recite the Law": {
         "It affects foes within Medium": [frider("Recite the Law", on="foes", set={"r": 2})],
         "A foe that picks the curse is also Pacified": [frider("Recite the Law", on="foes", set={"lawPac": 1})],
@@ -705,16 +708,16 @@ TALENTS = {
     "Trample": {
         "Each foe you pass is also knocked Prone": [frider("Trample", on="foes", st=["Prone"])],
         "Gain 1 Flame for each foe you pass": [frider("Trample", on="foes", set={"flamePer": 1})],
-        "Each foe takes twice your Tier instead": [frider("Trample", on="foes", set={"dmg": "2T"})]},
+        "Each foe takes twice that damage instead": [frider("Trample", on="foes", set={"dmg": "2T+2"})]},
     "Iron Hide": {
-        "You get +2 Armor against Areas instead": [P("areaArmor", n=1)],
+        "You also take half damage from hazards and falls": [tag("hazHalved")],
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
         "The bonus becomes +2 Armor against everything": NOTE},
     "Grab and Throw": {
         "You can throw it into another foe: both take your Edge as damage": [rider("Grab and Throw", crash="E", crashFoe=1)],
         "Throw it three bands": [rider("Grab and Throw", set={"push": 3})]},
     "Momentum": {
-        "The bonus is your Tier in Edge instead of +2": [prider("Momentum", set={"n": "T"})],
+        "The bonus is +3 Edge instead, or your Tier if that's higher": [prider("Momentum", set={"n": "T|3"})],
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("moved2"))],
         "Moving one band is enough to trigger it": [prider("Momentum", swap={"moved2": "bands:1"})]},
     "Brace": {
@@ -740,13 +743,13 @@ TALENTS = {
     "Rally": {
         "Bring back three lost lackeys": [tag("rally3")],
         "They come back at Close to you": [tag("rallyClose")],
-        "Rally also heals your Lieutenant fully": [tag("rallyLieut")]},
+        "Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead": [tag("rallyLieut")]},
     "Lieutenant": {
         "It fights in a Form from a tree you know": [tag("lieutForm")],
         "It can use two of your abilities": [tag("lieutAbil")],
-        "You have two Lieutenants": [tag("lieut2")]},
+        "You have two Lieutenants; the second takes only one turn a round": [tag("lieut2")]},
     "Turf": {
-        "You also get +1 Defense on your ground": [P("def", n=1, **iff("fact:turf"))],
+        "You also get +1 Defense on your turf": [P("def", n=1, **iff("onTurf"))],
         "The boon applies to every attack you make there": [prider("Turf", on="boon", swap={"firstRound": "always"}), tag("turfAll")],
         "Your lackeys get the boon too": [tag("turfCrew")]},
     "Swarm": {
