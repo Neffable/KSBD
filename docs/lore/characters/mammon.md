@@ -4,6 +4,11 @@ title: Mammon
 
 # Mammon
 
+<figure class="kx-portrait" markdown>
+  ![The head of Mammon, a green dragon with clouded eyes, a long beard and a broken halo](../../assets/art/characters/mammon.jpg)
+  <figcaption>Mammon, the Grand Dragon [B3]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 **The Grand Dragon**: the Gold demiurge of Greed, a colossal dragon of the Kind People who bought his first Key, murdered his whole clan to guard his hoard, and spent ages blind and senile in an infinite vault, counting coins out of habit. He is the first of the Seven to die ([Fandom: Mammon][f-mammon]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance

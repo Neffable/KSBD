@@ -8,17 +8,30 @@ The Seven are the demiurges who survived the Universal War and swore the **Pact 
 
 Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Book 5. Everything after that is a late-story spoiler; see [History](history.md#the-discordance) for how it unfolds.
 
+<figure class="kx-faces" markdown>
+<div class="kx-faces__row" markdown="span">
+[![](../assets/art/characters/jagganoth.jpg)Jagganoth](characters/jagganoth.md)
+[![](../assets/art/characters/mottom.jpg)Mottom](characters/mottom.md)
+[![](../assets/art/characters/incubus.jpg)Incubus](characters/incubus.md)
+[![](../assets/art/characters/mammon.jpg)Mammon](characters/mammon.md)
+[![](../assets/art/characters/solomon-david.jpg)Solomon David](characters/solomon-david.md)
+[![](../assets/art/characters/jadis.jpg)Jadis](characters/jadis.md)
+[![](../assets/art/characters/gog-agog.jpg)Gog-Agog](characters/gog-agog.md)
+</div>
+<figcaption>Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>. Jagganoth is shown in his war form [B5].</figcaption>
+</figure>
+
 ## At a glance
 
 | Demiurge | Color / Sin | Word | Throne seat | Origin | Status |
 |---|---|---|---|---|---|
-| **[Jagganoth](characters/jagganoth.md)** (Yaun Ten Jantris) | Red / Wrath | "Blade" (from the epithet "Bearer of the word Blade") | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
+| **[Jagganoth](characters/jagganoth.md)** (Yaun Ten Jantris) | Red / Wrath | BLADE | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
 | **[Mottom](characters/mottom.md)** (Nadia Om) | Orange / Gluttony | GLORY | Alím | Farm girl who killed her demiurge husband, Hastet Om | [B5] killed |
 | **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] active; leads Jagganoth's invasion of Throne |
 | **[Mammon](characters/mammon.md)** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
 | **[Solomon David](characters/solomon-david.md)** | Purple / Pride | DIAMOND | Celestial Hall | Rayuban citizen-soldier | [B5–B6] crippled; Key given to White Chain |
-| **[Jadis](characters/jadis.md)** | Blue / Sloth | MIND (per the wiki's Royalty article) | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
-| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | BEAST (per the wiki's Royalty article) | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
+| **[Jadis](characters/jadis.md)** | Blue / Sloth | MIND (formerly) | Temple-Ziggurat | Archmage who killed her father, Janus | Active |
+| **[Gog-Agog](characters/gog-agog.md)** | Green / Envy | BEAST | Court of Worms | Originally a non-sapient mass of worms | [B6] active, "Serious" form |
 
 Sources: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth); [TV Tropes: Demiurges](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsDemiurges).
 
@@ -44,7 +57,7 @@ Full page: [Jagganoth](characters/jagganoth.md).
 
 - **Also called:** Yaun Ten Jantris; the "Destroyer of the Seven-Part World"
 - **Color and sin:** Red, Wrath
-- **Word:** "Blade" (known only from the epithet "Bearer of the word Blade")
+- **Word:** BLADE
 - **Seat in Throne:** Al'Mumit
 - **Followers:** The [Knights Belligerent](factions.md), who worship him; the Dead Men tradition he came from
 - **Origin:** Peasant orphan, made one of Jantris's "Dead Men"
@@ -112,7 +125,7 @@ Full page: [Solomon David](characters/solomon-david.md).
 Full page: [Jadis](characters/jadis.md).
 
 - **Color and sin:** Blue, Sloth
-- **Word:** Not found in the sources
+- **Word:** MIND, formerly [B5]
 - **Seat in Throne:** The Temple-Ziggurat
 - **Origin:** Archmage who killed her abusive demiurge father, Janus
 - **Status:** Unknown
@@ -126,7 +139,7 @@ Once the Archmage and the second most powerful demiurge. After learning the **Sh
 Full page: [Gog-Agog](characters/gog-agog.md).
 
 - **Color and sin:** Green, Envy
-- **Word:** Not found in the sources
+- **Word:** BEAST
 - **Seat in Throne:** The Court of Worms
 - **Holdings:** Throne's entertainment industry
 - **Origin:** Originally a non-sapient mass of worms

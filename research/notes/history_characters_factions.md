@@ -119,8 +119,8 @@ The Seven are color- and sin-coded god-tyrants. Each holds one Key that speaks a
 | Incubus | Pink / Lust | FLAME | Spire of Lethyx | [B5] flayed, regenerated; later stabs Jagganoth |
 | Mammon | Gold-yellow / Greed | TOWER | Yre (priest court; Infinite Bank) | [B5] killed by Jagganoth, Key consumed |
 | Solomon David | Purple / Pride | DIAMOND | Celestial Hall of Solomon David | [B5–6] crippled; gave Key to White Chain |
-| Jadis | Blue / Sloth | (not found) | Temple-Ziggurat of Jadis | Not found |
-| Gog-Agog | Green / Envy | (not found) | Court of Worms | [B6] active, "serious" form |
+| Jadis | Blue / Sloth | MIND (former; from her nameplate in the comic) | Temple-Ziggurat of Jadis | Not found |
+| Gog-Agog | Green / Envy | BEAST (from her nameplate in the comic) | Court of Worms | [B6] active, "serious" form |
 
 Sources for the table: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki.php/Characters/KillSixBillionDemonsTheSeven); [Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne) (seats); [Fandom: Jagganoth](https://killsixbilliondemons.fandom.com/wiki/Jagganoth) ("Blade")
 
@@ -179,7 +179,7 @@ Sources for the table: [TV Tropes: The Seven](https://tvtropes.org/pmwiki/pmwiki
 ### Inferences
 
 ### Gaps
-- Not found: the Keys' words for Jadis and Gog-Agog. Jagganoth's word is given only as the epithet "Blade," which needs confirming against the comic.
+- The Keys' words for Jadis (MIND, as its former bearer) and Gog-Agog (BEAST) come from their nameplates in the comic. Jagganoth's nameplate confirms his: "Bearer of the word Blade".
 - No source on whether Jadis or Gog-Agog died or rose further. Incubus's status is contested (TV Tropes says Maya kills him; readers place him in Book 6).
 - Former demiurges other than Hastet Om (for example, the one who burned Rayuba before Solomon's rise) are unnamed in my sources.
 

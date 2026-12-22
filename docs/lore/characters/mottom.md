@@ -4,6 +4,11 @@ title: Mottom
 
 # Mottom
 
+<figure class="kx-portrait" markdown>
+  ![Mottom in orange robes and a wide orange hat, holding a long pipe among falling petals](../../assets/art/characters/mottom.jpg)
+  <figcaption>Mottom as Queen Nadia Om [B2]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 **Nadia Om**, "Mother Om": the Orange demiurge of Gluttony, a farm girl married off to a monster, who killed him, took his Key, and spent the rest of her life eating the fruit of his corpse to stay young. She is the first villain Allison faces, and dies a reluctant ally ([Fandom: Nadia Om][f-nadia]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance
