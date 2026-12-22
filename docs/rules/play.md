@@ -13,7 +13,7 @@ hide:
 
 !!! tip "Play it as an app"
 
-    **[Open the full-screen app](../app/index.md)**: the same fights without the site around them. On a phone the map fills the screen, your actions sit in a bar at the bottom, and details, foes, the scene and the log slide up when you need them. Add it to your home screen (Share, then *Add to Home Screen* on an iPhone) and it opens like an app.
+    **[Open the full-screen app](../app/index.md)**: the same fights without the site around them. On a phone the map fills the screen, your actions sit in a bar at the bottom, and details, foes, the scene and the log slide up when you need them. Add it to your home screen (Share, then *Add to Home Screen* on an iPhone) and it opens like an app. It opens on a title screen, where you can carry on with a saved fight. The menu button at the top left of a fight has sound, full screen and the way out.
 
 !!! example "New here?"
 

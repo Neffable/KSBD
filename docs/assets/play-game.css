@@ -264,3 +264,6 @@ body.kpa-page .kp-fx-float.kp-fx-flame, body.kpa-page .kp-fx-float.kp-fx-status 
   .kg-wheel .kx-wheel-turn, #ksbd-play .kg-title, #ksbd-play.kg .kg-sec, #ksbd-play.kg .kp-mbox, #ksbd-play .kg-menu { animation: none; }
   .kg-banner { animation-name: kg-fade; } @keyframes kg-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
+/* the cost of a step stays on one line, clear of whoever stands there */
+#ksbd-play.kg .kp-dmap:not(.kp-port) .kp-dz:has(.kp-tok) .kp-mv { flex-wrap: nowrap; white-space: nowrap; max-width: none; bottom: 9%; }
+#ksbd-play.kg .kp-dmap:not(.kp-port) .kp-dz:has(.kp-tok) .kp-mv i { display: none; }
