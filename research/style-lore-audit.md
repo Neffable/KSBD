@@ -184,6 +184,8 @@ Matches: heal on the road, useful news from the network, pilgrims, troubadours a
 
 Gaps: the Form **Road Stance** rewards not moving, odd for a walking order. Proposed: reward having moved (or travelled since the last fight). The Troubadour branch (songs) is invented from one word; acceptable.
 
+Rebuilt in December 2026 around the two things the lore does give it: the road (Miles, earned by moving) and the famous defeat (Lessons, learned from whoever hits you). The three branches are now the pilgrim, the troubadour and the merchant. *Lesson of the Silent Monk* no longer needs a Ki Rata node.
+
 ### 20. Murderous Blade (Mixed)
 
 Matches: forbidden, drains Atum to power your life, the blade must be fed fresh blood at every rest or it feeds on you.

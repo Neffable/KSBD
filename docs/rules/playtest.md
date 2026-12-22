@@ -286,6 +286,42 @@ Four doctors together:
 
 `python3 tools/combat-sim/builds.py doctors` prints the tables.
 
+## Miles and Lessons
+
+[Pilgrim Fist](styles.md#pilgrim-fist) was rebuilt around Miles (earned by walking) and Lessons (learned by being hit). The script plays three characters: the *pilgrim* who keeps getting up, the *troubadour* who sings for everyone else, and the *merchant* who studies whoever hurts them. The older Pilgrim Fist rows on this page are from before the rebuild. 3,000 fights a cell.
+
+One of the build in a bare party, which is closer to a real one:
+
+| One of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pilgrim Fist, pilgrim | 55% | 74% | 31% | 56% | 82% | 39% |
+| Pilgrim Fist, troubadour | 71% | 80% | 44% | 62% | 91% | 53% |
+| Pilgrim Fist, merchant | 55% | 75% | 33% | 50% | 87% | 38% |
+| Pankrash | 55% | 69% | 28% | 54% | 86% | 44% |
+| Pattram Sword Hand | 61% | 72% | 33% | 52% | 83% | 38% |
+| Medicine Palm, healer | 47% | 80% | 37% | 63% | 95% | 69% |
+| Ki Rata, later fights | 66% | 85% | 51% | 67% | 92% | 63% |
+
+Four of the build together:
+
+| Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pilgrim Fist, pilgrim | 74% | 91% | 59% | 83% | 97% | 78% |
+| Pilgrim Fist, troubadour | 85% | 92% | 67% | 85% | 97% | 77% |
+| Pilgrim Fist, merchant | 78% | 93% | 64% | 76% | 97% | 72% |
+| Pankrash | 83% | 90% | 63% | 85% | 98% | 84% |
+| Pattram Sword Hand | 87% | 93% | 70% | 86% | 99% | 82% |
+| Ki Rata, later fights | 80% | 96% | 79% | 94% | 99% | 93% |
+
+- **Four pilgrims end up a step behind the killing arts.** At Tier V they win fewer Deadly fights than four from Pankrash or Pattram and take about a round longer. At Tier III the three are in the same range. In a mixed party the troubadour is worth more than either killing art, and the other two about the same.
+- **Pacing for Miles doesn't pay.** Someone who spends an action on a Sprint every turn for the second Mile gives up a Press or a Strike for it, and four of them drop from 78% to 37% in the Tier V Deadly fight (pilgrim). A free second Mile would be too good: in an earlier run it took four of any of the three to 94% or more. That's why it takes a Sprint, however far another style lets you move.
+- **Get Back Up carries the pilgrim.** Without it one pilgrim at Tier V wins 43% of Hard fights instead of 56%. It takes all your Miles so that the second time in a fight is slow to come round.
+- **Songs don't stack.** Each song helps an ally once a round however many troubadours sing it, and there's one *Song for the Fallen* a fight for the whole party. That song is the troubadour's strongest node.
+- **What to lower first.** If pilgrims won't stay down at your table, make *Get Back Up* cost at least 5 Miles. If the songs carry the party, make *Song of Winning* once a fight.
+- **What the script leaves out.** Knowing a foe from an earlier defeat, *Caravan Guard*, *Ringside Lessons* and everything that happens between fights.
+
+`python3 tools/combat-sim/builds.py pilgrims` prints the tables.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.

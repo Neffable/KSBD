@@ -109,13 +109,13 @@ BUILDS = {
     'Medicine Palm, fallen doctor': lambda T: dict(
         doctor='fallen', pen=2, forbidden=True, stop=T >= 5, cheap=T >= 5, cheaper=T >= 5),
     # The three ways to walk with Pilgrim Fist (Miles and Lessons, below). One Mile a
-    # turn: the free move. Every one has Road Stance and Never Stay Long.
+    # turn, from the free move (road: per=2, sprint=True is a Sprint every turn). Every one has Road Stance and Never Stay Long.
     # The pilgrim. III: Road Behind the Blow, Heal on the Road, Second Wind, Bad
     #      Roads Make Hard Feet, Walk It Off, Useful News.  V adds Get Back Up
     #      (keystone: hold up to 7 Miles), Last One Standing, Know the Style,
     #      Studied Many Masters, Seen That Before, The Master Who Lost (keystone).
     'Pilgrim Fist, pilgrim': lambda T: dict(
-        road=dict(per=1, cap=7 if T >= 5 else 5, blow=2, wind=2, shake=True, up=3 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
+        road=dict(per=1, cap=7 if T >= 5 else 5, blow=2, wind=2, shake=True, up=4 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
         lesson=dict(know=T >= 5, hit=int(T >= 5), seen=T >= 5, noscale=T >= 5, miss=T >= 5),
         armor_bloodied=1),
     # The troubadour. III: Marching Song, Steady Beat, Hymn for the Road, Drum in
@@ -124,16 +124,16 @@ BUILDS = {
     #      Dance at the Crossroads, Heal on the Road, Second Wind, Walk It Off, Get
     #      Back Up (keystone).
     'Pilgrim Fist, troubadour': lambda T: dict(
-        road=dict(per=1, cap=7 if T >= 5 else 5, up=3 if T >= 5 else 0),
+        road=dict(per=1, cap=7 if T >= 5 else 5, up=4 if T >= 5 else 0),
         lesson={}, party_flame0=int(T >= 5),
-        song=dict(march=True, hymn=1, beat=1, drum=1, win='drop', fallen=T >= 5, chorus=T >= 5, own=int(T >= 5))),
+        song=dict(hymn=1, beat=1, drum=1, win='drop', fallen=5 if T >= 5 else 0, chorus=2 if T >= 5 else 0, own=int(T >= 5))),
     # The merchant. III: Useful News, Thank You for the Lesson, Know the Style,
     #      Studied Many Masters, Walk in Their Rhythm, Lesson of the Silent Monk.
     # V adds Seen That Before, Dance at the Crossroads, The Master Who Lost
     #      (keystone), Road Behind the Blow, Heal on the Road, Second Wind, Walk It
     #      Off, Get Back Up (keystone), Last One Standing.
     'Pilgrim Fist, merchant': lambda T: dict(
-        road=dict(per=1, cap=7 if T >= 5 else 5, blow=2 if T >= 5 else 0, up=3 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
+        road=dict(per=1, cap=7 if T >= 5 else 5, blow=2 if T >= 5 else 0, up=4 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
         lesson=dict(know=True, hit=1, deep=True, thanks=1, pen=3, seen=T >= 5, noscale=T >= 5, miss=T >= 5),
         party_flame0=int(T >= 5)),
     # III: Clan Initiate, Coated Edge, Slow Rot, Two Venoms, Lizard Skin,
@@ -274,7 +274,7 @@ def on_the_road(t, d, src):
         if ls.get('seen') and id(src) in t.lessons and getattr(t, 'intr_round', 0) != ROUND[0] and t.miles >= 2 and d >= 6:
             t.intr_round = ROUND[0]  # Seen That Before
             t.miles -= 2
-            d = max(0, d - t.T - 2)
+            d = max(0, d - t.T)
         if ls.get('thanks') and id(src) not in t.lessons:
             t.F = min(10, t.F + 1)  # Thank You for the Lesson
         t.lessons[id(src)] = t.lessons.get(id(src), 0) + 1
@@ -355,6 +355,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.st.pop('Prone')  # the free move goes on standing up: no Mile
         else:
             a.miles = min(m['road'].get('cap', 5), a.miles + m['road']['per'])
+        if m['road'].get('sprint') and acts:
+            acts -= 1  # an action on a Sprint every turn, for the second Mile
         a.song_def = 0
         if m['road'].get('shake') and a.miles and (has(a, 'Stunned') or has(a, 'Dazed')):
             a.miles -= 1  # Walk It Off
@@ -364,9 +366,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
     mates = [p for p in allies if p is not a and p.alive()] if sg else []
     if sg:
         down = [p for p in allies if not p.alive()]
-        if sg.get('fallen') and down and a.miles >= 3 and acts and not any('fallen' in q.used for q in a.team):  # one a fight, whoever sings it
+        if sg.get('fallen') and down and a.miles >= sg['fallen'] and acts and not any('fallen' in q.used for q in a.team):  # one a fight, whoever sings it
             a.used.add('fallen')
-            a.miles -= 3  # Song for the Fallen: a Rescue with no Flame
+            a.miles -= sg['fallen']  # Song for the Fallen: a Rescue with no Flame
             acts -= 1
             down[0].HP = down[0].maxHP // 4
             down[0].F = 0
@@ -619,11 +621,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
             break
         acts -= 1
     if acts > 0 and m.get('road') and a.alive():  # no Strike this turn: sing, or rest
-        if sg and sg['chorus'] and a.miles >= 2 and mates and not getattr(a, 'given', False):
+        if sg and sg['chorus'] and a.miles >= sg['chorus'] and mates and not getattr(a, 'given', False):
             q = max(mates, key=lambda p: p.F + p.Edge)
             f = [e for e in enemies if e.alive()]
             if f and q.F >= min(e.guard for e in f):
-                a.miles -= 2
+                a.miles -= sg['chorus']
                 q.given = True
                 bonus_strike(q, f)
                 q.given = False

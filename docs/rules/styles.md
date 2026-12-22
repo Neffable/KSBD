@@ -1310,12 +1310,12 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 **Needs:** Join the wandering order of pilgrims, troubadours and merchants. You fight with what you carry on the road: a staff, a spear, a blade or your bare hands.
 
-**Form (root):** **Road Stance**: each band you move on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
+**Form (root):** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
 
 **Miles and Lessons.** You earn Miles on the road and Lessons the hard way.
 { #miles-and-lessons }
 
-- **Miles.** Your free move, a Sprint, a Withdraw and a Rush all count, up to 2 Miles a turn. Going back over a band you've already crossed this turn earns nothing. Neither does teleporting, being pushed, pulled or carried, or moving on someone else's turn. You start each fight with none and lose what's left when it ends.
+- **Miles.** Your free move, a Withdraw and a Rush all count, but you earn only 1 Mile a turn, or 2 if you spend an action to Sprint. Going back over a band you've already crossed this turn earns nothing. Neither does teleporting, being pushed, pulled or carried, or moving on someone else's turn. You start each fight with none and lose what's left when it ends.
 - **Lessons.** You learn one for each foe, and a mob counts as one foe. Lessons fade when the fight ends, except for a foe that defeated you: you still know its Lesson the next time you meet.
 - **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
@@ -1340,7 +1340,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | III | **Walk It Off** | Passive | Second Wind or Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
 | III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
-| IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | When a hit would defeat you, you can spend all your Miles, at least 3, to stay up. You have HP equal to your Tier and you're Prone. |
+| IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | When a hit would defeat you, you can spend all your Miles, at least 4, to stay up. You have HP equal to your Tier and you're Prone. |
 | IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up also gives you 3 Flame. |
 
 **Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus** adds to the Form: Marching Song also gives you 1 Flame.
@@ -1357,7 +1357,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | III | **Off the Beat** | Gambit (1 Flame) | Steady Beat or Verse and Refrain | The target loses its interrupt this round. |
 | III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | Steady Beat also gives +1 Defense. |
 | III | **Song of Winning** | Passive | Steady Beat | Once a round, when you or an ally at Close drops a foe, allies within Short gain 1 Flame. |
-| III | **Song for the Fallen** | Active · Action | Hymn for the Road | Once a fight for the whole party, spend 3 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
+| III | **Song for the Fallen** | Active · Action | Hymn for the Road | Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
 | IV | **Chorus** | Active · Action | Off the Beat or Drum in the Chest or Song for the Fallen | Spend 2 Miles: an ally within Short takes an extra action now. |
 | IV | **Wrong Note** | Upgrade of *Chorus* | Chorus | Chorus also makes one foe within Short lose its interrupt this round. |
 
@@ -1373,7 +1373,7 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 | II | **Dance at the Crossroads** | Passive | Useful News or Friend in Every Inn | At the start of a fight, you and each ally at Close gain 1 Flame. |
 | III | **Walk in Their Rhythm** | Upgrade of *Road Stance* | Studied Many Masters | Once a foe's Strikes have hit you twice in a fight, its Lesson gives +2 Defense instead of +1. |
 | III | **Lesson of the Silent Monk** | Passive | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
-| III | **Seen That Before** | Interrupt | Know the Style or Studied Many Masters | When a foe whose Lesson you know hits you with a Strike, spend 2 Miles to take your Tier + 2 less damage. |
+| III | **Seen That Before** | Interrupt | Know the Style or Studied Many Masters | When a foe whose Lesson you know hits you with a Strike, spend 2 Miles to take your Tier less damage. |
 | III | **Ringside Lessons** | Passive | Studied Many Masters + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
 | III | **Caravan Guard** | Passive | Know the Style + Steady Beat | Allies at Close to you also get the Defense your Lessons give you. |
 | III | **Favours Owed** | Passive | Know the Style or Friend in Every Inn | Once a story, a contact lends you a weapon, a guide or a hiding place. |

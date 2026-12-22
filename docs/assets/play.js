@@ -1526,7 +1526,7 @@
     if (t.HP <= 0 && t.lifeCut) t.HP = 1;
     var lc = t.HP <= 0 && src && !t.hold1 && gtagRec(t, "lifeCut");
     if (lc) { onceUse(t, lc); t.HP = 1; t.lifeCut = { on: false }; log("pc", nm(t) + " should be dead and isn't (The Life Cut): 1 HP, and nothing drops them until the end of their next turn."); }
-    var gotUp = t.HP <= 0 && t.miles >= 3 && src && src.side !== t.side && gtag(t, "getUp");
+    var gotUp = t.HP <= 0 && t.miles >= GETUP && src && src.side !== t.side && gtag(t, "getUp");
     if (gotUp) t.HP = t.T;
     log("dmg", nm(t) + " takes <b>" + n + "</b> damage" + (v ? " (" + v + " to vigor)" : "") + "." + veil(t, " HP " + Math.max(0, t.HP) + "/" + t.maxHP + "."), o.math ? o.math.concat(v ? ["Vigor soaks " + v + ", " + rest + " to HP"] : []) : null);
     if (gotUp) roadGetUp(t);
@@ -3913,6 +3913,7 @@
 
   // Pilgrim Fist (Road Stance). u.miles is how many Miles they hold, and
   // u.lessons maps each foe they've learned to how often its Strikes have hit them.
+  var GETUP = 4; // the least Get Back Up can be paid with
   var SONGS = { "Marching Song": 1, "Chorus": 1 };
   function mileCap(u) { return u.has && u.has["Get Back Up"] ? 7 : 5; } // the pilgrim's keystone
   function knowsLesson(u, f) { return !!f && !!u && !!u.lessons && u.lessons[f.id] !== undefined && gtag(u, "lessons"); }
@@ -3922,13 +3923,14 @@
     if (!a.roundFlags || a.roundFlags["song:" + song]) return false;
     a.roundFlags["song:" + song] = 1; return true;
   }
-  // a band walked on your own turn: a Mile, unless you've been over it this turn
+  // a band walked on your own turn: a Mile, unless you've been over it this turn.
+  // One a turn, or two if an action went on a Sprint
   function roadMile(u, tc, from, to, teleport) {
     if (from === to || !gtag(u, "miles")) return;
     tc.trod = tc.trod || {}; tc.trod[from] = 1;
     if (tc.trod[to]) return;
     tc.trod[to] = 1;
-    if (teleport || (tc.miles || 0) >= 2 || (u.miles || 0) >= mileCap(u)) return;
+    if (teleport || (tc.miles || 0) >= (tc.paidSprint ? 2 : 1) || (u.miles || 0) >= mileCap(u)) return;
     tc.miles = (tc.miles || 0) + 1; u.miles = (u.miles || 0) + 1;
     log("pc", nm(u) + " walks a Mile (" + u.miles + " of " + mileCap(u) + ").");
   }
@@ -3948,7 +3950,7 @@
     sideOf(t.side).forEach(function (p) { if (p !== t && alive(p) && band(p, t) === 0 && gtag(p, "ringside") && gtag(p, "lessons") && !knowsLesson(p, a)) learnLesson(p, a, 0, "Ringside Lessons"); });
   }
   // the Miles the computer holds back when a hit isn't going to drop them
-  function mileKeep(u) { return gtag(u, "getUp") || gtag(u, "silentMonk") ? 3 : (u.gacts || []).some(function (n) { return (afx(n) || {}).miles; }) ? 2 : 0; }
+  function mileKeep(u) { return gtag(u, "getUp") ? GETUP : gtag(u, "silentMonk") ? 3 : (u.gacts || []).some(function (n) { return (afx(n) || {}).miles; }) ? 2 : 0; }
   // the player says how many Miles go on a Strike before it lands
   async function roadAsk(a, t, w, o, r) {
     t.mileUse = undefined;
@@ -3958,7 +3960,7 @@
     for (var k = 0; k <= Math.min(t.miles, est); k++) {
       var after = est - k, falls = after >= left;
       opts.push({ label: k ? "Spend " + k + " Mile" + (k > 1 ? "s" : "") : "Keep your Miles", v: k,
-        text: "About " + after + " damage" + (falls ? up && t.miles - k >= 3 ? ": you'd go down, and Get Back Up with your other Miles" : ", enough to drop you" : "") + "." });
+        text: "About " + after + " damage" + (falls ? up && t.miles - k >= GETUP ? ": you'd go down, and Get Back Up with your other Miles" : ", enough to drop you" : "") + "." });
     }
     t.mileUse = await askModal(t, "Road Stance", nm(a) + " hits " + nm(t) + " for about <b>" + est + "</b>. You have <b>" + t.miles + "</b> Miles, and each one you spend takes 1 off.", opts) || 0;
   }
@@ -3984,7 +3986,7 @@
   // Miles spent on your own Strike as it lands: more damage, or straight through Armor
   async function roadStrike(a, t, o) {
     if (!a.miles || o.noPay) return;
-    var ar = armorOf(t), me = a.ctrl === "me" && asks(), keep = gtag(a, "getUp") ? 3 : 0;
+    var ar = armorOf(t), me = a.ctrl === "me" && asks(), keep = gtag(a, "getUp") ? GETUP : 0;
     if (a.miles >= 3 && ar > 0 && !o.ignoreArmor && gtag(a, "silentMonk") && knowsLesson(a, t)) {
       var go = me ? await askModal(a, "Lesson of the Silent Monk", nm(a) + " knows how " + nm(t) + " fights. Spend 3 of <b>" + a.miles + "</b> Miles to ignore its Armor (" + ar + ")?", [{ label: "Spend 3 Miles", v: 1 }, { label: "Keep them", v: 0 }]) : ar >= 2 && a.miles - 3 >= keep || ar >= 4;
       if (go) { spendMiles(a, 3); o.ignoreArmor = true; log("pc", nm(a) + " finds the gap: 3 Miles spent, Armor ignored (Lesson of the Silent Monk)."); }
@@ -4575,7 +4577,7 @@
         var why = diffNeed(u, nextCell(u, o.dir), "sprint");
         if (why) { log("info", esc(why) + "."); return; }
         var fs = sprintFree(u);
-        if (!fs) T().acts--;
+        if (!fs) { T().acts--; T().paidSprint = true; }
         T().used.Sprint = true; if (await stepUnit(u, o.dir, gtag(u, "sprintSlip") ? "slip" : "sprint")) log("info", nm(u) + " sprints" + (fs ? " for free (Chariot Sprint)" : "") + ".");
       } },
     { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), band(u, t) === 0 ? "already at Close" : band(u, t) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
@@ -8874,7 +8876,7 @@
     var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + u.thirst + " Edge" + (u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
     if (gtag(u, "miles")) {
-      out.push('<span class="kp-st kp-st-road" title="Road Stance: each band you move on your turn earns a Mile, up to 2 a turn. Each one you spend takes 1 off a hit">Miles ' + (u.miles || 0) + "/" + mileCap(u) + "</span>");
+      out.push('<span class="kp-st kp-st-road" title="Road Stance: each band you move on your turn earns a Mile, one a turn, or two if you spend an action to Sprint. Each one you spend takes 1 off a hit">Miles ' + (u.miles || 0) + "/" + mileCap(u) + "</span>");
       var known = Object.keys(u.lessons || {}).map(byId).filter(alive);
       if (known.length) out.push('<span class="kp-st kp-st-road" title="Lessons: +1 Defense against ' + esc(known.map(function (f) { return f.name; }).join(", ")) + '">Lessons ' + known.length + "</span>");
     }
