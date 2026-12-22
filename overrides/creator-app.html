@@ -1,0 +1,35 @@
+{#- The character creator as a screen of the fight app (docs/app/creator.md):
+    the site's styles without the site around them. It sits inside /app/ so the
+    home-screen app opens it itself: on an iPhone that app's storage is separate
+    from Safari's, and a character made outside it would not show up to fight. -#}
+{% extends "base.html" %}
+{% block htmltitle %}<title>KSBD: Character builder</title>{% endblock %}
+{% block extrahead %}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141214">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KSBD Fight">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icon-180.png">
+  <style>
+    .ka-top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 0.6rem; min-height: 2.4rem; box-sizing: border-box; padding: env(safe-area-inset-top) calc(0.6rem + env(safe-area-inset-right)) 0 calc(0.6rem + env(safe-area-inset-left)); background: linear-gradient(180deg, #2a1f1e, #171112); border-bottom: 1px solid #8a6a35; color: #efe8dc; }
+    .ka-top a { display: inline-flex; align-items: center; min-height: 2.2rem; padding: 0 0.4rem; color: #e9c07a; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+    .ka-top a:focus-visible { outline: 2px solid #f0cf7a; outline-offset: -2px; }
+    .ka-top h1 { margin: 0; font: 700 0.85rem/1.2 Cinzel, Georgia, serif; letter-spacing: 0.05em; }
+    .md-main__inner { margin-top: 0;  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .md-content__inner { padding-top: 0.8rem; } .md-content__inner::before { display: none; }
+    @media print { .ka-top { display: none; } }
+  </style>
+{% endblock %}
+{% block header %}
+  <header class="ka-top"><a href="../">← Title screen</a><h1>Character builder</h1></header>
+{% endblock %}
+{% block tabs %}{% endblock %}
+{% block site_nav %}{% endblock %}
+{% block content %}{{ page.content }}{% endblock %}
+{% block footer %}{% endblock %}
+{#- no site scripts: they expect the header, search and menus left out above -#}
+{% block config %}{% endblock %}
+{% block scripts %}{% endblock %}

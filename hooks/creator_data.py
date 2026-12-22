@@ -14,6 +14,7 @@ import posixpath
 import re
 
 CREATOR_PAGE = "rules/creator.md"
+CREATOR_PAGES = (CREATOR_PAGE, "app/creator.md")  # the second is the same creator inside the fight app
 PLACEHOLDER = "<!-- ksbd-creator-data -->"
 PLAY_PAGE = "rules/play.md"
 APP_PAGE = "app/index.md"
@@ -860,7 +861,7 @@ def on_post_page(output, page, **kwargs):
     """Add a content hash to our own CSS and JS links, so browsers that cached
     an older copy (GitHub Pages sends max-age=600) fetch the new one."""
     output = output.replace('assets/extra.css"', 'assets/extra.css?v=' + _versions["assets/extra.css"] + '"')
-    if page.file.src_uri == CREATOR_PAGE:
+    if page.file.src_uri in CREATOR_PAGES:
         link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
     if page.file.src_uri == APP_PAGE:
@@ -883,10 +884,10 @@ def on_page_content(html, page, **kwargs):
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
         return html.replace(PLAY_PLACEHOLDER, _fx_script() + "".join(
             f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
-    if page.file.src_uri != CREATOR_PAGE:
+    if page.file.src_uri not in CREATOR_PAGES:
         return html
     if PLACEHOLDER not in html:
-        raise RulesFormatError(f"creator_data: {CREATOR_PAGE} lost its data placeholder")
+        raise RulesFormatError(f"creator_data: {page.file.src_uri} lost its data placeholder")
     blob = json.dumps(_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     script = f'<script src="../../assets/creator.js?v={_versions["assets/creator.js"]}"></script>'
     return html.replace(PLACEHOLDER, f'<script type="application/json" id="ksbd-creator-data">{blob}</script>{script}')

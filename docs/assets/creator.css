@@ -365,16 +365,15 @@
   .kc-aside .kc-todo { display: none; }
   .kc-wide .kc-aside { grid-template-columns: 1fr; gap: 0.6rem; }
   .kc-wide .kc-tiles { grid-template-columns: repeat(4, 1fr); }
-  .kc-steps { grid-template-columns: repeat(7, auto); overflow-x: auto; }
+  .kc-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .kc-trees { grid-template-columns: minmax(0, 1fr); }
   .kc-tlist { display: none; }
   .kc-tselect { display: flex; }
   .kc-cards3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media screen and (max-width: 44em) {
-  .kc-step { padding: 0.4rem; }
-  .kc-step-l { display: none; }
-  .kc-step.on .kc-step-l { display: inline; }
+  .kc-step { flex-direction: column; gap: 0.2rem; padding: 0.35rem 0.1rem; }
+  .kc-step-l { font-size: 0.54rem; }
   .kc-cards4, .kc-cards3, .kc-abils, .kc-dotgrid, .kc-dotgrid3, .kc-grid2, .kc-grid3, .kc-attrs { grid-template-columns: 1fr; }
   .kc-spec { grid-template-columns: 6.5rem 1fr; }
   .kc-slots { grid-template-columns: 1fr 1fr; }

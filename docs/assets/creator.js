@@ -8,6 +8,8 @@
   var root = document.getElementById("ksbd-creator");
   var blob = document.getElementById("ksbd-creator-data");
   if (!root || !blob) return;
+  // the fight app has this creator too (overrides/creator-app.html), from where the rules pages are elsewhere
+  var APP = root.hasAttribute("data-app"), RULES = root.getAttribute("data-rules") || "../";
   var D = JSON.parse(blob.textContent);
   var STORE = "ksbd-creator-v1";
   var KINDS = ["Bladed", "Unarmed", "Bow"]; // weapon kinds, the free attack tags (equipment.md#attack-tags)
@@ -1229,7 +1231,7 @@
     return p.then(function (b) { var d = JSON.parse(new TextDecoder().decode(b)); if (!d || d.v !== 1) throw new Error("bad"); return d; });
   }
   function shareLink() {
-    return encodeBuild().then(function (code) { return location.href.split("#")[0] + "#b=" + code; });
+    return encodeBuild().then(function (code) { return new URL(RULES + "creator/", location.href).href + "#b=" + code; });
   }
   var incoming = null;
   function checkIncoming() {
@@ -1709,7 +1711,7 @@
 
   function relicPanel() {
     var art = artifactRating();
-    if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="../relics/">Relics</a> and the <a href="../relic-catalogue/">relic catalogue</a>.</p>';
+    if (!art) return '<p class="kc-hint">Relics come from the Artifact Merit (Life step): 1 is a wonder, 2 a relic, 3 a great relic. See <a href="' + RULES + 'relics/">Relics</a> and the <a href="' + RULES + 'relic-catalogue/">relic catalogue</a>.</p>';
     var h = '<label class="kc-field"><span>' + (art >= 2 ? "Relic" : "Wonder") + ': name and history</span><input data-k="relicName" value="' + esc(S.relicName) + '" placeholder="' + (art >= 2 ? "e.g. a broken heirloom blade" : "e.g. a compass that points to a door") + '"></label>';
     if (art < 2) return h + '<p class="kc-hint">A wonder does one thing and has no powers. Artifact 2 gives a relic whose powers you awaken with XP.</p>';
     var rs = relicSample();
@@ -2602,9 +2604,17 @@
 
   function exportBuild() {
     var data = Object.assign({}, S); delete data.tab;
-    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    var text = JSON.stringify(data, null, 2), f = null;
+    var name = (S.name || "ksbd-character").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json";
+    // a home-screen app can't always download, so there phones get the share sheet
+    try { f = new File([text], name, { type: "application/json" }); } catch (e) { /* old browser */ }
+    if (APP && f && window.matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f] }).catch(function () { /* the sheet was closed */ });
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     var a = document.createElement("a");
-    a.href = url; a.download = (S.name || "ksbd-character").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json";
+    a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }

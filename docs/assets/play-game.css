@@ -76,9 +76,15 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 @media (hover: hover) { .kg .kg-item:hover, .kg .kg-round:hover { filter: brightness(1.22); } }
 /* a phone on its side, or a short window: name on the left, menu on the right */
 @media (max-height: 34rem) and (min-width: 40em) {
-  .kg-tbody { width: min(100%, 56rem); display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; align-content: center; }
+  .kg-tbody { width: min(100%, 56rem); display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; align-content: safe center; }
   .kg-tbody h1 { align-self: end; font-size: 2.3rem; } .kg-tbody .kg-items { grid-column: 2; grid-row: 1 / 5; align-self: center; }
   .kg-tbody .kg-sub, .kg-tbody .kg-tip, .kg-tbody .kg-credit { grid-column: 1; margin-top: 0.6rem !important; margin-bottom: 0 !important; }
+}
+/* on its side the whole menu fits: names only */
+@media (max-height: 27rem) and (min-width: 40em) {
+  .kg-tbody { padding-top: 0.6rem; padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+  .kg-tbody .kg-items { gap: 0.35rem; } .kg-tbody .kg-item { min-height: 2.5rem; padding-block: 0.2rem; } .kg-tbody .kg-item small { display: none; }
+  .kg-tbody .kg-item > .kg-i { width: 1.4rem; height: 1.4rem; } .kg-tbody .kg-minor { margin-top: 0.3rem; }
 }
 
 /* ---- header ---- */
