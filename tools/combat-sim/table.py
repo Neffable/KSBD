@@ -101,6 +101,7 @@ RULES = dict(
 
 # Experiments for the second Discipline pass (disciplines.py); TUNE_ENV lets a run set them.
 TUNE = dict(
+    crew_thr='tier',           # the Boss's crew's threshold: the Boss's 'tier' + 2 (before: 'fixed' at 3; 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
     jugg_heroics_rush=True,    # Juggernaut's Heroics also trigger when it Rushes (before: only on a collision)
     jugg_shake_strike=True,    # Earthshaker also goes off when the Juggernaut's Strike hits (before: pushes only)
@@ -599,6 +600,11 @@ KITS = {'Juggernaut': kit_juggernaut, 'The Boss': kit_boss, 'Shadeside Knife': k
         'Duellist': kit_duellist, 'Atru Mystic': kit_atru, 'The Master': kit_master}
 
 
+def crew_threshold(T):
+    """The Boss's crew's mob threshold at the Boss's Tier T (disciplines.md, The Crew)."""
+    return {'fixed': 3, 'tier': T + 2, 'tier2': 2 * T + 1, 'tier3': 3 * T}[TUNE['crew_thr']]
+
+
 def make_minion(owner, kind, bodies, Def, T, guard, edge, thr):
     """A mob that fights for a character and acts on their turn: the Boss's crew, paper soldiers."""
     u = U(f"{owner.name}'s {kind}", 'pc', T, Def, 0, 0, guard, edge, 0, kind='mob')
@@ -806,7 +812,7 @@ class Fight:
         for p in pcs:
             if p.disc == 'The Boss':
                 self.minions.append(make_minion(p, "crew", 6 if p.T >= 2 else 4, Def=7 + (1 if p.T >= 2 else 0),
-                                                T=1, guard=2, edge=1, thr=3))
+                                                T=1, guard=2, edge=1, thr=crew_threshold(p.T)))
 
     # --- helpers
     def L(self, s):
