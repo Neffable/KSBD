@@ -41,6 +41,11 @@ The wiki's timeline, which fills in some steps the table leaves out ([Fandom: Hi
 7. **The Pact.** The Wheel is carved into seven parts of 111,111 universes. The Thorn Knights break away as an independent group of angels, and the angels found the **Concordant Harmonies** as peacekeepers.
 8. Zoss appears on Earth and the Key passes to Allison. The Seven meet in the Void, and Jadis foretells a coming **Third Conquest**.
 
+<figure class="kx-plate" markdown>
+  ![Robed demiurges read, talk and make music in a great red hall above a glowing city](../assets/art/characters/demiurges-golden-age.jpg)
+  <figcaption>The golden age, when the demiurges lived together in Throne [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 ## The Universal War in the sources
 
 <figure class="kx-plate kx-plate--wide" markdown>
@@ -52,6 +57,11 @@ The wiki's timeline, which fills in some steps the table leaves out ([Fandom: Hi
 - **Why.** Most scholars in the setting blame corruption after the Second Conquest and the Magus Gates. Once Throne opened, many seized power and became demiurges "of a lesser power and mental purity". The angels' heavy losses caused a schism that still divides them. White Chain: "At first, they pretended their war was civilized. But then their singular hunger for dominion consumed them. And they went mad. Worlds BURNED" (KSBD 3-47).
 - **Who fought.** Besides the future Seven, the wiki names the Concordant Knights, and Maya with the Middle Army.
 - **Accounts.** From the Yellow City: "flesh became more valuable than gold. Men swarmed over the city like locusts, eating shoes, grass, carrion, dung. Strength became the only currency" (KoS 6-52). A ritual warning of the priests of the Azure Palace: "When the gods clash the sky is red with their lightnings" (SoT 9-120) ([Fandom: Universal War](https://killsixbilliondemons.fandom.com/wiki/Universal_War)).
+
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![Two demiurges, one blue and wreathed in orange fire, one in orange robes and green fire, fight beside a fallen bell](../assets/art/characters/demiurges-fighting.jpg)
+  <figcaption>Two demiurges fighting in the Universal War, as Maya remembers it [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
 
 ## The Pact of the Seven-Part World
 

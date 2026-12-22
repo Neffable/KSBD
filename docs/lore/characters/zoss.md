@@ -4,6 +4,11 @@ title: Zoss
 
 # Zoss
 
+<figure class="kx-portrait" markdown>
+  ![Zoss, grey-bearded and bare-chested, pierced with swords under a red sky](../../assets/art/characters/zoss.jpg)
+  <figcaption>Zoss, from his last lesson to Allison [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The **Conquering King**, the **Ruling King**, the **Angel-Breaker**: the first demiurge, the maker of the Magus Keys, and the man who gave Allison his own Key before he was beheaded on the first pages of the comic ([Fandom: Zoss][f-zoss]; [TV Tropes characters][tvt]).
 
 ## At a glance
@@ -21,6 +26,11 @@ The **Conquering King**, the **Ruling King**, the **Angel-Breaker**: the first d
 - **Ruling King.** The demiurges gathered at Throne and recognized him as their king. He led them to rebuild the gods' works and built seven cities orbiting Throne (KSBD 3-43 to 3-44).
 - **The Keys.** He made the Magus Keys from God's voices and divided them among his followers ([TV Tropes: Demiurges][tvtdemi]).
 - **The fall.** His reign ended at the dawn of the Universal War. He was not among the seven victors and vanished, presumed dead (KSBD 3-47 to 3-48).
+
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![Zoss, small in a red cloak, strikes with a bolt of lightning before the giant helmeted head of a Prime Angel](../../assets/art/characters/zoss-conquest.jpg)
+  <figcaption>The First Conquest: Zoss against the Prime Angels [B1]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
 
 ## In the story
 

@@ -27,6 +27,11 @@ A bald, winged, statue-like figure lying at the edge of a field of dead Prime An
 
 ## In the story
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![Metatron hangs upside down in a shaft of light, ringed by halos and vast red and teal wings covered in eyes](../../assets/art/characters/metatron.jpg)
+  <figcaption>1 Metatron, Immaculate Scribe of God [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 - He speaks to White Chain and offers her a Thorn body. She refuses, and later says his voice was so loud it "obliterated thought"; she can't remember what he said, only that it was true [B2].
 - Jagganoth names him as the real enemy: the angel who gave him his "holy mission" and the iron feathers, and who he believes enslaves the world [B5].
 
