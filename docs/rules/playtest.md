@@ -268,7 +268,7 @@ In the second pass the crew kept a threshold of 3 at every Tier, so from Tier II
 | Party wins, threshold 3 | 96% | 86% | 76% | 77% | 80% |
 | Party wins, threshold Tier + 2 | 96% | 87% | 79% | 80% | 80% |
 
-- **What it costs in balance:** the Boss goes from 83% to 85% overall and Iron's spread from 6 points to 8. From Tier III up it sits among the other Iron Disciplines (at Tier V the Belligerent Knight is ahead, 84% to 80%); its lead is at Tiers I and II.
+- **What it costs in balance:** the Boss goes from 83% to 85% overall and Iron's spread from 6 points to 8. It leads the next Iron Discipline by 3 points at Tier I, 6 at Tier II, 1 at Tier III and 4 at Tier IV; at Tier V the Belligerent Knight is ahead, 84% to 80%.
 - **Steeper thresholds went too far.** 2 × Tier + 1 and 3 × Tier put the Boss at 87% and Iron's spread at about 10 points.
 - **Trimming its abilities doesn't offset it.** Taking away *Get Him!*, *Meat Shield*, *Make an Example*, *Rally* or *Turf* moved the Boss by less than half a point each, and *Swarm* by about 1. The crew's worth is the hits it soaks.
 
