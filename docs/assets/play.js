@@ -703,10 +703,10 @@
   function optMine(o) { return !NET.on || !o.who || mineU(byId(o.who)); }
   function myPush() { var p = UI.pushPick; return !p || !NET.on || mineU(byId(p.who[0])) ? p : null; }
   function sendPush(c) { if (NET.guest) NET.act({ k: "push", c: c }); else UI.pushPick.resolve(c); }
-  var G = null;
+  var G = null, CAMP = null;
   var UI = { sel: null, pending: null, logOpen: true, setup: { party: { cutter: "me", monk: "me", angel: "me", white: "me" }, enc: "bridge", ask: true, speed: 1 } };
   try { var saved = JSON.parse(localStorage.getItem("ksbd-play-v1") || "null"); if (saved) Object.assign(UI.setup, saved); } catch (e) { /* no storage */ }
-  function saveSetup() { if (TUT.on || NET.guest) return; try { localStorage.setItem("ksbd-play-v1", JSON.stringify(NET.host ? NET.ownSetup(UI.setup) : UI.setup)); } catch (e) { /* no storage */ } }
+  function saveSetup() { if (TUT.on || NET.guest) return; if (CAMP) CAMP.keep(); try { localStorage.setItem("ksbd-play-v1", JSON.stringify(NET.host ? NET.ownSetup(UI.setup) : UI.setup)); } catch (e) { /* no storage */ } }
 
   var uid = 0;
   function baseUnit(o) {
@@ -823,7 +823,7 @@
     var n = party.length;
     var solo = soloOn(n), tune = Object.assign({}, SOLO, UI.setup.soloTune || {});
     var FT = enc.built ? enc.tier : fightTier();
-    G = { tier: FT, solo: solo, pcCount: n, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, gm: TUT.on ? "" : UI.setup.gm || "", stats: {}, moments: [], traps: [], wards: [], turnNo: 0, hist: [] };
+    G = { camp: TUT.on ? null : CAMP.tag(), tier: FT, solo: solo, pcCount: n, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, gm: TUT.on ? "" : UI.setup.gm || "", stats: {}, moments: [], traps: [], wards: [], turnNo: 0, hist: [] };
     enc.Z.forEach(function (z) { z.feats = z.feats0.slice(); });
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
@@ -3488,19 +3488,20 @@
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
       var units = G.units.map(function (u) { var c = Object.assign({}, u); if (c.def) { c.defKey = c.key; delete c.def; } delete c.fx; return c; });
       localStorage.setItem(FIGHT_KEY, JSON.stringify({
-        enc: G.enc.id, built: G.enc.built ? FIGHTS.pack(G.enc) : undefined, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, gm: G.gm || "", side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
+        enc: G.enc.id, built: G.enc.built ? FIGHTS.pack(G.enc) : undefined, camp: G.camp || undefined, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, gm: G.gm || "", side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
         roundAttacked: G.roundAttacked, bossPile: G.bossPile, clashRound: G.clashRound, firstBlood: G.firstBlood, traps: G.traps || [], wards: G.wards || [], turnNo: G.turnNo || 0,
         feats: G.enc.Z.map(function (z) { return z.feats || []; }), at: Date.now()
       }));
     } catch (e) { /* no storage */ }
   }
+  function dropFight() { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* no storage */ } }
   function savedFight() { try { return JSON.parse(localStorage.getItem(FIGHT_KEY) || "null"); } catch (e) { return null; } }
   function resumeFight(from) {
     var d = from || savedFight();
     if (!d) return;
     var enc = d.built ? FIGHTS.unpack(d.built) : MAPS.withMap(findEnc(d.enc), d.mapRef, d.map);
     if (!enc) { localStorage.removeItem(FIGHT_KEY); return; }
-    G = { units: [], round: d.round, gm: d.gm || "", log: d.log || [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: d.stats || {}, moments: d.moments || [],
+    G = { camp: CAMP.resume(d.camp), units: [], round: d.round, gm: d.gm || "", log: d.log || [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: d.stats || {}, moments: d.moments || [],
       roundAttacked: d.roundAttacked || {}, bossPile: d.bossPile, clashRound: d.clashRound, firstBlood: d.firstBlood, side: d.side, traps: d.traps || [], wards: d.wards || [], turnNo: d.turnNo || 0, hist: [] };
     enc.Z.forEach(function (z, i) { z.feats = d.feats && d.feats[i] ? d.feats[i] : z.feats0.slice(); });
     var maxId = 0;
@@ -3618,6 +3619,7 @@
       heroes().forEach(function (u) { UI.setup.debt[u.key] = u.debt || 0; });
       UI.setup.halo = UI.setup.halo || {};
       heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp(u.halo - 2, 0, 5); });
+      if (G.camp) CAMP.over(G.over);
       saveSetup(); saveFight();
       render();
     }
@@ -8259,8 +8261,8 @@
     var wounded = heroes().filter(function (u) { return u.wounds; });
     return '<div class="kp-sum"><table>' + head + us.filter(function (u) { return u.side === "pc"; }).map(row).join("") + us.filter(function (u) { return u.side === "foe"; }).map(row).join("") + "</table>" +
       (G.moments.length ? "<h4>Turning points</h4><ol>" + G.moments.map(function (m) { return "<li><small>Round " + m.r + ".</small> " + esc(m.text) + "</li>"; }).join("") + "</ol>" : "") +
-      (wounded.length ? '<p class="kp-hint">Wounds stay until a long rest: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? " (out of the story)" : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". Take a long rest on the setup screen to clear them.</p>" : "") +
-      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp(u.halo - 2, 0, 5); }).join(", ") + ". A rest on the setup screen puts it out.</p>" : "") +
+      (wounded.length ? '<p class="kp-hint">Wounds stay until a long rest: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? " (out of the story)" : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". " + (G.camp ? "The next long rest in the story clears them" : "Take a long rest on the setup screen to clear them") + ".</p>" : "") +
+      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp(u.halo - 2, 0, 5); }).join(", ") + (G.camp ? "" : ". A rest on the setup screen puts it out") + ".</p>" : "") +
       "</div>";
   }
 
@@ -8492,7 +8494,7 @@
       return '<div class="kp-panel kp-end"><h3>' + (G.over === "win" ? "Victory" : "Defeat") + "</h3><p>" + (G.over === "win" ? "The field is yours after " + G.round + " round" + (G.round > 1 ? "s" : "") + "." : "Every hero is down.") +
         "</p>" + summaryHtml() +
         (NET.guest ? '<p class="kp-hint">The host picks what happens next.</p></div>' :
-        '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>');
+        G.camp ? CAMP.overHtml(G.over) + "</div>" : '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>');
     }
     var w = myWait();
     if (!w) return '<div class="kp-panel kp-wait">' + (NET.on ? partyHtml() : "") + '<p>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? esc(G.turn.u.name) + " is acting…" : "…") + "</p></div>";
@@ -8569,7 +8571,7 @@
   function wideApp() { return !!(window.matchMedia && window.matchMedia("(min-width: 60em)").matches); }
   // the bar at the bottom of a phone screen: what you can do right now
   function hotbarHtml() {
-    if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button>' + (NET.guest ? "" : '<button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button>') + '</div></div>';
+    if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button>' + (NET.guest ? "" : G.camp ? CAMP.overHtml(G.over, true) : '<button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button>') + '</div></div>';
     var w = myWait();
     if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
     if (w.kind === "foe" || w.foe) return gmBar(w);
@@ -8746,7 +8748,7 @@
   }
 
   function setupHtml() {
-    var s = UI.setup;
+    var s = UI.setup, camp = CAMP.run();
     registerRoster();
     var heroRow = function (k) {
       var h = HEROES[k], v = s.party[k] || "off";
@@ -8773,7 +8775,11 @@
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
     var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
     var anyScar = Object.keys(HEROES).some(scarOf);
+    if (camp) anyWounds = anyHalo = anyScar = false; // rests and new sessions come in the story
+    if (camp && !(sv && sv.camp && sv.camp.id === camp.id)) svEnc = null;
     return '<div class="kp-setup">' +
+      (GAME.title || camp ? "" : '<p><button type="button" class="kp-btn kp-sm" data-camp="list">Campaigns</button> <span class="kp-hint">Play a story in scenes, or build one.</span></p>') +
+      (camp ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
       '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
       (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
@@ -8786,19 +8792,19 @@
       '<h4>Quick-start heroes</h4><div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       '<p class="kp-hint">' + (qsT === 1 ? "The creator's six quick-start templates." : "The same six heroes grown to Tier " + ROMAN[qsT] + " in the creator: the Tier's numbers and Discipline rung, an Attribute dot a Tier and a few tree nodes.") + (otherT.length ? " Also in the party: " + esc(otherT.join(", ")) + "." : "") + "</p>" +
       '<div class="kp-heroes">' + heroRows + "</div>" +
-      '<h3>2. The fight</h3><div class="kp-row kp-mode"><span>Fight</span><button type="button" class="kp-btn kp-sm' + (built ? "" : " kp-on") + '" data-enc="' + esc(s.lastEnc || "bridge") + '">From the compendium</button><button type="button" class="kp-btn kp-sm' + (built ? " kp-on" : "") + '" data-enc="fb">Build your own</button></div>' +
+      (camp ? CAMP.setupHtml() : '<h3>2. The fight</h3><div class="kp-row kp-mode"><span>Fight</span><button type="button" class="kp-btn kp-sm' + (built ? "" : " kp-on") + '" data-enc="' + esc(s.lastEnc || "bridge") + '">From the compendium</button><button type="button" class="kp-btn kp-sm' + (built ? " kp-on" : "") + '" data-enc="fb">Build your own</button></div>' +
       (built ? FIGHTS.setupHtml() : '<p class="kp-hint">Encounters from the compendium, scaled to your party.</p>' +
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier.</p>" : "") +
-      '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow()) +
-      (NET.foesHtml ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : "") +
+      '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow())) +
+      (NET.foesHtml && (!camp || CAMP.tag()) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : "") +
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button></div>" +
-      '<p class="kp-hint">Your characters, maps and fights are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
+      '<div class="kp-row">' + (camp ? CAMP.goHtml() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
+      '<p class="kp-hint">Your characters, maps, fights and campaigns are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
 
   // a push choice's hazard and map label
@@ -8827,10 +8833,11 @@
     if (UI.screen === "together") { NET.draw(); return; }
     if (NET.host) NET.changed();
     if (UI.screen === "maps") { MAPS.draw(); return; }
+    if (UI.screen === "campaigns") { CAMP.draw(); if (GAME.after) GAME.after(); return; }
     if (UI.screen === "title") { GAME.title(); return; }
     if (!G || UI.screen === "setup") {
       var sc0 = root.querySelector(".kpa-scroll"), top0 = sc0 && root.querySelector(".kpa-setup") ? sc0.scrollTop : 0;
-      root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>";
+      root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>' + (CAMP.run() ? "Campaign" : "Play a fight") + '</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>";
       if (top0) root.querySelector(".kpa-scroll").scrollTop = top0;
       if (TUT.after) TUT.after();
       if (GAME.after) GAME.after();
@@ -9429,7 +9436,7 @@
     }
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
     if (ds.qstier) { UI.setup.qsTier = +ds.qstier; saveSetup(); render(); return; }
-    if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); saveSetup(); render(); return; }
+    if (ds.paydebt) { UI.setup.debt[ds.paydebt] = Math.max(0, debtOf(ds.paydebt) - 1); CAMP.paid(ds.paydebt); saveSetup(); render(); return; }
     if (ds.forget) { forgetCustom(ds.forget); saveSetup(); render(); return; }
     if (ds.party) {
       if (UI.setup.mode === "solo" && ds.v !== "off") Object.keys(UI.setup.party).forEach(function (k) { UI.setup.party[k] = "off"; });
@@ -9458,10 +9465,10 @@
     if (ds.net !== undefined) { NET.click(ds, el); return; }
     if (ds.cmd) {
       if (NET.guest && /^(start|again|setup|resume)$/.test(ds.cmd)) { if (ds.cmd === "setup") NET.leave(); return; }
-      if (ds.cmd === "start" || ds.cmd === "again") { if (G) G.token = {}; UI.screen = "play"; newGame(); return; }
-      if (ds.cmd === "setup") { if (G) { G.token = {}; if (G.waiting) G.waiting = null; } UI.screen = "setup"; UI.modal = null; render(); return; }
+      if (ds.cmd === "start" || ds.cmd === "again") { if (G) G.token = {}; CAMP.begin(); UI.screen = "play"; newGame(); return; }
+      if (ds.cmd === "setup") { if (CAMP.run() && GAME.tab) GAME.tab(G && G.over === "lose" ? "party" : "fight"); if (G) { G.token = {}; if (G.waiting) G.waiting = null; } UI.screen = "setup"; UI.modal = null; render(); return; }
       if (ds.cmd === "resume") { if (G) G.token = {}; resumeFight(); return; }
-      if (ds.cmd === "discard") { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* */ } render(); return; }
+      if (ds.cmd === "discard") { dropFight(); render(); return; }
       if (ds.cmd === "rest") { UI.setup.wounds = {}; UI.setup.halo = {}; saveSetup(); render(); return; }
       if (ds.cmd === "newsession") { UI.setup.scars = {}; saveSetup(); render(); return; }
       if (ds.cmd === "shortrest") { UI.setup.halo = {}; saveSetup(); render(); return; }
@@ -9545,24 +9552,29 @@
   var FIGHTS = window.KSBDFights({ esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
+  // campaigns: the builder, and the one being played
+  CAMP = window.KSBDCampaigns({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: APP ? APP_HOME + "rules/creator/" : "../creator/", HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render });
+
   // a fight with friends: what play-together.js works with
   if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
     state: function () { return G; }, saved: savedFight, resume: resumeFight, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
-    packFight: FIGHTS.pack, roster: roster, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
+    CAMP: CAMP, packFight: FIGHTS.pack, roster: roster, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
     encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, gmAim: gmAim, gmRuns: gmRuns, nextFoe: nextFoe, awayCell: awayCell, log: log, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
     exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, looseCrew: looseCrew, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, tut: TUT, net: NET,
+    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, tut: TUT, net: NET,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      askModal: askModal, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
+      askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
   };
 
-  if (GAME.init) GAME.init({ esc: esc, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, NET: NET, TUT: TUT,
+  if (GAME.init) GAME.init({ esc: esc, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
     state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, saveSetup: saveSetup, reducedMotion: reducedMotion });
+  if (NET.guest) CAMP.leave();
   UI.screen = NET.guest ? "together" : GAME.title ? "title" : "setup";
   render();
 })();

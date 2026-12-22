@@ -9,7 +9,7 @@ hide:
 
 !!! warning "Draft"
 
-    This is a first version. It plays the draft rules and will change with them. It has the six quick-start heroes at Tiers I, II and III, nine compendium encounters, and a fight builder with every foe in the compendium.
+    This is a first version. It plays the draft rules and will change with them. It has the six quick-start heroes at Tiers I, II and III, nine compendium encounters, a fight builder with every foe in the compendium, and a campaign builder.
 
 !!! tip "Play it as an app"
 
@@ -17,7 +17,7 @@ hide:
 
 !!! note "Keep a copy"
 
-    Your characters, maps and fights are saved only in the browser you use. **[Back them up](../app/backup.md)** to one file, and load it in another browser or on another device.
+    Your characters, maps, fights and campaigns are saved only in the browser you use. **[Back them up](../app/backup.md)** to one file, and load it in another browser or on another device.
 
 !!! example "New here?"
 
@@ -56,6 +56,16 @@ The page follows [Combat](combat.md): rounds alternate one character at a time f
 Each fight is played on a drawing of the place (the bridge over the canal, the alley, the butchery, the market over the god's face, the airship deck), split into zones drawn as hexes: a toll booth, a railing, a blood channel, a cloud of smoke. Each zone is one hex, and hexes that share an edge are linked (up to six neighbours, with no corner-only touches to argue over); range is the number of steps between two zones, so the band names stay the same as at the table: your own zone is Close, the next one Short, two steps Medium, and so on. Each zone shows its range from whoever's turn it is, or from the last character you tapped. On a phone the drawing turns on its side so the whole place fits the screen. On your turn the zones you can step into light up and say what the step costs (a move, a Withdraw, a Sprint, Difficult ground) and what you'd find there (a hazard, Cover, a foe in reach). Tap one to take that step. The move buttons under the actions list the same zones by name. Foes within your weapon's reach get a dashed ring, tokens slide when they move, and a token shakes when it's hit or shoved. Every attack flashes a line from attacker to target, and damage, Miss, Crit, Flame gained and new statuses float up over the tokens. When one of your heroes pushes a foe (a Shove, or knockback from a Smashing crit), the zones it could land in light up gold, hazards in red with their damage, and a bar lists them by name: tap one to send it there (knockback also offers to leave it where it is). The computer's characters push straight away from themselves, or into a hazard if there's one next to the target. Tap a zone's name for a card with its features, who is there and how far it is; long-press a token (or hover over it with a mouse) for its full card.
 
 Each fight has the [scene features](combat.md#range-bands-exalted) from its compendium entry, shown as markers in their zones and listed under the board: light cover gives +1 Defense and heavy cover +2 against attacks from Short or further, high ground gives a boon, stepping into Difficult ground is a normal move but getting out of it takes your Sprint as well, hazards hurt anyone shoved into them (a Falling one also leaves them Prone, a Hindering one is slow to get out of, and only a Lingering one hurts anyone ending a turn in it), and Concealment curses attacks from Medium or further. The computer's own characters won't walk into a hazard. Some features start later, like the panicking crowd in round 2.
+
+**Build a campaign.** *Campaigns*, on the app's title screen or at the top of the setup screen here, strings fights together into a story. A campaign is a list of scenes, played in order:
+
+- **Story**: a title and some text to read.
+- **Fight**: one of your own saved fights or a compendium encounter, with text before it. The campaign keeps its own copy of your fight and its map, so it still works if you delete them.
+- **Rest**: a long one clears Wounds and puts out Halo, a short one only puts out Halo.
+- **Chapter**: a title card that starts a new session, so a hero who took a Scar can take one again.
+- **Level up**: XP for each hero, a climb to the next Tier, or both. Quick-start heroes climb by themselves, as far as Tier III. You raise your own characters in the [character creator](creator.md).
+
+It saves as you type, and you can move, add and delete scenes even while you're playing it. Each campaign has a party, Wounds, Halo, Scars and Debt of its own, apart from the fights you play on their own, and *Continue* picks it up where you left it. Lose a fight and you can try it again with the party as it was before, or go on with the Wounds you took. To play with friends, open a room on the campaign's *Friends* step: they read each scene on their own screens, and you move the story on. Their own characters keep their Wounds in your campaign from one room to the next. If a friend takes over as host, the campaign's progress goes on with them, not with you.
 
 **Build your own fight.** Choose *Build your own* on the setup screen, then pick a difficulty, foes and a map. All 113 foes in the [compendium](compendium/index.md) are there, with a search box and filters for Tier, kind and where they come from. The bar shows what your foes cost against the [budget](foes.md#building-a-fight) for your party, and says what the fight really is as picked. *Roll a random fight* spends the budget for you, on foes near your party's Tier who tend to belong together, and picks a map. Play on any set fight's map, with what happens there, or on one of your own. *Save this fight* keeps it in your browser.
 

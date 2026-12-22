@@ -345,7 +345,7 @@ window.KSBDTogether = function (NET, A) {
   function saveRoom() {
     if (!RELAY || !NET.host) return;
     var party = {}; Object.keys(netHeroes).forEach(function (k) { party[k] = UI.setup.party[k]; });
-    store(localStorage, ROOM_KEY, JSON.stringify({ code: code, key: hostKey, players: players, seats: seats, heroes: netHeroes, party: party, conv: UI.setup.convOn || {}, gm: UI.setup.gm || "", fight: inFight(), at: Date.now() }));
+    store(localStorage, ROOM_KEY, JSON.stringify({ code: code, key: hostKey, players: players, seats: seats, heroes: netHeroes, party: party, conv: UI.setup.convOn || {}, gm: UI.setup.gm || "", camp: UI.setup.camp ? UI.setup.camp.id : "", fight: inFight(), at: Date.now() }));
     store(sessionStorage, ROOM_KEY, JSON.stringify(code));
   }
   function savedRoom() {
@@ -354,6 +354,7 @@ window.KSBDTogether = function (NET, A) {
   function reopenRoom() {
     var r = savedRoom();
     if (!r) return;
+    if (r.camp && !(UI.setup.camp && UI.setup.camp.id === r.camp)) A.CAMP.enter(r.camp);
     netHeroes = r.heroes || {};
     Object.keys(netHeroes).forEach(function (k) {
       A.registerOne(k, netHeroes[k]);
@@ -372,13 +373,14 @@ window.KSBDTogether = function (NET, A) {
   NET.ownSetup = function (s) {
     var out = Object.assign({}, s);
     ["party", "wounds", "halo", "scars", "debt", "convOn", "lieut"].forEach(function (f) {
-      if (!s[f]) return;
+      if (!s[f] || s.camp && f !== "party" && f !== "convOn") return; // a campaign remembers what its guests carry
       out[f] = {}; Object.keys(s[f]).forEach(function (k) { if (!netHeroes[k]) out[f][k] = s[f][k]; });
     });
     if (s.gm && s.gm !== HOST) out.gm = "";
     return out;
   };
   NET.unseat = function (k) { delete seats[k]; };
+  NET.reseat = function (k, to) { if (seats[k]) { seats[to] = seats[k]; delete seats[k]; } };
   NET.fx = function (kind, o) { fxOut.push([kind, o]); NET.changed(); };
   // something may have changed: look once the current step is done
   // (online, a few times a second is plenty: the last state is the one that counts)
@@ -427,11 +429,11 @@ window.KSBDTogether = function (NET, A) {
   function heroUnits() { return G().units.filter(function (u) { return u.side === "pc" && !u.crew && !u.summon && HEROES[u.key]; }); }
   function brief(k, ctrl, pid) { var h = HEROES[k]; return { key: k, name: h.name, title: h.title, disc: h.disc, path: h.path, T: h.T || 1, ctrl: ctrl, pid: pid }; }
   function lobby() {
-    var fight = inFight(), keys = fight ? [] : partyKeys(), enc = fight ? null : A.encounter(UI.setup.enc, UI.setup.map);
+    var fight = inFight(), keys = fight ? [] : partyKeys(), camp = fight ? null : A.CAMP.lobby(), enc = fight || camp && !camp.fight ? null : A.encounter(UI.setup.enc, UI.setup.map);
     var fam = {}; keys.forEach(function (k) { fam[HEROES[k].base || k] = 1; });
     var qs = Math.max(1, Math.min(3, +UI.setup.qsTier || 1));
     return {
-      fight: fight, enc: fight ? G().enc.name : enc ? enc.name : "", text: fight || !enc ? "" : enc.text,
+      fight: fight, camp: camp, enc: fight ? G().enc.name : enc ? enc.name : "", text: fight || !enc ? "" : enc.text,
       party: fight ? heroUnits().map(function (u) { return brief(u.key, u.ctrl, u.pid || HOST); }) : keys.map(function (k) { return brief(k, UI.setup.party[k], NET.seat(k)); }),
       spare: fight || keys.length >= MAX ? [] : A.templateKeys().filter(function (k) { return (HEROES[k].T || 1) === qs && !fam[HEROES[k].base || k]; }).map(function (k) { return brief(k, "off", HOST); }),
       room: !fight && keys.length < MAX, gm: (fight ? G().gm : UI.setup.gm) || ""
@@ -451,7 +453,7 @@ window.KSBDTogether = function (NET, A) {
     sendKeep();
   }
   // what a guest needs to take over
-  var KEPT = ["party", "wounds", "halo", "scars", "debt", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "cmdCrew", "netLimit", "gm"];
+  var KEPT = ["party", "wounds", "halo", "scars", "debt", "convOn", "lieut", "mode", "enc", "lastEnc", "qsTier", "fb", "cmdCrew", "netLimit", "gm", "tier", "camp"];
   function sendKeep() {
     if (!RELAY || !altId) return;
     var f = inFight() && !G().over ? A.saved() : null, setup = {};
@@ -607,6 +609,7 @@ window.KSBDTogether = function (NET, A) {
       if (key in netHeroes === false && Object.keys(netHeroes).length >= 12) return "The host has too many heroes on hand.";
       netHeroes[key] = own; A.registerOne(key, own);
       if (!HEROES[key]) { delete netHeroes[key]; return "That hero couldn't be read."; }
+      A.CAMP.known(key);
       HEROES[key].net = true;
       if (m.convOn) (UI.setup.convOn = UI.setup.convOn || {})[key] = String(m.convOn);
     }
@@ -687,7 +690,9 @@ window.KSBDTogether = function (NET, A) {
     history.replaceState(null, "", location.pathname); // a reload comes back as the host
     netHeroes = {};
     Object.keys(brought).forEach(function (k) { if (HEROES[k]) { netHeroes[k] = brought[k]; HEROES[k].net = true; } });
+    var own = A.CAMP.own();
     Object.assign(UI.setup, keep.setup, { map: "" });
+    if (keep.setup.camp) { UI.setup.camp = A.CAMP.cleanRun(keep.setup.camp); UI.setup.campOwn = own; Object.keys(own).forEach(function (f) { if (keep.setup[f] === undefined) delete UI.setup[f]; }); }
     A.setState(null); UI.screen = "setup"; UI.modal = UI.pushPick = UI.pending = null; keep = null;
     openRoom({ code: code, key: key, players: ps, seats: st });
     if (f) { A.resume(f); A.log("info", esc(NET.name(HOST)) + " is the host now."); A.render(); }
@@ -792,7 +797,9 @@ window.KSBDTogether = function (NET, A) {
       return heroCard(h, mine ? '<button type="button" class="kp-btn kp-sm kp-on" data-net="stand" data-key="' + esc(h.key) + '">Yours: give back</button>' : free ? '<button type="button" class="kp-btn kp-sm" data-net="sit" data-key="' + esc(h.key) + '">Play them</button>' : "",
         mine ? "You" : h.ctrl === "ai" ? "Computer" : esc(NET.name(free ? HOST : h.pid)));
     }).join("");
-    var out = "<h3>" + (L.fight ? "A fight is under way: " : "Next fight: ") + esc(L.enc) + "</h3>" + (L.text ? "<p>" + esc(L.text) + "</p>" : "") + (note ? '<p class="kp-bad" role="alert">' + esc(note) + "</p>" : "") +
+    var C = L.camp, out = (C ? '<div class="kpc"><p class="kp-hint">' + esc(C.name) + " · " + esc(C.at) + '</p><h2 class="kpc-title">' + esc(C.title) + '</h2><div class="kpc-prose">' + String(C.text).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div></div>" : "") +
+      (C && !C.fight ? "" : "<h3>" + (L.fight ? "A fight is under way: " : "Next fight: ") + esc(L.enc) + "</h3>" + (L.text ? "<p>" + esc(L.text) + "</p>" : "")) +
+      (C && C.tier ? '<p class="kp-hint">Everyone climbs a Tier here. If you brought your own character, raise them in the character creator, then give them back and bring them again.</p>' : "") + (note ? '<p class="kp-bad" role="alert">' + esc(note) + "</p>" : "") +
       "<h4>The party</h4><p class=\"kp-hint\">Pick who you play. You can take more than one.</p><div class=\"kp-heroes\">" + party + "</div>";
     var gm = L.gm === NET.me;
     if (L.gm || !L.fight) out += '<h4>The foes</h4><div class="kp-row"><span>' + (gm ? "You run the foes." : L.gm ? esc(NET.name(L.gm)) + " runs the foes." : "The computer runs the foes.") + "</span>" +
@@ -803,7 +810,7 @@ window.KSBDTogether = function (NET, A) {
       out += "<h4>Your characters</h4>" + (L.room ? "" : '<p class="kp-hint">The party is full. The host can make room for one of yours.</p>') + '<div class="kp-heroes">' +
         ids.map(function (id) { return heroCard(own[id], L.room ? '<button type="button" class="kp-btn kp-sm" data-net="sit" data-own="1" data-key="c:' + esc(id) + '">Bring them</button>' : ""); }).join("") + "</div>";
     }
-    out += '<p class="kp-hint">' + (L.fight ? "Take a hero to step in, or just watch." : "The fight starts when the host starts it.") + "</p>" + (L.fight ? '<div class="kp-row"><button type="button" class="kp-btn" data-net="watch">Watch</button></div>' : "");
+    out += '<p class="kp-hint">' + (L.fight ? "Take a hero to step in, or just watch." : C ? "The host moves the story on." : "The fight starts when the host starts it.") + "</p>" + (L.fight ? '<div class="kp-row"><button type="button" class="kp-btn" data-net="watch">Watch</button></div>' : "");
     return NET.barHtml() + out + leave;
   }
   NET.draw = function () {
