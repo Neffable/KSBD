@@ -219,7 +219,7 @@ const tap = seed => {
   await A.goto(url + '?join=' + code); await A.waitForFunction(() => KSBDPlay.net.on || document.querySelector('.kp-netname')); if (await A.locator('.kp-netname').count()) { await A.fill('.kp-netname', 'Ana'); await A.click('[data-net="join"]'); }
   await A.waitForFunction(() => KSBDPlay.net.on && KSBDPlay.ui.screen === 'play'); await H.waitForFunction(() => !KSBDPlay.net.gmAway());
   ok('they get the foes back when they return', await A.evaluate(() => KSBDPlay.state().gm === KSBDPlay.net.me));
-  await C.evaluate(() => document.querySelector('[data-cmd="setup"]').click()); await C.close(); await give('cutter', 'Me'); await settle();
+  await C.evaluate(() => document.querySelector('[data-cmd="setup"]').click()); await C.close(); await settle();
   // a host or guest who sends scripts instead of names
   await H.evaluate(() => { const g = KSBDPlay.state(), u = g.units[0]; window.__was = u.name; u.name = 'x" onclick="window.__x=1'; g.units[1].name += '<img src=x onerror="window.__x=1">'; g.log.push({ k: 'info', html: '<b onclick="window.__x=1">hi</b><b>ok</b><script>window.__x=1<\/script><svg/onload=window.__x=1>' }); KSBDPlay._t.render(); });
   await A.waitForFunction(() => KSBDPlay.state().log.some(l => /ok/.test(l.html) && /&lt;b onclick/.test(l.html))); await new Promise(r => setTimeout(r, 200));
@@ -258,7 +258,7 @@ const tap = seed => {
   [...new Set(errs)].forEach(e => { bad++; console.log('page error: ' + e); });
   if (RELAY) { // the host goes for good: the guest takes over, and the old host comes back as a player
     await A.evaluate(() => [...document.querySelectorAll('[data-net="stand"]')].forEach(e => e.click()));
-    await H.evaluate(() => { const s = KSBDPlay.ui.setup; s.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'ai' }; s.netLimit = 0; KSBDPlay._t.render(); }); await A.click('[data-net="sit"][data-key="monk"]'); await A.waitForSelector('[data-net="stand"][data-key="monk"]');
+    await H.evaluate(() => { const s = KSBDPlay.ui.setup; s.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'ai' }; s.netLimit = 0; KSBDPlay._t.render(); }); await give('cutter', 'Me'); await A.click('[data-net="sit"][data-key="monk"]'); await A.waitForSelector('[data-net="stand"][data-key="monk"]');
     if (await A.locator('[data-net="gm"][data-v]').count() === 0) await H.click('.kp-foesby [data-v="ai"]');
     await A.click('[data-net="gm"][data-v]'); await A.waitForSelector('[data-net="gm"]:not([data-v])');
     n = 0; const was = bad; await start('bridge');

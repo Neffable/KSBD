@@ -57,7 +57,7 @@
 
   <section>
     <h2>Load a backup</h2>
-    <p>Characters, maps, fights and campaigns in the file are added to what's here. If both have the same one, the newer is kept.</p>
+    <p>Characters, maps, monsters, fights and campaigns in the file are added to what's here. If both have the same one, the newer is kept.</p>
     <label class="btn main">Choose a backup file<input type="file" id="pick"></label>
     <details>
       <summary>Or paste backup text</summary>
@@ -76,12 +76,12 @@
 <script>
 (function () {
   "use strict";
-  var CREATOR = "ksbd-creator-v1", ROSTER = "ksbd-play-roster-v1", MAPS = "ksbd-play-maps-v1", FIGHTS = "ksbd-play-fights-v1", CAMPS = "ksbd-play-campaigns-v1", RUNS = "ksbd-play-runs-v1",
+  var CREATOR = "ksbd-creator-v1", ROSTER = "ksbd-play-roster-v1", MAPS = "ksbd-play-maps-v1", FIGHTS = "ksbd-play-fights-v1", CAMPS = "ksbd-play-campaigns-v1", RUNS = "ksbd-play-runs-v1", MONSTERS = "ksbd-play-monsters-v1",
     SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name";
   // Every key the creator and play mode keep, except a shared room's, which is
   // only good for a day. A new saved key has to be added here.
   var LISTS = {}; // things by id, with the time each was saved
-  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at";
+  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at"; LISTS[MONSTERS] = "at";
   var ONES = [CREATOR, SETUP, FIGHT], TEXTS = [LESSON, NAME];
   var KEYS = Object.keys(LISTS).concat(ONES, TEXTS);
   function $(id) { return document.getElementById(id); }
@@ -118,7 +118,7 @@
   // Wounds, Halo, Scars and Debt that carry between fights
   function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt"].some(function (k) { return some(s[k]); }); }
   function list(ul, d) {
-    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"]].map(function (r) {
+    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"]].map(function (r) {
       var it = items(d, r[0]);
       return it.length ? it.length + " " + (it.length === 1 ? r[1] : r[2]) + ": " + it.map(function (x) { return x.name || "unnamed"; }).join(", ") : "";
     });

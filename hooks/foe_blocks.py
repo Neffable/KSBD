@@ -132,7 +132,10 @@ def kin(name, f):
 
 def compile_all(docs):
     """What play mode gets: the numbers, the merged effects, and each move as
-    [slot, name, text, state, note]. States: run, part, not, story, hand."""
+    [slot, name, text, state, note, effects]. States: run, part, not, story, hand.
+    The effects are the ones it adds: play mode reveals a hidden foe's move when
+    one of them happens (used() in play.js), and a monster someone makes can
+    borrow the move (play-monsters.js)."""
     said, out = _said(), {}
     for name, f in load(docs).items():
         hand = said.HAND.get(name)
@@ -162,8 +165,8 @@ def compile_all(docs):
                     rec.setdefault("n", title)
             if "sig" in v:
                 v["sig"].update(name=title, text=text[0].upper() + text[1:])
-            _merge(fx, v)
-            moves.append([slot, title, text, "part" if note else "run", note])
+            _merge(fx, json.loads(json.dumps(v)))
+            moves.append([slot, title, text, "part" if note else "run", note, v])
         out[name] = dict(f, moves=moves, fx=fx, kin=kin(name, f))
     return out
 

@@ -12,13 +12,13 @@ const EMOJI = {
   '🤼': 'grab', '📣': 'shouting', '💀': 'death-skull', '💥': 'spiky-explosion', '✋': 'push', '🌀': 'whirlwind', '⚖': 'scales', '🛡': 'shield', '🌸': 'lotus-flower', '⚡': 'lightning-trio',
   '💨': 'wind-slap', '🌙': 'crescent-blade', '🔪': 'sword-brandish', '🧘': 'meditation', '➰': 'bowen-knot', '🦵': 'bleeding-wound', '🌫': 'fog', '👤': 'cloak-dagger', '👥': 'two-shadows',
   '🏃': 'sprint', '⏩': 'wingfoot', '🔰': 'vibrating-shield', '⏳': 'hourglass', '🕯': 'candle-flame', '🏹': 'bow-arrow', '🤝': 'shaking-hands', '💧': 'droplets', '⛓': 'breaking-chain', '🌟': 'justice-star',
-  '🔓': 'drop-weapon', '🪝': 'meat-hook', '🧲': 'magnet', '🪨': 'rock', '🪞': 'mirror-mirror', '🤲': 'healing', '📜': 'scroll-quill', '💎': 'gems', '🔄': 'yin-yang', '🕊': 'dove', '🤚': 'hand',
+  '🔓': 'drop-weapon', '🪝': 'meat-hook', '🧲': 'magnet', '🪨': 'rock', '🪞': 'mirror-mirror', '🤲': 'healing', '📜': 'scroll-quill', '💎': 'gems', '💰': 'open-treasure-chest', '🔄': 'yin-yang', '🕊': 'dove', '🤚': 'hand',
   '🌬': 'fluffy-wing', '🩸': 'drop', '🎲': 'perspective-dice-six-faces-random', '✚': 'healing-shield', '👣': 'footsteps', '⚙': 'cog', '⏱': 'hourglass', '✨': 'sparkles', '🔊': 'speaker', '🔇': 'speaker-off'
 };
 // scene features, swapped only inside their own chips
 const FEAT = { '▣': 'stone-wall', '▲': 'mountaintop', '≈': 'swamp', '✕': 'spikes', '◐': 'fog', '✸': 'fire', '⤓': 'falling', '≋': 'big-wave' };
 // the menus
-const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', resume: 'hourglass', learn: 'open-book', map: 'treasure-map', log: 'scroll-unfurled', full: 'expand', leave: 'exit-door', party: 'three-friends', fight: 'battle-gear', friends: 'shaking-hands', options: 'cog', site: 'secret-book', save: 'save', win: 'laurel-crown', lose: 'broken-skull' };
+const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', resume: 'hourglass', learn: 'open-book', map: 'treasure-map', log: 'scroll-unfurled', gm: 'scroll-quill', full: 'expand', leave: 'exit-door', party: 'three-friends', fight: 'battle-gear', friends: 'shaking-hands', options: 'cog', site: 'secret-book', save: 'save', win: 'laurel-crown', lose: 'broken-skull' };
 // a crest for each hero and Discipline
 const HERO = { cutter: 'katana', monk: 'sake-bottle', boss: 'crown', angel: 'angel-wings', white: 'magic-palm', hunter: 'thrown-daggers' };
 const DISC = { 'Belligerent Knight': 'crossed-swords', 'Wall of Throne': 'angel-wings', Juggernaut: 'mailed-fist', 'The Boss': 'crown', Cutter: 'katana', 'Shadeside Knife': 'cloak-dagger', Duellist: 'sword-clash', 'The Hunter': 'hunter-eyes',
