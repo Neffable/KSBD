@@ -410,7 +410,7 @@ window.KSBDTogether = function (NET, A) {
       waiting: w ? { kind: w.kind, foe: w.foe, ts: w.ts, opts: w.opts, u: w.u && w.u.id, ready: w.ready && w.ready.map(function (u) { return u.id; }) } : null,
       modal: m ? { title: m.title, body: m.body, cls: m.cls, who: m.who, passed: m.passed, n: m.n, limit: m.limit,
         opts: m.opts.map(function (o) { return { label: o.label, text: o.text, dim: o.dim, off: o.off, who: o.who, none: o.v === null || o.v === 0 }; }) } : null,
-      push: p ? { t: p.t, from: p.from, opts: p.opts, title: p.title, optional: p.optional, who: p.who } : null,
+      push: p ? { t: p.t, from: p.from, opts: p.opts, title: p.title, optional: p.optional, go: p.go, who: p.who } : null,
       undoL: A.inTurnUndo() ? A.undoLabel() : null, cmdCrew: !!UI.setup.cmdCrew
     };
   }
@@ -502,7 +502,7 @@ window.KSBDTogether = function (NET, A) {
     UI.pending = null; A.saveSetup(); saveRoom();
   }
   // the computer plays this one: its own, or handed over in the middle of a turn or a question
-  function auto(id) { var u = A.byId(id), o = u && u.owner ? A.byId(u.owner) || u : u; return !!(o && o.side === "pc" && o.ctrl === "ai"); }
+  function auto(id) { var u = A.byId(id), o = u && u.owner ? A.byId(u.owner) || u : u; return !!(o && (o.side === "pc" ? o.ctrl === "ai" : !A.gmRuns(o))); }
   // answer or play on for heroes the computer has just been given
   function nudge() {
     var g = G(), m = UI.modal, p = UI.pushPick, w = g && g.waiting;
@@ -516,7 +516,7 @@ window.KSBDTogether = function (NET, A) {
       return;
     }
     if (p) {
-      if (auto(p.who[0])) { var c = A.awayCell(A.byId(p.t), A.byId(p.from), true); p.resolve(c && p.opts.indexOf(c.c) >= 0 ? c.c : p.optional ? null : p.opts[0]); }
+      if (auto(p.who[0])) { var c = p.go ? null : A.awayCell(A.byId(p.t), A.byId(p.from), true); p.resolve(c && p.opts.indexOf(c.c) >= 0 ? c.c : p.optional ? null : p.opts[0]); }
       return;
     }
     if (!w || g.busy) return;

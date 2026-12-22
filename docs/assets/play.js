@@ -1465,6 +1465,7 @@
       await strike(fb, ft, guardOf(ft, fb), { label: "Nowhere to Hide", dmg: fb.T, noPay: true, unpaid: true, noReact: true });
     }
     await gLastActs();
+    for (var si = 0, sl = G.units.filter(function (u) { return u.slipAsk; }); si < sl.length; si++) { sl[si].slipAsk = false; if (canAnswer(sl[si])) await gmSlip(sl[si]); }
     var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
     for (var i = 0; i < hs.length; i++) {
       var t = hs[i], src = byId(t.scarAsk.src);
@@ -1693,6 +1694,51 @@
       await press(h, foe, { label: "Ready" });
     }
   }
+  function foeMayClash(a, t, kind, o) {
+    return kind === "strike" && t.intReady && !hushed(t) && !S(t, "Sealed") && !o.noClash && !o.noReact && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id && !(a.gp && t.T < a.T && gflag(a, "noClashLower"));
+  }
+  async function foeClash(a, t, cw, o, out) {
+    var w = o.wager || 0, short = cw + t.T < w + a.T;
+    await clash(a, t, w, cw, o); out.clashDone = true;
+    if (short && t.F > 0 && a.gp && gtag(a, "hiddenWager") && gtag(a, "hiddenDrain")) { t.F -= 1; log("pc", nm(t) + " guessed wrong and loses 1 more Flame (Hidden Reserve)."); }
+  }
+  // the same, when someone runs the foes: they pick who answers a hero's attack, and how
+  async function gmReact(a, t, kind, o, out) {
+    var hid = a.gp && gtag(a, "hiddenWager"), w = o.wager || 0, theirs = w + a.T, called = false;
+    for (;;) {
+      var opts = [], add = function (f, id, label, text) { opts.push({ label: label + " (" + f.name + ")", text: text, who: f.id, v: { id: id, f: f } }); };
+      if (a.side === "pc" && !called) {
+        foeShields(a, t, kind, o).forEach(function (p) { var half = ffx(p).shield.half; add(p, "shield", half ? "Share the blow" : "Step in front", half ? "Takes half of the damage meant for " + t.name + "." : "Takes the Strike instead of " + t.name + ". " + Math.max(0, p.HP) + "/" + p.maxHP + " HP."); });
+        foeSeers(t).forEach(function (p) { add(p, "foresee", "Call the blow", "+" + ffx(p).foresee + " Defense for " + t.name + " against this attack."); });
+      }
+      if (foeMayClash(a, t, kind, o) && t.F >= 1 && (hid || t.F + t.T >= theirs)) add(t, "clash", "Clash of wills", "Wager Flame against theirs. Match their total and the Strike is cancelled; beat it and " + t.name + " counters.");
+      if (!opts.length) break;
+      var got = await askModal(null, "The foes' answer", nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
+        (kind !== "strike" ? "." : hid ? ", and hides the wager." : ", wagering <b>" + w + "</b> Flame (about " + gEstDmg(a, t, w, o, null) + " damage if it hits)."), opts.concat([{ label: "Let it happen", v: null }]));
+      if (!got) break;
+      if (got.id === "shield") {
+        got.f.intReady = false;
+        log("foe", nm(got.f) + (ffx(got.f).shield.half ? " takes half of the blow meant for " : " steps in front of ") + nm(t) + ".");
+        if (ffx(got.f).shield.half) { out.half = true; o.share = got.f.id; } else out.t = got.f;
+        return;
+      }
+      if (got.id === "foresee") { called = true; out.defBonus += foeCalls(got.f, t); continue; }
+      var bids = [];
+      for (var x = t.F; x >= 1; x--) {
+        var win = x + t.T >= theirs, tie = x + t.T === theirs, cd = win && !tie && counterReach(t, a) ? counterDmg(t, a, x + t.T - theirs) : 0;
+        if (hid) bids.push({ label: "Wager " + x, v: x });
+        else if (win) bids.push({ label: "Wager " + x + (tie ? ": a tie, the Strike is cancelled (no counter)" : cd ? ": it wins and counters for " + cd : ": it wins, the Strike is cancelled"), text: canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past it" : "", v: x });
+      }
+      var bid = await askModal(t, "Clash of wills", nm(t) + "'s total is the wager + " + t.T + ". " + (hid ? "Theirs is hidden." : "Theirs is " + theirs + ".") + " A tie cancels the Strike; only a higher total counters.", bids.concat([{ label: "Don't clash", text: "Keep its Flame and its interrupt: let it happen", v: null }]));
+      if (bid) { await foeClash(a, t, bid, o, out); return; }
+      break;
+    }
+    if (hid && kind === "strike" && gtag(a, "hiddenFlame") && w > 0 && foeMayClash(a, t, kind, o)) { addFlame(a, 1); log("pc", "No one answers " + nm(a) + "'s hidden wager: +1 Flame (Hidden Reserve)."); }
+  }
+  // a yes or no for one foe's interrupt: the computer always says yes
+  async function gmMay(f, title, body, yes, text) {
+    return !gmRuns(f) || !!await askModal(f, title, body, [{ label: yes, text: text || "", v: 1 }, { label: "Let it go", v: null }]);
+  }
   async function reactions(a, t, kind, o) {
     if (t.readyOn === a.id && !(o && o.label === "Ready")) await fireReady(a);
     var out = { t: t, defBonus: 0, after: [], onMiss: [] };
@@ -1710,6 +1756,7 @@
       }
     }
     if (t.side === "foe") {
+      if (gmRuns(t)) { await gmReact(a, t, kind, o, out); return out; }
       if (a.side === "pc") {
         var fsh = foeShield(a, t, kind, o);
         if (fsh) {
@@ -1721,14 +1768,13 @@
         out.defBonus += foeForesee(a, t);
       }
       // foes may clash a Strike when they would win
-      if (kind === "strike" && t.intReady && !hushed(t) && !S(t, "Sealed") && !o.noClash && !o.noReact && t.kind !== "mob" && G.clashRound !== G.round + ":" + t.id && !(a.gp && t.T < a.T && gflag(a, "noClashLower"))) {
+      if (foeMayClash(a, t, kind, o)) {
         var need = guardOf(a, t), w = o.wager || 0;
         // a hidden wager (Hidden Reserve): the foe can only guess at it
-        var hid = a.gp && gtag(a, "hiddenWager"), cw = clashBid(a, t, hid ? Math.min(w, Math.max(1, guardOf(t, a)) + 1) : w, t.F), cw0 = w + a.T;
+        var hid = a.gp && gtag(a, "hiddenWager"), cw = clashBid(a, t, hid ? Math.min(w, Math.max(1, guardOf(t, a)) + 1) : w, t.F);
         if (TEST.oldClash && t.F >= need && counterReach(t, a)) cw = Math.max(cw, need);
         if (cw >= 1 && cw <= t.F && rnd() < 0.85) {
-          await clash(a, t, w, cw, o); out.clashDone = true;
-          if (hid && gtag(a, "hiddenDrain") && cw + t.T < cw0 && t.F > 0) { t.F -= 1; log("pc", nm(t) + " guessed wrong and loses 1 more Flame (Hidden Reserve)."); }
+          await foeClash(a, t, cw, o, out);
         } else if (hid && gtag(a, "hiddenFlame") && w > 0) { addFlame(a, 1); log("pc", "No one answers " + nm(a) + "'s hidden wager: +1 Flame (Hidden Reserve)."); }
       }
       return out;
@@ -2503,7 +2549,7 @@
     if (calm) { onceUse(a, calm); at = dt + 1; log("pc", nm(a) + " simply doesn't lose it (Facet of Calm)."); }
     if (dt > at && t.gp) gtrig(t, "clashWin", a, {});
     if (at > dt && a.gp) gtrig(a, "clashWin", t, {});
-    if (dt >= at && canOverbear(a) && a.F - w >= dt - at + 1) {
+    if (dt >= at && canOverbear(a) && a.F - w >= dt - at + 1 && await gmMay(a, "Overbear", nm(t) + " " + (dt > at ? "is winning" : "has tied") + " the clash, " + dt + " to " + at + ".", "Overbear: " + (dt - at + 1) + " more Flame", a.name + " wins the clash and the Strike lands.")) {
       var more = dt - at + 1;
       if (gtag(a, "overbearFree") && a.roundFlags && !a.roundFlags.overbear) a.roundFlags.overbear = true; else a.intReady = false;
       w += more; at += more;
@@ -6665,8 +6711,8 @@
   }
   // how much f wants to attack t from zone c with `left` actions to spend
   function attackWorth(f, t, c, left) {
-    var p = foeHit(f, t, c, "strike");
-    var g = guardOf(t, f), F = f.F + (left >= 2 ? 2 : 0), gg = left >= 2 ? Math.max(0, g - 1) : g;
+    var p = foeHit(f, t, c, "strike"), both = left >= 2 && f.kind !== "mob"; // a Press, then a Strike
+    var g = guardOf(t, f), F = f.F + (both ? 2 : 0), gg = both ? Math.max(0, g - 1) : g;
     var canStrike = S(t, "Exposed") || F >= Math.max(1, gg);
     var hp = t.kind === "mob" ? (t.bodies || 1) * (t.thr || 3) : t.HP + t.vig;
     var dmg = canStrike ? Math.max(0, Math.max(F, gg) + f.edge + (f.def && f.def.knuckle ? 1 : 0) - armorOf(t)) : 0;
@@ -7090,19 +7136,21 @@
       damage(a, n, t);
       await settleScars();
     }
-    if (y.counter && canAnswer(t) && alive(a) && band(a, t) <= t.reach) { t.intReady = false; log("foe", nm(t) + " answers the miss."); await press(t, a); }
+    if (y.counter && canAnswer(t) && alive(a) && band(a, t) <= t.reach && await gmMay(t, "Answer the miss", nm(a) + " missed " + nm(t) + ".", "Press " + a.name + " back", "Uses its interrupt.")) { t.intReady = false; log("foe", nm(t) + " answers the miss."); await press(t, a); }
   }
   // a foe who steps in front of a Strike meant for its friend
+  function foeShields(a, t, kind, o) {
+    return kind !== "strike" || o.area || o.noReact ? [] : allies(t).filter(function (p) { var s = ffx(p).shield; return s && canAnswer(p) && band(p, t) <= (s.r || 0); });
+  }
+  function foeSeers(t) { return allies(t).filter(function (p) { return ffx(p).foresee && canAnswer(p) && band(p, t) <= 1; }); }
   function foeShield(a, t, kind, o) {
-    if (kind !== "strike" || o.area || o.noReact) return null;
-    var g = allies(t).filter(function (p) { var s = ffx(p).shield; return s && canAnswer(p) && band(p, t) <= (s.r || 0) && p.HP > p.maxHP * 0.3; })[0];
+    var g = foeShields(a, t, kind, o).filter(function (p) { return p.HP > p.maxHP * 0.3; })[0];
     if (!g || t.kind !== "mob" && t.HP / t.maxHP > g.HP / g.maxHP || rnd() > 0.75) return null;
     g.intReady = false;
     return g;
   }
-  function foeForesee(a, t) {
-    var g = allies(t).filter(function (p) { return ffx(p).foresee && canAnswer(p) && band(p, t) <= 1; })[0];
-    if (!g) return 0;
+  function foeForesee(a, t) { var g = foeSeers(t)[0]; return g ? foeCalls(g, t) : 0; }
+  function foeCalls(g, t) {
     g.intReady = false;
     log("foe", nm(g) + " calls the blow before it comes: +" + ffx(g).foresee + " Defense for " + nm(t) + ".");
     return ffx(g).foresee;
@@ -7115,10 +7163,24 @@
       enemies(t).filter(function (h) { return band(h, t) <= x.blood.r; }).forEach(function (h) { foeSt(t, h, x.blood.st); });
     }
     if (x.smoke && !t.once.smoke && canAnswer(t)) {
+      if (gmRuns(t)) { t.slipAsk = true; return; } // asked once the blow is settled
       t.once.smoke = true; t.intReady = false;
       foeSay(t, "Gone", "It slips away and is Concealed.");
       foeSlip(t, x.smoke); t.st.Concealed = { left: 99 };
     }
+  }
+  // the same, when someone runs the foes: they pick where it goes, or that it stays
+  async function gmSlip(f) {
+    var n = ffx(f).smoke, zs = t0Stuck(f) ? [f.pos] : ZS().filter(function (z) { return dist(f.pos, z.i) <= n; }).map(function (z) { return z.i; });
+    var c = await new Promise(function (resolve) {
+      UI.pushPick = { t: f.id, from: f.id, who: [f.id], opts: zs, title: f.name + " can slip away and be Concealed", optional: true, go: true, resolve: function (z) { UI.pushPick = null; render(); resolve(z); } };
+      render();
+    });
+    if (c === null) return;
+    f.once.smoke = true; f.intReady = false;
+    foeSay(f, "Gone", "It slips away and is Concealed.");
+    if (c !== f.pos) { if (f.heldBy) releaseHold(f); setCell(f, c); }
+    f.st.Concealed = { left: 99 };
   }
   // move without being stopped: to the zone within n bands furthest from the heroes
   function foeSlip(f, n) {
@@ -7235,7 +7297,7 @@
     for (var i = 0; i < fs.length && alive(u); i++) {
       var f = fs[i], x = ffx(f), was = dist(from.c, f.pos), now = dist(u.pos, f.pos);
       if (x.ward && now === 0 && was > 0) { log("foe", nm(u) + " walks into the blades around " + nm(f) + "."); damage(u, x.ward, f); }
-      if (alive(u) && canAnswer(f) && (x.post === "to" && now === 0 && was > 0 || x.post === "away" && was === 0 && now > 0)) {
+      if (alive(u) && canAnswer(f) && (x.post === "to" && now === 0 && was > 0 || x.post === "away" && was === 0 && now > 0) && await gmMay(f, "Don't let that pass", nm(u) + (now ? " walks away from " : " walks up to ") + nm(f) + ".", "Press " + u.name, x.post === "away" ? "Uses its interrupt. On a hit, they stop where they stand." : "Uses its interrupt.") && alive(u)) {
         f.intReady = false;
         log("foe", nm(f) + " doesn't let that pass.");
         var r = await press(f, u);
@@ -7464,7 +7526,7 @@
   // afresh after each thing it does. Each entry is plain data, so a guest can
   // be shown it: a key, a label, and what it needs (t a target, to a zone, min
   // and max a wager). `off` says why it can't be used. The rules are the same
-  // ones the computer follows; its own interrupts still happen by themselves.
+  // ones the computer follows; its interrupts ask first (gmReact, gmMay, gmSlip).
   function gmRuns(f) { return !!(G && G.gm && f && f.side === "foe" && !TUT.on && (NET.on ? !NET.gmAway() : G.gm === NET.HOST)); }
   function gmAim(w) { if (w.ts.indexOf(UI.sel) >= 0) return; var f = w.u, near = w.ts.map(byId).sort(function (a, b) { return band(a, f) - band(b, f); })[0]; UI.sel = near ? near.id : null; }
   function gamText(m) {
@@ -7741,6 +7803,7 @@
     var pressed = !!tt.pressed, struck = !!tt.struck, guard = 0;
     if (sprinted && !pressed && alive(f) && alive(t) && band(f, t) === 0 && f.reach === 0) { pressed = true; await foeRushIn(f, t, tt, "rushes in"); }
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
+      if (f.kind === "mob" && (pressed || struck)) pressed = struck = true; // a mob makes one attack a turn (foes.md)
       await settleScars();
       if (!alive(t)) break;
       // a foe with a charge of its own takes the run-up when it can
@@ -7794,6 +7857,7 @@
       if (!pressed) { pressed = true; tt.acts--; await press(f, t); continue; }
       break;
     }
+    if (f.kind === "mob" && struck) pressed = true;
     await settleScars();
     // actions left and nothing worth attacking: hold back (combat.md)
     var hb = 0;
@@ -8727,7 +8791,7 @@
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier.</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow()) +
-      (NET.foesHtml ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes and pick their attacks" : esc(NET.name(s.gm)) + " moves the foes and picks their attacks") + ". Their interrupts still happen by themselves, and the computer can finish any foe's turn.</p>" : "") : "") +
+      (NET.foesHtml ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : "") +
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
@@ -8740,7 +8804,7 @@
   // a push choice's hazard and map label
   function pushHz(c) {
     var t = byId(UI.pushPick.t), hz = t && feat(c, 0, "hazard", t);
-    return { hz: hz, tag: hz ? "push here ⚠ " + Math.max(2, hz.dmg || 2) + " dmg" : "push here" };
+    return { hz: hz, tag: hz ? (UI.pushPick.go ? "go" : "push") + " here ⚠ " + Math.max(2, hz.dmg || 2) + " dmg" : UI.pushPick.go ? "go here" : "push here" };
   }
   // picking where a push sends its target: the map stays live, so this is
   // a bar rather than a dialog; tap a gold hex or a button
@@ -8749,7 +8813,7 @@
     var t = byId(p.t);
     return '<div class="kp-pushbar" role="group" aria-label="' + esc(p.title) + '"><b>' + esc(p.title) + "</b><span>Tap a gold hex or a name:</span>" +
       p.opts.map(function (c) { var h = pushHz(c); return '<button type="button" class="kp-btn kp-sm' + (h.hz ? " kp-pushhz" : "") + '" data-pushto="' + c + '">' + esc(ZS()[c].name) + (h.hz ? " ⚠ " + Math.max(2, h.hz.dmg || 2) + " dmg" : "") + "</button>"; }).join("") +
-      (p.optional ? '<button type="button" class="kp-btn kp-sm" data-pushto="none">Leave ' + esc(t ? t.name : "it") + " where it is</button>" : "") + "</div>";
+      (p.optional ? '<button type="button" class="kp-btn kp-sm" data-pushto="none">' + (p.go ? "Let it go" : "Leave " + esc(t ? t.name : "it") + " where it is") + "</button>" : "") + "</div>";
   }
   function modalHtml() {
     var m = askedMe();
