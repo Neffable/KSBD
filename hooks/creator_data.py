@@ -706,6 +706,13 @@ def parse_equipment(docs):
     armour_tags = [{"name": plain(t), "text": plain(e)}
                    for t, e in table(secs["Armour"].split("one **tag**", 1)[1])[1:]]
     consumables = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e)) for i, e in table(secs["Consumables"])[1:]]
+    # devil liquor and medicine: the same, with what they need in Resources; "rare" ones are never simply bought
+    _need("### Devil liquor" in secs["Consumables"] and "### Rare medicine" in secs["Consumables"], "equipment.md", "the liquor and medicine tables")
+    subs = dict(sections(secs["Consumables"], 3))
+    liquor = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e), liquor=True, rare=plain(r) not in "123") for i, r, e in table(subs["Devil liquor"])[1:]]
+    medicine = [dict(zip(("name", "slot"), named_slot(i)), text=plain(e), rare=True) for i, e in table(subs["Rare medicine"])[1:]]
+    _need(liquor and medicine, "equipment.md", "the liquor and medicine tables")
+    consumables += liquor + medicine
     _need(len(sizes) == 3 and tags and samples and armour and armour_tags and consumables, "equipment.md", "the gear tables")
     return {"sizes": sizes, "tags": tags, "attackTags": atags, "samples": samples, "armour": armour, "armourTags": armour_tags,
             "consumables": consumables}

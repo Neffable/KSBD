@@ -31,7 +31,7 @@ def build(data):
     tags = [t["name"] for t in e["tags"]]
     reds = {s["name"] for s in data["art"]["subjects"] if s["colour"] == "Red"}
     return {
-        "use": [{"name": c["name"], "slot": c["slot"] or "", "text": c["text"]} for c in e["consumables"]],
+        "use": [{"name": c["name"], "slot": c["slot"] or "", "text": c["text"], "out": c["slot"] == "Outside a fight"} for c in e["consumables"]],
         "sizes": [{k: s[k] for k in ("name", "edge", "hit", "defense")} for s in e["sizes"]],
         "armour": [{"name": a["name"], "guard": a["guard"]} for a in e["armour"]],
         "tags": tags, "kinds": [t["name"] for t in e["attackTags"]],

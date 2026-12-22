@@ -300,7 +300,7 @@
     if (!Array.isArray(S.weapon.kinds)) S.weapon.kinds = guessKinds(S.weapon);
     S.weapon.kinds = S.weapon.kinds.filter(function (k) { return KINDS.indexOf(k) >= 0; });
     if (artifactRating() < 2) { S.weapon.relic = false; S.relicArmour = false; }
-    if (!S.override) S.consumables = S.consumables.slice(0, 3);
+    if (!S.override) { var room = 3; S.consumables = S.consumables.filter(function (n) { return forOutside(n) || room-- > 0; }); }
     // Actions: 0 to 5. Dots past the free ones, and every dot above 3, are bought with XP (see xp()).
     D.actions.forEach(function (a) { S.actions[a.name] = Math.max(0, Math.min(+S.actions[a.name] || 0, ACTION_TOP)); });
     S.meritStory = Math.max(0, Math.round(+S.meritStory || 0));
@@ -1749,10 +1749,10 @@
     h += section("Armour", esc(S.armour), a);
     h += section("Relic", art >= 2 ? '<span class="kc-pill">' + ownedRelicPowers().length + " awake</span>" : "", relicPanel());
     var c = '<div class="kc-chips">';
-    E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; c += chip(on, "cons", x.name, esc(x.name) + " " + slotBadge(x), x.text, on ? "" : limitWhy(S.consumables.length, 3, "consumables in a fight")); });
+    E.consumables.forEach(function (x) { var on = S.consumables.indexOf(x.name) >= 0; if (x.rare && !on && !S.override) return; c += chip(on, "cons", x.name, esc(x.name) + " " + slotBadge(x), x.text, on || forOutside(x.name) ? "" : limitWhy(carried(), 3, "consumables in a fight")); });
     c += "</div>";
     S.consumables.forEach(function (n) { var cx = byName(E.consumables, n); c += feat(n + (cx.slot ? " · " + cx.slot : ""), "", cx.text); });
-    h += section("Consumables", counter(S.consumables.length, 3), c);
+    h += section("Consumables", counter(carried(), 3), c);
     var k = toggle(S.key.has, "key", null, "Holds a Key (a story event, at any Tier)");
     if (S.key.has) {
       k += '<p class="kc-hint">Key rank ' + ROMAN[keyRank()] + (S.origin === "Human" ? " (humans count one higher)" : "") + ": +2 HP per rank, and fights start at Halo " + stats().haloStart + ".</p>";
@@ -2443,6 +2443,9 @@
   function sheetOnly() { save(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
+  // drunk outside a fight: doesn't count toward the three carried into one
+  function forOutside(n) { return (byName(D.equipment.consumables, n) || {}).slot === "Outside a fight"; }
+  function carried() { return S.consumables.filter(function (n) { return !forOutside(n); }).length; }
   function flip(list, v, max) {
     var i = list.indexOf(v);
     if (i >= 0) list.splice(i, 1); else if (max == null || list.length < max) list.push(v);
@@ -2531,7 +2534,7 @@
       case "arelic": S.relicArmour = !S.relicArmour; break;
       case "tag": flip(S.weapon.tags, v, S.override ? null : S.weapon.relic ? 3 : 2); break;
       case "wkind": flip(S.weapon.kinds, v, null); break;
-      case "cons": flip(S.consumables, v, S.override ? null : 3); break;
+      case "cons": flip(S.consumables, v, S.override || forOutside(v) || carried() < 3 ? null : 0); break;
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
       case "key": S.key.has = !S.key.has; break;

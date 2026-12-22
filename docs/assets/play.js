@@ -755,6 +755,7 @@
     var w = UI.setup.wounds || {}, left = {};
     if (!downtime) Object.keys(w).forEach(function (k) { var n = w[k] >= 4 ? w[k] : w[k] - 1; if (n > 0) left[k] = n; });
     UI.setup.wounds = left; UI.setup.halo = {};
+    if (downtime && BAG) BAG.rested();
     UI.setup.mounts = {}; // a wrecked mount is mended, and a new one can be bonded
     // a broken oath is whole again after a long rest; a renounced one never is
     var o = UI.setup.oath || {};
@@ -3711,6 +3712,7 @@
     return acts;
   }
   function endTurn(u) {
+    if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
     if (u.roundFlags) delete u.roundFlags.aim;
     if (u.drawN && !(u.gp && gflag(u, "holdDraw"))) { u.drawN = 0; u.drawT = 0; log("info", nm(u) + " lets the draw go."); }
     if (u.gp && u.gp.length && alive(u)) {
@@ -4540,6 +4542,7 @@
       if (!bonusActs) u.acted = u.lieut ? (u.acted || 0) + 1 : 1;
       var acts = bonusActs ? bonusActs : startTurn(u);
       G.turn = newTurnCtx(u, acts, !!bonusActs);
+      if (!bonusActs) BAG.goldTurn(u, G.turn);
       if (!bonusActs && G.round === 1 && u.facts && u.facts.ambush && gtag(u, "ambushExtra") && !u.gonce0) { u.gonce0 = 1; G.turn.acts++; log("pc", nm(u) + " has an extra action from ambush (Killing Ground)."); }
       if (goesFirst(u) && !bonusActs) { u.gonce.headStart = 1; G.turn.acts++; log("pc", nm(u) + " can't wait: first to act, with an extra action (Impatient)."); }
       if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
@@ -7828,7 +7831,7 @@
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
     if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
     await a.run(u, t, o || {});
-    afterAction(u, id);
+    afterAction(u, id); BAG.goldCount();
     await pause(300);
     render();
     return true;
@@ -9444,7 +9447,7 @@
     if (NET.guest) { NET.act({ k: "act", id: id, o: o, sel: UI.sel }); return; }
     var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
-    try { await a.run(u, t, o || {}); afterAction(u, id); }
+    try { await a.run(u, t, o || {}); afterAction(u, id); BAG.goldCount(); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }
     G.busy = false;
     dropIfIdle(snap);
@@ -9474,6 +9477,7 @@
   function statusChips(u) {
     var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + u.thirst + " Edge" + (u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
+    out = out.concat(BAG.chips(u));
     if (u.vertigo) out.push('<span class="kp-st kp-st-spin" title="Vertigo: a Vertigo Bullet fighter\'s gun Strikes deal +1 damage to it for each point. It falls to 0 after a round without one of them on it">Vertigo ' + u.vertigo + "</span>");
     if (gunEmpty(u)) out.push('<span class="kp-st kp-st-empty" title="Its gun is empty: no Strike with it until it\'s loaded, with the free move or an action">Empty gun</span>');
     if (gtag(u, "miles")) {
@@ -11243,7 +11247,8 @@
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
-  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, creator: CREATOR,
+  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom,
+    resolve: function (h) { return Math.max(1, debtBase(h) - (h.T || 1) - 1); }, // the Debt limit is 3 + Tier + the Resolve shift (dots less 2) creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
     fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
       first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });

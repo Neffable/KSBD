@@ -29,7 +29,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 | [Power scale](power-scale.md) | The five Tiers from Heroic to Demigod, and foes |
 | [Foes and encounters](foes.md) | Mobs, elites and Legends, building foes and fights, Doom, and sample foes |
 | [Enemy compendium](compendium/index.md) | Over a hundred ready-to-run foes by place and faction, named characters up to the Seven, and sample encounters for every Tier |
-| [Equipment](equipment.md) | Weapon sizes and tags, armour, relics and consumables |
+| [Equipment](equipment.md) | Weapon sizes and tags, armour, relics, consumables, devil liquor and medicine |
 | [Relics](relics.md) | Artifact powers awakened with XP as you bond with a relic, and relic materials |
 | [Relic catalogue](relic-catalogue.md) | Thirty sample relics, grouped by Path and faction |
 | [Keys](keys.md) | Authority, Voices, Overload and Domains |
