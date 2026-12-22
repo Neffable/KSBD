@@ -40,6 +40,11 @@ Her stone armor is grey and full of holes, with a feminine cast that makes peopl
 - **Book 5** [B5]. She fuses with Allison and Cio into **Aspected Chaos: The Fool** against Jagganoth.
 - **Book 6** [B6]. Solomon survived his last technique. He found her on Rayuba, pulled the Key from his own head and gave it to her: "Go then. I curse you with strength. Make of it what you will." When she tracks him down three years later and demands he take it back, he refuses, tells her she is queen whether she likes it or not, and points out that he can no longer use Ki Rata, but she can. Readers describe page 6-209 as her fighting with Ki Rata in a fragile new body ([KSBD 6-209][ksbd-6-209]).
 
+<figure class="kx-plate" markdown>
+  ![White Chain in her new body, dark-skinned and braided with a violet gem in her brow, sweating and breathing hard](../../assets/art/characters/white-chain-ki-rata.jpg)
+  <figcaption>White Chain in her new body, training in Ki Rata [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 ## Abilities
 
 - **47 Empty Palms**, invoked with the **Prayer of Forgiveness**: "Pree Aesma, Ys-Asram (the Blooded One), Ys-Prama, Hansa, and Prat Payam (who temper my heart), YISUN Atru Vyam. Forgive me for this violence I am about to inflict." Its finisher, **Empty Palm Vanquishes the Wicked**, displaces the air in a small sonic boom. She can stop a sword point with her little finger.

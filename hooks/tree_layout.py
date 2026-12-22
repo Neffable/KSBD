@@ -9,6 +9,9 @@ line from the bottom of one node to the top of the next. Upgrades that only
 need the technique they improve ride inside that node as small chips, so the
 tree shows techniques, not every add-on.
 
+A companion art has no keystones: its shared branch stands in the middle, under
+the others, and its capstone hangs from the nodes it names.
+
 layout(tree) returns plain numbers (pixels) so the SVG and the creator draw
 the same picture:
 
@@ -45,10 +48,12 @@ def _chip_h(lines):
 
 
 def layout(t):
-    nodes = t["nodes"]
-    by = {n["name"]: n for n in nodes}
-    nb = len(t["branches"])
+    side = t.get("kind") == "companion"
+    branches = [b for b in t["branches"] if not b.get("shared")]
+    nb = len(branches)
     mid_branch = (nb - 1) / 2
+    nodes = [dict(n, branch=nb // 2) if t["branches"][n["branch"]].get("shared") else n for n in t["nodes"]]
+    by = {n["name"]: n for n in nodes}
 
     # --- upgrades that ride inside their technique ---------------------------
     def base_of(n):
@@ -150,7 +155,7 @@ def layout(t):
         boxes[key] = {"name": name, "kind": kind, "cls": cls, "tier": tier, "branch": branch,
                       "lines": lines, "cross": cross_lines, "chipList": chips, "w": NODE_W, "h": h}
 
-    make_box("root", t["form"]["name"], "Form", "root", 0, mid_branch)
+    make_box("root", t["form"]["name"], "Practice · " + t["form"]["slot"] if side else "Form", "root", 0, mid_branch)
     for n in real:
         kind = n["type"]
         if n["type"] == "Upgrade" and n.get("upgrades"):
@@ -167,7 +172,7 @@ def layout(t):
         cross = ["needs %s (%s)" % ("Form" if a["n"] == "root" else a["n"], a["t"].split(":")[0]) for g in n["needs"] for a in g if a["t"]]
         make_box(n["name"], n["name"], kind, cls, n["tier"], n["branch"], cross)
     keysn = t["capstone"].get("keys", 2)
-    make_box("cap", t["capstone"]["name"], "Capstone · %d keystones" % keysn, "cap", 5, mid_branch)
+    make_box("cap", t["capstone"]["name"], "Capstone" if side else "Capstone · %d keystones" % keysn, "cap", 5, mid_branch)
 
     # --- edges ----------------------------------------------------------------
     edge_set = {}
@@ -183,8 +188,8 @@ def layout(t):
                 dotted = len(g) > 1
                 edge_set[k] = edge_set.get(k, True) and dotted
     edges = [{"from": s, "to": d, "dotted": dot, "gold": False} for (s, d), dot in edge_set.items()]
-    for br in t["branches"]:
-        edges.append({"from": find_host(br["keystone"]), "to": "cap", "dotted": False, "gold": True})
+    for last in [a["n"] for g in t["capstone"]["needs"] for a in g] if side else [br["keystone"] for br in branches]:
+        edges.append({"from": find_host(last), "to": "cap", "dotted": False, "gold": True})
 
     # --- items per row, with a pass-through point for long lines --------------
     rows = [[] for _ in range(nlayers)]
@@ -384,7 +389,7 @@ def layout(t):
         out_edges.append({"from": e["from"], "to": e["to"], "dotted": e["dotted"], "gold": e["gold"], "d": dstr})
 
     heads = []
-    for bi, br in enumerate(t["branches"]):
+    for bi, br in enumerate(branches):
         heads.append({"name": br["name"], "theme": br.get("theme", ""), "x": left[bi] + bw[bi] / 2, "y": row_y[1] - HEAD_H + 4})
 
     return {"w": round(total_w), "h": round(total_h), "boxes": boxes, "chips": chips, "edges": out_edges,

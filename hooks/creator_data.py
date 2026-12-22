@@ -335,6 +335,13 @@ COUNTS = {"two": 2, "three": 3, "four": 4}
 BRANCH = re.compile(r"^\*\*Branch: (.+?)\*\*(?: \((.+?)\))?\. Keystone \*\*(.+?)\*\* adds to the Form: (.+?)\.?$", re.M)
 
 
+# A companion art (styles.md#companion-arts): a small tree with a practice in
+# place of a Form, branches without keystones, one "Shared" part that hangs
+# under all of them, and a capstone that names what it needs.
+PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", re.M)
+SIDE_BRANCH = re.compile(r"^\*\*(Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.$", re.M)
+
+
 def _needs(cell):
     """'A or B + C (Other tree)' -> [[{"t": None, "n": "A"}, {"t": None, "n": "B"}], [{"t": "Other tree", "n": "C"}]].
     Groups joined by + are all required; names joined by 'or' are alternatives."""
@@ -351,30 +358,44 @@ def _needs(cell):
 def parse_trees(docs, fname, kind):
     """A tree: a Form (root), three or four branches of nodes each listed in a table
     (Tier | Node | Type | Needs | Effect) under a 'Branch:' line naming its
-    keystone, and a Tier V capstone. Node names are the ids."""
+    keystone, and a Tier V capstone. Node names are the ids. A companion art
+    has a practice and no keystones (see PRACTICE), and gets the kind "companion"."""
     text = read(docs, fname)
     trees = []
     for head, body in sections(text, 2):
         fm = re.search(r"^\*\*Form \(root\):\*\*\s+\*\*(.+?)\*\*(?: \(stance\))?:\s*(.*)$", body, flags=re.M)
-        if not fm:
+        side = PRACTICE.search(body)
+        if not fm and not side:
             continue
         where = f"{fname} ({head})"
-        t = {"name": head, "kind": kind}
+        t = {"name": head, "kind": "companion" if side else kind}
         first = body.strip().split("\n\n")[0]
         t["tagline"] = plain(first.split(" Lore:")[0])
         nm = re.search(r"^\*\*Needs:\*\*\s*(.*)$", body, flags=re.M)
         t["needs"] = plain(nm.group(1)) if nm else ""
-        t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
+        if side:
+            _need(slot_ok(side.group(2)), where, "the practice's turn slot (Interrupt, say)")
+            t["form"] = {"name": plain(side.group(1)), "text": plain(side.group(3)), "slot": side.group(2)}
+            heads = list(SIDE_BRANCH.finditer(body))
+            _need(len(heads) >= 3 and [h.group(1) for h in heads].index("Shared") == len(heads) - 1, where,
+                  "its 'Branch:' lines, then one 'Shared:' line")
+        else:
+            t["form"] = {"name": plain(fm.group(1)), "text": plain(fm.group(2))}
+            heads = list(BRANCH.finditer(body))
+            _need(len(heads) in (3, 4), where, "three or four 'Branch:' lines")
         t["form"]["bonus"] = stat_bonus(t["form"]["text"])
-        heads = list(BRANCH.finditer(body))
-        _need(len(heads) in (3, 4), where, "three or four 'Branch:' lines")
         branches, nodes = [], []
         for bi, bm in enumerate(heads):
             stop = heads[bi + 1].start() if bi + 1 < len(heads) else len(body)
             rows = table(body[bm.end():stop])
-            _need(rows and rows[0] == ["Tier", "Node", "Type", "Needs", "Effect"], where, f"the node table of branch {bm.group(1)}")
-            br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)),
-                  "bonus": plain(bm.group(4)) + "."}
+            _need(rows and rows[0] == ["Tier", "Node", "Type", "Needs", "Effect"], where, f"the node table of {plain(bm.group(0))}")
+            if side:
+                br = {"name": plain(bm.group(2)), "theme": plain(bm.group(3) or ""), "keystone": None, "bonus": ""}
+                if bm.group(1) == "Shared":
+                    br["shared"] = True
+            else:
+                br = {"name": plain(bm.group(1)), "theme": plain(bm.group(2) or ""), "keystone": plain(bm.group(3)),
+                      "bonus": plain(bm.group(4)) + "."}
             br["statBonus"] = stat_bonus(br["bonus"])
             for tier, name, typ, needs, eff in rows[1:]:
                 tc = type_cell(typ)
@@ -391,13 +412,16 @@ def parse_trees(docs, fname, kind):
                 nodes.append(n)
             branches.append(br)
         t["branches"], t["nodes"] = branches, nodes
-        cm = re.search(r"^\*\*Capstone \(Tier V, (\w+) keystones\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
-        _need(cm and cm.group(1) in COUNTS, where, "the capstone")
+        wants = r"needs ([^)]+)" if side else r"(\w+) keystones"
+        cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
+        _need(cm and (side or cm.group(1) in COUNTS), where, "the capstone")
         _need(cm.group(3) is None or slot_ok(cm.group(3)), where, "the capstone's turn slot")
-        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": COUNTS[cm.group(1)], "slot": cm.group(3)}
+        t["capstone"] = {"name": plain(cm.group(2)), "text": plain(cm.group(4)), "keys": 0 if side else COUNTS[cm.group(1)], "slot": cm.group(3)}
+        if side:
+            t["capstone"]["needs"] = _needs(cm.group(1))
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Vertigo\.|The mount\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|The curse\.|Vertigo\.|The mount\.|The five seals\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # Entry rules written into the Needs line.
@@ -548,7 +572,7 @@ def link_trees(trees, fname_of, words=()):
                         continue
                     other = by.get(a["t"]) if a["t"] else t
                     _need(other is not None, where, f"the tree '{a['t']}' that {n['name']} needs")
-                    if a["n"] in ("Form", other["form"]["name"]):
+                    if a["n"] in ("Practice" if other["kind"] == "companion" else "Form", other["form"]["name"]):
                         a["n"] = "root"
                     else:
                         _need(a["n"] in [x["name"] for x in other["nodes"]], where,
@@ -569,7 +593,11 @@ def link_trees(trees, fname_of, words=()):
                     n["stanceOf"] = target  # counts only while you stand in that stance
             else:
                 n["bonus"] = stat_bonus(n["text"]) if n["type"] in ("Passive", "Stance") else None
+        for g in t["capstone"].get("needs", []):
+            _need(all(not a["t"] and a["n"] in names for a in g), where, "the nodes the capstone needs")
         for bi, br in enumerate(t["branches"]):
+            if t["kind"] == "companion":
+                continue
             k = next((x for x in t["nodes"] if x["name"] == br["keystone"]), None)
             _need(k and k["branch"] == bi and k["tier"] == 4, where, f"the keystone of branch {br['name']}")
             k["keystone"] = True

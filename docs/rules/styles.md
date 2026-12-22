@@ -9,7 +9,7 @@ title: Martial style trees
 !!! warning "Draft"
     These rules are a draft and will change after playtesting.
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Pick a style to see its whole tree.
+Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. One entry is smaller on purpose: Five Elements Internal Technique is a [companion art](#companion-arts), a side tree of twelve abilities that you practise beside your main style. Pick a style to see its whole tree.
 
 | Style | Kind | Needs |
 | --- | --- | --- |
@@ -33,9 +33,11 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands |
 | [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
+| [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none |
 | [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you |
 | [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
+| [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works in any Form except Ki Rata's |
 
 ## How to read a tree
 
@@ -46,6 +48,9 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 **Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either. One Form refuses all of this: [Ki Rata](#ki-rata) stands alone.
 { #attack-tags }
 
+**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot or an attack tag. Three limits keep it a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
+{ #companion-arts }
+
 **Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+1 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +1 Edge, not +2. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
 { #same-bonus-best-one }
 
@@ -53,7 +58,7 @@ Design decision (December 2026): attack tags let styles combo where the fiction 
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
+Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
 
 ## The Art of Cutting
 
@@ -268,13 +273,13 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 6, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you. While you're in this Form, passives from your other styles don't work, whatever their attack tag. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 6, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you. While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The price.** Ki Rata hits harder than any other style, and it costs more than XP:
 
 - **It tears you apart.** The Flame that makes a blow deadly is the Flame that hurts you, and you choose how far to go. Up to 6 Flame is safe at Tiers I to IV, and 7 at Tier V. At Tier III a Strike with 8 Flame costs you 2 HP, and one with 10 costs you 4. Practice widens the channels, but never enough for *Eight Points* to be free.
 - **It takes total concentration.** One break, and you're open for a split second. The next Strike against you needs no Guard and ignores Scale, so a foe that Dazes you or beats you in a clash sets up its friends. Pain alone doesn't break your focus: only being Dazed, Stunned, knocked Prone or beaten in a clash does. Focus that's already broken can't break again until it comes back. *Monk's Silence* holds it once a fight, and while it's broken you can't use *Outside the Moment* to slip away.
-- **It stands alone.** The breathing method fills the whole body and leaves no room for another school. Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
+- **It stands alone.** The breathing method fills the whole body and leaves no room for another school, not even a [companion art](#companion-arts). Every node in the tables below is Ki Rata, even one that needs a node from another style (*Meridian Map*, *Point Through the Palm*). Active techniques and gambits from other styles still work, because they take a loadout slot: you can Weaken a foe with *Wrong Meridian* to set up *Meridian Map*.
 - **It gets you hunted.** The Monks of the Silent Voice used their power for one thing only: to kill anyone who learned a technique without their training. The order is all but gone. Solomon David, their own student, is said to have killed them once he had mastered the art, and one Old Monk is known to survive, in Throne. The rule didn't die with them. Your GM decides who keeps it now: the Old Monk, someone Solomon trained, or a stranger who learned the way you did. The GM can spend the [Doom](foes.md#doom) as usual, or keep the point for the hunter's arrival.
 
 ???+ info "Tree diagram"
@@ -1471,6 +1476,93 @@ Design decision (December 2026): the lore only says that the blade drinks and mu
 
 **Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, Hunger rises to 3. For the rest of the round every Strike you make drains its full damage as HP, and the weapon doesn't drink from you or your allies.
 
+## Howl of the Cursed
+
+*A curse, not a school.* Lore: [Howl of the Cursed](../lore/martial-arts/howl-of-the-cursed.md).
+
+Nobody teaches this. Something bit you, or someone cursed you, and now moonlight or a mouthful of the wrong drink turns you into a monster. It hurts. The beast is stronger than you, it's very hard to put down, and the longer it's out the less it cares who your friends are.
+
+**Needs:** To be cursed: bitten, hexed, or born to it. Settle your trigger, your beast and your craving with the GM. Any weapon, or none.
+
+**Form (root):** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast. The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get Edge from its Wildness. When you drop a foe as the beast, the Hide regains HP equal to your Tier.
+
+**The curse.** You choose what it looks like. It decides the rest.
+{ #the-curse }
+
+- **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
+- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway. The beast can use any weapon you can.
+- **The beast's tree.** Everything else in this tree works only while you're the beast, unless it says *in either shape*.
+- **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Healing and vigor never mend the Hide. Only this tree does.
+- **Beaten back.** When the Hide reaches 0 you turn human where you stand, and any damage left over comes off your own HP. You're Dazed until the end of your next turn.
+- **Wildness** runs from 0 to 3. It's 0 when you change, and it rises by 1 at the end of each of your turns as the beast.
+- **Lost.** At Wildness 3 the beast chooses its own prey. At the start of your turn that's the nearest creature, friend or foe, and a foe if they're equally near. Until your next turn you can't attack anyone else, and you must attack your prey if you can reach it, with a Strike if you have the Flame. If it drops, the beast chooses again.
+- **Calling you back.** An ally within Short can spend an action to call your name, and your Wildness falls by 1. It works once a round.
+- **The craving.** You stay the beast after a fight, and nothing gives you back HP between fights, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
+
+| Wildness | What it gives you | What it costs you |
+| --- | --- | --- |
+| 0 or 1 | +1 Edge | Nothing: you're still in there |
+| 2 | +2 Edge | Nothing yet, but someone should start calling |
+| 3 | +3 Edge | You're Lost |
+
+Design decision (December 2026): *Broken Worlds* gives the trigger, the pain, the monstrous shape and the vile meal. The Hide, Wildness and the three branches are this game's own. The Hide isn't vigor, because vigor is small and allies can hand it out, and it isn't extra max HP, because then turning human could kill you.
+
+???+ info "Tree diagram"
+
+    ![Howl of the Cursed tree diagram](tree-diagrams/howl-of-the-cursed.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/howl-of-the-cursed.svg).
+
+**Branch: The Beast** (raw power). Keystone **Bigger Than the Door** adds to the Form: the Hide has 1 more HP per Tier.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Claws Come Out** | Passive | Form | Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed. |
+| I | **Thick Pelt** | Upgrade of *Cursed Flesh* | Form | The Hide has 2 more HP. |
+| II | **Feed** | Upgrade of *Cursed Flesh* | Claws Come Out | Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier. |
+| II | **Pounce** | Passive | Claws Come Out or Thick Pelt | Your Rushes don't leave you Overextended. |
+| II | **Shrug Off the Spears** | Passive | Thick Pelt | You can't be pushed or made Immobile. |
+| II | **Eat Like a Beast** | Passive | Claws Come Out + Eat Like Three ([Demon Flips the Cart](#demon-flips-the-cart)) | When you drop a foe, gain 2 Flame. |
+| III | **Maul** | Active · Strike | Feed or Pounce | A Strike with +2 Edge that knocks the target Prone. |
+| III | **Flesh Knits** | Upgrade of *Cursed Flesh* | Feed or Shrug Off the Spears | At the start of your turn, the Hide regains 1 HP. |
+| III | **Cornered** | Passive | Pounce or Shrug Off the Spears | While the Hide is at half its HP or less, your Strikes get +1 Edge. |
+| IV | **Bigger Than the Door** | Active · Strike | Maul or Flesh Knits or Cornered | Once a fight, a Strike that hits every foe at Close to you (Sweep) at full damage. |
+| IV | **Door and All** | Upgrade of *Bigger Than the Door* | Bigger Than the Door | Foes Bigger Than the Door hits are also Prone. |
+
+**Branch: The Leash** (control). Keystone **It Knows My Name** adds to the Form: while you're Lost, your prey is always the nearest foe, never a friend.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Bite Your Tongue** | Upgrade of *Cursed Flesh* | Form | At the end of your turn, you can spend 2 Flame to stop your Wildness rising. |
+| I | **A Name to Answer To** | Upgrade of *Cursed Flesh* | Form | An ally who calls you back lowers your Wildness by 2 instead of 1, and gains 1 Flame. |
+| I | **Know the Signs** | Passive | Form | In either shape, you can smell your trigger before it reaches you, and once a session you can hold off a change you don't want until the scene ends. |
+| II | **Come Back** | Active · Action | Bite Your Tongue or A Name to Answer To | Turn human by choice: regain HP equal to half of what's left of the Hide (round up). You aren't Dazed. |
+| II | **Eyes Stay Yours** | Passive | A Name to Answer To | While your Wildness is 0 or 1, you get +1 to hit. |
+| II | **Breathe First** | Passive | Bite Your Tongue + Unclouded ([Twenty Five Purities Path](#twenty-five-purities-path)) | You can't be Dazed or Pacified. |
+| III | **Wake Up Swinging** | Upgrade of *Cursed Flesh* | Come Back or Eyes Stay Yours | When you're beaten back, gain 2 Flame. |
+| III | **Second Skin** | Upgrade of *Cursed Flesh* | Come Back | When you're beaten back, you can spend 2 Flame not to be Dazed. |
+| III | **Half-Changed** | Upgrade of *Cursed Flesh* | Come Back + Claws Come Out | In either shape, you keep your claws, and your Strikes in your own shape get +1 Edge. |
+| IV | **It Knows My Name** | Passive | Wake Up Swinging or Second Skin or Half-Changed | When your Wildness would rise, you can keep it where it is. |
+| IV | **On My Terms** | Upgrade of *Cursed Flesh* | It Knows My Name | Once a session, after you've been beaten back, you can change a second time in the same fight. |
+
+**Branch: The Curse** (spread it, and make them afraid of it). Keystone **The Pack** adds to the Form: when a foe you've Bitten drops, whoever drops it, the Hide regains HP equal to your Tier.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **The Howl** | Active · Action | Form | Once a fight, every foe at Short or closer takes a curse on its next attack. |
+| I | **Bad Blood** | Passive | Form | A foe that Strikes you from Close takes 1 damage. |
+| I | **The Look on Their Faces** | Upgrade of *Cursed Flesh* | Form | When you change, every foe at Close loses 1 Flame. |
+| II | **The Bite** | Passive | The Howl or Bad Blood | Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight. |
+| II | **Answering Howl** | Upgrade of *The Howl* | The Howl | The Howl also gives each ally within Short 1 Flame. |
+| II | **Hackles Up** | Upgrade of *The Howl* | The Howl or The Look on Their Faces | Foes The Howl reaches also lose 1 Flame. |
+| III | **Fever** | Upgrade of *The Bite* | The Bite + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | A foe you Bite is also Poisoned. |
+| III | **Blood Calls to Blood** | Passive | The Bite | Your Strikes against a foe you've Bitten deal +2 damage. |
+| III | **Turn on Them** | Active · Action (3 Flame) | The Bite | Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once. |
+| III | **Old Fear** | Passive | Answering Howl or Hackles Up | While you're Lost, foes at Close take a curse on attacks against you. |
+| IV | **The Pack** | Active · Action | Blood Calls to Blood or Turn on Them or Old Fear | Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side. Until the end of the fight it makes one Press at your band on each of your turns. |
+| IV | **Litter** | Upgrade of *The Pack* | The Pack | The Pack brings back two beasts, if two foes you've Bitten have dropped. |
+
+**Capstone (Tier V, two keystones):** **The Last Moon**: when you learn this, choose for good which of you wins. *You win*: you don't need your trigger any more, you're never Lost, and when you change you choose the Wildness you start at. *The beast wins*: you start every fight as the beast, at Wildness 3, with twice the HP in your Hide. Nobody can call you back, It Knows My Name does nothing, and your own shape only returns when the Hide breaks, until the fight ends.
 ## Vertigo Bullet
 
 *Gun Witches' gun art.* Lore: [Vertigo Bullet](../lore/martial-arts/other-styles.md).
@@ -1696,3 +1788,77 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 | IV | **Breakers** | Upgrade of *Crushing Return* | Crushing Return | Both foes are also knocked Prone. |
 
 **Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
+
+## Five Elements Internal Technique
+
+*Companion art; internal.* Lore: [Five Elements Internal Technique](../lore/martial-arts/other-styles.md).
+
+Slow exercises, done every day, that set a seal in the body for each element. The first blow of fire, earth, water, wood or metal breaks on its seal, and a master gives it back.
+
+**Needs:** A teacher of the exercises, and time to do them. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+
+**Practice (root):** **Morning Calisthenics** · Interrupt: when a hit damages you, break your seal of its element. You take 1 less damage and **hold** that element. Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it.
+
+**The five seals.** You have one seal for each element from the day you learn the practice, and each one breaks once a fight.
+
+- **Wood** breaks on living bodies (fists, feet, teeth, claws), staves, arrows and poison.
+- **Fire** breaks on flame, heat, lightning and light.
+- **Earth** breaks on stone, falls, hammers and anything else that crushes or buries.
+- **Metal** breaks on blades, spears, chains and guns.
+- **Water** breaks on water, cold, blood, the Void, the Art, and anything with no element of its own.
+- **When a hit could be two of them** (a burning sword, a stone fist), you choose.
+- **You hold one element at a time.** It stays until an attack of yours hits, or the fight ends. If you break another seal first, the new element takes its place.
+- **Mending.** All five seals mend after a fight, once you've had a quiet quarter of an hour for the exercises. No time, no mending: if the next fight starts at once, or you're chained to a wall, broken seals stay broken.
+
+???+ info "Tree diagram"
+
+    ![Five Elements Internal Technique tree diagram](tree-diagrams/five-elements-internal-technique.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/five-elements-internal-technique.svg).
+
+**Branch: Wood** (it grows back).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Wood** | Passive | Practice | When you let Wood go, gain vigor equal to your Tier. |
+| II | **Shelter of the Branches** | Upgrade of *Answer in Wood* | Answer in Wood | One ally at Close to you gains the same vigor. |
+
+**Branch: Fire** (it spreads).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Fire** | Passive | Practice | When you let Fire go, the target takes 2 damage, ignoring Armor. |
+| II | **Fire Finds Fuel** | Upgrade of *Answer in Fire* | Answer in Fire | Every other foe at Close to the target takes the same damage. |
+
+**Branch: Earth** (it moves you).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Earth** | Passive | Practice | When you let Earth go, you may push the target one band. |
+| II | **The Mountain Leans** | Upgrade of *Answer in Earth* | Answer in Earth | The target is also Prone. |
+
+**Branch: Metal** (it cuts through).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Metal** | Passive | Practice | When you let Metal go, your attacks against the target ignore its Armor for the rest of the turn, starting with this one. |
+| II | **Filed to an Edge** | Upgrade of *Answer in Metal* | Answer in Metal | The target's Guard also drops by 1, as if you'd hit it with one more Press. |
+
+**Branch: Water** (it finds a way).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Answer in Water** | Passive | Practice | When you let Water go, you may move one band, ignoring Withdraw. |
+| II | **Water Takes Any Shape** | Upgrade of *Answer in Water* | Answer in Water | Also end one status on yourself. |
+
+**Shared: The Cycle** (Wood feeds Fire, Fire feeds Earth, Earth feeds Metal, Metal feeds Water, Water feeds Wood).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| III | **Each Feeds the Next** | Passive | Answer in Wood + Answer in Fire + Answer in Earth + Answer in Metal + Answer in Water | After you break a seal, the next one in the cycle is *fed*. You can break a fed seal against any hit that damages you, whatever its element, and you gain 1 Flame when a hit breaks it. Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element. |
+
+**Capstone (Tier V, needs Each Feeds the Next):** **Five Breaths, One Body**: when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend.
+
+**An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
+
+Design decision (December 2026): the lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.

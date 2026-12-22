@@ -37,6 +37,11 @@ They refused to fight the demiurge Yemmod when he took Rayuba. Incubus says that
 
 ## White Chain's training
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![White Chain crouches trembling among cratered rocks while Solomon David, far off, raises a hand to stop](../../assets/art/martial-arts/ki-rata.jpg)
+  <figcaption>Solomon David teaching White Chain Ki Rata [B6]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 Solomon teaches [White Chain](../characters/white-chain.md) among broken trees and cratered rock in the snow. By the end she is on her hands and knees, bleeding and shaking.
 
 - **The oath.** He makes her swear to cultivate the knowledge "to its utmost" and to be its only wielder after he has passed on. "All others who learn it must die." She swears.

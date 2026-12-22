@@ -272,10 +272,10 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "hurtNear", "passVertigo"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount"}
+        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -304,7 +304,8 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted", "focused"}
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
+           "beast", "claws", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
 
 
 def conds_ok(cs):
@@ -1078,7 +1079,7 @@ LINKS = [
     (r"When you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
-    (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag", tag("alone")),
+    (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 5 extra damage",
      P("dmg", n=5, on="strike", **iff("wager:8", "!area"))),
@@ -1531,8 +1532,8 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed"}
-INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "focused"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal"}
+INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1897,7 +1898,11 @@ def compile_all(data):
         return spec
 
     for t in data["trees"]:
-        put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
+        if t["kind"] == "companion":  # a practice and a capstone that work in any Form
+            put(t["form"]["name"], "Interrupt", t["form"]["slot"], None, t["form"]["text"], "style", tree=t["name"])
+            put(t["capstone"]["name"], "Passive", None, None, t["capstone"]["text"], "style", tree=t["name"])
+        else:
+            put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
         for n in t["nodes"]:
             up = n.get("upgrades")
             if up == "root":
@@ -1905,6 +1910,10 @@ def compile_all(data):
             spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
             if n.get("keystone"):
                 spec["key"] = 1
+            if t["name"] == "Howl of the Cursed" and up != t["form"]["name"] and "either shape" not in n["text"] and n["name"] != "Claws Come Out":
+                spec["beast"] = 1  # works only while you're the beast
+                if n["name"] == "Turn on Them":
+                    spec.pop("once", None)  # once against each foe, not once
             if t["name"] == "Medicine Palm":
                 spec["palm"] = n["branch"]  # heals, quiets or is forbidden: the oath asks which
                 if n["type"] == "Gambit":

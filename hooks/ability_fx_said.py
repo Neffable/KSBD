@@ -760,6 +760,47 @@ SAID = {
     "While you're above half HP, Blood Price costs 1 HP per Flame": [tag("bloodCheap")],
     "Blood Price can also pay for gambits": [tag("bloodAny")],
 
+    # ---- Howl of the Cursed. The change, the Hide, Wildness and being Lost are in play.js
+    # ("beast..."). compile_all adds the "beast" condition to this tree's passives and actives,
+    # so only what works in either shape is spelled out ("wild<2": Wildness 0 or 1).
+    "once a fight, you can spend your free move to change into your beast": [tag("cursed")],
+    "The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get Edge from its Wildness":
+        [P("edge", n="wild", on="strike", **iff("beast"))],
+    "When you drop a foe as the beast, the Hide regains HP equal to your Tier": [trig("drop", "hide", "T", **iff("beast"))],
+    # a medium weapon: +1 Edge, without a light one's +1 to hit
+    "Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed":
+        [P("edge", n=1, on="strike", **iff("claws", "light")), P("hit", n=-1, on="attack", **iff("claws", "light"))],
+    "The Hide has 2 more HP": [tag("pelt")],
+    "Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier":
+        [trig("strikeHit", "hide", "T", once="round", **iff("beast", "hitBlood"))],
+    "Your Rushes don't leave you Overextended": [tag("pounce")],
+    "At the start of your turn, the Hide regains 1 HP": [trig("turn", "hide", 1, **iff("beast"))],
+    "While the Hide is at half its HP or less, your Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("hideLow"))],
+    "Foes Bigger Than the Door hits are also Prone": [rider("Bigger Than the Door", st=["Prone"])],
+    "At the end of your turn, you can spend 2 Flame to stop your Wildness rising": [tag("biteTongue")],
+    "An ally who calls you back lowers your Wildness by 2 instead of 1, and gains 1 Flame": [tag("trueName")],
+    "Turn human by choice: regain HP equal to half of what's left of the Hide (round up)": [me("human")],
+    "You aren't Dazed": NOTE,
+    "While your Wildness is 0 or 1, you get +1 to hit": [P("hit", n=1, on="attack", **iff("wild<2"))],
+    "When you're beaten back, gain 2 Flame": [tag("wakeUp")],
+    "When you're beaten back, you can spend 2 Flame not to be Dazed": [tag("secondSkin")],
+    "In either shape, you keep your claws, and your Strikes in your own shape get +1 Edge": [P("edge", n=1, on="strike", **iff("!beast"))],
+    "When your Wildness would rise, you can keep it where it is": [tag("holdWild")],
+    "Once a session, after you've been beaten back, you can change a second time in the same fight": [tag("myTerms")],
+    "When you change, every foe at Close loses 1 Flame": [tag("theLook")],
+    "Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight":
+        [trig("strikeHit", "bite", 1, **iff("!tBitten"))],
+    "A foe you Bite is also Poisoned": [tag("fever")],
+    "The Howl also gives each ally within Short 1 Flame": [frider("The Howl", add=[give("flame", 1, "allies", 1)])],
+    "Foes The Howl reaches also lose 1 Flame": [frider("The Howl", on="foes", set={"drain": 1})],
+    "Your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten"))],
+    "Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once":
+        [P("foe", r=1, turncoat=1, perFoe=1, **iff("tBitten"))],
+    "While you're Lost, foes at Close take a curse on attacks against you": [P("curseIn", n=1, **iff("beastLost", "aClose"))],
+    "Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side": [P("summon", what="beast", n=1)],
+    "Until the end of the fight it makes one Press at your band on each of your turns": NOTE,
+    "The Pack brings back two beasts, if two foes you've Bitten have dropped": [frider("The Pack", on="summon", set={"n": 2})],
+
     # ---- Vertigo Bullet ("vert:2": the target has 2 or more Vertigo, "spun:2": you've moved or circled
     # two bands this turn). Giving Vertigo and the empty gun are in play.js: gunSpin, shotFired.
     # The keystones' additions to the Form are here too ("own:").
@@ -798,6 +839,27 @@ SAID = {
     "An Art user who tries to turn your bullet aside doesn't add their Will die": NOTE,  # no foe casts the Art in play mode
     "After you Aim, your next Strike this turn deals +Tier damage": [P("dmg", n="T", on="strike", once="turn", **iff("aimed"))],
     "Art users can't turn your bullets aside: they carry your will, as a sword would": NOTE,
+
+    # ---- Five Elements Internal Technique, a companion art. The interrupt is here; what a held
+    # element does when it's let go, the cycle and the capstone are in play.js (sealGo, sealAnswer)
+    "when a hit damages you, break your seal of its element": [
+        dict(x="int", on="hit", k="strike", who="self", do=[dict(e="seal", n=1)], **{"if": ["seal"]})],
+    "You take 1 less damage and hold that element": NOTE,
+    "Your next attack that hits, Press or Strike, lets it go, and lands that element's answer if you know it": NOTE,
+    "When you let Wood go, gain vigor equal to your Tier": NOTE,
+    "One ally at Close to you gains the same vigor": NOTE,
+    "When you let Fire go, the target takes 2 damage, ignoring Armor": NOTE,
+    "Every other foe at Close to the target takes the same damage": NOTE,
+    "When you let Earth go, you may push the target one band": NOTE,
+    "The target is also Prone": NOTE,
+    "When you let Metal go, your attacks against the target ignore its Armor for the rest of the turn, starting with this one": NOTE,
+    "The target's Guard also drops by 1, as if you'd hit it with one more Press": NOTE,
+    "When you let Water go, you may move one band, ignoring Withdraw": NOTE,
+    "Also end one status on yourself": NOTE,
+    "After you break a seal, the next one in the cycle is fed": NOTE,
+    "You can break a fed seal against any hit that damages you, whatever its element, and you gain 1 Flame when a hit breaks it": NOTE,
+    "Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element": NOTE,
+    "when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend": NOTE,
 
     # ---- Invincible Heavy Crashing Wave
     "Your push Strikes reach Medium": [P("reach", n=2, on="strike", **iff("pressHit"))],
