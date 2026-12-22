@@ -28,11 +28,11 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 function kit() {
   const K = window.KSBDPlay, X = K._t, HIT = 0.72, CRIT = 0.999, MISS = 0;
   // o: abil, form, loadout, atags, T, F, at (band of the foe), foe (key), two (a second foe), ally, turn,
-  // relic, resonant, noKit, tal: { ability: [talent or mastery texts it has] },
+  // relic, resonant, noKit, forms (root Forms it knows), tal: { ability: [talent or mastery texts it has] },
   // plan: the list of the creator's turn plan the passives arrive in ("once", "opening")
   function mk(o) {
     const list = [].concat(o.abil || []), lo = [].concat(o.lo || []);
-    const h = (id, ab, lod, form) => ({ id, name: id, tier: o.T || 2, path: 'Breath', disc: o.disc || 'Test', origin: 'Human', Def: 9, HP: 40, armor: o.armor || 0, guard: 4, edge: 4, hit: 0, F: 3, halo: 0, vigmax: 6, reach: o.reach || 0, will: false, feintCost: 2, atags: o.atags || ['Unarmed'], gear: o.gear || 'Fists', form: form || '', abil: ab.concat(lod), loadout: lod, sig: 'Big Hit', sigText: '', sigSlot: 'Strike', plan: null });
+    const h = (id, ab, lod, form) => ({ id, name: id, tier: o.T || 2, path: 'Breath', disc: o.disc || 'Test', origin: 'Human', Def: 9, HP: 40, armor: o.armor || 0, guard: 4, edge: 4, hit: 0, F: 3, halo: 0, vigmax: 6, reach: o.reach || 0, will: false, feintCost: 2, atags: o.atags || ['Unarmed'], gear: o.gear || 'Fists', form: form || '', forms: o.forms || [], abil: ab.concat(lod), loadout: lod, sig: 'Big Hit', sigText: '', sigSlot: 'Strike', plan: null });
     const plan = o.tal || o.plan ? { [o.plan || 'always']: list.map(name => ({ name, text: ((o.tal || {})[name] || []).join('. ') })), actions: lo.map(name => ({ name, text: ((o.tal || {})[name] || []).join('. ') })) } : null;
     const r = { a: Object.assign(h('Ann', list, lo, o.form), { relic: o.relic || '', resonant: !!o.resonant, noKit: !!o.noKit, plan }) }, party = { 'c:a': 'ai' };
     if (o.ally) { r.b = h('Bob', [], [], ''); party['c:b'] = 'ai'; }
