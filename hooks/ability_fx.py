@@ -267,12 +267,12 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
-           "struck", "allyStrike"}
+           "struck", "allyStrike", "taught"}
 TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSrc", "clear", "allyFlame", "keep",
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "undying", "cursed", "vanish", "sink", "feed"}
@@ -301,10 +301,10 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
-           "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
+           "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe", "iron", "blade"}
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade"}
 
 
 def conds_ok(cs):
@@ -1249,18 +1249,11 @@ LINKS = [
     (r"If you win a clash of wills while in Gem Skin, gain 2 Flame", P("trig", on="clashWin", what="flame", n=2, **iff("form:Gem Skin"))),
     (r"In Razor Facets, a foe that Strikes you from Close takes damage equal to your Tier instead", prider("Razor Facets", on="trig", set={"n": "T"})),
     # Pilgrim Fist and songs
-    (r"after you move at least one band on your turn, \+1 Defense and \+1 Armor until the start of your next turn",
-     [P("def", n=1, **iff("bands:1")), P("armor", n=1, **iff("bands:1"))]),
-    (r"On a turn you move two bands or more, Road Stance gives \+2 Defense instead of \+1", P("def", n=1, **iff("bands:2"))),
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
     (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
     (r"Marching Song also gives each ally it reaches \+1 Defense until your next turn", frider("Marching Song", add=[dict(x="give", what="def", n=1, who="allies", r="same")])),
-    (r"Steady Beat also gives \+1 Defense", P("aura", what="def", n=1, r=0)),
+    (r"Steady Beat also gives \+1 Defense", P("aura", what="def", n=1, r=0, song="Drum in the Chest")),
     (r"Chorus also makes one foe within Short lose its interrupt this round", frider("Chorus", add=[dict(x="foe", r=1, noInt=1, opt=1)])),
-    (r"name a foe's style; you get \+1 Defense against it",
-     [P("trig", on="fightStart", what="nameFoe", n=1), P("def", n=1, **iff("named:Know the Style"))]),
-    (r"Know the Style also gives you \+1 to hit against that foe", P("hit", n=1, on="attack", **iff("named:Know the Style"))),
-    (r"Know the Style gives \+2 Defense instead of \+1", P("def", n=1, **iff("named:Know the Style"))),
     # Murderous Blade
     (r"The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it", P("trig", on="strikeDmg", what="vig", n="halfDealt")),
     (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
@@ -1532,7 +1525,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout"}
-INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
+INT_IF = {"gemOff", "lesson", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1803,6 +1796,9 @@ def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=Non
         spec["c"] = cost
     if r.once:
         spec["once"] = r.once
+    m = re.search(r"\b[Ss]pend (\d) Miles?: ", text) if typ == "Active" else None
+    if m:
+        spec["miles"] = int(m.group(1))  # Pilgrim Fist: what it costs besides the action
     if r.atk:
         spec["atk"] = r.atk
     if r.fx:

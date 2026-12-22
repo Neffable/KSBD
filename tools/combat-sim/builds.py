@@ -11,6 +11,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py combos      (cross-style combos, attack tags)
      python3 tools/combat-sim/builds.py crowds      (fights with many foes)
      python3 tools/combat-sim/builds.py doctors     (Medicine Palm's three ways)
+     python3 tools/combat-sim/builds.py pilgrims    (Pilgrim Fist's three ways)
 """
 import random
 import statistics as st
@@ -109,10 +110,34 @@ BUILDS = {
     #      the Heart (keystone).
     'Medicine Palm, fallen doctor': lambda T: dict(
         doctor='fallen', pen=2, forbidden=True, stop=T >= 5, cheap=T >= 5, cheaper=T >= 5),
-    # III: Road Stance, Heal on the Road, Pilgrim's Stride, Bad Roads Make Hard
-    #      Feet, Useful News, Dance at the Crossroads, Know the Style.
-    # V adds Walk It Off (keystone), Warned in Time (keystone, +1 Guard).
-    'Pilgrim Fist': lambda T: {'def': 1, 'armor': 1, 'armor_bloodied': 1, 'party_flame0': 1, 'know_style': 1},
+    # The three ways to walk with Pilgrim Fist (Miles and Lessons, below). One Mile a
+    # turn, from the free move (road: per=2, sprint=True is a Sprint every turn). Every one has Road Stance and Never Stay Long.
+    # The pilgrim. III: Road Behind the Blow, Heal on the Road, Second Wind, Bad
+    #      Roads Make Hard Feet, Walk It Off, Useful News.  V adds Get Back Up
+    #      (keystone: hold up to 7 Miles), Last One Standing, Know the Style,
+    #      Studied Many Masters, Seen That Before, The Master Who Lost (keystone).
+    'Pilgrim Fist, pilgrim': lambda T: dict(
+        road=dict(per=1, cap=7 if T >= 5 else 5, blow=2, wind=2, shake=True, up=4 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
+        lesson=dict(know=T >= 5, hit=int(T >= 5), seen=T >= 5, noscale=T >= 5, miss=T >= 5),
+        armor_bloodied=1),
+    # The troubadour. III: Marching Song, Steady Beat, Hymn for the Road, Drum in
+    #      the Chest, Song of Winning.  V adds Verse and Refrain, Song for the
+    #      Fallen, Chorus (keystone: Marching Song gives you 1 Flame), Useful News,
+    #      Dance at the Crossroads, Heal on the Road, Second Wind, Walk It Off, Get
+    #      Back Up (keystone).
+    'Pilgrim Fist, troubadour': lambda T: dict(
+        road=dict(per=1, cap=7 if T >= 5 else 5, up=4 if T >= 5 else 0),
+        lesson={}, party_flame0=int(T >= 5),
+        song=dict(hymn=1, beat=1, drum=1, win='drop', fallen=5 if T >= 5 else 0, chorus=2 if T >= 5 else 0, own=int(T >= 5))),
+    # The merchant. III: Useful News, Thank You for the Lesson, Know the Style,
+    #      Studied Many Masters, Walk in Their Rhythm, Lesson of the Silent Monk.
+    # V adds Seen That Before, Dance at the Crossroads, The Master Who Lost
+    #      (keystone), Road Behind the Blow, Heal on the Road, Second Wind, Walk It
+    #      Off, Get Back Up (keystone), Last One Standing.
+    'Pilgrim Fist, merchant': lambda T: dict(
+        road=dict(per=1, cap=7 if T >= 5 else 5, blow=2 if T >= 5 else 0, up=4 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
+        lesson=dict(know=True, hit=1, deep=True, thanks=1, pen=3, seen=T >= 5, noscale=T >= 5, miss=T >= 5),
+        party_flame0=int(T >= 5)),
     # III: Clan Initiate, Coated Edge, Slow Rot, Two Venoms, Lizard Skin,
     #      Lizard Patience, Paralysing Dose.  V adds Black Lotus (keystone:
     #      poison deals Tier), Screaming Dose, Mark the Quarry, Silver Blades.
@@ -185,7 +210,7 @@ def pc(path, T, cfg, mods):
     c.m = m
     c.Edge += m.get('edge', 0)
     c.Armor = min(3, c.Armor + m.get('armor', 0))
-    c.Def += m.get('def', 0) + m.get('know_style', 0)
+    c.Def += m.get('def', 0)
     c.HP = c.maxHP = c.maxHP + m.get('hp_t', 0) * T + m.get('hp', 0)
     c.F += m.get('flame0', 0) + m.get('party_flame0', 0)
     c.first_done = False
@@ -199,11 +224,13 @@ def pc(path, T, cfg, mods):
     c.hit_by = 0
     c.drops = 0
     c.hungry = m['hunger']['start'] if m.get('hunger') else 0
+    c.miles = 0
+    c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
     return c
 
 
-def take(t, d):
+def take(t, d, src=None):
     if t.mob is not None:
         k = max(1, d // t.thr)
         t.mob = max(0, t.mob - k)
@@ -216,6 +243,8 @@ def take(t, d):
         t.ash -= 1
         d = max(0, d - t.T)
     v = getattr(t, 'vig', 0)
+    if m is not None and m.get('road') and src is not None:
+        d = on_the_road(t, d, src)
     if m is not None and d >= t.HP + v:
         if getattr(t, 'saves', 0):
             t.saves -= 1
@@ -236,6 +265,48 @@ def take(t, d):
     if was_up and m.get('bloodied_flame') and 0 < t.HP <= t.maxHP // 2 and 'bf' not in t.used:
         t.used.add('bf')
         t.F = min(10, t.F + m['bloodied_flame'])  # Devil-bound: the devil wants you alive
+
+
+def on_the_road(t, d, src):
+    """Pilgrim Fist: a foe's Strike has hit you. Miles soften it, and may keep you up."""
+    m, ls = t.m['road'], t.m.get('lesson')
+    left = t.HP + getattr(t, 'vig', 0)
+    cost = m.get('up') or 0
+    if ls is not None:
+        if ls.get('seen') and id(src) in t.lessons and getattr(t, 'intr_round', 0) != ROUND[0] and t.miles >= 2 and d >= 6:
+            t.intr_round = ROUND[0]  # Seen That Before
+            t.miles -= 2
+            d = max(0, d - t.T)
+        if ls.get('thanks') and id(src) not in t.lessons:
+            t.F = min(10, t.F + 1)  # Thank You for the Lesson
+        t.lessons[id(src)] = t.lessons.get(id(src), 0) + 1
+    if d >= left:  # it would drop you: soften it if that's enough, or else Get Back Up
+        if d - t.miles < left:
+            k = d - left + 1
+            t.miles -= k
+            return d - k
+        if m.get('up') and t.miles >= cost:
+            t.miles = 0
+            t.vig, t.HP = 0, t.T
+            t.st['Prone'] = 9  # until it stands up, which takes the free move
+            t.F = min(10, t.F + m.get('up_flame', 0))
+            return 0
+        return d
+    keep = cost if m.get('up') else (ls or {}).get('pen') or (2 if m.get('wind') or t.m.get('song') else 0)
+    k = max(0, min(t.miles - keep, d - 1))
+    t.miles -= k
+    return d - k
+
+
+def lesson_def(t, a):
+    """The Defense a Lesson gives t against a, its own or a pilgrim's at Close."""
+    if a.side != 'foe':
+        return 0
+    n = 0
+    ls = getattr(t, 'm', {}).get('lesson')
+    if ls is not None and id(a) in t.lessons:
+        n = 2 if ls.get('deep') and t.lessons[id(a)] >= 2 else 1
+    return n + getattr(t, 'song_def', 0)
 
 
 def self_cost(a, m, w):
@@ -289,6 +360,35 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.pressed_ally = True
             if m.get('heal_flame'):
                 a.F = min(10, a.F + 1)
+    if m.get('road'):
+        if has(a, 'Prone'):
+            a.st.pop('Prone')  # the free move goes on standing up: no Mile
+        else:
+            a.miles = min(m['road'].get('cap', 5), a.miles + m['road']['per'])
+        if m['road'].get('sprint') and acts:
+            acts -= 1  # an action on a Sprint every turn, for the second Mile
+        a.song_def = 0
+        if m['road'].get('shake') and a.miles and (has(a, 'Stunned') or has(a, 'Dazed')):
+            a.miles -= 1  # Walk It Off
+            a.st.pop('Stunned' if has(a, 'Stunned') else 'Dazed')
+            acts = 2
+    sg = m.get('song')
+    mates = [p for p in allies if p is not a and p.alive()] if sg else []
+    if sg:
+        down = [p for p in allies if not p.alive()]
+        if sg.get('fallen') and down and a.miles >= sg['fallen'] and acts and not any('fallen' in q.used for q in a.team):  # one a fight, whoever sings it
+            a.used.add('fallen')
+            a.miles -= sg['fallen']  # Song for the Fallen: a Rescue with no Flame
+            acts -= 1
+            down[0].HP = down[0].maxHP // 4
+            down[0].F = 0
+        if sg['win'] is True and mates:
+            q = min(at_close(mates), key=lambda p: (getattr(p, 'won', 0) == ROUND[0], p.F))
+            if getattr(q, 'won', 0) != ROUND[0]:  # each song helps you once a round, whoever sings it
+                q.won = ROUND[0]
+                q.F = min(10, q.F + 1)
+        for p in at_close(mates):
+            p.song_def = sg['drum']
     if a.side == 'pc' and getattr(a, 'sweeps', 0):
         a.sweeps -= 1  # relic: a free Sweep that wagers Tier + 2 Flame that isn't yours
         w = a.T + m.get('sweep_wager', 2)
@@ -318,6 +418,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if m.get('noscale') and scale < 0:
         scale = 0
     scale += m.get('boon', 0)  # Angel-stuff against devils
+    if a.side == 'foe' and has(t, 'Prone'):
+        scale += 1
+    ls = m.get('lesson') or {}
+    if ls.get('know') and t.mob is None and not a.lessons:
+        a.lessons[id(t if len(tgts) < 2 else max(tgts, key=lambda e: (e.turns, e.HP)))] = 1  # Know the Style
+    known = bool(ls) and id(t) in a.lessons
+    if known and ls.get('noscale') and scale < 0:
+        scale = 0
+    sung = 1 if a.side == 'pc' and any(p is not a and p.alive() and p.m.get('song', {}).get('beat') and a in at_close([q for q in allies if q is not p]) for p in allies) else 0
+    aim = sung + (ls.get('hit', 0) if known else 0)
     if (m.get('r4curse') and ROUND[0] >= 4 and not a.drops
             and not (m['r4curse'] == 'bloodied' and a.HP <= a.maxHP // 2)):
         scale -= 1  # Sword Hand: a curse from round 4 until you drop a foe (Exhausted Killer: not while bloodied)
@@ -378,14 +488,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
                 kept, a.F = a.F - w, w
             f0 = a.F  # the Flame you Strike with
-            r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0)
+            r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
                 t.rint = ROUND[0]  # relic interrupts: once a round, a Strike at you rolls twice (keep lower) or takes a curse
                 r2 = roll(scale - 1 + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) if tm.get('curse_first') else \
                     roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0)
                 r = min(r, r2) if tm.get('paradox') else r2
-            tdef = t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0)
+            tdef = t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a)
+            if r < tdef and (tm.get('lesson') or {}).get('miss') and a.side == 'foe' and id(a) not in t.lessons:
+                t.lessons[id(a)] = 1  # The Master Who Lost: a miss teaches you too
             if t.Def <= r < tdef:
                 r = -1  # Nothing to Cling To: +2 Defense at 0 Flame
             if r >= t.Def and (tm.get('books') or tm.get('foreclose')):
@@ -409,6 +521,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         a.hungry = 0
                 if m.get('first') and not a.first_done:
                     d += m['first']
+                if known:
+                    d += ls.get('edge', 0)
+                if m.get('road', {}).get('blow') and a.miles > (m['road'].get('up') or 0):
+                    k = min(m['road']['blow'], a.miles)  # Road Behind the Blow
+                    a.miles -= k
+                    d += k
                 if m.get('both_hit') and press_hits:
                     d += m['both_hit']
                 if m.get('bloodied_dmg') and a.HP <= a.maxHP // 2:
@@ -432,11 +550,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if has(a, 'Weakened'):
                     d //= 2
                 pen = m.get('pen', 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
+                if known and ls.get('pen') and armor_t - pen >= 2 and a.miles >= ls['pen']:
+                    a.miles -= ls['pen']  # Lesson of the Silent Monk
+                    pen = 9
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
-                take(t, d)
+                take(t, d, a if a.side == 'foe' else None)
                 if m.get('double_once') and 'dbl' not in a.used and t.alive():
                     a.used.add('dbl')  # the damage again
                     take(t, d)
@@ -466,6 +587,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F_next = m['hit_flame']
                 if before and not t.alive():
                     a.drops += 1
+                    if a.side == 'pc' and any(p.alive() and p.m.get('song', {}).get('win') == 'drop' for p in allies):
+                        for p in allies:  # Song of Winning
+                            p.F = min(10, p.F + 1) if p.alive() and p is not a else p.F
                     a.F_next = m.get('drop_flame', 0)
                     if m.get('kill_heal'):  # Drinking Edge: the dying foe's soul flame
                         if m.get('soul_draw') and 'soul' not in a.used and a.HP <= a.maxHP // 2:
@@ -492,9 +616,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.used.add('channel')  # Hidden Channel: once a fight, it doesn't hurt
         elif not pressed:
             # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
-            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0)
+            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0) + aim
             tm = getattr(t, 'm', None) or {}
-            if r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0):
+            if r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
                 a.F += 2 + m.get('press_flame', 0)
                 press_hits += 1
                 if r >= 15:
@@ -515,8 +639,41 @@ def turn(a, allies, enemies, cfg, foes_acted):
         else:
             break
         acts -= 1
+    if acts > 0 and m.get('road') and a.alive():  # no Strike this turn: sing, or rest
+        if sg and sg['chorus'] and a.miles >= sg['chorus'] and mates and not getattr(a, 'given', False):
+            q = max(mates, key=lambda p: p.F + p.Edge)
+            f = [e for e in enemies if e.alive()]
+            if f and q.F >= min(e.guard for e in f):
+                a.miles -= sg['chorus']
+                q.given = True
+                bonus_strike(q, f)
+                q.given = False
+                acts -= 1
+        fresh = [p for p in mates if getattr(p, 'sung', 0) != ROUND[0]]
+        if acts > 0 and sg and a.miles >= sg.get('cost', 1) and fresh:
+            a.miles -= sg.get('cost', 1)  # Marching Song, with Hymn for the Road
+            for p in fresh:
+                p.sung = ROUND[0]
+                p.F = min(10, p.F + 1)
+                p.song_def = getattr(p, 'song_def', 0) + sg['hymn']
+            a.F = min(10, a.F + sg['own'])
+        elif acts > 0 and m['road'].get('wind') and a.miles >= m['road']['wind'] and a.HP + getattr(a, 'vig', 0) <= a.maxHP * 3 // 4:
+            a.miles -= m['road']['wind']  # Second Wind
+            a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
     if hasattr(a, 'st'):
         tick(a)
+
+
+def bonus_strike(q, foes):
+    """Chorus: an ally spends the action it was given on a plain Strike."""
+    t = min((e for e in foes if q.F >= e.guard), key=lambda e: (e.mob is None, e.HP))
+    r = roll(max(-3, min(3, q.T - t.T))) + getattr(q, 'strike_hit', 0) + 1
+    if r >= t.Def:
+        take(t, max(1, q.F + q.Edge + (q.T if r >= 20 else 0) - getattr(t, 'Armor', 0)))
+        t.press = 0
+        q.F = 0
+    else:
+        q.F = max(0, q.F - 1)
 
 
 STYLE_ST = ('Weakened', 'Immobile', 'Dazed', 'Sealed', 'Pacified')
@@ -872,8 +1029,24 @@ CROWDS = {
 def doctors(N=2000):
     """Medicine Palm three ways, whole parties and one in a bare party, against its rivals."""
     pick = ['Standard: 2 elites', 'Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
-    names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Medicine Palm')] + ['Pattram Sword Hand', 'Pankrash', 'Pilgrim Fist', 'Ki Rata, later fights']
+    names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Medicine Palm')] + ['Pattram Sword Hand', 'Pankrash', 'Pilgrim Fist, pilgrim', 'Ki Rata, later fights']
     for T in (3, 5):
+        for mixed in (False, True):
+            print(f'== Tier {T}, ' + ('one of the build + three bare' if mixed else 'four of the build') + '   ' + ' | '.join(pick))
+            for b in names:
+                cells = [run(T, ENCOUNTERS[e], b, N, mixed=mixed) for e in pick]
+                print(f'{b:30s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
+
+
+def pilgrims(N=2000):
+    """Pilgrim Fist three ways, whole parties and one in a bare party, against its rivals."""
+    names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Pilgrim Fist')] + ['Pankrash', 'Pattram Sword Hand', 'Medicine Palm, healer', 'Ki Rata, later fights']
+    versus(names, N)
+
+
+def versus(names, N):
+    pick = ['Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
+    for T in (1, 3, 5):
         for mixed in (False, True):
             print(f'== Tier {T}, ' + ('one of the build + three bare' if mixed else 'four of the build') + '   ' + ' | '.join(pick))
             for b in names:
@@ -896,6 +1069,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['doctors']:
         doctors()
+        sys.exit()
+    if sys.argv[1:] == ['pilgrims']:
+        pilgrims()
         sys.exit()
     if sys.argv[1:] == ['attributes']:
         attributes()

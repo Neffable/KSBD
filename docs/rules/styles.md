@@ -31,7 +31,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade |
 | [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm |
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
-| [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants |
+| [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands |
 | [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
 
@@ -1308,11 +1308,18 @@ Channel the shattered Worldstone and your skin turns to gem: far harder to hurt,
 
 *Wandering order's fist art.* Lore: [Pilgrim Fist](../lore/martial-arts/pilgrim-fist.md).
 
-A road art: steady, sociable and hardy. Not the deadliest, as one famous master learned against a Ki Rata monk, but it keeps you walking.
+The road never ends, so neither do you. Pilgrims hit lightly, lose often and get up again, and whoever beats them once has taught them something. One famous master lost both arms to a junior Ki Rata monk in three moves. The order still tells that story, because it's a lesson.
 
-**Needs:** Join the wandering order of pilgrims, troubadours and merchants.
+**Needs:** Join the wandering order of pilgrims, troubadours and merchants. You fight with what you carry on the road: a staff, a spear, a blade or your bare hands.
 
-**Form (root):** **Road Stance**: after you move at least one band on your turn, +1 Defense and +1 Armor until the start of your next turn.
+**Form (root):** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
+
+**Miles and Lessons.** You earn Miles on the road and Lessons the hard way.
+{ #miles-and-lessons }
+
+- **Miles.** Your free move, a Withdraw and a Rush all count, but you earn only 1 Mile a turn, or 2 if you spend an action to Sprint. Going back over a band you've already crossed this turn earns nothing. Neither does teleporting, being pushed, pulled or carried, or moving on someone else's turn. You start each fight with none and lose what's left when it ends.
+- **Lessons.** You learn one for each foe, and a mob counts as one foe. Lessons fade when the fight ends, except for a foe that defeated you: you still know its Lesson the next time you meet.
+- **Songs.** An ally can gain from each song once a round, however many troubadours are singing.
 
 ???+ info "Tree diagram"
 
@@ -1320,26 +1327,29 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pilgrim-fist.svg).
 
-**Branch: Road Hardiness** (healing). Keystone **Walk It Off** adds to the Form: Second Wind can be used twice.
+**Branch: The Long Road** (the pilgrim). Keystone **Get Back Up** adds to the Form: you can hold up to 7 Miles.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
+| I | **Never Stay Long** | Passive | Form | Your free move ignores Withdraw. |
 | I | **Heal on the Road** | Passive | Form | Regain HP equal to your Tier at the end of each fight. |
 | I | **Walking Staff** | Passive | Form | Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance. |
-| II | **Pilgrim's Feet** | Passive | Heal on the Road | Travel never tires you. |
-| II | **Pilgrim's Stride** | Upgrade of *Road Stance* | Heal on the Road | On a turn you move two bands or more, Road Stance gives +2 Defense instead of +1. |
+| I | **Road Behind the Blow** | Passive | Form | When your Strike hits, you can spend up to 2 Miles to deal +1 damage for each. |
+| II | **Pilgrim's Feet** | Passive | Never Stay Long or Heal on the Road | Travel never tires you. Your free move ignores difficult features. |
+| II | **Second Wind** | Active · Action | Never Stay Long or Heal on the Road | Spend 2 Miles: regain vigor equal to your Tier × 2. |
 | II | **Bad Roads Make Hard Feet** | Passive | Heal on the Road or Walking Staff | +1 Armor while bloodied. |
 | II | **Staff Sweep** | Gambit (2 Flame) | Walking Staff | Your walking staff takes the target's legs: it's Prone. |
-| III | **Second Wind** | Active · Action | Pilgrim's Feet | Regain vigor equal to your Tier × 2 (once a fight). |
+| III | **Walk It Off** | Passive | Second Wind or Bad Roads Make Hard Feet | At the start of your turn, you can spend 1 Mile to clear one status. At a long rest, you clear one more Wound. |
 | III | **Road Doctor** | Passive | Pilgrim's Feet + Walk On ([Medicine Palm](#medicine-palm)) | Heal on the Road also heals each ally who fought beside you, for half as much. |
 | III | **Bread and Salt** | Upgrade of *Heal on the Road* | Heal on the Road | Heal on the Road heals your Tier × 2. |
-| IV | **Walk It Off** | Passive | Second Wind or Road Doctor or Bread and Salt | At a long rest, you clear one more Wound. |
+| IV | **Get Back Up** | Passive | Walk It Off or Road Doctor or Bread and Salt | When a hit would defeat you, you can spend all your Miles, at least 4, to stay up. You have HP equal to your Tier and you're Prone. |
+| IV | **Last One Standing** | Upgrade of *Get Back Up* | Get Back Up | Get Back Up also gives you 3 Flame. |
 
-**Branch: Troubadour's Rhythm** (support). Keystone **Chorus** adds to the Form: Marching Song also gives you 1 Flame.
+**Branch: Troubadour's Rhythm** (the troubadour). Keystone **Chorus** adds to the Form: Marching Song also gives you 1 Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Marching Song** | Active · Action | Form | Allies within Short gain 1 Flame. |
+| I | **Marching Song** | Active · Action | Form | Spend 1 Mile: allies within Short gain 1 Flame. |
 | I | **Road Songs** | Passive | Form | Once a fight, when an ally at Close hits with a Strike, gain 1 Flame. |
 | II | **Steady Beat** | Passive | Marching Song | Allies at Close get +1 to hit. |
 | II | **Verse and Refrain** | Upgrade of *Marching Song* | Marching Song | Marching Song reaches allies within Medium. |
@@ -1348,26 +1358,32 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 | II | **Warden's Song** | Passive | Marching Song + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Allies who hear Marching Song get +1 to hit with ranged attacks until your next turn. |
 | III | **Off the Beat** | Gambit (1 Flame) | Steady Beat or Verse and Refrain | The target loses its interrupt this round. |
 | III | **Drum in the Chest** | Upgrade of *Steady Beat* | Steady Beat | Steady Beat also gives +1 Defense. |
-| III | **Song of Winning** | Passive | Steady Beat | At the start of your turn, one ally at Close gains 1 Flame. |
-| IV | **Chorus** | Active · Action | Off the Beat or Drum in the Chest | An ally within Short takes an extra action now. |
+| III | **Song of Winning** | Passive | Steady Beat | Once a round, when you or an ally at Close drops a foe, allies within Short gain 1 Flame. |
+| III | **Song for the Fallen** | Active · Action | Hymn for the Road | Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost. |
+| IV | **Chorus** | Active · Action | Off the Beat or Drum in the Chest or Song for the Fallen | Spend 2 Miles: an ally within Short takes an extra action now. |
 | IV | **Wrong Note** | Upgrade of *Chorus* | Chorus | Chorus also makes one foe within Short lose its interrupt this round. |
 
-**Branch: Merchant's Network** (information). Keystone **Warned in Time** adds to the Form: +1 Guard.
+**Branch: Merchant's Network** (the merchant). Keystone **The Master Who Lost** adds to the Form: a foe's Strike that misses you teaches you its Lesson too.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Useful News** | Passive | Form | Once a session, learn one rumour about a place or foe you'll face. |
 | I | **Friend in Every Inn** | Passive | Form | In any town you can find a bed, a meal and one friendly face who owes the order. |
-| II | **Know the Style** | Passive | Useful News | Once a fight, name a foe's style; you get +1 Defense against it. |
-| II | **Studied Many Masters** | Upgrade of *Know the Style* | Know the Style | Know the Style also gives you +1 to hit against that foe. |
+| I | **Thank You for the Lesson** | Passive | Form | The first time each foe's Strike hits you in a fight, gain 1 Flame. |
+| II | **Know the Style** | Passive | Useful News | At the start of a fight, name one foe: you already know its Lesson. |
+| II | **Studied Many Masters** | Upgrade of *Road Stance* | Useful News or Thank You for the Lesson | You also get +1 to hit against a foe whose Lesson you know. |
 | II | **Dance at the Crossroads** | Passive | Useful News or Friend in Every Inn | At the start of a fight, you and each ally at Close gain 1 Flame. |
-| III | **Favours Owed** | Passive | Know the Style | Once a story, a contact lends you a weapon, a guide or a hiding place. |
-| III | **Lesson of the Silent Monk** | Passive | Know the Style + One-Point Blow ([Ki Rata](#ki-rata)) | Once a fight, after a foe's Strike hits you, your next Strike against it ignores Armor. |
-| III | **Caravan Guard** | Passive | Know the Style + Steady Beat | Allies at Close to you also get Know the Style's +1 Defense. |
-| III | **Walk in Their Rhythm** | Upgrade of *Know the Style* | Know the Style | Know the Style gives +2 Defense instead of +1. |
-| IV | **Warned in Time** | Interrupt | Favours Owed or Lesson of the Silent Monk or Caravan Guard | Once a fight, an ally avoids an ambush or a surprise effect. |
+| III | **Walk in Their Rhythm** | Upgrade of *Road Stance* | Studied Many Masters | Once a foe's Strikes have hit you twice in a fight, its Lesson gives +2 Defense instead of +1. |
+| III | **Lesson of the Silent Monk** | Passive | Studied Many Masters | When you Strike a foe whose Lesson you know, you can spend 3 Miles to ignore its Armor. |
+| III | **Seen That Before** | Interrupt | Know the Style or Studied Many Masters | When a foe whose Lesson you know hits you with a Strike, spend 2 Miles to take your Tier less damage. |
+| III | **Ringside Lessons** | Passive | Studied Many Masters + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | When a foe's Strike hits an ally at Close to you, you learn its Lesson too. |
+| III | **Caravan Guard** | Passive | Know the Style + Steady Beat | Allies at Close to you also get the Defense your Lessons give you. |
+| III | **Favours Owed** | Passive | Know the Style or Friend in Every Inn | Once a story, a contact lends you a weapon, a guide or a hiding place. |
+| IV | **The Master Who Lost** | Passive | Lesson of the Silent Monk or Seen That Before or Caravan Guard or Favours Owed | Your attacks ignore Scale against a foe whose Lesson you know. |
 
 **Capstone (Tier V, two keystones):** **The Long Pilgrimage** · Action: once a story, call in the order: allies of the road arrive at the start of the next round (GM sets them at your Tier − 1).
+
+Design decision (December 2026): the lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#attack-tags) and wouldn't teach it.
 
 ## Murderous Blade
 

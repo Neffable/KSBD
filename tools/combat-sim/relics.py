@@ -135,5 +135,5 @@ if __name__ == '__main__':
         show(name + (' *' if great else ''), row(name, fn), base)
     print('  * great relic.  Not modelled:', '; '.join(NOT_MODELLED))
     print('  For scale, one character of a style build (builds.py mixed rows):')
-    for b in ('Pankrash', 'Shadow Arts', 'Pilgrim Fist'):
+    for b in ('Pankrash', 'Shadow Arts', 'Pilgrim Fist, pilgrim'):
         show('  ' + b, row(b, B.BUILDS[b]), base)
