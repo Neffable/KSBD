@@ -1465,6 +1465,7 @@
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
+    if (t.oath) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(t.oath.name) + "</b></summary><p>" + esc(t.oath.text) + "</p><ul><li>" + t.oath.rules.map(esc).join("</li><li>") + "</li></ul></details>";
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";
     v += '<div class="kc-vtoggle">' + [["map", "Tree"], ["list", "List"]].map(function (o) {

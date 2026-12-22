@@ -110,11 +110,9 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Ward of Knives'] = async () => { const c = mk({ abil: ['Spinning Ward', 'Ward of Knives'], turn: 'foe' }); c.u.intReady = true; c.u.HP = 12; c.hit(); await c.foeStrike(4); return c.has('Spinning Ward') && c.f.HP === 198; };
   T['Field of Red'] = async () => { const c = mk({ lo: ['Scatter the Field'], abil: ['Field of Red'], two: 1, at2: 1, F: 6 }); c.hit(); await c.run('Scatter the Field', { wager: 5 }); return c.g.HP < 200; };
   // ---- Medicine Palm
-  T['Healing Press'] = async () => { const c = mk({ form: 'Healing Press', ally: 1, abil: ['Calm Hands'] }); c.b.vig = 0; await c.run('Mending Press', { ally: c.b.id }); return c.b.vig === 3 && c.u.tempDef === 1 && c.G.turn.pressed; };
+  T['Healing Press'] = async () => { const c = mk({ form: 'Healing Press', ally: 1 }); c.b.vig = 0; await c.run('Mending Press', { ally: c.b.id }); return c.b.vig === 3 && c.G.turn.pressed; };
   T['Physician, Heal Yourself'] = async () => { const c = mk({ form: 'Healing Press', abil: ['Physician, Heal Yourself'] }); c.u.vig = 0; const a = await c.run('Mending Press', { ally: c.u.id }); c.G.turn = c.X.newTurnCtx(c.u, 2); return a === '' && c.u.vig === 3 && /no ally/.test(await c.run('Mending Press')); };
   T['Set It Right'] = async () => { const c = mk({ lo: ['Set the Bone'], abil: ['Set It Right'], ally: 1 }); const F = c.b.F; await c.run('Set the Bone', { ally: c.b.id }); return c.b.F === F + 1; };
-  T['Long Ache'] = async () => { const c = mk({ lo: ['Wrong Meridian'], abil: ['Long Ache', 'Blood Runs Backward'], F: 6 }); c.hit(); await c.run('Wrong Meridian'); return c.f.st.Weakened.left === 2 && c.f.HP === 198; };
-  T['Field Hospital'] = async () => { const c = mk({ lo: ['Triage'], abil: ['Field Hospital'], ally: 1 }); c.X.setStatus(c.b, 'Dazed', 3); await c.run('Triage'); return !c.S(c.b, 'Dazed'); };
   // ---- Diamond Soul
   T['Gem Skin'] = async () => { const c = mk({ form: 'Gem Skin', F: 6 }); const a = c.X.armorOf(c.u); c.hit(); const h = await c.strike(3); await c.run('Gem form'); c.u.F = 6; const b = c.X.armorOf(c.u); c.hit(); const p = await c.strike(3); return a === 3 && b === 0 && h === Math.ceil(p / 2); };
   T['Shatter Out and Shard Rain'] = async () => { const c = mk({ form: 'Gem Skin', lo: ['Shatter Out'], abil: ['Shard Rain'], F: 6 }); c.hit(); await c.run('Shatter Out', { wager: 4 }); const off = c.u.formOff === 'Gem Skin'; c.X.endTurn(c.u); return off && c.u.form === 'Gem Skin'; };

@@ -10,6 +10,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py attributes  (Body spreads)
      python3 tools/combat-sim/builds.py combos      (cross-style combos, attack tags)
      python3 tools/combat-sim/builds.py crowds      (fights with many foes)
+     python3 tools/combat-sim/builds.py doctors     (Medicine Palm's three ways)
 """
 import random
 import statistics as st
@@ -85,10 +86,25 @@ BUILDS = {
     # V adds The Beetle Cuts the Lion (keystone: Artless Strike costs 2),
     #      Continuous Motion (keystone: 2 Flame after a hit), Lean Back.
     'Pankrash': lambda T: dict(circle=True, artless=2 if T >= 5 else 3, stagger=5, stagger_flame=2, hit_flame=2 if T >= 5 else 0),
-    # III: Healing Press, Set the Bone, Two Hands, Wrong Meridian, Long Ache,
-    #      Blood Runs Backward, Calm Hands.  V adds Last Press (keystone),
-    #      Close the Channel, Stop the Heart (keystone).
-    'Medicine Palm': lambda T: dict(heal=T + 1, heal_two=True, gambit=(2, 'Weakened', 2), gambit_dmg=T, heal_flame=T >= 5),
+    # The three ways to practise Medicine Palm (played by doctor_turn below).
+    # The healer. III: Healing Press, Set the Bone, Two Hands, Herb Lore,
+    #      Physician, Heal Yourself, Wrong Meridian, Long Ache.  V adds Last Press
+    #      (keystone: Healing Press gives 1 Flame), Re-align, Triage.
+    'Medicine Palm, healer': lambda T: dict(doctor='sworn', ache=True, two=True, keep_flame=T >= 5, last_press=T >= 5),
+    # The sworn doctor. III: Healing Press, Wrong Meridian, Lock the Knee, Long
+    #      Ache, Point of Pain, Three Points, Close the Channel, Catch Them Falling.
+    # V adds Unclench the Fist, Diagnosis, Still the Heart (keystone), Two
+    #      Hands, Last Press (keystone).
+    'Medicine Palm, sworn doctor': lambda T: dict(
+        doctor='sworn', ache=True, points=True, catch=True, two=T >= 5, keep_flame=T >= 5, last_press=T >= 5,
+        still=T >= 5, cheap=T >= 5, sure=T >= 5),
+    # The fallen doctor (oath renounced: half healing). III: Healing Press, Blood
+    #      Runs Backward, Cripple the Arm, No Going Back, Seal the Spring, Doctor's
+    #      Knowledge, Bare the Nerve, Cripple the Leg.
+    # V adds Wrong Meridian, Close the Channel, Diagnosis, Read the Body, Stop
+    #      the Heart (keystone).
+    'Medicine Palm, fallen doctor': lambda T: dict(
+        doctor='fallen', pen=2, forbidden=True, stop=T >= 5, cheap=T >= 5, cheaper=T >= 5),
     # III: Road Stance, Heal on the Road, Pilgrim's Stride, Bad Roads Make Hard
     #      Feet, Useful News, Dance at the Crossroads, Know the Style.
     # V adds Walk It Off (keystone), Warned in Time (keystone, +1 Guard).
@@ -202,6 +218,12 @@ def take(t, d):
         elif getattr(t, 'not_yet', 0):
             t.not_yet -= 1
             d //= 2
+        elif not any('last' in q.used for q in getattr(t, 'team', ())):  # Last Press: one a fight, whoever has it
+            for q in getattr(t, 'team', ()):
+                if q is not t and q.alive() and q.m.get('last_press'):
+                    q.used.add('last')
+                    d = t.HP + v - 1 - q.T
+                    break
     if v:
         soak = min(v, d); t.vig = v - soak; d -= soak
     was_up = m is not None and t.HP > t.maxHP // 2
@@ -464,6 +486,184 @@ def turn(a, allies, enemies, cfg, foes_acted):
         tick(a)
 
 
+STYLE_ST = ('Weakened', 'Immobile', 'Dazed', 'Sealed', 'Pacified')
+
+
+def doctor_turn(a, allies, enemies, cfg):
+    """Medicine Palm: each turn the Press either mends allies or touches a foe, and
+    the Strike slot is a gambit until a Strike would do more. A Legend can't be
+    put to sleep, so doctors fight it like anyone else. Only this style's
+    statuses count for Three Points, and each doctor counts their own."""
+    m = a.m
+    a.F = min(10, a.F + cfg['fpt'](a.T))
+    acts = 2
+    if has(a, 'Poisoned'):
+        a.HP -= a.st.pop('Poisoned')
+        acts -= 1
+        if not a.alive():
+            return
+    acts = 0 if has(a, 'Stunned') else min(acts, 1) if has(a, 'Dazed') else acts
+    half = m['doctor'] == 'fallen'
+
+    def heal(p, n):
+        n = max(1, n // 2) if half else n
+        if getattr(a, 'mercy', False):  # Mercy: your Tier more, once
+            a.mercy = False
+            n += a.T
+        p.vig = min(p.maxHP // 4, getattr(p, 'vig', 0) + n)
+
+    def done():
+        for t, s in old_holds:
+            if (t, s) not in a.holds and t.st.get(s, 0) > 50 and t.by.get(s) is a:
+                del t.st[s]
+        tick(a)
+
+    def mine(t):
+        return [s for s in STYLE_ST if has(t, s) and getattr(t, 'by', {}).get(s) is a]
+
+    old_holds, a.holds = getattr(a, 'holds', []), []
+
+    def put(t, s, turns=1):
+        if m.get('ache'):  # Long Ache: until the end of your next turn
+            turns = 99
+            a.holds.append((t, s))
+        t.st[s] = max(t.st.get(s, 0), turns)
+        t.by = getattr(t, 'by', {})
+        t.by[s] = a
+
+    def spared(t):
+        a.drops += 1
+        if not half:
+            a.mercy = True
+
+    def asleep(t):
+        """Out of the fight; a Legend or a foe of a higher Tier is Stunned, once a fight."""
+        if t.name == 'legend' or t.T > a.T:
+            if not getattr(t, 'slept', False):
+                t.slept = True
+                t.st['Stunned'] = 1
+            return
+        t.HP = 0
+        spared(t)
+        if m.get('catch'):
+            hurt = [p for p in allies if p.alive() and p is not a]
+            if hurt:
+                p = min(hurt, key=lambda q: q.HP / q.maxHP)
+                p.vig = min(p.maxHP // 4, getattr(p, 'vig', 0) + a.T)
+
+    def points(t):
+        if m.get('points') and t.mob is None and t.alive() and len(mine(t)) >= 3:
+            asleep(t)
+
+    foes = [e for e in enemies if e.alive()]
+    if not foes or acts <= 0:
+        done()
+        return
+    # stay on the foe you've begun to work on, else the usual pick
+    if m.get('points'):  # and leave another doctor's patient alone
+        others = lambda e: any(d is not a and has(e, s) for s, d in getattr(e, 'by', {}).items())
+        t = min(foes, key=lambda e: (e.mob is not None, others(e), -len(mine(e)), e.name == 'legend', -e.HP))
+    else:
+        t = min(foes, key=lambda e: (e.mob is None, -len(mine(e)), e.guard if e.mob is None else 0))
+    scale = max(-3, min(3, a.T - t.T)) + (1 if has(t, 'Stunned') else 0)
+    touched = False
+
+    # the Press: mend, or touch
+    need = [p for p in allies if p.alive() and p is not a and p.HP + getattr(p, 'vig', 0) <= p.maxHP * 3 // 4 and getattr(p, 'vig', 0) < p.maxHP // 4]
+    need.sort(key=lambda p: p.HP / p.maxHP)
+    if m.get('points') and mine(t):
+        need = [p for p in need if p.HP <= p.maxHP // 2]  # finish what you began unless someone is badly hurt
+    if need and not m.get('forbidden'):
+        heal(need[0], a.T + 1)
+        if m.get('two') and len(need) > 1:
+            need[1].vig = min(need[1].maxHP // 4, getattr(need[1], 'vig', 0) + max(1, (a.T + 1) // 2))
+        if m.get('keep_flame'):
+            a.F = min(10, a.F + 1)
+    else:
+        r = roll(scale) + getattr(a, 'press_hit', 0)
+        if r >= t.Def:
+            touched = True
+            if m.get('points') and t.mob is None and t.name != 'legend' and a.F >= 2:
+                put(t, 'Immobile')  # Lock the Knee: no Flame
+                if r >= 15:
+                    put(t, 'Dazed')  # Point of Pain
+            else:
+                a.F += 2 + (r >= 15)
+            if r >= 15:
+                t.F = max(0, t.F - 1)
+            if t.mob is None:
+                t.press += 1
+            elif r >= 15:
+                t.mob -= 1
+        else:
+            a.F += 1
+        a.F = min(10, a.F)
+        points(t)
+    acts -= 1
+
+    # the Strike slot
+    if acts > 0 and t.alive():
+        less = 1 if m.get('cheap') and touched else 0
+        bl = t.mob is None and t.HP <= t.maxHP // 2
+        pick = None
+        if t.mob is None:
+            if m.get('forbidden'):
+                free = 'free' not in a.used  # No Going Back
+                price = lambda n: 0 if free else max(1, n - less - (1 if m.get('cheaper') else 0))
+                if m.get('stop') and id(t) not in a.used and a.F >= price(4):
+                    pick = ('stop', price(4))
+                elif not has(t, 'Weakened') and a.F >= price(3) and t.turns > 1 and t.HP > t.maxHP // 3:
+                    pick = ('cripple', price(3))
+                elif a.F < t.guard and a.F >= price(2):
+                    pick = ('blood', price(2))
+            else:
+                price = lambda n: max(1, n - less)
+                if m.get('still') and bl and a.F >= price(4) and not (t.name == 'legend' and getattr(t, 'slept', False)):
+                    pick = ('still', price(4))
+                elif m.get('points') and t.name != 'legend' or a.F < t.guard:
+                    for s, c in (('Weakened', 2), ('Sealed', 3), ('Pacified', 2)):
+                        if (s == 'Weakened' or m.get('points') and (s != 'Pacified' or m.get('still'))) and not has(t, s) and a.F >= price(c):
+                            pick = (s, price(c))
+                            break
+        if pick:
+            r = roll(scale) + (1 if m.get('sure') else 0)
+            a.F -= pick[1]
+            if m.get('forbidden'):
+                a.used.add('free')
+            if r < t.Def:
+                a.F = max(0, a.F - 1)
+            elif pick[0] == 'stop':
+                a.used.add(id(t))
+                if bl and t.T <= a.T and t.name != 'legend':
+                    t.HP = 0
+                else:
+                    take(t, 3 * a.T)
+                    t.st['Stunned'] = 1
+            elif pick[0] == 'cripple':
+                put(t, 'Weakened', 99)
+            elif pick[0] == 'blood':
+                take(t, a.T + 2)
+                t.st['Vulnerable'] = 1
+            elif pick[0] == 'still':
+                asleep(t)
+            else:
+                put(t, pick[0])
+                points(t)
+        elif a.F >= t.guard and a.F >= 1:
+            r = roll(scale) + getattr(a, 'strike_hit', 0)
+            if r >= t.Def:
+                d = a.F + a.Edge + (a.T if r >= 20 else 0) + (2 if has(t, 'Vulnerable') else 0)
+                d = d // 2 if has(a, 'Weakened') else d
+                take(t, max(1, d - max(0, getattr(t, 'Armor', 0) - m.get('pen', 0))))
+                t.press = 0
+                a.F = 0
+                if not t.alive():
+                    spared(t)
+            else:
+                a.F = max(0, a.F - 1)
+    done()
+
+
 def at_close(foes):
     """The foes at Close, for a script with no bands: half the living, rounded up."""
     up = [f for f in foes if f.alive()]
@@ -518,6 +718,16 @@ def area_strike(a, enemies, scale):
     return any_hit
 
 
+def shrug(f):
+    """Once a round, a Legend clears one status that has lasted into this round."""
+    if f.name != 'legend':
+        return
+    old = [s for s in getattr(f, 'seen', ()) if has(f, s) and s != 'Poisoned']
+    if old:
+        del f.st[old[0]]
+    f.seen = list(f.st)
+
+
 def fight_b(pcs, foes, cfg, maxr=15):
     doom = sum(getattr(p, 'm', {}).get('doom', 0) for p in pcs)
     for r in range(1, maxr + 1):
@@ -529,12 +739,17 @@ def fight_b(pcs, foes, cfg, maxr=15):
         for i, p in enumerate(pcs):
             # PCs and foes alternate; a foe has acted before the second PC goes.
             if p.alive():
-                turn(p, pcs, foes, cfg, foes_acted=i > 0)
+                if p.m.get('doctor'):
+                    doctor_turn(p, pcs, foes, cfg)
+                else:
+                    turn(p, pcs, foes, cfg, foes_acted=i > 0)
                 orbit(p, foes)
             if i < len(foes) and foes[i].alive():
+                shrug(foes[i])
                 for _ in range(foes[i].turns):
                     turn(foes[i], foes, pcs, cfg, True)
         for f in foes[len(pcs):]:
+            shrug(f)
             for _ in range(f.turns):
                 if f.alive():
                     turn(f, foes, pcs, cfg, True)
@@ -554,6 +769,8 @@ def run(T, enc, build, N, mixed=False):
         if mixed and BUILDS[build](T).get('party_flame0'):
             for p in pcs[1:]:
                 p.F += 1  # Dance at the Crossroads reaches allies at Close
+        for p in pcs:
+            p.team = pcs
         foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in enc]
         for f in foes:
             f.m, f.drops, f.first_done, f.halves, f.st = {}, 0, True, 0, {}
@@ -604,6 +821,18 @@ CROWDS = {
 }
 
 
+def doctors(N=2000):
+    """Medicine Palm three ways, whole parties and one in a bare party, against its rivals."""
+    pick = ['Standard: 2 elites', 'Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
+    names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Medicine Palm')] + ['Pattram Sword Hand', 'Pankrash', 'Pilgrim Fist', 'Ki Rata, later fights']
+    for T in (3, 5):
+        for mixed in (False, True):
+            print(f'== Tier {T}, ' + ('one of the build + three bare' if mixed else 'four of the build') + '   ' + ' | '.join(pick))
+            for b in names:
+                cells = [run(T, ENCOUNTERS[e], b, N, mixed=mixed) for e in pick]
+                print(f'{b:30s} ' + '  '.join(f'{w:4.0%} {r:3.1f}r' for w, r in cells))
+
+
 def crowds(N=1500):
     for T in (3, 5):
         print(f'== Tier {T}  (win % / rounds)   ' + ' | '.join(CROWDS))
@@ -616,6 +845,9 @@ if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['crowds']:
         crowds()
+        sys.exit()
+    if sys.argv[1:] == ['doctors']:
+        doctors()
         sys.exit()
     if sys.argv[1:] == ['attributes']:
         attributes()

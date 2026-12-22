@@ -230,6 +230,41 @@ What this showed:
 - **Combos still pay where the second style brings something new.** A style with no Edge of its own gains most from Sword Law's +1 Edge and ignore 1 Armor: Pankrash's Deadly fight at Tier III went from 66% to 80%, and The Art of Cutting gained 2 to 8 points. That's about what a few more nodes in one tree give, and the dip costs three nodes (Law of Shape, Naked Instrument, Iron Wrist), plus No Sword Needed to do it bare-handed. Watch Pankrash with sword passives at the table.
 - Different kinds of bonus still add: Clean Line's damage per Press on a Sword Law fighter changed little either way, because Sword Law already wins most fights by Edge.
 
+## The doctors' oath
+
+[Medicine Palm](styles.md#medicine-palm) was rebuilt around an oath to do no harm, with three ways to play it, and all three are in the script. *Healer* has the Blood Flower Manual, *sworn doctor* has Quiet Hands and puts foes to sleep, and *fallen doctor* has renounced the oath for the Forbidden Points. The older Medicine Palm rows on this page are from before the rebuild. 3,000 to 4,000 fights a cell.
+
+One doctor in a bare party, which is closer to a real one:
+
+| One of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Medicine Palm, healer | 47% | 77% | 39% | 61% | 96% | 69% |
+| Medicine Palm, sworn doctor | 62% | 74% | 31% | 75% | 94% | 66% |
+| Medicine Palm, fallen doctor | 54% | 82% | 41% | 51% | 89% | 54% |
+| Pattram Sword Hand | 61% | 74% | 34% | 51% | 85% | 37% |
+| Pankrash | 53% | 70% | 29% | 54% | 87% | 46% |
+| Ki Rata, later fights | 66% | 86% | 52% | 67% | 92% | 65% |
+
+Four doctors together:
+
+| Four of the build | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Medicine Palm, healer | 26% | 70% | 18% | 87% | 99% | 90% |
+| Medicine Palm, sworn doctor | 81% | 31% | 8% | 96% | 97% | 82% |
+| Medicine Palm, fallen doctor | 68% | 95% | 67% | 83% | 98% | 86% |
+| Pattram Sword Hand | 87% | 94% | 71% | 83% | 99% | 82% |
+| Pankrash | 82% | 91% | 62% | 85% | 98% | 80% |
+| Ki Rata, later fights | 80% | 95% | 80% | 93% | 99% | 92% |
+
+- **Sleep doesn't lock a fight down.** It takes three different statuses from the same doctor, so usually two turns on one foe, while everyone else is still being hit. Hard fights with four sworn doctors last 5.5 rounds, longer than with fighters. In the full-rules table, one doctor who works for it puts a foe to sleep in about one fight in five to one in two where the fight has a foe that can sleep.
+- **Bosses stay bosses.** A Legend is only Stunned, once a fight, and it clears a status each round. Sworn doctors alone are poor at Tier III against one, which is the price of the style.
+- **Four healers were close to unbeatable at Tier V.** Each brought their own *Last Press*, and they won 99% of fights. Now only one *Last Press* works in a fight, however many doctors are in it.
+- **Long Ache holds the sworn doctor up.** Without it, statuses run out before the third arrives and four of them win under one fight in ten at Tier V.
+- **A real party hardly moves.** In the full table, with Ama as a doctor who keeps the oath, the custom party wins 88% of Hard and Deadly fights when she heals first and 89% when she works to put foes to sleep. It was 87% with the old tree.
+- **What to lower first.** If healing is too much at your table, take *Last Press* back to 1 HP and nothing more. If sleep comes too easily, make *Point of Pain* a choice between Immobile and Dazed instead of both.
+
+`python3 tools/combat-sim/builds.py doctors` prints the tables.
+
 ## Path balance
 
 Parties of four of the same Path in the bare engine don't come out even, and aren't meant to: Iron is the wall. `python3 tools/combat-sim/paths.py bare` runs them from Standard to Deadly at Tiers I, III and V (1,000 fights per cell). Before the first December 2026 pass Iron won 96% on average, Breath 88%, Edge 80% and Art 75%, and in a Deadly fight at Tier I Iron won 81% against Art's 20%.

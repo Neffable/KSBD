@@ -593,7 +593,29 @@ SAID = {
         [frider("Re-align", on="give:hp", also="clear"), frider("Knit", on="give:hp", also="clear")],
     "Your gambits cost 1 less against a foe you hit with a Press this turn": [cost("gambits", less=1, min=1, **iff("tPressed"))],
     "You and allies recover one Wound each week of travel": STORY,
-    "Your healing works on angels, devils and anything with Atum": STORY,
+    # the oath, Mercy and the keystones are play.js's own ("palm" there)
+    "Only one Last Press works in a fight, however many doctors are in it": NOTE,
+    "Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead": [tag("lockKnee")],
+    "If that Press exceeds (15+), Lock the Knee also leaves the target Dazed": [tag("pointPain")],
+    "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
+    "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
+    "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
+    "Mobs don't fall asleep": NOTE,
+    "Poisoned counts for Three Points if the poison is yours": [tag("draught")],
+    "When you put a foe to sleep, an ally at Close regains vigor equal to your Tier": [tag("catchFalling")],
+    "A bloodied foe of your Tier or lower drops into a deathlike sleep: it's out of the fight, and wakes unharmed":
+        [A(kind="gambit", sleep=1, **iff("tBloodied"))],
+    "A bloodied Legend, or a bloodied foe of a higher Tier, is Stunned instead, once a fight": NOTE,
+    "The target takes damage equal to your Tier + 2, ignoring Armor": [A(kind="gambit", dmg="T+2")],
+    "The target is Weakened for the rest of the fight": [A(kind="gambit", st=["Weakened"], stTurns=99)],
+    "The target also can't regain HP or vigor for the rest of the fight": [rider("Blood Runs Backward", noHeal=1)],
+    "The first Forbidden Point you use each fight costs no Flame": [tag("noGoing")],
+    "Cripple the Arm also leaves the target Immobile for the rest of the fight": [rider("Cripple the Arm", st=["Immobile"])],
+    "Your Forbidden Points get +1 boon against a foe with a status you gave it with Quiet Hands": [tag("readBody")],
+    "Once a fight against each foe: it takes damage equal to your Tier x 3, ignoring Armor, and is Stunned":
+        [A(kind="gambit", dmg="3T", st=["Stunned"], eachFoe=1, stopHeart=1)],
+    "A bloodied foe of your Tier or lower dies, unless it's a Legend": NOTE,
+    "A foe Stop the Heart drops can't be Rescued or come back, and every foe within Short takes a curse on its next attack": [tag("noPulse")],
 
     # ---- Diamond Soul
     "In Gem Skin, your Armor can't be ignored or lowered": [tag("adamant", **iff("form:Gem Skin"))],
