@@ -842,7 +842,13 @@
 #ksbd-play .kpc-hand { margin: 0.5rem 0; padding: 0.5rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: 0.3rem; overflow-wrap: anywhere; }
 #ksbd-play .kpc-hand p { margin: 0.3rem 0; }
 #ksbd-play .kpc-shown { border-left: 3px solid var(--kp-gold); }
-#ksbd-play .kpc-jump { margin-top: 0.8rem; }
+#ksbd-play .kpc-jump, #ksbd-play .kpc-now { margin-top: 0.8rem; }
+#ksbd-play .kpc-call { margin: 0.5rem 0; padding: 0.6rem 0.8rem; border: 1px solid var(--kp-gold); border-radius: 0.3rem; }
+#ksbd-play .kpc-call h4 { margin: 0 0 0.3rem; }
+#ksbd-play .kp-tools details select, #ksbd-play .kpc-now select { flex: 1; min-width: 0; box-sizing: border-box; min-height: 2.6rem; padding: 0.4rem 0.55rem; font: inherit; font-size: 1rem; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play .kpc-now label { display: block; margin: 0.4rem 0; }
+#ksbd-play .kpc-now select { display: block; width: 100%; margin-top: 0.2rem; }
+#ksbd-play .kp-tools summary { padding: 0.35rem 0; cursor: pointer; }
 #ksbd-play .kpc-jump ol { list-style: none; margin: 0.4rem 0; padding: 0; }
 #ksbd-play .kpc-jump li { margin: 0 0 0.35rem; }
 #ksbd-play .kpc-jump li .kp-btn { display: block; width: 100%; text-align: left; white-space: normal; }

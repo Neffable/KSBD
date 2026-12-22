@@ -912,7 +912,7 @@
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
-    root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = null;
+    root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = UI.call = null;
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
@@ -7827,6 +7827,8 @@
   // ---- the game master's tools: change the fight while it waits for someone.
   // For whoever started it, and a friend who runs the foes (their taps come here through play-together.js).
   var MAXTOKENS = 14;
+  // the statuses a game master can put on anyone: the rest point at someone, or come with a move
+  var GMST = ["Blinded", "Concealed", "Dazed", "Exposed", "Guarded", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"];
   function toolsFor() { return !!G && !G.over && !TUT.on && (!NET.guest || G.gm === NET.me); }
   function toolsReady() { return !!G.waiting && !G.busy && !UI.modal && !UI.pushPick; }
   async function gmTool(m) {
@@ -7836,7 +7838,36 @@
     if (m.op === "add") {
       if (!has(FOES, m.key) || !FOES[m.key].list || sideOf("foe").length >= MAXTOKENS || !ZS()[+m.zone]) return;
       u = spawnFoe(m.key, 0, +m.zone); u.acted = foeTurns(u); // it acts from next round
+    } else if (m.op === "feat" || m.op === "unfeat") {
+      var z = ZS()[+m.zone], f; if (!z) return;
+      if (m.op === "feat") {
+        f = MAPS.LAY[+m.n]; if (!f || (z.feats || []).length > 5) return;
+        z.feats = (z.feats || []).concat([Object.assign(JSON.parse(JSON.stringify(f.f)), { by: "the game master" })]);
+        log("scene", esc(z.name) + " changes: " + esc(f.label.toLowerCase()) + by + ".");
+      } else {
+        f = (z.feats || [])[+m.n]; if (!f || f.name !== m.name) return;
+        z.feats = z.feats.filter(function (x) { return x !== f; });
+        log("scene", esc(z.name) + " changes: " + esc(f.name.toLowerCase()) + " is gone" + by + ".");
+      }
     } else if (!u || !(alive(u) || u.side === "pc" && u.down)) return;
+    else if (m.op === "move") {
+      var to = ZS()[+m.zone]; if (!to || to.i === u.pos) return;
+      if (u.heldBy) releaseHold(u);
+      if (u.holding && byId(u.holding)) releaseHold(byId(u.holding));
+      // it isn't their own movement: nothing that counts a turn's steps should see it
+      var mt = u.movedTurn, bt = u.bandsTurn, pp = u.prevPos; setCell(u, to.i); u.movedTurn = mt; u.bandsTurn = bt; u.prevPos = pp;
+      log("hand", nm(u) + (u.kind === "mob" ? " are" : " is") + " now at " + esc(to.name) + by + ".");
+    } else if (m.op === "st") {
+      if (GMST.indexOf(m.s) < 0 || u.st[m.s] && u.st[m.s].left >= 50) return;
+      if (m.s === "Exposed" && u.kind === "mob") { log("info", "A mob can't be Exposed."); render(); return; }
+      // the game master's word: what a creature shrugs off or ignores doesn't come into it
+      u.st[m.s] = { left: m.long ? 99 : G.turn && G.turn.u === u ? 2 : 1, src: null };
+      log("hand", nm(u) + (u.kind === "mob" ? " are " : " is ") + m.s + by + ".");
+    } else if (m.op === "unst") {
+      if (!has(u.st, m.s)) return;
+      clearStatus(u, m.s); if (m.s === "Hatred") { u.hated = null; u.leash = null; }
+      log("hand", nm(u) + (u.kind === "mob" ? " are" : " is") + " no longer " + esc(m.s) + by + ".");
+    }
     else if (m.op === "say") {
       var mv = byHand(u).filter(function (x) { return x.i === +m.n; })[0]; if (!mv) return;
       show(u, mv.m[1]); log("foe", nm(u) + ": <b>" + esc(mv.m[1]) + "</b>. " + esc(mv.m[2]) + by); render(); return;
@@ -7870,7 +7901,7 @@
     if (G.token !== tok) return;
     checkOver();
     var w = G.waiting;
-    if (w && w.kind === "choose") { for (var i = w.ready.length; i--;) if (!alive(w.ready[i])) w.ready.splice(i, 1); if (!w.ready.length) w.resolve(); }
+    if (w && w.kind === "choose") { for (var i = w.ready.length; i--;) if (!alive(w.ready[i])) w.ready.splice(i, 1); if (!w.ready.length) w.resolve(); else saveFight(); }
     else if (w && w.kind === "foe") w.resolve("again");
     else if (w && w.kind === "act" && !alive(w.u)) w.resolve();
     render();
@@ -7880,25 +7911,40 @@
   function byHand(u) { return u.def && u.def.list ? u.def.list.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m[3] === "not" && x.m[1] && !/^phase/.test(x.m[0]); }) : []; }
   function toolsHtml() {
     if (!UI.tools || !toolsFor()) return "";
-    var off = toolsReady() || NET.guest && !G.busy ? "" : " disabled", add = UI.toolAdd || (UI.toolAdd = {});
+    var off = toolsReady() || NET.guest && !G.busy ? "" : " disabled", add = UI.toolAdd || (UI.toolAdd = {}), kept = UI.kept || (UI.kept = {});
     function b(op, id, n, text, label) { return '<button type="button" class="kp-btn kp-sm" data-tool="' + op + '" data-id="' + esc(id) + '" data-n="' + n + '" aria-label="' + esc(label) + '"' + off + ">" + text + "</button>"; }
+    function pick(k, label, opts) { return '<select data-tooladd="' + esc(k) + '" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<option value="' + esc(String(o[0])) + '"' + (String(add[k]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; }
+    function go(op, id, text, label) { return '<button type="button" class="kp-btn kp-sm" data-tool="' + op + '" data-id="' + esc(id) + '" aria-label="' + esc(label) + '"' + off + ">" + text + "</button>"; }
+    function moreHtml(u) {
+      var on = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
+      return '<details data-keep="more-' + esc(u.id) + '"' + (kept["more-" + u.id] ? " open" : "") + "><summary>Move, statuses" + (on.length ? ": " + esc(on.join(", ")) : "") + "</summary>" +
+        '<div class="kp-toolrow">' + pick("mv" + u.id, "Where " + u.name + " goes", ZS().filter(function (z) { return z.i !== u.pos; }).map(function (z) { return [z.i, "To " + z.name]; })) + go("move", u.id, "Move", "Move " + u.name) + "</div>" +
+        '<div class="kp-toolrow">' + pick("st" + u.id, "A status for " + u.name, GMST.map(function (x) { return [x, x + ", its next turn"]; }).concat(GMST.map(function (x) { return [x + "|", x + ", until you clear it"]; }))) + go("st", u.id, "Add", "Add the status to " + u.name) + "</div>" +
+        (on.length ? '<div class="kp-row">' + on.map(function (x) { return '<button type="button" class="kp-btn kp-sm" data-tool="unst" data-id="' + esc(u.id) + '" data-n="' + esc(x) + '" aria-label="Clear ' + esc(x) + " from " + esc(u.name) + '"' + off + ">" + esc(x) + " ✕</button>"; }).join("") + "</div>" : "") + "</details>";
+    }
+    function groundHtml() {
+      var zs = ZS(), z = zs[add.gz] || zs[0], fs = z.feats || [];
+      return '<details data-keep="ground"' + (kept.ground ? " open" : "") + "><summary>Change the ground</summary><div class=\"kp-toolrow\">" + pick("gz", "Which zone", zs.map(function (q) { return [q.i, q.name]; })) + "</div>" +
+        (fs.length ? '<div class="kp-row">' + fs.map(function (f, i) { return '<button type="button" class="kp-btn kp-sm" data-tool="unfeat" data-id="' + z.i + '" data-n="' + i + '" data-name="' + esc(f.name) + '" aria-label="Take ' + esc(f.name) + " out of " + esc(z.name) + '"' + off + ">" + esc(f.name) + " ✕</button>"; }).join("") + "</div>" : '<p class="kp-hint">Nothing special there now.</p>') +
+        '<div class="kp-toolrow">' + pick("gf", "What to add", MAPS.LAY.map(function (l, i) { return [i, l.label]; })) + go("feat", String(z.i), "Add", "Add it to " + z.name) + "</div></details>";
+    }
     function row(u) {
       var mob = u.kind === "mob", what = mob ? "bodies" : "HP", at = hid(u) ? what : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP";
       function s(op, n, w) { return b(op, u.id, n, (n > 0 ? "+" : "−") + Math.abs(n), u.name + ": " + (n > 0 ? "add " : "take ") + Math.abs(n) + " " + w); }
       return '<div class="kp-tool"><div>' + nm(u) + (u.down ? " (down)" : "") + (u.side === "foe" ? b("out", u.id, 0, "Leaves", u.name + " leaves the fight") : "") + "</div>" +
         '<div class="kp-toolrow">' + (mob ? "" : s("hp", -5, what)) + s("hp", -1, what) + "<b>" + at + "</b>" + s("hp", 1, what) + (mob ? "" : s("hp", 5, what)) + "</div>" +
         (u.side === "foe" ? byHand(u).map(function (x) { return '<div class="kp-toolrow"><button type="button" class="kp-btn kp-sm kp-toolsay" data-tool="say" data-id="' + esc(u.id) + '" data-n="' + x.i + '"' + off + ">Use " + esc(x.m[1]) + "</button></div>"; }).join("") : "") +
-        '<div class="kp-toolrow">' + s("flame", -1, "Flame") + "<b>🔥 " + u.F + "</b>" + s("flame", 1, "Flame") + "</div></div>";
+        moreHtml(u) + '<div class="kp-toolrow">' + s("flame", -1, "Flame") + "<b>🔥 " + u.F + "</b>" + s("flame", 1, "Flame") + "</div></div>";
     }
     var groups = {}, zone = ZS()[add.zone] ? +add.zone : G.enc.zid && G.enc.map.foes ? G.enc.zid[G.enc.map.foes[0]] : 0;
     FIGHTS.catalogue().forEach(function (k) { var f = FOES[k], g = f.own ? "Your monsters" : "Tier " + ROMAN[f.T]; (groups[g] = groups[g] || []).push(k); });
     var notes = NET.guest ? NET.gmNotes() : G.camp ? CAMP.notes() : "", full = sideOf("foe").length >= MAXTOKENS;
     return '<div class="kp-modal kp-tools" role="dialog" aria-modal="true" aria-label="Game master\'s tools"><div class="kp-mbox"><h3>Game master\'s tools</h3>' +
-      (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) +
+      (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) + CAMP.callForm() +
       (G.hide && !NET.guest && !G.gm ? '<label class="kp-chk"><input type="checkbox" data-peek ' + (UI.peek ? "checked" : "") + "> Show me the foes' stats" + (NET.on ? " (they stay hidden from your friends)" : "") + "</label>" : "") +
       '<div class="kp-row">' + BAG.awardBtn() + "</div>" +
       "<h4>The foes</h4>" + sideOf("foe").map(row).join("") +
-      '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your monsters") - (x === "Your monsters"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
+      groundHtml() + '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your monsters") - (x === "Your monsters"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
       '<label>Where <select data-tooladd="zone">' + ZS().map(function (z) { return '<option value="' + z.i + '"' + (zone === z.i ? " selected" : "") + ">" + esc(z.name) + "</option>"; }).join("") + '</select></label><button type="button" class="kp-btn" data-tool="add"' + (full ? " disabled" : off) + ">Add</button></div>" +
       '<p class="kp-hint">' + (full ? "The map is full." : "It arrives now and acts from the next round.") + "</p>" +
       "<h4>The heroes</h4>" + G.units.filter(function (u) { return u.side === "pc" && (alive(u) || u.down) && !u.gone && !u.summon; }).map(row).join("") +
@@ -7911,6 +7957,11 @@
     if (op === "close") { UI.tools = false; render(); return; }
     if (op === "end") { if (sure !== ds.id) { UI.toolSure = ds.id; render(); return; } m = { op: op, how: ds.id }; UI.tools = false; }
     else if (op === "add") m = { op: op, key: root.querySelector('[data-tooladd="key"]').value, zone: +root.querySelector('[data-tooladd="zone"]').value };
+    else if (op === "move") m = { op: op, id: ds.id, zone: +el.parentNode.querySelector("select").value };
+    else if (op === "st") { var sv = el.parentNode.querySelector("select").value.split("|"); m = { op: op, id: ds.id, s: sv[0], long: sv.length > 1 }; }
+    else if (op === "unst") m = { op: op, id: ds.id, s: ds.n };
+    else if (op === "feat") m = { op: op, zone: +ds.id, n: +el.parentNode.querySelector("select").value };
+    else if (op === "unfeat") m = { op: op, zone: +ds.id, n: +ds.n, name: ds.name };
     else m = { op: op, id: ds.id, n: +ds.n };
     if (NET.guest) { NET.act(Object.assign({ k: "gmtool" }, m)); return; }
     gmTool(m).then(function () { var q = op === "add" ? '[data-tool="add"]' : '[data-tool="' + op + '"][data-id="' + ds.id + '"][data-n="' + ds.n + '"]', f = UI.tools && root.querySelector(q); if (f) f.focus({ preventScroll: true }); });
@@ -9081,6 +9132,7 @@
   }
   function modalHtml() {
     var m = askedMe();
+    if (!m && !UI.hand) { var cb = CAMP.callBox(); if (cb) return cb; }
     if (!m && UI.hand) { var hb = CAMP.handBox(); if (hb) return hb; }
     if (!m) return UI.pushPick ? pushBarHtml() : BAG.html() || toolsHtml() || pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
@@ -9572,7 +9624,7 @@
     if (pop.contains(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
     UI.card = null; placePop();
   });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && !UI.modal && root.querySelector(".kp-modal .kpc-call")) root.querySelector('[data-camp="call-shut"]').click(); else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
   window.addEventListener("scroll", function () { if (UI.card) placePop(); }, { passive: true });
   window.addEventListener("resize", function () { if (UI.card) placePop(); });
   // long-press a token on touch; hover with a mouse
@@ -9931,7 +9983,10 @@
 
   // campaigns: the builder, and the one being played
   CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: APP ? APP_HOME + "rules/creator/" : "../creator/", BAG: BAG, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
-    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log });
+    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
+  // the game master's menus keep what was picked, and stay open, when the page is drawn again
+  root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.tooladd; if (!k) return; (UI.toolAdd = UI.toolAdd || {})[k] = ev.target.value; if (k !== "gz") return; root.querySelectorAll("[data-keep]").forEach(function (d) { UI.kept[d.dataset.keep] = d.open; }); render(); });
+  root.addEventListener("toggle", function (ev) { var k = ev.target.dataset && ev.target.dataset.keep; if (k) (UI.kept = UI.kept || {})[k] = ev.target.open; }, true);
 
   // a fight with friends: what play-together.js works with
   if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
@@ -9945,7 +10000,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { gmTool: gmTool, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
