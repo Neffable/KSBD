@@ -512,7 +512,7 @@
   function panelArt() {
     if (pathBlock("Art")) return section("The Art", "", '<p class="kc-warn">Angels can\'t use the Art: it\'s lying to the world.</p>');
     var h = "", home = homeColour();
-    var intro = '<p class="kc-hint">The Art is learned as Words. Verbs (what the Art does) and subjects (what it works on) cost 3 XP each and need their Tier. Every verb you know works with every subject you know: each pair is a spell. Colour sits on the subjects, and a subject of a second colour makes you a vatra. You prepare spells on the Loadout step, so on your turn you only pick from those. Full rules: <a href="../art/">Words of the Art</a>.</p>';
+    var intro = '<p class="kc-hint">The Art is learned as Words. Verbs (what the Art does) and subjects (what it works on) cost 3 XP each and need their Tier. Every verb you know works with every subject you know: each pair is a spell. Colour sits on the subjects, and a subject of a second colour makes you a vatra. You prepare spells on the Loadout step, so on your turn you only pick from those. Full rules: <a href="' + RULES + 'art/">Words of the Art</a>.</p>';
     if (S.path === "Art") {
       h += section("The Art", esc(home) + " · " + esc(S.discipline), intro + '<p class="kc-hint">As an Art Path sorcerer your first ' + esc(home) + " subject is free" +
         (freeWordsFor().length ? ", and " + esc(S.discipline) + " gives you the verbs " + esc(freeWordsFor().join(" and ")) + " free" : "") + ".</p>");

@@ -34,8 +34,12 @@ const srv = http.createServer((q, s) => {
     await field.first().fill('Ama Vantablack'); await field.first().blur();
     await p.locator('#ksbd-creator [data-act=tab]', { hasText: /Trees/ }).first().click(); await shot('trees');
     // its links and share link lead to the rules pages
-    const bad = await p.evaluate(async () => { const o = []; for (const a of document.querySelectorAll('#ksbd-creator a[href], .ka-top a')) if (!(await fetch(a.href)).ok) o.push(a.href); return o; });
-    A.deepEqual(bad, []);
+    const steps = p.locator('#ksbd-creator .kc-step');
+    for (let i = 0; i < await steps.count(); i++) {
+      await steps.nth(i).click();
+      const bad = await p.evaluate(async () => { const o = []; for (const a of document.querySelectorAll('#ksbd-creator a[href], .ka-top a')) if (!(await fetch(a.href)).ok) o.push(a.href); return o; });
+      A.deepEqual(bad, []);
+    }
     await p.locator('.ka-top a').click(); await p.waitForURL(U + '/app/');
     await p.locator('[data-game=new]').click(); await p.locator('[data-game=tab][data-k=party]').click();
     A.match(await p.locator('.kp-setup').innerText(), /Ama Vantablack/);
