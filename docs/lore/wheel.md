@@ -8,6 +8,11 @@ The omniverse is a Wheel of 777,777 universes turning around the city of Throne.
 
 ## The shape of everything
 
+<figure class="kx-plate kx-plate--wide" markdown>
+  ![A burning wheel of fiery spokes lined with buildings, with Throne at its hub, gods above it and the white Void below](../assets/art/places/the-wheel.jpg)
+  <figcaption>The Wheel, with Throne at its hub, the gods above and the Void beneath, as Cio reads it from <em>Fifteen Ways of Ruling</em> [B2]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The omniverse is the **Wheel**: 777,777 universes, each connected by spokes that branch from the central city of **Throne** ([Wikipedia](https://en.wikipedia.org/wiki/Kill_Six_Billion_Demons)). Throne goes by several names: "the Tower within the Wheel", "the Kingdom of God", "the Red City" and "the center of the omniverse" ([Fandom: Throne](https://killsixbilliondemons.fandom.com/wiki/Throne)). The Wheel turns, and its rotations measure time ("a quarter turn of the Wheel").
 
 Scripture also gives the Wheel a violent mythic history: "With mighty hands, YISUN grasped the spokes of the Universe, which is the WHEEL, and wrenched it on its side" (Psalms 10:26, epigraph at KSBD 1-17) ([Liturgy archive: YISUN](https://ksbd-liturgy-cef94d.gitlab.io/YISUN.html)).
