@@ -17,6 +17,8 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 *Tier II mob, brute; Belligerent Knight template.* Def 7, Guard 3, Edge 3, Armor 0, threshold 4, 5 bodies.
 
+**Attacks.** Swords (Bladed).
+
 - *If It Has a Pulse*: never routs. When it removes a foe from the fight, it gains 3 Flame.
 
 **Where and who.** Anywhere there's a fight. Belligerent Knights.
@@ -28,6 +30,8 @@ Lore: [Factions](../../lore/factions.md).
 ### Belligerent Knight master
 
 *Tier IV elite, brute; Belligerent Knight template.* Def 6, Guard 7, Edge 7, Armor 1, HP 41, Flame 4.
+
+**Attacks.** A greatsword (Bladed); past Close, firearms (Gun).
 
 - *Bloody Charge* · Press + Strike + Move: Rush, then a Strike with +1 Edge.
 - *Roar*: every foe within Short gains Hatred of it.
@@ -45,6 +49,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
 
+**Attacks.** A banner spear (Bladed).
+
 - *The Geas Holds*: it can't be pushed, pulled, made Immobile or made to leave its post, and it never routs.
 - *Cut Down the Taker* · Interrupt: Press a foe that moves to Close with the gate, or attacks an ally at Close to it.
 - *Banner Spear*: its attacks reach Short.
@@ -59,6 +65,8 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 ### Peregrine Knight
 
 *Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
+
+**Attacks.** A walking staff (no tag).
 
 - *The Bell at Daybreak*: once a fight, action: every ally within Short clears one status.
 - *Keeper of the Road*: on the King's Road, foes can't push it off the road, and it ignores Difficult features there.
@@ -75,6 +83,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 23, Flame 2.
 
+**Attacks.** A chain-blade spear (Bladed).
+
 - *Chainsaw Spear*: its attacks reach Short. A Strike that hits leaves the target Vulnerable until the end of its next turn.
 - *Excise the Weakness*: +1 boon on attacks against a bloodied foe.
 - *Promotion*: when it drops, another priest of the Count in the scene gains 2 Flame and takes its number.
@@ -88,6 +98,8 @@ Lore: [Factions](../../lore/factions.md).
 ### Low-number priest
 
 *Tier IV elite, leader; Priest of the Count template.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
+
+**Attacks.** A chain-blade spear (Bladed).
 
 - *Recite the Count* · Action: every priest of the Count within Long gains 2 Flame; a priest mob returns one body.
 - *Number Called*: a foe it names loses 2 Flame.
@@ -104,6 +116,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier II mob, controller.* Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 6 bodies.
 
+**Attacks.** Staves (no tag).
+
 - *Guidance from the Lady*: a Press that hits on an exceed leaves the target Pacified (the acolytes already knew where it would step). Never routs while an inquisitor is in the scene.
 
 **Where and who.** Sanctum, the temple-ziggurats on Jadis's worlds. Temple of the Eye Revealed.
@@ -115,6 +129,8 @@ Lore: [Factions](../../lore/factions.md).
 ### Inquisitor of the Eye
 
 *Tier III standard, leader.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
+
+**Attacks.** A sword (Bladed).
 
 - *She Speaketh Only Truth*: once a round, interrupt, when a foe attacks an ally within Short, that ally gets +2 Defense against it (the Lady foretold it).
 - *Inquest* · Action: a mob it leads attacks now; against a witch or a user of the Art it gets +1 boon.
@@ -131,6 +147,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III elite, artillery.* Def 7, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
 
+**Attacks.** Guns (Gun).
+
 - *Gun Kata*: its attacks reach Long, and it can Press and Strike different targets in the same turn.
 - *Juggling Fire*: once a round, interrupt, after a foe misses it, Press that foe.
 - *Not a True Sorcerer*: some of its techniques use the Art; Silence still stops its Signature.
@@ -146,6 +164,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier III standard, controller.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
 
+**Attacks.** Flying blades (Bladed, Thrown).
+
 - *Flying Blades*: Red-White Art, gambit, 3 Flame, at Medium: the target is Immobile, pinned by blades, until the end of its next turn.
 - *Edge Ward*: foes who move to Close with it take 2 damage.
 
@@ -159,6 +179,8 @@ Lore: [Factions](../../lore/factions.md).
 
 *Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 9, Flame 1.
 
+**Attacks.** Poisoned knives (Bladed).
+
 - *Ambush*: starts Concealed. Its first Strike gets +1 boon and +2 damage.
 - *School Poison*: pick the school. Viper: its Strikes leave the target Poisoned. Spider: Immobile. Scorpion: Vulnerable. Panther: Prone.
 
@@ -171,6 +193,8 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 ### Twenty Five Purities monk
 
 *Tier III standard, defender.* Def 8, Guard 6, Edge 4, Armor 1, HP 15, Flame 2.
+
+**Attacks.** Open palms (Unarmed).
 
 - *Pure Water*: at the start of its turn it clears Poisoned, Dazed or Weakened from itself or an ally at Close.
 - *Still Pool* · Interrupt: halve the damage of a Strike against an ally at Close; the monk takes the other half.

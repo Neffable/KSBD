@@ -491,17 +491,17 @@
       moves: "Holy Water: a Press that hits on 15+ leaves the target Dazed. Routs at half." },
     dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, voice: true,
       moves: "Voice in the Dark · Gambit (2 Flame): at Short, the target gains Hatred of the dog." },
-    sister: { name: "Sweetie Pie", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 9, F: 1, grab: true, sisters: true,
+    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 9, F: 1, grab: true, sisters: true,
       moves: "Sisters: when one drops, the other gains 3 Flame and Hatred of whoever did it. Viscera Grab: its Strikes leave the target Immobile." },
     bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 16, F: 0, devil: true, knuckle: true, blackFlame: true,
       moves: "Knuckle Iron: its Strikes get +1 Edge and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
     rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 14, F: 0, jaws: true,
       moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes the rog's Edge." },
-    oscar: { name: "Oscar", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
+    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
       moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide · Action: the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is tied or losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
-    badstar: { name: "Badstar", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
+    badstar: { name: "Badstar", block: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
     thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, pileOn: true,
       moves: "Pile On: +1 boon against a target another of its side attacked this round. Routs at half." },
@@ -671,19 +671,22 @@
     return u;
   }
 
-  // what each foe fights with (from its stat block), for abilities that answer
-  // Bladed, Unarmed, Thrown or Gun attacks; a foe whose block doesn't say has none
-  var FOE_TAGS = {
-    axe: ["Bladed", "Thrown"], legion: ["Bladed"], ambush: ["Bladed"], priest: ["Bladed"], cutpurses: ["Bladed"], oscar: ["Gun"],
-    canallan: ["Unarmed"], dog: ["Unarmed"], sister: ["Unarmed"], bruiser: ["Unarmed"], rog: ["Unarmed"], shades: ["Unarmed"], imp: ["Unarmed"]
-  };
+  // What each foe attacks with: the Attacks line of its stat block, read when
+  // the site is built (hooks/foe_attacks.py) and put in the page as JSON. A foe
+  // whose name here isn't its block's title names the block in "block".
+  var FOE_ATTACKS = (function () {
+    var el = document.getElementById("ksbd-play-foes");
+    try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
+  })();
+  function foeAttacks(key) { var f = FOES[key]; return (f && FOE_ATTACKS[f.block || f.name]) || { text: "", tags: [] }; }
+  function attacksLine(u) { var a = u.side === "foe" ? foeAttacks(u.key).text : ""; return a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : ""; }
   function mkFoe(key, n, tag, up, pcs) {
     var f = FOES[key], d = up || 0, T = Math.min(5, f.T + d);
     d = T - f.T;
     var u = baseUnit({
       key: key, side: "foe", ctrl: "ai", kind: f.kind, role: f.role, name: f.name + (tag || ""), T: T, Def: f.Def,
       armor: f.armor, guard: f.guard + d, edge: f.edge + d + 3 * T, hit: T, F: (f.F || 0) + d,
-      reach: f.reach || 0, def: f, moves: f.moves, has: {}, atags: (FOE_TAGS[key] || []).slice()
+      reach: f.reach || 0, def: f, moves: f.moves, has: {}, atags: foeAttacks(key).tags.slice()
     });
     if (f.kind === "mob") {
       var b = Math.round(f.bodies * n / 4 * 1.25);
@@ -3667,7 +3670,7 @@
       case "movedLast": return (u.bandsLast || 0) >= (+arg || 1);
       case "bands": return (u.bandsTurn || 0) >= (+arg || 1);
       case "dropped": return !!u.dropN;
-      case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0; });
+      case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
       case "pursued": return !!(G.turn && G.turn.u === u && G.turn.pursued);
       case "pressedNow": return !!(G.turn && G.turn.u === u && G.turn.pressed);
       case "onFeature": return featsAt(u.pos).length > 0;
@@ -6072,7 +6075,7 @@
       return '<div class="kp-card"><b>' + esc(t.name) + "</b>, " + esc(h.title) + " (" + esc(h.disc) + ", " + esc(h.path) + " Path)<p>Defense " + defense(t) + ", Guard " + t.guard + ", Edge " + t.edge + ", Armor " + armorOf(t) + ". " + esc(h.gear) + "</p><p>Halo 3+: " + esc(h.halo3) + " Halo 6: " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig]) + "</p></div>";
     }
     return '<div class="kp-card"><b>' + esc(t.name) + "</b> <span class=\"kp-hint\">Tier " + t.T + " " + esc(t.kind) + ", " + esc(t.role) + "</span><p>Defense " + t.Def + ", Guard " + t.guard + ", Edge " + t.edge + ", Armor " + t.armor +
-      (t.kind === "mob" ? ", threshold " + t.thr + ", " + t.bodies + "/" + t.startBodies + " bodies" : ", HP " + Math.max(0, t.HP) + "/" + t.maxHP) + ", Flame " + t.F + ", +" + t.hit + " to hit.</p><p>" + esc(f.moves) + "</p></div>";
+      (t.kind === "mob" ? ", threshold " + t.thr + ", " + t.bodies + "/" + t.startBodies + " bodies" : ", HP " + Math.max(0, t.HP) + "/" + t.maxHP) + ", Flame " + t.F + ", +" + t.hit + " to hit.</p>" + attacksLine(t) + "<p>" + esc(f.moves) + "</p></div>";
   }
 
   function convRow(k) {
@@ -6482,7 +6485,7 @@
         "<p><b>Halo 3:</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (u.conv ? "<p><b>Conviction:</b> <i>" + esc(u.conv) + "</i>: +1 Flame once a round when " + esc(u.convWhen) + ".</p>" : "") + "</div>";
     } else if (u.def && u.def.moves) {
-      out += '<div class="kp-scab">' + u.def.moves.split(/\.\s+(?=[A-Z][^:.]{1,40}:)/).map(function (m, i, all) { if (i < all.length - 1) m += "."; var k = m.indexOf(":"); return "<p>" + (k > 0 && k < 42 ? "<b>" + esc(m.slice(0, k)) + "</b>" + esc(m.slice(k)) : esc(m)) + "</p>"; }).join("") + "</div>";
+      out += '<div class="kp-scab">' + attacksLine(u) + u.def.moves.split(/\.\s+(?=[A-Z][^:.]{1,40}:)/).map(function (m, i, all) { if (i < all.length - 1) m += "."; var k = m.indexOf(":"); return "<p>" + (k > 0 && k < 42 ? "<b>" + esc(m.slice(0, k)) + "</b>" + esc(m.slice(k)) : esc(m)) + "</p>"; }).join("") + "</div>";
     }
     return out + "</div>";
   }
@@ -6849,7 +6852,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre }
+      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks }
   };
 
   UI.screen = "setup";

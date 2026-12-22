@@ -67,6 +67,7 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 | **Smashing** | A weapon with the Smashing tag |
 
 - An attack can carry more than one: devil claws are Bladed and Unarmed.
+- Foes have them too: every stat block has an **Attacks** line (see [Foes and encounters](foes.md#building-a-foe)).
 - Some style abilities add a tag. Pattram Sword Hand's Form, Pankrash's *No Sword Needed* and Sword Law's *The Hand Becomes the Sword* make your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
 - A staff, a club or a whip carries no kind tag unless it has the Smashing tag. That's fine: it just doesn't pick up blade or fist passives.
 

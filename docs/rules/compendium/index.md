@@ -26,6 +26,7 @@ Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](
 
 Each block gives the foe's **Tier, type and role**, any faction template, then **Defense, Guard, Edge, Armor**, and **HP** and starting **Flame** (or a mob's **threshold** and **bodies**). The numbers come straight from the tables on [Foes and encounters](../foes.md#building-a-foe), so you can re-Tier any foe by working them out again. At the table, add the three [full-party changes](../foes.md#building-a-foe) to every block: a quarter more HP (or bodies), +Tier to attack rolls, and +3 × Tier Edge.
 
+- **Attacks** says what the foe fights with, with its [attack tags](../equipment.md#attack-tags) in brackets (see [Foes and encounters](../foes.md#building-a-foe)).
 - **Moves** are written like tree nodes. A move the foe uses has its [turn slot](../combat.md#turn-slots) after its name (*Royal Toll* · Action, *Arrest* · Gambit (3 Flame), *Cat's Ward* · Interrupt); a move with no tag is always on. A foe gains Flame exactly like a player character.
 - **Signature**: every elite and Legend has one, usable once a fight, when the GM chooses. Most fire when the foe is bloodied.
 - **Phases** (Legends only): the first line is the opening phase; the next two switch in when it is bloodied and at a quarter HP. Each new phase clears every status on it.

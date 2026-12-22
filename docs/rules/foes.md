@@ -78,6 +78,13 @@ Write the three numbers on the foe's card before the fight, and the table never 
 | **Leader** | — | Gives allies Flame or actions; mobs it leads never rout |
 | **Defender** | Armor +1, Guard +1 | Takes hits for allies, punishes attackers |
 
+**Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown or Smashing, plus **Gun** for a firearm. Abilities that care how you're attacked read this line: Bladed attacks deal 2 less damage to someone with *Impervious*, whether they come from a sword or a claw.
+
+- The numbers in the block already include the weapon, so a foe's weapon adds no Edge, Defense or gambits of its own.
+- Fire, spells, whips and staves have **no tag**. A move that isn't made with the weapon (*Black Flame*, an explosion) has none either.
+- Thrown only counts when the weapon is thrown. A foe with two ways to attack lists both.
+- Change the line if you give the foe another weapon.
+
 **Moves.** A move is an action, a gambit, an interrupt or a passive, written like a tree node. Borrow freely from the [martial style trees](styles.md), [Words of the Art](art.md) and [Disciplines](disciplines.md): a Belligerent Knight foe can simply use *Bloody Charge* and *Roar*.
 
 **Tier shifting.** A foe two or more Tiers below the party runs as a mob member automatically. A foe two or more Tiers above runs as a Legend. One stat block then serves the whole campaign.
@@ -139,35 +146,47 @@ What counts most is how many turns the foes get. The [mock fights](playtest.md) 
 
 The full [enemy compendium](compendium/index.md) has over a hundred more stat blocks, grouped by place and faction, with [sample encounters](compendium/encounters.md) for every Tier. The samples below are the ones the rest of the rules refer to.
 
-Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (or threshold and bodies).
+Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (or threshold and bodies), and what it attacks with.
 
 **Gutlicker swarm** *(Tier I mob, skirmisher)*. Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 6 bodies.
+
+**Attacks.** A long proboscis (Unarmed).
 
 - *Proboscis*: its Strikes leave the target Poisoned.
 - Pale carrion feeders of Throne's alleys. They flee from fire and light: a Halo of 3+ makes them take a curse on attacks.
 
 **Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 14.
 
+**Attacks.** Jaws (Unarmed).
+
 - *Crocodile Jaws*: a Strike at Close; on a hit the target is Immobile while the rog holds on.
 - *Death Roll* · Gambit (3 Flame): the held target is Prone and takes the rog's Edge.
 
 **Guild thugs** *(Tier I mob)*. Def 7, Guard 2, Edge 1, Armor 0, threshold 3, 5 bodies.
+
+**Attacks.** Knives (Bladed).
 
 - *Pile On*: +1 boon against a target another foe attacked this round.
 - Routs at half unless their enforcer is standing.
 
 **Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, Edge 3, Armor 0, HP 16.
 
+**Attacks.** Knuckle irons (Unarmed, Smashing).
+
 - *Knuckle Iron*: a Strike with +1 Edge that pushes one band.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
 
 **Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 18.
+
+**Attacks.** A greatsword (Bladed).
 
 - *Bloody Charge* · Press + Strike + Move: Rush, then Strike with +1 Edge.
 - *Roar*: every foe within Short gains Hatred of it.
 - *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs.
 
 **Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, Edge 3, Armor 2, HP 18.
+
+**Attacks.** Krayu Mat fists (Unarmed).
 
 - *Krayu Mat Form*: its Strikes ignore Armor against devils.
 - *Twin Soul Form*: a Strike that rolls twice and keeps the better.
@@ -176,15 +195,21 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 
 **Priests of the Count** *(Tier II mob, controller; Priest of the Count template)*. Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 6 bodies.
 
+**Attacks.** Chain-blade spears (Bladed).
+
 - *Number Called*: a foe it names loses 2 Flame.
 - *Recount*: when a body falls, the next priest takes its number; once a fight, return one body.
 
 **Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 12.
 
+**Attacks.** Spines (Unarmed).
+
 - *Spine in the Neck* · Gambit (3 Flame): the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
 - *Ridden*: one puppeted body (a Tier I mob of 3) fights for it.
 
 **Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 4, Armor 1, HP 17.
+
+**Attacks.** A sword (Bladed).
 
 - *Bounty Known*: its first Strike against its named target treats the target as Exposed.
 - *Mirror Ward*: once a round, an attack that misses it is turned back on the attacker at half damage.
@@ -192,11 +217,15 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 
 **Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 11.
 
+**Attacks.** Flaying knives (Bladed).
+
 - *Wears a Face*: starts Concealed among a crowd, disguised as someone the party knows.
 - *Flay*: a Strike that also leaves the target Vulnerable for the fight.
 - *Skin-Sensitive*: Areas and fire deal +2 damage to it.
 
 **Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, Edge 5, Armor 2, HP 27.
+
+**Attacks.** Sterilizing light (no tag); at Close, a lance (Bladed).
 
 - *Sterilizing Light*: a Strike in a Wave out to Long; everyone hit is Poisoned.
 - *Thorn Hedge*: once a round, turn a band within Medium into a hazard.
@@ -204,12 +233,16 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 
 **Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 7, Armor 2, HP (17 × player characters).
 
+**Attacks.** Many mouths (Unarmed).
+
 - **Phase 1, Hungering**: *Many Mouths* (a Strike in a Sweep around it), *Swallow* (gambit, 4 Flame, a target at Close is Immobile and takes its Edge each round until freed).
 - **Phase 2, Bloodied: Unchained**: its Guard drops by 2, but it gets +2 Edge, and every Strike pushes two bands.
 - **Phase 3, Quarter HP: Falling Apart**: at the end of each of its turns, every creature within Short takes damage equal to its Tier. Breaking its binding name (a goal set up out of combat) makes it Exposed.
 - *Signature, The Mouth Opens*: once a fight, a Field area at Medium: Strike damage at its full Flame to everyone in it.
 
 **A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, Edge 7, Armor 2, HP (16 × player characters).
+
+**Attacks.** The Art (no tag); from Phase 2, a blade in its master's style (Bladed).
 
 - **Phase 1, Ambassador**: *Word of the Master* (an Art power: every foe within Long loses 2 Flame), *Key Shard* (Authority as a rank V Key holder; see [Keys](keys.md)).
 - **Phase 2, Bloodied: Wrath**: draws a weapon of its master's style and uses that style's capstone once.
