@@ -210,6 +210,7 @@ window.KSBDGame = (function () {
       m.innerHTML = '<div class="kg-mbox"><h2>Menu</h2>' + item('data-game="menu"', "back", "Back to the fight", "", true) +
         (wide || UI.modal ? "" : item('data-sheet="log"', "log", "Combat log")) +
         (A.toolsFor() ? item('data-tool="open"', "gm", "Game master's tools", "Add a foe, change HP, end the fight") : "") +
+        ((G.camp || guest) && A.CAMP.hands().length ? item('data-camp="hands"', "log", "Handouts", "What the game master has shown") : "") +
         '<button type="button" class="kg-item" data-game="sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "<span><b>Sound: " + (A.soundOn() ? "on" : "off") + "</b></span></button>" +
         (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
         item('data-cmd="setup"', "leave", guest ? "Leave the shared fight" : A.TUT.on ? "Leave the tutorial" : "Leave the fight", guest || A.TUT.on || G.over || !A.saved() ? "" : "Continue it from the title screen") + "</div>";

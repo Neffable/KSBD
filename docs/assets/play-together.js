@@ -279,7 +279,7 @@ window.KSBDTogether = function (NET, A) {
   };
 
   // ------------------------------------------------------------ the host
-  var netHeroes = {}, fxOut = [], queued = false, lastState = "", lastNotes = "", gmNotes = "", lastHeroes = "", lastLog = null, lastG = null, fightNo = 0;
+  var netHeroes = {}, fxOut = [], queued = false, lastState = "", lastNotes = "", gmNotes = "", gmCards = [], lastHands = "", hands = null, lastHeroes = "", lastLog = null, lastG = null, fightNo = 0;
 
   var ROOM_KEY = "ksbd-together-host", hostKey = "", ready = false, altId = null, lastKeep = "";
   function newCode() {
@@ -368,7 +368,7 @@ window.KSBDTogether = function (NET, A) {
     var f = A.saved();
     if (f && (r.fight || f.at > r.at)) A.resume(); // the page may have gone without a chance to save the room
   }
-  function afresh() { lastHeroes = lastState = lastKeep = lastNotes = ""; lastLog = null; NET.changed(); }
+  function afresh() { lastHeroes = lastState = lastKeep = lastNotes = lastHands = ""; lastLog = null; NET.changed(); }
   // the setup without the heroes guests brought: what this browser remembers
   NET.ownSetup = function (s) {
     var out = Object.assign({}, s);
@@ -446,10 +446,12 @@ window.KSBDTogether = function (NET, A) {
     var hs = JSON.stringify(list);
     if (hs !== lastHeroes) { lastHeroes = hs; link.send({ k: "heroes", list: list }); }
     var st = { players: players, lobby: lobby(), fight: inFight() ? packFight(G()) : null }, s = JSON.stringify(st), log = st.fight ? packLog(G().log) : null;
+    var gmId = st.lobby.gm, notes = gmId && gmId !== HOST && UI.setup.camp ? A.CAMP.notes() : "", cards = gmId && gmId !== HOST && UI.setup.camp ? A.CAMP.cards() : [], nk = gmId + "|" + notes + JSON.stringify(cards);
+    if (nk !== lastNotes) { lastNotes = nk; if (gmId && gmId !== HOST) link.send({ k: "notes", text: notes, cards: cards }, gmId); }
+    var hs2 = JSON.stringify(UI.setup.camp ? A.CAMP.handouts() : []);
+    if (hs2 !== lastHands) { lastHands = hs2; link.send({ k: "hands", list: JSON.parse(hs2) }); }
     if (s === lastState && !fxOut.length && !(log && log.add.length)) return;
     lastState = s; if (!st.fight) lastLog = null;
-    var gmId = st.lobby.gm, notes = gmId && gmId !== HOST && UI.setup.camp ? A.CAMP.notes() : "", nk = gmId + "|" + notes;
-    if (nk !== lastNotes) { lastNotes = nk; if (gmId && gmId !== HOST) link.send({ k: "notes", text: notes }, gmId); }
     st.k = "state"; st.log = log; st.fx = fxOut; fxOut = [];
     link.send(st);
     sendKeep();
@@ -556,6 +558,7 @@ window.KSBDTogether = function (NET, A) {
       if (m.on ? !UI.setup.gm && !inFight() : (inFight() ? G().gm : UI.setup.gm) === from) assign("foes", m.on ? from : "ai");
       A.render(); resend(); return;
     }
+    if (m.k === "gmshow") { if ((inFight() ? G().gm : UI.setup.gm) === from) A.CAMP.show(String(m.id), !!m.on); A.render(); resend(); return; }
     if (m.k === "gmtool") { if (inFight() && G().gm === from) { UI.pending = null; A.gmTool(m); } resend(); return; }
     if (m.k === "stand") { stand(from, String(m.key)); saveRoom(); A.render(); resend(); return; }
     if (inFight()) {
@@ -705,7 +708,14 @@ window.KSBDTogether = function (NET, A) {
     if (from !== HOST) return;
     if (m.k === "closed") over("closed");
     else if (m.k === "note") { note = String(m.text); A.render(); }
-    else if (m.k === "notes") { gmNotes = String(m.text || ""); A.render(); }
+    else if (m.k === "notes") { gmNotes = String(m.text || ""); gmCards = Array.isArray(m.cards) ? m.cards : []; A.render(); }
+    else if (m.k === "hands") {
+      var had = hands; hands = (Array.isArray(m.list) ? m.list : []).slice(0, 60);
+      // a new one opens over the fight; those shown before this player came don't
+      var more = had && UI.screen === "play" ? hands.filter(function (c) { return !had.some(function (x) { return x.id === c.id; }); }) : [];
+      if (more.length) { UI.hand = String(more[more.length - 1].id); UI.tools = false; }
+      A.render();
+    }
     else if (m.k === "heroes") {
       Object.keys(m.list).forEach(function (k) { if (m.list[k] && /^c:[\w-]+$/.test(k)) A.registerOne(k, m.list[k]); });
       brought = m.list; A.registerGen(); heroesIn = true;
@@ -764,6 +774,9 @@ window.KSBDTogether = function (NET, A) {
     A.render();
   };
   NET.gmNotes = function () { return gmNotes; };
+  NET.gmCards = function () { return gmCards; };
+  NET.hands = function () { return hands || []; };
+  NET.show = function (id, on) { link.send({ k: "gmshow", id: id, on: on }); };
   NET.leave = function () { if (link) { link.send({ k: "bye" }); link.close(); } store(sessionStorage, "ksbd-together-" + code, "null"); link = null; location.href = location.pathname; };
 
   // ------------------------------------------------------------ screens
@@ -804,7 +817,7 @@ window.KSBDTogether = function (NET, A) {
         mine ? "You" : h.ctrl === "ai" ? "Computer" : esc(NET.name(free ? HOST : h.pid)));
     }).join("");
     var C = L.camp, out = (C ? '<div class="kpc"><p class="kp-hint">' + esc(C.name) + " · " + esc(C.at) + '</p><h2 class="kpc-title">' + esc(C.title) + '</h2><div class="kpc-prose">' + String(C.text).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" +
-        (C.map ? A.CAMP.mapHtml(C.map) + '<h3 class="kpd-name">' + esc(C.room) + '</h3><div class="kpc-prose">' + String(C.said).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" : "") + A.CAMP.notesHtml(L.gm === NET.me ? gmNotes : "") +
+        (C.map ? A.CAMP.mapHtml(C.map) + '<h3 class="kpd-name">' + esc(C.room) + '</h3><div class="kpc-prose">' + String(C.said).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" : "") + A.CAMP.notesHtml(L.gm === NET.me ? gmNotes : "", L.gm === NET.me ? A.CAMP.cardsHtml(gmCards) : "") + A.CAMP.handsHtml(NET.hands()) +
         ((C.ways || []).length ? "<p><b>Choose together:</b></p><ul>" + C.ways.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" : "") +
         (C.check ? "<p><b>" + esc(C.check.what) + ".</b>" + (C.check.who ? " " + esc(C.check.who) + (C.check.end ? " tried it." : " tries it with " + (+C.check.n || 1) + (+C.check.n === 1 ? " die." : " dice.")) : "") + "</p>" + (C.check.end ? A.CAMP.diceHtml({ dice: C.check.dice.map(Number) }) + '<p role="status"><b>' + esc(C.check.end) + '.</b></p><div class="kpc-prose"><p>' + esc(C.check.text) + "</p></div>" : "") : "") +
         (C.find ? "<p><b>💰 " + esc(C.find) + ".</b></p>" : "") + A.CAMP.bagHtml((C.bag || []).slice(0, 60)) + "</div>" : "") +
