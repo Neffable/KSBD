@@ -726,3 +726,46 @@
 #ksbd-play .kp-dmap .kp-zpick .kp-colh { cursor: pointer; }
 #ksbd-play .kp-dmap .kp-zpick:hover .kp-hexp { fill: rgba(216,178,74,0.16); }
 #ksbd-play .kp-dmap .kp-zpick.kp-zpick-on .kp-hexp { stroke-dasharray: none; stroke-width: 5; fill: rgba(216,178,74,0.14); }
+
+/* ---- the fight builder (play-fights.js) ---- */
+#ksbd-play .kpf h4 { margin: 0.9rem 0 0.35rem; }
+#ksbd-play .kpf p { margin: 0.3rem 0; }
+#ksbd-play .kpf input, #ksbd-play .kpf select { font: inherit; font-size: max(16px, 0.75rem); color: inherit; background: var(--kp-surface-2); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); padding: 0.3rem 0.5rem; min-width: 0; box-sizing: border-box; }
+#ksbd-play .kpf select option { color: #141214; background: #fff; }
+#ksbd-play .kpf-meter { position: relative; height: 0.6rem; margin: 0.6rem 0 0.35rem; border-radius: 999px; background: var(--kp-surface-2); }
+#ksbd-play .kpf-meter i { display: block; height: 100%; border-radius: 999px; background: var(--kp-accent); }
+#ksbd-play .kpf-meter i.kpf-over { background: var(--kp-red); }
+#ksbd-play .kpf-meter s { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 2px; margin-left: -1px; background: var(--kp-gold); }
+#ksbd-play .kpf-warn { padding: 0.3rem 0.6rem; border-left: 3px solid var(--kp-gold); background: var(--kp-surface); }
+#ksbd-play .kpf-foe { padding: 0.4rem 0.6rem; margin: 0.3rem 0; border: 1px solid var(--kp-line); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kpf-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+#ksbd-play .kpf-nm { min-width: 0; }
+#ksbd-play .kpf-n { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+#ksbd-play .kpf-n b { min-width: 1.2em; text-align: center; }
+#ksbd-play .kpf-n .kp-btn, #ksbd-play .kpf-add { min-width: 2.4rem; min-height: 2.2rem; flex: none; justify-content: center; text-align: center; }
+#ksbd-play .kpf details { margin: 0.15rem 0 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: inherit; }
+#ksbd-play .kpf summary { display: list-item; padding: 0.15rem 0; margin: 0; background: none; cursor: pointer; font-size: 0.72rem; font-weight: 400; color: var(--kp-muted); list-style: inside disclosure-closed; }
+#ksbd-play .kpf details[open] > summary { list-style-type: disclosure-open; }
+#ksbd-play .kpf summary::before, #ksbd-play .kpf summary::after, #ksbd-play .kpf summary::-webkit-details-marker { display: none; }
+#ksbd-play .kpf-block { font-size: 0.74rem; line-height: 1.45; padding-top: 0.2rem; }
+#ksbd-play .kpf-gap { margin-left: 0.4rem; color: var(--kp-gold); }
+#ksbd-play .kpf-mark { padding: 0 0.35rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.85em; white-space: nowrap; color: var(--kp-gold); }
+#ksbd-play .kpf-mark.kpf-not { color: var(--kp-red); }
+#ksbd-play .kpf-find { display: grid; grid-template-columns: minmax(10rem, 2fr) repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+#ksbd-play .kpf-list { max-height: 24rem; overflow-y: auto; margin-top: 0.4rem; padding-right: 0.3rem; overscroll-behavior: auto; }
+#ksbd-play .kpf-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.4rem; }
+#ksbd-play .kpf-map { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.35rem; font: inherit; font-size: 0.74rem; color: inherit; text-align: left; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); cursor: pointer; }
+#ksbd-play .kpf-map .kpm-thumb { height: 5.2rem; }
+#ksbd-play .kpf-map.kp-on { border-color: var(--kp-accent); background: var(--kp-accent-bg); box-shadow: 0 0 0 1px var(--kp-accent); }
+#ksbd-play .kpf-keep { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+#ksbd-play .kpf-keep input { flex: 1 1 12rem; }
+#ksbd-play .kpf-chip { display: inline-flex; }
+#ksbd-play .kpf-chip .kp-btn:first-child { border-radius: var(--kp-radius) 0 0 var(--kp-radius); }
+#ksbd-play .kpf-chip .kp-btn:last-child { border-left: 0; border-radius: 0 var(--kp-radius) var(--kp-radius) 0; }
+#ksbd-play .kpf-sure { color: var(--kp-red); border-color: var(--kp-red); }
+@media (max-width: 40em) {
+  #ksbd-play .kpf-find { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #ksbd-play .kpf-find input { grid-column: 1 / -1; }
+  #ksbd-play .kpf-maps { display: flex; overflow-x: auto; padding-bottom: 0.3rem; }
+  #ksbd-play .kpf-map { flex: 0 0 8.5rem; }
+}

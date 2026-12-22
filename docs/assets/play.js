@@ -211,8 +211,10 @@
     if (!z || !z.feats) return [];
     return z.feats.filter(function (f) { return all || (!f.from || G.round >= f.from) && (!f.until || G.round < f.until); });
   }
+  // a flier can't fall, and a swimmer doesn't mind water
+  function atHome(u, f, z) { return !!u.def && (u.def.swims && (z.t === "water" || /water/i.test(f.name)) || !!(f.tags && f.tags.indexOf("falling") >= 0 && u.def.fx && u.def.fx.flies)); }
   function feat(c, r, type, u) {
-    return featsAt(c).filter(function (f) { return f.type === type && !(u && f.immune && f.immune.indexOf(u.key) >= 0) && !(f.maze && u && u.side === "pc" && G.coinBy); })[0] || null;
+    return featsAt(c).filter(function (f) { return f.type === type && !(type === "hazard" && u && atHome(u, f, zoneAt(c))) && !(u && f.immune && f.immune.indexOf(u.key) >= 0) && !(f.maze && u && u.side === "pc" && G.coinBy); })[0] || null;
   }
   function featU(u, type, who) { return feat(u.pos, rowOf(u), type, who); }
 
@@ -606,15 +608,57 @@
 
   // the scene list for each encounter, gathered from its zones
   ENCOUNTERS.forEach(function (e) {
+    gatherField(e);
+    buildMap(e);
+  });
+
+  // the scene list for an encounter, gathered from its zones
+  function gatherField(e) {
     var seenF = {};
     e.field = [];
     e.map.zones.forEach(function (z) {
       (z.feats || []).forEach(function (f) { var key = f.type + f.name; if (!seenF[key]) { seenF[key] = 1; e.field.push(f); } });
     });
-    buildMap(e);
-  });
+  }
+  // a set fight, or (as "fb") the one put together in the fight builder
+  function findEnc(id) {
+    if (id === "fb") return FIGHTS.encounter();
+    return ENCOUNTERS.filter(function (e) { return e.id === id; })[0] || null;
+  }
 
-  function findEnc(id) { return ENCOUNTERS.filter(function (e) { return e.id === id; })[0] || null; }
+  // Every other foe in the compendium, from its stat block: hooks/foe_blocks.py
+  // reads the numbers and what each move does when the site is built. The foes
+  // written out in FOES above keep their own code and only take the move list.
+  var BLOCKS = (function () {
+    var el = document.getElementById("ksbd-play-blocks");
+    try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
+  })();
+  FOES.puppet = { name: "Puppeted body", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 3, F: 0, mindless: true, moves: "", hidden: true };
+  FOES.rog.swims = FOES.canallan.swims = true;
+  // in a fight you build, these two lead whoever is there to be led
+  FOES.king.leadAny = "mob"; FOES.vash.leadAny = "any";
+  (function () {
+    var byBlock = {};
+    Object.keys(FOES).forEach(function (k) { var b = FOES[k].block || FOES[k].name; if (!byBlock[b] || FOES[k].name === b) byBlock[b] = k; });
+    Object.keys(BLOCKS).forEach(function (name) {
+      var b = BLOCKS[name], hand = byBlock[name], x = b.fx || {}, f = hand && FOES[hand];
+      if (!f) {
+        f = FOES[b.id] = { name: name, T: b.T, kind: b.kind, role: b.role, Def: b.Def, guard: b.guard, edge: b.edge, armor: b.armor, F: b.F, reach: x.reach || 0, fx: x, moves: "",
+          mindless: !!x.mindless, immune: x.immune, overbear: !!x.overbear, smells: !!x.sees, swims: !!x.swims };
+        ["HP", "HPper", "thr", "bodies"].forEach(function (k) { if (b[k]) f[k] = b[k]; });
+        if (b.kin) f[b.kin] = true;
+        if (x.devil) f.devil = true;
+        if (x.sig) f.sig = { name: x.sig.name, text: x.sig.text, bloodied: x.sig.when === "bloodied", fx: x.sig };
+        b.moves.forEach(function (m) {
+          var ph = /^phase([23])$/.exec(m[0]);
+          if (ph) (f.phases = f.phases || {})[ph[1]] = [m[1], m[2]];
+        });
+        if (x.leads !== undefined) { f.leads = "*"; f.leadText = x.leads; f.leadQuiet = !x.leads; f.leadGain = x.leadFlame ? "always" : "none"; }
+      }
+      f.key = hand || b.id; f.list = b.moves; f.hand = !!hand; f.at = b.at; f.where = b.where; f.kin = b.kin;
+      f.pairOf = x.pair || (f.sisters ? ["Sweetie Pie", "Honey Bunch"] : null);
+    });
+  })();
 
   // ------------------------------------------------------------ state
   var G = null;
@@ -735,7 +779,7 @@
     var enc = MAPS.withMap(findEnc(UI.setup.enc) || ENCOUNTERS[0], UI.setup.map);
     var n = party.length;
     var solo = soloOn(n), tune = Object.assign({}, SOLO, UI.setup.soloTune || {});
-    var FT = fightTier();
+    var FT = enc.built ? enc.tier : fightTier();
     G = { tier: FT, solo: solo, pcCount: n, units: [], round: 0, log: [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: {}, moments: [], traps: [], wards: [], turnNo: 0, hist: [] };
     enc.Z.forEach(function (z) { z.feats = z.feats0.slice(); });
     party.forEach(function (k, i) {
@@ -761,24 +805,26 @@
       if (e[1] > n) return;
       seen[e[0]] = (seen[e[0]] || 0) + 1;
       var tag = count[e[0]] > 1 ? " " + seen[e[0]] : "";
-      var f = mkFoe(e[0], n, "", tierUp(enc, FT), n);
+      // a fight you built has the bodies its stat blocks print; a set one trims its mobs for a small party
+      var f = mkFoe(e[0], enc.built ? (solo ? 3.2 : 4) : n, "", tierUp(enc, FT), n);
       if (solo) {
         if (f.kind === "mob") { f.bodies = f.startBodies = Math.max(2, Math.round(f.bodies * tune.bodies)); }
         else { f.maxHP = f.HP = Math.round((f.baseHP || FOES[e[0]].HP) * tune.foeHP); }
         if (f.kind === "elite") { if (tune.eliteOnce) f.oneTurn = true; f.maxHP = f.HP = Math.round(f.HP * tune.eliteHP); }
       }
-      if (e[0] === "sister") f.name = seen[e[0]] === 1 ? "Sweetie Pie" : "Honey Bunch";
+      if (FOES[e[0]].pairOf) f.name = FOES[e[0]].pairOf[(seen[e[0]] - 1) % 2];
       else if (tag) f.name += tag;
       place(f, f.def.concealed && enc.map.hide ? enc.zid[enc.map.hide] : enc.zid[enc.map.foes[fi++ % enc.map.foes.length]], true);
       G.units.push(f);
     });
-    G.units.forEach(function (u) { if (u.def && u.def.leads) { var m = G.units.filter(function (x) { return x.key === u.def.leads; })[0]; if (m) { m.ledBy = u.id; } } });
+    pairLeaders(enc.built);
+    if (enc.built) foeSetting(enc);
     log("info", "<b>" + esc(enc.name) + "</b>. " + esc(enc.text));
     var up = tierUp(enc, FT);
     if (up) log("info", "A Tier " + ROMAN[FT] + " fight: every foe is rebuilt " + up + " Tier" + (up > 1 ? "s" : "") + " up (more Guard, Edge, HP and Flame).");
-    else if (FT < (enc.tier || 1)) log("info", "A Tier " + ROMAN[enc.tier] + " fight against a Tier " + ROMAN[FT] + " party: the foes are as the compendium prints them, and Scale works against you.");
+    else if (!enc.built && FT < (enc.tier || 1)) log("info", "A Tier " + ROMAN[enc.tier] + " fight against a Tier " + ROMAN[FT] + " party: the foes are as the compendium prints them, and Scale works against you.");
     if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame). The foes drop their full-party bonus HP" + (G.units.some(function (u) { return u.oneTurn; }) ? ", and an elite acts once a round instead of twice" : "") + ".");
-    else if (n < 4) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
+    else if (n < 4 && !enc.built) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
     sideOf("pc").filter(function (u) { return u.has && u.has["Oath of Service"]; }).forEach(function (u) {
       var ward = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return a.maxHP - b.maxHP; })[0];
       if (ward) { u.oath = ward.id; log("pc", nm(u) + " swears an Oath of Service to " + nm(ward) + ": she can Plant the Staff for them at any range."); }
@@ -791,6 +837,36 @@
     root.innerHTML = ""; UI.sheet = null;
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
+  }
+
+  // who leads whom. In a fight you build, a leader without its own followers
+  // takes over someone else who is there to be led.
+  function pairLeaders(any) {
+    G.units.forEach(function (u) {
+      var L = u.def && u.def.leads;
+      if (!L || u.side !== "foe") return;
+      var free = G.units.filter(function (x) { return x.side === "foe" && x !== u && !x.ledBy; });
+      var m = free.filter(function (x) { return L === "*" ? x.kind === "mob" : x.key === L; })[0];
+      if (!m && any && u.def.leadAny) {
+        m = free.filter(function (x) { return x.kind === "mob"; })[0] ||
+          u.def.leadAny === "any" && free.filter(function (x) { return x.kind !== "Legend"; }).sort(function (a, b) { return b.edge - a.edge; })[0];
+      }
+      if (m) m.ledBy = u.id;
+    });
+  }
+  // what some foes bring to a fight you build: the bodies that fight for them, and their webs
+  function foeSetting(enc) {
+    sideOf("foe").slice().forEach(function (u) {
+      var x = ffx(u);
+      (x.with || []).forEach(function (k) {
+        var m = spawnFoe(k, 0, u.pos, "come with " + esc(u.name));
+        if (m) { m.acted = 0; if (u.def.leads && !G.units.some(function (y) { return y.ledBy === u.id; })) m.ledBy = u.id; }
+      });
+      if (x.webs) {
+        enc.Z.filter(function (z) { return !z.feats.length && dist(u.pos, z.i) <= 2; }).sort(function (a, b) { return dist(u.pos, a.i) - dist(u.pos, b.i); }).slice(0, x.webs)
+          .forEach(function (z) { z.feats.push({ type: "difficult", name: "Webs", immune: [u.key] }); });
+      }
+    });
   }
 
   // put a unit on a zone, or the nearest one that isn't a hazard for it
@@ -1312,7 +1388,9 @@
 
   function routCheck(m, force) {
     if (m.kind !== "mob" || m.crew || m.mindless || !alive(m)) return;
-    if (m.ledBy && alive(byId(m.ledBy))) return;
+    // a leader's own followers stand with them; other mobs only take orders
+    var L = m.ledBy && byId(m.ledBy);
+    if (alive(L) && !(L.def.leads === "*" && !L.def.leadQuiet)) return;
     if (m.routed || foeStays(m)) return;
     if (m.bodies * 2 <= m.startBodies) {
       m.routed = true; m.gone = true;
@@ -3164,7 +3242,7 @@
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
       var units = G.units.map(function (u) { var c = Object.assign({}, u); if (c.def) { c.defKey = c.key; delete c.def; } delete c.fx; return c; });
       localStorage.setItem(FIGHT_KEY, JSON.stringify({
-        enc: G.enc.id, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
+        enc: G.enc.id, built: G.enc.built ? FIGHTS.pack(G.enc) : undefined, mapRef: G.enc.mapRef, map: G.enc.mapRef ? { name: G.enc.mapName, map: G.enc.map } : undefined, round: G.round, side: G.side || "pc", units: units, log: G.log.slice(-200), stats: G.stats, moments: G.moments,
         roundAttacked: G.roundAttacked, bossPile: G.bossPile, clashRound: G.clashRound, firstBlood: G.firstBlood, traps: G.traps || [], wards: G.wards || [], turnNo: G.turnNo || 0,
         feats: G.enc.Z.map(function (z) { return z.feats || []; }), at: Date.now()
       }));
@@ -3174,7 +3252,7 @@
   function resumeFight() {
     var d = savedFight();
     if (!d) return;
-    var enc = MAPS.withMap(findEnc(d.enc), d.mapRef, d.map);
+    var enc = d.built ? FIGHTS.unpack(d.built) : MAPS.withMap(findEnc(d.enc), d.mapRef, d.map);
     if (!enc) { localStorage.removeItem(FIGHT_KEY); return; }
     G = { units: [], round: d.round, log: d.log || [], enc: enc, over: null, turn: null, waiting: null, busy: false, token: {}, stats: d.stats || {}, moments: d.moments || [],
       roundAttacked: d.roundAttacked || {}, bossPile: d.bossPile, clashRound: d.clashRound, firstBlood: d.firstBlood, side: d.side, traps: d.traps || [], wards: d.wards || [], turnNo: d.turnNo || 0, hist: [] };
@@ -6976,6 +7054,14 @@
     return o;
   }
 
+  // a leader's order names whoever takes it
+  function leadSays(f, gang) {
+    var say = f.def.leadText || "demands the royal toll: the gang attacks now";
+    if (f.def.leads !== "*" && gang.key === f.def.leads) return say;
+    if (f.def.leadAny) return (f.key === "vash" ? "points at an obstacle: " : "demands the royal toll: ") + nm(gang) + " attacks now";
+    return say.replace(/the (?:muscle|acolytes|legion) attacks? now/, function () { return nm(gang) + " attacks now"; });
+  }
+
   async function foeTurn(f) {
     f.acted = (f.acted || 0) + 1;
     if (alive(f)) await gIntBeforeFoe(f);
@@ -7035,7 +7121,7 @@
         var gang = byId(G.units.filter(function (x) { return x.ledBy === f.id && alive(x); }).map(function (x) { return x.id; })[0]);
         if (gang) {
           tt.used.toll = true; tt.acts--;
-          log("foe", nm(f) + " " + (f.def.leadText || "demands the royal toll: the gang attacks now") + ".");
+          log("foe", nm(f) + " " + leadSays(f, gang) + ".");
           var gp = foePlan(gang, 2, null, null, false), gt = gp && gp.t;
           if (gt) {
             if (band(gang, gt) > gang.reach && !canMove(gang)) { var gs = bestStep(gang, gt); if (gs) await stepUnit(gang, gs, "move"); }
@@ -7308,17 +7394,17 @@
   // before the zones (land, water, a hull), the rest on top of them.
   function mapDeco(e, under) {
     if (e.map.own) return under ? "" : MAPS.walls(e); // a map from the map builder
-    var Z = {}; e.Z.forEach(function (z) { Z[z.id] = z; });
+    var Z = {}, id = e.mapId || e.id; e.Z.forEach(function (z) { Z[z.id] = z; });
     var hw = e.hw, hh = e.hh, H = e.H;
     function f(n) { return n.toFixed(1); }
-    if (e.id === "alley") {
+    if (id === "alley") {
       var cn = Z.canal;
       if (under) return '<rect x="' + f(cn.cx - hw * 0.15) + '" y="0" width="' + f(MAPW - cn.cx + hw * 0.15) + '" height="' + H + '" fill="url(#kpg-water)"/>' +
         '<path d="M' + f(cn.cx - hw * 0.15) + ' 0 V' + H + '" stroke="#2b2827" stroke-width="6"/>';
       return '<g fill="#d8b24a" opacity="0.55"><rect x="22" y="' + f(Z.door.cy - 40) + '" width="20" height="28"/><rect x="60" y="' + f(Z.door.cy + 20) + '" width="20" height="28"/><rect x="' + f(Z.rub1.cx + hw * 0.4) + '" y="6" width="20" height="24"/><rect x="' + f(Z.alleyW.cx + hw * 0.4) + '" y="' + (H - 30) + '" width="20" height="24"/></g>' +
         '<circle cx="' + f(Z.lamp.cx) + '" cy="' + f(Z.lamp.cy) + '" r="' + f(hw * 0.45) + '" fill="#d8b24a" opacity="0.09" filter="url(#kp-shade)"/>';
     }
-    if (e.id === "bridge") {
+    if (id === "bridge") {
       if (under) {
         // the Ashton bank on the left, then the deck running east over the canal
         return '<path d="M0 0 H' + f(Z.west.cx - hw * 0.2) + ' V' + H + ' H0 Z" fill="url(#kpg-cobble)"/>' +
@@ -7337,18 +7423,18 @@
       out += '<path d="' + jag(b.cx - hw * 0.5, 1) + " " + jag(b.cx + hw * 0.5, -1) + '" stroke="#4f3e2e" stroke-width="10" fill="none" stroke-linejoin="round"/>';
       return out + '<g fill="#5a5048"><circle cx="40" cy="' + f(H * 0.12) + '" r="10"/><circle cx="34" cy="' + f(H * 0.88) + '" r="12"/></g>';
     }
-    if (e.id === "hollows") {
+    if (id === "hollows") {
       if (under) return "";
       return '<path d="M' + f(Z.hooksN.cx - hw * 0.45) + " " + f(Z.hooksN.cy - hh * 0.3) + " H" + f(Z.hang.cx + hw * 0.45) + '" stroke="#8a8580" stroke-width="2" stroke-dasharray="2 10"/>' +
         '<circle cx="' + f(Z.backrm.cx) + '" cy="' + f(Z.backrm.cy) + '" r="' + f(hw * 0.55) + '" fill="#d8b24a" opacity="0.07" filter="url(#kp-shade)"/>';
     }
-    if (e.id === "praman") {
+    if (id === "praman") {
       if (under) return "";
       var ft = Z.fount, lg = Z.ledge;
       return '<ellipse cx="' + f(ft.cx + hw * 0.24) + '" cy="' + f(ft.cy + hh * 0.2) + '" rx="' + f(hw * 0.12) + '" ry="' + f(hh * 0.1) + '" fill="#2f4c55" stroke="#5a5048" stroke-width="5"/>' +
         '<path d="M' + f(lg.cx - hw * 0.32) + " " + f(lg.cy - hh * 0.36) + " V" + f(lg.cy + hh * 0.36) + '" stroke="#7a6a50" stroke-width="4" stroke-dasharray="4 6"/>';
     }
-    if (e.id === "oscar") {
+    if (id === "oscar") {
       if (under) {
         // the hull, bow to the right
         var l = Z.sternP.cx - hw * 0.62, tip = Math.min(MAPW - 6, Z.bow.cx + hw * 0.62), r = tip - hw * 0.45, t = Z.sternP.cy - hh * 0.48, bt = Z.sternS.cy + hh * 0.48, mid = (t + bt) / 2;
@@ -8022,12 +8108,12 @@
     var mine = Object.keys(HEROES).filter(isCustom).sort(function (a, b) { return (HEROES[b].saved || 0) - (HEROES[a].saved || 0); });
     var creatorHref = APP ? APP_HOME + "rules/creator/" : "../creator/";
     var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k]; }).length;
-    var solo = s.mode === "solo";
+    var solo = s.mode === "solo", built = s.enc === "fb";
     var encRows = ENCOUNTERS.map(function (e) {
       var foes = e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).map(function (f) { return FOES[f[0]].name; });
       return '<button type="button" class="kp-enc' + (s.enc === e.id ? " kp-on" : "") + '" data-enc="' + e.id + '"><b>' + esc(e.name) + "</b> <span class=\"kp-pill\">" + esc(e.level) + "</span><span>" + esc(e.text) + '</span><span class="kp-hint">' + esc(foes.join(", ")) + "</span>" + (e.field ? '<span class="kp-hint">Scene: ' + esc(e.field.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(", ")) + "</span>" : "") + "</button>";
     }).join("");
-    var sv = savedFight(), svEnc = sv && ENCOUNTERS.filter(function (e) { return e.id === sv.enc; })[0];
+    var sv = savedFight(), svEnc = sv && (sv.built || findEnc(sv.enc));
     var anyWounds = Object.keys(HEROES).some(function (k) { return woundsOf(k); });
     var anyHalo = Object.keys(HEROES).some(function (k) { return haloCarried(k) > HEROES[k].halo; });
     var anyScar = Object.keys(HEROES).some(scarOf);
@@ -8044,16 +8130,17 @@
       '<h4>Quick-start heroes</h4><div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       '<p class="kp-hint">' + (qsT === 1 ? "The creator's six quick-start templates." : "The same six heroes grown to Tier " + ROMAN[qsT] + " in the creator: the Tier's numbers and Discipline rung, an Attribute dot a Tier and a few tree nodes.") + (otherT.length ? " Also in the party: " + esc(otherT.join(", ")) + "." : "") + "</p>" +
       '<div class="kp-heroes">' + heroRows + "</div>" +
-      '<h3>2. The fight</h3><p class="kp-hint">Encounters from the compendium, scaled to your party.</p>' +
+      '<h3>2. The fight</h3><div class="kp-row kp-mode"><span>Fight</span><button type="button" class="kp-btn kp-sm' + (built ? "" : " kp-on") + '" data-enc="' + esc(s.lastEnc || "bridge") + '">From the compendium</button><button type="button" class="kp-btn kp-sm' + (built ? " kp-on" : "") + '" data-enc="fb">Build your own</button></div>' +
+      (built ? FIGHTS.setupHtml() : '<p class="kp-hint">Encounters from the compendium, scaled to your party.</p>' +
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier.</p>" : "") +
-      '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow() +
+      '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow()) +
       '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n ? "" : " disabled") + ">Start the fight</button></div></div>";
+      '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button></div></div>";
   }
 
   // a push choice's hazard and map label
@@ -8079,7 +8166,12 @@
 
   function render() {
     if (UI.screen === "maps") { MAPS.draw(); return; }
-    if (!G || UI.screen === "setup") { root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>"; return; }
+    if (!G || UI.screen === "setup") {
+      var sc0 = root.querySelector(".kpa-scroll"), top0 = sc0 && root.querySelector(".kpa-setup") ? sc0.scrollTop : 0;
+      root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>";
+      if (top0) root.querySelector(".kpa-scroll").scrollTop = top0;
+      return;
+    }
     var sel = byId(UI.sel);
     var keepLog = root.querySelector(".kp-log ol");
     var logScroll = keepLog ? keepLog.scrollTop : null;
@@ -8402,6 +8494,8 @@
         "<p><b>Abilities:</b> " + h.abil.map(function (a) { return '<span title="' + esc(TEXT[a] || "") + '">' + esc(a) + "</span>"; }).join(", ") + "</p>" +
         "<p><b>Halo 3:</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (u.conv ? "<p><b>Conviction:</b> <i>" + esc(u.conv) + "</i>: +1 Flame once a round when " + esc(u.convWhen) + ".</p>" : "") + "</div>";
+    } else if (u.def && u.def.list && !u.def.hand) {
+      out += '<div class="kp-scab">' + attacksLine(u) + FIGHTS.moves(u.def) + "</div>";
     } else if (u.def && u.def.moves) {
       out += '<div class="kp-scab">' + attacksLine(u) + u.def.moves.split(/\.\s+(?=[A-Z][^:.]{1,40}:)/).map(function (m, i, all) { if (i < all.length - 1) m += "."; var k = m.indexOf(":"); return "<p>" + (k > 0 && k < 42 ? "<b>" + esc(m.slice(0, k)) + "</b>" + esc(m.slice(k)) : esc(m)) + "</p>"; }).join("") + "</div>";
     }
@@ -8681,7 +8775,7 @@
       saveSetup(); render(); return;
     }
     if (ds.mapset !== undefined) { MAPS.pick(ds.mapset); return; }
-    if (ds.enc) { UI.setup.enc = ds.enc; saveSetup(); render(); return; }
+    if (ds.enc) { UI.setup.enc = ds.enc; if (ds.enc !== "fb") UI.setup.lastEnc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; saveSetup(); if (G && UI.screen !== "setup") render(); return; }
@@ -8769,9 +8863,13 @@
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
 
+  // the fight builder: fights the player puts together, or rolls
+  var FIGHTS = window.KSBDFights({ esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,
+    attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
+
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS,
+    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
