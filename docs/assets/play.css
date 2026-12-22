@@ -742,9 +742,9 @@
 #ksbd-play .kpf-nm { min-width: 0; }
 #ksbd-play .kpf-n { display: flex; align-items: center; gap: 0.4rem; flex: none; }
 #ksbd-play .kpf-n b { min-width: 1.2em; text-align: center; }
-#ksbd-play .kpf-n .kp-btn, #ksbd-play .kpf-add { min-width: 2.4rem; min-height: 2.2rem; flex: none; justify-content: center; text-align: center; }
+#ksbd-play .kpf-n .kp-btn, #ksbd-play .kpf-add { min-width: 2.4rem; min-height: 2.2rem; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 #ksbd-play .kpf details { margin: 0.15rem 0 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: inherit; }
-#ksbd-play .kpf summary { display: list-item; padding: 0.15rem 0; margin: 0; background: none; cursor: pointer; font-size: 0.72rem; font-weight: 400; color: var(--kp-muted); list-style: inside disclosure-closed; }
+#ksbd-play .kpf summary { display: list-item; padding: 0.15rem 0; margin: 0; background: none; cursor: pointer; font-family: inherit; font-size: 0.72rem; font-weight: 400; letter-spacing: normal; text-transform: none; font-variant: normal; color: var(--kp-muted); list-style: inside disclosure-closed; }
 #ksbd-play .kpf details[open] > summary { list-style-type: disclosure-open; }
 #ksbd-play .kpf summary::before, #ksbd-play .kpf summary::after, #ksbd-play .kpf summary::-webkit-details-marker { display: none; }
 #ksbd-play .kpf-block { font-size: 0.74rem; line-height: 1.45; padding-top: 0.2rem; }

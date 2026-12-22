@@ -13,7 +13,10 @@ window.KSBDFights = function (api) {
   var esc = api.esc, UI = api.UI, root = api.root, FOES = api.FOES, ROMAN = api.ROMAN, MAPS = api.MAPS;
   var KEY = "ksbd-play-fights-v1";
   var MAPNAMES = { alley: "Back alley", bridge: "Broken Bridge", hollows: "Butchery in the Hollows", praman: "Market on Hell 71", oscar: "Airship deck", nightout: "Old King's Road", pearl: "The Golden Pearl", prison: "The Prison of Air", hell71: "Pleasure house on Hell 71" };
-  var LEVELS = [["easy", "Easy", -1], ["standard", "Standard", 0], ["hard", "Hard", 2], ["deadly", "Deadly", 3]];
+  // what each difficulty adds to one point a hero, for one to four heroes. Four is
+  // the foes.md table; its flat +2 and +3 lost small parties most of their fights
+  // (tools/play-fights/builder.js), so they get less, and a lone hero's Easy isn't nothing.
+  var LEVELS = [["easy", "Easy", [-0.5, -1, -1, -1]], ["standard", "Standard", [0, 0, 0, 0]], ["hard", "Hard", [1, 1, 1.5, 2]], ["deadly", "Deadly", [2, 2, 3, 3]]];
   var MAXFOES = 12; // tokens on the map
   var find = { q: "", T: "", kind: "", where: "" }, open = {}, del = null, said = "";
 
@@ -23,8 +26,7 @@ window.KSBDFights = function (api) {
     var on = Object.keys(p).filter(function (k) { return p[k] && p[k] !== "off" && api.HEROES[k]; });
     return { n: Math.max(1, on.length), T: on.reduce(function (m, k) { return Math.max(m, api.HEROES[k].T || 1); }, 1) };
   }
-  // what foes.md gives a fight to spend; a lone hero's Easy fight would get nothing
-  function budget(lvl, n) { var L = LEVELS.filter(function (l) { return l[0] === lvl; })[0] || LEVELS[1]; return Math.max(0.5, n + L[2]); }
+  function budget(lvl, n) { var L = LEVELS.filter(function (l) { return l[0] === lvl; })[0] || LEVELS[1]; return n + L[2][Math.min(4, n) - 1]; }
   function unitCost(f, p) {
     var c = f.kind === "mob" ? (f.bodies > 5 ? 2 : 1) : f.kind === "elite" ? 2 : f.kind === "Legend" ? p.n + 2 : 1;
     return c * Math.pow(2, f.T - p.T);
@@ -55,7 +57,7 @@ window.KSBDFights = function (api) {
       if (!f || !f.list || seen[e[0]]) return;
       seen[e[0]] = 1; foes.push([e[0], single(f) ? 1 : Math.max(1, Math.min(MAXFOES, Math.round(+e[1]) || 1))]);
     });
-    return { id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 40), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard" };
+    return { id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard" };
   }
   function cur() { return (UI.setup.fb = clean(UI.setup.fb)); }
   // the map picked: a set fight's, or one of your own while it's still there and playable
@@ -108,14 +110,16 @@ window.KSBDFights = function (api) {
     var hard = lvl === "hard" || lvl === "deadly";
     return catalogue().filter(function (k) {
       var f = FOES[k], d = f.T - p.T;
+      if (k === "face-door") return false; // a door that raises the alarm: no fight on its own
       if (f.T > 5 || d > (hard ? 1 : 0) || d < (p.T > 1 ? -1 : 0)) return false;
-      if (f.kind === "Legend" && (!hard || d > 0 && p.n > 1 && lvl !== "deadly")) return false;
+      if (f.kind === "Legend" && (!hard || d > 0 && lvl !== "deadly")) return false;
       return true;
     });
   }
   function roll(lvl) {
-    var p = party(), B = budget(lvl, p.n), ks = pool(p, lvl), best = null, cap = p.n + (lvl === "easy" || lvl === "standard" ? 0 : 1);
+    var p = party(), B = budget(lvl, p.n), ks = pool(p, lvl), best = null, cap = p.n + (lvl === "deadly" ? 1 : 0);
     cap = Math.max(cap, 2);
+    if (lvl === "hard") B = Math.min(B, p.n + 1.5); // the full +2 lost a Tier I party of four a third of its fights
     for (var tries = 0; tries < 60; tries++) {
       var foes = [], left = B, t = 0, home = null, ok;
       while (foes.length < 4) {
@@ -133,7 +137,7 @@ window.KSBDFights = function (api) {
       if (!foes.length) continue;
       var led = foes.some(function (e) { return FOES[e[0]].leads || FOES[e[0]].leadAny; }), mob = foes.some(function (e) { return FOES[e[0]].kind === "mob"; });
       var strays = foes.filter(function (e) { return FOES[e[0]].where !== home; }).length;
-      var score = -left / B * 6 + (led && mob ? 0.6 : led ? -0.6 : 0) + (mob ? 0.4 : 0) - strays * 0.3 + (foes.length > 1 ? 0.3 : 0) + Math.random();
+      var score = -left / B * 6 + (led && !mob ? -0.6 : 0) + (mob ? 0.4 : 0) - strays * 0.3 + (foes.length > 1 ? 0.3 : 0) + Math.random();
       if (!best || score > best.score) best = { score: score, foes: foes };
     }
     return best ? best.foes : [["thugs", 1]];
@@ -166,7 +170,7 @@ window.KSBDFights = function (api) {
   function pills(f) { return '<span class="kp-pill">Tier ' + ROMAN[f.T] + '</span> <span class="kp-pill">' + esc(kindName(f)) + "</span>" + (f.role ? ' <span class="kp-pill">' + esc(f.role) + "</span>" : ""); }
   function gapNote(f) {
     var g = gaps(f), no = g.filter(function (m) { return m[3] === "not"; }).length, part = g.length - no;
-    return g.length ? '<span class="kpf-gap">' + [no ? no + (no > 1 ? " moves" : " move") + " not run" : "", part ? part + " partly" : ""].filter(Boolean).join(", ") + "</span>" : "";
+    return g.length ? '<span class="kpf-gap">' + [no ? no + (no > 1 ? " moves" : " move") + " not run" : "", part ? part + (no ? "" : part > 1 ? " moves" : " move") + (part > 1 ? " partly run" : " partly runs") : ""].filter(Boolean).join(", ") + "</span>" : "";
   }
   function points(c) { return num(c) + (c > 1 ? " points" : " point"); }
   function details(k, where) {
@@ -248,7 +252,7 @@ window.KSBDFights = function (api) {
       select("T", "Any Tier", [1, 2, 3, 4, 5, 6].map(function (t) { return [t, "Tier " + ROMAN[t]]; })) + select("kind", "Any kind", [["mob", "Mobs"], ["standard", "Standard"], ["elite", "Elites"], ["Legend", "Legends"]]) + select("where", "Anywhere", wheres.sort().map(function (w) { return [w, w]; })) + "</div>" +
       '<div class="kpf-list" tabindex="0" role="region" aria-label="Foes you can add">' + listHtml() + "</div>" +
       '<h4>Map</h4><div class="kpf-mapbox">' + mapsHtml() + "</div>" +
-      '<h4>Keep it</h4><div class="kpf-keep"><input type="text" data-kpfname maxlength="40" aria-label="Name of the fight" placeholder="' + esc(autoName(b)) + '" value="' + esc(b.name) + '">' + btn('data-kpf="save"' + (b.foes.length ? "" : " disabled"), "Save this fight") + '<span class="kp-hint" role="status" data-kpfsaid>' + esc(said) + "</span></div></div>";
+      '<h4>Keep it</h4><div class="kpf-keep"><input type="text" data-kpfname maxlength="60" aria-label="Name of the fight" placeholder="' + esc(autoName(b)) + '" value="' + esc(b.name) + '">' + btn('data-kpf="save"' + (b.foes.length ? "" : " disabled"), "Save this fight") + '<span class="kp-hint" role="status" data-kpfsaid>' + esc(said) + "</span></div></div>";
   }
   // redraw what a pick changes, and leave the search box, the lists' scroll and the focus alone
   function refresh(parts) {
@@ -295,7 +299,7 @@ window.KSBDFights = function (api) {
   root.addEventListener("input", function (ev) {
     var d = ev.target.dataset || {};
     if (d.kpffind) { find[d.kpffind] = ev.target.value; refresh({ top: false, list: "top" }); }
-    if (d.kpfname !== undefined) { cur().name = ev.target.value.slice(0, 40); said = ""; api.saveSetup(); }
+    if (d.kpfname !== undefined) { cur().name = ev.target.value.slice(0, 60); said = ""; api.saveSetup(); }
   });
   // a stat block is drawn the first time it's opened
   root.addEventListener("toggle", function (ev) {

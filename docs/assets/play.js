@@ -859,7 +859,7 @@
     sideOf("foe").slice().forEach(function (u) {
       var x = ffx(u);
       (x.with || []).forEach(function (k) {
-        var m = spawnFoe(k, 0, u.pos, "come with " + esc(u.name));
+        var m = spawnFoe(k, 0, u.pos, (FOES[k].kind === "mob" && /s$/.test(FOES[k].name) ? "come" : "comes") + " with " + esc(u.name));
         if (m) { m.acted = 0; if (u.def.leads && !G.units.some(function (y) { return y.ledBy === u.id; })) m.ledBy = u.id; }
       });
       if (x.webs) {
@@ -2935,7 +2935,7 @@
     var t = G.turn;
     var df = t && t.u === u && slowU(u);
     if (!df) return;
-    var what = df.type === "hazard" ? "the " + esc(df.name.toLowerCase()) : "the Difficult ground";
+    var what = df.type === "hazard" ? "the " + esc(df.name.toLowerCase().replace(/^the /, "")) : "the Difficult ground";
     if (how === "move") { if (!sprintFree(u)) t.acts--; t.used.Sprint = true; log("info", nm(u) + " uses the Sprint as well to get out of " + what + "."); }
     else if (how === "sprint" || how === "rush") { t.moved = true; log("info", nm(u) + " uses the free move as well to get out of " + what + "."); }
   }
@@ -2949,7 +2949,7 @@
     if (!onBoard(np.c, np.r) || (np.c === u.pos && np.r === rowOf(u))) return false;
     var from0 = { c: u.pos, r: rowOf(u) };
     // the computer's units don't walk into a hazard on their own
-    if (u.ctrl === "ai" && how !== "teleport" && feat(np.c, np.r, "hazard", u) && !featU(u, "hazard", u) && !(u.side === "pc" && goneQuiet())) return false;
+    if (u.ctrl === "ai" && how !== "teleport" && feat(np.c, np.r, "hazard", u) && !featU(u, "hazard", u) && !goneQuiet()) return false;
     if (!paid) {
       var why = diffNeed(u, np, how);
       if (why) { if (u.ctrl === "me") log("info", esc(why) + "."); return false; }
@@ -3105,7 +3105,7 @@
       log("pc", nm(u) + " waits for the moment: +1 Flame (Hunter's Patience).");
     }
     var hz = alive(u) && featU(u, "hazard", u);
-    if (hz && hazOf(hz).lasting && !gtag(u, "noEndHaz")) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase()) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
+    if (hz && hazOf(hz).lasting && !gtag(u, "noEndHaz")) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase().replace(/^the /, "")) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
     Object.keys(u.st).forEach(function (s) {
       var x = u.st[s];
       if (x.left >= 50) return;
@@ -6080,7 +6080,7 @@
     return d;
   }
   // three rounds with nobody hurt: a hazard cuts the map in two and both sides are
-  // waiting, so the computer's heroes go through it
+  // waiting (or somebody is standing in it), so the computer's characters go through it
   function goneQuiet() { return G.round - (G.lastHurt || 0) > 3; }
   function bestStep(u, t, blocked, how) {
     var stale = goneQuiet();
@@ -6399,9 +6399,10 @@
     var out = [{ c: f.pos, cost: 0, path: [] }];
     if (canMove(f)) return out;
     var wd = foesAtClose(f).length ? withdrawCost(f) : 0;
+    var stale = goneQuiet();
     function ok(c) {
       if (blocked && blocked({ c: c, r: 0 })) return false;
-      return !feat(c, 0, "hazard", f) || !!featU(f, "hazard", f);
+      return stale || !feat(c, 0, "hazard", f) || !!featU(f, "hazard", f);
     }
     var seen = {}; seen[f.pos] = 1;
     var nd = !!ffx(f).noDiff, d1 = !nd && featU(f, "difficult") ? 1 : 0;
@@ -6774,7 +6775,7 @@
     if (same) u.name += " " + (same + 1);
     place(u, pos, true);
     G.units.push(u);
-    log("foe", nm(u) + " " + (by || "arrive") + ".");
+    log("foe", nm(u) + " " + (by || (u.kind === "mob" ? "arrive" : "arrives")) + ".");
     moment(u.name + " joined the fight.");
     fx("scene", { zone: u.pos, ev: "smoke", text: u.name });
     return u;
@@ -6804,7 +6805,7 @@
   // a Legend's next phase
   function foePhase(f) {
     var p = f.def.fx.phase && f.def.fx.phase[f.phase], says = (f.def.phases || {})[f.phase];
-    if (says) { log("foe", "<b>" + esc(says[0]) + ".</b> " + nm(f) + " changes (phase " + f.phase + "). " + esc(says[1])); moment(f.name + ": " + says[0] + "."); }
+    if (says) { log("foe", "<b>" + esc(says[0]) + ".</b> " + nm(f) + " changes (phase " + f.phase + "). " + esc(says[1].charAt(0).toUpperCase() + says[1].slice(1))); moment(f.name + ": " + says[0] + "."); }
     if (!p) return;
     f.guard += p.guard || 0; f.edge += p.edge || 0; f.Def += p.Def || 0; f.reach = Math.max(f.reach, p.reach || 0);
     if (p.healNow) { var h = Math.round(f.maxHP * p.healNow); f.HP = Math.min(f.maxHP, f.HP + h); log("foe", nm(f) + " regains " + h + " HP."); }
