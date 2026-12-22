@@ -830,7 +830,8 @@ def on_config(config, **kwargs):
     # every stat block and what play mode does with each move, for the fight builder
     blocks = _sibling("foe_blocks").compile_all(config["docs_dir"])
     _blocks_blob = json.dumps(blocks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js", "assets/play-maps.js", "assets/play-fights.js", "assets/play-app.css"):
+    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play-maps.js", "assets/play-fights.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
+                "assets/play-tutorial.css", "assets/play-tutorial.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
 
@@ -863,7 +864,7 @@ def on_post_page(output, page, **kwargs):
         link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
     if page.file.src_uri == APP_PAGE:
-        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-maps.js", "assets/play-fights.js", "assets/play.js"):
+        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-maps.js", "assets/play-fights.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js"):
             output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
         i = output.find('assets/play.js?v=')
         j = output.rfind("<script", 0, i)
@@ -871,7 +872,7 @@ def on_post_page(output, page, **kwargs):
             raise RulesFormatError(f"creator_data: {APP_PAGE} lost its play.js script tag")
         output = output[:j] + _fx_script() + output[j:]
     if page.file.src_uri == PLAY_PAGE:
-        link = '<link rel="stylesheet" href="../../assets/play.css?v=' + _versions["assets/play.css"] + '">'
+        link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in ("assets/play.css", "assets/play-tutorial.css"))
         output = output.replace("</head>", link + "</head>", 1)
     return output
 
@@ -880,8 +881,8 @@ def on_page_content(html, page, **kwargs):
     if page.file.src_uri == PLAY_PAGE:
         if PLAY_PLACEHOLDER not in html:
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
-        scripts = "".join(f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-maps.js", "assets/play-fights.js", "assets/play.js"))
-        return html.replace(PLAY_PLACEHOLDER, _fx_script() + scripts)
+        return html.replace(PLAY_PLACEHOLDER, _fx_script() + "".join(
+            f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-maps.js", "assets/play-fights.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
     if page.file.src_uri != CREATOR_PAGE:
         return html
     if PLACEHOLDER not in html:

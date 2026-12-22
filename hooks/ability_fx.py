@@ -291,7 +291,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "useForce", "like", "drink", "water", "pullIn"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
-          "unhide", "turncoat", "puppet"}
+          "unhide", "turncoat", "puppet", "clearDebt"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
@@ -300,7 +300,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "used", "isStrike", "notAttacked", "gnext", "hitMe",
-           "word", "armored", "tQuarry", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed",
+           "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tHit<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "blades", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
 
 
@@ -310,7 +310,7 @@ def conds_ok(cs):
 
 def record_ok(x):
     k = x.get("x")
-    if k not in FX_OK or not conds_ok(x.get("if")):
+    if k not in FX_OK or k != "int" and not conds_ok(x.get("if")):  # an interrupt has conditions of its own
         return False
     if k == "trig":
         return x["on"] in TRIG_ON and x["what"] in TRIG_WHAT
@@ -1530,9 +1530,9 @@ INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMo
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
-          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance",
+          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor"}
-INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil"}
+INT_IF = {"gemOff", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
