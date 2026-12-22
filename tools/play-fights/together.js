@@ -1,0 +1,157 @@
+// Shared fights, played in two tabs of one browser by tapping what's on screen:
+//   node tools/play-fights/together.js <built site> [fights per map] [seed] [map ids, comma-separated]
+// First a few set checks (join, whose turn, whose question, undo, leaving and
+// coming back, bringing your own hero), then random fights on every map. After
+// each tap has settled, the guest's copy must match the host's fight, and the
+// two must never both be able to act on the same turn or question.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = process.argv[2], PER = +(process.argv[3] || 1), SEED = +(process.argv[4] || 1), ONLY = (process.argv[5] || '').split(',').filter(Boolean);
+const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
+
+// what a tab shows and holds, in a form two tabs can be compared by
+const view = () => {
+  const g = KSBDPlay.state(), ui = KSBDPlay.ui;
+  if (!g || ui.screen !== 'play') return { screen: ui.screen };
+  const vis = s => [...document.querySelectorAll('#ksbd-play ' + s)].filter(e => e.offsetParent && !e.disabled).length;
+  return { screen: 'play', over: g.over, busy: g.busy, turnNo: g.turnNo,
+    fight: JSON.stringify({ r: g.round, o: g.over, t: g.turn && g.turn.u && g.turn.u.id, a: g.turn && g.turn.acts, w: g.waiting && [g.waiting.kind, g.waiting.u && g.waiting.u.id], m: (ui.modal || {}).title || null, p: !!ui.pushPick,
+      u: g.units.map(u => [u.id, u.name, u.pid || null, u.HP, u.bodies, u.F, u.halo, u.pos, u.acted, !!u.down, !!u.gone, Object.keys(u.st).sort()]), z: g.enc.Z.map(z => (z.feats || []).length), l: [g.log.length, (g.log[g.log.length - 1] || {}).html] }),
+    can: { modal: vis('.kp-mopt'), push: vis('[data-pushto]'), end: vis('[data-cmd="end"]'), pick: vis('[data-pick]') } };
+};
+// tap something sensible at random
+const tap = seed => {
+  let x = window.__s = (window.__s || seed) * 48271 % 2147483647; const rnd = n => { x = window.__s = window.__s * 48271 % 2147483647; return x % n; };
+  const all = s => [...document.querySelectorAll('#ksbd-play ' + s)].filter(e => e.offsetParent && !e.disabled && !e.getAttribute('aria-disabled'));
+  const go = l => { if (!l.length) return null; const e = l[rnd(l.length)], d = Object.assign({}, e.dataset); e.click(); return d; };
+  const g = KSBDPlay.state();
+  if (all('.kp-mopt').length) return go(all('.kp-mopt.kp-main').length && rnd(3) ? all('.kp-mopt.kp-main') : all('.kp-mopt'));
+  if (all('[data-pushto]').length) return go(all('[data-pushto]'));
+  if (all('.kp-pending [data-wgo], .kp-pending [data-go]').length) return go(all('.kp-pending [data-wgo], .kp-pending [data-go]'));
+  if (all('.kp-pending [data-cancel]').length) return go(all('.kp-pending [data-cancel]'));
+  if (all('[data-pick]').length) return go(all('[data-pick]'));
+  if (!all('[data-cmd="end"]').length) return null;
+  const me = g.waiting.u, near = g.units.filter(f => f.side === 'foe' && !f.gone && !f.down && (f.kind !== 'mob' || f.bodies > 0)).sort((a, b) => g.enc.D[a.pos][me.pos] - g.enc.D[b.pos][me.pos])[0];
+  if (near && KSBDPlay.ui.sel !== near.id) { const b = all('[data-tgt="' + near.id + '"]')[0]; if (b) { b.click(); return { tgt: near.id }; } }
+  const tiles = all('.kp-tile[data-act]').filter(e => e.dataset.act !== 'By hand'), moves = all('[data-move]').filter(e => near && g.enc.D[+e.dataset.move][near.pos] < g.enc.D[me.pos][near.pos]);
+  if (rnd(12) === 0 && all('[data-cmd="undo"]').length && !window.__undone) { window.__undone = 1; return go(all('[data-cmd="undo"]')); }
+  const hit = tiles.filter(e => /^(Press|Strike)$/.test(e.dataset.act));
+  window.__n = (window.__n || 0) + 1;
+  if (window.__turn !== g.turnNo) { window.__turn = g.turnNo; window.__n = 0; window.__undone = 0; }
+  if (window.__n > 14) return go(all('[data-cmd="end"]'));
+  if (moves.length && rnd(3)) return go(moves);
+  if (hit.length && rnd(4)) return go(hit);
+  return go(tiles.length && rnd(6) ? tiles : all('[data-cmd="end"]'));
+};
+
+(async () => {
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1200, height: 1000 } }), errs = []; ctx.setDefaultTimeout(5000);
+  const page = async (url) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); await p.goto(url); return p; };
+  const url = 'http://localhost:' + srv.address().port + '/rules/play/';
+  let bad = 0, n = 0;
+  const ok = (name, v, more) => { n++; if (v !== true) { bad++; console.log('FAIL ' + name + ': got ' + JSON.stringify(v) + (more ? ' ' + more : '')); } };
+  const H = await page(url);
+  await H.click('[data-net="open"]');
+  const code = await H.textContent('.kp-netcode');
+  const guest = async (name) => { const p = await page(url + '?join=' + code); await p.fill('.kp-netname', name); await p.click('[data-net="join"]'); await p.waitForSelector('[data-net="sit"]'); return p; };
+  let A = await guest('Ana');
+  const settle = async () => { // both tabs quiet and alike
+    let last = '';
+    for (let i = 0; i < 400; i++) {
+      const [h, a] = [await H.evaluate(view), await A.evaluate(view)];
+      if (h.fight === a.fight && (h.over || !h.busy || h.can && h.can.modal + h.can.push + a.can.modal + a.can.push) && h.fight === last) return [h, a];
+      last = h.fight; await new Promise(r => setTimeout(r, 5));
+    }
+    const [h, a] = [await H.evaluate(view), await A.evaluate(view)];
+    errs.splice(0).forEach(e => console.log('page error: ' + e)); throw new Error('the tabs differ or never settle\n host  ' + h.fight + '\n guest ' + (a.fight || a.screen));
+  };
+  const start = async (enc, o) => { await H.evaluate(([enc, o]) => { const s = KSBDPlay.ui.setup; Object.assign(s, { enc, speed: 0, wounds: {}, halo: {}, scars: {} }, o || {}); KSBDPlay._t.render(); }, [enc, o]); await H.click('[data-cmd="start"]'); await A.waitForFunction(() => KSBDPlay.ui.screen === 'play'); return settle(); };
+  const back = async () => { await H.evaluate(() => document.querySelector('[data-cmd="setup"]').click()); await A.waitForFunction(() => KSBDPlay.ui.screen === 'together'); };
+
+  // ---------------------------------------------------------- set checks
+  await H.evaluate(() => { KSBDPlay.ui.setup.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'ai' }; KSBDPlay._t.render(); });
+  await A.click('[data-net="sit"][data-key="monk"]'); await A.waitForSelector('[data-net="stand"][data-key="monk"]');
+  let [h, a] = await start('bridge');
+  ok('both may pick who goes first', h.can.pick > 0 && a.can.pick > 0);
+  ok('the guest is offered only their hero and the computer\'s', await A.evaluate(() => [...new Set([...document.querySelectorAll('[data-pick]')].map(e => KSBDPlay.state().units.find(u => u.id === e.dataset.pick).key))].sort().join()) === 'monk,white');
+  await A.locator('[data-pick]').first().click(); [h, a] = await settle();
+  ok('the guest\'s turn is the guest\'s', a.can.end > 0 && h.can.end === 0);
+  ok('the host sees who is playing', /Ana is playing/.test(await H.textContent('.kp-wait')));
+  const pos0 = await A.evaluate(() => KSBDPlay.state().waiting.u.pos);
+  await A.locator('[data-move]').first().click(); await settle();
+  ok('a move from the guest lands', await H.evaluate(p => KSBDPlay.state().waiting.u.pos !== p, pos0));
+  await A.locator('[data-cmd="undo"]').first().click(); await settle();
+  ok('and Undo takes it back', await H.evaluate(p => KSBDPlay.state().waiting.u.pos === p, pos0));
+  ok('Undo is not offered with nothing to take back', await A.locator('[data-cmd="undo"]').count() === 0);
+  // what the page itself would refuse, the host refuses too
+  const cheat = m => A.evaluate(m => KSBDPlay.net.act(m), m).then(settle);
+  await cheat({ k: 'act', id: 'Strike', o: { wager: 99 }, sel: 'nobody' });
+  await cheat({ k: 'move', to: 999 });
+  ok('nonsense from a guest changes nothing', await H.evaluate(p => { const w = KSBDPlay.state().waiting; return w.u.pos === p && w.u.key === 'monk'; }, pos0));
+  await A.locator('[data-cmd="end"]').first().click(); [h, a] = await settle();
+  // an attack two players can answer
+  await H.evaluate(() => {
+    const g = KSBDPlay.state(), X = KSBDPlay._t, by = k => g.units.find(u => u.key === k), f = g.units.find(u => u.side === 'foe');
+    [by('monk'), by('angel'), by('cutter')].forEach(u => { u.pos = f.pos; u.intReady = true; u.F = 6; u.HP = u.maxHP; });
+    window.__w = g.waiting; f.F = 3; X.rng.queue = [0.99, 0.99, 0.99, 0.99, 0.5, 0.5]; window.__done = 0; g.waiting = null; g.busy = true;
+    X.strike(f, by('monk'), 3, {}).then(() => { window.__done = 1; g.busy = false; g.waiting = window.__w; X.render(); });
+  });
+  [h, a] = await settle();
+  const labels = p => p.evaluate(() => [...document.querySelectorAll('.kp-mopt')].map(e => e.textContent).join('|'));
+  const lh = await labels(H), la = await labels(A);
+  ok('each is asked about their own interrupts', /Plant the Staff/i.test(lh) && !/Plant the Staff/i.test(la) && /Clash/i.test(la) && !/Clash/i.test(lh), lh + ' // ' + la);
+  await H.locator('.kp-mopt', { hasText: 'Let it happen' }).click(); [h, a] = await settle();
+  ok('one pass still waits for the other', h.can.modal === 0 && a.can.modal > 0 && await H.evaluate(() => window.__done) === 0);
+  ok('the host is told who is being asked', /Waiting for Ana/.test(await H.textContent('.kp-netwait')));
+  await A.locator('.kp-mopt', { hasText: 'Let it happen' }).click(); await settle();
+  ok('both passes let it happen', await H.evaluate(() => window.__done) === 1);
+  // a push the guest aims
+  await H.evaluate(() => { const g = KSBDPlay.state(), X = KSBDPlay._t, m = g.units.find(u => u.key === 'monk'), f = g.units.find(u => u.side === 'foe'); window.__p = undefined; g.waiting = null; const z = g.enc.Z.find(z => { m.pos = f.pos = z.i; m.prevPos = undefined; return X.pushChoices(f, m).length > 1; }); X.pushPick(f, m).then(c => { window.__p = c && c.c; g.waiting = window.__w; X.render(); }); });
+  [h, a] = await settle();
+  ok('only the pusher aims a push', a.can.push > 1 && h.can.push === 0);
+  const to = await A.locator('[data-pushto]').last().getAttribute('data-pushto'); await A.locator('[data-pushto]').last().click(); await settle();
+  ok('and it goes where they said', await H.evaluate(() => window.__p) === +to);
+  // the guest's tab goes, mid-question, and comes back
+  await H.evaluate(() => { const g = KSBDPlay.state(); g.waiting = window.__w; KSBDPlay._t.render(); });
+  const heroOf = () => H.evaluate(() => KSBDPlay.state().units.find(u => u.key === 'monk').pid);
+  const pid = await heroOf();
+  await H.evaluate(() => { const g = KSBDPlay.state(), X = KSBDPlay._t, m = g.units.find(u => u.key === 'monk'), f = g.units.find(u => u.side === 'foe'); g.waiting = null; g.busy = true; f.F = 3; m.intReady = true; m.pos = f.pos; X.rng.queue = [0.99]; X.strike(f, m, 3, {}).then(() => { g.busy = false; g.waiting = window.__w; X.render(); }); });
+  await settle(); await A.goto('about:blank'); await H.waitForFunction(() => document.querySelectorAll('.kp-mopt').length > 0);
+  ok('the host answers for someone who left', true);
+  await A.goto(url + '?join=' + code); await A.waitForFunction(() => KSBDPlay.ui.screen === 'play'); [h, a] = await settle();
+  ok('a reload gets the hero and the question back', /Gub/.test(await labels(A)) && !/Gub/.test(await labels(H)) && await heroOf() === pid);
+  await A.locator('.kp-mopt').last().click(); [h] = await settle(); if (h.can.modal) await H.locator('.kp-mopt').last().click(); await settle(); await back();
+  // your own character
+  await A.evaluate(() => localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ abc: { name: 'Zed <i>', title: 'Zed', path: 'Violence', disc: 'The Hunter', tier: 1, Def: 7, HP: 20, armor: 0, guard: 3, edge: 2, F: 2, abil: [], loadout: [], gear: 'Sword', form: '', sig: '', conv: 'x', plan: { actions: [] } } })));
+  await A.click('[data-net="stand"][data-key="monk"]'); await H.evaluate(() => { KSBDPlay.ui.setup.party.monk = 'off'; KSBDPlay._t.render(); });
+  await A.click('[data-net="sit"][data-own]'); await A.waitForSelector('[data-net="stand"]');
+  await start('alley');
+  ok('a guest can bring their own character', await H.evaluate(() => KSBDPlay.state().units.some(u => u.name === 'Zed ‹i›' && u.custom && u.pid !== 'host')));
+  ok('the host\'s saved setup leaves it out', await H.evaluate(() => !/c:p/.test(localStorage.getItem('ksbd-play-v1'))));
+  await back(); await A.click('[data-net="stand"]');
+  console.log((n - bad) + ' of ' + n + ' set checks passed');
+
+  // ---------------------------------------------------------- random fights
+  await H.evaluate(() => { KSBDPlay.ui.setup.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'me' }; KSBDPlay._t.render(); });
+  const encs = await H.evaluate(() => KSBDPlay.encounters.filter(e => !e.built).map(e => e.id)).then(l => l.filter(id => !ONLY.length || ONLY.includes(id))), parties = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'cutter']];
+  let taps = [0, 0], fights = 0;
+  for (let k = 0; k < PER; k++) for (const enc of encs) {
+    const party = parties[(fights + SEED) % 2], mine = [party[1], party[3 * (k % 2)]];
+    await A.evaluate(() => [...document.querySelectorAll('[data-net="stand"]')].forEach(e => e.click()));
+    await H.evaluate(p => { KSBDPlay.ui.setup.party = Object.fromEntries(p.map(x => [x, 'me'])); KSBDPlay.ui.setup.cmdCrew = true; KSBDPlay._t.render(); }, party);
+    for (const m of mine) { await A.click('[data-net="sit"][data-key="' + m + '"]'); await A.waitForSelector('[data-net="stand"][data-key="' + m + '"]'); }
+    let [h, a] = await start(enc), stuck = 0, i = 0, lastTap = null;
+    for (; i < 1500 && !h.over; i++) {
+      if (h.can.end && a.can.end || h.can.push && a.can.push) { bad++; console.log('FAIL ' + enc + ': both tabs can act'); break; }
+      const g = (i + SEED) % 2, d = await [H, A][g].evaluate(tap, SEED * 101 + fights * 7 + g + 1);
+      if (d) { taps[g]++; stuck = 0; lastTap = d; } else if (++stuck > 60) { bad++; console.log('FAIL ' + enc + ': nobody can act after ' + JSON.stringify(lastTap) + '\n' + h.fight); break; }
+      try { [h, a] = await settle(); } catch (e) { bad++; console.log('FAIL ' + enc + ' after ' + JSON.stringify(d) + ': ' + e.message); break; }
+    }
+    fights++;
+    if (!h.over && i >= 1500) console.log('note: ' + enc + ' was still going after 1500 taps, round ' + JSON.parse(h.fight).r);
+    await back();
+  }
+  console.log(fights + ' shared fights: ' + taps[0] + ' taps by the host, ' + taps[1] + ' by the guest');
+  [...new Set(errs)].forEach(e => { bad++; console.log('page error: ' + e); });
+  await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

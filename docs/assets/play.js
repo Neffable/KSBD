@@ -108,7 +108,7 @@
     var cs = pushChoices(t, from);
     if (cs.length < 2 && !opt.optional) return auto;
     return new Promise(function (resolve) {
-      UI.pushPick = { t: t.id, from: from.id, opts: cs, title: opt.title || "Push " + t.name, optional: !!opt.optional,
+      UI.pushPick = { t: t.id, from: from.id, who: [from.id], opts: cs, title: opt.title || "Push " + t.name, optional: !!opt.optional,
         resolve: function (c) { UI.pushPick = null; render(); resolve(c === null ? null : { c: c, r: 0 }); } };
       render();
       // bring the target's hex into view if the page has scrolled past it
@@ -446,21 +446,22 @@
   function templateKeys() { return Object.keys(HEROES).filter(function (k) { return !isCustom(k); }); }
   function registerRoster() {
     var r = roster();
-    Object.keys(HEROES).forEach(function (k) { if (isCustom(k) && !r[k.slice(2)]) delete HEROES[k]; });
-    Object.keys(r).forEach(function (id) {
-      var c = r[id]; if (!c || !c.name) return;
-      var generic = !SIGTEXT[c.sig];
-      HEROES["c:" + id] = {
-        name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
-        Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
-        vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
-        gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
-        halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-        forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
-        relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit
-      };
-      if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
-    });
+    Object.keys(HEROES).forEach(function (k) { if (isCustom(k) && !HEROES[k].net && !r[k.slice(2)]) delete HEROES[k]; });
+    Object.keys(r).forEach(function (id) { registerOne("c:" + id, r[id]); });
+  }
+  function registerOne(key, c) {
+    if (!c || !c.name) return;
+    var generic = !SIGTEXT[c.sig];
+    HEROES[key] = {
+      name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
+      Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
+      vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
+      gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
+      halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
+      forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit
+    };
+    if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
   }
   // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
   function majorConv(c) { return String(c.conv || "").split(" · ")[0].trim(); }
@@ -621,10 +622,40 @@
   // bring its own encounter, set a die, hide tiles and moves it hasn't taught
   // yet, and draw its coach card after each render. Empty outside the tutorial.
   var TUT = {};
+  // A shared fight (play-together.js) plugs in here. One browser, the host,
+  // runs the fight; the others (NET.guest) draw a copy of G and send what they
+  // tap through NET.act. A hero's `pid` names the player it belongs to.
+  // Outside a shared fight NET.on is off and everything is yours.
+  var NET = {};
+  function pidOf(u) {
+    var o = u && u.owner ? byId(u.owner) || u : u, p = o && o.pid;
+    return p && NET.here(p) ? p : NET.HOST; // whoever leaves, the host plays for them
+  }
+  // `NET.as` is set while the host carries out what another player asked for
+  function mineU(u) { return !NET.on || pidOf(u) === (NET.as || NET.me); }
+  function localU(u) { return !NET.on || pidOf(u) === NET.me; }
+  function aimOf(u) { return byId(localU(u) ? UI.sel : NET.aims && NET.aims[pidOf(u)]); }
+  function asks() { return !!(NET.on || UI.setup.ask); }
+  // what the fight is waiting for, if it's waiting for you
+  function myWait() {
+    var w = G && G.waiting;
+    if (!w || !NET.on) return w;
+    if (UI.modal || UI.pushPick) return null;
+    if (w.kind === "act") return mineU(w.u) ? w : null;
+    var r = w.ready.filter(function (u) { return mineU(u) || u.ctrl === "ai" && !u.owner; });
+    return r.length ? { kind: w.kind, ready: r, resolve: w.resolve } : null;
+  }
+  function askedMe() {
+    var m = UI.modal;
+    return !m || !NET.on || m.who.some(function (id) { return !m.passed[id] && mineU(byId(id)); }) ? m : null;
+  }
+  function optMine(o) { return !NET.on || !o.who || mineU(byId(o.who)); }
+  function myPush() { var p = UI.pushPick; return !p || !NET.on || mineU(byId(p.who[0])) ? p : null; }
+  function sendPush(c) { if (NET.guest) NET.act({ k: "push", c: c }); else UI.pushPick.resolve(c); }
   var G = null;
   var UI = { sel: null, pending: null, logOpen: true, setup: { party: { cutter: "me", monk: "me", angel: "me", white: "me" }, enc: "bridge", ask: true, speed: 1 } };
   try { var saved = JSON.parse(localStorage.getItem("ksbd-play-v1") || "null"); if (saved) Object.assign(UI.setup, saved); } catch (e) { /* no storage */ }
-  function saveSetup() { if (TUT.on) return; try { localStorage.setItem("ksbd-play-v1", JSON.stringify(UI.setup)); } catch (e) { /* no storage */ } }
+  function saveSetup() { if (TUT.on || NET.guest) return; try { localStorage.setItem("ksbd-play-v1", JSON.stringify(NET.host ? NET.ownSetup(UI.setup) : UI.setup)); } catch (e) { /* no storage */ } }
 
   var uid = 0;
   function baseUnit(o) {
@@ -742,6 +773,7 @@
     enc.Z.forEach(function (z) { z.feats = z.feats0.slice(); });
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
+      if (NET.on && !TUT.on) u.pid = NET.seat(k);
       place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
       if (solo) { u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; if (u.woundHP) u.woundHP = Math.round(u.woundHP * tune.hp); u.F += tune.flame; u.lone = true; }
       G.units.push(u);
@@ -871,15 +903,15 @@
       var picks = (was.abil || []).filter(function (n) { return abil.indexOf(n) >= 0; }).slice(0, 2);
       abil.slice().sort(function (a, b) { return lendRank(b) - lendRank(a); }).forEach(function (n) { if (picks.length < 2 && picks.indexOf(n) < 0) picks.push(n); });
       if (me && (forms.length > 1 || abil.length > 2)) {
-        var keep = await askModal(l.name, "How does " + nm(l) + " fight?", [{ label: [form, picks.join(" and ")].filter(Boolean).join(", with "), text: was.abil || was.form ? "As last time" : "The computer's pick", v: 1 }, { label: "Choose", text: [forms.length > 1 ? "its Form" : "", abil.length > 2 ? "its two abilities" : ""].filter(Boolean).join(" and "), v: 2 }]);
+        var keep = await askModal(boss, l.name, "How does " + nm(l) + " fight?", [{ label: [form, picks.join(" and ")].filter(Boolean).join(", with "), text: was.abil || was.form ? "As last time" : "The computer's pick", v: 1 }, { label: "Choose", text: [forms.length > 1 ? "its Form" : "", abil.length > 2 ? "its two abilities" : ""].filter(Boolean).join(" and "), v: 2 }]);
         if (G.token !== tok) return;
         if (keep === 2) {
-          if (forms.length > 1) form = await askModal(l.name + ": its Form", "It fights in a Form from a tree " + nm(boss) + " knows.", forms.map(function (n) { return { label: n, text: afx(n).src, v: n }; }), forms.length > 4 ? "kp-mgrid" : "");
+          if (forms.length > 1) form = await askModal(boss, l.name + ": its Form", "It fights in a Form from a tree " + nm(boss) + " knows.", forms.map(function (n) { return { label: n, text: afx(n).src, v: n }; }), forms.length > 4 ? "kp-mgrid" : "");
           if (G.token !== tok) return;
           if (abil.length > 2) {
             picks = [];
             for (var k = 0; k < 2; k++) {
-              picks.push(await askModal(l.name + ": " + (k ? "second" : "first") + " ability", "It can use two of " + nm(boss) + "'s abilities.", abil.filter(function (n) { return picks.indexOf(n) < 0; }).map(function (n) { return { label: n, text: TEXT[n] || abilText(h, n), v: n }; }), "kp-mgrid"));
+              picks.push(await askModal(boss, l.name + ": " + (k ? "second" : "first") + " ability", "It can use two of " + nm(boss) + "'s abilities.", abil.filter(function (n) { return picks.indexOf(n) < 0; }).map(function (n) { return { label: n, text: TEXT[n] || abilText(h, n), v: n }; }), "kp-mgrid"));
               if (G.token !== tok) return;
             }
           }
@@ -934,7 +966,7 @@
   function pause(ms) {
     var s = UI.setup.speed, tok = G.token;
     if (!s || G.fast) return Promise.resolve();
-    return new Promise(function (r) { setTimeout(function () { if (G && G.token === tok) r(); }, ms / s); });
+    return new Promise(function (r) { (NET.on ? NET.wait : setTimeout)(function () { if (G && G.token === tok) r(); }, ms / s); });
   }
 
   // ------------------------------------------------------------ numbers
@@ -1339,7 +1371,7 @@
       t.scarAsk = null;
       if (t.once.scar) { defeat(t, src); continue; }
       render();
-      var v = await askModal(t.name + " is going down", nm(t) + " drops to 0 HP" + (src ? " from " + nm(src) + "'s attack" : "") + ". Once a session, instead of falling, a hero can take a <b>Scar</b>: back up at 1 HP, at a lasting cost in the story. Scars clear at story milestones.",
+      var v = await askModal(t, t.name + " is going down", nm(t) + " drops to 0 HP" + (src ? " from " + nm(src) + "'s attack" : "") + ". Once a session, instead of falling, a hero can take a <b>Scar</b>: back up at 1 HP, at a lasting cost in the story. Scars clear at story milestones.",
         SCAR_COSTS.map(function (c) { return { label: "Take a Scar: " + c[0], text: c[1], v: c[0] }; }).concat([{ label: "Fall", text: "Defeated: take a Wound (" + (t.wounds + 1) + " of 4) and keep the Scar for later. An ally at Close can Rescue you.", v: null, dim: true }]));
       if (v) takeScar(t, v); else defeat(t, src);
       render();
@@ -1518,15 +1550,32 @@
   function reactionAsker(opts) {
     // a player hero among the reacting characters decides; otherwise the AI
     var mine = opts.filter(function (x) { return x.who.ctrl === "me"; });
-    return mine.length && UI.setup.ask;
+    return mine.length && asks();
   }
 
-  // cls "kp-mgrid": short answers side by side instead of one to a line
-  function askModal(title, body, opts, cls) {
+  // cls "kp-mgrid": short answers side by side instead of one to a line.
+  // `who` is the hero the question is for, or null when the options belong to
+  // different heroes (each option then names its own in `who`). It only
+  // matters in a shared fight, where it decides whose screen the question is on.
+  function askModal(who, title, body, opts, cls) {
+    if (typeof who === "string") { cls = opts; opts = body; body = title; title = who; who = G.turn && G.turn.u; }
     return new Promise(function (resolve) {
-      UI.modal = { title: title, body: body, opts: opts, cls: cls || "", resolve: function (v) { UI.modal = null; render(); resolve(v); } };
+      var ids = who ? [who.id] : opts.map(function (o) { return o.who; }).filter(function (id, i, all) { return id && all.indexOf(id) === i; });
+      UI.modal = { title: title, body: body, opts: opts, cls: cls || "", who: ids, passed: {}, resolve: function (v) { UI.modal = null; render(); resolve(v); } };
       render();
     });
+  }
+  // Option i, picked by whoever answers. When several players are asked at
+  // once, "Let it happen" (null) only counts once all of them have said so.
+  function answer(i) {
+    var m = askedMe(), o = m && m.opts[i];
+    if (!o || o.off || !optMine(o)) return;
+    if (NET.guest) { NET.act({ k: "answer", i: i }); return; }
+    if (o.v === null && m.who.length > 1) {
+      m.who.forEach(function (id) { if (mineU(byId(id))) m.passed[id] = 1; });
+      if (m.who.some(function (id) { return !m.passed[id]; })) { render(); return; }
+    }
+    m.resolve(o.v);
   }
 
   // returns {t (maybe changed), miss, defBonus, after(fn), clashDone}
@@ -1571,7 +1620,7 @@
     }
     if (o.noReact || TUT.on && !TUT.reacts()) return out;
     var opts = reactionOptions(a, t, kind, o);
-    if (UI.setup.ask) opts = opts.concat(handInts(a, t));
+    if (asks()) opts = opts.concat(handInts(a, t));
     if (!opts.length) return out;
     var choice, cw2 = 0, w2 = o.wager || 0, reach2 = counterReach(t, a);
     // a hero can back out of the clash card to the reaction card: nothing is spent until a wager is picked
@@ -1579,7 +1628,7 @@
       if (reactionAsker(opts)) {
         var desc = nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
           (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (about " + gEstDmg(a, t, o.wager || 0, o, null) + " damage if it hits)." : ".");
-        choice = await askModal("Reaction", desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x }; }).concat([{ label: "Let it happen", v: null }]));
+        choice = await askModal(null, "Reaction", desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x, who: x.who.id }; }).concat([{ label: "Let it happen", v: null }]));
       } else {
         choice = aiPickReaction(opts, a, t, kind, o);
       }
@@ -1587,7 +1636,7 @@
       cw2 = clamp(clashBid(a, t, overbearMax(a, w2), t.F), 1, t.F);
       if (TEST.oldClash && t.F >= guardOf(a, t) && reach2) cw2 = Math.max(cw2, guardOf(a, t));
       if (TEST.turtle) cw2 = t.F;
-      if (!(choice.who.ctrl === "me" && UI.setup.ask)) break;
+      if (!(choice.who.ctrl === "me" && asks())) break;
       var choices = [], wins = 0, theirs = w2 + a.T;
       for (var x = t.F; x >= 1; x--) {
         var win = x + t.T >= theirs, tie = x + t.T === theirs, cd = win && !tie && reach2 ? counterDmg(t, a, x + t.T - theirs) : 0;
@@ -1597,7 +1646,7 @@
       }
       var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
       if (wins) choices.push(back); else choices.unshift(back);
-      var picked = await askModal("Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + armorOf(a) + ")." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
@@ -1833,8 +1882,8 @@
   // the player picks (when they asked to), or the computer takes the best one worth using
   async function gIntChoose(opts, title, desc, score) {
     if (!opts.length) return null;
-    if (opts.some(function (x) { return x.who.ctrl === "me"; }) && UI.setup.ask)
-      return await askModal(title, desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x }; }).concat([{ label: "Let it happen", v: null }]));
+    if (opts.some(function (x) { return x.who.ctrl === "me"; }) && asks())
+      return await askModal(null, title, desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x, who: x.who.id }; }).concat([{ label: "Let it happen", v: null }]));
     var best = null, bv = 0;
     opts.forEach(function (x) { var v = score(x); if (v > bv) { bv = v; best = x; } });
     return bv >= 1.5 ? best : null;
@@ -2604,7 +2653,7 @@
       var ag2 = a.gp && alive(a) && alive(t) && !o.noPay && !o.again && gmatch(a, "again", null, t, {}).filter(function (c) { return c.miss; })[0];
       if (ag2 && a.F >= minWager(a, t)) {
         var w3 = a.F;
-        if (a.ctrl === "me" && UI.setup.ask) w3 = await askModal(ag2.src, nm(a) + " can Strike " + nm(t) + " again right away. " + wagerIntro(a, t, minWager(a, t), a.F, ""), wagerChoices(a, t, minWager(a, t), a.F).concat([{ label: "Not now", v: 0 }]));
+        if (a.ctrl === "me" && asks()) w3 = await askModal(a, ag2.src, nm(a) + " can Strike " + nm(t) + " again right away. " + wagerIntro(a, t, minWager(a, t), a.F, ""), wagerChoices(a, t, minWager(a, t), a.F).concat([{ label: "Not now", v: 0 }]));
         if (w3) { onceUse(a, ag2); log("pc", nm(a) + " goes straight into a second Strike (" + esc(ag2.src) + ")."); await strike(a, t, w3, { label: ag2.src, again: true }); }
       }
     }
@@ -2638,7 +2687,7 @@
     if (!c) return;
     var near = enemies(a).filter(function (f) { return f !== t && band(a, f) <= reachOf(a, "strike", true); }), f2 = near[0];
     if (!f2) return;
-    if (near.length > 1 && a.ctrl === "me" && UI.setup.ask) f2 = await askModal(c.src, nm(a) + "'s cut carries on: a second Strike at another foe, with the same wager of <b>" + w + "</b>, at no Flame cost.", near.map(function (f) { return { label: f.name, text: "Defense " + defense(f, a) + ", Guard " + guardOf(f, a), v: f }; }).concat([{ label: "Leave it", v: null }]));
+    if (near.length > 1 && a.ctrl === "me" && asks()) f2 = await askModal(a, c.src, nm(a) + "'s cut carries on: a second Strike at another foe, with the same wager of <b>" + w + "</b>, at no Flame cost.", near.map(function (f) { return { label: f.name, text: "Defense " + defense(f, a) + ", Guard " + guardOf(f, a), v: f }; }).concat([{ label: "Leave it", v: null }]));
     if (!f2) return;
     log("pc", nm(a) + "'s cut carries on into " + nm(f2) + " (" + esc(c.src) + ").");
     await strike(a, f2, w, { label: c.src, noPay: true });
@@ -2785,7 +2834,7 @@
         var kb = awayCell(t, a, true);
         if (kb) {
           // the player picks the hex (or none); otherwise only into a hazard
-          if (a.ctrl === "me" && UI.setup.ask) kb = await pushPick(t, a, { optional: true, title: "Knockback: " + t.name });
+          if (a.ctrl === "me" && asks()) kb = await pushPick(t, a, { optional: true, title: "Knockback: " + t.name });
           else if (!feat(kb.c, 0, "hazard", t)) kb = null;
           if (kb && alive(t)) { log("pc", nm(a) + "'s blow knocks " + nm(t) + " back."); moveAway(t, a, 1, true, true, kb); }
         }
@@ -3008,7 +3057,7 @@
           var go;
           var maxw = c.F, g = guardOf(u, c);
           if (maxw < Math.max(1, g)) continue;
-          if (c.ctrl === "me" && UI.setup.ask) go = await askModal("Reaction", nm(u) + " Withdraws from " + nm(c) + ".", [{ label: "Parting Cut: Strike it (wager " + maxw + ")", text: TEXT["Parting Cut"], v: true }, { label: "Let it go", v: null }]);
+          if (c.ctrl === "me" && asks()) go = await askModal(c, "Reaction", nm(u) + " Withdraws from " + nm(c) + ".", [{ label: "Parting Cut: Strike it (wager " + maxw + ")", text: TEXT["Parting Cut"], v: true }, { label: "Let it go", v: null }]);
           else go = true;
           if (go) {
             c.intReady = false;
@@ -3181,16 +3230,20 @@
   function inTurnUndo() { return !!(G.waiting && G.waiting.kind === "act" && G.undo && G.undo.turn === G.turn && G.undo.list.length); }
   function canUndo() {
     if (!G || G.over || G.busy || !G.waiting || UI.modal || UI.pushPick) return false;
+    // a shared fight: only your own turn, and never back past End turn (that would undo other people's turns)
+    if (NET.on) return NET.guest ? !!(G.undoL && myWait()) : !!(inTurnUndo() && G.turn.u && mineU(G.turn.u));
     if (inTurnUndo()) return true;
     return !!(G.hist && G.hist.length && (G.waiting.kind === "act" || G.waiting.kind === "choose") && !(G.turn && G.turn.u && (G.turn.u.crew || G.turn.u.lieut)));
   }
   function undoLabel() {
+    if (NET.guest) return G.undoL;
     if (inTurnUndo()) return G.undo.list[G.undo.list.length - 1].label;
     var h = G.hist[G.hist.length - 1];
     return "End turn (back to " + h.name + "'s turn, round " + h.round + ")";
   }
   function undo() {
     if (!canUndo()) return;
+    if (NET.guest) { NET.act({ k: "undo" }); return; }
     if (!inTurnUndo()) return undoEnd();
     var s = G.undo.list.pop();
     restoreUnits(s.units);
@@ -3202,7 +3255,7 @@
     G.log = s.log; G.logN = s.logN;
     RNG.queue = RNG.log.slice(s.rngAt).concat(RNG.queue);
     RNG.log.length = s.rngAt;
-    UI.sel = s.sel; UI.pending = null; UI.card = null;
+    if (localU(G.turn.u)) { UI.sel = s.sel; UI.pending = null; UI.card = null; }
     log("info", "↶ Took back: " + esc(s.label) + ".");
     G.logN = s.logN;
   }
@@ -3238,7 +3291,12 @@
     G.logN = h.logN;
     runGame(true, u).catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
-  function endMine() { if (!G.waiting || G.waiting.kind !== "act" || G.busy) return; UI.pending = null; checkpoint(); G.waiting.resolve(); }
+  function looseCrew() {
+    UI.pending = null;
+    if (NET.guest) { NET.act({ k: "loose", sel: UI.sel }); return; }
+    G.turn.crewAuto = true; G.waiting.resolve();
+  }
+  function endMine() { if (!G.waiting || G.waiting.kind !== "act" || G.busy) return; UI.pending = null; if (NET.guest) { NET.act({ k: "end", sel: UI.sel }); return; } checkpoint(); G.waiting.resolve(); }
   function undoBtn(cls) {
     if (!canUndo()) return "";
     return '<button type="button" class="kp-btn ' + (cls || "") + ' kp-undo" data-cmd="undo" title="' + esc("Take back: " + undoLabel() + ". Any dice it rolled stay rolled.") + ' (U)" aria-keyshortcuts="U Control+Z">↶ Undo</button>';
@@ -3249,7 +3307,7 @@
   // again at the start of the turn that was being played.
   var FIGHT_KEY = "ksbd-play-fight-v3";
   function saveFight() {
-    if (TUT.on) return; // it would replace a real fight waiting to be resumed
+    if (TUT.on || NET.guest) return; // it would replace a real fight waiting to be resumed
     try {
       if (!G || G.over) { localStorage.removeItem(FIGHT_KEY); return; }
       var units = G.units.map(function (u) { var c = Object.assign({}, u); if (c.def) { c.defKey = c.key; delete c.def; } delete c.fx; return c; });
@@ -3438,13 +3496,17 @@
     log("pc", nm(u) + " marks " + nm(q) + " as the Quarry.");
   }
 
+  // your target stays from turn to turn while it's standing; otherwise the nearest foe
+  function aimFirst(u) {
+    var t = byId(UI.sel);
+    if (t && alive(t) && t.side === "foe") return;
+    var near = enemies(u).sort(function (a, b) { return band(a, u) - band(b, u); })[0];
+    UI.sel = near ? near.id : null;
+  }
   function playerTurn(u) {
     return new Promise(function (resolve) {
       G.waiting = { kind: "act", u: u, resolve: function () { G.waiting = null; resolve(); } };
-      if (!UI.sel || !alive(byId(UI.sel)) || byId(UI.sel).side !== "foe") {
-        var near = enemies(u).sort(function (a, b) { return band(a, u) - band(b, u); })[0];
-        UI.sel = near ? near.id : null;
-      }
+      if (localU(u)) aimFirst(u);
       render();
     });
   }
@@ -3525,7 +3587,7 @@
     { id: "Crew Strike", label: "Strike", textId: "Crew Strike", group: "attack", wager: true, crew: true,
       avail: function (u, t) { return first(foeTarget(t), needAct(), crewAttack(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t)); },
       run: async function (u, t, o) { T().pressed = true; T().struck = true; T().acts--; await strike(u, t, o.wager, {}); } },
-    { id: "Feint", group: "attack", cost: function (u) { return feintCost(u, byId(UI.sel)); }, avail: function (u, t) { var fc = feintCost(u, t); return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= fc ? "" : "needs " + fc + " Flame", t && t.kind === "mob" ? "a mob can't be Exposed" : ""); },
+    { id: "Feint", group: "attack", cost: function (u) { return feintCost(u, aimOf(u)); }, avail: function (u, t) { var fc = feintCost(u, t); return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= fc ? "" : "needs " + fc + " Flame", t && t.kind === "mob" ? "a mob can't be Exposed" : ""); },
       run: async function (u, t) {
         var fc = feintCost(u, t); if (u.gp) gCostUse(u, "Feint", t);
         T().struck = true; T().acts--;
@@ -3546,7 +3608,7 @@
         if (u.ctrl === "me") {
           var ch = wagerChoices(u, t, m, top);
           ch.push({ label: "Don't cut", text: "Keep your Flame; the Strike is spent", v: 0 });
-          w = await askModal("Draw and Cut: the cut", wagerIntro(u, t, m, top, cap > 90 ? "" : "cap Tier + 2 = " + cap + (u.F > cap ? ", so not all in" : ""), "You have <b>" + u.F + "</b> Flame after the Press."), ch);
+          w = await askModal(u, "Draw and Cut: the cut", wagerIntro(u, t, m, top, cap > 90 ? "" : "cap Tier + 2 = " + cap + (u.F > cap ? ", so not all in" : ""), "You have <b>" + u.F + "</b> Flame after the Press."), ch);
           if (!w) { log("info", nm(u) + " holds the cut."); afterPress(u); return; }
         } else w = clamp(o.wager || u.F, m, top);
         await doHeroStrike(u, t, w, { label: "Draw and Cut" });
@@ -3656,14 +3718,14 @@
         u.F -= 3;
         await strike(u, t, w, { label: "Artless Strike", ignoreScale: true, paid: true });
       } },
-    { id: "Shove", group: "attack", cost: function (u) { return gambitCost(u, "Shove", byId(UI.sel)); },
+    { id: "Shove", group: "attack", cost: function (u) { return gambitCost(u, "Shove", aimOf(u)); },
       avail: function (u, t) { var c = gambitCost(u, "Shove", t); return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= c ? "" : "needs " + c + " Flame", t && S(t, "Immobile") ? "it can't be moved" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, gambitCost(u, "Shove", t), "Shove", function (x) { return pushAway(x, u); }, { label: "Shove", ignoreScale: gtag(u, "pushScale") }); } },
-    { id: "Smashing Sweep", label: "Sweep", group: "abil", cost: function (u) { return gambitCost(u, "Smashing Sweep", byId(UI.sel)); }, show: function (u) { return u.smashing; },
+    { id: "Smashing Sweep", label: "Sweep", group: "abil", cost: function (u) { return gambitCost(u, "Smashing Sweep", aimOf(u)); }, show: function (u) { return u.smashing; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= gambitCost(u, "Smashing Sweep", t) ? "" : "needs " + gambitCost(u, "Smashing Sweep", t) + " Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, gambitCost(u, "Smashing Sweep", t), "Sweep", function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Dazed", 1, u); log("pc", nm(x) + " is swept off its feet: Prone and Dazed."); }); } },
     // ---- gambits from weapon tags (combat.md): Disarm, Hook, Pull
-    { id: "Force a breach", group: "attack", cost: function () { return breachCost(byId(UI.sel)); },
+    { id: "Force a breach", group: "attack", cost: function (u) { return breachCost(aimOf(u)); },
       show: function (u) { return enemies(u).some(function (f) { return knowsTerms(u, f) && f.kind !== "mob"; }); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", t && t.breachBy ? "its contract is already broken" : "", t && !knowsTerms(u, t) ? "you don't know its terms" : "", t && t.kind === "mob" ? "a mob can't be Exposed" : "", u.F >= breachCost(t) ? "" : "needs " + breachCost(t) + " Flame"); },
       run: async function (u, t) {
@@ -3677,23 +3739,23 @@
     { id: "Borrow", group: "other", show: function (u) { return u.ctrl === "me" && u.kind === "pc"; }, avail: function (u) { return u.F >= 10 && u.halo >= 10 ? "nothing to borrow" : ""; },
       run: async function (u) {
         var after = (u.debt || 0) + 1, lim = debtLimit(u);
-        var v = await askModal("Borrow", "Take 1 Debt: " + nm(u) + " will have " + after + " of " + lim + "." + (after >= lim ? " <b>That's too much</b>: every roll takes a curse until some is paid." : "") + " Note who it's owed to: a devil, the Bank, a patron, a guild or a crime boss.",
+        var v = await askModal(u, "Borrow", "Take 1 Debt: " + nm(u) + " will have " + after + " of " + lim + "." + (after >= lim ? " <b>That's too much</b>: every roll takes a curse until some is paid." : "") + " Note who it's owed to: a devil, the Bank, a patron, a guild or a crime boss.",
           [u.F < 10 && { label: "Refill Flame to 10", text: "You have " + u.F, v: "F" }, u.halo < 10 && { label: "Gain 3 Halo", text: "You have " + u.halo, v: "H" }, { label: "Back", v: null }].filter(Boolean));
         if (!v) return;
         takeDebt(u, "borrowed");
         if (v === "F") u.F = 10; else addHalo(u, 3);
         log("pc", nm(u) + (v === "F" ? "'s Flame is back to 10." : " gains 3 Halo (" + u.halo + ")."));
       } },
-    { id: "Disarm", group: "abil", cost: function (u) { return gambitCost(u, "Disarm", byId(UI.sel)); }, show: function (u) { return !!u.hooked; },
+    { id: "Disarm", group: "abil", cost: function (u) { return gambitCost(u, "Disarm", aimOf(u)); }, show: function (u) { return !!u.hooked; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= gambitCost(u, "Disarm", t) ? "" : "needs " + gambitCost(u, "Disarm", t) + " Flame", t && S(t, "Weakened") ? "already Weakened" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, gambitCost(u, "Disarm", t), "Disarm", function (x) { disarm(x, u); }); } },
-    { id: "Hook", group: "abil", cost: function (u) { return gambitCost(u, "Hook", byId(UI.sel)); }, show: function (u) { return !!(u.hooked || u.flexible); },
+    { id: "Hook", group: "abil", cost: function (u) { return gambitCost(u, "Hook", aimOf(u)); }, show: function (u) { return !!(u.hooked || u.flexible); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= gambitCost(u, "Hook", t) ? "" : "needs " + gambitCost(u, "Hook", t) + " Flame", t && S(t, "Immobile") ? "already Immobile" : ""); },
       run: async function (u, t) {
         T().struck = true; T().acts--;
         await gambit(u, t, gambitCost(u, "Hook", t), "Hook", function (x) { setStatus(x, "Immobile", 1, u); log("pc", nm(x) + " is hooked: Immobile until the end of its next turn."); if (u.gp && u.gp.length) gtrig(u, "hookHit", x, {}); });
       } },
-    { id: "Pull", group: "abil", cost: function (u) { return gambitCost(u, "Pull", byId(UI.sel)); }, show: function (u) { return !!u.pulling; },
+    { id: "Pull", group: "abil", cost: function (u) { return gambitCost(u, "Pull", aimOf(u)); }, show: function (u) { return !!u.pulling; },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= gambitCost(u, "Pull", t) ? "" : "needs " + gambitCost(u, "Pull", t) + " Flame", t && band(u, t) === 0 ? "already at Close" : "", t && S(t, "Immobile") ? "it can't be moved" : ""); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, gambitCost(u, "Pull", t), "Pull", function (x) { pullToward(x, u); }); } },
     { id: "Recover weapon", group: "move", show: function (u) { return !!(u.st.Weakened && u.st.Weakened.disarm); },
@@ -3732,7 +3794,7 @@
       avail: function (u) { return first(needAct(), usedName("Switch stance"), S(u, "Stunned") ? "Stunned" : ""); },
       run: async function (u) {
         var now = u.form || u.formOff, list = u.stances.filter(function (n) { return n !== now; }), to = list[0];
-        if (list.length > 1) to = await askModal("Change stance", nm(u) + " is in " + esc(now) + ".", list.map(function (n) { return { label: n, text: TEXT[n] || "", v: n }; }).concat([{ label: "Stay in it", v: null }]));
+        if (list.length > 1) to = await askModal(u, "Change stance", nm(u) + " is in " + esc(now) + ".", list.map(function (n) { return { label: n, text: TEXT[n] || "", v: n }; }).concat([{ label: "Stay in it", v: null }]));
         if (!to) return;
         T().used["Switch stance"] = true; T().acts--;
         if (now === "Gem Skin") gemSet(u, false);
@@ -3767,7 +3829,7 @@
         var ch = [], price = function (n) { var hp = u.HP, c = 0; for (var i = 0; i < n; i++) { var k = gtag(u, "bloodCheap") && hp > u.maxHP / 2 ? 1 : 2; hp -= k; c += k; } return c; };
         for (var n = 1; n <= 10 - u.F && price(n) < u.HP; n++) ch.push({ label: n + " Flame", text: price(n) + " HP", v: n });
         if (!ch.length) return;
-        n = o && o.n || (u.ctrl === "me" ? await askModal("Blood Price", nm(u) + " can pay for this turn's Strike" + (gtag(u, "bloodAny") ? " or gambit" : "") + " in HP. What isn't used is lost.", ch.concat([{ label: "Keep your blood", v: 0 }]), "kp-mgrid") : 0);
+        n = o && o.n || (u.ctrl === "me" ? await askModal(u, "Blood Price", nm(u) + " can pay for this turn's Strike" + (gtag(u, "bloodAny") ? " or gambit" : "") + " in HP. What isn't used is lost.", ch.concat([{ label: "Keep your blood", v: 0 }]), "kp-mgrid") : 0);
         if (!n) return;
         u.roundFlags.blood = true;
         log("pc", nm(u) + " opens a vein: +" + n + " Flame for " + price(n) + " HP (Blood Price).");
@@ -3810,7 +3872,7 @@
         log("pc", nm(u) + " opens the petal shield: +" + u.T + " vigor for " + who.map(nm).join(", ") + ".");
         // Mercy of the Plum: Set the Bone on one of them as well
         var sick = gtag(u, "plumMercy") ? who.filter(function (x) { return x !== u && Object.keys(x.st).some(bad); }) : [], pat = sick[0];
-        if (sick.length > 1 && u.ctrl === "me" && UI.setup.ask) pat = await askModal("Mercy of the Plum", "Set the Bone on whom?", sick.map(function (x) { return { label: x.name, text: Object.keys(x.st).filter(bad).join(", "), v: x }; }));
+        if (sick.length > 1 && u.ctrl === "me" && asks()) pat = await askModal(u, "Mercy of the Plum", "Set the Bone on whom?", sick.map(function (x) { return { label: x.name, text: Object.keys(x.st).filter(bad).join(", "), v: x }; }));
         if (pat) await gEffects(u, null, gfx(u, "Set the Bone"), "Set the Bone", { ally: pat.id });
       } },
     // ---- White Hand
@@ -4178,7 +4240,7 @@
   async function handMenu(u, t) {
     var list = (u.byhand || []).map(function (n) { return handInfo(u, n); }), rank = function (i) { return i.passive ? 1 : 0; };
     list.sort(function (a, b) { return rank(a) - rank(b); });
-    var pick = await askModal("By hand", list.length ? "Play mode doesn't run these for " + nm(u) + " yet. Pick one: it spends what it costs and goes in the log, and you apply what it says." : "Play mode runs everything on " + nm(u) + "'s sheet. You can still change a number or a status yourself.",
+    var pick = await askModal(u, "By hand", list.length ? "Play mode doesn't run these for " + nm(u) + " yet. Pick one: it spends what it costs and goes in the log, and you apply what it says." : "Play mode runs everything on " + nm(u) + "'s sheet. You can still change a number or a status yourself.",
       list.map(function (i) { var why = handWhy(u, i); return { label: i.n + " (" + (why || handCost(i)) + ")", text: i.text, v: why ? null : i, dim: !!why, off: !!why }; }).concat([{ label: "Change a number or status", text: "Damage, HP, vigor, Flame, Halo, Guard, statuses, places", v: "fix" }, { label: "Back", v: null }]));
     if (!pick) return;
     if (pick === "fix") return handFix(u);
@@ -4187,11 +4249,11 @@
     if (/Press \+ (Strike|Move)/.test(i.slot)) k = "Press";
     if (k && !i.passive && t && alive(t) && t.side === "foe") {
       var m = k === "Strike" ? minWager(u, t) : 0, no = band(u, t) > reachOf(u, k === "Press" ? "press" : "strike") ? "out of reach" : k === "Strike" && u.F < m ? "needs " + m + " Flame" : "";
-      how = await askModal(i.n, esc(i.text), [{ label: "Roll the " + k + " on " + t.name + (no ? " (" + no + ")" : ""), text: "Play mode rolls a plain " + k + ", then you add what the ability changes", v: no ? null : "roll", dim: !!no, off: !!no },
+      how = await askModal(u, i.n, esc(i.text), [{ label: "Roll the " + k + " on " + t.name + (no ? " (" + no + ")" : ""), text: "Play mode rolls a plain " + k + ", then you add what the ability changes", v: no ? null : "roll", dim: !!no, off: !!no },
         { label: "Only write it in the log", text: "Pay for it and apply all of it yourself", v: "log" }, { label: "Back", v: null }]);
       if (!how) return;
       if (how === "roll" && k === "Strike") {
-        var w = await askModal(i.n + ": the Strike", wagerIntro(u, t, m, u.F, ""), wagerChoices(u, t, m, u.F).concat([{ label: "Back", v: 0 }]));
+        var w = await askModal(u, i.n + ": the Strike", wagerIntro(u, t, m, u.F, ""), wagerChoices(u, t, m, u.F).concat([{ label: "Back", v: 0 }]));
         if (!w) return;
         handPay(u, i);
         await strike(u, t, w, { label: i.n });
@@ -4214,11 +4276,11 @@
       if (!who || !alive(who) && !who.down) {
         var all = [u].concat(allies(u), enemies(u)).filter(function (x) { return x && !x.gone; });
         if (last && alive(last)) all.sort(function (a, b) { return (b === last ? 1 : 0) - (a === last ? 1 : 0); });
-        who = await askModal("Apply it: who changes?", "Pick a character to change a number or a status, or Done.", all.map(function (x) { return { label: x.name, text: x.kind === "mob" ? x.bodies + " bodies, Flame " + x.F : "HP " + Math.max(0, x.HP) + "/" + x.maxHP + (x.vig ? " +" + x.vig : "") + ", Flame " + x.F, v: x }; }).concat([{ label: "Done", v: null }]), grid);
+        who = await askModal(u, "Apply it: who changes?", "Pick a character to change a number or a status, or Done.", all.map(function (x) { return { label: x.name, text: x.kind === "mob" ? x.bodies + " bodies, Flame " + x.F : "HP " + Math.max(0, x.HP) + "/" + x.maxHP + (x.vig ? " +" + x.vig : "") + ", Flame " + x.F, v: x }; }).concat([{ label: "Done", v: null }]), grid);
         if (!who) return;
       }
       var mob = who.kind === "mob", mine = G.turn && G.turn.u === who;
-      var what = await askModal(who.name, statLine(who), [["dmg", "Take damage"], !mob && ["hp", "Regain HP"], mob && ["body", "Regain bodies"], !mob && who.side === "pc" && ["vig", "Gain vigor"], ["flame", "Gain Flame"], ["unflame", "Lose Flame"], buildsHalo(who) && ["halo", "Gain Halo"], buildsHalo(who) && ["unhalo", "Lose Halo"], ["guard", "Lose Guard"], who.pressHits > 0 && ["unguard", "Regain Guard"],
+      var what = await askModal(u, who.name, statLine(who), [["dmg", "Take damage"], !mob && ["hp", "Regain HP"], mob && ["body", "Regain bodies"], !mob && who.side === "pc" && ["vig", "Gain vigor"], ["flame", "Gain Flame"], ["unflame", "Lose Flame"], buildsHalo(who) && ["halo", "Gain Halo"], buildsHalo(who) && ["unhalo", "Lose Halo"], ["guard", "Lose Guard"], who.pressHits > 0 && ["unguard", "Regain Guard"],
         ["def", "Gain Defense until their next turn"], ["st", "Add a status"], Object.keys(who.st).length > 0 && ["unst", "End a status"], ["move", "Move them"], who.side === "foe" && u.side === "pc" && ["owes", "They owe " + u.name + " 1 Debt"], who.side === "foe" && !who.terms && ["terms", "Your side knows their contract"], who.kind === "pc" && who.debt > 0 && ["pay", "Pay off 1 Debt"], mine && ["act", "Gain an action"]].filter(Boolean).map(function (x) { return { label: x[1], v: x[0] }; }).concat([{ label: "Someone else", v: "who" }, { label: "Done", v: null }]), grid);
       if (!what) return;
       if (what === "who") { who = null; last = null; continue; }
@@ -4237,7 +4299,7 @@
     if (what === "pay") { x.debt--; log("hand", nm(x) + " pays off 1 Debt" + by + ": " + x.debt + " left."); return; }
     if (what === "act") { T().acts++; log("hand", nm(x) + " gains an action" + by + "."); return; }
     if (what === "st" || what === "unst") {
-      var s = await askModal(what === "st" ? "Add a status to " + x.name : "End a status on " + x.name, "", (what === "st" ? FIX_ST.filter(function (q) { return !x.st[q]; }) : Object.keys(x.st)).map(function (q) { return { label: q, v: q }; }).concat([back]), grid);
+      var s = await askModal(u, what === "st" ? "Add a status to " + x.name : "End a status on " + x.name, "", (what === "st" ? FIX_ST.filter(function (q) { return !x.st[q]; }) : Object.keys(x.st)).map(function (q) { return { label: q, v: q }; }).concat([back]), grid);
       if (!s) return;
       if (what === "unst") { clearStatus(x, s); if (s === "Hatred") x.hated = null; log("hand", nm(x) + " is no longer " + s + by + "."); return; }
       setStatus(x, s, s === "Concealed" || s === "Poisoned" ? 99 : 1, u);
@@ -4246,7 +4308,7 @@
       return;
     }
     if (what === "move") {
-      var z = await askModal("Move " + x.name, "They're at " + esc(ZS()[x.pos].name) + ".", ZS().filter(function (q) { return q.i !== x.pos; }).sort(function (a, b) { return dist(x.pos, a.i) - dist(x.pos, b.i); }).map(function (q) { return { label: q.name, text: bandName(dist(x.pos, q.i)) + " away", v: q.i + 1 }; }).concat([back]), grid);
+      var z = await askModal(u, "Move " + x.name, "They're at " + esc(ZS()[x.pos].name) + ".", ZS().filter(function (q) { return q.i !== x.pos; }).sort(function (a, b) { return dist(x.pos, a.i) - dist(x.pos, b.i); }).map(function (q) { return { label: q.name, text: bandName(dist(x.pos, q.i)) + " away", v: q.i + 1 }; }).concat([back]), grid);
       if (!z) return;
       if (x.heldBy) releaseHold(x);
       var from = x.pos; setCell(x, z - 1);
@@ -4257,7 +4319,7 @@
     var most = { hp: x.maxHP - x.HP, body: x.startBodies - x.bodies, unflame: x.F, unhalo: x.halo, guard: guardOf(x), unguard: x.pressHits, def: 3, halo: 10 - x.halo, flame: 10 }[what], ns = [];
     for (var k = 1; k <= Math.min(most === undefined ? 20 : most, 20); k++) ns.push({ label: String(k), v: k });
     if (!ns.length) return;
-    var n = await askModal(x.name + ": how much?", statLine(x), ns.concat([back]), grid);
+    var n = await askModal(u, x.name + ": how much?", statLine(x), ns.concat([back]), grid);
     if (!n) return;
     if (what === "dmg") { log("hand", nm(x) + " takes " + n + " damage" + by + "."); damage(x, n, u.side !== x.side ? u : null); return; }
     var said = { hp: "regains " + n + " HP", body: "regains " + n + " bodies", vig: "gains " + n + " vigor", flame: "gains " + n + " Flame", unflame: "loses " + n + " Flame", halo: "gains " + n + " Halo", unhalo: "loses " + n + " Halo", guard: "loses " + n + " Guard", unguard: "regains " + n + " Guard", def: "gets +" + n + " Defense until their next turn" }[what];
@@ -4292,7 +4354,7 @@
   async function handAnswer(c, a, t, kind, out) {
     var p = c.who;
     handPay(p, c.i);
-    var v = await askModal(c.i.n, esc(c.i.text) + "<br><br>What happens to " + nm(a) + "'s " + (kind === "strike" ? "Strike" : kind === "press" ? "Press" : "gambit") + "?", [{ label: "It goes ahead", v: "on" }, { label: "It takes a curse", v: "curse" }, { label: "It misses", v: "miss" }].concat(kind === "strike" ? [{ label: "It deals half damage", v: "half" }] : [], p !== t ? [{ label: p.name + " takes it instead", v: "me" }] : []));
+    var v = await askModal(p, c.i.n, esc(c.i.text) + "<br><br>What happens to " + nm(a) + "'s " + (kind === "strike" ? "Strike" : kind === "press" ? "Press" : "gambit") + "?", [{ label: "It goes ahead", v: "on" }, { label: "It takes a curse", v: "curse" }, { label: "It misses", v: "miss" }].concat(kind === "strike" ? [{ label: "It deals half damage", v: "half" }] : [], p !== t ? [{ label: p.name + " takes it instead", v: "me" }] : []));
     if (v === "curse") { out.curse = (out.curse || 0) + 1; out.curseWhy = c.i.n; }
     if (v === "miss") { out.miss = true; log("hand", "The attack misses (" + esc(c.i.n) + ")."); }
     if (v === "half") out.half = true;
@@ -4604,7 +4666,7 @@
         case "nextBoon": u.nextBoon = (u.nextBoon || 0) + n; u.nextBoonWhy = c.src; break;
         // Crown of Blades: one foe at Short or Medium, the one you're aiming at if it's there
         case "orbitOne":
-          var os = enemies(u).filter(function (f) { return band(f, u) >= 1 && band(f, u) <= 2; }).sort(function (a, b) { return (b.id === UI.sel ? 1 : 0) - (a.id === UI.sel ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
+          var os = enemies(u).filter(function (f) { return band(f, u) >= 1 && band(f, u) <= 2; }).sort(function (a, b) { return (b === aimOf(u) ? 1 : 0) - (a === aimOf(u) ? 1 : 0) || gLeft(a) - gLeft(b); })[0];
           if (os) orbit(u, os, n, why); break;
         case "wise":
           u.wise = enemies(u).slice().sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, gtag(u, "wiseTwo") ? 2 : 1).map(function (f) { return f.id; });
@@ -4870,7 +4932,7 @@
     if (!u.gp || !gflag(u, "areaPull") || !alive(u)) return;
     var far = hit.filter(function (f) { return alive(f) && band(f, u) > 0 && !gpushImmune(f); });
     if (!far.length) return;
-    if (u.ctrl === "me" && UI.setup.ask && !(await askModal("Undertow", "Drag " + far.map(nm).join(", ") + " one band toward " + nm(u) + "?", [{ label: "Pull them in", v: true }, { label: "Leave them", v: null }]))) return;
+    if (u.ctrl === "me" && asks() && !(await askModal(u, "Undertow", "Drag " + far.map(nm).join(", ") + " one band toward " + nm(u) + "?", [{ label: "Pull them in", v: true }, { label: "Leave them", v: null }]))) return;
     far.forEach(function (f) { var p0 = f.pos; pullToward(f, u); if (f.pos !== p0 && gtag(u, "riptide") && alive(f)) { setStatus(f, "Prone", 1, u); if (S(f, "Prone")) log("pc", nm(f) + " goes under: Prone (Riptide)."); } });
     await settleScars();
   }
@@ -4975,7 +5037,7 @@
       sp.forEach(function (f) { damage(f, Math.max(0, u.T - armorOf(f)), u); });
       await settleScars();
     }
-    if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && UI.setup.ask ? await askModal(name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
+    if (at.goBack && o.from0 !== undefined && o.from0 !== u.pos && alive(u) && (u.ctrl === "me" && asks() ? await askModal(u, name, nm(u) + " can teleport back to " + esc(ZS()[o.from0].name) + ".", [{ label: "Go back", v: true }, { label: "Stay here", v: null }]) : bloodied(u))) { setCell(u, o.from0); log("pc", nm(u) + " blinks back to " + esc(ZS()[o.from0].name) + "."); }
     if (at.selfDmg && alive(u)) { log("pc", nm(u) + " pays for " + esc(name) + " in flesh."); damage(u, gv(at.selfDmg, u), null); await settleScars(); }
     if (at.chain) await gChain(u, t, at, name, x);
     if (at.after === "move" && alive(u)) T().halfStep = 1;
@@ -4985,8 +5047,8 @@
   async function gKnives(u, t, at, name, w, x) {
     var need = function (f) { return minWager(u, f, !!at.ignGuard); }, left = w - need(t), list = [t];
     enemies(u).filter(function (f) { return f !== t && band(f, u) <= gReach(u, at); }).sort(function (a, b) { return need(a) - need(b); }).forEach(function (f) { if (list.length < at.knives && need(f) <= left) { list.push(f); left -= need(f); } });
-    if (list.length > 1 && u.ctrl === "me" && UI.setup.ask) {
-      var n = await askModal(name, "Split the wager of <b>" + w + "</b> between how many foes? Each gets its Guard's worth and " + nm(t) + " gets the rest.", list.map(function (f, i) { return { label: i ? "The first " + (i + 1) : "Only " + t.name, text: list.slice(0, i + 1).map(function (q) { return q.name; }).join(", "), v: i + 1 }; }).reverse());
+    if (list.length > 1 && u.ctrl === "me" && asks()) {
+      var n = await askModal(u, name, "Split the wager of <b>" + w + "</b> between how many foes? Each gets its Guard's worth and " + nm(t) + " gets the rest.", list.map(function (f, i) { return { label: i ? "The first " + (i + 1) : "Only " + t.name, text: list.slice(0, i + 1).map(function (q) { return q.name; }).join(", "), v: i + 1 }; }).reverse());
       list = list.slice(0, n);
     }
     if (list.length === 1) { await strike(u, t, w, x); return; }
@@ -5031,7 +5093,7 @@
     if (!t) return;
     var m = minWager(u, t), w = u.F;
     if (w < m) { log("info", "Not enough Flame for the Strike that follows (Guard " + guardOf(t, u) + ")."); return; }
-    if (u.ctrl === "me" && UI.setup.ask) w = await askModal(name + ": the Strike", wagerIntro(u, t, m, u.F, ""), wagerChoices(u, t, m, u.F, { gen: th }).concat([{ label: "Don't Strike", text: "Keep your Flame, and your Strike for later", v: 0 }]));
+    if (u.ctrl === "me" && asks()) w = await askModal(u, name + ": the Strike", wagerIntro(u, t, m, u.F, ""), wagerChoices(u, t, m, u.F, { gen: th }).concat([{ label: "Don't Strike", text: "Keep your Flame, and your Strike for later", v: 0 }]));
     if (!w) return;
     T().struck = true;
     await strike(u, t, w, { label: name, edge: th.edge || 0 });
@@ -5061,7 +5123,7 @@
   // an ally of the player's choice (the computer picks who needs Flame most)
   async function pickAlly(u, title, r, q) {
     var list = allies(u).filter(function (a) { return !a.crew && band(a, u) <= r; });
-    if (u.ctrl === "me" && UI.setup.ask && list.length > 1) return await askModal(title, q, list.map(function (a) { return { label: a.name, text: "Flame " + a.F + ", HP " + a.HP + "/" + a.maxHP, v: a }; }));
+    if (u.ctrl === "me" && asks() && list.length > 1) return await askModal(u, title, q, list.map(function (a) { return { label: a.name, text: "Flame " + a.F + ", HP " + a.HP + "/" + a.maxHP, v: a }; }));
     return list.sort(function (a, b) { return a.F - b.F; })[0] || null;
   }
 
@@ -5105,9 +5167,9 @@
   async function contest(u, foes, name) {
     if (!foes.length) return [];
     var w = Math.min(u.F, Math.max(1, Math.min(4, Math.max.apply(null, foes.map(function (f) { return f.F + f.T - u.T + 1; })))));
-    if (u.ctrl === "me" && UI.setup.ask && u.F > 0) {
+    if (u.ctrl === "me" && asks() && u.F > 0) {
       var ch = []; for (var k = 0; k <= u.F; k++) ch.push({ label: "Wager " + k, text: "Your total: " + (k + u.T) + (gflag2(u, "clashBoon") ? " and a boon die" : ""), v: k + 1 });
-      w = (await askModal(name + ": clash of wills", foes.map(function (f) { return nm(f) + " can reach " + (f.F + f.T); }).join(", ") + ". Both sides add Flame and Tier; a tie resists you.", ch, "kp-mgrid")) - 1;
+      w = (await askModal(u, name + ": clash of wills", foes.map(function (f) { return nm(f) + " can reach " + (f.F + f.T); }).join(", ") + ". Both sides add Flame and Tier; a tie resists you.", ch, "kp-mgrid")) - 1;
     }
     u.F -= w; if (w) gainHalo(u);
     var tot = w + u.T + (gflag2(u, "clashBoon") ? Math.max(0, boonDie(gsum(u, "clashBoon", null, null, {}).n).v) : 0);
@@ -5141,7 +5203,7 @@
   async function setTerm(u, t, x, name) {
     var pcs = sideOf("pc").filter(function (p) { return !p.crew; }), near = pcs.slice().sort(function (a, b) { return band(a, t) - band(b, t); })[0];
     var opts = pcs.map(function (p) { return { label: "Don't attack " + p.name, v: p.id }; }).concat([{ label: "Don't leave " + ZS()[t.pos].name, v: "leave" }]);
-    var what = u.ctrl === "me" && UI.setup.ask ? await askModal(name + ": the term", "What must " + nm(t) + " not do?", opts) : near ? near.id : "leave";
+    var what = u.ctrl === "me" && asks() ? await askModal(u, name + ": the term", "What must " + nm(t) + " not do?", opts) : near ? near.id : "leave";
     t.term = Object.assign({ by: u.id, what: what, name: name }, x);
     log("pc", nm(u) + " binds " + nm(t) + " to a term: it must not " + (what === "leave" ? "leave its band" : "attack " + nm(byId(what))) + " (" + esc(name) + ").");
   }
@@ -5155,7 +5217,7 @@
   async function bendMind(u, t, n) {
     var others = G.units.filter(function (x) { return x !== t && alive(x) && !x.crew; }), foe = others.filter(function (x) { return x.side === t.side; }).sort(function (a, b) { return band(a, t) - band(b, t); })[0];
     var pick = foe ? foe.id : "pac";
-    if (u.ctrl === "me" && UI.setup.ask) pick = await askModal("Bend the Mind", "What does " + nm(t) + " feel now?", others.map(function (x) { return { label: "Hatred of " + x.name, v: x.id }; }).concat(n > 1 ? [] : [{ label: "Peace: it's Pacified", v: "pac" }]), "kp-mgrid");
+    if (u.ctrl === "me" && asks()) pick = await askModal(u, "Bend the Mind", "What does " + nm(t) + " feel now?", others.map(function (x) { return { label: "Hatred of " + x.name, v: x.id }; }).concat(n > 1 ? [] : [{ label: "Peace: it's Pacified", v: "pac" }]), "kp-mgrid");
     if (pick !== "pac") { t.hated = pick; setStatus(t, "Hatred", 1, u); if (S(t, "Hatred")) log("pc", nm(t) + " gains Hatred of " + nm(byId(pick)) + "."); }
     if (pick === "pac" || n > 1) { setStatus(t, "Pacified", 1, u); if (S(t, "Pacified")) log("pc", nm(t) + " is Pacified."); }
   }
@@ -5189,7 +5251,7 @@
   async function gReturn(u) {
     u.vanishTill = false;
     var zs = zonesIn(u, 3).filter(function (z) { return !feat(z, 0, "hazard", u); }), t = enemies(u).sort(function (a, b) { return a.HP - b.HP; })[0], z = t && !bloodied(u) ? jumpToward(u, t, 3) : u.pos;
-    if (u.ctrl === "me" && UI.setup.ask) z = (await askModal("Where does " + u.name + " appear?", "Any band within Long.", zs.map(function (q) { return { label: ZS()[q].name, text: bandName(dist(u.pos, q)) + " from where they vanished", v: q + 1 }; }), "kp-mgrid")) - 1;
+    if (u.ctrl === "me" && asks()) z = (await askModal(u, "Where does " + u.name + " appear?", "Any band within Long.", zs.map(function (q) { return { label: ZS()[q].name, text: bandName(dist(u.pos, q)) + " from where they vanished", v: q + 1 }; }), "kp-mgrid")) - 1;
     setCell(u, z);
     u.gdecl = { why: "No One There" };
     log("pc", nm(u) + " appears at " + esc(ZS()[z].name) + ". Their next Strike counts as Declared.");
@@ -5214,7 +5276,7 @@
     var yn = { turf: "Is this " + u.name + "'s ground: their territory, or a scene they started?", ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?",
       hungry: "Has " + u.name + " skipped their meals? Hungry, they gain 1 Flame and lose 1 HP a round.", fed: "Did " + u.name + " eat their full meals before the fight? Then they start it with 1 more Flame.",
       vow: "Is " + u.name + " carrying nothing of value but their weapon? Then the vow holds: +1 Guard.", drank: "Did " + u.name + " drink before the fight? While Mendicant's Vow holds, that's 1 more Edge." }[k];
-    var ask = function (body, opts) { return askModal(src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
+    var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
     if (yn) {
       if (k === "fed" && u.facts.hungry) return; // it's one or the other
       if (k === "drank" && !u.facts.vow) return;
@@ -5286,10 +5348,10 @@
   async function cutFirst(u, me, tok) {
     var r0 = reachOf(u), fs = enemies(u).filter(function (f) { return band(u, f) <= r0 + 2 && u.F >= minWager(u, f); }).sort(function (a, b) { return band(a, u) - band(b, u) || gLeft(a) - gLeft(b); }), f = fs[0];
     if (!f || S(u, "Stunned") || canMove(u) && band(u, f) > r0) return;
-    if (me) f = await askModal("Cut Before the Bow", nm(u) + " can move up to two bands and Strike before the first round. Their first turn then has one action.", fs.map(function (x) { return { label: x.name, text: "Defense " + defense(x, u) + ", Guard " + guardOf(x, u) + ", " + bandName(band(x, u)), v: x }; }).concat([{ label: "Wait", v: null }]));
+    if (me) f = await askModal(u, "Cut Before the Bow", nm(u) + " can move up to two bands and Strike before the first round. Their first turn then has one action.", fs.map(function (x) { return { label: x.name, text: "Defense " + defense(x, u) + ", Guard " + guardOf(x, u) + ", " + bandName(band(x, u)), v: x }; }).concat([{ label: "Wait", v: null }]));
     if (G.token !== tok || !f) return;
     var m = minWager(u, f), w = u.F;
-    if (me) w = await askModal("Cut Before the Bow: " + f.name, wagerIntro(u, f, m, u.F, ""), wagerChoices(u, f, m, u.F).concat([{ label: "Wait", v: 0 }]));
+    if (me) w = await askModal(u, "Cut Before the Bow: " + f.name, wagerIntro(u, f, m, u.F, ""), wagerChoices(u, f, m, u.F).concat([{ label: "Wait", v: 0 }]));
     if (G.token !== tok || !w) return;
     log("pc", nm(u) + " cuts before anyone has finished bowing (Cut Before the Bow).");
     G.turn = newTurnCtx(u, 0);
@@ -5305,7 +5367,7 @@
     G.units.forEach(function (x) { if (x.side === "foe" && !S(x, "Concealed") && !(x.def && (x.def.concealed || x.def.invisible))) x.wasSeen = true; });
     var hs = heroes().filter(function (u) { return u.gp && u.gp.length && alive(u); });
     for (var i = 0; i < hs.length; i++) {
-      var u = hs[i], me = u.ctrl === "me" && UI.setup.ask;
+      var u = hs[i], me = u.ctrl === "me" && asks();
       if (lieutsOf(u).length) { await lieutSetup(u, me, tok); if (G.token !== tok) return; }
       u.facts = u.facts || {};
       var asks = {}; // one question each, however many abilities ask it
@@ -5328,10 +5390,10 @@
       if (!next.length) { log("info", "No other foe in reach that " + nm(u) + " has the Flame to Strike (" + esc(name) + ")."); return; }
       var f = next[0], w = u.F;
       if (u.ctrl === "me") {
-        if (next.length > 1) f = await askModal(name, nm(t) + " falls. Strike again?", next.map(function (q) { return { label: q.name, text: "Guard " + guardOf(q, u) + ", Defense " + defense(q, u), v: q }; }).concat([{ label: "Stop here", v: null }]));
+        if (next.length > 1) f = await askModal(u, name, nm(t) + " falls. Strike again?", next.map(function (q) { return { label: q.name, text: "Guard " + guardOf(q, u) + ", Defense " + defense(q, u), v: q }; }).concat([{ label: "Stop here", v: null }]));
         if (!f) return;
         var m = minWager(u, f, !!at.ignGuard);
-        w = await askModal(name + ": " + f.name, wagerIntro(u, f, m, u.F, ""), wagerChoices(u, f, m, u.F, { gen: at }).concat([{ label: "Stop here", v: 0 }]));
+        w = await askModal(u, name + ": " + f.name, wagerIntro(u, f, m, u.F, ""), wagerChoices(u, f, m, u.F, { gen: at }).concat([{ label: "Stop here", v: 0 }]));
         if (!w) return;
       }
       log("pc", nm(u) + " moves straight on to " + nm(f) + " (" + esc(name) + ").");
@@ -5350,7 +5412,7 @@
     // a spell or a Word aimed at foes has to hit them: one d20, compared with
     // each foe's Defense (art.md, Casting). Harmless looks and contests of
     // will don't roll.
-    var sp = afx(name) || {}, die = 0, landed = {}, moved = null, me = u.ctrl === "me" && UI.setup.ask;
+    var sp = afx(name) || {}, die = 0, landed = {}, moved = null, me = u.ctrl === "me" && asks();
     function lands(f, x) {
       if (!(sp.verb || sp.word) || x.contest || x.learn && !x.st && !x.dmg) return true;
       if (landed[f.id] !== undefined) return landed[f.id];
@@ -5485,7 +5547,7 @@
         if (x.puppet) {
           var pl = links(t.pos), pz3 = pl.filter(function (z) { return feat(z, 0, "hazard", t); })[0];
           if (pz3 === undefined) pz3 = pl.slice().sort(function (a, b) { return dist(a, u.pos) - dist(b, u.pos); })[0];
-          if (me) pz3 = (await askModal(name, "Where does " + nm(t) + "'s body go?", pl.map(function (z) { var hzp = feat(z, 0, "hazard", t); return { label: ZS()[z].name, text: hzp ? "Into the " + hzp.name.toLowerCase() : bandName(dist(z, u.pos)) + " from you", v: z + 1 }; }), "kp-mgrid")) - 1;
+          if (me) pz3 = (await askModal(u, name, "Where does " + nm(t) + "'s body go?", pl.map(function (z) { var hzp = feat(z, 0, "hazard", t); return { label: ZS()[z].name, text: hzp ? "Into the " + hzp.name.toLowerCase() : bandName(dist(z, u.pos)) + " from you", v: z + 1 }; }), "kp-mgrid")) - 1;
           log("pc", nm(u) + " sees through " + nm(t) + "'s eyes and moves its body (" + esc(name) + ").");
           moveAway(t, u, 1, true, true, { c: pz3, r: 0 });
           await settleScars();
@@ -5579,7 +5641,7 @@
         moved = enemies(u).filter(function (f) { return band(f, u) <= x.r; });
         for (var mi = 0; mi < moved.length; mi++) {
           var mf = moved[mi], far = ZS().slice().sort(function (a, b) { return dist(b.i, u.pos) - dist(a.i, u.pos); })[0].i, mz = far;
-          if (me) mz = (await askModal(name + ": " + mf.name, "Fold it to which band?", ZS().map(function (z) { return { label: z.name, text: bandName(dist(z.i, u.pos)), v: z.i + 1 }; }), "kp-mgrid")) - 1;
+          if (me) mz = (await askModal(u, name + ": " + mf.name, "Fold it to which band?", ZS().map(function (z) { return { label: z.name, text: bandName(dist(z.i, u.pos)), v: z.i + 1 }; }), "kp-mgrid")) - 1;
           if (mf.heldBy) releaseHold(mf);
           setCell(mf, mz); log("pc", nm(mf) + " is folded to " + esc(ZS()[mz].name) + " (" + esc(name) + ").");
         }
@@ -5600,7 +5662,7 @@
       } else if (x.x === "lend") {
         var bo = await pickAlly(u, name, 9, "Who learns it?"), ls = (u.gacts || []).filter(function (n) { return n !== name && !(afx(n) || {}).verb; });
         if (!bo || !ls.length) { log("info", "There's nothing to teach."); continue; }
-        var ln = me ? await askModal(name, "Which one may " + nm(bo) + " use as their own?", ls.map(function (n) { return { label: n, text: TEXT[n] || "", v: n }; })) : ls[0];
+        var ln = me ? await askModal(u, name, "Which one may " + nm(bo) + " use as their own?", ls.map(function (n) { return { label: n, text: TEXT[n] || "", v: n }; })) : ls[0];
         bo.gacts = (bo.gacts || []).concat([ln]);
         log("pc", nm(u) + " teaches " + nm(bo) + " " + esc(ln) + ": they can use it for the rest of the fight, with their own Flame.");
       }
@@ -5643,20 +5705,20 @@
     var feat0 = featsAt(t.pos).filter(function (f) { return f.type !== "conceal"; })[0], opts = [{ label: "Its weapon", text: "Disarmed: Weakened until it spends an action to find another", v: "w" }];
     if (x.brkArmor && armorOf(t) > 0) opts.push({ label: "Its armour", text: "−1 Armor for the fight", v: "a" });
     if (feat0) opts.push({ label: "The " + feat0.name.toLowerCase(), text: featLabel(feat0) + " at " + ZS()[t.pos].name, v: "f" });
-    var pick = u.ctrl === "me" && UI.setup.ask && opts.length > 1 ? await askModal(name, "What breaks?", opts) : featU(t, "cover", t) ? "f" : S(t, "Weakened") && opts.length > 1 ? opts[1].v : "w";
+    var pick = u.ctrl === "me" && asks() && opts.length > 1 ? await askModal(u, name, "What breaks?", opts) : featU(t, "cover", t) ? "f" : S(t, "Weakened") && opts.length > 1 ? opts[1].v : "w";
     if (pick === "w") disarm(t, u);
     else if (pick === "a") { t.sunder = (t.sunder || 0) + 1; log("pc", nm(t) + "'s armour breaks: Armor " + armorOf(t) + "."); }
     else breakFeat(u, t, [feat0.type], name);
   }
   // teleports that take company, or go farther for your Will die
   async function gCarry(u, t, x, name, o) {
-    var n = x.n, me = u.ctrl === "me" && UI.setup.ask, who = [u], close = pressAllies(u);
+    var n = x.n, me = u.ctrl === "me" && asks(), who = [u], close = pressAllies(u);
     if (x.wn && o.spendWill) { spendWill(u); n = x.wn; }
     if (x.team) who = who.concat(close);
     else if (x.wally && o.spendWill && close.length) {
-      var wc = me ? await askModal(name, "Take an ally at Close with you?", close.map(function (a) { return { label: a.name, v: a }; }).concat([{ label: "Go alone", v: null }])) : close.filter(bloodied)[0];
+      var wc = me ? await askModal(u, name, "Take an ally at Close with you?", close.map(function (a) { return { label: a.name, v: a }; }).concat([{ label: "Go alone", v: null }])) : close.filter(bloodied)[0];
       if (wc) who.push(wc);
-    } else if (x.carry && close.length && me) who = [await askModal(name, "Who does it carry?", [u].concat(close).map(function (a) { return { label: a === u ? "You" : a.name, v: a }; }))];
+    } else if (x.carry && close.length && me) who = [await askModal(u, name, "Who does it carry?", [u].concat(close).map(function (a) { return { label: a === u ? "You" : a.name, v: a }; }))];
     var z = o.dest !== undefined && dist(u.pos, o.dest) <= n ? o.dest : t ? jumpToward(u, t, n) : u.pos;
     if (z === u.pos) { log("info", "There's nowhere to go."); return; }
     who.forEach(function (a) { if (a.heldBy) releaseHold(a); if (a.planted) pullUp(a); setCell(a, z); gtrig(a, "teleport", t, {}); });
@@ -5822,7 +5884,7 @@
     var list = (u.summons || []).map(byId).filter(function (c) { return c && alive(c) && (c.summon === "paper" || c.summon === "shade"); });
     for (var i = 0; i < list.length && !G.over; i++) {
       if (list[i].until && G.round > list[i].until) { list[i].gone = true; log("info", nm(list[i]) + " sinks back into the ground."); continue; }
-      var c = list[i], t = (UI.sel && byId(UI.sel) && byId(UI.sel).side === "foe" && alive(byId(UI.sel)) && band(byId(UI.sel), c) <= 1) ? byId(UI.sel) : nearestFoe(c);
+      var c = list[i], ca = aimOf(c), t = ca && ca.side === "foe" && alive(ca) && band(ca, c) <= 1 ? ca : nearestFoe(c);
       if (!t) return;
       var prev = G.turn;
       G.turn = newTurnCtx(c, 2);
@@ -5958,7 +6020,7 @@
         // what the Will die buys: damage (Cut spells), or a rider the spell names
         var wfx = (s.fx || []).some(function (x) { return x.wn || x.w || x.wst; }), wtext = at.willDecl ? "it counts as Declared" : wfx ? "see the spell's text" : "";
         ACTIONS.push({
-          id: ownId(name), label: name, textId: name, gname: name, group: "abil", gen: true, gkind: gKind(s), cost: s.c ? function (u) { return u && u.gp ? gCost(u, name, byId(UI.sel)) : s.c; } : 0, art: !!at.art,
+          id: ownId(name), label: name, textId: name, gname: name, group: "abil", gen: true, gkind: gKind(s), cost: s.c ? function (u) { return u && u.gp ? gCost(u, name, aimOf(u)) : s.c; } : 0, art: !!at.art,
           will: !!s.verb && (at.kind === "strike" && (!!at.art || !!at.willDecl) || at.term === "W" || wfx), wtext: wtext,
           wager: at.kind === "strike" && !at.allIn && !at.autoW, picker: give ? "gally" : zone ? "gzone" : undefined, gzone: zone || null, gr: give ? give.r : 0, gme: give ? !!give.me : false,
           show: function (u) { return !!u.gacts && u.gacts.indexOf(name) >= 0; },
@@ -6071,7 +6133,7 @@
     var near = [];
     if (!o.area && !o.gen && band(u, t) >= 1 && (u.atags || []).indexOf("Thrown") >= 0 && gtag(u, "boulder")) {
       near = enemies(u).filter(function (f) { return f !== t && band(f, t) === 0; });
-      if (near.length && !(u.ctrl === "me" && UI.setup.ask ? await askModal("House-Sized Boulder", "Throw it to burst over " + [t].concat(near).map(nm).join(", ") + ", for half damage each?", [{ label: "Burst", v: true }, { label: "Only " + t.name, v: null }]) : near.length >= 2 || t.kind === "mob")) near = [];
+      if (near.length && !(u.ctrl === "me" && asks() ? await askModal(u, "House-Sized Boulder", "Throw it to burst over " + [t].concat(near).map(nm).join(", ") + ", for half damage each?", [{ label: "Burst", v: true }, { label: "Only " + t.name, v: null }]) : near.length >= 2 || t.kind === "mob")) near = [];
       if (near.length) { o.area = true; o.half = true; u.inArea = true; log("pc", "It lands like a house."); }
     }
     var allDecl = near.length && gtag(u, "areaDecl") && w === u.F;
@@ -6111,7 +6173,16 @@
   // instead of the free move. Half-Step and the Will rider give extra moves
   // that ignore Withdraw. Seo's Fold Space makes the free move a teleport.
   // your own move on your turn, which Undo can take back
+  // Imperceptible Speed: Seo's one band a round, between turns
+  function seoSpeed(to) {
+    var seo = byKey("white");
+    if (!seo || !alive(seo) || seo.roundFlags.speed || !mineU(seo)) return;
+    if (NET.guest) { NET.act({ k: "speed", to: to }); return; }
+    seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0);
+    stepUnit(seo, { to: to }, seo.T >= 2 ? "teleport" : "slip").then(function () { log("pc", nm(seo) + (seo.T >= 2 ? " teleports" : " moves") + " with imperceptible speed."); conviction(seo); G.turn = null; render(); });
+  }
   async function heroMove(u, dir) {
+    if (NET.guest) { NET.act({ k: "move", to: dir.to, two: !!UI.moveTwo, sel: UI.sel }); return; }
     var z = ZS()[dir.to], snap = snapshot("move" + (z ? " to " + z.name : ""));
     await freeMove(u, dir);
     dropIfIdle(snap);
@@ -6132,7 +6203,7 @@
     var np = nextCell(u, dir), diffWhy, inb = onBoard(np.c, np.r), hunt = inb && !fold ? pursues(u, np.c) : null, close0 = foesAtClose(u);
     if (leaving && !fold && t.halfStep) { t.halfStep = 0; how = "slip"; }
     else if (!t.moved) {
-      if (fold) { how = "teleport"; steps = UI.moveTwo ? 2 : 1; t.moved = true; }
+      if (fold) { how = "teleport"; steps = (dir.two === undefined ? UI.moveTwo : dir.two) ? 2 : 1; t.moved = true; }
       else if (leaving && !hunt && u.role !== "skirmisher" && !(u.gp && gflag(u, "freeWithdraw"))) {
         if (t.acts < 1) { log("info", "Withdrawing from Close costs an action, and you have none left."); render(); return; }
         diffWhy = !canMove(u) && inb && diffNeed(u, np, "move", 1);
@@ -6159,7 +6230,7 @@
     // Land Kicking: the step after Rain of Heels ends in one more Press
     if (t.landPress && how === "slip" && alive(u)) {
       t.landPress = 0;
-      var lk = foesAtClose(u), lt = lk.indexOf(byId(UI.sel)) >= 0 ? byId(UI.sel) : lk[0];
+      var lk = foesAtClose(u), lt = lk.indexOf(aimOf(u)) >= 0 ? aimOf(u) : lk[0];
       if (lt) { var lr = await press(u, lt, { label: "Land Kicking" }); if (lr.hit) t.pressHits++; }
     }
     render();
@@ -6254,7 +6325,7 @@
   function mateReady(u) { return sideOf("pc").some(function (p) { return !p.acted && p !== u; }); }
   async function aiHeroTurn(u) {
     var t0 = T();
-    var said = u.lieut && (byId(u.owner) || {}).ctrl === "me" && byId(UI.sel);
+    var said = u.lieut && (byId(u.owner) || {}).ctrl === "me" && aimOf(u);
     var t = said && said.side === "foe" && alive(said) ? said : nearestFoe(u);
     if (!t) return;
     if (u.petalTo && alive(byId(u.petalTo)) && !foesAtClose(u).length && reachOf(u) === 0 && !bloodied(u) && await aiDo(u, "Petal move", t)) { t = nearestFoe(u); if (!t) return; }
@@ -6381,7 +6452,7 @@
   }
   // the crew's own choice: move toward the target, then its one attack
   async function crewAuto(c) {
-    var t = (UI.sel && byId(UI.sel) && byId(UI.sel).side === "foe" && alive(byId(UI.sel))) ? byId(UI.sel) : nearestFoe(c);
+    var aim = aimOf(c), t = aim && aim.side === "foe" && alive(aim) ? aim : nearestFoe(c);
     if (!t) return;
     if (!G.turn.moved && band(c, t) > c.reach && !canMove(c)) { var cs = bestStep(c, t); if (cs) { G.turn.moved = true; await stepUnit(c, cs, "move"); } }
     var attacked = G.turn.struck || G.turn.pressed;
@@ -6827,12 +6898,13 @@
     if (!G.waiting || G.waiting.kind !== "act" || G.busy) return;
     var u = G.waiting.u;
     var a = actionById(id);
-    var t = byId(UI.sel);
+    var t = aimOf(u);
     var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     if (why) return;
     o = o || {};
     // a wager action reached straight from a preview: wager everything
     if ((a.wager === true || (typeof a.wager === "function" && a.wager(u))) && typeof o.wager !== "number") o.wager = a.artless ? Math.max(0, u.F - 3) : u.F;
+    if (NET.guest) { NET.act({ k: "act", id: id, o: o, sel: UI.sel }); return; }
     var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
     try { await a.run(u, t, o || {}); afterAction(u, id); }
@@ -6892,9 +6964,9 @@
     var act = G.turn && G.turn.u === u;
     var sel = UI.sel === u.id;
     var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew || u.lieut ? " kp-crew" : "") + (u.vanished ? " kp-gone" : "");
-    var ready = G.waiting && G.waiting.kind === "choose" && G.waiting.ready.indexOf(u) >= 0;
+    var ready = myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0;
     if (ready) cls += " kp-ready";
-    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     if (me && u.side === "foe" && alive(u) && band(me, u) <= reachOf(me)) cls += " kp-inreach";
     if (me && u === me && !G.busy && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
     var pa = me && UI.pending && !G.busy ? actionById(UI.pending.id) : null;
@@ -6938,7 +7010,7 @@
   function rangeRef() {
     var r = UI.rangeFrom && byId(UI.rangeFrom);
     if (r && !r.gone && !r.vanished) return r;
-    return (G.turn && G.turn.u && G.turn.u.side === "pc") ? G.turn.u : (G.waiting && G.waiting.kind === "act" ? G.waiting.u : null);
+    return (G.turn && G.turn.u && G.turn.u.side === "pc") ? G.turn.u : (myWait() && myWait().kind === "act" ? myWait().u : null);
   }
 
   // ------------------------------------------------------------ the drawn map
@@ -7062,7 +7134,7 @@
     var ref = rangeRef();
     var e = G.enc, Z = e.Z;
     var pt = lastPortrait = portrait(), W = pt ? e.H : MAPW, H = pt ? MAPW : e.H;
-    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     // each zone's box is its hex's bounding box; the hex inside it (pointy-
     // topped, or flat-topped when the map is on its side) is the tap target
     var hexIn = pt ? "0,50 25,0 75,0 100,50 75,100 25,100" : "50,0 100,25 100,75 50,100 0,75 0,25";
@@ -7084,7 +7156,7 @@
       // keep the name and tokens inside the hex (padding % is of the board's width)
       var pad = pt ? [0.07 * bx[3], 0.1 * bx[2], 0.1 * bx[3], 0.1 * bx[2]] : [0.13 * bx[3], 0.05 * bx[2], 0.2 * bx[3], 0.05 * bx[2]];
       var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join("");
-      var pp = UI.pushPick && UI.pushPick.opts.indexOf(c) >= 0 ? pushHz(c) : null;
+      var pp = myPush() && UI.pushPick.opts.indexOf(c) >= 0 ? pushHz(c) : null;
       if (pp) evs += " kp-pushopt kp-aoe kp-aoe-" + (pp.hz ? "danger" : "push");
       else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending.dest === c ? " kp-zpick-on" : "");
       var traps = (G.traps || []).filter(function (tr) { return tr.z === c && alive(byId(tr.by)); });
@@ -7104,9 +7176,9 @@
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
   function moveInfo(c, r) {
-    if (!G.waiting || G.waiting.kind !== "act" || G.busy) return null;
+    if (!myWait() || myWait().kind !== "act" || G.busy) return null;
     if (TUT.on && !TUT.moves(c)) return null;
-    var u = G.waiting.u, t = G.turn;
+    var u = myWait().u, t = G.turn;
     if (!u) return null;
     var dd = dist(u.pos, c);
     if (dd < 1 || dd > (UI.pending && UI.pending.id === "Rush" ? rushBands(u) : u.tpl === "white" && UI.moveTwo && !t.moved ? 2 : 1)) return null;
@@ -7258,7 +7330,7 @@
   }
   // a hotbar tile: icon, name, Flame badge; greyed with the reason when it can't be used
   function btn(id, label, why, extra, cls) {
-    var a = extra || actionById(id), u = G.waiting.u;
+    var a = extra || actionById(id), u = myWait().u;
     var k = a && a.run ? kindOf(a) : "util", c = flameCost(a, u);
     var used = why && /already|used/i.test(why), noact = why === "no actions left";
     var st = used ? " kp-used" : noact ? " kp-spent" : "";
@@ -7272,7 +7344,7 @@
   }
   // the hover card for an action tile
   function tipHtml(id) {
-    var w = G && G.waiting; if (!w || w.kind !== "act") return "";
+    var w = G && myWait(); if (!w || w.kind !== "act") return "";
     var a = actionById(id); if (!a) return "";
     var u = w.u, t = byId(UI.sel), k = kindOf(a), why = "";
     try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
@@ -7335,13 +7407,13 @@
     return out;
   }
   function clearArea() {
-    if (UI.pushPick) return; // the push choices stay lit
+    if (myPush()) return; // the push choices stay lit
     root.querySelectorAll(".kp-aoe").forEach(function (e) { e.className = e.className.replace(/\s*kp-aoe(-\w+)?/g, ""); });
     root.querySelectorAll(".kp-aoetag, .kp-utag").forEach(function (e) { e.remove(); });
   }
   function showArea(id) {
     clearArea();
-    var w = G && G.waiting;
+    var w = G && myWait();
     if (!w || w.kind !== "act" || G.busy || !id) return;
     var pv = previewArea(id, w.u, byId(UI.sel));
     if (!pv) return;
@@ -7367,11 +7439,11 @@
       }
     }
   }
-  function pendingArea() { showArea(UI.pending && G && G.waiting && G.waiting.kind === "act" ? UI.pending.id : null); }
+  function pendingArea() { showArea(UI.pending && G && myWait() && myWait().kind === "act" ? UI.pending.id : null); }
 
   // the party as portrait cards: HP ring, Flame, who is acting or ready
   function partyHtml() {
-    var w = G.waiting, me = w && w.kind === "act" ? w.u : G.turn && G.turn.u;
+    var w = myWait(), me = w && w.kind === "act" ? w.u : G.turn && G.turn.u;
     var pcs = sideOf("pc").filter(function (u) { return !u.crew; });
     return '<div class="kp-party">' + pcs.map(function (u) {
       var ready = w && w.kind === "choose" && w.ready.indexOf(u) >= 0, act = me === u;
@@ -7381,7 +7453,7 @@
       return '<button type="button" class="kp-pp' + (act ? " kp-pp-act" : "") + (ready ? " kp-pp-ready" : "") + (done ? " kp-pp-done" : "") + (u.down ? " kp-pp-down" : "") + '" ' + (ready ? 'data-pick="' + u.id + '"' : 'data-unit="' + u.id + '"') +
         ' title="' + esc(u.name + ": HP " + Math.max(0, u.HP) + "/" + u.maxHP + ", Flame " + u.F + ", Halo " + u.halo + (ready ? ". Tap to act." : act ? ". Acting now." : done ? ". Has acted." : "")) + '">' +
         '<span class="kp-ppa kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + '"><span>' + esc(initials(u.name)) + "</span></span>" +
-        '<span class="kp-ppn">' + esc(u.name) + (u.ctrl === "ai" ? " <small>AI</small>" : "") + "</span>" +
+        '<span class="kp-ppn">' + esc(u.name) + (u.ctrl === "ai" ? " <small>AI</small>" : NET.on ? " <small>" + esc(localU(u) ? "you" : NET.name(pidOf(u))) + "</small>" : "") + "</span>" +
         '<span class="kp-ppr">' + Math.max(0, u.HP) + "/" + u.maxHP + ' · 🔥' + u.F + (u.halo ? " · ✦" + u.halo : "") + "</span>" +
         (ready ? '<span class="kp-ppgo">Act</span>' : u.down ? '<span class="kp-ppgo">Down</span>' : "") + "</button>";
     }).join("") + "</div>";
@@ -7417,13 +7489,14 @@
     if (G.over) {
       return '<div class="kp-panel kp-end"><h3>' + (G.over === "win" ? "Victory" : "Defeat") + "</h3><p>" + (G.over === "win" ? "The field is yours after " + G.round + " round" + (G.round > 1 ? "s" : "") + "." : "Every hero is down.") +
         "</p>" + summaryHtml() +
-        '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>';
+        (NET.guest ? '<p class="kp-hint">The host picks what happens next.</p></div>' :
+        '<button type="button" class="kp-btn kp-main" data-cmd="again">Fight again</button> <button type="button" class="kp-btn" data-cmd="setup">Change the party or the fight</button></div>');
     }
-    var w = G.waiting;
-    if (!w) return '<div class="kp-panel kp-wait"><p>' + (G.turn && G.turn.u ? esc(G.turn.u.name) + " is acting…" : "…") + "</p></div>";
+    var w = myWait();
+    if (!w) return '<div class="kp-panel kp-wait">' + (NET.on ? partyHtml() : "") + '<p>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? esc(G.turn.u.name) + " is acting…" : "…") + "</p></div>";
     if (w.kind === "choose") {
       var seo = byKey("white");
-      var speed = seo && alive(seo) && seo.ctrl === "me" && !seo.roundFlags.speed && !canMove(seo, true) && G.round >= 1;
+      var speed = seo && alive(seo) && seo.ctrl === "me" && mineU(seo) && !seo.roundFlags.speed && !canMove(seo, true) && G.round >= 1;
       return '<div class="kp-panel"><h3>Who acts next?</h3><p class="kp-hint">Your side acts. Pick a hero (or tap their token).</p>' + partyHtml() +
         (speed ? '<p class="kp-hint">Imperceptible Speed (once a round): Seo ' + (seo.T >= 2 ? "teleports" : "moves") + ' one band now.</p><div class="kp-row">' + links(seo.pos).map(function (z) { return '<button type="button" class="kp-btn kp-sm" data-speed="' + z + '">Seo → ' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>" : "") +
         (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + "</div>";
@@ -7493,9 +7566,9 @@
   function wideApp() { return !!(window.matchMedia && window.matchMedia("(min-width: 60em)").matches); }
   // the bar at the bottom of a phone screen: what you can do right now
   function hotbarHtml() {
-    if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button><button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button></div></div>';
-    var w = G.waiting;
-    if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
+    if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button>' + (NET.guest ? "" : '<button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button>') + '</div></div>';
+    var w = myWait();
+    if (!w) return '<div class="kpa-bar kpa-wait"><div class="kpa-barrow"><span class="kpa-dots"></span>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? nm(G.turn.u) + " is acting…" : "…") + "</div></div>";
     if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Who acts next?</b><span class="kp-sp"></span>' + undoBtn("kp-sm") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">More</button></div>' + partyHtml() + "</div>";
     var u = w.u, t = byId(UI.sel), tt = G.turn;
     var hp = u.crew ? clamp(Math.round(100 * u.bodies / u.startBodies), 0, 100) : clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
@@ -7516,7 +7589,7 @@
     var body = "";
     if (k === "turn") body = panelHtml();
     else if (k === "target") {
-      var u = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+      var u = myWait() && myWait().kind === "act" ? myWait().u : null;
       body = sideOf("foe").map(function (f) {
         return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(band(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + statCard(f) + "</div>";
       }).join("") || '<p class="kp-hint">No foes left.</p>';
@@ -7530,13 +7603,13 @@
     if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
     var last = G.log.slice(-2).map(function (l) { return '<span class="kp-l-' + l.cls + '">' + l.html + "</span>"; }).join("");
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
-      '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></header>';
+      '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></header>';
     if (wide) {
-      return '<div class="kp kpa kpa-wide">' + top + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
+      return '<div class="kp kpa kpa-wide">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
         '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + logHtml() + "</aside></div>" + modalHtml() + "</div>";
     }
-    var pend = UI.pending && G.waiting && G.waiting.kind === "act" ? '<div class="kpa-pend">' + pendingHtml(G.waiting.u, byId(UI.sel)) + "</div>" : "";
-    return '<div class="kp kpa">' + top + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
+    var pend = UI.pending && myWait() && myWait().kind === "act" ? '<div class="kpa-pend">' + pendingHtml(myWait().u, byId(UI.sel)) + "</div>" : "";
+    return '<div class="kp kpa">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
       (pend || '<button type="button" class="kpa-ticker" data-sheet="log">' + last + "</button>") + "</div>" + hotbarHtml() + sheetHtml() + modalHtml() + "</div>";
   }
 
@@ -7679,7 +7752,7 @@
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
         (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + '</span> <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
         '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
-        '<div class="kp-seg">' + [["off", "Out"], ["me", "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+        '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
     };
     var qsT = clamp(+s.qsTier || 1, 1, 3);
     var heroRows = templateKeys().filter(function (k) { return (HEROES[k].T || 1) === qsT; }).map(heroRow).join("");
@@ -7713,7 +7786,7 @@
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
       (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier.</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow() +
-      '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
+      '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
@@ -7729,21 +7802,23 @@
   // picking where a push sends its target: the map stays live, so this is
   // a bar rather than a dialog; tap a gold hex or a button
   function pushBarHtml() {
-    var p = UI.pushPick; if (!p) return "";
+    var p = myPush(); if (!p) return NET.on ? NET.waitHtml() : "";
     var t = byId(p.t);
     return '<div class="kp-pushbar" role="group" aria-label="' + esc(p.title) + '"><b>' + esc(p.title) + "</b><span>Tap a gold hex or a name:</span>" +
       p.opts.map(function (c) { var h = pushHz(c); return '<button type="button" class="kp-btn kp-sm' + (h.hz ? " kp-pushhz" : "") + '" data-pushto="' + c + '">' + esc(ZS()[c].name) + (h.hz ? " ⚠ " + Math.max(2, h.hz.dmg || 2) + " dmg" : "") + "</button>"; }).join("") +
       (p.optional ? '<button type="button" class="kp-btn kp-sm" data-pushto="none">Leave ' + esc(t ? t.name : "it") + " where it is</button>" : "") + "</div>";
   }
   function modalHtml() {
-    var m = UI.modal;
+    var m = askedMe();
     if (!m) return pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + '<div class="kp-mopts">' +
-      m.opts.map(function (o, i) { return '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
+      m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
   }
 
   function render() {
     if (TUT.before) TUT.before();
+    if (UI.screen === "together") { NET.draw(); return; }
+    if (NET.host) NET.changed();
     if (UI.screen === "maps") { MAPS.draw(); return; }
     if (!G || UI.screen === "setup") { root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>Play a fight</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>"; if (TUT.after) TUT.after(); return; }
     var sel = byId(UI.sel);
@@ -7757,8 +7832,8 @@
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
-      '<span class="kp-sp"></span>' + soundBtn() + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">New fight</button></div>' +
-      orderHtml() + boardHtml() +
+      '<span class="kp-sp"></span>' + soundBtn() + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
+      (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
     if (TUT.after) TUT.after();
@@ -7834,6 +7909,7 @@
   document.body.appendChild(fxLayer);
   var fxQueue = [], fxFlushing = false;
   function fx(kind, o) {
+    if (NET.host && G && !G.fast) NET.fx(kind, o);
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
@@ -8022,7 +8098,7 @@
   }
   // the full stat card for any character on the map (hover with a mouse, long-press on touch)
   function statCard(u) {
-    var me = G.waiting && G.waiting.kind === "act" ? G.waiting.u : null;
+    var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", h = pc ? HEROES[u.key] : null;
     var sub = h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
     var frac = mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
@@ -8162,12 +8238,12 @@
     d.el.classList.remove("kp-dragging"); root.classList.remove("kp-dragmode");
     if (d.over) d.over.classList.remove("kp-dropover");
     var z = !cancel && ev ? dropZone(ev.clientX, ev.clientY) : null;
-    if (!z || !G || !G.waiting || G.waiting.kind !== "act" || G.busy) return;
+    if (!z || !G || !myWait() || myWait().kind !== "act" || G.busy) return;
     var info = moveInfo(+z.dataset.col, +z.dataset.row);
     if (!info) return;
     var to = { to: +z.dataset.col };
     if (info.how === "rush") { UI.sel = info.foe; exec("Rush", {}); }
-    else if (info.how === "sprint") exec("Sprint", { dir: to }); else heroMove(G.waiting.u, to);
+    else if (info.how === "sprint") exec("Sprint", { dir: to }); else heroMove(myWait().u, to);
   }
   root.addEventListener("pointerup", function (ev) { endDrag(ev, false); });
   root.addEventListener("pointercancel", function (ev) { endDrag(ev, true); });
@@ -8272,11 +8348,11 @@
     if (!G || UI.screen !== "play" || ev.altKey || !root.isConnected) return;
     var tag = (ev.target && ev.target.tagName) || "";
     if (/INPUT|TEXTAREA|SELECT/.test(tag) || (ev.target && ev.target.isContentEditable)) return;
-    if (UI.modal) {
+    if (askedMe()) {
       if (!ev.ctrlKey && !ev.metaKey && /^[1-9]$/.test(ev.key) && clickIf('.kp-mopt[data-mopt="' + (+ev.key - 1) + '"]')) ev.preventDefault();
       return;
     }
-    var k = ev.key, mine = G.waiting && !G.busy;
+    var k = ev.key, mine = myWait() && !G.busy;
     if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (k === "z" || k === "Z")) {
       if (mine && canUndo()) { ev.preventDefault(); undo(); render(); }
       return;
@@ -8285,13 +8361,13 @@
     if (k === "Escape" && UI.pending && !UI.card) { UI.pending = null; render(); return; }
     if (k === "?") { UI.keys = !UI.keys; render(); return; }
     if ((k === "u" || k === "U") && mine && canUndo()) { ev.preventDefault(); undo(); render(); return; }
-    if ((k === "e" || k === "E") && mine && G.waiting.kind === "act" && !UI.pushPick) { ev.preventDefault(); endMine(); return; }
+    if ((k === "e" || k === "E") && mine && myWait().kind === "act" && !UI.pushPick) { ev.preventDefault(); endMine(); return; }
     if (k === "Enter" && UI.pending && mine && !(ev.target && ev.target.closest && ev.target.closest("button"))) {
       if (clickIf(".kp-pending [data-go]") || clickIf(".kp-pending [data-wgo]")) ev.preventDefault();
       return;
     }
     if ((k === "t" || k === "T") && mine) {
-      var me = G.waiting.u || null, foes = sideOf("foe");
+      var me = myWait().u || null, foes = sideOf("foe");
       if (me) foes.sort(function (a, b) { return band(a, me) - band(b, me) || G.units.indexOf(a) - G.units.indexOf(b); });
       if (!foes.length) return;
       var at = foes.map(function (f) { return f.id; }).indexOf(UI.sel), step = ev.shiftKey ? -1 : 1;
@@ -8312,8 +8388,8 @@
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     // picking where a push goes: a tap anywhere in a lit hex picks it
-    var pz = UI.pushPick && !UI.modal && ev.target.closest(".kp-board .kp-col.kp-pushopt");
-    if (pz && root.contains(pz)) { UI.pushPick.resolve(+pz.dataset.col); return; }
+    var pz = myPush() && !askedMe() && ev.target.closest(".kp-board .kp-col.kp-pushopt");
+    if (pz && root.contains(pz)) { sendPush(+pz.dataset.col); return; }
     var gzp = UI.pending && G && !UI.modal && ev.target.closest(".kp-board .kp-col.kp-zpick");
     if (gzp && root.contains(gzp)) { UI.pending.dest = +gzp.dataset.col; UI.pending.mode = undefined; render(); return; }
     var zh = ev.target.closest(".kp-board .kp-colh");
@@ -8325,11 +8401,11 @@
     var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach, .kp-col.kp-pushopt");
     if (!el || !root.contains(el)) return;
     var ds = el.dataset;
-    if (ds.mopt !== undefined && UI.modal) { UI.modal.resolve(UI.modal.opts[+ds.mopt].v); return; }
-    if (UI.modal) return;
-    if (UI.pushPick) {
-      if (ds.pushto !== undefined) UI.pushPick.resolve(ds.pushto === "none" ? null : +ds.pushto);
-      else if (ds.col !== undefined && UI.pushPick.opts.indexOf(+ds.col) >= 0) UI.pushPick.resolve(+ds.col);
+    if (ds.mopt !== undefined && askedMe()) { answer(+ds.mopt); return; }
+    if (askedMe()) return;
+    if (myPush()) {
+      if (ds.pushto !== undefined) sendPush(ds.pushto === "none" ? null : +ds.pushto);
+      else if (ds.col !== undefined && UI.pushPick.opts.indexOf(+ds.col) >= 0) sendPush(+ds.col);
       return;
     }
     if (ds.tierset !== undefined) { UI.setup.tier = +ds.tierset; saveSetup(); render(); return; }
@@ -8341,6 +8417,7 @@
       // one version of a quick-start hero at a time: taking Mathra at Tier II benches her Tier I and III selves
       var fam = HEROES[ds.party] && HEROES[ds.party].base || ds.party;
       if (ds.v !== "off" && !isCustom(ds.party)) templateKeys().forEach(function (k) { if (k !== ds.party && (HEROES[k].base || k) === fam) UI.setup.party[k] = "off"; });
+      if (NET.host) NET.unseat(ds.party); // the host picks for this hero, so it's theirs again
       UI.setup.party[ds.party] = ds.v; saveSetup(); render(); return;
     }
     if (ds.playmode) {
@@ -8356,10 +8433,12 @@
     if (ds.enc) { UI.setup.enc = ds.enc; saveSetup(); render(); return; }
     if (ds.ask !== undefined && el.tagName === "INPUT") { UI.setup.ask = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
-    if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; saveSetup(); if (G && UI.screen !== "setup") render(); return; }
+    if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
+    if (ds.net !== undefined) { NET.click(ds, el); return; }
     if (ds.cmd) {
+      if (NET.guest && /^(start|again|setup|resume)$/.test(ds.cmd)) { if (ds.cmd === "setup") NET.leave(); return; }
       if (ds.cmd === "start" || ds.cmd === "again") { if (G) G.token = {}; UI.screen = "play"; newGame(); return; }
       if (ds.cmd === "setup") { if (G) { G.token = {}; if (G.waiting) G.waiting = null; } UI.screen = "setup"; UI.modal = null; render(); return; }
       if (ds.cmd === "resume") { if (G) G.token = {}; resumeFight(); return; }
@@ -8370,13 +8449,13 @@
       if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
-      if (ds.cmd === "end" && G.waiting && G.waiting.kind === "act" && !G.busy) { endMine(); return; }
-      if (ds.cmd === "crewauto" && G.waiting && G.waiting.kind === "act" && (G.waiting.u.crew || G.waiting.u.lieut) && !G.busy) { UI.pending = null; G.turn.crewAuto = true; G.waiting.resolve(); return; }
+      if (ds.cmd === "end" && myWait() && myWait().kind === "act" && !G.busy) { endMine(); return; }
+      if (ds.cmd === "crewauto" && myWait() && myWait().kind === "act" && (myWait().u.crew || myWait().u.lieut) && !G.busy) { looseCrew(); return; }
     }
     if (!G) return;
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
-    if (ds.unit && UI.pending && G.waiting && G.waiting.kind === "act" && !G.busy) {
-      var pu = byId(ds.unit), pme = G.waiting.u, pact = actionById(UI.pending.id);
+    if (ds.unit && UI.pending && myWait() && myWait().kind === "act" && !G.busy) {
+      var pu = byId(ds.unit), pme = myWait().u, pact = actionById(UI.pending.id);
       if (pu && pu.side === "foe" && targets(pact, pme)) {
         UI.sel = pu.id;
         var pw = pact.wager === true || (typeof pact.wager === "function" && pact.wager(pme));
@@ -8393,28 +8472,27 @@
     if (ds.unit) {
       var u = byId(ds.unit);
       UI.rangeFrom = ds.unit;
-      if (G.waiting && G.waiting.kind === "choose" && G.waiting.ready.indexOf(u) >= 0) { G.waiting.resolve(u); return; }
+      if (myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0) { myWait().resolve(u); return; }
       if (u && u.side === "foe") UI.sel = ds.unit;
       render(); return;
     }
     if (ds.tgt) { UI.sel = ds.tgt; if (APP && UI.sheet === "target") UI.sheet = null; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
-    if (ds.pick) { var p = byId(ds.pick); if (G.waiting && G.waiting.kind === "choose") G.waiting.resolve(p); return; }
+    if (ds.pick) { var p = byId(ds.pick); if (myWait() && myWait().kind === "choose") myWait().resolve(p); return; }
     if (ds.speed) {
-      var seo = byKey("white");
-      if (seo && !seo.roundFlags.speed) { seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); stepUnit(seo, { to: +ds.speed }, seo.T >= 2 ? "teleport" : "slip").then(function () { log("pc", nm(seo) + (seo.T >= 2 ? " teleports" : " moves") + " with imperceptible speed."); conviction(seo); G.turn = null; render(); }); }
+      seoSpeed(+ds.speed);
       return;
     }
-    if (ds.col !== undefined && G.waiting && G.waiting.kind === "act" && !G.busy) {
-      var mu = G.waiting.u, info = moveInfo(+ds.col, +ds.row);
+    if (ds.col !== undefined && myWait() && myWait().kind === "act" && !G.busy) {
+      var mu = myWait().u, info = moveInfo(+ds.col, +ds.row);
       if (!info) return;
       var dirc = { to: +ds.col };
       if (info.how === "rush") { UI.sel = info.foe; exec("Rush", {}); }
       else if (info.how === "sprint") exec("Sprint", { dir: dirc }); else heroMove(mu, dirc);
       return;
     }
-    if (ds.move && G.waiting && G.waiting.kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; heroMove(G.waiting.u, { to: +ds.move }); return; }
-    if (ds.act && G.waiting && G.waiting.kind === "act" && !G.busy) {
-      var a = actionById(ds.act), me = G.waiting.u;
+    if (ds.move && myWait() && myWait().kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; heroMove(myWait().u, { to: +ds.move }); return; }
+    if (ds.act && myWait() && myWait().kind === "act" && !G.busy) {
+      var a = actionById(ds.act), me = myWait().u;
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
       var needsPick = a.wager === true || (typeof a.wager === "function" && a.wager(me)) || a.picker;
       if (!needsPick && UI.setup.confirm !== false && a.id !== "By hand") { UI.pending = { id: a.id, preview: true }; render(); return; }
@@ -8443,15 +8521,22 @@
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
 
+  // a fight with friends: what play-together.js works with
+  if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
+    state: function () { return G; }, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
+    roster: roster, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
+    encounter: function (id, ref, map) { return MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
+    exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, looseCrew: looseCrew, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
+
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, tut: TUT,
+    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, tut: TUT, net: NET,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
   };
 
-  UI.screen = "setup";
+  UI.screen = NET.guest ? "together" : "setup";
   render();
 })();
