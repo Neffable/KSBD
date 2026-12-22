@@ -103,7 +103,8 @@
       plan: { actions: items(plan.actions), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
-      conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now()
+      conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
+      acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
   }
   function saveToPlay() {

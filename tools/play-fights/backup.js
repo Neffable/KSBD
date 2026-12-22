@@ -12,7 +12,7 @@ const serve = () => http.createServer((q, s) => {
   if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
-const KEYS = ['ksbd-creator-v1', 'ksbd-play-roster-v1', 'ksbd-play-maps-v1', 'ksbd-play-fights-v1', 'ksbd-play-campaigns-v1', 'ksbd-play-runs-v1', 'ksbd-play-v1', 'ksbd-play-fight-v3', 'ksbd-play-tutorial-v1', 'ksbd-play-name'];
+const KEYS = ['ksbd-creator-v1', 'ksbd-play-roster-v1', 'ksbd-play-maps-v1', 'ksbd-play-fights-v1', 'ksbd-play-campaigns-v1', 'ksbd-play-runs-v1', 'ksbd-play-monsters-v1', 'ksbd-play-v1', 'ksbd-play-fight-v3', 'ksbd-play-tutorial-v1', 'ksbd-play-name'];
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 (async () => {

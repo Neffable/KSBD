@@ -10,7 +10,7 @@
  */
 window.KSBDFights = function (api) {
   "use strict";
-  var esc = api.esc, UI = api.UI, root = api.root, FOES = api.FOES, ROMAN = api.ROMAN, MAPS = api.MAPS;
+  var esc = api.esc, UI = api.UI, root = api.root, FOES = api.FOES, ROMAN = api.ROMAN, MAPS = api.MAPS, MONS = api.MONS;
   var KEY = "ksbd-play-fights-v1";
   var MAPNAMES = { alley: "Back alley", bridge: "Broken Bridge", hollows: "Butchery in the Hollows", praman: "Market on Hell 71", oscar: "Airship deck", nightout: "Old King's Road", pearl: "The Golden Pearl", prison: "The Prison of Air", hell71: "Pleasure house on Hell 71" };
   // what each difficulty adds to one point a hero, for one to four heroes. Four is
@@ -46,18 +46,19 @@ window.KSBDFights = function (api) {
   function num(x) { return x === Math.round(x) ? String(x) : x < 1 ? { 0.5: "½", 0.25: "¼", 0.75: "¾" }[x] || x.toFixed(2) : x.toFixed(2).replace(/\.?0+$/, ""); }
   // someone with a name of their own turns up once
   function single(f) { return !!f.pairOf || f.kind === "Legend" || f.where === "Named characters" || f.key === "king"; }
-  function catalogue() { return Object.keys(FOES).filter(function (k) { return FOES[k].list && FOES[k].key === k; }); }
+  function catalogue() { return Object.keys(FOES).filter(function (k) { return FOES[k].list && FOES[k].key === k && !FOES[k].lent; }); }
 
   // ------------------------------------------------------------ the fight on screen
   function clean(b) {
     b = b || {};
+    MONS.lend(b.mons);
     var foes = [], seen = {};
     (Array.isArray(b.foes) ? b.foes : []).forEach(function (e) {
       var f = Array.isArray(e) && Object.prototype.hasOwnProperty.call(FOES, e[0]) && FOES[e[0]];
       if (!f || !f.list || seen[e[0]]) return;
       seen[e[0]] = 1; foes.push([e[0], single(f) ? 1 : Math.max(1, Math.min(MAXFOES, Math.round(+e[1]) || 1))]);
     });
-    return { id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
+    return { mons: MONS.recs(foes.map(function (e) { return e[0]; })), id: /^f:\w+$/.test(b.id) ? b.id : "", name: String(b.name || "").slice(0, 60), foes: foes, map: String(b.map || "bridge"), lvl: LEVELS.some(function (l) { return l[0] === b.lvl; }) ? b.lvl : "standard", own: b.own && b.own.map ? { name: String(b.own.name || "").slice(0, 40), map: MAPS.clean(b.own.map) } : undefined };
   }
   function cur() { return (UI.setup.fb = clean(UI.setup.fb)); }
   // the map picked: a set fight's, or one of your own while it's still there and playable
@@ -78,6 +79,7 @@ window.KSBDFights = function (api) {
   function title(b) { return b.name || autoName(b); }
   function names(foes) { return foes.map(function (e) { return (e[1] > 1 ? e[1] + " × " : "") + FOES[e[0]].name; }).join(", "); }
   function shape(x) {
+    MONS.lend(x.mons);
     var e = { id: "fb", built: true, name: x.name, text: x.text, level: x.level, tier: x.tier, mapId: x.mapId, map: x.map, foes: x.foes };
     api.gatherField(e); api.buildMap(e);
     return e;
@@ -90,7 +92,7 @@ window.KSBDFights = function (api) {
     return shape({ name: title(b), text: names(b.foes) + ". " + m.name + ".", level: levelOf(total(b.foes, p), p.n), tier: p.T, mapId: m.set ? m.id : "", map: JSON.parse(JSON.stringify(m.map)), foes: foes });
   }
   // a fight in progress keeps its own copy of the foes and the map
-  function pack(e) { return { name: e.name, text: e.text, level: e.level, tier: e.tier, mapId: e.mapId, map: e.map, foes: e.foes }; }
+  function pack(e) { return { name: e.name, text: e.text, level: e.level, tier: e.tier, mapId: e.mapId, map: e.map, foes: e.foes, mons: MONS.recs(e.foes.map(function (f) { return f[0]; })) }; }
 
   // ------------------------------------------------------------ saved fights
   function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { o = null; } return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
@@ -100,7 +102,7 @@ window.KSBDFights = function (api) {
     var b = cur(), o = read();
     if (!b.id || !o[b.id]) b.id = "f:" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
     b.name = title(b);
-    o[b.id] = { id: b.id, name: b.name, v: 1, at: Date.now(), foes: b.foes, map: b.map, lvl: b.lvl };
+    o[b.id] = { id: b.id, name: b.name, v: 1, at: Date.now(), foes: b.foes, map: b.map, lvl: b.lvl, mons: b.mons };
     said = write(o) ? "Saved in this browser." : "This browser won't store it.";
   }
 
@@ -113,7 +115,7 @@ window.KSBDFights = function (api) {
     var hard = lvl === "hard" || lvl === "deadly";
     return catalogue().filter(function (k) {
       var f = FOES[k], d = f.T - p.T;
-      if (k === "face-door") return false; // a door that raises the alarm: no fight on its own
+      if (k === "face-door" || f.own) return false; // a door that raises the alarm: no fight on its own
       if (f.T > 5 || d > (hard ? 1 : 0) || d < (p.T > 1 ? -1 : 0)) return false;
       if (f.kind === "Legend" && (!hard || d > 0 && lvl !== "deadly")) return false;
       return true;
@@ -168,7 +170,7 @@ window.KSBDFights = function (api) {
   function block(k) {
     var f = FOES[k], a = api.attacks(k);
     return '<div class="kpf-block"><p>Defense ' + f.Def + " · Guard " + f.guard + " · Edge +" + f.edge + " · Armor " + f.armor + " · " + (f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : f.kind === "Legend" ? f.HPper + " HP per hero" : f.HP + " HP") + " · Flame " + (f.F || 0) + "</p>" +
-      (a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : "") + moves(f) + "</div>";
+      (a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : "") + moves(f) + (MONS.canStart(k) ? "<p>" + btn('data-mon="from" data-id="' + k + '"', "Make your own from this") + "</p>" : f.own && !f.lent ? "<p>" + btn('data-mon="edit" data-id="' + k + '"', "Edit it") + "</p>" : "") + "</div>";
   }
   function pills(f) { return '<span class="kp-pill">Tier ' + ROMAN[f.T] + '</span> <span class="kp-pill">' + esc(kindName(f)) + "</span>" + (f.role ? ' <span class="kp-pill">' + esc(f.role) + "</span>" : ""); }
   function gapNote(f) {
@@ -251,7 +253,7 @@ window.KSBDFights = function (api) {
     catalogue().forEach(function (k) { if (wheres.indexOf(FOES[k].where) < 0) wheres.push(FOES[k].where); });
     return '<div class="kpf"><p class="kp-hint">Pick any foes from the compendium and a map, or roll a fight that suits your party. Foes fight as printed, with the full-party bonuses.</p>' +
       '<div class="kpf-top">' + topHtml() + "</div>" +
-      '<h4>Add foes</h4><div class="kpf-find"><input type="search" data-kpffind="q" placeholder="Search by name, role or move" aria-label="Search foes" value="' + esc(find.q) + '">' +
+      '<h4>Add foes</h4><p>' + btn('data-mon="open"', "Make your own monsters") + '</p><div class="kpf-find"><input type="search" data-kpffind="q" placeholder="Search by name, role or move" aria-label="Search foes" value="' + esc(find.q) + '">' +
       select("T", "Any Tier", [1, 2, 3, 4, 5, 6].map(function (t) { return [t, "Tier " + ROMAN[t]]; })) + select("kind", "Any kind", [["mob", "Mobs"], ["standard", "Standard"], ["elite", "Elites"], ["Legend", "Legends"]]) + select("where", "Anywhere", wheres.sort().map(function (w) { return [w, w]; })) + "</div>" +
       '<div class="kpf-list" tabindex="0" role="region" aria-label="Foes you can add">' + listHtml() + "</div>" +
       '<h4>Map</h4><div class="kpf-mapbox">' + mapsHtml() + "</div>" +
@@ -312,5 +314,5 @@ window.KSBDFights = function (api) {
     if (!ev.target.querySelector(".kpf-block")) ev.target.insertAdjacentHTML("beforeend", block(id.slice(1)));
   }, true);
 
-  return { clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
+  return { clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
 };

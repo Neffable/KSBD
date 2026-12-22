@@ -55,7 +55,7 @@ window.KSBDGame = (function () {
     return IC.hero[base] || (h && IC.disc[h.disc]) || "crossed-swords";
   }
   function foeCrest(f) {
-    var n = String(f.name).toLowerCase();
+    var n = String(f.look || f.name).toLowerCase();
     for (var i = 0; i < IC.foe.length; i++) if (new RegExp("\\b(" + IC.foe[i][0] + ")").test(n)) return IC.foe[i][1];
     return IC.role[f.role] || "death-skull";
   }
@@ -209,6 +209,7 @@ window.KSBDGame = (function () {
       m.className = "kg-menu" + (S.menuUp ? "" : " kg-new"); m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Menu");
       m.innerHTML = '<div class="kg-mbox"><h2>Menu</h2>' + item('data-game="menu"', "back", "Back to the fight", "", true) +
         (wide || UI.modal ? "" : item('data-sheet="log"', "log", "Combat log")) +
+        (A.toolsFor() ? item('data-tool="open"', "gm", "Game master's tools", "Add a foe, change HP, end the fight") : "") +
         '<button type="button" class="kg-item" data-game="sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "<span><b>Sound: " + (A.soundOn() ? "on" : "off") + "</b></span></button>" +
         (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
         item('data-cmd="setup"', "leave", guest ? "Leave the shared fight" : A.TUT.on ? "Leave the tutorial" : "Leave the fight", guest || A.TUT.on || G.over || !A.saved() ? "" : "Continue it from the title screen") + "</div>";
