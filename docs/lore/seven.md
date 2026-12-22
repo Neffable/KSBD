@@ -25,7 +25,7 @@ Their "cold war" holds until Jagganoth breaks the Pact at the Discordance in Boo
 
 | Demiurge | Color / Sin | Word | Throne seat | Origin | Status |
 |---|---|---|---|---|---|
-| **[Jagganoth](characters/jagganoth.md)** (Yaun Ten Jantris) | Red / Wrath | "Blade" (from the epithet "Bearer of the word Blade") | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
+| **[Jagganoth](characters/jagganoth.md)** (Yaun Ten Jantris) | Red / Wrath | BLADE | Al'Mumit | Peasant orphan, made one of Jantris's "Dead Men" | [B5–B6] active; the "Destroyer of the Seven-Part World" |
 | **[Mottom](characters/mottom.md)** (Nadia Om) | Orange / Gluttony | GLORY | Alím | Farm girl who killed her demiurge husband, Hastet Om | [B5] killed |
 | **[Incubus](characters/incubus.md)** | Pink / Lust | FLAME | Spire of Lethyx | Starving war refugee; dream-walker and swordsman | [B5–B6] active; leads Jagganoth's invasion of Throne |
 | **[Mammon](characters/mammon.md)** | Gold / Greed | TOWER | Yre | Kind People servant who murdered his family and bought his first Key | [B5] killed; Key consumed |
