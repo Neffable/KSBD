@@ -106,6 +106,16 @@ window.KSBDFights = function (api) {
     said = write(o) ? "Saved in this browser." : "This browser won't store it.";
   }
 
+  // Someone else's fight, out of a campaign: keep it, its map and its monsters here
+  function adopt(b) {
+    var o = read(); b = clean(b);
+    if (!b.id || o[b.id]) b.id = "f:" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    if (b.own && !MAPS.byId(b.map) && /^m:\w+$/.test(b.map)) MAPS.store({ id: b.map, name: b.own.name, map: b.own.map });
+    Object.keys(b.mons || {}).forEach(function (k) { if (FOES[k] && FOES[k].lent) MONS.store(MONS.clean(b.mons[k])); });
+    b.name = title(b); o[b.id] = { id: b.id, name: b.name, v: 1, at: Date.now(), foes: b.foes, map: b.map, lvl: b.lvl, mons: b.mons }; write(o);
+    return b;
+  }
+
   // ------------------------------------------------------------ rolling one
   // Tries a few dozen line-ups and keeps the best: close to the budget, not
   // too many turns for the foes (what drags a fight), and people who belong together.
@@ -314,5 +324,5 @@ window.KSBDFights = function (api) {
     if (!ev.target.querySelector(".kpf-block")) ev.target.insertAdjacentHTML("beforeend", block(id.slice(1)));
   }, true);
 
-  return { clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
+  return { adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
 };

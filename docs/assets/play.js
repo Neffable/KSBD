@@ -901,7 +901,7 @@
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
-    root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false;
+    root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = null;
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
@@ -7870,7 +7870,7 @@
     FIGHTS.catalogue().forEach(function (k) { var f = FOES[k], g = f.own ? "Your monsters" : "Tier " + ROMAN[f.T]; (groups[g] = groups[g] || []).push(k); });
     var notes = NET.guest ? NET.gmNotes() : G.camp ? CAMP.notes() : "", full = sideOf("foe").length >= MAXTOKENS;
     return '<div class="kp-modal kp-tools" role="dialog" aria-modal="true" aria-label="Game master\'s tools"><div class="kp-mbox"><h3>Game master\'s tools</h3>' +
-      (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes) +
+      (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) +
       (G.hide && !NET.guest && !G.gm ? '<label class="kp-chk"><input type="checkbox" data-peek ' + (UI.peek ? "checked" : "") + "> Show me the foes' stats" + (NET.on ? " (they stay hidden from your friends)" : "") + "</label>" : "") +
       "<h4>The foes</h4>" + sideOf("foe").map(row).join("") +
       '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your monsters") - (x === "Your monsters"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
@@ -9055,6 +9055,7 @@
   }
   function modalHtml() {
     var m = askedMe();
+    if (!m && UI.hand) { var hb = CAMP.handBox(); if (hb) return hb; }
     if (!m) return UI.pushPick ? pushBarHtml() : toolsHtml() || pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
@@ -9089,7 +9090,7 @@
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
-      '<span class="kp-sp"></span>' + soundBtn() + (toolsFor() ? '<button type="button" class="kp-btn kp-sm" data-tool="open">Game master</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
+      '<span class="kp-sp"></span>' + soundBtn() + (toolsFor() ? '<button type="button" class="kp-btn kp-sm" data-tool="open">Game master</button>' : "") + ((G.camp || NET.guest) && CAMP.hands().length ? '<button type="button" class="kp-btn kp-sm" data-camp="hands">Handouts</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
@@ -9542,7 +9543,7 @@
     if (pop.contains(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
     UI.card = null; placePop();
   });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
   window.addEventListener("scroll", function () { if (UI.card) placePop(); }, { passive: true });
   window.addEventListener("resize", function () { if (UI.card) placePop(); });
   // long-press a token on touch; hover with a mouse
@@ -9892,7 +9893,7 @@
 
   // campaigns: the builder, and the one being played
   CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: APP ? APP_HOME + "rules/creator/" : "../creator/", HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
-    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render });
+    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log });
 
   // a fight with friends: what play-together.js works with
   if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
