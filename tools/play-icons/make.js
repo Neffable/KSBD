@@ -12,7 +12,7 @@ const EMOJI = {
   '🤼': 'grab', '📣': 'shouting', '💀': 'death-skull', '💥': 'spiky-explosion', '✋': 'push', '🌀': 'whirlwind', '⚖': 'scales', '🛡': 'shield', '🌸': 'lotus-flower', '⚡': 'lightning-trio',
   '💨': 'wind-slap', '🌙': 'crescent-blade', '🔪': 'sword-brandish', '🧘': 'meditation', '➰': 'bowen-knot', '🦵': 'bleeding-wound', '🌫': 'fog', '👤': 'cloak-dagger', '👥': 'two-shadows',
   '🏃': 'sprint', '⏩': 'wingfoot', '🔰': 'vibrating-shield', '⏳': 'hourglass', '🕯': 'candle-flame', '🏹': 'bow-arrow', '🤝': 'shaking-hands', '💧': 'droplets', '⛓': 'breaking-chain', '🌟': 'justice-star',
-  '🔓': 'drop-weapon', '🪝': 'meat-hook', '🧲': 'magnet', '🪨': 'rock', '🪞': 'mirror-mirror', '🤲': 'healing', '📜': 'scroll-quill', '💎': 'gems', '🔄': 'yin-yang', '🕊': 'dove', '🤚': 'hand',
+  '🔓': 'drop-weapon', '🪝': 'meat-hook', '🧲': 'magnet', '🪨': 'rock', '🪞': 'mirror-mirror', '🤲': 'healing', '📜': 'scroll-quill', '💎': 'gems', '💰': 'open-treasure-chest', '🔄': 'yin-yang', '🕊': 'dove', '🤚': 'hand',
   '🌬': 'fluffy-wing', '🩸': 'drop', '🎲': 'perspective-dice-six-faces-random', '✚': 'healing-shield', '👣': 'footsteps', '⚙': 'cog', '⏱': 'hourglass', '✨': 'sparkles', '🔊': 'speaker', '🔇': 'speaker-off'
 };
 // scene features, swapped only inside their own chips
