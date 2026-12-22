@@ -146,7 +146,7 @@
 #ksbd-play .kp-tooladd select { display: block; box-sizing: border-box; width: 100%; min-height: 2.6rem; margin-top: 0.2rem; font: inherit; font-size: 1rem; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
 #ksbd-play .kp-tooladd option, #ksbd-play .kp-tooladd optgroup { color: #1b1718; background: #f4ecdd; }
 #ksbd-play .kp-tooladd .kp-btn { min-height: 2.6rem; }
-#ksbd-play .kp-toolend { position: sticky; bottom: -0.9rem; padding: 0.6rem 0; }
+#ksbd-play .kp-toolend { position: sticky; z-index: 1; bottom: -0.55rem; padding: 0.6rem 0; background: #181213; }
 #ksbd-play .kp-mopt { width: 100%; margin: 0.3rem 0; }
 /* short answers side by side (changing a number or status by hand) */
 #ksbd-play .kp-mgrid .kp-mopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.35rem; }
@@ -842,7 +842,13 @@
 #ksbd-play .kpc-hand { margin: 0.5rem 0; padding: 0.5rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: 0.3rem; overflow-wrap: anywhere; }
 #ksbd-play .kpc-hand p { margin: 0.3rem 0; }
 #ksbd-play .kpc-shown { border-left: 3px solid var(--kp-gold); }
-#ksbd-play .kpc-jump { margin-top: 0.8rem; }
+#ksbd-play .kpc-jump, #ksbd-play .kpc-now { margin-top: 0.8rem; }
+#ksbd-play .kpc-call { margin: 0.5rem 0; padding: 0.6rem 0.8rem; border: 1px solid var(--kp-gold); border-radius: 0.3rem; }
+#ksbd-play .kpc-call h4 { margin: 0 0 0.3rem; }
+#ksbd-play .kp-tools details select, #ksbd-play .kpc-now select { flex: 1; min-width: 0; box-sizing: border-box; min-height: 2.6rem; padding: 0.4rem 0.55rem; font: inherit; font-size: 1rem; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play .kpc-now label { display: block; margin: 0.4rem 0; }
+#ksbd-play .kpc-now select { display: block; width: 100%; margin-top: 0.2rem; }
+#ksbd-play .kp-tools summary { padding: 0.35rem 0; cursor: pointer; }
 #ksbd-play .kpc-jump ol { list-style: none; margin: 0.4rem 0; padding: 0; }
 #ksbd-play .kpc-jump li { margin: 0 0 0.35rem; }
 #ksbd-play .kpc-jump li .kp-btn { display: block; width: 100%; text-align: left; white-space: normal; }
@@ -882,3 +888,20 @@
 #ksbd-play .kpc-dice { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
 #ksbd-play .kpc-dice i { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; font-style: normal; font-weight: 700; border: 1px solid var(--kp-line-2); border-radius: 0.4rem; }
 #ksbd-play .kpc-dice i.kp-on { border-color: var(--kp-accent); background: var(--kp-accent); color: #fff; }
+
+/* bags, the award panel and loot (play-items.js) */
+#ksbd-play .kpb .kp-mbox h4 { margin: 0.9rem 0 0.2rem; }
+#ksbd-play .kpb .kp-row { align-items: center; margin: 0.35rem 0; }
+#ksbd-play .kpb .kp-row .kp-btn, #ksbd-play .kpb .kp-tool > div:first-child .kp-btn { min-height: 2.4rem; }
+#ksbd-play .kpb .kpb-item > div:first-child { justify-content: flex-start; flex-wrap: wrap; }
+#ksbd-play .kpb .kpb-item > .kp-hint { margin: 0.15rem 0; }
+#ksbd-play .kpb-give, #ksbd-play .kpb-lab select, #ksbd-play .kpb-form input, #ksbd-play .kpb-loot + select { box-sizing: border-box; min-height: 2.4rem; padding: 0.2rem 0.4rem; font: inherit; font-size: 1rem; color: inherit; background: var(--kp-surface); border: 1px solid var(--kp-line); border-radius: 4px; }
+#ksbd-play .kpb-give { max-width: 11rem; }
+#ksbd-play .kpb-form input { display: block; width: 100%; margin-top: 0.2rem; min-height: 2.6rem; }
+#ksbd-play .kpb-give option, #ksbd-play .kpb-lab option, #ksbd-play .kpb-loot + select option { color: #1b1718; background: #f4ecdd; }
+#ksbd-play .kpb-lab { display: block; font-size: 0.78rem; }
+#ksbd-play .kpb-relic { margin: 0.4rem 0 0.2rem; padding-left: 0.7rem; border-left: 2px solid var(--kp-line); }
+#ksbd-play .kpb-pow { padding: 0.45rem 0; border-top: 1px solid var(--kp-line-2); }
+#ksbd-play .kpb-pow p { margin: 0.1rem 0 0.35rem; }
+#ksbd-play .kpb-pow.kp-on > div > b { color: var(--kp-accent); }
+#ksbd-play .kpb-loot { justify-content: space-between; }

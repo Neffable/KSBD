@@ -1920,6 +1920,8 @@ def compile_all(data):
         spec["col"] = colours[key.split("|")[1]]
     for f in art["forms"]:
         put(f["name"], "Form", f.get("slot"), None, f["text"], "art form", tree="Art", bonus=f.get("bonus"))
+    for m in data["relics"]["materials"]:  # the creator's turn plan calls it "Heartsblood trait"
+        put(m["name"] + " trait", "Passive", None, None, m["trait"] + ".", "relic")
     for rel in data["relics"]["samples"]:
         for p in rel["powers"]:
             put(p["name"], p["type"], p.get("slot"), p.get("cost"), p["text"], "relic", p.get("upgrades"), rel["name"], p.get("bonus"))

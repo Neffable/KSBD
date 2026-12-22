@@ -446,6 +446,8 @@
   // The creator copies every named build (with its worked-out numbers) to this
   // list. Each becomes a hero here under the key "c:<id>". Abilities that play
   // mode knows by name work; the rest are listed on the stat card as not yet in.
+  // BASE is each hero as they were made; HEROES has them in the gear they've found (play-items.js).
+  var BASE = Object.assign({}, HEROES), BAG = null;
   var ROSTER_KEY = "ksbd-play-roster-v1", ROMAN = ["", "I", "II", "III", "IV", "V", "VI"];
   function roster() { try { return JSON.parse(localStorage.getItem(ROSTER_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function isCustom(k) { return String(k).indexOf("c:") === 0; }
@@ -454,6 +456,7 @@
     var r = roster();
     Object.keys(HEROES).forEach(function (k) { if (isCustom(k) && !HEROES[k].net && !r[k.slice(2)]) delete HEROES[k]; });
     Object.keys(r).forEach(function (id) { registerOne("c:" + id, r[id]); });
+    if (BAG) BAG.regear();
   }
   // the dots a character rolls outside a fight; null if it was saved before the creator sent them
   function dots(o) {
@@ -461,18 +464,24 @@
     var out = {}; Object.keys(o).slice(0, 12).forEach(function (k) { out[k] = clamp(Math.round(+o[k]) || 0, 0, 5); });
     return out;
   }
+  function names(l, n) { return (Array.isArray(l) ? l : []).slice(0, n).map(String); }
   function registerOne(key, c) {
     if (!c || !c.name) return;
     var generic = !OWNSIG[c.sig]; // SIGTEXT won't do: registering a hero twice finds its own entry there
-    HEROES[key] = {
+    var net = HEROES[key] && HEROES[key].net;
+    BASE[key] = HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
       halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
       forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
-      relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String)
+      relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
+      // what play-items.js needs to change their gear and their XP
+      kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
+      wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0
     };
+    if (net) BASE[key].net = true;
     if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
   }
   // the creator saves Convictions as "Major · Minor · Minor"; the first is the Major
@@ -480,7 +489,7 @@
   function forgetCustom(k) {
     var r = roster(); delete r[k.slice(2)];
     try { localStorage.setItem(ROSTER_KEY, JSON.stringify(r)); } catch (e) { /* private mode */ }
-    delete HEROES[k]; delete UI.setup.party[k];
+    delete HEROES[k]; delete BASE[k]; delete UI.setup.party[k];
   }
   registerRoster();
   // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
@@ -775,6 +784,7 @@
     u.wounds = woundsOf(key);
     if (scarOf(key)) u.once.scar = true;
     u.debt = debtOf(key);
+    if (h.slow) u.noFirstFlame = true; // more relics than their Flame can feed
     if (u.wounds) { u.woundHP = u.wounds * Math.floor(h.HP / 4); u.maxHP = u.HP = h.HP - u.woundHP; }
     if (h.cup) u.cupCurse = true;
     // weapon tags that give gambits (combat.md): Hooked (Disarm, Hook), Flexible (Hook), Pulling (Pull)
@@ -851,6 +861,7 @@
     enc.Z.forEach(function (z) { z.feats = z.feats0.slice(); });
     party.forEach(function (k, i) {
       var u = mkHero(k, UI.setup.party[k] === "ai" ? "ai" : "me");
+      BAG.arm(u, k);
       if (NET.on && !TUT.on) u.pid = NET.seat(k);
       place(u, enc.zid[enc.map.pcs[i % enc.map.pcs.length]]);
       if (solo) { u.maxHP = Math.round(u.maxHP * tune.hp); u.HP = u.maxHP; if (u.woundHP) u.woundHP = Math.round(u.woundHP * tune.hp); u.F += tune.flame; u.lone = true; }
@@ -903,7 +914,7 @@
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
     fxQueue.length = 0; fxLayer.textContent = "";
-    root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = null;
+    root.innerHTML = ""; UI.sheet = null; UI.tools = UI.peek = false; UI.hand = UI.call = null;
     render();
     runGame().catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
   }
@@ -3106,6 +3117,7 @@
     if (alive(t)) {
       if (a.has && a.has["Coated Edge"]) setStatus(t, "Poisoned", 99, a);
       if (a.def && a.def.poison) setStatus(t, "Poisoned", 99, a);
+      if (a.coated) { a.coated = false; setStatus(t, "Poisoned", 99, a); if (S(t, "Poisoned")) log("pc", "The coated blade leaves " + nm(t) + " <b>Poisoned</b>."); }
       if (a.def && a.def.weaken) { setStatus(t, "Weakened", 1, a); log("foe", nm(t) + " is Weakened by the cleaver."); }
       if (a.def && a.def.grab) { setStatus(t, "Immobile", 1, a); log("foe", nm(t) + " is grabbed: Immobile."); }
       if (a.def && a.def.chainsaw) { setStatus(t, "Vulnerable", 1, a); log("foe", "The chain-blade bites: " + nm(t) + " is Vulnerable."); }
@@ -3625,6 +3637,7 @@
       G.units.push(c);
     });
     uid = maxId;
+    BAG.wore(G.units); BAG.late(G.units, +d.at || 0);
     registerGen();
     log("info", "Fight resumed.");
     UI.sel = null; UI.pending = null; UI.screen = "play";
@@ -3743,6 +3756,7 @@
       heroes().forEach(function (u) { UI.setup.debt[u.key] = u.debt || 0; });
       UI.setup.halo = UI.setup.halo || {};
       heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp(u.halo - 2, 0, 5); });
+      if (!TUT.on) BAG.settle(heroes());
       if (G.camp) CAMP.over(G.over);
       saveSetup(); saveFight();
       render();
@@ -4290,7 +4304,7 @@
       run: async function (u) { T().used.Gather = true; T().acts--; var gn = 1 + (u.gp && u.gp.length ? gsum(u, "gather", null, null, {}).n : 0); addFlame(u, gn); log("info", nm(u) + " gathers themself: +" + gn + " Flame."); } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { return first(needAct(), u.F >= 3 ? "" : "needs 3 Flame", heroes().some(function (x) { return x.down && band(x, u) === 0; }) ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= 3; a.down = false; a.HP = Math.ceil(a.maxHP / 4); a.st = {}; log("pc", nm(u) + " pulls " + nm(a) + " back up (" + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
-    { id: "By hand", group: "other", show: function (u) { return !!u.custom && u.ctrl === "me" && !!u.byhand; }, avail: function () { return ""; },
+    { id: "By hand", group: "other", show: function (u) { return (!!u.custom || !!(u.byhand || []).length) && u.ctrl === "me" && !!u.byhand; }, avail: function () { return ""; },
       run: async function (u, t) { await handMenu(u, t); } },
     { id: "Purge", group: "other", show: function (u) { return S(u, "Poisoned"); }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; delete u.st.Poisoned; log("info", nm(u) + " purges the poison."); } },
@@ -4332,7 +4346,7 @@
   function afx(n) { return AFX[n] || null; }
   // a spell that shares its name with a Discipline ability (Rekindle) goes by
   // "Rekindle (spell)" for everyone but that Discipline
-  Object.keys(AFX).forEach(function (k) { if (k.indexOf("Art:") === 0) AFX[k.split("::")[1] + " (spell)"] = AFX[k]; });
+  Object.keys(AFX).forEach(function (k) { if (k.indexOf("Art:") === 0) AFX[k.split("::")[1] + " (spell)"] = AFX[k]; else if (k.indexOf("::") > 0 && AFX[k].g === "r") AFX[k.split("::")[1] + " (relic)"] = AFX[k]; });
   function nameSpells(h) {
     function fix(n) { return AFX[n + " (spell)"] && AFX[n] && AFX[n].src !== h.disc ? n + " (spell)" : n; }
     h.abil = h.abil.map(fix); h.loadout = h.loadout.map(fix);
@@ -4363,8 +4377,8 @@
   // Set up a character's abilities from the rules data (your own characters:
   // the quick-start heroes run on the hand-written code alone).
   function genSetup(u, h) {
-    u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {}; u.gints = []; u.reso = !!h.resonant; u.noKit = !!h.noKit;
-    if (!h.custom) return;
+    u.gp = []; u.gacts = []; u.riders = {}; u.gonce = {}; u.gints = []; u.reso = !!h.resonant; u.noKit = !!h.noKit; u.resoOf = h.resoOf || null;
+    if (!h.custom) { if (!h.lootKit) return; h = h.lootKit; } // a quick-start hero runs on the hand-written code, and only a relic they've found from the rules
     u.atags = (h.atags || []).slice();
     u.light = /\(Light/.test(h.gear || "");
     var on = {}, texts = {}, pl = h.plan;
@@ -4386,7 +4400,7 @@
     h.abil.forEach(function (n) { var s = afx(n); if (s && s.t === "I" && s.g === "d") on[n] = 1; });
     var changes = []; u.friders = {};
     function keep(n, s, x) {
-      if (!resFits(u, x)) return;
+      if (!resFits(u, x, n)) return;
       x = Object.assign({}, x);
       var st = u.stances && (u.stances.indexOf(n) >= 0 ? n : s.t === "U" && u.stances.indexOf(s.up) >= 0 ? s.up : null);
       // a flat bonus is in the creator's numbers already; a stance's has to come and go
@@ -4443,7 +4457,7 @@
     u.gints.forEach(function (c) { (u.riders[c.src] || []).forEach(function (r) { if (r.uses) c.times = r.uses; }); });
     u.byhand = handList(h, on, texts).concat(Object.keys(u.talhand));
     if (gtag(u, "alsoBladed") && u.atags.indexOf("Unarmed") >= 0 && u.atags.indexOf("Bladed") < 0) u.atags.push("Bladed"); // Sword Hand
-    u.gacts = u.loadout.concat(h.abil.filter(function (n) { var s = afx(n); return s && s.t === "A" && s.slot === "Free" && (s.g === "r" || s.pas) && u.loadout.indexOf(n) < 0; })).filter(function (n) { return (!HAND[n] || OWN[n]) && genUsable(afx(n)); });
+    u.gacts = (h.only ? h.loadout : u.loadout).concat(h.abil.filter(function (n) { var s = afx(n); return s && s.t === "A" && s.slot === "Free" && (s.g === "r" || s.pas) && u.loadout.indexOf(n) < 0; })).filter(function (n) { return (!HAND[n] || OWN[n]) && genUsable(afx(n)); });
     if (u.gp.some(function (c) { return c.x === "immune" && c.aura === undefined && c.st.indexOf("push") >= 0 && !c.if; })) u.noPush = true;
     u.staffy = u.atags.indexOf("Unarmed") >= 0 || /staff/i.test(h.gear || "");
     u.flawN = h.abil.filter(function (n) { var s = afx(n); return s && s.key && s.src === "Twenty Five Purities Path"; }).length;
@@ -4470,7 +4484,8 @@
   }
 
   // "Resonant:" in a relic power: only for a bearer the relic knows
-  function resFits(u, x) { return !(x.if || []).some(function (k) { return k === "resonant" && !u.reso || k === "!resonant" && u.reso; }); }
+  function knows(u, n) { return u.resoOf && Object.prototype.hasOwnProperty.call(u.resoOf, n) ? u.resoOf[n] : u.reso; }
+  function resFits(u, x, n) { return !(x.if || []).some(function (k) { return k === "resonant" && !knows(u, n) || k === "!resonant" && knows(u, n); }); }
   // two abilities can share a name: the second is kept as "where it's from::name".
   // Yours is the one your relic or your Discipline gives you
   function relicFx(h, n) { return (h.relic && AFX[h.relic + "::" + n]) || (h.disc && AFX[h.disc + "::" + n]) || null; }
@@ -4502,7 +4517,7 @@
     var h = HEROES[u.key] || {}, s = afx(n) || {}, text = "", slot = s.slot || "";
     if (u.talhand && u.talhand[n]) return { n: n, text: u.talhand[n], slot: "", kind: "", c: 0, passive: true };
     if (n === "Halo 3") return { n: n, text: h.halo3 || "", slot: "", kind: "", c: 0, passive: true };
-    var pl = h.plan || {};
+    var pl = h.plan || (h.lootKit || {}).plan || {};
     ["actions", "watch", "opening", "always", "once", "bloodied"].forEach(function (k) { (pl[k] || []).forEach(function (x) { if (x.name === n) { text = text || x.text || ""; if (!s.t && k === "actions") slot = x.slot || "Action"; } }); });
     if (s.s === "part") text = s.rest || text;
     return { n: n, text: text || s.text || "", slot: slot, kind: s.t || (slot ? "A" : "P"), c: s.c || 0, passive: !(isActive(s) || s.t === "I" || slot), part: s.s === "part" };
@@ -5012,7 +5027,7 @@
   function gatk(u, name, t) {
     var s = afx(name), at = Object.assign({}, (s && s.atk) || {});
     if (at.like) { at = Object.assign({}, gatk(u, at.like, t), at); }
-    if (at.res) { if (u.reso) Object.assign(at, at.res); delete at.res; }
+    if (at.res) { if (knows(u, name)) Object.assign(at, at.res); delete at.res; }
     ((u.riders && u.riders[name]) || []).forEach(function (r) {
       // some only work on the right target ("against a Weakened foe")
       if (r.if && !(t && r.if.every(function (k) { return gcond(k, u, t, gctx(u, t, at.kind, { preview: true })); }))) return;
@@ -5031,7 +5046,7 @@
   }
   // what an action does (its fx records), with what its upgrades change or add
   function gfx(u, name) {
-    var s = afx(name), base = ((s && s.fx) || []).filter(function (x) { return resFits(u, x); }), fr = u.friders && u.friders[name];
+    var s = afx(name), base = ((s && s.fx) || []).filter(function (x) { return resFits(u, x, name); }), fr = u.friders && u.friders[name];
     if (!fr) return base;
     var out = base.map(function (x) { return Object.assign({}, x); });
     fr.forEach(function (r) {
@@ -5676,11 +5691,11 @@
       var u = hs[i], me = u.ctrl === "me" && asks();
       if (lieutsOf(u).length) { await lieutSetup(u, me, tok); if (G.token !== tok) return; }
       u.facts = u.facts || {};
-      var asks = {}; // one question each, however many abilities ask it
-      u.gp.forEach(function (c) { if (c.x === "trig" && c.what === "ask" && !asks[c.ask]) asks[c.ask] = c.src; });
+      var qs = {}; // one question each, however many abilities ask it
+      u.gp.forEach(function (c) { if (c.x === "trig" && c.what === "ask" && !qs[c.ask]) qs[c.ask] = c.src; });
       for (var q = 0; q < ASKS.length; q++) {
-        if (!asks[ASKS[q]]) continue;
-        await gAsk(u, ASKS[q], asks[ASKS[q]], me, tok);
+        if (!qs[ASKS[q]]) continue;
+        await gAsk(u, ASKS[q], qs[ASKS[q]], me, tok);
         if (G.token !== tok) return;
       }
       if (gtag(u, "cutFirst")) { await cutFirst(u, me, tok); if (G.token !== tok) return; }
@@ -6040,7 +6055,7 @@
 
   // zones within r of u, for an ability aimed at a band
   function zonesIn(u, r) { return ZS().filter(function (z) { return dist(u.pos, z.i) <= r; }).map(function (z) { return z.i; }); }
-  function trapsOf(u) { return (G.traps || []).filter(function (tr) { return tr.by === u.id && !tr.arrow; }); }
+  function trapsOf(u) { return (G.traps || []).filter(function (tr) { return tr.by === u.id && !tr.arrow && !tr.boom; }); }
   // where the computer sets a trap: where the nearest foe will come in (its
   // next step toward us), or the zone it stands in for a trap that also
   // springs on the way out
@@ -6074,6 +6089,7 @@
       if (tr.arrow) { G.traps.splice(G.traps.indexOf(tr), 1); G.falling = (G.falling || []).concat([{ by: tr.by, id: u.id }]); return; }
       log("pc", nm(u) + (tr.line ? " crosses " + nm(by) + "'s line" : " springs " + nm(by) + "'s trap") + " (" + esc(tr.name) + ").");
       if (!tr.every) G.traps.splice(G.traps.indexOf(tr), 1);
+      if (tr.boom) { BAG.boom(tr); return; }
       if (tr.dmg) damage(u, gv(tr.dmg, by), by);
       if (!alive(u)) return;
       tr.st.forEach(function (st) {
@@ -6305,12 +6321,20 @@
     if (fx.some(function (x) { return x.x === "self"; })) return "support";
     return "util";
   }
+  // what an action read from the rules asks for: whom or where it's aimed, and its slot
+  function genParts(name) {
+    var s = afx(name), at = s.atk || {};
+    var give = (s.fx || []).filter(function (x) { return (x.x === "give" || x.x === "buff") && x.who === "ally" && x.what !== "rescue" || x.x === "swapTwo"; })[0];
+    if (give && give.x === "swapTwo") give = Object.assign({ me: 1 }, give);
+    var zone = (s.fx || []).filter(function (x) { return (x.x === "trap" || x.x === "terrain") && !x.here || x.x === "ward" && x.r || x.x === "self" && x.what === "move" && x.tp; })[0];
+    return { gkind: gKind(s), picker: give ? "gally" : zone ? "gzone" : undefined, gzone: zone || null, gr: give ? give.r : 0, gme: give ? !!give.me : false, slot: s.slot || (at.kind === "press" ? "Press" : at.kind ? "Strike" : "Action") };
+  }
   var GEN_TEXT = {};
   function registerGen() {
     Object.keys(HEROES).forEach(function (k) {
       var h = HEROES[k];
-      if (!h.custom) return;
-      nameSpells(h);
+      if (!h.custom && !h.lootKit) return;
+      if (!h.custom) h = h.lootKit; else nameSpells(h);
       var texts = {};
       ((h.plan && h.plan.actions) || []).forEach(function (x) { texts[x.name] = x.text; });
       h.loadout.concat(h.abil).forEach(function (name) {
@@ -6321,21 +6345,19 @@
         GEN_TEXT[name] = (texts[name] || GEN_TEXT[name] || "") + (s.s === "part" ? " (Play mode does part of this; the rest is shown in the log for you to apply.)" : "");
         if (actionById(ownId(name))) return;
         var at = s.atk || {};
-        var give = (s.fx || []).filter(function (x) { return (x.x === "give" || x.x === "buff") && x.who === "ally" && x.what !== "rescue" || x.x === "swapTwo"; })[0];
-        if (give && give.x === "swapTwo") give = Object.assign({ me: 1 }, give);
-        var zone = (s.fx || []).filter(function (x) { return (x.x === "trap" || x.x === "terrain") && !x.here || x.x === "ward" && x.r || x.x === "self" && x.what === "move" && x.tp; })[0];
+        var g = genParts(name);
         // what the Will die buys: damage (Cut spells), or a rider the spell names
         var wfx = (s.fx || []).some(function (x) { return x.wn || x.w || x.wst; }), wtext = at.willDecl ? "it counts as Declared" : wfx ? "see the spell's text" : "";
         ACTIONS.push({
-          id: ownId(name), label: name, textId: name, gname: name, group: "abil", gen: true, gkind: gKind(s), cost: s.c ? function (u) { return u && u.gp ? gCost(u, name, aimOf(u)) : s.c; } : 0, art: !!at.art,
+          id: ownId(name), label: name, textId: name, gname: name, group: "abil", gen: true, gkind: g.gkind, cost: s.c ? function (u) { return u && u.gp ? gCost(u, name, aimOf(u)) : s.c; } : 0, art: !!at.art,
           will: !!s.verb && (at.kind === "strike" && (!!at.art || !!at.willDecl) || at.term === "W" || wfx), wtext: wtext,
-          wager: at.kind === "strike" && !at.allIn && !at.autoW, picker: give ? "gally" : zone ? "gzone" : undefined, gzone: zone || null, gr: give ? give.r : 0, gme: give ? !!give.me : false,
+          wager: at.kind === "strike" && !at.allIn && !at.autoW, picker: g.picker, gzone: g.gzone, gr: g.gr, gme: g.gme,
           show: function (u) { return !!u.gacts && u.gacts.indexOf(name) >= 0; },
           avail: function (u, t) { return gAvail(u, t, name); },
           run: async function (u, t, o) { await gRun(u, t, o || {}, name); }
         });
         TEXT[name] = GEN_TEXT[name];
-        SLOTS[ownId(name)] = s.slot || (at.kind === "press" ? "Press" : at.kind ? "Strike" : "Action");
+        SLOTS[ownId(name)] = g.slot;
       });
     });
   }
@@ -6636,6 +6658,8 @@
     var t = said && said.side === "foe" && alive(said) ? said : nearestFoe(u);
     if (!t) return;
     if (u.petalTo && alive(byId(u.petalTo)) && !foesAtClose(u).length && reachOf(u) === 0 && !bloodied(u) && await aiDo(u, "Petal move", t)) { t = nearestFoe(u); if (!t) return; }
+    await BAG.ai(u, t);
+    if (!alive(t)) t = nearestFoe(u); if (!t || !alive(u) || G.over) return;
     // support first
     if (u.tpl === "angel") {
       var close = sideOf("pc").filter(function (x) { return x !== u && band(x, u) === 0 && !x.crew; });
@@ -7805,6 +7829,8 @@
   // ---- the game master's tools: change the fight while it waits for someone.
   // For whoever started it, and a friend who runs the foes (their taps come here through play-together.js).
   var MAXTOKENS = 14;
+  // the statuses a game master can put on anyone: the rest point at someone, or come with a move
+  var GMST = ["Blinded", "Concealed", "Dazed", "Exposed", "Guarded", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"];
   function toolsFor() { return !!G && !G.over && !TUT.on && (!NET.guest || G.gm === NET.me); }
   function toolsReady() { return !!G.waiting && !G.busy && !UI.modal && !UI.pushPick; }
   async function gmTool(m) {
@@ -7814,7 +7840,36 @@
     if (m.op === "add") {
       if (!has(FOES, m.key) || !FOES[m.key].list || sideOf("foe").length >= MAXTOKENS || !ZS()[+m.zone]) return;
       u = spawnFoe(m.key, 0, +m.zone); u.acted = foeTurns(u); // it acts from next round
+    } else if (m.op === "feat" || m.op === "unfeat") {
+      var z = ZS()[+m.zone], f; if (!z) return;
+      if (m.op === "feat") {
+        f = MAPS.LAY[+m.n]; if (!f || (z.feats || []).length > 5) return;
+        z.feats = (z.feats || []).concat([Object.assign(JSON.parse(JSON.stringify(f.f)), { by: "the game master" })]);
+        log("scene", esc(z.name) + " changes: " + esc(f.label.toLowerCase()) + by + ".");
+      } else {
+        f = (z.feats || [])[+m.n]; if (!f || f.name !== m.name) return;
+        z.feats = z.feats.filter(function (x) { return x !== f; });
+        log("scene", esc(z.name) + " changes: " + esc(f.name.toLowerCase()) + " is gone" + by + ".");
+      }
     } else if (!u || !(alive(u) || u.side === "pc" && u.down)) return;
+    else if (m.op === "move") {
+      var to = ZS()[+m.zone]; if (!to || to.i === u.pos) return;
+      if (u.heldBy) releaseHold(u);
+      if (u.holding && byId(u.holding)) releaseHold(byId(u.holding));
+      // it isn't their own movement: nothing that counts a turn's steps should see it
+      var mt = u.movedTurn, bt = u.bandsTurn, pp = u.prevPos; setCell(u, to.i); u.movedTurn = mt; u.bandsTurn = bt; u.prevPos = pp;
+      log("hand", nm(u) + (u.kind === "mob" ? " are" : " is") + " now at " + esc(to.name) + by + ".");
+    } else if (m.op === "st") {
+      if (GMST.indexOf(m.s) < 0 || u.st[m.s] && u.st[m.s].left >= 50) return;
+      if (m.s === "Exposed" && u.kind === "mob") { log("info", "A mob can't be Exposed."); render(); return; }
+      // the game master's word: what a creature shrugs off or ignores doesn't come into it
+      u.st[m.s] = { left: m.long ? 99 : G.turn && G.turn.u === u ? 2 : 1, src: null };
+      log("hand", nm(u) + (u.kind === "mob" ? " are " : " is ") + m.s + by + ".");
+    } else if (m.op === "unst") {
+      if (!has(u.st, m.s)) return;
+      clearStatus(u, m.s); if (m.s === "Hatred") { u.hated = null; u.leash = null; }
+      log("hand", nm(u) + (u.kind === "mob" ? " are" : " is") + " no longer " + esc(m.s) + by + ".");
+    }
     else if (m.op === "say") {
       var mv = byHand(u).filter(function (x) { return x.i === +m.n; })[0]; if (!mv) return;
       show(u, mv.m[1]); log("foe", nm(u) + ": <b>" + esc(mv.m[1]) + "</b>. " + esc(mv.m[2]) + by); render(); return;
@@ -7848,7 +7903,7 @@
     if (G.token !== tok) return;
     checkOver();
     var w = G.waiting;
-    if (w && w.kind === "choose") { for (var i = w.ready.length; i--;) if (!alive(w.ready[i])) w.ready.splice(i, 1); if (!w.ready.length) w.resolve(); }
+    if (w && w.kind === "choose") { for (var i = w.ready.length; i--;) if (!alive(w.ready[i])) w.ready.splice(i, 1); if (!w.ready.length) w.resolve(); else saveFight(); }
     else if (w && w.kind === "foe") w.resolve("again");
     else if (w && w.kind === "act" && !alive(w.u)) w.resolve();
     render();
@@ -7858,24 +7913,40 @@
   function byHand(u) { return u.def && u.def.list ? u.def.list.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m[3] === "not" && x.m[1] && !/^phase/.test(x.m[0]); }) : []; }
   function toolsHtml() {
     if (!UI.tools || !toolsFor()) return "";
-    var off = toolsReady() || NET.guest && !G.busy ? "" : " disabled", add = UI.toolAdd || (UI.toolAdd = {});
+    var off = toolsReady() || NET.guest && !G.busy ? "" : " disabled", add = UI.toolAdd || (UI.toolAdd = {}), kept = UI.kept || (UI.kept = {});
     function b(op, id, n, text, label) { return '<button type="button" class="kp-btn kp-sm" data-tool="' + op + '" data-id="' + esc(id) + '" data-n="' + n + '" aria-label="' + esc(label) + '"' + off + ">" + text + "</button>"; }
+    function pick(k, label, opts) { return '<select data-tooladd="' + esc(k) + '" aria-label="' + esc(label) + '">' + opts.map(function (o) { return '<option value="' + esc(String(o[0])) + '"' + (String(add[k]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; }
+    function go(op, id, text, label) { return '<button type="button" class="kp-btn kp-sm" data-tool="' + op + '" data-id="' + esc(id) + '" aria-label="' + esc(label) + '"' + off + ">" + text + "</button>"; }
+    function moreHtml(u) {
+      var on = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
+      return '<details data-keep="more-' + esc(u.id) + '"' + (kept["more-" + u.id] ? " open" : "") + "><summary>Move, statuses" + (on.length ? ": " + esc(on.join(", ")) : "") + "</summary>" +
+        '<div class="kp-toolrow">' + pick("mv" + u.id, "Where " + u.name + " goes", ZS().filter(function (z) { return z.i !== u.pos; }).map(function (z) { return [z.i, "To " + z.name]; })) + go("move", u.id, "Move", "Move " + u.name) + "</div>" +
+        '<div class="kp-toolrow">' + pick("st" + u.id, "A status for " + u.name, GMST.map(function (x) { return [x, x + ", its next turn"]; }).concat(GMST.map(function (x) { return [x + "|", x + ", until you clear it"]; }))) + go("st", u.id, "Add", "Add the status to " + u.name) + "</div>" +
+        (on.length ? '<div class="kp-row">' + on.map(function (x) { return '<button type="button" class="kp-btn kp-sm" data-tool="unst" data-id="' + esc(u.id) + '" data-n="' + esc(x) + '" aria-label="Clear ' + esc(x) + " from " + esc(u.name) + '"' + off + ">" + esc(x) + " ✕</button>"; }).join("") + "</div>" : "") + "</details>";
+    }
+    function groundHtml() {
+      var zs = ZS(), z = zs[add.gz] || zs[0], fs = z.feats || [];
+      return '<details data-keep="ground"' + (kept.ground ? " open" : "") + "><summary>Change the ground</summary><div class=\"kp-toolrow\">" + pick("gz", "Which zone", zs.map(function (q) { return [q.i, q.name]; })) + "</div>" +
+        (fs.length ? '<div class="kp-row">' + fs.map(function (f, i) { return '<button type="button" class="kp-btn kp-sm" data-tool="unfeat" data-id="' + z.i + '" data-n="' + i + '" data-name="' + esc(f.name) + '" aria-label="Take ' + esc(f.name) + " out of " + esc(z.name) + '"' + off + ">" + esc(f.name) + " ✕</button>"; }).join("") + "</div>" : '<p class="kp-hint">Nothing special there now.</p>') +
+        '<div class="kp-toolrow">' + pick("gf", "What to add", MAPS.LAY.map(function (l, i) { return [i, l.label]; })) + go("feat", String(z.i), "Add", "Add it to " + z.name) + "</div></details>";
+    }
     function row(u) {
       var mob = u.kind === "mob", what = mob ? "bodies" : "HP", at = hid(u) ? what : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP";
       function s(op, n, w) { return b(op, u.id, n, (n > 0 ? "+" : "−") + Math.abs(n), u.name + ": " + (n > 0 ? "add " : "take ") + Math.abs(n) + " " + w); }
       return '<div class="kp-tool"><div>' + nm(u) + (u.down ? " (down)" : "") + (u.side === "foe" ? b("out", u.id, 0, "Leaves", u.name + " leaves the fight") : "") + "</div>" +
         '<div class="kp-toolrow">' + (mob ? "" : s("hp", -5, what)) + s("hp", -1, what) + "<b>" + at + "</b>" + s("hp", 1, what) + (mob ? "" : s("hp", 5, what)) + "</div>" +
         (u.side === "foe" ? byHand(u).map(function (x) { return '<div class="kp-toolrow"><button type="button" class="kp-btn kp-sm kp-toolsay" data-tool="say" data-id="' + esc(u.id) + '" data-n="' + x.i + '"' + off + ">Use " + esc(x.m[1]) + "</button></div>"; }).join("") : "") +
-        '<div class="kp-toolrow">' + s("flame", -1, "Flame") + "<b>🔥 " + u.F + "</b>" + s("flame", 1, "Flame") + "</div></div>";
+        moreHtml(u) + '<div class="kp-toolrow">' + s("flame", -1, "Flame") + "<b>🔥 " + u.F + "</b>" + s("flame", 1, "Flame") + "</div></div>";
     }
     var groups = {}, zone = ZS()[add.zone] ? +add.zone : G.enc.zid && G.enc.map.foes ? G.enc.zid[G.enc.map.foes[0]] : 0;
     FIGHTS.catalogue().forEach(function (k) { var f = FOES[k], g = f.own ? "Your monsters" : "Tier " + ROMAN[f.T]; (groups[g] = groups[g] || []).push(k); });
     var notes = NET.guest ? NET.gmNotes() : G.camp ? CAMP.notes() : "", full = sideOf("foe").length >= MAXTOKENS;
     return '<div class="kp-modal kp-tools" role="dialog" aria-modal="true" aria-label="Game master\'s tools"><div class="kp-mbox"><h3>Game master\'s tools</h3>' +
-      (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) +
+      (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) + CAMP.callForm() +
       (G.hide && !NET.guest && !G.gm ? '<label class="kp-chk"><input type="checkbox" data-peek ' + (UI.peek ? "checked" : "") + "> Show me the foes' stats" + (NET.on ? " (they stay hidden from your friends)" : "") + "</label>" : "") +
+      '<div class="kp-row">' + BAG.awardBtn() + "</div>" +
       "<h4>The foes</h4>" + sideOf("foe").map(row).join("") +
-      '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your monsters") - (x === "Your monsters"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
+      groundHtml() + '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your monsters") - (x === "Your monsters"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
       '<label>Where <select data-tooladd="zone">' + ZS().map(function (z) { return '<option value="' + z.i + '"' + (zone === z.i ? " selected" : "") + ">" + esc(z.name) + "</option>"; }).join("") + '</select></label><button type="button" class="kp-btn" data-tool="add"' + (full ? " disabled" : off) + ">Add</button></div>" +
       '<p class="kp-hint">' + (full ? "The map is full." : "It arrives now and acts from the next round.") + "</p>" +
       "<h4>The heroes</h4>" + G.units.filter(function (u) { return u.side === "pc" && (alive(u) || u.down) && !u.gone && !u.summon; }).map(row).join("") +
@@ -7888,6 +7959,11 @@
     if (op === "close") { UI.tools = false; render(); return; }
     if (op === "end") { if (sure !== ds.id) { UI.toolSure = ds.id; render(); return; } m = { op: op, how: ds.id }; UI.tools = false; }
     else if (op === "add") m = { op: op, key: root.querySelector('[data-tooladd="key"]').value, zone: +root.querySelector('[data-tooladd="zone"]').value };
+    else if (op === "move") m = { op: op, id: ds.id, zone: +el.parentNode.querySelector("select").value };
+    else if (op === "st") { var sv = el.parentNode.querySelector("select").value.split("|"); m = { op: op, id: ds.id, s: sv[0], long: sv.length > 1 }; }
+    else if (op === "unst") m = { op: op, id: ds.id, s: ds.n };
+    else if (op === "feat") m = { op: op, zone: +ds.id, n: +el.parentNode.querySelector("select").value };
+    else if (op === "unfeat") m = { op: op, zone: +ds.id, n: +ds.n, name: ds.name };
     else m = { op: op, id: ds.id, n: +ds.n };
     if (NET.guest) { NET.act(Object.assign({ k: "gmtool" }, m)); return; }
     gmTool(m).then(function () { var q = op === "add" ? '[data-tool="add"]' : '[data-tool="' + op + '"][data-id="' + ds.id + '"][data-n="' + ds.n + '"]', f = UI.tools && root.querySelector(q); if (f) f.focus({ preventScroll: true }); });
@@ -8990,7 +9066,7 @@
         (sc ? ' <span class="kp-pill kp-scar" title="Once a session; Scars clear at story milestones">Scar: ' + esc(sc) + "</span>" : "") +
         (haloCarried(k) > h.halo ? ' <span class="kp-pill kp-halocarry" title="Halo cools by 2 after a fight; a long rest puts it out">✦ Halo ' + haloCarried(k) + " still lit</span>" : "") +
         (debtOf(k) ? ' <span class="kp-pill" title="Debt stays between fights. At the limit every roll takes a curse.">Debt ' + debtOf(k) + " of " + (debtBase(h) + (h.abil.indexOf("Good Credit") >= 0 ? 2 : 0)) + '</span> <button type="button" class="kp-btn kp-sm" data-paydebt="' + esc(k) + '" title="A service, a treasure, a Conviction betrayed or a Scar pays off 1 Debt">Pay 1</button>' : "") +
-        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
+        '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p>" + (v !== "off" ? "<p>" + BAG.pill(k) + "</p>" : "") + (h.buys ? '<p class="kp-hint">Since Tier I: ' + esc(h.buys) + "</p>" : "") + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["off", "Out"], ["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + k + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
     };
     var qsT = clamp(+s.qsTier || 1, 1, 3);
@@ -9020,6 +9096,7 @@
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
       (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +
       (anyScar ? ' A hero who took a Scar can\'t take another this session. <button type="button" class="kp-btn kp-sm" data-cmd="newsession">New session</button>' : "") + "</p>" +
+      (n ? '<p class="kp-row">' + BAG.awardBtn() + ' <span class="kp-hint">For the game master. What a hero carries is in their bag.</span></p>' : "") +
       '<h4>Your characters</h4>' + (mine.length ? '<p class="kp-hint">Builds from the <a href="' + esc(creatorHref) + '">character creator</a> on this device, at their own Tier. Their numbers, Form, Discipline abilities and loadout come across; abilities play mode doesn\'t know yet are marked on their stat card, and a Strike Signature plays as a Signature Strike.</p><div class="kp-heroes">' + mine.map(heroRow).join("") + "</div>"
         : '<p class="kp-hint">None yet. Name a character in the <a href="' + esc(creatorHref) + '">character creator</a> and it shows up here, at its own Tier, ready to fight.</p>') +
       '<h4>Quick-start heroes</h4><div class="kp-row kp-mode"><span>Tier</span>' + [1, 2, 3].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (qsT === t ? " kp-on" : "") + '" data-qstier="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
@@ -9057,8 +9134,9 @@
   }
   function modalHtml() {
     var m = askedMe();
+    if (!m && !UI.hand) { var cb = CAMP.callBox(); if (cb) return cb; }
     if (!m && UI.hand) { var hb = CAMP.handBox(); if (hb) return hb; }
-    if (!m) return UI.pushPick ? pushBarHtml() : toolsHtml() || pushBarHtml();
+    if (!m) return UI.pushPick ? pushBarHtml() : BAG.html() || toolsHtml() || pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
   }
@@ -9066,7 +9144,7 @@
   var zoom = { k: 1 }, pinch = null;
   function render() {
     if (TUT.before) TUT.before();
-    if (UI.screen === "together") { NET.draw(); return; }
+    if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
     if (NET.host) NET.changed();
     if (UI.screen === "maps") { MAPS.draw(); return; }
     if (UI.screen === "monsters") { MONS.draw(); if (GAME.after) GAME.after(); return; }
@@ -9075,6 +9153,7 @@
     if (!G || UI.screen === "setup") {
       var sc0 = root.querySelector(".kpa-scroll"), top0 = sc0 && root.querySelector(".kpa-setup") ? sc0.scrollTop : 0;
       root.innerHTML = '<div class="kp' + (APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '">‹ KSBD</a><b>' + (CAMP.run() ? "Campaign" : "Play a fight") + '</b></header><div class="kpa-scroll">' + setupHtml() + "</div>" : '">' + setupHtml()) + "</div>";
+      BAG.over();
       if (top0) root.querySelector(".kpa-scroll").scrollTop = top0;
       if (TUT.after) TUT.after();
       if (GAME.after) GAME.after();
@@ -9489,6 +9568,8 @@
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
       return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: Ithiel Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
+    if (pc && !u.crew && ((u.bag || []).length || (u.wear || {}).g)) out += '<div class="kp-scab">' + ((u.wear || {}).g || []).filter(function (x) { return x.k === "relic"; }).map(function (x) { return "<p><b>" + esc(BAG.nameOf(x)) + ":</b> " + esc((x.pw || []).join(", ") || "attuned, no power awake") + "</p>"; }).join("") +
+      ((u.bag || []).length ? "<p><b>One-use items:</b> " + u.bag.map(function (x) { return esc((x.n || x.of) + (x.spell ? ": " + x.spell : "")) + (x.used ? " (used)" : ""); }).join(", ") + "</p>" : "") + "</div>";
     // what it can do
     if (h && h.custom) {
       var inPlay = function (n) { var l = playLevel(n); return l === "hand" || l === "full" ? 1 : l === "part" ? 2 : 0; };
@@ -9545,7 +9626,7 @@
     if (pop.contains(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
     UI.card = null; placePop();
   });
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && !UI.modal && root.querySelector(".kp-modal .kpc-call")) root.querySelector('[data-camp="call-shut"]').click(); else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
   window.addEventListener("scroll", function () { if (UI.card) placePop(); }, { passive: true });
   window.addEventListener("resize", function () { if (UI.card) placePop(); });
   // long-press a token on touch; hover with a mouse
@@ -9799,6 +9880,8 @@
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
+    if (ds.bag !== undefined) { BAG.click(ds, el); return; }
+    if (ds.bagin !== undefined) return;
     if (ds.net !== undefined) { NET.click(ds, el); return; }
     if (ds.tool) { toolClick(ds, el); return; }
     if (ds.tooladd) return;
@@ -9893,24 +9976,34 @@
   var FIGHTS = window.KSBDFights({ MONS: MONS, esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
+  // XP, bags and loot
+  BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom, creator: CREATOR,
+    state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
+    fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
+      first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
+  registerRoster();
+
   // campaigns: the builder, and the one being played
-  CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
-    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log });
+  CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
+    findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
+  // the game master's menus keep what was picked, and stay open, when the page is drawn again
+  root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.tooladd; if (!k) return; (UI.toolAdd = UI.toolAdd || {})[k] = ev.target.value; if (k !== "gz") return; root.querySelectorAll("[data-keep]").forEach(function (d) { UI.kept[d.dataset.keep] = d.open; }); render(); });
+  root.addEventListener("toggle", function (ev) { var k = ev.target.dataset && ev.target.dataset.keep; if (k) (UI.kept = UI.kept || {})[k] = ev.target.open; }, true);
 
   // a fight with friends: what play-together.js works with
   if (window.KSBDTogether) window.KSBDTogether(NET, { esc: esc, nm: nm, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, TUT: TUT, ROMAN: ROMAN,
     state: function () { return G; }, saved: savedFight, resume: resumeFight, setState: function (g) { G = g; }, render: render, fx: fx, byId: byId, alive: alive, dist: dist, mineU: mineU, pidOf: pidOf, myWait: myWait, askedMe: askedMe,
-    CAMP: CAMP, gmTool: gmTool, lend: MONS.lend, packFight: FIGHTS.pack, roster: roster, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
+    CAMP: CAMP, BAG: BAG, gmTool: gmTool, lend: MONS.lend, packFight: FIGHTS.pack, roster: roster, isCustom: isCustom, registerOne: registerOne, registerGen: registerGen, templateKeys: templateKeys, saveSetup: saveSetup, convOnOf: convOnOf,
     encounter: function (id, ref, map, built) { return built ? FIGHTS.unpack(built) : MAPS.withMap(findEnc(id), ref, map); }, aimFirst: aimFirst, gmAim: gmAim, gmRuns: gmRuns, nextFoe: nextFoe, awayCell: awayCell, log: log, inTurnUndo: inTurnUndo, undoLabel: undoLabel,
     exec: exec, heroMove: heroMove, endMine: endMine, undo: undo, looseCrew: looseCrew, seoSpeed: seoSpeed, answer: answer, myPush: myPush, actionById: actionById });
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET,
+    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup }
+    _t: { gmTool: gmTool, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+      askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,

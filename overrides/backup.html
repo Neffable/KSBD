@@ -77,11 +77,11 @@
 (function () {
   "use strict";
   var CREATOR = "ksbd-creator-v1", ROSTER = "ksbd-play-roster-v1", MAPS = "ksbd-play-maps-v1", FIGHTS = "ksbd-play-fights-v1", CAMPS = "ksbd-play-campaigns-v1", RUNS = "ksbd-play-runs-v1", MONSTERS = "ksbd-play-monsters-v1",
-    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name";
+    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name", XP = "ksbd-play-xp-v1";
   // Every key the creator and play mode keep, except a shared room's, which is
   // only good for a day. A new saved key has to be added here.
   var LISTS = {}; // things by id, with the time each was saved
-  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at"; LISTS[MONSTERS] = "at";
+  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at"; LISTS[MONSTERS] = "at"; LISTS[XP] = "at";
   var ONES = [CREATOR, SETUP, FIGHT], TEXTS = [LESSON, NAME];
   var KEYS = Object.keys(LISTS).concat(ONES, TEXTS);
   function $(id) { return document.getElementById(id); }
@@ -115,16 +115,16 @@
 
   function items(d, k) { return Object.keys(d[k] || {}).map(function (id) { return d[k][id]; }).filter(isObj); }
   function some(o) { return isObj(o) && Object.keys(o).some(function (k) { return !!o[k]; }); }
-  // Wounds, Halo, Scars and Debt that carry between fights
-  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt"].some(function (k) { return some(s[k]); }); }
+  // Wounds, Halo, Scars, Debt and bags that carry between fights
+  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt", "packs"].some(function (k) { return some(s[k]); }); }
   function list(ul, d) {
-    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"]].map(function (r) {
+    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"], [XP, "hero with XP from play", "heroes with XP from play"]].map(function (r) {
       var it = items(d, r[0]);
       return it.length ? it.length + " " + (it.length === 1 ? r[1] : r[2]) + ": " + it.map(function (x) { return x.name || "unnamed"; }).join(", ") : "";
     });
     if (d[CREATOR] && d[CREATOR].name) rows.push("Open in the creator: " + d[CREATOR].name + (d[CREATOR].portrait ? ", with a portrait" : ""));
     if (d[FIGHT]) rows.push("A fight in progress, round " + (+d[FIGHT].round || 1));
-    if (d[SETUP]) rows.push("Your party and options" + (carries(d[SETUP]) ? ", with Wounds, Halo, Scars or Debt" : ""));
+    if (d[SETUP]) rows.push("Your party and options" + (carries(d[SETUP]) ? ", with Wounds, Halo, Scars, Debt or things they carry" : ""));
     rows = rows.filter(Boolean);
     ul.textContent = "";
     rows.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
@@ -163,7 +163,7 @@
   // ---------------------------------------------------------------- loading
   var got = null, ASK = {};
   ASK[CREATOR] = function (a, b) { return "Open " + (b.name || "the unnamed build") + " in the creator, replacing " + a.name + ", which is open here"; };
-  ASK[SETUP] = function () { return "Use the backup's party, options, Wounds, Halo, Scars and Debt instead of the ones here"; };
+  ASK[SETUP] = function () { return "Use the backup's party, options, bags, Wounds, Halo, Scars and Debt instead of the ones here"; };
   ASK[FIGHT] = function () { return "Use the backup's fight in progress instead of the one here"; };
   // things there is only one of: ask when both sides have one worth keeping
   function clash(k, now) {
@@ -200,6 +200,10 @@
       var o = Object.assign({}, now[k]), at = LISTS[k];
       Object.keys(got.data[k]).forEach(function (id) {
         var x = got.data[k][id];
+        // XP given in both places counts in both: one list with everything on it
+        if (k === XP && isObj(x) && isObj(o[id]) && Array.isArray(x.list) && Array.isArray(o[id].list)) {
+          var had = o[id].list; x = { name: x.name, at: Math.max(+x.at || 0, +o[id].at || 0) + 1, list: had.concat(x.list.filter(function (e) { return isObj(e) && !had.some(function (h) { return isObj(h) && h.a === e.a; }); })) };
+        }
         if (isObj(x) && (!isObj(o[id]) || (+x[at] || 0) > (+o[id][at] || 0))) o[id] = x;
       });
       put[k] = JSON.stringify(o);

@@ -523,5 +523,5 @@ window.KSBDMaps = function (api) {
     UI.setup.map = v; api.saveSetup(); api.render();
   }
 
-  return { store: store, draw: draw, thumb: thumb, byId: byId, setupRow: setupRow, pick: pick, withMap: withMap, walls: walls, check: check, clean: clean, all: all, open: open, toCode: toCode, fromCode: fromCode };
+  return { LAY: TERRAIN.concat(HAZARDS), store: store, draw: draw, thumb: thumb, byId: byId, setupRow: setupRow, pick: pick, withMap: withMap, walls: walls, check: check, clean: clean, all: all, open: open, toCode: toCode, fromCode: fromCode };
 };
