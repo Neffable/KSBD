@@ -52,6 +52,7 @@ hooks:
   - hooks/citations.py
   - hooks/glossary_links.py
   - hooks/creator_data.py
+  - hooks/style_pages.py
 
 plugins:
   - search
