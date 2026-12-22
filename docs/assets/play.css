@@ -778,6 +778,8 @@
 #ksbd-play .kp-netp.kp-off i { background: #8a8580; }
 #ksbd-play .kp-netb { font: inherit; color: inherit; background: none; border: 0; padding: 0.2rem 0; cursor: pointer; text-align: left; }
 #ksbd-play .kp-netmenu { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.4rem; }
+#ksbd-play .kp-netwho { flex: 1 1 100%; }
+#ksbd-play .kp-netwho .kp-row > span { flex: 0 0 6.5rem; }
 #ksbd-play .kp-netlimit { height: 4px; margin: 0.4rem 0 0.2rem; background: var(--kp-line); border-radius: 2px; overflow: hidden; }
 #ksbd-play .kp-netlimit i { display: block; height: 100%; background: var(--kp-accent); transform-origin: left; animation: kp-netlimit 30s linear forwards; }
 @keyframes kp-netlimit { from { transform: scaleX(1); } to { transform: scaleX(0); } }
