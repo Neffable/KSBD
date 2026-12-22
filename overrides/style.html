@@ -24,3 +24,8 @@
   {% include "partials/actions.html" %}
   {{ page.content }}
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'assets/style-tree.js' | url }}"></script>
+{% endblock %}

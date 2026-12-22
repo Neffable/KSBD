@@ -10,13 +10,17 @@ hook cuts it up instead of copying it by hand:
 * on the styles page itself the style table becomes a grid of picture cards,
   and the sections are left out. Each card keeps the old "#<slug>" anchor;
 * links written as styles.md#<slug>, on any page, go to the style's own page;
-* the pages are added to the navigation under "Martial style trees".
+* the pages are added to the navigation under "Martial style trees";
+* every box in a page's tree diagram gets a link laid over it, to that node's
+  card. docs/assets/style-tree.js opens the card's text beside the box
+  instead; without scripts the link jumps down to the card.
 
 A picture is docs/assets/art/styles/<slug>.svg, and the data-band attribute on
 its <svg> is the colour of the page's band. A style without one gets a build
 warning (an error with --strict).
 """
 import html
+import importlib.util
 import json
 import logging
 import os
@@ -39,6 +43,8 @@ TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 HERE = re.compile(r"\]\(((?:\.\./|[\w-]+/)*)styles\.md#([\w-]+)\)")
 
+TREE_IMG = re.compile(r'<img alt="[^"]*" class="ktree"[^>]*>')
+_layouts = {}  # style name -> {w, h, hotspots: [(target id, label, x, y, w, h)]}
 _styles = {}  # slug -> {name, body, kind, lore, lead, band, picture}
 
 
@@ -83,8 +89,35 @@ def _load(docs_dir):
         _styles[slug] = style
 
 
+def _sibling(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_layouts(docs_dir):
+    """Where every box sits in each diagram, from the layout that draws it."""
+    _layouts.clear()
+    layout = _sibling("tree_layout").layout
+    for tree in _sibling("creator_data").build(docs_dir)["trees"]:
+        lay = layout(tree)
+        spots = []
+        for key, b in lay["boxes"].items():
+            target = {"root": "form-text", "cap": "capstone-text"}.get(key) or _node_id(key)
+            spots.append((target, b["name"], b["x"], b["y"], b["w"], b["h"]))
+        # upgrades are chips inside their technique's box, so they go on top
+        spots += [(_node_id(name), name, c["x"], c["y"], c["w"], c["h"]) for name, c in lay["chips"].items()]
+        _layouts[tree["name"]] = {"w": lay["w"], "h": lay["h"], "spots": spots}
+
+
+def _node_id(name):
+    return "node-" + slugify(name, "-")
+
+
 def on_config(config, **kwargs):
     _load(config["docs_dir"])
+    _load_layouts(config["docs_dir"])
     pages = [{s["name"]: f"{FOLDER}{slug}.md"} for slug, s in _styles.items()]
 
     def walk(items):
@@ -126,7 +159,7 @@ def _cards(table, keystone):
     for tier, name, kind, needs, effect in _rows(table):
         key = _plain(name) == keystone
         out.append(f'<div class="kx-node{" kx-node--key" if key else ""}" markdown>\n\n'
-                   f"### {_plain(name)}\n\n"
+                   f"### {_plain(name)} {{ #{_node_id(_plain(name))} }}\n\n"
                    f'<span class="kx-node__tier"><span class="kx-sr">Tier </span>{tier}</span>'
                    f'{"**Keystone.** " if key else ""}{kind}. Needs {needs}.\n{{ .kx-node__kind }}\n\n'
                    f"{effect}\n\n</div>")
@@ -152,13 +185,18 @@ def _page(style):
         lead = f"*{theme[0].upper()}{theme[1:]}.* " if theme else ""
         out += [f"## {branch}", f"{lead}Keystone **{keystone}**{bonus}", text]
     out += ["## Capstone", body[cap.start():].strip()]
+    text = "\n\n".join(out)
+    # ids the diagram's Form and capstone boxes open
+    text = re.sub(r"^(\*\*Form \(root\):\*\*.*)$", r"\1\n{ #form-text }", text, count=1, flags=re.M)
+    text = re.sub(r"^(\*\*Capstone \(.*)$", r"\1\n{ #capstone-text }", text, count=1, flags=re.M)
+    text = text.replace("Scroll sideways on a small screen, or", "Pick a node to read it. Scroll sideways on a small screen, or", 1)
     meta = {"title": name, "template": "style.html", "hide": ["toc"], "description": style["lead"],
             "style": {k: style[k] for k in ("kind", "lead", "band", "picture")}}
     lore = re.sub(r"\.md$", "/", style["lore"].replace("../", "", 1))
     meta["style"]["lore"] = lore
     # JSON is valid YAML, so quotes and colons in the text need no care here
     front = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in meta.items())
-    return f"---\n{front}\n---\n\n" + _relink("\n\n".join(out), body) + "\n"
+    return f"---\n{front}\n---\n\n" + _relink(text, body) + "\n"
 
 
 def on_files(files, config, **kwargs):
@@ -198,3 +236,17 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
         page.edit_url = files.get_file_from_path(SOURCE).page.edit_url
         return markdown
     return HERE.sub(lambda m: f"]({m.group(1)}styles/{m.group(2)}.md)" if m.group(2) in _styles else m.group(0), markdown)
+
+
+def on_page_content(content, page, **kwargs):
+    if not page.file.src_uri.startswith(FOLDER):
+        return content
+    lay = _layouts[page.title]
+    w, h = lay["w"], lay["h"]
+    links = "".join(
+        f'<a class="ktree-node" href="#{target}" aria-label="{html.escape(label, quote=True)}" '
+        f'style="left:{x / w:.3%};top:{y / h:.3%};width:{bw / w:.3%};height:{bh / h:.3%}"></a>'
+        for target, label, x, y, bw, bh in lay["spots"])
+    content, n = TREE_IMG.subn(lambda m: f'<span class="ktree-map" style="--w:{w}px">{m.group(0)}{links}</span>', content)
+    _need(n == 1, page.title, "the diagram's picture on the built page")
+    return content
