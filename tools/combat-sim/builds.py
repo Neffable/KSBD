@@ -12,6 +12,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py crowds      (fights with many foes)
      python3 tools/combat-sim/builds.py doctors     (Medicine Palm's three ways)
      python3 tools/combat-sim/builds.py pilgrims    (Pilgrim Fist's three ways)
+     python3 tools/combat-sim/builds.py cursed      (Howl of the Cursed's three ways)
      python3 tools/combat-sim/builds.py gunfighters (Vertigo Bullet's three ways)
      python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
 """
@@ -141,6 +142,21 @@ BUILDS = {
         road=dict(per=1, cap=7 if T >= 5 else 5, blow=2 if T >= 5 else 0, up=4 if T >= 5 else 0, up_flame=3 if T >= 5 else 0),
         lesson=dict(know=True, hit=1, deep=True, thanks=1, pen=3, seen=T >= 5, noscale=T >= 5, miss=T >= 5),
         party_flame0=int(T >= 5)),
+    # Howl of the Cursed. hide: the Hide per Tier, pelt: a flat bonus to it.
+    # The beast. III: Claws Come Out, Thick Pelt, Feed, Pounce, Maul, Flesh Knits,
+    #      Cornered.  V adds Bigger Than the Door (keystone: 1 more HP a Tier),
+    #      Door and All, Shrug Off the Spears.
+    'Howl of the Cursed, beast': lambda T: dict(howl=dict(
+        hide=3 + (T >= 5), pelt=2, feed=T >= 3, knit=int(T >= 3), cornered=int(T >= 3))),
+    # The leash. III: Bite Your Tongue, A Name to Answer To, Come Back, Eyes Stay
+    #      Yours, Wake Up Swinging, Second Skin, Half-Changed.  V adds It Knows My
+    #      Name (keystone: a Lost beast never goes for a friend), On My Terms.
+    'Howl of the Cursed, leash': lambda T: dict(howl=dict(
+        hide=3, hold=2, wake=2 if T >= 3 else 0, awake=2 if T >= 3 else 0, half=int(T >= 3), named=T >= 5)),
+    # The curse. III: The Howl, Bad Blood, The Look on Their Faces, The Bite,
+    #      Answering Howl, Hackles Up, Blood Calls to Blood.  V adds Old Fear, Turn
+    #      on Them, The Pack (keystone: a Bitten foe's drop mends the Hide), Litter.
+    'Howl of the Cursed, curse': lambda T: dict(howl=dict(hide=3, call=1 + (T >= 3), bitten=2 if T >= 3 else 0, thorns=1, pack=T >= 5)),
     # Three riders (Rider of the Endless Path, `mounted` below). Every one has the
     # Form. The free move and the mount's free Sprint cross two bands a turn, and
     # each band after the first is 1 Speed.
@@ -212,7 +228,6 @@ BUILDS = {
         **(dict(dmg=1, declared=2 if T >= 5 else 1, through=1) if T >= 3 else {}),
         **(dict(edge=1, pen=1, keep=1) if T >= 5 else {})),
 }
-
 # Doom comes once a session: this is every fight after the first.
 BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 
@@ -281,6 +296,8 @@ def pc(path, T, cfg, mods):
     c.hit_by = 0
     c.drops = 0
     c.hungry = m['hunger']['start'] if m.get('hunger') else 0
+    c.hide = c.wild = 0                      # Howl of the Cursed: the beast's own HP, and how far gone it is
+    c.beast = c.changed = False
     c.miles = 0
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
@@ -362,7 +379,7 @@ def take(t, d, src=None):
         d = on_the_road(t, d, src)
     if m is not None and riding(t) and src is not None:
         d = mounted(t, d, src)
-    if m is not None and d >= t.HP + v:
+    if m is not None and d >= t.HP + v + getattr(t, 'hide', 0):
         if getattr(t, 'saves', 0):
             t.saves -= 1
             d = 0
@@ -377,6 +394,10 @@ def take(t, d, src=None):
                     break
     if v:
         soak = min(v, d); t.vig = v - soak; d -= soak
+    if getattr(t, 'beast', False):
+        soak = min(t.hide, d); t.hide -= soak; d -= soak
+        if not t.hide:
+            beaten_back(t)
     was_up = m is not None and t.HP > t.maxHP // 2
     t.HP -= d
     if was_up and m.get('bloodied_flame') and 0 < t.HP <= t.maxHP // 2 and 'bf' not in t.used:
@@ -415,6 +436,48 @@ def on_the_road(t, d, src):
     return d - k
 
 
+def hide_max(a):
+    h = a.m['howl']
+    return h['hide'] * a.T + h.get('pelt', 0)
+
+
+def beaten_back(a):
+    """Howl of the Cursed: the Hide is gone, and the beast with it."""
+    h = a.m['howl']
+    a.beast, a.wild, a.hide = False, 0, 0
+    a.F = min(10, a.F + h.get('wake', 0))  # Wake Up Swinging
+    if h.get('awake') and a.F >= h['awake']:
+        a.F -= h['awake']  # Second Skin: pay to keep your feet
+    else:
+        a.st['Dazed'] = 1
+
+
+def beast_turn(a, h, allies, foes):
+    """The start of a cursed fighter's turn: the change (it takes the free move, so no
+    action), and what the beast does by itself. Gives the actions it uses."""
+    if not a.changed:
+        a.beast = a.changed = True
+        a.hide, a.wild = hide_max(a), h.get('start', 0)
+    elif a.beast:
+        a.hide = min(hide_max(a), a.hide + h.get('knit', 0))  # Flesh Knits
+    if a.beast and h.get('call') and 'howl' not in a.used and ROUND[0] > 1:
+        a.used.add('howl')  # The Howl, with Answering Howl and Hackles Up at 2
+        for f in foes:
+            f.howled = True
+            f.F = max(0, f.F - (h['call'] > 1))
+        for p in allies:
+            if p is not a and p.alive() and h['call'] > 1:
+                p.F = min(10, p.F + 1)
+        return 1
+    return 0
+
+
+def beast_edge(a, h):
+    if not a.beast:
+        return h.get('half', 0)  # Half-Changed
+    return 1 + max(0, a.wild - 1) + (h.get('cornered', 0) if 2 * a.hide <= hide_max(a) else 0)
+
+
 def lesson_def(t, a):
     """The Defense a Lesson gives t against a, its own or a pilgrim's at Close."""
     if a.side != 'foe':
@@ -435,6 +498,7 @@ def self_cost(a, m, w):
 
 
 ROUND = [1]
+LOST_FRIEND = 0.2  # Howl of the Cursed: how often an ally is the nearest creature to a Lost beast
 
 
 def has(c, s):
@@ -477,6 +541,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.pressed_ally = True
             if m.get('heal_flame'):
                 a.F = min(10, a.F + 1)
+    hw = m.get('howl') if a.side == 'pc' else None
+    if hw and acts:
+        acts = max(0, acts - beast_turn(a, hw, allies, enemies))
     if m.get('road'):
         if has(a, 'Prone'):
             a.st.pop('Prone')  # the free move goes on standing up: no Mile
@@ -547,10 +614,17 @@ def turn(a, allies, enemies, cfg, foes_acted):
         t = min(tgts, key=lambda e: (e.mob is None, e.guard if e.mob is None else 0))
     else:
         t = random.choice(tgts)
+    if hw and a.beast and a.wild >= 3 and not hw.get('named') and random.random() < LOST_FRIEND:
+        near = [p for p in allies if p is not a and p.alive()]
+        if near:
+            t = random.choice(near)  # Lost, and a friend was the nearest thing breathing
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
         scale = 0
     scale += m.get('boon', 0)  # Angel-stuff against devils
+    if a.side == 'foe' and getattr(a, 'howled', False):
+        a.howled = False  # The Howl: a curse on its next attack
+        scale -= 1
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
     if a.side == 'foe' and getattr(a, 'vert', 0) >= 2 and (t.m.get('vert') or {}).get('sick'):
@@ -675,6 +749,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
+                if hw:
+                    d += beast_edge(a, hw)
+                    if a.beast and getattr(t, 'bitten', None) is a:
+                        d += hw['bitten']  # Blood Calls to Blood
+                    if a.beast and hw.get('bitten') and getattr(t, 'bitten', None) is None:
+                        t.bitten = a  # The Bite
+                        t.F = max(0, t.F - 1)
                 if m.get('hunger'):
                     d += a.hungry
                     a.fed = True
@@ -727,6 +808,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 take(t, d, a if a.side == 'foe' else None)
+                if a.side == 'foe' and getattr(t, 'beast', False) and tm['howl'].get('thorns'):
+                    take(a, 1)  # Bad Blood
                 if m.get('through') and getattr(a, 'through_r', 0) != ROUND[0]:
                     near = [e for e in at_close([e for e in enemies if e.alive()]) if e is not t]
                     if near:
@@ -758,6 +841,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.HP = min(a.maxHP, a.HP + d // 4)  # vigor is capped at a quarter of HP
                 if m.get('choke') and t.mob is None and not was_bl and t.alive() and t.HP <= t.maxHP // 2:
                     t.st['Dazed'] = 1  # Choke on It
+                if hw and hw.get('feed') and a.beast and (was_bl or t.mob is not None):
+                    a.hide = min(hide_max(a), a.hide + a.T)  # Feed
                 if m.get('poison') and t.alive() and t.mob is None:
                     t.st['Poisoned'] = m['poison']
                     t.st['purge'] = 2 if m.get('two_venoms') else 1
@@ -774,6 +859,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             a.used.add('soul')  # Soul Draw: once a fight, all your HP
                             a.HP = a.maxHP
                         a.HP = min(a.maxHP, a.HP + m['kill_heal'])
+                    if hw and a.beast:
+                        a.hide = min(hide_max(a), a.hide + a.T)
+                    biter = getattr(t, 'bitten', None)
+                    if biter and biter.alive() and biter.m['howl'].get('pack'):
+                        biter.pack = min(2, getattr(biter, 'pack', 0) + 1)  # The Pack, Litter
+                        if biter.beast:
+                            biter.hide = min(hide_max(biter), biter.hide + biter.T)
                     if m.get('hunger'):
                         a.hungry = min(a.hungry, m['hunger']['floor'])
                 t.press = 0
@@ -843,6 +935,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
         elif acts > 0 and m['road'].get('wind') and a.miles >= m['road']['wind'] and a.HP + getattr(a, 'vig', 0) <= a.maxHP * 3 // 4:
             a.miles -= m['road']['wind']  # Second Wind
             a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
+    for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
+        if tgts and t.alive() and roll(0) >= t.Def:
+            a.F = min(10, a.F + 2)
+    if hw and a.beast and a.wild < 3:
+        if hw.get('hold') and a.wild == 2 and a.F >= hw['hold'] and not hw.get('named'):
+            a.F -= hw['hold']  # Bite Your Tongue
+        else:
+            a.wild += 1
     if rd and a.alive():
         up = [p for p in allies if p is not a and p.alive()]
         f = [e for e in enemies if e.alive()]
@@ -1256,6 +1356,9 @@ def pilgrims(N=2000):
     versus(names, N)
 
 
+def cursed(N=2000):
+    """Howl of the Cursed three ways, whole parties and one in a bare party, against its rivals."""
+    names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Howl')] + ['Murderous Blade', 'Pankrash', 'Pattram Sword Hand', 'Ki Rata, later fights']
 def gunfighters(N=2000):
     """Vertigo Bullet three ways, whole parties and one in a bare party, against its rivals."""
     names = ['Bare engine'] + [b for b in BUILDS if b.startswith('Vertigo Bullet')] + ['Pankrash', 'Pattram Sword Hand', 'Murderous Blade', 'Sword Souls', 'Ki Rata, later fights']
@@ -1300,6 +1403,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['doctors']:
         doctors()
+        sys.exit()
+    if sys.argv[1:] == ['cursed']:
+        cursed()
         sys.exit()
     if sys.argv[1:] == ['riders']:
         riders()
