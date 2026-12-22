@@ -89,6 +89,7 @@ window.KSBDGame = (function () {
         item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first) +
         item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
         item('data-mapset="build"', "map", "Map builder") +
+        (root.dataset.backup ? '<a class="kg-item" href="' + A.esc(root.dataset.backup) + '">' + ui("save") + "<span><b>Back up</b><small>Save or load your characters, maps and fights</small></span></a>" : "") +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a></div></nav>" +

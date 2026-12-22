@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="{{ base_url }}/assets/play-game.css">
 </head>
 <body class="kpa-page">
-  <div id="ksbd-play" data-app="{{ base_url }}/"></div>
+  {#- the title screen links to the backup page if the site has one -#}
+  <div id="ksbd-play" data-app="{{ base_url }}/"{% for f in pages if f.src_uri == "app/backup.md" %} data-backup="backup/"{% endfor %}></div>
   <noscript><p>The fight player needs JavaScript.</p></noscript>
   {#- the title screen's Wheel; play-game.js puts it behind the menu -#}
   <template id="kg-wheel">{% include "partials/hero-wheel.svg" %}</template>
