@@ -126,6 +126,10 @@ function tests({ X, mk, diff, HIT }) {
   T['Crushing Return, Breakers'] = async () => { const c = mk({ abil: ['Crushing Return', 'Breakers'], two: 1, at2: 1 }); await c.X.moveAway(c.f, c.u, 1, true, true, { c: c.g.pos, r: 0 }); return c.S(c.f, 'Prone') && c.S(c.g, 'Prone') && c.g.HP === 196; };
   T['Weather the Storm, Deep Water'] = async () => mk({ abil: ['Weather the Storm', 'Deep Water'] }).u.gints.some(x => x.src === 'Deep Water');
   T['Undo keeps the new state'] = async () => { const c = mk({ abil: ['See the Flaw', "Meti's Infinite Edge"] }); return JSON.stringify(c.u).length > 100; };
+  // ---- what foes attack with, from their stat blocks
+  T['Every foe has its Attacks line'] = async () => { const none = Object.keys(K.foes).filter(k => !X.foeAttacks(k).text); return none.length ? none.join() : true; };
+  T['Foes carry their stat block tags'] = async () => { K.setup({ party: { cutter: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }); const G = K.state(); G.token = {}; const w = {}; G.units.forEach(u => { if (u.side === 'foe') w[u.key] = u.atags.join(); }); const all = Object.keys(w).every(k => w[k] === X.foeAttacks(k).tags.join()); return all && X.foeAttacks('axe').tags.join() === 'Bladed,Thrown' && X.foeAttacks('oscar').tags.join() === 'Gun' && X.foeAttacks('nand').tags.length === 0; };
+  T['Thrown only counts at range'] = async () => { const f = async (ab, at) => { const c = mk({ abil: ab, turn: 'foe', ftags: ['Thrown'], at: at }); c.f.reach = 1; c.hit(); return c.foeStrike(3); }; const ab = ['Impervious', 'Hide Like a Wall']; return await f([], 1) - await f(ab, 1) === 2 && await f([], 0) === await f(ab, 0); };
   delete T['Spiked skin']; delete T['Undo keeps the new state'];
   return T;
 }

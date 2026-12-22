@@ -17,6 +17,8 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 *Tier I mob, defender.* Def 7, Guard 3, Edge 1, Armor 0, threshold 3, 6 bodies.
 
+**Attacks.** Fists (Unarmed).
+
 - *Regrow*: once a round, at the start of its turn, return one lost body (it can't go above its starting bodies). Never routs; it obeys.
 - Mute, intelligent, compulsive labourers and guards. They bleed silver or pale green.
 
@@ -29,6 +31,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 ### Pale beast of burden
 
 *Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 18, Flame 1.
+
+**Attacks.** Huge fists (Unarmed).
 
 - *Grown Huge*: it can't be pushed or made Prone.
 - *Haul*: a Strike that also pushes the target one band; into a hazard, the hazard's damage as well.
@@ -43,6 +47,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 *Tier I standard, controller.* Def 8, Guard 3, Edge 2, Armor 0, HP 9, Flame 0.
 
+**Attacks.** Small fists and teeth (Unarmed).
+
 - *Born Liar*: Red Art, gambit, 2 Flame, at Short: the target gains Hatred of a foe the imp names (a spoken lie it believes) until the end of its next turn.
 - *Shiny*: a Press that hits on an exceed lets the imp take a small item. It keeps it.
 
@@ -55,6 +61,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 ### Red war devil
 
 *Tier II standard, brute; Devil gang template.* Def 6, Guard 4, Edge 4, Armor 0, HP 22, Flame 1.
+
+**Attacks.** A cleaver-axe (Bladed).
 
 - *Sport*: when it hits with a Strike, it gains 1 Flame and laughs about it.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
@@ -70,6 +78,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 *Tier II mob, brute; Devil gang template.* Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 6 bodies.
 
+**Attacks.** Swords and axes (Bladed).
+
 - *Drinking Song*: while it has six or more bodies it gains 1 Flame at the start of each of its turns as well as the usual boon. Routs at half unless paid up front.
 
 **Where and who.** Anywhere with pay and a fight. Red devils.
@@ -81,6 +91,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 ### Verdant riddle-keeper
 
 *Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
+
+**Attacks.** Claws (Bladed, Unarmed).
 
 - *Hide That Turns Steel*: ordinary weapons and bullets deal 1 less damage to it (on top of Armor). The Art and divine attacks don't.
 - *Koan* · Gambit (3 Flame): at Short, the target is Pacified until it spends an action answering (the GM may accept a good answer as a free action).
@@ -97,6 +109,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 *Tier III mob, artillery.* Def 7, Guard 4, Edge 3, Armor 0, threshold 5, 5 bodies.
 
+**Attacks.** Stones dropped from the heights (Thrown).
+
 - *From the Heights*: its attacks reach Long, and it has High ground against anyone below Spires' rooftops. Swords and bullets that hit it remove one fewer body (at least one); the Art and Areas don't.
 
 **Where and who.** The heights of Spires. Green devils.
@@ -108,6 +122,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 ### Gilded devil broker
 
 *Tier III elite, leader.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+
+**Attacks.** A sword cane (Bladed).
 
 - *Terms Agreed* · Action: give each ally within Medium 2 Flame. A mob it leads never routs.
 - *Collateral* · Gambit (4 Flame): the target is Weakened until it pays 1 Debt or spends an action breaking the contract.
@@ -124,6 +140,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 *Tier III standard, skirmisher.* Def 10, Guard 5, Edge 4, Armor 0, HP 11, Flame 2.
 
+**Attacks.** A sword (Bladed).
+
 - *Empty Armour*: it ignores Poisoned and Stunned; Puresilver weapons deal +2 damage to it.
 - *Unstable*: when it drops, it bursts: Strike damage equal to its Edge to everyone at Close.
 
@@ -139,6 +157,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 *Tier V Legend, controller.* Def 9, Guard 9, Edge 7, Armor 2, HP 16 × player characters (64 for four), Flame 6.
 
+**Attacks.** Claws and teeth, in any shape (Bladed, Unarmed).
+
 - **Phase 1, The Mask**: *Any Form* (at the start of each of its turns it may take the shape of any creature in the scene; attacks against it take a curse until it is hit), *Contract Spoken* (gambit, 5 Flame: the target is Sealed and Pacified until the end of its next turn).
 - **Phase 2, Bloodied: The Name Slips**: it gets +2 Edge, its Strikes become a Burst, and it clears every status on itself at the start of each of its turns instead of one.
 - **Phase 3, Quarter HP: Bargain**: it offers a pact to the foe who hurt it most: name your price. Refusing costs nothing; accepting ends the fight and starts a Debt that never quite closes.
@@ -153,6 +173,8 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 ### Judge of the Heretic's Court
 
 *Tier V elite, leader.* Def 8, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
+
+**Attacks.** Claws (Bladed, Unarmed).
 
 - *Crimson Throne* · Action: every devil ally within Long gains 3 Flame and clears one status.
 - *Parasite Flame*: when a foe within Short drops, the judge regains HP equal to that foe's Tier × 3.

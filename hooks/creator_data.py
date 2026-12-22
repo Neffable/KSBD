@@ -793,32 +793,37 @@ def _hash(docs, rel):
         return hashlib.sha1(fh.read()).hexdigest()[:10]
 
 
-def _ability_fx():
-    """hooks/ability_fx.py: what play mode reads from each ability's rules text."""
+def _sibling(name):
+    """Another module in hooks/: ability_fx (what play mode reads from each
+    ability's rules text) or foe_attacks (what each foe attacks with)."""
     import importlib.util
 
-    path = posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), "ability_fx.py")
-    spec = importlib.util.spec_from_file_location("ability_fx", path)
+    path = posixpath.join(posixpath.dirname(posixpath.abspath(__file__)), name + ".py")
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
 _fx_blob = ""
+_foes_blob = ""
 
 
 def _fx_script():
-    return f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
+    return (f'<script type="application/json" id="ksbd-play-fx">{_fx_blob}</script>'
+            f'<script type="application/json" id="ksbd-play-foes">{_foes_blob}</script>')
 
 
 def on_config(config, **kwargs):
-    global _data, _fx_blob
+    global _data, _fx_blob, _foes_blob
     _data = build(config["docs_dir"])
-    fx, _ = _ability_fx().compile_all(_data)
+    fx, _ = _sibling("ability_fx").compile_all(_data)
     # play mode runs the full and part ones and offers the unread ones by hand,
     # with their text; one with nothing to do in a fight is only named
     fx = {k: v if v["s"] != "story" else {"s": "story", "t": v["t"]} for k, v in fx.items()}
     _fx_blob = json.dumps(fx, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    foes = _sibling("foe_attacks").load(config["docs_dir"], ATTACK_TAGS)
+    _foes_blob = json.dumps(foes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play.js", "assets/play-app.css"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)

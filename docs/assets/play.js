@@ -492,17 +492,17 @@
       moves: "Holy Water: a Press that hits on 15+ leaves the target Dazed. Routs at half." },
     dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, voice: true,
       moves: "Voice in the Dark · Gambit (2 Flame): at Short, the target gains Hatred of the dog." },
-    sister: { name: "Sweetie Pie", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 9, F: 1, grab: true, sisters: true,
+    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 9, F: 1, grab: true, sisters: true,
       moves: "Sisters: when one drops, the other gains 3 Flame and Hatred of whoever did it. Viscera Grab: its Strikes leave the target Immobile." },
     bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 16, F: 0, devil: true, knuckle: true, blackFlame: true,
       moves: "Knuckle Iron: its Strikes get +1 Edge and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
     rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 14, F: 0, jaws: true,
       moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes the rog's Edge." },
-    oscar: { name: "Oscar", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
+    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
       moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide · Action: the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is tied or losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
-    badstar: { name: "Badstar", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
+    badstar: { name: "Badstar", block: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
     thugs: { name: "Guild thugs", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, pileOn: true,
       moves: "Pile On: +1 boon against a target another of its side attacked this round. Routs at half." },
@@ -548,7 +548,7 @@
       foes: [["oscar", 1], ["badstar", 3]],
       map: {"bg":"sky","grid":[5,4],"zones":[{"id":"gang","name":"Gangway","t":"plank","h":[0,2],"prop":"door"},{"id":"sternP","name":"Stern deck, port","t":"plank","h":[0,1]},{"id":"sternS","name":"Stern deck, starboard","t":"plank","h":[1,2]},{"id":"hold","name":"Cargo hold","t":"straw","h":[1,1],"feats":[{"type":"cover","name":"Cargo hold","grade":"heavy"}],"prop":"rubbish"},{"id":"nets","name":"Cargo nets","t":"plank","h":[2,2]},{"id":"waistP","name":"Waist, port","t":"plank","h":[2,1]},{"id":"waistS","name":"Waist, starboard","t":"plank","h":[3,2]},{"id":"smokeP","name":"Engine smoke","t":"plank","h":[3,1],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"smokeS","name":"Funnel smoke","t":"plank","h":[4,2],"feats":[{"type":"conceal","name":"Smoke"}],"prop":"smoke"},{"id":"bow","name":"Bow","t":"plank","h":[4,1]},{"id":"overP","name":"Over the side, port","t":"void","h":[3,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"tags":["falling"]}]},{"id":"overS","name":"Over the side, starboard","t":"void","h":[3,3],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"tags":["falling"]}]},{"id":"overB","name":"Over the bow","t":"void","h":[4,0],"feats":[{"type":"hazard","name":"Over the side","dmg":4,"tags":["falling"]}]}],"add":[["bow","overB"]],"pcs":["sternP","gang","sternS","sternP"],"foes":["waistP","waistS","smokeP"]} },
     { id: "nightout", tier: 2, name: "Devils' night out", level: "Tier II Standard", text: "A red devil company celebrates a payday on Old King's Road, and someone insults one of them. Guild war is forbidden here; brawling is not. Stop it before the angels' bells bring the Traveling Hours down the road.",
-      foes: [["warband", 1], ["wardevil", 1], ["cutpurses", 3], ["imp", 4]],
+      foes: [["warband", 1], ["wardevil", 1], ["cutpurses", 3], ["imp", 4], ["imp", 4]],
       map: {"bg":"roof","grid":[6,4],"zones":[{"id":"alley","name":"Side alley","t":"cobble","h":[0,0],"prop":"door"},{"id":"tobacco","name":"Tobacco stalls","t":"straw","h":[1,0],"feats":[{"type":"cover","name":"Tobacco stalls","grade":"light"}],"prop":"stall"},{"id":"meat","name":"Meat stalls","t":"straw","h":[2,0],"feats":[{"type":"cover","name":"Meat stalls","grade":"light"}],"prop":"hooks"},{"id":"bells","name":"Bell shrine steps","t":"stone","h":[3,0],"feats":[{"type":"high","name":"Bell shrine steps"}],"prop":"stair"},{"id":"lantern","name":"Lantern stalls","t":"straw","h":[4,0],"feats":[{"type":"cover","name":"Lantern stalls","grade":"light"}],"prop":"stall"},{"id":"roadNE","name":"Road toward Throne","t":"cobble","h":[5,0]},{"id":"roadW","name":"Road, west","t":"cobble","h":[0,1]},{"id":"road1","name":"Old King's Road","t":"cobble","h":[1,1]},{"id":"road2","name":"Road, middle","t":"cobble","h":[2,1]},{"id":"road3","name":"Road, east","t":"cobble","h":[3,1]},{"id":"road4","name":"Road by the tavern","t":"cobble","h":[4,1]},{"id":"roadE","name":"Road, far east","t":"cobble","h":[5,1]},{"id":"porch","name":"Tavern porch","t":"plank","h":[0,2],"prop":"door"},{"id":"cart","name":"Spilled tobacco cart","t":"mud","h":[1,2],"feats":[{"type":"difficult","name":"Spilled tobacco"}],"prop":"rubbish"},{"id":"jewel","name":"Jewellers' stalls","t":"straw","h":[2,2],"feats":[{"type":"cover","name":"Jewellers' stalls","grade":"light"}],"prop":"stall"},{"id":"fount","name":"Public fountain","t":"stone","h":[3,2],"feats":[{"type":"cover","name":"Fountain","grade":"heavy"}]},{"id":"tavern","name":"Devils' tavern","t":"plank","h":[4,2],"prop":"door"},{"id":"roadSE","name":"Road toward the gates","t":"cobble","h":[5,2]},{"id":"lane","name":"Back lane","t":"cobble","h":[1,3]},{"id":"yard","name":"Tavern yard","t":"cobble","h":[2,3]},{"id":"barrels","name":"Beer barrels","t":"plank","h":[3,3],"feats":[{"type":"cover","name":"Beer barrels","grade":"light"}],"prop":"rubbish"},{"id":"cellar","name":"Cellar hatch","t":"stone","h":[4,3],"prop":"door"}],"pcs":["roadW","alley","porch","roadW"],"foes":["road3","tavern","road2","bells"]} },
     { id: "pearl", tier: 2, name: "Raid on the Golden Pearl", level: "Tier II Deadly", text: "You break into the Golden Pearl to get to Omun Vash. He smells you coming, and his hired devil, KILL BOSS, quits when bloodied.",
       foes: [["vash", 1], ["killboss", 1], ["imp", 3]],
@@ -575,10 +575,10 @@
       ["lane", { type: "conceal", name: "Spice smoke", from: 5, ev: "smoke", say: "Choking spice smoke rolls down the market lane." }]],
     oscar: [["smokeP", { type: "hazard", name: "Engine fire", tags: ["lingering"], dmg: 2, from: 3, ev: "fire", say: "The engine coughs fire across the port deck." }],
       ["waistP", { type: "conceal", name: "Black smoke", from: 4, ev: "smoke", say: "Black smoke pours over the port waist." }]],
-    nightout: [["road1", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse", say: "The angels' bells ring and the Traveling Hours roll down Old King's Road: anyone on the road is trampled." }],
-      ["road2", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse" }],
-      ["road3", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse" }],
-      ["road4", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 5, ev: "collapse" }]],
+    nightout: [["road1", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse", say: "The angels' bells ring and the Traveling Hours roll down Old King's Road: anyone on the road is trampled." }],
+      ["road2", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse" }],
+      ["road3", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse" }],
+      ["road4", { type: "hazard", name: "The Traveling Hours", tags: ["lingering"], dmg: 3, from: 4, ev: "collapse" }]],
     pearl: [["floor", { type: "conceal", name: "Hookah smoke", from: 3, ev: "smoke", say: "Sweet smoke from the olfactory hookahs drifts over the gambling floor." }],
       ["lounge", { type: "hazard", name: "Burning cushions", tags: ["lingering"], dmg: 2, from: 4, ev: "fire", say: "A hookah tips over and the silk cushions in the lounge go up." }]],
     prison: [["c1", { type: "hazard", name: "Swaying bridge", tags: ["falling"], dmg: 2, from: 4, ev: "collapse", say: "The hanging bridge over the shaft starts to sway and buck." }]],
@@ -672,19 +672,22 @@
     return u;
   }
 
-  // what each foe fights with (from its stat block), for abilities that answer
-  // Bladed, Unarmed, Thrown or Gun attacks; a foe whose block doesn't say has none
-  var FOE_TAGS = {
-    axe: ["Bladed", "Thrown"], legion: ["Bladed"], ambush: ["Bladed"], priest: ["Bladed"], cutpurses: ["Bladed"], oscar: ["Gun"],
-    canallan: ["Unarmed"], dog: ["Unarmed"], sister: ["Unarmed"], bruiser: ["Unarmed"], rog: ["Unarmed"], shades: ["Unarmed"], imp: ["Unarmed"]
-  };
+  // What each foe attacks with: the Attacks line of its stat block, read when
+  // the site is built (hooks/foe_attacks.py) and put in the page as JSON. A foe
+  // whose name here isn't its block's title names the block in "block".
+  var FOE_ATTACKS = (function () {
+    var el = document.getElementById("ksbd-play-foes");
+    try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
+  })();
+  function foeAttacks(key) { var f = FOES[key]; return (f && FOE_ATTACKS[f.block || f.name]) || { text: "", tags: [] }; }
+  function attacksLine(u) { var a = u.side === "foe" ? foeAttacks(u.key).text : ""; return a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : ""; }
   function mkFoe(key, n, tag, up, pcs) {
     var f = FOES[key], d = up || 0, T = Math.min(5, f.T + d);
     d = T - f.T;
     var u = baseUnit({
       key: key, side: "foe", ctrl: "ai", kind: f.kind, role: f.role, name: f.name + (tag || ""), T: T, Def: f.Def,
       armor: f.armor, guard: f.guard + d, edge: f.edge + d + 3 * T, hit: T, F: (f.F || 0) + d,
-      reach: f.reach || 0, def: f, moves: f.moves, has: {}, atags: (FOE_TAGS[key] || []).slice()
+      reach: f.reach || 0, def: f, moves: f.moves, has: {}, atags: foeAttacks(key).tags.slice()
     });
     if (f.kind === "mob") {
       var b = Math.round(f.bodies * n / 4 * 1.25);
@@ -729,7 +732,7 @@
       if (k === "boss" || HEROES[k].disc === "The Boss") {
         var c = mkFoe("thugs", 4, "");
         c.side = "pc"; c.ctrl = "ai"; c.name = u.name + "'s crew"; c.crew = true; c.owner = u.id;
-        c.edge = FOES.thugs.edge; c.hit = 0; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
+        c.edge = FOES.thugs.edge; c.hit = 0; c.thr = u.T + 2; c.bodies = c.startBodies = 4 + (u.T >= 2 ? 2 : 0);
         if (u.T >= 2) c.Def += 1;
         setCell(c, u.pos, u.row);
         u.crewId = c.id;
@@ -2628,7 +2631,7 @@
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
-  function slowU(u) { if (u.gp && gflag(u, "nodiff")) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult") || (hz && hazOf(hz).slow ? hz : null); }
+  function slowU(u) { if (u.gp && gflag(u, "nodiff")) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
   function sprintFree(u) { return !!(u.gp && u.gp.length) && gflag(u, "freeSprint") && !(G.turn && G.turn.used.Sprint); } // Chariot Sprint
   // Pursuit Stance, Scent of Blood: a free move toward a foe can ignore Withdraw
   // (and Difficult ground, unless it only smells blood)
@@ -3920,7 +3923,7 @@
       case "movedLast": return (u.bandsLast || 0) >= (+arg || 1);
       case "bands": return (u.bandsTurn || 0) >= (+arg || 1);
       case "dropped": return !!u.dropN;
-      case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0; });
+      case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
       case "pursued": return !!(G.turn && G.turn.u === u && G.turn.pursued);
       case "pressedNow": return !!(G.turn && G.turn.u === u && G.turn.pressed);
       case "onFeature": return featsAt(u.pos).length > 0;
@@ -5427,7 +5430,7 @@
       if (haz && !stale) return;
       if (how && diffNeed(u, { c: c, r: 0 }, how)) return;
       var nb = wd[c] !== undefined ? wd[c] : dist(c, t.pos);
-      var score = nb * 10 + (haz ? 5 : 0) + (feat(c, 0, "difficult") ? 3 : 0) + (feat(c, 0, "cover") ? -1 : 0);
+      var score = nb * 10 + (haz ? 5 : 0) + (feat(c, 0, "difficult", u) ? 3 : 0) + (feat(c, 0, "cover") ? -1 : 0);
       if (nb < bd && score < bscore) { bscore = score; best = { to: c }; }
     });
     return best;
@@ -5454,6 +5457,16 @@
     return q && band(q, u) <= 2 ? q : foes[0];
   }
 
+  // The Prison of Air: while the coin lies there, the computer's nearest free
+  // hero goes and gets it, so the party isn't stuck in Difficult ground all fight
+  async function aiFetchCoin(u) {
+    var c = G.enc.map.coin ? G.enc.zid[G.enc.map.coin] : undefined;
+    if (c === undefined || G.coinBy || T().moved || canMove(u) || foesAtClose(u).length) return;
+    var d = dist(u.pos, c);
+    if (heroes().some(function (x) { return x !== u && !x.down && alive(x) && !x.acted && !foesAtClose(x).length && dist(x.pos, c) < d; })) return;
+    var st = bestStep(u, { pos: c }, null, "move");
+    if (st) await freeMove(u, st);
+  }
   async function aiDo(u, id, t, o) {
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
@@ -5480,6 +5493,7 @@
     if (haloLit(u, 6) && !actionById("Signature").avail(u, t)) {
       if (u.sig === "Pillar of Basalt" || u.sig === "Cut the Moment" || u.sig === "That's Our Boss!" || u.F >= guardOf(t, u)) await aiDo(u, "Signature", t, { wager: u.F });
     }
+    await aiFetchCoin(u);
     // close the distance
     // an invisible foe can only be found and fought at Close
     var hid = function (x) { return !!(x.def && x.def.invisible); };
@@ -5509,7 +5523,7 @@
       }
       if (band(u, t) > (hid(t) ? 0 : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
-        var st1 = bestStep(u, t);
+        var st1 = bestStep(u, t, null, "sprint");
         if (st1 && await aiDo(u, "Sprint", t, { dir: st1 })) continue;
         break;
       }
@@ -6315,7 +6329,7 @@
     if (S(u, "Prone") && !t.moved) return null;
     var leaving = foesAtClose(u).length > 0;
     var info = { how: "move", cost: "", notes: [] };
-    var df = featU(u, "difficult");
+    var df = featU(u, "difficult", u);
     // a picked Sprint or Rush: the lit zones are where that action takes you
     var pend = UI.pending ? UI.pending.id : null;
     if (pend === "Sprint") {
@@ -6852,7 +6866,7 @@
       return '<div class="kp-card"><b>' + esc(t.name) + "</b>, " + esc(h.title) + " (" + esc(h.disc) + ", " + esc(h.path) + " Path)<p>Defense " + defense(t) + ", Guard " + t.guard + ", Edge " + t.edge + ", Armor " + armorOf(t) + ". " + esc(h.gear) + "</p><p>Halo 3+: " + esc(h.halo3) + " Halo 6: " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig]) + "</p></div>";
     }
     return '<div class="kp-card"><b>' + esc(t.name) + "</b> <span class=\"kp-hint\">Tier " + t.T + " " + esc(t.kind) + ", " + esc(t.role) + "</span><p>Defense " + t.Def + ", Guard " + t.guard + ", Edge " + t.edge + ", Armor " + t.armor +
-      (t.kind === "mob" ? ", threshold " + t.thr + ", " + t.bodies + "/" + t.startBodies + " bodies" : ", HP " + Math.max(0, t.HP) + "/" + t.maxHP) + ", Flame " + t.F + ", +" + t.hit + " to hit.</p><p>" + esc(f.moves) + "</p></div>";
+      (t.kind === "mob" ? ", threshold " + t.thr + ", " + t.bodies + "/" + t.startBodies + " bodies" : ", HP " + Math.max(0, t.HP) + "/" + t.maxHP) + ", Flame " + t.F + ", +" + t.hit + " to hit.</p>" + attacksLine(t) + "<p>" + esc(f.moves) + "</p></div>";
   }
 
   function convRow(k) {
@@ -7262,7 +7276,7 @@
         "<p><b>Halo 3:</b> " + esc(h.halo3) + "</p><p><b>Signature (Halo 6):</b> " + esc(h.sig) + ": " + esc(SIGTEXT[h.sig] || "") + "</p>" +
         (u.conv ? "<p><b>Conviction:</b> <i>" + esc(u.conv) + "</i>: +1 Flame once a round when " + esc(u.convWhen) + ".</p>" : "") + "</div>";
     } else if (u.def && u.def.moves) {
-      out += '<div class="kp-scab">' + u.def.moves.split(/\.\s+(?=[A-Z][^:.]{1,40}:)/).map(function (m, i, all) { if (i < all.length - 1) m += "."; var k = m.indexOf(":"); return "<p>" + (k > 0 && k < 42 ? "<b>" + esc(m.slice(0, k)) + "</b>" + esc(m.slice(k)) : esc(m)) + "</p>"; }).join("") + "</div>";
+      out += '<div class="kp-scab">' + attacksLine(u) + u.def.moves.split(/\.\s+(?=[A-Z][^:.]{1,40}:)/).map(function (m, i, all) { if (i < all.length - 1) m += "."; var k = m.indexOf(":"); return "<p>" + (k > 0 && k < 42 ? "<b>" + esc(m.slice(0, k)) + "</b>" + esc(m.slice(k)) : esc(m)) + "</p>"; }).join("") + "</div>";
     }
     return out + "</div>";
   }
@@ -7629,7 +7643,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre }
+      gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, freeMove: freeMove, stepUnit: stepUnit, startTurn: startTurn, endTurn: endTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks }
   };
 
   UI.screen = "setup";

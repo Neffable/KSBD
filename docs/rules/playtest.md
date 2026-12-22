@@ -250,12 +250,27 @@ How the simulation plays the eight newer Disciplines, where the rules leave it o
 
 Points to watch at the table:
 
-- **The Boss's crew is gone in one blow from Tier III.** With a threshold of 3, one Strike from a Tier III foe scatters the whole crew, so the Boss leans on Tiers I and II (96% and 85% there, 76% to 80% above). It still averages at the top of Iron. If the crew should matter later, its threshold could grow with the Boss's Tier.
+- **The Boss is the strongest Iron Discipline.** Its crew's threshold now grows with its Tier ([below](#the-bosss-crew-grows-with-its-tier)), which puts it at 85%. Most of Iron's gap is the Juggernaut trailing at 77%, so that is the one to lift if the spread shows at the table.
 - **The Red Hand's free hazards don't add up.** Under the current [hazard rules](combat.md#hazards) a hazard only hurts when someone is pushed into it, so *Living Ground* did little in the simulation. A table that rules its hazards Lingering would see much more from it.
 - **An Ultimate that lasts the whole fight.** *Atru's Answer* at rung 5 makes every roll twice for the rest of the fight. In the simulation the Atru Mystic is still the lightest Breath Discipline at Tier V, so it stays.
 - **The Duellist has ten abilities**, two more than the rule of eight, since the clash abilities (*Overbear*, *Hidden Reserve*) were added to its list.
 
 The engine also changed for everyone in this pass: the Wall of Throne's Heroics trigger, Concealment's curse on attacks from Medium or further and *House of Mirrors* are now simulated. The first pass's swaps (`disciplines.py pairs`, and `pairs same-tree`) still come out within 5 points: Belligerent Knight over Wall of Throne −3 whole build and +3 same tree, The Hunter over Cutter −3 and +3, Halo-Bearer over Iron Monk +4 and +4, Word-Smith over White Hand −2 and 0.
+
+### The Boss's crew grows with its Tier
+
+In the second pass the crew kept a threshold of 3 at every Tier, so from Tier III one hit usually scattered all six lackeys. The threshold is now the Boss's Tier + 2, the same as any mob of that Tier. Tier I doesn't change. The first two rows are the chance that one hit wipes out a crew of four or more, and the last two are the party's win rate with the Boss in the Iron seat (Hard and Deadly, both parties; 600 fights per encounter for the win rates, 60 for the wipes):
+
+| | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Wiped by one hit, threshold 3 | 76% | 60% | 81% | 93% | 94% |
+| Wiped by one hit, threshold Tier + 2 | 76% | 12% | 16% | 9% | 12% |
+| Party wins, threshold 3 | 96% | 86% | 76% | 77% | 80% |
+| Party wins, threshold Tier + 2 | 96% | 87% | 79% | 80% | 80% |
+
+- **What it costs in balance:** the Boss goes from 83% to 85% overall and Iron's spread from 6 points to 8. It leads the next Iron Discipline by 3 points at Tier I, 6 at Tier II, 1 at Tier III and 4 at Tier IV; at Tier V the Belligerent Knight is ahead, 84% to 80%.
+- **Steeper thresholds went too far.** 2 × Tier + 1 and 3 × Tier put the Boss at 87% and Iron's spread at about 10 points.
+- **Trimming its abilities doesn't offset it.** Taking away *Get Him!*, *Meat Shield*, *Make an Example*, *Rally* or *Turf* moved the Boss by less than half a point each, and *Swarm* by about 1. The crew's worth is the hits it soaks.
 
 ### First pass: two Disciplines a Path
 
