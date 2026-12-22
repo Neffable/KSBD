@@ -20,8 +20,8 @@
 window.KSBDTogether = function (NET, A) {
   "use strict";
   var UI = A.UI, root = A.root, esc = A.esc, HEROES = A.HEROES;
-  // The relay's address, such as "wss://ksbd-relay.example.workers.dev". Empty: tabs only.
-  var RELAY = window.KSBD_RELAY || "";
+  // The relay's address. Empty: tabs only. The checks set their own.
+  var RELAY = window.KSBD_RELAY !== undefined ? window.KSBD_RELAY : "wss://ksbd-relay.neffable.au";
   var HOST = NET.HOST = "host";
   var NAME_KEY = "ksbd-play-name", MAX = 4;
   var link = null, code = "", players = {}, seats = {};
@@ -285,6 +285,7 @@ window.KSBDTogether = function (NET, A) {
       HEROES[k].net = true; UI.setup.party[k] = r.party[k] || "off";
       if (r.conv[k]) (UI.setup.convOn = UI.setup.convOn || {})[k] = r.conv[k];
     });
+    if (UI.screen === "title") UI.screen = "setup"; // where the room shows
     openRoom(r);
     var f = A.saved();
     if (f && (r.fight || f.at > r.at)) A.resume(); // the page may have gone without a chance to save the room

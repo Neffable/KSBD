@@ -4,15 +4,17 @@ Play mode can share a fight between people on different devices. One player's br
 
 The other end is `docs/assets/play-together.js`.
 
-## Switching it on
+## How it was set up
 
 1. Make a free account at Cloudflare.
 2. In its dashboard: **Workers & Pages**, **Create application**, **GitHub**, and choose this repository.
 3. Set the project name to `ksbd-relay` (it has to match `wrangler.toml`) and the root directory to `relay`. Leave the build command empty and the deploy command as `npx wrangler deploy`. Save and deploy.
 4. Open the address it gives, such as `https://ksbd-relay.NAME.workers.dev`. It should say "The KSBD relay is running."
-5. Put that address in `RELAY` near the top of `docs/assets/play-together.js`, starting `wss://` instead of `https://` and with no slash at the end, and update "Play with friends" in `docs/rules/play.md`.
+5. Put that address in `RELAY` near the top of `docs/assets/play-together.js`, starting `wss://` instead of `https://` and with no slash at the end.
 
-Until step 5, play mode only shares a fight between tabs of one browser. Emptying `RELAY` goes back to that.
+This is done: the relay runs at `ksbd-relay.neffable.au`, a custom domain added to the Worker in Cloudflare's dashboard (**Domains**). A push to `main` deploys it again.
+
+Setting `RELAY` to `""` goes back to sharing a fight only between tabs of one browser.
 
 ## Who can use it
 
