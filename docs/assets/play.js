@@ -837,7 +837,7 @@
   var SOLO = { hp: 1.5, flame: 2, foeHP: 1, bodies: 1, eliteOnce: true, eliteHP: 0.75 };
   function soloOn(n) { return n === 1; }
   function newGame() {
-    uid = 0; RNG.log = []; RNG.queue = [];
+    uid = 0; RNG.log = []; RNG.queue = []; zoom.k = 1;
     registerRoster(); registerGen();
     var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k] && woundsOf(k) < 4; });
     if (!party.length) party = ["cutter"];
@@ -8403,7 +8403,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -8669,6 +8669,7 @@
         map.style.display = "block"; map.style.overflowY = "auto"; map.style.paddingBottom = pend.offsetHeight + "px";
         var mr = map.getBoundingClientRect(), r = first.getBoundingClientRect(), vis = map.clientHeight - pend.offsetHeight;
         map.scrollTop += (r.top + r.height / 2) - (mr.top + Math.max(40, vis / 2));
+        if (zoom.k > 1) map.scrollLeft += (r.left + r.width / 2) - (mr.left + mr.width / 2);
       }
     }
   }
@@ -9059,6 +9060,7 @@
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
   }
 
+  var zoom = { k: 1 }, pinch = null;
   function render() {
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); return; }
@@ -9081,8 +9083,8 @@
     var logScroll = keepLog ? keepLog.scrollTop : null;
     var atBottom = keepLog ? keepLog.scrollTop + keepLog.clientHeight >= keepLog.scrollHeight - 8 : true;
     var before = {};
-    if (UI.setup.speed) root.querySelectorAll(".kp-tok[data-unit]").forEach(function (el) { before[el.dataset.unit] = el.getBoundingClientRect(); });
-    var mapScroll = APP ? root.querySelector(".kpa-map") : null, keepTop = mapScroll ? mapScroll.scrollTop : 0;
+    if (UI.setup.speed) before = tokSpots();
+    var mapScroll = mapView(), keepTop = mapScroll ? mapScroll.scrollTop : 0, keepLeft = mapScroll ? mapScroll.scrollLeft : 0;
     if (APP) { lastWide = wideApp(); root.innerHTML = appHtml(); }
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
@@ -9091,23 +9093,26 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
+    hearPinch();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     toolBox = root.querySelector(".kp-tools .kp-mbox"); if (toolBox) toolBox.scrollTop = toolTop;
+    if (zoom.enc !== G.enc.id) { zoom.enc = G.enc.id; zoom.k = 1; }
+    sizeZoom();
     fitZones();
     numberTiles(); hideTip();
+    var mp = mapView();
+    if (mp) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; }
     if (fxQueue.length) flushFx();
-    if (APP) {
-      var mp = root.querySelector(".kpa-map");
-      if (mp) {
-        mp.scrollTop = keepTop;
+    if (APP || zoom.k > 1) {
+      if (mp && !pinch) {
         var actId = G.turn && G.turn.u ? G.turn.u.id : null;
         if (actId && actId !== UI.followed) {
           UI.followed = actId;
           var tk = mp.querySelector('.kp-tok[data-unit="' + actId + '"]');
-          if (tk) { var mr = mp.getBoundingClientRect(), tr = tk.getBoundingClientRect(); if (tr.top < mr.top + 20 || tr.bottom > mr.bottom - 60) mp.scrollTop += tr.top - mr.top - mr.height / 3; }
+          if (tk) { var mr = mp.getBoundingClientRect(), tr = tk.getBoundingClientRect(); if (tr.top < mr.top + 20 || tr.bottom > mr.bottom - 60) mp.scrollTop += tr.top - mr.top - mr.height / 3; if (zoom.k > 1 && (tr.left < mr.left + 10 || tr.right > mr.right - 10)) mp.scrollLeft += (tr.left + tr.right) / 2 - (mr.left + mr.right) / 2; }
         }
       }
     }
@@ -9139,16 +9144,103 @@
     });
   }
   var fitTimer = null;
-  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") fitZones(); }, 80); });
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { sizeZoom(); fitZones(); } }, 80); });
+
+  // ------------------------------------------------------------ zooming the board
+  // Pinch the board to make it bigger, up to three times, and drag to look
+  // around it. Only the board scales: the browser's own pinch is off over it
+  // (touch-action in play.css), so the bars and action tiles stay as they are.
+  // The app scrolls the board in .kpa-map; the rules page in .kp-mapwrap.
+  function mapView() { return root.querySelector(APP ? ".kpa-map" : ".kp-mapwrap"); }
+  // measure the board at its normal size, then put the zoom back on
+  function sizeZoom() {
+    var v = mapView(), z = v && v.querySelector(".kp-mapz");
+    if (!z) return;
+    var x = v.scrollLeft, y = v.scrollTop;
+    v.classList.remove("kp-zoomed"); z.removeAttribute("style"); if (!APP) v.style.height = "";
+    v.scrollLeft = v.scrollTop = 0;
+    var b = z.firstChild, br = b.getBoundingClientRect(), vr = v.getBoundingClientRect(), cs = getComputedStyle(v);
+    zoom.w = br.width; zoom.h = br.height; zoom.vh = v.offsetHeight;
+    zoom.x = br.left - vr.left - parseFloat(cs.paddingLeft); zoom.y = br.top - vr.top - parseFloat(cs.paddingTop);
+    setZoom(zoom.k);
+    v.scrollLeft = x; v.scrollTop = y;
+  }
+  function setZoom(k) {
+    zoom.k = k;
+    var v = mapView(), z = v && v.querySelector(".kp-mapz");
+    if (!z) return;
+    var on = k > 1, fit = root.querySelector(".kp-zoomfit");
+    v.classList.toggle("kp-zoomed", on);
+    // a second finger must not scroll the board while the pinch is moving it
+    v.style.overflow = pinch ? "hidden" : "";
+    if (!APP) v.style.height = on ? zoom.vh + "px" : "";
+    if (on) {
+      z.style.width = zoom.w + "px"; z.style.height = zoom.h + "px";
+      z.style.transform = "scale(" + k + ")";
+      // keep it centred until it outgrows the space, and leave room to scroll to its end
+      z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px 0 " + zoom.h * (k - 1) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
+    } else z.removeAttribute("style");
+    if (on && !fit) {
+      fit = document.createElement("button");
+      fit.type = "button"; fit.className = "kp-btn kp-sm kp-zoomfit"; fit.dataset.zoomfit = "1"; fit.textContent = "Whole map";
+      v.parentNode.insertBefore(fit, v.nextSibling);
+      fit.style.top = v.offsetTop + 8 + "px"; fit.style.left = v.offsetLeft + v.offsetWidth - fit.offsetWidth - 8 + "px";
+    } else if (!on && fit) fit.remove();
+  }
+  function fingers(ev) {
+    var on = Array.prototype.filter.call(ev.touches, function (t) { return t.target.closest && t.target.closest(APP ? ".kpa-map" : ".kp-mapwrap"); });
+    if (on.length !== 2 || ev.touches.length !== 2) return null;
+    var a = on[0], b = on[1];
+    return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) };
+  }
+  function pinchStart(ev) {
+    var f = fingers(ev), v = mapView(), z = v && v.querySelector(".kp-mapz");
+    if (!f || !z || !G || UI.screen !== "play") return;
+    ev.preventDefault();
+    clearTimeout(pressTimer); endDrag(null, true);
+    var r = z.firstChild.getBoundingClientRect();
+    // the spot on the board between the fingers stays between them
+    pinch = { d: f.d, k: zoom.k, x: (f.x - r.left) / zoom.k, y: (f.y - r.top) / zoom.k };
+    setZoom(zoom.k);
+  }
+  function pinchMove(ev) {
+    var f = pinch && fingers(ev), v = mapView();
+    if (!f || !v) return;
+    if (ev.cancelable) ev.preventDefault();
+    setZoom(clamp(pinch.k * f.d / pinch.d, 1, 3));
+    var r = v.querySelector(".kp-board").getBoundingClientRect();
+    v.scrollLeft += r.left + pinch.x * zoom.k - f.x; v.scrollTop += r.top + pinch.y * zoom.k - f.y;
+  }
+  function pinchEnd(ev) {
+    if (!pinch || fingers(ev)) return;
+    pinch = null;
+    setZoom(zoom.k < 1.06 ? 1 : zoom.k);
+    if (UI.card) placePop();
+  }
+  // Each redraw replaces the board, but a finger's events keep going to the
+  // one it first touched, so every .kp listens for itself rather than root.
+  function hearPinch() {
+    var v = root.firstChild;
+    v.addEventListener("touchstart", pinchStart, { passive: false });
+    v.addEventListener("touchmove", pinchMove, { passive: false });
+    v.addEventListener("touchend", pinchEnd); v.addEventListener("touchcancel", pinchEnd);
+  }
+  // where each token is on the board, so scrolling the board isn't a move
+  function tokSpots() {
+    var out = {}, b = root.querySelector(".kp-board"), o = b && b.getBoundingClientRect();
+    root.querySelectorAll(".kp-board .kp-tok[data-unit]").forEach(function (el) { var r = el.getBoundingClientRect(); out[el.dataset.unit] = { x: (r.left - o.left) / zoom.k, y: (r.top - o.top) / zoom.k }; });
+    return out;
+  }
   // slide tokens from where they were to where they are now; shake the ones just hit or shoved
   function animateTokens(before) {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     UI.flashed = UI.flashed || {};
-    root.querySelectorAll(".kp-tok[data-unit]").forEach(function (el) {
+    var now = tokSpots();
+    root.querySelectorAll(".kp-board .kp-tok[data-unit]").forEach(function (el) {
       var id = el.dataset.unit, u = byId(id), r0 = before[id];
       if (u && u.fx && UI.flashed[id] !== u.fx.at && Date.now() - u.fx.at < 1500) { UI.flashed[id] = u.fx.at; el.classList.add("kp-fx-" + u.fx.kind); }
       if (!r0 || reduce) return;
-      var r1 = el.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+      var r1 = now[id], dx = r0.x - r1.x, dy = r0.y - r1.y;
       if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
       el.style.transition = "none";
       el.style.transform = "translate(" + dx + "px," + dy + "px)";
@@ -9185,6 +9277,9 @@
     var q = fxQueue; fxQueue = [];
     var dur = Math.round(1100 / Math.max(0.5, UI.setup.speed || 1));
     var stack = {}, sounds = {}, shake = false;
+    // zoomed in, fighters can be off screen: keep their effects off the bars
+    var vr = zoom.k > 1 && mapView() ? mapView().getBoundingClientRect() : null;
+    fxLayer.style.clipPath = vr ? "inset(" + [vr.top, window.innerWidth - vr.right, window.innerHeight - vr.bottom, vr.left].map(function (n) { return Math.max(0, n) + "px"; }).join(" ") + ")" : "";
     q.forEach(function (e) {
       if (e.kind === "line") sounds[e.cls === "crit" ? "crit" : e.cls === "miss" ? "miss" : e.cls === "press" ? "press" : "hit"] = 1;
       if (e.kind === "float" && e.cls === "flame") sounds.flame = 1;
@@ -9208,7 +9303,7 @@
         var zel = root.querySelector('.kp-board .kp-col.kp-dz[data-col="' + e.zone + '"]'), bd = root.querySelector(".kp-board");
         if (zel) { zel.classList.add("kp-evflash"); setTimeout(function () { zel.classList.remove("kp-evflash"); }, 1800); }
         if (bd) {
-          var br = bd.getBoundingClientRect(), bn = document.createElement("div");
+          var br = vr || bd.getBoundingClientRect(), bn = document.createElement("div");
           bn.className = "kp-fx-banner kp-fx-banner-" + (e.ev || "none");
           bn.textContent = e.text;
           bn.style.left = (br.left + br.width / 2) + "px"; bn.style.top = (Math.max(br.top, 0) + Math.min(br.height, window.innerHeight) * 0.18) + "px";
@@ -9650,6 +9745,7 @@
   });
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
+    if (ev.target.closest("[data-zoomfit]")) { setZoom(1); return; }
     // picking where a push goes: a tap anywhere in a lit hex picks it
     var pz = myPush() && !askedMe() && ev.target.closest(".kp-board .kp-col.kp-pushopt");
     if (pz && root.contains(pz)) { sendPush(+pz.dataset.col); return; }
