@@ -147,9 +147,31 @@ const tap = seed => {
     cutOff = true; lines.forEach(c => c.destroy());
     await A.waitForFunction(() => /Connection lost/.test(document.querySelector('.kp-net').textContent)); await H.waitForFunction(() => /the host plays for them/.test(document.querySelector('.kp-net').textContent));
     ok('a dropped player is the host\'s to play', await pc() === false);
+    ok('and the host is asked who plays them', await H.locator('[data-net="mode"]').count() === 2);
     await H.evaluate(() => { KSBDPlay.state().log.push({ k: 'info', html: 'while you were out' }); KSBDPlay._t.render(); });
     cutOff = false; await A.waitForFunction(() => !/Connection lost/.test(document.querySelector('.kp-net').textContent), null, { timeout: 30000 }); [h, a] = await settle();
     ok('and gets their hero back, and what they missed', await pc() === true && await A.evaluate(() => KSBDPlay.state().log.some(l => l.html === 'while you were out')));
+    // the host steps in: plays their heroes, hands them to the computer, and gives them back
+    const who = v => H.evaluate(v => { document.querySelector('[data-net="who"]').click(); document.querySelector('[data-net="mode"][data-v="' + v + '"]').click(); }, v).then(() => A.waitForSelector('[data-net="back"]')).then(settle);
+    [h, a] = await who('host');
+    const zed = 'KSBDPlay.state().units.find(u => u.name === "Zed ‹i›")', pickZed = '[data-pick="' + await H.evaluate(z => eval(z).id, zed) + '"]';
+    ok('the host can play for someone slow', await A.locator(pickZed).count() === 0 && await H.locator(pickZed).count() > 0 && /The host is playing your hero/.test(await A.textContent('.kp-net')));
+    await A.click('[data-net="back"]'); await A.waitForFunction(() => !document.querySelector('[data-net="back"]')); [h, a] = await settle();
+    ok('and they can take their hero back', await A.locator(pickZed).count() > 0);
+    await A.locator(pickZed).first().click(); await settle();
+    ok('their turn has started', await H.evaluate(z => KSBDPlay.state().waiting.u === eval(z), zed));
+    [h, a] = await who('ai');
+    for (const until = Date.now() + 15000; Date.now() < until && !await H.evaluate(z => { const w = KSBDPlay.state().waiting; return !!w && w.u !== eval(z) && !KSBDPlay.ui.modal; }, zed);) { // the foes may go in between, and ask about their attacks
+      for (const p of [H, A]) await p.evaluate(() => { const o = [...document.querySelectorAll('.kp-mopt:not([disabled])')].pop(); if (o) o.click(); });
+      await new Promise(r => setTimeout(r, 100));
+    }
+    await settle();
+    ok('the computer finishes the turn', await H.evaluate(z => { const u = eval(z); return u.ctrl === 'ai' && u.acted === 1; }, zed));
+    await A.click('[data-net="back"]'); await H.waitForFunction(z => eval(z).ctrl === 'me', zed); await settle();
+    // questions run out of time
+    await H.evaluate(() => { const g = KSBDPlay.state(), X = KSBDPlay._t, m = eval('KSBDPlay.state().units.find(u => u.name === "Zed ‹i›")'); KSBDPlay.ui.setup.netLimit = 1; window.__late = undefined; window.__w = g.waiting; g.waiting = null; X.askModal(m, 'Late?', 'Well?', [{ label: 'Do it', v: 1 }, { label: 'Let it happen', v: null }]).then(v => { window.__late = v; g.waiting = window.__w; X.render(); }); });
+    await A.waitForFunction(() => document.querySelector('.kp-netlimit')); await H.waitForFunction(() => window.__late !== undefined); [h, a] = await settle();
+    ok('a question nobody answers lets it happen', await H.evaluate(() => window.__late) === null);
     // the host's page stays shut
     const parked = H.url(); await H.goto('about:blank'); await A.waitForFunction(() => /the fight waits for them/.test(document.querySelector('.kp-net').textContent)); ok('the guest is told the host is away', true);
     await H.goto(parked); await H.waitForFunction(() => KSBDPlay.ui.screen === 'play'); await A.waitForFunction(() => !/the fight waits/.test(document.querySelector('.kp-net').textContent)); await settle();
@@ -174,6 +196,8 @@ const tap = seed => {
     let [h, a] = await start(enc, enc === 'fb' ? { fb: { foes: [['the-widow', 1], ['petal-knight-assassin', 1], ['priests-of-the-count', 1]], map: 'hollows', lvl: 'hard' } } : null), stuck = 0, i = 0, lastTap = null;
     for (; i < 1500 && !h.over; i++) {
       if (h.can.end && a.can.end || h.can.push && a.can.push) { bad++; console.log('FAIL ' + enc + ': both tabs can act'); break; }
+      // now and then the computer takes over from the guest, whatever is going on, and hands back later
+      if (i % 40 === 20 || i % 40 === 32) { await H.evaluate(v => { const c = s => { const e = document.querySelector(s); if (e) e.click(); }; if (!document.querySelector('.kp-netmenu')) c('[data-net="who"]'); c('[data-net="mode"][data-v="' + v + '"]'); }, i % 40 === 20 ? 'ai' : ''); await new Promise(r => setTimeout(r, 300)); }
       const g = (i + SEED) % 2, d = await [H, A][g].evaluate(tap, SEED * 101 + fights * 7 + g + 1);
       if (d) { taps[g]++; stuck = 0; lastTap = d; } else if (++stuck > 60) { bad++; console.log('FAIL ' + enc + ': nobody can act after ' + JSON.stringify(lastTap) + '\n' + h.fight); break; }
       try { [h, a] = await settle(); } catch (e) { bad++; console.log('FAIL ' + enc + ' after ' + JSON.stringify(d) + ': ' + e.message); break; }
@@ -184,7 +208,24 @@ const tap = seed => {
   }
   console.log(fights + ' shared fights: ' + taps[0] + ' taps by the host, ' + taps[1] + ' by the guest');
   [...new Set(errs)].forEach(e => { bad++; console.log('page error: ' + e); });
-  if (RELAY) { // closing the room ends it for everyone
+  if (RELAY) { // the host goes for good: the guest takes over, and the old host comes back as a player
+    await A.evaluate(() => [...document.querySelectorAll('[data-net="stand"]')].forEach(e => e.click()));
+    await H.evaluate(() => { const s = KSBDPlay.ui.setup; s.party = { cutter: 'me', monk: 'me', angel: 'me', white: 'ai' }; s.netLimit = 0; KSBDPlay._t.render(); }); await A.click('[data-net="sit"][data-key="monk"]'); await A.waitForSelector('[data-net="stand"][data-key="monk"]');
+    n = 0; const was = bad; await start('bridge');
+    const pids = p => p.evaluate(() => { const l = {}; KSBDPlay.state().units.filter(u => u.side === 'pc' && !u.crew).forEach(u => { l[u.key] = u.ctrl + ':' + (u.pid === KSBDPlay.net.me ? 'me' : 'other'); }); return JSON.stringify(l); });
+    const handOver = async (from, to) => { const u = from.url().split('?')[0]; await from.goto('about:blank'); await to.waitForSelector('[data-net="take"]', { timeout: 20000 }); await to.click('[data-net="take"]'); await to.waitForFunction(() => KSBDPlay.net.host && KSBDPlay.ui.screen === 'play' && /is the host now/.test(KSBDPlay.state().log.map(l => l.html).join())); return u; };
+    const u1 = await handOver(H, A);
+    ok('a guest can take over a fight', await A.evaluate(() => !!KSBDPlay.state().waiting && !/join=/.test(location.href)));
+    ok('and plays everyone until the old host is back', (await A.evaluate(view)).can.pick === 4);
+    await H.goto(u1); await H.waitForFunction(() => KSBDPlay.net.guest && KSBDPlay.ui.screen === 'play'); [h, a] = await settle();
+    ok('the old host comes back as a player', await pids(H) === '{"cutter":"me:me","monk":"me:other","angel":"me:me","white":"ai:other"}' && await pids(A) === '{"cutter":"me:other","monk":"me:me","angel":"me:other","white":"ai:me"}', await pids(H) + await pids(A));
+    await A.reload(); await A.waitForFunction(() => KSBDPlay.net.host && KSBDPlay.ui.screen === 'play'); await H.waitForFunction(() => !/away/.test(document.querySelector('.kp-net').textContent)); await settle();
+    ok('the new host\'s page can reload too', true);
+    const u2 = await handOver(A, H); await A.goto(u2); await A.waitForFunction(() => KSBDPlay.net.guest && KSBDPlay.ui.screen === 'play'); await settle();
+    ok('and it can go back the other way', await pids(H) === '{"cutter":"me:me","monk":"me:other","angel":"me:me","white":"ai:me"}', await pids(H));
+    for (let i = 0; i < 60; i++) { const d = await [H, A][i % 2].evaluate(tap, 5 + i); if (d) await settle(); }
+    console.log((n - bad + was) + ' of ' + n + ' handover checks passed'); await back().catch(() => {});
+    // closing the room ends it for everyone
     await H.click('[data-net="close"]'); await A.waitForFunction(() => /closed the room/.test(document.body.textContent)); const late = await page(url + '?join=' + code, guestCtx); await late.waitForFunction(() => /isn't open/.test(document.body.textContent) || document.querySelector('.kp-netname')); if (await late.locator('.kp-netname').count()) { await late.fill('.kp-netname', 'Late'); await late.click('[data-net="join"]'); await late.waitForFunction(() => /isn't open/.test(document.body.textContent)); }
   }
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
