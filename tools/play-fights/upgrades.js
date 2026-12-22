@@ -123,9 +123,9 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Wrong Note'] = async () => { const c = mk({ lo: ['Chorus'], abil: ['Wrong Note'], ally: 1 }); c.f.intReady = true; const fx = c.X.gfx(c.u, 'Chorus'); return fx.some(x => x.opt && x.noInt); };
   T['Know the Style'] = async () => { const fx = JSON.parse(document.getElementById('ksbd-play-fx').textContent); const c = mk({ abil: ['Know the Style'] }); return !!c.u.gnamed; };
   // ---- Murderous Blade
-  T['Drinking Edge, Soul Hoard'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Soul Hoard'], F: 6 }); c.u.HP = 39; c.u.vig = 0; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 3; };
+  T['Drinking Edge, Soul Hoard'] = async () => { const c = mk({ abil: ['Drinking Edge', 'Soul Hoard'], F: 6, gear: 'Sword (Medium)', atags: ['Bladed'] }); c.u.HP = 39; c.u.vig = 0; c.u.thirst = 2; c.X.defeat(c.f, c.u); return c.u.HP === 40 && c.u.vig === 1 && c.u.thirst === 0; };
   T['Never Sated, Always Hungrier'] = async () => { const c = mk({ abil: ['Never Sated', 'Always Hungrier'] }); c.G.turn.struck = true; c.G.turn.acts = 0; c.X.defeat(c.f, c.u); return c.G.turn.acts === 1 && !c.G.turn.struck; };
-  T['Smell It Miles Off'] = async () => { const c = mk({ abil: ['Scent of Blood', 'Smell It Miles Off'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
+  T['Bloodhound'] = async () => { const c = mk({ abil: ['Bloodhound'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
   // ---- Heavy Crashing Wave
   T['Undertow and Riptide'] = async () => { const c = mk({ lo: ['Cleaving Line'], abil: ['Undertow', 'Riptide'], at: 1, F: 6 }); c.hit(); await c.run('Cleaving Line', { wager: 4 }); return c.X.band(c.u, c.f) === 0 && c.S(c.f, 'Prone'); };
   T['Driving Force'] = async () => { const c = mk({ abil: ['Driving Force'] }); await c.X.moveAway(c.f, c.u, 1, true, true); return c.X.band(c.u, c.f) >= 1 && c.f.pos !== 0 && !c.Z[0].links.includes(c.f.pos); };

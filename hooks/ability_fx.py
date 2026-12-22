@@ -272,10 +272,10 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish", "sink"}
+        "plant", "undying", "cursed", "vanish", "sink", "feed"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -290,7 +290,7 @@ ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit"
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
           "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "useForce", "like", "drink", "water", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "unleash", "useForce", "like", "drink", "water", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
@@ -304,7 +304,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "named", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe"}
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "struckMe", "iron", "blade"}
 
 
 def conds_ok(cs):
@@ -900,7 +900,6 @@ PASSIVES = [
                ([P("trig", on="drop", what="halo", n=int(m.group(2)))] if m.group(2) else [])),
     (r"When you drop a foe, gain (\d) Flame and (\d) Halo",
      lambda m: [P("trig", on="drop", what="flame", n=int(m.group(1))), P("trig", on="drop", what="halo", n=int(m.group(2)))]),
-    (r"when you drop a foe, draw out its fading soul flame: regain HP equal to twice your Tier", lambda m: P("trig", on="drop", what="hp", n="2T")),
     (r"When a foe(?: at Close)? misses you, (?:gain (\d) Flame|it loses (\d) Flame)(?: \(once a round\))?",
      lambda m: P("trig", on="missed", what="flame" if m.group(1) else "drain", n=int(m.group(1) or m.group(2)), **({"if": ["close"]} if "at Close" in m.group(0) else {}))),
     (r"After a Strike that hits, gain (\d) Flame", lambda m: P("trig", on="strikeHit", what="flame", n=int(m.group(1)))),
@@ -1262,14 +1261,11 @@ LINKS = [
     (r"Know the Style also gives you \+1 to hit against that foe", P("hit", n=1, on="attack", **iff("named:Know the Style"))),
     (r"Know the Style gives \+2 Defense instead of \+1", P("def", n=1, **iff("named:Know the Style"))),
     # Murderous Blade
-    (r"[Ww]hen you drop a foe, draw out its fading soul flame: regain HP equal to twice your Tier", P("trig", on="drop", what="hp", n="2T")),
     (r"The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it", P("trig", on="strikeDmg", what="vig", n="halfDealt")),
-    (r"Drinking Edge heals all your HP instead", P("trig", on="drop", what="hp", n="full")),
     (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
     (r"Fading Flame also gives you 2 Flame", P("trig", on="drop", what="flame", n=2)),
-    (r"You always know where the nearest bloodied creature is, and your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
-    (r"\+1 Edge for each foe you've dropped or left bloodied this fight \(each foe counts once; max Tier\)", P("edge", n="fallen", max="T", on="strike")),
-    (r"While Frenzy gives you \+2 or more, you can't be Pacified", P("immune", st=["Pacified"], **iff("fallen:2", "tier:2"))),
+    (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
+    (r"\+1 Edge for each foe you've dropped or left bloodied this fight \(each foe counts once; max \+2\)", P("edge", n="fallen", max=2, on="strike")),
     (r"dropping a foe gives you an extra action", P("trig", on="drop", what="extraAct", n=1, once="turn")),
     (r"The extra action from Never Sated can be a second Strike", tag("extraStrike")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),

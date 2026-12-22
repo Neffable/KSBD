@@ -48,7 +48,7 @@ Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diam
 | [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm |
 | [Diamond Soul](#diamond-soul) | Internal, gem-body | A shard of the Worldstone to commune with daily |
 | [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants |
-| [Murderous Blade](#murderous-blade) | Forbidden draining art | A weapon that must be fed fresh blood from a sentient being other than you at every rest, or it feeds on you (lose a Wound's worth of HP) |
+| [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
 
 ## The Art of Cutting
@@ -1371,11 +1371,25 @@ A road art: steady, sociable and hardy. Not the deadliest, as one famous master 
 
 *Forbidden draining art.* Lore: [Murderous Blade](../lore/martial-arts/murderous-blade.md).
 
-Drain your enemy's Atum to power your own life. Forbidden, and hungry.
+Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone it cuts, and shares the life with you. It's always hungry, and the hungrier it gets, the harder it hits.
 
-**Needs:** A weapon that must be **fed fresh blood** from a sentient being other than you at every rest, or it feeds on you (lose a Wound's worth of HP).
+**Needs:** One weapon of iron or steel, bonded to you with your own blood and fed fresh blood at every long rest. It has to touch the wound: a sword, a spear, a claw, a chain, a hammer or a club studded with nails works, swung or thrown. Bows and guns don't, and neither do wood, stone, silver or bare hands.
 
-**Form (root):** **Drinking Edge**: when you drop a foe, draw out its fading soul flame: regain HP equal to twice your Tier.
+- **The bond.** Your weapon wakes the first time you feed it your own blood, and only one can be awake at a time. To bond another you have to let the old one starve, and it won't go quietly (the GM decides how). Without your bonded weapon in hand, this Form does nothing.
+- **A drink** is HP equal to your Tier + 1. Vigor and Armor don't stop it.
+- **Feeding it at rest.** At every long rest the weapon must have one drink of fresh blood. Anyone's will do, yours included: whoever gives it starts the next day down that much HP. If nobody feeds it, it feeds on you, and you lose a Wound's worth of HP instead.
+- **Forbidden.** Whoever you kill with it is drunk to the last flame of their soul. They can't be raised, called back as a shade or laid to rest. Once priests and healers know what you carry, they turn you away.
+
+**Form (root):** **Drinking Edge**: your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +1 Edge for each point of it. At the end of your turn, Hunger rises by 1 if none of your Strikes drew blood this round. Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which). When you drop a foe, Hunger falls to 0 and you regain HP equal to your Tier.
+
+| Hunger | What it gives you | What it costs you |
+| --- | --- | --- |
+| 0 | Nothing: it's fed | Nothing |
+| 1 | +1 Edge | Nothing yet |
+| 2 | +2 Edge | One more dry round and it drinks |
+| 3 | +3 Edge | A drink from you or an ally at Close at the end of every turn, until you drop a foe |
+
+Design decision (December 2026): the lore only says that the blade drinks and must be fed. Iron, the bond and Hunger are this game's own. The weapon used to need feeding only at rests, so its price hardly ever mattered in a fight.
 
 ???+ info "Tree diagram"
 
@@ -1383,13 +1397,13 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/murderous-blade.svg).
 
-**Branch: Drain the Flame** (drain). Keystone **Fading Flame** adds to the Form: Drinking Edge also works when an ally drops a foe at Close to you.
+**Branch: Drain** (take their fire and their life). Keystone **Fading Flame** adds to the Form: Drinking Edge also works when an ally drops a foe at Close to you.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Taste** | Passive | Form | A Strike that hits steals 1 Flame from the target. |
 | I | **Red Mouth** | Upgrade of *Drinking Edge* | Form | The blade drinks as it cuts: when your Strike deals damage, regain vigor equal to half of it. |
-| II | **Soul Draw** | Upgrade of *Drinking Edge* | Taste | Drinking Edge heals all your HP instead. |
+| II | **Soul Draw** | Upgrade of *Drinking Edge* | Taste | Once a fight, when you drop a foe while bloodied, regain all your HP. |
 | II | **Long Draught** | Upgrade of *Taste* | Taste | On a crit, Taste steals 2 Flame. |
 | II | **Drink the Fire** | Passive | Taste | When you drop a foe, gain 3 Flame. |
 | II | **Sip the Flame** | Gambit (2 Flame) | Taste | The blade drinks the target's fire: it loses 3 Flame and you gain 2. |
@@ -1399,24 +1413,25 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | IV | **Fading Flame** | Passive | Deep Cut or Soul Hoard | Dropped foes give you 2 Halo. |
 | IV | **Embers in the Steel** | Upgrade of *Fading Flame* | Fading Flame | Fading Flame also gives you 2 Flame. |
 
-**Branch: Hunger** (aggression). Keystone **Never Sated** adds to the Form: Scent of Blood gives +1 boon instead.
+**Branch: Hunger** (starve it, then let it loose). Keystone **Never Sated** adds to the Form: when you drop a foe, Hunger falls to 1 instead of 0.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Scent of Blood** | Passive | Form | +1 to hit bloodied foes. |
-| I | **Bloodhound** | Passive | Form | You can follow the trail of anyone you've cut, across any distance, for a day. |
-| II | **Frenzy** | Passive | Scent of Blood | +1 Edge for each foe you've dropped or left bloodied this fight (each foe counts once; max Tier). |
-| II | **Smell It Miles Off** | Upgrade of *Scent of Blood* | Scent of Blood | You always know where the nearest bloodied creature is, and your free move toward a bloodied foe ignores Withdraw. |
+| I | **Bloodhound** | Passive | Form | You can follow the trail of anyone you've cut, across any distance, for a day. Your free move toward a bloodied foe ignores Withdraw. |
+| II | **Frenzy** | Passive | Scent of Blood | +1 Edge for each foe you've dropped or left bloodied this fight (each foe counts once; max +2). |
+| II | **Starve the Blade** | Upgrade of *Drinking Edge* | Scent of Blood or Bloodhound | You start each fight at Hunger 1. |
 | II | **Choke on It** | Passive | Scent of Blood or Bloodhound | A Strike that leaves a foe bloodied also makes it Dazed. |
 | II | **Taste the Wound** | Gambit (2 Flame) | Scent of Blood | Open a wound to drink from: the target is Vulnerable, and until the end of the round your Strikes against it regain vigor equal to the full damage they deal. |
 | II | **Killer's Appetite** | Passive | Scent of Blood + First Blood ([Pattram Sword Hand](#pattram-sword-hand)) | The first time each fight you leave a foe bloodied, gain 2 Flame. |
-| III | **Feed Now** | Active · Strike | Frenzy or Smell It Miles Off | A Strike that ignores Guard against a bloodied foe. |
+| III | **Feed Now** | Active · Strike | Frenzy or Starve the Blade | A Strike that ignores Guard against a bloodied foe. |
+| III | **Loose the Leash** | Active · Strike | Starve the Blade | A Strike that deals +2 damage for each point of Hunger. Hit or miss, Hunger then falls to 0. |
 | III | **Poisoned Thirst** | Passive | Frenzy + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned foes count as bloodied for your abilities. |
-| III | **Red Haze** | Upgrade of *Frenzy* | Frenzy | While Frenzy gives you +2 or more, you can't be Pacified. |
-| IV | **Never Sated** | Passive | Feed Now or Poisoned Thirst or Red Haze | Once a turn, dropping a foe gives you an extra action. |
+| III | **Red Haze** | Upgrade of *Drinking Edge* | Frenzy or Starve the Blade | While Hunger is 2 or more, you can't be Pacified or Dazed. |
+| IV | **Never Sated** | Passive | Feed Now or Loose the Leash or Poisoned Thirst or Red Haze | Once a turn, dropping a foe gives you an extra action. |
 | IV | **Always Hungrier** | Upgrade of *Never Sated* | Never Sated | The extra action from Never Sated can be a second Strike. |
 
-**Branch: Forbidden** (cost and power). Keystone **Thirsting Steel** adds to the Form: +1 Edge.
+**Branch: The Bargain** (your own blood for power). Keystone **Thirsting Steel** adds to the Form: when the weapon drinks from you or an ally, you gain 2 Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -1425,13 +1440,14 @@ Drain your enemy's Atum to power your own life. Forbidden, and hungry.
 | II | **Wicked Reputation** | Passive | Blood Price or Bargain in Red | Foes of a lower Tier take a curse to attack you. |
 | II | **Cheaper Blood** | Upgrade of *Blood Price* | Blood Price | While you're above half HP, Blood Price costs 1 HP per Flame. |
 | II | **Blood for Anything** | Upgrade of *Blood Price* | Blood Price | Blood Price can also pay for gambits. |
-| III | **Feed the Blade** | Active · Action | Wicked Reputation | Drink your own blood: lose HP equal to your Tier, gain Flame equal to your Tier. |
+| II | **Borrowed Blood** | Upgrade of *Drinking Edge* | Bargain in Red | An ally the weapon drinks from gains 2 Flame. |
+| III | **Feed the Blade** | Active · Action | Wicked Reputation or Borrowed Blood | Feed it your own blood: lose HP equal to your Tier, gain Flame equal to your Tier, and Hunger falls by 1. |
 | III | **Blade Remembers** | Passive | Wicked Reputation + Soul Draw | Once a fight, when you drop a foe, gain one of its passives until the end of the fight (GM's pick). |
 | III | **Name Spoken in Whispers** | Upgrade of *Wicked Reputation* | Wicked Reputation | Mobs of any Tier also take the curse to attack you. |
 | III | **Hundred Hells** | Passive | Wicked Reputation | A foe your Strike leaves bloodied takes a curse on its next attack. |
-| IV | **Thirsting Steel** | Passive | Feed the Blade or Blade Remembers or Name Spoken in Whispers | Your blade can be fed by any slain foe, not only at rest. |
+| IV | **Thirsting Steel** | Passive | Feed the Blade or Blade Remembers or Name Spoken in Whispers | Once a fight, when the weapon would drink from you or an ally, it drinks from a foe at Close instead, and you regain that much HP. A foe you've slain since your last long rest counts as feeding it. |
 
-**Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, for the rest of the round every Strike you make drains its full damage as HP, and every foe it drops is consumed, leaving no body to raise.
+**Capstone (Tier V, two keystones):** **Ten Thousand Fed** · Free: once a fight, Hunger rises to 3. For the rest of the round every Strike you make drains its full damage as HP, and the weapon doesn't drink from you or your allies.
 
 ## Invincible Heavy Crashing Wave
 

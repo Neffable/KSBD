@@ -4,6 +4,11 @@ title: Solomon David
 
 # Solomon David
 
+<figure class="kx-portrait" markdown>
+  ![Solomon David, bearded and bare-chested, wreathed in purple flame with one arm raised](../../assets/art/characters/solomon-david.jpg)
+  <figcaption>Solomon David, God-Emperor of the Celestial Empire [B4]. Art by Abbadon (Tom Bloom), from <em>Kill Six Billion Demons</em>.</figcaption>
+</figure>
+
 The Purple demiurge of Pride: **God-Emperor of the Celestial Empire** and **Grand Master of Ki Rata**, the healthiest, most civic-minded and most self-certain of the Seven. "Just, even-handed and incredibly brutal" ([Fandom: Solomon David][f-solomon]; [TV Tropes: The Seven][tvt7]).
 
 ## At a glance

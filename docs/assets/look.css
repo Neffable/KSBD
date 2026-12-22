@@ -467,3 +467,39 @@
 .md-typeset figure.kx-banner figcaption { font-size: 0.62rem; margin-top: 0.4rem; }
 
 /* Home body sits under the bands as a short "about" note */
+
+/* Character portrait: beside the opening text, above it on phones */
+.md-typeset figure.kx-portrait { float: right; width: 15rem; max-width: none; margin: 0.2rem 0 1rem 1.4rem; }
+.md-typeset figure.kx-portrait img {
+  display: block;
+  width: 100%;
+  border-radius: var(--kx-r);
+  border: 1px solid var(--kx-line);
+  border-bottom: 3px solid var(--ksbd-red);
+  cursor: auto;
+}
+.md-typeset figure.kx-portrait figcaption { font-size: 0.62rem; margin-top: 0.4rem; }
+@media (max-width: 47.9375em) {
+  .md-typeset figure.kx-portrait { float: none; width: min(100%, 17rem); margin: 0 auto 1.2rem; }
+}
+
+/* Row of portraits linking to character pages (lore/seven.md) */
+.md-typeset figure.kx-faces { margin: 1rem 0 1.4rem; max-width: none; width: 100%; }
+.kx-faces__row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; }
+.kx-faces__row a { font: 600 0.62rem/1.3 var(--kx-serif); text-align: center; }
+.md-typeset .kx-faces__row img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 0;
+  margin-bottom: 0.3rem;
+  border-radius: 6px;
+  border: 1px solid var(--kx-line);
+  border-bottom: 3px solid var(--ksbd-red);
+  cursor: pointer;
+}
+.md-typeset figure.kx-faces figcaption { font-size: 0.62rem; margin-top: 0.5rem; }
+@media (max-width: 47.9375em) {
+  .kx-faces__row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
