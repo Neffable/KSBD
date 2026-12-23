@@ -882,6 +882,7 @@
     function add(b, name, style) {
       if (!b) return;
       if (b.cond === "unarmoured" && S.armour !== "None") return;
+      if (b.from3) b = S.tier >= 3 ? merge(b.from3, Object.assign({}, b, { from3: undefined })) : b;
       Object.keys(tot).forEach(function (k) {
         if (!b[k]) return;
         if (k === "edge" && style) { (styleEdge[style] = styleEdge[style] || []).push(["+" + b[k] + " " + name, b[k]]); return; }

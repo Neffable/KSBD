@@ -235,8 +235,8 @@
     },
     monk: {
       name: "Gub", title: "Iron Monk brawler", path: "Breath", disc: "Iron Monk", origin: "Human", creed: "Dead Man",
-      Def: 8, HP: 17, armor: 1, guard: 3, edge: 1, hit: 1, F: 1, halo: 1, vigmax: 4, reach: 0,
-      gear: "Fists and a wine jug (Light). Iron Body: +1 Armor. One More Cup: +2 starting Flame, a curse on the first attack.",
+      Def: 8, HP: 17, armor: 1, guard: 3, edge: 1, hit: 1, F: 0, halo: 1, vigmax: 4, reach: 0,
+      gear: "Fists and a wine jug (Light). Iron Body: +1 Armor. One More Cup: +1 starting Flame, a curse on the first attack.",
       form: "The Circle", abil: ["Bottle to the Head", "Pankration Hold", "Kindle", "Anything Is a Weapon", "One More Cup", "Lord Intra's Circle"],
       loadout: ["Bottle to the Head", "Pankration Hold"], cup: true,
       halo3: "Drunken Flow: every attack that misses you gives you +1 Defense until your next turn.",
@@ -352,7 +352,7 @@
     "Subdue": "Without Harm. Your next Strike deals no damage; on a hit the target is Pacified and can't act on its next turn.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
-    "Drop the curse": "Three Monks. Ignore Sword Hand's curse for the rest of the fight, for 1 Debt to your school.",
+    "Drop the curse": "Three Monks. Ignore being winded for the rest of the fight, for 1 Debt to your school.",
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
@@ -419,7 +419,7 @@
   });
   Object.assign(TEXT, {
     "Still Mind": "You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame.",
-    "All or Nothing": "Your Declared Strikes deal +2 damage.",
+    "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up).",
     "Read the Line": "After any Press, hit or miss, your next Strike this turn gets +1 boon.",
     "Two Steps": "Half-Step also works after a Strike, hit or miss.",
     "Divide the Many": "A Strike also hits a second foe at Close to the target, for half damage.",
@@ -432,7 +432,7 @@
     "Again, Stupidly": "If Artless Strike misses, you lose no Flame.",
     "Rally": "Bring back two lost lackeys.",
     "Dedicated to Foolishness": "When you roll a 1–5 on an attack, gain 1 Flame.",
-    "Knock Them Together": "A Strike against a foe at Close to another foe also deals half its damage to that second foe.",
+    "Knock Them Together": "A Strike against a foe at Close to another foe also deals damage equal to your Tier to that second foe.",
     "Arrest": "Gambit (3 Flame). The target is Immobile; if it's Guilty, also Sealed.",
     "Second Petal": "Petal Shield reaches allies at Short.",
     "Oath of Service": "Name an ally at the start of a fight: you can Plant the Staff for them at any range, even if you don't have that ability.",
@@ -939,7 +939,7 @@
       if (ward) { u.oath = ward.id; log("pc", nm(u) + " swears an Oath of Service to " + nm(ward) + ": she can Plant the Staff for them at any range."); }
     });
     var gub = byKey("monk");
-    if (gub) log("pc", "Gub has one more cup before the fight: +2 starting Flame, and a curse on his first attack.");
+    if (gub) log("pc", "Gub has one more cup before the fight: +1 starting Flame, and a curse on his first attack.");
     G.units.forEach(function (u) { if (u.gp && u.gp.length) gtrig(u, "fightStart", null, {}); });
     G.units.forEach(function (u) { if (u.form === "Drinking Edge" && u.has && u.has["Drinking Edge"] && !u.iron) log("info", nm(u) + "'s weapon can't drink, so Drinking Edge does nothing: it needs iron or steel that touches the wound."); });
     UI.sel = null; UI.pending = null; UI.card = null; UI.rangeFrom = null;
@@ -1376,7 +1376,7 @@
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
     if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal") || shadeRide(t)) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal") ? featU(t, "conceal").name : "shade mount"); }
-    if ((featU(a, "high") || (a.gp && gflag(a, "high"))) && !featU(t, "high") && !still) { b++; why.push("high ground"); }
+    if ((featU(a, "high") || (a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !featU(t, "high") && !still) { b++; why.push("high ground"); }
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
     if (a.gp && a.gp.length) { var gcs = gsum(a, "curseSelf", kind, t, gctx(a, t, kind, o)); if (gcs.n) { c += gcs.n; why.push(gcs.why.join(", ")); } }
@@ -1670,7 +1670,7 @@
     if (t.crew) { t.gone = true; log("dmg", nm(t) + " is scattered."); return; }
     if (src && src.side !== t.side) palmMercy(src);
     if (t.asleep) src = null; // put to sleep, not dropped: nothing that feeds on a fall happens
-    if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; }
+    if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
     // Rot Spreads: the poison jumps to one foe at Close
     if (t.side === "foe" && !t.asleep && S(t, "Poisoned") && sideOf("pc").some(function (p) { return gtag(p, "rot"); })) {
@@ -2210,7 +2210,7 @@
         case "stay1": return (t ? t.name : "they") + " stays at 1 HP";
         case "heal": return "regain " + gv(x.n, p) + " HP";
         case "selfSt": return "you're " + x.st.join(" and ") + " until the end of your next turn";
-        case "kettle": return "half damage from every hit until your next turn";
+        case "kettle": return "half damage if it hits";
         case "after": return x.what === "moveTgt" ? "then " + (t ? t.name : "they") + " moves one band away" : "then push the attacker one band";
         case "hurtSrc": return "it takes " + gv(x.n, p) + " damage" + (x.close ? " if it's at Close" : "");
         case "shadePress": return "your shade Presses it";
@@ -2581,7 +2581,7 @@
           break;
         case "stSrc": gIntSt(a, x.st, p, c); break;
         case "noIntSrc": a.intReady = false; log("pc", nm(a) + " loses its interrupt."); break;
-        case "kettle": p.kettle = c.src; p.kettleMiss = c.miss || null; log("pc", nm(p) + " takes half damage from every hit until their next turn."); break;
+        case "kettle": p.kettle = c.src; out.after.push(function () { p.kettle = null; }); log("pc", nm(p) + " takes half damage if this hits."); break;
         case "flame": addFlame(p, x.n); break;
         case "press":
           var pr = await press(p, a, { label: c.src, noReact: true });
@@ -2596,7 +2596,7 @@
         default: await gIntAlso(p, c, x, a, t, out.after);
       }
     }
-    if (c.miss && !gIntHas(c, "kettle")) out.onMiss.push(function () { gIntMissFx(p, c, a, kind === "strike" ? (o.wager || 0) + a.edge : 0); });
+    if (c.miss) out.onMiss.push(function () { gIntMissFx(p, c, a, kind === "strike" ? (o.wager || 0) + a.edge : 0); });
   }
   // Fold Away: how far it takes them, where they would land, and whether the attacker still reaches them there
   function foldBands(c) { return c.do.reduce(function (n, x) { return x.e === "moveTgt" ? x.n || 1 : n; }, 1); }
@@ -2772,7 +2772,6 @@
   // a hit that an interrupt turned into a miss, or a miss: interrupts that answer it
   async function gIntMissed(a, t, kind, o, rx) {
     (rx.onMiss || []).forEach(function (f) { f(); });
-    if (t.kettle && t.kettleMiss) gIntMissFx(t, { src: t.kettle, miss: t.kettleMiss }, a);
     var opts = gIntOpts("missed", a, t, kind, o);
     if (!opts.length) return;
     var ch = await gIntChoose(opts, "Reaction", nm(a) + " misses " + nm(t) + ".", function (x) {
@@ -3322,7 +3321,7 @@
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
     if (a.has && a.has["One Cut"] && (a.firstStrike || a.oneCutAgain) || o.label === "Bladeless Cut") { dmg += a.T; notes.push("One Cut +" + a.T); }
     a.oneCutAgain = false;
-    if (a.has && a.has["All or Nothing"] && o.declared) { dmg += 2; notes.push("All or Nothing +2"); }
+    if (a.has && a.has["All or Nothing"] && o.declared) { var aon = Math.ceil(a.T / 2); dmg += aon; notes.push("All or Nothing +" + aon); }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (a.has && a.has["Clean Line"] && G.turn && G.turn.u === a && G.turn.pressHits) { var cl = G.turn.pressHits * (gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1); dmg += cl; notes.push("Clean Line +" + cl); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -3409,10 +3408,10 @@
     }
     if (t.gp && t.gp.length) { gtrig(t, "hit", a, {}); if (dealt > 0) gtrig(t, "hurt", a, {}); }
     await settleScars();
-    // Divide the Many / Knock Them Together: half the damage to a second foe at Close to the target
+    // Divide the Many (half the damage) / Knock Them Together (your Tier): a second foe at Close to the target
     if (a.has && (a.has["Divide the Many"] || a.has["Knock Them Together"]) && !o.area && dmg > 1) {
       var t2 = sideOf(t.side).filter(function (x) { return x !== t && !x.crew && band(x, t) === 0; })[0];
-      if (t2) { log("pc", nm(a) + "'s blow carries into " + nm(t2) + " (" + (a.has["Divide the Many"] ? "Divide the Many" : "Knock Them Together") + "): half damage."); damage(t2, Math.floor(Math.max(0, dmg) / 2), a); }
+      if (t2) { log("pc", nm(a) + "'s blow carries into " + nm(t2) + " (" + (a.has["Divide the Many"] ? "Divide the Many): half damage." : "Knock Them Together).")); damage(t2, a.has["Divide the Many"] ? Math.floor(Math.max(0, dmg) / 2) : a.T, a); }
     }
     if (a.def && a.def.sport && dealt > 0) { addFlame(a, 1); log("foe", nm(a) + " roars with laughter: +1 Flame (Sport)."); }
     if (o.share && alive(byId(o.share))) damage(byId(o.share), Math.max(0, dmg), a);
@@ -3685,7 +3684,7 @@
     u.everActed = true;
     u.gateOn = false;
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
-    u.kettle = null; u.kettleMiss = null;
+    u.kettle = null;
     u.bandsLast = u.bandsTurn || 0;
     u.movedTurn = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0;
@@ -3743,6 +3742,7 @@
       Object.keys(u.st).forEach(function (s0) { u.st[s0].seen = true; });
     }
     var acts = S(u, "Stunned") ? 0 : S(u, "Dazed") ? 1 : 2;
+    if (acts > 1 && winded(u)) { acts = 1; log("pc", nm(u) + " is winded: one action, a curse on attacks and no Edge from Sword Hand."); }
     if (u.slowStart) { u.slowStart = false; acts = Math.min(acts, 1); } // Cut Before the Bow
     return acts;
   }
@@ -4586,7 +4586,7 @@
       if (u.vanished) await reappear(u);
       if (u.vanishTill) await gReturn(u);
       if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
-      log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs ? " (Dazed: one action)" : "") + ".");
+      log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
       if (!bonusActs) beastStart(u);
       if ((u.tpl === "hunter" || u.custom && u.disc === "The Hunter") && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
     }
@@ -4983,8 +4983,8 @@
         damage(u, price(n), null, { past: true });
         u.F += n; T().bloodF = n;
       } },
-    { id: "Drop the curse", group: "free", label: "Ignore the round-4 curse (1 Debt)", show: function (u) { return gtag(u, "monks") && G.round >= 4 && !(u.facts && u.facts.monks); }, avail: function () { return ""; },
-      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); log("pc", nm(u) + " fights on without the curse."); } },
+    { id: "Drop the curse", group: "free", label: "Ignore being winded (1 Debt)", show: function (u) { return gtag(u, "monks") && winded(u) && !(u.facts && u.facts.monks); }, avail: function () { return ""; },
+      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); if (T().acts < 2 && !T().struck && !T().pressed && !S(u, "Dazed")) T().acts++; log("pc", nm(u) + " fights on as if fresh."); } },
     // ---- Command Matter (an Art Form): add or remove a feature
     { id: "Command Matter", group: "free", show: function (u) { return !!u.custom && u.form === "Command Matter"; },
       avail: function (u, t) { return first(T().used["Command Matter"] ? "once a turn" : "", S(u, "Sealed") ? "Sealed" : "", commandPlan(u, t) ? "" : "nothing to shape in reach"); },
@@ -5641,7 +5641,7 @@
     await handFix(p, a);
   }
 
-  // an amount: 2, "T" (Tier), "2T", "T+1", "hT" (half Tier), "E" (Edge), "H" (Halo), "W" (Will die)
+  // an amount: 2, "T" (Tier), "2T", "T+1", "hT" (half Tier, rounded up), "E" (Edge), "H" (Halo), "W" (Will die)
   function gv(v, u) {
     if (typeof v === "number") return v;
     var T = u.T || 1;
@@ -5753,6 +5753,7 @@
       case "movedLast": return (u.bandsLast || 0) >= (+arg || 1);
       case "bands": return (u.bandsTurn || 0) >= (+arg || 1);
       case "dropped": return !!u.dropN;
+      case "winded": return winded(u);
       case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
       case "pursued": return !!(G.turn && G.turn.u === u && G.turn.pursued);
       case "pressedNow": return !!(G.turn && G.turn.u === u && G.turn.pressed);
@@ -5913,6 +5914,10 @@
     if (style) { total += style.n; why = why.concat(style.names); style.cs.forEach(function (c) { if (ctx && !ctx.preview) onceUse(u, c, t); }); }
     return { n: total, why: why.filter(function (n, i, all) { return all.indexOf(n) === i; }) };
   }
+  // Sword Hand: out of breath from round 4 (5 with Terrible Sight), unless you dropped a foe this round or last
+  function winded(u) {
+    return G.round >= (u.has && u.has["Terrible Sight"] ? 5 : 4) && !(u.dropR >= G.round - 1) && !(u.facts && u.facts.monks) && gtag(u, "wind");
+  }
   function gflag(u, x, t, ctx) { return gmatch(u, x, null, t, ctx || {}).length > 0; }
   // a switch an ability turns on, looked up by name (hooks/ability_fx.py, "tag")
   function gtag(u, k) { return !!(u && u.gp && u.gp.length) && gmatch(u, "tag", null, null, {}).some(function (c) { return c.k === k; }); }
@@ -6000,7 +6005,7 @@
         case "def": u.tempDef = (u.tempDef || 0) + n; log("pc", nm(u) + " gets +" + n + " Defense until their next turn" + why + "."); break;
         case "freeRush": if (G.turn && G.turn.u === u && enemies(u).length) { T().freeRush = true; log("pc", nm(u) + " can Rush another foe for free" + why + "."); } break;
         case "store": var st0 = u.store || 0; u.store = Math.min(2 * u.T, st0 + n); if (u.store > st0) log("pc", nm(u) + " holds the breath: " + u.store + " Flame stored" + why + "."); break;
-        case "force": var fo0 = u.force || 0; u.force = Math.min(u.T, fo0 + n); if (u.force > fo0) log("pc", nm(u) + " stores force: +" + u.force + " on the next Shatter Out" + why + "."); break;
+        case "force": var fo0 = u.force || 0; u.force = Math.min(gv("hT", u), fo0 + n); if (u.force > fo0) log("pc", nm(u) + " stores force: +" + u.force + " on the next Shatter Out" + why + "."); break;
         case "sate": sated(u, why); break;
         case "hide": mendHide(u, n, why); break;
         case "bite":

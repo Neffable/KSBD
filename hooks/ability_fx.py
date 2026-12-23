@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "beast", "claws", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
+           "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
 
 
 def conds_ok(cs):
@@ -896,7 +896,7 @@ PASSIVES = [
     (r"(?:Start (?:each|every) fight with|start the fight with) \+(\d) Flame(?: and (\d) Halo)?",
      lambda m: [P("startF", n=int(m.group(1)))] + ([P("startHalo", n=int(m.group(2)))] if m.group(2) else [])),
     (r"\+(\d) starting Flame", lambda m: P("startF", n=int(m.group(1)))),
-    (r"(?:When you drop a foe|Dropping a foe)(?:,)? (?:gives you|gain|restores) (?:(\d) Flame|HP equal to your Tier)(?: and (\d) Halo)?(?: and clears the round-4 curse)?",
+    (r"(?:When you drop a foe|Dropping a foe)(?:,)? (?:gives you|gain|restores) (?:(\d) Flame|HP equal to your Tier)(?: and (\d) Halo)?",
      lambda m: [P("trig", on="drop", what="flame" if m.group(1) else "hp", n=int(m.group(1)) if m.group(1) else "T")] +
                ([P("trig", on="drop", what="halo", n=int(m.group(2)))] if m.group(2) else [])),
     (r"When you drop a foe, gain (\d) Flame and (\d) Halo",
@@ -927,7 +927,7 @@ PASSIVES = [
     (r"Sprint is free once per turn", lambda m: P("freeSprint", n=1)),
     (r"No interrupts can be used against you during your turn", lambda m: P("noIntVs", n=1)),
     (r"Foes of a lower Tier can't clash your Strikes", lambda m: P("noClashLower", n=1)),
-    (r"You always count as having high ground", lambda m: P("high", n=1)),
+    (r"Your first attack each round counts as made from high ground, wherever you stand", lambda m: P("high", n=1, **iff("firstRound"))),
     (r"(?:Foes at Close|Foes at Close to you) take a curse on (?:Strikes|attacks) against you", lambda m: P("curseIn", n=1, **{"if": ["aClose"]})),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
     (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
@@ -935,7 +935,9 @@ PASSIVES = [
     (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features)",
      lambda m: P("nodiff", n=1)),
     (r"While bloodied, \+(\d) Edge", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
-    (r"While bloodied, your Strikes deal \+(\d) damage(?: and the round-4 curse doesn't apply)?",
+    (r"While bloodied, your Strikes deal \+(\d) damage, and being winded doesn't curse your attacks",
+     lambda m: [P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]}), prider("Sword Hand", on="curseSelf", addIf=["!bloodied"])]),
+    (r"While bloodied, your Strikes deal \+(\d) damage",
      lambda m: P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
     (r"Crowd Is a Wall: .*|\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
      lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
@@ -1042,6 +1044,11 @@ LINKS = [
     (r"a Strike reaches Medium, and afterwards you stand at Close to the target", P("lunge", n=2, once="fight")),
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
+    # both are in the creator's numbers (inStats), so play mode only adds them for the rest
+    (r"\+2 Edge \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
+    (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
+    (r"\+2 Edge \(\+3 from Tier III\); \+1 Defense; \+1 HP per Tier",
+     [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3")), P("def", n=1)]),
     (r"Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
@@ -1066,23 +1073,23 @@ LINKS = [
      irider("Stagger Aside", works=[dict(e="boonVs", only="One-Point Blow")])),
     (r"When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold(?: \(no roll, no Flame\))?",
      irider("Stagger Aside", works=[dict(e="hold")])),
-    (r"Your misses still deal your Tier in damage", P("missDmg", n="T")),
+    (r"Your misses still deal half your Tier \(rounded up\) in damage", P("missDmg", n="hT")),
     # Ki Rata
-    (r"your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn",
-     P("edge", n="T", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
+    (r"your Unarmed Strikes gain Edge equal to your Tier \+ 2 against a foe you've hit with a Press this turn",
+     P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
     (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 6, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
      P("recoil", over=2, floor=6)),
     (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
      r"until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you", tag("focus")),
     (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
-    # a second way to spend Coil Away's one use ("with")
-    (r"When you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
+    # a second way to spend a use of Coil Away ("with")
+    (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
-    (r"When you wager 8\+ Flame on a Strike at one foe, it deals 5 extra damage",
-     P("dmg", n=5, on="strike", **iff("wager:8", "!area"))),
+    (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
+     P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
     (r"A One-Point Blow against a Weakened foe also leaves it Sealed" + UNTIL, rider("One-Point Blow", st=["Sealed"], **iff("tSt:Weakened"))),
     (r"Ten-Point Blow can be used twice a fight, and each use costs you its self-damage", rider("Ten-Point Blow", set={"uses": 2})),
     (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),
@@ -1130,9 +1137,13 @@ LINKS = [
     (r"You ignore Wound penalties and the first status each fight", [tag("noWound"), P("shrug", n=1)]),
     (r"Hardship ignores the first two statuses each fight", P("shrug", n=1)),
     (r"\+1 Flame at the start of your turn if you moved two or more bands on your last turn", P("trig", on="turn", what="flame", n=1, **iff("movedLast:2"))),
-    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, and your Unarmed Strikes get \+1 Edge",
-     [tag("alsoBladed"), P("edge", n=1, on="strike", tag="Unarmed")]),
-    (r"From round 4 on, take a curse on all attacks unless you've dropped a foe", P("curseSelf", n=1, on="attack", **iff("!round<=3", "!dropped"))),
+    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed", tag("alsoBladed")),
+    (r"Your Unarmed Strikes get \+4 Edge \(\+6 from Tier III\) until you're winded",
+     [P("edge", n=4, on="strike", tag="Unarmed", **iff("!winded")), P("edge", n=2, on="strike", tag="Unarmed", **iff("!winded", "tier:3"))]),
+    # what "winded" means is play.js winded(): one action a turn, too
+    (r"From round 4 on you're winded: you lose that Edge, take a curse on all attacks and have only one action a turn",
+     [tag("wind"), P("curseSelf", n=1, on="attack", **iff("winded"))]),
+    (r"Dropping a foe gives you your wind back until the end of your next turn", NOTE),
     (r"In rounds 1-3, your Unarmed Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed", **iff("round<=3"))),
     (r"Your Strikes deal their damage straight past vigor", P("pastVig", n=1, on="strike")),
     (r"Drawn Strikes also deal their damage straight past vigor", P("pastVig", n=1, on="strike", **iff("drawn"))),
@@ -1189,11 +1200,11 @@ LINKS = [
     (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
     (r"Drift Aside also gives you 1 Flame", irider("Drift Aside", do=[dict(e="flame", n=1)])),
     (r"Your free move covers two bands", P("freeMove", n=2)),
-    (r"Allies at Close to you also count as having high ground", P("aura", what="high", n=1, r=0)),
+    (r"The first attack each round of each ally at Close to you also counts as made from high ground", P("aura", what="high", n=1, r=0, **iff("firstRound"))),
     (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
     (r"You fly freely", P("nodiff", n=1)),
     (r"While flying, \+1 Defense, and your free move covers two bands", [P("def", n=1), P("freeMove", n=2)]),
-    (r"Strikes after moving this turn get \+1 Edge per band moved \(max Tier\)", P("edge", n="bands", max="T", on="strike")),
+    (r"Strikes after moving this turn get \+1 Edge per band moved \(max \+2\)", P("edge", n="bands", max=2, on="strike")),
     (r"Weightless Blade's bonus also gives your Presses \+1 to hit when you've moved two or more bands", P("hit", n=1, on="press", **iff("moved2"))),
     (r"A Strike after Leap the Field that also deals half damage to every foe at Close to the target",
      dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "if": ["did:Leap the Field"]})),
@@ -1212,7 +1223,7 @@ LINKS = [
     (r"\+1 Defense against foes you've used See the Flaw on", P("def", n=1, **iff("by:See the Flaw"))),
     (r"For the rest of the fight, your first attack each round against a foe you've Exposed this way gets \+1 boon",
      P("boon", n=1, on="attack", **iff("by:Strike the Imperfection", "tRound"))),
-    (r"Each round you don't move, \+1 Armor \(max \+2\), lost when you move", P("armor", n="still", max=2)),
+    (r"Each round you don't move, \+1 Armor \(max \+1\), lost when you move", P("armor", n="still", max=1)),
     (r"The Armor stays until you're pushed, not until you move", tag("stillKeeps")),
     (r"The Font Within also restores your Flame to its starting amount", irider("The Font Within", do=[dict(e="startFlame")])),
     # The Shadow Arts and poison
@@ -1245,7 +1256,7 @@ LINKS = [
     # Diamond Soul
     (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
     (r"Entering or leaving the stance is free once a turn", tag("gemToggle")),
-    (r"Leave Gem Skin and Strike with \+Tier Edge", dict(x="atk", atk={"kind": "strike", "edge": "T", "leave": "Gem Skin"})),
+    (r"Leave Gem Skin and Strike with extra Edge equal to half your Tier \(rounded up\)", dict(x="atk", atk={"kind": "strike", "edge": "hT", "leave": "Gem Skin"})),
     (r"You can also enter Gem Skin as your interrupt, out of turn",
      dict(x="int", on="attacked", who="self", **{"if": ["gemOff"]}, do=[dict(e="stance", form="Gem Skin")])),
     (r"After Shatter Out, you re-enter Gem Skin for free at the end of your turn", rider("Shatter Out", back=1)),
@@ -1274,7 +1285,7 @@ LINKS = [
     (r"Mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower"))),
     # Invincible Heavy Crashing Wave
     (r"when your Press hits, your next Strike this turn pushes the target one band(?: \(Strikes push 0 bands normally\))?", P("push", n=1, on="strike", **iff("pressHit"))),
-    (r"When your Press hits, your next Strike this turn also gets \+Tier Edge", P("edge", n="T", on="strike", **iff("pressHit"))),
+    (r"When your Press hits, your next Strike this turn also gets extra Edge equal to half your Tier \(rounded up\)", P("edge", n="hT", on="strike", **iff("pressHit"))),
     (r"Breaking Wave deals full damage to one foe you choose and half to the rest", rider("Breaking Wave", mainFull=1)),
     (r"You may pull foes hit by your Areas one band toward you", P("areaPull", n=1)),
     (r"Foes pulled by Undertow are also Prone", tag("riptide")),
@@ -1282,7 +1293,7 @@ LINKS = [
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),
     (r"Both foes are also knocked Prone", prider("Crushing Return", on="pushCrash", set={"st": ["Prone"]})),
-    (r"Areas you make deal \+2 damage", P("dmg", n=2, on="strike", **iff("area"))),
+    (r"Areas you make deal \+1 damage", P("dmg", n=1, on="strike", **iff("area"))),
 ]
 
 # Abilities play.js has written out by hand and looks up by name (u.has): full
@@ -1594,8 +1605,7 @@ INT_FX = [
     (r"halve a Strike's damage", [dict(e="half")], dict(on="hit", k="strike")),
     (r"halve damage from an Area", [dict(e="half")], dict(on="hit", tag="area")),
     (r"[Aa]n ally within Short halves the damage of one hit", [dict(e="half")], dict(on="hit", who="ally", r=1)),
-    (r"block a Strike with your head: take half damage and gain (\d) Flame",
-     lambda m: [dict(e="half"), dict(e="flame", n=int(m.group(1)))], dict(on="hit", k="strike")),
+    (r"block a Strike with your head: take half damage", [dict(e="half")], dict(on="hit", k="strike")),
     (r"add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow",
      [dict(e="def", n="W", far="2W")], None),
     (r"stone rises in the way: they have heavy cover against it", [dict(e="def", n=2)], None),
@@ -1636,9 +1646,9 @@ INT_FX = [
     (r"it hits you instead", [dict(e="redirect")], None),
     (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
     (r"they stay at 1 HP", [dict(e="stay1")], None),
-    (r"regain HP equal to twice your Tier instead", [dict(e="heal", n="2T")], None),
+    (r"regain HP equal to your Tier instead", [dict(e="heal", n="T")], None),
     (r"(?:and )?become Weakened until the end of your next turn", [dict(e="selfSt", st=["Weakened"])], None),
-    (r"halve the damage of every hit on you until your next turn", [dict(e="kettle")], None),
+    (r"halve its damage if it hits", [dict(e="kettle")], None),
     (r"(?:it|the attacker) takes damage equal to your Tier anyway", [dict(e="hurtSrc", n="T")], None),
     (r"add more Flame to your total", [dict(e="overbear")], None),
     (r"clash it", [dict(e="clashWin")], None),
@@ -1656,7 +1666,6 @@ INT_MORE = [
     (r"If that takes them out of its reach, the attack misses; if not, it takes a curse", "outMiss"),
     (r"If you win, (.+)", "win"),
     (r"On a hit, (.+)", "onHit"),
-    (r"A foe that misses you in that time loses (\d) Flame", "kettleDrain"),
     (r"Then the clash resolves; it can't be answered again", "skip"),
     (r"Only for yourself", "skip"),
     (r"The hit still counts for Fed by Wounds, even if you reduce it to nothing", "skip"),
@@ -1761,9 +1770,6 @@ def read_interrupt(text):
                 elif where == "outMiss":
                     # Fold Away: a miss if they land out of its reach, else a curse
                     rec["do"].append(dict(e="outMiss"))
-                    ok = True
-                elif where == "kettleDrain":
-                    rec["miss"] = rec.get("miss", []) + [dict(e="drainSrc", n=int(mm.group(1)))]
                     ok = True
                 else:
                     got = _int_effects(mm.group(1), INT_MISS)
