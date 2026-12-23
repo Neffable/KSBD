@@ -550,6 +550,8 @@
 .kc-vtoggle { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
 .kc-map { position: relative; overflow: auto; border: 1px solid var(--kc-line); border-radius: var(--kc-radius); background: var(--md-default-bg-color); max-height: 78vh; -webkit-overflow-scrolling: touch; }
 .kc-map.fit { overflow: hidden; max-height: none; }
+.kc-map.pan { cursor: grab; -webkit-user-select: none; user-select: none; }
+.kc-map.panning, #ksbd-creator .kc-map.panning button { cursor: grabbing; }
 .kc-mapin { position: relative; transform-origin: 0 0; }
 .kc-medges { position: absolute; left: 0; top: 0; overflow: visible; }
 .kc-medges path { fill: none; stroke: var(--kc-line-2); stroke-width: 1.6; }

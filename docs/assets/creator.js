@@ -1613,7 +1613,7 @@
     }).join("") + (S.treeView !== "list" ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades: tap one to read and learn it the same way.") + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
+      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades: tap one to read and learn it the same way. Drag an empty part of the tree to move around it.") + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     // a companion art's shared part hangs under all its columns
@@ -1658,7 +1658,7 @@
       svg += '<path class="' + (e[3] ? "gold" : "") + (e[2] || e[3] ? " dash" : "") + (lit ? " lit" : "") + '" d="' + e[4] + '"/>';
     });
     svg += "</svg>";
-    h += '<div class="kc-mwrap"><div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
+    h += '<div class="kc-mwrap"><div class="kc-map' + (S.mapFit ? " fit" : "") + '" data-t="' + esc(t.name) + '" data-w="' + L.w + '" data-h="' + L.h + '"><div class="kc-mapin" style="width:' + L.w + "px;height:" + L.h + 'px">' + svg;
     L.heads.forEach(function (hd, bi) {
       h += '<div class="kc-mhead' + (keystoneOwned(t.name, bi) ? " done" : "") + '" style="left:' + hd[1] + "px;top:" + hd[2] + 'px">' + esc(hd[0]) + "</div>";
     });
@@ -1690,7 +1690,8 @@
     var keys = isSide(t.name) ? "" : t.branches.map(function (br, bi) { return '<div class="kc-bonus' + (keystoneOwned(t.name, bi) ? " on" : "") + '"><span>' + esc(br.name) + " keystone (" + esc(br.keystone) + ")</span>" + esc(br.bonus) + "</div>"; }).join("");
     return h + '<div class="kc-mkeys">' + keys + "</div>";
   }
-  function fitMaps() {
+  // kept: where the same tree was scrolled to before the page was drawn again
+  function fitMaps(kept) {
     Array.prototype.forEach.call(root.querySelectorAll(".kc-map"), function (m) {
       var inner = m.firstChild, w = +m.getAttribute("data-w"), hh = +m.getAttribute("data-h");
       // the page and the tree panel grow only as wide as this tree needs (creator.css)
@@ -1698,6 +1699,8 @@
       var s = m.classList.contains("fit") ? Math.min(1, (m.clientWidth - 2) / w) : 1;
       inner.style.transform = s < 1 ? "scale(" + s + ")" : "";
       m.style.height = s < 1 ? Math.ceil(hh * s) + 2 + "px" : "";
+      m.classList.toggle("pan", !m.classList.contains("fit") && (m.scrollWidth > m.clientWidth || m.scrollHeight > m.clientHeight));
+      if (kept && kept.t === m.getAttribute("data-t") && !m.classList.contains("fit")) { m.scrollLeft = kept.x; m.scrollTop = kept.y; return; }
       var sel = m.querySelector(".sel");
       if (s >= 1 && sel) {  // keep the selected node in view
         m.scrollLeft = Math.max(0, sel.offsetLeft + sel.offsetWidth / 2 - m.clientWidth / 2);
@@ -1705,7 +1708,29 @@
       }
     });
   }
-  window.addEventListener("resize", function () { fitMaps(); });
+  function mapSpot() {
+    var m = panel.querySelector(".kc-map");
+    return m && !m.classList.contains("fit") ? { t: m.getAttribute("data-t"), x: m.scrollLeft, y: m.scrollTop } : null;
+  }
+  window.addEventListener("resize", function () { fitMaps(mapSpot()); });
+  // Drag an empty part of the map to move around it. Touch screens already do this themselves.
+  root.addEventListener("pointerdown", function (e) {
+    var m = e.target.closest(".kc-map.pan");
+    if (!m || e.pointerType === "touch" || e.button !== 0 || e.target.closest("button")) return;
+    var box = m.getBoundingClientRect();
+    if (e.clientX - box.left - m.clientLeft >= m.clientWidth || e.clientY - box.top - m.clientTop >= m.clientHeight) return;  // on a scroll bar
+    var x = e.clientX + m.scrollLeft, y = e.clientY + m.scrollTop;
+    function move(ev) { m.scrollLeft = x - ev.clientX; m.scrollTop = y - ev.clientY; }
+    function end() {
+      m.classList.remove("panning");
+      m.removeEventListener("pointermove", move);
+      m.removeEventListener("lostpointercapture", end);
+    }
+    m.setPointerCapture(e.pointerId);  // keeps the drag going outside the map; let go of on release
+    m.classList.add("panning");
+    m.addEventListener("pointermove", move);
+    m.addEventListener("lostpointercapture", end);
+  });
 
   function nodeState(t, id, free) {
     var n = nodeInfo(t.name, id), own = has(t.name, id), gate = own ? "" : nodeGate(t.name, id);
@@ -2562,7 +2587,7 @@
   function renderPanel() {
     var fn = { origin: panelOrigin, discipline: panelDiscipline, attributes: panelAttributes, trees: panelTrees, art: panelArt, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet, play: panelPlay }[S.tab] || panelOrigin;
     var s = STEPS[stepIndex()];
-    var list = panel.querySelector(".kc-tlist"), listTop = list ? list.scrollTop : 0;
+    var list = panel.querySelector(".kc-tlist"), listTop = list ? list.scrollTop : 0, spot = mapSpot();
     panel.innerHTML = '<header class="kc-phead"><h2>' + esc(s.label) + "</h2><p>" + esc(s.hint) + "</p></header>" + fn();
     if (listTop && (list = panel.querySelector(".kc-tlist"))) list.scrollTop = listTop;
     root.querySelector(".kc-bars").innerHTML = incomingBar() + giftBar() + advBar();
@@ -2570,7 +2595,7 @@
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");
     root.classList.toggle("kc-wide", S.tab === "trees");
     root.classList.toggle("kc-playing", S.tab === "play");
-    fitMaps();
+    fitMaps(spot);
   }
 
   function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); if (LESSON.after) LESSON.after(true); }
