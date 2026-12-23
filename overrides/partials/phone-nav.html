@@ -1,0 +1,139 @@
+{#- The phone and tablet navigation: the bottom bar, and the full-screen lists
+    it opens (docs/assets/site-nav.js, styles in look.css). The lists are built
+    from the nav in mkdocs.yml. A page or group named in `art` is shown as a
+    picture card at the top of its list; everything else is a row. Without
+    JavaScript, every entry is still a plain link. -#}
+{#- pictures: docs/assets/art/menu/, cut by tools/crop_art.py -#}
+{% set art = {
+  "lore/cosmology/": "cosmology",
+  "lore/places/": "places",
+  "lore/peoples/": "peoples",
+  "lore/seven/": "seven",
+  "lore/characters/": "characters",
+  "lore/martial-arts/": "martial-arts",
+  "rules/creator/": "creator",
+  "rules/play/": "play",
+  "rules/styles/": "styles",
+  "rules/compendium/": "compendium",
+} %}
+
+{#- a group's own page: the first index page in it, as Material picks it -#}
+{% macro index_url(item) %}
+  {%- if item.children -%}
+    {%- set own = item.children | selectattr("is_index") | first -%}
+    {{- (own or item.children | first).url -}}
+  {%- else -%}{{ item.url }}{%- endif -%}
+{% endmacro %}
+
+{% macro row(item) %}
+  {% set style = item.meta.style if item.meta %}
+  <li><a href="{{ item.url | url }}"{% if item == page %} aria-current="page"{% endif %}>
+    {%- if style and style.picture %}<img src="{{ style.picture | url }}" alt="" loading="lazy" width="48" height="36" style="background:{{ style.band }}">{% endif -%}
+    <span>{{ item.title }}</span></a></li>
+{% endmacro %}
+
+{% macro head(id, title, up) %}
+  <header class="kx-sheet__head">
+    {% if up %}<button type="button" class="kx-sheet__btn" data-back="{{ up }}" aria-label="Back">{% include ".icons/material/arrow-left.svg" %}</button>{% endif %}
+    <h2 id="kx-h-{{ id }}" tabindex="-1">{{ title }}</h2>
+    <button type="button" class="kx-sheet__btn" data-close aria-label="Close">{% include ".icons/material/close.svg" %}</button>
+  </header>
+{% endmacro %}
+
+{#- Everything inside a group: pages as rows, deeper groups as headings -#}
+{% macro group(items) %}
+  {% for item in items %}
+    {% if item.children %}
+      {% if not loop.first and not loop.previtem.children %}</ul>{% endif %}
+      <h3>{{ item.title }}</h3>
+      <ul class="kx-sheet__rows">{% for c in item.children %}{{ row(c) }}{% endfor %}</ul>
+    {% else %}
+      {% if loop.first or loop.previtem.children %}<ul class="kx-sheet__rows">{% endif %}
+      {{ row(item) }}
+      {% if loop.last %}</ul>{% endif %}
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
+{% macro lists(id, section, up) %}
+  <section class="kx-sheet__list" data-list="{{ id }}" aria-labelledby="kx-h-{{ id }}" hidden>
+    {{ head(id, section.title, up) }}
+    <div class="kx-sheet__body">
+      <ul class="kx-sheet__rows">
+        {% set own = section.children | selectattr("is_index") | first %}
+        {% if own %}<li><a href="{{ own.url | url }}"{% if own == page %} aria-current="page"{% endif %}><span>Overview</span></a></li>{% endif %}
+      </ul>
+      {% set cards = namespace(any = false) %}
+      {% for c in section.children %}{% if art[index_url(c)] %}{% set cards.any = true %}{% endif %}{% endfor %}
+      {% if cards.any %}
+      <div class="kx-sheet__cards">
+        {% for c in section.children %}
+          {% set u = index_url(c) %}
+          {% if art[u] %}
+          <a href="{{ u | url }}"{% if c.children %} data-open="{{ id }}-{{ loop.index }}"{% endif %}{% if c.active %} class="kx-on"{% endif %}{% if c == page %} aria-current="page"{% endif %}><img src="{{ ('assets/art/menu/' ~ art[u] ~ '.jpg') | url }}" alt="" loading="lazy" width="440" height="248"><span>{{ c.title }}</span></a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      <ul class="kx-sheet__rows">
+        {% for c in section.children if c != own and not art[index_url(c)] %}
+          {% if c.children %}
+            <li><a href="{{ index_url(c) | url }}" data-open="{{ id }}-{{ section.children.index(c) + 1 }}"{% if c.active %} class="kx-on"{% endif %}><span>{{ c.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li>
+          {% else %}{{ row(c) }}{% endif %}
+        {% endfor %}
+        {% if id == "rules" %}
+          {% for s in nav.items if s.children and index_url(s) == "dev/" %}
+          <li><a href="{{ index_url(s) | url }}" data-open="dev"{% if s.active %} class="kx-on"{% endif %}><span>{{ s.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li>
+          {% endfor %}
+        {% endif %}
+      </ul>
+      {% if cards.any %}<p class="kx-credit">Art by Abbadon (Tom Bloom), from Kill Six Billion Demons.</p>{% endif %}
+    </div>
+  </section>
+  {% for c in section.children if c.children %}
+  {% set sub = id ~ "-" ~ (section.children.index(c) + 1) %}
+  <section class="kx-sheet__list" data-list="{{ sub }}" aria-labelledby="kx-h-{{ sub }}" hidden>
+    {{ head(sub, c.title, id) }}
+    <div class="kx-sheet__body">
+      {% for i in c.children if i.is_index %}<ul class="kx-sheet__rows"><li><a href="{{ i.url | url }}"{% if i == page %} aria-current="page"{% endif %}><span>Overview</span></a></li></ul>{% endfor %}
+      {{ group(c.children | rejectattr("is_index") | list) }}
+    </div>
+  </section>
+  {% endfor %}
+{% endmacro %}
+
+<div class="kx-sheet" id="kx-sheet" role="dialog" aria-modal="true" hidden>
+  {% for s in nav.items if s.children %}
+    {% set id = index_url(s).split("/")[0] %}
+    {{ lists(id, s, "rules" if id == "dev" else "") }}
+  {% endfor %}
+  {% set toc = page.toc %}
+  {% set first = toc | first %}
+  {% if first and first.level == 1 %}{% set toc = first.children %}{% endif %}
+  {% if toc %}
+  <section class="kx-sheet__list" data-list="toc" aria-labelledby="kx-h-toc" hidden>
+    {{ head("toc", "On this page", "") }}
+    <div class="kx-sheet__body">
+      <ul class="kx-sheet__rows">
+        {% for t in toc %}
+        <li><a href="{{ t.url }}"><span>{{ t.title }}</span></a></li>
+          {% for u in t.children %}<li class="kx-in"><a href="{{ u.url }}"><span>{{ u.title }}</span></a></li>{% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+{#- the 404 page has no page object -#}
+{% set url_here = page.url if page else "" %}
+{% set here = url_here.split("/")[0] %}
+{% set playing = url_here == "rules/play/" %}
+<nav class="kx-bar" id="kx-bar" aria-label="Site">
+  <a href="{{ nav.homepage.url | url }}"{% if page and page.is_homepage %} class="kx-on" aria-current="page"{% endif %}>{% include ".icons/material/home-variant.svg" %}<span>Home</span></a>
+  <a href="{{ 'lore/' | url }}" data-open="lore"{% if here == "lore" %} class="kx-on"{% endif %}>{% include ".icons/material/book-open-page-variant.svg" %}<span>Lore</span></a>
+  <a href="{{ 'rules/' | url }}" data-open="rules"{% if here in ["rules", "dev"] and not playing %} class="kx-on"{% endif %}>{% include ".icons/material/script-text.svg" %}<span>Rules</span></a>
+  <a href="{{ 'app/' | url }}"{% if playing %} class="kx-on"{% endif %}>{% include ".icons/material/sword-cross.svg" %}<span>Play</span></a>
+  <label for="__search" role="button" tabindex="0">{% include ".icons/material/magnify.svg" %}<span>Search</span></label>
+</nav>
+<script src="{{ 'assets/site-nav.js' | url }}"></script>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{#- Every page of the site: below computer width, a bar along the bottom and
+    full-screen page lists take the place of Material's slide-out drawer. -#}
+
+{% block config %}
+{% include "partials/phone-nav.html" %}
+{{ super() }}
+{% endblock %}
