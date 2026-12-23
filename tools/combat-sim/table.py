@@ -1239,7 +1239,20 @@ class Fight:
         self.damage(a, max(1, d), t)
         if t.has('Sheathe After the Clash'):
             t.F = 2
+            self.sheathe_after(t)
         return 'def'
+
+    def sheathe_after(self, u):
+        """Sheathe After the Clash: once a fight, the next Strike is a "first Strike" again."""
+        if not self.R['sheathe'] or u.once['sac'] or not (u.once['onecut'] or u.once['bar'] or u.once['afsb']):
+            return
+        u.once['sac'] = 1
+        for k in ('onecut', 'bar', 'afsb'):
+            u.once[k] = 0
+        u.first_strike_done = False
+        u.sheathed = True
+        use(u, 'Sheathe After the Clash')
+        self.L(f'      {u.name} sheathes the blade: Sheathe After the Clash.')
 
     def clash_bid(self, a, t, wager):
         """The least Flame t must wager to block a's Strike (a tie cancels it, with no counter)."""
@@ -1286,6 +1299,7 @@ class Fight:
             self.L(f'      {a.name} is out of reach: no counter-Strike.')
         if t.has('Sheathe After the Clash'):
             t.F = max(t.F, 2)
+            self.sheathe_after(t)
         return 'def'
 
     def int_ready(self, p, t, a):
@@ -4127,18 +4141,18 @@ class Fight:
             f.oath = None
             f.acted = False
         self.L('Positions: the party at band 0; ' + ', '.join(f'{f.name} at {f.pos}' for f in self.foes) + '.')
-        for p in self.pcs:  # Cut Before the Bow: move one band and Strike before the first round
+        for p in self.pcs:  # Cut Before the Bow: move two bands and Strike, ignoring Guard, before the first round
             p.opener = False
             if self.R['sheathe'] and p.has('Cut Before the Bow') and p.alive():
                 t = self.pick_target(p)
                 for _ in range(2):
                     if t is not None and band(p, t) > p.reach:
                         self.move_toward(p, t)
-                if t is not None and band(p, t) <= p.reach and p.F >= max(1, self.guard_vs(p, t) - 2):
+                if t is not None and band(p, t) <= p.reach and p.F >= 1:
                     p.pressed, p.press_hits, p.press_target = False, 0, None
                     self.L(f'  {p.name}: Cut Before the Bow.')
                     use(p, 'Cut Before the Bow')
-                    self.do_strike(p, t, 1)
+                    self.strike(p, t, ignore_guard=True)
                     p.opener = True
         for r in range(1, maxr + 1):
             self.round = sim.NOW[0] = r

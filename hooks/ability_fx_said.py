@@ -385,11 +385,15 @@ SAID = {
 
     # ---- styles: The Art of Cutting, Sword Law
     "If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
+    "That Strike ignores Guard": NOTE,  # so does this
     "Your first turn then has one action instead of two": NOTE,  # cutFirst does both
     "Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn": [tag("lifeCut", once="fight")],
     "That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared": NOTE,  # lifeCut does it
     "With hate, anything is a weapon": NOTE,
-    "Once a round, when you use an interrupt, also end one stance or mark on a foe at Close, at no Flame": [tag("cutMoment", once="round")],
+    "Once a round, when you use an interrupt, also end one thing Cut the Thread could end on a foe at Close, at no Flame": [tag("cutMoment", once="round")],
+    "Once a fight, winning a clash of wills also sheathes your blade: your next attack and your next Strike count as your first of the fight again":
+        [trig("clashWin", "sheathe", once="fight", **iff("unsheathed"))],
+    "Once a fight, learn a foe's Defense, Guard and Armor": [trig("fightStart", "ask", ask="seam")],
     # no foe in play mode casts the Art
     "Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier)": NOTE,
     "If you win, it fails": NOTE,
