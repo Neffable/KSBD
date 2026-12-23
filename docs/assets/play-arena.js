@@ -39,7 +39,7 @@ window.KSBDArena = function (api, camp) {
   var PAY = 4, BOSSPAY = 5, CLIMB = { 1: 25, 2: 62, 3: 100, 4: 150 };
   // foe points for each battle past one a hero, for a party of four, and what each round adds
   // (STEP, and LATE more once the heroes have stopped climbing, after round 7)
-  var ASK = [-1, -0.5, 0, 0.5, 1], STEP = 0.5, LATE = 1;
+  var ASK = [-1, -0.5, 0, 0.5, 1], STEP = 0.5, LATE = 1, LONE = [1, 1, 1, 2, 1];
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
 
@@ -118,7 +118,8 @@ window.KSBDArena = function (api, camp) {
   // ------------------------------------------------------------ who comes through the gate
   function party() { var ks = standing(); return { n: Math.max(1, ks.length), T: ks.reduce(function (m, k) { return Math.max(m, HEROES[k].T || 1); }, 1) }; }
   // points to spend on foes: a small party gets a smaller share of the extra, but a Lone Hero's grows faster
-  function budget(n, p) { return Math.max(1, p.n + ASK[n % ROUND] * (p.n < 3 ? 2 : p.n + 1) / 5 + (STEP * (roundOf(n) - 1) + LATE * Math.max(0, roundOf(n) - 7)) * (p.n === 1 ? 5 : p.n) / 4); }
+  // (never less than LONE: room for two foes in the fourth battle)
+  function budget(n, p) { return Math.max(p.n === 1 ? LONE[n % ROUND] : 1, p.n + ASK[n % ROUND] * (p.n < 3 ? 2 : p.n + 1) / 5 + (STEP * (roundOf(n) - 1) + LATE * Math.max(0, roundOf(n) - 7)) * (p.n === 1 ? 4 : p.n) / 4); }
   // the boss: a Legend if the party is up to one, else an elite, else the best single foe there is
   function boss(B, p, used) {
     function ok(kinds, loose) {
@@ -133,12 +134,12 @@ window.KSBDArena = function (api, camp) {
     l = l.filter(function (k) { return FIGHTS.cost(k, p) === top; });
     return l.length ? any(l) : "king";
   }
-  function wave(n, used, p) {
+  function wave(n, used, p, last) {
     var B = budget(n, p), end = step(n) === ROUND, b = end ? boss(B, p, used) : "", start = b ? [[b, 1]] : [], late = roundOf(n) > 2;
     // a roll can leave points over when nothing left is cheap enough: keep the fullest of a few
     var foes = null, most = -1;
     for (var i = 0; i < 8 && most < B - 0.5; i++) {
-      var l = FIGHTS.roll(late || end ? "deadly" : step(n) === 4 ? "hard" : "standard", { p: p, B: B, skip: used, start: start, cap: p.n + (late ? 1 : 0) + (b ? 1 : 0) }), c = FIGHTS.total(l, p);
+      var l = FIGHTS.roll(late || end ? "deadly" : step(n) === 4 ? "hard" : "standard", { p: p, B: B, skip: used, start: start, mix: p.n < 3, last: last, cap: Math.max(2, p.n + (late ? 1 : 0) + (b ? 1 : 0)) }), c = FIGHTS.total(l, p);
       if (c > most) { foes = l; most = c; }
     }
     return { foes: foes, boss: b };
@@ -147,7 +148,7 @@ window.KSBDArena = function (api, camp) {
   function ready() {
     var r = run(); if (!r || r.arena.over) return;
     var a = r.arena; if (a.wave === a.n || climbing()) return;
-    var p = party(), w = wave(a.n, a.used, p), f;
+    var p = party(), was = r.scenes[0], w = wave(a.n, a.used, p, was ? FIGHTS.lineup(was.fb.foes) : ""), f;
     // any floor but the one they've just left
     if (step(a.n) === 1 || !FLOORS[a.floor]) a.floor = any(FLOORS.map(function (x, i) { return i; }).filter(function (i) { return i !== a.floor; }));
     f = FLOORS[a.floor];

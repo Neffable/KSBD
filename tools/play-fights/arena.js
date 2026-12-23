@@ -75,6 +75,14 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.deepEqual([s.camp.arena.n, s.hp, s.wounds], [5, {}, {}], 'a long rest'); A.equal((await abil(p))[0], 2, 'Tier II'); A.match(await text(p), /5 XP each[\s\S]*long rest/i); A(!/climbs/.test(await text(p)), 'no climb for a boss alone');
   // harder than round one
   A(await p.evaluate(() => { const x = KSBDPlay.campaigns.arena, q = { n: 4, T: 2 }; return [0, 1, 2, 3, 4].every(i => [1, 2, 3, 4, 5, 6, 7].every(r => x.budget(r * 5 + i, q) > x.budget(r * 5 - 5 + i, q))); }), 'each round is harder');
+  // a lone hero meets single foes and mobs, never the same twice running, and a pair in the fourth battle
+  const seen = await p.evaluate(() => {
+    const x = KSBDPlay.campaigns.arena, F = KSBDPlay.fights, out = [];
+    for (let i = 0; i < 40; i++) { let last = ''; out.push([0, 1, 2, 3].map(n => last = F.lineup(x.wave(n, [], { n: 1, T: 1 }, last).foes))); }
+    return out;
+  });
+  A(seen.every(r => r[0] !== r[1] && r[1] !== r[2]), 'the same wave twice'); ['mob1', 'standard1'].forEach(k => A(seen.some(r => r[0] === k), 'no ' + k));
+  A(seen.filter(r => /,/.test(r[3])).length > 25, 'pairs in the fourth battle');
   // one hero falls for good, then the other
   await p.evaluate(k => { KSBDPlay.ui.setup.wounds[k] = 4; }, K2); await p.evaluate(() => KSBDPlay.campaigns.arena.standing()).then(l => A.deepEqual(l, [K1]));
   await fight(p); A.deepEqual(await p.evaluate(() => KSBDPlay.state().units.filter(u => u.side === 'pc' && !u.summon).map(u => u.key)), [K1]);

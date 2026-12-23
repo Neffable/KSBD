@@ -454,16 +454,16 @@ Gub no longer wins every solo fight: since the margin clash and the other Decemb
 
 ### The arena
 
-Whole runs of the [play mode's arena](play.md), with the computer playing both sides and buying the upgrades. Heroes start as Tier I templates and earn 4 XP a battle, 5 for a boss. It's 12 to 24 runs a row, so read the numbers as rough. A player who picks their own upgrades and saves their Flame for the boss should get further.
+Whole runs of the [play mode's arena](play.md), with the computer playing both sides and buying the upgrades. Heroes start as Tier I templates and earn 4 XP a battle, 5 for a boss. It's 14 to 48 runs a row, so read the numbers as rough. A player who picks their own upgrades and saves their Flame for the boss should get further.
 
 | Party | Runs | Beat the first boss | Beat the second | Beat the third |
 | --- | --- | --- | --- | --- |
-| Solo (Lone Hero) | 12 | 100% | 83% | 42% |
-| Two heroes | 24 | 67% | 50% | 42% |
+| Solo (Lone Hero) | 48 | 77% | 60% | 46% |
+| Two heroes | 24 | 79% | 54% | 33% |
 | Three heroes | 14 | 93% | 86% | 71% |
 | Four heroes | 16 | 94% | 63% | 44% |
 
-The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Three changes came out of these runs. With a bigger boss budget, a party of four lost to the first boss six times in ten. A pair lost to it about half the time while it brought a mob along, so in round 1 a pair now meets the boss alone. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's. From round 8 the budget climbs faster still, because by then heroes have reached Tier V.
+The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Three changes came out of these runs. With a bigger boss budget, a party of four lost to the first boss six times in ten. A pair lost to it about half the time while it brought a mob along, so in round 1 a pair now meets the boss alone. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's. Solo waves were all single mobs at first, because one point buys one foe and the roller leaned towards mobs. Now a lone hero meets mobs and single fighters in turn, and a mob with someone beside it in the fourth battle. That made the first round harder: before it, solo runs nearly always beat the first boss. From round 8 the budget climbs faster still, because by then heroes have reached Tier V.
 
 ### Rests and Wounds
 
