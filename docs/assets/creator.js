@@ -10,6 +10,10 @@
   if (!root || !blob) return;
   // the fight app has this creator too (overrides/creator-app.html), from where the rules pages are elsewhere
   var APP = root.hasAttribute("data-app"), RULES = root.getAttribute("data-rules") || "../";
+  // The arena (play-arena.js) opens this page in a frame to level its own copies of the heroes.
+  // Then nothing here is read from or saved to this browser's characters: see "the arena" below.
+  var ARENA = null;
+  try { if (/[?&]arena\b/.test(location.search) && window.parent !== window) ARENA = window.parent.KSBDArenaLink || null; } catch (e) { /* someone else's frame */ }
   var D = JSON.parse(blob.textContent);
   var STORE = "ksbd-creator-v1";
   var KINDS = ["Bladed", "Unarmed", "Bow"]; // weapon kinds, the free attack tags (equipment.md#attack-tags)
@@ -77,11 +81,11 @@
   function fromSaved(s) { return Object.assign(blank(), { attributes: {} }, s); }
 
   var S;
-  try { S = JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
+  try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
   normalize();
 
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
+  function save() { if (ARENA) { arenaSave(); return; } try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
 
   // ------------------------------------------------------------ play mode roster
   // Every named build is copied, with its worked-out numbers, to a list the
@@ -95,7 +99,7 @@
     var r, list, n = 0, why = [];
     if (!Array.isArray(S.xpGot)) S.xpGot = [];
     if (!S.name || !byName(D.disciplines, S.discipline)) return false;
-    try { r = (JSON.parse(localStorage.getItem(PLAY_XP) || "{}") || {})[playId()]; } catch (e) { return false; }
+    try { r = ARENA ? { list: ARENA.xp } : (JSON.parse(localStorage.getItem(PLAY_XP) || "{}") || {})[playId()]; } catch (e) { return false; }
     list = (r && Array.isArray(r.list) ? r.list : []).filter(function (e) { return e && typeof e.a === "string" && Math.round(+e.n) && +e.t >= (+S.born || 0) && S.xpGot.indexOf(e.a) < 0; });
     if (!list.length) return false;
     list.forEach(function (e) { n += Math.round(+e.n); S.xpGot.push(e.a); if (e.w) why.push((e.n > 0 ? "+" : "−") + Math.abs(e.n) + " " + e.w); });
@@ -169,6 +173,7 @@
   function saveToPlay() {
     try {
       var snap = playSnapshot(); if (!snap) return;
+      snap.build = shareData(); // the choices behind the numbers, so the arena can level a copy
       var r = JSON.parse(localStorage.getItem(PLAY_ROSTER) || "{}") || {};
       r[snap.id] = snap;
       localStorage.setItem(PLAY_ROSTER, JSON.stringify(r));
@@ -881,7 +886,7 @@
     // Why the character can't pay cost XP for what, or "" (always "" under GM override).
     if (S.override || cost <= 0) return "";
     var left = xpLeft();
-    return cost > left ? what + " costs " + cost + " XP and you have " + Math.max(0, left) + " left. Raise XP earned, or turn on GM override." : "";
+    return cost > left ? what + " costs " + cost + " XP and you have " + Math.max(0, left) + " left." + (ARENA ? "" : " Raise XP earned, or turn on GM override.") : "";
   }
   function abilityBlock(a) {
     if (S.abilities[a.name]) return lockedWhy("ability", a.name);
@@ -1339,7 +1344,7 @@
   }
   function lockedWhy(kind, a, b) {
     if (!S.adv) return "";
-    var base = S.adv.base, msg = "Bought before this level-up, so it stays. Turn on GM override to change it.";
+    var base = S.adv.base, msg = ARENA ? "Bought before the last battle, so it stays." : "Bought before this level-up, so it stays. Turn on GM override to change it.";
     if (S.override) return "";
     if (kind === "ability") return base.abilities[a] ? msg : "";
     if (kind === "both") return base.abilities[a] && base.abilities[a].both ? msg : "";
@@ -1353,7 +1358,7 @@
     if (kind === "working") return (base.workings || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "open") return base.artOpen ? msg : "";
     if (kind === "relic") return (base.relic || []).indexOf(a) >= 0 ? msg : "";
-    if (kind === "core") return "Origin, Path and Discipline are fixed in level-up mode. Turn on GM override to change them.";
+    if (kind === "core") return "Origin, Path and Discipline are fixed in level-up mode." + (ARENA ? "" : " Turn on GM override to change them.");
     return "";
   }
   function climbWhy() {
@@ -1363,6 +1368,8 @@
   function advBar() {
     if (!S.adv) return "";
     var x = xp(), cw = climbWhy();
+    if (ARENA) return '<div class="kc-advbar"><div class="kc-adv-t"><b>' + esc(S.name) + " in the arena</b><span>" + (x.budget - x.spent) + " XP to spend · what was bought before the last battle is locked. Your own character sheet isn't touched.</span></div>" +
+      '<button type="button" class="kc-btn"' + attrs("arenaspend") + ">Spend it for me</button>" + '<button type="button" class="kc-btn primary"' + attrs("arenadone") + ">Back to the arena</button></div>";
     var h = '<div class="kc-advbar"><div class="kc-adv-t"><b>Level-up mode</b><span>' + (x.budget - x.spent) + " XP to spend · earlier purchases are locked</span></div>" +
       '<div class="kc-adv-add"><input type="number" min="1" max="50" value="3" data-k="advAmount" aria-label="XP to add"><input data-k="advNote" placeholder="What for (optional)"><button type="button" class="kc-btn"' + attrs("advadd") + ">Add XP</button></div>" +
       '<button type="button" class="kc-btn' + (cw ? " no" : " primary") + '"' + attrs("climb") + blocked(cw) + ">Climb to Tier " + ROMAN[Math.min(5, S.tier + 1)] + "</button>" +
@@ -1813,7 +1820,7 @@
     });
     h += section("Creed", S.creed ? esc(S.creed) : "choose one", cr + "</div>");
     var m = '<p class="kc-hint">Creation gives ' + meritMax() + " Merit points (3 + Presence shift). More cost " + MERIT_COST + " XP a dot, with a story reason the GM accepts. Points the GM grants from the story are free: add them here.</p>" +
-      '<label class="kc-story"><span>Free points from the story</span><input type="number" min="0" max="30" data-k="meritStory" value="' + S.meritStory + '"></label>' +
+      (ARENA ? "" : '<label class="kc-story"><span>Free points from the story</span><input type="number" min="0" max="30" data-k="meritStory" value="' + S.meritStory + '"></label>') +
       '<div class="kc-dotgrid kc-dotgrid3">';
     D.merits.forEach(function (x) {
       m += dotRow(x, +(S.merits[x] || 0), 3, "merit", "", function (i) {
@@ -1975,7 +1982,7 @@
   }
 
   function panelSheet() {
-    return '<div class="kc-toolbar"><button type="button" class="kc-btn primary"' + attrs("print") + ">Print or save as PDF</button>" +
+    return ARENA ? todoList() : '<div class="kc-toolbar"><button type="button" class="kc-btn primary"' + attrs("print") + ">Print or save as PDF</button>" +
       '<button type="button" class="kc-btn"' + attrs("share") + ">Copy share link</button>" +
       '<button type="button" class="kc-btn"' + attrs("export") + ">Download build</button>" +
       '<label class="kc-btn">Load build<input type="file" accept=".json,application/json" data-act="import" hidden></label>' +
@@ -2525,9 +2532,9 @@
       tile(st.armor, "Armor", st.notes.armor) + tile(st.vigor, "Vigor", st.notes.vigor) + tile(st.flameStart, "Flame at start", st.notes.flame) + tile(st.will, "Will die") + "</div>";
     h += '<div class="kc-xpbox"><div class="kc-xprow"><span>XP spent</span><b class="' + (x.spent > x.budget ? "kc-over" : "") + '">' + x.spent + " / " + x.budget + "</b></div>" +
       '<div class="kc-meter' + (x.spent > x.budget ? " over" : "") + '"><span style="width:' + pct + '%"></span></div>' +
-      '<label class="kc-xprow kc-small"><span>XP earned</span><input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label></div>';
+      (ARENA ? "" : '<label class="kc-xprow kc-small"><span>XP earned</span><input type="number" min="0" data-k="xpEarned" value="' + (S.xpEarned == null ? "" : esc(S.xpEarned)) + '" placeholder="' + defaultXp() + '"></label>') + "</div>";
     if (!S.adv) h += '<button type="button" class="kc-btn kc-small"' + attrs("advstart") + ' title="Add XP and buy upgrades for this character, keeping what it already has">Level up this character</button>';
-    h += '<div class="kc-gm">' + toggle(S.override, "override", null, "GM override") + '<span class="kc-hint">' + (S.override ? "Rules limits are off: XP, free picks and caps." : "Lets the GM break XP and pick limits.") + "</span></div>";
+    if (!ARENA) h += '<div class="kc-gm">' + toggle(S.override, "override", null, "GM override") + '<span class="kc-hint">' + (S.override ? "Rules limits are off: XP, free picks and caps." : "Lets the GM break XP and pick limits.") + "</span></div>";
     h += todoList();
     aside.innerHTML = h;
   }
@@ -2586,6 +2593,8 @@
       case "template": applyTemplate(TEMPLATES[+v]); break;
       case "random": randomCharacter(); break;
       case "noportrait": S.portrait = ""; break;
+      case "arenaspend": arenaSpend(); break;
+      case "arenadone": ARENA.close(); return;
       case "advstart": S.xpEarned = xp().budget; S.adv = { base: snapshot(), log: [] }; S.tab = S.tab === "sheet" ? "trees" : S.tab; break;
       case "advdone": S.adv = null; break;
       case "advadd": {
@@ -2828,6 +2837,77 @@
       render();
     };
     r.readAsText(file);
+  }
+
+  // ------------------------------------------------------------ the arena
+  // ARENA is the link play-arena.js leaves on the page around this frame. It gets
+  // the functions below, and after every change the build and its numbers.
+  function arenaPack() {
+    var b = Object.assign({}, S); ["tab", "portrait", "play"].forEach(function (k) { delete b[k]; });
+    var free = Math.max(0, freeAbilities() - takenAbilities().length);
+    return { build: b, snap: playSnapshot(), todo: { xp: Math.max(0, xpLeft()), abilities: free, mastery: S.tier >= 4 && !S.mastery ? 1 : 0 } };
+  }
+  function arenaSave() { if (ARENA.open) ARENA.saved(arenaPack()); }
+  // level-up mode from the start: XP earned is written down before the Tier can change what it defaults to
+  function arenaOpen() {
+    S.override = false; S.xpEarned = xp().budget; viewTree = null; incoming = null;
+    if (!S.adv) S.adv = { base: snapshot(), log: [] };
+    takeXp(); gift = null; normalize();
+  }
+  // Every purchase the hero can make now that the computer may choose: more of the
+  // styles they know, their own colour's Words, Discipline abilities and relic powers.
+  // Styles that take something human, or a Doom of their own, are left to the player.
+  function arenaOffers() {
+    var out = [], left = xpLeft(), free = freeRootTree(), full = loadoutCandidates().length >= LOADOUT_MAX;
+    function offer(cost, tier, slot, buy) { if (cost <= left) out.push({ rank: tier * 2 + (slot && full ? -6 : 0) + Math.random() * 4, buy: buy }); }
+    Object.keys(S.nodes).forEach(function (t) {
+      var tr = tree(t); if (!tr || !has(t, "root") || t === PURITIES || (tr.rules || {}).alone) return;
+      tr.nodes.map(function (n) { return n.name; }).concat(tr.capstone ? "cap" : []).forEach(function (id) {
+        if (has(t, id) || nodeGate(t, id)) return;
+        var n = id === "cap" ? { tier: 5 } : nodeOf(t, id);
+        if (n.type === "Stance") return;
+        offer(nodeCost(t, id, free), n.tier + (n.keystone ? 1 : 0), SLOT_TYPES[n.type], function () { owned(t).push(id); });
+      });
+    });
+    if (S.path === "Art") {
+      A.verbs.concat(A.subjects.filter(function (x) { return x.colour === homeColour(); })).forEach(function (x) {
+        if (!knows(x.name) && !wordGate(x.name)) offer(wordCost(x.name), x.tier, true, function () { S.words.push(x.name); });
+        else if (knows(x.name) && !isDeep(x.name) && !deepGate(x.name)) offer(A.deepCost, x.tier, false, function () { S.deep.push(x.name); });
+      });
+    }
+    disc(S).abilities.forEach(function (a) { if (!S.abilities[a.name] && !abilityBlock(a)) offer(3, 1, SLOT_TYPES[a.type], function () { S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; }); });
+    if (artifactRating() >= 2) relicPowers().forEach(function (p) { if (!hasRelicPower(p.name) && p.custom === undefined && !relicGate(p)) offer(p.tier === 1 && !relicGift() ? 0 : relicCost(p), p.tier, SLOT_TYPES[p.type], function () { S.relic.powers.push(p.name); }); });
+    return out;
+  }
+  function arenaSpend() {
+    shuffle(disc(S).abilities).forEach(function (a) { if (!S.abilities[a.name] && takenAbilities().length < freeAbilities()) S.abilities[a.name] = { talent: Math.random() < 0.5 ? 0 : 1, both: false }; });
+    if (S.tier >= 4 && !S.mastery) S.mastery = pick(takenAbilities()).name;
+    for (var i = 0; i < 60; i++) {
+      var o = arenaOffers().sort(function (a, b) { return b.rank - a.rank; })[0];
+      if (!o) break;
+      o.buy(); normalize();
+    }
+    // what's new goes into the loadout while there's room
+    loadoutCandidates().forEach(function (c) { if (S.loadout.length < LOADOUT_MAX && S.loadout.indexOf(c.id) < 0) S.loadout.push(c.id); });
+    normalize();
+  }
+  function arenaKit() {
+    return {
+      template: function (i, name) { S = blank(); applyTemplate(TEMPLATES[i]); S.name = name; arenaOpen(); return arenaPack(); },
+      load: function (build) { S = fromSaved(JSON.parse(JSON.stringify(build))); normalize(); arenaOpen(); return arenaPack(); },
+      climb: function () { S.tier = Math.min(5, S.tier + 1); normalize(); return arenaPack(); },
+      spend: function () { arenaSpend(); return arenaPack(); },
+      show: function () { S.tab = "trees"; render(); window.scrollTo(0, 0); }
+    };
+  }
+  if (ARENA) {
+    root.classList.add("kc-arena");
+    var back = document.querySelector(".ka-top a"), head = document.querySelector(".ka-top h1");
+    if (back) { back.textContent = "← Back to the arena"; back.addEventListener("click", function (e) { e.preventDefault(); ARENA.close(); }); }
+    if (head) head.textContent = "Spend XP";
+    shell(); render();
+    ARENA.ready(arenaKit());
+    return;
   }
 
   takeXp();

@@ -452,6 +452,21 @@ All six quick-start heroes, 60 all-AI solo fights per encounter (300 each), with
 
 Gub no longer wins every solo fight: since the margin clash and the other December changes, he wins Oscar's betrayal a third of the time, in the middle of the pack. Nothing needs cutting. The spread that's left is in Oscar's betrayal: Nix wins two in three, Seo almost never, Mathra one in eight.
 
+### The arena
+
+Whole runs of the [play mode's arena](play.md), with the computer playing both sides and buying the upgrades. Heroes start as Tier I templates. It's 12 to 14 runs a row, so read the numbers as rough. A player who picks their own upgrades and saves their Flame for the boss should get further.
+
+| Party | Beat the first boss | Beat the second | Beat the third | Battles won, middle run |
+| --- | --- | --- | --- | --- |
+| Solo (Lone Hero) | 92% | 58% | 33% | 14 |
+| Two heroes | 83% | 42% | 33% | 9 |
+| Three heroes | 93% | 71% | 50% | 18 |
+| Four heroes | 86% | 79% | 57% | 19 |
+
+The computer's foes learned to walk round hazards after those runs. In 24 more first rounds each, a party of four then beat the first boss 79% of the time and a pair 75%.
+
+The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Two changes came out of these runs. With a bigger boss budget, a party of four lost to the first boss six times in ten. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's, or about half of solo runs went well into round 4. From round 6 the budget climbs faster still, because heroes stop climbing at Tier V.
+
 ### Rests and Wounds
 
 `adventure.py` links fights into an adventure: Standard, Hard, Standard, a long rest, then Standard, Hard and Deadly. HP, Wounds, Halo and Scars carry from fight to fight. Each row is 1,500 adventures: both parties at all five Tiers. The old rules cleared every Wound at any long rest.

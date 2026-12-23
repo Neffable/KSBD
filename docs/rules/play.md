@@ -9,7 +9,7 @@ hide:
 
 !!! warning "Draft"
 
-    This is a first version. It plays the draft rules and will change with them. It has the six quick-start heroes at Tiers I, II and III, ten compendium encounters, a fight builder with every foe in the compendium, and a campaign builder.
+    This is a first version. It plays the draft rules and will change with them. It has the six quick-start heroes at Tiers I, II and III, ten compendium encounters, a fight builder with every foe in the compendium, a campaign builder and an arena.
 
 !!! tip "Play it as an app"
 
@@ -17,7 +17,7 @@ hide:
 
 !!! note "Keep a copy"
 
-    Your characters, maps, fights and campaigns are saved only in the browser you use. **[Back them up](../app/backup.md)** to one file, and load it in another browser or on another device.
+    Your characters, maps, fights, campaigns and arena runs are saved only in the browser you use. **[Back them up](../app/backup.md)** to one file, and load it in another browser or on another device.
 
 !!! example "New here?"
 
@@ -82,6 +82,19 @@ Any scene can lead to a scene other than the next one, or to the end, and a figh
 **Explore a dungeon.** Add a *Dungeon* scene, then tap + on its map to add rooms, up to 24. A room can have a fight or a skill check in the way, treasure (a note of what it is, up to four items the heroes can use, XP, Wounds cleared), a way out that leads to a scene of its own, and notes for the GM. Close the way between two rooms that shouldn't be joined, and tick *Hidden* for a secret room, which stays off the map until you show it from your notes. In play the party sees the rooms it has been in and a ? for each way on. Tap one to go there. A fight or a check has to be dealt with before the party goes further, though it can always turn back, and losing a fight lets it try again or fall back to the last room. What the party takes goes on a list that stays with the campaign. *Give to…* puts something from it in a hero's [bag](#xp-bags-and-loot), and the XP goes to each hero. Something you only wrote a note about is carried, and what it does is up to you. Friends see the map only as it's uncovered.
 
 It saves as you type, and you can move, add and delete scenes even while you're playing it. Each campaign has a party, bags, Wounds, Halo, Scars and Debt of its own, apart from the fights you play on their own, and *Continue* picks it up where you left it. Lose a fight and you can try it again with the party as it was before, or go on with the Wounds you took. To play with friends, open a room on the campaign's *Friends* step: they read each scene on their own screens, and you move the story on. Their own characters keep their Wounds in your campaign from one room to the next. If a friend takes over as host, the campaign's progress goes on with them, not with you.
+
+**Fight in the arena.** *Arena*, on the app's title screen or at the top of the setup screen here, is a run of battles that goes on until your whole party falls. Take a party of up to four, or pick *Solo (one hero)* and go in as a Lone Hero.
+
+- **A round is five battles, and the fifth is a boss.** You see who is coming and what the floor looks like before you open the gate. Each round is harder than the one before, and smaller parties face fewer foes.
+- **After each battle, a short rest.** HP climbs to the next quarter of the bar, or to half from a quarter or lower. [Wounds](beyond-combat.md) stay, and HP can't climb past them. HP carries over from battle to battle only in the arena.
+- **After each boss, a long rest.** HP comes back in full, Halo goes out, each hero clears one Wound, and everyone climbs a Tier, up to Tier V.
+- **XP after every battle**, which you can spend before the next one. A round pays about what a hero earns before their next Tier: 13 XP at Tier I, 37 at II, 38 at III and 50 from IV on. *Spend* opens the character builder on that hero. What you buy can be undone until the next battle. *Spend it all for me* buys more of what each hero already knows, and leaves Ki Rata to you.
+- **Four Wounds put a hero out of the run.** The others fight on against fewer foes, and the last one standing fights as a Lone Hero. There are no second tries.
+- **The arena uses copies.** Your own characters go in at their own Tier with everything they have, and their sheets don't change. Quick-start heroes start at Tier I.
+- **Leave whenever you like**, even in the middle of a battle: the arena keeps your place. It also keeps your ten best runs.
+- **With friends**, open a room on the *Friends* step once the run has started. They can play the heroes already in it, but can't bring their own.
+
+How far runs get when the computer plays them is in [Simulated playtest](simulated-playtest.md#the-arena).
 
 **Build your own fight.** Choose *Build your own* on the setup screen, then pick a difficulty, foes and a map. All 113 foes in the [compendium](compendium/index.md) are there, with a search box and filters for Tier, kind and where they come from. The bar shows what your foes cost against the [budget](foes.md#building-a-fight) for your party, and says what the fight really is as picked. *Roll a random fight* spends the budget for you, on foes near your party's Tier who tend to belong together, and picks a map. Play on any set fight's map, with what happens there, or on one of your own. *Save this fight* keeps it in your browser.
 

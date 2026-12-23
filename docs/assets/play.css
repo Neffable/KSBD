@@ -950,3 +950,28 @@
 #ksbd-play .kp-board .kp-tok.kp-aloft.kp-sel .kp-av { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-red), 0 0.85rem 0.5rem 0 rgba(0,0,0,0.75); }
 #ksbd-play .kp-wings { position: absolute; z-index: 3; left: 50%; top: -0.55rem; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.1rem 0.3rem; border-radius: 999px; border: 1px solid #0b0a0a; background: #cfe6f5; color: #17303f; font-size: 0.56rem; font-weight: 700; line-height: 1; white-space: nowrap; }
 #ksbd-play .kp-wings svg { width: 0.95rem; height: 0.6rem; }
+
+/* the arena (play-arena.js) */
+.kp-arframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; pointer-events: none; z-index: -1; background: #141214; }
+.kp-arframe.kp-arshow { visibility: visible; pointer-events: auto; z-index: 1000; }
+html.kp-arlock, html.kp-arlock body { overflow: hidden; }
+#ksbd-play .kpar-rules { margin: 0 0 0.8rem; padding-left: 1.2rem; line-height: 1.55; }
+#ksbd-play .kpar-track { display: flex; gap: 0.35rem; list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; max-width: 26rem; }
+#ksbd-play .kpar-track li { flex: 1; margin: 0; padding: 0.35rem 0; text-align: center; font-weight: 700; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); color: var(--kp-muted); background: var(--kp-surface); }
+#ksbd-play .kpar-track .kpar-boss { flex: 1.6; }
+#ksbd-play .kpar-track .kpar-won { color: var(--kp-text, inherit); background: rgba(111, 191, 106, 0.22); border-color: #6fbf6a; }
+#ksbd-play .kpar-track .kpar-now { color: inherit; border: 2px solid var(--kp-accent); }
+#ksbd-play .kpar-last { padding: 0.5rem 0.7rem; border-left: 3px solid var(--kp-gold); background: var(--kp-surface); }
+#ksbd-play .kpar-team { list-style: none; margin: 0.4rem 0; padding: 0; }
+#ksbd-play .kpar-team li { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; margin: 0 0 0.35rem; padding: 0.5rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); }
+#ksbd-play .kpar-team li > .kp-btn { flex: none; max-width: 48%; min-height: 2.6rem; white-space: normal; }
+#ksbd-play .kpar-team .kpar-out { opacity: 0.6; }
+#ksbd-play .kpar-bar { display: inline-flex; gap: 2px; width: 8rem; max-width: 100%; height: 0.55rem; margin: 0.35rem 0 0.1rem; vertical-align: middle; }
+#ksbd-play .kpar-bar i { flex: 1; border-radius: 1px; background: rgba(128, 118, 108, 0.35); }
+#ksbd-play .kpar-bar .kpar-hp { background: #6fbf6a; }
+#ksbd-play .kpar-bar .kpar-wd { background: repeating-linear-gradient(135deg, #a83a24 0 3px, transparent 3px 6px); }
+#ksbd-play .kpar-best { margin: 0.3rem 0; padding-left: 1.4rem; line-height: 1.6; }
+#ksbd-play .kpar-busy { display: flex; align-items: center; gap: 0.5rem; }
+#ksbd-play .kpar-busy i { width: 1rem; height: 1rem; border: 2px solid var(--kp-line-2); border-top-color: var(--kp-gold); border-radius: 50%; animation: kpar-spin 0.8s linear infinite; }
+@keyframes kpar-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { #ksbd-play .kpar-busy i { animation: none; } }
