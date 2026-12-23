@@ -71,7 +71,7 @@ Design decision (December 2026): the free move is the price because a bow's reac
 
 ## Attack tags
 
-Every attack also carries **attack tags** that say what it's made with. They're free and don't count toward a weapon's two tags. Style passives use them to work across styles (see [Martial style trees](styles.md#attack-tags)): a sword passive helps any Bladed Strike, whichever Form you're in.
+Every attack also carries **attack tags** that say what it's made with. They're free and don't count toward a weapon's two tags. Style passives use them to work across styles (see [Martial style trees](styles.md#attack-tags)): a sword passive helps any Bladed Strike, whichever style you're fighting in.
 
 | Tag | Attacks that carry it |
 | --- | --- |

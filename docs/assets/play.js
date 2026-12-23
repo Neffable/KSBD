@@ -387,7 +387,7 @@
     "Gem form": "Gem Skin. Enter or leave the stance, free, once a turn, before you attack: +3 Armor while it's on, but your Strikes deal half damage.",
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Your Strikes deal no damage until the fight is over.",
-    "Change Form": "One action. Switch to another Form you know. Its passives, interrupts and upgrades take over from the old one's. Your loadout stays the same, and anything you've already used up stays used.",
+    "Change Form": "One action. Switch to another Form you know. Its effect, upgrades and keystones take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "Petal move": "Falling Petals. Move to Close with the foe that hit an ally at your side, as your free move, even if you've used it.",
     "Hold back": "Teacher's Bruise. While it's on, your Strikes get +1 boon and a foe they drop is beaten, not dead.",
@@ -466,7 +466,7 @@
     "Two Steps": "Half-Step also works after a Strike, hit or miss.",
     "Divide the Many": "A Strike also hits a second foe at Close to the target, for half damage.",
     "Hundred Fists": "Make three Presses against foes at Close, no more than two of them against the same foe.",
-    "Ringside Crowd": "+1 Defense for each foe at Close to you beyond the first.",
+    "Ringside Crowd": "At the start of your turn, gain 1 Halo if two or more foes are at Close to you.",
     "Mockery": "Gambit (2 Flame). The target is Dazed and gains Hatred of you.",
     "Bear Hug": "A foe you hold takes damage equal to your Tier at the start of each of its turns.",
     "Vagrant in a Barrel": "+1 Defense while you wear no armour.",
@@ -866,7 +866,7 @@
     if (u.custom && u.form === "Clan Initiate") { u.st.Concealed = { left: 99 }; u.clanFirst = true; }
     if (u.tpl === "white") u.dividedUsed = false;
     genSetup(u, h);
-    if (u.woundHP && gtag(u, "noWound")) u.maxHP = u.HP = h.HP; // Hardship: Wounds lock nothing off
+    if (u.woundHP) u.maxHP = u.HP = h.HP - woundLock(u);
     var sf = gsum(u, "startF", null, null, {}), shl = gsum(u, "startHalo", null, null, {});
     if (sf.n) u.F += sf.n;
     if (u.will) u.will = Math.max(u.will, gsum(u, "startWill", null, null, {}).n);
@@ -1247,7 +1247,6 @@
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
     if (t.tempDef) x += t.tempDef;
     x -= formCost(t);
-    x += ringside(t);
     if (t.holding && ffx(t).bloat) x -= ffx(t).bloat;
     if (t.st && t.st.Overextended) x -= 2;
     if (t.st && t.st.Guarded) x += 2;
@@ -1266,7 +1265,6 @@
     if (t.tempDef) out.push("+" + t.tempDef + " this round");
     if (t.holding && ffx(t).bloat) out.push("−" + ffx(t).bloat + " Bloated");
     if (formCost(t)) out.push("−" + formCost(t) + " " + STAGES[formUp(t)]);
-    if (ringside(t)) out.push("+" + ringside(t) + " Ringside Crowd");
     if (t.st && t.st.Overextended) out.push("−2 Overextended");
     if (t.st && t.st.Guarded) out.push("+2 Guard Up");
     if (heavyNow(t)) out.push("−1 Solid");
@@ -1277,8 +1275,6 @@
     if (wardCover(t, a)) out.push("+1 blessed ground");
     return out.length > 1 ? out : [];
   }
-  // Ringside Crowd: +1 Defense for each foe at Close beyond the first
-  function ringside(t) { return t.has && t.has["Ringside Crowd"] && G && G.units ? Math.max(0, foesAtClose(t).length - 1) : 0; }
   // the Walls of Throne still standing: the ones who judge by the Old Law
   function wallsOf() { return G.units.filter(function (w) { return w.side === "pc" && alive(w) && w.has && w.has.Tenets; }); }
   // the Wall's Burning Emblem: +1 Armor to allies at Close (within Short from rung 3)
@@ -1613,7 +1609,7 @@
     t.HP -= rest;
     if (t.HP <= 0 && src && hp0 >= t.maxHP && gtag(t, "skull")) { log("pc", nm(t) + " can't be killed by one blow (Studded Skull)."); t.HP = 1; }
     if (t.HP <= 0 && t.lifeCut) t.HP = 1;
-    if (t.HP <= 0 && src && src.side !== t.side && lowForm(t) && t.has["Nowhere Left to Fall"] && !burdenOf(t) && !kiSeen("fall:" + t.key)) {
+    if (t.HP <= 0 && src && src.side !== t.side && t.has && t.has["Nowhere Left to Fall"] && !burdenOf(t) && !kiSeen("fall:" + t.key)) {
       (UI.setup.seen = UI.setup.seen || {})["fall:" + t.key] = 1; saveSetup();
       t.HP = 1; log("pc", nm(t) + " is already on the floor, and there's nowhere left to fall: 1 HP (Nowhere Left to Fall, once a session).");
     }
@@ -1727,7 +1723,7 @@
     if (src && src.side !== t.side) palmMercy(src);
     if (t.asleep) src = null; // put to sleep, not dropped: nothing that feeds on a fall happens
     if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; }
-    if (src && src.side !== t.side && lowForm(src) && src.has["By the Ankle"] && alive(src) && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
+    if (src && src.side !== t.side && src.has && src.has["By the Ankle"] && alive(src) && G.turn && G.turn.u === src) { src.borrowed = { n: src.T, ends: 2, why: "By the Ankle" }; log("pc", nm(src) + " still has " + nm(t) + " by the ankle: +" + src.T + " damage on the next Strike."); }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
     // Rot Spreads: the poison jumps to one foe at Close
     if (t.side === "foe" && !t.asleep && S(t, "Poisoned") && sideOf("pc").some(function (p) { return gtag(p, "rot"); })) {
@@ -2095,15 +2091,15 @@
       if (p.has["Caught Mid-Swing"] && !p.holding && !to.heldBy && to.kind !== "mob") { holdFoe(p, to); log("pc", nm(p) + " has hold of " + nm(to) + " (Caught Mid-Swing)."); }
     }
     if (p.has["Borrowed Strength"]) { p.borrowed = { n: p.T, ends: G.turn && G.turn.u === p ? 2 : 1 }; log("pc", nm(p) + "'s next Strike deals +" + p.T + " damage (Borrowed Strength)."); }
+    if (p.has["Deep Well"]) { p.vig = Math.max(p.vig, Math.min(p.vigmax, p.vig + Math.ceil(p.T / 2))); log("pc", nm(p) + " draws on it: " + p.vig + " vigor (Deep Well)."); }
     if (p.has["Everything Comes Round"] && !p.roundFlags.round) { p.roundFlags.round = true; p.intReady = true; log("pc", nm(p) + " has the interrupt back (Everything Comes Round)."); }
     await settleScars();
   }
   // is that Strike made with something you could take off them? Beasts and bare hands don't count
   function armed(f) { return !gimmune(f, "Disarmed") && f.kind !== "mob" && ((f.atags || f.def && f.def.atags || []).join() !== "Unarmed"); }
   function circleEnd(u) {
-    if (lowForm(u) && u.borrowed && G.turn && G.turn.u === u && !G.turn.bonus && --u.borrowed.ends <= 0) u.borrowed = null;
+    if (u.borrowed && G.turn && G.turn.u === u && !G.turn.bonus && --u.borrowed.ends <= 0) u.borrowed = null;
     if (!circleForm(u) || G.turn && G.turn.bonus || !(G.turn && G.turn.u === u)) return;
-    if (u.borrowed && --u.borrowed.ends <= 0) u.borrowed = null;
     if (u.has["Planted Feet"] && isStill(u) && !G.turn.struck) { addFlame(u, 1); log("pc", nm(u) + " hasn't moved: +1 Flame (Planted Feet)."); }
     if (u.unstill) u.unstill--;
   }
@@ -3187,9 +3183,10 @@
   var TEST = { oldClash: false, turtle: false };
   async function clash(a, t, w, cw, o) {
     G.clashRound = G.round + ":" + t.id;
+    var aF = a.F, tF = t.F;
     t.F -= cw; gainHalo(t);
     var at = w + a.T, dt = cw + t.T;
-    var gca = a.gp && a.gp.length ? gsum(a, "clash", null, t, {}).n : 0, gct = t.gp && t.gp.length ? gsum(t, "clash", null, a, { clasher: true }).n : 0;
+    var gca = a.gp && a.gp.length ? gsum(a, "clash", null, t, { mine: aF, theirs: tF }).n : 0, gct = t.gp && t.gp.length ? gsum(t, "clash", null, a, { clasher: true, mine: tF, theirs: aF }).n : 0;
     if (a.gp && gflag(a, "clashBoon")) gca += Math.max(0, boonDie(gsum(a, "clashBoon", null, null, {}).n).v);
     if (t.gp && gflag(t, "clashBoon")) gct += Math.max(0, boonDie(gsum(t, "clashBoon", null, null, {}).n).v);
     if (gca) { at += gca; log("pc", nm(a) + " adds +" + gca + " to the clash."); }
@@ -3206,6 +3203,8 @@
     }
     var calm = dt > at && a.side === "pc" && gtagRec(a, "facet");
     if (calm) { onceUse(a, calm); at = dt + 1; log("pc", nm(a) + " simply doesn't lose it (Facet of Calm)."); }
+    var old = at === dt ? [a, t].filter(function (x) { return gtag(x, "tieWins"); }) : [];
+    if (old.length === 1) { if (old[0] === a) at++; else dt++; log("pc", nm(old[0]) + " wins the tie (Thirty Thousand Years)."); }
     if (dt > at && t.gp) gtrig(t, "clashWin", a, {});
     if (at > dt && a.gp) gtrig(a, "clashWin", t, {});
     if (dt >= at && canOverbear(a) && a.F - w >= dt - at + 1 && await gmMay(a, "Overbear", nm(t) + " " + (dt > at ? "is winning" : "has tied") + " the clash, " + dt + " to " + at + ".", "Overbear: " + (dt - at + 1) + " more Flame", a.name + " wins the clash and the Strike lands.")) {
@@ -4046,6 +4045,7 @@
     var hug = u.heldBy && byId(u.heldBy), hd = hug && hug.gp && alive(u) ? gmatch(hug, "holdDmg", null, u, {})[0] : null;
     if (hd) { log("pc", nm(hug) + " crushes " + nm(u) + " (" + esc(hd.src) + ")."); damage(u, gv(hd.n, hug), hug); }
     if (u.gp && u.gp.length && alive(u)) gtrig(u, "turn", null, {});
+    if (u.has && u.has["Ringside Crowd"] && alive(u) && foesAtClose(u).length > 1) { addHalo(u, 1); log("pc", nm(u) + " has a crowd: +1 Halo (Ringside Crowd)."); }
     var hugger = u.heldBy && byId(u.heldBy);
     if (hugger && alive(hugger) && hugger.has && hugger.has["Bear Hug"] && alive(u)) { log("pc", nm(hugger) + " squeezes " + nm(u) + " (Bear Hug)."); damage(u, hugger.T, hugger); }
     if (u.tpl === "angel" && u.T >= 3 && haloLit(u, 3)) {
@@ -4396,11 +4396,13 @@
     log("round", how === "win" ? "The game master ends the fight here: the party has won." : "The game master ends the fight here: the party has lost.");
     checkOver(how);
   }
+  // held up at 0 HP by Am-Ayr and played by the computer, with no end in sight: ten rounds is enough
+  function spent(u) { if (u.undFell && u.HP <= 0) u.undSince = u.undSince || G.round; else u.undSince = 0; return u.ctrl !== "me" && !!u.undSince && G.round - u.undSince >= 10; }
   function checkOver(called) {
     if (G.over) return;
     if (called === "lose") G.over = "lose"; else
     if (!sideOf("foe").length) { G.units.forEach(function (u) { if (u.undFell && !u.down) { u.down = true; u.wounds = (u.wounds || 0) + 1; u.newWounds = (u.newWounds || 0) + 1; log("dmg", "The fight is over, and " + nm(u) + " falls at last: a <b>Wound</b>."); } }); G.over = "win"; log("round", "Victory in " + G.round + " round" + (G.round > 1 ? "s" : "") + "."); }
-    else if (!heroes().some(alive)) { G.over = "lose"; log("round", "Defeat. The party has fallen."); }
+    else if (!heroes().some(alive) || heroes().filter(alive).every(spent)) { G.over = "lose"; log("round", "Defeat. The party has fallen."); }
     if (G.over) {
       G.waiting = null;
       heroes().forEach(function (u) { if (u.beast && alive(u)) log("info", nm(u) + " is still the beast. They have to eat what they crave before they turn back, or get back any HP; play mode takes it that they do."); });
@@ -4901,7 +4903,9 @@
     if (n >= 3) { log("dmg", nm(u) + "'s shell bursts, and the fire goes everywhere."); scorch(u, 2 * u.T, "the shell of " + nm(u) + " bursts"); }
   }
   // Aguray Mat burns maximum HP, never past half of what it would be
-  function soulWhole(u) { return u.maxHP + (u.ashes || 0) + (gtag(u, "noWound") ? 0 : u.woundHP || 0); }
+  function soulWhole(u) { return u.maxHP + (u.ashes || 0) + woundLock(u); }
+  // the HP their Wounds lock off: none with Hardship, half with Starve Untroubled
+  function woundLock(u) { var w = u.woundHP || 0; return gtag(u, "noWound") ? 0 : gtag(u, "halfWound") ? Math.floor(w / 2) : w; }
   function burnCost(u, n) { return u.has["The Holy Plum Blossom"] && !u.gonce["soul"] ? Math.ceil(n / 2) : n; }
   function burnWhy(u, n) { n = burnCost(u, n); return 2 * (u.maxHP - n) < soulWhole(u) ? "it would burn " + n + " max HP, and you can't go below half" : ""; }
   function burnSoul(u, n, why) {
@@ -4955,7 +4959,7 @@
   function signed(n) { return (n < 0 ? "−" : "+") + Math.abs(n); }
   // the cups after the first (after the second, with Old Friend, the Jug) spoil their aim, in whatever Form they are
   function aimLost(u) { var h = u.drunk && HEROES[u.key]; return h ? Math.max(0, u.drunk - (h.abil.indexOf("Old Friend, the Jug") >= 0 ? 2 : 1)) : 0; }
-  function royal(u) { return lowForm(u) && !!u.has["The First Step to Royalty"] && bloodied(u) && !burdenOf(u); }
+  function royal(u) { return !!(u.has && u.has["The First Step to Royalty"]) && bloodied(u) && !burdenOf(u); }
   function clingEdge(u) {
     if (!lowForm(u) || !u.has["Nothing to Cling To"] || burdenOf(u) || depthOf(u) < 3) return 0;
     // a relic, the gourd that is never empty, has a power with the same name
@@ -5916,12 +5920,14 @@
       var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null;
       if (s && s.g === "s" && s.src !== fs.src && (s.t === "P" || s.t === "I" || up && up.t !== "A" && up.t !== "G")) { delete on[n]; delete u.has[n]; u.alone = u.alone || []; u.alone.push(n); }
     });
-    // in any other Form, another style's passives (but for tagged ones), interrupts and
-    // their upgrades wait until you're back in it, hand-written ones included
+    // in any other Form, another style's passives and interrupts all work (styles.md#always-on),
+    // but for upgrades of a Form you aren't in, and what speaks of something only its own Form
+    // has ("own": Drift, Gem Skin, Miles). Hand-written ones included
     else if (fs && !h.flat) h.abil.forEach(function (n) {
-      var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null, top = up || s;
-      if (!s || s.g !== "s" || top.src === fs.src || !styleSrc(top.src) || fxOf(h, n).some(function (q) { return q.src === fs.src; })) return;
-      if (top.t === "F" || top.t === "S" || top.t === "I" || top.t === "P" && !top.tag) { delete on[n]; delete u.has[n]; }
+      var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null, top = s;
+      if (!s || s.g !== "s" || s.src === fs.src || !styleSrc(s.src) || fxOf(h, n).some(function (q) { return q.src === fs.src; })) return;
+      for (var i = 0; i < 4 && top && top.t === "U" && top.up; i++) top = afx(top.up);
+      if (top && (top.t === "F" || top.t === "S") || s.own || up && up.own) { delete on[n]; delete u.has[n]; }
     });
     // a stance is a second Form of its tree: both are here, and only the one you're in works
     u.stances = stancesOf(h);
@@ -5992,13 +5998,15 @@
     u.gints.forEach(function (c) { (u.riders[c.src] || []).forEach(function (r) { if (r.uses) c.times = r.uses; }); });
     u.byhand = handList(h, on, texts).concat(Object.keys(u.talhand));
     if (gtag(u, "alsoBladed") && u.atags.indexOf("Unarmed") >= 0 && u.atags.indexOf("Bladed") < 0) u.atags.push("Bladed"); // Sword Hand
+    // a hand-written passive for one kind of attack (Passive · Bladed) needs that kind of weapon
+    h.abil.forEach(function (n) { var s = afx(n); if (s && s.g === "s" && s.t === "P" && s.tag && (HAND[n] || !(s.fx || []).length) && !s.tag.some(function (g) { return u.atags.indexOf(g) >= 0; })) delete u.has[n]; });
     u.gacts = (h.only ? h.loadout : u.loadout).concat(h.abil.filter(function (n) { var s = afx(n); return s && s.t === "A" && s.slot === "Free" && (s.g === "r" || s.pas) && u.loadout.indexOf(n) < 0; })).filter(function (n) { return (!HAND[n] || OWN[n]) && genUsable(afx(n)); });
     if (u.gp.some(function (c) { return c.x === "immune" && c.aura === undefined && c.st.indexOf("push") >= 0 && !c.if; })) u.noPush = true;
     if (u.form === "Cursed Flesh") clawTag(u);
     u.staffy = u.atags.indexOf("Unarmed") >= 0 || /staff/i.test(h.gear || "");
     u.flawN = h.abil.filter(function (n) { var s = afx(n); return s && s.key && s.src === "Twenty Five Purities Path"; }).length;
     if (gtag(u, "mercy")) u.holdBack = true;
-    if (lowForm(u) && u.has["Mendicant's Vow"] && !burdenOf(u)) { u.guard += 1; u.vowOn = true; }
+    if (u.has["Mendicant's Vow"] && !burdenOf(u)) { u.guard += 1; u.vowOn = true; }
   }
   // a tree with a Form of its own: a companion art has none, and works beside any
   function styleSrc(src) { return Object.keys(AFX).some(function (n) { return AFX[n].t === "F" && AFX[n].src === src; }); }
@@ -6047,7 +6055,7 @@
   async function changeForm(u, to) {
     var now = u.form || u.formOff, was = heroNow(u), h = heroNow(u, to), sameTree = (afx(now) || {}).src === (afx(to) || {}).src;
     if (gtag(u, "focus")) breakFocus(u, "changing Form"); // leaving Ki Rata
-    var pain = gtag(u, "noWound"), mercy = gtag(u, "mercy"), hp = u.HP;
+    var pain = woundLock(u), mercy = gtag(u, "mercy"), hp = u.HP;
     // what waits in the Form they leave
     u.waits = u.waits || {};
     if (!sameTree) u.waits[(afx(now) || {}).src || now] = { drawN: u.drawN, drawT: u.drawT, drawNo: u.drawNo, clanFirst: u.clanFirst };
@@ -6067,8 +6075,7 @@
       Object.keys(keep).forEach(function (k) { u[k] = keep[k]; });
       if (u.seals && u.sealsKept) u.seals = u.sealsKept;
     }
-    var w = u.woundHP || 0, after = gtag(u, "noWound");
-    if (w && pain !== after) u.maxHP += after ? w : -w;
+    u.maxHP += pain - woundLock(u);
     u.HP = Math.min(hp, u.maxHP); // a bigger maximum doesn't heal you
     if (h.vigmax < was.vigmax) u.vig = Math.min(u.vig, u.vigmax);
     if (gtag(u, "mercy") !== mercy) u.holdBack = !mercy;
@@ -6366,6 +6373,9 @@
       case "higher": return !!t && t.T > u.T;
       case "lower": return !!t && t.T < u.T;
       case "mob": return !!t && t.kind === "mob";
+      case "isPress": return ctx.kind === "press";
+      case "depth": return lowForm(u) && depthOf(u) >= +arg;
+      case "moreFlame": return ctx.theirs > ctx.mine; // in a clash of wills, before either wager is spent
       case "noArmor": return !!t && t.armor + t.armorBonus - (t.sunder || 0) <= 0;
       case "still": return !u.movedTurn;
       case "moved2": return (u.bandsTurn || 0) >= 2;
@@ -6538,8 +6548,10 @@
     else if (G.turn && G.turn.u === u) G.turn.used["g:" + onceKey(c)] = true;
   }
   // The clauses of one kind that apply right now. Bonuses from one style add
-  // up; between styles only the biggest counts (styles.md, same bonus, best
-  // one); Discipline, Art and relic bonuses add to it.
+  // up; between styles only the biggest counts for an attack (styles.md, same
+  // bonus, best one); Discipline, Art and relic bonuses add to it. What protects
+  // you from different styles adds up.
+  var BEST_ONE = { edge: 1, hit: 1, dmg: 1, boon: 1, pierce: 1 };
   var AURA = { def: 1, armor: 1, hit: 1, edge: 1, high: 1, curseIn: 1, nohaz: 1, haloUp: 1 };
   function gAuras(u, x) {
     var out = [];
@@ -6583,7 +6595,7 @@
       var n = gv(c.n, u);
       if (c.max !== undefined) n = Math.min(n, gv(c.max, u));
       if (!n) return;
-      var k = (c.g === "s" && n > 0 ? "s:" : "o:") + c.tr; // a cost counts whichever style is best
+      var k = (c.g === "s" && n > 0 && BEST_ONE[x] ? "s:" : "o:") + c.tr; // a cost counts whichever style is best
       by[k] = by[k] || { n: 0, names: [], cs: [] };
       by[k].n += n; by[k].names.push(c.src); by[k].cs.push(c);
     });

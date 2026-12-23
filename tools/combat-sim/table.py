@@ -350,7 +350,7 @@ def wall(T):
              'Ten Thousand Places', 'Aguray Mat', 'What They Would Wreak', 'Shell of Ages', 'Hold the Gate',
              'Plant the Staff mastery')
         u.loadout = ['Judgment', 'Twin Soul Form', 'Petal Shield', 'Blossoming Fire', 'Aguray Mat', 'Ten Thousand Places']
-    u.HP = u.maxHP = u.maxHP + T  # Old Shell
+    u.vig = (T + 1) // 2  # Old Shell
     u.vigmax = u.maxHP // 4 + 2
     return u
 
