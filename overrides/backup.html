@@ -77,11 +77,11 @@
 (function () {
   "use strict";
   var CREATOR = "ksbd-creator-v1", ROSTER = "ksbd-play-roster-v1", MAPS = "ksbd-play-maps-v1", FIGHTS = "ksbd-play-fights-v1", CAMPS = "ksbd-play-campaigns-v1", RUNS = "ksbd-play-runs-v1", MONSTERS = "ksbd-play-monsters-v1",
-    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name", XP = "ksbd-play-xp-v1";
+    SETUP = "ksbd-play-v1", FIGHT = "ksbd-play-fight-v3", LESSON = "ksbd-play-tutorial-v1", NAME = "ksbd-play-name", XP = "ksbd-play-xp-v1", ARENA = "ksbd-play-arena-v1";
   // Every key the creator and play mode keep, except a shared room's, which is
   // only good for a day. A new saved key has to be added here.
   var LISTS = {}; // things by id, with the time each was saved
-  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at"; LISTS[MONSTERS] = "at"; LISTS[XP] = "at";
+  LISTS[ROSTER] = "saved"; LISTS[MAPS] = "at"; LISTS[FIGHTS] = "at"; LISTS[CAMPS] = "at"; LISTS[RUNS] = "at"; LISTS[MONSTERS] = "at"; LISTS[XP] = "at"; LISTS[ARENA] = "at";
   var ONES = [CREATOR, SETUP, FIGHT], TEXTS = [LESSON, NAME];
   var KEYS = Object.keys(LISTS).concat(ONES, TEXTS);
   function $(id) { return document.getElementById(id); }
@@ -116,9 +116,9 @@
   function items(d, k) { return Object.keys(d[k] || {}).map(function (id) { return d[k][id]; }).filter(isObj); }
   function some(o) { return isObj(o) && Object.keys(o).some(function (k) { return !!o[k]; }); }
   // Wounds, Halo, Scars, Debt and bags that carry between fights
-  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt", "packs", "soul"].some(function (k) { return some(s[k]); }); }
+  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt", "packs", "soul", "hp"].some(function (k) { return some(s[k]); }); }
   function list(ul, d) {
-    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"], [XP, "hero with XP from play", "heroes with XP from play"]].map(function (r) {
+    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"], [XP, "hero with XP from play", "heroes with XP from play"], [ARENA, "best arena run", "best arena runs"]].map(function (r) {
       var it = items(d, r[0]);
       return it.length ? it.length + " " + (it.length === 1 ? r[1] : r[2]) + ": " + it.map(function (x) { return x.name || "unnamed"; }).join(", ") : "";
     });

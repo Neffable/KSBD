@@ -80,7 +80,7 @@ window.KSBDGame = (function () {
     return '<a class="kg-item" href="' + A.esc(href) + '">' + ui(ic) + "<span><b>" + label + "</b><small>" + note + "</small></span></a>";
   }
   function title() {
-    A.CAMP.leave(); // the title screen is where one-off fights start
+    UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
     var sv = A.saved(), enc = null;
     try { enc = sv && (sv.built || A.encOf(sv.enc)); } catch (e) { /* a fight that no longer exists */ }
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), first = !enc && !learned();
@@ -92,6 +92,7 @@ window.KSBDGame = (function () {
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
         item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first) +
         item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
+        item('data-arena="open"', "win", "Arena", A.esc(A.CAMP.arena.note())) +
         item('data-camp="list"', "log", "Campaigns", "Fights and story, scene by scene") +
         (root.dataset.creator ? link(root.dataset.creator, "hero", "Character builder", "Make a hero or level one up") : "") +
         item('data-mapset="build"', "map", "Map builder") +
@@ -134,7 +135,7 @@ window.KSBDGame = (function () {
   // ------------------------------------------------------------ party and fight select
   var TABS = [["party", "Party"], ["fight", "Fight"], ["friends", "Friends"], ["options", "Options"]];
   var thumbs = {};
-  function campAt() { var c = UI.setup.camp; return c ? c.scenes[c.i] ? A.CAMP.label(c.scenes[c.i]) : "The end" : ""; }
+  function campAt() { var c = UI.setup.camp; return c && c.arena && c.arena.over ? "The run is over" : c ? c.scenes[c.i] ? A.CAMP.label(c.scenes[c.i]) : "The end" : ""; }
   function setup(el) {
     var box = el.querySelector(".kp-setup"), sec = { party: [], fight: [], friends: [], options: [] }, at = "party";
     // the screen is one long page: each heading starts a step
@@ -150,7 +151,7 @@ window.KSBDGame = (function () {
     });
     var bar = document.createElement("nav");
     bar.className = "kg-tabs"; bar.setAttribute("aria-label", "Setup");
-    bar.innerHTML = TABS.map(function (t) { return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === S.tab ? ' class="kg-on" aria-current="step"' : "") + ">" + ui(t[0]) + "<span>" + (t[0] === "fight" && UI.setup.camp ? "Story" : t[1]) + "</span></button>"; }).join("");
+    bar.innerHTML = TABS.map(function (t) { return '<button type="button" data-game="tab" data-k="' + t[0] + '"' + (t[0] === S.tab ? ' class="kg-on" aria-current="step"' : "") + ">" + ui(t[0]) + "<span>" + (t[0] === "fight" && (A.CAMP.arena.run() || A.CAMP.arena.picking()) ? "Arena" : t[0] === "fight" && UI.setup.camp ? "Story" : t[1]) + "</span></button>"; }).join("");
     el.insertBefore(bar, el.querySelector(".kpa-scroll"));
 
     box.querySelectorAll(".kp-hero").forEach(function (h) {
@@ -177,7 +178,7 @@ window.KSBDGame = (function () {
     try { en = A.encOf(UI.setup.enc); } catch (e2) { /* an empty built fight */ }
     var ks = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && A.HEROES[k]; });
     foot.className = "kg-foot";
-    foot.innerHTML = '<div class="kg-pick"><span class="kg-team">' + (ks.length ? ks.map(function (k) { var H = A.HEROES[k]; return '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '" title="' + A.esc(H.name) + '">' + icon(heroCrest(H, k), "kg-crest") + "</span>"; }).join("") : "Pick a hero") + "</span><small>" + A.esc(UI.setup.camp ? campAt() : UI.setup.enc === "fb" ? "Your own fight" : en ? en.name : "") + "</small></div>";
+    foot.innerHTML = '<div class="kg-pick"><span class="kg-team">' + (ks.length ? ks.map(function (k) { var H = A.HEROES[k]; return '<span class="kg-face kp-pp-' + A.esc(H.base || k) + '" title="' + A.esc(H.name) + '">' + icon(heroCrest(H, k), "kg-crest") + "</span>"; }).join("") : "Pick a hero") + "</span><small>" + A.esc(UI.setup.camp ? campAt() : A.CAMP.arena.picking() ? "The arena" : UI.setup.enc === "fb" ? "Your own fight" : en ? en.name : "") + "</small></div>";
     if (go) { go.classList.add("kg-go"); foot.appendChild(go); }
     el.appendChild(foot);
   }
@@ -250,7 +251,7 @@ window.KSBDGame = (function () {
     if (UI.screen === "maps" || UI.screen === "monsters") S.tab = "fight"; // where the builder's own way back leads
     var home = el.querySelector(".kpa-home"), play = !!el.querySelector(".kpa-main"), n = document.createElement("button");
     n.type = "button"; n.className = "kg-round kpa-home";
-    var camp = !play && UI.screen === "setup" && UI.setup.camp && !A.NET.guest;
+    var camp = !play && UI.screen === "setup" && UI.setup.camp && !UI.setup.camp.arena && !A.NET.guest;
     n.dataset.game = play ? "menu" : camp ? "camps" : "title";
     n.setAttribute("aria-label", play ? "Menu" : camp ? "Back to your campaigns" : "Back to the title screen");
     n.innerHTML = ui(play ? "menu" : "back");

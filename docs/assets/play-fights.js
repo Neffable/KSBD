@@ -121,26 +121,29 @@ window.KSBDFights = function (api) {
   // too many turns for the foes (what drags a fight), and people who belong together.
   function any(list) { return list[Math.floor(Math.random() * list.length)]; }
   function turns(f, p) { return f.kind === "Legend" ? p.n : f.kind === "elite" ? 2 : f.pairOf ? 2 : 1; }
-  function pool(p, lvl) {
+  function pool(p, lvl, skip) {
     var hard = lvl === "hard" || lvl === "deadly";
     return catalogue().filter(function (k) {
       var f = FOES[k], d = f.T - p.T;
+      if (skip && skip.indexOf(k) >= 0) return false;
       if (k === "face-door" || f.own) return false; // a door that raises the alarm: no fight on its own
       if (f.T > 5 || d > (hard ? 1 : 0) || d < (p.T > 1 ? -1 : 0)) return false;
       if (f.kind === "Legend" && (!hard || d > 0 && lvl !== "deadly")) return false;
       return true;
     });
   }
-  function roll(lvl) {
-    var p = party(), B = budget(lvl, p.n), ks = pool(p, lvl), best = null, cap = p.n + (lvl === "deadly" ? 1 : 0);
-    cap = Math.max(cap, 2);
-    if (lvl === "hard") B = Math.min(B, p.n + 1.5); // the full +2 lost a Tier I party of four a third of its fights
+  // o, for the arena: { p: the party, B: the budget, cap: turns the foes may have, skip: foes to leave out, start: who is there already }
+  function roll(lvl, o) {
+    o = o || {};
+    var p = o.p || party(), B = o.B || budget(lvl, p.n), ks = pool(p, lvl, o.skip), best = null, cap = p.n + (lvl === "deadly" ? 1 : 0), start = o.start || [];
+    cap = Math.max(cap, o.cap || 2);
+    if (lvl === "hard" && !o.B) B = Math.min(B, p.n + 1.5); // the full +2 lost a Tier I party of four a third of its fights
     for (var tries = 0; tries < 60; tries++) {
-      var foes = [], left = B, t = 0, home = null, ok;
+      var foes = start.map(function (e) { return e.slice(); }), left = B - total(start, p), t = start.reduce(function (n, e) { return n + e[1] * turns(FOES[e[0]], p); }, 0), home = start.length ? FOES[start[0][0]].where : null, ok;
       while (foes.length < 4) {
         ok = ks.filter(function (k) {
           var f = FOES[k], has = foes.filter(function (e) { return e[0] === k; })[0];
-          return cost(k, p) <= left && t + turns(f, p) <= cap && !(has && single(f)) && !(f.kind === "Legend" && foes.length);
+          return cost(k, p) <= left && tokens(foes.concat([[k, 1]])) <= MAXFOES && t + turns(f, p) <= cap && !(has && single(f)) && !(f.kind === "Legend" && foes.length);
         });
         if (!ok.length) break;
         var near = home && ok.filter(function (k) { return FOES[k].where === home || FOES[k].kin && FOES[k].kin === FOES[foes[0][0]].kin; });
@@ -324,5 +327,5 @@ window.KSBDFights = function (api) {
     if (!ev.target.querySelector(".kpf-block")) ev.target.insertAdjacentHTML("beforeend", block(id.slice(1)));
   }, true);
 
-  return { adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
+  return { adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, turns: turns, single: single, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
 };

@@ -107,7 +107,7 @@ window.KSBDItems = function (api) {
 
   // ------------------------------------------------------------ XP
   function read() { var o; try { o = JSON.parse(localStorage.getItem(LEDGER) || "{}"); } catch (e) { o = null; } return isObj(o) ? o : {}; }
-  function mineHere(k) { return api.isCustom(k) && !(BASE[k] && BASE[k].net) && !NET.guest; }
+  function mineHere(k) { return api.isCustom(k) && !(BASE[k] && (BASE[k].net || BASE[k].arena)) && !NET.guest; }
   function credit(id, name, list) {
     var o = read(), r = isObj(o[id]) ? o[id] : {}, had = cleanEntries(r.list), add = cleanEntries(list).filter(function (e) { return !had.some(function (x) { return x.a === e.a; }); });
     if (!add.length) return;

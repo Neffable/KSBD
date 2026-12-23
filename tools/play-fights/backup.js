@@ -12,12 +12,12 @@ const serve = () => http.createServer((q, s) => {
   if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); fs.createReadStream(p).pipe(s);
 }).listen(0);
-const KEYS = ['ksbd-creator-v1', 'ksbd-play-roster-v1', 'ksbd-play-maps-v1', 'ksbd-play-fights-v1', 'ksbd-play-campaigns-v1', 'ksbd-play-runs-v1', 'ksbd-play-monsters-v1', 'ksbd-play-xp-v1', 'ksbd-play-v1', 'ksbd-play-fight-v3', 'ksbd-play-tutorial-v1', 'ksbd-play-name'];
+const KEYS = ['ksbd-creator-v1', 'ksbd-play-roster-v1', 'ksbd-play-maps-v1', 'ksbd-play-fights-v1', 'ksbd-play-campaigns-v1', 'ksbd-play-runs-v1', 'ksbd-play-monsters-v1', 'ksbd-play-xp-v1', 'ksbd-play-arena-v1', 'ksbd-play-v1', 'ksbd-play-fight-v3', 'ksbd-play-tutorial-v1', 'ksbd-play-name'];
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 (async () => {
   // every key the page's scripts save is in a backup, or left out on purpose
-  const src = ['creator', 'play', 'play-maps', 'play-monsters', 'play-fights', 'play-items', 'play-campaign', 'play-tutorial', 'play-together'].map(f => fs.readFileSync(path.join(__dirname, '../../docs/assets', f + '.js'), 'utf8')).join('\n');
+  const src = ['creator', 'play', 'play-maps', 'play-monsters', 'play-fights', 'play-items', 'play-arena', 'play-campaign', 'play-tutorial', 'play-together'].map(f => fs.readFileSync(path.join(__dirname, '../../docs/assets', f + '.js'), 'utf8')).join('\n');
   const used = [...new Set(src.match(/"ksbd-[a-z-]+(?:-v\d+)?"/g).map(s => s.slice(1, -1)))].filter(k => /-v\d+$|-name$/.test(k));
   A.deepEqual(used.sort(), [...KEYS].sort(), 'a saved key is missing from the backup page');
 
@@ -47,7 +47,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     M.open({ id: 'm:abc', name: 'Étage <b>', map: M.clean(e.map) });
     const C = KSBDPlay.campaigns; C.store(C.clean({ id: 'k:abc', name: 'Étage', scenes: [{ t: 'story' }] })); C.enter('k:abc'); C.leave(); KSBDPlay.monsters.store(KSBDPlay.monsters.clean({ id: 'mo_abc', base: 'rog', name: 'Étage' }));
     KSBDPlay.bag.give([Object.keys(KSBDPlay.heroes).find(k => /^c:/.test(k))], 4, 'Étage');
-    localStorage['ksbd-play-tutorial-v1'] = '1'; localStorage['ksbd-play-name'] = 'Kay';
+    localStorage['ksbd-play-tutorial-v1'] = '1'; localStorage['ksbd-play-name'] = 'Kay'; localStorage['ksbd-play-arena-v1'] = JSON.stringify({ r1: { id: 'r1', name: 'Étage', n: 7, T: 2, at: 5 } });
     const s = JSON.parse(localStorage['ksbd-play-v1'] || '{}');
     localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: true, speed: 1 }, s, { wounds: { monk: 2 }, halo: { cutter: 4 } }));
   });
