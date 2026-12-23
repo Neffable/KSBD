@@ -370,6 +370,7 @@ window.KSBDItems = function (api) {
   function take(k, p, id) {
     var it = useItems(k, p).filter(function (x) { return x.id === id && !x.gone; })[0], nm = BASE[k].name, w = (UI.setup.wounds || {})[k] || 0, say, n = 0, r;
     if (!it || !drinkable(it)) return "That's no longer in the bag.";
+    if (swallowed(it.of) && fasts(k)) return nm + " gave up Food, and can't swallow it.";
     if (it.of === "Pale liquor") {
       if (!w || p.paled) return w ? "Pale liquor clears a Wound once an adventure (until downtime)." : nm + " has no Wound for it to clear.";
       if (w >= 4) return "At four Wounds it takes more than liquor.";
@@ -478,12 +479,15 @@ window.KSBDItems = function (api) {
   function hot(u, z) { var w = api.state().units.filter(function (x) { return x.pos === z && F.alive(x); }); return { foes: w.filter(function (x) { return x.side !== u.side; }), ours: w.filter(function (x) { return x.side === u.side; }) }; }
   // Iron Monks, and students of Pankrash or the Crashing Wave, ignore the curse
   function drinker(u) { var h = HEROES[u.key]; return u.disc === "Iron Monk" || !!h && whoIs(h).some(function (x) { return /pankrash|crashing wave/.test(x); }); }
+  // a reader of the Twenty Five Purities who gave up Food can't swallow anything (styles.md, "What it costs")
+  function swallowed(of) { return /brew|wine|liquor|Medicine$/i.test(of); }
+  function fasts(k) { return ((BASE[k] || {}).gave || []).indexOf("Food") >= 0; }
   function tile(of, a) {
     var spell = a.spell, x = named(D.use, of);
     a.id = "use:" + (a.key || of) + (spell ? ":" + spell : ""); a.group = "abil"; a.item = of; a.label = a.label || (spell ? "Talisman: " + spell : of); a.textId = a.id; a.gkind = a.gkind || "util";
     a.show = function (u) { return held(u, of, spell).length > 0; };
     var why = a.avail || function () { return ""; };
-    a.avail = function (u, t) { return F.first(held(u, of, spell).length ? "" : "used up", a.free || spell ? "" : F.needAct(), why(u, t)); };
+    a.avail = function (u, t) { return F.first(held(u, of, spell).length ? "" : "used up", swallowed(of) && fasts(u.key) ? "you gave up Food" : "", a.free || spell ? "" : F.needAct(), why(u, t)); };
     F.ACTIONS.push(a); F.TEXT[a.id] = "One use. " + (a.text || x && x.text) + ". "; F.ICONS[a.id] = ICON[of] || "🎒"; F.SLOTS[a.id] = a.free ? "Free" : a.slot || "Action";
   }
   tile("Blade poison", { free: true, text: "Coat your weapon: your first Strike that hits leaves the target Poisoned", avail: function (u) { return u.nAtk ? "only before your first attack" : u.coated ? "already coated" : ""; },
