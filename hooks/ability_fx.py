@@ -272,9 +272,9 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
-GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch"}
-SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
+GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
+SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "beg", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
 ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
@@ -282,7 +282,7 @@ ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boo
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "pressCurse", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
-          "mainSt", "chain", "landPress", "noReturn", "areaR", "leave", "back",
+          "mainSt", "chain", "landPress", "noReturn", "areaR",
           # rush: move, Press and perhaps a Strike in one action
           "bands", "noOver", "slip", "then", "cap", "perFoe", "stOnce", "stAlso", "shake", "last", "edgeMax",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
@@ -290,7 +290,7 @@ ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boo
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
           "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "critDisarm", "unleash", "useForce", "like", "drink", "water", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
@@ -301,7 +301,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
-           "gemOff", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
+           "sorcery", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
@@ -558,7 +558,7 @@ class Reader:
                 continue
             recs, kind = got
             # "Its target also ..." only means the ability this one upgrades
-            if any(self.upgrades and x.get("to", self.upgrades) != self.upgrades for x in recs):
+            if self.upgrades and recs and all(x.get("to", self.upgrades) != self.upgrades for x in recs):
                 continue
             for x in recs:
                 if x["x"] == "atk+":
@@ -1243,18 +1243,12 @@ LINKS = [
     (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
     # Diamond Soul
     (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
-    (r"Entering or leaving the stance is free once a turn", tag("gemToggle")),
-    (r"Leave Gem Skin and Strike with extra Edge equal to half your Tier \(rounded up\)", dict(x="atk", atk={"kind": "strike", "edge": "hT", "leave": "Gem Skin"})),
-    (r"You can also enter Gem Skin as your interrupt, out of turn",
-     dict(x="int", on="attacked", who="self", **{"if": ["gemOff"]}, do=[dict(e="stance", form="Gem Skin")])),
-    (r"After Shatter Out, you re-enter Gem Skin for free at the end of your turn", rider("Shatter Out", back=1)),
-    (r"In Gem Skin, you ignore Wound penalties", tag("noWound", **iff("form:Gem Skin"))),
+    (r"Entering or leaving the stance is free, once on each of your turns, before you attack", tag("gemToggle")),
     (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
     (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
     (r"Allies at Close to you can't be pushed while you're in Gem Skin", P("immune", st=["push"], aura=0, **iff("form:Gem Skin"))),
     (r"If you win a clash of wills while in Gem Skin, gain 2 Flame", P("trig", on="clashWin", what="flame", n=2, **iff("form:Gem Skin"))),
-    (r"In Razor Facets, a foe that Strikes you from Close takes damage equal to your Tier instead", prider("Razor Facets", on="trig", set={"n": "T"})),
     # Pilgrim Fist and songs
     (r"Regain HP equal to your Tier at the end of each fight|Heal on the Road heals your Tier x 2", STORY_LINE),
     (r"Marching Song reaches allies within Medium", frider("Marching Song", on="give", set={"r": 2})),
@@ -1289,6 +1283,8 @@ CODED = {
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
     "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
+    # Diamond Soul
+    "The Worldstone Whole",
     # Invincible Heavy Crashing Wave
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
     "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
@@ -1531,9 +1527,9 @@ INT_ON = {"attacked", "hit", "missed", "defeat", "bloodied", "foeLeaves", "foeMo
 INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero", "cut", "move", "conceal", "flame",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
-          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
+          "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift"}
-INT_IF = {"gemOff", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
+INT_IF = {"sorcery", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

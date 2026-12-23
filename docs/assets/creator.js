@@ -316,7 +316,7 @@
     prune();
     if (S.heirloom && (!tree(S.heirloom) || tree(S.heirloom).kind !== "style")) S.heirloom = "";
     var forms = formOptions();
-    if (forms.indexOf(S.form) < 0) S.form = forms[0] || "";
+    if (forms.indexOf(S.form) < 0) S.form = forms.filter(function (f) { return formTree(f) === formTree(S.form); })[0] || forms[0] || "";
     var cands = loadoutCandidates().map(function (c) { return c.id; });
     S.loadout = S.loadout.filter(function (id) { return cands.indexOf(id) >= 0; });
     if (!S.override) S.loadout = S.loadout.slice(0, LOADOUT_MAX);

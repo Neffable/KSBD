@@ -101,12 +101,9 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Medicine Palm | Physician, Heal Yourself | Mind-Over-Body Meditation (Wood Dragon) |
 | Medicine Palm | Blood Runs Backward | Flow Reversal Strike (Water Dragon) |
 | Medicine Palm | Douse the Fire | Essence-Dousing Wave Attack (Water Dragon) |
-| Diamond Soul | No Pain in Stone | Stone Dragon's Skin (Earth Dragon) |
-| Diamond Soul | Stone All Through | Perfection of Earth Body (Earth Dragon) |
 | Diamond Soul | Weight of the World | Ghost-Grounding Blow (Earth Dragon) |
 | Diamond Soul | Stone's Warning | Where-Is-Doom Inquisition (Golden Janissary) |
 | Diamond Soul | Shatter the Blade | Weapon-Breaking Defense Technique (Earth Dragon) |
-| Diamond Soul | Ground Gives Way | Hungry Earth Strike (Earth Dragon) |
 | Pilgrim Fist | Bad Roads Make Hard Feet | Tenacious Centipede Technique (Centipede) |
 | Pilgrim Fist | Hymn for the Road | Inspiring Battle Hymn (Silver-Voiced Nightingale) |
 | Pilgrim Fist | Song of Winning | Aria of Victory (Silver-Voiced Nightingale) |

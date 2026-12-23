@@ -71,7 +71,7 @@ const srv = http.createServer((q, s) => {
     const c = await b.newContext(opts), p = await c.newPage(); p.on('pageerror', e => errs.push(tag + ': ' + e.stack));
     const shot = async n => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, 'form-' + n + '-' + tag + '.png') }); } };
     const who = await build(p, ['Ki Rata', 'Head of John', 'Diamond Soul'], 'Ki Rata');
-    A.deepEqual(who.forms, ['Single Point', 'Studded Skull', 'Gem Skin', 'Razor Facets']);
+    A.deepEqual(who.forms, ['Single Point', 'Studded Skull', 'Gem Skin']);
     await p.goto(U + '/app/');
     await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), who.id);
     const me = () => p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'pc'); return { form: u.form, armor: KSBDPlay._t.armorOf(u), exposed: !!u.st.Exposed, acts: (KSBDPlay.state().turn || {}).acts }; });
@@ -82,7 +82,7 @@ const srv = http.createServer((q, s) => {
     A(/Single Point/.test(await says()) && (await says()).length > 60, await says()); A.equal(await p.locator('[data-act="Change Form"]').count(), 0);
     const box = await tile.boundingBox(), par = await tile.evaluate(e => e.parentNode.clientWidth); A(box.width > par * 0.85, 'wide: ' + box.width + ' of ' + par);
     await p.mouse.move(5, 5); await shot('turn'); await tile.click(); await shot('pick');
-    A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Studded Skull', 'Gem Skin', 'Razor Facets']);
+    A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Studded Skull', 'Gem Skin']);
     A(/keystone/.test(await p.locator('.kp-stbox [data-form="Studded Skull"]').innerText()), 'the keystones it adds');
     await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 2, 'looking is free'); await p.keyboard.press('s');
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card

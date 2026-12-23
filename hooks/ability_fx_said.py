@@ -670,14 +670,26 @@ SAID = {
     "Once a fight, ignore a clash of wills you'd lose": [tag("facet", once="fight")],
     "Each round you spend in Gem Skin without attacking gives you 1 Halo": [trig("turnEnd", "halo", 1, **iff("form:Gem Skin", "noAttackNow"))],
     "Your Strikes make spirits, ghosts and Concealed foes solid and visible until the end of their next turn": [trig("strikeHit", "unhide")],
-    "Once a fight, turn an Art power aimed at you back on its user": NOTE,
-    "A crit with Shatter Out breaks the target's weapon: it's Weakened until it finds another": [rider("Shatter Out", critDisarm=1)],
-    "Each round in Gem Skin adds 1 to the next Shatter Out (max half your Tier, rounded up)": [trig("turnEnd", "force", 1, **iff("form:Gem Skin")), rider("Shatter Out", useForce=1)],
-    "A second Form: your gem skin cracks into cutting edges. +1 Armor": [P("armor", n=1)],
-    "You can't use Gem Skin while in it": NOTE,
-    "Your Strikes at Close deal +Tier damage, and a foe that Strikes you from Close takes 1 damage":
-        [P("dmg", n="T", on="strike", **iff("close")), trig("struck", "hurtSrc", 1, **iff("close"))],
-    "Shatter Out hits as a Burst": [strike(like="Shatter Out", area="burst")],
+    "You start a fight with it on": NOTE,
+    "If you end your turn in Gem Skin without having moved, gain vigor equal to half your Tier (rounded up)": [trig("turnEnd", "vig", "hT", **iff("form:Gem Skin", "still"))],
+    "Whoever hits you when you use Unbreakable takes damage equal to your Tier": [irider("Unbreakable", do=[dict(e="hurtSrc", n="T")])],
+    "In Gem Skin, when a Strike hits an ally at Close, they use your Armor against it instead of theirs":
+        [P("int", on="hit", k="strike", who="ally", r=0, do=[dict(e="skin")], **iff("form:Gem Skin"))],
+    "In Gem Skin, when sorcery would touch you or an ally at Close, it breaks on your hardness and does nothing to that person":
+        [P("int", on="hit", who="any", r=0, tierCost=1, do=[dict(e="miss")], **iff("form:Gem Skin", "sorcery"))],
+    "It costs 1 more Flame for each Tier its maker is above you": NOTE,
+    "In Gem Skin, sorcery aimed at you takes a curse": [P("curseIn", n=1, **iff("form:Gem Skin", "sorcery"))],
+    "Thrown Skin and Turn the Word reach allies within Short": [irider("Thrown Skin", set={"r": 1}), irider("Turn the Word", set={"r": 1})],
+    "When sorcery covers an area, one Turn the Word protects you and every ally in its reach": [tag("wideWall")],
+    "Once a fight, when you use Thrown Skin against a Strike made with a weapon, the weapon chips and the foe is Disarmed": [tag("chip", once="fight")],
+    "In Gem Skin, once a fight: until the start of your next turn, sorcery does nothing to you or to allies within Short": [me("ward")],
+    "Once a fight, sorcery you turn breaks back over its maker, who takes damage equal to your Tier x 2, ignoring Armor": [tag("sendBack", once="fight")],
+    "Once a turn, in Gem Skin, give a willing ally at Close a gem skin of their own: +3 Armor, and their Strikes deal half damage": [give("skin", 1, "ally", 0)],
+    "It lasts until the fight ends, you fall, or you lend it to someone else": NOTE,
+    "Lend the Skin reaches allies within Short": [tag("lendFar")],
+    "While hard, whoever wears your skin can't be Dazed, Pacified or pushed": [tag("lendFirm")],
+    "In Gem Skin, once a fight: every willing ally within Short wears your skin until the start of your next turn": [me("onestone")],
+    "Two allies can wear your skin at the same time": [tag("lendTwo")],
 
     # ---- Pilgrim Fist
     # Shield: +1 Defense, -1 Edge; a medium weapon: +1 Edge, without a light one's +1 to hit
