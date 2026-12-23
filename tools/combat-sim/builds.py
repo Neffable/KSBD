@@ -33,12 +33,15 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
 """
+import os
 import random
 import statistics as st
 from multiprocessing import Pool
 
 import sim
 from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
+
+KICK_DAZE = os.environ.get('KICK_DAZE', 'always' if sim.AUTO else '')  # with PRESS=flat: 'always', or 'once' for the first time on each foe
 
 # Each build: the nodes it owns at Tier III (about 8 purchases) and Tier V
 # (about 16), reduced to numbers. T is the character's Tier. Keys:
@@ -678,7 +681,7 @@ def pc(path, T, cfg, mods):
     m = dict(mods)
     c.m = m
     c.Edge += m.get('edge', 0)
-    c.Armor = min(3, c.Armor + m.get('armor', 0))
+    c.Armor = min(sim.ARMOR_CAP, c.Armor + m.get('armor', 0))
     c.Def += m.get('def', 0)
     c.HP = c.maxHP = c.maxHP + m.get('hp_t', 0) * T + m.get('hp', 0)
     c.F += m.get('flame0', 0) + m.get('party_flame0', 0)
@@ -724,7 +727,7 @@ def pc(path, T, cfg, mods):
     c.stone = bool(m.get('stone') or m.get('gem'))  # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
     if c.stone:
-        c.Armor = min(3, c.Armor + 3)
+        c.Armor = min(sim.ARMOR_CAP, c.Armor + 3)
     c.cancels = m.get('cancel', 0)
     c.points = m.get('turn_point', 0)
     c.unders = m.get('under', 0)
@@ -966,13 +969,14 @@ def just_a_head(p, allies, foes, cfg):
             a.F = min(10, a.F + 1)
         return
     t = min(near, key=lambda f: (f.mob is not None, f.guard))
-    r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p))
-    if r >= t.Def:
-        p.F = min(10, p.F + 2 + (r >= 15))
+    net = max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p)
+    r = 14 if sim.AUTO else roll(net)
+    if sim.AUTO or r >= t.Def:
+        p.F = min(10, p.F + (sim.pressed_for(net, p.path == 'Edge', sim.hurt_half(t), max(-3, min(3, p.T - t.T))) if sim.AUTO else 2) + (r >= 15))
         if t.mob is None:
             t.press += 1
-        elif r >= 15:
-            t.mob -= 1
+        elif r >= 15 or sim.AUTO:
+            t.mob -= sim.bodies(t) if sim.AUTO else 1
         if r >= 15:
             t.F = max(0, t.F - 1)
     else:
@@ -1092,7 +1096,7 @@ def weigh(c, solid):
 def in_stone(c, on):
     """Diamond Soul: into Gem Skin or out of it. The old tree's `stone` and the `gem` it is now."""
     c.stone = on
-    c.Armor = min(3, c.bare_armor + (3 if on else 0))
+    c.Armor = min(sim.ARMOR_CAP, c.bare_armor + (3 if on else 0))
 
 
 SORCERY = [0.1]  # how many foes fight with sorcery (about the compendium's share)
@@ -1102,7 +1106,7 @@ GEM = dict(keep=2, soft=True, bold=0.3)  # Flame kept for throwing; whether it e
 def lend(q, giver):
     """Lend the Skin: Gem Skin for someone else, price and all (None: it's over)."""
     q.lent, q.hard = giver, bool(giver)
-    q.Armor = min(3, q.unlent + (3 if q.hard else 0))
+    q.Armor = min(sim.ARMOR_CAP, q.unlent + (3 if q.hard else 0))
 
 
 def drops_it(a, tgts):
@@ -1118,7 +1122,7 @@ def loan_turn(a, tgts):
     if not a.lent.alive():
         return lend(a, None)
     a.hard = not (drops_it(a, tgts) or a.HP > a.maxHP * GEM['bold'] and a.F + 2 >= min(e.guard for e in tgts))
-    a.Armor = min(3, a.unlent + (3 if a.hard else 0))
+    a.Armor = min(sim.ARMOR_CAP, a.unlent + (3 if a.hard else 0))
 
 
 def gem_turn(a, allies, tgts):
@@ -1165,7 +1169,7 @@ def thrown(t, d, src):
         if not g or not p.stone or not p.alive():
             continue
         near = p is t or t in at_close([q for q in t.team if q is not p])
-        if g['guard'] and near and p is not t and t.Armor < 3 and d > 0:
+        if g['guard'] and near and p is not t and t.Armor < sim.ARMOR_CAP and d > 0:
             d -= 1
         if getattr(p, 'intr_round', 0) == ROUND[0] or not near and not g['far']:
             continue
@@ -1177,7 +1181,7 @@ def thrown(t, d, src):
                 p.used.add('back')
                 take(src, 2 * p.T)
             return 0
-        cut = p.Armor - min(3, t.Armor + (g['guard'] and near))
+        cut = p.Armor - min(sim.ARMOR_CAP, t.Armor + (g['guard'] and near))
         if p is not t and cut >= 2 and p.F >= g['throw'] and d >= 3:
             p.intr_round = ROUND[0]
             p.F -= g['throw']
@@ -1913,7 +1917,7 @@ def change_form(a, to):
     if a.shown:
         show(a, 0)  # the true form goes back in the shell
     a.Edge += new.get('edge', 0) - old.get('edge', 0)
-    a.Armor = min(3, a.raw_armor + new.get('armor', 0))
+    a.Armor = min(sim.ARMOR_CAP, a.raw_armor + new.get('armor', 0))
     a.Def += new.get('def', 0) - old.get('def', 0)
     a.maxHP += (new.get('hp_t', 0) - old.get('hp_t', 0)) * a.T
     a.HP = min(a.HP, a.maxHP)
@@ -2704,7 +2708,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('two_press'):  # Two Kicks: the first of the pair (the second is the Press below)
                 light = m['two_press'] == 'light'  # one of the pair gives 1 Flame at most
                 r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'press_hit', 0) + m['kick'] + a.contempt
-                if r >= t.Def:
+                if sim.AUTO:
+                    r = 14
+                if sim.AUTO or r >= t.Def:
                     a.F += (1 if light else 2 + (r >= 15)) + (1 if a.path == 'Edge' and r >= 15 and not light else 0)
                     press_hits += 1
                     if m.get('pride'):
@@ -2713,20 +2719,26 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         t.F = max(0, t.F - 1)
                         if m.get('press_daze') and t.mob is None:
                             t.st['Dazed'] = 1  # Kick the Head Off
+                    if sim.AUTO and KICK_DAZE and m.get('press_daze') and t.mob is None and (KICK_DAZE == 'always' or id(t) not in a.used):
+                        a.used.add(id(t))  # Kick the Head Off without a 15+: the pair Dazes, always or the first time on each foe
+                        t.st['Dazed'] = 1
                     if t.mob is None:
                         t.press += 1
-                    elif r >= 15:
-                        t.mob -= 1
+                    elif r >= 15 or sim.AUTO:
+                        t.mob -= sim.bodies(t) if sim.AUTO else 1
                 else:
                     a.F += not light
                 if not t.alive():
                     acts -= 1
                     pressed = True
                     continue
-            r = roll(scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + getattr(a, 'contempt', 0) + m.get('press_aim', 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
+            net = scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)
+            r = roll(net) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + getattr(a, 'contempt', 0) + m.get('press_aim', 0) + (hw['eyes'] if hw and hw.get('eyes') and a.hide else 0)
             tm = getattr(t, 'm', None) or {}
-            if r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
-                a.F += 2 + m.get('press_flame', 0)
+            if sim.AUTO:
+                r = 14
+            if sim.AUTO or r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
+                a.F += (sim.pressed_for(net, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + m.get('press_flame', 0)
                 press_hits += 1
                 if m.get('pride'):
                     swell(a, 1)
@@ -2743,8 +2755,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F += 1
                 if t.mob is None:
                     t.press += (a.T if m.get('blows') else 1) + m.get('whip', 0)  # Ten Thousand Blows: your Tier
-                elif r >= 15:
-                    t.mob -= 1
+                elif r >= 15 or sim.AUTO:
+                    t.mob -= sim.bodies(t) if sim.AUTO else 1
                 metal = answer(a, t, enemies) or metal
             else:
                 a.F += 1 + m.get('press_miss_flame', 0)
@@ -2795,7 +2807,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.F = min(10, a.F + m['still_water'])
         if m.get('nights') and a.nights < m['nights']:
             a.nights += 1  # Three Nights of Typhoon
-            a.Armor = min(3, a.Armor + 1)
+            a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
         if m.get('hunt') and prey is not None and prey.alive():
             breathe(a, 1 if struck else 2)  # Store the Breath
         if m.get('stone'):
@@ -2809,7 +2821,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if m.get('soul') and a.alive():
         soul_end(a, allies, enemies, struck)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
-        if tgts and t.alive() and roll(0) >= t.Def:
+        if tgts and t.alive() and (sim.AUTO or roll(0) >= t.Def):
             a.F = min(10, a.F + 2)
     if rd and a.alive():
         up = [p for p in allies if p is not a and p.alive()]
@@ -2966,21 +2978,21 @@ def doctor_turn(a, allies, enemies, cfg):
         if m.get('keep_flame'):
             a.F = min(10, a.F + 1)
     else:
-        r = roll(scale) + getattr(a, 'press_hit', 0)
-        if r >= t.Def:
+        r = 14 if sim.AUTO else roll(scale) + getattr(a, 'press_hit', 0)
+        if sim.AUTO or r >= t.Def:
             touched = True
             if m.get('points') and t.mob is None and t.name != 'legend' and a.F >= 2:
                 put(t, 'Immobile')  # Lock the Knee: no Flame
                 if r >= 15:
                     put(t, 'Dazed')  # Point of Pain
             else:
-                a.F += 2 + (r >= 15)
+                a.F += (sim.pressed_for(scale, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + (r >= 15)
             if r >= 15:
                 t.F = max(0, t.F - 1)
             if t.mob is None:
                 t.press += 1
-            elif r >= 15:
-                t.mob -= 1
+            elif r >= 15 or sim.AUTO:
+                t.mob -= sim.bodies(t) if sim.AUTO else 1
         else:
             a.F += 1
         a.F = min(10, a.F)
@@ -3167,7 +3179,7 @@ def shrug(f):
 def fight_b(pcs, foes, cfg, maxr=15):
     doom = sum(getattr(p, 'm', {}).get('doom', 0) for p in pcs)
     for r in range(1, maxr + 1):
-        ROUND[0] = r
+        ROUND[0] = sim.NOW[0] = r
         if doom:  # the GM spends 1 Doom a round: 2 Flame to the biggest foe standing
             big = max((f for f in foes if f.alive()), key=lambda f: (f.mob is None, f.turns, f.HP))
             big.F = min(10, big.F + 2)

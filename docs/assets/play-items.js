@@ -182,13 +182,13 @@ window.KSBDItems = function (api) {
   }
   function numbers(w) {
     var s = named(D.sizes, w.size) || D.sizes[1], t = function (n) { return w.tags.indexOf(n) >= 0 ? 1 : 0; };
-    return { edge: s.edge + t("Two-handed") + t("Gun") - t("Shield"), Def: s.defense + t("Shield"), hit: s.hit, reach: w.ranged ? (w.size === "Light" ? 2 : 3) : t("Reach"), balanced: t("Balanced") };
+    return { edge: s.edge + t("Two-handed") + t("Gun") - t("Shield"), Def: t("Shield"), hit: s.hit, reach: w.ranged ? (w.size === "Light" ? 2 : 3) : t("Reach"), balanced: t("Balanced") };
   }
-  function guardAdd(weight) { var a = named(D.armour, weight); return a ? a.guard : 0; }
+  function armorAdd(weight) { var a = named(D.armour, weight); return a ? a.armor : 0; }
   function bonus(h, x, sign) {
     if (!x) return;
     h.edge += sign * (x.edge || 0); h.guard += sign * (x.guard || 0);
-    h.armor = Math.max(0, Math.min(3, h.armor + sign * (x.armor || 0)));
+    h.armor = Math.max(0, h.armor + sign * (x.armor || 0));
     var hp = sign * (x.hpPerTier || 0) * h.T;
     if (hp) { h.vigmax = Math.max(0, h.vigmax + Math.floor((h.HP + hp) / 4) - Math.floor(h.HP / 4)); h.HP += hp; }
   }
@@ -216,7 +216,7 @@ window.KSBDItems = function (api) {
       h.pierce = g.tags.indexOf("Piercing") >= 0 ? 1 : 0; h.smashing = g.tags.indexOf("Smashing") >= 0;
       h.atags = g.kinds.concat(g.tags.filter(function (t) { return t === "Thrown" || t === "Smashing" || t === "Gun"; }));
     }
-    if (got.armour) h.guard += guardAdd(gearOf(got.armour).weight) - guardAdd(was ? was.weight : "None") + (got.armour.k === "relic" ? 1 : 0) - (b.armRelic ? 1 : 0);
+    if (got.armour) h.armor = Math.max(0, h.armor + armorAdd(gearOf(got.armour).weight) - armorAdd(was ? was.weight : "None") + (got.armour.k === "relic" ? 1 : 0) - (b.armRelic ? 1 : 0));
     var gw = got.weapon && gearOf(got.weapon), rest = was ? was.rest : ", " + (b.gear || ""), aw = got.armour && nameOf(got.armour) + " (" + gearOf(got.armour).weight.toLowerCase() + " armour)";
     if (aw) rest = ARM.test(rest) ? rest.replace(ARM, aw) : ", " + aw + rest;
     h.gear = (gw ? nameOf(got.weapon) + " (" + gw.size + (gw.ranged ? ", ranged" : "") + (gw.tags.length ? "; " + gw.tags.join(", ") : "") + ")" : was ? b.gear.slice(0, b.gear.length - was.rest.length) : "") + rest;

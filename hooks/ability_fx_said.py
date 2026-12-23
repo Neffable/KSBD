@@ -96,17 +96,17 @@ SAID = {
     "Once a fight, Rush without becoming Overextended": [rush(noOver=1)],
     "If the Press hits, the target is Prone": [A(st=["Prone"])],
     # the materials' traits (relics.md)
-    "+1 boon on Presses against devils": [P("boon", n=1, on="press", **iff("devil"))],
+    "Your first Press each round against a devil gives 1 more Flame": [P("pressFlame", n=1, on="press", once="round", **iff("devil"))],
     "Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive": [P("trig", on="bloodied", what="flame", n=2, once="fight")],
     "When you clash while holding it, add 1 to your total": [P("clash", n=1)],
     "Until it has a Tier III power awake, the Art can't sense it and its old enemies don't recognise it": STORY,
     # A Universal War standard
-    "Against a foe of a higher Tier, your Presses with it exceed on 14+": [P("exceedOn", n=14, on="press", **iff("higher"))],
+    "Your first Press with it each fight against a foe of a higher Tier gives 1 more Flame": [P("pressFlame", n=1, on="press", once="fight", **iff("higher"))],
     "Once a fight, plant it": [me("plant")],
     "Until you pull it up (your free move), you can't move, and you and allies at Close to you can't be pushed and get +1 Defense":
         [buff("self", 0, "planted", P("def", n=1), P("aura", what="def", n=1, r=0), P("immune", st=["push"]), P("immune", st=["push"], aura=0))],
     "Once a fight, Rush two bands instead of one, without becoming Overextended": [rush(bands=2, noOver=1)],
-    "The Press gets +2 boons": [A(boons=2)],
+    "The Press gives 2 more Flame": [A(plus=2)],
     "A foe of a higher Tier at Close to you takes +1 damage from your allies' Strikes": [P("auraVs", what="dmg", n=1, on="strike", **iff("higher", "close"))],
     "Resonant: +2": [P("auraVs", what="dmg", n=1, on="strike", **iff("higher", "close", "resonant"))],
     "Once a story, the dead host marches again: for the rest of the fight, you and every ally ignore Scale against foes of a higher Tier":
@@ -129,7 +129,7 @@ SAID = {
     "If it hits, it ignores Guard, Armor and Scale": [A(ignGuard=1, ignScale=1, pierce="all")],
     "If it misses, it lands anyway at half damage": [A(missHalf=1)],
     # A plain jian with a long name
-    "A Press with it that misses gives 2 Flame instead of 1": [P("missFlame", n=1)],
+    "Once a fight, a Strike with it that misses costs you no Flame": [tag("noMissLoss", once="fight")],
     "If Answer the Challenge hits, the foe is also Exposed": [irider("Answer the Challenge", onHit=[dict(e="stSrc", st=["Exposed"])])],
     "Once a fight, name a foe": [hexed("foe", 4, "endnext", P("dmgIn", n="T", **iff("@me")))],
     "Until the end of your next turn your Strikes with it deal +Tier damage to that foe, and it gets Hatred toward you": [P("foe", r=4, hatred=1)],
@@ -216,7 +216,7 @@ SAID = {
     "Once a story, strike a name from the ledger: one foe of your Tier or lower loses all its Flame and is Weakened until the end of the fight":
         [P("foe", r=4, drain=99, st=["Weakened"], turns=99, **iff("below:0"))],
     # A Gun Witch's pair, A stoker's Everflame lamp
-    "They never need loading, and your Paired exceed gives 2 Flame instead of 1": [tag("noLoad"), P("exceedFlame", n=1)],
+    "They never need loading, and their Paired bonus works twice a fight": [tag("noLoad"), tag("pairTwice")],
     "It never goes out": STORY,
     "Fire hazards deal you no damage, and out of a fight you never freeze": [tag("nofire")],
     "Once a fight, Gather gives you 2 Flame instead of 1": [P("gather", n=1, once="fight")],
@@ -405,7 +405,7 @@ SAID = {
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
     "Once a fight, learn a foe's Armor and Guard": NOTE,  # the foe's card shows them
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
-    "On a hit, its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
+    "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
     "Attacks against you never get boons from your being Prone or Blinded, or from high ground": [tag("readAir")],
     "Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon":
@@ -431,7 +431,7 @@ SAID = {
         [P("boon", n=1, on="attack", once="turn", **iff("shown:1", "movedNow"))],
     "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
     "While your Wings show, your Presses reach Short too": [P("reach", n=1, on="press", **iff("shown:1"))],
-    "While your Wings show, your Presses get +1 to hit": [P("hit", n=1, on="press", **iff("shown:1"))],
+    "While your Wings show, your first Press each fight gives 1 more Flame": [P("pressFlame", n=1, on="press", once="fight", **iff("shown:1"))],
     "While your Wings show, you can't be pushed or made Immobile": [P("immune", st=["push", "Immobile"], **iff("shown:1"))],
     "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
         [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
@@ -454,7 +454,7 @@ SAID = {
     "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
     "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
     "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
-    "The second gives 1 Flame if it hits and none if it misses": [A(light2=1)],
+    "The second gives 1 Flame": [A(light2=1)],
     "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
     "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
     "They'll want one back": STORY,
@@ -544,7 +544,9 @@ SAID = {
     "You hear anything that moves within Medium, so Concealed foes there get no boon against you": [tag("windEar")],
     "A move of two or more bands counts as a teleport for your abilities (you still gain Drift from it), and the first time you teleport each round, gain 1 Flame":
         [tag("foldWind"), trig("teleport", "flame", 1, once="round")],
-    "A Rush from above: the Press hits on a 15+ for +2 Flame and the target is Prone": [rush(exGain=2, exSt=["Prone"])],
+    "Once a fight, a Rush from above": [rush()],
+    "The Press gives 1 more Flame, on top of the Rush's, and the target is Prone": [A(plus=1, st=["Prone"])],
+    "Descend also lowers the target's Guard by 1 more": [rider("Descend", guard2=1)],
 
     # ---- Shivering Arrow (Judge, Draw and each stage of Hold are in play.js, HOLD_EDGE)
     "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],
@@ -653,7 +655,7 @@ SAID = {
     "At the end of your turn it swings round once more: one foe at Short or closer takes 1 orbit damage":
         [trig("turnEnd", "orbit", 1, **iff("voice"))],
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
-    "Your Presses against foes at Short get +1 to hit": [P("hit", n=1, on="press", **iff("far", "near:1"))],
+    "Your first Press each fight against a foe at Short gives 1 more Flame": [P("pressFlame", n=1, on="press", once="fight", **iff("far", "near:1"))],
     "You always know where every weapon within Medium is, held or hidden": STORY,
     "Yours comes when you call: you can't be Disarmed": [P("immune", st=["Disarmed"])],
     "A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile": [tag("gesture")],
@@ -692,7 +694,7 @@ SAID = {
     # the oath, Mercy and the keystones are play.js's own ("palm" there)
     "Only one Last Press works in a fight, however many doctors are in it": NOTE,
     "Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead": [tag("lockKnee")],
-    "If that Press exceeds (15+), Lock the Knee also leaves the target Dazed": [tag("pointPain")],
+    "The first time you use Lock the Knee on each foe, it's also Dazed": [tag("pointPain")],
     "Statuses you give with this style last at least until the end of your next turn": [tag("longAche")],
     "A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt": [tag("threePoints")],
     "A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight": NOTE,
@@ -1034,7 +1036,7 @@ TALENTS = {
         "Foes must spend 2 actions to Withdraw from you": [tag("sticky")],
         "You can't be made Immobile": [P("immune", st=["Immobile"])]},
     "Knight's Fury": {
-        "The second Press gets +1 to hit": [rider("Knight's Fury", hit2=1)],
+        "The second Press lowers Guard by 1 more": [rider("Knight's Fury", guard2=1)],
         "The two Presses can target different foes": [rider("Knight's Fury", spread=1)],
         "After the two Presses, make a Strike as part of the same action": [rider("Knight's Fury", then={})]},
     "Plant the Staff": {
@@ -1107,7 +1109,7 @@ TALENTS = {
         "The lackey survives on a d6 roll of 4-6": [irider("Meat Shield", set={"tough": 4})],
         "Once a round it doesn't use your interrupt": [irider("Meat Shield", set={"free": "round"})]},
     "Get Him!": {
-        "Your lackeys get +1 to hit on these Presses": [tag("getHimHit")],
+        "The foe also loses 1 Flame": [tag("getHimDrain")],
         "The named foe also loses its interrupt this round": [tag("getHimInt")],
         "Then make a Strike against the foe as part of the same action": [tag("getHimStrike")]},
     "Rally": {
@@ -1128,7 +1130,7 @@ TALENTS = {
         "They take two curses instead of one": [tag("swarm2")]},
     "Draw and Cut": {
         "Remove the cap on the wager": [tag("drawFree")],
-        "Both attacks get +1 to hit": [P("hit", n=1, on="attack", only="Draw and Cut")],
+        "The Strike gets +1 to hit": [P("hit", n=1, on="strike", only="Draw and Cut")],
         "Twice a fight, use it without spending an action": [tag("drawTwice")]},
     "Read the Line": {
         "If you don't Strike this turn, the boon waits until you do": [tag("readKeep")],
@@ -1232,7 +1234,7 @@ TALENTS = {
         "It lasts two rounds": [rider("Hamstring", stTurns=2)],
         "The Quarry is also knocked Prone": [rider("Hamstring", st=["Prone"])]},
     "Pack": {
-        "The pack-mate's Press gets +1 to hit": [tag("packHit")],
+        "The pack-mate's Press lowers Guard by 1 more": [tag("packGuard")],
         "You have two pack-mates": [tag("pack2")],
         "The pack-mate also makes a Strike using your Edge": [tag("packStrike")]},
     "Killing Ground": {
@@ -1300,7 +1302,7 @@ TALENTS = {
         "You also can't be Weakened": [P("immune", st=["Weakened"])]},
     "Hundred Fists": {
         "Make four Presses": [rider("Hundred Fists", set={"n": 4})],
-        "Each Press gets +1 to hit": [rider("Hundred Fists", hit=1)],
+        "Your next Strike this turn gets +1 to hit": [P("hit", n=1, on="strike", **iff("usedNow:Hundred Fists"))],
         "Then make a Strike as part of the same action": [rider("Hundred Fists", then={})]},
     "Humble": {
         "That first Strike also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("higher", "tNew"))],

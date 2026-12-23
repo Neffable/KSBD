@@ -110,7 +110,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 **Attacks.** Knives (Bladed).
 
-- *Lift*: a Press that hits on an exceed steals one item (a relic, a consumable, a purse). The target gets it back by dropping the mob, or by catching the body that took it.
+- *Lift*: the first time it Presses each character, it steals one item (a relic, a consumable, a purse). The target gets it back by dropping the mob, or by catching the body that took it.
 - Guild war is forbidden on the road; theft is not. They scatter at the first real blow and vanish into the stalls.
 
 **Where and who.** Old King's Road. Thieves.
@@ -125,7 +125,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#old-kings-road).
 
 **Attacks.** The moot's newest blade (Bladed).
 
-- *Test the Blade*: a Press with +1 boon against a foe holding a weapon it hasn't seen before.
+- *Test the Blade*: a Press against a foe holding a weapon it hasn't seen before gives 1 more Flame.
 - *Edge Demonstration*: a Strike that, on a hit, also leaves the target Vulnerable until the end of its next turn.
 - *Overbear*: when its Strike is clashed and it's tied or losing, it can spend its interrupt to add more Flame to its total (see [Clash of wills](../combat.md#clash-of-wills)).
 
@@ -188,7 +188,7 @@ Lore: [Beasts of the Wheel](../../lore/bestiary.md#from-broken-worlds).
 
 **Attacks.** Bottles, thrown from Short (Thrown).
 
-- *Holy Water*: a Press that hits on an exceed leaves the target Dazed, from a splash of the narcotic they sell as holy water.
+- *Holy Water*: the first time it Presses each character, they're Dazed, from a splash of the narcotic they sell as holy water.
 - They rout at half and try to sell the party something on the way out.
 
 **Where and who.** The Shades. Gutternight gang.
@@ -389,7 +389,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#furnace).
 
 **Attacks.** A screech (no tag); at Close, serrated beaks (Unarmed).
 
-- *Screech*: its attacks reach Medium. A Press that hits on an exceed leaves the target Dazed.
+- *Screech*: its attacks reach Medium. The first time it Presses each character, they're Dazed.
 - Routs at half, scattering into the clouds.
 
 **Where and who.** Spires, the open sky. Beasts.
@@ -517,7 +517,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#sanctum-in-the-comics
 
 **Attacks.** Teeth (Unarmed).
 
-- *Eat Your Shoes*: a Press that hits on an exceed takes an item from the target: it is Weakened until it spends an action to get the item back.
+- *Eat Your Shoes*: the first time it Presses each character, it takes an item from them: they're Weakened until they spend an action to get the item back.
 - Mindless nuisances; they rout at half and take the item with them.
 
 **Where and who.** The Red City, on god-corpses. Beasts.

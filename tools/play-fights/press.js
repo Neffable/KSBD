@@ -1,0 +1,22 @@
+// A Press needs no roll: what it gives, and who gets the extra Flame. And what weapon sizes and armour give.
+// usage: mkdocs build -q -d /tmp/site && node tools/play-fights/press.js /tmp/site
+// everything in tests() runs in the page; bench.js has mk() and the rest
+function tests({ K, X, mk }) {
+  const T = {};
+  const eq = (got, want) => JSON.stringify(got) === JSON.stringify(want) || got;
+  // Flame gained by each of n Presses
+  const gains = async (c, n, o) => { const out = []; for (let i = 0; i < n; i++) { const F = c.u.F; await X.press(c.u, c.f, o); out.push(c.u.F - F); } return out; };
+  T['Always hits: 2 Flame, Guard down 1, no dice'] = async () => { const c = mk({ F: 0 }); c.f.Def = 99; c.miss(); const g = await gains(c, 1); return eq([g, c.f.pressHits, X.rng.queue.length, c.has('miss')], [[2], 1, 40, false]); };
+  T['Curses and boons change nothing'] = async () => { const f = async st => { const c = mk({ F: 0 }); if (st) X.setStatus(c.u, st, 2, c.f); return (await gains(c, 1))[0]; }; return eq([await f('Prone'), await f('Blinded'), await f('')], [2, 2, 2]); };
+  T['A Press leaves Aim for the Strike'] = async () => { const c = mk({ F: 3, at: 1 }); c.u.reach = 1; c.f.Def = 15; const p = () => X.hitChance(c.u, c.f, 'strike', {}).p, a = p(); c.u.roundFlags = { aim: true }; const b = p(); await X.press(c.u, c.f); const d = p(); await c.strike(2); return b > a && d === b && p() === a || [a, b, d, p()]; };
+  T['Rush: 1 more Flame'] = async () => { const c = mk({ F: 0, at: 1 }); const r = await c.run('Rush'); return eq([r, c.u.F, X.band(c.u, c.f), c.S(c.u, 'Overextended')], ['', 3, 0, true]); };
+  T['Light weapon: the first Press each fight'] = async () => { const f = async arm => { const c = mk({ F: 0 }); c.u.lightArm = arm; return gains(c, 2); }; return eq([await f(true), await f(false)], [[3, 2], [2, 2]]); };
+  T['Paired: 2 more Flame, once a fight'] = async () => { const c = mk({ F: 0 }); c.u.pairedArm = true; return eq(await gains(c, 2), [4, 2]); };
+  T['Edge Path: 1 more Flame on a bloodied foe'] = async () => { const f = async (path, hp) => { const c = mk({ F: 0 }); c.u.path = path; c.f.HP = hp; return (await gains(c, 1))[0]; }; return eq([await f('Edge', 50), await f('Edge', 200), await f('Breath', 50)], [3, 2, 2]); };
+  T['A mob loses a body to the first Press each round'] = async () => { const c = mk({ F: 0, foe: 'axe' }), n = c.f.bodies, out = []; for (let i = 0; i < 3; i++) { if (i === 2) c.G.round++; await X.press(c.u, c.f); out.push(n - c.f.bodies); } return eq(out, [1, 1, 2]); };
+  T['Weapon sizes: to hit, Edge, and no Defense lost'] = async () => { const z = JSON.parse(document.getElementById('ksbd-play-items').textContent).sizes; return eq(z.map(s => [s.name, s.hit, s.edge]), [['Light', 2, 0], ['Medium', 1, 1], ['Heavy', 0, 2]]); };
+  T['Worn armour adds to Armor, with no limit'] = async () => { const z = JSON.parse(document.getElementById('ksbd-play-items').textContent).armour, f = n => { const c = mk({}); c.u.armor = n; return X.armorOf(c.u); }; return eq([z.map(a => [a.name, a.armor]), f(4), f(6)], [[['None', 0], ['Light', 1], ['Heavy', 2]], 4, 6]); };
+  T['Foes have half more HP'] = async () => { const c = mk({}); K.setup({ party: { cutter: 'ai', monk: 'ai', angel: 'ai', white: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }); const l = K.state().units.filter(u => u.side === 'foe' && u.kind !== 'mob' && u.kind !== 'Legend' && u.baseHP); return l.length > 0 && l.every(u => u.maxHP === Math.round(u.baseHP * 1.5)) || l.map(u => [u.name, u.baseHP, u.maxHP]); };
+  return T;
+}
+require('./bench.js')(tests, process.argv[2], process.argv[3]);

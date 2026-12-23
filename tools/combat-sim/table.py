@@ -50,6 +50,7 @@ import random
 import re
 import statistics as st
 import sys
+import sim
 from collections import Counter, defaultdict
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'rules')
@@ -286,7 +287,7 @@ class U:
             a += 1
         if getattr(self, 'melted', None) is not None:
             return 0  # Melt Armour
-        return min(3, a)
+        return min(sim.ARMOR_CAP, a)
 
 
 def band(a, b):
@@ -309,10 +310,11 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
     d, hp, ar, *more = PATH_BASE[path]
     pe = more[0] if more else 0  # Path Edge bonus
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
-    we, wh, wd = {'light': (0, 1, 0), 'medium': (1, 0, 0), 'heavy': (2, 0, -2)}[weapon]
-    ag = {'none': 0, 'light': 1, 'heavy': 2}[armour]
-    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar, 2 + T + ag, T + we + pe, T - 1 + wi)
+    we, wh, wd = sim.WEAPONS[weapon]
+    ag, aa = sim.ARMOUR[armour]
+    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar + aa, 2 + T + ag, T + we + pe, T - 1 + wi)
     u.path, u.origin, u.hit = path, origin, wh
+    u.quick = sim.LIGHT_FIRST if weapon == 'light' else 0  # its first Press each fight gives this much more Flame
     u.attrs, u.weapon, u.armour = attrs, weapon, armour
     u.vigmax = u.maxHP // 4 + 2 * re_
     u.guile = gu
@@ -1590,6 +1592,7 @@ class Fight:
         if getattr(a, 'aim', False) and band(a, t) >= 1:
             a.aim = False  # Aim: +1 boon on the next Strike or Press at Short or further
             net += 1
+        self.last_net = net
         r, nat = roll(net, self.rng)
         if self.answer is not None and self.round <= self.answer[1] and self.answer[0].alive():
             r2, nat2 = roll(net, self.rng)  # Atru's Answer: allies keep the better roll, foes the worse
@@ -1640,11 +1643,15 @@ class Fight:
         defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
         r, nat = self.attack_roll(a, t, boons)
         r += a.hit + bonus if a.side == 'pc' else bonus
-        hit = r >= defend
+        if sim.AUTO:
+            r = 14
+        hit = sim.AUTO or r >= defend
         a.pressed = True
         if hit:
             self.school_hit(a, t)
-            g = 2
+            g = sim.pressed_for(self.last_net, a.side == 'pc' and a.path == 'Edge', not t.mob and t.HP <= t.maxHP / 2, self.scale(a, t)) if sim.AUTO else 2
+            if sim.AUTO and sim.RUSH == 'flame' and boons > 0 and at_close(a, t):
+                g += 1  # a Rush
             if TUNE['palm'] and a.has('Healing Press'):
                 a.touched = (self.turn_id, id(t))
             lock = []
@@ -1663,6 +1670,14 @@ class Fight:
                     self.L(f'      The exceed drops one of {t.name}.')
                     if t.bodies <= 0:
                         self.defeat(t, a)
+            if sim.AUTO and t.mob and sim.bodies(t):
+                t.bodies -= 1
+                self.L(f'      The Press drops one of {t.name}.')
+                if t.bodies <= 0:
+                    self.defeat(t, a)
+            if getattr(a, 'quick', 0):
+                g += a.quick
+                a.quick = 0
             if a.has('Bottle to the Head') and label == 'Bottle to the Head':
                 g += 1
             if self.pile is not None and self.pile[0] is t and self.pile[1] == self.round:
@@ -2019,7 +2034,7 @@ class Fight:
         if t.side == 'pc' and t.has('Burning Emblem'):
             pass
         if t.side == 'pc':
-            tarm = min(3, tarm + self.emblem_armor(t))
+            tarm = min(sim.ARMOR_CAP, tarm + self.emblem_armor(t))
         d = max(1, d - max(0, tarm - armor_ignore))
         if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
             d += 1
@@ -4126,7 +4141,7 @@ class Fight:
                     self.do_strike(p, t, 1)
                     p.opener = True
         for r in range(1, maxr + 1):
-            self.round = r
+            self.round = sim.NOW[0] = r
             for f in self.foes:
                 f.int_left = {'elite': 1, 'Legend': len(self.pcs)}.get(f.kind, 0)
             for p in self.pcs:
@@ -4180,6 +4195,9 @@ def build_foes(enc, foes, players=4):
             if 'Sweetie' in name:
                 tag = [' (Sweetie Pie)', ' (Honey Bunch)'][i] if n == 2 else tag
             f = make_foe(foes[name], players, tag)
+            f.G += sim.FOE_GUARD
+            if not f.mob:
+                f.HP = f.maxHP = round(f.maxHP * sim.FOE_HP)
             if 'Sweetie' in name:
                 f.name = ['Sweetie Pie', 'Honey Bunch'][i] if n == 2 else f.name
             if name in ('Blue Bellied Meng and Red Tusked Saar',):
@@ -4201,6 +4219,8 @@ def one_fight(party, label, foes_db, seed=None, rules=RULES, log=False, party_ti
     LOG.lines = []
     pcs = build_party(party, T)
     for p in pcs:
+        p.G += sim.PC_GUARD
+        p.HP = p.maxHP = round(p.maxHP * sim.PC_HP)
         for k in STRIP:
             p.feats.pop(k, None)
             if k in p.loadout:

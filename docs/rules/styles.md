@@ -345,7 +345,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | I | **Slow, Frightening Form** | Gambit (2 Flame) | Form | The target is Pacified. |
 | I | **Monk's Silence** | Passive | Form | +1 to clashes of will. Once a fight, when your focus would break, it holds. |
 | II | **Conservation of Life** | Passive | Slow, Frightening Form | You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene. |
-| II | **Terror of Stillness** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | Its target also takes a curse on its next Press. |
+| II | **Terror of Stillness** | Upgrade of *Slow, Frightening Form* | Slow, Frightening Form | Its target also gains no Flame from its next Press. |
 | II | **Numbing Point** | Gambit (3 Flame) | Slow, Frightening Form | The target is Weakened and Immobile. |
 | III | **The 46th Strike** | Gambit (3 Flame) | Conservation of Life or Terror of Stillness | Against a foe at least two Tiers below you, defeat it outright. |
 | III | **Mercy of the Temple** | Upgrade of *Conservation of Life* | Conservation of Life | Each foe you leave alive this way gives you 2 Halo. |
@@ -362,7 +362,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Stolen Moment** | Interrupt | Breathing Method | Once a fight, take one action at the start of any foe's turn. |
 | II | **Second Breath** | Upgrade of *Single Point* | Breathing Method | +1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight. |
 | II | **Empty the Lungs** | Passive · Unarmed | Breathing Method | A Press that hits also makes the target lose 1 Flame. |
-| III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | A Press against one foe at Close: ten thousand blows in a moment. On a hit, its Guard drops by your Tier instead of 1. |
+| III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | A Press against one foe at Close: ten thousand blows in a moment. Its Guard drops by your Tier instead of 1. |
 | III | **Unseen Fingers** | Passive | Stolen Moment + Slow, Frightening Form | Foes you've Pacified can't use interrupts against you. |
 | III | **Outside the Moment** | Upgrade of *Coil Away* | Coil Away | Once a fight, when you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band. You can't do this while your focus is broken. |
 | IV | **Stop Time** | Active · Action | Ten Thousand Blows or Unseen Fingers | Once a fight, take a full extra turn. Foes can't use interrupts during it. |
@@ -405,7 +405,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | II | **Nerve Pinch** | Gambit (2 Flame) | No Wasted Palm or Made for Monsters | Two fingers on the right nerve: the target is Weakened. |
 | II | **A Palm for Everyone** | Upgrade of *Aligned Meridians* | No Wasted Palm | When your palms hit two or more different foes in one flurry, each of those foes loses 1 Flame. |
 | II | **Every Palm Lands** | Upgrade of *Aligned Meridians* | No Wasted Palm | When every palm of a flurry hits, gain 1 Flame. |
-| III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Foes at Close take a curse on Presses against you. |
+| III | **Fast Hands** | Passive | Knees and Jabs or Two Fingers | Foes at Close gain 1 less Flame from Presses against you. |
 | III | **Answering Knee** | Upgrade of *Knees and Jabs* | Knees and Jabs | A foe at Close that misses you also loses 1 Guard, as if you'd hit it with a Press. |
 | III | **Burning Finger** | Active · Strike | Nerve Pinch or Restraint | A Strike that ignores Armor; the target is Vulnerable until the end of its next turn. |
 | III | **Too Many to Count** | Upgrade of *Aligned Meridians* | A Palm for Everyone or Every Palm Lands | A foe hit by two or more palms of one flurry takes a curse on its next attack. |
@@ -500,7 +500,7 @@ Design decision (December 2026): the lore says angels moved this way when they f
 | II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. |
 | II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
 | II | **Doom Is Near** | Passive | Law in the Bones or Eyes in the Wings | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
-| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your Presses get +1 to hit. |
+| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your first Press each fight gives 1 more Flame. |
 | III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band. |
 | III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be pushed or made Immobile. |
 | III | **Carried Out of It** | Active · Action | One Down, Next or Doom Is Near | An ally within Short comes to Close to you and clears one status. |
@@ -640,16 +640,16 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Flicker Kick** | Passive · Unarmed | Form | Your first Press each turn can't be answered by an interrupt. |
-| I | **Light Toes** | Passive · Unarmed | Form | Your first Press each fight gets +1 boon. |
+| I | **Light Toes** | Passive · Unarmed | Form | Your first Press each fight gives 1 more Flame. |
 | I | **Long Legs** | Passive · Unarmed | Form | Your Presses reach Short. |
-| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses. The second gives 1 Flame if it hits and none if it misses. |
+| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses. The second gives 1 Flame. |
 | II | **Flicker Again** | Upgrade of *Flicker Kick* | Flicker Kick | Flicker Kick covers your first two Presses each turn. |
 | II | **Kick Them While Down** | Passive · Unarmed | Flicker Kick or Light Toes | +2 to hit Prone foes. |
 | II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your kicks also reach Short when you Strike. |
 | II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
-| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | While an ally is at Close to your target, your Presses from Short get +1 to hit. |
-| III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | Your Press hits on 15+ also Daze the target. |
-| III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both Presses of Two Kicks hit, the target also loses 1 Flame. |
+| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | Once a round, while an ally is at Close to your target, your Press from Short gives 1 more Flame. |
+| III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | If both kicks of Two Kicks are at the same foe, it's also Dazed. |
+| III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both kicks of Two Kicks are at the same foe, it also loses 1 Flame. |
 | III | **Kicked Off the Leaf** | Passive | Two Kicks + Fingertip Push ([Flying Snow](#flying-snow)) | After your second Press hit in a turn, move one band for free, ignoring Withdraw. |
 | IV | **Rain of Heels** | Active · Press | Kick the Head Off or Both Feet | Make a Press against every foe at Close, then move one band. |
 | IV | **Land Kicking** | Upgrade of *Rain of Heels* | Rain of Heels | After Rain of Heels moves you, make one Press against a foe at Close to where you land. |
@@ -931,9 +931,9 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Descend** | Active · Press + Move | Form | A Rush from above: the Press hits on a 15+ for +2 Flame and the target is Prone. |
+| I | **Descend** | Active · Press + Move | Form | Once a fight, a Rush from above. The Press gives 1 more Flame, on top of the Rush's, and the target is Prone. |
 | I | **Highest Branch** | Passive | Form | You start each fight with 1 Drift, and on high ground if there is any in the scene. |
-| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend gets +1 boon. |
+| II | **Hailstone** | Upgrade of *Descend* | Descend | Descend also lowers the target's Guard by 1 more. |
 | II | **Fall on Them** | Passive | Descend or Highest Branch | Your crash ignores 2 Armor. |
 | II | **Weightless Blade** | Passive | Highest Branch | When a Strike you make while light hits, gain 1 Drift. |
 | III | **Wind-Blown Blade** | Passive | Weightless Blade + Fingertip Push | If you've moved two or more bands this turn, your crash gets +1 to hit. |
@@ -961,7 +961,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 { #judgment-and-the-draw }
 
 - **Judge** · Free: once on your turn, name a foe you can see, and say what it has done. Everyone in the fight feels it. You have one judged foe at a time, until it falls or you judge another. If you change your mind while you hold a draw, your Hold drops to 1.
-- **Draw** · Press: once a turn, instead of a Press and with no roll, draw the string a little further. You gain 2 Flame and 1 *Hold*. Hold can't go above your Tier + 1, or above 4, but you can Draw to keep it there.
+- **Draw** · Press: once a turn, instead of a Press, draw the string a little further. You gain 2 Flame and 1 *Hold*. Hold can't go above your Tier + 1, or above 4, but you can Draw to keep it there.
 - **Hold 1, the string sings.** Your next Strike with the bow reaches Extreme and gets +2 Edge.
 - **Hold 2, your foe knows.** It gets +4 Edge instead. While you hold, the foe you judged has Hatred of you: it will do anything to stop that arrow.
 - **Hold 3, the air shivers.** It gets +8 Edge instead, and ignores cover. While you hold, arrows, bullets and anything else shot or thrown at you or an ally at Close to you take a curse.
@@ -1290,7 +1290,7 @@ Design decision (December 2026): this tree used to start at Tier III with at lea
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Quick Whistle** | Passive | Form | Your Presses against foes at Short get +1 to hit. |
+| I | **Quick Whistle** | Passive | Form | Your first Press each fight against a foe at Short gives 1 more Flame. |
 | I | **Blade Sense** | Passive | Form | You always know where every weapon within Medium is, held or hidden. Yours comes when you call: you can't be Disarmed. |
 | II | **A Lifted Hand** | Passive | Quick Whistle or Blade Sense | A gesture commands your weapons as well as a word: being Sealed stops them only while you're also Immobile. |
 | II | **Ride the Blade** | Stance | Quick Whistle or Blade Sense | A second Form: you stand on your weapon and fly. Your free move covers two bands and ignores Withdraw, and difficult features never slow you. While you're flying, +1 Defense. Your weapon is under your feet, so you fight with what's in your hands: no extra reach and no orbit damage. You command it the same way, so being Sealed grounds you. |
@@ -1391,7 +1391,7 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 | I | **Lock the Knee** | Passive | Form | Once a turn, when your Press hits, you can take no Flame from it and leave the target Immobile instead. |
 | II | **Close the Channel** | Gambit (3 Flame) | Wrong Meridian or Lock the Knee | A closed throat: the target is Sealed. |
 | II | **Long Ache** | Passive | Wrong Meridian or Lock the Knee | Statuses you give with this style last at least until the end of your next turn. |
-| II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | If that Press exceeds (15+), Lock the Knee also leaves the target Dazed. |
+| II | **Point of Pain** | Upgrade of *Lock the Knee* | Lock the Knee | The first time you use Lock the Knee on each foe, it's also Dazed. |
 | II | **Three Points** | Passive | Wrong Meridian + Lock the Knee | A foe with three different statuses you gave it with this style falls asleep: it's out of the fight, unhurt. A Legend, or a foe of a higher Tier than you, is Stunned instead, once a fight. Mobs don't fall asleep. |
 | III | **Sleeping Draught** | Upgrade of *Three Points* | Three Points + Coated Edge ([The Shadow Arts](#the-shadow-arts)) | Poisoned counts for Three Points if the poison is yours. |
 | III | **Catch Them Falling** | Upgrade of *Three Points* | Three Points | When you put a foe to sleep, an ally at Close regains vigor equal to your Tier. |

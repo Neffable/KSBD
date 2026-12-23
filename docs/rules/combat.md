@@ -54,7 +54,7 @@ Distance is always between two characters (or a character and a feature). Past E
 - **Sprint** · Action: move one more band.
 - **Withdraw** · Action: if a foe is at Close with you, moving away takes an action instead of your free move. Teleporting and *slip* effects ignore this.
 - **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
-- **Rush** · Press + Move: charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
+- **Rush** · Press + Move: charge one band toward a foe and, if that puts you at Close, Press them as part of the same action. The charge makes that Press give **1 more Flame**. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
 
 **Height**
 { #height }
@@ -141,19 +141,22 @@ Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the 
 
 ## The two attacks
 
-**Boons and curses** (ICON's): they cancel one for one. Roll a d6 for each one left over and add the highest to your d20 (boons) or subtract it (curses). Scale, high ground and statuses such as Prone are the usual sources. The Play tab of the [character creator](creator.md) rolls this for you.
+**Boons and curses** (ICON's) go on any attack that rolls. They cancel one for one. Roll a d6 for each one left over and add the highest to your d20 (boons) or subtract it (curses). Scale, high ground and statuses such as Prone are the usual sources. The Play tab of the [character creator](creator.md) rolls this for you.
 
 **Press** · Press (the withering attack)
 
-- Roll d20 + boons − curses against the target's **Defense**.
-- **Hit**: gain **2 Flame**. On an *exceed* (total 15+), gain 1 more and the target loses 1 Flame.
-- **Miss**: gain **1 Flame**. (ICON's fray, reborn: you always get something.)
-- Each Press that hits lowers the target's Guard by 1 until a Strike lands on them (Exalted's concentrated attack). This is what lets a party gang up on a big foe.
+- Choose a foe in reach. **There's no roll: a Press always hits.**
+- You gain **2 Flame**.
+- The target's Guard drops by 1 until a Strike lands on them (Exalted's concentrated attack). This is what lets a party gang up on a big foe.
+
+Boons, curses and bonuses to hit are only for attacks that roll: Strikes, gambits and spells. A Press doesn't use up a bonus or a curse on your "first" or "next" attack, and Defense and light or heavy cover don't stop it. Full cover does, because you can't attack through it. An ability that triggers when a Press hits always triggers. If an ability turns a Press aside (makes it miss, cancels it or takes its target out of reach), you gain 1 Flame and nothing else happens. Only then does a Press count as a miss.
+
+Design decision (December 2026): a Press used to roll like a Strike. Ethan found that rolling for it didn't feel good and slowed the game down, so now only the attacks that hurt someone roll. In mock fights that takes a fight from about 37 attack rolls to 17, with no change to how many rounds it lasts. The [mock fights](playtest.md#a-press-without-a-roll) show what else moved to make room for it.
 
 **Strike** · Strike (the decisive attack)
 
 - Choose how much Flame to wager. It must be at least the target's **Guard**.
-- Roll d20 + boons − curses against Defense.
+- Roll d20 + your weapon's [to hit](equipment.md#weapons) + boons − curses against Defense.
 - **Hit**: deal **Flame wagered + Edge** damage, minus the target's Armor. A *crit* (total 20+) adds your Tier. All the wagered Flame is spent.
 - **Miss**: lose 1 Flame and keep the rest.
 
@@ -166,7 +169,7 @@ Everyone has four basic actions for a turn when attacking isn't worth it: you're
 - **Guard Up** · Action: +2 Defense until the start of your next turn. It cancels being Overextended.
 - **Ready** · Press: name a foe. The first time before your next turn that it ends a move within your reach, or attacks you from within your reach, you Press it at once. This doesn't use your interrupt.
 - **Gather** · Action: gain 1 Flame.
-- **Aim** · Action + Move (you give up your free move this turn): your next Strike or Press this turn against a foe at Short or further gets **+1 boon**. Take it before you move; if you've already used your free move, you can't Aim. (From Exalted: Essence's aim, made a single boon.)
+- **Aim** · Action + Move (you give up your free move this turn): your next Strike this turn against a foe at Short or further gets **+1 boon**. Take it before you move; if you've already used your free move, you can't Aim. (From Exalted: Essence's aim, made a single boon.)
 
 Design decision: these exist so a turn spent waiting still does something, and so charging in is a choice rather than the only option. They're single taps with nothing to work out.
 
@@ -174,10 +177,10 @@ Design decision: these exist so a turn spent waiting still does something, and s
 
 | Stat | What it does | Typical value |
 | --- | --- | --- |
-| **Defense** | Target number for attacks. Set by Path, barely moved by Tier. | 6–10 |
-| **Guard** | Minimum Flame to Strike you. 2 + Tier + armour (0–2). | Heroic 3–5, Demigod 7–9 |
+| **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
+| **Guard** | Minimum Flame to Strike you. 2 + Tier. | Heroic 3–4, Demigod 6–7 |
 | **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
-| **Armor** | Subtracted from every instance of damage (ICON). | 0–2 |
+| **Armor** | Subtracted from every instance of damage (ICON). | 0–4, more for a wall of iron |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |
 
@@ -280,9 +283,9 @@ Per attack: one d20, compare to Defense, add flat numbers. Per character per att
 A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 2, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
 
 1. Her turn. Start of turn: Flame 0 → 1.
-2. **Press** (action 1): rolls 13 vs 7, a hit. Flame 1 → 3, and the knight's Guard drops 5 → 4.
+2. **Press** (action 1): no roll. Flame 1 → 3, and the knight's Guard drops 5 → 4.
 3. She can't Strike yet (she has 3, Guard is 4), so she uses her Strike slot for a **Feint** gambit (action 2), spending 2 Flame: rolls 11, a hit. The knight is Exposed until her side's next turn. Flame 1, Halo 1.
 4. The knight takes its turn and hits her ally.
 5. The ally's turn: Flame 2 → 3. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Damage 3 + 1 Edge − 2 Armor = 2, and the knight's Guard resets to 5.
 
-Each step is one roll and some addition. The tension (when do I cash in?) comes from Exalted; the pace comes from ICON.
+Each step is one roll at most, and some addition. The tension (when do I cash in?) comes from Exalted; the pace comes from ICON.

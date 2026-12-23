@@ -59,16 +59,16 @@
     { move: true, text: function () { return "<b>Move.</b> Your sword only reaches <b>Close</b>: the same hex. You get one free move a turn. Tap the bravo's hex."; },
       done: function () { return A.band(me(), foe()) === 0 && myTurn(); } },
 
-    { text: function () { var d = A.defense(foe(), me()); return "<b>Defense</b> is what an attack has to roll. You roll a 20-sided die, and " + d + " or more hits the bravo: that's " + Math.min(100, (21 - d + (me().hit || 0)) * 5) + "% of the time. To hit you it needs " + A.defense(me(), foe()) + "."; },
-      hi: [".kpa-tgt", ".kp-tg.kp-on"] },
-
     { act: "Press", text: function () {
-        return pend("Press") ? "The card shows your chance to hit and what a hit does. Use it."
+        return pend("Press") ? "The card shows what it gives you. There's no roll: a Press always hits. Use it."
           : "<b>Flame and Guard.</b> A Strike costs Flame: at least the target's <b>Guard</b>. The bravo has Guard " + A.guardOf(foe(), me()) + " and you have " + flame(me().F) + ". So <b>Press</b> first.";
       }, hi: ["[data-go]", TILE("Press")], enter: function () { mem.f0 = me().F; mem.g0 = A.guardOf(foe(), me()); },
       done: function () { return G().turn && G().turn.pressed && myTurn(); } },
 
-    { text: function () { return "<b>A hit.</b> A Press does no damage. It builds you up and wears them down: you went from " + mem.f0 + " to " + flame(me().F) + ", and the bravo's Guard fell from " + mem.g0 + " to <b>" + A.guardOf(foe(), me()) + "</b>. Even a miss gives you 1 Flame."; } },
+    { text: function () { return "<b>It always hits.</b> A Press does no damage. It builds you up and wears them down: you went from " + mem.f0 + " to " + flame(me().F) + ", and the bravo's Guard fell from " + mem.g0 + " to <b>" + A.guardOf(foe(), me()) + "</b>."; } },
+
+    { text: function () { var d = A.defense(foe(), me()); return "<b>Defense</b> is what a Strike has to roll. You roll a 20-sided die, and " + d + " or more hits the bravo: that's " + Math.min(100, (21 - d + (me().hit || 0)) * 5) + "% of the time. To hit you it needs " + A.defense(me(), foe()) + "."; },
+      hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
     { act: "Strike", text: function () {
         return pend("Strike") ? "<b>Pick a wager.</b> A bigger one hits harder. All in is a <b>Declared</b> Strike: extra damage, but a miss would lose all your Flame. A smaller one risks only 1."
@@ -86,7 +86,7 @@
     // the bravo's turns: it stops after each thing it does until you tap Next
     { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Sides take turns, one character at a time. It plays by the same rules as you: Press, then Strike."; }, enter: function () { mem.mg = A.guardOf(me(), foe()); } },
 
-    { beat: true, text: function () { return "<b>It Presses, and hits.</b> Its roll reached your Defense of " + A.defense(me(), foe()) + ". Now it has " + flame(foe().F) + ", and <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". That's enough for it to Strike."; } },
+    { beat: true, text: function () { return "<b>It Presses.</b> Now it has " + flame(foe().F) + ", and <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". That's enough for it to Strike."; } },
 
     { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in."; } },
 
@@ -100,9 +100,9 @@
     { end: true, text: function () { return "Harder to hit, and " + flame(me().F) + " in hand. End your turn and let it come."; }, hi: ['[data-cmd="end"]'],
       enter: function () { mem.mhp = me().HP; mem.hp = foe().HP; }, done: function () { return !G().waiting; } },
 
-    { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Guard Up makes your Defense " + A.defense(me(), foe()) + " for now, so its Press needs a better roll."; } },
+    { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Guard Up makes your Defense " + A.defense(me(), foe()) + " for now, so a Strike needs a better roll to hit you."; } },
 
-    { beat: true, text: function () { return "<b>Its Press misses</b>, because of Guard Up. A miss still gives it 1 Flame, so it has " + flame(foe().F) + ". Your Guard is " + A.guardOf(me(), foe()) + ", so it can Strike."; } },
+    { beat: true, text: function () { return "<b>It Presses.</b> Guard Up doesn't stop that, because a Press never rolls. It has " + flame(foe().F) + " and your Guard is down to " + A.guardOf(me(), foe()) + ", so it can Strike."; } },
 
     { beat: true, early: true, text: function () {
         if (UI.modal && /^Clash/.test(UI.modal.title)) return "Match its total and the Strike is cancelled. Beat it and you <b>hit back</b>. Flame you wager is spent either way.";
@@ -138,11 +138,10 @@
   }
 
   // ------------------------------------------------------------ hooks for play.js
-  // the lesson's dice: each lands just past (or short of) what it needs, and
-  // never on the 15+ that gives extra Flame
+  // the lesson's dice: each lands just past (or short of) what it needs
   TUT.nat = function (a, t, kind) {
     if (!guided()) return 0;
-    var by = { "pc press 1": 2, "pc strike 1": 5, "foe press 1": 1, "foe strike 1": -3, "pc press 2": 3, "foe press 2": -1 }[a.side + " " + kind + " " + G().round];
+    var by = { "pc strike 1": 5, "foe strike 1": -3 }[a.side + " " + kind + " " + G().round];
     return by === undefined ? 0 : Math.max(1, Math.min(19, A.defense(t, a) + by - (a.hit || 0)));
   };
   // the fight stops here until Next: returns what it should wait for, if anything
