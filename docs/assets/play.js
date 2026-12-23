@@ -27,7 +27,8 @@
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function pick(list) { return list[Math.floor(rnd() * list.length)]; }
   var BANDS = ["Close", "Short", "Medium", "Long", "Extreme"];
-  function bandName(n) { return BANDS[Math.min(4, Math.abs(n))]; }
+  // past Extreme every space still counts in the name: Extreme +1, Extreme +2
+  function bandName(n) { n = Math.abs(n); return n > 4 ? "Extreme +" + (n - 4) : BANDS[n]; }
   // The map is a drawing split into zones. Neighbouring zones are linked, and
   // range is the number of steps between two zones, so the band names stay
   // the same as at the table: same zone Close, next zone Short, and so on.
@@ -35,8 +36,83 @@
   function ZS() { return G.enc.Z; }
   function dist(a, b) { return G.enc.D[a][b]; }
   function rowOf() { return 0; }
-  function band(a, b) { return Math.min(4, dist(a.pos, b.pos)); }
-  function cellBand(c, r, u) { return Math.min(4, dist(c, u.pos)); }
+  // Range is the larger of the distance across and the difference in height.
+  // span counts every space, for the names people read; band stops at Extreme, for the rules.
+  function span(a, b) { return Math.max(dist(a.pos, b.pos), Math.abs(alt(a) - alt(b))); }
+  function band(a, b) { return Math.min(4, span(a, b)); }
+  // the band between u and a spot: zone c, h bands up (the ground if left out)
+  function cellBand(c, r, u, h) { return Math.min(4, Math.max(dist(c, u.pos), Math.abs((h || 0) - alt(u)))); }
+  // the band between u, if it stood in zone c at the height it has now, and t
+  function bandFrom(c, u, t) { return Math.min(4, Math.max(dist(c, t.pos), Math.abs(alt(u) - alt(t)))); }
+
+  // each space past Extreme is −1 to hit, unless it's a drawn arrow with Fifteen Miles
+  function farAim(a, t, kind) { return kind === "clash" || kind === "strike" && (a.drawN || a.asHold) && a.has && a.has["Fifteen Miles"] ? 0 : Math.max(0, span(a, t) - 4 || 0); }
+
+  // ---- height (combat.md, Height). u.alt: bands above the ground, only for those
+  // who can fly. A band up or down is paid for like any other band of movement.
+  function alt(u) { return u.alt || 0; }
+  function flies(u) { return !!(formUp(u) || u.def && ffx(u).flies || u.gp && u.gp.length && gflag(u, "flies")); }
+  // open sky goes up to Long; under a roof there's only Short
+  function ceiling() { var m = G.enc.map; return m.ceil || (m.bg === "wall" ? 1 : 3); }
+  function altName(u) { return bandName(alt(u)) + " up"; }
+  // what the next band up or down would cost u: { why } if it can't, else { how, cost }
+  function liftInfo(u, up) {
+    var t = G.turn;
+    if (!t || t.u !== u) return { why: "not your turn" };
+    var stop = first(up < 0 && !alt(u) ? "on the ground already" : "", up > 0 && t.attacked ? "not after you've attacked this turn" : "", up > 0 && alt(u) >= ceiling() ? (ceiling() < 2 ? "the roof is in the way" : "as high as you can go") : "",
+      S(u, "Prone") ? "stand up first: that's your free move" : "", S(u, "Stunned") ? "Stunned" : "", canMove(u, false, true) || "");
+    if (stop) return { why: stop };
+    if (!t.moved) return { how: "move", cost: "Move" };
+    if (t.halfStep) return { how: "half", cost: "Free step" };
+    if (t.extraMove) return { how: "extra", cost: "Free step" };
+    if (t.moreMove > 0) return { how: "more", cost: "Move: next band" };
+    if (!t.used.Sprint && !u.drawN && (t.acts >= 1 || sprintFree(u))) return { how: "sprint", cost: sprintFree(u) ? "Sprint: free" : "Sprint: 1 action" };
+    return { why: t.used.Sprint ? "you've already moved and used your Sprint" : u.drawN ? "you've already moved" : "no actions left" };
+  }
+  async function lift(u, up) {
+    var i = liftInfo(u, up), t = G.turn;
+    if (i.why) return false;
+    if (i.how === "move") { t.moved = true; t.moreMove = moveBands(u) - 1; }
+    else if (i.how === "half") t.halfStep = 0;
+    else if (i.how === "extra") t.extraMove--;
+    else if (i.how === "more") t.moreMove--;
+    else { if (!sprintFree(u)) { t.acts--; t.paidSprint = true; } t.used.Sprint = true; }
+    return stepUnit(u, { up: up }, i.how === "sprint" ? "sprint" : i.how === "half" || i.how === "extra" ? "slip" : "move", true);
+  }
+  // out of the air: 2 damage for each band, or the ground's own hazard if that's worse, and Prone
+  function fall(u, why, src) {
+    var n = alt(u); if (!n || !alive(u)) return;
+    u.alt = 0;
+    var hz = featU(u, "hazard", u), hurt = Math.max(2 * n, hz ? hz.dmg || 2 : 0);
+    fx("float", { on: u.id, text: "Falls!", cls: "status" });
+    log("dmg", nm(u) + " " + why + " and <b>falls</b> from " + bandName(n) + " up" + (hz ? ", into the " + esc(hz.name.toLowerCase().replace(/^the /, "")) : "") + ".");
+    if (gtag(u, "noFall")) { log("pc", nm(u) + " lands as lightly as a moth (Moth Step)."); return; }
+    damage(u, hazHurt(u, hurt, { name: "the fall", tags: [] }), src || null);
+    if (alive(u) && !S(u, "Prone")) setStatus(u, "Prone", 1, src);
+  }
+  // wings folded, weapon silenced, rider thrown: whoever can't fly any more comes down
+  function fallCheck() { if (G && G.units) G.units.forEach(function (u) { if (alt(u) && alive(u) && !flies(u)) fall(u, "can't fly any more"); }); }
+  // attacks that are thrown, shot or cast from where you are; anything else brings you down to your target
+  function shoots(a, o) {
+    if (o && (o.art || (afx(o.gname || o.label) || {}).word)) return true;
+    var g = a.atags || [];
+    if (airForm(a) || a.form === "Answering Blade") return true; // palms of air, a weapon that flies out and back
+    return ["Bow", "Gun", "Thrown"].some(function (k) { return g.indexOf(k) >= 0; }) || a.side === "foe" && a.reach >= 2;
+  }
+  // the first thing any attack does: an attack made by hand on someone lower is a swoop,
+  // which keeps the high ground it came from (a.diving) and ends at the target's height
+  function swoop(a, t, o) {
+    a.diving = null;
+    if (G.turn && G.turn.u === a) G.turn.attacked = true;
+    if (!(alt(a) > alt(t)) || a === t || shoots(a, o)) return;
+    a.diving = t.id; a.alt = alt(t);
+    if (!alt(a)) delete a.alt;
+    log(a.side === "foe" ? "foe" : "pc", nm(a) + " swoops down on " + nm(t) + ".");
+  }
+  // Bring Down (combat.md): anyone can try it on someone in the air
+  function canFell(a, t) { return !!t && alt(t) > 0 && band(a, t) <= 3 && !gimmune2(t, "Prone"); }
+  function gimmune2(t, s) { return !!(t.def && t.def.immune && t.def.immune.indexOf(s) >= 0) || !!(t.gp && t.gp.length) && !!gimmune(t, s); }
+  function bringDown(a, t, cost) { return gambit(a, t, cost, "Bring Down", function (x) { fall(x, "is brought down", a); }); }
   function onBoard(c) { return c >= 0 && c < ZS().length; }
   function setCell(u, c) {
     if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); } }
@@ -55,10 +131,12 @@
   function sgn(x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }
   function links(c) { return ZS()[c].links; }
   // a direction is {to: zone}; a step goes to that neighbouring zone
+  // a step of {up: 1} or {up: -1} goes up or down instead (fliers only)
   function nextCell(u, dir) { return { c: dir && dir.to !== undefined ? dir.to : u.pos, r: 0 }; }
   // the neighbouring zone that gets u closest to t (keeping clear of hazards if it can)
   function toward(u, t) {
     var best = null, bs = 1e9;
+    if (dist(u.pos, t.pos) === 0) return alt(u) === alt(t) || !flies(u) ? { to: u.pos } : { up: alt(t) > alt(u) ? 1 : -1 };
     links(u.pos).forEach(function (z) {
       var sc = dist(z, t.pos) * 10 + (feat(z, 0, "hazard", u) ? 5 : 0);
       if (sc < bs) { bs = sc; best = z; }
@@ -214,11 +292,12 @@
     return z.feats.filter(function (f) { return all || (!f.from || G.round >= f.from) && (!f.until || G.round < f.until); });
   }
   // a flier can't fall, and a swimmer doesn't mind water
-  function atHome(u, f, z) { return !!u.def && (u.def.swims && (z.t === "water" || /water/i.test(f.name)) || !!(f.tags && f.tags.indexOf("falling") >= 0 && u.def.fx && u.def.fx.flies)); }
+  function atHome(u, f, z) { return !!u.def && (u.def.swims && (z.t === "water" || /water/i.test(f.name)) || !!(f.tags && f.tags.indexOf("falling") >= 0 && u.def.fx && u.def.fx.flies)) || alt(u) > 0; }
   function feat(c, r, type, u) {
     return featsAt(c).filter(function (f) { return f.type === type && !(type === "hazard" && u && atHome(u, f, zoneAt(c))) && !(u && f.immune && f.immune.indexOf(u.key) >= 0) && !(f.maze && u && u.side === "pc" && G.coinBy); })[0] || null;
   }
-  function featU(u, type, who) { return feat(u.pos, rowOf(u), type, who); }
+  // nothing on the ground helps or hinders someone in the air
+  function featU(u, type, who) { return alt(u) ? null : feat(u.pos, rowOf(u), type, who); }
 
   // ------------------------------------------------------------ heroes
   // Numbers worked out from Characters (Path base, Tier I, Attributes,
@@ -389,6 +468,9 @@
     "Get Him!": "Every lackey Presses one foe you name.",
     "Make an Example": "Spend a lackey to gain 3 Flame.",
     "No Form at All": "+1 Defense against foes of a higher Tier.",
+    "Fly up": "Go up one band. It costs movement like any other band: your free move, or a Sprint. Your height counts as range: one band up is Short from the ground, two is Medium. In the air you're clear of hazards and Difficult ground, you get no cover, and you have high ground on anyone lower. Hitting someone lower by hand brings you down to them, and you can't go up once you've attacked. Prone or Stunned, you fall: 2 damage for each band.",
+    "Fly down": "Come down one band. It costs movement like any other band: your free move, or a Sprint.",
+    "Bring Down": "Gambit (3 Flame). A rope, a roof tile, a thrown stool: knock a foe out of the air, up to Long away. It falls to the ground, takes 2 damage for each band and lands Prone.",
     "Shove": "Gambit (2 Flame with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage.",
     "Smashing Sweep": "Gambit (Smashing weapon). The target is Prone and Dazed.",
     "Disarm": "Gambit (Hooked weapon). The target is Disarmed: Weakened until it spends an action to recover its weapon.",
@@ -1327,7 +1409,7 @@
   function falls(hz) { return !!hz && (hz.tags || []).indexOf("falling") >= 0; }
   function hazHurt(t, n, hz) {
     if (n > 0 && falls(hz) && gtag(t, "noFall")) { log("pc", nm(t) + " lands as lightly as a moth (Moth Step)."); return 0; }
-    if (n > 0 && falls(hz) && formUp(t)) { log("pc", nm(t) + " is flying, and doesn't fall."); return 0; }
+    if (n > 0 && falls(hz) && flies(t)) { log("pc", nm(t) + " is flying, and doesn't fall."); return 0; }
     if (gtag(t, "nohaz") || gAuras(t, "nohaz").length || hz && gtag(t, "nofire") && /fire|flame|burn|furnace|coal|ember|oil/i.test(hz.name || "")) { log("pc", nm(t) + " takes no harm from it."); return 0; }
     if (gtag(t, "hazSoft")) n = Math.max(0, n - 2);
     if (n > 1 && gtag(t, "hazHalved")) { n = Math.ceil(n / 2); log("pc", nm(t) + " takes half damage from it (Iron Hide)."); }
@@ -1407,6 +1489,7 @@
     t.st[s] = { left: left, src: src ? src.id : null };
     if (t.drawN && (s === "Stunned" || s === "Prone")) dropDraw(t, "is " + s + ", and the arrow falls");
     if (s === "Dazed" || s === "Stunned" || s === "Prone") breakFocus(t, s === "Prone" ? "knocked Prone" : s);
+    if (alt(t) && (s === "Stunned" || s === "Prone")) fall(t, "is " + s, src);
   }
   // Ki Rata takes total concentration: Dazed, Stunned, knocked Prone or beaten in
   // a clash, you lose the Form's Edge and the next Strike finds you Exposed. Both
@@ -1461,7 +1544,9 @@
       if (!G.roundShaken[a.id + ">" + t.id]) { c++; why.push("shaken by body-flame"); G.roundShaken[a.id + ">" + t.id] = true; }
     }
     if (band(a, t) >= 2 && (S(t, "Concealed") || featU(t, "conceal") || shadeRide(t)) && !sees) { c++; why.push(S(t, "Concealed") ? "Concealed" : featU(t, "conceal") ? featU(t, "conceal").name : "shade mount"); }
-    if ((featU(a, "high") || (a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !featU(t, "high") && !still) { b++; why.push("high ground"); }
+    var over = alt(a) > alt(t) || a.diving === t.id;
+    if ((over || alt(a) === alt(t) && !featU(t, "high") && (featU(a, "high") || a.gp && gflag(a, "high", t, gctx(a, t, kind, o)))) && !still) { b++; why.push("high ground"); }
+    if (a.diving && !o.preview) a.diving = null;
     if (a.gp && a.gp.length) { var gb = gsum(a, "boon", kind, t, gctx(a, t, kind, o)); if (gb.n) { b += gb.n; why.push(gb.why.join(", ")); } }
     if (t.gp) { var gc = gsum(t, "curseIn", null, a, gctx(t, a, kind, o)); if (gc.n) { c += gc.n; why.push(gc.why.join(", ")); } }
     if (a.gp && a.gp.length) { var gcs = gsum(a, "curseSelf", kind, t, gctx(a, t, kind, o)); if (gcs.n) { c += gcs.n; why.push(gcs.why.join(", ")); } }
@@ -1543,7 +1628,8 @@
     if (o.adv) { var nat2a = d(20); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
     if (o.worse) { var nat2w = d(20); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
-    var jug = aimLost(a), scorn = kickAim(a, kind, o), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug + scorn;
+    var jug = aimLost(a), scorn = kickAim(a, kind, o), far = farAim(a, t, kind), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug + scorn - far;
+    if (far) bc.why.push(bandName(span(a, t)) + ": −" + far + " to hit");
     if (scorn) bc.why.push("Contempt +" + scorn + " to hit");
     if (jug) bc.why.push("the jug −" + jug + " to hit");
     var total = nat + mod + bd.v;
@@ -1750,6 +1836,7 @@
 
   function defeat(t, src) {
     fx("ko", { on: t.id, side: t.side });
+    delete t.alt; // down, wherever they were
     if (t.heldBy) releaseHold(t);
     if (t.holding) { var h = byId(t.holding); if (h) releaseHold(h); }
     t.ward = t.whole = false;
@@ -1868,6 +1955,7 @@
   var CONV_ACTS = { protect: ["Shield Wall", "Petal Shield", "Rescue"], time: ["Haste"] };
   function afterAction(u, id) {
     id = (actionById(id) || {}).gname || id;
+    fallCheck();
     Object.keys(CONV_ACTS).forEach(function (on) { if (CONV_ACTS[on].indexOf(id) >= 0) convIf(u, on); });
     if (id === "Signature") { moment(u.name + " used the Signature " + u.sig + "."); convIf(u, "signature"); if (u.sig === "Cut the Moment") convIf(u, "time"); }
   }
@@ -1900,7 +1988,7 @@
         if (p.tpl === "white" && (p === t || band(p, t) <= 1) && !t.crew)
           out.push({ id: "foldaside", who: p, label: "Fold Aside (" + p.name + ", Will " + p.will + ")", text: TEXT["Fold Aside"] });
         if (p.tpl === "white" && p === t && p.shade && !(p.shade.c === p.pos && p.shade.r === rowOf(p)) && haloLit(p, 3))
-          out.push({ id: "shade", who: p, label: "Shade Left Behind: swap places with your shade (" + bandName(cellBand(p.shade.c, p.shade.r, a)) + " from " + a.name + ")", text: (p.T >= 3 && !p.roundFlags.freeShade ? "Free once a round (rung 3)." : "Interrupt.") + " Swap places with your shade. If the attacker can't reach you there, the attack misses.", noInt: p.T >= 3 && !p.roundFlags.freeShade });
+          out.push({ id: "shade", who: p, label: "Shade Left Behind: swap places with your shade (" + bandName(dist(p.shade.c, a.pos)) + " from " + a.name + ")", text: (p.T >= 3 && !p.roundFlags.freeShade ? "Free once a round (rung 3)." : "Interrupt.") + " Swap places with your shade. If the attacker can't reach you there, the attack misses.", noInt: p.T >= 3 && !p.roundFlags.freeShade });
         if (p.tpl === "white" && p === t)
           out.push({ id: "likewater", who: p, label: "Like Water (Will " + p.will + ")", text: TEXT["Like Water"] });
       });
@@ -2220,7 +2308,7 @@
       }
       var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
       if (wins) choices.push(back); else choices.unshift(back);
-      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor" + (secret(a) ? "" : " (" + armorOf(a) + ")") + "." : a.name + " is beyond your reach (" + bandName(band(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor" + (secret(a) ? "" : " (" + armorOf(a) + ")") + "." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
@@ -3112,14 +3200,14 @@
   async function gIntMove(u, from0, leaving, how) {
     if (!alive(u) || u.side !== "foe" || !sideOf("pc").some(function (p) { return p.gints && p.gints.length || p.drawN; })) return;
     // Brace: a foe that has just come to Close is pushed back
-    var here = sideOf("pc").filter(function (p) { return p.gints && alive(p) && band(u, p) === 0 && cellBand(from0.c, 0, p) > 0; });
+    var here = sideOf("pc").filter(function (p) { return p.gints && alive(p) && band(u, p) === 0 && cellBand(from0.c, 0, p, from0.alt) > 0; });
     for (var bi = 0; bi < here.length; bi++) if (await gBraced(u, here[bi])) return;
     if (here.some(function (p) { return blownAside(u, p); })) return;
     var opts = [];
     sideOf("pc").forEach(function (p) {
       (p.gints || []).forEach(function (c) {
         if ((c.on !== "foeLeaves" && c.on !== "foeMove") || !gIntUsable(p, c)) return;
-        var before = cellBand(from0.c, 0, p), now = band(u, p);
+        var before = cellBand(from0.c, 0, p, from0.alt), now = band(u, p);
         if (c.on === "foeLeaves") {
           if (c.prey && (p.quarry !== u.id || !preySeen(p) || !gtag(p, "everyStep") && (how === "teleport" || hardGround(u, p)))) return;
           if ((c.if || []).indexOf("aClose") >= 0) { if (leaving.indexOf(p) < 0 || now === 0 || how === "teleport" || how === "slip") return; }
@@ -3139,14 +3227,14 @@
       function out0(p, c) { opts.push({ id: "gint", who: p, c: c, label: c.src + " (" + p.name + "): " + gIntSays(p, c, u, u), text: c.text || "" }); }
     });
     if (!opts.length) return;
-    var ch = await gIntChoose(opts, "Reaction", nm(u) + " moves " + (cellBand(from0.c, 0, opts[0].who) > band(u, opts[0].who) ? "toward" : "away from") + " " + nm(opts[0].who) + ".", function (x) {
+    var ch = await gIntChoose(opts, "Reaction", nm(u) + " moves " + (cellBand(from0.c, 0, opts[0].who, from0.alt) > band(u, opts[0].who) ? "toward" : "away from") + " " + nm(opts[0].who) + ".", function (x) {
       var p = x.who, v = 0;
       x.c.do.forEach(function (e) {
         if (e.e === "strike") v += 4;
         if (e.e === "follow") v += foesAtClose(p).length || bloodied(p) ? 0 : 2;
         if (e.e === "stop") v += 3;
         if (e.e === "hook") v += 2.5;
-        if (e.e === "stSrc") { var near = sideOf("pc").filter(function (h) { return !h.crew; }).some(function (h) { return band(u, h) < cellBand(from0.c, 0, h); }); v += near ? 2.5 : 0.5; }
+        if (e.e === "stSrc") { var near = sideOf("pc").filter(function (h) { return !h.crew; }).some(function (h) { return band(u, h) < cellBand(from0.c, 0, h, from0.alt); }); v += near ? 2.5 : 0.5; }
       });
       return v;
     });
@@ -3275,7 +3363,7 @@
       if (falseOp) { addFlame(a, falseOp); log("pc", nm(a) + " takes back " + falseOp + " of the wager (False Opening)."); }
       if (dt === at + 1 && gtag(a, "noCounter1")) { log("info", nm(t) + " wins the clash by 1 and turns the Strike aside, but there's no opening for a counter-Strike (False Opening)."); return; }
       if (gunEmpty(t, a)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the gun is empty: no counter-Strike."); return; }
-      if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but " + nm(a) + " is out of reach (" + bandName(band(t, a)) + "): no counter-Strike."); return; }
+      if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but " + nm(a) + " is out of reach (" + bandName(span(t, a)) + "): no counter-Strike."); return; }
       if (TEST.oldClash) {
         if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return; }
         var od = cw + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
@@ -3361,6 +3449,7 @@
 
   async function press(a, t, o) {
     o = o || {};
+    swoop(a, t, o);
     gunSpin(a, t);
     if (a.drawN) dropDraw(a, "lets the arrow go for a quick shot");
     var label = o.label || "Press";
@@ -3466,6 +3555,7 @@
   }
   // wager checks happen in the caller
   async function strike(a, t, w, o) {
+    swoop(a, t, o);
     var near = lowForm(a) && band(a, t) <= (a.has["Two Palms, One Wave"] ? 1 : 0), bow = (a.drawN || a.asHold) && !(o && o.noPay) ? holdOn(a, t) : 0, r;
     if (bow >= 4) { o = o || {}; o.legend = o.auto = o.noClash = true; }
     if (airForm(a) && a.firstStrike && a.has["It Looked Like Nothing"]) { o = o || {}; o.noClash = o.noReact = true; }
@@ -3824,6 +3914,7 @@
 
   async function gambit(a, t, cost, label, effect, o) {
     o = o || {};
+    if (label !== "Bring Down") swoop(a, t, o);
     if (cost && t.gp && t.gp.length && a.side !== t.side) { var gx = gsum(t, "gambitCost", null, a, {}); if (gx.n) { cost += gx.n; log("pc", "It costs " + nm(a) + " " + gx.n + " more Flame (" + esc(gx.why.join(", ")) + ")."); } }
     gunSpin(a, t);
     if (a.drawN) dropDraw(a, "lets the arrow go for " + esc(label));
@@ -3887,7 +3978,7 @@
     if (moved) {
       if (t.heldBy) releaseHold(t);
       if (push) { t.fx = { kind: "push", at: Date.now() }; t.stillN = 0; }
-      log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(band(t, from)) + " from " + nm(from) + ".");
+      log("info", nm(t) + (push ? " is pushed" : " moves") + " to " + bandName(span(t, from)) + " from " + nm(from) + ".");
       var hz = push && feat(np.c, np.r, "hazard", t);
       if (over && falls(hz)) { log("pc", nm(t) + " goes over the edge: " + esc(hz.name.toLowerCase()) + " (Cliff Edge). They're out of the fight."); defeat(t, from); return; }
       if (hz) {
@@ -3925,6 +4016,12 @@
       var sc = feat(z, 0, "hazard", t) ? 0 : 1;
       if (sc < bs) { bs = sc; best = z; }
     });
+    if (Math.abs(alt(t) - alt(by)) > d0 && alt(t) > alt(by)) {
+      if (t.heldBy) releaseHold(t);
+      t.alt = alt(t) - 1;
+      log("info", nm(t) + " is dragged down to " + (alt(t) ? altName(t) : "the ground") + ".");
+      return;
+    }
     if (best === null) { log("info", nm(t) + " has nowhere closer to be pulled."); return; }
     if (t.heldBy) releaseHold(t);
     var pz0 = t.pos;
@@ -3932,7 +4029,7 @@
     zoneEnter(t, pz0, best);
     t.stillN = 0;
     t.fx = { kind: "push", at: Date.now() };
-    log("info", nm(t) + " is dragged to " + bandName(band(t, by)) + " from " + nm(by) + ".");
+    log("info", nm(t) + " is dragged to " + bandName(span(t, by)) + " from " + nm(by) + ".");
     var hz = feat(best, 0, "hazard", t);
     if (hz) { log("dmg", nm(t) + " is dragged into the " + esc(hz.name.toLowerCase()) + "."); damage(t, hazHurt(t, 2, hz), by); }
   }
@@ -3953,7 +4050,7 @@
   // move u by dir (−1/+1) columns; returns a promise. Triggers Parting Cut.
   // Difficult: moving out of it takes the Sprint as well as the move (stepping in is free).
   // Returns why the step can't be paid for, or "" if it can (or costs nothing extra).
-  function slowU(u) { if (formUp(u) || u.gp && gflag(u, "nodiff") || shadeRide(u) || ffx(u).noDiff) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
+  function slowU(u) { if (flies(u) || u.gp && gflag(u, "nodiff") || shadeRide(u) || ffx(u).noDiff) return null; var hz = featU(u, "hazard", u); return featU(u, "difficult", u) || (hz && hazOf(hz).slow ? hz : null); }
   function sprintFree(u) { return (riding(u) || !!(u.gp && u.gp.length) && gflag(u, "freeSprint")) && !(G.turn && G.turn.used.Sprint); } // in the saddle, or Unlimited Chariot
   // Relentless Pursuit, Scent of Blood: a free move toward a foe can ignore Withdraw
   // (and Difficult ground, unless it only smells blood)
@@ -3965,9 +4062,9 @@
     return ps.length ? { diff: ps.some(function (p) { return p.of !== "bloodied"; }) } : null;
   }
   // a foe that can't walk away from a hero: Killer's Stare, Hatred Is a Leash
-  function leashedBy(u, c) {
+  function leashedBy(u, c, up) {
     return sideOf("pc").filter(function (p) {
-      if (band(u, p) !== 0 && !(u.leash === p.id) || dist(c, p.pos) <= dist(u.pos, p.pos)) return false;
+      if (band(u, p) !== 0 && !(u.leash === p.id) || dist(c, p.pos) <= dist(u.pos, p.pos) && !(up > 0)) return false;
       return S(u, "Hatred") && u.hated === p.id && (u.leash === p.id || band(u, p) === 0 && gtag(p, "leash"));
     })[0];
   }
@@ -3996,10 +4093,15 @@
     u.shade = from;
     log("pc", nm(u) + " leaves a shade behind where they stood (Shade Left Behind).");
   }
+  function landHaz(u, c) { var a = u.alt; u.alt = 0; try { return feat(c, 0, "hazard", u); } finally { u.alt = a; } }
   async function stepUnit(u, dir, how, paid) {
     var np = nextCell(u, dir);
-    if (!onBoard(np.c, np.r) || (np.c === u.pos && np.r === rowOf(u))) return false;
-    var from0 = { c: u.pos, r: rowOf(u) };
+    var up = dir && dir.up || 0;
+    if (up && (!flies(u) || alt(u) + up < 0 || alt(u) + up > ceiling() || canMove(u, false, true))) return false;
+    if (!onBoard(np.c, np.r) || (!up && np.c === u.pos && np.r === rowOf(u))) return false;
+    // nobody the computer plays lands in a hazard by choice
+    if (up && u.ctrl === "ai" && !(gmRuns(u) && G.turn && G.turn.u === u) && alt(u) + up === 0 && landHaz(u, np.c) && !goneQuiet()) return false;
+    var from0 = { c: u.pos, r: rowOf(u), alt: alt(u) };
     // the computer's units don't walk into a hazard on their own
     if (u.ctrl === "ai" && !(gmRuns(u) && G.turn && G.turn.u === u) && how !== "teleport" && feat(np.c, np.r, "hazard", u) && !featU(u, "hazard", u) && !goneQuiet()) return false;
     if (!paid) {
@@ -4011,23 +4113,28 @@
     // a foe stopped by an interrupt (Pin, Divided Room) goes no further
     if (u.side === "foe" && !teleport && canMove(u)) return false;
     if (u.side === "foe" && !teleport) {
-      var lsh = leashedBy(u, np.c); if (lsh) { log("pc", nm(u) + " can't turn away from " + nm(lsh) + "."); return false; }
+      var lsh = leashedBy(u, np.c, up); if (lsh) { log("pc", nm(u) + " can't turn away from " + nm(lsh) + "."); return false; }
       var fr = feared(u, np.c); if (fr) { log("pc", nm(u) + " doesn't dare come closer to " + nm(fr) + "."); return false; }
       var blm = bloomBlock(u, np.c); if (blm) { log("pc", nm(u) + " can't step into the flower of holy fire around " + nm(blm) + "."); return false; }
     }
     var leaving = foesAtClose(u), high0 = !!featU(u, "high") || !!u.gp && gflag(u, "high");
     var tc = G.turn && G.turn.u === u ? G.turn : null, along = tc && u.mount ? await rideWith(u, tc, teleport) : null;
-    setCell(u, np.c, np.r);
+    if (up) {
+      u.alt = alt(u) + up; if (!u.alt) delete u.alt;
+      if (tc) { u.movedTurn = true; u.bandsTurn = (u.bandsTurn || 0) + 1; }
+      if (u.sunk) { u.sunk = false; delete u.st.Concealed; }
+      log(u.side === "foe" ? "foe" : "pc", nm(u) + (up > 0 ? " flies up: " : " comes down: ") + (alt(u) ? "<b>" + altName(u) + "</b>" : "on the ground") + ".");
+    } else setCell(u, np.c, np.r);
     if (circleForm(u) && u.form !== "Lam Tavern Stance" && leaving.some(function (f) { return alive(f) && band(f, u) > 0; })) loseStill(u, "steps away");
     if (along) { setCell(along, np.c, np.r); log("pc", nm(along) + " rides along with " + nm(u) + " (Room for One More)."); }
-    if (tc && u.gp) { roadMile(u, tc, from0.c, np.c, teleport); rideBand(u, tc, from0.c, np.c, teleport); if (!teleport && from0.c !== np.c) driftBands(u, 1); }
+    if (tc && u.gp) { roadMile(u, tc, from0.c, np.c, teleport); rideBand(u, tc, from0.c, np.c, teleport); if (!teleport && (up || from0.c !== np.c)) driftBands(u, 1); }
     if (tc) {
       tc.drop = high0 && !featU(u, "high"); // Weightless Drop
       // Fold the Wind: two bands in one move is a teleport
       if (!teleport && how !== "sprint") { tc.walk = (tc.walk || 0) + 1; if (tc.walk === 2 && gtag(u, "foldWind")) { log("pc", nm(u) + " folds the wind: the move counts as a teleport."); gtrig(u, "teleport", null, {}); } }
     }
     if (!gtag(u, "stillKeeps")) u.stillN = 0;
-    zoneEnter(u, from0.c, np.c);
+    if (!up) zoneEnter(u, from0.c, np.c);
     if (!alive(u)) return true;
     if (u.side === "foe" && !teleport && u.term && (u.term.what === "leave" || u.term.what2 === "leave")) breach(u, "leaves its place");
     if (!alive(u)) return true;
@@ -4157,6 +4264,7 @@
       if (mine && gtag(u, "hesitation") && !G.turn.struck && !u.movedTurn && foesAtClose(u).length && u.F > 0) { u.F -= 1; log("pc", nm(u) + " hesitated with a foe at Close: loses 1 Flame (Law of Shape)."); }
       if (mine && u.loan) { if (!G.turn.struck) { u.F = Math.max(0, u.F - u.loan); log("pc", nm(u) + " spilled no blood on the first turn: loses " + u.loan + " Flame (Blood Before Breakfast)."); } u.loan = 0; }
     }
+    fallCheck();
     if (alive(u)) circleEnd(u);
     if (alive(u) && G.turn && G.turn.u === u && !G.turn.bonus) huntEnd(u);
     if (alive(u) && !(G.turn && G.turn.bonus)) foeEnd(u);
@@ -4952,7 +5060,7 @@
     if (!near.length) return;
     G.turn.soul = true;
     var all = !!u.ancient, f = near.indexOf(t) >= 0 ? t : near.slice().sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || a.HP - b.HP; })[0];
-    if (!all && near.length > 1 && u.ctrl === "me" && asks()) f = await askModal(u, "The soul strikes too", nm(u) + "'s soul lands a blow of its own: <b>" + (u.T + 2) + "</b> damage, and Armor counts. On whom?", near.map(function (x) { return { label: x.name, text: bandName(band(x, u)), v: x }; })) || f;
+    if (!all && near.length > 1 && u.ctrl === "me" && asks()) f = await askModal(u, "The soul strikes too", nm(u) + "'s soul lands a blow of its own: <b>" + (u.T + 2) + "</b> damage, and Armor counts. On whom?", near.map(function (x) { return { label: x.name, text: bandName(span(x, u)), v: x }; })) || f;
     (all ? near : [f]).forEach(function (x) {
       if (!alive(x)) return;
       log("pc", nm(u) + "'s soul strikes " + nm(x) + " from another side (Whole Form).");
@@ -6396,6 +6504,12 @@
         if (!fs) { T().acts--; T().paidSprint = true; }
         T().used.Sprint = true; if (await stepUnit(u, o.dir, "sprint")) { log("info", nm(u) + " sprints" + (fs ? riding(u) ? " for free, in the saddle" : " for free (Unlimited Chariot)" : "") + "."); if (!fs && gtag(u, "fullTilt")) { addSpeed(u, 1); log("pc", nm(u) + " rides flat out: Speed " + u.speed + " (Full Tilt)."); } }
       } },
+    // height: a band up or down costs what any other band does
+    { id: "Fly up", group: "move", show: function (u) { return flies(u); }, avail: function (u) { return liftInfo(u, 1).why || ""; }, run: async function (u) { await lift(u, 1); } },
+    { id: "Fly down", group: "move", show: function (u) { return flies(u) && alt(u) > 0; }, avail: function (u) { return liftInfo(u, -1).why || ""; }, run: async function (u) { await lift(u, -1); } },
+    { id: "Bring Down", group: "attack", cost: 3, show: function (u) { return enemies(u).some(function (f) { return alt(f) > 0; }); },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), t && !alt(t) ? "it's on the ground" : "", t && gimmune2(t, "Prone") ? "it can't be brought down" : "", canFell(u, t) ? "" : "out of reach", u.F >= 3 ? "" : "needs 3 Flame"); },
+      run: async function (u, t) { T().struck = true; T().acts--; await bringDown(u, t, 3); } },
     { id: "Mount up", group: "move", show: function (u) { return !!u.mount && !riding(u); },
       avail: function (u) { var w = gtag(u, "whistle"); return first(u.mount.HP > 0 ? "" : "your mount is wrecked", !w && dist(u.pos, u.mount.pos) > 0 ? "your mount is at " + ZS()[u.mount.pos].name : "", !w && T().moved ? "uses your free move, already spent" : "", u.heldBy ? "held" : ""); },
       run: async function (u) {
@@ -6404,7 +6518,7 @@
         if (S(u, "Prone")) clearStatus(u, "Prone");
         log("pc", nm(u) + " is back in the saddle.");
       } },
-    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), band(u, t) === 0 ? "already at Close" : band(u, t) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
+    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), band(u, t) === 0 ? "already at Close" : alt(t) !== alt(u) && !flies(u) ? "in the air: you can't charge up there" : dist(u.pos, t.pos) + Math.abs(alt(u) - alt(t)) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
       run: async function (u, t) {
         T().acts--; T().pressed = true; T().moved = true;
         if (band(u, t) > 1) {
@@ -6412,7 +6526,7 @@
           if (rl) onceUse(u, rl);
           await stepUnit(u, toward(u, t), "rush", true);
         }
-        if (alive(u) && band(u, t) > 0) await stepUnit(u, toward(u, t), "rush");
+        if (alive(u) && band(u, t) > 0) await stepUnit(u, toward(u, t), "rush", !!toward(u, t).up);
         if (gtag(u, "pounce")) log("info", nm(u) + " pounces, and isn't Overextended (Pounce).");
         else if (gtag(u, "steadyRush")) log("info", nm(u) + " charges in behind a cloud of dust, and isn't Overextended (Kick Up Dust).");
         else { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
@@ -7241,7 +7355,7 @@
   function winded(u) {
     return G.round >= (u.has && u.has["Terrible Sight"] ? 5 : 4) && !(u.dropR >= G.round - 1) && !(u.facts && u.facts.monks) && gtag(u, "wind");
   }
-  function gflag(u, x, t, ctx) { return x === "freeWithdraw" && formUp(u) > 0 || gmatch(u, x, null, t, ctx || {}).length > 0; }
+  function gflag(u, x, t, ctx) { return x === "freeWithdraw" && flies(u) || gmatch(u, x, null, t, ctx || {}).length > 0; }
   // a switch an ability turns on, looked up by name (hooks/ability_fx.py, "tag")
   function gtag(u, k) { return !!(u && u.gp && u.gp.length) && gmatch(u, "tag", null, null, {}).some(function (c) { return c.k === k; }); }
   // the record itself, for a tag that works only so often
@@ -8226,7 +8340,7 @@
   async function cutFirst(u, me, tok) {
     var r0 = reachOf(u), fs = enemies(u).filter(function (f) { return band(u, f) <= r0 + 2 && u.F >= minWager(u, f); }).sort(function (a, b) { return band(a, u) - band(b, u) || gLeft(a) - gLeft(b); }), f = fs[0];
     if (!f || S(u, "Stunned") || canMove(u) && band(u, f) > r0) return;
-    if (me) f = await askModal(u, "Cut Before the Bow", nm(u) + " can move up to two bands and Strike before the first round. Their first turn then has one action.", fs.map(function (x) { return { label: x.name, text: (secret(x) ? "" : "Defense " + defense(x, u) + ", ") + "Guard " + guardOf(x, u) + ", " + bandName(band(x, u)), v: x }; }).concat([{ label: "Wait", v: null }]));
+    if (me) f = await askModal(u, "Cut Before the Bow", nm(u) + " can move up to two bands and Strike before the first round. Their first turn then has one action.", fs.map(function (x) { return { label: x.name, text: (secret(x) ? "" : "Defense " + defense(x, u) + ", ") + "Guard " + guardOf(x, u) + ", " + bandName(span(x, u)), v: x }; }).concat([{ label: "Wait", v: null }]));
     if (G.token !== tok || !f) return;
     var m = minWager(u, f), w = u.F;
     if (me) w = await askModal(u, "Cut Before the Bow: " + f.name, wagerIntro(u, f, m, u.F, ""), wagerChoices(u, f, m, u.F).concat([{ label: "Wait", v: 0 }]));
@@ -8316,7 +8430,7 @@
         var dn = (byId(o.ally) && byId(o.ally).down ? [byId(o.ally)] : heroes().filter(function (a) { return a.down && band(a, u) <= x.r; }))[0];
         if (!dn || u.F < x.n) { log("info", "No fallen ally in reach of " + esc(name) + "."); continue; }
         u.F -= x.n; dn.down = false; dn.HP = Math.ceil(dn.maxHP / (x.half ? 2 : 4)); dn.st = {};
-        log("pc", nm(u) + " pulls " + nm(dn) + " back up from " + bandName(band(u, dn)) + " (" + dn.HP + " HP, " + esc(name) + ")."); moment(u.name + " rescued " + dn.name + ".");
+        log("pc", nm(u) + " pulls " + nm(dn) + " back up from " + bandName(span(u, dn)) + " (" + dn.HP + " HP, " + esc(name) + ")."); moment(u.name + " rescued " + dn.name + ".");
         continue;
       }
       if (x.x === "give") {
@@ -9261,6 +9375,17 @@
     });
     return best;
   }
+  // ---- how the computer uses height
+  // Get u to a height it can hit t from: down (or up) to it if it's out of reach that way,
+  // or, before it attacks, up for the high ground if everything it does still reaches.
+  async function aiLevel(u, t) {
+    if (!flies(u) || !t || !alive(t)) return false;
+    var r = Math.min(reachOf(u), reachOf(u, "press")), gap = alt(u) - alt(t), n = 0;
+    while (alive(u) && alive(t) && Math.abs(alt(u) - alt(t)) > r && n++ < 3) if (!await lift(u, alt(u) > alt(t) ? -1 : 1)) return n > 1;
+    if (n) return true;
+    if (gap < 0 || gap + 1 > r || T().moved || Math.max(dist(u.pos, t.pos), gap + 1) > r || gap >= 2) return false;
+    return lift(u, 1);
+  }
   function nearestFoe(u) {
     var foes = enemies(u);
     if (!foes.length) return null;
@@ -9355,6 +9480,7 @@
     var walkUp = goneQuiet() && u.F < guardOf(t, u) && reachOf(u) > reachOf(u, "press");
     if (walkUp) r = reachOf(u, "press");
     if (u.tpl === "hunter" && u.halo >= 3) await aiDo(u, "Shadow-Step", t);
+    if (dist(u.pos, t.pos) <= r) await aiLevel(u, t);
     // charge a foe one zone away when healthy and it's worth the risk
     if (band(u, t) >= 1 && reachOf(u) === 0 && !bloodied(u) && !t0.moved && !T().pressed) await aiGeneric(u, t, "rush");
     if (!alive(u) || G.over) return;
@@ -9384,6 +9510,12 @@
       }
       if (band(u, t) > (hid(t) ? 0 : walkUp ? r : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
+        if (Math.abs(alt(u) - alt(t)) > reachOf(u)) {
+          if (await aiLevel(u, t)) continue;
+          if (await aiDo(u, "Bring Down", t)) continue;
+          var low = enemies(u).filter(function (f) { return band(u, f) <= reachOf(u) && !(f.def && f.def.invisible); })[0];
+          if (low) { t = low; continue; } // someone it can hit instead
+        }
         var st1 = bestStep(u, t, null, "sprint");
         if (st1 && await aiDo(u, "Sprint", t, { dir: st1 })) continue;
         break;
@@ -9542,6 +9674,8 @@
   // attacking holds back: Ready, Guard Up or Gather.
 
   // a on zone c attacks t: the chance to hit, from the hit-chance preview
+  // f can't reach t's height however it walks, but can try to knock it out of the air
+  function skyHigh(f, t) { return !flies(f) && Math.abs(alt(f) - alt(t)) > f.reach; }
   function atCell(u, c, fn) { var p = u.pos; u.pos = c; try { return fn(); } finally { u.pos = p; } }
   function foeHit(a, t, c, kind) {
     var sh = Object.assign({}, G.roundShaken || {});
@@ -9571,7 +9705,7 @@
     var r = 0, cov = feat(c, 0, "cover"), hi = feat(c, 0, "high");
     enemies(f).forEach(function (h) {
       if (h.down) return;
-      var d0 = dist(c, h.pos), hr = reachOf(h);
+      var d0 = bandFrom(c, f, h), hr = reachOf(h);
       if (d0 > hr + 1) return;
       var x = d0 <= hr ? 1 : 0.6;
       if (d0 >= 1 && cov) x -= cov.grade === "heavy" || cov.grade === "full" ? 0.5 : 0.25;
@@ -9590,6 +9724,7 @@
   function withdrawCost(f) {
     if (swarmed(f, "swarmHold")) return 9;
     if (ffx(f).noWithdraw) { used(f, "noWithdraw"); return 0; }
+    if (flies(f)) return 0;
     return foesAtClose(f).some(function (p) { return gtag(p, "sticky"); }) ? 2 : f.role === "skirmisher" ? 0 : 1;
   }
   function foeZones(f, acts, blocked) {
@@ -9602,7 +9737,7 @@
       return stale || !feat(c, 0, "hazard", f) || !!featU(f, "hazard", f);
     }
     var seen = {}; seen[f.pos] = 1;
-    var nd = !!ffx(f).noDiff, d1 = !nd && featU(f, "difficult") ? 1 : 0;
+    var nd = !!ffx(f).noDiff || flies(f), d1 = !nd && featU(f, "difficult") ? 1 : 0;
     links(f.pos).forEach(function (n) {
       if (!ok(n) || seen[n]) return;
       seen[n] = 1;
@@ -9633,7 +9768,8 @@
       var left = acts - m.cost, risk = zoneRisk(f, m.c);
       heroesUp.forEach(function (t) {
         var d0 = dist(m.c, t.pos), sc;
-        if (d0 <= f.reach && (left >= 1 || m.cost === 0)) sc = 2 + attackWorth(f, t, m.c, left);
+        if (skyHigh(f, t)) sc = canFell(f, t) && dist(m.c, t.pos) <= 3 && left >= 1 && f.F >= 3 ? 1 + attackWorth(f, t, m.c, 1) * 0.5 : -1;
+        else if (d0 <= f.reach && (left >= 1 || m.cost === 0)) sc = 2 + attackWorth(f, t, m.c, left);
         else sc = -0.5 * (d0 - f.reach) + 0.3 * attackWorth(f, t, t.pos, 2);
         sc += jitter[t.id] - riskW * risk - 0.15 * m.cost;
         if (!best || sc > best.sc) best = { t: t, m: m, sc: sc };
@@ -10438,13 +10574,19 @@
         if (wd <= acts && !diffNeed(f, np, "move", wd)) add({ id: "move", kind: "zone", to: z, cost: [wd ? "Withdraw" : "Move", slow ? "Sprint (Difficult)" : ""].filter(Boolean).join(" + ") + (wd + (slow ? 1 : 0) ? ": " + (wd + (slow ? 1 : 0)) + " action" + (wd + (slow ? 1 : 0) > 1 ? "s" : "") : "") }, function () { return foeWalk(f, [z]); });
       }
       if (acts < 1 || tt.used.Sprint || diffNeed(f, np, "sprint") || !tt.moved && !(x.charge && !at)) return;
-      if ((f.reach === 0 || x.charge) && !noPress) ts.filter(function (t) { return t.pos === z; }).forEach(function (t) {
+      if ((f.reach === 0 || x.charge) && !noPress) ts.filter(function (t) { return t.pos === z && alt(t) === alt(f); }).forEach(function (t) {
         add({ id: "Rush", kind: "attack", t: t.id, to: z, slot: "Press + Move", odds: "press", text: "Sprint in and Press " + t.name + " for the same action." }, async function () {
           tt.acts--; tt.used.Sprint = true;
           if (await stepUnit(f, { to: z }, "sprint") && alive(f) && alive(t) && band(f, t) === 0) { tt.pressed = true; await foeRushIn(f, t, tt, x.charge ? "charges" : "rushes in"); }
         });
       });
       if (tt.moved) add({ id: "sprint", kind: "zone", to: z, cost: "Sprint: 1 action" }, async function () { tt.acts--; tt.used.Sprint = true; await stepUnit(f, { to: z }, "sprint"); });
+    });
+
+    if (flies(f)) [1, -1].forEach(function (up) {
+      if (up < 0 && !alt(f)) return;
+      var li = liftInfo(f, up), id = up > 0 ? "Fly up" : "Fly down";
+      add({ id: id, kind: "move", slot: li.why ? "Move" : li.cost, off: li.why || "", text: TEXT[id] }, function () { return lift(f, up); });
     });
 
     // on someone
@@ -10465,6 +10607,7 @@
         if (canCall(f, t)) gam("Voice in the Dark", 2, "On a hit: Hatred of " + f.name + ".", function () { return darkVoice(f, t, tt); });
         if (canLie(f, t)) gam("Born Liar", 2, "On a hit: Hatred of " + lieAbout(f).name + ".", function () { return foeLie(f, t, tt); });
         if (canPaw(f, t)) gam("Lord Androsphinx", 4, "On a hit: pushed one band and Prone.", function () { return foePaw(f, t, tt); });
+        if (canFell(f, t) && f.F >= 3) gam("Bring Down", 3, "On a hit: it falls, takes 2 damage for each band, and lands Prone.", function () { tt.acts--; return bringDown(f, t, 3); });
         if (!far && f.F >= 3 && !S(t, "Immobile")) gam("Shove", 3, "On a hit: pushed one band. Into a hazard, it hurts.", function () { return foeShoveOff(f, t, tt); });
       }
       var gang = !tt.used.toll && !noAct && gangOf(f);
@@ -10715,7 +10858,7 @@
     var f = w.u, t = byId(UI.sel);
     return '<div class="kp-tgts"><span class="kp-hint">Target</span>' + w.ts.map(byId).sort(function (a, b) { return band(a, f) - band(b, f); }).map(function (h) {
       var r = band(f, h) <= f.reach;
-      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === h ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + h.id + '">' + esc(h.name) + " <small>" + bandName(band(f, h)) + (r ? " ⚔" : "") + "</small></button>";
+      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === h ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + h.id + '">' + esc(h.name) + " <small>" + bandName(span(f, h)) + (r ? " ⚔" : "") + "</small></button>";
     }).join("") + "</div>" + (t && w.ts.indexOf(t.id) >= 0 ? '<p class="kp-target">' + nm(t) + " · Defense " + defense(t, f) + " · Guard " + guardOf(t, f) + (armorOf(t) ? " · Armor " + armorOf(t) : "") + " · " + (t.kind === "mob" ? t.bodies + " bodies" : Math.max(0, t.HP) + "/" + t.maxHP + " HP") + "</p>" : "");
   }
   function gmMoves(w) {
@@ -10815,13 +10958,14 @@
     var t = plan.t, sprinted = plan.m.path.length > 1;
     if (plan.m.path.length && !hang && !tt.moved) await foeWalk(f, plan.m.path); else sprinted = false;
     var pressed = !!tt.pressed, struck = !!tt.struck, guard = 0;
+    if (alive(f) && alive(t) && !G.over && !hang) await aiLevel(f, t);
     if (sprinted && !pressed && alive(f) && alive(t) && band(f, t) === 0 && f.reach === 0) { pressed = true; await foeRushIn(f, t, tt, "rushes in"); }
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
       if (f.kind === "mob" && (pressed || struck)) pressed = struck = true; // a mob makes one attack a turn (foes.md)
       await settleScars();
       if (!alive(t)) break;
       // a foe with a charge of its own takes the run-up when it can
-      if (ffx(f).charge && !pressed && !tt.used.Sprint && tt.acts >= 2 && band(f, t) === 1 && !canMove(f) && !foesAtClose(f).length) {
+      if (ffx(f).charge && !pressed && !tt.used.Sprint && tt.acts >= 2 && band(f, t) === 1 && alt(f) === alt(t) && !canMove(f) && !foesAtClose(f).length) {
         tt.acts--; tt.used.Sprint = true;
         if (await stepUnit(f, toward(f, t), "sprint") && alive(f) && alive(t) && band(f, t) === 0) { pressed = true; await foeRushIn(f, t, tt, "charges"); }
         continue;
@@ -10834,6 +10978,12 @@
         if (ff0) { if (ff0 === "strike") struck = true; continue; }
       }
       if (band(f, t) > f.reach) {
+        if (skyHigh(f, t)) {
+          if (!struck && f.F >= 3 && canFell(f, t)) { struck = tt.struck = true; tt.acts--; await bringDown(f, t, 3); if (f.kind === "mob") pressed = true; continue; }
+          var low = enemies(f).filter(function (h) { return !h.down && !h.vanishTill && band(f, h) <= f.reach; })[0];
+          if (low && !only) { t = low; continue; }
+          break;
+        }
         if (canMove(f) || tt.used.Sprint || hang) break;
         var d2 = bestStep(f, t, blocked, "sprint");
         if (!d2) break;
@@ -11031,10 +11181,13 @@
     if (w.length > 1 && /^\d+$/.test(last)) return (w[0][0] + last).toUpperCase();
     return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
   }
+  // a pair of wings and how high up they are, on the token of whoever is in the air
+  var WINGS = '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M15 17C14 11 11 5 1 2c0 4 2 6 4 7-1 0-2 0-2 0 1 3 3 4 5 4l-2 1c2 2 6 3 9 3zM17 17C18 11 21 5 31 2c0 4-2 6-4 7 1 0 2 0 2 0-1 3-3 4-5 4l2 1c-2 2-6 3-9 3z" fill="currentColor"/></svg>';
+  function wingBadge(u) { return alt(u) ? '<span class="kp-wings" title="' + esc("In the air, " + altName(u)) + '">' + WINGS + bandName(alt(u)) + "</span>" : ""; }
   function token(u) {
     var act = G.turn && G.turn.u === u;
     var sel = UI.sel === u.id;
-    var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew || u.lieut ? " kp-crew" : "") + (u.vanished ? " kp-gone" : "");
+    var cls = "kp-tok kp-" + u.side + (act ? " kp-act" : "") + (sel ? " kp-sel" : "") + (u.down ? " kp-down" : "") + (u.crew || u.lieut ? " kp-crew" : "") + (u.vanished ? " kp-gone" : "") + (alt(u) ? " kp-aloft" : "");
     var ready = myWait() && myWait().kind === "choose" && myWait().ready.indexOf(u) >= 0;
     if (ready) cls += " kp-ready";
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
@@ -11051,12 +11204,12 @@
     var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : "#d0523c";
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var nums = dark ? "Guard " + guardOf(u) : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
-    var tip = u.name + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
+    var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
     return '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">' +
       '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
       '<span class="kp-avi">' + face(u, mob ? u.bodies : initials(u.name)) + "</span>" +
       '<span class="kp-fl">' + u.F + "</span>" +
-      (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + "</span>" +
+      (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + wingBadge(u) + "</span>" +
       '<span class="kp-tn">' + esc(u.name) + (u.down ? " (down)" : "") + "</span>" +
       '<span class="kp-tnums">' + esc(nums) + (u.will && !dark ? ' <span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span></button>";
@@ -11216,10 +11369,10 @@
     Z.forEach(function (z) {
       var c = z.i, r = z.r;
       var us = G.units.filter(function (u) { return u.pos === c && !u.gone && !u.vanished; });
-      var lab = ref ? bandName(dist(c, ref.pos)) : "";
+      var lab = ref ? bandName(Math.max(dist(c, ref.pos), alt(ref))) : ""; // the ground there, from where they are
       var fs = featsAt(c);
       var mi = zpick ? null : moveInfo(c, 0), reach = mi ? myStepTo(c, 0) : "";
-      var inr = me && reachOf(me) >= 1 && dist(c, me.pos) <= reachOf(me);
+      var inr = me && reachOf(me) >= 1 && Math.max(dist(c, me.pos), alt(me)) <= reachOf(me);
       var here = ref && c === ref.pos;
       var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
       if (cls) hi.push('<polygon class="kp-zs' + cls + '" points="' + hexPts(z, 4) + '"/>');
@@ -11300,9 +11453,10 @@
     if (hz && hazOf(hz).lasting) info.notes.push("⚠ " + (hz.dmg || 2) + " damage if you end your turn here");
     else if (hz && hazOf(hz).slow) info.notes.push(esc(hz.name) + ": slow to get out of");
     var fc = feat(c, r, "cover"); if (fc) info.notes.push(featLabel(fc));
+    if (alt(u)) info.notes = info.notes.filter(function (n) { return n === "Parting Cut"; }).concat("Stays " + altName(u));
     if (feat(c, r, "high")) info.notes.push("High ground");
     if (feat(c, r, "conceal")) info.notes.push("Concealment");
-    var near = enemies(u).filter(function (e) { return cellBand(c, r, e) <= reachOf(u); });
+    var near = enemies(u).filter(function (e) { return bandFrom(c, u, e) <= reachOf(u); });
     if (near.length && !enemies(u).some(function (e) { return band(e, u) <= reachOf(u); })) info.notes.push("puts " + (near.length > 1 ? near.length + " foes" : esc(near[0].name)) + " in reach");
     return info;
   }
@@ -11352,7 +11506,7 @@
     if (a.group === "sig") return "sig";
     if (a.gkind) return a.gkind;
     if (SUPPORT[a.id]) return "support";
-    if (/gambit/i.test(TEXT[a.textId || a.id] || "")) return "gambit";
+    if (a.id !== "Fly up" && /gambit/i.test(TEXT[a.textId || a.id] || "")) return "gambit";
     if (a.group === "move" || a.id === "Shadow-Step" || a.id === "Divided Self") return "move";
     if (a.group === "attack" || a.group === "abil") return "attack";
     return "util";
@@ -11372,14 +11526,14 @@
     a.roundFlags = rf; t.once = on;
     var gh = a.gp && a.gp.length ? gsum(a, "hit", kind, t, Object.assign(gctx(a, t, kind, Object.assign({ preview: true }, o || {})), { preview: true })).n : 0;
     if (kind === "strike" && holdOn(a, t) >= 4) return { p: 100, why: ["Hold 4: it can't miss"], net: bc.net };
-    var need = defense(t, a) - (a.hit || 0) - gh + aimLost(a) - kickAim(a, kind, o), n = Math.min(Math.abs(bc.net), 6), p = 0;
+    var far = farAim(a, t, kind), need = defense(t, a) - (a.hit || 0) - gh + far + aimLost(a) - kickAim(a, kind, o), n = Math.min(Math.abs(bc.net), 6), p = 0;
     for (var k = 0; k <= 6; k++) {
       if (k === 0 && n) continue;
       var pk = n ? Math.pow(k / 6, n) - Math.pow((k - 1) / 6, n) : (k === 0 ? 1 : 0);
       var v = bc.net > 0 ? k : -k;
       p += pk * clamp((21 - (need - v)) / 20, 0, 1);
     }
-    return { p: Math.round(p * 100), why: bc.why.concat(aimLost(a) ? "the jug −" + aimLost(a) + " to hit" : [], kickAim(a, kind, o) ? "Contempt +" + kickAim(a, kind, o) + " to hit" : []), net: bc.net };
+    return { p: Math.round(p * 100), why: bc.why.concat(far ? bandName(span(a, t)) + ": −" + far + " to hit" : [], aimLost(a) ? "the jug −" + aimLost(a) + " to hit" : [], kickAim(a, kind, o) ? "Contempt +" + kickAim(a, kind, o) + " to hit" : []), net: bc.net };
   }
   // an icon for every action, as on a game hotbar (kind icon if none)
   var ICONS = {
@@ -11390,7 +11544,7 @@
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
-    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Shut the Damper": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿"
+    "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Bring Down": "🪢", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Shut the Damper": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
@@ -11398,9 +11552,10 @@
   // The turn slot an action spends, tagged as on the rules pages
   // (combat.md#turn-slots): Strike, Press, Action, Move, Interrupt or Free.
   var SLOTS = { "By hand": "Your call", "Change Form": "Action", Press: "Press", "Mending Press": "Press", "Crew Press": "Attack", "Crew Strike": "Attack", "Draw and Cut": "Press + Strike", "Bottle to the Head": "Press", Rush: "Press + Move", Ready: "Press", Draw: "Press",
-    Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move" };
+    Aim: "Action + Move", "Stand up": "Move", Circle: "Move", Load: "Move", "Fly up": "Move", "Fly down": "Move" };
   function slotWord(a, u) {
     if (a.id === "Load" && T().moved) return "Action";
+    if ((a.id === "Fly up" || a.id === "Fly down") && u && T().moved) { var li = liftInfo(u, a.id === "Fly up" ? 1 : -1); return li.why ? "Move" : li.how === "sprint" ? (sprintFree(u) ? "Free Sprint" : "Sprint") : "Free step"; }
     if (SLOTS[a.id]) return SLOTS[a.id];
     if (a.group === "free") return "Free";
     var w = typeof a.wager === "function" ? a.wager(u || {}) : a.wager;
@@ -11588,9 +11743,9 @@
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
-      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(band(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(band(u, f)) + (r ? " ⚔" : "") + "</small></button>";
+      return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(span(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(span(u, f)) + (r ? " ⚔" : "") + "</small></button>";
     }).join("") + "</div>" +
-      (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(band(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · Guard " + guardOf(t, u) + " · Flame " + t.F + (hurt(t) ? " · bloodied" : "") : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>"
+      (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(span(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · Guard " + guardOf(t, u) + " · Flame " + t.F + (hurt(t) ? " · bloodied" : "") : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>"
         : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
     if (UI.pending) return '<div class="kp-panel">' + head + tgt + pendingHtml(u, t) + "</div>";
     var groups = actionGroups(u, t);
@@ -11601,7 +11756,8 @@
       (u.tpl === "white" && !tt.moved ? '<label class="kp-chk"><input type="checkbox" data-two ' + (UI.moveTwo ? "checked" : "") + '> teleport 2 bands</label>' : "") +
       (S(u, "Prone") && !tt.moved ? '<span class="kp-hint">Your free move stands you up.</span>' : "") + "</div>";
     var legend = '<div class="kp-legend">' + ["attack", "gambit", "support", "move", "util"].map(function (k) { return '<span class="kp-lg kp-k-' + k + '" title="' + esc(KINDS[k].text) + '">' + KINDS[k].label + "</span>"; }).join("") + '<span class="kp-hint">Hover an action (or tap it) to see what it does. Keys 1-9 pick an action; ? lists the other keys.</span></div>';
-    return '<div class="kp-panel">' + head + tgt + legend +
+    var fly = groups.fly.length ? '<div class="kp-fly"><h4>Height: ' + (alt(u) ? altName(u) : "on the ground") + '</h4><div class="kp-row kp-tiles">' + groups.fly.join("") + "</div></div>" : "";
+    return '<div class="kp-panel">' + head + fly + tgt + legend +
       '<div class="kp-groups">' +
       '<div><h4>Attack</h4><div class="kp-row kp-tiles">' + groups.attack.join("") + "</div></div>" +
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
@@ -11666,7 +11822,7 @@
       '<button type="button" class="kp-btn kp-mopt kp-stclose" data-stance="close"><span>' + (l.length ? "Stay in " + esc(now) : "Close") + "</span></button></div></div>";
   }
   function actionGroups(u, t) {
-    var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [] };
+    var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [], fly: [] };
     ACTIONS.forEach(function (a) {
       if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
       if (a.show && !a.show(u)) return;
@@ -11674,6 +11830,7 @@
       if (a.id === "Change Form" || a.id === "Gem form") return; // on the stance button
       if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
       var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
+      if (a.id === "Fly up" || a.id === "Fly down") { groups.fly.push(btn(a.id, a.id, why, a)); return; }
       var label = a.id === "Signature" ? u.sig : (a.label || a.id);
       groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
     });
@@ -11693,12 +11850,12 @@
     var hp = u.crew ? clamp(Math.round(100 * u.bodies / u.startBodies), 0, 100) : clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
     for (var i = 0; i < Math.max(2, tt.acts); i++) acts += '<i class="' + (i < tt.acts ? "kp-pipa" : "kp-pip0") + '"></i>';
     var g = actionGroups(u, t);
-    var row = [].concat(g.attack, g.abil, g.sig, g.move, g.free, g.other).join("");
+    var row = [].concat(g.fly, g.attack, g.abil, g.sig, g.move, g.free, g.other).join("");
     return '<div class="kpa-bar">' +
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
         '<span class="kp-sp"></span>' + (u.crew || u.lieut ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
-      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + (hid(t) ? "" : " · Def " + defense(t, u)) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u) +
+      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + (hid(t) ? "" : " · Def " + defense(t, u)) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u) +
       '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
   }
   function sheetHtml() {
@@ -11710,7 +11867,7 @@
     else if (k === "target") {
       var u = myWait() && myWait().kind === "act" ? myWait().u : null;
       body = sideOf("foe").map(function (f) {
-        return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(band(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + statCard(f) + "</div>";
+        return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(span(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + statCard(f) + "</div>";
       }).join("") || '<p class="kp-hint">No foes left.</p>';
     }
     else if (k === "log") body = logHtml();
@@ -12341,7 +12498,7 @@
     var fs = featsAt(c, r), later = featsAt(c, r, true).filter(function (f) { return f.from && G.round < f.from; });
     var mi = moveInfo(c, r);
     return "<b>" + esc(z ? z.name : "Zone") + "</b>" +
-      (me ? ' <span class="kp-hint">' + bandName(cellBand(c, r, me)) + " from " + esc(me.name) + "</span>" : "") +
+      (me ? ' <span class="kp-hint">' + bandName(Math.max(dist(c, me.pos), alt(me))) + " from " + esc(me.name) + "</span>" : "") +
       (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " + esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
       (later.length ? '<p class="kp-hint">From round ' + later[0].from + ": " + esc(later.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).join(", ")) + ".</p>" : "") +
       (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (hid(u) ? hidLine(u) : u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
@@ -12356,6 +12513,7 @@
     var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
     var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + face(u, mob ? u.bodies : initials(u.name)) + "</span></span>" +
       "<div><b>" + esc(u.name) + (u.down ? " (down)" : "") + '</b><small>' + esc(sub) + "</small></div></div>";
+    if (alt(u)) out += '<div class="kp-scres">In the air, <b>' + esc(altName(u)) + "</b>: that counts as range from the ground</div>";
     // health and resources
     out += '<div class="kp-scbar"><span class="kp-bar"><span style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></span></span><span>' +
       (dark ? (hurt(u) ? "Bloodied" : "Not bloodied") : mob ? u.bodies + "/" + u.startBodies + " bodies · threshold " + u.thr : Math.max(0, u.HP) + "/" + u.maxHP + " HP" + (u.vig ? " +" + u.vig + " vigor" : "") + (u.beast ? " +" + u.hide + " Hide" : "")) + "</span></div>";
@@ -12374,7 +12532,7 @@
     // you and them
     if (ref && u.side !== ref.side && alive(u)) {
       var inr = band(ref, u) <= reachOf(ref), hc = inr ? hitChance(ref, u, "press") : null;
-      out += '<p class="kp-scvs">' + bandName(band(u, ref)) + " from " + esc(ref.name) + ": " + (inr ? "in reach" + (dark ? "" : ", <b>" + hc.p + "%</b> to Press it") : "out of reach (" + esc(ref.name) + " reaches " + bandName(reachOf(ref)) + ")") + (pc ? "" : ". Strike wager at least " + Math.max(1, g) + " Flame") + ".</p>";
+      out += '<p class="kp-scvs">' + bandName(span(u, ref)) + " from " + esc(ref.name) + ": " + (inr ? "in reach" + (dark ? "" : ", <b>" + hc.p + "%</b> to Press it") : "out of reach (" + esc(ref.name) + " reaches " + bandName(reachOf(ref)) + ")") + (pc ? "" : ". Strike wager at least " + Math.max(1, g) + " Flame") + ".</p>";
     }
     // statuses with how long they last
     var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
@@ -12776,7 +12934,7 @@
       var a = actionById(ds.act), me = myWait().u;
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
       var needsPick = a.wager === true || (typeof a.wager === "function" && a.wager(me)) || a.picker;
-      if (!needsPick && UI.setup.confirm !== false && a.id !== "By hand") { UI.pending = { id: a.id, preview: true }; render(); return; }
+      if (!needsPick && UI.setup.confirm !== false && ["By hand", "Fly up", "Fly down"].indexOf(a.id) < 0) { UI.pending = { id: a.id, preview: true }; render(); return; }
       if (needsPick) { UI.pending = { id: a.id, wager: (a.wager ? me.F : undefined), spendWill: me.will >= 3 }; if (a.picker === "teleport") UI.pending.n = Math.min(2, me.will); render(); return; }
       exec(a.id, {});
       return;
@@ -12836,7 +12994,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, canFell: canFell, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,

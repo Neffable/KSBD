@@ -80,6 +80,8 @@ Write the three numbers on the foe's card before the fight, and the table never 
 
 **Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown, Smashing or Gun. Abilities that care how you're attacked read this line: Bladed attacks deal 2 less damage to someone with *Impervious*, whether they come from a sword or a claw.
 
+**Flying.** If the foe has wings or hovers, say "it flies" in one of its abilities, and it can use [height](combat.md#height). Remember that a party with no bows can only answer it with *Bring Down* until it swoops.
+
 - The numbers in the block already include the weapon, so a foe's weapon adds no Edge, Defense or gambits of its own.
 - Fire, spells, whips and staves have **no tag**. A move that isn't made with the weapon (*Black Flame*, an explosion) has none either.
 - Thrown only counts when the weapon is thrown. A foe with two ways to attack lists both.

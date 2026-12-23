@@ -544,6 +544,7 @@ SAID = {
     "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
     "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane": NOTE,
     "If no one enters, it falls harmlessly when the fight ends": NOTE,
+    "Bands past Extreme don't make them harder to hit with": NOTE,
     "Your arrows bend around cover and concealment": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
     "A Press with the bow at Medium; on a hit move one band": [A(kind="press", reach=2, hitMove=1)],
     "For when the knight must act now": NOTE,
@@ -620,7 +621,7 @@ SAID = {
     "You need no word and no gesture: being Sealed never stops your weapons": [tag("willAlone")],
     "In Answering Blade, your Strikes and Presses reach Medium":
         [P("reach", n=2, on="strike", **iff("form:Answering Blade")), P("reach", n=2, on="press", **iff("form:Answering Blade"))],
-    "A second Form: you stand on your weapon and fly": NOTE,
+    "A second Form: you stand on your weapon and fly": [P("flies", n=1, **iff("form:Ride the Blade", "voice"))],
     "Your free move covers two bands and ignores Withdraw, and difficult features never slow you":
         [P("freeMove", n=2, **iff("voice")), P("freeWithdraw", n=1, **iff("voice")), P("nodiff", n=1, **iff("voice"))],
     "While you're flying, +1 Defense": [P("def", n=1, **iff("voice"))],

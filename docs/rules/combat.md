@@ -44,8 +44,9 @@ Design decision: there's no grid. Distance uses Exalted's abstract range bands, 
 | **Medium** | Shouting distance | Thrown weapons at most; bows, guns, spells |
 | **Long** | Within sight | Bows, guns and long-range spells only |
 | **Extreme** | Too far to touch without magic | Key powers and a few capstones |
+| **Extreme +1**, **+2**… | One more for each band past Extreme | Whatever reaches Extreme, at −1 to hit for each |
 
-Distance is always between two characters (or a character and a feature). Keep it light: a sketch with the two sides facing each other, or index cards for places in the scene (a rooftop, an alley, a bridge), is plenty.
+Distance is always between two characters (or a character and a feature). Past Extreme you keep counting: Extreme +1, Extreme +2 and so on. An attack that reaches Extreme still reaches, with −1 to hit for each band past it. Keep it light: a sketch with the two sides facing each other, or index cards for places in the scene (a rooftop, an alley, a bridge), is plenty.
 
 **Moving**
 
@@ -54,6 +55,19 @@ Distance is always between two characters (or a character and a feature). Keep i
 - **Withdraw** · Action: if a foe is at Close with you, moving away takes an action instead of your free move. Teleporting and *slip* effects ignore this.
 - **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
 - **Rush** · Press + Move: charge one band toward a foe and, if that puts you at Close, Press them with **+1 boon** as part of the same action. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
+
+**Height**
+{ #height }
+
+Only someone who can fly leaves the ground: an angel with its wings out, someone with [*Flight*](styles.md#flying-snow) or on [*Ride the Blade*](styles.md#sword-souls), the rider of a flying mount, a foe whose stat block says it flies. Height is counted in the same bands as distance. One band up is Short from the ground, two is Medium, three is Long.
+
+- **Going up or down** is moving. Each band costs what any other band costs: your free move, then a Sprint. One across and one up is two bands.
+- **Range** between two characters is the larger of the distance across and the difference in height. A flyer two bands up and one band across is at Medium.
+- **How high.** Long, under an open sky. Indoors the roof is at Short, and somewhere cramped there's no room to fly at all.
+- **In the air** you have high ground on anyone lower. Hazards and Difficult ground don't touch you, and you get no cover. Leaving Close never takes a Withdraw when you can fly.
+- **Swooping.** If you attack someone lower with anything but a ranged attack, a thrown weapon or the Art, you come down to their height as you hit. The attack still has high ground. Once you've attacked, you can't go up until your next turn.
+- **Falling.** If you're knocked Prone, Stunned or can't fly any more while you're in the air, you fall. You take 2 damage for each band and you're Prone. If there's a hazard underneath, take its damage instead if that's worse.
+- **Bringing someone down.** Everyone can try the [*Bring Down*](#gambits-exalted-gambits-icon-statuses) gambit. A pull from below brings a flyer down one band, with no fall.
 
 **Push and pull**
 
@@ -100,6 +114,8 @@ Every hazard hurts when you're pushed into it: 2 damage, or its own damage if th
 
 The edge of something is ordinary ground (a railing is light cover); the hazard is the place beyond it, the water or the fall. Stepping into a hazard on your own is a normal move and does no damage.
 
+Design decision (December 2026): height is Ethan's idea, and so is counting past Extreme. It uses the bands you already know, so there's nothing new to measure. Swooping and Bring Down are there so that a flyer can't hit people with a sword all fight while nobody on the ground can answer.
+
 ## Mounts
 
 A mount is anything you ride that moves under its own power: a horse, a giant lizard, a motorbike, a bound shade. Anyone can ride one. A rider and a mount share **one place and one turn**. The mount has no turn of its own, and anything that moves, pushes or pulls one of you moves both.
@@ -113,7 +129,7 @@ A mount is anything you ride that moves under its own power: a horse, a giant li
 
 **Hurting the mount.** A mount has HP equal to 4 + its rider's Tier × 2, no Armor, and its rider's Defense and Guard. A foe can attack it instead of you. An Area that hits you both only hurts you. At 0 HP the mount **goes down**: you take 2 damage and you're Prone. It isn't dead. An ordinary mount that went down can be ridden again after a rest, and one still standing has all its HP back after each fight.
 
-**Flying and huge mounts.** A flying mount crosses drops, water and Difficult ground, and leaves Close without a Withdraw. If it goes down in the air, you also take a Falling [hazard](#hazards)'s damage. On a huge mount, such as a war elephant, you and foes on foot can only reach each other at Close with a Reach weapon.
+**Flying and huge mounts.** A flying mount crosses drops, water and Difficult ground, leaves Close without a Withdraw, and can go up and down (see [Height](#height)). If it goes down in the air, or you're thrown off up there, you [fall](#height) as well. On a huge mount, such as a war elephant, you and foes on foot can only reach each other at Close with a Reach weapon.
 
 **Foes who ride.** A foe's stat block already counts its mount, so don't add anything. Unhorse still works on it: it loses any ability that comes from its mount until it spends its free move to get back on.
 
@@ -169,7 +185,7 @@ Design decision: these exist so a turn spent waiting still does something, and s
 
 A gambit is an attack that spends Flame for an effect instead of damage. One d20 roll against Defense; on a miss you lose 1 Flame. Every effect is an existing ICON status, so there's only one list of conditions to learn.
 
-**Everyone knows two gambits: Feint and Shove.** Everyone can also Unhorse a foe who is [riding](#mounts). The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
+**Everyone knows two gambits: Feint and Shove.** Everyone can also Unhorse a foe who is [riding](#mounts) and Bring Down one who is [in the air](#height). The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
 
 | Gambit | Flame | Effect on a hit | Who has it |
 | --- | --- | --- | --- |
@@ -180,6 +196,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage | Everyone |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
 | Unhorse | 3 (2 with a Reach or Hooked weapon) | A mounted target is thrown off: Prone at Close to its mount | Everyone |
+| Bring Down | 3 | A rope, a roof tile, a thrown stool: a target in the air, up to Long away, [falls](#height). It doesn't work on something that can't be made Prone | Everyone |
 
 Techniques create other gambits or make these cheaper.
 

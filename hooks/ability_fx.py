@@ -255,7 +255,7 @@ def once_of(s):
 # What play.js can apply (keep in step with the engine there). A sentence that
 # reads as something outside these lists counts as not read.
 FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCover", "reach", "def", "armor", "immune",
-         "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
+         "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff", "flies",
          "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "drawHit",
@@ -1188,7 +1188,7 @@ LINKS = [
     (r"Your free move covers two bands", P("freeMove", n=2)),
     (r"The first attack each round of each ally at Close to you also counts as made from high ground", P("aura", what="high", n=1, r=0, **iff("firstRound"))),
     (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
-    (r"You fly freely", P("nodiff", n=1)),
+    (r"You fly freely", P("flies", n=1)),
     # halfAll: once a fight, but the others still take half
     (r"(?:Once a fight, )?crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target",
      dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "halfAll": 1, "weight": 1, "if": ["drift:3"]})),
