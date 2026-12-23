@@ -12593,7 +12593,7 @@
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
   }
 
-  var zoom = { k: 1, base: 1 }, pinch = null;
+  var zoom = { k: 1, base: 1 }, pinch = null, pan = null, MOUSE = window.matchMedia("(hover: hover) and (pointer: fine)");
   // Every draw replaces the whole screen, so the parts that scroll on their own
   // are put back where they were: the app's side panel and row of abilities (kept
   // per turn, as picking an ability swaps its tiles for a short card), and the
@@ -12680,7 +12680,7 @@
     if (mp) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; }
     if (fxQueue.length) flushFx();
     if (APP || zoom.k > 1) {
-      if (mp && !pinch) {
+      if (mp && !pinch && !(pan && pan.on)) {
         var actId = G.turn && G.turn.u ? G.turn.u.id : null, first = zoom.look && !actId && sideOf("pc")[0];
         if (zoom.look && (actId || first)) { UI.followed = actId; lookAt(actId || first.id, zoom.k > 1); }
         else if (actId && actId !== UI.followed) { UI.followed = actId; lookAt(actId); }
@@ -12719,8 +12719,8 @@
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { sizeZoom(); fitZones(); } }, 80); });
 
   // ------------------------------------------------------------ zooming the board
-  // Pinch the board (or Ctrl and scroll) to make it bigger, up to three times,
-  // and drag to look around it. A map too big to tap at its normal size opens
+  // Pinch the board (or scroll over it; Ctrl and scroll on the rules page, which
+  // scrolls itself) to make it bigger, up to three times, and drag to look around it. A map too big to tap at its normal size opens
   // already zoomed in on whoever is acting (zoom.auto, until you zoom yourself). Only the board scales: the browser's own pinch is off over it
   // (touch-action in play.css), so the bars and action tiles stay as they are.
   // The app scrolls the board in .kpa-map; the rules page in .kp-mapwrap.
@@ -12748,13 +12748,14 @@
     zoom.auto = false; setZoom(k);
     r = b.getBoundingClientRect();
     v.scrollLeft += r.left + bx * zoom.k - x; v.scrollTop += r.top + by * zoom.k - y;
+    if (pan) holdPan(x, y);
   }
   // the button on the board: out to the whole map, or back in to whoever is acting
   function zoomBtn() {
     zoom.auto = false;
     if (zoom.k > 1) { setZoom(1); return; }
     var u = G.turn && G.turn.u || sideOf("pc")[0];
-    setZoom(zoom.base); if (u) lookAt(u.id, true);
+    setZoom(zoom.base > 1 ? zoom.base : 1.8); if (u) lookAt(u.id, true);
   }
   // measure the board at its normal size, then put the zoom back on
   function sizeZoom() {
@@ -12788,7 +12789,8 @@
       // keep it centred until it outgrows the space, and leave room to scroll to its end
       z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px 0 " + (zoom.h * (k - 1) + (on && corner ? corner.offsetHeight + 8 : 0)) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
     } else z.removeAttribute("style");
-    var big = on || zoom.base > 1;
+    // fingers pinch, but a mouse needs to see that any map can be zoomed
+    var big = on || zoom.base > 1 || APP && MOUSE.matches;
     if (big && !fit) {
       fit = document.createElement("button");
       fit.type = "button"; fit.className = "kp-btn kp-sm kp-zoomfit"; fit.dataset.zoomfit = "1";
@@ -12836,10 +12838,11 @@
     var v = root.firstChild;
     // a trackpad's pinch arrives as Ctrl and scroll
     v.addEventListener("wheel", function (ev) {
-      if (!ev.ctrlKey && !ev.metaKey || !G || UI.screen !== "play" || !ev.target.closest(".kp-board")) return;
+      var pinching = ev.ctrlKey || ev.metaKey;
+      if (!pinching && (!APP || ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) || !G || UI.screen !== "play" || !ev.target.closest(APP ? ".kpa-map" : ".kp-board")) return;
       ev.preventDefault();
-      var k = clamp(zoom.k * Math.exp(-clamp(ev.deltaY, -60, 60) / 200), 1, 3);
-      zoomAt(k < 1.03 ? 1 : k, ev.clientX, ev.clientY);
+      var by = ev.deltaY * (ev.deltaMode === 1 ? 30 : 1), k = clamp(zoom.k * Math.exp(-clamp(by, -60, 60) / 200), 1, 3);
+      zoomAt(by > 0 && k < 1.03 ? 1 : k, ev.clientX, ev.clientY);
     }, { passive: false });
     v.addEventListener("touchstart", pinchStart, { passive: false });
     v.addEventListener("touchmove", pinchMove, { passive: false });
@@ -13386,6 +13389,37 @@
   }
   root.addEventListener("pointerup", function (ev) { endDrag(ev, false); });
   root.addEventListener("pointercancel", function (ev) { endDrag(ev, true); });
+  // Drag anywhere else on the board with a mouse to move around it, as a finger
+  // already does. The board is replaced on every redraw, so root holds the mouse.
+  function holdPan(x, y) { var v = mapView(); pan.x = x + v.scrollLeft; pan.y = y + v.scrollTop; }
+  root.addEventListener("pointerdown", function (ev) {
+    var v = mapView();
+    if (ev.pointerType !== "mouse" || ev.button !== 0 || !v || !v.contains(ev.target) || !G || UI.screen !== "play" || ev.target.closest(".kp-tok.kp-drag")) return;
+    if (v.scrollWidth <= v.clientWidth && v.scrollHeight <= v.clientHeight) return;
+    var box = v.getBoundingClientRect();
+    if (ev.clientX - box.left - v.clientLeft >= v.clientWidth || ev.clientY - box.top - v.clientTop >= v.clientHeight) return; // on a scroll bar
+    pan = { sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, on: false }; holdPan(ev.clientX, ev.clientY);
+  });
+  root.addEventListener("pointermove", function (ev) {
+    if (!pan || ev.pointerId !== pan.pid) return;
+    var v = mapView();
+    if (!v || !(ev.buttons & 1)) { endPan(); return; }
+    if (!pan.on) {
+      if (Math.abs(ev.clientX - pan.sx) + Math.abs(ev.clientY - pan.sy) < 6) return; // still a click
+      pan.on = true; clearTimeout(hoverTimer);
+      if (UI.card) { UI.card = null; placePop(); }
+      root.setPointerCapture(ev.pointerId); root.classList.add("kp-panning");
+    }
+    v.scrollLeft = pan.x - ev.clientX; v.scrollTop = pan.y - ev.clientY;
+  });
+  function endPan() {
+    if (!pan) return;
+    var on = pan.on; pan = null;
+    if (!on) return;
+    root.classList.remove("kp-panning");
+    suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); // letting go over a lit zone isn't a step there
+  }
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { root.addEventListener(n, endPan); });
   root.addEventListener("contextmenu", function (ev) { if (ev.target.closest(".kp-board .kp-tok")) ev.preventDefault(); });
   root.addEventListener("pointerover", function (ev) {
     if (ev.pointerType !== "mouse") return;
