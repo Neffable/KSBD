@@ -58,7 +58,7 @@ Design decision (December 2026): most passives used to switch off when you left 
 
 - **What changes.** The Form's effect, its upgrades and its keystones: the new ones work at once, and the old ones stop. Everything else you own [stays on](#always-on). Your loadout stays as you packed it, and its techniques work in any Form.
 - **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form, its upgrades or its keystones give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
-- **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](#the-furnace), which keeps burning whatever Form you're in.
+- **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace), which keeps burning whatever Form you're in.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
 - **Leaving Ki Rata breaks your focus.** Until the start of your next turn you're Exposed to the next Strike against you.
 - **A beast can't change Form.** Turn human first (see [Howl of the Cursed](#howl-of-the-cursed)).
