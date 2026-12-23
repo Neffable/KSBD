@@ -1106,11 +1106,9 @@ LINKS = [
     (r"During the extra turn from Stop Time, a Strike that hits a mob, or a foe two or more Tiers below you, defeats it outright",
      [P("slay", n=1, on="strike", **iff("extraTurn", "mob")), P("slay", n=1, on="strike", **iff("extraTurn", "!mob", "below:2"))]),
     # Empty Palms
-    (r"your Unarmed Strikes reach Short and deal \+1 damage to anything bigger than you \(devils unbound, monsters, Legends\)",
-     [P("reach", n=1, on="strike", tag="Unarmed"), P("dmg", n=1, on="strike", tag="Unarmed", **iff("bigger"))]),
-    (r"Aligned Meridians' \+1 damage also applies against a foe that is holding or pinning an ally",
-     P("dmg", n=1, on="strike", tag="Unarmed", **iff("tHolds", "!bigger", "form:Aligned Meridians"))),
-    (r"Aligned Meridians' bonus damage becomes \+2 against Legends", P("dmg", n=1, on="strike", tag="Unarmed", **iff("legend", "form:Aligned Meridians"))),
+    (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
+     P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
+    (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
     (r"If Ovis' Palm pushes the target into a hazard or another foe, both take your Edge as damage", rider("Ovis' Palm", crash="E")),
     (r"After Ovis' Palm, you may move one band toward the target for free", rider("Ovis' Palm", after="move")),
     (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
@@ -1295,6 +1293,9 @@ CODED = {
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
     "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
     "Driving Force", "By the Ankle", "Wave Off the Mountain",
+    # Empty Palms
+    "Aligned Meridians", "No Wasted Palm", "A Palm for Everyone", "Every Palm Lands", "Too Many to Count", "Empty Palm Vanquishes the Wicked",
+    "It Looked Like Nothing", "The Great Palm", "Handprint in the Street", "The First Palm",
 }
 
 

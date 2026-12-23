@@ -639,7 +639,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 4 | Demon Flips the Cart | Guess | +31 | **+23**, now +21 ([rebuilt](#the-furnace)) |
 | 4 | Pattram Sword Hand | Lore: one of the strongest external styles, short of breath | +13 | **+23** |
 | 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23**, now +25 ([rebuilt](#at-your-lowest)) |
-| 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22** |
+| 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22**, now +23 ([rebuilt](#many-palms)) |
 | 4 | Sword Souls | Lore: Jagganoth's art. Its place, level with Sword Law, is this game's choice | +33 | **+20** |
 | 4 | Head of John | Guess | +25 | **+18** |
 | 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21**, now +18 ([rebuilt](#the-lent-skin)) |
@@ -963,6 +963,42 @@ The script has no bands and no capstone, and leaves out *Pour Another*, *Sweep* 
 **First things to change** if it's too strong at your table: the limit on Contempt is half your Tier + 1, then a solid hit costs all of it. If it's too weak, the killing blow deals 3 extra damage for each Contempt instead of 2.
 
 `python3 tools/combat-sim/builds.py proud` prints the tables.
+
+## Many palms
+
+In December 2026 [Empty Palms](styles.md#empty-palms) was rebuilt around what it's known for: many strikes at once, thrown a long way, and one enormous palm for enormous things.
+
+**How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,000 fights for each number, so chance moves one by about 1 point. The fighter throws the great palm at anything bigger than they are and a flurry at everything else. *Lone* is one Legend a Tier above the party, and *Horde* is three mobs of 8 and two standard foes.
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Many palms, or the great one when it fits | +20 | +19 | +20 | +24 | +27 |
+| Many palms only | +21 | +18 | +19 | +24 | +27 |
+| The great palm every time | +17 | +14 | +16 | +20 | +23 |
+| One plain palm (always angry) | +5 | +6 | +9 | +8 | +12 |
+
+| Gain by fight | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- |
+| Hard | +17 | +15 | +23 |
+| Deadly | +18 | +22 | +25 |
+| Crowd | +24 | +21 | +32 |
+| Horde | +18 | +18 | +11 |
+| Lone, with the great palm | +3 | +21 | +37 |
+| Lone, many palms only | +4 | +14 | +30 |
+
+What this showed:
+
+- **The palms are the style.** Without the flurry it's worth less than half as much, so making the fighter angry is a real way to beat them.
+- **The great palm does its own job.** Against a lone Legend it adds 7 points or more from Tier III, and in an ordinary fight a flurry is as good or better.
+- **Ki Rata is still ahead**: about +34 at Tier III, against +20. At Tier V they're close (+28 and +27), but the party wins more than 9 fights in 10 there, so there's little room left to show a difference.
+- **The first version was far too strong** (+36 at Tier III). The numbers came down to 2 damage a palm, one body from a mob for the whole flurry, and a finisher that needs three hits.
+- **The calm had to cost something.** *Little-Finger Parry* and *Turn the Point* were free, and were worth more than the palms were. Now they cost 1 and 3 Flame, and the keystone makes the parry free again.
+
+The script has no bands and no capstone, so it doesn't count reach. That makes the style better than it looks here, above all on a big open map.
+
+**First things to change** if it's too strong at your table: the third palm waits until Tier V. If it's too weak, *No Wasted Palm* rolls every missed palm again, not just one.
+
+`python3 tools/combat-sim/builds.py palms` prints the tables.
 
 ## Path balance
 

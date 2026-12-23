@@ -24,6 +24,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py archers     (Shivering Arrow: letting go early, late, or when it matters)
      python3 tools/combat-sim/builds.py eyes        (Twenty Five Purities: how clearly to look)
      python3 tools/combat-sim/builds.py proud       (Leisure Kicks: rich or not, and with the hands left in the sleeves)
+     python3 tools/combat-sim/builds.py palms       (Empty Palms: many palms, the great palm, or one plain one)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
      python3 tools/combat-sim/builds.py demons      (Demon Flips the Cart: fed, poor and starving)
@@ -106,6 +107,18 @@ def heat_top(T):
 # Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
 EYE = lambda T: dict(dmg=2, floor=int(T >= 5), numb=(T + 1) // 2 if T >= 2 else 0, unmarked=True,
                      crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=T >= 5)
+
+
+PALM = dict(n=(1, 1, 1, 2, 2), dmg=2, great=2, all=1)  # Empty Palms: palms besides the Strike at Tiers I to V, what each deals, what the
+# great palm adds to each on something bigger, and the Flame when all of them land
+
+
+def palms(T, **how):
+    return dict(
+        palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, all=T >= 5, many=T >= 5, boom=T >= 5), **how},
+        big=2, prayer=2, first_boon=1, parry=3 if T >= 2 else 4, parry_p=0.6, parry_cost=int(T < 5),
+        **(dict(calm=2, pen=9, strike_st='Vulnerable') if T >= 3 else {}),
+        **(dict(miss_flame=1, turn_point=1, turn_cost=3) if T >= 5 else {}))
 
 
 def abbess(T, start=0, **pride):
@@ -221,14 +234,15 @@ BUILDS = {
         armor=1 + (T >= 5), skin=0.5, edge=2, strike_st='Dazed' if T >= 3 else None,
         **(dict(ward=-1) if T >= 2 else {}), **({'def': 1} if T >= 5 else {})),
     # The nine styles the script had never played (December 2026, "one of each style").
-    # III: Little-Finger Parry, Two Fingers, Made for Monsters, Prayer of Forgiveness, Wisdom,
-    #      Restraint, A Short Lecture, Burning Finger.
-    # V adds Knees and Jabs, Answering Knee, Fast Hands, Turn the Point (keystone: parry anything),
-    #      No Bottom to the Well, Emptiness, Empty Palm Vanquishes the Wicked (keystone, +1 Guard).
-    'Empty Palms': lambda T: dict(
-        big=2, parry=3 if T >= 2 else 4, parry_p=1 if T >= 5 else 0.6, prayer=2, first_boon=1,
-        **(dict(calm=2, first=T, pen=9, strike_st='Vulnerable') if T >= 3 else {}),
-        **(dict(miss_flame=1, miss_guard=1, turn_point=2, guard=1, press_curse=1) if T >= 5 else {})),
+    # Rebuilt in December 2026: a Strike is a flurry of palms, or one great palm. See flurry().
+    # III: No Wasted Palm, Made for Monsters, The Great Palm, Prayer of Forgiveness, Wisdom, Little-Finger
+    #      Parry, Two Fingers, Restraint, Burning Finger.
+    # V adds Knees and Jabs, Every Palm Lands, Too Many to Count, Answering Knee, Fast Hands, Empty Palm
+    #      Vanquishes the Wicked (keystone: one more palm), Emptiness, Turn the Point (keystone: a free parry).
+    'Empty Palms': lambda T: palms(T),
+    'Empty Palms, many palms only': lambda T: palms(T, great=False),
+    'Empty Palms, great palm only': lambda T: palms(T, great='always'),
+    'Empty Palms, one palm': lambda T: palms(T, n=0),
     # (December 2026, "pride": Contempt from kicks that land and foes that miss, spent on nothing and
     #  lost to a solid hit. See swell() and torn() below. The old kick-then-punch is in BEFORE.)
     # III: Flicker Kick, Light Toes, Long Legs, Two Kicks, Both Feet, Kick the Head Off, Fine Silk, Is That
@@ -1054,6 +1068,53 @@ def archer_turn(a, allies, enemies, cfg):
     if a.hold >= 3 and j['hear'] and t.alive():
         t.F = max(0, t.F - 1)  # It Can Hear the String
     tick(a)
+
+
+def bigger(a, t):
+    return t.mob is None and (t.turns > 2 or t.T > a.T)
+
+
+def great_palm(a, t):
+    """Empty Palms: throw everything as one palm? For something bigger than you, or to finish it."""
+    p = a.m.get('palm')
+    return bool(p and p['n'] and p['great'] and t.mob is None and (p['great'] == 'always' or bigger(a, t)))
+
+
+def palm_dmg(a, t, great=False):
+    p = a.m['palm']
+    return p['dmg'] + (PALM['great'] if great and bigger(a, t) else 0)
+
+
+def flurry(a, t, enemies, hit):
+    """The rest of the palms. `hit`: the first one landed."""
+    p, again, landed, swept = a.m['palm'], a.m['palm']['again'], [t] if hit else [], False
+    for _ in range(p['n']):
+        up = [e for e in enemies if e.alive()]
+        if not up:
+            break
+        e = next((e for e in up if e.mob is None and e.HP <= palm_dmg(a, e)), t if t.alive() else up[0])
+        net = max(-3, min(3, a.T - e.T))
+        if e.mob is not None and swept:
+            continue
+        r = roll(net)
+        if r < e.Def and again:
+            r, again = roll(net), False  # No Wasted Palm
+        if r >= e.Def:
+            landed.append(e)
+            swept = swept or e.mob is not None  # the extra palms take one body between them
+            take(e, palm_dmg(a, e))
+            a.drops += not e.alive()
+    if p['all'] and len(landed) > p['n']:
+        a.F = min(10, a.F + PALM['all'])  # Every Palm Lands
+    for e in {id(e): e for e in landed}.values():
+        if p['many'] and landed.count(e) > 1:
+            e.howled = True  # Too Many to Count: a curse on its next attack
+    if p['boom'] and len(landed) > 2 and 'boom' not in a.used and ROUND[0] >= HALO_ROUND:
+        a.used.add('boom')  # Empty Palm Vanquishes the Wicked
+        for e in at_close(enemies):
+            take(e, max(1, a.T - getattr(e, 'Armor', 0)))
+            if e.mob is None:
+                e.st['Dazed'] = 1
 
 
 def leftover(a, m, allies, enemies, acts):
@@ -1968,6 +2029,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 sb += 1  # Blade at Rest: a boon, or your Tier in damage on a foe that hasn't acted
             if m.get('high1') and not pressed:
                 sb += 1  # High Ground Always, on your first attack of the turn
+            great = a.side == 'pc' and great_palm(a, t)
+            if great:
+                scale = max(scale, 0)
             r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
             if pr:
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
@@ -2015,12 +2079,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.snow_r = ROUND[0]
                     if random.randint(1, 6) >= tm['snowfall']:
                         r = -1
-                if r >= t.Def and t.points and a.F >= 6 and getattr(t, 'intr_round', 0) != ROUND[0]:
+                if r >= t.Def and t.points and a.F >= 6 and t.F >= tm.get('turn_cost', 0) and getattr(t, 'intr_round', 0) != ROUND[0]:
                     t.points -= 1  # Turn the Point
+                    t.F -= tm.get('turn_cost', 0)
                     t.intr_round = ROUND[0]
                     a.F, r = 0, -1
-                if r >= t.Def and tm.get('parry') and kind(a) < tm['parry_p'] and getattr(t, 'intr_round', 0) != ROUND[0]:
+                if r >= t.Def and tm.get('parry') and t.F >= tm.get('parry_cost', 0) and kind(a) < tm['parry_p'] and getattr(t, 'intr_round', 0) != ROUND[0]:
                     t.intr_round = ROUND[0]  # Little-Finger Parry
+                    t.F -= tm.get('parry_cost', 0)
                     if random.randint(1, 6) >= tm['parry']:
                         r = -1
                 if r < t.Def and tm.get('snow'):
@@ -2165,6 +2231,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 d = max(1, d)
                 if a.side == 'pc' and (m.get('gem') and a.stone or a.lent and a.hard):
                     d = (d + 1) // 2  # Gem Skin, yours or on loan: Strikes deal half damage
+                if great:
+                    d += m['palm']['n'] * palm_dmg(a, t, True)
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
                 take(t, d, a if a.side == 'foe' else None)
@@ -2298,6 +2366,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.used.add('again')  # Light Again
                     weigh(a, False)
             a.F = min(10, a.F + back)
+            if m.get('palm') and m['palm']['n'] and not great:
+                flurry(a, t, enemies, r >= t.Def)
             struck = True
             a.first_done = True
             if not a.alive():
@@ -3128,6 +3198,7 @@ STYLES = {
     'Rider of the Endless Path': ['Rider, lancer', 'Rider, keeper', 'Rider, courier'],
     'Invincible Heavy Crashing Wave': ['Invincible Heavy Crashing Wave'],
 }
+PALMS = ['Empty Palms', 'Empty Palms, many palms only', 'Empty Palms, great palm only', 'Empty Palms, one palm']
 PROUD = ['Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out']
 BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
 # What those builds were before the pass, for `styles before`.
@@ -3152,6 +3223,8 @@ BEFORE = {
         **(dict(stagger=4 if T >= 5 else 5, stagger_flame=2, splash=dict(n=1, plus=0)) if T >= 2 else {}),
         **dict({'def': int(T >= 3)}, **(dict(miss_dmg=True) if T >= 3 else {})), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
     'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
+    # Aligned Meridians as a reach and +1 on giants, with an extra Guard from the keystone
+    'Empty Palms': lambda T: dict(palm=None, big=2, parry_cost=0, turn_cost=0, parry_p=1 if T >= 5 else 0.6, miss_guard=int(T >= 5), press_curse=int(T >= 5), turn_point=2 * (T >= 5), guard=int(T >= 5), first=T if T >= 3 else 0),
     'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
     'Demon Flips the Cart, starving': lambda T: OLD_DEMON(T),
     # the tree with no eye: flat immunities, a crit range and a still body
@@ -3251,6 +3324,11 @@ def proud(N=2000):
     beggars(N, PROUD)
 
 
+def flurries(N=2000):
+    """Empty Palms: many palms or one great one, whichever fits, always one of them, or a single plain palm."""
+    beggars(N, PALMS)
+
+
 def beggars(N=2500, ways=()):
     """Invincible Heavy Crashing Wave, with and without drink and wealth, against few and many."""
     names = ['Bare engine'] + (list(ways) or BEGGARS + ['Ki Rata, dodging', 'Sword Souls, warded'])
@@ -3292,7 +3370,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -3503,6 +3581,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['proud']:
         proud()
+        sys.exit()
+    if sys.argv[1:] == ['palms']:
+        flurries()
         sys.exit()
     if sys.argv[1:] == ['beggars']:
         beggars()
