@@ -12714,7 +12714,7 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
-    hearPinch(); DICE.load();
+    hearPinch(); DICE.load(); DICE.tidy();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
     var ol = root.querySelector(".kp-log ol");
@@ -13150,8 +13150,8 @@
       self.held = Date.now() - since;
       render(); // everything that came of the roll
       self.held = 0;
-      // the dice lie there a moment longer, unless there's something to answer on top of them
-      if (UI.modal || UI.screen !== "play") wipe(); else { layer.classList.add("kp-dicegone"); fade = setTimeout(wipe, 1100); }
+      // the dice lie there about three seconds while the fight goes on under them, unless there's something to answer on top of them
+      if (UI.modal || UI.screen !== "play") wipe(); else { layer.classList.add("kp-dicegone"); fade = setTimeout(wipe, 3100); }
       waits.splice(0).forEach(function (f) { f(); });
     }
     function wipe() {
@@ -13159,6 +13159,8 @@
       layer.querySelectorAll(".kp-dicesum").forEach(function (e) { e.remove(); });
       if (tray) tray.clear();
     }
+    // a question that comes up while they lie there mustn't be under them
+    self.tidy = function () { if (!holding && !layer.hidden && UI.modal) wipe(); };
     function hurry() {
       if (!holding || !now) return;
       queue = []; timer++;
@@ -13169,6 +13171,7 @@
     // dice that have done their job go away as soon as you do something else
     document.addEventListener("pointerdown", function () { if (!holding && !layer.hidden) wipe(); }, true);
     window.addEventListener("keydown", function (ev) {
+      if (!holding && !layer.hidden) wipe();
       if (!holding || ev.key === "Tab" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.key === "Shift") return;
       ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) hurry();
     }, true);
