@@ -560,7 +560,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
 | 4 | Demon Flips the Cart | Guess | +31 | **+23** |
 | 4 | Pattram Sword Hand | Lore: one of the strongest external styles, short of breath | +13 | **+23** |
-| 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23** |
+| 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23**, now +25 ([rebuilt](#at-your-lowest)) |
 | 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22** |
 | 4 | Sword Souls | Lore: Jagganoth's art. Its place, level with Sword Law, is this game's choice | +33 | **+20** |
 | 4 | Head of John | Guess | +25 | **+18** |
@@ -608,7 +608,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier). The whole tree has been [rebuilt](#drift-and-the-crash) since.
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
-- **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2).
+- **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Crashing Wave has been [rebuilt](#at-your-lowest) since.
 - **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
 
 **What to know.**
@@ -682,6 +682,41 @@ Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true 
 - **First things to change.** If the style is too strong, lower the soul's blow from Tier + 2 to Tier. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
 
 `python3 tools/combat-sim/builds.py souls` prints the table.
+
+## At your lowest
+
+In December 2026 [Invincible Heavy Crashing Wave](styles.md#invincible-heavy-crashing-wave) was rebuilt around humility. The lower a fighter has sunk, the more bodies their wave catches. It used to be an area Strike that was as good for a rich student as for a beggar.
+
+**How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. The fighter drinks a cup a turn while there's a crowd, and stops while their aim is still good against one or two foes. The wave goes through the mobs first and saves the toughest foe for last, when it's at its biggest. Two more fights were added: *Lone*, one Legend a Tier above the party, and *Horde*, three mobs of 8 and two standard foes.
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Owns nothing, drinks | +12 | +23 | +25 | +25 | +26 |
+| Owns nothing, sober | +12 | +19 | +20 | +19 | +25 |
+| 2 dots of wealth, drinks | +7 | +14 | +14 | +14 | +19 |
+| 4 dots of wealth, drinks | +1 | +7 | +5 | +7 | +13 |
+
+| Gain by fight, owning nothing | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- |
+| Hard | +5 | +22 | +24 |
+| Deadly | +3 | +13 | +16 |
+| Crowd | +27 | +38 | +38 |
+| Horde | +26 | +31 | +16 |
+| Lone | +0 | +3 | +13 |
+
+What this showed:
+
+- **It's the crowd-breaker.** Against a crowd it does better than Ki Rata until Tier V, where they draw level. On average Ki Rata is still well ahead of it (+33 at Tiers III and V).
+- **Alone against one foe it's just a fighter.** Ki Rata adds +30 in the Lone fight at Tier III, and this style adds +3.
+- **Wealth hurts.** Two dots cost about ten points at Tier III and four cost twenty, which is nearly everything the style gives.
+- **Drink pays, but not by much**, at Tiers II to IV about five points. At Tier V the *First Step to Royalty* and an unlimited Depth do the same work sober.
+- **The first version was far too strong**, up to +60 against a crowd. That's why Depth has a limit unless you learn *One Hundred Thirty*, the damage climbs by 1 a body, and *Nowhere Left to Fall* works once a session.
+
+The script has no bands, so pushes, pulls, drops and *Swinging Wide* aren't in these numbers. A roof edge or a flight of stairs makes *Off the Mountain* better than it looks here.
+
+**First things to change** if it's too strong at your table: *Heavy Crash* deals 1 extra damage instead of half your Tier, then the limit on Depth is half your Tier + 1. If it's too weak, the first body takes 3 damage instead of 2.
+
+`python3 tools/combat-sim/builds.py beggars` prints the tables.
 
 ## Drift and the crash
 

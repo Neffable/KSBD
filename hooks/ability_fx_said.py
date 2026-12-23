@@ -899,15 +899,12 @@ SAID = {
     "Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element": NOTE,
     "when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend": NOTE,
 
-    # ---- Invincible Heavy Crashing Wave
-    "Your push Strikes reach Medium": [P("reach", n=2, on="strike", **iff("pressHit"))],
-    "While you haven't moved this turn, allies at Close to you can't be pushed": [P("immune", st=["push"], aura=0, **iff("still"))],
-    "+1 Guard while you carry nothing of value but your weapon (GM's call)": [trig("fightStart", "ask", ask="vow")],
-    "Greater still is the power drawn from ultimate weakness: while Mendicant's Vow holds, you also get +1 Edge, and +1 more if you drank before the fight":
-        [trig("fightStart", "ask", ask="drank"), P("edge", n=1, on="strike", **iff("fact:vow")), P("edge", n=1, on="strike", **iff("fact:vow", "fact:drank"))],
-    "Mobs can't hurt you unless three or more attack you in one round": [tag("mobProof")],
+    # ---- Invincible Heavy Crashing Wave (the wave, Depth and Drink are written out in play.js)
+    "Your Strikes reach Short, and the wave can start there": [P("reach", n=1, on="strike")],
+    "Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there": [strike()],
+    "Once a fight, hold out your bowl: each ally within Short who has Flame gives you 1": [me("beg")],
+    "Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle": NOTE,
     "Foes pushed off Extreme or into a drop are out of the fight": [tag("cliff")],
-    "Elite foes your Areas push off a drop are also out of the fight (not Legends)": [tag("waveOff")],
     "Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier":
         [tag("pushScale"), P("pushCrash", n="T")],
     "Needs water in the scene (a pool, a cistern, rain)": [A(water=1)],

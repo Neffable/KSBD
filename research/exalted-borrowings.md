@@ -121,8 +121,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Murderous Blade | Hundred Hells | Agony-of-One-Hundred-Hells Technique (Centipede) |
 | Invincible Heavy Crashing Wave | Ripples Spread | Rippling Water Strike (Water Dragon) |
 | Invincible Heavy Crashing Wave | Shout That Moves the Sea | Tsunami-Force Shout (Water Dragon) |
-| Invincible Heavy Crashing Wave | Water Gives Way | Flowing Water Defense (Water Dragon) |
-| Invincible Heavy Crashing Wave | Deep Water | Bottomless Depths Defense (Water Dragon) |
 | Invincible Heavy Crashing Wave | Tide Pulls In | Currents Sweep to Sea (Dragon-Blooded Brawl), checked |
 | Invincible Heavy Crashing Wave | Breakers | Crashing Wave Style (Water Dragon) |
 | White Art: Division | First to Move | Flash-Fire Technique (Fire Dragon) |

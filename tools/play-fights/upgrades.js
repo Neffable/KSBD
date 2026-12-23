@@ -130,10 +130,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Never Sated, Always Hungrier'] = async () => { const c = mk({ abil: ['Never Sated', 'Always Hungrier'] }); c.G.turn.struck = true; c.G.turn.acts = 0; c.X.defeat(c.f, c.u); return c.G.turn.acts === 1 && !c.G.turn.struck; };
   T['Bloodhound'] = async () => { const c = mk({ abil: ['Bloodhound'], two: 1, at2: 1 }); c.g.HP = 50; await c.X.freeMove(c.u, { to: c.g.pos }); return c.u.pos === c.g.pos && c.G.turn.acts === 2; };
   // ---- Heavy Crashing Wave
-  T['Undertow and Riptide'] = async () => { const c = mk({ lo: ['Cleaving Line'], abil: ['Undertow', 'Riptide'], at: 1, F: 6 }); c.hit(); await c.run('Cleaving Line', { wager: 4 }); return c.X.band(c.u, c.f) === 0 && c.S(c.f, 'Prone'); };
-  T['Driving Force'] = async () => { const c = mk({ abil: ['Driving Force'] }); await c.X.moveAway(c.f, c.u, 1, true, true); return c.X.band(c.u, c.f) >= 1 && c.f.pos !== 0 && !c.Z[0].links.includes(c.f.pos); };
   T['Crushing Return, Breakers'] = async () => { const c = mk({ abil: ['Crushing Return', 'Breakers'], two: 1, at2: 1 }); await c.X.moveAway(c.f, c.u, 1, true, true, { c: c.g.pos, r: 0 }); return c.S(c.f, 'Prone') && c.S(c.g, 'Prone') && c.g.HP === 196; };
-  T['Weather the Storm, Deep Water'] = async () => mk({ abil: ['Weather the Storm', 'Deep Water'] }).u.gints.some(x => x.src === 'Deep Water');
   T['Undo keeps the new state'] = async () => { const c = mk({ abil: ['See the Flaw', "Meti's Infinite Edge"] }); return JSON.stringify(c.u).length > 100; };
   // ---- what foes attack with, from their stat blocks
   T['Every foe has its Attacks line'] = async () => { const none = Object.keys(K.foes).filter(k => !X.foeAttacks(k).text); return none.length ? none.join() : true; };

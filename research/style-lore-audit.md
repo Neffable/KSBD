@@ -196,6 +196,8 @@ Gaps: the lore drains "the victim's **fading** soul flame" **when the user kills
 
 ### 21. Invincible Heavy Crashing Wave (Invented)
 
+**Rebuilt in December 2026** around poverty, drink and weakness (Depth, Burden and Drink), which answers the gap below.
+
 Matches what little exists: Weishu Haoyang, one knight against Kin Kiran and 130 acolytes, thrown off a mountain, Mendicant Knights.
 
 Gaps: the Mendicant Knights have lore the tree doesn't use. They are penniless and drunk, the strongest order "modulo their level of drunkenness", and Dyon taught that "greater still is the power drawn from ultimate weakness. When a man has nothing to cling to, he has taken the first step to becoming Royalty." Proposed: a branch or keystone that grows stronger the less you carry and the more you've drunk (Begging Bowl already hints at it), and a cross-link to Demon Flips the Cart, which the Mendicants favour.

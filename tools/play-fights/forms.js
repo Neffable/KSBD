@@ -29,12 +29,13 @@ const srv = http.createServer((q, s) => {
       window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s))); // after the page's own last save
     }, [trees, form]);
     await p.reload(); await p.waitForTimeout(300);
-    return p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}'), c = Object.values(r).find(x => x.name === 'Ama Vantablack'); return c && { id: c.id, form: c.form, forms: c.alts.map(a => a.form), size: JSON.stringify(c).length }; });
+    return p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}'), c = Object.values(r).find(x => x.name === 'Ama Vantablack'); return c && { id: c.id, form: c.form, forms: c.alts.map(a => a.form), size: JSON.stringify(c).length, burden: c.burden }; });
   };
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
   p.on('pageerror', e => errs.push(e.stack));
   const who = await build(p, null, 'Sword Law');
   A(who && who.form === 'Law of Shape', 'the character reached play mode'); A(who.forms.length > 24, 'with every Form: ' + who.forms.length);
+  A.equal(who.burden, 2, 'Burden is their dots of Resources and Artifact (the template has Artifact 2)');
   await p.goto(U + '/rules/play/');
   const bad = await p.evaluate(async id => {
     const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [], home = h.form;

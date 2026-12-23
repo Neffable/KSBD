@@ -260,7 +260,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit",
          "irider", "frider", "prider", "tag", "again", "lunge", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
-         "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "areaPull", "pushMore",
+         "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "wordReach", "missWord", "clashBoon",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
@@ -275,7 +275,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
+        "plant", "beg", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
 ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -1271,17 +1271,10 @@ LINKS = [
     (r"The extra action from Never Sated can be a second Strike", tag("extraStrike")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
     (r"Mobs of any Tier also take the curse to attack you", P("curseIn", n=1, **iff("mob", "!lower"))),
-    # Invincible Heavy Crashing Wave
-    (r"when your Press hits, your next Strike this turn pushes the target one band(?: \(Strikes push 0 bands normally\))?", P("push", n=1, on="strike", **iff("pressHit"))),
-    (r"When your Press hits, your next Strike this turn also gets extra Edge equal to half your Tier \(rounded up\)", P("edge", n="hT", on="strike", **iff("pressHit"))),
-    (r"Breaking Wave deals full damage to one foe you choose and half to the rest", rider("Breaking Wave", mainFull=1)),
-    (r"You may pull foes hit by your Areas one band toward you", P("areaPull", n=1)),
-    (r"Foes pulled by Undertow are also Prone", tag("riptide")),
-    (r"Weather the Storm also works on a single Strike", dict(x="int", on="hit", who="self", k="strike", once="fight", do=[dict(e="half")])),
+    # Invincible Heavy Crashing Wave (most of it is written out in play.js: see CODED)
     (r"Pushes move one extra band", P("pushMore", n=1)),
     (r"Your pushes ignore Scale", tag("pushScale")),
     (r"Both foes are also knocked Prone", prider("Crushing Return", on="pushCrash", set={"st": ["Prone"]})),
-    (r"Areas you make deal \+1 damage", P("dmg", n=1, on="strike", **iff("area"))),
 ]
 
 # Abilities play.js has written out by hand and looks up by name (u.has): full
@@ -1296,6 +1289,10 @@ CODED = {
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
     "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
+    # Invincible Heavy Crashing Wave
+    "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
+    "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",
+    "Driving Force", "By the Ankle", "Wave Off the Mountain",
 }
 
 
