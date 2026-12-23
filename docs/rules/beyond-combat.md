@@ -109,6 +109,7 @@ An **adventure** is a run of trouble with one goal, from setting out to being sa
 | **Downtime** (between adventures) | Full | Clear all | Goes out |
 
 - **HP never climbs past your Wounds.** Each one locks off a quarter of the bar until it clears.
+- **A head can wait for a body.** With [Head of John](styles/head-of-john.md#the-head-that-wont-die)'s studs, a long rest is also when you're sewn onto a new body, or mended and put back on your own.
 - **A burned soul grows back slowly.** Maximum HP that an angel burned away with [Aguray Mat](styles/krayu-mat-and-aguray-mat.md#burning-your-soul) comes back by their Tier at each long rest, and all of it in downtime.
 - **Some people never sleep.** A long rest clears no Wound for a reader of the Twenty Five Purities who [gave up sleep](styles/twenty-five-purities-path.md#what-it-costs).
 - **Long rests are limited.** The GM says how many an adventure has when it starts: about one for every three fights, and none for a short or rushed one. Any other night is only sleep, and restores nothing.

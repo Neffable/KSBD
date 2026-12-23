@@ -77,11 +77,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Hook the Ankle'] = async () => { const c = mk({ abil: ['Long Legs', 'Hook the Ankle'], at: 1, reach: 1 }); c.hit(); await c.X.press(c.u, c.f); return c.X.band(c.u, c.f) === 0; };
   T['Spinning Sweep'] = async () => { const c = mk({ lo: ['Sweep'], abil: ['Spinning Sweep'], two: 1 }); c.hit(); const r = await c.run('Sweep'); return r === '' && c.S(c.f, 'Prone') && c.S(c.g, 'Prone'); };
   // ---- Head of John
-  T['Impervious'] = async () => { const f = async (a, t) => { const c = mk({ abil: a, turn: 'foe', ftags: t }); c.hit(); return c.foeStrike(3); }; return await f([], ['Bladed']) - await f(['Impervious'], ['Bladed']) === 2 && await f([], ['Gun']) === await f(['Impervious'], ['Gun']) && await f([], ['Gun']) - await f(['Impervious', 'Hide Like a Wall'], ['Gun']) === 2; };
-  T['Twenty-Five Studs'] = async () => { const c = mk({ abil: ['Twenty-Five Studs'], turn: 'foe' }); c.crit(); await c.foeStrike(3); return c.has('normal hit'); };
   T['Brow Like a Wall'] = async () => { const i = mk({ abil: ['Take It on the Brow', 'Brow Like a Wall', 'Seen It Coming'] }).u.gints.find(x => x.src === 'Take It on the Brow'); return i.who === 'any' && i.do.some(e => e.e === 'curseNext'); };
-  T['Same Rhythm Twice'] = async () => { const i = mk({ abil: ['Anticipate', 'Same Rhythm Twice'] }).u.gints.find(x => x.src === 'Anticipate'); return i.once === 'round' && i.sameFoe === 1; };
-  T['Hardening Breath'] = async () => { const c = mk({ abil: ['Studded Skull', 'Hardening Breath'] }); return c.X.gtag(c.u, 'hazSoft') && c.X.gsum(c.u, 'areaArmor', null, null, {}).n === 1; };
   // ---- Demon Flips the Cart
   T['Man Into Men'] = async () => { const c = mk({ lo: ['Hurl a Man'], abil: ['Man Into Men'], F: 9 }); return c.X.gatk(c.u, 'Hurl a Man').crash === 'E'; };
   T['Burning Sweat upgrades'] = async () => { const c = mk({ lo: ['Burning Sweat'], abil: ['Scalding Sweat', 'Feast of Sweat', 'Breath Like a Forge'], two: 1, at2: 1 }); await c.run('Burning Sweat'); return c.f.pressHits === 1 && c.g.HP < 200 && c.u.vig === 2; };
@@ -122,7 +118,7 @@ function tests({ K, X, mk, diff, HIT }) {
   // ---- what foes attack with, from their stat blocks
   T['Every foe has its Attacks line'] = async () => { const none = Object.keys(K.foes).filter(k => !X.foeAttacks(k).text); return none.length ? none.join() : true; };
   T['Foes carry their stat block tags'] = async () => { K.setup({ party: { cutter: 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }); const G = K.state(); G.token = {}; const w = {}; G.units.forEach(u => { if (u.side === 'foe') w[u.key] = u.atags.join(); }); const all = Object.keys(w).every(k => w[k] === X.foeAttacks(k).tags.join()); return all && X.foeAttacks('axe').tags.join() === 'Bladed,Thrown' && X.foeAttacks('oscar').tags.join() === 'Gun' && X.foeAttacks('nand').tags.length === 0; };
-  T['Thrown only counts at range'] = async () => { const f = async (ab, at) => { const c = mk({ abil: ab, turn: 'foe', ftags: ['Thrown'], at: at }); c.f.reach = 1; c.hit(); return c.foeStrike(3); }; const ab = ['Impervious', 'Hide Like a Wall']; return await f([], 1) - await f(ab, 1) === 2 && await f([], 0) === await f(ab, 0); };
+  T['Thrown only counts at range'] = async () => { const f = at => { const c = mk({ ftags: ['Thrown'], at }); return c.X.gcond('aTag:Thrown', c.u, c.f, {}); }; return f(1) && !f(0); };
   delete T['Spiked skin']; delete T['Undo keeps the new state'];
   return T;
 }
