@@ -564,7 +564,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22** |
 | 4 | Sword Souls | Lore: Jagganoth's art. Its place, level with Sword Law, is this game's choice | +33 | **+20** |
 | 4 | Head of John | Guess | +25 | **+18** |
-| 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21** |
+| 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21**, now +19 ([rebuilt](#the-lent-skin)) |
 | 5 | The Shadow Arts | Guess | +20 | **+19** |
 | 5 | Howl of the Cursed | Guess | +14 | **+15** |
 | 5 | Rider of the Endless Path | Guess | +12 | **+14** |
@@ -608,7 +608,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier).
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
-- **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2).
+- **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Diamond Soul has been [rebuilt](#the-lent-skin) since, without *Shatter Out* or *Stored Force*.
 - **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
 
 **What to know.**
@@ -619,7 +619,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Head of John, then Sword Souls, is not a problem with one of them.** In a mixed party at Tier V, a fighter who opens in one and changes to the other adds +20, against +23 for staying in Sword Souls and +17 for staying in Head of John. With every node of both, +21.
 - **Four of a kind still break it.** Four Ki Rata fighters with this branch won 96% of the older Deadly fight at Tier III before any of this, and they are stronger now. That isn't what this pass measures.
 
-**Still out of place.** Pilgrim Fist's troubadour, Flying Snow and Diamond Soul sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles, *Drift Aside* cost 3, and the second *Unbreakable* from *Stone All Through* cost 3 Flame.
+**Still out of place.** Pilgrim Fist's troubadour and Flying Snow sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles and *Drift Aside* cost 3.
 
 **What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
@@ -682,6 +682,28 @@ Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true 
 - **First things to change.** If the style is too strong, lower the soul's blow from Tier + 2 to Tier. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
 
 `python3 tools/combat-sim/builds.py souls` prints the table.
+
+## The lent skin
+
+Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, throws that hardness at sorcery and at blows meant for friends, and a master [lends it](styles.md#the-gem-skin) to someone else. Being hard always halves the damage of your Strikes. The old tree had a way around that: burst out of the skin for a full blow, then be hard again before the foes moved.
+
+**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each. One foe in ten fights with sorcery, which is about the compendium's share. The fighter stays hard unless a full blow would drop a foe that a half blow wouldn't. A friend in a lent skin lets go of it to Strike, unless they're badly hurt.
+
+| Build | Gain, Tier III | Gain, Tier V | Mean |
+| --- | --- | --- | --- |
+| Diamond Soul before, for comparison | | | **+21** |
+| Guard: throws the skin at blows and spells | +17 | +20 | **+19** |
+| Vessel: lends the skin | +14 | +18 | **+16** |
+| Guard, when half the foes use sorcery | +28 | +30 | **+29** |
+| Vessel, when half the foes use sorcery | +24 | +25 | **+25** |
+
+- **It comes down a little.** The lore puts it in the fifth group, and it was above it. The guard is still at the top of that group.
+- **Sorcerers are its fight.** Against a cult or a court of the Art it's worth as much as a master of cutting. If your campaign is full of them, let *Turn the Word* cost 3 Flame.
+- **Lending is a kindness, not an engine.** The friend hits at half strength while hard, so it's best on someone hurt, or on someone who wasn't going to Strike. When it took an action, the vessel did worse for lending it, so it's free and costs 1 Flame.
+- **First things to change.** If the guard is too strong, make *Thrown Skin* cost 3. If the vessel seems weak, let *Lend the Skin* cost nothing from the start.
+- **What the script leaves out.** Distance, statuses, *Stone Doesn't Answer* and the capstone. So *Cut From One Stone* and *Steady Hand* are worth more than it shows.
+
+`python3 tools/combat-sim/builds.py gems` prints the table.
 
 ## Path balance
 
