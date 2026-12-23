@@ -275,7 +275,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "wise", "readFoe", "doom", "def", "freeRush", "store", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "beg", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
+        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -288,7 +288,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "res", "choice", "missHalf", "devilSt", "devilFull", "halfAll", "debt", "debt2", "allyBoon", "allIn", "dmgHits", "autoW", "eachGuard",
           "declIf", "willDecl", "max", "split", "many", "student", "studentAct", "bend", "seeHidden", "boonIf", "curseNext", "curseIf", "splash",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
-          "hitFlame", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
+          "hitFlame", "light2", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
           "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram"}
@@ -1148,9 +1148,9 @@ LINKS = [
     (r"Flicker Kick covers your first two Presses each turn", prider("Flicker Kick", swap={"firstTurn": "firstTurn:2"})),
     (r"If both Presses of Two Kicks hit, the target also loses 1 Flame", rider("Two Kicks", bothDrain=1)),
     (r"After Rain of Heels moves you, make one Press against a foe at Close to where you land", rider("Rain of Heels", landPress=1)),
-    (r"Its target also takes a curse on its first attack against you", rider("Unworthy of My Fists", curseVs=1)),
+    (r"Its target also takes a curse on its first attack against you", rider("Is That All?", curseVs=1)),
     (r"You gain the Flame the foe loses", prider("Mock the Fallen", on="trig", set={"gain": 1})),
-    (r"After a Press hit this turn, your hand Strikes also reach Short", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
+    (r"After a Press hit this turn, your kicks also reach Short when you Strike", P("reach", n=1, on="strike", tag="Unarmed", **iff("pressHit"))),
     (r"A Press that hits from Short also pulls the target to Close", P("pullClose", n=1, on="press", **iff("far"))),
     (r"Sweep also knocks Prone a second foe at Close to the target", rider("Sweep", nearSt=["Prone"])),
     (r"While an ally is at Close to your target, your Presses from Short get \+1 to hit", P("hit", n=1, on="press", **iff("tAllyClose", "far"))),
@@ -1288,6 +1288,8 @@ CODED = {
     # Shivering Arrow
     "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
     "It Can Hear the String", "Wild with Joy",
+    # Leisure Kicks
+    "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Perhaps You Were Worthy", "Both Hands",
     # Invincible Heavy Crashing Wave
     "Rising Tide", "High Tide", "Undertow", "Breaking Wave", "Heavy Crash", "One Hundred Thirty", "Riptide", "Second Wave", "Shout That Moves the Sea",
     "Mendicant's Vow", "Old Friend, the Jug", "Nothing to Cling To", "Swinging Wide", "Pass the Jug", "Nowhere Left to Fall", "The First Step to Royalty",

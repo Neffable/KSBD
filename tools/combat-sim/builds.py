@@ -22,6 +22,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py gems        (Diamond Soul, guarding and lending, and with more sorcery about)
      python3 tools/combat-sim/builds.py archers     (Shivering Arrow: letting go early, late, or when it matters)
+     python3 tools/combat-sim/builds.py proud       (Leisure Kicks: rich or not, and with the hands left in the sleeves)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
@@ -76,6 +77,17 @@ SNOW = lambda T: dict(
 
 
 ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge at each stage of Hold, Flame for drawing, and how often a judged foe comes for the archer
+
+
+def abbess(T, start=0, **pride):
+    """Leisure Kicks, for swell(), torn() and the killing blow in turn(). `start`: 1 with 2 or more dots of Resources.
+    tear: Contempt a solid hit costs. dmg: the killing blow's damage for each point of it."""
+    return dict(
+        kick=0, two_press='light' if T >= 2 else False,
+        pride={**dict(start=start, cap=(T + 1) // 2 + 2, tear=2, dmg=2, thrift=3, fine=True, miss=2 if T >= 5 else 1, boon=1, kick=T >= 5, pen=T >= 5, saw=T >= 2, wipe=T >= 3, other=T >= 5), **pride},
+        **(dict(press_daze=True, both_drain=1, gambit=(1, 'Angry', 1)) if T >= 3 else {}),
+        **(dict(miss_drain=1, miss_flame=1) if T >= 5 else {}))
+
 
 BUILDS = {
     'Bare engine': lambda T: {},
@@ -188,14 +200,15 @@ BUILDS = {
         big=2, parry=3 if T >= 2 else 4, parry_p=1 if T >= 5 else 0.6, prayer=2, first_boon=1,
         **(dict(calm=2, first=T, pen=9, strike_st='Vulnerable') if T >= 3 else {}),
         **(dict(miss_flame=1, miss_guard=1, turn_point=2, guard=1, press_curse=1) if T >= 5 else {})),
-    # III: Flicker Kick, Light Toes, Two Kicks, Kick the Head Off, Both Feet, Unworthy of My
-    #      Fists, Too Angry to Aim, Long Legs.
-    # V adds Rain of Heels (keystone, +2 to hit), Land Kicking, Mock the Fallen, Laugh at Them,
-    #      Den of Sin, Shame (keystone), Deeper Into Trouble, Sweep.
-    'Leisure Kicks': lambda T: dict(
-        kick=2 if T >= 5 else 1, both_hit=T, two_press=T >= 2,
-        **(dict(press_daze=True, both_drain=1, gambit=(1, 'Angry', 1)) if T >= 3 else {}),
-        **(dict(miss_drain=1, miss_flame=1) if T >= 5 else {})),
+    # (December 2026, "pride": Contempt from kicks that land and foes that miss, spent on nothing and
+    #  lost to a solid hit. See swell() and torn() below. The old kick-then-punch is in BEFORE.)
+    # III: Flicker Kick, Light Toes, Long Legs, Two Kicks, Both Feet, Kick the Head Off, Fine Silk, Is That
+    #      All?, Too Angry to Aim, The Sleeve Falls Back, Wipe Your Hands.
+    # V adds Rain of Heels (keystone: kicks hit harder), Shame (keystone: a miss is worth 2), Both Hands
+    #      (keystone: the killing blow ignores Armor), Mock the Fallen, Laugh at Them.
+    'Leisure Kicks': lambda T: abbess(T),
+    'Leisure Kicks, rich': lambda T: abbess(T, start=1),
+    'Leisure Kicks, hands never out': lambda T: abbess(T, never=True),
     # Fights Hungry. III: One Finger, Steaming Body, Burning Sweat, Ox in the Arms, Heat Haze,
     #      Scalding Sweat, Red Flush, Fire in the Belly.
     # V adds Throw the Ship (keystone, +1 Edge), Clog the Bridge, Burn the Miss, Fuel, Shoulder It
@@ -506,6 +519,10 @@ def pc(path, T, cfg, mods):
         burn_soul(c, c.maxHP // 2, True)
     c.prey, c.breath = None, 0               # Fierce Horse Soul: the Quarry, and the breath stored for it
     c.miles = 0
+    c.contempt, c.silk = 0, 0                # Leisure Kicks: Contempt, and hits Fine Silk still takes
+    if m.get('pride'):
+        c.silk = int(m['pride']['fine'])
+        swell(c, m['pride']['start'])
     c.cups = 0                               # Crashing Wave: what it has drunk this fight
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
@@ -636,6 +653,20 @@ def a_hug(t, a):
 STAKE = 1.0      # what a point of Flame is worth to the fighter, in damage
 TURNS = [0, 0]   # tried, worked
 KEEP = [7]       # Flame it keeps for the foes' turns instead of Striking with it
+
+
+def swell(a, n):
+    """Leisure Kicks: n more Contempt. Each point is +1 Defense (and +1 to hit with kicks, in turn())."""
+    was, a.contempt = a.contempt, max(0, min(a.m['pride']['cap'], a.contempt + n))
+    a.Def += a.contempt - was
+
+
+def torn(t):
+    """A foe's Strike cost it HP: the silk tears."""
+    if t.contempt and t.silk:
+        t.silk -= 1  # Fine Silk
+    else:
+        swell(t, -t.m['pride']['tear'])
 
 
 def depth(a, foes):
@@ -1109,6 +1140,8 @@ def take(t, d, src=None):
             beaten_back(t)
     was_up = m is not None and t.HP > t.maxHP // 2
     t.HP -= d
+    if m is not None and m.get('pride') and src is not None and d > 0:
+        torn(t)
     if m is not None and t.HP <= 0 and d > 0 and getattr(t, 'shown', 0) >= 3:
         t.shown = 0
         shell_bursts(t)
@@ -1771,6 +1804,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('under') and a.unders and pressed and t.mob is None and t.guard - 2 <= a.F < t.guard and a.F >= 3:
             a.unders -= 1  # Through the Guard
             feed = True
+        if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
+                t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + m['pride']['dmg'] * a.contempt):
+            feed = True  # the killing blow ignores Guard
         floating = sn and t.mob is None and a.drift < min(sn['at'], sn['cap']) and a.F <= sn.get('bank', 7) and not a.F // 2 + a.Edge >= t.HP
         waiting = m.get('circle_turn') and waits(a, t, exposed, armor_t)
         if waiting and pressed:
@@ -1801,13 +1837,21 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('gem') and a.stone and t.mob is None:
                 kept = max(0, min(a.F - (0 if exposed else t.guard), GEM['keep']))  # Flame to throw with
                 a.F -= kept
+            pr, hands = m.get('pride') if a.side == 'pc' else None, False
+            if pr and bl and a.contempt and not pr.get('never'):
+                # the hands come out when only they will finish it, or when they save Flame for the next foe
+                need = max(1, t.HP + getattr(t, 'vig', 0) - a.Edge - pr['dmg'] * a.contempt + (0 if pr['pen'] else armor_t))
+                hands = need <= a.F and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP + getattr(t, 'vig', 0) or a.F - need >= pr['thrift'])
+                if hands:
+                    kept = a.F - need
+                    a.F -= kept
             f0 = a.F  # the Flame you Strike with
             if sn and a.drift >= min(sn['at'], sn['cap']):
                 a.falling = True
                 weigh(a, True)
             back, how = turned(a, t, m, allies) if a.side == 'foe' else (0, None)
             a.F -= back
-            clashed = how == 'turned' or not how and CLASH[0] and clash(a, t, m)
+            clashed = how == 'turned' or not how and CLASH[0] and not hands and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
             if m.get('soul', {}).get('dive') and a.shown and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
@@ -1817,6 +1861,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('high1') and not pressed:
                 sb += 1  # High Ground Always, on your first attack of the turn
             r = roll(scale + sb + sim.attack_bonus(a)) + (rd.get('hit', 0) if rd and a.speed >= 2 else 0) + getattr(a, 'strike_hit', 0) + (m.get('bloodied_hit', 0) if bl else 0) + aim
+            if pr:
+                r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
             if m.get('declared'):  # Declare it only when that's worth losing all your Flame on a miss
                 p = min(0.95, max(0.05, (21 - t.Def + getattr(a, 'strike_hit', 0) + aim + 3.5 * (scale + sb)) / 20))
@@ -1869,6 +1915,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     drifted(t, 2 if tm['snow']['hard'] and a.F >= 5 else 1)
                     a.F = max(0, a.F - tm['snow'].get('tire', 0))
                 if r < t.Def:
+                    if tm.get('pride'):
+                        swell(t, tm['pride']['miss'])
                     t.F = min(10, t.F + tm.get('miss_flame', 0))
                     a.press += tm.get('miss_guard', 0)
                     if tm.get('miss_hurt'):  # Burn the Miss
@@ -1904,6 +1952,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += ((a.T + 1) // 2 if m['stone'].get('half') else a.T) + a.stored  # Shatter Out, Stored Force
                     if prey is t and a.breath:
                         d += let_go(a, t)
+                if hands:
+                    d += pr['dmg'] * a.contempt
+                elif pr and pr['kick']:
+                    d += a.contempt // 2  # Rain of Heels
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
@@ -1987,6 +2039,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
                 if metal:
                     pen = 9  # Answer in Metal
+                if hands and pr['pen']:
+                    pen = 9  # Both Hands
                 gross = d
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
@@ -1997,6 +2051,20 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('strike_st') and t.alive() and t.mob is None:
                     t.st[m['strike_st']] = 1
+                if hands:
+                    if t.alive():
+                        swell(a, -99)  # worthy after all
+                    else:
+                        if pr['wipe']:
+                            a.F_next = max(getattr(a, 'F_next', 0), (a.contempt + 1) // 2)  # Wipe Your Hands
+                        for e in at_close(enemies) if pr['saw'] else []:
+                            e.press += e.mob is None  # They All Saw That
+                        near = [e for e in at_close(enemies) if e is not t and e.mob is None and e.alive() and e.HP <= e.maxHP // 2]
+                        if pr['other'] and near and near[0].HP <= (d + 1) // 2:
+                            take(near[0], (d + 1) // 2)  # Both Hands, only for a sure thing
+                            a.drops += 1
+                elif pr:
+                    swell(a, 1)
                 if lo:
                     crash_on(a, t, enemies, press_hits)
                 if sn and a.falling and sn['burst'] and (sn['burst'] == 'always' or 'aval' not in a.used and ROUND[0] >= HALO_ROUND) and a.drift >= 3:
@@ -2069,7 +2137,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if a.side == 'pc' and any(p.alive() and won_song(p) for p in allies):
                         for p in allies:  # Song of Winning
                             p.F = min(10, p.F + 1) if p.alive() and p is not a else p.F
-                    a.F_next = m.get('drop_flame', 0)
+                    a.F_next = m.get('drop_flame', 0) + (getattr(a, 'F_next', 0) if hands else 0)
                     if m.get('kill_heal'):  # Drinking Edge: the dying foe's soul flame
                         if m.get('soul_draw') and 'soul' not in a.used and a.HP <= a.maxHP // 2:
                             a.used.add('soul')  # Soul Draw: once a fight, all your HP
@@ -2097,6 +2165,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.used.add('name')  # It Knows Your Name: once a fight, a miss costs no Flame
                 else:
                     a.F = 0 if m.get('allin') or says else max(0, a.F - 1)
+                if hands:
+                    swell(a, -99)
             if rd and (r >= t.Def or not rd.get('brakes')):
                 a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
             if sn and a.falling:
@@ -2118,7 +2188,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if getattr(a, 'splitting', False):
                     a.splitting = False
                     acts -= 1
-            if m.get('circle_turn') or m.get('gem'):
+            if m.get('circle_turn') or m.get('gem') or hands:
                 a.F = min(10, a.F + kept)
             if m.get('safe'):  # Single Point: hit or miss, ignoring Armor
                 a.F = min(10, a.F + kept)
@@ -2132,10 +2202,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
         elif not pressed:
             # The Circle: a boon on your first attack each round (the Press) against a foe who attacked you.
             if m.get('two_press'):  # Two Kicks: the first of the pair (the second is the Press below)
-                r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'press_hit', 0) + m['kick']
+                light = m['two_press'] == 'light'  # one of the pair gives 1 Flame at most
+                r = roll(scale + sim.attack_bonus(a)) + getattr(a, 'press_hit', 0) + m['kick'] + a.contempt
                 if r >= t.Def:
-                    a.F += 2 + (r >= 15) + (1 if a.path == 'Edge' and r >= 15 else 0)
+                    a.F += (1 if light else 2 + (r >= 15)) + (1 if a.path == 'Edge' and r >= 15 and not light else 0)
                     press_hits += 1
+                    if m.get('pride'):
+                        swell(a, 1)
                     if r >= 15:
                         t.F = max(0, t.F - 1)
                         if m.get('press_daze') and t.mob is None:
@@ -2145,16 +2218,18 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     elif r >= 15:
                         t.mob -= 1
                 else:
-                    a.F += 1
+                    a.F += not light
                 if not t.alive():
                     acts -= 1
                     pressed = True
                     continue
-            r = roll(scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + m.get('press_aim', 0)
+            r = roll(scale - (getattr(t, 'm', None) or {}).get('press_curse', 0) + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + getattr(a, 'contempt', 0) + m.get('press_aim', 0)
             tm = getattr(t, 'm', None) or {}
             if r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
                 a.F += 2 + m.get('press_flame', 0)
                 press_hits += 1
+                if m.get('pride'):
+                    swell(a, 1)
                 if r >= 15:
                     a.F += 1 + m.get('press15_flame', 0)
                     t.F = max(0, t.F - 1)
@@ -2173,6 +2248,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 metal = answer(a, t, enemies) or metal
             else:
                 a.F += 1 + m.get('press_miss_flame', 0)
+                if tm.get('pride'):
+                    swell(t, tm['pride']['miss'])
                 if tm.get('snow'):
                     drifted(t)
             a.F = min(10, a.F)
@@ -2885,6 +2962,7 @@ STYLES = {
     'Rider of the Endless Path': ['Rider, lancer', 'Rider, keeper', 'Rider, courier'],
     'Invincible Heavy Crashing Wave': ['Invincible Heavy Crashing Wave'],
 }
+PROUD = ['Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out']
 BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
 # What those builds were before the pass, for `styles before`.
 OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1)
@@ -2909,6 +2987,7 @@ BEFORE = {
     'Shadow Arts, many blades': lambda T: dict(flicker_cost=0),
     **dict.fromkeys(('Pattram Sword Hand', 'Pattram, cleaving'), lambda T: dict(
         wind=None, edge=1, drop_flame=int(T >= 3), r4curse=True if T < 5 else 'bloodied')),
+    'Leisure Kicks': lambda T: dict(kick=2 if T >= 5 else 1, both_hit=T, two_press=T >= 2, pride=None),  # kick, then punch
     # the skin that burst: three Armor on the foes' turns, and a full Strike out of it every turn
     **dict.fromkeys(('Diamond Soul', 'Diamond Soul, vessel'), lambda T: dict(
         gem=None, facets=False, stone=dict(again=T >= 3, stored=T >= 3), pen=int(T >= 2))),
@@ -2994,9 +3073,14 @@ def gems(N=4000):
         styles(N, only=STYLES['Diamond Soul'])
 
 
-def beggars(N=2500):
+def proud(N=2000):
+    """Leisure Kicks: with and without silk and wine, and with the hands never out."""
+    beggars(N, PROUD)
+
+
+def beggars(N=2500, ways=()):
     """Invincible Heavy Crashing Wave, with and without drink and wealth, against few and many."""
-    names = ['Bare engine'] + BEGGARS + ['Ki Rata, dodging', 'Sword Souls, warded']
+    names = ['Bare engine'] + (list(ways) or BEGGARS + ['Ki Rata, dodging', 'Sword Souls, warded'])
     fights = list(MIXED) + list(ODDS)
     jobs = [(T, e, b, N, False) for T in range(1, 6) for b in names for e in fights]
     with Pool() as pool:
@@ -3014,7 +3098,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -3198,6 +3282,9 @@ if __name__ == '__main__':
         if 'before' in sys.argv:
             before()
         switch()
+        sys.exit()
+    if sys.argv[1:] == ['proud']:
+        proud()
         sys.exit()
     if sys.argv[1:] == ['beggars']:
         beggars()

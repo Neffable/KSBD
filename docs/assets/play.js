@@ -333,6 +333,15 @@
     "Shield of Meat": "While you hold a foe, other foes take a curse on attacks against you.",
     "Nothing Is Too Big": "Your Strikes against a foe you hold deal extra damage equal to your Tier, and Pankration Hold costs 1 less Flame (the keystone's bonus).",
     "The Beetle and the Lion": "Once a fight, at Halo 6, turn a Strike from Close without staking anything, however big it is. It goes back with all the foe's Flame + its Edge + your Tier, doubled, and ignores Armor.",
+    "Beneath My Feet": "You Press and Strike with kicks. Contempt: +1 each time a kick hits a foe or a foe misses you, up to half your Tier (rounded up) + 2. Each point is +1 to hit with kicks and +1 Defense. A foe's Strike that costs you HP costs you 2 Contempt. The killing blow: take your hands out against a bloodied foe at Close.",
+    "Killing blow": "Your hands come out of your sleeves, against a bloodied foe at Close. No Guard, no clash, and 2 extra damage for each Contempt, but Contempt doesn't help you hit. If the foe is still standing afterwards, hit or miss, you lose all your Contempt.",
+    "The Head Leaves the Body": "Once a fight, at Halo 6 and full Contempt: a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.",
+    "Fine Silk": "The first time each fight that a Strike would cost you Contempt, it doesn't.",
+    "The Sleeve Falls Back": "Your killing blow gets +1 boon.",
+    "They All Saw That": "When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it.",
+    "Wipe Your Hands": "When your killing blow drops a foe, gain Flame equal to half your Contempt (rounded up).",
+    "Perhaps You Were Worthy": "When your killing blow leaves a foe standing, gain 1 Halo for each Contempt you lose.",
+    "Both Hands": "Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. Your killing blow ignores Armor (the keystone's bonus).",
     "Rising Tide": "The wave: once a turn, when your Strike hits a foe at Close, you throw it into the next foe at Close to it, and so on. It catches as many more as your Depth, with no roll, for 2 damage, then 3, then 4, minus Armor. Depth: 1, less your Burden, and 1 more for each cup, while you're bloodied, and while two foes or a mob are at Close.",
     "Drink": "Free, once a turn, up to three a fight. A cup from your own jug: +1 Depth until the fight ends. The first only warms you up. Each one after it takes 1 off all your attack rolls.",
     "High Tide": "When your Press hits, the wave from your next Strike this turn catches one body more.",
@@ -548,7 +557,7 @@
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
-      wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6)
+      wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
     if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
@@ -1262,6 +1271,7 @@
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) x += 1;
     if (t.tempDef) x += t.tempDef;
     x -= formCost(t);
+    x += contemptOf(t);
     if (t.holding && ffx(t).bloat) x -= ffx(t).bloat;
     if (t.st && t.st.Overextended) x -= 2;
     if (t.st && t.st.Guarded) x += 2;
@@ -1279,6 +1289,7 @@
     if (t.has && t.has["No Form at All"] && a && a.T > t.T) out.push("+1 No Form at All");
     if (t.tempDef) out.push("+" + t.tempDef + " this round");
     if (t.holding && ffx(t).bloat) out.push("−" + ffx(t).bloat + " Bloated");
+    if (contemptOf(t)) out.push("+" + contemptOf(t) + " Contempt");
     if (formCost(t)) out.push("−" + formCost(t) + " " + STAGES[formUp(t)]);
     if (t.st && t.st.Overextended) out.push("−2 Overextended");
     if (t.st && t.st.Guarded) out.push("+2 Guard Up");
@@ -1443,6 +1454,7 @@
     if (shivering(a, t, o)) { c++; why.push("the air shivers"); }
     if (a.gboon && a.gboon.id === t.id && (!a.gboon.only || a.gboon.only === o.label) && (!a.gboon.kind || a.gboon.kind === kind)) { b++; why.push(a.gboon.why); if (!o.preview) a.gboon = null; }
     if (t.wide && a.side === "pc" && t.wide !== a.id) { b++; why.push("Swinging Wide"); if (!o.preview) t.wide = null; }
+    if (o.hands && a.has["The Sleeve Falls Back"]) { b++; why.push("The Sleeve Falls Back"); }
     if (a.pressCurse && kind === "press") { c++; why.push(a.pressCurse); if (!o.preview) a.pressCurse = null; }
     if (a.curseVs && a.curseVs.id === t.id) { c++; why.push(a.curseVs.why); if (!o.preview) a.curseVs = null; }
     if (a.kind === "mob" && a.bodies >= 6) { b++; why.push("big mob"); }
@@ -1517,7 +1529,8 @@
     if (o.adv) { var nat2a = d(20); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
     if (o.worse) { var nat2w = d(20); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
-    var jug = aimLost(a), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug;
+    var jug = aimLost(a), scorn = kickAim(a, kind, o), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug + scorn;
+    if (scorn) bc.why.push("Contempt +" + scorn + " to hit");
     if (jug) bc.why.push("the jug −" + jug + " to hit");
     var total = nat + mod + bd.v;
     var def = defense(t, a) + (o.defBonus || 0);
@@ -3260,11 +3273,16 @@
       log("info", nm(t) + " wins the clash by " + (dt - at) + ", and their counter-Strike lands.");
       shotFired(t, a);
       stat(t, "counter", dmg);
+      var hp1 = a.HP;
       damage(a, dmg, t);
+      if (a.HP < hp1) tearSilk(a);
       await settleScars();
     } else {
       log("info", nm(a) + " wins the clash, and the Strike lands.");
-      await landStrike(a, o.landOn || t, w, Object.assign({}, o, { clashWon: true }), { crit: false, total: 0 });
+      var on = o.landOn || t, hp2 = on.HP;
+      await landStrike(a, on, w, Object.assign({}, o, { clashWon: true }), { crit: false, total: 0 });
+      if (kicks(a) && a.side !== on.side) gainContempt(a, 1, "a kick lands");
+      if (on.HP < hp2) tearSilk(on);
       breakFocus(t, "beaten in the clash"); // after the Strike that won it: the opening is for the next one
     }
   }
@@ -3331,7 +3349,7 @@
     if (gNoAnswer(a, t, "press", o)) o = Object.assign({}, o, { noReact: true });
     var rx = await reactions(a, t, "press", o);
     t = rx.t;
-    if (rx.miss || rx.cancel) { if (alive(a)) addFlame(a, 1); noteAttack(a, t, "press"); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
+    if (rx.miss || rx.cancel) { if (alive(a) && !o.light) addFlame(a, 1); noteAttack(a, t, "press"); if (rx.miss) prideMiss(t, a); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
     var wasConcealedP = S(a, "Concealed");
     var ro = Object.assign({}, o, { defBonus: rx.defBonus, wasConcealed: wasConcealedP, curseX: rx.curse, curseWhy: rx.curseWhy, worse: rx.worse, pre: true });
     var r = rollAttack(a, t, "press", ro);
@@ -3347,8 +3365,8 @@
     stat(a, r.hit ? "hits" : "misses", 1);
     if (r.hit) {
       noteHit(a, t);
-      var letGo = sealGo(a, t), gain = 2 + (o.hitFlame || 0);
-      if (r.exceed) { gain += 1 + (a.gp ? gsum(a, "exceedFlame", null, t, {}).n : 0); if (a.path === "Edge") gain += 1; if (t.F > 0) t.F -= 1; }
+      var letGo = sealGo(a, t), gain = o.light ? 1 : 2 + (o.hitFlame || 0);
+      if (r.exceed) { if (!o.light) gain += 1 + (a.gp ? gsum(a, "exceedFlame", null, t, {}).n : 0) + (a.path === "Edge" ? 1 : 0); if (t.F > 0) t.F -= 1; }
       if (G.bossPile && G.bossPile === t.id) gain *= 2;
       if (t.gp && t.gp.length) { var less = gsum(t, "pressLess", null, a, {}); if (less.n) { gain = Math.max(0, gain - less.n); log("pc", nm(a) + " gets less out of it (" + esc(less.why.join(", ")) + ")."); } }
       if (G.turn && G.turn.u === a) (G.turn.pHit = G.turn.pHit || {})[t.id] = 1;
@@ -3364,6 +3382,7 @@
       if (a.def && a.def.fx) foePressed(a, t, r);
       if (bossOf(a)) { var boss = bossOf(a); if (boss && haloLit(boss, 3)) { addFlame(boss, 1); if (boss.T >= 3) t.pressHits += 1; } if (boss) convIf(boss, "crew"); }
       if (o.onHit) o.onHit(t, r);
+      if (kicks(a) && a.side !== t.side) gainContempt(a, 1, "a kick lands");
       if (o.guardDrop) t.pressHits += Math.max(0, gv(o.guardDrop, a) - 1);
       log("info", (knee ? "" : nm(fa) + " gains " + gain + " Flame (" + fa.F + "). ") + nm(t) + "'s Guard is now " + guardOf(t, a) + ".");
       if (a.gp && a.gp.length) {
@@ -3377,13 +3396,14 @@
       if (o.gHit) await gApply(a, t, { st: o.gHit.st, push: o.gHit.push, hatred: o.gHit.hatred, drain: o.gHit.drain, pressCurse: o.gHit.pressCurse, curseVs: o.gHit.curseVs, untilAct: o.gHit.untilAct, stTurns: o.gHit.stTurns, nearSt: o.gHit.nearSt, crash: o.gHit.crash, crashFoe: o.gHit.crashFoe, disarm: o.gHit.disarm, hexIn: o.gHit.hexIn, hexTill: o.gHit.hexTill, curseNext: o.gHit.curseNext, allyBoon: o.gHit.allyBoon, label: o.gHit.label, stOnce: o.gHit.stOnce });
       if (letGo) await sealAnswer(a, t, letGo);
     } else {
-      addFlame(a, 1 + (a.gp && a.gp.length ? gsum(a, "missFlame", null, t, {}).n : 0));
+      addFlame(a, (o.light ? 0 : 1) + (a.gp && a.gp.length ? gsum(a, "missFlame", null, t, {}).n : 0));
       swungWide(a, t);
       gAllyTrig(a, "allyMiss");
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "press", {}));
       gMissHurt(a, t);
       await driftMiss(t, a, "press", 0);
+      prideMiss(t, a);
       await gIntMissed(a, t, "press", o, rx);
       if (t.def && t.def.fx) await foeMissed(a, t, "press");
     }
@@ -3433,6 +3453,7 @@
     if (bow) await bowLoosed(a, t, bow, r);
     if (formUp(a) >= 3) await soulBlow(a, t);
     if (near && r.hit && r.on && !G.over) await crashWave(a, r.on, o || {});
+    if (o && o.hands) await handsDone(a, r.on || t, r, o);
     return r;
   }
   async function strikeOnce(a, t, w, o) {
@@ -3477,6 +3498,7 @@
     if (rx.cancel || rx.miss) {
       if (!rx.lostWager) log("info", nm(a) + "'s Strike comes to nothing. They keep their Flame but lose 1.");
       if (!o.noPay && !rx.lostWager) a.F = Math.max(0, a.F - 1);
+      if (rx.miss) prideMiss(t, a);
       rx.after.forEach(function (f) { f(); });
       bloodSpent(a, w);
       return { hit: false };
@@ -3515,7 +3537,10 @@
       gAllyTrig(a, "allyStrike");
       if (a.side !== t.side) { roadLesson(t, a); await roadAsk(a, t, w, ho, r); await roadStrike(a, t, ho); await soulTinder(a, t, ho); }
       var letGo = sealGo(a, t);
+      var hp1 = t.HP;
       r.dealt = await landStrike(a, t, w, ho, r); r.on = t;
+      if (kicks(a) && !o.hands && a.side !== t.side) gainContempt(a, 1, "a kick lands");
+      if (t.HP < hp1 && a.side !== t.side) tearSilk(t);
       if (letGo) await sealAnswer(a, t, letGo);
       if (t.hold1) t.hold1 = null;
       t.mileUse = undefined;
@@ -3536,6 +3561,7 @@
       if (t.tpl === "monk" && haloLit(t, 3)) drunkenFlow(t);
       gMissHurt(a, t, o);
       await driftMiss(t, a, "strike", w);
+      prideMiss(t, a);
       await gIntMissed(a, t, "strike", o, rx);
       if (t.def && t.def.fx) await foeMissed(a, t, "strike", w);
       // Second Intention, mastered: another Strike right after a miss
@@ -3611,6 +3637,8 @@
     if (o.tinder) { dmg += o.tinder; notes.push("Soul for Tinder +" + o.tinder); }
     if (formUp(a) >= 2 && gcond("bigger", a, t, gx || {})) { dmg += 2; notes.push("Burning Crown +2 Edge"); }
     var cl0 = clingEdge(a); if (cl0) { dmg += cl0; notes.push("Nothing to Cling To +" + cl0); }
+    if (o.hands) { dmg += 2 * contemptOf(a); notes.push("the killing blow +" + 2 * contemptOf(a)); if (a.has["Both Hands"]) { ignore = true; notes.push("Both Hands: ignores Armor"); } }
+    else if (heelDmg(a)) { dmg += heelDmg(a); notes.push("Rain of Heels +" + heelDmg(a)); }
     if (o.road) { dmg += o.road; notes.push("Road Behind the Blow +" + o.road); }
     if (o.pierce) pen += o.pierce;
     if (metalOn(a, t)) { ignore = true; notes.push("Answer in Metal: ignores Armor"); }
@@ -3794,7 +3822,7 @@
       rx.after = rx.after.concat(hxG.after);
     }
     if (r.hit) { noteHit(a, t); await effect(t); }
-    else { gAllyTrig(a, "allyMiss"); a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); gMissHurt(a, t, o); await driftMiss(t, a, "gambit", 0); await gIntMissed(a, t, "gambit", o, rx); }
+    else { gAllyTrig(a, "allyMiss"); a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); gMissHurt(a, t, o); await driftMiss(t, a, "gambit", 0); prideMiss(t, a); await gIntMissed(a, t, "gambit", o, rx); }
     rx.after.forEach(function (f) { f(); });
     return r;
   }
@@ -5066,6 +5094,73 @@
     return true;
   }
 
+  // ---- Leisure Kicks, pride (Beneath My Feet)
+  // u.contempt: what they hold, up to contemptMax. Every Strike in the Form is a kick but
+  // the killing blow, which is a tile of its own and strikes with { hands: true }.
+  function prideForm(u) { return !!u && u.form === "Beneath My Feet"; }
+  function kicks(u) { return prideForm(u) && (u.atags || []).indexOf("Unarmed") >= 0; }
+  function contemptMax(u) { return Math.ceil(u.T / 2) + 2; }
+  function contemptOf(u) { return prideForm(u) ? u.contempt || 0 : 0; }
+  function kickAim(u, kind, o) { return kicks(u) && (kind === "press" || kind === "strike") && !(o && o.hands) ? contemptOf(u) : 0; }
+  function heelDmg(u) { return kicks(u) && u.has["Rain of Heels"] ? Math.floor(contemptOf(u) / 2) : 0; } // the kicks' keystone
+  function gainContempt(u, n, why) {
+    if (!prideForm(u) || !alive(u)) return;
+    var was = u.contempt || 0; u.contempt = Math.min(contemptMax(u), was + n);
+    if (u.contempt > was) log("pc", nm(u) + "'s Contempt rises to " + u.contempt + " of " + contemptMax(u) + (why ? " (" + esc(why) + ")" : "") + ".");
+  }
+  function prideMiss(t, a) { if (prideForm(t) && a.side !== t.side) gainContempt(t, t.has.Shame ? 2 : 1, a.name + " missed"); }
+  // a foe's Strike has cost them HP
+  function tearSilk(t) {
+    if (!contemptOf(t) || !alive(t)) return;
+    if (t.has["Fine Silk"] && !t.once.fineSilk) { t.once.fineSilk = true; log("pc", nm(t) + " had the good robe on, and loses no Contempt (Fine Silk)."); return; }
+    t.contempt = Math.max(0, t.contempt - 2);
+    log("info", nm(t) + "'s silk is torn: Contempt falls to " + t.contempt + ".");
+  }
+  function handsWhy(u, t, any) {
+    return first(!contemptOf(u) ? "you need some Contempt first" : "", t.kind === "mob" ? "a mob is never worth it" : "", band(u, t) > 0 ? "your hands only reach Close" : "", any || bloodied(t) ? "" : nm(t) + " isn't bloodied yet");
+  }
+  function worthyAfterAll(u, t) {
+    var n = contemptOf(u); if (!n || !alive(u)) return;
+    u.contempt = 0; log("info", nm(t) + " is still standing. They were worthy after all: " + nm(u) + " loses all " + n + " Contempt.");
+    if (u.has["Perhaps You Were Worthy"]) { addHalo(u, n); log("pc", nm(u) + " gains " + n + " Halo (Perhaps You Were Worthy)."); }
+  }
+  // what follows a killing blow, whether it landed or not
+  async function handsDone(u, t, r, o) {
+    if (o.head && r.hit && alive(t) && bloodied(t)) { log("pc", "Faster than the eye can see, <b>the head leaves the body</b>."); moment(u.name + " took " + t.name + "'s head off."); defeat(t, u); }
+    await settleScars();
+    if (alive(t)) { worthyAfterAll(u, t); return; }
+    if (!alive(u)) return;
+    log("pc", nm(u) + "'s hands go back in their sleeves.");
+    if (G.over) return;
+    if (u.has["Wipe Your Hands"]) { var f = Math.ceil(contemptOf(u) / 2); addFlame(u, f); log("pc", nm(u) + " gains " + f + " Flame (Wipe Your Hands)."); }
+    if (u.has["They All Saw That"]) {
+      var saw = enemies(u).filter(function (f) { return band(f, u) <= 1; });
+      saw.forEach(function (f) { f.pressHits += 1; });
+      if (saw.length) log("pc", saw.map(nm).join(", ") + (saw.length > 1 ? " all saw" : " saw") + " that: −1 Guard (They All Saw That).");
+    }
+    if (u.has["Both Hands"] && !T().used["Both Hands"]) {
+      var half = Math.ceil((r.dealt || 0) / 2), next = foesAtClose(u).filter(bloodied), pick = null;
+      if (!half || !next.length) return;
+      if (u.ctrl === "me" && asks()) pick = await askModal(u, "Both Hands", "The other hand: " + half + " damage, with no roll. If the foe is still standing, " + nm(u) + " loses all their Contempt.", next.map(function (f) { return { label: f.name, text: secret(f) ? "" : f.HP + " HP left", v: f }; }).concat([{ label: "Leave it in the sleeve", v: null }]));
+      else pick = next.filter(function (f) { return gLeft(f) <= half; })[0];
+      if (!pick) return;
+      T().used["Both Hands"] = true; log("pc", nm(u) + "'s other hand finds " + nm(pick) + " (Both Hands)."); damage(pick, half, u);
+      await settleScars();
+      if (alive(pick)) worthyAfterAll(u, pick);
+    }
+  }
+  // the least Flame that would finish f, with the hands or a kick (0: it can't)
+  function finishes(u, f, hands) {
+    return wagerChoices(u, f, hands ? 1 : minWager(u, f), u.F, { hands: hands }).filter(function (c) { return c.dmg >= gLeft(f); }).reduce(function (n, c) { return c.v; }, 0);
+  }
+  // the computer takes its hands out when only they will finish a foe, or when they save Flame for the next one
+  async function aiPride(u) {
+    if (!kicks(u) || !contemptOf(u) || T().struck || u.F < 1) return false;
+    var list = foesAtClose(u).filter(function (f) { return !handsWhy(u, f); }).map(function (f) { return { f: f, n: finishes(u, f, true), kick: finishes(u, f, false) }; })
+      .filter(function (x) { return x.n && (!x.kick || u.F - x.n >= 3); }).sort(function (a, b) { return a.n - b.n; });
+    return !!list.length && await aiDo(u, "Killing blow", list[0].f, { wager: list[0].n });
+  }
+
   // ---- Invincible Heavy Crashing Wave, at your lowest (Rising Tide)
   // u.drunk: cups this fight, u.jug: those from their own jug. Burden comes from the
   // creator (dots of Resources and Artifact) and the armour they have on.
@@ -5480,14 +5575,15 @@
       var gpn = gx ? gsum(u, "pierce", "strike", t, gx).n : 0;
       if (u.relOn && u.relOn !== "mend" && u.quarry === t.id && hunts(u)) gb += (u.store || 0) * (ga.fist ? 2 : 1);
       if (ga.fist && t.guilty) arm = 0;
-      gb += clingEdge(u) + (u.borrowed ? u.borrowed.n : 0);
+      gb += clingEdge(u) + (u.borrowed ? u.borrowed.n : 0) + (o.hands ? 2 * contemptOf(u) : heelDmg(u));
+      if (o.hands && u.has["Both Hands"]) arm = 0;
       var dm = Math.max(0, Math.floor(x * (o.doubleWager ? 2 : ga.wagerMult || 1)) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
       if (ga.mult) dm *= ga.mult;
       if (ga.flat) dm = gv(ga.flat, u);
       if (skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
       if (u.whole) dm = 0;
       var ov = overFlame(u, x);
-      out.push({ label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
+      out.push({ dmg: dm, label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
         text: "About " + dm + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
     }
     if (ga.asDrawn) u.asHold = 0;
@@ -5773,6 +5869,13 @@
         log("pc", "For a moment " + nm(u) + " is what angels were when they fought lesser gods (<b>The Ancient Form</b>).");
         if (formUp(u) < 3) showForm(u, 3);
       } },
+    // ---- Leisure Kicks: the hands come out
+    { id: "Killing blow", group: "attack", wager: true, show: function (u) { return kicks(u); },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), t ? handsWhy(u, t) : "", wagerOk(u, t, true)); },
+      run: async function (u, t, o) { T().struck = true; T().acts--; await strike(u, t, o.wager, { label: "The killing blow", hands: true, noClash: true }); } },
+    { id: "The Head Leaves the Body", group: "attack", wager: true, show: function (u) { return kicks(u) && !!u.has["The Head Leaves the Body"]; },
+      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), u.once.head ? "once a fight" : "", haloLit(u, 6) ? "" : "needs Halo 6", contemptOf(u) < contemptMax(u) ? "needs full Contempt" : "", t ? handsWhy(u, t, true) : "", wagerOk(u, t, true)); },
+      run: async function (u, t, o) { T().struck = true; T().acts--; u.once.head = true; await strike(u, t, o.wager, { label: "The Head Leaves the Body", hands: true, head: true, noClash: true }); } },
     // ---- Invincible Heavy Crashing Wave: a cup from your own jug
     { id: "Drink", group: "free", gkind: "support", show: function (u) { return lowForm(u); },
       avail: function (u) { return first(usedName("Drink"), (u.jug || 0) >= 3 ? "three a fight, and that's three" : ""); },
@@ -6090,7 +6193,7 @@
     if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === "Medicine Palm"; })) u.oath = (UI.setup.oath || {})[u.key] || "kept";
     u.iron = ironArm(h.gear, u.atags);
     u.unarmed = u.atags.indexOf("Unarmed") >= 0;
-    u.miles = 0; u.lessons = {}; u.mount = null; u.drift = 0;
+    u.miles = 0; u.lessons = {}; u.mount = null; u.drift = 0; u.contempt = 0;
     if (h.abil.concat(h.form || []).some(function (n) { return (afx(n) || {}).src === RIDER; }) && !again) mountSetup(u);
     var on = {}, texts = {}, pl = h.plan;
     if (pl) {
@@ -6196,6 +6299,7 @@
     u.staffy = u.atags.indexOf("Unarmed") >= 0 || /staff/i.test(h.gear || "");
     u.flawN = h.abil.filter(function (n) { var s = afx(n); return s && s.key && s.src === "Twenty Five Purities Path"; }).length;
     if (gtag(u, "mercy")) u.holdBack = true;
+    if (prideForm(u) && !again && (h.wealth || 0) >= 2) { u.contempt = 1; log("pc", nm(u) + " arrives in fine silk, with good wine already inside: 1 Contempt."); }
     if (u.has["Mendicant's Vow"] && !burdenOf(u)) { u.guard += 1; u.vowOn = true; }
   }
   // a tree with a Form of its own: a companion art has none, and works beside any
@@ -6252,7 +6356,7 @@
     if (u.formOff) { u.form = u.formOff; u.formOff = null; }
     if (u.vowOn) { u.guard -= 1; u.vowOn = false; }
     var keep = {};
-    ["gonce", "miles", "drift", "lessons", "mount", "speed", "noKit", "oath", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
+    ["gonce", "miles", "drift", "contempt", "lessons", "mount", "speed", "noKit", "oath", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
     if (u.seals) u.sealsKept = u.seals;
     u.alt = altOf(HEROES[u.key], to) ? to : u.alt; u.form = to;
     if (h !== was || !sameTree) {
@@ -7351,7 +7455,7 @@
         if (at.perFoe && (made[pt.id] || 0) >= at.perFoe) pt = enemies(u).filter(function (f) { return alive(f) && band(f, u) <= gReach(u, at) && (made[f.id] || 0) < at.perFoe; })[0];
         if (!pt || !alive(pt)) continue;
         made[pt.id] = (made[pt.id] || 0) + 1;
-        var r = await press(u, pt, { label: label, boons: at.boons, hit: (at.hit || 0) + (i ? at.hit2 || 0 : 0), noReact: at.noInt, gen: name, gHit: at, guardDrop: at.guardDrop, hitFlame: at.hitFlame });
+        var r = await press(u, pt, { label: label, boons: at.boons, hit: (at.hit || 0) + (i ? at.hit2 || 0 : 0), noReact: at.noInt, gen: name, gHit: at, guardDrop: at.guardDrop, hitFlame: at.hitFlame, light: !!(i && at.light2) });
         if (r.hit) { T().pressHits++; landed.push(pt); }
       }
       if (at.hitMove && landed.length && alive(u)) { T().halfStep = 1; log("pc", nm(u) + " can move one band, ignoring Withdraw (" + esc(name) + ")."); }
@@ -7964,6 +8068,7 @@
         }
         else if (x.what === "burn") { if (!burnSoul(u, n2, name)) return; }
         else if (x.what === "beg") begBowl(u);
+        else if (x.what === "contempt") gainContempt(u, n2, name);
         else if (x.what === "bloom") { u.bloomOn = true; log("pc", "Until " + nm(u) + "'s next turn, no foe can move into the flower (" + esc(name) + ")."); }
         else if (x.what === "extraTurn") { G.extraTurn = u.id; u.extraBy = name; log("pc", nm(u) + " will take a full extra turn after this one (" + esc(name) + ")."); }
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
@@ -8606,6 +8711,7 @@
           if (x.x === "self" && x.what === "vanish") need = need || bloodied(u) && foesAtClose(u).length > 0;
           if (x.x === "self" && x.what === "ward") need = need || enemies(u).some(function (f) { return f.F >= 3 && isSorcery(f, "strike", {}); });
           if (x.x === "self" && x.what === "onestone") need = need || canWear(u, 1).filter(function (a) { return armorOf(a) < 2 && foesAtClose(a).length; }).length > 1;
+          if (x.x === "self" && x.what === "contempt") need = need || contemptMax(u) - contemptOf(u) >= 2 && prideForm(u) && !bloodied(u);
           if (x.x === "self" && x.what === "undying") need = need || bloodied(u);
           if (x.x === "self" && x.what === "mount") need = need || u.mount.HP <= u.mount.max / 2;
           if (x.x === "self" && x.what === "remount") need = true;
@@ -8945,6 +9051,7 @@
       if (u.tpl === "hunter" && !T().pressed && t.id === u.quarry && await aiDo(u, "Pack", t)) continue;
       if (!T().pressed && await aiDo(u, "Press", t)) continue;
       if (u.oath && !T().struck && await aiPalm(u, t)) continue;
+      if (await aiPride(u)) continue;
       if (!T().struck && circleWaits(u, t)) break; // let them come
       var waits = !T().struck && driftWaits(u, t);
       if (!T().struck && !waits && await aiGeneric(u, t, "strike")) continue;
@@ -10520,6 +10627,7 @@
     if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +3 Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
     if (u.ward) out.push('<span class="kp-st kp-st-form" title="Until their next turn, sorcery does nothing to them or to allies within Short">Nothing Gets Past</span>');
     if (u.whole) out.push('<span class="kp-st kp-st-form" title="' + esc(TEXT["The Worldstone Whole"]) + '">The Worldstone Whole</span>');
+    if (prideForm(u)) out.push('<span class="kp-st kp-st-road" title="Contempt: +1 to hit with kicks and +1 Defense for each. Kicks that land and foes that miss raise it, and a foe\'s Strike that costs HP takes 2">Contempt ' + contemptOf(u) + "/" + contemptMax(u) + "</span>");
     if (lowForm(u)) {
       out.push('<span class="kp-st kp-st-road" title="' + esc("Depth: " + depthWhy(u)) + ". The wave from your Strike catches that many more bodies" + '">Depth ' + depthOf(u) + "</span>");
       if (burdenOf(u)) out.push('<span class="kp-st" title="Burden: dots of Resources and Artifact, and heavy armour. It comes off your Depth">Burden ' + burdenOf(u) + "</span>");
@@ -10911,14 +11019,14 @@
     a.roundFlags = rf; t.once = on;
     var gh = a.gp && a.gp.length ? gsum(a, "hit", kind, t, Object.assign(gctx(a, t, kind, Object.assign({ preview: true }, o || {})), { preview: true })).n : 0;
     if (kind === "strike" && holdOn(a, t) >= 4) return { p: 100, why: ["Hold 4: it can't miss"], net: bc.net };
-    var need = defense(t, a) - (a.hit || 0) - gh + aimLost(a), n = Math.min(Math.abs(bc.net), 6), p = 0;
+    var need = defense(t, a) - (a.hit || 0) - gh + aimLost(a) - kickAim(a, kind, o), n = Math.min(Math.abs(bc.net), 6), p = 0;
     for (var k = 0; k <= 6; k++) {
       if (k === 0 && n) continue;
       var pk = n ? Math.pow(k / 6, n) - Math.pow((k - 1) / 6, n) : (k === 0 ? 1 : 0);
       var v = bc.net > 0 ? k : -k;
       p += pk * clamp((21 - (need - v)) / 20, 0, 1);
     }
-    return { p: Math.round(p * 100), why: aimLost(a) ? bc.why.concat("the jug −" + aimLost(a) + " to hit") : bc.why, net: bc.net };
+    return { p: Math.round(p * 100), why: bc.why.concat(aimLost(a) ? "the jug −" + aimLost(a) + " to hit" : [], kickAim(a, kind, o) ? "Contempt +" + kickAim(a, kind, o) + " to hit" : []), net: bc.net };
   }
   // an icon for every action, as on a game hotbar (kind icon if none)
   var ICONS = {
@@ -10929,7 +11037,7 @@
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
-    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", "The Ancient Form": "👁️"
+    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
@@ -10969,7 +11077,7 @@
     var out = '<div class="kp-tiph kp-k-' + k + '"><span class="kp-ti">' + iconOf(a) + '</span><b>' + esc(a.id === "Signature" ? u.sig : a.label || a.id) + '</b><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span></div>" +
       '<p class="kp-cost">' + esc(costText(a, u)) + "</p>" + (TEXT[a.textId || a.id] ? "<p>" + esc(TEXT[a.textId || a.id]) + "</p>" : "");
     if (!why && t && t.side === "foe" && !hid(t) && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
-      var hc = hitChance(u, t, a.id === "Press" || a.id === "Crew Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Crew Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + hc.p + "%</b> to hit</p>";
     }
     if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick a foe first, or tap this and then a foe." : "Can't: " + esc(why) + ".") + "</p>";
@@ -11177,7 +11285,7 @@
     var now = u.form || u.formOff, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
     var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
     // an angel's true form: the stage showing, and what it does, stand in for the rules text
-    var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : "";
+    var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : "";
     if (lowForm(u)) text = "Once a turn, a Strike that hits at Close throws the foe into the next one, and the wave catches up to " + depthOf(u) + " more. Depth: " + depthWhy(u) + ".";
     if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Burned away: " + u.ashes + " max HP." : "");
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
@@ -11274,7 +11382,7 @@
     var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
     var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
-      var hc = hitChance(u, t, a.id === "Press" || a.id === "Crew Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : null);
+      var hc = hitChance(u, t, a.id === "Press" || a.id === "Crew Press" || a.id === "Rush" || a.id === "Bottle to the Head" ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Rush" ? { boons: 1 } : a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       out += '<p class="kp-odds">Against ' + nm(t) + ": " + (hid(t) ? "its Defense is hidden (you roll d20" + (u.hit ? " +" + u.hit : "") : "<b>" + hc.p + "%</b> to hit (Defense " + defense(t, u)) + (u.hit && !hid(t) ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ")." +
         (a.id === "Press" || a.id === "Crew Press" ? " A hit gives +2 Flame and lowers its Guard by 1." : "") + "</p>";
     }
@@ -11285,7 +11393,8 @@
     if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : a.label || p.id) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.wager !== undefined) {
       var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null;
-      if (gat && gat.ignGuard) x.ignoreGuard = true;
+      var hands = p.id === "Killing blow" || p.id === "The Head Leaves the Body";
+      if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
       var min = (p.id === "Signature" && u.sigGeneric) ? 1 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
       var max = a.cap ? Math.min(u.F, a.cap(u)) : u.F;
       p.wager = clamp(p.wager, min, Math.max(min, max));
@@ -11294,7 +11403,7 @@
       // the same card as Draw and Cut's: pick the amount and it goes
       var capText = a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "";
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + " Pick how much:</p>" +
-        wagerChoices(u, t, min, max, { will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat }).map(function (c) {
+        wagerChoices(u, t, min, max, { hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat }).map(function (c) {
           return '<button type="button" class="kp-btn kp-mopt kp-main" data-wgo="' + c.v + '"><span>' + esc(c.label) + "</span><small>" + esc(c.text) + "</small></button>";
         }).join("") + '<button type="button" class="kp-btn kp-mopt" data-cancel="1"><span>Back</span><small>Keep your Flame and pick something else</small></button></div></div>';
       return out;
@@ -12371,7 +12480,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, canMove: canMove, gctx: gctx, aiArcher: aiArcher, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { contemptOf: contemptOf, aiPride: aiPride, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, canMove: canMove, gctx: gctx, aiArcher: aiArcher, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
