@@ -272,7 +272,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
@@ -290,7 +290,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
           "hitFlame", "light2", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "heat", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
@@ -306,7 +306,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
-           "shown", "burnt", "isPress", "moreFlame", "depth", "clarity", "eye"}
+           "shown", "burnt", "isPress", "moreFlame", "depth", "heat", "noFuel", "clarity", "eye"}
 
 
 def conds_ok(cs):
@@ -1168,13 +1168,12 @@ LINKS = [
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
     (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
     (r"Anticipate works once a round, not once a fight, against the same foe each time", irider("Anticipate", set={"once": "round", "sameFoe": 1})),
-    # Demon Flips the Cart
-    (r"\+2 Edge on Unarmed Strikes and thrown objects", P("edge", n=2, on="strike", tag=["Unarmed", "Thrown"])),
+    # Demon Flips the Cart (Heat, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
     (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
     (r"A foe hurled into another foe deals your Edge to both", rider("Hurl a Man", crash="E", crashFoe=1)),
     (r"Foes Throw the Ship hits are also Prone", rider("Throw the Ship", st=["Prone"])),
-    (r"hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})),
+    (r"at Heat 4, hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"heat": 4, "kind": "strike", "area": "wave", "reach": 2, "full": 1})),
     (r"A foe that Presses you from Close takes 1 damage", P("trig", on="pressed", what="hurtSrc", n=1, **iff("close"))),
     (r"You can't be pushed while a foe is at Close to you", P("immune", st=["push"], **iff("crowd:1"))),
     (r"Foes can't move past you at Close without your leave", P("gate", n=1)),
@@ -1282,6 +1281,8 @@ CODED = {
     "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
     # Diamond Soul
     "The Worldstone Whole",
+    # Demon Flips the Cart
+    "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Fire in the Belly",
     # Shivering Arrow
     "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
     "It Can Hear the String", "Wild with Joy",

@@ -26,6 +26,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py proud       (Leisure Kicks: rich or not, and with the hands left in the sleeves)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
+     python3 tools/combat-sim/builds.py demons      (Demon Flips the Cart: fed, poor and starving)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
 """
@@ -78,6 +79,30 @@ SNOW = lambda T: dict(
 
 
 ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge at each stage of Hold, Flame for drawing, and how often a judged foe comes for the archer
+
+
+def furnace(T, fuel=4, meals=3):
+    """Demon Flips the Cart on a full belly, for stoke() and burn_fuel()."""
+    return dict(
+        edge=1, furnace=dict(top=heat_top(T), fuel=fuel, meals=meals, meal=4, quick=True, ahead=int(T >= 5), boulder=T >= 3, ship=T >= 5,
+                     plate=T >= 5),
+        **(dict(blood_vig=1, dmg=1, haze='first') if T >= 3 else {}), **(dict(miss_hurt=1) if T >= 5 else {}))
+
+
+def starving(T):
+    """The same style on an empty one, from Tier II, when Empty Belly opens."""
+    if T < 2:
+        return furnace(T)
+    return dict(
+        edge=1, furnace=dict(top=heat_top(T), fuel=0, meals=0, fast=True, out=True, belly=T >= 3, thin=2 + (T >= 5), plate=T >= 5),
+        burn=dict(scald=T >= 3, free=False),
+        **(dict(blood_vig=1, bloodied_dmg=1) if T >= 3 else {}), **(dict(miss_hurt=1, haze='first', bloodied_aim=1) if T >= 5 else {}))
+
+
+def heat_top(T):
+    return 2 if T < 2 else 3 if T < 4 else 4
+
+
 # Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
 EYE = lambda T: dict(dmg=2, floor=int(T >= 5), numb=(T + 1) // 2 if T >= 2 else 0, unmarked=True,
                      crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=T >= 5)
@@ -213,14 +238,21 @@ BUILDS = {
     'Leisure Kicks': lambda T: abbess(T),
     'Leisure Kicks, rich': lambda T: abbess(T, start=1),
     'Leisure Kicks, hands never out': lambda T: abbess(T, never=True),
-    # Fights Hungry. III: One Finger, Steaming Body, Burning Sweat, Ox in the Arms, Heat Haze,
-    #      Scalding Sweat, Red Flush, Fire in the Belly.
-    # V adds Throw the Ship (keystone, +1 Edge), Clog the Bridge, Burn the Miss, Fuel, Shoulder It
-    #      (keystone), Crimson Flush, Last Meal (keystone).
-    'Demon Flips the Cart': lambda T: dict(
-        edge=2 + (T >= 5), blood_vig=1, hungry=1 if T < 5 else 'fed', burn=dict(scald=T >= 3, free=False),
-        **(dict(dmg=1, bloodied_dmg=1, haze='first', belly=True) if T >= 3 else {}),
-        **(dict(kill_heal=T, miss_hurt=1, bloodied_aim=1) if T >= 5 else {})),
+    # The furnace (December 2026): Heat rises each turn and gives Edge, and burns Fuel, which is food.
+    # See stoke() and burn_fuel() below. The old tree, with its bonus for going hungry, is in BEFORE.
+    # Fed, and lifting. I: One Finger, Eat Like Three. III adds Steaming Body, Ox in the Arms, Heat
+    #      Haze, Hurl a Man, House-Sized Boulder.
+    # V adds Throw the Ship (keystone: starts a Heat higher), Clog the Bridge, Burn the Miss,
+    #      Immovable Bulk, Shoulder It (keystone: Armor from Heat 3). This script has no bands, so
+    #      throwing people about isn't counted, nor are Dead Men and Horses and Share the Table.
+    'Demon Flips the Cart': furnace,
+    # Lives on what everybody else eats, and has nothing in the bag.
+    'Demon Flips the Cart, no money for food': lambda T: furnace(T, fuel=1, meals=0),
+    # The Last Meal branch: nothing eaten, on purpose. II: Burning Sweat, Empty Belly, Let It Out.
+    #      III adds Red Flush, Scalding Sweat, Steaming Body, Fire in the Belly.
+    # V adds Crimson Flush, Breath Like a Forge, Last Meal (keystone: +1 damage with no Fuel),
+    #      Heat Haze, Clog the Bridge, Burn the Miss, Shoulder It (keystone).
+    'Demon Flips the Cart, starving': lambda T: starving(T),
     # III: On One Leaf, Drift Aside, The Harder They Swing, Fingertip Push, Ride the Gust, High
     #      Ground Always, Descend, Fall on Them.
     # V adds Drift Away, You Can't Hit Snow (keystone), Snow Settles, Light Again, Into the
@@ -537,6 +569,9 @@ def pc(path, T, cfg, mods):
         swell(c, m['pride']['start'])
     c.cups = 0                               # Crashing Wave: what it has drunk this fight
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
+    c.heat, c.fuel, c.meals = 0, 0, 0        # Demon Flips the Cart
+    if m.get('furnace'):
+        c.heat, c.fuel, c.meals = m['furnace'].get('ahead', 0), m['furnace']['fuel'], m['furnace']['meals']
     c.st = {}
     c.broken, c.held, c.last, c.run, c.whole = set(), None, None, 0, False  # Five Elements: its seals
     c.speed = 0
@@ -1599,7 +1634,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 p.shielded = None  # the flower lasts until your next turn
         if m.get('soul'):
             soul_turn(a)
-        if m.get('hungry'):  # Kindled Flesh, on an empty stomach
+        if m.get('furnace'):
+            stoke(a, m['furnace'])
+        if m.get('hungry'):  # the old Kindled Flesh, on an empty stomach
             belly = m.get('belly') and a.HP <= a.maxHP // 2
             a.F = min(10, a.F + (2 if belly else 1))
             if not belly and m['hungry'] != 'fed' and a.HP > 1:
@@ -1638,6 +1675,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.pressed_ally = True
             if m.get('heal_flame'):
                 a.F = min(10, a.F + 1)
+    fu = m.get('furnace')
+    if fu and a.meals and a.fuel < appetite(a) and acts:
+        if fu.get('quick') and 'quick' not in a.used:
+            a.used.add('quick')  # Eat Like Three: the first meal is free
+            eat(a, fu)
+        elif a.HP <= max(a.maxHP // 2, 4 * a.heat) and a.F >= min(e.guard for e in tgts):
+            eat(a, fu)  # it can Strike without a Press first
+            a.pressed_ally = True
     lo = m.get('low')
     if lo:
         up = [e for e in enemies if e.alive()]
@@ -2028,6 +2073,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += a.contempt // 2  # Rain of Heels
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
+                if fu:
+                    d += a.heat + (fu.get('thin', 0) if not a.fuel else 0)
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
@@ -2146,7 +2193,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     for e in at_close(enemies):
                         if e is not t:
                             take(e, max(1, (gross + 1) // 2 - getattr(e, 'Armor', 0)))
-                sp = m.get('splash')
+                sp = m.get('splash') or (dict(n=9, plus=0, area=True) if fu and fu.get('boulder') and a.heat >= 3 else None)
                 if sp:  # Divide the Many, Breaking Wave with Second Wave
                     for e in [e for e in at_close(enemies) if e is not t][:sp['n']]:
                         if not sp.get('area') or r >= e.Def and (e.mob is not None or f0 >= e.guard):
@@ -2355,6 +2402,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.miles -= m['road']['wind']  # Second Wind
             a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
     if a.side == 'pc' and a.alive():
+        if fu and acts > 0 and not struck and a.meals and a.fuel <= 3:
+            eat(a, fu)
+            acts -= 1
         if acts > 0 and not struck:
             acts = leftover(a, m, allies, enemies, acts)
         if m.get('calm') and not struck:
@@ -2619,6 +2669,44 @@ def doctor_turn(a, allies, enemies, cfg):
     done()
 
 
+def stoke(a, fu):
+    """Demon Flips the Cart, the start of the turn: the Heat rises, twice as fast on an empty belly."""
+    a.heat = min(fu['top'], a.heat + (2 if fu.get('fast') and not a.fuel else 1))
+    if fu.get('plate') and a.heat >= 3 and 'plate' not in a.used:
+        a.used.add('plate')  # Shoulder It: Armor from Heat 3
+        a.Armor = min(3, a.Armor + 1)
+    if fu.get('belly') and not a.fuel:
+        a.F = min(10, a.F + 1)  # Fire in the Belly
+
+
+def appetite(a):
+    """What the fire will want at the end of this turn."""
+    return 1 if a.heat < 3 else 2
+
+
+def eat(a, fu):
+    a.meals -= 1
+    a.fuel = min(6, a.fuel + fu.get('meal', 3))
+
+
+def burn_fuel(a, enemies):
+    """The end of the turn: the fire takes its Fuel, or else it takes twice your Heat in HP."""
+    fu = getattr(a, 'm', {}).get('furnace')
+    if not fu or not a.alive():
+        return
+    if a.fuel >= appetite(a):
+        a.fuel -= appetite(a)
+        return
+    a.fuel = 0
+    a.HP -= FIRE_EATS[0] * a.heat
+    if not a.alive() or fu.get('out'):
+        for e in at_close(enemies):  # Let It Out, or it was the end of you
+            take(e, max(1, a.heat * (1 if a.alive() else 2) - getattr(e, 'Armor', 0)))
+
+
+FIRE_EATS = [2]
+
+
 def hunger(a, allies):
     """Murderous Blade: the end of the turn. No blood drawn: hungrier. At 3 it drinks,
     from you while you're above half HP, or else from the healthiest one standing."""
@@ -2661,10 +2749,11 @@ def area_strike(a, enemies, scale):
     """Cleave the Mountain or Ten-Point Blow (once a fight, full damage) or Scatter the Field (half)
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
     m = getattr(a, 'm', {})
-    if not m.get('cleave') and not m.get('scatter') and not m.get('ten'):
+    ship = (m.get('furnace') or {}).get('ship') and a.heat >= 4  # Throw the Ship
+    if not m.get('cleave') and not m.get('scatter') and not m.get('ten') and not ship:
         return None
     near = at_close(enemies)
-    full = (m.get('cleave') or m.get('ten')) and 'cleave' not in a.used and ROUND[0] >= HALO_ROUND and len(near) >= 2
+    full = (m.get('cleave') or m.get('ten') or ship) and 'cleave' not in a.used and ROUND[0] >= HALO_ROUND and len(near) >= 2
     if full:
         a.used.add('cleave')
         if m.get('ten'):
@@ -2680,7 +2769,7 @@ def area_strike(a, enemies, scale):
         if r < e.Def:
             continue
         any_hit = True
-        d = max(1, w + a.Edge + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
+        d = max(1, w + a.Edge + (a.heat + m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
         take(e, d if full else (d + 1) // 2)
         e.press = 0
         if not e.alive():
@@ -2724,6 +2813,7 @@ def fight_b(pcs, foes, cfg, maxr=15):
                     turn(p, pcs, foes, cfg, foes_acted=i > 0)
                 orbit(p, foes)
                 hunger(p, pcs)
+                burn_fuel(p, foes)
             if i < len(foes) and foes[i].alive():
                 shrug(foes[i])
                 for _ in range(foes[i].turns):
@@ -3023,7 +3113,7 @@ STYLES = {
     'Pattram Sword Hand': ['Pattram Sword Hand', 'Pattram, cleaving'],
     'Leisure Kicks': ['Leisure Kicks'],
     'Head of John': ['Head of John', 'Head of John, by the book'],
-    'Demon Flips the Cart': ['Demon Flips the Cart'],
+    'Demon Flips the Cart': ['Demon Flips the Cart', 'Demon Flips the Cart, starving'],
     'Flying Snow': ['Flying Snow'],
     'Shivering Arrow': ['Shivering Arrow'],
     'Twenty Five Purities Path': ['Twenty Five Purities', 'Twenty Five Purities, calm'],
@@ -3042,6 +3132,10 @@ PROUD = ['Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out
 BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
 # What those builds were before the pass, for `styles before`.
 OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1)
+OLD_DEMON = lambda T: dict(  # going hungry: a Flame a round for 1 HP
+    furnace=None, edge=2 + (T >= 5), blood_vig=1, hungry=1 if T < 5 else 'fed', burn=dict(scald=T >= 3, free=False),
+    **(dict(dmg=1, bloodied_dmg=1, haze='first', belly=True) if T >= 3 else {}),
+    **(dict(kill_heal=T, miss_hurt=1, bloodied_aim=1) if T >= 5 else {}))
 OLD_SOULS = lambda T: dict(edge=3 if T >= 5 else 2, flame0=2, orbit=dict(BUILDS['Sword Souls'](T)['orbit'], dmg=(T + 1) // 2))
 BEFORE = {
     **dict.fromkeys(('Ki Rata', 'Ki Rata, later fights'), lambda T: OLD_KI(T)),
@@ -3058,7 +3152,8 @@ BEFORE = {
         **(dict(stagger=4 if T >= 5 else 5, stagger_flame=2, splash=dict(n=1, plus=0)) if T >= 2 else {}),
         **dict({'def': int(T >= 3)}, **(dict(miss_dmg=True) if T >= 3 else {})), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
     'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
-    'Demon Flips the Cart': lambda T: dict(burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
+    'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
+    'Demon Flips the Cart, starving': lambda T: OLD_DEMON(T),
     # the tree with no eye: flat immunities, a crit range and a still body
     'Twenty Five Purities': lambda T: dict(eye=None, **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
                                            **(dict(font=2, regen=1) if T >= 5 else {})),
@@ -3080,7 +3175,7 @@ BEFORE = {
 OLD_PASSIVES = {
     **dict.fromkeys(('Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'), lambda T: dict(vig0=0, hp_t=1)),
     'Empty Palms': lambda T: dict(press_curse=0, **{'def': int(T >= 5)}),
-    'Demon Flips the Cart': lambda T: dict(blood_vig=0, hp_t=1, miss_hurt=0, miss_flame=int(T >= 5)),
+    'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), blood_vig=0, hp_t=1, miss_hurt=0, miss_flame=int(T >= 5)),
     'Twenty Five Purities': lambda T: dict(skin_off=2, skin_guard=0, flame0=1, hp_t=int(T >= 5)),
     'Pankrash': lambda T: dict(hp_t=int(T >= 5), circle_turn=dict(BUILDS['Pankrash'](T)['circle_turn'], well=False)),
     **dict.fromkeys(('Sword Souls', 'Sword Souls, warded'), lambda T: dict(drawn_first=0, flame0=1)),
@@ -3170,6 +3265,24 @@ def beggars(N=2500, ways=()):
             print(f'{b:32s}' + ''.join(f'{x:+8.1f}' for x in g) + f'{st.mean(g[:3]):+8.1f}', flush=True)
 
 
+DEMONS = ['Demon Flips the Cart', 'Demon Flips the Cart, no money for food', 'Demon Flips the Cart, starving', 'the old Demon Flips the Cart']
+BUILDS[DEMONS[3]] = OLD_DEMON
+HOME_DEMON = dict.fromkeys(DEMONS, 'Demon Flips the Cart')
+
+
+def demons(N=2500):
+    """Demon Flips the Cart: fed, poor and starving, at every Tier, in short fights and long ones."""
+    names = ['Bare engine'] + DEMONS + ['Pattram Sword Hand', 'Ki Rata, dodging']
+    jobs = [(T, e, b, N, False) + long for long in ((), ('long',)) for T in range(1, 6) for b in names for e in MIXED]
+    with Pool() as pool:
+        won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
+    for long in (), ('long',):
+        print('== ' + ('long fights (twice the HP)' if long else 'usual fights') + ', gain at Tiers I to V' + ('' if long else f"; then Tiers III and V by fight ({', '.join(MIXED)})"))
+        for b in names[1:]:
+            g = {T: [100 * (won[(T, e, b, N, False) + long] - won[(T, e, 'Bare engine', N, False) + long]) for e in MIXED] for T in range(1, 6)}
+            print(f'{b:42s}' + ''.join(f'{st.mean(g[T]):+7.1f}' for T in g) + ('' if long else '   |' + ''.join(f'{x:+6.0f}' for x in g[3]) + '   |' + ''.join(f'{x:+6.0f}' for x in g[5])), flush=True)
+
+
 FELL = [0]  # how often the fighter being measured was down at the end, for `eyes`
 
 
@@ -3179,7 +3292,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -3393,6 +3506,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['beggars']:
         beggars()
+        sys.exit()
+    if sys.argv[1:] == ['demons']:
+        demons()
         sys.exit()
     if sys.argv[1:] == ['souls']:
         souls()

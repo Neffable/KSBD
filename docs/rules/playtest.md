@@ -636,7 +636,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. | +15 | **+16**, now +25 ([rebuilt](#the-true-form)) |
 | 4 | Twenty Five Purities Path | Guess | +24 | **+24**, still +24 ([rebuilt](#the-eye-that-cant-close)) |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
-| 4 | Demon Flips the Cart | Guess | +31 | **+23** |
+| 4 | Demon Flips the Cart | Guess | +31 | **+23**, now +21 ([rebuilt](#the-furnace)) |
 | 4 | Pattram Sword Hand | Lore: one of the strongest external styles, short of breath | +13 | **+23** |
 | 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23**, now +25 ([rebuilt](#at-your-lowest)) |
 | 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22** |
@@ -683,7 +683,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **The Art of Cutting:** *All or Nothing* adds half your Tier in damage, rounded up (was +2).
 - **Sword Souls, down:** orbit damage is 1 (was half your Tier, rounded up), *Many Edges* stops at +1 and *Thousand Edges* at +2 (were +2 and +3), and *Blades Already Drawn* gives 1 Flame (was 2).
 - **Halving a blow costs Flame:** *Take It on the Brow* costs 1 and no longer gives 2, *Spinning Ward* and *Drift Aside* cost 2, *Flicker Away* costs 1. *Kettle Body* covers one attack (was every attack for a round).
-- **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
+- **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn). The whole tree has been [rebuilt](#the-furnace) since.
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier). The whole tree has been [rebuilt](#drift-and-the-crash) since.
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
 - **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Diamond Soul has been [rebuilt](#the-lent-skin) since, without *Shatter Out* or *Stored Force*. Crashing Wave has been [rebuilt](#at-your-lowest) too.
@@ -824,6 +824,37 @@ What this showed:
 The script leaves out the capstone, hazards, high ground beyond *High Ground Always*, and foes who simply wait for you to land.
 
 `python3 tools/combat-sim/builds.py styles` prints the average, and `shapes` the Tier by Tier table.
+
+## The furnace
+
+In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now Heat rises every round and gives Edge, and it burns Fuel. When the Fuel runs out, it burns the fighter.
+
+**How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Fed | +10 | +8 | +20 | +18 | +22 |
+| No money for food | −1 | −3 | +5 | +4 | +12 |
+| Starving | – | +12 | +14 | +18 | +19 |
+| The old tree | +15 | +12 | +23 | +22 | +24 |
+| Fed, long fights | +14 | +11 | +24 | +22 | +25 |
+| No money for food, long fights | −8 | −9 | +3 | −2 | +10 |
+| Starving, long fights | – | +10 | +12 | +10 | +18 |
+| Pattram Sword Hand | +15 | +14 | +21 | +19 | +18 |
+| Pattram, long fights | +7 | +6 | +13 | +8 | +13 |
+
+What this showed:
+
+- **It's Pattram's opposite.** A fed fighter is worth 3 or 4 points more in a long fight than in a short one. Pattram loses between 5 and 11.
+- **A full belly is most of the style.** Without food it gives about a quarter of what it should at Tier III. At Tiers I and II the fighter would do better in no Form at all, and in a long fight they are a danger to themselves.
+- **Starving on purpose is a real choice, with a clock.** It keeps up with the fed fighter in short fights at Tiers II and IV, and falls behind when a fight drags on.
+- **It's a little weaker than the old tree**, by about 2 points at Tiers III and V, and by 4 or 5 at Tier I, where you start slowly. Against crowds it's better, because a boulder hits everyone near where it lands. Against a Legend it's worse.
+
+The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust.
+
+**First things to change** if it's too strong at your table: start at 3 Fuel, then take the +1 Edge out of *Kindled Flesh* so that Heat is all you get (about 3 points). If it's too weak, give 1 HP per Tier with the Form (about 4 points).
+
+`python3 tools/combat-sim/builds.py demons` prints the tables.
 
 ## The lent skin
 
