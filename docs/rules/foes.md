@@ -78,7 +78,7 @@ Write the three numbers on the foe's card before the fight, and the table never 
 | **Leader** | — | Gives allies Flame or actions; mobs it leads never rout |
 | **Defender** | Armor +1, Guard +1 | Takes hits for allies, punishes attackers |
 
-**Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown, Smashing or Gun. Abilities that care how you're attacked read this line: Bladed attacks deal 2 less damage to someone with *Impervious*, whether they come from a sword or a claw.
+**Attacks.** Say what the foe fights with and give it the [attack tags](equipment.md#attack-tags) that fit: Bladed, Unarmed, Bow, Thrown, Smashing or Gun. Abilities that care how you're attacked read this line: Bladed attacks deal 1 less damage to someone with *Skin Turns Blades*, whether they come from a sword or a claw.
 
 - The numbers in the block already include the weapon, so a foe's weapon adds no Edge, Defense or gambits of its own.
 - Fire, spells, whips and staves have **no tag**. A move that isn't made with the weapon (*Black Flame*, an explosion) has none either.
