@@ -476,8 +476,8 @@ window.KSBDItems = function (api) {
   function boom(tr, u) { var by = F.byId(tr.by); api.log("pc", "The charge goes off at " + esc(F.zones()[tr.z].name) + "."); burst(by, tr.z, F.gv(tr.dmg, by), null, true); return !F.alive(u); }
   function where(o, u, t) { var z = o.dest; return z !== undefined && F.dist(u.pos, z) <= 1 ? z : t && F.dist(u.pos, t.pos) <= 1 ? t.pos : u.pos; }
   function hot(u, z) { var w = api.state().units.filter(function (x) { return x.pos === z && F.alive(x); }); return { foes: w.filter(function (x) { return x.side !== u.side; }), ours: w.filter(function (x) { return x.side === u.side; }) }; }
-  // "Iron Monks and Pankrash students ignore the curse"
-  function drinker(u) { var h = HEROES[u.key]; return u.disc === "Iron Monk" || !!h && whoIs(h).some(function (x) { return /pankrash/.test(x); }); }
+  // Iron Monks, and students of Pankrash or the Crashing Wave, ignore the curse
+  function drinker(u) { var h = HEROES[u.key]; return u.disc === "Iron Monk" || !!h && whoIs(h).some(function (x) { return /pankrash|crashing wave/.test(x); }); }
   function tile(of, a) {
     var spell = a.spell, x = named(D.use, of);
     a.id = "use:" + (a.key || of) + (spell ? ":" + spell : ""); a.group = "abil"; a.item = of; a.label = a.label || (spell ? "Talisman: " + spell : of); a.textId = a.id; a.gkind = a.gkind || "util";
@@ -516,13 +516,13 @@ window.KSBDItems = function (api) {
       G.traps = (G.traps || []).concat({ by: u.id, z: z, name: "Black powder charge", st: [], dmg: u.T + 3, boom: true }); api.log("pc", F.nm(u) + " sets a charge at " + esc(F.zones()[z].name) + ".");
     } });
   tile("Wine of Lam", { gkind: "support", run: async function (u) {
-    T().acts--; spend(u, "Wine of Lam"); F.addFlame(u, 2); var ok = drinker(u); if (!ok) u.cupCurse = true;
+    T().acts--; spend(u, "Wine of Lam"); F.addFlame(u, 2); F.sip(u); var ok = drinker(u); if (!ok) u.cupCurse = true;
     api.log("pc", F.nm(u) + " drinks the Wine of Lam: +2 Flame" + (ok ? ", and holds it well." : ", and a curse on the next attack."));
   } });
   // ---- devil liquor. A second cup in one fight leaves one more mark.
   var GROWS = ["", "Nothing grows.", "A second head grows, and argues: a curse on the next attack.", "One leg grows longer than the other: −1 Defense.", "A thick, pale hide grows: vigor.", "An extra arm grows: +1 to hit.", "An extra arm grows, and it isn't finished: +1 to hit, and one more mark."];
   function d6() { return 1 + Math.floor(Math.random() * 6); }
-  function cup(u, of, n) { n += u.cups ? 1 : 0; u.cups = (u.cups || 0) + 1; u.kissed = (u.kissed || 0) + n; return "<b>" + many(n, "mark") + "</b> of the Devil's Kiss"; }
+  function cup(u, of, n) { n += u.cups ? 1 : 0; u.cups = (u.cups || 0) + 1; F.sip(u); u.kissed = (u.kissed || 0) + n; return "<b>" + many(n, "mark") + "</b> of the Devil's Kiss"; }
   tile("Pale liquor", { gkind: "support", text: "Heal a quarter of your full HP, then something may grow (a d6 decides). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.HP < u.maxHP ? "" : "not hurt"; },
     run: async function (u) {
       T().acts--; var nm = esc(spend(u, "Pale liquor")), n = Math.min(u.maxHP - u.HP, Math.max(1, Math.floor((u.maxHP + (u.woundHP || 0)) / 4))), r = d6(), marks = cup(u, "Pale liquor", r === 6 ? 2 : 1);
@@ -530,7 +530,7 @@ window.KSBDItems = function (api) {
       if (r === 2) u.cupCurse = true; else if (r === 3) u.Def -= 1; else if (r === 4) u.vig = Math.max(u.vig, Math.min(u.vigmax, u.vig + u.T)); else if (r > 4) u.hit = (u.hit || 0) + 1;
       api.log("pc", F.nm(u) + " drinks " + nm + ": +" + n + " HP. " + GROWS[r] + " " + marks + ".");
     } });
-  tile("Red liquor", { free: true, gkind: "support", text: "Until the fight ends, +2 Edge and −2 Defense (−1 for Iron Monks and Pankrash students). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.red ? "already drunk on it" : ""; },
+  tile("Red liquor", { free: true, gkind: "support", text: "Until the fight ends, +2 Edge and −2 Defense (−1 for Iron Monks, and for students of Pankrash or the Crashing Wave). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.red ? "already drunk on it" : ""; },
     run: async function (u) { var nm = esc(spend(u, "Red liquor")), d = drinker(u) ? 1 : 2; u.red = d; u.edge += 2; u.Def -= d; api.log("pc", F.nm(u) + " drinks " + nm + ": +2 Edge and −" + d + " Defense until the fight ends. " + cup(u, "Red liquor", 1) + "."); } });
   tile("Gold liquor", { free: true, gkind: "support", text: "This turn and your next, a third action, and one more Press or Strike. The turn after, you crash and have one action. Leaves two marks of the Devil's Kiss", avail: function (u) { return u.gold ? "already in you" : T().bonus ? "not in a borrowed turn" : ""; },
     run: async function (u) { var nm = esc(spend(u, "Gold liquor")); u.gold = "next"; T().acts++; goldOn(T()); api.log("pc", F.nm(u) + " drinks " + nm + ": a third action, this turn and the next. " + cup(u, "Gold liquor", 2) + "."); } });

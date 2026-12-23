@@ -132,7 +132,7 @@
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : "worn", relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
-      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0,
+      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
@@ -636,6 +636,9 @@
   }
 
   // ------------------------------------------------------------ numbers
+  // Burden, for Invincible Heavy Crashing Wave: what they own, in dots. Something made to
+  // drink from is free. Heavy armour adds 1 more while it's worn.
+  function burdenDots() { return +(S.merits.Resources || 0) + (relicSample() && /gourd|cup|jug|bottle|flask/i.test(relicSample().item || relicSample().name) ? 0 : artifactRating()); }
   function artifactRating() { return +(S.merits.Artifact || 0); }
 
   // ------------------------------------------------------------ relic powers
@@ -1507,6 +1510,7 @@
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
+    if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots() + (armourWeight().name === "Heavy" ? 1 : 0); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";

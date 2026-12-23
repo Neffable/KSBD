@@ -36,7 +36,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none |
 | [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you |
 | [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
-| [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art | Taught by Mendicant Knights |
+| [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing |
 | [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works in any Form except Ki Rata's |
 
 ## How to read a tree
@@ -70,7 +70,7 @@ Design decision (December 2026): attack tags let styles combo where the fiction 
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore and is the most invented tree here.
+Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore about the style, and from what the lore says about the Mendicant Knights who use it.
 
 ## The Art of Cutting
 
@@ -1780,13 +1780,21 @@ Design decision (December 2026): the lore gives this style one line, so the tree
 
 ## Invincible Heavy Crashing Wave
 
-*Mendicant Knights' art.* Lore: [Invincible Heavy Crashing Wave](../lore/martial-arts/other-styles.md).
+*Mendicant Knights' art; for crowds, and for people who own nothing.* Lore: [Invincible Heavy Crashing Wave](../lore/martial-arts/other-styles.md).
 
-A technique of overwhelming, rolling force: one knight against a hundred and thirty.
+Power from humility. You throw the first foe into the second and those two into the third, and the wave runs further the lower you've sunk: penniless, drunk, bleeding and outnumbered.
 
-**Needs:** Taught by Mendicant Knights. **Design decision:** this tree is invented from one line of lore, the technique that threw Kin Kiran's school off a mountain.
+**Needs:** Any weapon or none; most of its knights use whatever is nearest. Taught by Mendicant Knights, who will teach anyone but want to see your purse first.
 
-**Form (root):** **Rising Tide**: when your Press hits, your next Strike this turn pushes the target one band (Strikes push 0 bands normally).
+**Form (root):** **Rising Tide**: you have *Depth*, *Drink* and *the wave* (below).
+
+**At your lowest.** The less you have to hold on to, the harder you are to stop.
+{ #at-your-lowest }
+
+- **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2.
+- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)), and 1 while you wear heavy armour. Anything made to drink from is free, even a relic. Asking a friend to hold your purse changes nothing, because it's still yours. Give it away for good and its Burden goes with it.
+- **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. The first only warms you up. Each one after it takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as a cup too, on top of what they do.
+- **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, and there's no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once. A mob is as many bodies as it has left: it loses one each time the wave catches it.
 
 ???+ info "Tree diagram"
 
@@ -1794,55 +1802,60 @@ A technique of overwhelming, rolling force: one knight against a hundred and thi
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/invincible-heavy-crashing-wave.svg).
 
-**Branch: Wave** (areas). Keystone **Tsunami** adds to the Form: Breaking Wave may push each foe it hits one band (instead of Undertow's pull, your choice per foe).
+**Branch: The Wave** (rolling through crowds). Keystone **Tsunami** adds to the Form: every body the wave catches takes 1 more damage.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Breaking Wave** | Active · Strike | Form | A Strike in a Sweep area, each foe for half damage. |
-| I | **High Tide** | Upgrade of *Rising Tide* | Form | When your Press hits, your next Strike this turn also gets extra Edge equal to half your Tier (rounded up). |
-| II | **Undertow** | Passive | Breaking Wave | You may pull foes hit by your Areas one band toward you. |
-| II | **Second Wave** | Upgrade of *Breaking Wave* | Breaking Wave | Breaking Wave deals full damage to one foe you choose and half to the rest. |
-| II | **Ripples Spread** | Passive | Breaking Wave | When you drop a foe, every other foe at Close to it loses 1 Flame. |
-| II | **Two Palms, One Wave** | Passive | Breaking Wave + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your push Strikes reach Medium. |
-| III | **Heavy Crash** | Passive | Undertow | Areas you make deal +1 damage. |
+| I | **High Tide** | Upgrade of *Rising Tide* | Form | When your Press hits, the wave from your next Strike this turn catches one body more than your Depth. |
+| I | **Undertow** | Passive | Form | After the wave, you can pull every foe it caught one band toward you. |
+| II | **Breaking Wave** | Upgrade of *Rising Tide* | High Tide | Bodies fly further: the wave can catch a foe at Close or Short to the last one. |
+| II | **Ripples Spread** | Passive | High Tide or Undertow | When you drop a foe, every other foe at Close to it loses 1 Flame. |
+| II | **Two Palms, One Wave** | Passive | High Tide + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Strikes reach Short, and the wave can start there. |
+| III | **Heavy Crash** | Upgrade of *Rising Tide* | Breaking Wave | The last foe the wave catches takes extra damage equal to half your Tier (rounded up). |
+| III | **One Hundred Thirty** | Upgrade of *Rising Tide* | Breaking Wave | Your Depth has no upper limit. |
 | III | **Riptide** | Upgrade of *Undertow* | Undertow | Foes pulled by Undertow are also Prone. |
-| IV | **Tsunami** | Active · Strike | Heavy Crash or Riptide | Once a fight, a Strike in a Wave that pushes everything two bands. |
-| IV | **Shout That Moves the Sea** | Upgrade of *Tsunami* | Tsunami | Tsunami reaches Long. |
+| III | **Second Wave** | Upgrade of *Rising Tide* | Breaking Wave + Undertow | Once a fight, when the wave has caught two or more foes, it rolls back through all of them but the last. Each takes the same damage again. |
+| IV | **Tsunami** | Active · Strike | Heavy Crash or One Hundred Thirty or Riptide | Once a fight, a Strike whose wave doesn't stop at your Depth: it catches every foe within Medium of you, and every body of every mob there. |
+| IV | **Shout That Moves the Sea** | Upgrade of *Tsunami* | Tsunami | Tsunami's wave catches every foe within Long of you. |
 
-**Branch: Invincible** (endurance). Keystone **One Hundred Thirty** adds to the Form: +1 Armor.
+**Branch: Nothing to Cling To** (poverty, drink, wounds and long odds). Keystone **The First Step to Royalty** adds to the Form: your Depth starts at 2 instead of 1.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
+| I | **Mendicant's Vow** | Passive | Form | +1 Guard while you have no Burden. |
 | I | **Mendicant's Body** | Passive | Form | +1 HP per Tier. |
-| I | **Mendicant's Vow** | Passive | Form | +1 Guard while you carry nothing of value but your weapon (GM's call). |
-| II | **Many Against One** | Passive | Mendicant's Body | +1 Defense for each foe at Close beyond the first. |
+| II | **Old Friend, the Jug** | Upgrade of *Rising Tide* | Mendicant's Vow or Mendicant's Body | Your second cup doesn't spoil your aim either. |
+| II | **Nothing to Cling To** | Passive | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: +1 Edge while you have no Burden and your Depth is 3 or more. |
+| II | **Many Against One** | Passive | Mendicant's Body | +1 Defense for each foe at Close beyond the first (max +2). |
 | II | **Crowd at the Gate** | Passive | Mendicant's Body + Ringside Crowd ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | At the start of your turn, gain 1 Flame for every two foes at Close to you. |
-| II | **Water Gives Way** | Passive | Mendicant's Body | +1 Defense on any turn you made only one attack. |
-| II | **Hold the Gate** | Active · Action | Mendicant's Body | Until your next turn, any foe that moves to Close with you must stop there, and can't move past you to reach an ally. |
-| II | **Mendicant's Road** | Passive | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | While you haven't moved this turn, allies at Close to you can't be pushed. |
-| II | **Nothing to Cling To** | Upgrade of *Mendicant's Vow* | Mendicant's Vow | Greater still is the power drawn from ultimate weakness: while Mendicant's Vow holds, you also get +1 Edge, and +1 more if you drank before the fight. |
+| II | **Swinging Wide** | Passive | Mendicant's Vow or Mendicant's Body | When you miss a foe with two or more cups in you, the next ally to attack it before your next turn gets +1 boon. Nobody saw that coming, least of all you. |
+| II | **Pass the Jug** | Passive | Mendicant's Vow + Marching Song ([Pilgrim Fist](#pilgrim-fist)) | When you Drink, an ally at Close can have a cup as well: they gain 1 Flame, and take a curse on their next attack. |
+| III | **Begging Bowl** | Active · Free | Nothing to Cling To | Once a fight, hold out your bowl: each ally within Short who has Flame gives you 1. |
 | III | **Weather the Storm** | Interrupt | Many Against One | Once a round, halve damage from an Area. |
-| III | **Begging Bowl** | Upgrade of *Many Against One* | Many Against One | +1 Armor while three or more foes are at Close to you. |
-| III | **Deep Water** | Upgrade of *Weather the Storm* | Weather the Storm | Once a fight, Weather the Storm also works on a single Strike. |
-| IV | **One Hundred Thirty** | Passive | Weather the Storm or Begging Bowl | Mobs can't hurt you unless three or more attack you in one round. |
+| III | **Nowhere Left to Fall** | Passive | Nothing to Cling To or Many Against One | Once a session, while you have no Burden, a hit that would defeat you leaves you at 1 HP instead. |
+| IV | **The First Step to Royalty** | Passive | Begging Bowl or Nowhere Left to Fall | While you have no Burden and you're bloodied, your Strikes ignore Scale, and you gain 1 more Flame at the start of each of your turns. |
 
-**Branch: Off the Mountain** (pushing). Keystone **Crushing Return** adds to the Form: Rising Tide pushes two bands.
+**Branch: Off the Mountain** (throwing people off things). Keystone **Crushing Return** adds to the Form: your pushes move one extra band.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Driving Force** | Passive | Form | Pushes move one extra band. |
+| I | **Driving Force** | Upgrade of *Rising Tide* | Form | After the wave, you can push the foe you Struck and every foe the wave caught one band. A foe can't be pushed and pulled by the same wave. |
+| I | **Whatever's to Hand** | Passive | Form | Improvised weapons are Medium in your hands, with no curse: a bench, a door, a cartwheel, somebody's uncle. |
 | I | **Feet Like Roots** | Passive | Form | You can't be pushed while you haven't moved this turn. |
+| II | **By the Ankle** | Passive | Whatever's to Hand | When you drop a foe on your turn, you still have it by the ankle: your next Strike before the end of your next turn deals extra damage equal to your Tier. |
 | II | **Cliff Edge** | Passive | Driving Force | Foes pushed off Extreme or into a drop are out of the fight. |
 | II | **Beggar Knight's Strength** | Passive | Driving Force + One Finger ([Demon Flips the Cart](#demon-flips-the-cart)) | Your pushes move foes of any size, and a foe you push into another foe makes both take damage equal to your Tier. |
 | II | **Unstoppable Push** | Upgrade of *Driving Force* | Driving Force | Your pushes ignore Scale. |
 | II | **Tide Pulls In** | Gambit (3 Flame) | Driving Force or Feet Like Roots | Needs water in the scene (a pool, a cistern, rain). A lash of it grabs a foe at Short: pull it to Close and it's Immobile. |
 | III | **Roll Them Back** | Active · Action | Cliff Edge | Push every foe at Close one band. |
-| III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Elite foes your Areas push off a drop are also out of the fight (not Legends). |
+| III | **Wave Off the Mountain** | Passive | Cliff Edge + Undertow | Elite foes your wave pushes off a drop are also out of the fight (not Legends). |
 | III | **Kin Kiran's Fall** | Upgrade of *Cliff Edge* | Cliff Edge | Pushing a foe into a hazard deals your Tier + 2 damage. |
 | IV | **Crushing Return** | Passive | Roll Them Back or Wave Off the Mountain or Kin Kiran's Fall | When you push a foe into a band that holds another foe, both take your Edge as damage. |
 | IV | **Breakers** | Upgrade of *Crushing Return* | Crushing Return | Both foes are also knocked Prone. |
 
-**Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
+**Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, while you have no Burden, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
+
+Design decision (December 2026): the comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
 
 ## Five Elements Internal Technique
 

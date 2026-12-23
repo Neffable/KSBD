@@ -92,6 +92,7 @@ Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifa
 - **Using one**: add its rating as dice to an action roll it fits.
 - **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3).
 - **Growing**: a Merit dot costs **3 XP**, up to 3 in any one Merit. You need a story reason the GM accepts: you can't buy Allies without someone to ally with, or Influence in a city you've never visited. The XP turns what you did in play into something you keep.
+- **Wealth has a weight**: for a student of [Invincible Heavy Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), each dot of Resources or Artifact makes them weaker. Dots they give away for good stop counting.
 - **From the story**: the GM can still grant a Merit or a dot for free when the story hands you one, such as a gang that swears to you or a relic taken from a dead king.
 - The GM can threaten or complicate a Merit, but not just take it away.
 - **Artifact** gives a wonder, a relic or a great relic by rating. A relic's powers are awakened with XP as you bond with it (see [Relics](relics.md)). **Resources** buys consumables (see [Equipment](equipment.md)).
@@ -107,7 +108,7 @@ An **adventure** is a run of trouble with one goal, from setting out to being sa
 | **Downtime** (between adventures) | Full | Clear all | Goes out |
 
 - **HP never climbs past your Wounds.** Each one locks off a quarter of the bar until it clears.
-- **A burned soul grows back slowly.** Maximum HP that an angel burned away with [Aguray Mat](styles.md#burning-your-soul) comes back by their Tier at each long rest, and all of it in downtime.
+- **A burned soul grows back slowly.** Maximum HP that an angel burned away with [Aguray Mat](styles/krayu-mat-and-aguray-mat.md#burning-your-soul) comes back by their Tier at each long rest, and all of it in downtime.
 - **Long rests are limited.** The GM says how many an adventure has when it starts: about one for every three fights, and none for a short or rushed one. Any other night is only sleep, and restores nothing.
 - **Choosing when**: the party decides when to use a long rest, if there's somewhere safe. Resting early wastes HP you hadn't lost and puts out Halo you'd built.
 - **Medicine**: [pale liquor](equipment.md#devil-liquor) clears a Wound once an adventure, at a price, and one very [rare pill](equipment.md#rare-medicine) clears them all. Marks from devil liquor fade in downtime.
