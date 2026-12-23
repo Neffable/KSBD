@@ -97,7 +97,7 @@ const srv = http.createServer((q, s) => {
     A.equal(await wear('Heavy', true), 'Ki Rata', 'the GM override lifts the limit'); A.equal(await wear('Heavy'), 'Sword Law');
     // play mode: the other two are listed, say why, and can't be picked
     await p.goto(U + '/app/'); await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), id);
-    await p.locator('button', { hasText: 'Ama Vantablack' }).last().click(); await p.locator('.kp-stance').first().click();
+    await p.locator('.kp-stance').first().click();
     A.equal(await p.locator('.kp-stbox [data-form]:not([disabled])').count(), 0); A.match(await p.locator('.kp-stbox').innerText(), /it doesn.t allow heavy armour/);
     if (shots) await p.screenshot({ path: path.join(shots, 'armour-play.png') });
     A.deepEqual(await p.evaluate(() => { const w = KSBDPlay._t.armWhy, l = ['', 'light armour', 'heavy armour']; return ['Single Point', 'The Circle', 'Law of Shape'].map(f => l.map(g => +!w(f, g)).join('')); }), ['100', '110', '111']);
@@ -114,7 +114,7 @@ const srv = http.createServer((q, s) => {
     await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), who.id);
     const me = () => p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'pc'); return { form: u.form, armor: KSBDPlay._t.armorOf(u), exposed: !!u.st.Exposed, acts: (KSBDPlay.state().turn || {}).acts }; });
     const tile = p.locator('.kp-stance').first(), says = () => tile.innerText();
-    await p.locator('button', { hasText: 'Ama Vantablack' }).last().click();
+    // alone in the party, so nobody asks who acts next
     await tile.waitFor({ timeout: 8000 }); const a = await me(); A.equal(a.form, 'Single Point');
     // the wide button names the stance and what it does; the list has the others, and none of them is an action tile
     A(/Single Point/.test(await says()) && (await says()).length > 60, await says()); A.equal(await p.locator('[data-act="Change Form"]').count(), 0);
