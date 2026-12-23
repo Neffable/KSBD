@@ -884,7 +884,7 @@ def on_config(config, **kwargs):
     _blocks_blob = json.dumps(blocks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # the one-use items, weapons and relics a game master can hand out
     _items_blob = json.dumps(_sibling("play_items").build(_data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for rel in ("assets/extra.css", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
+    for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
                 "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
@@ -913,7 +913,8 @@ def _check_diagrams(config):
 def on_post_page(output, page, **kwargs):
     """Add a content hash to our own CSS and JS links, so browsers that cached
     an older copy (GitHub Pages sends max-age=600) fetch the new one."""
-    output = output.replace('assets/extra.css"', 'assets/extra.css?v=' + _versions["assets/extra.css"] + '"')
+    for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js"):
+        output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
     if page.file.src_uri in CREATOR_PAGES:
         link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
         output = output.replace("</head>", link + "</head>", 1)
