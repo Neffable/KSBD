@@ -473,13 +473,15 @@
     return out;
   }
   function names(l, n) { return (Array.isArray(l) ? l : []).slice(0, n).map(String); }
+  // [name, text] of each upgrade and keystone that adds to a Form
+  function moreOf(c) { return (Array.isArray(c.formMore) ? c.formMore : []).filter(Array.isArray).slice(0, 20).map(function (m) { return [String(m[0] || ""), String(m[1] || "")]; }); }
   // the other Forms a character can change to, as the creator wrote them down
   function altForms(c) {
     var num = function (x) { return Math.round(+x) || 0; };
     return (Array.isArray(c.alts) ? c.alts : []).filter(function (a) { return a && a.form; }).slice(0, 40).map(function (a) {
       var pl = a.plan && typeof a.plan === "object" ? {} : null;
       if (pl) Object.keys(a.plan).forEach(function (k) { pl[k] = (Array.isArray(a.plan[k]) ? a.plan[k] : []).filter(function (x) { return x && x.name; }); });
-      return { form: String(a.form), formText: String(a.formText || ""), Def: num(a.Def), HP: num(a.HP), armor: num(a.armor), guard: num(a.guard), edge: num(a.edge), vigmax: num(a.vigmax), atags: names(a.atags, 12), plan: pl };
+      return { form: String(a.form), formText: String(a.formText || ""), formMore: moreOf(a), Def: num(a.Def), HP: num(a.HP), armor: num(a.armor), guard: num(a.guard), edge: num(a.edge), vigmax: num(a.vigmax), atags: names(a.atags, 12), plan: pl };
     });
   }
   function registerOne(key, c) {
@@ -490,7 +492,7 @@
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
-      gear: c.gear || "", form: c.form || "", formText: c.formText || "", abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
+      gear: c.gear || "", form: c.form || "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
       halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
       alts: altForms(c), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
@@ -5076,9 +5078,10 @@
     // ---- Change Form: another style's, or a second stance of this one
     { id: "Change Form", group: "other", show: function (u) { return formsOf(u).length > 0; },
       avail: function (u) { return first(formWhy(u), needAct(), usedName("Change Form")); },
-      run: async function (u) {
+      run: async function (u, t, o) {
         var now = u.form || u.formOff, list = formsOf(u), to = list[0];
-        if (list.length > 1 || u.ctrl === "me" && asks()) to = await askModal(u, "Change Form", nm(u) + " is in <b>" + esc(now) + "</b>. Changing takes an action." + (gtag(u, "focus") ? " Leaving it breaks their focus: they're Exposed to the next Strike until their next turn." : ""),
+        if (o && o.form !== undefined) to = list.indexOf(o.form) >= 0 ? o.form : null; // picked on the stance button
+        else if (list.length > 1 || u.ctrl === "me" && asks()) to = await askModal(u, "Change Form", nm(u) + " is in <b>" + esc(now) + "</b>. Changing takes an action." + (gtag(u, "focus") ? " Leaving it breaks their focus: they're Exposed to the next Strike until their next turn." : ""),
           list.map(function (n) { var a = altOf(HEROES[u.key], n), s = afx(n); return { label: n + (s && s.src && s.src !== "Art" ? " (" + s.src + ")" : ""), text: a && a.formText || TEXT[n] || "", v: n }; }).concat([{ label: "Stay in " + now, v: null }]));
         if (!to) return;
         T().used["Change Form"] = true; T().acts--;
@@ -5478,7 +5481,7 @@
   function heroNow(u, name) {
     var h = HEROES[u.key], to = name === undefined ? u.alt : name, a = h && to && altOf(h, to), base = a && altOf(h, h.form), b = h && h.from || h;
     if (!a || !base) return h;
-    var o = Object.assign({}, h, { form: a.form, formText: a.formText });
+    var o = Object.assign({}, h, { form: a.form, formText: a.formText, formMore: a.formMore });
     ["Def", "HP", "guard", "edge", "vigmax"].forEach(function (k) { o[k] = h[k] + a[k] - base[k]; });
     o.armor = clamp(h.armor + a.armor - base.armor, 0, 3);
     o.atags = String(h.atags) === String(b.atags) ? a.atags.slice() : h.atags;
@@ -5497,6 +5500,12 @@
     var h = HEROES[u.key], now = u.form || u.formOff, l = (h && h.custom && altOf(h, h.form) ? h.alts.map(function (a) { return a.form; }) : []);
     (u.stances || []).forEach(function (n) { if (l.indexOf(n) < 0) l.push(n); });
     return l.filter(function (n) { return n !== now; });
+  }
+  // what a Form does, and what this character's upgrades and keystones add to it
+  function formSays(u, n) {
+    var h = HEROES[u.key], a = h && (altOf(h, n) || (h.form === n ? h : null));
+    var text = a && a.formText || TEXT[n] || "";
+    return { text: text.charAt(0).toUpperCase() + text.slice(1), more: a && a.formMore || [], src: (afx(n) || {}).src || "" };
   }
   function formWhy(u) {
     return u.beast ? "the beast has only one way to fight" : S(u, "Stunned") ? "Stunned" : "";
@@ -10356,7 +10365,7 @@
         (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + crewToggle(u);
+    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u);
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -10402,12 +10411,42 @@
     return '<label class="kp-chk kp-crewcmd" title="Off: the crew goes after your target on its own right after your turn. On: you move it and pick its attack."><input type="checkbox" data-cmdcrew ' + (UI.setup.cmdCrew ? "checked" : "") + "> Command crew</label>";
   }
 
+  // The stance button: a wide one that always shows the stance a hero is in and
+  // what it does. It opens the list of the others they know.
+  function stanceShown(u) { return !!(u && !u.crew && (u.form || u.formOff)) && (!TUT.on || TUT.shows("Change Form")); }
+  function stanceBar(u) {
+    if (!stanceShown(u)) return "";
+    var now = u.form || u.formOff, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
+    var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn.";
+    var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
+    return '<button type="button" class="kp-btn kp-stance' + (why ? " kp-stance-no" : "") + '" data-stance="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
+      '<span class="kp-ti" aria-hidden="true">' + iconOf(actionById("Change Form")) + '</span><span class="kp-stb"><b><i>Stance</i> ' + esc(now) + (u.form ? "" : " (off)") + "</b><small>" + esc(text + more) + "</small></span>" +
+      '<span class="kp-stgo">' + (n ? "Change" : "Read") + "</span></button>";
+  }
+  function stanceWhy(u) { var why = actionById("Change Form").avail(u); return /^already|used/i.test(why) ? "you've already changed this turn" : why; }
+  // the list it opens
+  function stanceBox() {
+    var w = myWait(), u = w && w.kind === "act" ? w.u : null;
+    if (!UI.stances || !u || UI.stances !== u.id || !stanceShown(u)) { UI.stances = null; return ""; }
+    var now = u.form || u.formOff, l = formsOf(u), why = l.length ? stanceWhy(u) : "", k = 0;
+    var says = function (n) { var s = formSays(u, n); return "<small>" + esc(s.text) + s.more.map(function (m) { return "<br><b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</small>"; };
+    var name = function (n) { var s = formSays(u, n).src; return "<span>" + esc(n) + (s && s !== n ? " <em>" + esc(s) + "</em>" : "") + "</span>"; };
+    var gem = actionById("Gem form"), gemNo = gem.show(u) ? gem.avail(u) : "";
+    return '<div class="kp-modal" role="dialog" aria-modal="true" aria-label="Stances"><div class="kp-mbox kp-stbox"><h3>' + (l.length ? "Change stance" : "Stance") + "</h3>" +
+      (gem.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="gem"' + (gemNo ? " disabled" : "") + "><span>" + (u.form ? "Let the gem skin go" : "Turn to gem again") + "</span><small>" + esc(gemNo ? "Can't: " + gemNo + "." : "Free, once a turn.") + "</small></button>" : "") +
+      (l.length ? "<p>" + (why ? '<span class="kp-bad">You can\'t change now: ' + esc(why) + ".</span>" : "Changing takes one of your two actions, once a turn." + (gtag(u, "focus") ? " Leaving " + esc(now) + " breaks your focus: you're Exposed to the next Strike until your next turn." : "")) + "</p>" : "<p>You know no other stance.</p>") +
+      '<div class="kp-mopts">' + l.map(function (n) { return '<button type="button" class="kp-btn kp-mopt" data-stance="to" data-form="' + esc(n) + '" data-skey="' + (++k) + '"' + (why ? " disabled" : "") + ">" + name(n) + says(n) + "</button>"; }).join("") + "</div>" +
+      // the others come first: the one they're in is on the button already
+      '<div class="kp-stnow"><b class="kp-stin">' + (u.form ? "You're in" : "Put away") + "</b>" + name(now) + says(now) + "</div>" +
+      '<button type="button" class="kp-btn kp-mopt kp-stclose" data-stance="close"><span>' + (l.length ? "Stay in " + esc(now) : "Close") + "</span></button></div></div>";
+  }
   function actionGroups(u, t) {
     var groups = { attack: [], abil: [], move: [], free: [], other: [], sig: [] };
     ACTIONS.forEach(function (a) {
       if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
       if (a.show && !a.show(u)) return;
       if (TUT.on && !TUT.shows(a.id)) return;
+      if (a.id === "Change Form" || a.id === "Gem form") return; // on the stance button
       if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
       var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
       var label = a.id === "Signature" ? u.sig : (a.label || a.id);
@@ -10434,7 +10473,7 @@
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
         '<span class="kp-sp"></span>' + (u.crew || u.lieut ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
-      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + (hid(t) ? "" : " · Def " + defense(t, u)) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" +
+      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(band(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + (hid(t) ? "" : " · Def " + defense(t, u)) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u) +
       '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
   }
   function sheetHtml() {
@@ -10687,6 +10726,7 @@
     var m = askedMe();
     if (!m && !UI.hand) { var cb = CAMP.callBox(); if (cb) return cb; }
     if (!m && UI.hand) { var hb = CAMP.handBox(); if (hb) return hb; }
+    if (!m && UI.stances) { var sb = stanceBox(); if (sb) return sb; }
     if (!m) return UI.pushPick ? pushBarHtml() : BAG.html() || toolsHtml() || pushBarHtml();
     return '<div class="kp-modal" role="dialog" aria-modal="true"><div class="kp-mbox ' + (m.cls || "") + '"><h3>' + esc(m.title) + "</h3>" + (m.body ? "<p>" + m.body + "</p>" : "") + (NET.on ? NET.limitHtml(m) : "") + '<div class="kp-mopts">' +
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
@@ -11127,7 +11167,7 @@
       var inPlay = function (n) { var l = playLevel(n); return l === "hand" || l === "full" ? 1 : l === "part" ? 2 : 0; };
       var mark = function (n) { var l = inPlay(n); return l === 1 ? " ✓" : l === 2 ? ' <small class="kp-why">(partly: ' + esc((afx(n) || {}).rest || "") + ")</small>" : (afx(n) || {}).s === "story" ? ' <small class="kp-why">(outside fights)</small>' : ' <small class="kp-why">(by hand)</small>'; };
       var pl = h.plan || {}, list = function (arr) { return (arr || []).map(function (x) { return '<span title="' + esc(x.text || "") + '">' + esc(x.name) + "</span>" + mark(x.name); }).join(", "); };
-      out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + "</p><p><b>Gear:</b> " + esc(h.gear) + "</p>" +
+      out += '<div class="kp-scab"><p><b>Form:</b> ' + esc(h.form || "none") + (h.formText ? ": " + esc(h.formText) : "") + (h.formMore || []).map(function (m) { return " <b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</p><p><b>Gear:</b> " + esc(h.gear) + "</p>" +
         (h.loadout.length ? "<p><b>Loadout:</b> " + h.loadout.map(function (n) { return esc(n) + mark(n); }).join(", ") + "</p>" : "") +
         ((pl.watch || []).length ? "<p><b>Interrupts:</b> " + list(pl.watch) + "</p>" : "") +
         ((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || []).length ? "<p><b>Always on:</b> " + list((pl.always || []).concat(pl.opening || [], pl.once || [], pl.bloodied || [])) + "</p>" : "") +
@@ -11330,7 +11370,7 @@
   // Keyboard (desktop): 1-9 and 0 pick action tiles (or a choice in a pop-up),
   // Enter confirms the open action, E ends the turn, U or Ctrl+Z undoes,
   // T and Shift+T step through the foes as targets, Esc backs out, ? lists the keys.
-  var KEYS = [["1–9, 0", "pick an action tile, or a choice in a pop-up"], ["Enter", "use the open action (its top choice)"], ["E", "end the turn"],
+  var KEYS = [["1–9, 0", "pick an action tile, or a choice in a pop-up"], ["Enter", "use the open action (its top choice)"], ["S", "show your stances"], ["E", "end the turn"],
     ["U or Ctrl+Z", "undo (back past End turn too)"], ["T / Shift+T", "next / previous foe as the target"], ["Esc", "back out of an action"], ["?", "show or hide these keys"]];
   function keysHtml() {
     if (!UI.keys) return "";
@@ -11346,6 +11386,11 @@
       return;
     }
     var k = ev.key, mine = myWait() && !G.busy;
+    if (root.querySelector(".kp-stbox")) {
+      if (k === "Escape") { ev.preventDefault(); UI.stances = null; render(); }
+      else if (!ev.ctrlKey && !ev.metaKey && /^[1-9]$/.test(k) && clickIf('.kp-stbox [data-skey="' + k + '"]')) ev.preventDefault();
+      return;
+    }
     if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (k === "z" || k === "Z")) {
       if (mine && canUndo()) { ev.preventDefault(); undo(); render(); }
       return;
@@ -11353,6 +11398,7 @@
     if (ev.ctrlKey || ev.metaKey) return;
     if (gmWait() && (k === "Escape" && UI.gm || k === "e" || k === "E")) { ev.preventDefault(); if (k === "Escape") { UI.gm = null; render(); } else gmSend("end"); return; }
     if (k === "Escape" && UI.pending && !UI.card) { UI.pending = null; render(); return; }
+    if ((k === "s" || k === "S") && mine && myWait().kind === "act" && !UI.pushPick && stanceShown(myWait().u)) { ev.preventDefault(); UI.stances = myWait().u.id; render(); return; }
     if (k === "?") { UI.keys = !UI.keys; render(); return; }
     if ((k === "u" || k === "U") && mine && canUndo()) { ev.preventDefault(); undo(); render(); return; }
     if ((k === "e" || k === "E") && mine && myWait().kind === "act" && !UI.pushPick) { ev.preventDefault(); endMine(); return; }
@@ -11493,6 +11539,13 @@
       return;
     }
     if (ds.move && myWait() && myWait().kind === "act" && !G.busy) { if (el.classList.contains("kp-off")) return; heroMove(myWait().u, { to: +ds.move }); return; }
+    if (ds.stance && myWait() && myWait().kind === "act" && !G.busy) {
+      var su = myWait().u; UI.stances = ds.stance === "open" ? su.id : null;
+      if (ds.stance === "to") exec("Change Form", { form: ds.form });
+      else if (ds.stance === "gem") exec("Gem form", {});
+      if (ds.stance === "open") UI.pending = null;
+      render(); return;
+    }
     if (ds.act && myWait() && myWait().kind === "act" && !G.busy) {
       var a = actionById(ds.act), me = myWait().u;
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }

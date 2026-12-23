@@ -910,3 +910,26 @@
 #ksbd-play .kpb-pow p { margin: 0.1rem 0 0.35rem; }
 #ksbd-play .kpb-pow.kp-on > div > b { color: var(--kp-accent); }
 #ksbd-play .kpb-loot { justify-content: space-between; }
+
+/* the stance button: the stance you're in, what it does, and the way to the others */
+#ksbd-play .kp-btn.kp-stance.kp-stance { flex-direction: row; display: flex; align-items: center; gap: 0.55rem; width: 100%; margin: 0.45rem 0; padding: 0.4rem 0.6rem; text-align: left; white-space: normal; border: 1px solid #a8812f; background: linear-gradient(90deg, rgba(150, 112, 36, 0.38), rgba(34, 25, 14, 0.5)); color: #f4ead6; }
+#ksbd-play .kp-stance .kp-ti { flex: none; font-size: 1.45rem; line-height: 1; color: #ffdc8f; }
+#ksbd-play .kp-stance .kp-stb { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.1rem; }
+#ksbd-play .kp-stance b { font-size: 0.85rem; line-height: 1.2; }
+#ksbd-play .kp-stance b i { font-style: normal; font-weight: 600; font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e6bf6a; margin-right: 0.2rem; }
+#ksbd-play .kp-stance small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: 0.72rem; line-height: 1.3; color: #ddd0b8; }
+#ksbd-play .kp-stance .kp-stgo { flex: none; font-size: 0.72rem; font-weight: 700; color: #ffdc8f; }
+#ksbd-play .kp-stance .kp-stgo::after { content: " ▾"; }
+#ksbd-play .kp-stance-no .kp-stgo { opacity: 0.55; }
+#ksbd-play .kpa-bar .kp-stance { margin: 0; padding: 0.3rem 0.5rem; }
+#ksbd-play .kpa-bar .kp-stance small { -webkit-line-clamp: 2; line-height: 1.25; }
+#ksbd-play .kp-stbox .kp-stnow { display: grid; gap: 0.15rem; padding: 0.5rem 0.7rem; border: 1px solid #a8812f; border-radius: 4px; background: rgba(150, 112, 36, 0.2); }
+#ksbd-play .kp-stbox .kp-btn.kp-stclose.kp-stclose { position: sticky; bottom: -0.9rem; justify-items: center; background: #2a1e1c; color: #f4ead6; }
+#ksbd-play .kp-stbox .kp-stin { font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e6bf6a; }
+#ksbd-play .kp-stbox span { font-weight: 700; }
+#ksbd-play .kp-stbox em { font-style: normal; font-weight: 400; opacity: 0.8; margin-left: 0.25rem; }
+#ksbd-play .kp-stbox small { color: #ddd0b8; opacity: 1; font-size: 0.75rem; line-height: 1.35; }
+#ksbd-play .kp-stbox .kp-mopt { display: grid; text-align: left; justify-items: start; white-space: normal; }
+@media (max-height: 499px) and (min-width: 641px) and (max-width: 59.99em) {
+  #ksbd-play .kpa-bar .kp-stance small { -webkit-line-clamp: 1; }
+}

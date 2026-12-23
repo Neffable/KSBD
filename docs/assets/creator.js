@@ -125,7 +125,7 @@
       smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0, atags: attackTags(),
       gear: (S.weapon.name || sz.name + " weapon") + " (" + sz.name + (ranged ? ", ranged" : "") + (S.weapon.tags.length ? "; " + S.weapon.tags.join(", ") : "") + "), " + (aw.name === "None" ? "no armour." : aw.name.toLowerCase() + " armour."),
       forms: Object.keys(S.nodes).filter(function (t) { return tree(t) && !isSide(t) && has(t, "root"); }).map(function (t) { return tree(t).form.name; }), debtMax: st.debt,
-      form: form ? form.name : "", formText: form ? form.text : "", alts: formSnapshots(),
+      form: form ? form.name : "", formText: form ? form.text : "", formMore: form ? formMore(S.form) : [], alts: formSnapshots(),
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
       plan: { actions: items(plan.actions.filter(function (x) { return x.name !== "Change Form"; })), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
@@ -138,6 +138,15 @@
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
   }
+  // what this character's own upgrades and keystones add to a Form they stand in
+  function formMore(f) {
+    var ft = formTree(f), tr = tree(ft), st = formStance(f), out = [];
+    if (!tr || artForm(f)) return out;
+    owned(ft).forEach(function (u) { var x = nodeOf(ft, u); if (x && x.upgrades === (st || "root")) out.push([x.name, x.text]); });
+    // a stance sets the keystones aside: they add to the root Form
+    if (!st) tr.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) out.push([br.name + " keystone", br.bonus]); });
+    return out;
+  }
   // Every Form this character can stand in, with the numbers and the always-on
   // abilities it gives: play mode swaps to one when you Change Form in a fight
   // (styles.md#change-form). Nothing for a character who knows one Form.
@@ -147,7 +156,7 @@
     try {
       return list.map(function (f) {
         S.form = f;
-        var st = stats(), info = formInfo(f), out = { form: info.name, formText: info.text, Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, vigmax: st.vigor, atags: attackTags() };
+        var st = stats(), info = formInfo(f), out = { form: info.name, formText: info.text, formMore: formMore(f), Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, vigmax: st.vigor, atags: attackTags() };
         // the plan of the Form they start in is on the character already
         if (f !== now) { var pl = turnPlan(); out.plan = {}; ["watch", "opening", "once", "always", "bloodied"].forEach(function (k) { out.plan[k] = pl[k].filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }); }
         return out;
@@ -545,7 +554,7 @@
   function panelArt() {
     if (pathBlock("Art")) return section("The Art", "", '<p class="kc-warn">Angels can\'t use the Art: it\'s lying to the world.</p>');
     var h = "", home = homeColour();
-    var intro = '<p class="kc-hint">The Art is learned as Words. Verbs (what the Art does) and subjects (what it works on) cost 3 XP each and need their Tier. Every verb you know works with every subject you know: each pair is a spell. Colour sits on the subjects, and a subject of a second colour makes you a vatra. You prepare spells on the Loadout step, so on your turn you only pick from those. Full rules: <a href="' + RULES + 'art/">Words of the Art</a>.</p>';
+    var intro = '<p class="kc-hint">The Art is learned as Words. Verbs (what the Art does) and subjects (what it works on) cost 3 XP each and need their Tier. Every verb you know works with every subject you know: each pair is a spell. Colour sits on the subjects, and a subject of a second colour makes you a vatra. You prepare spells on the Stances and loadout step, so on your turn you only pick from those. Full rules: <a href="' + RULES + 'art/">Words of the Art</a>.</p>';
     if (S.path === "Art") {
       h += section("The Art", esc(home) + " · " + esc(S.discipline), intro + '<p class="kc-hint">As an Art Path sorcerer your first ' + esc(home) + " subject is free" +
         (freeWordsFor().length ? ", and " + esc(S.discipline) + " gives you the verbs " + esc(freeWordsFor().join(" and ")) + " free" : "") + ".</p>");
@@ -1342,7 +1351,7 @@
     { id: "art", label: "Art", hint: "Words of the Art: verbs and subjects that combine into spells, and workings cast outside combat." },
     { id: "life", label: "Life", hint: "Convictions, Creed, Merits and lineage." },
     { id: "gear", label: "Gear", hint: "Weapon, armour, relic powers, consumables and a Key." },
-    { id: "loadout", label: "Loadout", hint: "What you bring into a fight." },
+    { id: "loadout", label: "Stances & loadout", hint: "What you bring into a fight." },
     { id: "sheet", label: "Sheet", hint: "Check it, then print or save it." },
     { id: "play", label: "Play", hint: "Your sheet at the table: track HP, Flame, Halo and statuses as the fight goes. Saved on this device." }
   ];
@@ -1492,7 +1501,7 @@
     D.trees.forEach(function (t) { mobile += opt(t.name, t.name + ((S.nodes[t.name] || []).length ? " (" + S.nodes[t.name].length + ")" : ""), t.name === viewTree); });
     mobile += "</select></label>";
 
-    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick it on the Loadout step. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
+    var help = '<p class="kc-hint">Tap a node to learn it, tap again to forget it. A node costs its Tier + 2 XP (3 at Tier I, 7 at Tier V), and a keystone 2 more. It needs its Tier and the nodes under "Needs" ("or" means either one; some are in another tree). Upgrades add to a technique you own and never take a loadout slot. Each branch ends in a keystone, and the capstone needs Tier V and two keystones (a few trees have a fourth branch and ask for three). A Stance node is a second Form for its tree: pick the one you start in on the Stances and loadout step. It never takes a loadout slot. A companion art is a small tree without keystones that works in any Form except Ki Rata\'s; you can learn one.' +
       (x.lines.length ? " Spent so far: " + esc(x.lines.join(" · ")) + "." : "") + "</p>";
     var t = tree(viewTree), block = treeBlock(t);
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
@@ -1839,8 +1848,8 @@
 
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
-    if (!forms.length) h += section("Form", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
-    else h += section("Form", forms.length > 1 ? "the one you start a fight in: changing it takes an action" : "one stance at a time", seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + "</span>" }; }), S.form, "form") +
+    if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
+    else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + "</span>" }; }), S.form, "form") +
       (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text) : ""));
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
@@ -1937,8 +1946,7 @@
     if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its passives and interrupts take over from this Form's.", "Active", "Action");
     if (S.form && tree(formTree(S.form))) {
       var ft = formTree(S.form), tr = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
-      var formText = withUps(fi.text, upsOf(ft, st || "root"));
-      if (!st) tr.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) formText += " + " + br.name + " keystone: " + br.bonus; });
+      var formText = fi.text + formMore(S.form).map(function (m) { return " + " + m[0] + ": " + m[1]; }).join("");
       put(fi.name, (st ? "Stance" : "Form") + " · " + ft, formText, "Form");
       (S.nodes[ft] || []).forEach(function (id) {
         var n = nodeOf(ft, id);
@@ -2227,13 +2235,15 @@
     h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: capstone and Tier IV once-a-fight powers; " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
     var tl = { 0: "Unlit", 1: "Spark", 3: "Halo", 6: "Body-flame", 10: "Golden" };
     for (i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.haloStart && st.haloStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span>' + (tl[i] ? '<span class="tl">' + tl[i] + "</span>" : "") + "</div>";
-    h += '</div><h3>Loadout <span class="hint">chosen between fights</span></h3><div class="loadout">';
+    h += '</div><h3>Stances <span class="hint">you bring them all, with no loadout slot · one at a time · changing takes an action</span></h3><div class="row">' +
+      F(3, S.form ? formInfo(S.form).name + " (" + formLabel(S.form) + ")" : "", "You start in") + F(3, formOptions().filter(function (f) { return f !== S.form; }).map(function (f) { return formInfo(f).name; }).join(" · "), "Others you know") + "</div>";
+    h += '<h3>Loadout <span class="hint">chosen between fights</span></h3><div class="loadout">';
     var cands = loadoutCandidates();
     for (i = 0; i < LOADOUT_MAX; i++) {
       var id = S.loadout[i], c = id && cands.filter(function (q) { return q.id === id; })[0];
       h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + (c.slot ? " · " + c.slot : "") + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
-    h += '</div><div class="row">' + F(3, S.form ? formInfo(S.form).name + " (" + formLabel(S.form) + ")" : "", "Form (one stance)") + F(3, d.signature.name, "Signature") + "</div>";
+    h += '</div><div class="row">' + F(6, d.signature.name, "Signature") + "</div>";
     h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
 
     // Page 2: your turn
