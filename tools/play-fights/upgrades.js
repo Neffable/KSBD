@@ -22,13 +22,6 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Void of Mercy: ignores Armor once'] = async () => { const n = Object.keys(JSON.parse(document.getElementById('ksbd-play-fx').textContent)).find(k => { const s = JSON.parse(document.getElementById('ksbd-play-fx').textContent)[k]; return (s.fx || []).some(x => x.spend === 'Fill Him with Death'); }); const c = mk({ abil: [n, 'Fill Him with Death'], fArm: 2, F: 9 }); (c.f.by = {})[c.u.id + '|Fill Him with Death'] = 1; const p = () => c.X.gsum(c.u, 'pierce', 'strike', c.f, { preview: true }).n; const before = p(); c.hit(); await c.strike(3); return before === 99 && p() === 0; };
   // ---- Pankrash
   T['Holy Fool'] = async () => { const c = mk({ abil: ['Dedicated to Foolishness', 'Holy Fool'], F: 3 }); c.miss(); await c.X.press(c.u, c.f); return c.u.F === 3 + 3 + 1; };
-  T['Then the Hammer'] = async () => { const c = mk({ abil: ['Bad Time to Swing', 'Then the Hammer'], turn: 'foe', F: 6 }); c.u.intReady = true; c.miss(); await c.foeStrike(3); const g = !!c.u.gdecl; c.G.turn = c.X.newTurnCtx(c.u, 2); c.miss(); await c.strike(3); return g && c.u.F === 5 && c.has('Declared'); };
-  T['Loose Wrists'] = async () => { const c = mk({ abil: ['Loose Wrists'], F: 5 }); c.miss(); await c.strike(3); return c.f.HP === 199; };
-  const stag = async ab => { const c = mk({ abil: ['Stagger Aside'].concat(ab), turn: 'foe', F: 4 }); c.u.intReady = true; c.q(0.72, 0.99, 0.99, 0.99); await c.foeStrike(4); return c; };
-  T['Fall Down Laughing'] = async () => (await stag(['Fall Down Laughing'])).u.F === 6;
-  T['Lean Back, Swing Forward'] = async () => { const c = await stag(['Lean Back, Swing Forward']); return c.X.boons(c.u, c.f, 'press', { preview: true }).net === 1; };
-  T['Drunken Throw'] = async () => { const c = await stag(['Drunken Throw', 'Pankration Hold']); return c.f.heldBy === c.u.id && c.S(c.f, 'Immobile'); };
-  T['Drunken Points'] = async () => { const c = await stag(['Drunken Points']); return c.X.boons(c.u, c.f, 'strike', { preview: true }).net === 0 && c.X.boons(c.u, c.f, 'strike', { preview: true, label: 'One-Point Blow' }).net === 1; };
   T['Grief Becomes Fire'] = async () => { const c = mk({ abil: ['Stiff Sadness', 'Grief Becomes Fire'], ally: 1, F: 4 }); c.b.once.scar = true; c.X.damage(c.b, 99, c.f); return !!c.u.gdecl && c.u.F === 7; };
   // ---- Ki Rata
   const ki = (o) => mk(Object.assign({ form: 'Single Point', atags: ['Unarmed'], T: 3, F: 8 }, o)), left = c => c.u.HP + c.u.vig;

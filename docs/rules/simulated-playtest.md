@@ -25,6 +25,8 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 | **Gub**, Iron Monk brawler | Breath / Iron Monk, Pankrash Circle Fighting | Def 8, HP 17, Guard 3, Armor 2 | Bottle to the Head, Artless Strike, Mockery, Hundred Fists, The Beetle Cuts the Lion, capstone *Royalty Has No Steps* |
 | **Seo**, White Hand sorcerer | Art / White Hand, [Words of the Art](art.md) (White) | Def 7, HP 15, Guard 3 | Blink Strike, Haste, Space Cut, *Distance Cut*, Pocket of Now, *Annihilation* |
 
+Gub and Vorga were played here with the old Pankrash tree, before it was [rebuilt](playtest.md#the-still-centre). Nodes such as *Artless Strike* are no longer in the game.
+
 **Custom builds** (one Discipline per Path that the templates don't use):
 
 | Character | Build | Tier I | Tier V loadout |

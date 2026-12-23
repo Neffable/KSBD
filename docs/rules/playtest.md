@@ -554,7 +554,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | --- | --- | --- | --- | --- |
 | 1 | Ki Rata | Lore: the most dangerous fist art in the multiverse | +20 | **+36** |
 | 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +24 | **+28** |
-| 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23** |
+| 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23**, now +22 ([rebuilt](#the-still-centre)) |
 | 3 | Krayu Mat | Lore: the oldest art, too strong for mortals | +15 | **+16** |
 | 4 | Twenty Five Purities Path | Guess | +24 | **+24** |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
@@ -607,7 +607,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Halving a blow costs Flame:** *Take It on the Brow* costs 1 and no longer gives 2, *Spinning Ward* and *Drift Aside* cost 2, *Flicker Away* costs 1. *Kettle Body* covers one attack (was every attack for a round).
 - **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier).
-- **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow).
+- **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
 - **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2).
 - **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
 
@@ -624,6 +624,41 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 **What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
 `python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one, `shapes` the Tier by Tier one, and `switch` the change of Form.
+
+## The still centre
+
+In December 2026 [Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) was rebuilt. It had been a tree of lucky, artless blows. Now a fighter stands still, stakes Flame against a foe's wager without seeing it, and sends the blow back.
+
+**How the script plays it.** Before a foe at Close says its wager, the fighter stakes the Flame that pays best on average, knowing how much Flame the foe has but not how much of it is in the blow. A foe who could get its own blow back wagers a random part of its Flame half the time, and all of it otherwise. One foe in five shoots or throws from further away and can't be turned. The fighter keeps 7 Flame for the foes' turns, and only Strikes when that would drop someone, when the foe is Exposed, or at 10 Flame.
+
+**Results.** The *gain* is what one fighter adds to a mixed party, as in [One of each style](#one-of-each-style).
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Usual fights | +16 | +26 | +21 | +21 | +22 |
+| Long fights (twice the HP) | +20 | +29 | +26 | +25 | +25 |
+
+| How many foes attack from range | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- |
+| None | +20 | +26 | +24 |
+| One in five (the usual) | +17 | +21 | +21 |
+| Half | +13 | +14 | +18 |
+| All | +5 | +6 | +8 |
+
+What this showed:
+
+- **It lands where the old tree was.** One fighter adds +22 on average at Tiers III and V, against +23 for the old one, among the strong styles and under Ki Rata and a master of cutting.
+- **It needs a foe who comes to it.** Against nothing but archers it loses about two thirds of its worth. Bring *Arrows Too*, or a friend with a bow.
+- **It's a duellist, not a crowd fighter.** It adds +27 in the Deadly fight at Tier III, and +15 in the Crowd.
+- **The refund is what makes it work.** At first a stake was lost whether it worked or not, and the style came out weak: guessing right cost as much as being hit. So you now lose only what you stake above the wager.
+- **Drawing the blows doesn't pay.** A fighter who used *Come and Try* every round did worse than one who waited, because it takes more hits than it can turn.
+- **The wrestler's way is weaker on paper**, at +15. The script counts being held only as a lost action and leaves out throws, hazards and everything else a held foe makes possible.
+
+The script leaves out the capstone, foes who learn to wait, and how well a real player reads the table. A table that always wagers everything makes the style stronger, and one that never does makes it weaker.
+
+**First things to change** if it's too strong at your table: *Heavier Than It Looks* adds 1 instead of 2, then *Everything Comes Round* works once a fight. If it's too weak, *The Turn* starts at your Tier + 4.
+
+`python3 tools/combat-sim/builds.py styles` prints the average, and `shapes` the Tier by Tier table.
 
 ## Path balance
 
