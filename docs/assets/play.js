@@ -403,9 +403,9 @@
     "Tenets": "A foe you see break a tenet of the Old Law becomes Guilty, and so does a foe that attacks an ally at Close to you: you may Strike it at Guard − 2. Here a foe also turns Guilty when it attacks someone who is bloodied, Prone, Stunned or Immobile.",
     "Law in the Bones": "Your first attack against a Guilty foe gets +1 boon.",
     "Holy Fire": "Once a fight, a Strike counts as divine: it ignores Armor.",
-    "Resplendent Soul": "Your Strikes ignore Armor against devils. Once a turn, for free, show one more stage of your true form, or fold it away: Wings, Burning Crown, Whole Form.",
-    "Show form": "Free, once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 Edge against devils, Legends and anything of a higher Tier, but everyone else at Close burns at the end of your turn, and −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
-    "Fold form": "Free, instead of showing more this turn. Take back as many stages as you like.",
+    "Resplendent Soul": "Your Strikes ignore Armor against devils. For an action, as often as you like, show one more stage of your true form: Wings, Burning Crown, Whole Form. Folding it away is free.",
+    "Show form": "An action, and you can do it more than once a turn. One more stage of what's inside the armour. Wings: you fly, leaving Close is free, and your Strikes reach Short. Burning Crown: +2 Edge against devils, Legends and anything of a higher Tier, and every foe at Close burns at the end of your turn, but −1 Defense. Whole Form: once a turn your soul strikes too, and nothing can push you, but −2 Defense in all, and if you fall your shell bursts.",
+    "Fold form": "Free. Take back as many stages as you like.",
     "The Ancient Form": "Free, once a fight, at Halo 6. Show your Whole Form at once. Until the end of your next turn it costs no Defense, your soul strikes every foe within Short, and your Strikes deal double damage to devils, Legends and anything of a higher Tier. Afterwards you must enforce the Old Law on the nearest offender.",
     "Blink Strike": "Teleport to Close with a foe within Long and Strike it.",
     "Haste": "An ally within Short takes one action now.",
@@ -4930,7 +4930,7 @@
   // u.ancient: ends of turn left of The Ancient Form. Aguray Mat: u.ashes: max HP burned away,
   // kept between fights in UI.setup.soul
   var STAGES = ["In the shell", "Wings", "Burning Crown", "Whole Form"];
-  var STAGE_TEXT = ["Nothing showing.", "You fly, leaving Close is free, and your Strikes reach Short.", "+2 Edge against devils, Legends and anything of a higher Tier. Everyone else at Close burns at the end of your turn, friends too. −1 Defense.", "Once a turn your soul strikes as well, and you can't be pushed. −2 Defense in all. If you fall, everyone at Close burns."];
+  var STAGE_TEXT = ["Nothing showing.", "You fly, leaving Close is free, and your Strikes reach Short.", "+2 Edge against devils, Legends and anything of a higher Tier. Every foe at Close burns at the end of your turn. −1 Defense.", "Once a turn your soul strikes as well, and you can't be pushed. −2 Defense in all. If you fall, everyone at Close burns, friends too."];
   function formUp(u) { return u.form === "Resplendent Soul" && u.shown || 0; }
   // the Defense it costs; Six Wings, the Wings keystone, takes 1 off
   function formCost(u) { var n = formUp(u); return n < 2 || u.ancient ? 0 : Math.max(0, n - 1 - (u.has["Six Wings"] ? 1 : 0)); }
@@ -4941,7 +4941,8 @@
     fx("float", { on: u.id, text: STAGES[u.shown] + (u.shown ? "!" : ""), cls: "status" });
     log("pc", nm(u) + (u.shown > was ? " lets more of the flame out: <b>" + STAGES[u.shown] + "</b>" : " folds back into the shell: <b>" + STAGES[u.shown] + "</b>") + (c ? " (−" + c + " Defense)" : "") + ".");
     if (u.shown === 3 && was < 3) moment(u.name + " showed their Whole Form.");
-    if (!was && u.shown && gtag(u, "featherStep") && G.turn && G.turn.u === u) { T().extraMove = (T().extraMove || 0) + 1; log("pc", nm(u) + " can move one band now, ignoring Withdraw (First Feather)."); }
+    var feather = !was && u.shown && G.turn && G.turn.u === u && gtagRec(u, "featherStep");
+    if (feather) { onceUse(u, feather); T().extraMove = (T().extraMove || 0) + 1; log("pc", nm(u) + " can move one band now, ignoring Withdraw (First Feather)."); }
     var fold = was - u.shown >= 2 && gtagRec(u, "foldBack");
     if (fold) { onceUse(u, fold); var v = 2 * u.T; u.vig = Math.max(u.vig, Math.min(Math.max(u.vigmax || 0, v), u.vig + v)); log("pc", nm(u) + " pulls it all back in: +" + v + " vigor (Fold Back In)."); }
   }
@@ -4952,18 +4953,18 @@
     if (!near.length) return;
     G.turn.soul = true;
     var all = !!u.ancient, f = near.indexOf(t) >= 0 ? t : near.slice().sort(function (a, b) { return (a.kind === "mob") - (b.kind === "mob") || a.HP - b.HP; })[0];
-    if (!all && near.length > 1 && u.ctrl === "me" && asks()) f = await askModal(u, "The soul strikes too", nm(u) + "'s soul lands a blow of its own: <b>" + (u.T + 2) + "</b> damage, and Armor counts. On whom?", near.map(function (x) { return { label: x.name, text: bandName(band(x, u)), v: x }; })) || f;
+    if (!all && near.length > 1 && u.ctrl === "me" && asks()) f = await askModal(u, "The soul strikes too", nm(u) + "'s soul lands a blow of its own: <b>" + (2 * u.T + 2) + "</b> damage, and Armor counts. On whom?", near.map(function (x) { return { label: x.name, text: bandName(band(x, u)), v: x }; })) || f;
     (all ? near : [f]).forEach(function (x) {
       if (!alive(x)) return;
       log("pc", nm(u) + "'s soul strikes " + nm(x) + " from another side (Whole Form).");
-      damage(x, Math.max(0, u.T + 2 - armorOf(x)), u);
+      damage(x, Math.max(0, 2 * u.T + 2 - armorOf(x)), u);
       if (alive(x) && gtag(u, "bothSides")) { x.pressHits += 1; log("pc", nm(x) + " loses 1 Guard (From Both Sides)."); }
     });
     await settleScars();
   }
-  // everyone at Close to a flame that's out of its shell, friend or foe
-  function scorch(u, n, why) {
-    G.units.filter(function (x) { return x !== u && alive(x) && band(x, u) === 0; }).forEach(function (x) {
+  // everyone at Close to a flame that's out of its shell: friends too when the shell bursts
+  function scorch(u, n, why, friends) {
+    (friends ? G.units : enemies(u)).filter(function (x) { return x !== u && alive(x) && band(x, u) === 0; }).forEach(function (x) {
       var k = hazHurt(x, Math.max(0, n - armorOf(x)), { name: "fire", tags: [] });
       if (k > 0) { log("dmg", nm(x) + " burns: " + why + "."); damage(x, k, u); }
     });
@@ -4974,7 +4975,7 @@
   }
   function shellBreaks(u) {
     var n = formUp(u); u.shown = 0; u.ancient = 0;
-    if (n >= 3) { log("dmg", nm(u) + "'s shell bursts, and the fire goes everywhere."); scorch(u, 2 * u.T, "the shell of " + nm(u) + " bursts"); }
+    if (n >= 3) { log("dmg", nm(u) + "'s shell bursts, and the fire goes everywhere."); scorch(u, 2 * u.T, "the shell of " + nm(u) + " bursts", true); }
   }
   // Aguray Mat burns maximum HP, never past half of what it would be
   function soulWhole(u) { return u.maxHP + (u.ashes || 0) + woundLock(u); }
@@ -5006,15 +5007,18 @@
     if (name === "The Holy Plum Blossom") return G.round >= 2 && near.length > 0 && (near.length > 1 || sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= 1 && bloodied(a); }));
     return near.length > 1 && (T().struck || u.F < Math.max(1, guardOf(t, u)));
   }
-  // the computer opens up a stage a turn, and keeps the fire off its friends unless something big is here
-  async function aiForm(u, t) {
-    if (u.form !== "Resplendent Soul" || T().used["Show form"]) return;
+  // First Feather: the Wings are free, once a fight
+  function freeWings(u) { return !formUp(u) && !!gtagRec(u, "featherStep"); }
+  // the computer spends one action a turn on opening up; someone with soul left to burn would
+  // rather Strike, and opens up with an action that has no better use (spare)
+  async function aiForm(u, t, spare) {
+    if (u.form !== "Resplendent Soul") return false;
     var n = formUp(u), low = 3 * u.HP <= u.maxHP;
-    if (low && n >= 2 && gtagRec(u, "foldBack")) { await aiDo(u, "Fold form", t); return; }
-    var mates = sideOf(u.side).filter(function (a) { return a !== u && !a.crew && band(a, u) === 0; }).length;
-    var want = mates >= Math.max(1, foesAtClose(u).length) && !enemies(u).some(function (f) { return gcond("bigger", u, f, {}); }) ? 1 : 3;
-    if (n > want) await aiDo(u, "Fold form", t, { n: want });
-    else if (n < want && !(low && !n)) await aiDo(u, "Show form", t, { n: Math.min(want, n + (gtag(u, "burstSeams") ? 2 : 1)) });
+    if (low && n >= 2 && gtagRec(u, "foldBack")) { await aiDo(u, "Fold form", t); return false; }
+    if (low && (!n || spare)) return false;
+    if (freeWings(u)) await aiDo(u, "Show form", t);
+    if (!spare && (T().acts < 2 || gtag(u, "tinder") && !burnWhy(u, u.T + 1))) return false;
+    return aiDo(u, "Show form", t, { n: Math.min(3, formUp(u) + (gtag(u, "burstSeams") ? 2 : 1)) });
   }
 
   // ---- Demon Flips the Cart, the furnace (Kindled Flesh)
@@ -6125,20 +6129,21 @@
       } },
     // ---- Krayu Mat: the true form comes out a stage at a time
     { id: "Show form", group: "free", label: "Show true form", show: function (u) { return u.form === "Resplendent Soul"; },
-      avail: function (u) { return first(T().used["Show form"] ? "once a turn" : "", formUp(u) >= 3 ? "your Whole Form is showing" : ""); },
+      avail: function (u) { return first(formUp(u) >= 3 ? "your Whole Form is showing" : "", freeWings(u) ? "" : needAct()); },
       run: async function (u, t, o) {
-        var n = formUp(u), to = o && o.n || n + 1;
-        if (!(o && o.n) && n < 2 && gtag(u, "burstSeams") && u.ctrl === "me" && asks()) to = await askModal(u, "Burst the Seams", "How far does " + nm(u) + " open up?", [n + 1, n + 2].map(function (k) { return { label: STAGES[k], text: STAGE_TEXT[k], v: k }; }).concat([{ label: "Stay as you are", v: 0 }]));
+        var n = formUp(u), free = freeWings(u), to = free ? 1 : o && o.n || n + 1;
+        if (!free && !(o && o.n) && n < 2 && gtag(u, "burstSeams") && u.ctrl === "me" && asks()) to = await askModal(u, "Burst the Seams", "How far does " + nm(u) + " open up?", [n + 1, n + 2].map(function (k) { return { label: STAGES[k], text: STAGE_TEXT[k], v: k }; }).concat([{ label: "Stay as you are", v: 0 }]));
         if (!to) return;
-        T().used["Show form"] = true; showForm(u, to);
+        if (!free) T().acts--;
+        showForm(u, to);
       } },
     { id: "Fold form", group: "free", label: "Fold it away", show: function (u) { return formUp(u) > 0; },
-      avail: function () { return T().used["Show form"] ? "once a turn" : ""; },
+      avail: function () { return ""; },
       run: async function (u, t, o) {
         var n = formUp(u), to = o && o.n || 0;
         if (!(o && o.n !== undefined) && n > 1 && u.ctrl === "me" && asks()) to = await askModal(u, "Fold it away", "How much of " + nm(u) + " stays out?", STAGES.slice(0, n).map(function (s, k) { return { label: s, text: STAGE_TEXT[k], v: k + 1 }; }).concat([{ label: "Leave it out", v: 0 }])) - 1;
         if (!(to >= 0)) return;
-        T().used["Show form"] = true; showForm(u, to);
+        showForm(u, to);
       } },
     { id: "The Ancient Form", group: "free", show: function (u) { return !!u.has["The Ancient Form"] && u.form === "Resplendent Soul"; },
       avail: function (u) { return first(u.once.ancient ? "once a fight" : "", haloLit(u, 6) ? "" : "needs Halo 6"); },
@@ -9434,6 +9439,7 @@
       if (t && !alive(t)) t = nearestFoe(u);
       if (furnaceOn(u) && u.meals && u.fuel <= 3 && await aiDo(u, "Eat", t)) continue;
       if (await aiGeneric(u, t, "support")) continue;
+      if (await aiForm(u, t, true)) continue;
       if (u.beast && t && u.gacts && u.gacts.indexOf("Turn on Them") >= 0 && await aiDo(u, ownId("Turn on Them"), t)) continue;
       if (callable(u).some(function (a) { return a.wild >= 2; }) && await aiDo(u, "Call them back", t)) continue;
       if (quarryFell(u) && await aiDo(u, "Mark Quarry", nearestFoe(u))) continue;
@@ -12835,7 +12841,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

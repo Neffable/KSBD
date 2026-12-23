@@ -193,23 +193,24 @@ BUILDS = {
     'Murderous Blade': lambda T: dict(hunger=dict(start=1, drink=T + 1, floor=int(T >= 5), leash=2 if T >= 5 else 0),
                                       vigor_drink=T >= 5, kill_heal=T, soul_draw=T >= 5,
                                       frenzy=2, frenzy_max=2, drop_flame=3, bloodied_hit=1, feed_now=T >= 3, choke=T >= 3),
-    # The angels' arts since "true forms" (December 2026). Every build shows one more stage of its
-    # true form a turn (two with Burst the Seams): Wings, the Burning Crown (Edge on giants, and
-    # fire on whoever is near), the Whole Form (the soul lands a blow of its own). Each stage after
+    # The angels' arts since "true forms" (December 2026). Each turn a build spends one
+    # action on one more stage of its true form (two stages with Burst the Seams, and First Feather
+    # gives the Wings for free): Wings, the Burning Crown (Edge on giants, and
+    # fire on every foe near), the Whole Form (the soul lands a blow of its own). Each stage after
     # Wings costs 1 Defense. This script has no bands, so flight, reach and free moves are left out.
     # III: First Feather, Descend Like Judgment, One Down, Next, Long Feathers, Nothing to Hold,
     #      Primal Movement, Old Shell, Fold Back In.
     # V adds Six Wings (keystone: a stage less to pay for), Nowhere Is Far, Twin Soul Form, Soul
     #      Leads, Made Against Giants, Burst the Seams, Ten Thousand Places (keystone).
     'Krayu Mat, wings': lambda T: dict(
-        soul=dict(cheap=int(T >= 5), dive=1, fold=T >= 2, fast=T >= 5), vig0=1, edge_legend=1,
+        soul=dict(feather=1, cheap=int(T >= 5), dive=1, fold=T >= 2, fast=T >= 5), vig0=1, edge_legend=1,
         **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
     # III: Primal Movement, Older Than Gods, Twin Soul Form, Soul Leads, Made Against Giants,
     #      Burst the Seams, Old Shell, Fold Back In.
     # V adds Ten Thousand Places (keystone: divine in the Whole Form), From Both Sides, Holy Fire
     #      Hands, Holy Fire Burns Deep, Six Wings (keystone), Descend Like Judgment, Long Feathers, Nothing to Hold.
     'Krayu Mat, twin soul': lambda T: dict(
-        soul=dict(cheap=int(T >= 5), dive=int(T >= 5), fold=T >= 2, fast=T >= 3, sides=T >= 5, deep=T >= 5),
+        soul=dict(feather=T >= 5, cheap=int(T >= 5), dive=int(T >= 5), fold=T >= 2, fast=T >= 3, sides=T >= 5, deep=T >= 5),
         vig0=1, edge_legend=1,
         twin=T >= 2, twin_dmg=T >= 3, noscale=T >= 3, whole_pen=9 if T >= 5 else 0),
     # Aguray Mat, which burns away max HP for fire (BURN, below). I: Soul for Tinder, Petal Shield.
@@ -218,7 +219,7 @@ BUILDS = {
     #      costs half), Twin Soul Form, Soul Leads, Made Against Giants, Burst the Seams, Ten
     #      Thousand Places (keystone).
     'Aguray Mat': lambda T: dict(
-        soul=dict(cheap=0, fold=T >= 2, fast=T >= 5, burns=True, pyre=T >= 2, hot=2 if T >= 3 else 0, half=T >= 5),
+        soul=dict(spare=1, cheap=0, fold=T >= 2, fast=T >= 5, burns=True, pyre=T >= 2, hot=2 if T >= 3 else 0, half=T >= 5),
         vig0=1, edge_legend=1, blossom=T >= 5,
         **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
     # III: Studded Skull, Impervious, Take It on the Brow, Hardening Breath,
@@ -1125,6 +1126,8 @@ def leftover(a, m, allies, enemies, acts):
         return acts - 1
     if m.get('soul'):
         acts -= pyre(a, enemies)
+        if acts and a.m['soul'].get('spare'):
+            acts -= soul_turn(a, acts, True)
         if not acts:
             return 0
     if m.get('circle_turn'):
@@ -1483,7 +1486,8 @@ def beast_edge(a, h):
 
 
 # what each stage of the true form is worth
-SOUL = dict(edge=2, blow=lambda T: T + 2, fire=lambda T: (T + 1) // 2, cost=1, free=1)
+SOUL = dict(edge=2, blow=lambda T: 2 * T + 2, fire=lambda T: (T + 1) // 2, cost=1, free=1,
+            rush=1)  # the most actions a turn spent on showing it: both on turn one does worse
 
 
 def show(a, n):
@@ -1494,16 +1498,29 @@ def show(a, n):
     a.Def -= a.def_cost
 
 
-def soul_turn(a):
-    """The start of an angel's turn: one more stage, or all of it folded away when it's hurt."""
+def soul_turn(a, acts, spare=False):
+    """An angel's turn: stages of the true form shown for an action each, or all of it folded away when
+    it's hurt. Returns the actions spent. `spare`: called with an action that has no better use, the
+    only time an Aguray Mat build shows anything until its soul is burned."""
     so = a.m['soul']
     low = a.HP * 3 <= a.maxHP
     if low and so.get('fold') and 'fold' not in a.used and a.shown >= 2:
         a.used.add('fold')  # Fold Back In
         a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
         show(a, 0)
-    elif not low or a.shown:
+        return 0
+    if low and not a.shown:
+        return 0
+    if so.get('feather') and 'feather' not in a.used:
+        a.used.add('feather')  # First Feather: the Wings are free, once a fight
+        show(a, max(1, a.shown))
+    if so.get('spare') and not spare and (a.whole_hp - a.ashes - BURN['tinder'][0](a.T)) * 2 >= a.whole_hp:
+        return 0  # while there's soul left to burn, a Strike is worth more
+    spent = 0
+    while spent < min(acts, SOUL['rush']) and a.shown < 3:
         show(a, min(3, a.shown + (2 if so.get('fast') else 1)))
+        spent += 1
+    return spent
 
 
 # Aguray Mat: max HP burned, damage dealt
@@ -1554,8 +1571,6 @@ def soul_end(a, allies, enemies, struck):
     if a.shown >= 2:
         for e in at_close(enemies):
             burn(e, SOUL['fire'](a.T))
-        for p in at_close([p for p in allies if p is not a])[:1]:  # friends keep their distance: one gets caught
-            burn(p, SOUL['fire'](a.T))
 
 
 def shell_bursts(a):
@@ -1693,8 +1708,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
         for p in allies:
             if p.shielded is not None and p.shielded[0] is a:
                 p.shielded = None  # the flower lasts until your next turn
-        if m.get('soul'):
-            soul_turn(a)
         if m.get('furnace'):
             stoke(a, m['furnace'])
         if m.get('hungry'):  # the old Kindled Flesh, on an empty stomach
@@ -1726,6 +1739,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts = 0
     elif has(a, 'Dazed'):
         acts = min(acts, 1)
+    if a.side == 'pc' and m.get('soul'):
+        acts -= soul_turn(a, acts)
     if m.get('heal'):
         # Healing Press: the Press action goes to an ally at Close (no roll).
         hurt = sorted([p for p in allies if p.alive() and getattr(p, 'vig', 0) < p.maxHP // 4 and p.HP < p.maxHP], key=lambda p: p.HP / p.maxHP)
