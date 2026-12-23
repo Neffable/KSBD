@@ -209,6 +209,7 @@
   // with no zone are scenery. "odd": 1 shifts the even rows instead, so a
   // row can be added on top without moving the rest. A zone's links are the hexes it shares an
   // edge with (plus extras), and its box (z.r) is the hex's bounding box.
+  var SCENE = window.KSBDScene || { can: function () { return false; }, attach: function () {}, start: function () {} }; // paints the ground (play-scene.js)
   var MAPW = 1000, SQ3 = Math.sqrt(3);
   function hexTouch(a, b) {
     var dr = b.h[1] - a.h[1], dc = b.h[0] - a.h[0];
@@ -11851,6 +11852,7 @@
   }
   // the parts of the drawing that never change in a fight, cached per map
   function mapBase(e) {
+    if (SCENE.can(e)) return SCENE.grid(e); // painted: only the lines between the hexes are drawn here
     if (e.svgBase) return e.svgBase;
     var props = e.Z.map(function (z) { return !z.prop || !PROPS[z.prop] || (z.prop === "railing" && !e.map.own) || z.propIf ? "" : propSvg(z, 64); }).join("");
     e.svgBase = mapDefs() + '<rect width="' + MAPW + '" height="' + e.H + '" fill="url(#kpg-' + (e.map.bg || "wall") + ')"/>' + mapDeco(e, true) +
@@ -11919,7 +11921,7 @@
       var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
       // keep the name and tokens inside the hex (padding % is of the board's width)
       var pad = pt ? [0.07 * bx[3], 0.1 * bx[2], 0.1 * bx[3], 0.1 * bx[2]] : [0.13 * bx[3], 0.05 * bx[2], 0.2 * bx[3], 0.05 * bx[2]];
-      var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join("");
+      var evs = fs.filter(function (f) { return f.ev; }).map(function (f) { return " kp-ev-" + f.ev; }).join(""); if (fs.some(function (f) { return f.type === "conceal"; })) evs += " kps-smoke";
       var pp = myPush() && UI.pushPick.opts.indexOf(c) >= 0 ? pushHz(c) : null;
       if (pp) evs += " kp-pushopt kp-aoe kp-aoe-" + (pp.hz ? "danger" : "push");
       else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending.dest === c ? " kp-zpick-on" : "");
@@ -11936,7 +11938,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + (SCENE.can(e) ? " kp-painted" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() && !SCENE.can(e) ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -12749,6 +12751,7 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
+    SCENE.attach(root.querySelector(".kp-dmap"), G.enc, portrait(), mapFills());
     hearPinch(); DICE.load(); DICE.tidy();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
@@ -13938,6 +13941,7 @@
   // what play-tutorial.js works with
   TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, guardOf: guardOf, band: band, saveSetup: saveSetup };
   // the map builder: its screen, and the player's own maps
+  SCENE.start({ hexPts: hexPts, mapDefs: mapDefs, failed: function () { if (G && G.enc && UI.screen !== "setup") render(); } });
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
 

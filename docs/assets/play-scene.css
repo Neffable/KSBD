@@ -1,0 +1,30 @@
+/* KSBD play mode: maps painted by play-scene.js (.kp-painted). The painting is one or two
+   canvases under the board's lines; the rest here makes what's drawn over it sit well on it. */
+#ksbd-play .kp-scene { position: absolute; z-index: 0; display: block; pointer-events: none; }
+#ksbd-play .kp-painted.kp-dmap { background: #171110; }
+#ksbd-play .kp-painted .kp-amb { display: none; }
+
+/* where you can go: clean lines, lit from inside */
+#ksbd-play .kp-painted .kp-zs { filter: none; stroke-linejoin: round; stroke-width: 3; }
+#ksbd-play .kp-painted .kp-zs-zreach { stroke: rgba(255, 120, 88, 0.55); stroke-dasharray: 5 7; }
+#ksbd-play .kp-painted .kp-zs-reach { stroke: #58e0cc; fill: rgba(40, 190, 170, 0.17); stroke-dasharray: none; }
+#ksbd-play .kp-painted .kp-zs-danger { stroke: #ff6a48; fill: rgba(240, 80, 50, 0.2); }
+#ksbd-play .kp-painted .kp-zs-here { stroke: rgba(255, 244, 220, 0.9); stroke-width: 3; }
+#ksbd-play .kp-painted .kp-zs-card { stroke: #ffd06a; stroke-width: 4; }
+
+/* words over a bright ground */
+#ksbd-play .kp-painted .kp-zn, #ksbd-play .kp-painted .kp-zr, #ksbd-play .kp-painted .kp-tn, #ksbd-play .kp-painted .kp-tnums { color: #fff6e4; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
+#ksbd-play .kp-painted .kp-zr { color: #ecdcbf; }
+#ksbd-play .kp-painted .kp-mv { text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+
+/* tokens stand on the ground */
+#ksbd-play .kp-painted .kp-av { box-shadow: 0 0 0 1.5px #0c090a, 5px 9px 9px -1px rgba(0, 0, 0, 0.62) !important; }
+#ksbd-play .kp-painted .kp-tok.kp-act .kp-av { box-shadow: 0 0 0 2px #0c090a, 0 0 0 4px #ffd77e, 0 0 16px 4px rgba(255, 190, 90, 0.65), 5px 11px 11px 0 rgba(0, 0, 0, 0.6) !important; }
+
+/* a fire is painted already: only its light moves */
+#ksbd-play .kp-painted.kp-dmap .kp-col.kp-ev-fire::after { inset: 8%; clip-path: none; border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 90, 0.5), rgba(255, 110, 30, 0.2) 38%, transparent 68%); mix-blend-mode: screen; animation: kps-fire 1.7s ease-in-out infinite; }
+@keyframes kps-fire { 0%, 100% { opacity: 0.75; transform: scale(1); } 22% { opacity: 1; transform: scale(1.05); } 41% { opacity: 0.7; transform: scale(0.99); } 63% { opacity: 0.95; transform: scale(1.03); } 80% { opacity: 0.8; } }
+#ksbd-play .kp-painted.kp-dmap .kp-col.kp-ev-smoke::after, #ksbd-play .kp-painted.kp-dmap .kp-col.kps-smoke::after { content: ""; position: absolute; z-index: 0; inset: -4%; clip-path: none; pointer-events: none; filter: blur(7px);
+  background: radial-gradient(ellipse 34% 28% at 34% 44%, rgba(214, 206, 198, 0.72), transparent 72%), radial-gradient(ellipse 38% 30% at 66% 60%, rgba(176, 168, 164, 0.72), transparent 72%), radial-gradient(ellipse 30% 24% at 52% 30%, rgba(226, 218, 210, 0.6), transparent 72%), radial-gradient(ellipse 40% 26% at 45% 70%, rgba(128, 120, 118, 0.7), transparent 74%);
+  background-size: 100% 100%; animation: kps-smoke 11s ease-in-out infinite alternate; }
+@keyframes kps-smoke { from { transform: translate(-3%, 2%) scale(0.96) rotate(-2deg); } to { transform: translate(4%, -3%) scale(1.07) rotate(3deg); } }
