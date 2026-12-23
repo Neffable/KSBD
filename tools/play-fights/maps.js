@@ -13,7 +13,8 @@ await p.locator('[data-mapset=build]').tap(); await shot(p,'list');
 await p.locator('[data-do=new]').tap(); await shot(p,'ed0');
 const map=()=>p.evaluate(()=>KSBDPlay.maps.all()[0]);
 const cell=(c,r)=>p.locator(`.kpm-cell[data-c="${c}"][data-r="${r}"]`);
-const ctr=async(c,r)=>{let x;while(!(x=await cell(c,r).boundingBox()))await p.waitForTimeout(20);return [x.x+x.width/2,x.y+x.height/2]};
+// the map is drawn again as you paint, so a cell can be gone for a moment
+const ctr=async(c,r)=>{let x=null;for(let i=0;!x&&i<50;i++){x=await cell(c,r).boundingBox();if(!x)await p.waitForTimeout(20)}return [x.x+x.width/2,x.y+x.height/2]};
 const cdp=await ctx.newCDPSession(p);
 const drag=async cs=>{for(let i=0;i<cs.length;i++){const [x,y]=await ctr(...cs[i]);await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x,y}]})}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
 await p.locator('[data-tab=hazard]').tap(); await drag([[2,0],[2,1],[2,2],[2,3]]);

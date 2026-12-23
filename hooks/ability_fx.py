@@ -291,7 +291,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "loseInt", "fear", "haloDrain", "term", "knot", "hit2", "spread", "hexIn", "hexTill", "mainDmg", "dispelAll", "stay", "also",
           "hitFlame", "light2", "disarm", "allyFlame", "dmgWill", "goBack", "sunderAll",
           # styles
-          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "heat", "pullIn",
+          "asTier1", "asDrawn", "hitMove", "exGain", "exSt", "proneDmg", "knives", "crashHaz", "unleash", "like", "drink", "water", "lit", "pullIn",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram"}
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
@@ -307,7 +307,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "hideUp", "tBitten", "savage", "focused",
-           "shown", "burnt", "isPress", "moreFlame", "depth", "heat", "noFuel", "clarity", "eye",
+           "shown", "burnt", "isPress", "moreFlame", "depth", "lit", "fuel", "noFuel", "clarity", "eye",
            "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
@@ -1165,12 +1165,12 @@ LINKS = [
     (r"Skull Charge also knocks Prone a second foe at Close to the target", rider("Skull Charge", nearSt=["Prone"])),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
     (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
-    # Demon Flips the Cart (Heat, Fuel and eating are written out in play.js: see CODED)
+    # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
     (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
     (r"A foe hurled into another foe deals your Edge to both", rider("Hurl a Man", crash="E", crashFoe=1)),
     (r"Foes Throw the Ship hits are also Prone", rider("Throw the Ship", st=["Prone"])),
-    (r"at Heat 4, hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"heat": 4, "kind": "strike", "area": "wave", "reach": 2, "full": 1})),
+    (r"while the fire is lit, hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"lit": 1, "kind": "strike", "area": "wave", "reach": 2, "full": 1})),
     (r"A foe that Presses you from Close takes 1 damage", P("trig", on="pressed", what="hurtSrc", n=1, **iff("close"))),
     (r"You can't be pushed while a foe is at Close to you", P("immune", st=["push"], **iff("crowd:1"))),
     (r"Foes can't move past you at Close without your leave", P("gate", n=1)),
