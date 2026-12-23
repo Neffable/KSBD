@@ -240,6 +240,7 @@ body.kpa-page .kp-sc .kp-sch b, body.kpa-page .kp-tip .kp-tiph b { font-family: 
 #ksbd-play.kg .kp-end h3 .kg-i { width: 2.4rem; height: 2.4rem; color: var(--kg-gold); }
 #ksbd-play.kg .kg-lose .kp-end h3 .kg-i { color: #d0523c; }
 body.kpa-page .kp-fx-float { font-family: Cinzel, Georgia, serif; font-weight: 900; font-size: 1.2rem; }
+body.kpa-page .kp-fx-act { font-family: Cinzel, Georgia, serif; }
 body.kpa-page .kp-fx-float.kp-fx-big, body.kpa-page .kp-fx-float.kp-fx-crit { font-size: 1.7rem; }
 body.kpa-page .kp-fx-float.kp-fx-flame, body.kpa-page .kp-fx-float.kp-fx-status { font-size: 0.85rem; }
 
