@@ -439,8 +439,8 @@
   function flame(x, y, w, h, seed) {
     return { x: x, y: y, w: w, tall: h, lit: 1, face: function (u, v) {
       // three tongues, each drawn out to a point
-      var best = 9; for (var k = 0; k < 3; k++) { var hk = h * [1, 0.62, 0.72][k], t = v / hk; if (t > 1) continue; var c = [0, -0.27, 0.25][k] * w + Math.sin(t * 4.5 + seed + k * 2) * 0.09 * w * t, wide = w * [0.27, 0.2, 0.21][k] * Math.pow(1 - t, 1.25) * (0.6 + 1.9 * Math.min(t, 0.25)) + 0.001; best = Math.min(best, Math.abs(u - c) / wide); }
-      if (best > 1) return false; var up = v / h; if (best < 0.5 - up * 0.35) set(0, 2.4, 1.75, 0.6); else if (best < 0.8 - up * 0.3) set(0, 2.2, 0.85, 0.12); else set(0, 1.3, 0.24, 0.05); return true;
+      var best = 9; for (var k = 0; k < 3; k++) { var hk = h * [1, 0.62, 0.72][k], t = v / hk; if (t > 1) continue; var c = [0, -0.27, 0.25][k] * w + Math.sin(t * 4.5 + seed + k * 2) * 0.09 * w * t, wide = w * [0.42, 0.3, 0.32][k] * Math.pow(1 - t, 1.1) * (0.6 + 1.9 * Math.min(t, 0.25)) + 0.001; best = Math.min(best, Math.abs(u - c) / wide); }
+      if (best > 1) return false; var up = v / h; if (best < 0.42 - up * 0.4) set(0, 2.2, 1.5, 0.45); else if (best < 0.74 - up * 0.35) set(0, 1.9, 0.62, 0.08); else set(0, 1.15, 0.17, 0.05); return true;
     } };
   }
   function lamp(x, y) {
@@ -499,7 +499,7 @@
       if (fell) { add(stones(x, y + 0.1, 0.36, 6, seed)); for (var k = 0; k < 7; k++) (function (k) { var a = hash(seed, k) * 3.1, bx = (hash(seed, k + 9) - 0.5) * 0.6, by = (hash(seed, k + 19) - 0.5) * 0.5 + 0.08; out.push({ x: x + bx, y: y + by, r: 0.24, at: function (dx, dy) { return plank(dx, dy, 0.4, 0.055, a, 0.03 + k * 0.012, seed + k); } }); })(k); if (p === "booth") p = ""; }
       if (fire && !(pit || /pit/i.test(n) || job.own && !cov && !p)) { // something here has caught
         out.push(charred(z, seed));
-        [[-0.3, 0.12], [0.02, 0.3], [0.31, 0.1], [-0.17, 0.33], [0.2, 0.3], [-0.34, -0.08]].forEach(function (q, k) { out.push(flame(x + q[0], y + q[1], 0.17 + hash(seed, k) * 0.08, 0.24 + hash(seed, k + 5) * 0.16, seed * 3 + k)); });
+        [[-0.3, 0.12], [0.02, 0.3], [0.31, 0.1], [-0.17, 0.33], [0.2, 0.3], [-0.34, -0.08]].forEach(function (q, k) { out.push(flame(x + q[0], y + q[1], 0.25 + hash(seed, k) * 0.09, 0.3 + hash(seed, k + 5) * 0.16, seed * 3 + k)); });
         if (p === "stall" || p === "rubbish") p = "";
       } else if (fire) out.push(firepit(z));
       if (f("hazard") && !fire && !fell) { var hz = f("hazard"); if (/spike/i.test(hz.name)) add(spikes(z)); else if (/oil/i.test(hz.name)) out.push(decal(x, y + 0.05, 0.48, function (dx, dy) { var d = Math.sqrt(dx * dx + dy * dy) + (noise(dx + x, dy + y, 2) - 0.5) * 0.25; if (d < 0.36) { set(0.002, 0.05, 0.04, 0.03); if (noise(dx + x, dy * 2, 3) > 0.62) set(0.002, 0.45, 0.33, 0.15); } })); }
@@ -517,7 +517,7 @@
       else if (p === "hand") stand(hand(x + 0.06, y + 0.05), 0.3);
       else if (p === "face") add(pillar(z, x + 0.24, y + 0.2, 0.12, 0.5));
       else if (p === "edge") { if (out0) { var e0 = Math.abs(out0[0]) > Math.abs(out0[1]) ? [out0[0] > 0 ? 1 : -1, 0] : [0, out0[1] > 0 ? 1 : -1]; for (var q = -1; q < 2; q++) add([barrel(x + e0[0] * 0.38 - e0[1] * q * 0.3, y + e0[1] * 0.38 + e0[0] * q * 0.26, 0.035, 0.15)]); } }
-      else if (p === "door") { if (!outward(job, z)) stand(arch(x + 0.24, y + 0.14), 0.2); }
+      else if (p === "door") { if (alone(job, z)) stand(arch(x + 0.24, y + 0.14), 0.2); }
       else if (p === "smoke") { if (z.t === "plank") out.push({ x: x + 0.28, y: y + 0.16, r: 0.15, at: function (dx, dy) { var d = Math.sqrt(dx * dx + dy * dy); if (d > 0.13) return -1; if (d < 0.085) { set(0, 0.03, 0.025, 0.03); return 0.3; } var k = 0.8 + noise(dx, dy, 5) * 0.4; set(0, 0.5 * k, 0.34 * k, 0.13 * k); return 0.42; } }); else if (z.t === "straw" && !pit) add([barrel(x + 0.3, y + 0.2, 0.05, 0.16), sack(x + 0.16, y + 0.31, 0.09, [0.45, 0.1, 0.12]), sack(x - 0.28, y + 0.24, 0.1, [0.3, 0.1, 0.3])]); }
       else used = false;
       if (used || fire) return;
@@ -553,12 +553,14 @@
       rock(k); if (nose) h += 0.05; if (eye < 1) { h -= 0.05; rock(0.2); } else if (eye < 1.7) h += 0.02; if (mouth < 1) { h -= 0.05; rock(0.2); } return h * 0.6;
     } }];
   }
+  // a door with no wall to be in
+  function alone(job, z) { return !outward(job, z) || (job.bg === "mist" || job.bg === "sky") && z.t !== "plank"; }
   function lights(job) {
     var out = [];
     job.zones.forEach(function (z) {
       if (burning(z)) out.push({ x: z.x, y: z.y + 0.06, z: 0.3, r: 1, g: 0.47, b: 0.14, s: 1.05 });
       if (z.prop === "lamp") out.push({ x: z.x + 0.33, y: z.y + 0.2, z: 0.42, r: 1, g: 0.68, b: 0.3, s: 0.8 });
-      if (z.prop === "door" && !outward(job, z)) out.push({ x: z.x + 0.24, y: z.y + 0.2, z: 0.3, r: 1, g: 0.72, b: 0.32, s: 0.6 });
+      if (z.prop === "door" && alone(job, z)) out.push({ x: z.x + 0.24, y: z.y + 0.2, z: 0.3, r: 1, g: 0.72, b: 0.32, s: 0.6 });
     });
     return out;
   }
@@ -571,7 +573,7 @@
       if (!c.face((x + 0.5) / P + bx[0] - c.x, (foot - y - 0.5) / P)) continue;
       var i = y * w + x, j = i * 4, own = Math.max(R, V) > 1; // bright paint is its own light
       px[j] = 255 * tone(own ? R : R * lr); px[j + 1] = 255 * tone(own ? V : V * lg); px[j + 2] = 255 * tone(own ? B : B * lb);
-      if (zb) { zb[i] = 2 + c.y * 0.3 + (R + V + B) * 0.05; kb[i] = own ? 2 : 1; fb[i] = 0; }
+      if (zb) { zb[i] = 2 + c.y * 0.3 + (own ? 0 : (R + V + B) * 0.05); kb[i] = own ? 2 : 1; fb[i] = 0; }
     }
   }
 
@@ -745,7 +747,7 @@
     } catch (e) { broken = true; }
   }
   function layer(job, box, ppu, W, HH) {
-    var cv = document.createElement("canvas"), id = next++; cv.className = "kp-scene"; cv.width = cv.height = 0; cv.setAttribute("aria-hidden", "true");
+    var cv = document.createElement("canvas"), id = next++; cv.className = "kp-ground"; cv.width = cv.height = 0; cv.setAttribute("aria-hidden", "true");
     cv.style.cssText = "left:" + box[0] / W * 100 + "%;top:" + box[1] / HH * 100 + "%;width:" + (box[2] - box[0]) / W * 100 + "%;height:" + (box[3] - box[1]) / HH * 100 + "%";
     jobs[id] = { cv: cv, rows: Math.round((box[3] - box[1]) * ppu) };
     worker.postMessage(Object.assign({}, job, { id: id, box: box, ppu: ppu }));
@@ -756,7 +758,7 @@
     start: function (a) { api = a; },
     // the lines between the hexes, over the paint
     grid: function (e) {
-      return e.svgGrid || (e.svgGrid = api.mapDefs() + [["rgba(12,6,4,0.42)", 4], ["rgba(255,236,200,0.34)", 1.6]].map(function (l) {
+      return e.svgGrid || (e.svgGrid = api.mapDefs() + [["rgba(12,6,4,0.42)", 4], ["rgba(255,236,200,0.42)", 1.7]].map(function (l) {
         return '<g fill="none" stroke="' + l[0] + '" stroke-width="' + l[1] + '" stroke-linejoin="round">' + e.Z.map(function (z) { return '<polygon points="' + api.hexPts(z, 1.5) + '"/>'; }).join("") + "</g>";
       }).join(""));
     },
@@ -766,14 +768,15 @@
       if (!board || !this.can(e)) return;
       boot(); if (broken) return;
       // what's there now: a fire that breaks out or a booth that comes down is painted anew
-      var now = e.Z.map(function (z) { return feats(z.i); }), key = JSON.stringify(now), mine = made.filter(function (m) { return m.map === e.map && m.flat === flat && m.wide === wide; });
+      var now = e.Z.map(function (z) { return feats(z.i).map(function (f) { return { type: f.type, name: f.name, grade: f.grade, ev: f.ev }; }); }), key = JSON.stringify(now), map = JSON.stringify(e.map), mine = made.filter(function (m) { return m.map === map && m.flat === flat && m.wide === wide; });
       var s = mine.filter(function (m) { return m.key === key; })[0], old = s ? s.from : mine[mine.length - 1];
       if (!s) {
         var hw = e.hw, W = (flat ? e.H : 1000) / hw, HH = (flat ? 1000 : e.H) / hw, dpr = window.devicePixelRatio || 1;
         var job = { flat: flat, look: e.map.look, ink: 1, bg: e.map.bg || "wall", grid: e.map.grid, odd: e.map.odd || 0, own: !!e.map.own, walls: e.map.own ? (e.map.cut || []).map(function (c) { return c.map(function (id) { return e.zid[id]; }); }) : [], w: W, h: HH, zones: e.Z.map(function (z) { return { x: (flat ? z.cy : z.cx) / hw, y: (flat ? z.cx : z.cy) / hw, t: z.t, name: z.name, prop: z.propIf && !now[z.i].some(function (f) { return f.type === z.propIf; }) ? "" : z.prop, feats: now[z.i] }; }) };
         var css = board.getBoundingClientRect().width / W, fine = Math.round(Math.max(150, Math.min(wide ? 300 : 230, css * dpr * 1.3)));
-        s = { map: e.map, flat: flat, wide: wide, key: key, cvs: [], from: old };
-        if (wide) s.cvs.push(layer(job, [-3.5, -3, W + 3.5, HH + 3], 90, W, HH));
+        s = { map: map, flat: flat, wide: wide, key: key, cvs: [], from: old };
+        var mx = Math.max(3.5, W * 0.8), my = Math.max(3, HH * 0.9); // as far as the window can see past the map
+        if (wide) s.cvs.push(layer(job, [-mx, -my, W + mx, HH + my], Math.min(90, Math.sqrt(1.6e6 / (W + 2 * mx) / (HH + 2 * my))), W, HH));
         else s.cvs.push(layer(job, [0, 0, W, HH], 60, W, HH));
         s.cvs.push(layer(job, wide ? [-0.6, -0.6, W + 0.6, HH + 0.6] : [0, 0, W, HH], fine, W, HH));
         s.last = jobs[next - 1]; s.last.set = s; made.push(s); if (made.length > 3) made.shift();

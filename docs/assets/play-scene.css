@@ -1,6 +1,6 @@
 /* KSBD play mode: maps painted by play-scene.js (.kp-painted). The painting is one or two
    canvases under the board's lines; the rest here makes what's drawn over it sit well on it. */
-#ksbd-play .kp-scene { position: absolute; z-index: 0; display: block; pointer-events: none; }
+#ksbd-play .kp-ground { position: absolute; z-index: 0; display: block; pointer-events: none; }
 #ksbd-play .kp-painted.kp-dmap { background: #171110; }
 #ksbd-play .kp-painted .kp-amb { display: none; }
 
@@ -28,3 +28,5 @@
   background: radial-gradient(ellipse 34% 28% at 34% 44%, rgba(214, 206, 198, 0.72), transparent 72%), radial-gradient(ellipse 38% 30% at 66% 60%, rgba(176, 168, 164, 0.72), transparent 72%), radial-gradient(ellipse 30% 24% at 52% 30%, rgba(226, 218, 210, 0.6), transparent 72%), radial-gradient(ellipse 40% 26% at 45% 70%, rgba(128, 120, 118, 0.7), transparent 74%);
   background-size: 100% 100%; animation: kps-smoke 11s ease-in-out infinite alternate; }
 @keyframes kps-smoke { from { transform: translate(-3%, 2%) scale(0.96) rotate(-2deg); } to { transform: translate(4%, -3%) scale(1.07) rotate(3deg); } }
+/* wreckage and a broken road are painted too */
+#ksbd-play .kp-painted.kp-dmap .kp-col.kp-ev-collapse::after { display: none; }

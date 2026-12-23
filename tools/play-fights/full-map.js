@@ -31,7 +31,7 @@ async function size(b, w, h) {
     const lost = v.foes;
     A.ok(v.btn.r <= v.panel.l, at + ': the zoom button is under the panel');
     // there is ground in every corner that no panel covers
-    A.ok(await p.evaluate(() => { const m = document.querySelector('.kpa-map svg.kp-msvg'), l = m.querySelector('path[fill="rgba(8,4,4,0.6)"]').getBoundingClientRect(); return l.left <= 0 && l.top <= 0 && l.right >= innerWidth && l.bottom >= innerHeight; }), at + ': bare corners');
+    A.ok(await p.evaluate(() => { const l = document.querySelector('.kpa-map .kp-ground').getBoundingClientRect(); return l.left <= 0 && l.top <= 0 && l.right >= innerWidth && l.bottom >= innerHeight; }), at + ': bare corners');
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, enc + '-' + w + '.png') });
     // wherever they end up, the hero comes into the clear
     for (let i = 0; i < v.zones; i++) {
@@ -56,7 +56,7 @@ async function size(b, w, h) {
   A.deepEqual(spot[0], spot[1], 'a redraw moved the map');
   // resized to a phone and back: no padding is left behind
   await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(250); A.equal(await p.evaluate(() => document.querySelector('.kpa-map').style.padding), '');
-  A.equal(await p.locator('.kpa-map path[fill="rgba(8,4,4,0.6)"]').count(), 0, 'phones draw only the board');
+  A.ok(await p.evaluate(() => { const b = document.querySelector('.kp-board').getBoundingClientRect(); return [...document.querySelectorAll('.kp-ground')].every(c => c.getBoundingClientRect().left >= b.left - 2); }), 'phones draw only the board');
   await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(250); A.ok(!(await look()).hero);
   A.deepEqual(errs, []); await p.close(); console.log(w + 'x' + h, 'ok');
 }
