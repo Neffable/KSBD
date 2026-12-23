@@ -104,6 +104,8 @@
 #ksbd-play .kp-st-press { background: var(--kp-blue-bg); }
 #ksbd-play .kp-st-snow { background: #2c4a5e; color: #e8f6ff; }
 #ksbd-play .kp-st-road { background: #5a4520; color: #ffeecb; }
+#ksbd-play .kp-st-stale { background: transparent; color: inherit; opacity: 0.6; border: 1px dashed currentColor; }
+#ksbd-play .kp-tricks { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; }
 #ksbd-play .kp-st-beast { background: #4a2f5c; color: #f3e2ff; }
 #ksbd-play .kp-st-form { background: #7a3b12; color: #ffe9c9; }
 #ksbd-play .kp-st-spin { background: #5a2350; color: #ffe3f7; }
