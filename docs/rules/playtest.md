@@ -555,7 +555,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 1 | Ki Rata | Lore: the most dangerous fist art in the multiverse | +20 | **+36** |
 | 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +24 | **+28** |
 | 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23** |
-| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals | +15 | **+16** |
+| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. Rebuilt since, see [The true form](#the-true-form) | +15 | **+26** (was +16) |
 | 4 | Twenty Five Purities Path | Guess | +24 | **+24** |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
 | 4 | Demon Flips the Cart | Guess | +31 | **+23** |
@@ -619,11 +619,34 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Head of John, then Sword Souls, is not a problem with one of them.** In a mixed party at Tier V, a fighter who opens in one and changes to the other adds +20, against +23 for staying in Sword Souls and +17 for staying in Head of John. With every node of both, +21.
 - **Four of a kind still break it.** Four Ki Rata fighters with this branch won 96% of the older Deadly fight at Tier III before any of this, and they are stronger now. That isn't what this pass measures.
 
-**Still out of place.** Krayu Mat sits lower than its lore, though it reaches +24 at Tier V. Pilgrim Fist's troubadour, Flying Snow and Diamond Soul sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles, *Drift Aside* cost 3, and the second *Unbreakable* from *Stone All Through* cost 3 Flame.
+**Still out of place.** Pilgrim Fist's troubadour, Flying Snow and Diamond Soul sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles, *Drift Aside* cost 3, and the second *Unbreakable* from *Stone All Through* cost 3 Flame.
 
 **What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
 `python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one, `shapes` the Tier by Tier one, and `switch` the change of Form.
+
+## The true form
+
+Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
+
+**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each. In the script the angel shows one more stage every turn, one friend at Close is caught in the Burning Crown each turn, and an Aguray Mat fighter burns their soul whenever it's worth it.
+
+| Build | Gain, Tier III | Gain, Tier V | Mean |
+| --- | --- | --- | --- |
+| Ki Rata, for comparison | +36 | +36 | **+36** |
+| Aguray Mat, whole soul | +26 | +33 | **+29** |
+| The Art of Cutting, for comparison | +23 | +33 | **+28** |
+| Krayu Mat, Twin Soul first | +25 | +27 | **+26** |
+| Krayu Mat, Wings first | +15 | +26 | **+20** |
+| Aguray Mat, half its soul already burned | −7 | +4 | **−2** |
+
+- **Ki Rata still leads.** It's 6 points ahead of the best Krayu Mat build and 10 ahead of the one you can play in every fight.
+- **Aguray Mat is a loan.** With a whole soul it's as strong as a master of cutting. After it has burned all it can, it's worth no more than having no style at all, and it takes several long rests to grow back. Over an adventure it comes out below Twin Soul.
+- **Wings is undersold.** The script has no bands, so flying, reach and free moves count for nothing in it.
+- **The fire on friends is worth watching.** It's half your Tier a turn. If your table finds that no fun, raise the Defense cost of the Burning Crown to 2 and let the fire spare allies.
+- **First things to change.** If the style is too strong, lower the soul's blow from Tier + 2 to Tier. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
+
+`python3 tools/combat-sim/builds.py souls` prints the table.
 
 ## Path balance
 

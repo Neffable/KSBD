@@ -19,6 +19,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py companions  (Five Elements beside each strong style)
      python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
+     python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
@@ -108,23 +109,34 @@ BUILDS = {
     'Murderous Blade': lambda T: dict(hunger=dict(start=1, drink=T + 1, floor=int(T >= 5), leash=2 if T >= 5 else 0),
                                       vigor_drink=T >= 5, kill_heal=T, soul_draw=T >= 5,
                                       frenzy=2, frenzy_max=2, drop_flame=3, bloodied_hit=1, feed_now=T >= 3, choke=T >= 3),
-    # III: Resplendent Soul, Primal Movement, Older Than Gods, Twin Soul Form,
-    #      Old Shell, Made Against Giants, Shell of Ages.
-    # V adds Soul Leads, Ten Thousand Places (keystone), Remembered Lives,
-    #      Unbreakable Order (keystone, +1 Armor), Wall Against Black Flame.
-    'Krayu Mat': lambda T: dict(hp_t=1, armor=1 if T >= 5 else 0, edge_legend=1, noscale=True),
-    # The same angel giving more to the fist. III: Primal Movement, Older Than Gods, Twin
-    #      Soul Form, Soul Leads, Made Against Giants, Old Shell, Shell of Ages.
-    # V adds Ten Thousand Places (keystone: ignore Armor), Holy Fire Burns Deep, Remembered
-    #      Lives, Unbreakable Order (keystone, +1 Armor).
-    'Krayu Mat, soul fist': lambda T: dict(
-        hp_t=1, armor=int(T >= 5), edge_legend=1, twin=T >= 2, twin_dmg=T >= 3, noscale=T >= 3, pen=9 if T >= 5 else 0),
-    # And to the flower. III: Petal Shield, Second Petal, Stiff Sadness, Blossoming Fire,
-    #      Primal Movement, Older Than Gods, Old Shell.  V adds Aguray Mat (keystone), Twin
-    #      Soul Form, Soul Leads, Made Against Giants, Unbreakable Order (keystone).
-    'Krayu Mat, plum blossom': lambda T: dict(
-        hp_t=1, armor=int(T >= 5), edge_legend=1, petals=T < 3, bloom=T >= 3, aguray=T >= 5,
-        twin=T >= 5, twin_dmg=T >= 5, noscale=T >= 5),
+    # The angels' arts since "true forms" (December 2026). Every build shows one more stage of its
+    # true form a turn (two with Burst the Seams): Wings, the Burning Crown (Edge on giants, and
+    # fire on whoever is near), the Whole Form (the soul lands a blow of its own). Each stage after
+    # Wings costs 1 Defense. This script has no bands, so flight, reach and free moves are left out.
+    # III: First Feather, Descend Like Judgment, One Down, Next, Long Feathers, Nothing to Hold,
+    #      Primal Movement, Old Shell, Fold Back In.
+    # V adds Six Wings (keystone: a stage less to pay for), Nowhere Is Far, Twin Soul Form, Soul
+    #      Leads, Made Against Giants, Burst the Seams, Ten Thousand Places (keystone).
+    'Krayu Mat, wings': lambda T: dict(
+        soul=dict(cheap=int(T >= 5), dive=1, fold=T >= 2, fast=T >= 5), hp_t=1, edge_legend=1,
+        **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
+    # III: Primal Movement, Older Than Gods, Twin Soul Form, Soul Leads, Made Against Giants,
+    #      Burst the Seams, Old Shell, Fold Back In.
+    # V adds Ten Thousand Places (keystone: divine in the Whole Form), From Both Sides, Holy Fire
+    #      Hands, Holy Fire Burns Deep, Six Wings (keystone), Descend Like Judgment, Long Feathers, Nothing to Hold.
+    'Krayu Mat, twin soul': lambda T: dict(
+        soul=dict(cheap=int(T >= 5), dive=int(T >= 5), fold=T >= 2, fast=T >= 3, sides=T >= 5, deep=T >= 5),
+        hp_t=1, edge_legend=1,
+        twin=T >= 2, twin_dmg=T >= 3, noscale=T >= 3, whole_pen=9 if T >= 5 else 0),
+    # Aguray Mat, which burns away max HP for fire (BURN, below). I: Soul for Tinder, Petal Shield.
+    # III adds Pyre, What's Left Burns Hotter, Primal Movement, Older Than Gods, Old Shell, Fold
+    #      Back In, Burn Brighter.  V adds The Holy Plum Blossom (keystone: the first burn each fight
+    #      costs half), Twin Soul Form, Soul Leads, Made Against Giants, Burst the Seams, Ten
+    #      Thousand Places (keystone).
+    'Aguray Mat': lambda T: dict(
+        soul=dict(cheap=0, fold=T >= 2, fast=T >= 5, burns=True, pyre=T >= 2, hot=2 if T >= 3 else 0, half=T >= 5),
+        hp_t=1, edge_legend=1, blossom=T >= 5,
+        **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
     # III: Studded Skull, Impervious, Take It on the Brow, Hardening Breath,
     #      Skull Like a Stone, Thick Skull, Iron in the Bone.
     # V adds No Blade Cuts It (keystone, +1 Armor) and the Third Stud branch.
@@ -440,6 +452,10 @@ def pc(path, T, cfg, mods):
     c.hungry = m['hunger']['start'] if m.get('hunger') else 0
     c.hide = c.wild = 0                      # Howl of the Cursed: the beast's own HP, and how far gone it is
     c.beast = c.changed = False
+    c.shown = c.def_cost = 0                 # Krayu Mat: stages of the true form showing, and the Defense they cost
+    c.whole_hp, c.ashes = c.maxHP, 0         # Aguray Mat: max HP before any of it burned, and what has
+    if m.get('soul', {}).get('burnt'):       # carried in from earlier fights
+        burn_soul(c, c.maxHP // 2, True)
     c.miles = 0
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
@@ -510,7 +526,7 @@ def wards(t, d, src):
     if t.shielded is not None:
         who, how = t.shielded
         if who.alive():
-            d = 0 if how == 'none' else (d + 1) // 2  # Aguray Mat, Blossoming Fire
+            d = 0 if how == 'none' else (d + 1) // 2  # The Holy Plum Blossom
     if m.get('skin') and kind(src) < m['skin']:
         d = max(1, d - 2) if d else d  # Impervious, Skin Turns Blades
     if t.kettled == ROUND[0]:
@@ -549,31 +565,28 @@ def leftover(a, m, allies, enemies, acts):
     if m.get('draw'):
         a.drawn += 1
         return acts - 1
-    if m.get('bloom') or m.get('petals'):
-        return acts - flower(a, m, allies)
+    if m.get('soul'):
+        acts -= pyre(a, enemies)
+        if not acts:
+            return 0
     if m.get('burn') and not m['burn']['free']:
         sweat(a, m, enemies)
         return acts - 1
     return acts
 
 
-def flower(a, m, allies):
-    """Krayu Mat: Petal Shield, Blossoming Fire or, once a fight, Aguray Mat. Returns the actions spent."""
-    mates = [p for p in allies if p is not a and p.alive()]
-    if m.get('aguray') and 'aguray' not in a.used and ROUND[0] >= HALO_ROUND:
-        a.used.add('aguray')
-        for p in mates + [a]:
+def blossom(a, allies, enemies):
+    """The Holy Plum Blossom: once a fight, nobody inside is hurt for a round, and
+    foes inside when it opens burn."""
+    if 'blossom' in a.used or ROUND[0] < HALO_ROUND or not burn_soul(a, BURN['blossom'][0](a.T)):
+        return 0
+    a.used.add('blossom')
+    for p in allies:
+        if p.alive():
             p.shielded = (a, 'none')
-        return 1
-    if m.get('bloom') and mates:
-        for p in at_close(mates):
-            p.shielded = (a, 'half')
-        return 1
-    if m.get('petals'):
-        for p in at_close(mates) + [a]:
-            p.vig = min(p.maxHP // 4, getattr(p, 'vig', 0) + a.T)
-        return 1
-    return 0
+    for e in at_close(enemies):
+        take(e, BURN['blossom'][1](a.T))
+    return 1
 
 
 def sweat(a, m, enemies):
@@ -689,6 +702,9 @@ def take(t, d, src=None):
             beaten_back(t)
     was_up = m is not None and t.HP > t.maxHP // 2
     t.HP -= d
+    if m is not None and t.HP <= 0 and d > 0 and getattr(t, 'shown', 0) >= 3:
+        t.shown = 0
+        shell_bursts(t)
     if m is not None and m.get('life_cut') and t.HP <= 0 and (getattr(t, 'dying', False) or 'life' not in t.used):
         t.used.add('life')  # The Life Cut: on your feet until the end of your next turn
         t.HP, t.dying = 1, True
@@ -847,6 +863,88 @@ def beast_edge(a, h):
     return 1 + max(0, a.wild - 1) + (h.get('cornered', 0) if 2 * a.hide <= hide_max(a) else 0)
 
 
+# what each stage of the true form is worth
+SOUL = dict(edge=2, blow=lambda T: T + 2, fire=lambda T: (T + 1) // 2, cost=1, free=1)
+
+
+def show(a, n):
+    """Krayu Mat: show this many stages of the true form (0: folded into the shell)."""
+    a.Def += a.def_cost
+    a.shown = n
+    a.def_cost = SOUL['cost'] * max(0, n - SOUL['free'] - a.m['soul'].get('cheap', 0))
+    a.Def -= a.def_cost
+
+
+def soul_turn(a):
+    """The start of an angel's turn: one more stage, or all of it folded away when it's hurt."""
+    so = a.m['soul']
+    low = a.HP * 3 <= a.maxHP
+    if low and so.get('fold') and 'fold' not in a.used and a.shown >= 2:
+        a.used.add('fold')  # Fold Back In
+        a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
+        show(a, 0)
+    elif not low or a.shown:
+        show(a, min(3, a.shown + (2 if so.get('fast') else 1)))
+
+
+# Aguray Mat: max HP burned, damage dealt
+BURN = dict(tinder=(lambda T: T + 1, lambda T: 3 * T), pyre=(lambda T: T + 3, lambda T: 2 * T),
+            blossom=(lambda T: 3 * T, lambda T: 2 * T))
+
+
+def burn_soul(a, n, carried=False):
+    """Aguray Mat: burn away that much max HP. False if it would leave you less than half."""
+    half = not carried and a.m['soul'].get('half') and 'half' not in a.used
+    n = (n + 1) // 2 if half else n
+    if (a.whole_hp - a.ashes - n) * 2 < a.whole_hp or not carried and a.HP <= n:
+        return False
+    if half:
+        a.used.add('half')
+    a.ashes += n
+    a.maxHP -= n
+    a.HP = min(a.HP, a.maxHP)
+    return True
+
+
+def pyre(a, enemies):
+    """Pyre: an action when there's no Strike to make, worth it on two foes or a big one."""
+    up = [e for e in enemies if e.alive()]
+    if not a.m['soul'].get('pyre') or sum(1 + (e.turns > 1) for e in up) < 2 or not burn_soul(a, BURN['pyre'][0](a.T)):
+        return 0
+    for e in up:
+        take(e, BURN['pyre'][1](a.T))  # it ignores Armor
+    return 1
+
+
+def burn(who, n):
+    d = n - max(0, getattr(who, 'Armor', 0))
+    if d > 0:
+        take(who, d)
+
+
+def soul_end(a, allies, enemies, struck):
+    """The soul's own blow, then the fire of the Burning Crown on everyone at Close."""
+    so = a.m['soul']
+    if a.shown >= 3 and struck:
+        up = [e for e in enemies if e.alive()]
+        if up:
+            e = min(up, key=lambda e: (e.mob is not None, e.HP))
+            burn(e, SOUL['blow'](a.T))
+            if so.get('sides') and e.mob is None:
+                e.press += 1  # From Both Sides
+    if a.shown >= 2:
+        for e in at_close(enemies):
+            burn(e, SOUL['fire'](a.T))
+        for p in at_close([p for p in allies if p is not a])[:1]:  # friends keep their distance: one gets caught
+            burn(p, SOUL['fire'](a.T))
+
+
+def shell_bursts(a):
+    """Dropped in the Whole Form: friends and foes at Close burn."""
+    for p in at_close([p for p in getattr(a, 'team', ()) if p is not a])[:1]:
+        burn(p, 2 * a.T)
+
+
 def lesson_def(t, a):
     """The Defense a Lesson gives t against a, its own or a pilgrim's at Close."""
     if a.side != 'foe':
@@ -924,6 +1022,8 @@ def change_form(a, to):
     """Swap the numbers of one Form for another's (styles.md#change-form). Nothing
     starts over: spent uses stay spent, and starting Flame came with the first Form."""
     old, new = a.m, a.forms[to]
+    if a.shown:
+        show(a, 0)  # the true form goes back in the shell
     a.Edge += new.get('edge', 0) - old.get('edge', 0)
     a.Armor = min(3, a.raw_armor + new.get('armor', 0))
     a.Def += new.get('def', 0) - old.get('def', 0)
@@ -967,6 +1067,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         for p in allies:
             if p.shielded is not None and p.shielded[0] is a:
                 p.shielded = None  # the flower lasts until your next turn
+        if m.get('soul'):
+            soul_turn(a)
         if m.get('hungry'):  # Kindled Flesh, on an empty stomach
             belly = m.get('belly') and a.HP <= a.maxHP // 2
             a.F = min(10, a.F + (2 if belly else 1))
@@ -1094,8 +1196,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if a.side == 'foe' and t.m.get('stone') and not t.stone and getattr(t, 'intr_round', 0) != ROUND[0]:
         t.intr_round = ROUND[0]  # Quick Crystal
         in_stone(t, True)
-    if m.get('bloom') == 'always' and acts:
-        acts -= flower(a, m, allies)
+    if m.get('blossom') and acts:
+        acts -= blossom(a, allies, enemies)
+        if not t.alive():
+            t = next((e for e in enemies if e.alive()), t)
     if a.side == 'foe' and getattr(a, 'vert', 0) >= 2 and (t.m.get('vert') or {}).get('sick'):
         scale -= 1  # Sick to the Stomach
     vt = m.get('vert')
@@ -1216,6 +1320,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             f0 = a.F  # the Flame you Strike with
             clashed = CLASH[0] and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
+            if m.get('soul', {}).get('dive') and a.shown and not pressed:
+                sb += 1  # Descend Like Judgment, on the turn's first attack
             fresh_foe = m.get('draw_cut') and not a.first_done and not foes_acted and ROUND[0] == 1
             if m.get('draw_cut') and not a.first_done and not fresh_foe:
                 sb += 1  # Blade at Rest: a boon, or your Tier in damage on a foe that hasn't acted
@@ -1328,6 +1434,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if m['hunger']['leash'] and a.hungry == 3:  # Loose the Leash
                         d += m['hunger']['leash'] * a.hungry
                         a.hungry = 0
+                if m.get('soul'):
+                    so = m['soul']
+                    giant = t.mob is None and (t.turns > 2 or t.T > a.T)
+                    d += (so.get('hot', 0) if a.ashes * 4 >= a.whole_hp else 0) + (SOUL['edge'] if giant and a.shown >= 2 else 0)
+                    if so.get('deep') and a.shown >= 3 and m.get('whole_pen'):
+                        d += a.T  # Holy Fire Burns Deep, once everything is fair game
+                    if so.get('burns') and t.mob is None and d - 2 < t.HP and (t.turns > 1 or d + BURN['tinder'][1](a.T) >= t.HP) and burn_soul(a, BURN['tinder'][0](a.T)):
+                        d += BURN['tinder'][1](a.T)  # Soul for Tinder
                 if vt is not None:
                     d += max(0, getattr(t, 'vert', 0) - 1)  # +1 damage at 2 Vertigo, +2 at 3
                 d += m.get('declared', 0) if says else 0
@@ -1373,6 +1487,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9
                 if rd and a.speed >= 2:
                     pen += rd.get('lance', 0)  # Lance Through Plate
+                if m.get('whole_pen') and a.shown >= 3:
+                    pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
                 if metal:
                     pen = 9  # Answer in Metal
                 if a.side == 'pc' and a.drawn and dr['pen']:
@@ -1518,7 +1634,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     acts -= 1
                     pressed = True
                     continue
-            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + m.get('press_aim', 0)
+            r = roll(scale + sim.attack_bonus(a) + (1 if m.get('circle') else 0) + (1 if m.get('high1') else 0) + (1 if m.get('soul', {}).get('dive') and a.shown else 0) + m.get('press_boon', 0)) + getattr(a, 'press_hit', 0) + aim + m.get('kick', 0) + m.get('press_aim', 0)
             tm = getattr(t, 'm', None) or {}
             if r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
                 a.F += 2 + m.get('press_flame', 0)
@@ -1589,6 +1705,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if getattr(a, 'dying', False):
             a.HP, a.dying = 0, False  # the Life Cut is over
             return
+    if m.get('soul') and a.alive():
+        soul_end(a, allies, enemies, struck)
     for _ in range(getattr(a, 'pack', 0)):  # each beast the Pack raised makes a Press, and the Flame is yours
         if tgts and t.alive() and roll(0) >= t.Def:
             a.F = min(10, a.F + 2)
@@ -2053,7 +2171,7 @@ def with_seals(style):
     return lambda T: dict(BUILDS[style](T), seals=seals(T))
 
 
-STRONG = ['Bare engine', 'Sword Law', 'Pattram Sword Hand', 'Pankrash', 'Krayu Mat', 'Murderous Blade', 'Head of John', 'Rider, keeper']
+STRONG = ['Bare engine', 'Sword Law', 'Pattram Sword Hand', 'Pankrash', 'Krayu Mat, twin soul', 'Murderous Blade', 'Head of John', 'Rider, keeper']
 
 
 def companions(N=2000):
@@ -2089,7 +2207,7 @@ def worth_cell(job):
 
 def worth():
     """The same XP spent two ways at Tier V: the companion art, or eight more nodes of one's own style."""
-    styles = ['Sword Law', 'Murderous Blade', 'Krayu Mat', 'Head of John', 'Pattram Sword Hand', 'Rider, keeper']
+    styles = ['Sword Law', 'Murderous Blade', 'Krayu Mat, twin soul', 'Head of John', 'Pattram Sword Hand', 'Rider, keeper']
     hows = ['nothing more', 'eight more of its own', 'companion', 'companion, half the interrupts spent', 'Ki Rata instead']
     jobs = [(h, s, m) for m in (True, False) for h in hows for s in styles]
     with Pool() as pool:
@@ -2131,7 +2249,7 @@ def plan_cash(a, foes):
 
 
 PLANS = {'opener': plan_opener, 'hurt': plan_hurt, 'dance': plan_dance, 'cash': plan_cash}
-CHANGERS = ['Sword Law', 'Pattram Sword Hand', 'Murderous Blade', 'Krayu Mat', 'Head of John', 'Pankrash',
+CHANGERS = ['Sword Law', 'Pattram Sword Hand', 'Murderous Blade', 'Krayu Mat, twin soul', 'Head of John', 'Pankrash',
             'Shadow Arts', 'Sword Souls', 'Cutting', 'Gem Skin', 'Ki Rata']
 # Diamond Soul's Form with its skin on: III: Gem Skin, Gem Weight.  V adds Unbreakable.
 GEM = lambda T: dict(armor=3, gem=True, hp_t=1)
@@ -2216,7 +2334,7 @@ STYLES = {
     'Sword Law': ['Sword Law', 'Sword Law, splitting'],
     'Pankrash Circle Fighting': ['Pankrash', 'Pankrash, drunk at Lam'],
     'Empty Palms': ['Empty Palms'],
-    'Krayu Mat and Aguray Mat': ['Krayu Mat', 'Krayu Mat, soul fist', 'Krayu Mat, plum blossom'],
+    'Krayu Mat and Aguray Mat': ['Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'],
     'Fierce Horse Soul': ['Fierce Horse Soul'],
     'Pattram Sword Hand': ['Pattram Sword Hand', 'Pattram, cleaving'],
     'Leisure Kicks': ['Leisure Kicks'],
@@ -2289,13 +2407,28 @@ def switch(N=4000):
     styles(N, tiers=(5,), only=['Head of John, by the book', 'Sword Souls, warded', 'Ki Rata, dodging'] + list(SWITCH))
 
 
+def burnt(way):
+    """An Aguray Mat build that starts the fight with half its maximum HP burned away already."""
+    def build(T):
+        b = way(T)
+        return dict(b, soul=dict(b['soul'], burnt=True))
+    return build
+
+
+BUILDS['Aguray Mat, half burned'] = burnt(BUILDS['Aguray Mat'])
+
+
+def souls(N=4000):
+    styles(N, only=STYLES['Krayu Mat and Aguray Mat'] + ['Aguray Mat, half burned', 'Ki Rata, dodging', 'Cutting, every cut'])
+
+
 def mixed_cell(job):
     """How often a party with this build in it wins, whatever Path it's on and whoever the others are."""
     T, enc, build, N, bare, *long = job
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = next((s for s, ways in STYLES.items() if build in ways), 'Sword Souls' if build in SWITCH else None)
+    style = next((s for s, ways in STYLES.items() if build in ways), 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -2343,7 +2476,7 @@ def shapes(N=1500):
 def styles(N=4000, tiers=(3, 5), only=None, bare=False):
     """Every style, one fighter of it with three of the others: how much more often the party
     wins than with a fighter who has no style at all in the same seat."""
-    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) if only else []] for b in ways if not only or b in only]
+    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
     jobs = [(T, e, b, N, bare) for T in tiers for b in names for e in MIXED]
     with Pool() as pool:
         won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
@@ -2412,6 +2545,9 @@ if __name__ == '__main__':
         if 'before' in sys.argv:
             before()
         switch()
+        sys.exit()
+    if sys.argv[1:] == ['souls']:
+        souls()
         sys.exit()
     if sys.argv[1:] == ['focus']:
         focus()

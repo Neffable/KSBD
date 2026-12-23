@@ -429,9 +429,13 @@ def parse_trees(docs, fname, kind):
             t["capstone"]["needs"] = _needs(cm.group(1))
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|The curse\.|Vertigo\.|The mount\.|The five seals\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The true form\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
+        # and what a second block costs (Aguray Mat)
+        bm = re.search(r"^\*\*(Burning your soul\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        if bm:
+            t["price"] = {"name": plain(bm.group(1)), "text": plain(bm.group(2)), "rules": [plain(x[2:]) for x in bm.group(3).strip().split("\n")]}
         # Entry rules written into the Needs line.
         needs = t["needs"]
         rules = {}

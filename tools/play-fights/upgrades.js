@@ -64,7 +64,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Holy Fire Burns Deep'] = async () => await diff({ form: 'Resplendent Soul', abil: ['Holy Fire Burns Deep'], foe: 'bruiser', F: 5 }, { abil: [] }, async c => { c.hit(); return c.strike(3); }) === 2;
   T['Holy Fire Hands'] = async () => { const c = mk({ form: 'Resplendent Soul', abil: ['Holy Fire Hands'], foe: 'legion', fArm: 2, F: 5 }); c.f.def.undead = true; c.hit(); await c.strike(3); return c.has('divine'); };
   T['Soul Leads'] = async () => await diff({ lo: ['Twin Soul Form'], abil: ['Soul Leads'], F: 5 }, { abil: [] }, async c => { c.hit(); await c.run('Twin Soul Form', { wager: 5 }); return 200 - c.f.HP; }) === 2;
-  T['Aguray Mat'] = async () => { const c = mk({ lo: ['Aguray Mat'], abil: ['Blinding Bloom'], ally: 1, two: 1, at2: 2 }); const r = await c.run('Aguray Mat'); c.X.damage(c.b, 9, c.f); c.G.turn = c.X.newTurnCtx(c.g, 2); return r === '' && c.b.HP + c.b.vig === 40 + c.b.vig && c.S(c.f, 'Blinded') && c.u.bloomOn; };
+  T['The Holy Plum Blossom'] = async () => { const c = mk({ lo: ['The Holy Plum Blossom'], abil: ['Blinding Bloom'], ally: 1, two: 1, at2: 2 }); const r = await c.run('The Holy Plum Blossom'); c.X.damage(c.b, 9, c.f); c.G.turn = c.X.newTurnCtx(c.g, 2); return r === '' && c.b.HP + c.b.vig === 40 + c.b.vig && c.S(c.f, 'Blinded') && c.u.bloomOn; };
   // ---- Fierce Horse Soul
   T['Chariot Sprint'] = async () => { const c = mk({ abil: ['Chariot Sprint'] }); await c.run('Sprint', { dir: { to: c.Z[0].links[0] } }); return c.G.turn.acts === 2 && c.u.pos !== 0; };
   T['Horizon Gaze'] = async () => { const c = mk({ abil: ['Horizon Gaze'], at: 2 }); c.hit(); const r = await c.run('Rush'); return r === '' && c.X.band(c.u, c.f) === 0 && c.f.pressHits === 1; };

@@ -275,7 +275,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human"}
+        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
 ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -305,7 +305,8 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
+           "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
+           "shown", "burnt"}
 
 
 def conds_ok(cs):
@@ -1116,10 +1117,9 @@ LINKS = [
     (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
     (r"Primal Movement's bonus also counts against every Legend, whatever its size or Tier", P("edge", n=1, on="strike", **iff("legend", "!higher"))),
     (r"If both rolls of Twin Soul Form would hit, add your Tier to the damage", rider("Twin Soul Form", bothDmg="T")),
-    (r"a shield of holy fire shaped like a blossoming flower opens over everyone at Short or closer: until the start of your next turn, "
-     r"you and your allies in it take no damage, and foes can't move into it",
-     [dict(x="give", what="zero", n=1, who="team", r=1), dict(x="self", what="bloom", n=1)]),
-    (r"Foes inside the flower when it opens are Blinded", frider("Aguray Mat", add=[dict(x="foes", r=1, st=["Blinded"])])),
+    (r"Foes inside the flower when it opens are Blinded", frider("The Holy Plum Blossom", add=[dict(x="foes", r=1, st=["Blinded"])])),
+    (r"Six Wings also knocks every foe it hits Prone", rider("Six Wings", st=["Prone"])),
+    (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Fierce Horse Soul
     (r"[Yy]our free move toward your target ignores difficult features and Withdraw", P("pursuit", n=1)),
