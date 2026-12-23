@@ -412,8 +412,8 @@ SAID = {
         [trig("fightStart", "wise"), P("boon", n=1, on="attack", **iff("tWise", "tNew"))],
     "Wisdom also tells you that foe's Guard and Armor, and works twice a fight": [tag("wiseTwo")],
     "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
-    "You can't be Dazed or Pacified, and when Restraint gives you Flame you also get +1 Defense until your next turn":
-        [P("immune", st=["Dazed", "Pacified"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],
+    "You can't be Dazed, Pacified or given Hatred, and when Restraint gives you Flame you also get +1 Defense until your next turn":
+        [P("immune", st=["Dazed", "Pacified", "Hatred"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],
     "Your Strikes can leave a foe alive and beaten instead of dead; a Strike you make this way gets +1 boon": [tag("mercy")],
 
     # ---- Krayu Mat and Aguray Mat
