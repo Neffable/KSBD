@@ -503,14 +503,33 @@ SAID = {
     # ---- Flying Snow
     "Areas can't target you unless you're at their centre": [tag("noArea")],
     "Once a fight, become Concealed as a free action, even with foes at Close": [me("conceal")],
-    "Once a round, an attack that would hit you misses instead on a d6 roll of 5-6": [P("dodge", n=5, once="round")],
+    # Drift ("adrift": light, not solid; "crash": this Strike takes your weight back; "drift:3": 3 or
+    # more Drift). Earning it, drifting off a miss and the crash itself are in play.js: addDrift, driftMiss, driftFall.
+    "you weigh almost nothing": NOTE,
+    "You have +1 Defense, but your Strikes deal half damage": [P("def", n=1, **iff("adrift")), P("halfOut", n=1, on="strike", **iff("adrift", "!crash"))],
+    "You gather Drift when you move and when attacks miss you, and you can take your weight back to put all of it into one Strike":
+        [tag("drift"), P("dmg", n="drift", on="strike", **iff("crash"))],
+    "While you're light, +1 Defense": [P("def", n=1, **iff("adrift"))],
+    "Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift":
+        [dict(x="int", on="hit", who="self", once="round", **iff("adrift"), do=[dict(e="move", n=1), dict(e="half"), dict(e="drift", n=1)])],
+    "A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1": [tag("harder")],
+    "When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in": [tag("dance")],
+    "If there's a hazard there, the foe is hurt as if you'd pushed it in": NOTE,
+    "Once a round, when a foe misses you while you're light, it loses 1 more Flame": [tag("chased")],
+    "Once a round while you're light, an attack that would hit you misses instead on a d6 roll of 6, or 5-6 if it's Declared":
+        [P("dodge", n=6, decl=5, once="round", **iff("adrift"))],
+    "Your free move covers three bands, and tight spaces no longer keep blows from carrying you": [P("freeMove", n=3)],
+    "You start each fight with 1 Drift, and on high ground if there is any in the scene": [trig("fightStart", "perch"), trig("fightStart", "drift")],
+    "Your crash ignores 2 Armor": [P("pierce", n=2, on="strike", **iff("crash"))],
+    "When a Strike you make while light hits, gain 1 Drift": [tag("lightHit")],
+    "If you've moved two or more bands this turn, your crash gets +1 to hit": [P("hit", n=1, on="strike", **iff("crash", "moved2"))],
+    "A crash that spends 3 or more Drift also leaves the target Prone": [tag("intoGround")],
+    "If your crash misses, keep half your Drift, rounded down": [tag("settle")],
+    "Once a fight, when your crash hits, you're light again at once": [tag("lightAgain", once="fight")],
     "You hear anything that moves within Medium, so Concealed foes there get no boon against you": [tag("windEar")],
-    "A move of two or more bands counts as a teleport for your abilities, and the first time you teleport each round, gain 1 Flame":
+    "A move of two or more bands counts as a teleport for your abilities (you still gain Drift from it), and the first time you teleport each round, gain 1 Flame":
         [tag("foldWind"), trig("teleport", "flame", 1, once="round")],
     "A Rush from above: the Press hits on a 15+ for +2 Flame and the target is Prone": [rush(exGain=2, exSt=["Prone"])],
-    "Descend also deals your Edge as damage to a Prone target": [rider("Descend", proneDmg="E")],
-    "You start each fight on high ground if there is any in the scene": [trig("fightStart", "perch")],
-    "Bands you cover with Fingertip Push count double for Weightless Blade (still max +2)": [prider("Weightless Blade", on="edge", set={"n": "bands2"})],
 
     # ---- Shivering Arrow
     "Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight": [tag("eyeSeen")],

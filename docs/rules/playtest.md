@@ -573,7 +573,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 5 | Vertigo Bullet | Guess | +11 | **+11** |
 | 5 | Murderous Blade | Guess | +9 | **+10** |
 | 6 | Pilgrim Fist | Lore: a well-known master lost to a low-ranking Ki Rata monk in three moves | +21 | **+20** |
-| 6 | Flying Snow | Guess: an art of lightness, not of killing | +32 | **+19** |
+| 6 | Flying Snow | Guess: an art of lightness, not of killing | +32 | **+19**, now +17 ([rebuilt](#drift-and-the-crash)) |
 | 6 | Medicine Palm | Lore: healers, sworn to do no harm | +12 | **+12** |
 | 6 | Fierce Horse Soul | Lore: a very narrow use, nearly all defence | +4 | **+4** |
 
@@ -606,7 +606,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Sword Souls, down:** orbit damage is 1 (was half your Tier, rounded up), *Many Edges* stops at +1 and *Thousand Edges* at +2 (were +2 and +3), and *Blades Already Drawn* gives 1 Flame (was 2).
 - **Halving a blow costs Flame:** *Take It on the Brow* costs 1 and no longer gives 2, *Spinning Ward* and *Drift Aside* cost 2, *Flicker Away* costs 1. *Kettle Body* covers one attack (was every attack for a round).
 - **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
-- **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier).
+- **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier). The whole tree has been [rebuilt](#drift-and-the-crash) since.
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
 - **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Diamond Soul has been [rebuilt](#the-lent-skin) since, without *Shatter Out* or *Stored Force*.
 - **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
@@ -619,11 +619,11 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Head of John, then Sword Souls, is not a problem with one of them.** In a mixed party at Tier V, a fighter who opens in one and changes to the other adds +20, against +23 for staying in Sword Souls and +17 for staying in Head of John. With every node of both, +21.
 - **Four of a kind still break it.** Four Ki Rata fighters with this branch won 96% of the older Deadly fight at Tier III before any of this, and they are stronger now. That isn't what this pass measures.
 
-**Still out of place.** Pilgrim Fist's troubadour and Flying Snow sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles and *Drift Aside* cost 3.
+**Still out of place.** Pilgrim Fist's troubadour and Flying Snow sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles and *Avalanche* need 5 Drift.
 
 **What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
-`python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one, `shapes` the Tier by Tier one, and `switch` the change of Form.
+`python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one (Flying Snow as it is now), `shapes` the Tier by Tier one, and `switch` the change of Form.
 
 ## The still centre
 
@@ -662,7 +662,7 @@ The script leaves out the capstone, foes who learn to wait, and how well a real 
 
 ## The true form
 
-Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
+Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles/krayu-mat-and-aguray-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
 
 **Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each, with the rebuilt Pankrash among the partners. In the script the angel shows one more stage every turn, one friend at Close is caught in the Burning Crown each turn, and an Aguray Mat fighter burns their soul whenever it's worth it.
 
@@ -683,19 +683,48 @@ Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true 
 
 `python3 tools/combat-sim/builds.py souls` prints the table.
 
+## Drift and the crash
+
+In December 2026 [Flying Snow](styles/flying-snow.md#drift) was rebuilt. A third of the old tree was heavy attacks from a weightless body. Now you hit softly and are hard to catch while you float, and moving and being missed build Drift. Taking your weight back spends all of it on one Strike, and leaves you solid until your next turn.
+
+**How the script plays it.** One fighter of the style beside three others, as in [One of each style](#one-of-each-style), 4,000 fights each. The script has no bands, so from Tier III it assumes the fighter moves two bands every turn, and one band before that. The fighter doesn't Strike until it has 3 Drift, unless a light Strike would finish the foe or it has 8 Flame.
+
+| How it's played | Gain, Tier III | Gain, Tier V | Mean |
+| --- | --- | --- | --- |
+| Float to 3 Drift, then crash | +14 | +21 | **+17** |
+| Crash every turn | +10 | +19 | **+15** |
+| Tight rooms: no Drift from moving | +8 | +14 | **+11** |
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Usual fights | +6 | +6 | +14 | +14 | +21 |
+| Long fights (twice the HP) | +7 | +8 | +15 | +14 | +24 |
+
+What this showed:
+
+- **Floating pays.** At first every point of Drift added damage, and crashing every turn was as good as waiting. So a crash with less than 3 Drift now adds nothing, and waiting is worth about 3 points more.
+- **It starts slowly.** At Tiers I and II it's one of the weakest styles. It comes into its own once it can move two bands and leave Close for free.
+- **It needs room.** With no Drift from moving, it loses more than a third of its worth.
+- **It's still a little high for its group at Tier V.** *Avalanche* is worth about 5 points there, which is why it works once a fight. *Drift Aside* now costs 3 Flame, which took about 2 points off.
+- **First things to change.** If it's too strong, let *Avalanche* need 5 Drift. If it's too weak, let *Drift Aside* cost 2 again.
+
+The script leaves out the capstone, hazards, high ground beyond *High Ground Always*, and foes who simply wait for you to land.
+
+`python3 tools/combat-sim/builds.py styles` prints the average, and `shapes` the Tier by Tier table.
+
 ## The lent skin
 
-Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, throws that hardness at sorcery and at blows meant for friends, and a master [lends it](styles.md#the-gem-skin) to someone else. Being hard always halves the damage of your Strikes. The old tree had a way around that: burst out of the skin for a full blow, then be hard again before the foes moved.
+Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, throws that hardness at sorcery and at blows meant for friends, and a master [lends it](styles/diamond-soul.md#the-gem-skin) to someone else. Being hard always halves the damage of your Strikes. The old tree had a way around that: burst out of the skin for a full blow, then be hard again before the foes moved.
 
 **Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each. One foe in ten fights with sorcery, which is about the compendium's share. The fighter stays hard unless a full blow would drop a foe that a half blow wouldn't. A friend in a lent skin lets go of it to Strike, unless they're badly hurt.
 
 | Build | Gain, Tier III | Gain, Tier V | Mean |
 | --- | --- | --- | --- |
 | Diamond Soul before, for comparison | | | **+21** |
-| Guard: throws the skin at blows and spells | +17 | +20 | **+19** |
-| Vessel: lends the skin | +14 | +18 | **+16** |
-| Guard, when half the foes use sorcery | +28 | +30 | **+29** |
-| Vessel, when half the foes use sorcery | +24 | +25 | **+25** |
+| Guard: throws the skin at blows and spells | +16 | +21 | **+19** |
+| Vessel: lends the skin | +12 | +18 | **+15** |
+| Guard, when half the foes use sorcery | +27 | +30 | **+28** |
+| Vessel, when half the foes use sorcery | +24 | +25 | **+24** |
 
 - **It comes down a little.** The lore puts it in the fifth group, and it was above it. The guard is still at the top of that group.
 - **Sorcerers are its fight.** Against a cult or a court of the Art it's worth as much as a master of cutting. If your campaign is full of them, let *Turn the Word* cost 3 Flame.
