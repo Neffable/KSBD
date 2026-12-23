@@ -64,7 +64,7 @@ OWN_WORDS = {
     "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
     "Krayu Mat and Aguray Mat": r"\bWings show\b|\bWhole Form\b",
     "Pattram Sword Hand": r"\bignore being winded\b",
-    "Demon Flips the Cart": r"\bHeat\b|\bFuel\b|\byou Eat\b",
+    "Demon Flips the Cart": r"\bthe fire (?:is lit|out)\b|\bFuel\b|\bburning empty\b|\byou Eat\b",
     "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",
     "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",
     "Shivering Arrow": r"\b[Dd]raw\b|\b[Dd]rawn\b|\bHold \d|\bfoes? you(?:'ve)? judged?\b|\bjudged foes\b",

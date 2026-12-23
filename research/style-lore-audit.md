@@ -50,7 +50,7 @@ Proposed: make Ten Thousand Blows an upgrade path of Stop Time (many Presses at 
 
 Matches almost line by line: humans and devils only, eating three or four times as much, hunger burning the body, One Finger, House-Sized Boulder, Hurl a Man, Throw the Ship, Ippo Kemon holding the bridge with bodies, self-immolation at the end (Last Meal).
 
-**Rebuilt in December 2026** as a furnace: Heat rises each round and decides what you can throw, food is Fuel, and when it runs out the fire eats you. Before, hunger was a small bonus you could choose, and one node took its cost away. The numbers and eating in a fight are this game's own reading, so they stay on the rules page and off the lore page.
+**Rebuilt in December 2026** as a furnace: you light a fire that makes you strong at once, food is its Fuel, and when that runs out the fire eats you. (A first version had the strength climb round by round, which the lore doesn't say.) Before, hunger was a small bonus you could choose, and one node took its cost away. The numbers and eating in a fight are this game's own reading, so they stay on the rules page and off the lore page.
 
 Gaps: the lore says it is popular with Belligerent and Mendicant Knights; no cross-link reaches Sword Law or Invincible Heavy Crashing Wave. The ship was thrown "while drunk" (could link to Pankrash's One More Cup).
 

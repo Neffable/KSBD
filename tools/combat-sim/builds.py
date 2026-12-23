@@ -26,7 +26,8 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py proud       (Leisure Kicks: rich or not, and with the hands left in the sleeves)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
-     python3 tools/combat-sim/builds.py demons      (Demon Flips the Cart: fed, poor and starving)
+     python3 tools/combat-sim/builds.py demons      (Demon Flips the Cart: fed, poor and starving;
+                                                      add `carried` for its fire in other styles' Forms)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
 """
@@ -84,8 +85,7 @@ ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge
 def furnace(T, fuel=4, meals=3):
     """Demon Flips the Cart on a full belly, for stoke() and burn_fuel()."""
     return dict(
-        edge=1, furnace=dict(top=heat_top(T), fuel=fuel, meals=meals, meal=4, quick=True, ahead=int(T >= 5), boulder=T >= 3, ship=T >= 5,
-                     plate=T >= 5),
+        edge=STRENGTH[0] + (T >= 5), furnace=dict(fuel=fuel, meals=meals, meal=4, quick=True, boulder=T >= 3, ship=T >= 5, plate=T >= 5),
         **(dict(blood_vig=1, dmg=1, haze='first') if T >= 3 else {}), **(dict(miss_hurt=1) if T >= 5 else {}))
 
 
@@ -94,13 +94,12 @@ def starving(T):
     if T < 2:
         return furnace(T)
     return dict(
-        edge=1, furnace=dict(top=heat_top(T), fuel=0, meals=0, fast=True, out=True, belly=T >= 3, thin=2 + (T >= 5), plate=T >= 5),
+        edge=STRENGTH[0], furnace=dict(fuel=0, meals=0, out=True, belly=T >= 3, thin=2 + (T >= 5)),
         burn=dict(scald=T >= 3, free=False),
         **(dict(blood_vig=1, bloodied_dmg=1) if T >= 3 else {}), **(dict(miss_hurt=1, haze='first', bloodied_aim=1) if T >= 5 else {}))
 
 
-def heat_top(T):
-    return 2 if T < 2 else 3 if T < 4 else 4
+STRENGTH = [2]  # the Form's Edge
 
 
 # Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
@@ -238,12 +237,12 @@ BUILDS = {
     'Leisure Kicks': lambda T: abbess(T),
     'Leisure Kicks, rich': lambda T: abbess(T, start=1),
     'Leisure Kicks, hands never out': lambda T: abbess(T, never=True),
-    # The furnace (December 2026): Heat rises each turn and gives Edge, and burns Fuel, which is food.
-    # See stoke() and burn_fuel() below. The old tree, with its bonus for going hungry, is in BEFORE.
+    # The furnace (December 2026): +2 Edge while the fire is lit, for a Fuel a turn, which is food.
+    # Everyone here lights it on their first turn. See stoke() and burn_fuel() below. The old tree, with its bonus for going hungry, is in BEFORE.
     # Fed, and lifting. I: One Finger, Eat Like Three. III adds Steaming Body, Ox in the Arms, Heat
     #      Haze, Hurl a Man, House-Sized Boulder.
-    # V adds Throw the Ship (keystone: starts a Heat higher), Clog the Bridge, Burn the Miss,
-    #      Immovable Bulk, Shoulder It (keystone: Armor from Heat 3). This script has no bands, so
+    # V adds Throw the Ship (keystone: +1 Edge), Clog the Bridge, Burn the Miss,
+    #      Immovable Bulk, Shoulder It (keystone: Armor while there's Fuel). This script has no bands, so
     #      throwing people about isn't counted, nor are Dead Men and Horses and Share the Table.
     'Demon Flips the Cart': furnace,
     # Lives on what everybody else eats, and has nothing in the bag.
@@ -569,9 +568,9 @@ def pc(path, T, cfg, mods):
         swell(c, m['pride']['start'])
     c.cups = 0                               # Crashing Wave: what it has drunk this fight
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
-    c.heat, c.fuel, c.meals = 0, 0, 0        # Demon Flips the Cart
+    c.fuel, c.meals = 0, 0                   # Demon Flips the Cart
     if m.get('furnace'):
-        c.heat, c.fuel, c.meals = m['furnace'].get('ahead', 0), m['furnace']['fuel'], m['furnace']['meals']
+        c.fuel, c.meals = m['furnace']['fuel'], m['furnace']['meals']
     c.st = {}
     c.broken, c.held, c.last, c.run, c.whole = set(), None, None, 0, False  # Five Elements: its seals
     c.speed = 0
@@ -1676,11 +1675,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if m.get('heal_flame'):
                 a.F = min(10, a.F + 1)
     fu = m.get('furnace')
-    if fu and a.meals and a.fuel < appetite(a) and acts:
+    if fu and fu.get('carried') and 'lit' not in a.used:
+        a.used.add('lit')
+        acts -= 1  # light it, then an action to Change Form
+    if fu and a.meals and a.fuel < APPETITE[0] and acts:
         if fu.get('quick') and 'quick' not in a.used:
             a.used.add('quick')  # Eat Like Three: the first meal is free
             eat(a, fu)
-        elif a.HP <= max(a.maxHP // 2, 4 * a.heat) and a.F >= min(e.guard for e in tgts):
+        elif a.HP <= max(a.maxHP // 2, 2 * FIRE_EATS[0] * a.T) and a.F >= min(e.guard for e in tgts):
             eat(a, fu)  # it can Strike without a Press first
             a.pressed_ally = True
     lo = m.get('low')
@@ -2074,7 +2076,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 if fu:
-                    d += a.heat + (fu.get('thin', 0) if not a.fuel else 0)
+                    d += fu.get('thin', 0) if not a.fuel else 0
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
@@ -2193,7 +2195,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     for e in at_close(enemies):
                         if e is not t:
                             take(e, max(1, (gross + 1) // 2 - getattr(e, 'Armor', 0)))
-                sp = m.get('splash') or (dict(n=9, plus=0, area=True) if fu and fu.get('boulder') and a.heat >= 3 else None)
+                sp = m.get('splash') or (dict(n=9, plus=0, area=True) if fu and fu.get('boulder') else None)
                 if sp:  # Divide the Many, Breaking Wave with Second Wave
                     for e in [e for e in at_close(enemies) if e is not t][:sp['n']]:
                         if not sp.get('area') or r >= e.Def and (e.mob is not None or f0 >= e.guard):
@@ -2670,18 +2672,12 @@ def doctor_turn(a, allies, enemies, cfg):
 
 
 def stoke(a, fu):
-    """Demon Flips the Cart, the start of the turn: the Heat rises, twice as fast on an empty belly."""
-    a.heat = min(fu['top'], a.heat + (2 if fu.get('fast') and not a.fuel else 1))
-    if fu.get('plate') and a.heat >= 3 and 'plate' not in a.used:
-        a.used.add('plate')  # Shoulder It: Armor from Heat 3
-        a.Armor = min(3, a.Armor + 1)
+    """Demon Flips the Cart, the start of the turn."""
+    if fu.get('plate') and (a.fuel > 0) != ('plate' in a.used):  # Shoulder It: Armor while there's Fuel
+        a.used ^= {'plate'}
+        a.Armor += 1 if a.fuel else -1
     if fu.get('belly') and not a.fuel:
         a.F = min(10, a.F + 1)  # Fire in the Belly
-
-
-def appetite(a):
-    """What the fire will want at the end of this turn."""
-    return 1 if a.heat < 3 else 2
 
 
 def eat(a, fu):
@@ -2690,21 +2686,22 @@ def eat(a, fu):
 
 
 def burn_fuel(a, enemies):
-    """The end of the turn: the fire takes its Fuel, or else it takes twice your Heat in HP."""
+    """The end of the turn: the fire takes its Fuel, or else it takes twice your Tier in HP."""
     fu = getattr(a, 'm', {}).get('furnace')
     if not fu or not a.alive():
         return
-    if a.fuel >= appetite(a):
-        a.fuel -= appetite(a)
+    if a.fuel >= APPETITE[0]:
+        a.fuel -= APPETITE[0]
         return
     a.fuel = 0
-    a.HP -= FIRE_EATS[0] * a.heat
+    a.HP -= FIRE_EATS[0] * a.T - (2 if fu.get('thin') else 0)  # Empty Belly: 2 less
     if not a.alive() or fu.get('out'):
         for e in at_close(enemies):  # Let It Out, or it was the end of you
-            take(e, max(1, a.heat * (1 if a.alive() else 2) - getattr(e, 'Armor', 0)))
+            take(e, max(1, a.T * (1 if a.alive() else 2) - getattr(e, 'Armor', 0)))
 
 
-FIRE_EATS = [2]
+FIRE_EATS = [2]  # HP for each Tier
+APPETITE = [1]   # Fuel a turn
 
 
 def hunger(a, allies):
@@ -2749,7 +2746,7 @@ def area_strike(a, enemies, scale):
     """Cleave the Mountain or Ten-Point Blow (once a fight, full damage) or Scatter the Field (half)
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
     m = getattr(a, 'm', {})
-    ship = (m.get('furnace') or {}).get('ship') and a.heat >= 4  # Throw the Ship
+    ship = (m.get('furnace') or {}).get('ship')  # Throw the Ship
     if not m.get('cleave') and not m.get('scatter') and not m.get('ten') and not ship:
         return None
     near = at_close(enemies)
@@ -2769,7 +2766,7 @@ def area_strike(a, enemies, scale):
         if r < e.Def:
             continue
         any_hit = True
-        d = max(1, w + a.Edge + (a.heat + m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
+        d = max(1, w + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
         take(e, d if full else (d + 1) // 2)
         e.press = 0
         if not e.alive():
@@ -3265,9 +3262,26 @@ def beggars(N=2500, ways=()):
             print(f'{b:32s}' + ''.join(f'{x:+8.1f}' for x in g) + f'{st.mean(g[:3]):+8.1f}', flush=True)
 
 
+CARRIED = ['Pankrash', 'Empty Palms', 'Krayu Mat, twin soul', 'Pattram Sword Hand', 'Leisure Kicks', 'Invincible Heavy Crashing Wave',
+           'Diamond Soul', 'Twenty Five Purities', 'Pilgrim Fist, pilgrim', 'Head of John']
+
+
+def carrying(way):
+    """Another fist style with Kindled Flesh as a second Form: light the fire, then an action to change
+    to the first. +2 Edge (same bonus, best one), the usual three meals, and none of the tree's other nodes."""
+    def build(T):
+        b = way(T)
+        return dict(b, edge=max(b.get('edge', 0), STRENGTH[0]), furnace=dict(fuel=4, meals=3, carried=True))
+    return build
+
+
+for _b in CARRIED:
+    BUILDS[_b + ', burning'] = carrying(BUILDS[_b])
+
 DEMONS = ['Demon Flips the Cart', 'Demon Flips the Cart, no money for food', 'Demon Flips the Cart, starving', 'the old Demon Flips the Cart']
 BUILDS[DEMONS[3]] = OLD_DEMON
 HOME_DEMON = dict.fromkeys(DEMONS, 'Demon Flips the Cart')
+HOME_DEMON.update({b + ', burning': next(s for s, ways in STYLES.items() if b in ways) for b in CARRIED})
 
 
 def demons(N=2500):
@@ -3281,6 +3295,16 @@ def demons(N=2500):
         for b in names[1:]:
             g = {T: [100 * (won[(T, e, b, N, False) + long] - won[(T, e, 'Bare engine', N, False) + long]) for e in MIXED] for T in range(1, 6)}
             print(f'{b:42s}' + ''.join(f'{st.mean(g[T]):+7.1f}' for T in g) + ('' if long else '   |' + ''.join(f'{x:+6.0f}' for x in g[3]) + '   |' + ''.join(f'{x:+6.0f}' for x in g[5])), flush=True)
+
+
+def carried(N=2500):
+    """The fire lit in Kindled Flesh and carried into the other fist styles' Forms."""
+    jobs = [(T, e, b, N, False) for T in (1, 3, 5) for b in ['Bare engine'] + [x + y for x in CARRIED for y in ('', ', burning')] for e in MIXED]
+    with Pool() as pool:
+        won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
+    print('== gain at Tiers I, III and V, then the same with the fire carried in')
+    for b in CARRIED:
+        print(f'{b:32s}' + '   |'.join(''.join(f"{st.mean(100 * (won[(T, e, x, N, False)] - won[(T, e, 'Bare engine', N, False)]) for e in MIXED):+7.1f}" for T in (1, 3, 5)) for x in (b, b + ', burning')), flush=True)
 
 
 FELL = [0]  # how often the fighter being measured was down at the end, for `eyes`
@@ -3506,6 +3530,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['beggars']:
         beggars()
+        sys.exit()
+    if sys.argv[1:] == ['demons', 'carried']:
+        carried()
         sys.exit()
     if sys.argv[1:] == ['demons']:
         demons()

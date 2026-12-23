@@ -922,6 +922,8 @@
 #ksbd-play .kp-stance .kp-stgo { flex: none; font-size: 0.72rem; font-weight: 700; color: #ffdc8f; }
 #ksbd-play .kp-stance .kp-stgo::after { content: " ▾"; }
 #ksbd-play .kp-stance-no .kp-stgo { opacity: 0.55; }
+#ksbd-play .kp-btn.kp-fire.kp-fire { border-color: #c2502e; background: linear-gradient(90deg, rgba(150, 48, 20, 0.55), rgba(60, 20, 12, 0.35)); }
+#ksbd-play .kp-fire:disabled { opacity: 0.55; }
 #ksbd-play .kpa-bar .kp-stance { margin: 0; padding: 0.3rem 0.5rem; }
 #ksbd-play .kpa-bar .kp-stance small { -webkit-line-clamp: 2; line-height: 1.25; }
 #ksbd-play .kp-stbox .kp-stnow { display: grid; gap: 0.15rem; padding: 0.5rem 0.7rem; border: 1px solid #a8812f; border-radius: 4px; background: rgba(150, 112, 36, 0.2); }
