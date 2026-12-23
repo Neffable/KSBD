@@ -14,6 +14,9 @@
 /* on the rules page it stays in view while you scroll to the buttons */
 #ksbd-play:not([data-app]) .kp > .kp-coach { position: sticky; top: 3rem; z-index: 6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
 
+/* scroll what's lit clear of the coach card there */
+#ksbd-play:not([data-app]) .kp-tut-hi { scroll-margin: 13rem 0 2rem; }
+
 /* what to tap */
 #ksbd-play .kp-tut-hi:not(.kp-col) { outline: 3px solid #f0cf7a; outline-offset: 1px; animation: kp-tut-glow 1.2s ease-in-out infinite alternate; }
 #ksbd-play .kpa-acts .kp-tut-hi { outline-offset: -3px; }

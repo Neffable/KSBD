@@ -20,7 +20,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     const pg = await ctx.newPage(); pg.setDefaultTimeout(15000);
     pg.on('pageerror', e => ok(false, name + ' pageerror ' + e.message));
     const tap = async l => run.where === 'app' ? l.tap() : l.click();
-    const st = () => pg.evaluate(() => { const g = KSBDPlay.state(), m = g.units.find(u => u.side === 'pc'), f = g.units.find(u => u.side === 'foe'); return { round: g.round, over: g.over, waiting: g.waiting && !g.busy && g.waiting.kind, modal: KSBDPlay.ui.modal && KSBDPlay.ui.modal.title, me: { F: m.F, HP: m.HP, pos: m.pos }, foe: { F: f.F, HP: f.HP, pos: f.pos } }; });
+    const st = () => pg.evaluate(() => { const g = KSBDPlay.state(), m = g.units.find(u => u.side === 'pc'), f = g.units.find(u => u.side === 'foe'); return { round: g.round, side: g.side, over: g.over, waiting: g.waiting && !g.busy && g.waiting.kind, modal: KSBDPlay.ui.modal && KSBDPlay.ui.modal.title, me: { F: m.F, HP: m.HP, pos: m.pos }, foe: { F: f.F, HP: f.HP, pos: f.pos } }; });
     let shot = 0; const snap = async () => { if (shots && run.wager === 'first' && run.clash === 'win') await pg.screenshot({ path: path.join(shots, run.where + '-' + String(++shot).padStart(2, '0') + '.png') }); };
     // a real fight waits to be resumed, and the party has a Wound
     await pg.goto(base + (run.where === 'app' ? '/app/' : '/rules/play/'));
@@ -31,13 +31,15 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     await snap(); await tap(pg.locator('[data-coach="start"]'));
     if (!shots || run !== runs[0]) await pg.evaluate(() => { KSBDPlay.ui.setup.speed = 5; });
     const coach = pg.locator('.kp-coach'), said = [];
-    let refused = 0;
+    let refused = 0, holds = 0;
     for (const t0 = Date.now(); Date.now() - t0 < 45000;) {
       await coach.waitFor().catch(() => {});
-      const s = await st();
+      let s = await st();
       if (s.over) break;
       // read the coach and the fight at the same moment, and only once it's settled
-      if (!s.modal && !s.waiting) { await pg.waitForTimeout(40); continue; }
+      const next = pg.locator('[data-coach="next"]'), held = !s.modal && !s.waiting && s.side === 'foe' && await next.count() > 0;
+      if (!s.modal && !s.waiting && !held) { await pg.waitForTimeout(40); continue; }
+      if (held) s = await st(); // it may have only just stopped
       const t = await coach.first().locator('p').innerText();
       if (/lost the lot/.test(t)) ok(s.foe.F === 0 && s.me.HP === 20, name + ' foe spent its Flame: ' + JSON.stringify(s));
       if (t && said[said.length - 1] !== t) { said.push(t); await pg.waitForTimeout(run.where === 'app' && shots ? 500 : 60); await snap(); }
@@ -47,7 +49,12 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
         else await tap(pg.locator('.kp-mopt').first());
         continue;
       }
-      const next = pg.locator('[data-coach="next"]'), hi = pg.locator('.kp-tut-hi');
+      const hi = pg.locator('.kp-tut-hi');
+      if (held) {
+        // the bravo waits for the tap: nothing in the fight changes until then
+        const s1 = JSON.stringify(await st()); await pg.waitForTimeout(150); ok(JSON.stringify(await st()) === s1, name + ' the bravo went on without a tap'); holds++;
+        await tap(next); continue;
+      }
       if (await next.count()) {
         // nothing else gets through while the coach is talking
         const end = pg.locator('[data-cmd="end"]').first();
@@ -66,9 +73,11 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     const s = await st();
     ok(s.round === 3 && !s.over, name + ' reaches round 3: ' + JSON.stringify(s));
     ok(refused > 3, name + ' tried to break out');
+    ok(holds === 6, name + ' stops six times on the bravo\'s turns: ' + holds);
     const all = said.join('\n');
+    for (const w of ['HP', 'Halo', 'Defense', 'Edge', 'Tier', 'actions']) ok(all.includes(w), name + ' explains ' + w);
     ok(/from 1 to 3 Flame/.test(all) && /from 3 to 2/.test(all), name + ' Press numbers');
-    ok(/Struck with all its Flame and missed/.test(all), name + ' round 1');
+    ok(/wagered all its Flame, so the miss lost the lot/.test(all), name + ' round 1');
     const want = { win: /hit back for \d+ damage/, tie: /stopped its Strike cold/, lose: /It won the clash and hit you/, no: /You let it come/ }[run.clash];
     ok(want.test(all), name + ' clash result: ' + said[said.length - 2]);
     ok(!/NaN|undefined|-\d/.test(all), name + ' text');
