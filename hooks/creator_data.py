@@ -14,7 +14,8 @@ import posixpath
 import re
 
 CREATOR_PAGE = "rules/creator.md"
-CREATOR_PAGES = (CREATOR_PAGE, "app/creator.md")  # the second is the same creator inside the fight app
+CREATOR_APP_PAGE = "app/creator.md"
+CREATOR_PAGES = (CREATOR_PAGE, CREATOR_APP_PAGE)  # the second is the same creator inside the fight app
 PLACEHOLDER = "<!-- ksbd-creator-data -->"
 PLAY_PAGE = "rules/play.md"
 APP_PAGE = "app/index.md"
@@ -956,7 +957,7 @@ def on_config(config, **kwargs):
     _blocks_blob = json.dumps(blocks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # the one-use items, weapons and relics a game master can hand out
     _items_blob = json.dumps(_sibling("play_items").build(_data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/creator.css", "assets/creator.js", "assets/play.css", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
+    for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/creator.css", "assets/creator.js", "assets/creator-tutorial.css", "assets/creator-tutorial.js", "assets/play.css", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
                 "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
@@ -988,7 +989,8 @@ def on_post_page(output, page, **kwargs):
     for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js"):
         output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
     if page.file.src_uri in CREATOR_PAGES:
-        link = '<link rel="stylesheet" href="../../assets/creator.css?v=' + _versions["assets/creator.css"] + '">'
+        sheets = ("assets/creator.css", "assets/creator-tutorial.css") if page.file.src_uri == CREATOR_APP_PAGE else ("assets/creator.css",)
+        link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in sheets)
         output = output.replace("</head>", link + "</head>", 1)
     if page.file.src_uri == APP_PAGE:
         for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js"):
@@ -1015,7 +1017,9 @@ def on_page_content(html, page, **kwargs):
     if PLACEHOLDER not in html:
         raise RulesFormatError(f"creator_data: {page.file.src_uri} lost its data placeholder")
     blob = json.dumps(_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    script = f'<script src="../../assets/creator.js?v={_versions["assets/creator.js"]}"></script>'
+    # the guided lesson belongs to the fight app's copy
+    scripts = ("assets/creator.js", "assets/creator-tutorial.js") if page.file.src_uri == CREATOR_APP_PAGE else ("assets/creator.js",)
+    script = "".join(f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in scripts)
     return html.replace(PLACEHOLDER, f'<script type="application/json" id="ksbd-creator-data">{blob}</script>{script}')
 
 
