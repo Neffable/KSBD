@@ -302,7 +302,7 @@ window.KSBDGame = (function () {
     window.addEventListener("keydown", function (ev) {
       if (ev.key !== "Escape" || UI.screen !== "play" || !A.state()) return;
       if (S.menu) { S.menu = false; ev.stopPropagation(); A.render(); }
-      else if (!UI.pending && !UI.card && !UI.modal && !UI.sheet && !UI.pushPick) { S.menu = true; ev.stopPropagation(); A.render(); }
+      else if (!UI.pending && !UI.card && !UI.modal && !UI.stances && !UI.sheet && !UI.pushPick) { S.menu = true; ev.stopPropagation(); A.render(); }
     }, true);
     // the map builder, the shared-fight screen and the pop-up cards draw themselves
     new MutationObserver(function (ms) {
