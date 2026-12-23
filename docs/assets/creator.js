@@ -1024,7 +1024,7 @@
     Object.keys(S.nodes).forEach(function (t) {
       if (!tree(t)) return;
       S.nodes[t].forEach(function (id) {
-        if (id === "root" || id === "cap" && isSide(t)) return; // a companion art never takes a slot
+        if (id === "root" || isSide(t)) return; // nothing in a companion art takes a slot
         var n = nodeInfo(t, id);
         if (SLOT_TYPES[n.type] || n.type === "Capstone") {
           var ups = S.nodes[t].filter(function (u) { var x = nodeOf(t, u); return x && x.upgrades === id; });
@@ -1968,8 +1968,8 @@
     if (side && !standsAlone()) S.nodes[side].forEach(function (id) {
       var n = nodeInfo(side, id);
       if (id === "root") put(n.name, "Practice · " + side, withUps(n.text, upsOf(side, "root")), n.slot, n.slot);
-      else if (id === "cap") put(n.name, "Capstone · " + side, n.text, "Passive");
-      else if (n.type === "Passive" || n.type === "Interrupt") put(n.name, n.type + " · " + side, withUps(n.text, upsOf(side, id)), n.type, slotOf(n));
+      else if (id === "cap") put(n.name, "Capstone · " + side, n.text, n.slot ? "Active" : "Passive", n.slot);
+      else if (n.type !== "Upgrade") put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + side, withUps(n.text, upsOf(side, id)), n.type, slotOf(n));
     });
     var af = artForm(S.form);
     if (af) {

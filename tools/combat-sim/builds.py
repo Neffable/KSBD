@@ -16,7 +16,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py gunfighters (Vertigo Bullet's three ways)
      python3 tools/combat-sim/builds.py riders      (Rider of the Endless Path's three ways)
      python3 tools/combat-sim/builds.py focus       (Ki Rata against foes that break its focus)
-     python3 tools/combat-sim/builds.py companions  (Five Elements beside each strong style)
+     python3 tools/combat-sim/builds.py companions  (each companion art beside each strong style)
      python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
@@ -181,12 +181,6 @@ BUILDS = {
         big=2, parry=3 if T >= 2 else 4, parry_p=1 if T >= 5 else 0.6, prayer=2, first_boon=1,
         **(dict(calm=2, first=T, pen=9, strike_st='Vulnerable') if T >= 3 else {}),
         **(dict(miss_flame=1, miss_guard=1, turn_point=2, guard=1, **{'def': 1}) if T >= 5 else {})),
-    # III: Constitution, Herd Sense, Close and Pin, Without Harm, Quelling Finger, Ancient
-    #      Hide, Hardship, Store the Breath.
-    # V adds Evil-Quelling Fist (keystone), Winter After the Blow, Chariot Sprint, Never Tires,
-    #      Run It Down, Horizon Gaze (keystone, +1 Defense), Long Breath.
-    'Fierce Horse Soul': lambda T: dict(
-        armor=1, hp_t=int(T >= 2), gambit=(3, 'Stunned', 1) if T >= 3 else None, fist=T >= 5, taken=T >= 5, **{'def': 1 + (T >= 5)}),
     # III: Flicker Kick, Light Toes, Two Kicks, Kick the Head Off, Both Feet, Unworthy of My
     #      Fists, Too Angry to Aim, Long Legs.
     # V adds Rain of Heels (keystone, +2 to hit), Land Kicking, Mock the Fallen, Laugh at Them,
@@ -493,6 +487,7 @@ def pc(path, T, cfg, mods):
     c.whole_hp, c.ashes = c.maxHP, 0         # Aguray Mat: max HP before any of it burned, and what has
     if m.get('soul', {}).get('burnt'):       # carried in from earlier fights
         burn_soul(c, c.maxHP // 2, True)
+    c.prey, c.breath = None, 0               # Fierce Horse Soul: the Quarry, and the breath stored for it
     c.miles = 0
     c.cups = 0                               # Crashing Wave: what it has drunk this fight
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
@@ -961,6 +956,12 @@ def take(t, d, src=None):
         d = mounted(t, d, src)
     if m is not None and m.get('seals') and src is not None:
         d = soften(t, d, src)
+    if m is not None and src is not None and d > 0:
+        if t.HP <= t.maxHP // 2:
+            src.guilty = True  # it hits someone who is bloodied
+        if m.get('hunt') and m['hunt'].get('hard') and t.prey is not None and t.prey.alive() and getattr(t, 'pained', 0) != ROUND[0]:
+            t.pained = ROUND[0]  # Hardship
+            breathe(t, 1)
     if m is not None and d >= t.HP + v + getattr(t, 'hide', 0):
         if getattr(t, 'saves', 0):
             t.saves -= 1
@@ -1064,6 +1065,29 @@ def answer(a, t, enemies):
         a.breathed = ROUND[0]
         break_seal(a, after(a.last), True)
     return 'metal' in known
+
+
+# Fierce Horse Soul, the other companion art: hunt=dict(hard=..., take=..., mend=..., fist=...).
+# The Quarry is whoever you're fighting. There are no bands here, so the chase and
+# the pin aren't counted.
+HUNT = dict(cap=1, take=2, guilty=1)  # breath held above your Tier; HP taken alive for each Tier, and what guilt adds
+
+
+def breathe(a, n):
+    a.breath = min(a.T + HUNT['cap'], a.breath + n)
+
+
+def let_go(a, t):
+    """A Strike hits the Quarry: the breath goes into the blow, or mends you if you need it more."""
+    h = a.m['hunt']
+    k, a.breath = a.breath, 0
+    if h.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND and k >= 4:
+        a.used.add('fist')  # Evil-Quelling Fist
+        return 2 * k + (getattr(t, 'Armor', 0) if getattr(t, 'guilty', False) else 0)
+    if h.get('mend') and a.HP <= a.maxHP // 2:
+        a.HP = min(a.maxHP, a.HP + k)  # Breath Mends Body
+        return 0
+    return k
 
 
 FIRE = [2]    # damage from Answer in Fire, ignoring Armor
@@ -1491,6 +1515,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
         near = [p for p in allies if p is not a and p.alive()]
         if near:
             t = random.choice(near)  # Lost, and a friend was the nearest thing breathing
+    prey = None
+    if m.get('hunt') and a.side == 'pc' and t.mob is None:
+        if a.prey is None or not a.prey.alive():
+            a.prey, a.breath = t, 0
+        prey = t = a.prey
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
         scale = 0
@@ -1563,6 +1592,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
         armor_t = min(3, armor_t + t.m.get('armor_bloodied', 0))
     while acts > 0 and t.alive():
         exposed = has(t, 'Exposed') or (m.get('ambush') and not a.first_done)
+        if prey is t and not struck and a.F >= 3 and m['hunt'].get('take') and (a.F < t.guard or a.F + a.Edge - armor_t < t.HP) and t.HP + getattr(t, 'vig', 0) <= a.T * (HUNT['take'] + (HUNT['guilty'] if getattr(t, 'guilty', False) else 0)):
+            a.F -= 3  # Taken Alive
+            if roll(scale + sim.attack_bonus(a)) + aim >= t.Def:
+                t.HP = 0
+                a.drops += 1
+            else:
+                a.F = max(0, a.F - 1)
+            struck = True
+            acts -= 1
+            continue
         feed = m.get('feed_now') and t.mob is None and t.HP <= t.maxHP // 2  # Feed Now: ignore Guard vs bloodied
         g = m.get('gambit')
         if (vt and vt.get('down') and not struck and t.mob is None and getattr(t, 'vert', 0) >= 3 and a.F >= 3 and a.F < t.guard
@@ -1584,8 +1623,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.F -= g[0]
             if r >= t.Def:
                 t.st[g[1]] = g[2]
-                if m.get('taken'):
-                    t.st['Exposed'] = 2  # Quarry Taken
                 if m.get('gambit_dmg'):
                     take(t, m['gambit_dmg'])
             else:
@@ -1745,9 +1782,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += nm['dmg']
                     if m.get('pilgrim') and foes_acted:
                         d += m['pilgrim']  # Guard the Pilgrim
-                    if m.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND:
-                        a.used.add('fist')
-                        d += 6 + a.stored  # Evil-Quelling Fist: your Halo and the store
+                    if prey is t and a.breath:
+                        d += let_go(a, t)
                 if lo and lo['cling'] and not lo['burden']:
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
@@ -2059,9 +2095,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if m.get('nights') and a.nights < m['nights']:
             a.nights += 1  # Three Nights of Typhoon
             a.Armor = min(3, a.Armor + 1)
-        if m.get('fist') and not struck and a.F >= 9:
-            a.F -= 1
-            a.stored = min(2 * a.T, a.stored + 1)  # Store the Breath
+        if m.get('hunt') and prey is not None and prey.alive():
+            breathe(a, 1 if struck else 2)  # Store the Breath
         if m.get('stone'):
             if a.stone:
                 a.stored = min((a.T + 1) // 2 if m['stone']['stored'] == 'half' else a.T, a.stored + 1) if m['stone']['stored'] else 0
@@ -2532,19 +2567,31 @@ def seals(T):
     return dict(answers=CYCLE if T >= 3 else ('metal', 'wood'), ups=T >= 3, cycle=T >= 3, cap=T >= 5)
 
 
-def with_seals(style):
-    return lambda T: dict(BUILDS[style](T), seals=seals(T))
+# And Fierce Horse Soul: the practice and Store the Breath from the start, everything
+# but the Fist at Tier III, the Fist from Tier IV.
+def hunt(T):
+    return dict(hard=T >= 2, take=T >= 3, mend=T >= 3, fist=T >= 4)
+
+
+SIDES = {'Five Elements': ('seals', seals), 'Fierce Horse Soul': ('hunt', hunt)}
+
+
+def beside(style, art):
+    key, nodes = SIDES[art]
+    return lambda T: dict(BUILDS[style](T), **{key: nodes(T)})
 
 
 STRONG = ['Bare engine', 'Sword Law', 'Pattram Sword Hand', 'Pankrash', 'Krayu Mat, twin soul', 'Murderous Blade', 'Head of John', 'Rider, keeper']
 
 
 def companions(N=2000):
-    """Each strong style with and without the companion art, against Ki Rata, which shuts it out."""
+    """Each strong style alone and with each companion art, against Ki Rata, which shuts them out."""
     names = []
     for b in STRONG:
-        BUILDS[b + ' + Five Elements'] = with_seals(b)
-        names += [b, b + ' + Five Elements']
+        names.append(b)
+        for art in SIDES:
+            BUILDS[f'{b} + {art}'] = beside(b, art)
+            names.append(f'{b} + {art}')
     versus(names + ['Ki Rata, later fights'], N)
 
 
@@ -2557,7 +2604,7 @@ class Shallow(int):
 def worth_cell(job):
     how, style, mixed = job
     random.seed(str(job))
-    BUSY[0] = 0.5 if how == 'companion, half the interrupts spent' else 0.0
+    BUSY[0] = 0.5 if how == 'Five Elements, half the interrupts spent' else 0.0
     if how == 'Ki Rata instead':
         cfg = BUILDS['Ki Rata, later fights']
     elif how == 'eight more of its own':
@@ -2565,15 +2612,16 @@ def worth_cell(job):
     elif how == 'nothing more':
         cfg = lambda T: BUILDS[style](Shallow(T))
     else:
-        cfg = lambda T: dict(BUILDS[style](Shallow(T)), seals=seals(T))
+        key, nodes = SIDES[how.split(',')[0]]
+        cfg = lambda T: dict(BUILDS[style](Shallow(T)), **{key: nodes(T)})
     BUILDS['_'] = cfg
     return run(5, ENCOUNTERS['Deadly: Legend + 1 standard'], '_', 5000, mixed=mixed)[0]
 
 
 def worth():
-    """The same XP spent two ways at Tier V: the companion art, or eight more nodes of one's own style."""
+    """The same XP spent two ways at Tier V: a companion art, or eight more nodes of one's own style."""
     styles = ['Sword Law', 'Murderous Blade', 'Krayu Mat, twin soul', 'Head of John', 'Pattram Sword Hand', 'Rider, keeper']
-    hows = ['nothing more', 'eight more of its own', 'companion', 'companion, half the interrupts spent', 'Ki Rata instead']
+    hows = ['nothing more', 'eight more of its own', 'Five Elements', 'Five Elements, half the interrupts spent', 'Fierce Horse Soul', 'Ki Rata instead']
     jobs = [(h, s, m) for m in (True, False) for h in hows for s in styles]
     with Pool() as pool:
         got = dict(zip(jobs, pool.map(worth_cell, jobs)))
@@ -2700,7 +2748,6 @@ STYLES = {
     'Pankrash Circle Fighting': ['Pankrash', 'Pankrash, wrestler'],
     'Empty Palms': ['Empty Palms'],
     'Krayu Mat and Aguray Mat': ['Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'],
-    'Fierce Horse Soul': ['Fierce Horse Soul'],
     'Pattram Sword Hand': ['Pattram Sword Hand', 'Pattram, cleaving'],
     'Leisure Kicks': ['Leisure Kicks'],
     'Head of John': ['Head of John', 'Head of John, by the book'],
