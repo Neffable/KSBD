@@ -21,7 +21,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only |
 | [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed |
 | [Leisure Kicks](#leisure-kicks) | External, feet only; the hands only for killing blows | Unarmed |
-| [Head of John](#head-of-john) | Internal, hardening | Three studs set into the skull (one per branch you start) |
+| [Head of John](#head-of-john) | Internal, hardening; the head only | Three studs set into the skull (one per branch you start) |
 | [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else |
 | [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP |
 | [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights; patient | A heavy Bow: a great bow |
@@ -693,13 +693,26 @@ Design decision (December 2026): this style used to follow every kick with a pun
 
 ## Head of John
 
-*Internal, hardening.* Lore: [Head of John](../lore/martial-arts/head-of-john.md).
+*Internal, hardening; the head only.* Lore: [Head of John](../lore/martial-arts/head-of-john.md).
 
-Harden the self until no blade can cut you. The head is both shield and hammer.
+Three metal studs, driven through your own skull. After that nothing can cut your head, break it or take it off you in any way that matters. The rest of you is as soft as anybody else. So you put your head in the way, you hit people with it, and when your body dies you go on without it until somebody finds you another.
 
 **Needs:** Three studs set into the skull (one per branch you start). Three weeks of healing before the root works.
 
-**Form (root):** **Studded Skull**: +1 Armor. You can't be beheaded or killed by a single blow while you have HP left; a hit that would take you from full to zero leaves you at 1.
+**Form (root):** **Studded Skull**: a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 Edge. When your body falls, your head doesn't (below).
+
+**The head that won't die.** Only your head is hard. Everything in this tree comes from that.
+{ #the-head-that-wont-die }
+
+- **Seeing it coming.** A perfect blow goes for the head, which is why a crit does nothing to you. But you have to meet it. A Strike from a Concealed foe, or any Strike while you're Blinded or Stunned, finds the rest of you. So do Areas, poison, hazards and gambits.
+- **With your head.** Any Unarmed Strike at Close can be made with your head, whatever style it comes from. *Headbutt* and *Forehead Beam* always are.
+- **When your body falls.** At 0 HP you're defeated and take a Wound, like anyone. You're also *just a head*, lying where you fell. This works whichever Form you're in: the studs don't come out.
+- **Just a head.** Nothing can hurt you. You gain Flame each round as usual, and at the end of the round you do one thing: Press a foe at Close with your teeth, or Gather. You can't move, Strike, clash or use interrupts. A fight with nobody left standing is lost, however many heads are still shouting.
+- **Put back together.** If an ally Rescues you before the fight ends, your head goes back on and no harm's done: you lose the Wound from that fall too. After the fight the body has gone cold, and the Wound stays until you rest.
+- **When your body dies.** Your fourth Wound kills your body, and so can the story: the headsman, the fire, the long drop. It doesn't kill you. Your head can live for three days on its own. It talks, it complains, and somebody has to carry it.
+- **Your own body back.** Any ally who can heal, or any doctor, can mend your body over a long rest and put you back on it. The Wound that killed it is gone, and no harm's done. They need a body to mend, and whoever a [Murderous Blade](#murderous-blade) has drunk can't be mended.
+- **A new body.** Failing that, you can be sewn onto someone else's in a long rest. A **living** body takes to you at once, and you wake with one Wound, at the neck. Its own head has to come off first, so somebody dies for it, and the GM names one person who'll come looking for them. A **dead** body will do if it died in the last three days. It comes back to life with your head on it, and you wake with two Wounds.
+- **What you keep.** You're still you: your Origin, your Attributes, your HP and everything you've learned. The height, the hands and the tattoos are somebody else's. You can only take a new body when your own is dead.
 
 ???+ info "Tree diagram"
 
@@ -707,56 +720,62 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/head-of-john.svg).
 
-**Branch: First Stud: The Head** (attack). Keystone **Forehead Beam** adds to the Form: Headbutt costs no action once a turn.
+**Branch: First Stud: The Force** (hitting things with it). Keystone **Forehead Beam** adds to the Form: Strikes with your head get +1 more Edge.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Headbutt** | Active · Strike | Form | A Strike at Close with +2 Edge. |
+| I | **Headbutt** | Active · Strike | Form | A Strike at Close with your head. It ignores Armor. |
 | I | **Thick Skull** | Passive | Form | You can't be Dazed. |
-| II | **Break the Wall** | Passive | Headbutt | Your Strikes ignore cover and destroy one feature at Close. |
+| II | **Break the Wall** | Passive | Headbutt | Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall. |
 | II | **Skull Charge** | Gambit (2 Flame) | Headbutt | Rush the target head down as part of the attack, ending at Close to it: it's Prone. |
 | II | **Iron Brow** | Upgrade of *Headbutt* | Headbutt | Headbutt pushes the target one band. |
 | II | **Stone Brow** | Upgrade of *Headbutt* | Headbutt | A Headbutt that hits also leaves the target Immobile. |
 | III | **Crack Bone** | Passive | Break the Wall | A Headbutt that hits makes the target Dazed. |
-| III | **Skull Bell** | Upgrade of *Headbutt* | Iron Brow | A Headbutt that crits leaves the target Stunned. |
-| IV | **Forehead Beam** | Active · Strike | Crack Bone or Skull Bell | A Strike that reaches Long, using your Guard as Edge. |
+| III | **Skull Bell** | Upgrade of *Headbutt* | Iron Brow or Stone Brow | A Headbutt that crits leaves the target Stunned. |
+| III | **Through the Shield Line** | Upgrade of *Skull Charge* | Skull Charge | Skull Charge also knocks Prone a second foe at Close to the target. |
+| IV | **Forehead Beam** | Active · Strike | Crack Bone or Skull Bell or Through the Shield Line | A Strike that reaches Long, using your Guard as Edge. |
 | IV | **The Skull Rings Out** | Upgrade of *Forehead Beam* | Forehead Beam | Forehead Beam hits as a Burst. |
 
-**Branch: Second Stud: The Skin** (defence). Keystone **No Blade Cuts It** adds to the Form: +1 more Armor.
+**Branch: Second Stud: The Skin** (meeting the blow). Keystone **No Blade Cuts It** adds to the Form: Take It on the Brow costs 1 less Flame.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Impervious** | Passive | Form | Bladed attacks deal 2 less damage to you. |
-| I | **Callused Scalp** | Passive | Form | Crits against you deal normal damage the first time each fight. |
-| II | **Take It on the Brow** | Interrupt (1 Flame) | Impervious or Callused Scalp | Once a round, block a Strike with your head: take half damage. |
-| II | **Hardening Breath** | Upgrade of *Studded Skull* | Impervious | Studded Skull's Armor also counts against Areas and hazards twice. |
-| II | **Hide Like a Wall** | Upgrade of *Impervious* | Impervious | Impervious also works against Bow, Thrown and gun attacks. |
-| II | **Gem Studs** | Passive | Impervious + Facets ([Diamond Soul](#diamond-soul)) | Crits against you never ignore your Armor. |
+| I | **Impervious** | Passive | Form | The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded. |
+| I | **Callused Scalp** | Passive | Form | When a foe's Strike meets your head and deals no damage, gain 1 Flame. |
+| II | **Take It on the Brow** | Interrupt (2 Flame) | Impervious or Callused Scalp | Once a round, when a Strike you can see coming hits you, block it with your head: take half damage. |
+| II | **Gem Studs** | Passive | Impervious + Facets ([Diamond Soul](#diamond-soul)) | Your studs are cut gems. When you Take It on the Brow against sorcery, you take no damage from it. |
 | II | **Stand in the Way** | Active · Action | Impervious or Callused Scalp | Until your next turn, foes at Close to you take a curse on attacks against anyone but you. |
-| III | **Iron in the Bone** | Passive | Take It on the Brow or Hardening Breath | You can't be Stunned. The studs ache in cold weather. |
-| III | **Brow Like a Wall** | Upgrade of *Take It on the Brow* | Take It on the Brow | Take It on the Brow can also block a Strike aimed at an ally at Close. |
+| III | **Flat Against the Studs** | Upgrade of *Take It on the Brow* | Take It on the Brow | A good blow aims for the head. If the Strike's total was 15 or more, you take no damage from it. |
+| III | **Broken on the Brow** | Passive | Take It on the Brow | When a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight. A foe has one weapon to break. |
+| III | **Iron in the Bone** | Passive | Take It on the Brow | You can't be Stunned. The studs ache in cold weather. |
+| III | **Brow Like a Wall** | Upgrade of *Take It on the Brow* | Take It on the Brow | Take It on the Brow can also block a Strike aimed at an ally at Close. They always take half. |
 | III | **Brow Takes the Answer** | Passive | Take It on the Brow | When you lose a clash and the clasher's counter-Strike lands on you, it becomes a Press hit instead: no damage, the clasher gains 2 Flame and your Guard drops by 1. |
-| III | **Twenty-Five Studs** | Passive | Impervious + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | Bladed attacks can't crit you. |
-| III | **Skull Like a Stone** | Passive | Impervious | You ignore Wound penalties, and while bloodied you can't be knocked Prone. |
-| IV | **No Blade Cuts It** | Passive | Iron in the Bone or Brow Like a Wall | Your Armor counts double against crits. |
+| III | **Twenty-Five Studs** | Passive | Impervious + Skin Turns Blades ([Twenty Five Purities Path](#twenty-five-purities-path)) | When you Take It on the Brow against a Bladed Strike, the attacker loses 2 Flame. |
+| IV | **No Blade Cuts It** | Interrupt | Flat Against the Studs or Broken on the Brow or Brow Like a Wall | Once a fight, when a Strike you can see coming would defeat you, your head gets there first: take no damage from it. |
 
-**Branch: Third Stud: The Sense** (awareness). Keystone **Four Weeks** adds to the Form: +1 Defense.
+**Branch: Third Stud: The Life** (reading hearts, and living on). Keystone **Four Weeks** adds to the Form: when you're Rescued, you come back at half HP instead of a quarter.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Read the Heart** | Passive | Form | Once a scene, learn what a creature you can see wants most. |
 | I | **Open Eyes** | Passive | Form | You can't be surprised, and you act normally in the first round of an ambush. |
+| I | **Keep Talking** | Passive | Form | While you're just a head, you can shout advice at the end of the round instead: an ally within Short gains 1 Flame. |
 | II | **Meridian Block** | Passive | Read the Heart or Open Eyes | You can't be Sealed. |
 | II | **Heart Like a Map** | Upgrade of *Read the Heart* | Read the Heart | Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon. |
-| II | **Hear the Heartbeat** | Passive | Read the Heart | +1 Defense against the first attack each round from a foe you've read with Read the Heart. |
-| II | **Ring the Skull** | Active · Action | Read the Heart or Open Eyes | Once a fight, slap your studded skull like a bell: every foe at Short or closer takes a curse on its next attack. |
-| III | **Anticipate** | Interrupt | Meridian Block | Once a fight, after a foe declares an attack, it takes a curse. |
-| III | **Seen It Coming** | Passive | Meridian Block + Take It on the Brow | When you use Take It on the Brow, the attacker takes a curse on its next attack. |
+| II | **Bite Down** | Passive | Keep Talking | While you're just a head, a foe your teeth hit is Immobile. |
+| II | **Ring the Skull** | Active · Action | Open Eyes or Keep Talking | Once a fight, slap your studded skull like a bell: every foe at Short or closer takes a curse on its next attack. |
+| III | **Throw Me!** | Passive | Bite Down | While you're just a head and an ally is at Close, they can throw you: your teeth reach a foe at Short, and you bounce back. |
+| III | **Good Thread** | Passive | Bite Down or Meridian Block | Rescuing you costs 1 Flame, not 3, and sewing you onto a body takes an hour, not a long rest. |
+| III | **The Neck Remembers** | Passive | Heart Like a Map or Bite Down | A body you've been sewn onto remembers who it was. Once a session, ask it one thing: a language, a trade, a face, the way through a house. |
 | III | **Closed Meridians** | Upgrade of *Meridian Block* | Meridian Block | You also can't be Pacified. |
-| III | **Same Rhythm Twice** | Upgrade of *Anticipate* | Anticipate | Anticipate works once a round, not once a fight, against the same foe each time. |
-| IV | **Four Weeks** | Passive | Anticipate or Seen It Coming or Closed Meridians | When you'd die, your head lives on; with a new body you return within the story (GM's call). |
+| III | **Seen It Coming** | Passive | Meridian Block + Take It on the Brow | When you use Take It on the Brow, the attacker takes a curse on its next attack. |
+| IV | **Four Weeks** | Passive | Throw Me! or Good Thread or Closed Meridians | Your head can live for four weeks on its own, not three days. While you're just a head, you can also Strike a foe your teeth can reach at the end of the round. |
 
-**Capstone (Tier V, two keystones):** **The Elder's Neck** · Free: once a story, when you're defeated, rise at the start of your next turn with half HP, and your next Headbutt deals double damage.
+**Capstone (Tier V, two keystones):** **The Elder's Neck** · Free: once a story, when your body falls in a fight, your head takes the nearest body that has already fallen, whoever it was. You rise on it at once with half your HP and no Wound from the fall, and your next Headbutt deals double damage.
+
+**An example.** Pell, a Tier III monk, is held on a bridge by a captain with a two-handed sword. The captain swings with 7 Flame and rolls a total of 17: a hit. Pell spends 2 Flame and puts his face in the way. With *Flat Against the Studs* a total of 15 or more is a blow at the head, so he takes nothing. With *Broken on the Brow* the sword snaps, and the captain hits for 2 less from now on. A knife from a hidden thief then drops Pell to 0 HP, because he never saw it. His head rolls to a stop against the captain's boot. At the end of the round it bites him.
+
+Design decision (December 2026): the lore is about a head. The old tree gave +1 Armor, took damage off every blade and shrugged off Wounds, which made the whole body hard, and [Diamond Soul](#diamond-soul) does that. Ethan asked for protection that covers only the head, stronger blows with the head, and a life that goes on after the body's death until a new one is found or an ally brings the old one back. The stages of that life are this game's own reading: the comic's manual gives a head four weeks, and *Broken Worlds* gives it a year and a day and three days to take over a body. Here an ordinary student gets three days, and the elder's four weeks are a keystone. In the [mock fights](playtest.md#the-head-that-wont-die) the style is worth about what it was.
 
 ## Demon Flips the Cart
 
