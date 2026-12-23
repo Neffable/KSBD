@@ -20,7 +20,7 @@ Design decision (signature styles, December 2026): a single skeleton for every t
 | **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 13 nodes: a practice, five pairs, one node that joins them and a capstone | Tier per node | XP |
 | **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
-| **Loadout** | A cap, not a tree | 6 active abilities or prepared spells + 1 Form + Signature (interrupts don't count) | — | Chosen between fights; [changing Form](styles.md#change-form) in one takes an action |
+| **Loadout** | A cap, not a tree | 6 active abilities or prepared spells + Signature (Forms, stances and interrupts don't count) | — | Chosen between fights; you bring every Form you know, and [changing Form](styles.md#change-form) in one takes an action |
 
 **The five rules of trees**
 

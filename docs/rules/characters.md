@@ -24,7 +24,7 @@ Seven layers, each simple on its own. Depth comes from how they combine.
 4. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md) and [Trees and ladders](trees.md) below.
 5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Trees and ladders](trees.md) below.
 6. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
-7. **Loadout** (ICON): you know many techniques but bring **six active abilities, one Form and your Signature** into a fight (style passives are always on and interrupts are an action type everyone has, so neither counts), chosen between fights (in one, you can only [change Form](styles.md#change-form), for an action). This is the main guard against slow turns: build deep, play from a short list.
+7. **Loadout** (ICON): you know many techniques but bring **six active abilities and your Signature** into a fight, chosen between fights. Nothing else takes a slot: you bring every Form and stance you know and stand in one at a time ([changing](styles.md#change-form) takes an action), style passives are always on, and interrupts are an action type everyone has. This is the main guard against slow turns: build deep, play from a short list.
 
 
 Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
@@ -66,7 +66,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 5. Spend **12 XP** on tree nodes, Discipline abilities, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence; more cost XP).
 7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon, +1 on the Edge Path), HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
-8. Choose your **loadout**: six active abilities, a Form and your Signature. Interrupts don't need a slot.
+8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 
 ### Starting above Tier I
 

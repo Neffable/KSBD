@@ -74,15 +74,30 @@ const srv = http.createServer((q, s) => {
     await p.goto(U + '/app/');
     await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), who.id);
     const me = () => p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'pc'); return { form: u.form, armor: KSBDPlay._t.armorOf(u), exposed: !!u.st.Exposed, acts: (KSBDPlay.state().turn || {}).acts }; });
-    const tile = p.locator('[data-act="Change Form"], [data-id="Change Form"]').first();
+    const tile = p.locator('.kp-stance').first(), says = () => tile.innerText();
     await p.locator('button', { hasText: 'Ama Vantablack' }).last().click();
     await tile.waitFor({ timeout: 8000 }); const a = await me(); A.equal(a.form, 'Single Point');
-    await shot('turn'); await tile.click(); await p.getByText('Use Change Form').click(); await shot('pick');
-    await p.getByText('Studded Skull', { exact: false }).last().click(); await p.waitForTimeout(400);
+    // the wide button names the stance and what it does; the list has the others, and none of them is an action tile
+    A(/Single Point/.test(await says()) && (await says()).length > 60, await says()); A.equal(await p.locator('[data-act="Change Form"]').count(), 0);
+    const box = await tile.boundingBox(), par = await tile.evaluate(e => e.parentNode.clientWidth); A(box.width > par * 0.85, 'wide: ' + box.width + ' of ' + par);
+    await p.mouse.move(5, 5); await shot('turn'); await tile.click(); await shot('pick');
+    A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Studded Skull', 'Gem Skin', 'Razor Facets']);
+    A(/keystone/.test(await p.locator('.kp-stbox [data-form="Studded Skull"]').innerText()), 'the keystones it adds');
+    await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 2, 'looking is free'); await p.keyboard.press('s');
+    await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
+    await p.mouse.move(5, 5); await p.waitForTimeout(400);
     const n = await me(); A.equal(n.form, 'Studded Skull'); A(n.armor > a.armor && n.acts === 1, JSON.stringify([a, n]));
     // they know all of Ki Rata, so Monk's Silence holds the focus that leaving would break
     A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their focus/.test(l.html)))); await shot('changed');
+    A(/Studded Skull/.test(await says()));
+    // once a turn: the list still opens, to read, but nothing on it can be picked
+    await tile.click(); A.equal(await p.locator('.kp-stbox [data-form]:not([disabled])').count(), 0); A(/already changed/.test(await p.locator('.kp-stbox').innerText())); await p.keyboard.press('Escape'); A.equal(await p.locator('.kp-stbox').count(), 0);
     await p.keyboard.press('u'); await p.waitForTimeout(400); A.deepEqual(await me(), a);
+    // Gem Skin goes away and comes back from the same list, for free
+    await tile.click(); await p.locator('.kp-stbox [data-form="Gem Skin"]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300); await tile.click(); await p.locator('[data-stance=gem]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300);
+    const g = await me(); A(!g.form && g.acts === 1, JSON.stringify(g)); A(/Gem Skin \(off\)/.test(await says()), await says());
+    // no stance takes a loadout slot in the creator
+    A.equal(await p.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'])).some(c => c.loadout.some(n => c.alts.map(x => x.form).includes(n)))), false);
     await c.close();
   };
   await run('desktop', { viewport: { width: 1440, height: 900 } });
