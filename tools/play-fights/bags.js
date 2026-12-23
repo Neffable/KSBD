@@ -117,13 +117,14 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.deepEqual((await pack('cutter')).items, []); // the campaign starts with its own bags
   await tap('[data-camp=take]'); await p.evaluate(() => { document.querySelector('.kpc-bag').open = true; }); await shot('found'); A.match(await text(), /A brass key[\s\S]*Thorn-plate \(relic\)[\s\S]*Herbal brew \(one use\)[\s\S]*Crossbow \(weapon\)/); A.equal(await left('monk'), 4);
   for (const n of [3, 2, 1, 0]) { await p.evaluate(() => { document.querySelector('.kpc-bag').open = true; }); await p.locator('[data-bagin=found][data-id="' + n + '"]').selectOption(n === 2 ? 'monk' : 'cutter'); }
-  let cp = await pack('cutter'); A.deepEqual(cp.items.map(x => x.of || x.n), ['Crossbow', 'Thorn-plate', 'A brass key']); await op({ op: 'on', k: 'cutter', id: cp.items[1].id }); A.match((await hero('cutter')).gear, /Thorn-plate \(heavy armour\)/);
+  let cp = await pack('cutter'); A.deepEqual(cp.items.map(x => x.of || x.n), ['Crossbow', 'Thorn-plate', 'A brass key']); await op({ op: 'on', k: 'cutter', id: cp.items[1].id }); A.doesNotMatch((await hero('cutter')).gear, /Thorn-plate/); // the Art of Cutting's Form allows light armour at most (styles.md#armour-in-a-form)
+  await op({ op: 'on', k: 'cutter', id: cp.items[0].id }); A.match((await hero('cutter')).gear, /Crossbow/); await op({ op: 'off', k: 'cutter', id: cp.items[0].id });
   await op({ op: 'give', k: 'cutter', id: cp.items[2].id, to: 'party' }); await op({ op: 'give', k: 'cutter', id: cp.items[0].id, to: 'monk' }); A.equal((await pack('monk')).items.length, 2);
   await tap('[data-camp=next]'); const fight = async (how, use) => { await tap('[data-cmd=start]'); await waits(); await p.evaluate(([how, use]) => { if (use) KSBDPlay.state().units.find(x => x.key === 'monk').bag[0].used = true; KSBDPlay._t.gmTool({ op: 'end', how }); }, [how, use]); await p.waitForFunction(() => KSBDPlay.state().over); };
   await fight('lose', true); A.equal((await pack('monk')).items.length, 1); await tap('.kpa-sheet [data-cmd=setup]'); await tap('[data-game=tab][data-k=fight]');
   await op({ op: 'award', what: 'item', to: 'monk', item: 'use:Smoke pellet' }); await tap('[data-cmd=start]'); await waits(); A.deepEqual((await pack('monk')).items.map(x => x.of).sort(), ['Crossbow', 'Herbal brew', 'Smoke pellet']); // back, and the new one kept
   await p.evaluate(() => KSBDPlay._t.gmTool({ op: 'end', how: 'win' })); await p.waitForFunction(() => KSBDPlay.state().over); await tap('.kpa-sheet [data-cmd=setup]'); await tap('[data-camp=next]');
-  const up = await S(); A.deepEqual(Object.keys(up.packs).sort(), ['cutter2', 'monk2']); A.equal(await left('monk2'), 7); A.equal(up.camp.xp, 7); A.match((await hero('cutter2')).gear, /Thorn-plate/);
+  const up = await S(); A.deepEqual(Object.keys(up.packs).sort(), ['cutter2', 'monk2']); A.equal(await left('monk2'), 7); A.equal(up.camp.xp, 7); A.deepEqual((await pack('cutter2')).items.map(x => x.of), ['Thorn-plate']);
   await p.reload(); A.deepEqual((await pack('cutter')).items.map(x => x.of), ['Greatsword']); // the one-off bags are as they were
 
   // ---- a friend plays a hero: their bag, a trade, and XP that reaches their own creator

@@ -157,7 +157,8 @@ Heavy armour can take one **tag** that removes part of its cost:
 
 - It adds to the Armor you get from your Path, tree nodes and relics. Armor from every source adds up, with no limit.
 - Worn armour doesn't change your **Guard** (how much Flame a foe needs to Strike you), which is 2 + Tier. It used to: Ethan asked for armour that softens hits rather than delaying them (December 2026).
-- Some styles and Disciplines work only unarmoured or in fine clothes (the Iron Monk's *Iron Body*, the Refined's *Platinum Silk*).
+- **Martial styles limit what you can wear in their Form**: none, light or any. See [Armour in a Form](styles.md#armour-in-a-form).
+- Some Discipline abilities work only unarmoured or in fine clothes (the Iron Monk's *Iron Body*, the Refined's *Platinum Silk*).
 
 ## Relics
 
