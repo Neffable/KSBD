@@ -79,6 +79,12 @@ window.KSBDGame = (function () {
   function link(href, ic, label, note) {
     return '<a class="kg-item" href="' + A.esc(href) + '">' + ui(ic) + "<span><b>" + label + "</b><small>" + note + "</small></span></a>";
   }
+  // Tutorial on the title screen: which one?
+  function lessons() {
+    return item('data-game="learn"', "back", "Back") +
+      link(root.dataset.creator + "#tutorial", "hero", "Make a character", "One choice at a time, with a coach") +
+      item('data-coach="start"', "fight", "Fight a battle", "One hero, one foe, three rounds");
+  }
   function title() {
     UI.arenaPick = false; A.CAMP.leave(); // the title screen is where one-off fights start
     var sv = A.saved(), enc = null;
@@ -88,15 +94,16 @@ window.KSBDGame = (function () {
     var back = root.querySelector(".kg-title");
     root.innerHTML = '<div class="kp kpa kg-title' + (back ? "" : " kg-new") + '"><div class="kg-wheel"></div><canvas class="kg-embers" aria-hidden="true"></canvas>' +
       '<div class="kg-tbody"><h1><span>Kill</span> <span>Six Billion</span> <span>Demons</span></h1><p class="kg-sub">Fights for the fan-made tabletop game</p>' +
-      '<nav class="kg-items" aria-label="Main menu">' +
+      '<nav class="kg-items" aria-label="' + (S.learn ? "Tutorials" : "Main menu") + '">' + (S.learn ? lessons() :
         (enc ? item('data-cmd="resume"', "resume", "Continue", A.esc(enc.name) + ", round " + sv.round, true) : "") +
-        item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first) +
+        (root.dataset.creator ? item('data-game="learn"', "learn", "Tutorial", first ? "Make a character or learn to fight" : "", first)
+          : item('data-coach="start"', "learn", "Tutorial", first ? "One hero, one foe, three rounds" : "", first)) +
         item('data-game="new"', "play", enc ? "New fight" : "Fight", enc ? "" : "Pick a party and a fight", !enc && !first) +
         item('data-arena="open"', "win", "Arena", A.esc(A.CAMP.arena.note())) +
         item('data-camp="list"', "log", "Campaigns", "Fights and story, scene by scene") +
         (root.dataset.creator ? link(root.dataset.creator, "hero", "Character builder", "Make a hero or level one up") : "") +
         item('data-mapset="build"', "map", "Map builder") +
-        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load your characters, maps, fights and campaigns") : "") +
+        (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load your characters, maps, fights and campaigns") : "")) +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a></div></nav>" +
@@ -271,13 +278,15 @@ window.KSBDGame = (function () {
       if (t.dataset.cmd === "setup") { S.toTitle = !A.NET.guest; if (!A.NET.guest) UI.modal = UI.pushPick = null; }
     }
     if (t && t.closest(".kg-title")) A.sfx("press");
+    if (t && t.dataset.coach === "start") S.learn = false; // the title screen is back on its menu after the lesson
     if (!b || b.dataset.game === "hero" && ev.target.closest("button, select, a, input")) {
       if (ev.target.classList.contains("kg-menu")) { S.menu = false; A.render(); }
       return;
     }
     ev.stopPropagation();
     var k = b.dataset.game;
-    if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
+    if (k === "learn") { S.learn = !S.learn; A.render(); root.querySelector(S.learn ? '.kg-items a' : '[data-game="learn"]').focus(); }
+    else if (k === "new") { UI.screen = "setup"; S.tab = "party"; A.render(); }
     else if (k === "title") { UI.screen = "title"; A.render(); }
     else if (k === "camps") A.CAMP.open();
     else if (k === "menu") { S.menu = !S.menu; A.render(); }

@@ -28,7 +28,8 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     await pg.reload();
     const kept = () => pg.evaluate(() => localStorage.getItem('ksbd-play-fight-v3') + localStorage.getItem('ksbd-play-v1'));
     const before = await kept();
-    await snap(); await tap(pg.locator('[data-coach="start"]'));
+    await snap(); if (run.where === 'app') await tap(pg.locator('[data-game="learn"]')); // the app asks which tutorial
+    await tap(pg.locator('[data-coach="start"]'));
     if (!shots || run !== runs[0]) await pg.evaluate(() => { KSBDPlay.ui.setup.speed = 5; });
     const coach = pg.locator('.kp-coach'), said = [];
     let refused = 0;
@@ -90,7 +91,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     ok(await kept() === before, name + ' left the setup and the saved fight alone');
     await tap(pg.locator('.kp-coach [data-cmd="setup"]'));
     // the app offers it on its title screen, the rules page at the top of the setup
-    if (run.where === 'app') { await tap(pg.locator('[data-game="title"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 1, name + ' offers a replay'); }
+    if (run.where === 'app') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 1, name + ' offers a replay'); }
     else ok(await pg.locator('.kp-invite-old').count() === 1, name + ' offers a replay');
     ok(await pg.evaluate(() => KSBDPlay.ui.setup.enc === 'praman' && KSBDPlay.ui.setup.party.monk === 'me' && !KSBDPlay.tut.on), name + ' setup is back');
     ok(await kept() === before, name + ' setup after leaving'); await snap();

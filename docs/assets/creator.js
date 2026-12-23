@@ -85,7 +85,10 @@
   S = S && S.v === 1 ? fromSaved(S) : blank();
   normalize();
 
-  function save() { if (ARENA) { arenaSave(); return; } try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
+  // The guided lesson (creator-tutorial.js) plugs in here. While it's on, S is a
+  // practice sheet: it isn't saved, and the character in this browser is left alone.
+  var LESSON = { on: false, after: null };
+  function save() { if (ARENA) { arenaSave(); return; } if (LESSON.on) return; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
 
   // ------------------------------------------------------------ play mode roster
   // Every named build is copied, with its worked-out numbers, to a list the
@@ -98,7 +101,7 @@
   function takeXp() {
     var r, list, n = 0, why = [];
     if (!Array.isArray(S.xpGot)) S.xpGot = [];
-    if (!S.name || !byName(D.disciplines, S.discipline)) return false;
+    if (LESSON.on || !S.name || !byName(D.disciplines, S.discipline)) return false;
     try { r = ARENA ? { list: ARENA.xp } : (JSON.parse(localStorage.getItem(PLAY_XP) || "{}") || {})[playId()]; } catch (e) { return false; }
     list = (r && Array.isArray(r.list) ? r.list : []).filter(function (e) { return e && typeof e.a === "string" && Math.round(+e.n) && +e.t >= (+S.born || 0) && S.xpGot.indexOf(e.a) < 0; });
     if (!list.length) return false;
@@ -2568,8 +2571,8 @@
     fitMaps();
   }
 
-  function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); }
-  function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); }
+  function render() { normalize(); save(); renderSteps(); renderAside(); renderPanel(); renderNav(); if (LESSON.after) LESSON.after(true); }
+  function soft() { save(); renderSteps(); renderAside(); sheet.innerHTML = sheetHTML(); if (LESSON.after) LESSON.after(false); }
   function sheetOnly() { save(); sheet.innerHTML = sheetHTML(); }
 
   // ------------------------------------------------------------ events
@@ -2803,10 +2806,10 @@
   }
   window.addEventListener("scroll", function () { var b = root.querySelector(".kc-flash"); if (b) b.classList.remove("show"); }, { passive: true });
 
-  function exportBuild() {
-    var data = Object.assign({}, S); delete data.tab;
+  function exportBuild(build) {
+    var data = Object.assign({}, build || S); delete data.tab;
     var text = JSON.stringify(data, null, 2), f = null;
-    var name = (S.name || "ksbd-character").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json";
+    var name = (data.name || "ksbd-character").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".json";
     // a home-screen app can't always download, so there phones get the share sheet
     try { f = new File([text], name, { type: "application/json" }); } catch (e) { /* old browser */ }
     if (APP && f && window.matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -2919,4 +2922,24 @@
   function lookForXp() { var f = document.activeElement; if (f && root.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return; if (takeXp()) render(); }
   window.addEventListener("focus", lookForXp);
   window.addEventListener("storage", function (e) { if (e.key === PLAY_XP) lookForXp(); });
+
+  // what creator-tutorial.js works with (only the app's builder loads it)
+  window.KSBDCreator = {
+    root: root, D: D, lesson: LESSON, templates: TEMPLATES, maxLoadout: LOADOUT_MAX,
+    get S() { return S; },
+    use: function (build) { S = build; gift = null; viewTree = selNode = null; },
+    blank: function () { var b = blank(); b.born = Date.now(); return b; }, fromSaved: fromSaved,
+    render: render, normalize: normalize, exportBuild: exportBuild, checks: checks,
+    view: function (t) { viewTree = t; },
+    pick: pick, shuffle: shuffle, randomName: function () { return pick(NAME_A) + pick(NAME_B); }, convictions: CONVICTIONS,
+    disc: function () { return disc(S); }, origin: function () { return origin(S); }, pathBlock: pathBlock, discsFor: discsFor,
+    abilities: takenAbilities, freeAbilities: freeAbilities, abilityBlock: abilityBlock,
+    groupDots: groupDots, groupMax: ATTR_GROUP_DOTS, actionsUsed: actionFreeUsed, actionsFree: function () { return actionCap().total; }, actionTop: ACTION_FREE_TOP,
+    specCount: specCount, specMax: specialtyMax, meritPoints: meritPoints, meritFree: meritFree,
+    tree: tree, treeBlock: treeBlock, nodeGate: nodeGate, owned: owned, has: has, xpLeft: xpLeft, forms: formOptions,
+    canPay: function (t, id) { return !xpBlock(nodeCost(t, id, freeRootTree()), ""); },
+    artColours: artColours, homeColour: homeColour, knows: knows, wordGate: wordGate,
+    artifact: artifactRating, relicMaterial: relicMaterial, relicPowers: relicPowers, relicOwned: ownedRelicPowers, relicGate: relicGate,
+    loadout: loadoutCandidates, autoLoadout: autoLoadout, guessKinds: guessKinds
+  };
 })();

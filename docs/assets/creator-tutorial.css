@@ -1,0 +1,36 @@
+/* The character builder's guided lesson (assets/creator-tutorial.js): the coach
+   card, and what the lesson leaves off the page. Loaded after creator.css, only
+   by the app's builder. */
+#ksbd-creator .kc-coach { position: sticky; top: calc(2.4rem + env(safe-area-inset-top)); z-index: 3; margin: 0 0 0.8rem; padding: 0.6rem 0.8rem; border: 1px solid #d8b24a; border-left-width: 4px; border-radius: 6px; background: #2a2418; color: #f1e8d6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+#ksbd-creator .kc-coach p { margin: 0; font-size: 0.78rem; line-height: 1.45; }
+#ksbd-creator .kc-coach b { color: #f0cf7a; }
+.kc-coachb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; margin-top: 0.5rem; }
+.kc-coach > small { display: block; margin-bottom: 0.15rem; color: #c9bfae; font-size: 0.64rem; }
+.kc-coach > small:empty { display: none; }
+.kc-coachs { flex: 1; }
+#ksbd-creator .kc-coachb .kc-btn { min-height: 2.2rem; box-sizing: border-box; padding: 0.2rem 0.8rem; font-size: 0.7rem; color: #f1e8d6; background: none; border-color: rgba(240, 207, 122, 0.5); }
+#ksbd-creator .kc-coachb .kc-btn.primary { background: #d8b24a; border-color: #d8b24a; color: #1c1710; }
+#ksbd-creator .kc-coachb .kc-btn[aria-disabled="true"] { opacity: 0.45; }
+#ksbd-creator .kc-coachb .kc-btn:focus-visible { outline-color: #f0cf7a; }
+#ksbd-creator .kc-coach.kc-nudge { animation: kc-nudge 0.35s; }
+@keyframes kc-nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { #ksbd-creator .kc-coach.kc-nudge { animation: none; } }
+
+/* only the choice at hand; the coach says what each section's own hint would */
+.kc-learn .kc-sec > header + .kc-hint, .kc-learn .kc-story, .kc-learn-start .kc-aside,
+.kc-learn .kc-steps, .kc-learn .kc-nav, .kc-learn .kc-phead, .kc-learn .kc-bars, .kc-learn .kc-toolbar, .kc-learn .kc-panel > .kc-hint, .kc-learn .kc-panel > .kc-todo, .kc-learn .kc-panel > .kc-field,
+.kc-learn .kc-aside .kc-todo, .kc-learn .kc-aside .kc-gm, .kc-learn .kc-aside > .kc-btn, .kc-learn .kc-aside label.kc-xprow { display: none; }
+#ksbd-creator.kc-learn { margin-top: 0.2rem; }
+#ksbd-creator .kc-sec[hidden] { display: none; }
+@media screen and (max-width: 60em) {
+  .kc-learn:not(.kc-learn-nums) .kc-aside { display: none; }
+}
+@media screen and (max-width: 44em) {
+  #ksbd-creator .kc-coach { padding: 0.5rem 0.65rem; }
+  #ksbd-creator .kc-coach p { font-size: 0.72rem; line-height: 1.4; }
+  #ksbd-creator .kc-coachb .kc-btn { padding: 0.2rem 0.6rem; }
+}
+/* small screens: the words scroll away under the top bar and the buttons stay */
+@media screen and (max-width: 44em), screen and (max-height: 30em) {
+  #ksbd-creator .kc-coach { top: calc(2.4rem + env(safe-area-inset-top) - var(--kc-words, 0px)); }
+}
