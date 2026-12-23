@@ -521,16 +521,18 @@ SAID = {
         [tag("foldWind"), trig("teleport", "flame", 1, once="round")],
     "A Rush from above: the Press hits on a 15+ for +2 Flame and the target is Prone": [rush(exGain=2, exSt=["Prone"])],
 
-    # ---- Shivering Arrow
+    # ---- Shivering Arrow (Judge, Draw and each stage of Hold are in play.js, HOLD_EDGE)
+    "your Bow Strikes reach Long, and you have Judge, Draw and Hold (below)": [P("reach", n=3, on="strike", tag="Bow")],
     "Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight": [tag("eyeSeen")],
     "An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded": [A(kind="gambit", st=["Blinded"])],
-    "Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see":
-        [P("ignCover", n=1, on="strike", once="fight", **iff("drawn"))],
-    "Once a fight, after drawing for two full turns, a drawn Strike at Extreme or beyond counts as a crit if it hits": [tag("horizon", once="fight")],
-    "If it drops the foe, start a fresh draw on another foe for free": NOTE,  # horizon does it
+    "Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: it ignores cover, and no one can use an interrupt against it":
+        [P("ignCover", n=1, on="strike", once="fight", **iff("drawn")), P("noInt", n=1, on="strike", once="fight", **iff("drawn"))],
     # no foe turns an ally's will against them
     "You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries": NOTE,
-    "You can name two foes": STORY,
+    "Meditate on one person for a scene, and the GM tells you truly whether it's right and proper to slay them": STORY,
+    "If it is, you get +1 boon against them for the story": STORY,
+    # play mode knows who is Guilty; "anyone else who abuses" is the GM's to say
+    "+Tier damage against Guilty foes, and against anyone else who abuses those under their power": [P("dmg", n="T", on="strike", **iff("tGuilty"))],
     "You aim by the life in things: darkness, smoke and fog never curse your Bow attacks against a living or undead foe": [tag("lifeAim")],
     "A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame": [tag("arrowDeep")],
     "In a rest, purify one arrow speaking a name; it can't miss that creature": [trig("fightStart", "ask", ask="arrow")],
@@ -546,7 +548,7 @@ SAID = {
         [P("edge", n=2, on="strike", once="round", **iff("tAtkAlly:2"))],
     "Quick Shot's move ignores Withdraw and can end on high ground": NOTE,
     "Once a fight, a Strike at a foe within Long that has attacked an ally this round": [strike(reach=3, **iff("tAtkAlly:9"))],
-    "It counts as drawn and can't be clashed": [A(asDrawn=1, noClash=1)],
+    "You need no judgment and no waiting: it counts as Hold 3, and can't be clashed": [A(asDrawn=3, noClash=1)],
 
     # ---- Twenty Five Purities Path (the eye itself is play.js, "the eye that can't close")
     "Once a round, when a foe's Strike hits you and takes no HP, gain 1 Flame": [tag("gotIn")],

@@ -24,7 +24,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Head of John](#head-of-john) | Internal, hardening | Three studs set into the skull (one per branch you start) |
 | [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum) |
 | [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP |
-| [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights | A heavy Bow: a great bow |
+| [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights; patient | A heavy Bow: a great bow |
 | [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual |
 | [The Shadow Arts](#the-shadow-arts) | Assassin schools | Initiation into one of the thirteen hidden clans, and its clan law |
 | [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade |
@@ -884,13 +884,27 @@ Design decision (December 2026): the lore has a master nobody could touch, and n
 
 ## Shivering Arrow
 
-*Archery, Peregrine Knights.* Lore: [Shivering Arrow](../lore/martial-arts/shivering-arrow.md).
+*Archery, Peregrine Knights; patient.* Lore: [Shivering Arrow](../lore/martial-arts/shivering-arrow.md).
 
-Patience, judgment and one shot that travels fifteen miles. The longer you draw, the further and harder it flies.
+You decide that someone has to die, and you say so. Then you draw, and hold, and everyone waits. The air shivers, your foe grows desperate, stone stops mattering. You can let go whenever you like: early is a good shot, and late is a legend.
 
 **Needs:** A heavy Bow: a great bow. Taught by Peregrine Knights; a student swears to protect the King's Road.
 
-**Form (root):** **Drawn Breath**: your Bow Strikes reach Long. If you spend an action drawing, your next Strike gets +2 Edge and reaches Extreme.
+**Form (root):** **Drawn Breath**: your Bow Strikes reach Long, and you have *Judge*, *Draw* and *Hold* (below).
+
+**Judgment and the held draw.** One foe, one arrow, and as long as you can bear it.
+{ #judgment-and-the-draw }
+
+- **Judge** · Free: once on your turn, name a foe you can see, and say what it has done. Everyone in the fight feels it. You have one judged foe at a time, until it falls or you judge another. If you change your mind while you hold a draw, your Hold drops to 1.
+- **Draw** · Press: once a turn, instead of a Press and with no roll, draw the string a little further. You gain 2 Flame and 1 *Hold*. Hold can't go above your Tier + 1, or above 4, but you can Draw to keep it there.
+- **Hold 1, the string sings.** Your next Strike with the bow reaches Extreme and gets +2 Edge.
+- **Hold 2, your foe knows.** It gets +4 Edge instead. While you hold, the foe you judged has Hatred of you: it will do anything to stop that arrow.
+- **Hold 3, the air shivers.** It gets +8 Edge instead, and ignores cover. While you hold, arrows, bullets and anything else shot or thrown at you or an ally at Close to you take a curse.
+- **Hold 4, stone stops mattering.** It gets +12 Edge instead, and ignores Armor. There's no roll and no clash: it hits, and it's a crit.
+- **Letting go.** Your next Strike spends all your Hold, hit or miss. The arrow is meant for one person, so against anyone but the foe you judged it counts as Hold 1. Any other attack you make lets it go for nothing.
+- **The strain.** Draw on each of your turns, or your arm gives out and your Hold is gone at the end of the turn. While you hold you can't Sprint, Rush or Withdraw. A hit that deals damage of twice your Tier or more costs you 1 Hold. If you're Stunned or knocked Prone, you lose all of it. Your friends have to keep them off you.
+- **Guilty.** A Guilty foe always deserves it. The mark is the one a Wall of Throne's [*Tenets*](disciplines.md) give. A foe you've judged also becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all.
+- **The wrong judgment.** You can judge anyone, but you'd better be right. If you shoot a judged foe who did nothing to deserve death, or who had already given up, your arrows lose their power: you can't Judge, and your Hold can't go above 1, until you've made amends to whoever you wronged. The GM should warn you before you let go.
 
 ???+ info "Tree diagram"
 
@@ -898,39 +912,42 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/shivering-arrow.svg).
 
-**Branch: The Long Draw** (damage). Keystone **Fifteen Miles** adds to the Form: drawing costs no action once a fight.
+**Branch: The Long Draw** (holding on, and what the held arrow does). Keystone **Fifteen Miles** adds to the Form: you start each fight with Hold 1, the arrow already on the string.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Hold the Draw** | Passive | Form | You can keep a draw over several turns; each extra action drawing adds +1 Edge (max Tier). |
+| I | **Hold the Draw** | Upgrade of *Drawn Breath* | Form | Only a hit that deals damage of three times your Tier or more costs you Hold. |
 | I | **Peregrine's Eye** | Passive · Bow | Form | Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight. |
 | I | **Brew and Prayer** | Passive | Form | Once a fight, drink the foul herbal brew and pray before you draw: your next drawn Strike gets +1 boon. |
-| II | **Through Stone** | Passive | Hold the Draw or Peregrine's Eye | Drawn Strikes ignore cover and Armor. |
-| II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Taking damage doesn't break your draw. |
-| II | **Aim Into the Wound** | Passive | Hold the Draw | Each extra action spent drawing also gives +1 to hit (max +2). |
-| II | **Past the Eyes** | Gambit (2 Flame) | Peregrine's Eye | An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded. |
-| II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, a drawn shot passes through a fold: it ignores cover and reaches any foe you can see. |
-| III | **Whiskers Blown Off** | Active · Strike | Through Stone | A drawn Strike that also hits everything in a line to the target (Wave) for half damage. |
+| II | **Through Stone** | Upgrade of *Drawn Breath* | Hold the Draw or Peregrine's Eye | From Hold 2, your drawn Strike ignores cover and Armor. |
+| II | **Breath Held Long** | Upgrade of *Drawn Breath* | Hold the Draw | Once a fight, a hit that would cost you Hold doesn't. |
+| II | **Aim Into the Wound** | Passive | Hold the Draw | A drawn Strike gets +1 to hit for each Hold after the first (max +2). |
+| II | **Arrow Through the Fold** | Passive | Hold the Draw + Space ([Words of the Art](art.md#space)) | Once a fight, your drawn Strike comes out of a fold a hand's breadth from its target: it ignores cover, and no one can use an interrupt against it. |
+| III | **Whiskers Blown Off** | Upgrade of *Drawn Breath* | Through Stone | When you let go at Hold 3 or more, the wind of it knocks every foe at Close to you Prone, and one other foe at Close to your target takes half the arrow's damage. |
+| III | **Blown Aside** | Upgrade of *Drawn Breath* | Breath Held Long | Once a round, when a foe comes to Close to you while you're at Hold 3 or more, the shivering air pushes it back one band. |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
-| IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. |
-| IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, after drawing for two full turns, a drawn Strike at Extreme or beyond counts as a crit if it hits. If it drops the foe, start a fresh draw on another foe for free. |
+| IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Blown Aside or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. |
+| IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, when an arrow you let go at Hold 4 drops its target, the next is already on the string: you're at Hold 2. |
 
-**Branch: Right and Proper** (judgment). Keystone **Seeking Flight** adds to the Form: Meditate First also adds +2 damage.
+**Branch: Right and Proper** (judgment, naming, seeking). Keystone **Seeking Flight** adds to the Form: your Strikes against the foe you've judged deal +2 damage.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Meditate First** | Passive | Form | After a scene of meditation, name a foe you judge deserves to die; you get +1 boon against it for the story. |
+| I | **Meditate First** | Passive | Form | Meditate on one person for a scene, and the GM tells you truly whether it's right and proper to slay them. If it is, you get +1 boon against them for the story. |
+| I | **Say It Aloud** | Upgrade of *Drawn Breath* | Form | Your voice carries. The first foe you judge each fight loses 2 Flame. |
 | I | **Peregrine's Oath** | Passive | Form | You can't be made to attack an ally, and you get +1 to clashes of will against anyone who tries. |
 | II | **Named Arrow** | Active · Free | Meditate First | In a rest, purify one arrow speaking a name; it can't miss that creature. |
-| II | **Judge Twice** | Upgrade of *Meditate First* | Meditate First | You can name two foes. |
+| II | **Judge Twice** | Upgrade of *Drawn Breath* | Meditate First or Say It Aloud | You can have two judged foes at once. Your Hold counts in full against either, and both have Hatred of you. |
 | II | **No Wall Between Us** | Passive · Bow | Meditate First or Peregrine's Oath | You aim by the life in things: darkness, smoke and fog never curse your Bow attacks against a living or undead foe. |
-| III | **Tyrant's Bane** | Passive · Bow | Named Arrow or Judge Twice | +Tier damage against foes who abuse those under their power. |
+| III | **Tyrant's Bane** | Passive · Bow | Named Arrow or Judge Twice | +Tier damage against Guilty foes, and against anyone else who abuses those under their power. |
+| III | **It Can Hear the String** | Upgrade of *Drawn Breath* | Judge Twice | If you end your turn at Hold 3 or more, each foe you've judged loses 1 Flame. |
 | III | **Name Carved Deep** | Upgrade of *Named Arrow* | Named Arrow | A Strike with a Named Arrow counts as Declared, and it can't miss, so it never costs you your Flame. |
 | III | **Warden of the King's Road** | Passive | Meditate First + Useful News ([Pilgrim Fist](#pilgrim-fist)) | In a fight on a road, you and your allies choose your starting bands. |
 | III | **Nowhere to Hide** | Interrupt | Tyrant's Bane | When a fight starts, loose an arrow high over one band with no foe in it. The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane. If no one enters, it falls harmlessly when the fight ends. |
-| IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep | Your arrows bend around cover and concealment. |
+| IV | **Seeking Flight** | Passive | Tyrant's Bane or Name Carved Deep or It Can Hear the String | Your arrows bend around cover and concealment. |
+| IV | **Wild with Joy** | Upgrade of *Seeking Flight* | Seeking Flight | Once a fight, when a foe you've judged falls to your arrow, you and every ally gain 2 Flame. |
 
-**Branch: Road Warden** (the King's Road). Keystone **Breaking Day** adds to the Form: +1 Defense.
+**Branch: Road Warden** (quick shots, for when travellers can't wait). Keystone **Breaking Day** adds to the Form: +1 Defense.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -938,14 +955,19 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 | I | **Peregrine Bell** | Passive | Form | You wear the order's bells. At the start of a fight, no foe can begin Concealed within Medium of you or an ally. |
 | II | **Pin** | Interrupt | Quick Shot or Peregrine Bell | Once a round, when a foe moves, shoot it: it's Immobile. |
 | II | **Guard the Pilgrim** | Passive · Bow | Quick Shot or Peregrine Bell | When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 Edge. |
-| II | **Thorned Arrow** | Passive · Bow | Quick Shot or Peregrine Bell | Your Bow Strikes deal +1 damage, or +Tier if you drew before the shot. |
+| II | **Thorned Arrow** | Passive · Bow | Quick Shot or Peregrine Bell | Your Bow Strikes deal +1 damage. |
+| II | **Past the Eyes** | Gambit (2 Flame) | Quick Shot or Peregrine Bell | An arrow close enough to brush the lashes: the target, at any range your bow reaches, is Blinded. |
 | III | **Walk the Road** | Passive | Pin or Guard the Pilgrim | Never stay long: once a fight, after you Strike, move two bands for free. Out of a fight, you can walk the King's Road without rest. |
 | III | **Shot From the Branch** | Passive | Quick Shot + On One Leaf ([Flying Snow](#flying-snow)) | Quick Shot's move ignores Withdraw and can end on high ground. |
 | III | **Hold the Road** | Passive | Pin + Hold the Draw | Using Pin doesn't spend or break your draw. |
-| IV | **Breaking Day** | Active · Strike | Walk the Road or Hold the Road | Once a fight, a Strike at a foe within Long that has attacked an ally this round. It counts as drawn and can't be clashed. |
+| IV | **Breaking Day** | Active · Strike | Walk the Road or Hold the Road | Once a fight, a Strike at a foe within Long that has attacked an ally this round. You need no judgment and no waiting: it counts as Hold 3, and can't be clashed. |
 | IV | **The Bell Rings Twice** | Upgrade of *Breaking Day* | Breaking Day | Breaking Day can be used twice a fight. |
 
-**Capstone (Tier V, two keystones):** **The Valley Rejoices** · Strike: once a story, a drawn Strike at a named foe anywhere in the world you have seen. It can't be clashed, blocked or turned, and it deals damage equal to your max HP.
+**Capstone (Tier V, two keystones):** **The Valley Rejoices** · Strike: once a story, at Hold 4, let go at a foe you've judged anywhere in the world you've seen. Nothing can stop, turn or soften it, and it deals extra damage equal to your max HP.
+
+**An example.** Sefa is a Tier III knight with *Say It Aloud*. A slaver captain with Guard 6 and 22 HP stands behind a stone wall, and Sefa judges it: it loses 2 Flame. She has 4 Flame herself. She Draws (Hold 1, 6 Flame) and Gathers (7). Next turn she Draws again (Hold 2, 10 Flame with what a new turn gives), and the captain comes over the wall for her, with a curse on every blow it aims at anyone else. Her friends meet it halfway. On the third turn the air shivers: Hold 3. She could wait one more turn and leave nothing to chance. She lets go with all 10 Flame, +8 Edge from the draw and 5 of her own. That's a Declared Strike, so it deals 3 more for her Tier: 26 damage if it hits, less the captain's Armor of 1. The captain never reaches her.
+
+Design decision (December 2026): the comic's knight decides that it's "right and proper to slay this man", climbs for three days, holds the draw for minutes "anguished with concentration", and lets go once. The old tree made that an action with a bonus. Now the waiting is the exciting part, because each turn of it changes the fight, and you choose when to stop. The stages, the Hatred, the shivering air and the amends are this game's own reading. Drawing takes the place of your Press, so a drawn bow still feeds your Flame, but it does nothing to your foe's Guard. It's at its best with friends who keep the foe away (see the [mock fights](playtest.md#the-held-arrow)). Guns have their own style, [Vertigo Bullet](#vertigo-bullet), and share nothing with this one.
 
 ## Twenty Five Purities Path
 
