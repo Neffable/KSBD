@@ -457,19 +457,19 @@ Design decision (December 2026): the old Form was +1 damage to big things, which
 
 *Angelic arts.* Lore: [Krayu Mat and Aguray Mat](../lore/martial-arts/krayu-mat.md).
 
-The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face and not much safer to stand beside, because the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
+The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face, but the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
 **Needs:** **Angels only.** A weak soul flame would be torn apart by it.
 
-**Form (root):** **Resplendent Soul**: once on each of your turns, for free, you can show one more stage of your true form, or fold away as many as you like. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
+**Form (root):** **Resplendent Soul**: on your turn, you can spend an action to show one more stage of your true form, and you can do it more than once in the same turn. Folding away as many stages as you like is free. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
 
-**The true form.** It comes out in three stages, in order. Each one adds to the ones before it.
+**The true form.** It comes out in three stages, in order. Each one costs an action and adds to the ones before it. This is an exception to the rule that you can't repeat an ability in the same turn: with both actions, you can go from the shell to your Burning Crown.
 { #the-true-form }
 
 - **In the shell.** You start every fight with nothing showing.
 - **1. Wings.** You can [fly](combat.md#height), up and down as well as across: you cross gaps, water and Difficult ground freely, and leaving Close doesn't count as a Withdraw. Your Strikes reach Short.
-- **2. Burning Crown.** Your Strikes get +2 Edge against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, everyone else at Close, friend or foe, takes fire damage equal to half your Tier (round up), and Armor counts against it. You have −1 Defense, because the shell is emptying.
-- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes too, from another side: one foe within Short takes damage equal to your Tier + 2, and Armor counts against it. Your penalty is −2 Defense in all.
+- **2. Burning Crown.** Your Strikes get +2 Edge against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), and Armor counts against it. You have −1 Defense, because the shell is emptying.
+- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes too, from another side: one foe within Short takes damage equal to your Tier x 2, plus 2, and Armor counts against it. Your penalty is −2 Defense in all.
 - **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, and Armor counts against it.
 - **Folding away.** If you change to another Form, or the fight ends, all of it goes back into the shell.
 
@@ -479,7 +479,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 - **What you pay.** Lower your maximum HP by the amount the technique says. If you have more HP than your new maximum, you lose the extra. It isn't damage, so nothing can reduce it.
 - **The limit.** You can't burn your maximum HP below half of what it would normally be, and a Wound counts toward that half. If you can't pay the whole cost, you can't use the technique.
 - **Growing back.** Healing never brings it back. Each long rest returns an amount equal to your Tier, and downtime returns all of it.
-- **Whose fire it is.** Fire made by burning your soul knows your friends. The fire of the Burning Crown doesn't.
+- **Whose fire it is.** It's holy fire, so it burns only your enemies, and so does the fire of the Burning Crown. A shell that bursts is different: nobody is left to hold that fire back.
 
 Design decision (December 2026): the lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
@@ -493,7 +493,7 @@ Design decision (December 2026): the lore says angels moved this way when they f
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | When you show your Wings, move one band for free, ignoring Withdraw. |
+| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw. |
 | I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first attack each turn after you move a band gets +1 boon. |
 | I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. |
 | I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
@@ -518,7 +518,7 @@ Design decision (December 2026): the lore says angels moved this way when they f
 | II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
 | II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
 | II | **Fold Back In** | Upgrade of *Resplendent Soul* | Old Shell | Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2. |
-| III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | You can show two stages of your true form at once. |
+| III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | Each action you spend can show two stages of your true form instead of one. |
 | III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
 | III | **Made Against Giants** | Passive | Twin Soul Form or Older Than Gods | Your Strikes ignore Scale. |
 | III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Holy Fire Hands + Twin Soul Form | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
