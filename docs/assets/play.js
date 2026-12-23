@@ -289,6 +289,10 @@
     hooks: '<path d="M4 4 H36" stroke="#777" stroke-width="1.5"/><path d="M10 4 V12 q0 4 -3 4 M22 4 V10 q0 4 -3 4 M32 4 V14 q0 4 -3 4" stroke="#999" fill="none" stroke-width="1.4"/><ellipse cx="9" cy="24" rx="5" ry="9" fill="#6b2a22"/><ellipse cx="31" cy="27" rx="5" ry="10" fill="#5c241d"/>',
     stall: '<rect x="3" y="8" width="16" height="12" fill="#6a4a2a" stroke="#2b1d12"/><rect x="3" y="8" width="16" height="4" fill="#8a3524"/><rect x="22" y="20" width="14" height="14" fill="#5a4a33" stroke="#2b1d12"/><path d="M22 20 L36 34 M36 20 L22 34" stroke="#3a2e20"/>',
     crowd: '<g fill="#8a7a6a"><circle cx="6" cy="8" r="3"/><circle cx="15" cy="5" r="3"/><circle cx="26" cy="9" r="3"/><circle cx="35" cy="6" r="3"/><circle cx="10" cy="18" r="3"/><circle cx="21" cy="17" r="3"/><circle cx="32" cy="19" r="3"/><circle cx="5" cy="29" r="3"/><circle cx="16" cy="30" r="3"/><circle cx="27" cy="28" r="3"/><circle cx="36" cy="32" r="3"/></g>',
+    tree: '<path d="M20 38 V20 M20 28 L9 17 M20 24 L31 13 M20 20 L14 7 M20 20 L25 5 M9 17 L3 16 M9 17 L9 9 M31 13 L37 13 M31 13 L31 6" stroke="#2a211d" stroke-width="2.6" fill="none" stroke-linecap="round"/><g fill="#b9b2a6"><path d="M3 16 l-2 5 l4 -1z M9 9 l-3 -4 l5 0z M14 7 l-2 -5 l5 2z M25 5 l0 -4 l4 3z M37 13 l2 4 l-5 0z M31 6 l-1 -4 l5 2z"/></g>',
+    tent: '<path d="M3 33 L20 6 L37 33 Z" fill="#7a5a3c" stroke="#2b1d12" stroke-width="2"/><path d="M20 6 L14 33 H26 Z" fill="#2b1d12"/><path d="M20 6 L29 33" stroke="#9a7650" stroke-width="1.5"/>',
+    shrine: '<rect x="5" y="31" width="30" height="5" fill="#8b8176"/><rect x="9" y="26" width="22" height="5" fill="#a0968a"/><rect x="12" y="14" width="3.5" height="12" fill="#7a2a1e"/><rect x="24.5" y="14" width="3.5" height="12" fill="#7a2a1e"/><path d="M4 14 Q20 9 36 14 L32 9 Q20 4 8 9 Z" fill="#a8432f"/><circle cx="20" cy="19" r="3.4" fill="#e6c25a"/><path d="M20 22 V25" stroke="#e6c25a" stroke-width="1.5"/>',
+    hand: '<path d="M8 38 V22 Q8 18 11 18 Q14 18 14 22 V10 Q14 6 17 6 Q20 6 20 10 V7 Q20 3 23 3 Q26 3 26 7 V11 Q26 8 29 8 Q32 8 32 12 V38 Z" fill="#8a7f78" stroke="#3a332f" stroke-width="2"/><path d="M14 22 V26 M20 12 V24 M26 12 V24" stroke="#3a332f" stroke-width="1.5"/>',
     smoke: '<g fill="#8a8580" opacity="0.35"><circle cx="12" cy="14" r="9"/><circle cx="24" cy="10" r="8"/><circle cx="28" cy="24" r="10"/><circle cx="14" cy="28" r="8"/></g>',
     face: '<path d="M6 14 q14 -10 28 0" stroke="#5a5048" stroke-width="2" fill="none"/><ellipse cx="13" cy="20" rx="4" ry="2" fill="#4a423b"/><ellipse cx="27" cy="20" rx="4" ry="2" fill="#4a423b"/><path d="M12 31 q8 4 16 0" stroke="#4a423b" stroke-width="2" fill="none"/>'
   };
@@ -773,6 +777,9 @@
     { id: "prison", tier: 3, name: "The Prison of Air", level: "Tier III Standard", text: "Inside Yre you cross the invisible maze while priests of the Count strike through hidden doors. The whole Prison is Difficult until someone picks up the Labyrinth's silver coin in the niche.",
       foes: [["ambush", 1], ["priest", 1], ["priest", 3]],
       map: {"bg":"sky","grid":[4,3],"zones":[{"id":"a1","name":"Air stair, top","t":"stone","h":[0,0],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}],"prop":"stair"},{"id":"a2","name":"Air stair","t":"stone","h":[0,1],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}]},{"id":"a3","name":"Folded hall, west","t":"stone","h":[0,2],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}]},{"id":"b1","name":"Coin niche","t":"stone","h":[1,0],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}],"prop":"lamp"},{"id":"b2","name":"Glass corridor","t":"stone","h":[1,1],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}]},{"id":"b3","name":"Hall of doors","t":"stone","h":[1,2],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}],"prop":"door"},{"id":"c1","name":"Hanging bridge","t":"stone","h":[2,0],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}],"prop":"railing"},{"id":"c2","name":"Open shaft","t":"void","h":[2,1],"feats":[{"type":"hazard","name":"Open shaft","dmg":4,"tags":["falling"]}]},{"id":"c3","name":"Mirror turn","t":"stone","h":[2,2],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}]},{"id":"d1","name":"Priests' gallery","t":"stone","h":[3,0],"feats":[{"type":"difficult","name":"The invisible maze","maze":true},{"type":"high","name":"Priests' gallery"}],"prop":"stair"},{"id":"d2","name":"Far door","t":"stone","h":[3,1],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}],"prop":"door"},{"id":"d3","name":"Chain chapel","t":"stone","h":[3,2],"feats":[{"type":"difficult","name":"The invisible maze","maze":true}]}],"cut":[["a1","b1"],["b3","c3"],["c1","d1"]],"coin":"b1","pcs":["a2","a1","a3","a2"],"foes":["d2","d1","d3","c1"]} },
+    { id: "pursuers", tier: 3, name: "The Pursuers catch up", level: "Tier III Hard", text: "Five Pursuers find you at a pilgrims' crossroads on the King's Road, out in the Void, and they want the bounty. Layla Brimstone has already picked out a rooftop.",
+      foes: [["blue-bellied-meng-and-red-tusked-saar", 1], ["layla-brimstone", 1], ["blue-bellied-meng-and-red-tusked-saar", 2], ["krismayana", 4], ["eris-lo-kai", 4]],
+      map: {"bg":"mist","grid":[10,8],"zones":[{"id":"tentN","name":"Tents, north","t":"ash","h":[1,0],"feats":[{"type":"cover","name":"Refugee tents","grade":"light"}],"prop":"tent"},{"id":"campN","name":"Camp, north","t":"ash","h":[2,0]},{"id":"voidN","name":"The Void, north","t":"mist","h":[3,0],"feats":[{"type":"hazard","name":"The Void","dmg":4,"tags":["falling"]}]},{"id":"northA","name":"North road's end","t":"cobble","h":[4,0]},{"id":"cairn","name":"Peregrine cairn","t":"ash","h":[5,0],"feats":[{"type":"cover","name":"Cairn","grade":"light"}],"prop":"rubbish"},{"id":"roofN1","name":"Inn roof, west","t":"roof","h":[6,0],"feats":[{"type":"high","name":"Inn roof"}]},{"id":"roofN2","name":"Inn roof, east","t":"roof","h":[7,0],"feats":[{"type":"high","name":"Inn roof"}]},{"id":"tentW","name":"Tents, west","t":"ash","h":[0,1],"feats":[{"type":"cover","name":"Refugee tents","grade":"light"}],"prop":"tent"},{"id":"fire","name":"Cooking fires","t":"ash","h":[1,1],"prop":"lamp"},{"id":"campE","name":"Camp, east","t":"ash","h":[2,1]},{"id":"northB","name":"North road","t":"cobble","h":[3,1]},{"id":"northC","name":"Road by the inn","t":"cobble","h":[4,1]},{"id":"yard","name":"Inn yard","t":"cobble","h":[5,1],"prop":"rubbish"},{"id":"stair","name":"Inn stair","t":"plank","h":[6,1],"prop":"stair"},{"id":"porch","name":"Inn porch","t":"plank","h":[7,1],"prop":"door"},{"id":"voidE","name":"The Void, east","t":"mist","h":[8,1],"feats":[{"type":"hazard","name":"The Void","dmg":4,"tags":["falling"]}]},{"id":"voidW","name":"The Void, west","t":"mist","h":[0,2],"feats":[{"type":"hazard","name":"The Void","dmg":4,"tags":["falling"]}]},{"id":"path","name":"Camp path","t":"ash","h":[1,2]},{"id":"carts","name":"Baggage carts","t":"ash","h":[2,2],"feats":[{"type":"cover","name":"Baggage carts","grade":"light"}],"prop":"stall"},{"id":"vergeN","name":"Broken verge","t":"mud","h":[3,2],"feats":[{"type":"difficult","name":"Broken paving"}],"prop":"rubbish"},{"id":"northD","name":"Shrine gate","t":"cobble","h":[4,2]},{"id":"stallA","name":"Incense stalls","t":"straw","h":[5,2],"feats":[{"type":"cover","name":"Incense stalls","grade":"light"}],"prop":"stall"},{"id":"stallB","name":"Lamp-oil stalls","t":"straw","h":[6,2],"feats":[{"type":"cover","name":"Lamp-oil stalls","grade":"light"}],"prop":"stall"},{"id":"innside","name":"Beside the inn","t":"ash","h":[7,2]},{"id":"handN","name":"God's fingers","t":"stone","h":[8,2],"feats":[{"type":"high","name":"Dead god's fingers"}],"prop":"hand"},{"id":"door","name":"King's Door","t":"cobble","h":[0,3],"prop":"door"},{"id":"w1","name":"Door road","t":"cobble","h":[1,3]},{"id":"w2","name":"King's Road","t":"cobble","h":[2,3]},{"id":"w3","name":"Shrine road","t":"cobble","h":[3,3]},{"id":"shrine","name":"Pilgrims' shrine","t":"stone","h":[4,3],"feats":[{"type":"cover","name":"Shrine","grade":"heavy"}],"prop":"shrine"},{"id":"cross","name":"Crossroads","t":"cobble","h":[5,3]},{"id":"e1","name":"Stall road","t":"cobble","h":[6,3]},{"id":"e2","name":"East road","t":"cobble","h":[7,3]},{"id":"palm","name":"God's palm","t":"stone","h":[8,3],"feats":[{"type":"cover","name":"Dead god's hand","grade":"heavy"}]},{"id":"far","name":"Far east road","t":"cobble","h":[9,3]},{"id":"s0","name":"Doorkeeper's hut","t":"plank","h":[0,4],"feats":[{"type":"cover","name":"Doorkeeper's hut","grade":"light"}],"prop":"booth"},{"id":"s1","name":"Door lane","t":"cobble","h":[1,4]},{"id":"s2","name":"West lane","t":"cobble","h":[2,4]},{"id":"s3","name":"South lane","t":"cobble","h":[3,4]},{"id":"s4","name":"West steps","t":"stone","h":[4,4]},{"id":"s5","name":"East steps","t":"stone","h":[5,4]},{"id":"s6","name":"East lane","t":"cobble","h":[6,4]},{"id":"s7","name":"Hand lane","t":"cobble","h":[7,4]},{"id":"s8","name":"God's wrist","t":"stone","h":[8,4],"feats":[{"type":"cover","name":"Dead god's hand","grade":"light"}]},{"id":"s9","name":"Eastern verge","t":"ash","h":[9,4]},{"id":"voidSW","name":"The Void, by the hut","t":"mist","h":[0,5],"feats":[{"type":"hazard","name":"The Void","dmg":4,"tags":["falling"]}]},{"id":"tree1","name":"Trees, west","t":"ash","h":[1,5],"feats":[{"type":"conceal","name":"Flensing trees"}],"prop":"tree"},{"id":"tree2","name":"Flensing trees","t":"ash","h":[2,5],"feats":[{"type":"conceal","name":"Flensing trees"}],"prop":"tree"},{"id":"house","name":"House wall","t":"stone","h":[3,5],"feats":[{"type":"cover","name":"House wall","grade":"light"}]},{"id":"southA","name":"South road","t":"cobble","h":[4,5]},{"id":"broken","name":"Broken span","t":"mist","h":[5,5],"feats":[{"type":"hazard","name":"The Void","dmg":4,"tags":["falling"]}]},{"id":"slab","name":"Tilted slab","t":"stone","h":[6,5],"feats":[{"type":"difficult","name":"Tilted slab"}]},{"id":"vergeS","name":"South verge","t":"ash","h":[7,5]},{"id":"bell","name":"Pilgrim bell","t":"ash","h":[8,5],"prop":"lamp"},{"id":"tree4","name":"Trees, south","t":"ash","h":[1,6],"feats":[{"type":"conceal","name":"Flensing trees"}],"prop":"tree"},{"id":"roofS1","name":"House roof, west","t":"roof","h":[2,6],"feats":[{"type":"high","name":"Pilgrim house roof"}]},{"id":"roofS2","name":"House roof, east","t":"roof","h":[3,6],"feats":[{"type":"high","name":"Pilgrim house roof"}]},{"id":"southB","name":"Road by the house","t":"cobble","h":[4,6]},{"id":"southC","name":"Past the gap","t":"cobble","h":[5,6]},{"id":"voidS","name":"The Void, south","t":"mist","h":[6,6],"feats":[{"type":"hazard","name":"The Void","dmg":4,"tags":["falling"]}]},{"id":"tree3","name":"Trees, east","t":"ash","h":[7,6],"feats":[{"type":"conceal","name":"Flensing trees"}],"prop":"tree"},{"id":"garden","name":"House garden","t":"mud","h":[3,7],"feats":[{"type":"difficult","name":"Ash garden"}]},{"id":"southD","name":"South road's end","t":"cobble","h":[4,7]},{"id":"stone","name":"Milestone","t":"ash","h":[5,7],"feats":[{"type":"cover","name":"Milestone","grade":"light"}],"prop":"rubbish"}],"pcs":["w1","w2","s1","s2"],"foes":["s6","roofN1","e1","innside","s7"]} },
     { id: "hell71", tier: 3, name: "Fire over Hell 71", level: "Tier III Deadly", text: "Praman Nand's pleasure house, with the bidding about to open on someone you care about. He fights from his balcony while his daughters earn their keep. A Legend: one turn for each hero.",
       foes: [["nand", 1], ["sister", 2], ["sister", 3]],
       map: {"bg":"wall","arrive":"cloak","grid":[6,4],"zones":[{"id":"cloak","name":"Cloakroom","t":"tile","h":[0,0],"prop":"door"},{"id":"bidN","name":"Bidders' floor, north","t":"tile","h":[1,0],"feats":[{"type":"difficult","name":"Crowd of bidders"}],"prop":"crowd"},{"id":"boxes","name":"Private boxes","t":"plank","h":[2,0],"feats":[{"type":"cover","name":"Private boxes","grade":"light"}]},{"id":"boxes2","name":"Upper boxes","t":"plank","h":[3,0],"feats":[{"type":"cover","name":"Upper boxes","grade":"light"}]},{"id":"wingN","name":"Stage wings, north","t":"straw","h":[4,0],"feats":[{"type":"conceal","name":"Velvet curtains"}]},{"id":"balc","name":"Nand's balcony","t":"stone","h":[5,0],"feats":[{"type":"high","name":"Nand's balcony"}],"prop":"edge"},{"id":"door","name":"Velvet door","t":"tile","h":[0,1],"prop":"door"},{"id":"bidS","name":"Bidders' floor, south","t":"tile","h":[1,1],"feats":[{"type":"difficult","name":"Crowd of bidders"}],"prop":"crowd"},{"id":"aisle","name":"Aisle","t":"tile","h":[2,1]},{"id":"front","name":"Front row","t":"tile","h":[3,1]},{"id":"stage","name":"The stage","t":"plank","h":[4,1],"prop":"lamp"},{"id":"under","name":"Under the balcony","t":"tile","h":[5,1]},{"id":"kitchen","name":"Kitchen passage","t":"stone","h":[0,2]},{"id":"bidB","name":"Bidders' floor, back","t":"tile","h":[1,2],"feats":[{"type":"difficult","name":"Crowd of bidders"}],"prop":"crowd"},{"id":"stair","name":"Servants' stair","t":"stone","h":[2,2],"prop":"stair"},{"id":"pit","name":"Orchestra pit","t":"stone","h":[3,2],"feats":[{"type":"difficult","name":"Orchestra pit"}]},{"id":"wingS","name":"Stage wings, south","t":"straw","h":[4,2],"feats":[{"type":"conceal","name":"Velvet curtains"}]},{"id":"dress","name":"Dressing rooms","t":"plank","h":[5,2],"feats":[{"type":"cover","name":"Dressing screens","grade":"light"}]},{"id":"cellar","name":"Wine cellar","t":"stone","h":[1,3],"feats":[{"type":"cover","name":"Wine racks","grade":"heavy"}]},{"id":"serv","name":"Servants' passage","t":"stone","h":[2,3]},{"id":"trap","name":"Under the stage","t":"stone","h":[3,3],"feats":[{"type":"conceal","name":"Under the stage"}]}],"pcs":["door","cloak","kitchen","door"],"foes":["balc","stage","aisle","under"]} }
@@ -799,6 +806,8 @@
     pearl: [["floor", { type: "conceal", name: "Hookah smoke", from: 3, ev: "smoke", say: "Sweet smoke from the olfactory hookahs drifts over the gambling floor." }],
       ["lounge", { type: "hazard", name: "Burning cushions", tags: ["lingering"], dmg: 2, from: 4, ev: "fire", say: "A hookah tips over and the silk cushions in the lounge go up." }]],
     prison: [["c1", { type: "hazard", name: "Swaying bridge", tags: ["falling"], dmg: 2, from: 4, ev: "collapse", say: "The hanging bridge over the shaft starts to sway and buck." }]],
+    pursuers: [["stallB", { until: "cover", at: 3 }], ["stallB", { type: "hazard", name: "Burning lamp oil", tags: ["lingering"], dmg: 2, from: 3, ev: "fire", say: "Everflame finds the lamp-oil stalls, and they go up." }],
+      ["stallA", { type: "conceal", name: "Incense smoke", from: 4, ev: "smoke", say: "The incense catches, and sweet smoke rolls over the stalls." }]],
     hell71: [["wingN", { until: "conceal", at: 3 }], ["wingN", { type: "hazard", name: "Burning curtains", tags: ["lingering"], dmg: 2, from: 3, ev: "fire", say: "A spill of fire from the balcony catches the velvet curtains." }],
       ["wingS", { until: "conceal", at: 4 }], ["wingS", { type: "hazard", name: "Burning curtains", tags: ["lingering"], dmg: 2, from: 4, ev: "fire", say: "The fire runs along the curtains to the south wing." }]]
   };
@@ -1053,7 +1062,7 @@
   var SOLO = { hp: 1.5, flame: 2, foeHP: 1, bodies: 1, eliteOnce: true, eliteHP: 0.75 };
   function soloOn(n) { return n === 1; }
   function newGame() {
-    uid = 0; RNG.log = []; RNG.queue = []; zoom.k = 1;
+    uid = 0; RNG.log = []; RNG.queue = []; zoom.auto = zoom.look = true;
     registerRoster(); registerGen();
     var party = Object.keys(UI.setup.party).filter(function (k) { return UI.setup.party[k] && UI.setup.party[k] !== "off" && HEROES[k] && woundsOf(k) < 4; });
     if (!party.length) party = ["cutter"];
@@ -9710,7 +9719,7 @@
   function goneQuiet() { return G.round - (G.lastHurt || 0) > 3; }
   function bestStep(u, t, blocked, how) {
     var stale = goneQuiet();
-    var best = null, wd = stale ? {} : walkDist(u, t.pos), bd = wd[u.pos] !== undefined ? wd[u.pos] : band(u, t), bscore = 99;
+    var best = null, wd = stale ? {} : walkDist(u, t.pos), bd = wd[u.pos] !== undefined ? wd[u.pos] : dist(u.pos, t.pos), bscore = 1e9;
     links(u.pos).forEach(function (c) {
       if (blocked && blocked({ c: c, r: 0 })) return;
       var haz = feat(c, 0, "hazard", u) && !featU(u, "hazard", u);
@@ -9748,8 +9757,8 @@
     if (!foes.length) return null;
     var q = u.quarry && alive(byId(u.quarry)) ? byId(u.quarry) : null;
     foes.sort(function (a, b) {
-      var sa = band(a, u) * 3 + (bloodied(a) ? -2 : 0) + (a.guilty && u.tpl === "angel" ? -2 : 0) + (a.kind === "mob" ? 1 : 0) + (a.def && a.def.invisible && band(a, u) > 0 ? 4 : 0);
-      var sb = band(b, u) * 3 + (bloodied(b) ? -2 : 0) + (b.guilty && u.tpl === "angel" ? -2 : 0) + (b.kind === "mob" ? 1 : 0) + (b.def && b.def.invisible && band(b, u) > 0 ? 4 : 0);
+      var sa = span(a, u) * 3 + (bloodied(a) ? -2 : 0) + (a.guilty && u.tpl === "angel" ? -2 : 0) + (a.kind === "mob" ? 1 : 0) + (a.def && a.def.invisible && band(a, u) > 0 ? 4 : 0);
+      var sb = span(b, u) * 3 + (bloodied(b) ? -2 : 0) + (b.guilty && u.tpl === "angel" ? -2 : 0) + (b.kind === "mob" ? 1 : 0) + (b.def && b.def.invisible && band(b, u) > 0 ? 4 : 0);
       return sa - sb;
     });
     return q && band(q, u) <= 2 ? q : foes[0];
@@ -10113,6 +10122,11 @@
     heroesUp.forEach(function (t) { jitter[t.id] = noisy ? rnd() * 0.3 : 0; });
     // a leader with its gang still standing fights from the back
     var riskW = f.def && f.def.leads && G.units.some(function (x) { return x.ledBy === f.id && alive(x); }) ? 0.6 : 0.25;
+    // how far there is still to go: on foot that's the way round any hazards, not
+    // straight across them; a shooter only needs to get within range
+    var ways = {}, walks = f.reach < 2 && !flies(f) && !goneQuiet();
+    if (walks) heroesUp.forEach(function (t) { ways[t.id] = walkDist(f, t.pos); });
+    function toGo(c, t) { var w = walks && ways[t.id][c]; return w === undefined || w === false ? dist(c, t.pos) : w; }
     var best = null;
     foeZones(f, acts, blocked).forEach(function (m) {
       var left = acts - m.cost, risk = zoneRisk(f, m.c);
@@ -10120,7 +10134,7 @@
         var d0 = dist(m.c, t.pos), sc;
         if (skyHigh(f, t)) sc = canFell(f, t) && dist(m.c, t.pos) <= 3 && left >= 1 && f.F >= 3 ? 1 + attackWorth(f, t, m.c, 1) * 0.5 : -1;
         else if (d0 <= f.reach && !(d0 && skinHid(t)) && (left >= 1 || m.cost === 0)) sc = 2 + attackWorth(f, t, m.c, left);
-        else sc = -0.5 * (d0 - f.reach) + 0.3 * attackWorth(f, t, t.pos, 2);
+        else sc = -0.5 * (toGo(m.c, t) - f.reach) + 0.3 * attackWorth(f, t, t.pos, 2);
         sc += jitter[t.id] - riskW * risk - 0.15 * m.cost;
         if (!best || sc > best.sc) best = { t: t, m: m, sc: sc };
       });
@@ -11248,7 +11262,7 @@
     }
     if (ds.unit && w.ts.indexOf(ds.unit) < 0) return true; // its own side: long-press or hover for the card
     if (ds.tgt || ds.unit) {
-      var was = gmPending(w), id = ds.tgt || ds.unit; UI.sel = id;
+      var was = gmPending(w), id = ds.tgt || ds.unit; UI.sel = id; UI.look = ds.tgt || null;
       // the same move, on the new target, if it's open to it
       if (was && was.t) { var same = w.opts.filter(function (q) { return q.id === was.id && (q.n || "") === (was.n || "") && q.t === id && !q.off; })[0]; UI.gm = same ? same.key : null; }
       render(); return true;
@@ -11604,9 +11618,11 @@
     void: '<rect width="40" height="40" fill="#151313"/><g fill="#2a2625"><circle cx="8" cy="10" r="1"/><circle cx="28" cy="30" r="1"/></g>',
     roof: '<rect width="30" height="16" fill="#2a2321"/><path d="M0 8 q7.5 -8 15 0 t15 0" stroke="#3b302c" fill="none" stroke-width="2"/>',
     wall: '<rect width="36" height="18" fill="#221d1c"/><path d="M0 0.5 H36 M0 9.5 H36 M12 0 V9 M30 9 V18" stroke="#161312"/>',
+    ash: '<rect width="40" height="40" fill="#4b4743"/><g fill="#5a5550"><ellipse cx="9" cy="8" rx="8" ry="2.5"/><ellipse cx="29" cy="24" rx="9" ry="3"/><ellipse cx="11" cy="34" rx="6" ry="2"/></g><g fill="#3b3734"><circle cx="27" cy="9" r="1.2"/><circle cx="15" cy="21" r="1"/><circle cx="34" cy="35" r="1.2"/></g>',
+    mist: '<rect width="80" height="80" fill="#69676c"/><g fill="#7c7a80" opacity="0.7"><ellipse cx="22" cy="20" rx="18" ry="5"/><ellipse cx="60" cy="58" rx="19" ry="6"/></g><g fill="#5c5a60" opacity="0.7"><ellipse cx="60" cy="22" rx="14" ry="4"/><ellipse cx="18" cy="60" rx="13" ry="4"/></g>',
     sky: '<rect width="80" height="80" fill="#2b2430"/><g fill="#3a3140" opacity="0.7"><ellipse cx="20" cy="22" rx="16" ry="5"/><ellipse cx="60" cy="62" rx="20" ry="6"/></g>'
   };
-  var GSIZE = { cobble: [24, 24], plank: [40, 18], water: [40, 20], stone: [32, 20], tile: [16, 16], blood: [40, 40], straw: [20, 20], mud: [24, 24], void: [40, 40], roof: [30, 16], wall: [36, 18], sky: [80, 80] };
+  var GSIZE = { cobble: [24, 24], plank: [40, 18], water: [40, 20], stone: [32, 20], tile: [16, 16], blood: [40, 40], straw: [20, 20], mud: [24, 24], void: [40, 40], roof: [30, 16], wall: [36, 18], ash: [40, 40], mist: [80, 80], sky: [80, 80] };
   function mapDefs() {
     return "<defs>" + Object.keys(GROUND).map(function (k) { return '<pattern id="kpg-' + k + '" patternUnits="userSpaceOnUse" width="' + GSIZE[k][0] + '" height="' + GSIZE[k][1] + '">' + GROUND[k] + "</pattern>"; }).join("") +
       '<filter id="kp-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>' +
@@ -11644,6 +11660,13 @@
       var b = Z.broken, jag = function (x, s) { var d = "M" + f(x) + " " + f(b.cy - hh * 0.25); for (var i = 1; i <= 6; i++) d += " L" + f(x + s * (i % 2 ? 14 : 2) + (i === 3 ? s * 6 : 0)) + " " + f(b.cy - hh * 0.25 + hh * 0.5 * i / 6); return d; };
       out += '<path d="' + jag(b.cx - hw * 0.5, 1) + " " + jag(b.cx + hw * 0.5, -1) + '" stroke="#4f3e2e" stroke-width="10" fill="none" stroke-linejoin="round"/>';
       return out + '<g fill="#5a5048"><circle cx="40" cy="' + f(H * 0.12) + '" r="10"/><circle cx="34" cy="' + f(H * 0.88) + '" r="12"/></g>';
+    }
+    if (id === "pursuers") {
+      // the edge of the broken ground, pale against the Void, then what stands on it
+      if (under) return '<g fill="#2c2a2c" stroke="#2c2a2c" stroke-width="26" stroke-linejoin="round" opacity="0.75" transform="translate(5 12)" filter="url(#kp-rough)">' + e.Z.filter(function (z) { return z.t !== "mist"; }).map(function (z) { return '<polygon points="' + hexPts(z, 4) + '"/>'; }).join("") + "</g>";
+      // the King's Door the party came through: a tall arch with light still in it
+      var d = Z.door, w = hw * 0.4, h2 = hh * 0.3;
+      return '<path d="M' + f(d.cx - w) + " " + f(d.cy + h2) + " V" + f(d.cy - h2 * 0.4) + " Q" + f(d.cx) + " " + f(d.cy - h2 * 2) + " " + f(d.cx + w) + " " + f(d.cy - h2 * 0.4) + " V" + f(d.cy + h2) + '" fill="#d8b24a" fill-opacity="0.16" stroke="#8b8176" stroke-width="7"/>';
     }
     if (id === "hollows") {
       if (under) return "";
@@ -12466,7 +12489,7 @@
       m.opts.map(function (o, i) { return !optMine(o) ? "" : '<button type="button" class="kp-btn kp-mopt' + (o.v === null || o.v === 0 || o.dim ? "" : " kp-main") + (o.dim ? " kp-mlose" : "") + '"' + (o.off ? " disabled" : "") + ' data-mopt="' + i + '"><span>' + esc(o.label) + "</span>" + (o.text ? "<small>" + esc(o.text) + "</small>" : "") + "</button>"; }).join("") + "</div></div></div>";
   }
 
-  var zoom = { k: 1 }, pinch = null;
+  var zoom = { k: 1, base: 1 }, pinch = null;
   function render() {
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
@@ -12506,7 +12529,7 @@
     var ol = root.querySelector(".kp-log ol");
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     toolBox = root.querySelector(".kp-tools .kp-mbox"); if (toolBox) toolBox.scrollTop = toolTop;
-    if (zoom.enc !== G.enc.id) { zoom.enc = G.enc.id; zoom.k = 1; }
+    if (zoom.enc !== G.enc.id) { zoom.enc = G.enc.id; zoom.auto = zoom.look = true; }
     sizeZoom();
     fitZones();
     numberTiles(); hideTip();
@@ -12515,14 +12538,13 @@
     if (fxQueue.length) flushFx();
     if (APP || zoom.k > 1) {
       if (mp && !pinch) {
-        var actId = G.turn && G.turn.u ? G.turn.u.id : null;
-        if (actId && actId !== UI.followed) {
-          UI.followed = actId;
-          var tk = mp.querySelector('.kp-tok[data-unit="' + actId + '"]');
-          if (tk) { var mr = mp.getBoundingClientRect(), tr = tk.getBoundingClientRect(); if (tr.top < mr.top + 20 || tr.bottom > mr.bottom - 60) mp.scrollTop += tr.top - mr.top - mr.height / 3; if (zoom.k > 1 && (tr.left < mr.left + 10 || tr.right > mr.right - 10)) mp.scrollLeft += (tr.left + tr.right) / 2 - (mr.left + mr.right) / 2; }
-        }
+        var actId = G.turn && G.turn.u ? G.turn.u.id : null, first = zoom.look && !actId && sideOf("pc")[0];
+        if (zoom.look && (actId || first)) { UI.followed = actId; lookAt(actId || first.id, zoom.k > 1); }
+        else if (actId && actId !== UI.followed) { UI.followed = actId; lookAt(actId); }
+        if (UI.look) lookAt(UI.look);
       }
     }
+    UI.look = null; zoom.look = false;
     pendingArea();
     animateTokens(before);
     placePop();
@@ -12554,22 +12576,57 @@
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { sizeZoom(); fitZones(); } }, 80); });
 
   // ------------------------------------------------------------ zooming the board
-  // Pinch the board to make it bigger, up to three times, and drag to look
-  // around it. Only the board scales: the browser's own pinch is off over it
+  // Pinch the board (or Ctrl and scroll) to make it bigger, up to three times,
+  // and drag to look around it. A map too big to tap at its normal size opens
+  // already zoomed in on whoever is acting (zoom.auto, until you zoom yourself). Only the board scales: the browser's own pinch is off over it
   // (touch-action in play.css), so the bars and action tiles stay as they are.
   // The app scrolls the board in .kpa-map; the rules page in .kp-mapwrap.
   function mapView() { return root.querySelector(APP ? ".kpa-map" : ".kp-mapwrap"); }
+  // How far in a map opens: 1 unless its hexes would be too small to tap or to
+  // hold a token, then enough to make them a comfortable size.
+  function autoZoom() {
+    var hex = zoom.w / (portrait() ? G.enc.H : MAPW) * G.enc.hw, want = portrait() || window.innerHeight < 500 ? 100 : 130;
+    return hex >= want - 25 || !hex ? 1 : clamp(want / hex, 1, 3);
+  }
+  // Scroll the zoomed board to a character: into the middle if it's out of view (or `mid`)
+  function lookAt(id, mid) {
+    var v = mapView(), tk = v && v.querySelector('.kp-tok[data-unit="' + id + '"]');
+    if (!tk) return;
+    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-ticker"); // the last log lines lie over the map
+    var low = tick && tick.offsetHeight ? Math.min(m.bottom, tick.getBoundingClientRect().top) : m.bottom - 40, foot = Math.max(low - 5, m.top + 60);
+    if (mid || t.top < m.top + 20 || t.bottom > foot) v.scrollTop += (t.top + t.bottom) / 2 - (m.top + low) / 2;
+    if (zoom.k > 1 && (mid || t.left < m.left + 10 || t.right > m.right - 10)) v.scrollLeft += (t.left + t.right) / 2 - (m.left + m.right) / 2;
+  }
+  // make the board k times its normal size, keeping the spot at x, y on the screen where it is
+  function zoomAt(k, x, y) {
+    var v = mapView(), b = v && v.querySelector(".kp-board"); if (!b) return;
+    var r = b.getBoundingClientRect(), bx = (x - r.left) / zoom.k, by = (y - r.top) / zoom.k;
+    zoom.auto = false; setZoom(k);
+    r = b.getBoundingClientRect();
+    v.scrollLeft += r.left + bx * zoom.k - x; v.scrollTop += r.top + by * zoom.k - y;
+  }
+  // the button on the board: out to the whole map, or back in to whoever is acting
+  function zoomBtn() {
+    zoom.auto = false;
+    if (zoom.k > 1) { setZoom(1); return; }
+    var u = G.turn && G.turn.u || sideOf("pc")[0];
+    setZoom(zoom.base); if (u) lookAt(u.id, true);
+  }
   // measure the board at its normal size, then put the zoom back on
   function sizeZoom() {
     var v = mapView(), z = v && v.querySelector(".kp-mapz");
     if (!z) return;
     var x = v.scrollLeft, y = v.scrollTop;
-    v.classList.remove("kp-zoomed"); z.removeAttribute("style"); if (!APP) v.style.height = "";
+    v.classList.remove("kp-zoomed"); z.removeAttribute("style"); z.firstChild.style.width = z.firstChild.style.minWidth = ""; if (!APP) v.style.height = "";
     v.scrollLeft = v.scrollTop = 0;
     var b = z.firstChild, br = b.getBoundingClientRect(), vr = v.getBoundingClientRect(), cs = getComputedStyle(v);
     zoom.w = br.width; zoom.h = br.height; zoom.vh = v.offsetHeight;
     zoom.x = br.left - vr.left - parseFloat(cs.paddingLeft); zoom.y = br.top - vr.top - parseFloat(cs.paddingTop);
-    setZoom(zoom.k);
+    // small hexes are laid out at the size they open at, so names and tokens fit
+    // in them as they do on any other map, and scaled from there
+    zoom.base = autoZoom();
+    if (zoom.base > 1) { b.style.minWidth = "0"; b.style.width = zoom.w * zoom.base + "px"; }
+    setZoom(zoom.auto ? zoom.base : zoom.k);
     v.scrollLeft = x; v.scrollTop = y;
   }
   function setZoom(k) {
@@ -12581,18 +12638,22 @@
     // a second finger must not scroll the board while the pinch is moving it
     v.style.overflow = pinch ? "hidden" : "";
     if (!APP) v.style.height = on ? zoom.vh + "px" : "";
-    if (on) {
+    if (on || zoom.base > 1) {
       z.style.width = zoom.w + "px"; z.style.height = zoom.h + "px";
-      z.style.transform = "scale(" + k + ")";
+      z.style.transform = "scale(" + k / zoom.base + ")";
       // keep it centred until it outgrows the space, and leave room to scroll to its end
       z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px 0 " + zoom.h * (k - 1) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
     } else z.removeAttribute("style");
-    if (on && !fit) {
+    var big = on || zoom.base > 1;
+    if (big && !fit) {
       fit = document.createElement("button");
-      fit.type = "button"; fit.className = "kp-btn kp-sm kp-zoomfit"; fit.dataset.zoomfit = "1"; fit.textContent = "Whole map";
+      fit.type = "button"; fit.className = "kp-btn kp-sm kp-zoomfit"; fit.dataset.zoomfit = "1";
       v.parentNode.insertBefore(fit, v.nextSibling);
+    } else if (!big && fit) { fit.remove(); fit = null; }
+    if (fit) {
+      fit.textContent = on ? "Whole map" : "Zoom in";
       fit.style.top = v.offsetTop + 8 + "px"; fit.style.left = v.offsetLeft + v.offsetWidth - fit.offsetWidth - 8 + "px";
-    } else if (!on && fit) fit.remove();
+    }
   }
   function fingers(ev) {
     var on = Array.prototype.filter.call(ev.touches, function (t) { return t.target.closest && t.target.closest(APP ? ".kpa-map" : ".kp-mapwrap"); });
@@ -12607,6 +12668,7 @@
     clearTimeout(pressTimer); endDrag(null, true);
     var r = z.firstChild.getBoundingClientRect();
     // the spot on the board between the fingers stays between them
+    zoom.auto = false;
     pinch = { d: f.d, k: zoom.k, x: (f.x - r.left) / zoom.k, y: (f.y - r.top) / zoom.k };
     setZoom(zoom.k);
   }
@@ -12628,6 +12690,13 @@
   // one it first touched, so every .kp listens for itself rather than root.
   function hearPinch() {
     var v = root.firstChild;
+    // a trackpad's pinch arrives as Ctrl and scroll
+    v.addEventListener("wheel", function (ev) {
+      if (!ev.ctrlKey && !ev.metaKey || !G || UI.screen !== "play" || !ev.target.closest(".kp-board")) return;
+      ev.preventDefault();
+      var k = clamp(zoom.k * Math.exp(-clamp(ev.deltaY, -60, 60) / 200), 1, 3);
+      zoomAt(k < 1.03 ? 1 : k, ev.clientX, ev.clientY);
+    }, { passive: false });
     v.addEventListener("touchstart", pinchStart, { passive: false });
     v.addEventListener("touchmove", pinchMove, { passive: false });
     v.addEventListener("touchend", pinchEnd); v.addEventListener("touchcancel", pinchEnd);
@@ -12635,7 +12704,7 @@
   // where each token is on the board, so scrolling the board isn't a move
   function tokSpots() {
     var out = {}, b = root.querySelector(".kp-board"), o = b && b.getBoundingClientRect();
-    root.querySelectorAll(".kp-board .kp-tok[data-unit]").forEach(function (el) { var r = el.getBoundingClientRect(); out[el.dataset.unit] = { x: (r.left - o.left) / zoom.k, y: (r.top - o.top) / zoom.k }; });
+    root.querySelectorAll(".kp-board .kp-tok[data-unit]").forEach(function (el) { var r = el.getBoundingClientRect(); out[el.dataset.unit] = { x: (r.left - o.left) / zoom.k * zoom.base, y: (r.top - o.top) / zoom.k * zoom.base }; });
     return out;
   }
   // slide tokens from where they were to where they are now; shake the ones just hit or shoved
@@ -13146,7 +13215,7 @@
       if (me) foes.sort(function (a, b) { return band(a, me) - band(b, me) || G.units.indexOf(a) - G.units.indexOf(b); });
       if (!foes.length) return;
       var at = foes.map(function (f) { return f.id; }).indexOf(UI.sel), step = ev.shiftKey ? -1 : 1;
-      UI.sel = foes[(at < 0 ? 0 : at + step + foes.length) % foes.length].id;
+      UI.sel = UI.look = foes[(at < 0 ? 0 : at + step + foes.length) % foes.length].id;
       ev.preventDefault(); render(); return;
     }
     if (/^[0-9]$/.test(k)) {
@@ -13162,7 +13231,7 @@
   });
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
-    if (ev.target.closest("[data-zoomfit]")) { setZoom(1); return; }
+    if (ev.target.closest("[data-zoomfit]")) { zoomBtn(); return; }
     // picking where a push goes: a tap anywhere in a lit hex picks it
     var pz = myPush() && !askedMe() && ev.target.closest(".kp-board .kp-col.kp-pushopt");
     if (pz && root.contains(pz)) { sendPush(+pz.dataset.col); return; }
@@ -13259,7 +13328,7 @@
       if (u && u.side === "foe") UI.sel = ds.unit;
       render(); return;
     }
-    if (ds.tgt) { UI.sel = ds.tgt; if (APP && UI.sheet === "target") UI.sheet = null; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
+    if (ds.tgt) { UI.sel = UI.look = ds.tgt; if (APP && UI.sheet === "target") UI.sheet = null; if (UI.pending && UI.pending.preview && !UI.pending.wager) UI.pending = Object.assign({}, UI.pending); render(); return; }
     if (ds.pick) { var p = byId(ds.pick); if (myWait() && myWait().kind === "choose") myWait().resolve(p); return; }
     if (ds.speed) {
       seoSpeed(+ds.speed);
