@@ -4795,7 +4795,10 @@
     var go;
     if (a.ctrl === "me" && asks()) go = await askModal(a, "After the wave", "Where does it leave them?", (out.length ? [{ label: "Push them back a band", text: out.map(function (f) { return f.name; }).join(", ") + " (Driving Force)", v: "out" }] : []).concat(back.length ? [{ label: "Pull them in a band", text: back.map(function (f) { return f.name; }).join(", ") + " (Undertow)", v: "back" }] : [], [{ label: "Leave them where they lie", v: null }]));
     // the computer wants its crowd close: it only pushes over an edge or into someone
-    else go = out.length && (a.has["Crushing Return"] || a.has["Cliff Edge"] && out.some(function (f) { var c = awayCell(f, a, true); return c && falls(feat(c.c, c.r, "hazard", f)); })) ? "out" : back.length ? "back" : null;
+    else go = out.some(function (f) {
+      var c = awayCell(f, a, true); if (!c) return false;
+      return a.has["Cliff Edge"] && falls(feat(c.c, c.r, "hazard", f)) || a.has["Crushing Return"] && enemies(a).some(function (x) { return x !== f && out.indexOf(x) < 0 && x.pos === c.c; });
+    }) ? "out" : back.length ? "back" : null;
     if (go === "out") {
       a.inWave = true;
       out.forEach(function (f) { if (alive(f)) moveAway(f, a, 1, true, true); });
@@ -5327,7 +5330,7 @@
         if (formUp(u) < 3) showForm(u, 3);
       } },
     // ---- Invincible Heavy Crashing Wave: a cup from your own jug
-    { id: "Drink", group: "free", show: function (u) { return lowForm(u); },
+    { id: "Drink", group: "free", gkind: "support", show: function (u) { return lowForm(u); },
       avail: function (u) { return first(usedName("Drink"), (u.jug || 0) >= 3 ? "three a fight, and that's three" : ""); },
       run: async function (u) {
         T().used.Drink = true; u.jug = (u.jug || 0) + 1; sip(u);
@@ -10694,6 +10697,7 @@
     var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn.";
     // an angel's true form: the stage showing, and what it does, stand in for the rules text
     var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : "";
+    if (lowForm(u)) text = "Once a turn, a Strike that hits at Close throws the foe into the next one, and the wave catches up to " + depthOf(u) + " more. Depth: " + depthWhy(u) + ".";
     if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Burned away: " + u.ashes + " max HP." : "");
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
     return '<button type="button" class="kp-btn kp-stance' + (why ? " kp-stance-no" : "") + '" data-stance="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
