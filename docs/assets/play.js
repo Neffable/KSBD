@@ -1423,6 +1423,10 @@
     var was = doing; doing = { id: u.id, tok: G.token };
     try { return await run(); } finally { doing = was; }
   }
+  // Whose turn it is, in large words across the app's map (GAME.turn). A turn the
+  // computer plays starts once they've gone (turnGap), so they never cover what it does.
+  function announce(u) { if (APP && alive(u)) fx("turn", { name: u.name, side: u.side, round: G.round }); }
+  function turnGap(u) { return APP && !personPlays(u) ? 1300 : 600; }
   function actName(u, a) { return a.id === "Signature" ? u.sig : a.id === "By hand" ? "" : (a.label || a.id).replace(/ \([^)]*\)$/, ""); }
 
   // ------------------------------------------------------------ numbers
@@ -6218,6 +6222,7 @@
       if (!bonusActs) await clanTurn(u);
       if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
       log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
+      if (!bonusActs) announce(u);
       if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return; }
       if ((u.tpl === "hunter" || u.custom && u.disc === "The Hunter") && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
       else if (!bonusActs && hunts(u) && !hunterOf(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
@@ -6229,7 +6234,10 @@
       // "Let them loose", or the computer takes over for a player who left
       if ((u.lieut && G.turn && G.turn.crewAuto || G.turn && G.turn.handed) && G.token === myToken && alive(u) && !G.over) await aiHeroTurn(u);
     }
-    else if (alive(u)) await aiHeroTurn(u);
+    else if (alive(u)) {
+      if (APP && !bonusActs && !again) { await pause(turnGap(u)); if (G.token !== myToken) return; }
+      await aiHeroTurn(u);
+    }
     if (G.token !== myToken) return;
     if (u.beast) await claws(u);
     if (!bonusActs) { await bladeThirst(u); await burnFuel(u); if (formUp(u)) await soulEnd(u); if (G.token !== myToken) return; endTurn(u); }
@@ -10076,12 +10084,14 @@
     if (!enemies(c).length) return;
     var acts = startTurn(c);
     G.turn = newTurnCtx(c, acts);
+    announce(c);
     if (crewCommanded(boss) && acts > 0) {
       log("turn", nm(c) + " waits for " + nm(boss) + "'s orders.");
       await playerTurn(c);
       if (G.turn && G.turn.crewAuto && alive(c) && !G.over) await crewAuto(c);
     } else {
       log("turn", nm(c) + " piles in.");
+      if (APP) { var tok = G.token; render(); await pause(turnGap(c)); if (G.token !== tok) return; }
       await crewAuto(c);
     }
     endTurn(c);
@@ -11373,7 +11383,7 @@
     if (w.kind === "choose") return '<div class="kp-panel"><h3>Which foe acts next?</h3><p class="kp-hint">You run the foes. Pick one (or tap its token).</p>' + gmPickHtml(w) + "</div>";
     var f = w.u, o = gmPending(w);
     var head = partyHtml() + '<div class="kp-me"><b>' + esc(f.name) + "</b> <span>you run the foes</span></div>" + (f.kind === "mob" ? crewResHtml(f, G.turn) : resHtml(f, G.turn)) + gmTargets(w);
-    return '<div class="kp-panel">' + head + (o ? gmCard(w, o) : '<div class="kp-groups"><div><h4>Act</h4><div class="kp-row kp-tiles">' + gmTiles(w) + "</div></div><div><h4>Move</h4>" + gmMoves(w) + '</div></div><div class="kp-row kp-endrow">' + gmAuto() + gmEnd() + "</div>") + "</div>";
+    return '<div class="kp-panel">' + head + (o ? gmCard(w, o) : '<div class="kp-groups"><div><h4>Act</h4><div class="kp-row kp-tiles">' + gmTiles(w) + "</div></div><div><h4>Move</h4>" + gmMoves(w) + '</div></div><div class="kp-row kp-endrow">' + gmAuto() + (endOnTop() ? "" : gmEnd()) + "</div>") + "</div>";
   }
   function gmBar(w) {
     if (w.kind === "choose") return '<div class="kpa-bar"><div class="kpa-barrow"><b>Which foe acts next?</b></div>' + gmPickHtml(w) + "</div>";
@@ -11419,6 +11429,7 @@
       log("foe", nm(f) + " scatter into the stalls with whatever they lifted.");
       moment(f.name + " ran off."); render(); return;
     }
+    announce(f);
     if (f.cowed) { log("turn", nm(f) + " hangs back, its will broken."); endTurn(f); G.turn = null; render(); return; }
     log("turn", nm(f) + "'s turn" + (acts === 0 ? " (Stunned)" : acts === 1 ? " (Dazed)" : "") + ".");
     // statuses that hold until it spends an action on them (Lasting Numbness, Bridle)
@@ -11433,7 +11444,7 @@
     // Phantasm: one of them stops to see through it
     var sham = (G.wards || []).filter(function (w) { return w.till === "seen" && w.z.indexOf(f.pos) >= 0; })[0];
     if (sham && G.turn.acts > 1) { G.turn.acts--; G.wards = G.wards.filter(function (w) { return w !== sham; }); log("foe", nm(f) + " spends an action seeing through " + esc(sham.name) + "."); }
-    await pause(600);
+    await pause(turnGap(f));
     toSee = false;
     if (TUT.on) await TUT.beat();
     var only = null;
@@ -12292,7 +12303,7 @@
       (groups.abil.length ? '<div><h4>Abilities</h4><div class="kp-row kp-tiles">' + groups.abil.join("") + "</div></div>" : "") +
       '<div><h4>Move</h4>' + mv + '<div class="kp-row kp-tiles">' + groups.move.join("") + groups.free.join("") + "</div></div>" +
       (groups.other.length || groups.sig.length ? '<div><h4>Other</h4><div class="kp-row kp-tiles">' + groups.sig.join("") + groups.other.join("") + "</div></div>" : "") +
-      '</div><div class="kp-row kp-endrow">' + undoBtn() + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + '<button type="button" class="kp-btn kp-main" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Crew done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
+      '</div><div class="kp-row kp-endrow">' + (endOnTop() ? "" : undoBtn()) + (u.crew || u.lieut ? '<button type="button" class="kp-btn" data-cmd="crewauto" title="The crew finishes this turn on its own: it closes on your target and attacks if it hasn\'t yet.">Let them loose</button>' : "") + (endOnTop() ? "" : endBtn(u)) + "</div>" + keysHtml() + "</div>";
   }
   // the crew's numbers, in place of a hero's HP, Halo and turn slots
   function crewResHtml(u, tt) {
@@ -12377,6 +12388,15 @@
 
   // ------------------------------------------------------------ app layout
   function wideApp() { return !!(window.matchMedia && window.matchMedia("(min-width: 60em)").matches); }
+  // End turn, with Undo beside it: top right of the app's header in a wide window, where
+  // it stays put while the panel scrolls; by your thumb on phones; in the panel on the rules page
+  function endOnTop() { return APP && wideApp(); }
+  function endBtn(u, cls, crewSays) { return '<button type="button" class="kp-btn kp-main ' + (cls || "") + '" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? crewSays || "Crew done" : "End turn") + "</button>"; }
+  function topEnd() {
+    var w = !G.over && myWait();
+    if (!w || w.kind === "choose") return "";
+    return '<span class="kpa-topend">' + (w.kind === "act" ? undoBtn() + endBtn(w.u) : gmEnd()) + "</span>";
+  }
   // the bar at the bottom of a phone screen: what you can do right now
   function hotbarHtml() {
     if (G.over) return '<div class="kpa-bar"><div class="kpa-barrow"><b>' + (G.over === "win" ? "Victory" : "Defeat") + '</b><span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="turn">Summary</button>' + (NET.guest ? "" : G.camp ? CAMP.overHtml(G.over, true) : '<button type="button" class="kp-btn kp-sm kp-main" data-cmd="again">Fight again</button>') + '</div></div>';
@@ -12394,7 +12414,7 @@
         '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
         '<span class="kp-sp"></span>' + (u.crew || u.lieut ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
       '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + (hid(t) ? "" : " · Def " + defense(t, u)) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u) +
-      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + '<button type="button" class="kp-btn kp-main kpa-end" data-cmd="end" title="End the turn (E)" aria-keyshortcuts="E">' + (u.crew ? "Done" : "End turn") + "</button></div>" + keysHtml() + "</div>";
+      '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + endBtn(u, "kpa-end", "Done") + "</div>" + keysHtml() + "</div>";
   }
   function sheetHtml() {
     var k = UI.sheet;
@@ -12417,7 +12437,7 @@
     if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
     var last = G.log.slice(-2).map(function (l) { return '<span class="kp-l-' + l.cls + '">' + logText(l) + "</span>"; }).join("");
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
-      '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></header>';
+      '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button>' + (wide ? topEnd() : "") + '</header>';
     if (wide) {
       return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + logHtml("kpa-log") +
         '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + "</aside></div>" + modalHtml() + "</div>";
@@ -13059,8 +13079,10 @@
   function fx(kind, o) {
     if (kind === "dice" && !NET.guest) o.pace = UI.setup.speed;
     if (NET.host && G && !G.fast) NET.fx(kind, o);
-    if (kind === "dice") { if (G && !G.fast) DICE.roll(o); return; }
+    if (kind === "dice") { if (G && !G.fast) { if (GAME.hush) GAME.hush(); DICE.roll(o); } return; }
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
+    if (GAME.turn) { if (kind === "turn") { var tg = G; DICE.then(function () { if (G && (G === tg || NET.guest)) GAME.turn(o); }); } else if (kind === "act") GAME.hush(); }
+    if (kind === "turn") return;
     if (kind === "act") { drawName(o); return; } // at once: a redraw would wait for the dice
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
@@ -13957,7 +13979,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, saveSetup: saveSetup, reducedMotion: reducedMotion });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();
