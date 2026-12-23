@@ -132,7 +132,7 @@
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : "worn", relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
-      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(),
+      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
@@ -1515,6 +1515,7 @@
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots() + (armourWeight().name === "Heavy" ? 1 : 0); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";
+    if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";

@@ -454,9 +454,10 @@ SAID = {
     "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
     "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
     "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
-    "your Presses with kicks get +1 to hit": [P("hit", n=1, on="press", tag="Unarmed")],
-    "Once a turn, a Strike made with your hands after a Press hit this turn gets +Tier damage":
-        [P("dmg", n="T", on="strike", tag="Unarmed", once="turn", **iff("pressHit"))],
+    "The second gives 1 Flame if it hits and none if it misses": [A(light2=1)],
+    "Once a fight, stop for a drink: gain 2 Contempt": [me("contempt", 2)],
+    "Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way": STORY,
+    "They'll want one back": STORY,
     "After your second Press hit in a turn, move one band for free, ignoring Withdraw": [trig("pressHit", "move", 1, once="turn", **iff("pressHit"))],
     "The target is Weakened and can't use its Form until your next turn": [A(kind="gambit", st=["Weakened"])],  # foes have no Form
     "A foe you've knocked Prone loses 1 Flame at the start of its turn and needs an action, not its free move, to stand": [tag("heel")],

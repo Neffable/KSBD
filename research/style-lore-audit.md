@@ -68,6 +68,8 @@ Gaps: the lore says hand, **foot or finger**, and masters severed rock **with a 
 
 ### 5. Leisure Kicks (High)
 
+**Rebuilt in December 2026** around pride (Contempt and the killing blow). The old Form punched after every kick, which was the opposite of the lore, and the gaps below are answered.
+
 Matches: feet only, hands kept for the killing blow (the Form and capstone), Unworthy of My Fists, Den of Sin, kick a head off faster than the eye can see, reviled by the knightly orders.
 
 Gaps:

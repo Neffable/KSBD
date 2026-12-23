@@ -92,7 +92,7 @@ Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifa
 - **Using one**: add its rating as dice to an action roll it fits.
 - **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3).
 - **Growing**: a Merit dot costs **3 XP**, up to 3 in any one Merit. You need a story reason the GM accepts: you can't buy Allies without someone to ally with, or Influence in a city you've never visited. The XP turns what you did in play into something you keep.
-- **Wealth has a weight**: for a student of [Invincible Heavy Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), each dot of Resources or Artifact makes them weaker. Dots they give away for good stop counting.
+- **Wealth has a weight**: for a student of [Invincible Heavy Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), each dot of Resources or Artifact makes them weaker. Dots they give away for good stop counting. A student of [Leisure Kicks](styles/leisure-kicks.md#pride) is the other way round, and fights a little better in fine silk.
 - **Food has a price**: a student of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) eats for four. One dot of Resources covers it. Without one, feeding them each day takes a roll: hunting, begging, winning a bet, or robbing a kitchen.
 - **From the story**: the GM can still grant a Merit or a dot for free when the story hands you one, such as a gang that swears to you or a relic taken from a dead king.
 - The GM can threaten or complicate a Merit, but not just take it away.
