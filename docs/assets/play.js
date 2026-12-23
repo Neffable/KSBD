@@ -333,6 +333,8 @@
     "Shield of Meat": "While you hold a foe, other foes take a curse on attacks against you.",
     "Nothing Is Too Big": "Your Strikes against a foe you hold deal extra damage equal to your Tier, and Pankration Hold costs 1 less Flame (the keystone's bonus).",
     "The Beetle and the Lion": "Once a fight, at Halo 6, turn a Strike from Close without staking anything, however big it is. It goes back with all the foe's Flame + its Edge + your Tier, doubled, and ignores Armor.",
+    "Eat": "An action, once a turn: a whole meal, and 3 more Fuel (4 with Eat Like Three, and then the first one each fight is free). You carry three into each fight.",
+    "Shut the Damper": "Free, once a turn: your Heat falls by 1 or 2.",
     "Beneath My Feet": "You Press and Strike with kicks. Contempt: +1 each time a kick hits a foe or a foe misses you, up to half your Tier (rounded up) + 2. Each point is +1 to hit with kicks and +1 Defense. A foe's Strike that costs you HP costs you 2 Contempt. The killing blow: take your hands out against a bloodied foe at Close.",
     "Killing blow": "Your hands come out of your sleeves, against a bloodied foe at Close. No Guard, no clash, and 2 extra damage for each Contempt, but Contempt doesn't help you hit. If the foe is still standing afterwards, hit or miss, you lose all your Contempt.",
     "The Head Leaves the Body": "Once a fight, at Halo 6 and full Contempt: a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.",
@@ -3474,6 +3476,7 @@
     if (bow) await bowLoosed(a, t, bow, r);
     if (formUp(a) >= 3) await soulBlow(a, t);
     if (near && r.hit && r.on && !G.over) await crashWave(a, r.on, o || {});
+    if (r.hit && furnaceOn(a) && a.has["By the Belt"] && !(o && o.area) && alive(r.on || t) && band(a, r.on || t) === 0) await byTheBelt(a, r.on || t);
     if (o && o.hands) await handsDone(a, r.on || t, r, o);
     return r;
   }
@@ -4112,6 +4115,7 @@
     // Bear Hug: a held foe is crushed at the start of its turns
     var hug = u.heldBy && byId(u.heldBy), hd = hug && hug.gp && alive(u) ? gmatch(hug, "holdDmg", null, u, {})[0] : null;
     if (hd) { log("pc", nm(hug) + " crushes " + nm(u) + " (" + esc(hd.src) + ")."); damage(u, gv(hd.n, hug), hug); }
+    if (alive(u)) stoke(u);
     if (u.gp && u.gp.length && alive(u)) gtrig(u, "turn", null, {});
     if (u.has && u.has["Ringside Crowd"] && alive(u) && foesAtClose(u).length > 1) { addHalo(u, 1); log("pc", nm(u) + " has a crowd: +1 Halo (Ringside Crowd)."); }
     var hugger = u.heldBy && byId(u.heldBy);
@@ -5013,6 +5017,84 @@
     else if (n < want && !(low && !n)) await aiDo(u, "Show form", t, { n: Math.min(want, n + (gtag(u, "burstSeams") ? 2 : 1)) });
   }
 
+  // ---- Demon Flips the Cart, the furnace (Kindled Flesh)
+  // u.heat: 0 to 4, and it decides what they can throw. u.fuel: food in the belly, 0 to 6;
+  // u.meals: what they carry. All three wait where they are while another Form is on.
+  var LIFTS = ["nothing yet", "a man in armour", "an ox cart, and the ox", "a boulder the size of a house", "a ship"];
+  function furnaceOn(u) { return !!u && u.form === "Kindled Flesh"; }
+  function heatTop(u) { return u.T < 2 ? 2 : u.T < 4 ? 3 : 4; }
+  function appetite(u) { return u.heat > 2 ? 2 : u.heat > 0 ? 1 : 0; } // what the fire burns at the end of the turn
+  function noFuel(u) { return furnaceOn(u) && larder(u).fuel <= 0; }
+  // if nobody has said what they ate today, they ate well
+  function larder(u) {
+    if (u.fuel === undefined) { u.fuel = 4; u.meals = 3; }
+    // the keystone Throw the Ship: already warm, if this is the Form they started in
+    if (u.heat === undefined) u.heat = u.has && u.has["Throw the Ship"] && !u.alt && !(G.round > 1) ? 1 : 0;
+    return u;
+  }
+  // the start of the turn: hotter, twice as fast on an empty belly (Empty Belly)
+  function stoke(u) {
+    if (!furnaceOn(u)) return;
+    var was = larder(u).heat;
+    u.heat = Math.max(was, Math.min(heatTop(u), was + (noFuel(u) && gtag(u, "emptyBelly") ? 2 : 1)));
+    if (u.heat > was) log("pc", nm(u) + " burns hotter: Heat " + u.heat + ", enough to lift " + LIFTS[u.heat] + ".");
+    if (noFuel(u) && u.has["Fire in the Belly"]) { addFlame(u, 1); log("pc", nm(u) + " runs on nothing: +1 Flame (Fire in the Belly)."); }
+  }
+  // the end of the turn: the fire takes its Fuel, or it takes twice their Heat in HP
+  async function burnFuel(u) {
+    if (!G || G.over || !alive(u) || !furnaceOn(u)) return;
+    var want = appetite(larder(u)), tok = G.token;
+    if (u.fuel >= want) { u.fuel -= want; if (want && u.fuel < want) log("info", nm(u) + " is running out of food: Fuel " + u.fuel + "."); return; }
+    u.fuel = 0;
+    log("dmg", "There's nothing left to burn, so the fire eats " + nm(u) + ".");
+    damage(u, 2 * u.heat, null, { past: true });
+    if (u.has["Let It Out"]) singe(u, foesAtClose(u), u.heat, "Let It Out");
+    await settleScars();
+    if (G.token !== tok || G.over || alive(u)) return;
+    log("dmg", nm(u) + " goes up in flames.");
+    singe(u, G.units.filter(function (x) { return x !== u && alive(x) && band(x, u) === 0; }), 2 * u.heat, "Combustion");
+    await settleScars();
+  }
+  function singe(u, who, n, why) {
+    who.forEach(function (x) { var d = Math.max(0, n - armorOf(x)); if (alive(x) && d) { log("dmg", nm(x) + " is burned (" + why + ")."); damage(x, d, x.side === u.side ? null : u); } });
+  }
+  function quickMeal(u) { return u.has["Eat Like Three"] && !u.once.quickMeal; }
+  async function eatMeal(u) {
+    var quick = quickMeal(u), n = Math.min(6 - u.fuel, u.has["Eat Like Three"] ? 4 : 3);
+    if (quick) u.once.quickMeal = true; else T().acts--;
+    T().used.Eat = true; u.meals--; u.fuel += n;
+    log("pc", nm(u) + " eats a whole meal in the middle of the fight: +" + n + " Fuel (" + u.fuel + "), " + (u.meals || "no") + " meal" + (u.meals === 1 ? "" : "s") + " left" + (quick ? ". Free, with Eat Like Three" : "") + ".");
+    if (!u.has["Share the Table"]) return;
+    var list = allies(u).filter(function (a) { return !a.crew && !a.summon && alive(a) && band(a, u) === 0 && a.HP < a.maxHP && !(u.guests || {})[a.id]; }).sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; });
+    if (!list.length) return;
+    var who = u.ctrl === "me" && asks() ? await askModal(u, "Share the Table", "Who eats with you? They regain " + u.T + " HP, once a fight each.", list.map(function (a) { return { label: a.name, text: a.HP + " of " + a.maxHP + " HP", v: a }; }).concat([{ label: "Nobody", v: null }])) : list[0];
+    if (!who) return;
+    (u.guests = u.guests || {})[who.id] = 1;
+    var h = Math.min(given(who, u, u.T), who.maxHP - who.HP); who.HP += h;
+    log("pc", nm(who) + " eats too: +" + h + " HP (Share the Table).");
+  }
+  // By the Belt: the foe you hit at Close goes a band, or two at Heat 3
+  async function byTheBelt(a, t) {
+    var n = a.heat >= 3 ? 2 : 1, c;
+    if (!alive(t) || G.over || gpushImmune(t, a) || !(c = awayCell(t, a, true))) return;
+    // the computer throws people only over an edge, into something nasty or into each other
+    var go = a.ctrl === "me" && asks() ? await askModal(a, "By the Belt", "You have " + nm(t) + " by the belt. Throw them " + (n > 1 ? "two bands" : "a band") + "?", [{ label: "Throw", v: true }, { label: "Put them down", v: null }])
+      : !!feat(c.c, c.r, "hazard", t) || gmatch(a, "pushCrash", null, t, {}).length && enemies(a).some(function (x) { return x !== t && x.pos === c.c; });
+    if (go) { log("pc", nm(a) + " throws " + nm(t) + " (By the Belt)."); moveAway(t, a, n, true, true); }
+  }
+  // the computer takes the free meal when the belly runs low, spends an action on one before the
+  // fire can kill it, and cools down when there's nothing left to eat and little left to burn
+  async function aiFurnace(u, t) {
+    if (!furnaceOn(u) || larder(u).fuel >= appetite(u)) return;
+    var low = u.HP <= Math.max(u.maxHP / 2, 4 * u.heat);
+    if (u.meals && (quickMeal(u) || low && (u.F >= guardOf(t, u) || u.HP <= 2 * u.heat))) await aiDo(u, "Eat", t);
+    else if (low && !u.meals && !gtag(u, "emptyBelly")) await aiDo(u, "Shut the Damper", t, { n: 2 });
+  }
+  function fuelWhy(u) {
+    var w = appetite(u);
+    return "Fuel " + u.fuel + ": the fire burns " + w + " at the end of this turn" + (u.fuel < w ? ", and there isn't enough: they lose " + 2 * u.heat + " HP" : "") + ". Meals left: " + u.meals;
+  }
+
   // ---- Shivering Arrow, judgment and the held draw (Drawn Breath)
   // u.drawN is their Hold and u.judged the ids of the foes they've judged. u.asHold is
   // the Hold a Strike counts as without a draw, while it's being made (Breaking Day).
@@ -5648,7 +5730,7 @@
     }
     else if (alive(u)) await aiHeroTurn(u);
     if (G.token !== myToken) return;
-    if (!bonusActs) { await bladeThirst(u); await beastEnd(u); if (formUp(u)) await soulEnd(u); if (G.token !== myToken) return; endTurn(u); }
+    if (!bonusActs) { await bladeThirst(u); await burnFuel(u); await beastEnd(u); if (formUp(u)) await soulEnd(u); if (G.token !== myToken) return; endTurn(u); }
     await settleScars();
     G.turn = prev;
     UI.pending = null;
@@ -6104,6 +6186,19 @@
         moment(u.name + " threw the First Palm.");
         await strike(u, t, o.wager, { label: "The First Palm", area: true, reach: 4 });
         for (var i = 0; i < rest.length; i++) if (alive(rest[i]) && alive(u) && !G.over) await strike(u, rest[i], o.wager, { label: "The First Palm", area: true, reach: 4, noPay: true, unpaid: true, declared: all });
+      } },
+    // ---- Demon Flips the Cart: a meal in the middle of the fight, and a cooler fire
+    { id: "Eat", group: "other", gkind: "support", show: function (u) { return furnaceOn(u) && larder(u).meals > 0; },
+      avail: function (u) { return first(usedName("Eat"), u.fuel >= 6 ? "you couldn't eat another bite" : "", quickMeal(u) ? "" : needAct()); },
+      run: async function (u) { await eatMeal(u); } },
+    { id: "Shut the Damper", group: "free", gkind: "support", show: function (u) { return furnaceOn(u) && !!u.has["Shut the Damper"]; },
+      avail: function (u) { return first(usedName("Shut the Damper"), larder(u).heat ? "" : "you're cold already"); },
+      run: async function (u, t, o) {
+        var n = o && o.n || 1;
+        if (!(o && o.n) && u.heat > 1 && u.ctrl === "me" && asks()) n = await askModal(u, "Shut the Damper", "Heat " + u.heat + ", and " + u.fuel + " Fuel to feed it. How far down?", [1, 2].map(function (k) { return { label: "To Heat " + (u.heat - k), v: k }; }).concat([{ label: "Leave it", v: null }]));
+        if (!n) return;
+        T().used["Shut the Damper"] = true; u.heat = Math.max(0, u.heat - n);
+        log("pc", nm(u) + " lets the fire die down: Heat " + u.heat + " (Shut the Damper).");
       } },
     // ---- Invincible Heavy Crashing Wave: a cup from your own jug
     { id: "Drink", group: "free", gkind: "support", show: function (u) { return lowForm(u); },
@@ -6612,13 +6707,13 @@
     log("pc", nm(u) + " changes Form, from " + esc(now) + " to <b>" + esc(to) + "</b>.");
     await formFacts(u);
   }
-  // what a Form needs to know about them, if it hasn't been asked: whether they came
-  // hungry, how many weapons they keep in the air. Then the GM's Doom for a first look at Ki Rata
+  // what a Form needs to know about them, if it hasn't been asked: what they ate
+  // today, how many weapons they keep in the air. Then the GM's Doom for a first look at Ki Rata
   async function formFacts(u) {
     var me = u.ctrl === "me" && asks(), tok = G.token, qs = {};
     u.facts = u.facts || {};
     u.gp.forEach(function (c) { if (c.x === "trig" && c.what === "ask" && !qs[c.ask]) qs[c.ask] = c.src; });
-    var ks = ["hungry", "blades"];
+    var ks = ["fed", "blades"];
     for (var i = 0; i < ks.length; i++) {
       var k = ks[i];
       if (!qs[k]) continue;
@@ -6878,6 +6973,9 @@
       case "eyeCrit": return 20 - clarityOf(u);
       case "sore": return u.sore || 0;
       case "blades3": return Math.floor((u.blades || 0) / 3);
+      case "heat": return 1 + (u.heat || 0); // Demon Flips the Cart's Edge
+      case "heatArmor": return u.has["Shoulder It"] ? 1 : 0; // what two of its keystones add to the Form
+      case "lastMeal": return u.has["Last Meal"] ? 1 : 0;
       case "blade": return u.thirst || 0; // Murderous Blade's Hunger
       case "2blade": return 2 * (u.thirst || 0);
       case "wild": return wildEdge(u.wild); // Howl of the Cursed's Edge
@@ -6901,6 +6999,8 @@
       case "mob": return !!t && t.kind === "mob";
       case "isPress": return ctx.kind === "press";
       case "depth": return lowForm(u) && depthOf(u) >= +arg;
+      case "heat": return furnaceOn(u) && (u.heat || 0) >= +arg;
+      case "noFuel": return noFuel(u);
       case "moreFlame": return ctx.theirs > ctx.mine; // in a clash of wills, before either wager is spent
       case "noArmor": return !!t && t.armor + t.armorBonus - (t.sunder || 0) <= 0;
       case "still": return !u.movedTurn;
@@ -7240,10 +7340,6 @@
           if (gtag(u, "fever")) setStatus(other, "Poisoned", 99, u);
           break;
         case "starve": u.thirst = Math.max(u.thirst || 0, n); log("pc", nm(u) + "'s weapon starts the fight at Hunger " + u.thirst + why + "."); break;
-        case "hunger":
-          var fed = gtag(u, "bellyFire"); addFlame(u, fed ? 2 : 1);
-          log("pc", nm(u) + " fights hungry: +" + (fed ? "2 Flame (Fire in the Belly)" : "1 Flame, −1 HP" + why) + ".");
-          if (!fed && u.HP > 1) damage(u, 1, null, { past: true }); break;
         case "drift": addDrift(u, n, c.src); break;
         case "perch":
           if (featU(u, "high")) break;
@@ -8028,17 +8124,21 @@
   }
   // Before the first round, one question at a time: what only the player knows (is this your turf, did
   // you plan the ambush, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "ambush", "geas", "hungry", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount"];
+  var ASKS = ["turf", "ambush", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount"];
   async function gAsk(u, k, src, me, tok) {
-    var yn = { ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?",
-      hungry: "Has " + u.name + " skipped their meals? Hungry, they gain 1 Flame and lose 1 HP a round.", fed: "Did " + u.name + " eat their full meals before the fight? Then they start it with 1 more Flame." }[k];
+    var yn = { ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?" }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
+    if (k === "fed") { // the computer always eats
+      var ate = me ? await ask("What has " + esc(u.name) + " eaten today?", [{ label: "Enough for four", text: "4 Fuel, and three meals to eat in the fight", v: 4 }, { label: "What everybody else ate", text: "1 Fuel, and no meals", v: 1 }, { label: "Nothing", text: "no Fuel, and no meals: the fire eats them from the first round", v: "none" }]) : 4;
+      if (G.token !== tok) return;
+      u.fuel = +ate || 0; u.meals = u.fuel === 4 ? 3 : 0; u.facts.fed = String(ate);
+      log("pc", nm(u) + (u.fuel === 4 ? " has eaten enough for four" : u.fuel ? " ate what everybody else did" : " hasn't eaten a thing") + ": Fuel " + u.fuel + (u.meals ? ", and " + u.meals + " meals" : "") + ".");
+      return;
+    }
     if (yn) {
-      if (k === "fed" && u.facts.hungry) return; // it's one or the other
-      // the computer keeps its vows and fights hungry if it's healthy; it doesn't guess about the story
-      u.facts[k] = me ? !!(await ask(esc(yn), [{ label: "Yes", v: true }, { label: "No", v: null }])) : k === "hungry" ? !u.wounds : k === "fed";
+      // the computer doesn't guess about the story
+      u.facts[k] = me ? !!(await ask(esc(yn), [{ label: "Yes", v: true }, { label: "No", v: null }])) : false;
       if (G.token !== tok || !u.facts[k]) return;
-      if (k === "fed") { addFlame(u, 1); log("pc", nm(u) + " has eaten well: +1 Flame (" + esc(src) + ")."); }
       if (k === "ambush") {
         var z = (await ask("Where are the foes when it starts?", ZS().filter(function (q) { return !feat(q.i, 0, "hazard"); }).map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
         if (G.token !== tok) return;
@@ -8840,6 +8940,7 @@
     var reach = gReach(u, at);
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.water && !sceneWater()) return "there's no water here";
+    if (at.heat && !(furnaceOn(u) && u.heat >= at.heat)) return "needs Heat " + at.heat;
     var why = first(foeTarget(t), slot, t && band(u, t) > reach ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
@@ -9014,7 +9115,7 @@
     if (o.ignoreGuard) { o.ignoreScale = true; if (u.tpl === "hunter" || u.clanFirst) { if (u.clanFirst && S(u, "Concealed")) u.clanFirst = false; u.unseen = false; } }
     // House-Sized Boulder: what you throw catches everyone around the target
     var near = [];
-    if (!o.area && !o.gen && band(u, t) >= 1 && (u.atags || []).indexOf("Thrown") >= 0 && gtag(u, "boulder")) {
+    if (!o.area && !o.gen && band(u, t) >= 1 && ((u.atags || []).indexOf("Thrown") >= 0 || u.has["One Finger"]) && gtag(u, "boulder")) {
       near = enemies(u).filter(function (f) { return f !== t && band(f, t) === 0; });
       if (near.length && !(u.ctrl === "me" && asks() ? await askModal(u, "House-Sized Boulder", "Throw it to burst over " + [t].concat(near).map(nm).join(", ") + ", for half damage each?", [{ label: "Burst", v: true }, { label: "Only " + t.name, v: null }]) : near.length >= 2 || t.kind === "mob")) near = [];
       if (near.length) { o.area = true; o.half = true; log("pc", "It lands like a house."); }
@@ -9217,6 +9318,7 @@
     await aiForm(u, t);
     await aiGem(u, t);
     await aiLow(u, t);
+    await aiFurnace(u, t);
     if (u.has["Yebn Bal Pura's Last Purity"] && (bloodied(u) || enemies(u).some(function (f) { return gcond("bigger", u, f, {}); }))) await aiDo(u, "Yebn Bal Pura's Last Purity", t);
     // a friend about to be the nearest thing to a Lost beast: call its name first
     if (callable(u).some(function (a) { return a.wild >= 3 && !a.acted && friendNear(a); })) await aiDo(u, "Call them back", t);
@@ -9330,6 +9432,7 @@
     var g2 = 0;
     while (T().acts > 0 && alive(u) && !G.over && g2++ < 3) {
       if (t && !alive(t)) t = nearestFoe(u);
+      if (furnaceOn(u) && u.meals && u.fuel <= 3 && await aiDo(u, "Eat", t)) continue;
       if (await aiGeneric(u, t, "support")) continue;
       if (u.beast && t && u.gacts && u.gacts.indexOf("Turn on Them") >= 0 && await aiDo(u, ownId("Turn on Them"), t)) continue;
       if (callable(u).some(function (a) { return a.wild >= 2; }) && await aiDo(u, "Call them back", t)) continue;
@@ -10871,6 +10974,11 @@
     if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +3 Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
     if (u.ward) out.push('<span class="kp-st kp-st-form" title="Until their next turn, sorcery does nothing to them or to allies within Short">Nothing Gets Past</span>');
     if (u.whole) out.push('<span class="kp-st kp-st-form" title="' + esc(TEXT["The Worldstone Whole"]) + '">The Worldstone Whole</span>');
+    if (furnaceOn(u)) {
+      larder(u);
+      out.push('<span class="kp-st kp-st-blood" title="' + esc("Heat rises by 1 at the start of each turn, up to " + heatTop(u) + ". They can lift " + LIFTS[u.heat]) + '">Heat ' + u.heat + "/" + heatTop(u) + "</span>");
+      out.push('<span class="kp-st kp-st-road" title="' + esc(fuelWhy(u)) + '">' + (u.fuel ? "Fuel " + u.fuel : "No Fuel") + "</span>");
+    }
     if (prideForm(u)) out.push('<span class="kp-st kp-st-road" title="Contempt: +1 to hit with kicks and +1 Defense for each. Kicks that land and foes that miss raise it, and a foe\'s Strike that costs HP takes 2">Contempt ' + contemptOf(u) + "/" + contemptMax(u) + "</span>");
     if (airForm(u)) out.push('<span class="kp-st kp-st-road" title="' + esc(TEXT["Aligned Meridians"]) + '">' + (airPalms(u) ? greatOn(u) || u.onePalm && u.has["The Great Palm"] ? "The great palm" : airPalms(u) + 1 + " palms" : S(u, "Hatred") ? "One palm: angry" : "One palm") + "</span>");
     if (lowForm(u)) {
@@ -11282,7 +11390,7 @@
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
-    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿"
+    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Shut the Damper": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
@@ -11530,7 +11638,8 @@
     var now = u.form || u.formOff, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
     var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
     // an angel's true form: the stage showing, and what it does, stand in for the rules text
-    var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : eyeForm(u) ? ": Clarity " + clarityOf(u) : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : airForm(u) ? ": " + (airPalms(u) + 1) + " palm" + (airPalms(u) ? "s" : "") : "";
+    var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : airForm(u) ? ": " + (airPalms(u) + 1) + " palm" + (airPalms(u) ? "s" : "") : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : eyeForm(u) ? ": Clarity " + clarityOf(u) : furnaceOn(u) ? ": Heat " + (u.heat || 0) : "";
+    if (furnaceOn(u)) text = "You can lift " + LIFTS[larder(u).heat] + ": +" + (1 + u.heat) + " Edge with your fists and what you throw. " + fuelWhy(u) + ".";
     if (eyeForm(u)) text = eyeSays(u);
     if (lowForm(u)) text = "Once a turn, a Strike that hits at Close throws the foe into the next one, and the wave catches up to " + depthOf(u) + " more. Depth: " + depthWhy(u) + ".";
     if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Burned away: " + u.ashes + " max HP." : "");
@@ -12726,7 +12835,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, aiPride: aiPride, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, canMove: canMove, gctx: gctx, aiArcher: aiArcher, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
