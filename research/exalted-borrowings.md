@@ -29,7 +29,7 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Ki Rata | Empty the Lungs | Breath-Seizing Technique (Air Dragon) |
 | Ki Rata | Coil Away | Countless Coils Evasion (Snake) |
 | Empty Palms | Read the Air | Air Dragon's Sight (Air Dragon) |
-| Empty Palms | Wind Behind the Palm | Avenging Wind Strike (Air Dragon) |
+| Empty Palms | Wind Behind the Palm (replaced by Handprint in the Street, December 2026) | Avenging Wind Strike (Air Dragon) |
 | Empty Palms | Guard the Guest | Fluttering Cry of Warning (Crane) |
 | Empty Palms | No Bottom to the Well | Bottomless Depths Defense (Water Dragon) |
 | Empty Palms | A Short Lecture | Humbling Enlightenment Commentary (Crane) |
