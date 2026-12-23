@@ -217,19 +217,22 @@ BUILDS = {
         both_hit=(T + 1) // 2, hp_t=1, guard=1, armor=int(T >= 5), edge=int(T >= 2), many=T >= 2,
         **(dict(splash=dict(n=9, plus=int(T >= 3), area=True)) if T >= 2 else {})),
     # Second round: builds whose value is in statuses, interrupts and support.
-    # III: The Circle, Artless Strike, No Form at All, One More Cup, Stagger
-    #      Aside, Pankration Hold, Fall Down Laughing.
-    # V adds The Beetle Cuts the Lion (keystone: Artless Strike costs 2),
-    #      Continuous Motion (keystone: 2 Flame after a hit), Lean Back.
-    'Pankrash': lambda T: dict(circle=True, artless=2 if T >= 5 else 3, stagger=5, stagger_flame=2, hit_flame=2 if T >= 5 else 0),
-    # The same drunk with the rest of what the page gives. III: One More Cup, Bottomless Cup,
-    #      Stagger Aside, Fall Down Laughing, Loose Wrists, Artless Strike, Knock Them Together,
-    #      Vagrant in a Barrel.  V adds Continuous Motion (keystone: Stagger Aside on 4 to 6), The
-    #      Beetle Cuts the Lion (keystone), No Effort, King of Swords (keystone, +1 Edge).
-    'Pankrash, drunk at Lam': lambda T: dict(
-        circle=True, artless=2 if T >= 5 else 3, flame0=1, first_boon=-1,
-        **(dict(stagger=4 if T >= 5 else 5, stagger_flame=2, splash=dict(n=1, plus=0, tier=True)) if T >= 2 else {}),
-        **(dict(miss_dmg='half', **{'def': 1}) if T >= 3 else {}), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
+    # (December 2026, "the still centre": it stakes Flame against a foe's wager and sends the
+    #  blow back. See turned() below, and the keys of `circle_turn` there. The old drunk is in BEFORE.)
+    # III: The Circle, Planted Feet, Heavier Than It Looks, Round and Back, Take Root, Borrowed
+    #      Strength, Into the Next One, Vagrant in a Barrel, No Form at All.
+    # V adds Deep Well, The Unmoved (keystone, +1 Armor while Still), Everything Comes Round
+    #      (keystone, half your Tier more on a turned blow).
+    'Pankrash': lambda T: dict(
+        circle_turn=dict(cap=T + 3 + 2 * (T >= 2), dmg=(T + 1) // 2 * (1 + (T >= 5)), root=T >= 3, borrow=T >= 3, again=T >= 5, next=T >= 2, idle=1),
+        armor=int(T >= 5), hp_t=int(T >= 5), **{'def': int(T >= 2)}),
+    # III: The Circle, Planted Feet, Pankration Hold, Bear Hug, Drag Them In, Bigger They Are,
+    #      Caught Mid-Swing, Vagrant in a Barrel.
+    # V adds Heavier Than It Looks, Round and Back, Borrowed Strength, Nothing Is Too Big
+    #      (keystone), Everything Comes Round (keystone).
+    'Pankrash, wrestler': lambda T: dict(
+        circle_turn=dict(cap=T + 3 + 2 * (T >= 5), dmg=(T + 1) // 2 * 2 * (T >= 5), root=False, borrow=T >= 5, again=T >= 5, idle=1,
+                         catch=T >= 3, hug=T >= 2, held=T if T >= 5 else 0), **{'def': int(T >= 2)}),
     # Pattram with Low Oak Opening and Cleave Bone (a Strike that Weakens). III: Part Flesh, First
     #      Blood, Low Oak Opening, A Few Serious Blows, Two Blows One Breath, Sunder Armour, Cleave
     #      Bone, Kill to Rest, Train Until You Vomit.  V as above.
@@ -510,6 +513,78 @@ def clash(a, t, m):
     return True
 
 
+RANGED = 0.2  # how many foes shoot or throw from further than Close (about the compendium's share)
+WARY = 0.5    # how often a foe holds some Flame back against a fighter who could turn its blow
+
+
+def turned(a, t, m, foes=()):
+    """Pankrash, the Turn: before the foe says its wager, the target stakes Flame against it.
+    Returns (Flame the foe kept back, None | 'turned' | 'broken'). Keys of `circle_turn`: cap (the
+    most you can stake), dmg (extra damage on a turned blow), root (Take Root: a failed Turn
+    doesn't break Stillness), next (Into the Next One), borrow (Borrowed Strength), again (Everything Comes Round),
+    catch (Caught Mid-Swing), hug (Bear Hug), held (Nothing Is Too Big), idle (Planted Feet),
+    goad (draws attacks with Come and Try; it does worse with it, so no build uses it)."""
+    c = t.m.get('circle_turn') if t.side == 'pc' else None
+    if not c:
+        return 0, None
+    if getattr(a, 'far', None) is None:
+        a.far = random.random() < RANGED
+    if a.far:
+        return 0, None
+    if getattr(t, 'intr_round', 0) == ROUND[0] or getattr(t, 'moved_by', 0) == ROUND[0]:
+        return 0, None
+    low = min(a.F, max(1, t.guard))
+    w = random.randint(low, a.F) if random.random() < WARY else a.F
+    kept, top = a.F - w, min(t.F, c['cap'])
+    hit = min(0.95, max(0.05, (21 - t.Def) / 20))
+    best, stake = 0.0, 0
+    for s in range(low, min(top, a.F) + 1):  # the foe's Flame is on the table; how much of it is in the blow isn't
+        p = WARY * (s - low + 1) / (a.F - low + 1) + (1 - WARY) * (s >= a.F)
+        mean = (low + s) / 2 if s < a.F else a.F
+        hurt = mean + a.Edge - t.Armor
+        back = max(0, mean + a.Edge + c['dmg'] - a.Armor)
+        v = p * (hit * hurt + back - (s - mean) * STAKE) - (1 - p) * ((1 - hit) * (a.F + a.Edge - t.Armor) + s * STAKE)
+        if v > best:
+            best, stake = v, s
+    if not stake:
+        return kept, None
+    t.intr_round = ROUND[0]
+    TURNS[0] += 1
+    t.F -= stake if stake < w else stake - w  # what you stake over the wager is lost
+    if stake < w:
+        if not c['root']:
+            t.moved_by = ROUND[0]
+        return kept, 'broken'
+    TURNS[1] += 1
+    if c['again'] and getattr(t, 'again_round', 0) != ROUND[0]:
+        t.again_round, t.intr_round = ROUND[0], 0
+    if c['borrow']:
+        t.borrowed = t.T
+    take(a, max(0, w + a.Edge + c['dmg'] - a.Armor))
+    near = [e for e in foes if e is not a and e.alive() and not getattr(e, 'far', None)]
+    if c.get('next') and near:  # Into the Next One
+        take(random.choice(near), t.T)
+    if c.get('catch') and a.mob is None and a.alive():  # Caught Mid-Swing: held until it spends an action to break free
+        a.st['Dazed'], a.grip = 2, t
+    return kept, 'turned'
+
+
+def waits(a, t, exposed, armor_t):
+    """Pankrash: no Strike yet, because it would leave too little Flame to stake."""
+    if t.mob is not None or exposed or a.F >= 10:
+        return False
+    return a.F - KEEP[0] < t.guard and t.HP + getattr(t, 'vig', 0) > a.F + a.Edge - armor_t
+
+
+def a_hug(t, a):
+    return max(0, t.T - a.Armor)
+
+
+STAKE = 1.0      # what a point of Flame is worth to the fighter, in damage
+TURNS = [0, 0]   # tried, worked
+KEEP = [7]       # Flame it keeps for the foes' turns instead of Striking with it
+
+
 HALO_ROUND = 3  # by this round a fighter has the Halo 6 that once-a-fight Tier IV powers need
 
 
@@ -569,6 +644,16 @@ def leftover(a, m, allies, enemies, acts):
         acts -= pyre(a, enemies)
         if not acts:
             return 0
+    if m.get('circle_turn'):
+        c = m['circle_turn']
+        a.F = min(10, a.F + c['idle'])  # Planted Feet
+        if c.get('goad'):
+            near = [e for e in enemies if e.alive() and e.mob is None and not getattr(e, 'far', None)]
+            if near:
+                max(near, key=lambda e: (e.turns, e.F)).goaded = a  # Hatred of you, until the end of its next turn
+                return acts - 1
+        a.F = min(10, a.F + 1)  # Gather
+        return acts - 1
     if m.get('burn') and not m['burn']['free']:
         sweat(a, m, enemies)
         return acts - 1
@@ -1049,6 +1134,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if a.side == 'pc' and getattr(a, 'unfocused', False):
         a.unfocused = False
         a.st.pop('Exposed', None)  # a split second: over by your next turn
+    grip = getattr(a, 'grip', None)
+    if grip is not None:
+        a.grip = None
+        if grip.alive() and grip.m['circle_turn'].get('hug'):
+            take(a, a_hug(grip, a))  # Bear Hug
+            if not a.alive():
+                return
     tgts = [e for e in enemies if e.alive()]
     if not tgts:
         return
@@ -1180,6 +1272,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             acts -= 1
             dazed = True
         t = random.choice([e for e in tgts if has(e, 'Exposed')] or tgts)
+        g = getattr(a, 'goaded', None)
+        if g is not None:
+            t, a.goaded = g if g.alive() else t, None
     if hw and a.beast and a.wild >= 3 and not hw.get('named') and random.random() < LOST_FRIEND:
         near = [p for p in allies if p is not a and p.alive()]
         if near:
@@ -1298,7 +1393,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('under') and a.unders and pressed and t.mob is None and t.guard - 2 <= a.F < t.guard and a.F >= 3:
             a.unders -= 1  # Through the Guard
             feed = True
-        if not struck and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
+        waiting = m.get('circle_turn') and waits(a, t, exposed, armor_t)
+        if waiting and pressed:
+            break  # it waits for the foe to hit it: the action goes on leftover()
+        if not struck and not waiting and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
@@ -1317,8 +1415,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if self_cost(a, m, w) >= a.HP:
                     w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
                 kept, a.F = a.F - w, w
+            if m.get('circle_turn') and t.HP + getattr(t, 'vig', 0) > a.F + a.Edge - armor_t and t.mob is None:
+                kept = min(a.F - (0 if exposed else t.guard), KEEP[0])  # Flame for the foes' turns
+                kept = max(0, kept)
+                a.F -= kept
             f0 = a.F  # the Flame you Strike with
-            clashed = CLASH[0] and clash(a, t, m)
+            back, how = turned(a, t, m, allies) if a.side == 'foe' else (0, None)
+            a.F -= back
+            clashed = how == 'turned' or not how and CLASH[0] and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
             if m.get('soul', {}).get('dive') and a.shown and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
@@ -1395,6 +1499,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 t.intr_round = ROUND[0]  # Wrong One
                 near = [e for e in allies if e is not a and e.alive()]
                 take(random.choice(near) if near else a, t.T)
+            if how == 'broken':
+                r = max(t.Def, min(r, 19))  # the stake was too low: it lands with no roll
             if r >= t.Def:
                 metal = answer(a, t, enemies) or metal
                 d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if (crit if a.side == 'pc' else r >= 20) else 0)
@@ -1445,6 +1551,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if vt is not None:
                     d += max(0, getattr(t, 'vert', 0) - 1)  # +1 damage at 2 Vertigo, +2 at 3
                 d += m.get('declared', 0) if says else 0
+                if m.get('circle_turn') and getattr(t, 'grip', None) is a:
+                    d += m['circle_turn'].get('held', 0)  # Nothing Is Too Big
+                d += getattr(a, 'borrowed', 0)  # Borrowed Strength
+                a.borrowed = 0
                 if m.get('first') and not a.first_done:
                     d += m['first']
                 if rd:
@@ -1594,8 +1704,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F = 0 if m.get('allin') or says else max(0, a.F - 1)
             if rd and (r >= t.Def or not rd.get('brakes')):
                 a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
+            a.F = min(10, a.F + back)
             struck = True
             a.first_done = True
+            if not a.alive():
+                break
             if a.side == 'pc':
                 a.drawn = 0
                 if m.get('stone') and a.stone:
@@ -1604,6 +1717,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if getattr(a, 'splitting', False):
                     a.splitting = False
                     acts -= 1
+            if m.get('circle_turn'):
+                a.F = min(10, a.F + kept)
             if m.get('safe'):  # Single Point: hit or miss, ignoring Armor
                 a.F = min(10, a.F + kept)
                 hurt = self_cost(a, m, f0)
@@ -2332,7 +2447,7 @@ STYLES = {
     'Ki Rata': ['Ki Rata', 'Ki Rata, later fights', 'Ki Rata, dodging'],
     'The Art of Cutting': ['Cutting', 'Cutting, every cut'],
     'Sword Law': ['Sword Law', 'Sword Law, splitting'],
-    'Pankrash Circle Fighting': ['Pankrash', 'Pankrash, drunk at Lam'],
+    'Pankrash Circle Fighting': ['Pankrash', 'Pankrash, wrestler'],
     'Empty Palms': ['Empty Palms'],
     'Krayu Mat and Aguray Mat': ['Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'],
     'Fierce Horse Soul': ['Fierce Horse Soul'],
@@ -2364,7 +2479,13 @@ BEFORE = {
     'Sword Souls, warded': lambda T: dict(OLD_SOULS(T), ward=0),
     **dict.fromkeys(('Sword Law', 'Sword Law, splitting'), lambda T: dict(edge=1 + (T >= 3) + (T >= 5), hp_t=0, armor=0, **{'def': 1})),
     'Cutting, every cut': lambda T: dict(declared=2 + (T >= 5) if T >= 2 else 0),
-    'Pankrash, drunk at Lam': lambda T: dict(flame0=2, **(dict(splash=dict(n=1, plus=0)) if T >= 2 else {}), **(dict(miss_dmg=True) if T >= 3 else {})),
+    # the lucky drunk it was: The Circle, Artless Strike, Stagger Aside and the cups. The second build is the drunk at Lam.
+    'Pankrash': lambda T: dict(circle_turn=None, armor=0, hp_t=0, circle=True, artless=2 if T >= 5 else 3, stagger=5, stagger_flame=2,
+                               hit_flame=2 if T >= 5 else 0, **{'def': 0}),
+    'Pankrash, wrestler': lambda T: dict(
+        circle_turn=None, circle=True, artless=2 if T >= 5 else 3, flame0=2, first_boon=-1,
+        **(dict(stagger=4 if T >= 5 else 5, stagger_flame=2, splash=dict(n=1, plus=0)) if T >= 2 else {}),
+        **dict({'def': int(T >= 3)}, **(dict(miss_dmg=True) if T >= 3 else {})), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
     'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
     'Demon Flips the Cart': lambda T: dict(burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
     'Flying Snow': lambda T: dict(ward=1, edge=T, boon=1, high1=False) if T >= 3 else dict(ward=0) if T == 2 else {},
@@ -2458,7 +2579,7 @@ def mixed_cell(job):
 
 # One way to play each style that the lore gives a shape, and the ways that rank just below Ki Rata.
 SHAPED = ['Ki Rata, dodging', 'Cutting, every cut', 'Sword Law, splitting', 'Pattram, cleaving', 'Sword Souls, warded',
-          'Pankrash, drunk at Lam', 'Twenty Five Purities', 'Demon Flips the Cart', 'Empty Palms', 'Invincible Heavy Crashing Wave', 'Diamond Soul']
+          'Pankrash', 'Twenty Five Purities', 'Demon Flips the Cart', 'Empty Palms', 'Invincible Heavy Crashing Wave', 'Diamond Soul']
 
 
 def shapes(N=1500):

@@ -1064,17 +1064,9 @@ LINKS = [
      [P("immune", st=["Pacified"]), P("dmg", n=2, on="strike", **iff("bloodied", "declared"))]),
     (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
     (r"\+1 to clashes of wills? against devils and anything of black flame", P("clash", n=1, **iff("devil"))),
-    # Pankrash Circle Fighting
+    # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
     (r"On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1", tag("holyFool")),
-    (r"If the cursed attack misses, your next Strike against that foe counts as Declared, and a miss loses only 1 Flame",
-     irider("Bad Time to Swing", miss=[dict(e="hammer")])),
-    (r"When Stagger Aside works, gain 2 Flame", irider("Stagger Aside", works=[dict(e="flame", n=2)])),
-    (r"When Stagger Aside works, your next attack against that foe gets \+1 boon", irider("Stagger Aside", works=[dict(e="boonVs")])),
-    (r"When Stagger Aside turns a hit into a miss, your next One-Point Blow against that foe gets \+1 boon",
-     irider("Stagger Aside", works=[dict(e="boonVs", only="One-Point Blow")])),
-    (r"When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold(?: \(no roll, no Flame\))?",
-     irider("Stagger Aside", works=[dict(e="hold")])),
-    (r"Your misses still deal half your Tier \(rounded up\) in damage", P("missDmg", n="hT")),
+    (r"Your One-Point Blow against a foe you hold gets \+1 boon", rider("One-Point Blow", boons=1, **iff("tHeld"))),
     # Ki Rata
     (r"your Unarmed Strikes gain Edge equal to your Tier \+ 2 against a foe you've hit with a Press this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
@@ -1300,10 +1292,14 @@ LINKS = [
 # there, so no records are read for them, or they would count twice.
 CODED = {
     "No Form at All",
-    "Two Steps", "Again, Stupidly", "Lord Intra's Circle", "Second Petal", "Shell of Ages", "Divide the Many", "Knock Them Together",
+    "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
-    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Artless Strike", "Pankration Hold", "Lizard Skin", "Only Shadows",
+    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Pack", "Hunter's Patience",
+    # Pankrash Circle Fighting
+    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
+    "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
+    "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
 }
 
 

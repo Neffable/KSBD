@@ -396,14 +396,10 @@ SAID = {
     "Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed": [tag("alsoBladed"), P("immune", st=["Disarmed"])],
     "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
 
-    # ---- Pankrash Circle Fighting (its stance is a second Form: genSetup in play.js)
+    # ---- Pankrash Circle Fighting (its Form, stance and most of its nodes are written out in play.js)
     "When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up)": [tag("falseOpening")],
     "A clasher who wins by only 1 gets no counter-Strike": [tag("noCounter1")],
-    "Once a fight, a Strike that ignores Scale and size, and treats the target as Tier I for Guard": [strike(ignScale=1, asTier1=1)],
-    "Your Unarmed attacks are also Bladed, with your best weapon's Edge": [tag("alsoBladed")],
-    "A second Form: you sway like a drunk at closing time": NOTE,
-    "Attacks against you take a curse, and you can't Withdraw": [P("curseIn", n=1), tag("noWithdraw")],
-    "Your Strikes deal the same damage with any weapon or none, as in The Circle": NOTE,
+    "Pull a foe within Short to Close with you": [A(kind="gambit", reach=1, pullIn=1)],
 
     # ---- Ki Rata, Empty Palms
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],

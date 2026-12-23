@@ -15,7 +15,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | --- | --- | --- |
 | [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon (a broken one works) |
 | [Sword Law](#sword-law) | Sword creed | A medium or heavy Bladed weapon: a sword or heavier |
-| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Unarmed or any weapon; a road to Royalty | Any weapon or none |
+| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Fist art, armed or not; defensive | Any weapon or none |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed |
 | [Empty Palms](#empty-palms) | Internal, cold Atum | Unarmed |
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only |
@@ -212,13 +212,22 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 ## Pankrash Circle Fighting
 
-*Unarmed or any weapon; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
+*Fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
 
-No technique, no art: the idiot's blow. A tree of foolishness, drink and the continuous cutting motion of Royalty.
+The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion.
 
 **Needs:** Any weapon or none. Taught in the Ring of Power, or by anyone of Lord Intra's line.
 
-**Form (root):** **The Circle**: your first attack each round against a foe who has attacked you gets +1 boon. Any weapon you hold, or none, deals the same damage.
+**Form (root):** **The Circle**: you have *Stillness* and *the Turn* (below). Any weapon you hold, or none, deals the same damage.
+
+**The still centre.** A blow that reaches you becomes part of your circle.
+{ #the-still-centre }
+
+- **Stillness.** You're Still for as long as you're on your own feet. While you're Still, you can't be pushed, pulled or knocked Prone. Two things break it until the end of your next turn: stepping away from a foe at Close by your own choice, and a Turn that fails.
+- **The Turn** · Interrupt. When a foe at Close Strikes you while you're Still, you can stake Flame before it says its wager: up to your Tier + 3. The GM settles the wager in secret first, then you both show. You can always ask how much Flame the foe has, and it has to wager at least your Guard, unless you're Exposed.
+- **If your stake matches the wager or beats it,** the blow goes round your circle, with no roll. The foe's wager is spent, and the blow lands on that foe or on another foe at Close to you, your choice. It deals the foe's wager + the foe's own Edge, minus Armor. You lose only the Flame you staked above the wager, so a perfect guess is free.
+- **If your stake is too low,** you lose all of it, your Stillness breaks, and the Strike hits you with no roll.
+- **What you can't turn.** Presses, gambits, Areas, and anything from Short or further. A Strike you tried to turn can't be clashed as well.
 
 ???+ info "Tree diagram"
 
@@ -226,57 +235,56 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
-**Branch: The Idiot's Blow** (surprise). Keystone **The Beetle Cuts the Lion** adds to the Form: Artless Strike costs 2.
+**Branch: The Axis** (staying unmoved). Keystone **The Unmoved** adds to the Form: +1 Armor while you're Still.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Artless Strike** | Gambit (3 Flame) | Form | The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored, as if the target were Exposed. |
+| I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
 | I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier. There's nothing in your movements for them to read. |
-| II | **Dedicated to Foolishness** | Passive | Artless Strike or No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
-| II | **Again, Stupidly** | Upgrade of *Artless Strike* | Artless Strike | If Artless Strike misses, you lose no Flame. |
-| II | **False Opening** | Passive | Artless Strike or No Form at All | When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up). A clasher who wins by only 1 gets no counter-Strike. |
-| II | **Bad Time to Swing** | Interrupt | Artless Strike | Once a round, when a foe attacks you, that attack takes a curse, and the foe is Exposed to your next Strike. |
-| II | **Knock Them Together** | Passive | Artless Strike | A Strike against a foe at Close to another foe also deals damage equal to your Tier to that second foe. |
-| III | **Confounding** | Passive | Dedicated to Foolishness | Foes you've made Exposed this fight take a curse on attacks against you. |
-| III | **Holy Fool** | Upgrade of *Dedicated to Foolishness* | Dedicated to Foolishness | On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1. |
-| III | **Then the Hammer** | Upgrade of *Bad Time to Swing* | Bad Time to Swing | If the cursed attack misses, your next Strike against that foe counts as Declared, and a miss loses only 1 Flame. |
-| IV | **The Beetle Cuts the Lion** | Active · Strike | Confounding or Holy Fool | Once a fight, a Strike that ignores Scale and size, and treats the target as Tier I for Guard. |
-
-**Branch: Sword-Saint** (Lord Intra). Keystone **King of Swords** adds to the Form: +1 Edge with any weapon or none.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Plum Tree Fast** | Passive | Form | Once a session, after a day spent fasting and meditating, start the next fight with +2 Flame and 2 Halo. |
-| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
-| II | **No Sword Needed** | Passive · Unarmed | Plum Tree Fast | Your Unarmed attacks are also Bladed, with your best weapon's Edge. |
-| II | **Vagrant in a Barrel** | Passive | Plum Tree Fast or Pankration Hold | +1 Defense while you wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
-| II | **Ringside Crowd** | Passive | Pankration Hold | +1 Defense for each foe at Close to you beyond the first. |
-| II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
-| III | **No Steps** | Passive | No Sword Needed | Royalty has no steps: once a turn, after a Strike that hits, move one band for free. |
-| III | **No Effort** | Passive | No Sword Needed or Vagrant in a Barrel | Royalty needs no effort: when your Strike hits, keep 1 of the Flame you wagered. |
+| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Planted Feet | You can stake up to 2 more Flame on the Turn. |
+| II | **Vagrant in a Barrel** | Passive | Planted Feet or No Form at All | +1 Defense while you wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
+| II | **Dedicated to Foolishness** | Passive | No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
+| II | **Lam Tavern Stance** | Stance | No Form at All | A second Form: the drunk sways, and the centre stays where it is. You have Stillness, the Turn and its upgrades, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame on the Turn. |
+| III | **Take Root** | Upgrade of *The Circle* | Heavier Than It Looks | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
+| III | **Deep Well** | Passive | Heavier Than It Looks or Vagrant in a Barrel | +1 HP per Tier. |
+| III | **Behind the Stone** | Passive | Vagrant in a Barrel | While you're Still, allies at Close to you can't be pushed, pulled or knocked Prone. |
 | III | **Two Masters** | Passive | Vagrant in a Barrel + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your Declared Strikes ignore 1 Armor. |
-| III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
-| IV | **King of Swords** | Passive | No Steps or No Effort | Foes of a lower Tier can't clash your Strikes. |
+| III | **Holy Fool** | Upgrade of *Dedicated to Foolishness* | Dedicated to Foolishness | On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1. |
+| IV | **The Unmoved** | Passive | Take Root or Deep Well | While you're Still, you can't be Dazed, Stunned or made Immobile. |
 
-**Branch: Drunk at Lam** (luck). Keystone **Continuous Motion** adds to the Form: Stagger Aside works on 4–6.
+**Branch: The Orbit** (sending it back). Keystone **Everything Comes Round** adds to the Form: a blow you turn deals extra damage equal to half your Tier (rounded up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **One More Cup** | Passive | Form | Once a session, drinking before a fight gives +1 starting Flame and a curse on your first attack. |
-| I | **Lord Intra's Circle** | Upgrade of *The Circle* | Form | The Circle's boon also works against a foe who attacked an ally at Close to you. |
-| II | **Stagger Aside** | Interrupt | One More Cup | When hit, roll a d6; on 5–6 it's a miss instead. |
-| II | **Bottomless Cup** | Upgrade of *One More Cup* | One More Cup | One More Cup works every fight instead of once a session. The curse still applies. |
-| II | **Lam Tavern Stance** | Stance | One More Cup | A second Form: you sway like a drunk at closing time. Attacks against you take a curse, and you can't Withdraw. Your Strikes deal the same damage with any weapon or none, as in The Circle. |
-| II | **Spit in the Eye** | Active · Action | One More Cup | Once a fight, spray your drink in the face of a foe at Close: it's Blinded. |
-| III | **Loose Wrists** | Passive | Stagger Aside | Your misses still deal half your Tier (rounded up) in damage. |
-| III | **Drunken Throw** | Passive | Stagger Aside + Pankration Hold | When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold (no roll, no Flame). |
-| III | **Fall Down Laughing** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, gain 2 Flame. |
-| III | **Lean Back, Swing Forward** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, your next attack against that foe gets +1 boon. |
-| III | **Spilled Cup, Full Cup** | Upgrade of *Lam Tavern Stance* | Lam Tavern Stance | In Lam Tavern Stance, the first attack that misses you each round gives you 1 Flame. |
-| III | **Drunken Points** | Passive | Stagger Aside + One-Point Blow ([Ki Rata](#ki-rata)) | When Stagger Aside turns a hit into a miss, your next One-Point Blow against that foe gets +1 boon. |
-| IV | **Continuous Motion** | Passive | Loose Wrists or Fall Down Laughing | After a Strike that hits, gain 2 Flame. |
+| I | **Round and Back** | Upgrade of *The Circle* | Form | A blow you turn deals extra damage equal to half your Tier (rounded up). |
+| I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
+| II | **Into the Next One** | Upgrade of *The Circle* | Round and Back | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | Round and Back | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
+| II | **False Opening** | Passive | Come and Try | When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up). A clasher who wins by only 1 gets no counter-Strike. |
+| III | **Borrowed Strength** | Passive | Round and Back or False Opening | After you turn a blow, your next Strike before the end of your next turn deals extra damage equal to your Tier. |
+| III | **Arrows Too** | Upgrade of *The Circle* | Empty the Hand | Once a fight, you can turn a Strike from Short or further. It can only go back to whoever sent it. |
+| III | **Meant for Them** | Upgrade of *The Circle* | Into the Next One | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
+| IV | **Everything Comes Round** | Passive | Borrowed Strength or Arrows Too | Once a round, when you turn a blow, you get your interrupt back. |
 
-**Capstone (Tier V, two keystones):** **Royalty Has No Steps** · Free: once a fight, take a full turn after every turn of yours this round (a continuous cutting motion). During it, every Strike you make costs no Flame and is wagered at your full Flame.
+**Branch: The Hold** (dragging, gripping, throwing). Keystone **Nothing Is Too Big** adds to the Form: Pankration Hold costs 1 less Flame.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
+| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
+| II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
+| II | **Bigger They Are** | Upgrade of *Pankration Hold* | Pankration Hold | Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
+| II | **Ringside Crowd** | Passive | Pankration Hold | +1 Defense for each foe at Close to you beyond the first. |
+| III | **Over the Hip** | Upgrade of *The Circle* | Drag Them In | A foe at Close that's hit by a blow you turn is also knocked Prone. |
+| III | **Caught Mid-Swing** | Passive | Bear Hug or Bigger They Are | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame), unless you're holding someone already. |
+| III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
+| III | **Shield of Meat** | Passive | Ringside Crowd | While you hold a foe, other foes take a curse on attacks against you. |
+| III | **Grip and Point** | Passive | Bear Hug + One-Point Blow ([Ki Rata](#ki-rata)) | Your One-Point Blow against a foe you hold gets +1 boon. |
+| IV | **Nothing Is Too Big** | Passive | Throw Out of the Ring or Caught Mid-Swing | Your Strikes against a foe you hold deal extra damage equal to your Tier. |
+
+**Capstone (Tier V, two keystones):** **The Beetle and the Lion** · Interrupt: once a fight, when a foe at Close Strikes you while you're Still, turn the blow without staking anything, however big it is. It goes back to that foe carrying all the Flame the foe has, wagered or not, plus the foe's Edge and your Tier, and the total is doubled. It ignores Armor, and the foe is left with no Flame. An idiot's blow: nobody told the beetle it couldn't.
+
+Design decision (December 2026): this tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
 
 ## Ki Rata
 

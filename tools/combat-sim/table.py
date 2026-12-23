@@ -377,7 +377,8 @@ def cutter(T):
 
 
 def monk(T):
-    """Iron Monk brawler (template): Pankrash Circle Fighting."""
+    """Iron Monk brawler (template): Pankrash Circle Fighting, as it was before the December 2026
+    rebuild ("the still centre"), like the boss below: builds.py plays the new tree."""
     u = base_pc('Gub', 'Breath', T, (3, 2, 1, 3, 1, 2), 'light', 'none')
     u.disc = 'Iron Monk'
     give(u, 'The Circle', "Lord Intra's Circle", 'One More Cup', 'Pankration Hold', 'Bottle to the Head',
