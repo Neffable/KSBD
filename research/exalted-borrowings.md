@@ -69,7 +69,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Demon Flips the Cart | Burn the Miss | Flame-Flicker Stance (Fire Dragon) |
 | Demon Flips the Cart | Breath Like a Forge | Breath of the Fire Dragon (Fire Dragon) |
 | Demon Flips the Cart | Embers Remain | Consuming Might of the Fire Dragon (Fire Dragon) |
-| Flying Snow | Wind Between Blows | Wind Dragon Speed (Air Dragon) |
 | Flying Snow | Lost in the Snow | Shroud of Unseen Winds (Air Dragon) |
 | Flying Snow | Take Flight | Falcon Takes Flight (Falcon) |
 | Flying Snow | Storm Rider | Hurricane Combat Method (Air Dragon) |
