@@ -11916,7 +11916,7 @@
       var here = ref && c === ref.pos;
       var cls = (here ? " kp-zs-here" : "") + (reach ? " kp-zs-reach" : "") + (inr && !reach ? " kp-zs-zreach" : "") + (mi && /⚠/.test(reach) ? " kp-zs-danger" : "") + (UI.card && UI.card.type === "zone" && UI.card.col === c ? " kp-zs-card" : "");
       if (cls) hi.push('<polygon class="kp-zs' + cls + '" points="' + hexPts(z, 4) + '"/>');
-      if (z.propIf && feat(c, 0, z.propIf) && PROPS[z.prop]) hi.push(propSvg(z, 80));
+      if (z.propIf && !SCENE.can(e) && feat(c, 0, z.propIf) && PROPS[z.prop]) hi.push(propSvg(z, 80));
       var chips = fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + ' kp-fi" title="' + esc(f.name + " (" + featLabel(f) + "): " + featInfo(f).text) + '">' + featInfo(f).icon + "</span>"; }).join("");
       var bx = pt ? [r[1], r[0], r[3], r[2]] : r;
       // keep the name and tokens inside the hex (padding % is of the board's width)
@@ -12751,7 +12751,7 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
-    SCENE.attach(root.querySelector(".kp-dmap"), G.enc, portrait(), mapFills());
+    SCENE.attach(root.querySelector(".kp-dmap"), G.enc, portrait(), mapFills(), featsAt);
     hearPinch(); DICE.load(); DICE.tidy();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
