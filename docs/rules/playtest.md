@@ -859,16 +859,16 @@ What this showed:
 | --- | --- | --- | --- | --- |
 | Pankrash Circle Fighting | +21, +17 | +15, +14 | +26, +17 | +20, +15 |
 | Empty Palms | +18, +27 | +18, +25 | +22, +25 | +22, +24 |
-| Krayu Mat | +22, +22 | +21, +20 | +27, +25 | +28, +24 |
+| Krayu Mat | +21, +24 | +19, +19 | +30, +25 | +29, +24 |
 | Pattram Sword Hand | +20, +16 | +10, +13 | +13, +10 | +2, +8 |
 | Leisure Kicks | +18, +20 | +9, +15 | +25, +23 | +16, +19 |
 | Invincible Heavy Crashing Wave | +21, +22 | +17, +17 | +26, +24 | +22, +23 |
 | Diamond Soul | +15, +19 | +14, +17 | +15, +15 | +14, +13 |
 | Twenty Five Purities Path | +22, +25 | +15, +23 | +17, +21 | +15, +20 |
 | Pilgrim Fist | +6, +8 | +7, +7 | +9, +11 | +9, +10 |
-| Head of John | +9, +9 | +8, +7 | +8, +8 | +8, +7 |
+| Head of John | +19, +19 | +15, +18 | +22, +19 | +17, +18 |
 
-Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist and Head of John gain about 3 points, and Pattram and Twenty Five Purities lose 7 or 8.) The action it takes to change Form, and the ones spent eating, cost about as much as the strength gives, or more. So carrying the fire is safe to allow, and it's a thing to do when you're already burning and the fight changes, not a trick to open with. Ki Rata wasn't tried, because it shuts the strength out.
+Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist gains about 3 points, and Pattram and Twenty Five Purities lose 7 or 8.) The action it takes to change Form, and the ones spent eating, cost about as much as the strength gives, or more. So carrying the fire is safe to allow, and it's a thing to do when you're already burning and the fight changes, not a trick to open with. Ki Rata wasn't tried, because it shuts the strength out.
 
 The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust, and nobody in it puts the fire out.
 
