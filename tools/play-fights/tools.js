@@ -57,7 +57,11 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.bringToFront(); await tap('[data-game=tab][data-k=fight]'); await tap('[data-cmd=start]'); await waits(); for (const q of [g, h]) await q.locator('.kpa-map').waitFor();
   const id = (await foes())[0].id, max = (await foes())[0].max;
   const card = async q => { await q.evaluate(id => { KSBDPlay.ui.card = { type: 'unit', id }; KSBDPlay._t.render(); }, id); const t = await q.locator('.kp-pop').innerText(); await q.evaluate(() => { KSBDPlay.ui.card = null; KSBDPlay._t.render(); }); return t; };
-  A.match(await card(g), new RegExp('/' + max + ' HP')); A.doesNotMatch(await card(h), /HP|Defense|Armor/); A.match(await card(h), /Guard/i); A.doesNotMatch(await card(p), /Defense/);
+  A.match(await card(g), new RegExp('/' + max + ' HP')); for (const q of [h, p]) { A.match(await card(q), /Defense\s+\?[\s\S]*Guard\s+\d[\s\S]*Armor\s+\?/i); A.doesNotMatch(await card(q), /HP/); }
+  // what one hero's roll gives away, everyone at the table knows
+  const top = await p.evaluate(async id => { const t = KSBDPlay._t, g = KSBDPlay.state(), a = g.units.find(u => u.key === 'cutter'), f = g.units.find(u => u.id === id), was = [f.HP, a.F, f.pos]; f.pos = a.pos; a.F = 5; f.F = 0; await t.strike(a, f, 5, { nat: 12, noReact: true }); f.HP = was[0]; a.F = was[1]; f.pos = was[2]; t.render(); const n = 12 + a.hit; return n === f.Def ? String(n) : (n > f.Def ? '<' : '>') + n; }, id);
+  for (const q of [p, h]) { await q.waitForFunction(id => { const g = KSBDPlay.state(), x = g.known[g.units.find(u => u.id === id).key]; return x && (x.dl !== undefined || x.dh !== undefined); }, id); A.ok((await card(q)).replace(/\s+/g, ' ').toUpperCase().includes('DEFENSE ' + top), top + ' in ' + await card(q)); }
+  A.equal(await h.evaluate(() => KSBDPlay.state().log.some(l => /class="kp-hq" data-k="/.test(l.html))), true); // and the log comes through whole
   A.equal(await h.evaluate(() => KSBDPlay.net.guest), true); await h.bringToFront(); await tap('[data-game=menu]', h); A.equal(await h.locator('.kg-menu [data-tool=open]').count(), 0); await tap('.kg-menu [data-game=menu]', h);
   await g.bringToFront(); await open(g); await shot('guest', g); await tool('hp', id, -5, g); await p.waitForFunction(([id, n]) => KSBDPlay.state().units.find(u => u.id === id).HP === n, [id, max - 5]);
   await g.waitForTimeout(150); await tool('end', 'win', undefined, g); await tool('end', 'win', undefined, g); await h.waitForFunction(() => KSBDPlay.state().over === 'win');
