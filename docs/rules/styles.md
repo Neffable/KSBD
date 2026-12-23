@@ -431,11 +431,31 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 
 *Angelic arts.* Lore: [Krayu Mat and Aguray Mat](../lore/martial-arts/krayu-mat.md).
 
-The oldest martial art in existence: the primal killing movements of angels made for unbound devils and lesser gods, and the grieving soul's flower of holy fire.
+The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face and not much safer to stand beside, because the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
 **Needs:** **Angels only.** A weak soul flame would be torn apart by it.
 
-**Form (root):** **Resplendent Soul**: your Strikes count as divine (ignore Armor) against devils and anything of black flame.
+**Form (root):** **Resplendent Soul**: once on each of your turns, for free, you can show one more stage of your true form, or fold away as many as you like. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
+
+**The true form.** It comes out in three stages, in order. Each one adds to the ones before it.
+{ #the-true-form }
+
+- **In the shell.** You start every fight with nothing showing.
+- **1. Wings.** You can fly: you cross gaps, water and Difficult ground freely, and leaving Close doesn't count as a Withdraw. Your Strikes reach Short.
+- **2. Burning Crown.** Your Strikes get +2 Edge against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, everyone else at Close, friend or foe, takes fire damage equal to half your Tier (round up), and Armor counts against it. You have −1 Defense, because the shell is emptying.
+- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes too, from another side: one foe within Short takes damage equal to your Tier + 2, and Armor counts against it. Your penalty is −2 Defense in all.
+- **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, and Armor counts against it.
+- **Folding away.** If you change to another Form, or the fight ends, all of it goes back into the shell.
+
+**Burning your soul.** Some Aguray Mat techniques cost a piece of you.
+{ #burning-your-soul }
+
+- **What you pay.** Lower your maximum HP by the amount the technique says. If you have more HP than your new maximum, you lose the extra. It isn't damage, so nothing can reduce it.
+- **The limit.** You can't burn your maximum HP below half of what it would normally be, and a Wound counts toward that half. If you can't pay the whole cost, you can't use the technique.
+- **Growing back.** Healing never brings it back. Each long rest returns an amount equal to your Tier, and downtime returns all of it.
+- **Whose fire it is.** Fire made by burning your soul knows your friends. The fire of the Burning Crown doesn't.
+
+Design decision (December 2026): the lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
 ???+ info "Tree diagram"
 
@@ -443,51 +463,61 @@ The oldest martial art in existence: the primal killing movements of angels made
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
-**Branch: Resplendent Soul Fist** (killing). Keystone **Ten Thousand Places** adds to the Form: divine against everything, not just black flame.
+**Branch: Wings** (speed and flight). Keystone **Six Wings** adds to the Form: your true form costs you 1 less Defense at every stage.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | When you show your Wings, move one band for free, ignoring Withdraw. |
+| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first attack each turn after you move a band gets +1 boon. |
+| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. |
+| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. |
+| II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
+| II | **Doom Is Near** | Passive | Law in the Bones or Eyes in the Wings | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
+| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your Presses get +1 to hit. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band. |
+| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be pushed or made Immobile. |
+| III | **Carried Out of It** | Active · Action | One Down, Next or Doom Is Near | An ally within Short comes to Close to you and clears one status. |
+| IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
+| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also knocks every foe it hits Prone. |
+
+**Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places** adds to the Form: while your Whole Form shows, your Strikes are divine against everything.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Primal Movement** | Passive | Form | +1 Edge against foes bigger than you or of a higher Tier. |
 | I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art. |
+| I | **Old Shell** | Passive | Form | +1 HP per Tier. |
 | II | **Twin Soul Form** | Active · Strike | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
 | II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
-| II | **One Down, Next** | Passive | Primal Movement | Once a turn, when you drop a foe, Rush another foe for free. |
-| III | **Made Against Giants** | Passive | Twin Soul Form | Your Strikes ignore Scale. |
+| II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
+| II | **Fold Back In** | Upgrade of *Resplendent Soul* | Old Shell | Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2. |
+| III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | You can show two stages of your true form at once. |
 | III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
-| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Made Against Giants | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
-| IV | **Ten Thousand Places** | Active · Strike | Made Against Giants or Soul Leads | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
+| III | **Made Against Giants** | Passive | Twin Soul Form or Older Than Gods | Your Strikes ignore Scale. |
+| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Holy Fire Hands + Twin Soul Form | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
+| III | **From Both Sides** | Upgrade of *Resplendent Soul* | Twin Soul Form | When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
+| IV | **Ten Thousand Places** | Active · Strike | Burst the Seams or Made Against Giants | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Branch: Holy Plum Blossom** (protection). Keystone **Aguray Mat** adds to the Form: Petal Shield also clears a status from each ally.
+**Branch: Aguray Mat** (holy fire). Keystone **The Holy Plum Blossom** adds to the Form: the first time you burn your soul each fight, it costs half (round up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
+| I | **Soul for Tinder** | Passive | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
 | I | **Falling Petals** | Passive | Form | When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it. |
-| II | **Stiff Sadness** | Passive | Petal Shield | When an ally at Close is defeated, gain 3 Flame and 2 Halo. |
 | II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short. |
+| II | **Pyre** | Active · Action | Soul for Tinder | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
+| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | When an ally at Close is defeated, gain 3 Flame and 2 Halo. |
 | II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them. |
-| II | **Mercy of the Plum** | Passive | Petal Shield + Set the Bone ([Medicine Palm](#medicine-palm)) | When you use Petal Shield, you can also use Set the Bone on one ally it reaches, without spending an action. |
-| III | **Blossoming Fire** | Active · Action | Stiff Sadness or Second Petal | Allies at Close take half damage until your next turn. |
+| III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
+| III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 Edge. |
 | III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
 | III | **Pinned Blossom** | Passive | Petal Shield + Close and Pin ([Fierce Horse Soul](#fierce-horse-soul)) | Foes you've made Immobile take a curse on attacks against your allies. |
-| IV | **Aguray Mat** | Active · Action | Blossoming Fire or Grief Becomes Fire | Once a fight, a shield of holy fire shaped like a blossoming flower opens over everyone at Short or closer: until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
-| IV | **Blinding Bloom** | Upgrade of *Aguray Mat* | Aguray Mat | Foes inside the flower when it opens are Blinded. |
+| IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
+| IV | **Blinding Bloom** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | Foes inside the flower when it opens are Blinded. |
 
-**Branch: Ancient Forms** (endurance). Keystone **Unbreakable Order** adds to the Form: +1 Armor.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Old Shell** | Passive | Form | +1 HP per Tier. |
-| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
-| II | **Remembered Lives** | Passive | Old Shell | Once a fight, use a technique from any martial tree you owned in a past incarnation (ask the GM). |
-| II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
-| II | **Doom Is Near** | Passive | Law in the Bones | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
-| III | **Stone, Fire and Darkness** | Interrupt | Remembered Lives | Halve one hit's damage from a hazard or the Art. |
-| III | **Many Lives Remembered** | Upgrade of *Remembered Lives* | Remembered Lives | Remembered Lives works twice a fight. |
-| III | **Wall Against Black Flame** | Passive | Shell of Ages | +1 Armor against devils and things of black flame. |
-| IV | **Unbreakable Order** | Passive | Stone, Fire and Darkness or Many Lives Remembered | You can't be pushed, pulled or made Immobile. |
-
-**Capstone (Tier V, two keystones):** **What They Would Wreak Upon Flesh** · Free: Krayu Mat used without restraint. Once a fight, your Strikes this round deal double damage and every foe you hit is Stunned. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
+**Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
 ## Fierce Horse Soul
 

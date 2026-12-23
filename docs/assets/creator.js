@@ -1507,7 +1507,7 @@
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
-    if (t.oath) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(t.oath.name) + "</b></summary><p>" + esc(t.oath.text) + "</p><ul><li>" + t.oath.rules.map(esc).join("</li><li>") + "</li></ul></details>";
+    [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";
     v += '<div class="kc-vtoggle">' + [["map", "Tree"], ["list", "List"]].map(function (o) {
@@ -2012,7 +2012,8 @@
     P.hp = Math.max(0, Math.min(maxHpNow(), P.hp | 0));
     return P;
   }
-  function maxHpNow() { var st = stats(), w = S.play ? S.play.wounds : 0; return Math.max(0, st.hp - w * Math.floor(st.hp / 4)); }
+  function maxHpNow() { var st = stats(), w = S.play ? S.play.wounds : 0, b = S.play && S.play.soul || 0; return Math.max(0, st.hp - b - w * Math.floor(st.hp / 4)); }
+  function burnsSoul() { return Object.keys(S.nodes).some(function (t) { return tree(t) && tree(t).price && has(t, "root"); }); }
   function addFlame(n) {
     var P = S.play, f = P.flame + n;
     if (f > 10) { P.halo = Math.min(10, P.halo + Math.floor((f - 10) / 2)); f = 10; }
@@ -2100,8 +2101,9 @@
       case "catchbreath": var q = Math.floor(st.hp / 4), marks = [q, Math.floor(st.hp / 2), Math.floor(st.hp * 3 / 4), st.hp]; // HP climbs a quarter (rules: Recovery)
         P.hp = Math.min(maxHpNow(), P.hp <= q ? marks[1] : marks.filter(function (m) { return m > P.hp; })[0] || st.hp); P.vigor = 0; break;
       case "newsession": P.scar = false; break;
-      case "longrest": P.wounds = Math.max(0, P.wounds - 1); P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
-      case "downtime": P.wounds = 0; P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
+      case "soul": P.soul = Math.max(0, Math.min(Math.floor(st.hp / 2), (P.soul | 0) + n)); P.hp = Math.min(P.hp, maxHpNow()); break;
+      case "longrest": P.wounds = Math.max(0, P.wounds - 1); P.soul = Math.max(0, (P.soul | 0) - S.tier); P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
+      case "downtime": P.wounds = 0; P.soul = 0; P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
     }
   }
   function panelPlay() {
@@ -2145,7 +2147,8 @@
       pb("wound", "Take a Wound", "warn") + (P.scar ? "" : pb("scar", "Take a Scar (1 HP)")) + "</div></div>";
     h += '<div class="kc-prow"><span class="kc-plbl">Wounds</span>';
     for (var w = 1; w <= 4; w++) h += '<span class="kc-pbox' + (w <= P.wounds ? " on" : "") + '"></span>';
-    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("catchbreath", "Heal after a fight", "sm", "HP climbs to the next quarter, or to half if you're at a quarter or lower; Wounds stay") + pb("longrest", "Long rest", "sm", "Full HP, clears one Wound, and Halo goes out") + pb("downtime", "Downtime", "sm", "Between adventures: full HP, clears every Wound, and Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div></section>";
+    h += (P.wounds ? pb("unwound", "Heal a Wound", "sm") : "") + pb("catchbreath", "Heal after a fight", "sm", "HP climbs to the next quarter, or to half if you're at a quarter or lower; Wounds stay") + pb("longrest", "Long rest", "sm", "Full HP, clears one Wound, and Halo goes out") + pb("downtime", "Downtime", "sm", "Between adventures: full HP, clears every Wound, and Halo goes out") + (P.scar ? pb("newsession", "New session", "sm", "Your Scar is ready again") : "") + "</div>" +
+      (burnsSoul() || P.soul ? '<div class="kc-prow"><span class="kc-plbl">Soul burned away: max HP −' + (P.soul | 0) + "</span>" + pb("soul:-1", "−1", "sm") + pb("soul:1", "+1", "sm") + pb("soul:5", "+5", "sm") + '<span class="kc-plbl">a long rest brings back ' + S.tier + ", up to half your HP can burn</span></div>" : "") + "</section>";
     // Flame
     h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
     for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";

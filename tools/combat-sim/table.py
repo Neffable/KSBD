@@ -333,7 +333,10 @@ def give(u, *names, **valued):
 
 
 def wall(T):
-    """Angel of the Thorn (template): Wall of Throne, Krayu Mat."""
+    """Angel of the Thorn (template): Wall of Throne, Krayu Mat.
+
+    This is Krayu Mat as it was before its rebuild around the true form (December 2026), so that
+    the fights written up in simulated-playtest.md still play out. builds.py has the new style."""
     u = base_pc('Ithiel', 'Iron', T, (3, 1, 2, 2, 1, 3), 'medium', 'heavy', 'Angel')
     u.disc = 'Wall of Throne'
     give(u, 'Resplendent Soul', 'Petal Shield', 'Old Shell', 'Plant the Staff', 'Judgment', 'Shield Wall',

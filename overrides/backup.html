@@ -116,7 +116,7 @@
   function items(d, k) { return Object.keys(d[k] || {}).map(function (id) { return d[k][id]; }).filter(isObj); }
   function some(o) { return isObj(o) && Object.keys(o).some(function (k) { return !!o[k]; }); }
   // Wounds, Halo, Scars, Debt and bags that carry between fights
-  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt", "packs"].some(function (k) { return some(s[k]); }); }
+  function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt", "packs", "soul"].some(function (k) { return some(s[k]); }); }
   function list(ul, d) {
     var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"], [XP, "hero with XP from play", "heroes with XP from play"]].map(function (r) {
       var it = items(d, r[0]);

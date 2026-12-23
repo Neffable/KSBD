@@ -421,10 +421,32 @@ SAID = {
     "When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it": [tag("petals")],
     "Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them":
         [dict(x="int", on="attacked", who="ally", r=0, k="strike", once="round", do=[dict(e="clashFor")], **iff("devil"))],
-    "When you use Petal Shield, you can also use Set the Bone on one ally it reaches, without spending an action": [tag("plumMercy")],
     "Foes you've made Immobile take a curse on attacks against your allies": [tag("pinned")],
     "You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby": NOTE,
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
+
+    # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
+    "When you show your Wings, move one band for free, ignoring Withdraw": [tag("featherStep")],
+    "While your Wings show, your first attack each turn after you move a band gets +1 boon":
+        [P("boon", n=1, on="attack", once="turn", **iff("shown:1", "movedNow"))],
+    "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
+    "While your Wings show, your Presses reach Short too": [P("reach", n=1, on="press", **iff("shown:1"))],
+    "While your Wings show, your Presses get +1 to hit": [P("hit", n=1, on="press", **iff("shown:1"))],
+    "While your Wings show, you can't be pushed or made Immobile": [P("immune", st=["push", "Immobile"], **iff("shown:1"))],
+    "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
+        [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
+    "Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2": [tag("foldBack", once="fight")],
+    "You can show two stages of your true form at once": [tag("burstSeams")],
+    "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
+    "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
+    "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
+        [me("burn", "T+3"), P("foes", r=1, dmg="2T", pierce=1)],
+    "While a quarter or more of your maximum HP is burned away, your Strikes get +2 Edge": [P("edge", n=2, on="strike", **iff("burnt"))],
+    "Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
+        [me("burn", "3T")],
+    "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
+    "Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it":
+        [give("zero", 1, "team", 1), me("bloom")],
 
     # ---- Fierce Horse Soul
     "After your free move covers two bands, your next Quick Shot this turn gets +1 to hit": [P("hit", n=1, on="press", only="Quick Shot", **iff("moved2"))],

@@ -58,7 +58,7 @@ window.KSBDCampaigns = function (api) {
   };
   var KINDS = { story: "Story", check: "Skill check", fight: "Fight", rest: "Rest", chapter: "Chapter", grow: "Level up", dungeon: "Dungeon" };
   var GW = 5, GH = 6, MAXROOMS = 24, MAXLOOT = 4;
-  var CARRIED = ["wounds", "halo", "scars", "seen", "debt", "packs", "oath", "mounts"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
+  var CARRIED = ["wounds", "halo", "scars", "seen", "debt", "packs", "oath", "mounts", "soul"], STATE = ["party", "mode", "lieut", "xp", "gave"].concat(CARRIED), FIELDS = STATE.concat(["enc", "lastEnc", "map", "tier", "fb"]);
   var ED = null, del = null, said = "", note = "";
   UI.kept = UI.kept || {};
 

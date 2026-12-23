@@ -27,6 +27,8 @@ Each character was built at Tier I with 12 XP, then climbed on paper to Tier III
 
 Gub and Vorga were played here with the old Pankrash tree, before it was [rebuilt](playtest.md#the-still-centre). Nodes such as *Artless Strike* are no longer in the game.
 
+Ithiel fights here with Krayu Mat as it was before its [December 2026 rebuild](playtest.md#the-true-form), so some of these nodes no longer exist.
+
 **Custom builds** (one Discipline per Path that the templates don't use):
 
 | Character | Build | Tier I | Tier V loadout |
