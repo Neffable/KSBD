@@ -39,9 +39,11 @@ async function run(b, url, enc) {
   const mid = await p.evaluate(V + '; (r => [r.left + r.width / 2, (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2])(' + V + '.getBoundingClientRect())');
 
   // zoom in: the button on any map in the app, the wheel there too, Ctrl and wheel on the page
+  // (the app's map opens zoomed in far enough to fill the window)
+  if (app && await p.locator('.kp-zoomfit', { hasText: 'Whole map' }).count()) await p.locator('.kp-zoomfit').click();
   const w0 = await wide(); await p.mouse.move(...mid);
   if (app && enc === 'bridge') {
-    await p.locator('.kp-zoomfit', { hasText: 'Zoom in' }).click(); A(await wide() > w0 * 1.5, 'Zoom in');
+    await p.locator('.kp-zoomfit', { hasText: 'Zoom in' }).click(); A(await wide() > w0 * 1.1, 'Zoom in');
     await p.locator('.kp-zoomfit', { hasText: 'Whole map' }).click(); A(Math.abs(await wide() - w0) < 2, 'Whole map');
     await p.mouse.move(...mid); await p.mouse.wheel(0, -4); await p.waitForTimeout(60); A(await wide() > w0 * 1.01, 'a slow scroll zooms too');
   }

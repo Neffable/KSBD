@@ -11849,6 +11849,21 @@
       mapDeco(e, false) + props;
     return e.svgBase;
   }
+  // Where the map fills the window, the ground runs on past the last zones in the
+  // dark: hexes nobody can enter, each with the ground of the zone nearest to it.
+  function mapPast(e) {
+    if (e.svgPast) return e.svgPast;
+    var cols = e.map.grid[0], rows = e.map.grid[1], by = {}, all = "";
+    for (var y = -rows - 3; y < 2 * rows + 3; y++) for (var x = -cols - 2; x < 2 * cols + 2; x++) {
+      if (x >= 0 && x < cols && y >= 0 && y < rows) continue;
+      var c = { hw: e.hw, hh: e.hh, cx: e.hw * (x + 0.5 + (Math.abs(y + (e.map.odd || 0)) % 2 ? 0.5 : 0)), cy: e.hh * (0.5 + 0.75 * y) };
+      var near = e.Z.reduce(function (a, z) { return Math.hypot(z.cx - c.cx, z.cy - c.cy) < Math.hypot(a.cx - c.cx, a.cy - c.cy) - 1 ? z : a; });
+      var d = "M" + hexPts(c, 0).split(" ").join("L") + "Z";
+      by[near.t] = (by[near.t] || "") + d; all += d;
+    }
+    return e.svgPast = Object.keys(by).map(function (t) { return '<path d="' + by[t] + '" fill="url(#kpg-' + t + ')"/>'; }).join("") +
+      '<path d="' + all + '" fill="rgba(8,4,4,0.6)" stroke="rgba(10,8,8,0.55)" stroke-width="3"/>';
+  }
   // On a phone the map turns on its side (a portrait drawing), so the whole
   // place fits the screen without scrolling sideways.
   function portrait() { return !!(window.matchMedia && window.matchMedia("(max-width: 40em)").matches); }
@@ -11910,7 +11925,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -12705,7 +12720,7 @@
     if (UI.setup.speed && !UI.still) before = tokSpots(); // the map changes size with the log: nobody has moved
     UI.still = false;
     var mapScroll = mapView(), keepTop = mapScroll ? mapScroll.scrollTop : 0, keepLeft = mapScroll ? mapScroll.scrollLeft : 0;
-    var spots = APP && keepPanes();
+    var spots = APP && keepPanes(), spot = viewSpot(), shift = null;
     if (APP) { lastWide = wideApp(); root.innerHTML = appHtml(); }
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
@@ -12726,9 +12741,9 @@
     numberTiles(); hideTip();
     if (APP) putPanes(spots);
     var mp = mapView();
-    if (mp) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; }
-    if (fxQueue.length) flushFx();
-    if (APP || zoom.k > 1) {
+    if (mp) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; putSpot(spot); }
+    if (mapFills()) shift = followFight();
+    else if (APP || zoom.k > 1) {
       if (mp && !pinch && !(pan && pan.on)) {
         var actId = G.turn && G.turn.u ? G.turn.u.id : null, first = zoom.look && !actId && sideOf("pc")[0];
         if (zoom.look && (actId || first)) { UI.followed = actId; lookAt(actId || first.id, zoom.k > 1); }
@@ -12737,9 +12752,14 @@
       }
     }
     UI.look = null; zoom.look = false;
+    if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads
     pendingArea();
     animateTokens(before);
     placePop();
+    if (shift && UI.setup.speed && !reducedMotion()) {
+      var wrap = mp.querySelector(".kp-mapwrap");
+      if (wrap.animate) wrap.animate([{ transform: "translate(" + shift.x + "px," + shift.y + "px)" }, { transform: "none" }], { duration: 320 / Math.max(1, UI.setup.speed), easing: "ease-out" });
+    }
   }
   // Keep every token inside its zone on the drawn map: a crowded zone first
   // drops the small print under its tokens, then uses smaller tokens, then
@@ -12765,7 +12785,7 @@
     });
   }
   var fitTimer = null;
-  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { sizeZoom(); fitZones(); } }, 80); });
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { var s = viewSpot(); sizeZoom(); fitZones(); putSpot(s); } }, 80); });
 
   // ------------------------------------------------------------ zooming the board
   // Pinch the board (or scroll over it; Ctrl and scroll on the rules page, which
@@ -12774,6 +12794,105 @@
   // (touch-action in play.css), so the bars and action tiles stay as they are.
   // The app scrolls the board in .kpa-map; the rules page in .kp-mapwrap.
   function mapView() { return root.querySelector(APP ? ".kpa-map" : ".kp-mapwrap"); }
+  // On a computer the app's map fills the whole window, and the bar at the top,
+  // the log and the hero's panel lie over it. mapFree() is the part they leave
+  // clear: whoever is acting is kept in there, and dice are thrown across it.
+  function mapFills() { return APP && wideApp(); }
+  function mapFree() {
+    var v = mapView(); if (!v) return null;
+    var r = v.getBoundingClientRect(), main = mapFills() && root.querySelector(".kpa-main"), side = main && main.querySelector(".kpa-side");
+    if (!main) return r;
+    var m = main.getBoundingClientRect(), right = side ? side.getBoundingClientRect().left : m.right;
+    return { left: m.left, top: m.top, right: right, bottom: m.bottom, width: right - m.left, height: m.bottom - m.top };
+  }
+  // At its normal size the whole map fits in the clear part, beside the open log
+  // or above it, whichever leaves it bigger.
+  function padMap(v) {
+    var o = v.getBoundingClientRect(), f = mapFree(), log = root.querySelector(".kpa-logged .kpa-log"), ar = MAPW / G.enc.H, g = 5;
+    var left = 0, foot = 0;
+    if (log) {
+      var lw = log.offsetWidth + 8, lh = 8.8 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if (Math.min(f.width - lw, f.height * ar) >= Math.min(f.width, (f.height - lh) * ar)) left = lw; else foot = lh;
+    }
+    v.style.padding = [f.top - o.top + g, o.right - f.right + g, o.bottom - f.bottom + g + foot, f.left - o.left + g + left].map(function (n) { return n.toFixed(1) + "px"; }).join(" ");
+  }
+  // How far in a map that fills the window opens: enough to cover the clear part,
+  // unless that would leave a fighter out of sight. Call it with the board at zoom.base.
+  function fillZoom(v) {
+    var f = mapFree(), l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    v.querySelectorAll(".kp-dz").forEach(function (z) {
+      if (!z.querySelector(".kp-tok")) return;
+      var q = z.getBoundingClientRect(), x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2, w = q.width * 0.36, h = q.height * 0.36;
+      l = Math.min(l, x - w); r = Math.max(r, x + w); t = Math.min(t, y - h); b = Math.max(b, y + h);
+    });
+    var all = r > l ? zoom.base * Math.min(f.width / (r - l), f.height / (b - t)) : 3;
+    var k = clamp(Math.min(Math.max(f.width / zoom.w, f.height / zoom.h), all), zoom.base, 3);
+    return k < 1.03 ? 1 : k;
+  }
+  // Opening the log or resizing the window changes the room around the board:
+  // keep the same spot of it in the middle.
+  function viewSpot() {
+    var b = mapFills() && G && root.querySelector(".kpa-map .kp-board"); if (!b) return null;
+    var f = mapFree(), r = b.getBoundingClientRect();
+    return { x: ((f.left + f.right) / 2 - r.left) / r.width, y: ((f.top + f.bottom) / 2 - r.top) / r.height, room: zoom.room };
+  }
+  function putSpot(s) {
+    if (!s || !mapFills() || s.room === zoom.room) return;
+    var v = mapView(), f = mapFree(), r = v.querySelector(".kp-board").getBoundingClientRect();
+    v.scrollLeft += r.left + s.x * r.width - (f.left + f.right) / 2; v.scrollTop += r.top + s.y * r.height - (f.top + f.bottom) / 2;
+  }
+  // Move the map as little as it takes to show the first of these boxes and as many
+  // of the rest as fit with it, clear of the panels. Returns how far it went.
+  function frame(els, mid) {
+    var v = mapView(), f = mapFree(), log = root.querySelector(".kpa-log"), c = log && log.getBoundingClientRect(), best = null;
+    var x0 = v.scrollLeft, y0 = v.scrollTop, g = 8, rs = els.map(function (e) { return e.getBoundingClientRect(); });
+    if (!rs.length) return null;
+    // the log takes the bottom left corner: stay above it or to the right of it
+    (c ? [{ l: f.left, r: f.right, b: c.top }, { l: c.right, r: f.right, b: f.bottom }] : [{ l: f.left, r: f.right, b: f.bottom }]).forEach(function (a) {
+      var l = a.l + g, r = a.r - g, t = f.top + g, b = a.b - g, u = null;
+      rs.forEach(function (q) {
+        var n = u ? { l: Math.min(u.l, q.left), r: Math.max(u.r, q.right), t: Math.min(u.t, q.top), b: Math.max(u.b, q.bottom) } : { l: q.left, r: q.right, t: q.top, b: q.bottom };
+        if (!u || n.r - n.l <= r - l && n.b - n.t <= b - t) u = n;
+      });
+      function by(lo, hi, from, to) { return mid ? (lo + hi - from - to) / 2 : lo < from ? lo - from : hi > to ? hi - to : 0; }
+      v.scrollLeft = x0 + by(u.l, u.r, l, r); v.scrollTop = y0 + by(u.t, u.b, t, b);
+      var x = v.scrollLeft, y = v.scrollTop; // the map may end before that
+      var n = 0;
+      rs.forEach(function (q, i) {
+        var L = q.left - x + x0, R = q.right - x + x0, T = q.top - y + y0, B = q.bottom - y + y0;
+        if (L >= f.left - 2 && R <= f.right + 2 && T >= f.top - 2 && B <= f.bottom + 2 && !(c && L < c.right && B > c.top)) n += i ? 1 : 1000;
+      });
+      var far = Math.abs(x - x0) + Math.abs(y - y0);
+      if (!best || n > best.n || n === best.n && far < best.far) best = { n: n, far: far, x: x, y: y };
+      v.scrollLeft = x0; v.scrollTop = y0;
+    });
+    v.scrollLeft = best.x; v.scrollTop = best.y;
+    frame.all = best.n === 999 + rs.length;
+    return best.far > 1 ? { x: best.x - x0, y: best.y - y0 } : null;
+  }
+  // The map follows the fight: whoever acts or moves, whoever they aim at, the
+  // zones they're picking from, everyone else, then the steps they can take, nearest first. It stays where you put it until one of those changes.
+  function followFight() {
+    var v = mapView(), act = G.turn && G.turn.u || zoom.look && sideOf("pc")[0] || null, sel = byId(UI.sel);
+    var key = [act && act.id, act && act.pos, UI.pending && UI.pending.id, UI.sel, sel && sel.pos, UI.logOpen].join();
+    if (pinch || pan && pan.on || key === UI.followed && !UI.look && !zoom.look) return null;
+    UI.followed = key;
+    if (!act && !UI.look) return null;
+    function tok(id) { return id && v.querySelector('.kp-tok[data-unit="' + id + '"]'); }
+    function all(q) { return Array.prototype.slice.call(v.querySelectorAll(q)); }
+    var me = tok(UI.look) || tok(act && act.id); if (!me) return null;
+    var o = me.getBoundingClientRect(), far = function (e) { var r = e.getBoundingClientRect(); return Math.hypot(r.left - o.left, r.top - o.top); };
+    var near = function (a, b) { return far(a) - far(b); };
+    var list = [me, tok(act && act.id), tok(UI.sel)].concat(all(".kp-tok.kp-tgtable").sort(near), all(".kp-dz.kp-zpick, .kp-dz.kp-pushopt").sort(near), all(".kp-tok").sort(near), all(".kp-dz.kp-reach").sort(near));
+    function once(e, i, l) { return e && l.indexOf(e) === i; }
+    if (!zoom.look) return frame(list.filter(once));
+    // a fight opens with everyone in sight: further out, if the log would hide someone
+    var shift = frame(list.filter(once).filter(function (e) { return e.classList.contains("kp-tok"); }), true);
+    if (frame.all || !zoom.auto || zoom.k <= zoom.base) return shift;
+    zoom.open = Math.max(zoom.base, zoom.k * 0.93); if (zoom.open < 1.03) zoom.open = 1;
+    zoom.fill = zoom.open * zoom.w; setZoom(zoom.open);
+    return followFight();
+  }
   // How far in a map opens: 1 unless its hexes would be too small to tap or to
   // hold a token, then enough to make them a comfortable size.
   function autoZoom() {
@@ -12784,8 +12903,8 @@
   function lookAt(id, mid) {
     var v = mapView(), tk = v && v.querySelector('.kp-tok[data-unit="' + id + '"]');
     if (!tk) return;
-    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-ticker, .kpa-log"); // the log lies over the map
-    if (tick && tick.classList.contains("kpa-log") && t.left > tick.getBoundingClientRect().right) tick = null; // a computer: clear of it
+    if (mapFills()) { frame([tk], mid); return; }
+    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-ticker"); // the last lines of the log lie over the map
     var low = tick && tick.offsetHeight ? Math.min(m.bottom, tick.getBoundingClientRect().top) : m.bottom - 40, foot = Math.max(low - 5, m.top + 60);
     if (mid || t.top < m.top + 20 || t.bottom > foot) v.scrollTop += (t.top + t.bottom) / 2 - (m.top + low) / 2;
     if (zoom.k > 1 && (mid || t.left < m.left + 10 || t.right > m.right - 10)) v.scrollLeft += (t.left + t.right) / 2 - (m.left + m.right) / 2;
@@ -12804,13 +12923,14 @@
     zoom.auto = false;
     if (zoom.k > 1) { setZoom(1); return; }
     var u = G.turn && G.turn.u || sideOf("pc")[0];
-    setZoom(zoom.base > 1 ? zoom.base : 1.8); if (u) lookAt(u.id, true);
+    setZoom(zoom.open > 1.05 ? zoom.open : 1.8); if (u) lookAt(u.id, true);
   }
   // measure the board at its normal size, then put the zoom back on
   function sizeZoom() {
     var v = mapView(), z = v && v.querySelector(".kp-mapz");
     if (!z) return;
-    var x = v.scrollLeft, y = v.scrollTop;
+    var x = v.scrollLeft, y = v.scrollTop, fills = mapFills(), was = zoom.w, win = [window.innerWidth, window.innerHeight].join();
+    v.style.padding = ""; if (fills) padMap(v);
     v.classList.remove("kp-zoomed"); z.removeAttribute("style"); z.firstChild.style.width = z.firstChild.style.minWidth = ""; if (!APP) v.style.height = "";
     v.scrollLeft = v.scrollTop = 0;
     var b = z.firstChild, br = b.getBoundingClientRect(), vr = v.getBoundingClientRect(), cs = getComputedStyle(v);
@@ -12820,7 +12940,13 @@
     // in them as they do on any other map, and scaled from there
     zoom.base = autoZoom();
     if (zoom.base > 1) { b.style.minWidth = "0"; b.style.width = zoom.w * zoom.base + "px"; }
-    setZoom(zoom.auto ? zoom.base : zoom.k);
+    if (!fills) zoom.open = zoom.base;
+    else if (zoom.auto && (zoom.look || zoom.win !== win) || !zoom.fill) { setZoom(zoom.base); zoom.fill = fillZoom(v) * zoom.w; }
+    // opening the log leaves the board less room, but it stays as big as it was
+    if (fills) { zoom.open = clamp(zoom.fill / zoom.w, 1, 3); if (!zoom.auto && zoom.k > 1 && zoom.win === win) zoom.k = clamp(zoom.k * was / zoom.w, 1, 3); }
+    zoom.win = win;
+    setZoom(zoom.auto ? zoom.open : zoom.k);
+    zoom.room = fills ? v.style.padding + zoom.w.toFixed(1) : "";
     v.scrollLeft = x; v.scrollTop = y;
   }
   function setZoom(k) {
@@ -12836,7 +12962,7 @@
       z.style.width = zoom.w + "px"; z.style.height = zoom.h + "px";
       z.style.transform = "scale(" + k / zoom.base + ")";
       // keep it centred until it outgrows the space, and leave room to scroll to its end
-      z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px 0 " + (zoom.h * (k - 1) + (on && corner ? corner.offsetHeight + 8 : 0)) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
+      z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px " + (mapFills() ? Math.max(0, zoom.w * (k - 1)) : 0) + "px " + (zoom.h * (k - 1) + (on && corner ? corner.offsetHeight + 8 : 0)) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
     } else z.removeAttribute("style");
     // fingers pinch, but a mouse needs to see that any map can be zoomed
     var big = on || zoom.base > 1 || APP && MOUSE.matches;
@@ -12847,7 +12973,8 @@
     } else if (!big && fit) { fit.remove(); fit = null; }
     if (fit) {
       fit.textContent = on ? "Whole map" : "Zoom in";
-      fit.style.top = v.offsetTop + 8 + "px"; fit.style.left = v.offsetLeft + v.offsetWidth - fit.offsetWidth - 8 + "px";
+      var side = mapFills() && root.querySelector(".kpa-side"); // clear of the panel over the map
+      fit.style.top = (side ? side.offsetTop : v.offsetTop) + 8 + "px"; fit.style.left = (side ? side.offsetLeft : v.offsetLeft + v.offsetWidth) - fit.offsetWidth - 8 + "px";
     }
   }
   function fingers(ev) {
@@ -12945,7 +13072,8 @@
     if (!el) return null;
     var r = el.getBoundingClientRect();
     if (!r.width) return null;
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height };
+    var b = el.closest(".kp-board").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    return { x: x, y: y, h: r.height, bx: (x - b.left) / b.width, by: (y - b.top) / b.height };
   }
   function drawName(o) {
     var t = tokRect(o.on), u = byId(o.on), v = mapView();
@@ -12953,7 +13081,7 @@
     fxLayer.querySelectorAll(".kp-fx-act").forEach(function (e) { if (e.dataset.on === String(o.on)) e.remove(); });
     // a token still sliding is headed for where its slide ends
     var tok = root.querySelector('.kp-board .kp-tok[data-unit="' + o.on + '"]'), m = new DOMMatrix(getComputedStyle(tok).transform);
-    var r = v ? v.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth }, ms = Math.round(2800 / clamp(UI.setup.speed, 0.5, 2));
+    var r = v ? mapFree() : { left: 0, top: 0, right: window.innerWidth }, ms = Math.round(2800 / clamp(UI.setup.speed, 0.5, 2));
     var el = document.createElement("div");
     el.className = "kp-fx-act kp-fx-act-" + u.side; el.dataset.on = o.on; el.textContent = o.text;
     el.style.animationDuration = ms + "ms";
@@ -12969,7 +13097,7 @@
     var dur = Math.round(1100 / Math.max(0.5, UI.setup.speed || 1));
     var stack = {}, sounds = {}, shake = false;
     // zoomed in, fighters can be off screen: keep their effects off the bars
-    var vr = zoom.k > 1 && mapView() ? mapView().getBoundingClientRect() : null;
+    var vr = zoom.k > 1 && mapView() ? mapFree() : null;
     fxLayer.style.clipPath = vr ? "inset(" + [vr.top, window.innerWidth - vr.right, window.innerHeight - vr.bottom, vr.left].map(function (n) { return Math.max(0, n) + "px"; }).join(" ") + ")" : "";
     q.forEach(function (e) {
       if (e.kind === "line") sounds[e.cls === "crit" ? "crit" : e.cls === "miss" ? "miss" : e.cls === "press" ? "press" : "hit"] = 1;
@@ -12984,7 +13112,8 @@
         sounds.ko = 1;
         var ko = document.createElement("div");
         ko.className = "kp-fx-ko kp-fx-ko-" + (e.side || "foe");
-        ko.style.left = e.rect.x + "px"; ko.style.top = e.rect.y + "px"; ko.style.width = ko.style.height = Math.max(30, e.rect.h * 1.6) + "px";
+        var kb = root.querySelector(".kp-board").getBoundingClientRect(); // the map may have moved since they fell
+        ko.style.left = kb.left + e.rect.bx * kb.width + "px"; ko.style.top = kb.top + e.rect.by * kb.height + "px"; ko.style.width = ko.style.height = Math.max(30, e.rect.h * 1.6) + "px";
         ko.style.animationDuration = Math.round(dur * 1.2) + "ms";
         fxLayer.appendChild(ko);
         setTimeout(function () { ko.remove(); }, dur * 1.2);
@@ -13094,7 +13223,7 @@
     }
     // the part of the map that's on the screen, or the screen if that's too little to roll on
     function table() {
-      var v = mapView(), r = v && v.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+      var r = mapFree(), W = window.innerWidth, H = window.innerHeight;
       var l = r ? Math.max(0, r.left) : 0, t = r ? Math.max(0, r.top) : 0, w = r ? Math.min(W, r.right) - l : 0, h = r ? Math.min(H, r.bottom) - t : 0;
       return w >= 200 && h >= 180 ? { left: l, top: t, width: w, height: h } : { left: 0, top: 0, width: W, height: H };
     }
