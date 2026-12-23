@@ -248,7 +248,7 @@ export function create(host: HTMLElement, onLost: () => void) {
     /** Throw the dice. Returns where each one will lie, in pixels on the page, and when they knock. */
     roll({ dice, rect, from, ms, still }: Throw): { spots: Spot[]; knocks: Knock[] } {
       stop();
-      const unit = Math.max(29, Math.min(44, Math.min(rect.width, rect.height) * 0.09)); // pixels to a unit
+      const unit = Math.max(29, Math.min(44, Math.min(rect.width, rect.height) * 0.09)) * Math.min(1, Math.sqrt(6 / dice.length)); // pixels to a unit: a big handful is made of smaller dice
       const w = rect.width / unit, h = rect.height / unit;
       let path: Path | null = null;
       for (let tries = 0; !still && !path && tries < 5; tries++) path = simulate(dice, w, h, from);

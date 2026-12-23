@@ -12878,9 +12878,10 @@
   document.body.appendChild(fxLayer);
   var fxQueue = [], fxFlushing = false;
   function fx(kind, o) {
+    if (kind === "dice" && !NET.guest) o.pace = UI.setup.speed;
     if (NET.host && G && !G.fast) NET.fx(kind, o);
+    if (kind === "dice") { if (G && !G.fast) DICE.roll(o); return; }
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
-    if (kind === "dice") { DICE.roll(o); return; }
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
     // draw on the next render, so tokens are where the event left them
@@ -12994,11 +12995,12 @@
     layer.className = "kp-dice"; layer.setAttribute("aria-hidden", "true"); layer.hidden = true;
     shield.className = "kp-diceshield"; shield.hidden = true;
     document.body.appendChild(layer); document.body.appendChild(shield);
-    function on() { return UI.setup.speed > 0 && UI.setup.speed <= 3 && diceWanted(); }
+    // in a friend's fight the dice keep the host's pace, so nobody falls behind
+    function on(pace) { return pace > 0 && pace <= 3 && diceWanted(); }
     function off() { lib = "off"; tray = null; layer.textContent = ""; queue = []; if (holding) release(); }
     self.load = function () {
       var at = document.getElementById("ksbd-dice");
-      if (lib || !at || !on()) return;
+      if (lib || !at || !on(NET.guest ? 1 : UI.setup.speed)) return;
       lib = "loading";
       var s = document.createElement("script");
       s.src = at.getAttribute("href");
@@ -13029,7 +13031,7 @@
     self.hold = function () { return holding && UI.screen === "play"; };
     self.then = function (fn) { if (holding) waits.push(fn); else fn(); };
     self.roll = function (o) {
-      if (lib !== "ready" || !on() || document.hidden || UI.screen !== "play") return;
+      if (lib !== "ready" || !on(o.pace) || document.hidden || UI.screen !== "play") return;
       queue.push(o);
       if (holding) return;
       holding = true; since = Date.now();
@@ -13039,7 +13041,7 @@
       if (!queue.length || !tray) { release(); return; }
       var list = [queue.shift()], n = list[0].d.length;
       while (queue.length && n + queue[0].d.length <= 12) { n += queue[0].d.length; list.push(queue.shift()); }
-      var s = UI.setup.speed, still = reducedMotion(), dice = [], first = byId(list[0].by), rect = table();
+      var s = list[0].pace, still = reducedMotion(), dice = [], first = byId(list[0].by), rect = table();
       list.forEach(function (o) {
         var c = look(byId(o.by)), six = o.neg ? CURSE : BOON;
         o.at = -1;
