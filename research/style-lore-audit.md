@@ -144,6 +144,8 @@ Gaps:
 
 ### 14. Fierce Horse Soul (Good)
 
+Note (December 2026): since this audit, Fierce Horse Soul has become a small [companion art](../docs/rules/styles.md#fierce-horse-soul) about hunting one quarry. The nodes named below that aren't in it have gone.
+
 Matches: almost all defence, closing and subduing without harm (Without Harm), Unlimited Chariot Sprinting, endurance in pursuit, stored power for an age, the Ten-Thousand-Year Evil-Quelling Fist as capstone.
 
 Gaps:

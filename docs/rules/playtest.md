@@ -512,6 +512,61 @@ Four of the build together, every one of them with the companion:
 - **What to change next.** If a party with it still runs away with your fights, make breaking a seal yourself cost 2 Flame. If nobody bothers to learn it, put the seal back to 2.
 - **What the script leaves out.** It has no bands, so *Answer in Earth* and *Answer in Water* do nothing in it. It doesn't ask for Halo 6 before the capstone either.
 
+### The hunt beside every style
+
+[Fierce Horse Soul](styles.md#fierce-horse-soul) used to be a full style, and came last of the 24 in [One of each style](#one-of-each-style). As the second companion art it went through the same fights. Several styles have been rebuilt since the tables above, so these were run again for everyone. Each cell shows the build alone, then with Five Elements, then with Fierce Horse Soul. 2,000 fights a cell.
+
+One of the build in a bare party:
+
+| One of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Deadly | Tier V Hard (2 elites) | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- |
+| No style | 17% / 21% / 23% | 42% / 52% / 48% | 22% / 28% / 29% | 31% / 42% / 40% | 25% / 30% / 40% |
+| Sword Law | 41% / 43% / 47% | 74% / 77% / 79% | 53% / 64% / 63% | 76% / 82% / 80% | 65% / 72% / 79% |
+| Pattram Sword Hand | 33% / 37% / 37% | 71% / 75% / 71% | 48% / 52% / 54% | 71% / 77% / 73% | 55% / 64% / 69% |
+| Pankrash | 43% / 45% / 48% | 66% / 67% / 67% | 61% / 60% / 61% | 69% / 76% / 72% | 66% / 71% / 74% |
+| Krayu Mat | 30% / 33% / 36% | 77% / 82% / 84% | 49% / 57% / 59% | 85% / 92% / 89% | 77% / 85% / 86% |
+| Murderous Blade | 30% / 36% / 36% | 62% / 69% / 62% | 39% / 43% / 40% | 61% / 74% / 57% | 45% / 54% / 52% |
+| Head of John | 26% / 28% / 34% | 55% / 57% / 62% | 32% / 35% / 43% | 43% / 47% / 54% | 35% / 37% / 57% |
+| Rider, keeper | 27% / 29% / 34% | 56% / 57% / 63% | 30% / 32% / 42% | 49% / 54% / 56% | 38% / 40% / 54% |
+| Ki Rata, which shuts them out | 57% | 70% | 64% | 74% | 74% |
+
+Four of the build together, all with the same companion:
+
+| Four of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Deadly | Tier V Hard (2 elites) | Tier V Deadly |
+| --- | --- | --- | --- | --- | --- |
+| No style | 16% / 34% / 32% | 42% / 70% / 56% | 21% / 45% / 36% | 31% / 63% / 50% | 24% / 53% / 54% |
+| Sword Law | 84% / 93% / 90% | 97% / 99% / 99% | 97% / 99% / 97% | 99% / 100% / 100% | 99% / 100% / 100% |
+| Pattram Sword Hand | 82% / 86% / 84% | 97% / 98% / 98% | 92% / 96% / 95% | 99% / 99% / 99% | 98% / 99% / 99% |
+| Pankrash | 71% / 75% / 76% | 95% / 94% / 96% | 81% / 85% / 83% | 98% / 99% / 98% | 92% / 96% / 96% |
+| Krayu Mat | 57% / 69% / 62% | 99% / 100% / 99% | 90% / 97% / 93% | 100% / 100% / 100% | 100% / 100% / 100% |
+| Murderous Blade | 49% / 65% / 59% | 83% / 92% / 76% | 62% / 78% / 56% | 89% / 97% / 84% | 77% / 88% / 80% |
+| Head of John | 71% / 84% / 86% | 82% / 91% / 91% | 71% / 81% / 84% | 78% / 89% / 90% | 77% / 85% / 94% |
+| Rider, keeper | 57% / 69% / 71% | 80% / 84% / 86% | 65% / 71% / 79% | 88% / 89% / 93% | 89% / 91% / 97% |
+| Ki Rata, which shuts them out | 85% | 86% | 90% | 99% | 99% |
+
+And for the same XP, as above (5,000 fights a cell):
+
+| At Tier V, Deadly | Sword Law | Murderous Blade | Krayu Mat | Head of John | Pattram Sword Hand | Rider, keeper |
+| --- | --- | --- | --- | --- | --- | --- |
+| One: nothing more | 48% | 35% | 62% | 35% | 45% | 31% |
+| One: eight more nodes | 64% | 46% | 77% | 36% | 56% | 38% |
+| One: Five Elements | 57% | 44% | 70% | 36% | 48% | 33% |
+| One: Fierce Horse Soul | 63% | 42% | 75% | 55% | 55% | 47% |
+| One: Ki Rata instead | 74% | 74% | 73% | 73% | 73% | 73% |
+| Four: nothing more | 93% | 63% | 97% | 73% | 91% | 67% |
+| Four: eight more nodes | 99% | 76% | 100% | 78% | 99% | 89% |
+| Four: Five Elements | 98% | 78% | 99% | 78% | 93% | 74% |
+| Four: Fierce Horse Soul | 98% | 66% | 98% | 92% | 97% | 86% |
+| Four: Ki Rata instead | 99% | 99% | 99% | 99% | 99% | 99% |
+
+- **It's best against one big foe.** Fierce Horse Soul gives more than Five Elements when there's a Legend to hunt, and usually less against two elites. In a whole party Five Elements is better at Tiers I and III, because every hit on anyone can break a seal, while a hunter only has one Quarry.
+- **It suits steady styles.** Head of John and the Rider gain the most: they live long enough to store the breath and reach the end of the hunt. Murderous Blade gains little, and can lose, because it heals from the foes it drops, and a foe taken alive feeds nobody.
+- **For the same XP it's about as good as eight nodes of your own style**, and Ki Rata is still ahead, or level with Krayu Mat.
+- **Given free on top of a deep style, it can pass Ki Rata against a Legend.** One Tier V hunter in Krayu Mat wins 86% of Deadly fights and one in Sword Law 79%, where a Ki Rata fighter wins 74%. Krayu Mat was already above it at 77%, and does nearly as well with Five Elements (85%). That's a character with about 50 XP more to spend.
+- **Earlier drafts were too strong.** *Taken Alive* first worked at three times your Tier in HP, or five if the Quarry was Guilty. *Evil-Quelling Fist* first added your Halo. Together they gave a party with one hunter 12 points or more at Tier V. How much breath you can hold hardly mattered.
+- **What to change next.** If the hunt ends too many fights early, make *Taken Alive* twice your Tier for everyone. Without that gambit, the gain for one hunter at Tier III falls by more than half.
+- **What the script leaves out.** It has no bands, so the whole of *The Chase* does nothing in it. *Close and Pin* and the final Fist aren't counted either, nor is the protection against being pushed or Stunned. It counts a foe as Guilty once it has hit a bloodied hero, which nearly every foe does sooner or later.
+
 `python3 tools/combat-sim/builds.py companions` prints the tables, with the Legend alone, and the comparison by XP.
 
 ## Changing Form in a fight
@@ -598,7 +653,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 6 | Pilgrim Fist | Lore: a well-known master lost to a low-ranking Ki Rata monk in three moves | +21 | **+20** |
 | 6 | Flying Snow | Guess: an art of lightness, not of killing | +32 | **+19**, now +17 ([rebuilt](#drift-and-the-crash)) |
 | 6 | Medicine Palm | Lore: healers, sworn to do no harm | +12 | **+12** |
-| 6 | Fierce Horse Soul | Lore: a very narrow use, nearly all defence | +4 | **+4** |
+| 6 | Fierce Horse Soul | Lore: a very narrow use, nearly all defence | +4 | **+4**, now a [companion art](#the-hunt-beside-every-style) |
 
 Place 2 is empty on purpose: it's the gap under Ki Rata.
 
@@ -644,7 +699,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 
 **Still out of place.** Pilgrim Fist's troubadour and Flying Snow sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles and *Avalanche* need 5 Drift.
 
-**What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
+**What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul (when it was a full style), Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
 `python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one (Flying Snow as it is now), `shapes` the Tier by Tier one, and `switch` the change of Form.
 

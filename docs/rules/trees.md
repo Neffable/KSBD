@@ -17,7 +17,7 @@ Design decision (signature styles, December 2026): a single skeleton for every t
 | Layer | Structure | Size | Gate | How it's paid for |
 | --- | --- | --- | --- | --- |
 | **Martial style** | Full tree | 31–46 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone | Tier per node | XP |
-| **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 13 nodes: a practice, five pairs, one node that joins them and a capstone | Tier per node | XP |
+| **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 12 or 13 nodes: a practice, short branches, one node that joins them and a capstone | Tier per node | XP |
 | **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
 | **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
 | **Loadout** | A cap, not a tree | 6 active abilities or prepared spells + Signature (Forms, stances and interrupts don't count) | — | Chosen between fights; you bring every Form you know, and [changing Form](styles.md#change-form) in one takes an action |
@@ -142,7 +142,7 @@ The full rules, every spell and the workings are on [Words of the Art](art.md).
 
 **Companion arts**
 
-Design decision (December 2026): a few arts in the lore are something a fighter does *besides* their style, and have too little written about them for 30 nodes. These become [companion arts](styles.md#companion-arts): about a dozen abilities under a **practice**, which is a root that isn't a Form, with no keystones and one capstone that names the node it needs. The first is [Five Elements Internal Technique](styles.md#five-elements-internal-technique). Because a companion has no Form to stand in, it's a boost to every build, so a character can learn only one, it runs on the one interrupt a round everyone already has, and Ki Rata shuts it out. A new one should be tested beside the strongest styles, not on its own (see [Playtest results](playtest.md#a-companion-beside-every-style)).
+Design decision (December 2026): a few arts in the lore are something a fighter does *besides* their style, or have too little written about them for 30 nodes. These become [companion arts](styles.md#companion-arts): about a dozen abilities under a **practice**, which is a root that isn't a Form, with no keystones and one capstone that names the node it needs. There are two: [Five Elements Internal Technique](styles.md#five-elements-internal-technique), and [Fierce Horse Soul](styles.md#fierce-horse-soul), which was a full style until it turned out to be only the hunt. Because a companion has no Form to stand in, it's a boost to every build, so a character can learn only one, no other tree may need a node from it, it runs on the one interrupt a round everyone already has, and Ki Rata shuts it out. A new one should be tested beside the strongest styles, not on its own (see [Playtest results](playtest.md#a-companion-beside-every-style)).
 
 **Getting nodes**
 
@@ -153,4 +153,4 @@ Design decision (December 2026): a few arts in the lore are something a fighter 
 
 **Worked example: a Tier I Cutting student.** With 12 creation XP, a player buys the Form *First Cut* (3 XP), then *Clean Line* and its sister entry *Edge of Intent* in the Division branch, and *Half-Step* in Imperceptible Step. None of those takes a loadout slot (two passives and an upgrade), so the loadout still holds only Discipline abilities. At Tier II the same student could take *Through the Guard* (an active, which takes a slot) or *Ryam's Lesson*, which needs *Naked Instrument* from Sword Law: a reason to visit Ryo's school. Another Cutting student who started in Severance with *Cut the Thread* and *Unravel* plays a completely different fight.
 
-All 24 styles, and the first companion art, are written out on [Martial style trees](styles.md). The Art is on [Words of the Art](art.md).
+All 23 styles, and the two companion arts, are written out on [Martial style trees](styles.md). The Art is on [Words of the Art](art.md).
