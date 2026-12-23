@@ -112,6 +112,8 @@ Gaps:
 - Lore names two manuals, **47** and **49 Empty Palms**; the tree doesn't nod to either.
 - Ovis' Palm pushes two bands; in the lore it's just Ovis' own technique. Fine.
 
+Rebuilt in December 2026, from Ethan's reading of the comic (no page numbers yet): the style is strong and straightforward, known for many strikes, and its long-range attacks launch invisible palms of air. A couple of times it launches one large invisible palm, which is probably where fighting titanic creatures comes from. So the Form is now a flurry of thrown palms, or one great palm. The mantra is a calm branch beside it. The number of palms, and anger spoiling a flurry, are this game's own.
+
 ### 10. Head of John (Good)
 
 Matches: three studs, one branch per stud (a strong fit), three weeks of healing, the unbreakable head that no blade cuts, headbutts that break bone and walls, the elder whose head lived four weeks, studs blocking Atum (Meridian Block), Forehead Beam and Read the Heart [BW].
