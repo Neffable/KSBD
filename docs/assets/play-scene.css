@@ -45,7 +45,7 @@
 #ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-hexo { z-index: 1; }
 #ksbd-play .kp-dmap.kp-3d .kp-dz .kp-hexp { stroke: none !important; }
 #ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-colh { position: absolute; z-index: 2; left: 50%; bottom: 7%; transform: translateX(-50%); width: max-content; max-width: 78%; flex-wrap: nowrap; white-space: nowrap; opacity: 0.85; }
-#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-mv { z-index: 3; top: 26%; bottom: auto; max-width: 86%; white-space: normal; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-mv { z-index: 3; top: 9%; bottom: auto; max-width: 86%; white-space: normal; }
 #ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-aoetag { z-index: 2000; }
 #ksbd-play .kp-dmap.kp-3d .kp-shade { position: absolute; z-index: 3; left: 50%; top: 20%; transform: translateX(-50%); }
 /* names only where they matter: a lit hex, one being pointed at, or one whose card is open */
@@ -53,12 +53,23 @@
 #ksbd-play .kp-dmap.kp-3d .kp-dz:hover > .kp-colh { opacity: 1; z-index: 1500; }
 /* a finger near a name would hit it instead of the hex */
 @media (hover: none) { #ksbd-play .kp-dmap.kp-3d .kp-dz .kp-colh { pointer-events: none; } }
-/* a token is a badge over its fighter's head; the rest of the button is the fighter */
-#ksbd-play .kp-dmap.kp-3d .kp-tok { position: absolute; flex: none; width: 4.4rem; padding: 0; justify-content: flex-start; overflow: visible; }
-#ksbd-play .kp-dmap.kp-3d .kp-tok.kp-dragging { position: absolute; }
-#ksbd-play.kg .kp-dmap.kp-3d .kp-tok .kp-av { width: 1.9rem; height: 1.9rem; margin: 0 auto !important; padding: 2px; }
-#ksbd-play .kp-dmap.kp-3d .kp-tok .kp-tn { -webkit-line-clamp: 1; }
-#ksbd-play .kp-dmap.kp-3d .kp-tok:not(.kp-alone, .kp-act, .kp-sel) :is(.kp-tn, .kp-tnums, .kp-sts) { display: none; }
+/* a token is its model: a name and numbers over the head, which taps go through, and a box over the body to tap or drag */
+#ksbd-play .kp-dmap.kp-3d .kp-tok { position: absolute; flex: none; width: auto; max-width: none; padding: 0; overflow: visible; pointer-events: none; }
+#ksbd-play .kp-dmap.kp-3d .kp-tok.kp-dragging { position: absolute; filter: none; }
+#ksbd-play .kp-3d .kp-body3 { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: auto; }
+#ksbd-play .kp-3d .kp-dragging .kp-body3 { pointer-events: none; }
+#ksbd-play .kp-3d .kp-tag3 { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; max-width: 7.5rem; }
+#ksbd-play .kp-3d .kp-tag3 .kp-tn { display: block; max-width: 100%; font-size: 0.72rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ksbd-play .kp-3d .kp-hp3 { width: 2.6rem; height: 5px; border-radius: 3px; background: #1a1516; border: 1px solid #0b0a0a; overflow: hidden; }
+#ksbd-play .kp-3d .kp-hp3 i { display: block; height: 100%; }
+#ksbd-play .kp-3d .kp-num3 { display: flex; align-items: center; gap: 0.3rem; font-size: 0.64rem; font-weight: 600; line-height: 1.1; white-space: nowrap; color: #fff6e4; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
+#ksbd-play .kp-3d :is(.kp-f3, .kp-h3) { display: inline-flex; align-items: center; gap: 1px; color: #ff9a62; }
+#ksbd-play .kp-3d .kp-h3 { color: #ffd77e; }
+#ksbd-play .kp-3d :is(.kp-f3, .kp-h3)::before { content: ""; width: 0.62rem; height: 0.62rem; background: currentColor; -webkit-mask: var(--kg-flame) center / contain no-repeat; mask: var(--kg-flame) center / contain no-repeat; }
+#ksbd-play .kp-3d .kp-h3::before { -webkit-mask-image: var(--kg-halo); mask-image: var(--kg-halo); }
+#ksbd-play .kp-3d .kp-tag3 .kp-wings { position: static; transform: none; order: -1; }
+/* several in a hex: only the name and the bar, but all of it for who's acting or aimed at */
+#ksbd-play .kp-dmap.kp-3d .kp-tok:not(.kp-alone, .kp-act, .kp-sel) :is(.kp-num3, .kp-sts) { display: none; }
 #ksbd-play .kp-3dbar { position: absolute; z-index: 4; display: flex; gap: 0.3rem; width: max-content; }
 #ksbd-play .kp-3dbar .kp-btn.kp-sm { min-height: 2.2rem; min-width: 2.2rem; justify-content: center; text-align: center; padding: 0.2rem 0.6rem; background: #1c191b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
 #ksbd-play .kp-3dbar .kp-hint { padding: 0.4rem 0.6rem; background: #1c191b; border-radius: 4px; }

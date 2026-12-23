@@ -27,7 +27,7 @@ type P2 = { x: number; y: number };
 /** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe", "crowd of foes", "pillar" or "barricade". Files sit in docs/assets/models. */
 const MODELS: Record<string, string> = { allison: 'allison.glb' };
 
-const FOV = 28, HEX = 1 / Math.sqrt(3), BLOCK = 0.2, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, WALL = 0.46, OUT = 0.13;
+const FOV = 28, HEX = 1 / Math.sqrt(3), BLOCK = 0.2, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, WALL = 0.46, OUT = 0.13, LIFT = 0.1;
 const PITCH = [0.5, 1.45] as const, DIST = [4, 24] as const;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 function hash(a: number, b: number) {
@@ -256,7 +256,7 @@ async function load(url: string, tall: number): Promise<THREE.Group> {
 }
 const BASES = { pc: '#2f8f9c', foe: '#a3301f' };
 
-type Piece = { unit: Unit; size: number; look: string; node: THREE.Group; ring: THREE.Mesh; stand: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; start: number; ms: number; face: number; faceFrom: number; hop: number; lunge?: { x: number; z: number; start: number; ms: number; shake: boolean } };
+type Piece = { unit: Unit; size: number; look: string; node: THREE.Group; ring: THREE.Mesh; stand: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; start: number; ms: number; face: number; faceFrom: number; hop: number; held?: THREE.Vector3; lunge?: { x: number; z: number; start: number; ms: number; shake: boolean } };
 
 export type Options = { models?: Record<string, string>; base?: string; onLost: () => void; onFrame: (camera: boolean) => void };
 
@@ -435,6 +435,18 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     renderer.shadowMap.needsUpdate = true;
     draw();
   }
+  /** Someone is picked up and follows a spot of the screen; with no spot they're put down and go back to their hex. */
+  function carry(id: string, at: P2 | null, ms: number) {
+    const p = pieces.get(id); if (!p) return;
+    if (at) {
+      aim(cam);
+      const g = under(at.x, at.y); if (!g || !place) return;
+      const x = clamp(g.x, 0, place.w), z = clamp(g.z, 0, place.h), low = place.zones.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+      p.held = new THREE.Vector3(x, topOf(low), z);
+    } else if (p.held) { p.from = p.node.position.clone(); p.faceFrom = p.node.rotation.y; p.held = undefined; p.start = performance.now(); p.ms = ms; p.hop = 0; }
+    renderer.shadowMap.needsUpdate = true;
+    draw();
+  }
   /** An attack: one fighter lunges at another, who rocks back if it lands. */
   function strike(from: string, to: string, hit: boolean, ms: number) {
     const a = pieces.get(from), b = pieces.get(to);
@@ -455,7 +467,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       n.position.y += Math.sin(Math.PI * t) * p.hop;
       const d = Math.atan2(Math.sin(p.face - p.faceFrom), Math.cos(p.face - p.faceFrom));
       n.rotation.set(0, p.faceFrom + d * k, 0);
-      p.ring.position.set(n.position.x, p.to.y + 0.012, n.position.z);
+      if (p.held) n.position.set(p.held.x, p.held.y + LIFT, p.held.z);
+      p.ring.position.set(n.position.x, (p.held ? p.held.y : p.to.y) + 0.012, n.position.z);
       const z = zone(p.unit.zone), low = topOf(z);
       p.stand.visible = p.unit.up > 0;
       if (p.stand.visible) { p.stand.position.set(n.position.x, low, n.position.z); p.stand.scale.y = Math.max(0.01, n.position.y - low); }
@@ -550,7 +563,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   }
 
   return {
-    canvas, ready, setPlace, setFloor, setMarks, setUnits, strike, look, goal, fit, draw,
+    canvas, ready, setPlace, setFloor, setMarks, setUnits, carry, strike, look, goal, fit, draw,
     size(W: number, H: number) {
       if (W === w && H === h) return;
       // a panel opened or closed: hexes stay as large as they were
