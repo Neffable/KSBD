@@ -58,6 +58,8 @@ Matches: 88 copies of the manual, immunity to poison, disease and ageing, skin t
 
 Nothing serious. Optional: the "dizzying" reading could make the root cost more, like Flying Snow.
 
+Rebuilt in December 2026 around the lore's other half, the reader who sees their own imperfections until it destroys them: *the eye that can't close* (Clarity, 0 to 3, chosen each turn) and a list of human things each keystone takes for good. The matches above still hold, but the Flaws per keystone are now that list.
+
 ### 4. Pattram Sword Hand (High)
 
 Matches: edged unarmed strikes, sever rock, sunder armour, cleave bone, brutal training (Train Until You Vomit), the three ruling monks, the exhaustion that comes if you don't kill in a few serious blows, Reeve's "terrible sight" and "evil school".

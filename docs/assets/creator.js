@@ -57,7 +57,7 @@
       origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
       path: D.paths[0].name, discipline: first.name,
       abilities: {}, mastery: "",
-      nodes: {}, form: "",
+      nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
       attributes: attrs, specialties: [],
@@ -132,7 +132,7 @@
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : "worn", relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
-      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), wealth: +(S.merits.Resources || 0),
+      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
@@ -170,6 +170,46 @@
       r[snap.id] = snap;
       localStorage.setItem(PLAY_ROSTER, JSON.stringify(r));
     } catch (e) { /* private mode, or a half-made build */ }
+  }
+
+  // ------------------------------------------------------------ what a path costs
+  // Twenty Five Purities (styles.md, "What it costs"): every keystone takes something
+  // human for good, and the capstone a piece of the body. S.gave holds the choice.
+  var PURITIES = "Twenty Five Purities Path", OTHER = "Something else", BODY = ["An eye", "A hand", "A foot", "Your voice"];
+  function losses() {
+    var t = tree(PURITIES);
+    if (!t || !t.price) return [];
+    return t.price.rules.map(function (x) { var i = x.indexOf(". "); return { name: x.slice(0, i), text: x.slice(i + 2) }; });
+  }
+  // the owned nodes that took something: keystones, then the capstone
+  function takers() {
+    var t = tree(PURITIES);
+    return t ? t.branches.map(function (b) { return b.keystone; }).concat("cap").filter(function (id) { return has(PURITIES, id); }) : [];
+  }
+  function lossChoices(id) {
+    if (id === "cap") return BODY;
+    var gone = takers().filter(function (k) { return k !== id; }).map(function (k) { return S.gave[k]; });
+    return losses().map(function (l) { return l.name; }).filter(function (n) { return !/^A piece/.test(n) && (n === OTHER || gone.indexOf(n) < 0); });
+  }
+  function gaveNow(id) { var g = S.gave[id]; return lossChoices(id).indexOf(g) >= 0 ? g : ""; }
+  function gaveUp(name) { return takers().some(function (k) { return gaveNow(k) === name; }); }
+  // [what, what it means], for the sheet
+  function gaveList() {
+    return takers().map(function (id) {
+      var g = gaveNow(id), rule = losses().filter(function (l) { return id === "cap" ? /^A piece/.test(l.name) : l.name === g; })[0], note = String(S.gaveNote[id] || "").trim();
+      if (!g) return null;
+      return [g, g === OTHER ? note || (rule ? rule.text : "") : id === "cap" ? "Gone for good. Maximum HP −" + S.tier + "." + (note ? " " + note : "") : rule ? rule.text : ""];
+    }).filter(Boolean);
+  }
+  function lossPanel() {
+    var ids = takers();
+    if (!ids.length) return "";
+    return '<div class="kc-needs kc-gave"><b>What it has cost you</b>' + ids.map(function (id) {
+      var g = gaveNow(id), say = losses().filter(function (l) { return l.name === g; })[0], cap = id === "cap";
+      return '<label class="kc-field"><span>' + esc(cap ? tree(PURITIES).capstone.name : id) + '</span><select data-k="gave" data-i="' + esc(id) + '">' + opt("", "Choose…", !g) + lossChoices(id).map(function (n) { return opt(n, n, n === g); }).join("") + "</select></label>" +
+        (g === OTHER || cap && g ? '<label class="kc-field"><span>' + (cap ? "One thing you can't do any more" : "What you gave up") + '</span><input type="text" maxlength="160" data-k="gave-note" data-i="' + esc(id) + '" value="' + esc(S.gaveNote[id] || "") + '"></label>' : "") +
+        (cap && g ? '<p class="kc-hint">Your maximum HP is ' + S.tier + " lower for good.</p>" : say && g !== OTHER ? '<p class="kc-hint">' + esc(say.text) + "</p>" : "");
+    }).join("") + "</div>";
   }
 
   // ------------------------------------------------------------ tree rules
@@ -283,9 +323,12 @@
     // the same map also carries nodes renamed since.
     Object.keys(nodes || {}).forEach(function (t) {
       var map = (D.legacyNodes || {})[t] || {};
-      nodes[t] = nodes[t].map(function (id) { return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : id; });
+      nodes[t] = nodes[t].map(function (id) { return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : id; })
+        .filter(function (id, i, all) { return all.indexOf(id) === i; }); // two old nodes can be one now
     });
   }
+
+  function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
 
   function normalize() {
     if (!Array.isArray(S.words)) S.words = [];
@@ -308,6 +351,8 @@
     var oldStance = ((D.legacyNodes || {})[formTree(S.form)] || {})[formStance(S.form)];
     if (oldStance) S.form = formTree(S.form) + "::" + oldStance;
     pruneArt();
+    if (!isObj(S.gave)) S.gave = {};
+    if (!isObj(S.gaveNote)) S.gaveNote = {};
     normalizeRelic();
     S.loadout = S.loadout.map(function (id) {
       var m = /^t:(.+):([^:]+)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
@@ -975,6 +1020,7 @@
     notes.hp = p.name + " " + p.hp + " + 4 × Tier" + (kind ? " + Kind Person 2 × Tier" : "") + (kr ? " + Key 2 × rank" : "") + (ms ? ", Might " + sg(ms) : "");
     ["def", "armor", "guard", "edge"].forEach(function (k) { if (tb.src[k].length) notes[k] += (notes[k] ? ", " : "") + tb.src[k].join(", "); });
     if (tb.src.hpPerTier.length) notes.hp += ", " + tb.src.hpPerTier.map(function (x) { return x + " (per Tier)"; }).join(", ");
+    if (has(PURITIES, "cap")) { hp = Math.max(1, hp - S.tier); notes.hp += ", a piece of your body −" + S.tier; }
     var will = "—";
     if (S.path === "Art") will = isVatra() ? "2 × d6" : "d6";
     else if (artOpen()) will = isVatra() ? "2 × d4" : "d4";
@@ -1086,6 +1132,8 @@
     if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will die, and a Taboo."]);
     if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
     if (artifactRating() >= 2 && !ownedRelicPowers().length) w.push(["todo", "Pick your relic's waking gift: one Tier I power, free (Gear step)."]);
+    var owe = takers().filter(function (k) { return !gaveNow(k); }).length;
+    if (owe) w.push(["todo", "Choose what Twenty Five Purities has cost you" + (owe > 1 ? " (" + owe + " to choose)" : "") + " on the Trees step."]);
     if (S.fated && !S.heirloom) w.push(["todo", "Name the Fated's heirloom style."]);
     if (S.armour === "Heavy" && S.discipline === "Iron Monk") w.push(["warn", "Some Iron Monk powers only work unarmoured."]);
     var cands = loadoutCandidates().length;
@@ -1516,6 +1564,7 @@
     if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots() + (armourWeight().name === "Heavy" ? 1 : 0); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
+    if (t.name === PURITIES) v += lossPanel();
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";
     v += '<div class="kc-vtoggle">' + [["map", "Tree"], ["list", "List"]].map(function (o) {
@@ -2021,7 +2070,7 @@
     return P;
   }
   function maxHpNow() { var st = stats(), w = S.play ? S.play.wounds : 0, b = S.play && S.play.soul || 0; return Math.max(0, st.hp - b - w * Math.floor(st.hp / 4)); }
-  function burnsSoul() { return Object.keys(S.nodes).some(function (t) { return tree(t) && tree(t).price && has(t, "root"); }); }
+  function burnsSoul() { return Object.keys(S.nodes).some(function (t) { return tree(t) && tree(t).price && !/^What it costs/.test(tree(t).price.name) && has(t, "root"); }); }
   function addFlame(n) {
     var P = S.play, f = P.flame + n;
     if (f > 10) { P.halo = Math.min(10, P.halo + Math.floor((f - 10) / 2)); f = 10; }
@@ -2110,7 +2159,7 @@
         P.hp = Math.min(maxHpNow(), P.hp <= q ? marks[1] : marks.filter(function (m) { return m > P.hp; })[0] || st.hp); P.vigor = 0; break;
       case "newsession": P.scar = false; break;
       case "soul": P.soul = Math.max(0, Math.min(Math.floor(st.hp / 2), (P.soul | 0) + n)); P.hp = Math.min(P.hp, maxHpNow()); break;
-      case "longrest": P.wounds = Math.max(0, P.wounds - 1); P.soul = Math.max(0, (P.soul | 0) - S.tier); P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
+      case "longrest": P.wounds = Math.max(0, P.wounds - (gaveUp("Sleep") ? 0 : 1)); P.soul = Math.max(0, (P.soul | 0) - S.tier); P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
       case "downtime": P.wounds = 0; P.soul = 0; P.hp = maxHpNow(); P.vigor = 0; P.halo = 0; break;
     }
   }
@@ -2359,6 +2408,8 @@
       });
       tr.branches.forEach(function (b, bi) { if (keystoneOwned(t, bi)) h += card(b.name + " keystone", "Form bonus", b.bonus); });
     });
+    var lost = gaveList();
+    if (lost.length) h += "<h4>What the Purities cost you</h4>" + lost.map(function (l) { return card(l[0], "Given up", l[1]); }).join("");
     if (artOpen() && knownWords().length) {
       h += "<h4>Words of the Art" + (artForm(S.form) ? " (current Form: " + esc(artForm(S.form).name) + ")" : "") + "</h4>";
       artColours().forEach(function (c) { var f = artFormOf(c); h += card(f.name, c + " Form", f.text, f.slot); });
@@ -2649,6 +2700,7 @@
     else if (k === "rc-name") return; // saved on input; redrawing here would steal focus from the next field
     else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
     else if (k === "heirloom") S.heirloom = el.value;
+    else if (k === "gave") S.gave[el.getAttribute("data-i")] = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
     else if (k === "relicsOther") S.relicsOther = Math.min(5, Math.max(0, parseInt(el.value, 10) || 0));
     else if (k === "meritStory") S.meritStory = Math.max(0, parseInt(el.value, 10) || 0);
@@ -2670,6 +2722,7 @@
     if (text[k]) S[k] = el.value;
     else if (k === "conv") S.convictions[+el.getAttribute("data-i")] = el.value;
     else if (k === "spec-t") specAt(+el.getAttribute("data-i")).t = el.value;
+    else if (k === "gave-note") S.gaveNote[el.getAttribute("data-i")] = el.value;
     else if (k === "wname") S.weapon.name = el.value;
     else if (k === "kname") S.key.name = el.value;
     else if (k === "rc-name" || k === "rc-text") {

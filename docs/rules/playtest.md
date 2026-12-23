@@ -634,7 +634,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +24 | **+28** |
 | 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23**, now +22 ([rebuilt](#the-still-centre)) |
 | 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. | +15 | **+16**, now +25 ([rebuilt](#the-true-form)) |
-| 4 | Twenty Five Purities Path | Guess | +24 | **+24** |
+| 4 | Twenty Five Purities Path | Guess | +24 | **+24**, still +24 ([rebuilt](#the-eye-that-cant-close)) |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
 | 4 | Demon Flips the Cart | Guess | +31 | **+23** |
 | 4 | Pattram Sword Hand | Lore: one of the strongest external styles, short of breath | +13 | **+23** |
@@ -687,7 +687,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier). The whole tree has been [rebuilt](#drift-and-the-crash) since.
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
 - **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2). Diamond Soul has been [rebuilt](#the-lent-skin) since, without *Shatter Out* or *Stored Force*. Crashing Wave has been [rebuilt](#at-your-lowest) too.
-- **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
+- **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round). The Purities have been [rebuilt](#the-eye-that-cant-close) since.
 
 **What to know.**
 
@@ -874,6 +874,30 @@ In December 2026 [Shivering Arrow](styles/shivering-arrow.md#judgment-and-the-dr
 The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
 
 `python3 tools/combat-sim/builds.py archers` prints the first table. The second comes from changing `lure` in `ARROW`.
+
+## The eye that can't close
+
+Twenty Five Purities Path was rebuilt in December 2026. At the start of each turn the reader chooses [how clearly to look](styles/twenty-five-purities-path.md#the-eye), from 0 to 3. Each point adds 2 damage to their Strikes. Each miss, and the first wound a foe gives them each round, costs them that many HP. The old tree was a set of quiet immunities. The aim was the same strength with a decision in it.
+
+**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each. *Gain* is how much more often the party wins. *Down* is how often the fighter has fallen by the end of the fight. The one who chooses looks as hard as they can when they have nearly enough Flame to Strike, looks at 1 when they have 6 HP or less, and not at all when they have 3.
+
+| How they look | Gain, Tier I | Gain, Tier III | Gain, Tier V | Down, Tier I | Down, Tier III | Down, Tier V |
+| --- | --- | --- | --- | --- | --- | --- |
+| Always as little as they can | +8 | +13 | +21 | 71% | 64% | 30% |
+| Always 2 | +12 | +19 | +22 | 78% | 66% | 31% |
+| Always 3 | +10 | +19 | +27 | 82% | 69% | 27% |
+| **Chosen every turn** | +10 | +21 | +27 | 77% | 62% | 25% |
+| Mind and Water, chosen every turn | +14 | +21 | +19 | 74% | 64% | 36% |
+
+- **It's as strong as it was.** The mean of Tiers III and V is **+24**, the same as the old tree. A reader who puts their XP into Mind and Water gets +20.
+- **Choosing keeps you standing.** Always staring at 3 wins about as many fights, but the reader falls more often: 69 fights in 100 against 62 at Tier III.
+- **A beginner should look at 2.** At Tier I one bad turn at 3 can drop you, and you have nothing yet that softens it.
+- **At Tier V, staring is nearly safe.** You have the HP to pay for a miss, and *The Perfect Cut* wants you at 3. If that's too easy at your table, let every wound stir the eye, not just the first each round.
+- **First things to change.** If the style is too strong, make *Every Weakness* crit on 19+ whatever your Clarity. If it seems weak, let the eye start hurting only from Clarity 2.
+- **What the script leaves out.** Everything you give up for a keystone, the piece of your body, the capstone, *Look Harder*, and most statuses. So a master's real number is a little lower than the table's, and *Purity of Blood* and *Unbent* are worth more than it shows.
+
+`python3 tools/combat-sim/builds.py eyes` prints the table.
+
 
 ## Pride
 

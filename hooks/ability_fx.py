@@ -306,7 +306,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
-           "shown", "burnt", "isPress", "moreFlame", "depth"}
+           "shown", "burnt", "isPress", "moreFlame", "depth", "clarity", "eye"}
 
 
 def conds_ok(cs):
@@ -938,7 +938,6 @@ PASSIVES = [
     (r"(?:Once a round, )?[Ww]hen a foe misses you, clear one status from yourself", lambda m: P("trig", on="missed", what="clear", n=1, once="round", **iff("hasBad"))),
     (r"The first foe whose Strike hits you each fight takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="hit", what="hurtSrc", n="hT", once="fight")),
     (r"While you're bloodied, attacks deal 1 less damage to you", lambda m: P("dr", n=1, **iff("bloodied"))),
-    (r"You need no food or sleep, and each Wound locks off only half as much of your HP", lambda m: tag("halfWound")),
     (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
     (r"\+(\d) to clashes of wills against anyone with more Flame than you", lambda m: P("clash", n=int(m.group(1)), **iff("moreFlame"))),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
@@ -1204,8 +1203,6 @@ LINKS = [
     (r"Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit",
      P("armorX", n=2, once="round", **iff("usedInt:Pure Vessel"))),
     (r"You can't be Dazed or charmed unless you choose", P("immune", st=["Dazed"])),
-    (r"You see through illusions and concealment", tag("seeHidden")),
-    (r"You also see Concealed creatures and know a disguised one's true face", NOTE),
     (r"learn a foe's lowest defence; your first attack gets \+1 boon", P("boon", n=1, on="attack", mark="See the Flaw", **iff("first"))),
     (r"See the Flaw works once on each foe, not once a fight", P("boon", n=1, on="attack", mark="See the Flaw", **iff("tNew", "!first"))),
     (r"\+1 Defense against foes you've used See the Flaw on", P("def", n=1, **iff("by:See the Flaw"))),
