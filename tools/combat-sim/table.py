@@ -1694,7 +1694,7 @@ class Fight:
             if t.side == 'pc':
                 self.on_missed(t, a)
             if a.side == 'pc' and a.has('Loose Wrists'):
-                self.damage(t, a.T, a)
+                self.damage(t, (a.T + 1) // 2, a)
                 use(a, 'Loose Wrists')
         if t.side == 'pc':
             t.attacked_me.add(a)
@@ -1945,7 +1945,7 @@ class Fight:
                 self.damage(t, 2 * a.T, a)
                 use(a, 'Echo')
             if a.side == 'pc' and a.has('Loose Wrists'):
-                self.damage(t, a.T, a)
+                self.damage(t, (a.T + 1) // 2, a)
                 use(a, 'Loose Wrists')
             if t.side == 'pc':
                 self.on_missed(t, a)
@@ -2133,7 +2133,7 @@ class Fight:
             notes.append(f'Clean Line +{k}')
             use(a, 'Clean Line')
         if a.has('All or Nothing') and declare and a.F == 0:
-            d += 2
+            d += 1
             notes.append('All or Nothing')
             use(a, 'All or Nothing')
         # Wall
@@ -4094,7 +4094,7 @@ class Fight:
             p.pressed_twice = False
             p.struck_this_turn = lambda: False
             if p.has('One More Cup') and (p.has('Bottomless Cup') or self.rng.random() < 0.5):
-                p.F += 2
+                p.F += 1
                 p.first_curse = True
                 use(p, 'One More Cup')
             if p.has('Clan Initiate'):

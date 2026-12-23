@@ -474,12 +474,14 @@ SAID = {
     "While bloodied, you lose no HP from going Hungry and gain 2 Flame a round from it instead of 1": [tag("bellyFire", **iff("bloodied"))],
     "If you ate your full meals before the fight, start it with +1 Flame": [trig("fightStart", "ask", ask="fed")],
     "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
-    "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage (+2 from Tier III), and Hook costs you 1 less Flame":
-        [P("dmg", n=1, on="strike"), P("dmg", n=1, on="strike", **iff("tier:3")), cost("Hook", less=1, min=1)],
+    "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
+        [P("dmg", n=1, on="strike"), cost("Hook", less=1, min=1)],
     "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed":
         [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
     "Thrown objects hit as a Burst": [tag("boulder")],
     "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
+
+    "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],
 
     # ---- Flying Snow
     "Areas can't target you unless you're at their centre": [tag("noArea")],
@@ -491,7 +493,7 @@ SAID = {
     "A Rush from above: the Press hits on a 15+ for +2 Flame and the target is Prone": [rush(exGain=2, exSt=["Prone"])],
     "Descend also deals your Edge as damage to a Prone target": [rider("Descend", proneDmg="E")],
     "You start each fight on high ground if there is any in the scene": [trig("fightStart", "perch")],
-    "Bands you cover with Fingertip Push count double for Weightless Blade (still max Tier)": [prider("Weightless Blade", on="edge", set={"n": "bands2"})],
+    "Bands you cover with Fingertip Push count double for Weightless Blade (still max +2)": [prider("Weightless Blade", on="edge", set={"n": "bands2"})],
 
     # ---- Shivering Arrow
     "Blinded and concealment don't curse your Bow attacks against a foe you've already seen this fight": [tag("eyeSeen")],
@@ -563,8 +565,8 @@ SAID = {
     # ---- Sword Souls ("voice": your weapons still hear you, play.js gcond)
     "your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand":
         [P("reach", n=1, on="strike", **iff("voice")), P("reach", n=1, on="press", **iff("voice"))],
-    "At the end of your turn it swings round once more: one foe at Short or closer takes orbit damage equal to half your Tier (rounded up)":
-        [trig("turnEnd", "orbit", "hT", **iff("voice"))],
+    "At the end of your turn it swings round once more: one foe at Short or closer takes orbit damage equal to half your Tier (rounded down, but at least 1)":
+        [trig("turnEnd", "orbit", "lT", **iff("voice"))],
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
     "Your Presses against foes at Short get +1 to hit": [P("hit", n=1, on="press", **iff("far", "near:1"))],
     "You always know where every weapon within Medium is, held or hidden": STORY,
@@ -634,7 +636,7 @@ SAID = {
     "Your Strikes make spirits, ghosts and Concealed foes solid and visible until the end of their next turn": [trig("strikeHit", "unhide")],
     "Once a fight, turn an Art power aimed at you back on its user": NOTE,
     "A crit with Shatter Out breaks the target's weapon: it's Weakened until it finds another": [rider("Shatter Out", critDisarm=1)],
-    "Each round in Gem Skin adds 1 to the next Shatter Out (max Tier)": [trig("turnEnd", "force", 1, **iff("form:Gem Skin")), rider("Shatter Out", useForce=1)],
+    "Each round in Gem Skin adds 1 to the next Shatter Out (max half your Tier, rounded up)": [trig("turnEnd", "force", 1, **iff("form:Gem Skin")), rider("Shatter Out", useForce=1)],
     "A second Form: your gem skin cracks into cutting edges. +1 Armor": [P("armor", n=1)],
     "You can't use Gem Skin while in it": NOTE,
     "Your Strikes at Close deal +Tier damage, and a foe that Strikes you from Close takes 1 damage":
@@ -668,8 +670,8 @@ SAID = {
     "Get Back Up also gives you 3 Flame": [tag("getUpFlame")],
     "Spend 1 Mile: allies within Short gain 1 Flame": [give("flame", 1, "allies", 1)],
     "Allies at Close get +1 to hit": [P("aura", what="hit", n=1, r=0, song="Steady Beat")],
-    "Once a round, when you or an ally at Close drops a foe, allies within Short gain 1 Flame":
-        [trig("drop", "song", 1, r=1, once="round"), trig("allyDrop", "song", 1, r=1, once="round", **iff("aClose"))],
+    "Once a fight, when you or an ally at Close drops a foe, allies within Short gain 1 Flame":
+        [trig("drop", "song", 1, r=1, once="fight"), trig("allyDrop", "song", 1, r=1, once="fight", **iff("aClose"))],
     "Once a fight for the whole party, spend 5 Miles: a defeated ally within Short gets up as if Rescued, at no Flame cost": [give("rescue", 0, "ally", 1)],
     "Spend 2 Miles: an ally within Short takes an extra action now": [give("act", 1, "ally", 1)],
     "The first time each foe's Strike hits you in a fight, gain 1 Flame": [trig("taught", "flame", 1)],

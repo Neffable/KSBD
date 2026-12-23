@@ -23,7 +23,7 @@ function tests({ K, X, mk, diff, HIT }) {
   // ---- Pankrash
   T['Holy Fool'] = async () => { const c = mk({ abil: ['Dedicated to Foolishness', 'Holy Fool'], F: 3 }); c.miss(); await c.X.press(c.u, c.f); return c.u.F === 3 + 3 + 1; };
   T['Then the Hammer'] = async () => { const c = mk({ abil: ['Bad Time to Swing', 'Then the Hammer'], turn: 'foe', F: 6 }); c.u.intReady = true; c.miss(); await c.foeStrike(3); const g = !!c.u.gdecl; c.G.turn = c.X.newTurnCtx(c.u, 2); c.miss(); await c.strike(3); return g && c.u.F === 5 && c.has('Declared'); };
-  T['Loose Wrists'] = async () => { const c = mk({ abil: ['Loose Wrists'], F: 5 }); c.miss(); await c.strike(3); return c.f.HP === 198; };
+  T['Loose Wrists'] = async () => { const c = mk({ abil: ['Loose Wrists'], F: 5 }); c.miss(); await c.strike(3); return c.f.HP === 199; };
   const stag = async ab => { const c = mk({ abil: ['Stagger Aside'].concat(ab), turn: 'foe', F: 4 }); c.u.intReady = true; c.q(0.72, 0.99, 0.99, 0.99); await c.foeStrike(4); return c; };
   T['Fall Down Laughing'] = async () => (await stag(['Fall Down Laughing'])).u.F === 6;
   T['Lean Back, Swing Forward'] = async () => { const c = await stag(['Lean Back, Swing Forward']); return c.X.boons(c.u, c.f, 'press', { preview: true }).net === 1; };

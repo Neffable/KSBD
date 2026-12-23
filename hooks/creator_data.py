@@ -117,6 +117,8 @@ def stat_bonus(text):
     Tier.", "+1 Defense and +1 interrupt"); anything with a condition (while
     bloodied, against Areas, per band...) is left for the player to apply.
     Returns e.g. {"armor": 1} or {"armor": 2, "replace": True}, or None.
+    "+1 Edge (+2 from Tier III)" gives {"edge": 1, "from3": {"edge": 1}}: what
+    Tier III adds on top.
     """
     out = {}
     for clause in re.split(r"(?<=\.)\s+|;\s+", text.strip()):
@@ -129,6 +131,12 @@ def stat_bonus(text):
         if not m:
             continue
         rest = m.group(3)
+        grown = re.fullmatch(r" \(\+(\d+) from Tier III\)", rest)
+        if grown:
+            key = STAT[m.group(2)]
+            out[key] = out.get(key, 0) + int(m.group(1))
+            out["from3"] = {key: int(grown.group(1)) - int(m.group(1))}
+            continue
         cond = None
         if re.fullmatch(r" while unarmoured( instead)?", rest):
             cond, rest = "unarmoured", rest.replace(" while unarmoured", "")
