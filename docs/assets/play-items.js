@@ -530,6 +530,7 @@ window.KSBDItems = function (api) {
   tile("Pale liquor", { gkind: "support", text: "Heal a quarter of your full HP, then something may grow (a d6 decides). Leaves a mark of the Devil's Kiss", avail: function (u) { return u.HP < u.maxHP ? "" : "not hurt"; },
     run: async function (u) {
       T().acts--; var nm = esc(spend(u, "Pale liquor")), n = Math.min(u.maxHP - u.HP, Math.max(1, Math.floor((u.maxHP + (u.woundHP || 0)) / 4))), r = d6(), marks = cup(u, "Pale liquor", r === 6 ? 2 : 1);
+      F.diceOne(u, r, "Pale liquor");
       u.HP += n;
       if (r === 2) u.cupCurse = true; else if (r === 3) u.Def -= 1; else if (r === 4) u.vig = Math.max(u.vig, Math.min(u.vigmax, u.vig + u.T)); else if (r > 4) u.hit = (u.hit || 0) + 1;
       api.log("pc", F.nm(u) + " drinks " + nm + ": +" + n + " HP. " + GROWS[r] + " " + marks + ".");

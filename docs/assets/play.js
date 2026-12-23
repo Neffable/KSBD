@@ -1385,7 +1385,7 @@
   function pause(ms) {
     var s = UI.setup.speed, tok = G.token;
     if (!s || G.fast) return Promise.resolve();
-    return new Promise(function (r) { (NET.on ? NET.wait : setTimeout)(function () { if (G && G.token === tok) r(); }, ms / s); });
+    return new Promise(function (r) { DICE.then(function () { (NET.on ? NET.wait : setTimeout)(function () { if (G && G.token === tok) r(); }, ms / s); }); });
   }
 
   // a gap after each thing a foe does, so it can be read before the next one.
@@ -1663,9 +1663,9 @@
     var bc = boons(a, t, kind, o), mx = gctx(a, t, kind, o), cAt = markAt(a, "critOn", kind, t, mx, 20);
     if (kind === "strike" && bc.why.indexOf("Read the Line") >= 0 && gtag(a, "readCrit")) cAt = Math.min(cAt, 18);
     var nat = o.nat || TUT.on && TUT.nat(a, t, kind) || d(20), bd = boonDie(bc.net);
-    var low = 0;
-    if (o.adv) { var nat2a = d(20); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
-    if (o.worse) { var nat2w = d(20); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
+    var low = 0, thrown = [{ n: nat, b: bd }]; // every die rolled, for the ones on the map
+    if (o.adv) { var nat2a = d(20); thrown.push({ n: nat2a }); low = Math.min(nat, nat2a); if (nat2a > nat) nat = nat2a; }
+    if (o.worse) { var nat2w = d(20); thrown.push({ n: nat2w }); if (nat2w < nat) nat = nat2w; bc.why.push(o.worse + ": the worse of two d20s"); }
     var gh = a.gp ? gsum(a, "hit", kind, t, gctx(a, t, kind, o)) : { n: 0 };
     var jug = aimLost(a), scorn = kickAim(a, kind, o), far = farAim(a, t, kind), mod = (a.hit || 0) + (o.hit || 0) + gh.n - jug + scorn - far;
     if (far) bc.why.push(bandName(span(a, t)) + ": −" + far + " to hit");
@@ -1689,6 +1689,7 @@
     if (!res.hit && a.creed === "Atru Mystic" && !a.once.atru && !o.palm) {
       a.once.atru = true;
       var nat2 = d(20), bd2 = boonDie(bc.net), t2 = nat2 + mod + bd2.v;
+      thrown.push({ n: nat2, b: bd2 });
       log("pc", nm(a) + " holds two outcomes at once (Atru Mystic) and rolls again: " + t2 + ".");
       if (t2 > total) { nat = nat2; bd = bd2; total = t2; res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why }; }
     }
@@ -1698,6 +1699,7 @@
       if (rrBy) {
         onceUse(rrBy.p, rrBy.c);
         var nat3 = d(20), bd3 = boonDie(bc.net), t3 = nat3 + mod + bd3.v;
+        thrown.push({ n: nat3, b: bd3 });
         log("pc", nm(a) + " rolls again and keeps either result (" + esc(rrBy.c.src) + "): " + t3 + ".");
         if (o.lead && t3 > total) a.newNat = nat3;
         if (t3 > total) { nat = nat3; bd = bd3; total = t3; res = { nat: nat, total: total, def: def, hit: total >= def, crit: total >= cAt, why: bc.why }; }
@@ -1707,6 +1709,7 @@
     fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss" });
     if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
     else if (res.crit && kind === "strike") fx("float", { on: t.id, text: "Crit!", cls: "crit" });
+    diceAttack(a, t, o, thrown, nat, bd, mod, res);
     var mi = ++mathN, dl = defLines(t, a);
     if (a.side === "foe") {
       show(a, "*");
@@ -3076,6 +3079,7 @@
         case "cut": out.cut = (out.cut || 0) + (x.n === "W" ? spendWill(p) : gv(x.n, p)); out.cutWhy = c.src; break;
         case "lackey":
           var crw = byId(p.crewId), tough = c.tough ? d(6) : 0;
+          if (tough) diceOne(crw || p, tough, c.src);
           out.cancel = true;
           if (tough >= (c.tough || 9)) log("pc", "A lackey takes the blow for " + nm(t) + " and is still standing (d6: " + tough + ").");
           else { log("pc", "A lackey steps in front of " + nm(t) + " and goes down."); damage(crw, 1, a, { oneBody: true }); }
@@ -3321,7 +3325,7 @@
     var hx = { t: t, r: r, after: [], cut: 0 };
     // Edge Sense, mastered: an edged weapon may simply not touch you
     var dg = t.gp && t.gp.length && gmatch(t, "dodge", null, a, {})[0];
-    if (dg) { var dd = d(6); onceUse(t, dg); var dn = dg.decl && o.declared ? dg.decl : dg.n; log("roll", nm(t) + " rolls a d6 for " + esc(dg.src) + ": " + dd + (dd >= dn ? ", <b>it never touches them</b>." : ".")); if (dd >= dn) { hx.miss = true; return hx; } }
+    if (dg) { var dd = d(6); diceOne(t, dd, dg.src); onceUse(t, dg); var dn = dg.decl && o.declared ? dg.decl : dg.n; log("roll", nm(t) + " rolls a d6 for " + esc(dg.src) + ": " + dd + (dd >= dn ? ", <b>it never touches them</b>." : ".")); if (dd >= dn) { hx.miss = true; return hx; } }
     if (G.turn) G.turn.lastW = w || 0;
     if (!sideOf(t.side).some(function (p) { return p.gints && p.gints.length; })) return hx;
     var est = kind === "strike" ? gEstDmg(a, t, w, o, r) : 0;
@@ -3354,7 +3358,7 @@
         case "miss":
           if (c.tierCost) { hx.miss = true; log("pc", "The sorcery breaks on " + nm(p) + "'s hardness, and does nothing to " + nm(t) + "."); sendBack(p, a); }
           else if (c.chance) {
-            var dr = d(6);
+            var dr = d(6); diceOne(p, dr, c.src);
             log("roll", nm(p) + " rolls a d6 for " + esc(c.src) + ": " + dr + (dr >= c.chance ? ", <b>a miss</b>." : ", no luck."));
             if (dr >= c.chance) hx.miss = true;
           } else { hx.miss = true; log("pc", "The hit becomes a miss."); }
@@ -12560,7 +12564,7 @@
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (s.hideFoes ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied, and each of its moves once it has used it" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
-      speedRow() +
+      speedRow() + diceRow() +
       '<div class="kp-row">' + (camp ? CAMP.goHtml() : arena ? CAMP.arena.introGo() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
       '<p class="kp-hint">Your characters, maps, fights and campaigns are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
@@ -12626,6 +12630,7 @@
     panes.drawn = { turn: o.turn, pick: pick, sheet: UI.sheet };
   }
   function render() {
+    if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
     if (NET.host) NET.changed();
@@ -12660,7 +12665,7 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
-    hearPinch();
+    hearPinch(); DICE.load();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
     var ol = root.querySelector(".kp-log ol");
@@ -12856,7 +12861,7 @@
     var now = tokSpots();
     root.querySelectorAll(".kp-board .kp-tok[data-unit]").forEach(function (el) {
       var id = el.dataset.unit, u = byId(id), r0 = before[id];
-      if (u && u.fx && UI.flashed[id] !== u.fx.at && Date.now() - u.fx.at < 1500) { UI.flashed[id] = u.fx.at; el.classList.add("kp-fx-" + u.fx.kind); }
+      if (u && u.fx && UI.flashed[id] !== u.fx.at && Date.now() - u.fx.at < 1500 + DICE.held) { UI.flashed[id] = u.fx.at; el.classList.add("kp-fx-" + u.fx.kind); }
       if (!r0 || reduce) return;
       var r1 = now[id], dx = r0.x - r1.x, dy = r0.y - r1.y;
       if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
@@ -12876,7 +12881,9 @@
   document.body.appendChild(fxLayer);
   var fxQueue = [], fxFlushing = false;
   function fx(kind, o) {
+    if (kind === "dice" && !NET.guest) o.pace = UI.setup.speed;
     if (NET.host && G && !G.fast) NET.fx(kind, o);
+    if (kind === "dice") { if (G && !G.fast) DICE.roll(o); return; }
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
@@ -12959,6 +12966,150 @@
     var order = ["miss", "press", "hit", "crit", "big", "flame", "ko", "fire", "rumble"], k = 0;
     order.forEach(function (n) { if (sounds[n]) { var d = 60 * k++; setTimeout(function () { sfx(n); }, d); } });
   }
+
+  // ------------------------------------------------------------ dice on the map
+  // Every roll in a fight is thrown across the map as 3D dice (play-dice.js,
+  // made in tools/dice). The engine has already rolled: the dice only show it,
+  // so Undo, the seeded tests and shared fights are untouched. While they roll
+  // the screen stays as it was: render() waits, pause() waits, and a tap or a
+  // key puts the dice down at once. If they can't be drawn (no WebGL, the file
+  // isn't here yet, a hidden tab) the fight goes on without them.
+  var DICE_KEY = "ksbd-play-dice";
+  function diceWanted() { try { return localStorage.getItem(DICE_KEY) !== "off"; } catch (e) { return true; } }
+  // the dice of one attack: { by, to, d: [[sides, value, counted]], ... }
+  var sharedNat = null;
+  function diceAttack(a, t, o, thrown, nat, bd, mod, res) {
+    var out = [], got = false;
+    thrown.forEach(function (x, i) {
+      var use = !got && x.n === nat, key = [G.turnNo, a.id, o.label, x.n].join();
+      if (use) got = true;
+      // one d20 for a whole area is thrown once, however many it's compared with
+      if (i || !o.nat || o.lead || sharedNat !== key) out.push([20, x.n, use]);
+      if (!i && o.nat) sharedNat = key;
+      var b = x.b, top = false;
+      ((b && b.rolls) || []).forEach(function (v) { var best = b === bd && !top && v === Math.abs(b.v); if (best) top = true; out.push([6, v, best]); });
+    });
+    if (out.length) fx("dice", { by: a.id, to: t.id, d: out, neg: bd.v < 0, total: res.total, say: nat + (mod ? " " + signed(mod) : "") + (bd.v ? " " + signed(bd.v) : ""), cls: res.hit ? (res.crit ? "crit" : "hit") : "miss" });
+  }
+  function diceOne(u, v, why) { fx("dice", { by: u.id, d: [[6, v, true]], total: v, say: why || "", cls: "hit" }); }
+  var DICE = (function () {
+    var self = { held: 0 }, lib = "", tray = null, queue = [], holding = false, since = 0, now = null, timer = 0, fade = 0, waits = [];
+    var layer = document.createElement("div"), shield = document.createElement("div");
+    layer.className = "kp-dice"; layer.setAttribute("aria-hidden", "true"); layer.hidden = true;
+    shield.className = "kp-diceshield"; shield.hidden = true;
+    document.body.appendChild(layer); document.body.appendChild(shield);
+    // in a friend's fight the dice keep the host's pace, so nobody falls behind
+    function on(pace) { return pace > 0 && pace <= 3 && diceWanted(); }
+    function off() { lib = "off"; tray = null; layer.textContent = ""; queue = []; if (holding) release(); }
+    self.load = function () {
+      var at = document.getElementById("ksbd-dice");
+      if (lib || !at || !on(NET.guest ? 1 : UI.setup.speed)) return;
+      lib = "loading";
+      var s = document.createElement("script");
+      s.src = at.getAttribute("href");
+      s.onerror = function () { lib = "off"; };
+      s.onload = function () {
+        try {
+          tray = window.KSBDDice.create(layer, off); lib = "ready";
+          var seen = {};
+          tray.warm([{ sides: 6, color: BOON[0], ink: BOON[1] }, { sides: 6, color: CURSE[0], ink: CURSE[1] }].concat((G ? G.units : []).map(function (u) { var c = look(u); return { sides: 20, color: c[0], ink: c[1] }; }).filter(function (c) { var had = seen[c.color]; seen[c.color] = 1; return !had; })));
+        } catch (e) { off(); } // no WebGL
+      };
+      document.head.appendChild(s);
+    };
+    // a hero's d20 is the colour of their portrait, a foe's is black
+    var BOON = ["#c08a2c", "#fff6dc"], CURSE = ["#50307c", "#f0e4ff"];
+    function look(u) {
+      if (!u || u.side !== "pc") return ["#2a2124", "#ff9a80"];
+      var el = root.querySelector(".kp-pp-" + CSS.escape(u.tpl || u.key || "x")), c = el && getComputedStyle(el).getPropertyValue("--pc").trim();
+      return [/^#[0-9a-f]{6}$/i.test(c || "") ? c : "#5a5048", "#fff6e6"];
+    }
+    // the part of the map that's on the screen, or the screen if that's too little to roll on
+    function table() {
+      var v = mapView(), r = v && v.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+      var l = r ? Math.max(0, r.left) : 0, t = r ? Math.max(0, r.top) : 0, w = r ? Math.min(W, r.right) - l : 0, h = r ? Math.min(H, r.bottom) - t : 0;
+      return w >= 200 && h >= 180 ? { left: l, top: t, width: w, height: h } : { left: 0, top: 0, width: W, height: H };
+    }
+    function later(fn, ms) { var n = ++timer; (NET.on ? NET.wait : setTimeout)(function () { if (n === timer) fn(); }, ms); }
+    self.hold = function () { return holding && UI.screen === "play"; };
+    self.then = function (fn) { if (holding) waits.push(fn); else fn(); };
+    self.roll = function (o) {
+      if (lib !== "ready" || !on(o.pace) || document.hidden || UI.screen !== "play") return;
+      queue.push(o);
+      if (holding) return;
+      holding = true; since = Date.now();
+      Promise.resolve().then(start); // whatever else is rolled in the same breath goes in the same throw
+    };
+    function start() {
+      if (!queue.length || !tray) { release(); return; }
+      var list = [queue.shift()], n = list[0].d.length;
+      while (queue.length && n + queue[0].d.length <= 12) { n += queue[0].d.length; list.push(queue.shift()); }
+      var s = list[0].pace, still = reducedMotion(), dice = [], first = byId(list[0].by), rect = table();
+      list.forEach(function (o) {
+        var c = look(byId(o.by)), six = o.neg ? CURSE : BOON;
+        o.at = -1;
+        o.d.forEach(function (x) { if (x[2] && (o.at < 0 || x[0] === 20)) o.at = dice.length; dice.push({ sides: x[0] === 20 ? 20 : 6, value: clamp(Math.round(+x[1]) || 1, 1, x[0] === 20 ? 20 : 6), color: x[0] === 20 ? c[0] : six[0], ink: x[0] === 20 ? c[1] : six[1], kept: !!x[2] }); });
+      });
+      var ms = still ? 0 : s < 1 ? 1700 : s < 3 ? 1100 : 600;
+      wipe(); layer.hidden = shield.hidden = false; root.classList.add("kp-rolling");
+      try { now = tray.roll({ dice: dice, rect: rect, from: first && first.side === "pc" ? "pc" : "foe", ms: ms, still: still }); }
+      catch (e) { off(); return; }
+      now.list = list; now.rect = rect; now.beat = still ? 650 : s < 1 ? 500 : s < 3 ? 280 : 160;
+      var roll = now;
+      if (!still) now.knocks.forEach(function (k) { setTimeout(function () { if (now === roll && !roll.down) sfx("clack", k.hard); }, k.at * ms); });
+      later(land, ms);
+    }
+    function land() {
+      now.down = true;
+      now.list.forEach(function (o) {
+        var p = now.spots[o.at], who = now.list.length > 1 && o.to ? byId(o.to) : null, r = now.rect, el = document.createElement("div");
+        if (!p) return;
+        el.className = "kp-dicesum kp-dicesum-" + (o.cls === "crit" ? "crit" : o.cls === "miss" ? "miss" : "hit");
+        var b = document.createElement("b"), sm = document.createElement("small");
+        b.textContent = o.total; sm.textContent = (o.say === String(o.total) ? "" : o.say) + (who ? (o.say === String(o.total) ? "" : " · ") + who.name : "");
+        el.appendChild(b); if (sm.textContent) el.appendChild(sm);
+        layer.appendChild(el);
+        var w = el.offsetWidth / 2 + 4, h = el.offsetHeight, y = p.y + p.r + 2;
+        if (y + h > r.top + r.height) y = p.y - p.r - h - 2;
+        el.style.left = clamp(p.x, r.left + w, Math.max(r.left + w, r.left + r.width - w)) + "px"; el.style.top = y + "px";
+      });
+      later(done, now.beat);
+    }
+    function done() { if (queue.length) start(); else release(); }
+    function release() {
+      timer++; holding = false; now = null;
+      shield.hidden = true; root.classList.remove("kp-rolling");
+      self.held = Date.now() - since;
+      render(); // everything that came of the roll
+      self.held = 0;
+      // the dice lie there a moment longer, unless there's something to answer on top of them
+      if (UI.modal || UI.screen !== "play") wipe(); else { layer.classList.add("kp-dicegone"); fade = setTimeout(wipe, 1100); }
+      waits.splice(0).forEach(function (f) { f(); });
+    }
+    function wipe() {
+      clearTimeout(fade); layer.classList.remove("kp-dicegone"); layer.hidden = true;
+      layer.querySelectorAll(".kp-dicesum").forEach(function (e) { e.remove(); });
+      if (tray) tray.clear();
+    }
+    function hurry() {
+      if (!holding || !now) return;
+      queue = []; timer++;
+      if (!now.down) { try { tray.finish(); } catch (e) { /* they just stop */ } land(); }
+      timer++; release();
+    }
+    shield.addEventListener("click", hurry);
+    // dice that have done their job go away as soon as you do something else
+    document.addEventListener("pointerdown", function () { if (!holding && !layer.hidden) wipe(); }, true);
+    window.addEventListener("keydown", function (ev) {
+      if (!holding || ev.key === "Tab" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.key === "Shift") return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) hurry();
+    }, true);
+    return self;
+  })();
+  function diceRow() {
+    var yes = diceWanted();
+    return '<div class="kp-row kp-speed"><span>3D dice</span>' + [["on", "Roll on the map"], ["off", "Off"]].map(function (o) { var is = yes === (o[0] === "on"); return '<button type="button" class="kp-btn kp-sm' + (is ? " kp-on" : "") + '" aria-pressed="' + is + '" data-diceset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
+  }
   // hover a linked status (a chip, or its line on a stat card) to see who it points at
   var linkEls = [];
   function clearLinks() { linkEls.forEach(function (e) { e.remove(); }); linkEls = []; }
@@ -13022,7 +13173,7 @@
   // Small synthesised effects (no sound files): the toggle sits in the top bar.
   var AC = null;
   function soundOn() { return UI.setup.sound !== false; }
-  function sfx(name) {
+  function sfx(name, hard) {
     if (!soundOn()) return;
     try {
       if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = new C(); }
@@ -13053,6 +13204,7 @@
       else if (name === "ko") { tone("sawtooth", 180, 50, 0.5, 0.18); noise(0.45, 900, 90, 0.7, 0.6, "lowpass"); }
       else if (name === "fire") { noise(1.2, 400, 2400, 0.4, 0.7); noise(0.8, 120, 60, 0.5, 0.6, "lowpass"); }
       else if (name === "rumble") { noise(1.2, 220, 50, 0.6, 1, "lowpass"); tone("sine", 60, 30, 1, 0.5); }
+      else if (name === "clack") { var v = 0.2 + 0.7 * hard; noise(0.035, 3400, 1500, 2.2, v); tone("triangle", 1100 - 400 * hard, 420, 0.03, 0.25 * v); }
       else if (name === "blip") { tone("sine", 880, 1320, 0.12, 0.2); }
     } catch (err) { /* no audio */ }
   }
@@ -13464,6 +13616,7 @@
     if (ds.hidefoes !== undefined && el.tagName === "INPUT") { UI.setup.hideFoes = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
+    if (ds.diceset) { try { localStorage.setItem(DICE_KEY, ds.diceset); } catch (e) { /* no storage */ } render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
     if (ds.bag !== undefined) { BAG.click(ds, el); return; }
@@ -13576,7 +13729,7 @@
   BAG = window.KSBDItems({ esc: esc, UI: UI, root: root, HEROES: HEROES, BASE: BASE, ROMAN: ROMAN, NET: NET, TUT: TUT, afx: afx, isCustom: isCustom,
     resolve: function (h) { return Math.max(1, debtBase(h) - (h.T || 1) - 1); }, // the Debt limit is 3 + Tier + the Resolve shift (dots less 2) creator: CREATOR,
     state: function () { return G; }, saveSetup: saveSetup, render: render, log: log, usable: function (n) { return genUsable(afx(n)); }, level: function (n) { var s = afx(n); return playLevel(n) || s && s.s === "story"; }, dup: function (src, n) { return !!AFX[src + "::" + n]; },
-    fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
+    fight: { ACTIONS: ACTIONS, TEXT: TEXT, SLOTS: SLOTS, ICONS: ICONS, nm: nm, byId: byId, alive: alive, dist: dist, band: band, reachOf: reachOf, guardOf: guardOf, areaArmor: areaArmor, damage: damage, diceOne: diceOne, sip: sip, addFlame: addFlame, setStatus: setStatus, clearStatus: clearStatus, bad: bad, sideOf: sideOf, zones: ZS, gv: gv,
       first: first, needAct: needAct, askModal: askModal, settle: settleScars, aiDo: aiDo, gRun: gRun, gAvail: gAvail, cost: gCost, spell: genParts } });
   registerRoster();
 
@@ -13604,7 +13757,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, saveSetup: saveSetup, reducedMotion: reducedMotion });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, saveSetup: saveSetup, reducedMotion: reducedMotion });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();
