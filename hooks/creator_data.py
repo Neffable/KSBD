@@ -961,7 +961,7 @@ def on_config(config, **kwargs):
     # the one-use items, weapons and relics a game master can hand out
     _items_blob = json.dumps(_sibling("play_items").build(_data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for rel in ("assets/extra.css", "assets/look.css", "assets/site-nav.js", "assets/creator.css", "assets/creator.js", "assets/creator-tutorial.css", "assets/creator-tutorial.js", "assets/play.css", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-app.css",
-                "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js", "assets/play-dice.js"):
+                "assets/play-tutorial.css", "assets/play-tutorial.js", "assets/play-scene.css", "assets/play-scene.js", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js", "assets/play-dice.js"):
         _versions[rel] = _hash(config["docs_dir"], rel)
     _check_diagrams(config)
 
@@ -996,7 +996,7 @@ def on_post_page(output, page, **kwargs):
         link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in sheets)
         output = output.replace("</head>", link + "</head>", 1)
     if page.file.src_uri == APP_PAGE:
-        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js", "assets/play-dice.js"):
+        for rel in ("assets/play.css", "assets/play-app.css", "assets/play-tutorial.css", "assets/play-scene.css", "assets/play-game.css", "assets/play-icons.js", "assets/play-game.js", "assets/play-scene.js", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js", "assets/play-dice.js"):
             output = output.replace(rel + '"', rel + "?v=" + _versions[rel] + '"')
         i = output.find('assets/play.js?v=')
         j = output.rfind("<script", 0, i)
@@ -1004,7 +1004,7 @@ def on_post_page(output, page, **kwargs):
             raise RulesFormatError(f"creator_data: {APP_PAGE} lost its play.js script tag")
         output = output[:j] + _fx_script() + output[j:]
     if page.file.src_uri == PLAY_PAGE:
-        link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in ("assets/play.css", "assets/play-tutorial.css"))
+        link = "".join(f'<link rel="stylesheet" href="../../{rel}?v={_versions[rel]}">' for rel in ("assets/play.css", "assets/play-tutorial.css", "assets/play-scene.css"))
         link += f'<link rel="ksbd-dice" id="ksbd-dice" href="../../assets/play-dice.js?v={_versions["assets/play-dice.js"]}">'
         output = output.replace("</head>", link + "</head>", 1)
     return output
@@ -1015,7 +1015,7 @@ def on_page_content(html, page, **kwargs):
         if PLAY_PLACEHOLDER not in html:
             raise RulesFormatError(f"creator_data: {PLAY_PAGE} lost its script placeholder")
         return html.replace(PLAY_PLACEHOLDER, _fx_script() + "".join(
-            f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
+            f'<script src="../../{rel}?v={_versions[rel]}"></script>' for rel in ("assets/play-scene.js", "assets/play-maps.js", "assets/play-monsters.js", "assets/play-fights.js", "assets/play-items.js", "assets/play-arena.js", "assets/play-campaign.js", "assets/play-together.js", "assets/play.js", "assets/play-tutorial.js")))
     if page.file.src_uri not in CREATOR_PAGES:
         return html
     if PLACEHOLDER not in html:
