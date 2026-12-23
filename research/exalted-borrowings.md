@@ -78,7 +78,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Twenty Five Purities Path | See the Death Coming | Death-Pattern-Sensing Attitude (Wood Dragon) |
 | The Shadow Arts | Only Shadows | Nothing But Shadows (Ebon Shadow) |
 | The Shadow Arts | Shadow Walk | Shadow-Stepping Motion (Ebon Shadow) |
-| The Shadow Arts | Song Before the Knife | Birdsong Over Blades (White Veil) |
 | The Shadow Arts | Screaming Dose | The Dragon Dies Screaming (White Veil) |
 | The Shadow Arts | The Last Sleep | The Dragon Succumbs (White Veil) |
 | The Shadow Arts | Flicker Away | Elusive Flicker Evasion (Ebon Shadow) |

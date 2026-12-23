@@ -454,7 +454,7 @@ def hunter(T):
     u.reach = 2  # throwing knives
     u.loadout = ['Hamstring']
     if T >= 3:
-        give(u, 'Slow Rot', 'Two Venoms', 'Paralysing Dose', 'Mark the Quarry', "Hunter's Patience", 'Pack')
+        give(u, 'Slow Rot', 'Two Venoms', 'Paralysing Dose', "Wasp's Brand", "Hunter's Patience", 'Pack')
         u.loadout += ['Paralysing Dose', 'Pack']
     if T >= 5:
         give(u, 'Screaming Dose', 'Black Lotus', 'Lizard Patience', 'Four Knives', 'Wolf Pair', 'Two Marks',
@@ -1617,7 +1617,7 @@ class Fight:
         if a.has('The Circle') and a.circle_round != self.round and (t in a.attacked_me or a.has("Lord Intra's Circle") and getattr(t, 'hit_ally_round', -1) == self.round):
             boons += 1
             a.circle_round = self.round
-        if a.has('Mark the Quarry') and a.quarry is t and a.once['mq_r'] != self.round:
+        if a.has("Wasp's Brand") and a.quarry is t and a.once['mq_r'] != self.round:
             bonus += 1
             a.once['mq_r'] = self.round
         if a.quarry is t:
@@ -1890,7 +1890,7 @@ class Fight:
             a.circle_round = self.round
         if a.has('Read the Line') and a.pressed:
             boons += 1
-        if a.has('Mark the Quarry') and a.quarry is t and a.once['mq_r'] != self.round:
+        if a.has("Wasp's Brand") and a.quarry is t and a.once['mq_r'] != self.round:
             bonus_hit += 1
             a.once['mq_r'] = self.round
         if a.side == 'pc' and a.has('Pacified') and a.S('Pacified'):
@@ -2809,7 +2809,7 @@ class Fight:
         # Opening moves
         if u.has('Quarry') and (u.quarry is None or (not u.quarry.alive() and (u.has('Two Marks') or u.T >= 2))):
             u.quarry = max(es, key=lambda e: (e.kind == 'Legend', e.kind == 'elite', not e.mob, e.maxHP))
-            if u.has('Mark the Quarry'):
+            if u.has("Wasp's Brand"):
                 pass
             self.L(f'    {u.name} marks {u.quarry.name} as Quarry.')
             t = u.quarry

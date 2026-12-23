@@ -88,6 +88,8 @@ Gaps:
 - **Five-Way Sword** in the lore is for "striking an unaware target"; the upgrade widens it to foes that are merely alone. Keep the unaware condition and give it more damage instead.
 - The secrecy rule (can't say how you reached a place) could be a Needs line.
 
+Rebuilt in December 2026: you belong to one clan, whose art is an obsession that never goes stale, and steal tricks that work fully only once a fight. Thirteen clans have an obsession, Toad included. Cat is known only by name and is left to the table. What each obsession does in a fight, going stale and being hunted for stealing are this game's reading.
+
 ### 7. Diamond Soul (High, thin lore)
 
 Matches: a Worldstone shard to commune with daily, gem skin that is hard to hurt but strikes feebly until released, hardening of mind as well as body (Shard Mind branch), 30,000 years. The Release branch (shards) is invented but keeps the "let go to strike" logic. No change needed.
