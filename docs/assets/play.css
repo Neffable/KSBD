@@ -460,6 +460,8 @@
 #ksbd-play .kp-mapz { transform-origin: 0 0; }
 #ksbd-play .kp-zoomed { overflow: auto; overscroll-behavior: contain; }
 #ksbd-play .kpa-map.kp-zoomed { display: block; }
+@media (hover: hover) and (pointer: fine) { #ksbd-play .kp-zoomed { cursor: grab; -webkit-user-select: none; user-select: none; } }
+#ksbd-play.kp-panning, #ksbd-play.kp-panning * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
 #ksbd-play .kp-btn.kp-sm.kp-zoomfit { position: absolute; z-index: 4; min-height: 2.2rem; padding: 0.2rem 0.7rem; background: #1c191b; box-shadow: 0 2px 8px rgba(0,0,0,0.6); }
 #ksbd-play .kp-board.kp-dmap { display: block; position: relative; aspect-ratio: var(--kp-ar, 1000 / 640); min-width: 640px; padding: 0; overflow: hidden; border: 2px solid #0b0a0a; border-radius: var(--kp-radius); background: #141214; }
 #ksbd-play .kp-msvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
