@@ -1,8 +1,9 @@
 // The 3D trial of the Champion's Floor (D3 in play.js, tools/map3d): the board's hexes and tokens
 // sit where the picture shows them however it's turned, taps, drags and pinches do what they should,
 // the switch is remembered, a .glb loads, and without WebGL or the file the flat map is there.
+// Only computers have it: phones and tablets keep the drawn map.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/map3d.js /tmp/site [screenshot folder]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
+const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const R = process.argv[2], SHOTS = process.argv[3];
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 // a box as a .glb: 2 wide, 4 tall, 1 deep, standing off to one side
@@ -66,6 +67,7 @@ async function desk(b) {
   const p = await open(b, { viewport: { width: 1440, height: 850 } });
   // somewhere else: no switch, and the 3D file isn't fetched
   await start(p, 'bridge'); A.equal(await p.locator('.kp-3dbar').count(), 0); A.equal(await p.evaluate(() => !!window.KSBDMap3D), false);
+  await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); A(await p.evaluate(() => document.querySelector('#ksbd-play').innerHTML.includes('champion')), 'a computer is offered the trial');
   await start(p); await in3d(p); await calm(p); await lined(p, 'at the start'); await shot(p, 'desk');
   A.equal(await p.locator('.kp-ground').count(), 0, 'the drawn map is under the 3D one');
   // turned by the button, a key and the right mouse button
@@ -103,23 +105,32 @@ async function desk(b) {
   A.deepEqual(p.errs, []); await p.close();
 }
 
-async function phone(b) {
-  const p = await open(b, { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), t = await p.context().newCDPSession(p);
-  const touch = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
-  await start(p); await in3d(p); await calm(p); await lined(p, 'phone'); await shot(p, 'phone');
+// a computer with a touch screen: fingers work there too
+async function touch(b) {
+  const p = await open(b, { viewport: { width: 390, height: 800 }, hasTouch: true }, () => { const m = window.matchMedia; window.matchMedia = q => (/pointer: fine/.test(q) ? { matches: true } : m.call(window, q)); }), t = await p.context().newCDPSession(p);
+  const send = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  await start(p); await in3d(p); await calm(p); await lined(p, 'touch'); await shot(p, 'touch');
   const was = await pos(p), before = await cam(p); let h = await hex(p, true);
-  await touch('touchStart', [[h.x, h.y]]); for (let k = 1; k < 6; k++) await touch('touchMove', [[h.x + 10 * k, h.y - 12 * k]]); await touch('touchEnd', []); await calm(p);
-  A.notDeepEqual(await cam(p), before, 'a finger moves it'); A.equal(await pos(p), was, 'and is not a step'); await lined(p, 'phone, moved');
-  const c = await cam(p); await touch('touchStart', [[150, 330], [250, 330]]); for (let k = 1; k < 9; k++) { const a = k * 0.07, r = 50 + k * 5; await touch('touchMove', [[200 - Math.cos(a) * r, 330 - Math.sin(a) * r], [200 + Math.cos(a) * r, 330 + Math.sin(a) * r]]); } await touch('touchEnd', []); await calm(p);
-  const n = await cam(p); A(n.dist < c.dist * 0.75, 'a pinch zooms'); A(Math.abs(n.yaw - c.yaw) > 0.4, 'a twist turns'); A.equal(await p.evaluate(() => visualViewport.scale), 1, 'the page zoomed'); await shot(p, 'phone-twisted');
+  await send('touchStart', [[h.x, h.y]]); for (let k = 1; k < 6; k++) await send('touchMove', [[h.x + 10 * k, h.y - 12 * k]]); await send('touchEnd', []); await calm(p);
+  A.notDeepEqual(await cam(p), before, 'a finger moves it'); A.equal(await pos(p), was, 'and is not a step'); await lined(p, 'touch, moved');
+  const c = await cam(p); await send('touchStart', [[150, 330], [250, 330]]); for (let k = 1; k < 9; k++) { const a = k * 0.07, r = 50 + k * 5; await send('touchMove', [[200 - Math.cos(a) * r, 330 - Math.sin(a) * r], [200 + Math.cos(a) * r, 330 + Math.sin(a) * r]]); } await send('touchEnd', []); await calm(p);
+  const n = await cam(p); A(n.dist < c.dist * 0.75, 'a pinch zooms'); A(Math.abs(n.yaw - c.yaw) > 0.4, 'a twist turns'); A.equal(await p.evaluate(() => visualViewport.scale), 1, 'the page zoomed'); await shot(p, 'touch-twisted');
   A.equal(await pos(p), was); await p.locator('[data-d3=back]').tap(); await calm(p); await p.waitForTimeout(100);
-  h = await hex(p, true); await p.touchscreen.tap(h.x, h.y); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p); await lined(p, 'phone, after a step');
+  h = await hex(p, true); await p.touchscreen.tap(h.x, h.y); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p); await lined(p, 'touch, after a step');
   if (await p.locator('[data-d3=back]').count()) { await p.locator('[data-d3=back]').tap(); await calm(p); }
   await start(p); await in3d(p); await calm(p); let last;
-  await carried(p, async (a, b) => { await touch('touchStart', [a]); for (let k = 1; k < 7; k++) await touch('touchMove', [last = [a[0] + (b[0] - a[0]) * k / 6, a[1] + (b[1] - a[1]) * k / 6]]); }, () => touch('touchEnd', []));
-  // turned on its side
-  await p.setViewportSize({ width: 800, height: 390 }); await p.waitForFunction(() => { const v = KSBDPlay.d3.view(); return v.canvas.clientWidth === 800 && Math.abs(v.canvas.width / v.canvas.height - v.canvas.clientWidth / v.canvas.clientHeight) < 0.05; }); await p.waitForTimeout(500); await calm(p); await lined(p, 'phone on its side');
+  await carried(p, async (a, b) => { await send('touchStart', [a]); for (let k = 1; k < 7; k++) await send('touchMove', [last = [a[0] + (b[0] - a[0]) * k / 6, a[1] + (b[1] - a[1]) * k / 6]]); }, () => send('touchEnd', []));
   A.deepEqual(p.errs, []); await p.close();
+}
+
+// phones and tablets keep the drawn map: no switch, no 3D file, even if 3D was picked before, and the trial isn't offered
+async function phone(b) {
+  for (const [n, o] of [['phone', devices['iPhone 13']], ['tablet', devices['iPad Pro 11 landscape']]]) {
+    const { defaultBrowserType, ...set } = o, p = await open(b, set, () => { try { localStorage.setItem('ksbd-play-map3d', 'on'); } catch (e) { /* none */ } });
+    const offered = () => p.locator('[data-enc=champion]').count(); await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); A.equal(await offered(), 0, n + ' offers the trial');
+    await start(p); await p.locator('.kp-msvg').waitFor(); A.equal(await p.locator('.kp-3dbar').count(), 0, n); A.deepEqual(await p.evaluate(() => [KSBDPlay.d3.now, !!window.KSBDMap3D]), [false, false], n); A(await p.locator('.kp-board .kp-tok .kp-av').count() >= 3, n + ': the tokens'); await shot(p, n);
+    A.deepEqual(p.errs, []); await p.close();
+  }
 }
 
 // a whole fight played by the computer in 3D, with attacks, falls and dice
@@ -143,6 +154,6 @@ async function without(b) {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
-  const r = await Promise.allSettled(Object.entries({ desk, phone, fight, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
+  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
   await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
 })();
