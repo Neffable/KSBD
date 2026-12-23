@@ -207,7 +207,10 @@
   "2-1": "Weightless Blade",
   "2-2": "Mock and Bound",
   "2-3": "Avalanche",
-    "Snowfall": "You Can't Hit Snow", "Leaf in the Wind": "The Harder They Swing", "Wind Between Blows": "Ride the Gust", "Blade Like Snow": "Snow Settles"
+  "Snowfall": "You Can't Hit Snow",
+  "Leaf in the Wind": "The Harder They Swing",
+  "Wind Between Blows": "Ride the Gust",
+  "Blade Like Snow": "Snow Settles"
  },
  "Shivering Arrow": {
   "0-0": "Hold the Draw",
@@ -258,7 +261,11 @@
   "2-0": "Centipede Grip",
   "2-1": "Four Knives",
   "2-2": "Wolf Pair",
-  "2-3": "Stone Beetle Skin"
+  "2-3": "Stone Beetle Skin",
+  "Mark the Quarry": "Wasp's Brand",
+  "Bat Ears": "Panther Silence",
+  "Spider's Patience": "Spider Climb",
+  "Song Before the Knife": "Toad Glands"
  },
  "Sword Souls": {
   "0-0": "Many Edges",

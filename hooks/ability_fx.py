@@ -263,7 +263,8 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "wordReach", "missWord", "clashBoon",
-         "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
+         "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt",
+         "first", "cantClash"}  # the fresh part of a stolen trick; a Strike nobody can clash
 TRIG_ON = {"drop", "missed", "hit", "hurt", "strikeHit", "pressHit", "clashWin", "allyDown", "bloodied", "turn",
            "turnEnd", "strikeMiss", "declMiss", "lowRoll", "allyDownAny", "allyDrop", "hookHit", "foeBloodied",
            "strikeBloodied", "fightStart", "press", "teleport", "pressed", "strikeDmg", "allyMiss", "allyCrit", "pacAttack",
@@ -275,7 +276,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "wise", "readFoe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
+        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn", "nextHit"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -306,7 +307,8 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
-           "shown", "burnt", "isPress", "moreFlame", "depth", "heat", "noFuel", "clarity", "eye"}
+           "shown", "burnt", "isPress", "moreFlame", "depth", "heat", "noFuel", "clarity", "eye",
+           "fresh", "mateAt", "tFlame"}  # The Shadow Arts: a trick nobody here has seen, a foe your partner is on too
 
 
 def conds_ok(cs):
@@ -1207,6 +1209,7 @@ LINKS = [
     (r"The Font Within also restores your Flame to its starting amount", irider("The Font Within", do=[dict(e="startFlame")])),
     # The Shadow Arts and poison
     (r"Your first Strike from concealment each fight also ignores Armor", P("pierce", n="all", on="strike", once="fight", **iff("concealed"))),
+    (r"You have your clan's obsession, and its tricks are always fresh(?: \(below\))?", NOTE),  # play.js: clanFx, fresh
     (r"Purging your poison takes two actions|Poisoned foes can't regain HP or vigor|The target also can't regain HP or vigor while Sealed", NOTE),
     (r"When a Poisoned foe is defeated, one foe at Close to it becomes Poisoned", tag("rot")),
     (r"Paralysing Dose also deals damage equal to your Tier x 2", rider("Paralysing Dose", dmg="2T")),
@@ -1544,7 +1547,7 @@ INT_TRIG = [
     (r"[Ww]hen a foe attacks you|[Ww]hen (?:you're )?attacked|[Ww]hen you're attacked|[Bb]efore an attack on you is rolled", dict(on="attacked")),
     (r"[Ww]hen hit by a foe at Close", dict(on="hit", **{"if": ["aClose"]})),
     (r"[Ww]hen hit|[Aa]fter a hit|[Ww]hen a foe hits|[Ww]hen you'd take damage", dict(on="hit")),
-    (r"[Aa]fter a Strike hits you", dict(on="hit", k="strike")),
+    (r"(?:[Aa]fter|[Ww]hen) a Strike hits you", dict(on="hit", k="strike")),
     (r"[Ww]hen you or an ally within Short is attacked from Short or further", dict(on="attacked", who="any", r=1)),
     (r"[Ww]hen an attack from Short or further targets you or an ally at Close to you", dict(on="attacked", who="any", r=0, tag="ranged")),
     (r"[Ww]hen you or an ally within Short is attacked with a weapon", dict(on="attacked", who="any", r=1, tag="weapon")),
@@ -1659,10 +1662,12 @@ INT_MORE = [
     (r"On a hit, (.+)", "onHit"),
     (r"Then the clash resolves; it can't be answered again", "skip"),
     (r"Only for yourself", "skip"),
+    (r"First time: (halve) it instead", "fresh"),
     (r"The hit still counts for Fed by Wounds, even if you reduce it to nothing", "skip"),
     (r"Against a Close attack, add your Will die to their Defense instead", "wall"),
 ]
 INT_MISS = [
+    (r"halve", [dict(e="half")]),
     (r"move one band", [dict(e="move", n=1)]),
     (r"the attacker loses (\d) Flame", lambda m: [dict(e="drainSrc", n=int(m.group(1)))]),
     (r"the attacker is Disarmed", [dict(e="stSrc", st=["Weakened"])]),
@@ -1793,8 +1798,14 @@ def int_ok(r):
 # ---------------------------------------------------------------- whole tables
 
 def read_ability(name, typ, slot, cost, text, upgrades=None, tree=None, verb=None):
+    # whose trick it is (the Shadow Arts): fresh the first time each fight, always for your own clan
+    trick = re.match(r"(Lizard|Panther|Bat|Moth|Spider|Viper|Toad|Centipede|Wolf|Stone Beetle|Scorpion|Wasp|Fox) trick\. ", text) if tree == "The Shadow Arts" else None
+    if trick:
+        text = text[trick.end():]
     r = Reader(name, typ, slot, cost, text, upgrades, verb).run()
     spec = {"t": typ[0] if typ != "Stance" else "S", "s": r.status()}
+    if trick:
+        spec["clan"] = trick.group(1)
     if slot:
         spec["slot"] = slot
     if cost:

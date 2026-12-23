@@ -58,6 +58,7 @@
       path: D.paths[0].name, discipline: first.name,
       abilities: {}, mastery: "",
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
+      clan: "", // their hidden clan, in the Shadow Arts
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
       attributes: attrs, specialties: [],
@@ -132,7 +133,7 @@
       // for play mode's bags: what they carry, where their own relic is, and the XP they can spend
       kit: S.consumables.slice(0, 6), relicPw: ownedRelicPowers().map(function (p) { return p.name; }), relicTrait: relicMaterial() ? relicMaterial().name + " trait" : "",
       relicAt: artifactRating() < 2 ? "" : S.weapon.relic ? "weapon" : S.relicArmour ? "armour" : "worn", relicsOther: Math.max(0, +S.relicsOther || 0), wpnRelic: !!S.weapon.relic, armRelic: !!S.relicArmour,
-      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), wealth: +(S.merits.Resources || 0),
+      xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), clan: clanNow() ? clanNow().name : "", wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
@@ -143,6 +144,8 @@
     var ft = formTree(f), tr = tree(ft), st = formStance(f), out = [];
     if (!tr || artForm(f)) return out;
     owned(ft).forEach(function (u) { var x = nodeOf(ft, u); if (x && x.upgrades === (st || "root")) out.push([x.name, x.text]); });
+    // the Shadow Arts: the clan's obsession is part of the Form
+    if (tr.clans && clanNow()) out.unshift([clanNow().name + " clan, " + clanNow().title.toLowerCase(), clanSteps(clanNow()).join(" ")]);
     // a stance sets the keystones aside: they add to the root Form
     if (!st) tr.branches.forEach(function (br, bi) { if (keystoneOwned(ft, bi)) out.push([br.name + " keystone", br.bonus]); });
     return out;
@@ -210,6 +213,29 @@
         (g === OTHER || cap && g ? '<label class="kc-field"><span>' + (cap ? "One thing you can't do any more" : "What you gave up") + '</span><input type="text" maxlength="160" data-k="gave-note" data-i="' + esc(id) + '" value="' + esc(S.gaveNote[id] || "") + '"></label>' : "") +
         (cap && g ? '<p class="kc-hint">Your maximum HP is ' + S.tier + " lower for good.</p>" : say && g !== OTHER ? '<p class="kc-hint">' + esc(say.text) + "</p>" : "");
     }).join("") + "</div>";
+  }
+
+  // ------------------------------------------------------------ the Shadow Arts' clans
+  // One clan for life; its obsession comes with the Form and grows with the Tier. A Hunter's
+  // Shadow School is their clan already, so they choose among the schools their Discipline has.
+  var SHADOW = "The Shadow Arts", SCHOOLS = ["Moth", "Panther", "Wasp", "Scorpion", "Toad", "Wolf"];
+  function clanChoices() {
+    var t = tree(SHADOW), all = t && t.clans || [];
+    return S.discipline === "The Hunter" ? all.filter(function (c) { return SCHOOLS.indexOf(c.name) >= 0; }) : all;
+  }
+  // the clan they have, once they know the Form (or the first on the list until they pick)
+  function clanNow() {
+    if (!tree(SHADOW) || !has(SHADOW, "root")) return null;
+    var list = clanChoices();
+    return list.filter(function (c) { return c.name === S.clan; })[0] || list[0] || null;
+  }
+  function clanSteps(c) { return c.steps.filter(function (x, i) { return S.tier >= [1, 3, 5][i]; }); }
+  function clanPanel(t) {
+    var c = clanNow(), hunter = S.discipline === "The Hunter";
+    if (!c) return hunter ? '<p class="kc-hint"><b>You know a clan already.</b> Your Shadow School is your clan, so this Form costs you no XP.</p>' : "";
+    return '<div class="kc-needs kc-clan"><label class="kc-field"><span>Your clan' + (hunter ? ", your Shadow School" : "") + '</span><select data-k="clan">' + clanChoices().map(function (q) { return opt(q.name, q.name + ": " + q.title.toLowerCase(), q === c); }).join("") + "</select></label>" +
+      "<ul>" + c.steps.map(function (x, i) { var on = S.tier >= [1, 3, 5][i]; return "<li" + (on ? "" : ' class="lock"') + "><b>" + ["Tier I", "Tier III", "Tier V"][i] + ".</b> " + esc(x) + "</li>"; }).join("") + "</ul>" +
+      '<p class="kc-hint">Your own tricks, always fresh in this Form: ' + (t.nodes.filter(function (n) { return n.clan === c.name; }).map(function (n) { return esc(n.name) + (has(SHADOW, n.name) ? " (known)" : ""); }).join(", ") || "none in this tree") + ".</p></div>";
   }
 
   // ------------------------------------------------------------ tree rules
@@ -281,6 +307,7 @@
     // Trees whose root costs nothing: the angel's free style root (Holy Fire)
     // and the Fated heirloom.
     var free = {};
+    D.trees.forEach(function (t) { if (t.rules && t.rules.rootFreeFor && t.rules.rootFreeFor === S.discipline) free[t.name] = "free: your Shadow School"; });
     if (S.fated && S.heirloom) free[S.heirloom] = free[S.heirloom] || "free: Heirloom";
     if (S.origin === "Angel") {
       var styles = Object.keys(S.nodes).filter(function (n) {
@@ -353,6 +380,7 @@
     pruneArt();
     if (!isObj(S.gave)) S.gave = {};
     if (!isObj(S.gaveNote)) S.gaveNote = {};
+    if (typeof S.clan !== "string") S.clan = "";
     normalizeRelic();
     S.loadout = S.loadout.map(function (id) {
       var m = /^t:(.+):([^:]+)$/.exec(id), map = m && (D.legacyNodes || {})[m[1]];
@@ -1208,7 +1236,7 @@
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
       origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Hamstring"],
-      nodes: { "The Shadow Arts": ["root", "Lizard Skin", "Coated Edge", "Centipede Grip"] }, attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
+      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge", "Centipede Grip"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];
 
@@ -1221,7 +1249,7 @@
     });
     t.abilities.forEach(function (a) { S.abilities[a] = { talent: 0, both: false }; });
     Object.keys(t.nodes).forEach(function (n) { S.nodes[n] = t.nodes[n].slice(); });
-    S.words = (t.words || []).slice();
+    S.words = (t.words || []).slice(); S.clan = t.clan || "";
     S.weapon = Object.assign(blank().weapon, t.weapon, { tags: t.weapon.tags.slice(), kinds: (t.weapon.kinds || guessKinds(t.weapon)).slice() });
     D.actions.forEach(function (a) { S.actions[a.name] = t.actions[a.name] || 0; });
     S.attributes = Object.assign({}, blank().attributes, t.attributes);
@@ -1258,6 +1286,7 @@
     if (S.tier >= 4) S.mastery = takenAbilities()[0].name;
     // Spend XP on Words of the Art (Art Paths, in their own colour) or on one martial style tree, in valid order.
     if (S.path === "Art") randomWords();
+    if (clanChoices().length) S.clan = pick(clanChoices()).name;
     var trees = D.trees.filter(function (t) { return !treeBlock(t) && !nodeGate(t.name, "root") && t.kind === "style"; });
     var t = pick(trees).name, guard = S.path === "Art" ? 99 : 0;
     if (!guard && !nodeGate(t, "root") && !xpBlock(nodeCost(t, "root", freeRootTree()), "")) owned(t).push("root");
@@ -1566,6 +1595,7 @@
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
     if (t.name === PURITIES) v += lossPanel();
+    if (t.name === SHADOW) v += clanPanel(t);
     if (block) v += '<p class="kc-warn">' + esc(block) + "</p>";
     if (t.rules && t.rules.gmApproval) v += '<p class="kc-warn"><b>GM approval required.</b> Ask your GM before you learn ' + esc(t.name) + ".</p>";
     v += '<div class="kc-vtoggle">' + [["map", "Tree"], ["list", "List"]].map(function (o) {
@@ -2409,6 +2439,7 @@
       });
       tr.branches.forEach(function (b, bi) { if (keystoneOwned(t, bi)) h += card(b.name + " keystone", "Form bonus", b.bonus); });
     });
+    if (clanNow()) h += "<h4>" + esc(clanNow().name) + " clan</h4>" + card(clanNow().title, "Obsession, in Clan Initiate", clanSteps(clanNow()).join(" "));
     var lost = gaveList();
     if (lost.length) h += "<h4>What the Purities cost you</h4>" + lost.map(function (l) { return card(l[0], "Given up", l[1]); }).join("");
     if (artOpen() && knownWords().length) {
@@ -2701,6 +2732,7 @@
     else if (k === "rc-name") return; // saved on input; redrawing here would steal focus from the next field
     else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
     else if (k === "heirloom") S.heirloom = el.value;
+    else if (k === "clan") S.clan = el.value;
     else if (k === "gave") S.gave[el.getAttribute("data-i")] = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
     else if (k === "relicsOther") S.relicsOther = Math.min(5, Math.max(0, parseInt(el.value, 10) || 0));
