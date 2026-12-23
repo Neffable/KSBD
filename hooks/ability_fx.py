@@ -260,7 +260,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
          "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit",
          "irider", "frider", "prider", "tag", "again", "lunge", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
-         "rush", "shrug", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
+         "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
          "scatter", "retort", "exceedFlame", "gather", "ram", "haloUp", "ward", "wordReach", "missWord", "clashBoon",
          "startWill", "boonIn", "dmgIn", "pierceIn", "feintLess", "swapTwo", "soldiers", "extraInt", "dodge", "stay", "actAt"}
@@ -276,7 +276,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "beg", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
-ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
+ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
@@ -301,11 +301,11 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
-           "sorcery", "bands", "dropped", "aTag", "pursued", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
+           "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
-           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
+           "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
+           "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
            "shown", "burnt"}
 
 
@@ -1113,22 +1113,7 @@ LINKS = [
     (r"Six Wings also knocks every foe it hits Prone", rider("Six Wings", st=["Prone"])),
     (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
-    # Fierce Horse Soul
-    (r"[Yy]our free move toward your target ignores difficult features and Withdraw", P("pursuit", n=1)),
-    (r"Sprint is free once per turn", P("freeSprint", n=1)),
-    (r"Chariot Sprint also ignores Withdraw", tag("sprintSlip")),
-    (r"your Rush can close two bands", P("rush", n=2, once="fight")),
-    (r"You can Rush foes at Medium, closing two bands", P("rush", n=2)),
-    (r"When Pursuit Stance brings you to Close with your target, your first Press this turn gets \+1 boon", P("boon", n=1, on="press", **iff("pursued"))),
-    (r"A foe you follow with Run It Down takes a curse on its next attack", irider("Run It Down", do=[dict(e="curseNext")])),
-    (r"Close and Pin lasts until the target spends an action to break free", rider("Close and Pin", untilAct=1)),
-    (r"A foe at Close to you that moves away takes damage equal to your Tier", tag("noLeaving")),
-    (r"Pull an Immobile or Pacified foe within Short to Close with you", dict(x="foe", r=1, pull=1, need=["Immobile", "Pacified"])),
-    (r"It lands Prone", dict(x="foe", r=1, st=["Prone"], need=["Immobile", "Pacified"])),
     # Twenty Five Purities / Pattram and others
-    (r"You ignore Wound penalties and the first status each fight", [tag("noWound"), P("shrug", n=1)]),
-    (r"Hardship ignores the first two statuses each fight", P("shrug", n=1)),
-    (r"\+1 Flame at the start of your turn if you moved two or more bands on your last turn", P("trig", on="turn", what="flame", n=1, **iff("movedLast:2"))),
     (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed", tag("alsoBladed")),
     (r"Your Unarmed Strikes get \+4 Edge \(\+6 from Tier III\) until you're winded",
      [P("edge", n=4, on="strike", tag="Unarmed", **iff("!winded")), P("edge", n=2, on="strike", tag="Unarmed", **iff("!winded", "tier:3"))]),
@@ -1563,7 +1548,7 @@ INT_TRIG = [
     (r"[Ww]hen an ally at Close would be defeated", dict(on="defeat", who="ally", r=0)),
     (r"[Ww]hen you'd be bloodied", dict(on="bloodied")),
     (r"[Ww]hen a foe Withdraws from Close", dict(on="foeLeaves", **{"if": ["aClose"]})),
-    (r"[Ww]hen a foe Withdraws or moves away from you", dict(on="foeLeaves")),
+    (r"[Ww]hen your Quarry Withdraws or moves away from you", dict(on="foeLeaves", prey=1)),
     (r"[Ww]hen a foe moves", dict(on="foeMove")),
     (r"[Ww]hen a foe within Short moves", dict(on="foeMove", **{"if": ["aWithin:1"]})),
     (r"[Ww]hen a foe moves toward you", dict(on="foeMove", tag="toward")),
@@ -1890,8 +1875,9 @@ def compile_all(data):
 
     for t in data["trees"]:
         if t["kind"] == "companion":  # a practice and a capstone that work in any Form
-            put(t["form"]["name"], "Interrupt", t["form"]["slot"], None, t["form"]["text"], "style", tree=t["name"])
-            put(t["capstone"]["name"], "Passive", None, None, t["capstone"]["text"], "style", tree=t["name"])
+            hold, last = t["form"]["slot"], t["capstone"].get("slot")
+            put(t["form"]["name"], "Interrupt" if hold == "Interrupt" else "Passive", hold, None, t["form"]["text"], "style", tree=t["name"])
+            put(t["capstone"]["name"], "Active" if last else "Passive", last, None, t["capstone"]["text"], "style", tree=t["name"])["side"] = 1
         else:
             put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
         for n in t["nodes"]:
@@ -1901,6 +1887,8 @@ def compile_all(data):
             spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
             if n.get("keystone"):
                 spec["key"] = 1
+            if t["kind"] == "companion":
+                spec["side"] = 1  # never takes a loadout slot
             if t["name"] == "Howl of the Cursed" and up != t["form"]["name"] and "either shape" not in n["text"] and n["name"] != "Claws Come Out":
                 spec["beast"] = 1  # works only while you're the beast
                 if n["name"] == "Turn on Them":

@@ -9,7 +9,7 @@ title: Martial style trees
 !!! warning "Draft"
     These rules are a draft and will change after playtesting.
 
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. One entry is smaller on purpose: Five Elements Internal Technique is a [companion art](#companion-arts), a side tree of twelve abilities that you practise beside your main style. Pick a style to see its whole tree.
+Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
 
 | Style | Kind | Needs |
 | --- | --- | --- |
@@ -19,7 +19,6 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed |
 | [Empty Palms](#empty-palms) | Internal, cold Atum | Unarmed |
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only |
-| [Fierce Horse Soul](#fierce-horse-soul) | Internal, defensive | Any Origin; most practitioners are angels |
 | [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed |
 | [Leisure Kicks](#leisure-kicks) | External, feet only | Unarmed |
 | [Head of John](#head-of-john) | Internal, hardening | Three studs set into the skull (one per branch you start) |
@@ -38,6 +37,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
 | [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing |
 | [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works in any Form except Ki Rata's |
+| [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works in any Form except Ki Rata's |
 
 ## How to read a tree
 
@@ -60,7 +60,7 @@ Design decision (December 2026): you used to choose one Form for the whole fight
 **Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, and it works **in any Form**, not just its own. That's how styles combo: a Sword Law fighter who learned *Clean Line* keeps it while fighting in *Law of Shape*, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. Untagged passives, Forms, upgrades of a Form and keystone bonuses still work only in their own Form. A tag written *Unarmed or Thrown* means either. One Form refuses all of this: [Ki Rata](#ki-rata) stands alone.
 { #attack-tags }
 
-**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot or an attack tag. Three limits keep it a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
+**Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot or an attack tag, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
 { #companion-arts }
 
 **Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+4 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +4 Edge, not +5. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
@@ -513,75 +513,11 @@ Design decision (December 2026): the lore says angels moved this way when they f
 | III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
 | III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 Edge. |
 | III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
-| III | **Pinned Blossom** | Passive | Petal Shield + Close and Pin ([Fierce Horse Soul](#fierce-horse-soul)) | Foes you've made Immobile take a curse on attacks against your allies. |
+| III | **Pinned Blossom** | Passive | Petal Shield + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | Foes you've made Immobile take a curse on attacks against your allies. |
 | IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
 | IV | **Blinding Bloom** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | Foes inside the flower when it opens are Blinded. |
 
 **Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
-
-## Fierce Horse Soul
-
-*Internal, defensive.* Lore: [Fierce Horse Soul](../lore/martial-arts/fierce-horse-soul.md).
-
-Almost all defence: closing on a quarry and subduing it with speed and precision. Its masters store power for an age.
-
-**Needs:** Any Origin; most practitioners are angels. Taught by the angelic orders.
-
-**Form (root):** **Pursuit Stance**: your free move toward your target ignores difficult features and Withdraw.
-
-???+ info "Tree diagram"
-
-    ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
-
-    Scroll sideways on a small screen, or [open it full size](tree-diagrams/fierce-horse-soul.svg).
-
-**Branch: Unlimited Chariot** (movement). Keystone **Horizon Gaze** adds to the Form: +1 Defense.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Chariot Sprint** | Passive | Form | Sprint is free once per turn. |
-| I | **Herd Sense** | Passive | Form | +1 Defense while an ally is at Close to you. |
-| II | **Never Tires** | Passive | Chariot Sprint | Out of combat, run any distance without rest; in combat, you can't be slowed. |
-| II | **Wheels of Dust** | Upgrade of *Chariot Sprint* | Chariot Sprint | Chariot Sprint also ignores Withdraw. |
-| II | **Leap the Gap** | Upgrade of *Pursuit Stance* | Chariot Sprint | Once a fight, your Rush can close two bands. |
-| II | **Horse Archer** | Passive | Chariot Sprint + Quick Shot ([Shivering Arrow](#shivering-arrow)) | After your free move covers two bands, your next Quick Shot this turn gets +1 to hit. |
-| II | **Overtake** | Active · Action | Chariot Sprint | Move up to two bands in a straight line and end at Close to a foe: it's Immobile until the end of its next turn. Nobody is hurt. |
-| III | **Run It Down** | Interrupt | Never Tires or Wheels of Dust | When a foe Withdraws or moves away from you, follow it to Close. |
-| III | **Hooves of the Host** | Upgrade of *Pursuit Stance* | Never Tires | When Pursuit Stance brings you to Close with your target, your first Press this turn gets +1 boon. |
-| III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | A foe you follow with Run It Down takes a curse on its next attack. |
-| IV | **Horizon Gaze** | Passive | Run It Down or Hooves of the Host | You can Rush foes at Medium, closing two bands. |
-
-**Branch: Subdue** (control). Keystone **Quarry Taken** adds to the Form: your gambits ignore Guard.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Close and Pin** | Gambit (2 Flame) | Form | The target is Immobile. |
-| I | **Gentle Hooves** | Passive | Form | A Press that hits a foe you've made Immobile gives +1 Flame. |
-| II | **Without Harm** | Passive | Close and Pin | You can end any Strike by subduing instead of damaging; the target is Pacified and can't act on its next turn. |
-| II | **Bridle** | Upgrade of *Close and Pin* | Close and Pin | Close and Pin lasts until the target spends an action to break free. |
-| II | **No Leaving** | Passive | Close and Pin | A foe at Close to you that moves away takes damage equal to your Tier. |
-| III | **Quelling Finger** | Gambit (3 Flame) | Without Harm or Bridle | The target is Stunned; a weakened devil or angel (bloodied) is banished from the scene. |
-| III | **Two Burning Fingers** | Passive | Without Harm + Burning Finger ([Empty Palms](#empty-palms)) | Your Strikes against a Pacified or Immobile foe ignore Armor. |
-| III | **Talons Wait** | Upgrade of *Close and Pin* | Bridle | When a foe at Close misses you, it becomes Immobile. |
-| III | **Rein In** | Active · Action | Without Harm or Bridle | Pull an Immobile or Pacified foe within Short to Close with you. It lands Prone. |
-| IV | **Quarry Taken** | Passive | Quelling Finger or Two Burning Fingers | Subdued or Immobile foes are Exposed to you. |
-
-**Branch: Stored Age** (endurance). Keystone **Evil-Quelling Fist** adds to the Form: the store keeps between fights in the same day.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Constitution** | Passive | Form | +1 Armor. |
-| I | **Old Horse's Patience** | Passive | Form | Once a fight, at the start of your turn, clear one status from yourself. |
-| II | **Hardship** | Passive | Constitution or Old Horse's Patience | You ignore Wound penalties and the first status each fight. |
-| II | **Ancient Hide** | Upgrade of *Constitution* | Constitution | +1 HP per Tier. |
-| II | **Breath Mends Body** | Passive | Constitution | Once a fight, at the start of your turn, regain HP equal to your Tier × 2 if you didn't attack on your last turn. |
-| III | **Store the Breath** | Passive | Hardship | Each round you don't Strike, put 1 Flame in a store (max your Tier × 2). Release it all into one Strike. |
-| III | **Patience of Ages** | Upgrade of *Hardship* | Hardship | Hardship ignores the first two statuses each fight. |
-| III | **Long Breath** | Passive | Hardship + Never Tires | +1 Flame at the start of your turn if you moved two or more bands on your last turn. |
-| IV | **Evil-Quelling Fist** | Active · Strike | Store the Breath | Once a fight, a Strike at Close that adds your whole store and your Halo to the damage. |
-| IV | **Winter After the Blow** | Upgrade of *Evil-Quelling Fist* | Evil-Quelling Fist | After Evil-Quelling Fist, regain HP equal to the store you released. |
-
-**Capstone (Tier V, two keystones):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close that deals damage equal to your max HP. It can't be clashed.
 
 ## Pattram Sword Hand
 
@@ -1351,7 +1287,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 | II | **Clearer Stone** | Upgrade of *Clear Stone* | Clear Stone | You also can't be given Hatred while in Gem Skin. |
 | III | **Adamant** | Passive | Hardness | In Gem Skin, your Armor can't be ignored or lowered. |
 | III | **Stone That Listens** | Passive | Hardness + Stone ([Words of the Art](art.md#stone)) | In Gem Skin, you can sink into a stone feature at your band: you're Concealed and can't be pushed until you move. |
-| III | **Ancient as Stone** | Passive | Hardness + Constitution ([Fierce Horse Soul](#fierce-horse-soul)) | If you end your turn in Gem Skin without having moved, gain vigor equal to half your Tier (rounded up). |
+| III | **Ancient as Stone** | Passive | Hardness + Impervious ([Head of John](#head-of-john)) | If you end your turn in Gem Skin without having moved, gain vigor equal to half your Tier (rounded up). |
 | IV | **Unbreakable** | Interrupt | Adamant or Stone That Listens | Once a fight, take no damage from a hit. |
 | IV | **Stone All Through** | Upgrade of *Unbreakable* | Unbreakable | Whoever hits you when you use Unbreakable takes damage equal to your Tier. |
 
@@ -1756,7 +1692,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 | II | **Ram** | Gambit (2 Flame) | Couched Blow or Ride Through | Your mount hits the target: push it one band and deal 1 damage for each Speed you have. Your Speed drops to 0. |
 | II | **Full Tilt** | Passive | Couched Blow | When you spend an action to Sprint, gain 1 more Speed. |
 | II | **No Brakes** | Upgrade of *Two Bodies, One Road* | Couched Blow or Kick Up Dust | When your Strike misses, you keep your Speed. |
-| II | **Shot from the Saddle** | Passive | Couched Blow + Horse Archer ([Fierce Horse Soul](#fierce-horse-soul)) | Your ranged attacks get +1 to hit on a turn you've ridden two or more bands. |
+| II | **Shot from the Saddle** | Passive | Couched Blow + Quick Shot ([Shivering Arrow](#shivering-arrow)) | Your ranged attacks get +1 to hit on a turn you've ridden two or more bands. |
 | III | **Ride Them Under** | Active · Strike | Ram | Strike in a Sweep. Each foe you hit takes half damage and is Prone. |
 | III | **Off Their Feet** | Upgrade of *Ram* | Ram | Ram also leaves the target Prone. |
 | III | **Wheel Around** | Passive | Full Tilt or No Brakes | After your Strike, you can ride one band, ignoring Withdraw. It gives you 1 Speed. |
@@ -1955,3 +1891,63 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 **An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
 
 Design decision (December 2026): the lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+
+## Fierce Horse Soul
+
+*Companion art; internal, defensive.* Lore: [Fierce Horse Soul](../lore/martial-arts/fierce-horse-soul.md).
+
+The angels' art of the long hunt. You choose one quarry, run it down wherever it goes, and take it alive if you can. Nearly all of it is defence, except the breath its masters save up and let go in a single blow.
+
+**Needs:** An angelic order to teach you. Any Origin can learn it, though most who practise it are angels. It's a [companion art](#companion-arts): it works beside any Form except Ki Rata's *Single Point*, and you can learn only one.
+
+**Practice (root):** **Relentless Pursuit** · Free: at the start of a fight, name one foe you can see as your **Quarry**. While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile. If it's **Guilty**, you also can't be Dazed, Stunned or knocked Prone.
+
+**The Quarry.** Everything in this art is about one foe at a time.
+
+- **Anyone can be your Quarry.** The art only holds you up better when it hunts the guilty.
+- **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all, or when the GM agrees it has blood on its hands. If a Wall in your party has made it Guilty, it's Guilty for you too.
+- **Changing your mind** costs an action while your Quarry still stands. When it falls, or is taken, you name another on your turn for free. Either way you lose any breath you've stored.
+- **Out of sight.** You can't see a Quarry that's Concealed, and you can't see at all while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
+- **Hunters** have one Quarry, not two. It's the one you've marked as a [Hunter](disciplines.md), and you mark and change it the Hunter's way.
+
+???+ info "Tree diagram"
+
+    ![Fierce Horse Soul tree diagram](tree-diagrams/fierce-horse-soul.svg){ loading=lazy .ktree }
+
+    Scroll sideways on a small screen, or [open it full size](tree-diagrams/fierce-horse-soul.svg).
+
+**Branch: The Chase** (nowhere to run).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Unlimited Chariot** | Passive | Practice | While you can see your Quarry and it isn't at Close, Sprint is free once a turn. Out of combat, you can run any distance and never tire. |
+| II | **Run It Down** | Interrupt | Unlimited Chariot | When your Quarry Withdraws or moves away from you, follow it to Close. |
+| III | **Every Step Followed** | Upgrade of *Run It Down* | Run It Down | You can follow however it goes: up, over water, through a door or by teleport. It takes a curse on its next attack. |
+
+**Branch: The Arrest** (without harm).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Close and Pin** | Gambit (2 Flame) | Practice | Your Quarry is Immobile until the end of its next turn. |
+| II | **Without Harm** | Upgrade of *Close and Pin* | Close and Pin | Your Quarry is also Pacified, and both last until it spends an action to break free. A blow of yours that would drop your Quarry can leave it alive and helpless instead. |
+| III | **Taken Alive** | Gambit (3 Flame) | Without Harm | Your Quarry must be at Close, with HP no higher than twice your Tier, or three times your Tier if it's Guilty. You take it alive: it's out of the fight, and counts as beaten. |
+
+**Branch: The Long Breath** (saved up for years).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Store the Breath** | Passive | Practice | At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you didn't Strike. You can hold up to your Tier + 1. When your Strike hits your Quarry, you can let all of it go for +1 damage each. |
+| II | **Hardship** | Upgrade of *Store the Breath* | Store the Breath | Once a round, when an attack damages you, store 1 breath. |
+| III | **Breath Mends Body** | Upgrade of *Store the Breath* | Hardship | When you let your breath go, you can regain that much HP instead of dealing the damage. |
+
+**Shared: The Quelling Fist** (all three roads in one blow).
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| IV | **Evil-Quelling Fist** | Active · Strike | Run It Down + Without Harm + Hardship | Once a fight, a Strike at Close against your Quarry. It can't be clashed, and breath you let go with it counts twice. If your Quarry is Guilty, it also ignores Armor. |
+
+**Capstone (Tier V, needs Evil-Quelling Fist):** **The Ten-Thousand-Year Evil-Quelling Fist** · Strike: only the oldest masters. Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP. It can't be clashed.
+
+**An example.** Oru is a Tier III fighter in Pankrash's *Unbroken Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it backs off across the yard, Oru follows it to Close with *Run It Down*. Two rounds of blows later Oru has stored 4 breath. The Strike hits, all 4 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
+
+Design decision (December 2026): this was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. *Broken Worlds* makes its user unstoppable within sight of a guilty target; that's the picture behind the practice, and its rules aren't used. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.

@@ -448,17 +448,6 @@ SAID = {
     "Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it":
         [give("zero", 1, "team", 1), me("bloom")],
 
-    # ---- Fierce Horse Soul
-    "After your free move covers two bands, your next Quick Shot this turn gets +1 to hit": [P("hit", n=1, on="press", only="Quick Shot", **iff("moved2"))],
-    "You can end any Strike by subduing instead of damaging; the target is Pacified and can't act on its next turn": [tag("subdue")],
-    "Subdued or Immobile foes are Exposed to you": [P("ignGuard", n=1, on="strike", **iff("tTaken")), P("ignScale", n=1, on="strike", **iff("tTaken"))],
-    "Once a fight, at the start of your turn, regain HP equal to your Tier x 2 if you didn't attack on your last turn":
-        [trig("turn", "hp", "2T", once="fight", **iff("noAtkLast", "hurt"))],
-    "Each round you don't Strike, put 1 Flame in a store (max your Tier x 2)": [trig("turnEnd", "store", 1, **iff("noStrikeNow"))],
-    "Release it all into one Strike": [tag("release")],
-    "Once a fight, a Strike at Close that adds your whole store and your Halo to the damage": [strike(close=1, dmg="HS")],
-    "After Evil-Quelling Fist, regain HP equal to the store you released": [tag("storeHeal")],
-
     # ---- Pattram Sword Hand, Leisure Kicks
     "Your Strikes against objects and features ignore Armor, and once a fight a Strike can also remove one cover feature at Close":
         [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
@@ -910,6 +899,33 @@ SAID = {
     "You can break a fed seal against any hit that damages you, whatever its element, and you gain 1 Flame when a hit breaks it": NOTE,
     "Once a round, when an answer lands, you may also spend 1 Flame to break the fed seal yourself, without being hit, and hold its element": NOTE,
     "when you've broken five seals in a row in the order of the cycle, starting anywhere, your next attack that hits lands all five answers at once, and all five seals mend": NOTE,
+
+    # ---- Fierce Horse Soul, a companion art. Naming the Quarry, storing breath and letting it go
+    # are in play.js (nameQuarry, breathIn, letGo)
+    "at the start of a fight, name one foe you can see as your Quarry": NOTE,
+    "While you can see it, your free move toward it ignores difficult features and Withdraw, and you can't be pushed or made Immobile":
+        [P("pursuit", n=1, of="quarry"), P("immune", st=["push", "Immobile"], **iff("hunt"))],
+    "If it's Guilty, you also can't be Dazed, Stunned or knocked Prone": [P("immune", st=["Dazed", "Stunned", "Prone"], **iff("huntGuilty"))],
+    "While you can see your Quarry and it isn't at Close, Sprint is free once a turn": [P("freeSprint", n=1, **iff("huntFar"))],
+    "Out of combat, you can run any distance and never tire": NOTE,
+    "You can follow however it goes: up, over water, through a door or by teleport": [tag("everyStep")],
+    "It takes a curse on its next attack": [irider("Run It Down", do=[dict(e="curseNext")])],
+    "Your Quarry is Immobile until the end of its next turn": [A(kind="gambit", st=["Immobile"], **iff("tQuarry"))],
+    "Your Quarry is also Pacified, and both last until it spends an action to break free": [rider("Close and Pin", st=["Pacified"], untilAct=1)],
+    "A blow of yours that would drop your Quarry can leave it alive and helpless instead": NOTE,
+    "Your Quarry must be at Close, with HP no higher than twice your Tier, or three times your Tier if it's Guilty":
+        [A(kind="gambit", close=1, **iff("tQuarry", "takeable"))],
+    "You take it alive: it's out of the fight, and counts as beaten": [A(take=1)],
+    "At the end of each of your turns, if you can see your Quarry, store 1 breath, or 2 if you didn't Strike": NOTE,
+    "You can hold up to your Tier + 1": NOTE,
+    "When your Strike hits your Quarry, you can let all of it go for +1 damage each": NOTE,
+    "Once a round, when an attack damages you, store 1 breath": [trig("hurt", "store", 1, once="round")],
+    "When you let your breath go, you can regain that much HP instead of dealing the damage": NOTE,
+    "Once a fight, a Strike at Close against your Quarry": [strike(close=1, halo6=1, fist=1, **iff("tQuarry"))],
+    "It can't be clashed, and breath you let go with it counts twice": [A(noClash=1)],
+    "If your Quarry is Guilty, it also ignores Armor": NOTE,
+    "only the oldest masters": NOTE,
+    "Once a story, a Strike at Close against your Quarry that deals damage equal to your max HP": [strike(close=1, halo6=1, flat="full", **iff("tQuarry"))],
 
     # ---- Invincible Heavy Crashing Wave (the wave, Depth and Drink are written out in play.js)
     "Your Strikes reach Short, and the wave can start there": [P("reach", n=1, on="strike")],

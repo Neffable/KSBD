@@ -39,12 +39,8 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Krayu Mat and Aguray Mat | Light Before the Dark | Light-on-Dark Shield (Golden Janissary) |
 | Krayu Mat and Aguray Mat | Blinding Bloom | Lone Spark Lights the Conflagration (Golden Janissary) |
 | Krayu Mat and Aguray Mat | Doom Is Near | Where-Is-Doom Inquisition (Golden Janissary) |
-| Fierce Horse Soul | Leap the Gap | Leaping Mantis Technique (Mantis) |
 | Fierce Horse Soul | Every Step Followed | Inescapable Tumbleweed Prana (Swaying Grass Dance) |
-| Fierce Horse Soul | No Leaving | Grass-Reaping Posture (Swaying Grass Dance) |
-| Fierce Horse Soul | Talons Wait | Talons Greet Prey (Falcon) |
 | Fierce Horse Soul | Breath Mends Body | Mind-Over-Body Meditation (Wood Dragon) |
-| Fierce Horse Soul | Winter After the Blow | Snow Follows Winter (White Reaper) |
 | Pattram Sword Hand | Bare-Skin Killer | Striking Fury Claws (Tiger) |
 | Pattram Sword Hand | Spine Break | Spine-Shattering Bite (Tiger) |
 | Pattram Sword Hand | Two Blows, One Breath | Double Attack Technique (Steel Devil) |

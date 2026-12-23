@@ -63,6 +63,33 @@ const srv = http.createServer((q, s) => {
   await run('phone', { ...devices['iPhone 13'], defaultBrowserType: undefined });
   await run('sideways', { ...devices['iPhone 13 landscape'], defaultBrowserType: undefined });
   await run('desktop', { viewport: { width: 1440, height: 900 } });
+  // characters saved while Fierce Horse Soul was a full style (it's a companion art now): they keep
+  // what still exists, get the XP of the rest back, and need another style's Form
+  const FHS = 'Fierce Horse Soul', FIVE = 'Five Elements Internal Technique';
+  const oldSave = async (nodes, form, loadout) => {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('old save: ' + e.stack));
+    await p.goto(U + '/rules/creator/'); await p.locator('#ksbd-creator [data-act=template]').first().click();
+    const key = await p.evaluate(([nodes, form, loadout]) => {
+      const key = Object.keys(localStorage).find(k => { try { return JSON.parse(localStorage[k]).nodes; } catch (e) { return 0; } }), s = JSON.parse(localStorage[key]);
+      Object.assign(s, { name: 'Old Hand', tier: 5, nodes, form, loadout: loadout || [] });
+      window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s)));
+      return key;
+    }, [nodes, form, loadout]);
+    await p.reload(); await p.waitForTimeout(300);
+    await p.locator('#ksbd-creator .kc-step').nth(1).click(); // any press saves the build as the page now reads it
+    const out = await p.evaluate(key => { const s = JSON.parse(localStorage[key]), h = Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}')).find(x => x.name === 'Old Hand'); return { nodes: s.nodes, form: s.form, loadout: s.loadout, play: h && { form: h.form, abil: h.abil, actions: h.plan.actions.map(x => x.name) } }; }, key);
+    await c.close(); return out;
+  };
+  const full = ['root', 'Chariot Sprint', 'Never Tires', 'Run It Down', 'Herd Sense', 'Close and Pin', 'Without Harm', 'Quelling Finger', 'Quarry Taken', 'Constitution', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
+  const kept = ['root', 'Unlimited Chariot', 'Run It Down', 'Close and Pin', 'Without Harm', 'Hardship', 'Store the Breath', 'Evil-Quelling Fist', 'cap'];
+  let old = await oldSave({ [FHS]: full, 'Sword Law': ['root', 'Naked Instrument'] }, FHS, ['t:' + FHS + ':Close and Pin', 't:' + FHS + ':cap']);
+  A.deepEqual(old.nodes[FHS], kept); A.equal(old.form, 'Sword Law'); A.deepEqual(old.loadout, []);
+  A.equal(old.play.form, 'Law of Shape'); ['Close and Pin', 'Evil-Quelling Fist', 'The Ten-Thousand-Year Evil-Quelling Fist'].forEach(n => A(old.play.actions.includes(n), n + ' is ready without a loadout slot'));
+  old = await oldSave({ [FHS]: full }, FHS); // the only style they had
+  A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
+  old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law'); // one companion art each
+  A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
   A.deepEqual(errs, []);
   console.log('ok'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
