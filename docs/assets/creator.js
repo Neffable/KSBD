@@ -824,7 +824,7 @@
   }
   // A style passive or Form that makes your Unarmed attacks Bladed too.
   function unarmedIsBladed() {
-    if (has("Pankrash Circle Fighting", "No Sword Needed") || has("Sword Law", "The Hand Becomes the Sword")) return true;
+    if (has("Sword Law", "The Hand Becomes the Sword")) return true;
     return formTree(S.form) === "Pattram Sword Hand" && !formStance(S.form);
   }
   function attackTags() {
@@ -1129,11 +1129,11 @@
       actions: { Finesse: 3, Sense: 2, Travel: 1 }, merits: { Artifact: 2, Contacts: 1 }, creed: "Royalty", convictions: ["I will master the cut", "My teacher's line", "Never kneel"] },
     { title: "Iron Monk brawler", pitch: "A drunken street fighter whose bottle, fists and furniture all hit like hammers.",
       origin: "Human", path: "Breath", discipline: "Iron Monk", abilities: ["Bottle to the Head", "Iron Body"],
-      nodes: { "Pankrash Circle Fighting": ["root", "Lord Intra's Circle", "One More Cup", "Pankration Hold"] }, attributes: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 }, specialties: [["Endure", "holding my drink"], ["Sway", "tavern talk"]], weapon: { name: "Fists and a wine jug", size: "Light", tags: [] }, armour: "None",
+      nodes: { "Pankrash Circle Fighting": ["root", "Planted Feet", "Round and Back", "Pankration Hold"] }, attributes: { Might: 3, Grace: 2, Wits: 1, Presence: 3, Guile: 1, Resolve: 2 }, specialties: [["Endure", "holding my drink"], ["Sway", "tavern talk"]], weapon: { name: "Fists and a wine jug", size: "Light", tags: [] }, armour: "None",
       actions: { Force: 3, Endure: 2, Sway: 1 }, merits: { Allies: 2, Contacts: 2 }, creed: "Dead Man", convictions: ["The poor of my ward", "Wine before war", "Never strike first"] },
     { title: "Devil gang boss", pitch: "A masked devil with a crew of lackeys who pile onto whoever looks at the boss wrong.",
       origin: "Devil", path: "Iron", discipline: "The Boss", abilities: ["Get Him!", "Make an Example"],
-      nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Artless Strike", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
+      nodes: { "Pankrash Circle Fighting": ["root", "Pankration Hold", "Round and Back", "No Form at All"] }, attributes: { Might: 3, Grace: 1, Wits: 2, Presence: 3, Guile: 2, Resolve: 1 }, specialties: [["Command", "my crew"], ["Sway", "shaking people down"]], weapon: { name: "Cleaver", size: "Medium", tags: ["Smashing"] }, armour: "Light",
       actions: { Command: 3, Sway: 2, Force: 1 }, merits: { Followers: 2, Resources: 2 }, creed: "Knight Belligerent", convictions: ["My crew eats first", "Respect is owed", "Never pay full price"] },
     { title: "Angel of the Thorn", pitch: "A holy wall of the Old Law who stands between the innocent and the devils.",
       origin: "Angel", order: "Thorn", path: "Iron", discipline: "Wall of Throne", abilities: ["Plant the Staff", "Judgment", "Shield Wall"],
