@@ -397,6 +397,18 @@ def _needs(cell):
     return groups
 
 
+def clans(body, where):
+    """The clan table of the Shadow Arts: a clan, then what it does from Tier I, III and V."""
+    rows = table(body[body.index("| Clan | Obsession |"):].split("\n\n")[0])
+    _need(rows and rows[0] == ["Clan", "Obsession", "From Tier III", "At Tier V"], where, "the clan table")
+    out = []
+    for name, first, third, fifth in rows[1:]:
+        m = re.match(r"\*(.+?)\.\*\s+(.+)$", first)
+        _need(m, where, f"the name of the {plain(name)} clan's obsession")
+        out.append({"name": plain(name), "title": plain(m.group(1)), "steps": [plain(m.group(2)), plain(third), plain(fifth)]})
+    return out
+
+
 def parse_trees(docs, fname, kind):
     """A tree: a Form (root), three or four branches of nodes each listed in a table
     (Tier | Node | Type | Needs | Effect) under a 'Branch:' line naming its
@@ -469,13 +481,21 @@ def parse_trees(docs, fname, kind):
             t["capstone"]["needs"] = _needs(cm.group(1))
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The eye that can't close\.|Pride\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|Judgment and the held draw\.|The still centre\.|The true form\.|At your lowest\.|The furnace\.|The eye that can't close\.|Pride\.|Clans, tricks and obsession\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # and what a second block costs (Aguray Mat)
         bm = re.search(r"^\*\*(Burning your soul\.|What it costs\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if bm:
             t["price"] = {"name": plain(bm.group(1)), "text": plain(bm.group(2)), "rules": [plain(x[2:]) for x in bm.group(3).strip().split("\n")]}
+        # The hidden clans: what each one does by Tier I, III and V, and whose trick a node is
+        if "| Clan | Obsession |" in body:
+            t["clans"] = clans(body, where)
+            for n in nodes:
+                cl = re.match(r"([A-Z][\w ]*?) trick\. ", n["text"])
+                if cl:
+                    _need(cl.group(1) in [c["name"] for c in t["clans"]], where, f"the clan of the trick {n['name']}")
+                    n["clan"] = cl.group(1)
         # Entry rules written into the Needs line.
         needs = t["needs"]
         rules = {}
@@ -490,6 +510,9 @@ def parse_trees(docs, fname, kind):
         m = re.search(r"root costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
+        m = re.search(r"A Hunter's Shadow School .+ learns this Form for free", needs)
+        if m:
+            rules["rootFreeFor"] = "The Hunter"
         m = re.search(r"root needs Tier (I+V?)", needs)
         if m:
             rules["rootTier"] = roman(m.group(1))
