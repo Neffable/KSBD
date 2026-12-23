@@ -467,7 +467,7 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 { #the-true-form }
 
 - **In the shell.** You start every fight with nothing showing.
-- **1. Wings.** You can fly: you cross gaps, water and Difficult ground freely, and leaving Close doesn't count as a Withdraw. Your Strikes reach Short.
+- **1. Wings.** You can [fly](combat.md#height), up and down as well as across: you cross gaps, water and Difficult ground freely, and leaving Close doesn't count as a Withdraw. Your Strikes reach Short.
 - **2. Burning Crown.** Your Strikes get +2 Edge against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, every foe at Close takes fire damage equal to half your Tier (round up), and Armor counts against it. You have −1 Defense, because the shell is emptying.
 - **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes too, from another side: one foe within Short takes damage equal to your Tier x 2, plus 2, and Armor counts against it. Your penalty is −2 Defense in all.
 - **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, and Armor counts against it.
@@ -988,7 +988,7 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 | III | **Whiskers Blown Off** | Upgrade of *Drawn Breath* | Through Stone | When you let go at Hold 3 or more, the wind of it knocks every foe at Close to you Prone, and one other foe at Close to your target takes half the arrow's damage. |
 | III | **Blown Aside** | Upgrade of *Drawn Breath* | Breath Held Long | Once a round, when a foe comes to Close to you while you're at Hold 3 or more, the shivering air pushes it back one band. |
 | III | **Through the Mountain** | Upgrade of *Through Stone* | Through Stone | Drawn Strikes also deal their damage straight past vigor. |
-| IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Blown Aside or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. |
+| IV | **Fifteen Miles** | Passive | Whiskers Blown Off or Blown Aside or Through the Mountain | Drawn Strikes reach any distance in the scene and beyond, if you know where the target is. Bands past Extreme don't make them harder to hit with. |
 | IV | **Over the Horizon** | Upgrade of *Fifteen Miles* | Fifteen Miles | Once a fight, when an arrow you let go at Hold 4 drops its target, the next is already on the string: you're at Hold 2. |
 
 **Branch: Right and Proper** (judgment, naming, seeking). Keystone **Seeking Flight** adds to the Form: your Strikes against the foe you've judged deal +2 damage.
