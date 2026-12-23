@@ -181,7 +181,7 @@ One-use items are bought with **Resources** (a fitting purchase is just made; so
 | **Fire dust** · Action | Thrown to Short: a Burst; everyone in it takes 2 damage and is Blinded |
 | **Smoke pellet** · Free | You and allies at Close become Concealed until you attack |
 | **Black powder charge** · Action | Thrown to Short, or set as a trap: a Burst dealing your Tier + 3 damage; destroys cover |
-| **Wine of Lam** · Action | Gain 2 Flame and take a curse on your next attack. Iron Monks and Pankrash students ignore the curse |
+| **Wine of Lam** · Action | Gain 2 Flame and take a curse on your next attack. Iron Monks, and students of Pankrash or the [Crashing Wave](styles/invincible-heavy-crashing-wave.md#at-your-lowest), ignore the curse |
 | **Paper talisman** | One use of a Red spell you name when it's made (*Reshape Ground* or *Fold Soldiers*, say), even if you have no Art |
 
 ### Devil liquor
@@ -192,7 +192,7 @@ Liquor distilled from devils, a colour for each kind. Every cup lends you someth
 | --- | --- | --- |
 | **Blue liquor** · Outside a fight | 1 | For three days you speak and understand any language, and you have small horns. Then a little blue devil climbs out of your mouth. Eat it to keep the gift for three more days (and take another mark), or let it go |
 | **Pale liquor** · Action | 2 | Heal a quarter of your full HP, then roll for a [mutation](#pale-mutations). Once an adventure, a cup drunk outside a fight also clears one Wound |
-| **Red liquor** · Free | 2 | Until the fight ends, +2 Edge and −2 Defense. Iron Monks and Pankrash students hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
+| **Red liquor** · Free | 2 | Until the fight ends, +2 Edge and −2 Defense. Iron Monks, and students of Pankrash or the Crashing Wave, hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
 | **Green liquor** · Outside a fight | 2 | For a scene you see what's hidden: ghosts, spirits, bound devils and the Art at work. Add 2 dice to Sense and Study rolls about them, and take a curse on everything else. Ask the GM one question: a verdant devil answers it truly, as a riddle. You shed your skin the next day |
 | **Gold liquor** · Free | 3, and a story | This turn and your next, you have a third action, and can Press or Strike one more time. On the turn after that you crash, and have only one action. Leaves **two** marks. Outside a fight, you work for three days without sleep, then sleep for one |
 

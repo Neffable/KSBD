@@ -21,6 +21,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py gems        (Diamond Soul, guarding and lending, and with more sorcery about)
+     python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
@@ -48,6 +49,14 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 #   makes it miss instead, for 3 Flame and only with your focus whole),
 #   doom (Doom the GM gets to spend),
 #   halve (halve one hit a fight), vigor_drink (heal half damage)
+def beggar(T, burden=0, cups=3):
+    """Invincible Heavy Crashing Wave, for depth() and crash_on()."""
+    return dict(
+        low=dict(burden=burden, start=1 + (T >= 5), cap=99 if T >= 5 else (T + 1) // 2 + 2, cups=cups, free=1 + (T >= 2), dmg=1 + (T >= 5),
+                 high=True, short=T >= 2, crash=T >= 3, cling=T >= 2, back=T >= 5, ankle=T >= 5, bottom=T >= 5, royal=T >= 5, tsunami=T >= 5),
+        guard=int(not burden), hp_t=int(T >= 2), many=T >= 3)
+
+
 # Flying Snow: Drift from moving on your turn (`per`, on average) and from attacks that miss
 # you, up to `cap`. A Strike made light does half damage; one that takes your weight
 # back spends all your Drift for `dmg` each, and leaves you solid until your next turn.
@@ -230,13 +239,17 @@ BUILDS = {
     'Diamond Soul, vessel': lambda T: dict(
         gem=dict(throw=2, turn=2, far=False, guard=T >= 2, lend=int(T < 5) if T >= 3 else None, two=T >= 5, all=T >= 5), facets=T >= 5,
         hp_t=int(T >= 2), armor=int(T >= 5), cancel=int(T >= 5)),
-    # III: High Tide, Breaking Wave, Second Wave, Undertow, Heavy Crash, Mendicant's Body,
-    #      Mendicant's Vow, Nothing to Cling To, Many Against One.
-    # V adds Tsunami (keystone), Shout That Moves the Sea, Weather the Storm, One Hundred Thirty
-    #      (keystone, +1 Armor), Driving Force, Cliff Edge, Kin Kiran's Fall.
-    'Invincible Heavy Crashing Wave': lambda T: dict(
-        both_hit=(T + 1) // 2, hp_t=1, guard=1, armor=int(T >= 5), edge=int(T >= 2), many=T >= 2,
-        **(dict(splash=dict(n=9, plus=int(T >= 3), area=True)) if T >= 2 else {})),
+    # (December 2026, "at your lowest": Depth, from poverty, drink, wounds and long odds, is how many
+    #  more bodies your Strike's wave catches. See depth() and crash_on() below. The old tree is in BEFORE.)
+    # III: High Tide, Undertow, Breaking Wave, Heavy Crash, Mendicant's Vow, Mendicant's Body, Old
+    #      Friend, the Jug, Nothing to Cling To, Many Against One.
+    # V adds One Hundred Thirty (no limit on Depth), Second Wave, By the Ankle, Nowhere Left to Fall,
+    #      Tsunami (keystone: the wave deals 1 more), The First Step to Royalty (keystone: Depth starts at 2).
+    # Pushes, pulls, hazards and Swinging Wide are left out: the script has no bands.
+    'Invincible Heavy Crashing Wave': lambda T: beggar(T),
+    'Crashing Wave, sober': lambda T: beggar(T, cups=0),
+    'Crashing Wave, a purse of 2': lambda T: beggar(T, burden=2),
+    'Crashing Wave, a purse of 4': lambda T: beggar(T, burden=4),
     # Second round: builds whose value is in statuses, interrupts and support.
     # (December 2026, "the still centre": it stakes Flame against a foe's wager and sends the
     #  blow back. See turned() below, and the keys of `circle_turn` there. The old drunk is in BEFORE.)
@@ -481,6 +494,7 @@ def pc(path, T, cfg, mods):
     if m.get('soul', {}).get('burnt'):       # carried in from earlier fights
         burn_soul(c, c.maxHP // 2, True)
     c.miles = 0
+    c.cups = 0                               # Crashing Wave: what it has drunk this fight
     c.lessons = {}                           # Pilgrim Fist: foe -> Strikes of its that have hit you
     c.st = {}
     c.broken, c.held, c.last, c.run, c.whole = set(), None, None, 0, False  # Five Elements: its seals
@@ -609,6 +623,52 @@ TURNS = [0, 0]   # tried, worked
 KEEP = [7]       # Flame it keeps for the foes' turns instead of Striking with it
 
 
+def depth(a, foes):
+    """Invincible Heavy Crashing Wave, how low the fighter has sunk: 1 (2 with The First Step to
+    Royalty), less Burden, and 1 each for a cup, being bloodied, and two foes or a mob at Close."""
+    w = a.m['low']
+    near = at_close(foes)
+    odds = len(near) > 1 or any(e.mob is not None for e in near)
+    return max(0, min(w['cap'], w['start'] - w['burden'] + a.cups + (a.HP <= a.maxHP // 2) + odds))
+
+
+def crash_on(a, t, foes, pressed):
+    """The wave: a Strike that hit t throws it into the next foe, and so on, for Depth more bodies,
+    with no roll. The nth takes n + 1 damage. A mob loses a body each time it's caught."""
+    w = a.m['low']
+    left = depth(a, foes) + (1 if w['high'] and pressed else 0)
+    up = [e for e in foes if e.alive()]
+    reach = up if w['short'] else at_close(foes)  # Breaking Wave: a body can fly as far as Short
+    if w['tsunami'] and 'tsunami' not in a.used and ROUND[0] >= HALO_ROUND and len(up) > 2:
+        a.used.add('tsunami')
+        left, reach = 99, up
+    # through the mobs first, so that it's at its biggest when it reaches the rest
+    line = sorted([e for e in reach if e is not t or e.mob is not None], key=lambda e: e.mob is None)
+    n, caught = 0, []
+    for e in line:
+        while left > 0 and e.alive():
+            n += 1
+            left -= 1
+            if e.mob is not None:
+                e.mob -= 1
+                continue
+            d = max(1, w['dmg'] + n - e.Armor)
+            e.HP -= d
+            caught.append((e, d))
+            break
+    if caught and w['crash']:
+        caught[-1][0].HP -= (a.T + 1) // 2  # Heavy Crash
+    if w['back'] and len(caught) > 1 and 'back' not in a.used:
+        a.used.add('back')
+        for e, d in caught[:-1]:
+            e.HP -= d  # Second Wave
+    down = sum(not e.alive() for e in line)
+    a.drops += down
+    if down and w['ankle']:
+        a.borrowed = a.T  # By the Ankle
+
+
+SESSION = 1 / 3  # how often a once-a-session power is still there: about three fights a session
 HALO_ROUND = 3  # by this round a fighter has the Halo 6 that once-a-fight Tier IV powers need
 
 
@@ -882,6 +942,10 @@ def take(t, d, src=None):
         d = thrown(t, d, src)
     if m is not None and src is not None:
         d = wards(t, d, src)
+    if m is not None and (m.get('low') or {}).get('bottom') and src is not None and d >= t.HP and 'bottom' not in t.used and not m['low']['burden']:
+        t.used.add('bottom')
+        if random.random() < SESSION:  # Nowhere Left to Fall
+            t.HP, d = 1, 0
     if m is not None and t.halves and d >= 6:
         t.halves -= 1
         d //= 2
@@ -1331,6 +1395,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.pressed_ally = True
             if m.get('heal_flame'):
                 a.F = min(10, a.F + 1)
+    lo = m.get('low')
+    if lo:
+        up = [e for e in enemies if e.alive()]
+        if a.cups < (lo['cups'] if len(up) > 2 or any(e.mob is not None for e in up) else min(lo['cups'], lo['free'])):
+            a.cups += 1  # one drink a turn, free
+        if lo['royal'] and a.HP <= a.maxHP // 2:
+            a.F = min(10, a.F + 1)  # The First Step to Royalty
     hw = m.get('howl') if a.side == 'pc' else None
     if hw and acts:
         acts = max(0, acts - beast_turn(a, hw, allies, enemies))
@@ -1449,6 +1520,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale = 0
     sung = 1 if a.side == 'pc' and any(p is not a and p.alive() and p.m.get('song', {}).get('beat') and a in at_close([q for q in allies if q is not p]) for p in allies) else 0
     aim = sung + (ls.get('hit', 0) if known else 0)
+    if lo:
+        aim -= max(0, a.cups - lo['free'])  # the jug spoils your aim
     if m.get('opening') and ROUND[0] <= 3:
         aim += m['opening']  # Low Oak Opening
     if m.get('bloodied_aim') and a.HP <= a.maxHP // 2:
@@ -1675,6 +1748,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     if m.get('fist') and 'fist' not in a.used and ROUND[0] >= HALO_ROUND:
                         a.used.add('fist')
                         d += 6 + a.stored  # Evil-Quelling Fist: your Halo and the store
+                if lo and lo['cling'] and not lo['burden']:
+                    d += depth(a, enemies) >= 3  # Nothing to Cling To
                 d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
@@ -1768,6 +1843,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('strike_st') and t.alive() and t.mob is None:
                     t.st[m['strike_st']] = 1
+                if lo:
+                    crash_on(a, t, enemies, press_hits)
                 if sn and a.falling and sn['burst'] and (sn['burst'] == 'always' or 'aval' not in a.used and ROUND[0] >= HALO_ROUND) and a.drift >= 3:
                     a.used.add('aval')  # Avalanche, with Buried
                     if a.drift >= 5 and t.mob is None and t.alive():
@@ -2642,6 +2719,7 @@ STYLES = {
     'Rider of the Endless Path': ['Rider, lancer', 'Rider, keeper', 'Rider, courier'],
     'Invincible Heavy Crashing Wave': ['Invincible Heavy Crashing Wave'],
 }
+BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
 # What those builds were before the pass, for `styles before`.
 OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1)
 OLD_SOULS = lambda T: dict(edge=3 if T >= 5 else 2, flame0=2, orbit=dict(BUILDS['Sword Souls'](T)['orbit'], dmg=(T + 1) // 2))
@@ -2668,7 +2746,9 @@ BEFORE = {
     # the skin that burst: three Armor on the foes' turns, and a full Strike out of it every turn
     **dict.fromkeys(('Diamond Soul', 'Diamond Soul, vessel'), lambda T: dict(
         gem=None, facets=False, stone=dict(again=T >= 3, stored=T >= 3), pen=int(T >= 2))),
-    'Invincible Heavy Crashing Wave': lambda T: dict(both_hit=T, **(dict(splash=dict(n=9, plus=2 if T >= 3 else 0, area=True)) if T >= 2 else {})),
+    'Invincible Heavy Crashing Wave': lambda T: dict(  # Breaking Wave as an area Strike, and High Tide
+        low=None, both_hit=(T + 1) // 2, hp_t=1, guard=1, armor=int(T >= 5), edge=int(T >= 2), many=T >= 2,
+        **(dict(splash=dict(n=9, plus=int(T >= 3), area=True)) if T >= 2 else {})),
     'Pilgrim Fist, troubadour': lambda T: dict(song=dict(BUILDS['Pilgrim Fist, troubadour'](T)['song'], win='drop' if T >= 3 else '')),
 }
 
@@ -2681,6 +2761,8 @@ def before():
         BUILDS[b] = changed[b].__getitem__
 
 
+# The fights the `beggars` test adds: one lone foe a Tier up, and nothing but bodies.
+ODDS = {'Lone': [('legend', 1)], 'Horde': [('mob', 0, '', 8)] * 3 + [('std', 0)] * 2}
 MIXED = {
     'Hard': [('elite', 0)] * 2 + [('std', 0)] * 3,
     'Deadly': [('legend', 0), ('std', 0), ('std', 0)],
@@ -2725,13 +2807,27 @@ def gems(N=4000):
         styles(N, only=STYLES['Diamond Soul'])
 
 
+def beggars(N=2500):
+    """Invincible Heavy Crashing Wave, with and without drink and wealth, against few and many."""
+    names = ['Bare engine'] + BEGGARS + ['Ki Rata, dodging', 'Sword Souls, warded']
+    fights = list(MIXED) + list(ODDS)
+    jobs = [(T, e, b, N, False) for T in range(1, 6) for b in names for e in fights]
+    with Pool() as pool:
+        won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
+    for T in range(1, 6):
+        print(f"{f'== Tier {T}, gain':32s}" + ''.join(f'{e:>8s}' for e in fights) + '  mean of the first three')
+        for b in names[1:]:
+            g = [100 * (won[T, e, b, N, False] - won[T, e, 'Bare engine', N, False]) for e in fights]
+            print(f'{b:32s}' + ''.join(f'{x:+8.1f}' for x in g) + f'{st.mean(g[:3]):+8.1f}', flush=True)
+
+
 def mixed_cell(job):
     """How often a party with this build in it wins, whatever Path it's on and whoever the others are."""
     T, enc, build, N, bare, *long = job
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = next((s for s, ways in STYLES.items() if build in ways), 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -2748,7 +2844,7 @@ def mixed_cell(job):
             if p.m.get('party_flame0'):
                 for q in pcs[:i] + pcs[i + 1:]:
                     q.F += 1  # Dance at the Crossroads
-        foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in MIXED[enc]]
+        foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in (MIXED.get(enc) or ODDS[enc])]
         for f in foes:
             f.m, f.drops, f.first_done, f.halves, f.st = {}, 0, True, 0, {}
         for u in pcs + foes if long else []:  # a long fight: everyone has twice the HP
@@ -2848,6 +2944,9 @@ if __name__ == '__main__':
         if 'before' in sys.argv:
             before()
         switch()
+        sys.exit()
+    if sys.argv[1:] == ['beggars']:
+        beggars()
         sys.exit()
     if sys.argv[1:] == ['souls']:
         souls()
