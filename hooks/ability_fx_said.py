@@ -599,7 +599,7 @@ SAID = {
     "Spit venom at a foe within Short: it's Poisoned": [P("foe", r=1, st=["Poisoned"])],
     "First time: it's also Blinded": [P("first", on="foe", st=["Blinded"])],
     "You can't be Disarmed, and your Unarmed attacks can be Bladed": [P("immune", st=["Disarmed"]), tag("alsoBladed")],
-    "First time: a Strike at Close deals +Tier damage, as something comes out of your arm": [P("dmg", n="T", on="strike", **iff("close", "fresh:Knives of Bone"))],
+    "First time: a Strike at Close deals extra damage equal to half your Tier (round up), as something comes out of your arm": [P("dmg", n="hT", on="strike", **iff("close", "fresh:Knives of Bone"))],
     "A Poisoned target is Dazed": [P("atk", atk={"kind": "gambit", "st": ["Dazed"], "if": ["tSt:Poisoned"]})],
     "First time: it's Stunned instead": [P("first", atk={"st": ["Stunned"]})],
     "Hold weapons in teeth and toes; +1 Edge with a light weapon": [P("edge", n=1, on="strike", **iff("light"))],

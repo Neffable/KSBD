@@ -113,6 +113,138 @@ PALM = dict(n=(1, 1, 1, 2, 2), dmg=2, great=2, all=1)  # Empty Palms: palms besi
 # great palm adds to each on something bigger, and the Flame when all of them land
 
 
+# The Shadow Arts, with no bands here: how often you and your partner are both at Close to the
+# foe you hit (near), a Spider's foe is at Close (spider), no foe is at Close to a Panther at the
+# end of its turn (alone), somebody walks into a trap (spring) and hadn't an action to spare for it (wire), and a foe
+# that wants poison out of it (purge: at this much damage a turn, when it only takes one action).
+CLAN = dict(near=0.6, spider=0.8, alone=0.6, wire=0.6, spring=0.7, purge=3)
+CLANS = ('Lizard', 'Panther', 'Bat', 'Moth', 'Spider', 'Viper', 'Toad', 'Centipede', 'Wolf', 'Stone Beetle', 'Scorpion', 'Wasp', 'Fox')
+
+
+def shadow(T, clan, tricks=True, obsession=True):
+    """The Shadow Arts from inside one clan. Everyone here knows the same stolen tricks: Coated Edge
+    and Two Venoms, from II Beetle's Back, from III Paralysing Dose, and at V Black Lotus (keystone:
+    poison deals Tier), Screaming Dose, Lizard Patience, Spider Climb, Knives of Bone and Wasp's Brand.
+    Each works once, unless it's the clan's own (`own`), which it has from the start. Not counted: the capstone, Nobody Saw, and
+    everything that is only about where people stand."""
+    viper = clan == 'Viper' and obsession
+    b = dict(ambush=True, clan=dict(name=clan if obsession else '', half=(T + 1) // 2, step=1 + (T >= 3) + (T >= 5), own=clan if tricks else ''))
+    if clan == 'Stone Beetle' and obsession:
+        b['armor'] = 1
+    if tricks or viper:
+        b.update(poison=T if T >= 5 and tricks else (T + 1) // 2 if viper else 1, two_venoms=tricks and T >= 2 or viper and T >= 3)
+    if tricks:
+        b['clan'].update(coat=2, brand=T >= 5 or clan == 'Wasp', back=T >= 2, bone=T >= 5 or clan == 'Toad' and T >= 3 or clan == 'Spider' and T >= 2)
+        if T >= 3:
+            b.update(gambit=(2, 'Stunned', 1), gambit_need='Poisoned', gambit_stale=None if clan == 'Viper' else 'Dazed')
+        if T >= 5:
+            b.update(ambush_pen=9, gambit_dmg=2 * T)
+    return b
+
+
+def clan_of(c):
+    return (getattr(c, 'm', None) or {}).get('clan') or {}
+
+
+def paired(a):
+    """Wolf: the fighter whose partner a is, or a itself (None: no wolf here)."""
+    for w in getattr(a, 'team', ()):
+        if clan_of(w).get('name') == 'Wolf' and w.alive():
+            mate = next((p for p in w.team if p is not w and p.alive()), None)
+            if a is w and mate or a is mate:
+                return w
+    return None
+
+
+def clan_turn(a, tgts):
+    """The start of a turn in Clan Initiate: what the obsession does before anyone is struck."""
+    c, n = a.m['clan'], a.m['clan']['name']
+    step, solid = c['step'], [e for e in tgts if e.mob is None]
+    a.sly = not a.first_done or n == 'Lizard' or n == 'Bat' and step >= 2 or n == 'Panther' and getattr(a, 'gone', False)
+    a.stung_r = False
+    if n == 'Toad' and step >= 3 and a.HP <= a.maxHP // 2:
+        a.HP = min(a.maxHP, a.HP + c['half'])
+    if n == 'Fox':
+        for e in sorted(solid, key=lambda e: e.guard)[:2 if step >= 2 else 1]:
+            e.howled = True
+        if step >= 3 and 'dead' not in a.used and ROUND[0] >= 2:
+            a.used.add('dead')  # The dead call, once someone is ready to be struck
+            for e in solid:
+                e.st['Dazed'] = 1
+    if n == 'Bat' and step >= 3 and 'dark' not in a.used and ROUND[0] >= 2:
+        a.used.add('dark')
+        for e in solid:
+            e.st['Blinded'] = 1
+    if n == 'Scorpion' and solid and (step >= 2 or ROUND[0] == 1):
+        for e in random.sample(solid, min(len(solid), 1 + (step >= 3 and random.random() < 0.5))):
+            if random.random() > CLAN['spring']:
+                continue
+            e.wired = True
+            take(e, c['half'])
+    if n == 'Wasp' or c.get('brand'):
+        if getattr(a, 'mark', None) is None or not a.mark.alive() and n == 'Wasp':
+            a.mark = min(solid, key=lambda e: e.guard) if solid else None
+        if n == 'Wasp' and step >= 3 and a.mark:
+            a.mark.F = max(0, a.mark.F - 2)
+
+
+def clan_edge(a, t):
+    """The damage an obsession, and a trick, adds to a Strike that hits."""
+    d, w = 0, paired(a)
+    if w and random.random() < CLAN['near']:
+        d += clan_of(w)['half']
+    c = clan_of(a)
+    if not c:
+        return d
+    n = c['name']
+    on = {'Lizard': a.sly, 'Panther': a.sly, 'Bat': True, 'Moth': True, 'Toad': True, 'Fox': True, 'Viper': True,
+          'Spider': random.random() < CLAN['spider'], 'Wasp': getattr(a, 'mark', None) is t,
+          'Scorpion': getattr(t, 'wired', False)}.get(n, False)
+    if on:
+        d += c['half']
+    if c.get('bone'):  # Knives of Bone and Spider Climb: each once, or every turn in its own clan
+        for trick in ('Toad', 'Spider'):
+            if trick not in a.used and (a.T >= 5 or trick == c['own']):
+                d += a.T if trick == 'Spider' else c['half']
+                if c['own'] != trick:
+                    a.used.add(trick)
+                break
+    return d
+
+
+def clan_foil(t, a):
+    """Curses on a foe's Strike at someone in a clan, or None if it can't be made at all."""
+    c = clan_of(t)
+    n, step = c.get('name'), c.get('step', 0)
+    if n == 'Lizard' and step >= 2:
+        return None if step >= 3 and shoots(a) else 1
+    if n == 'Panther' and getattr(t, 'gone', False):
+        return int(shoots(a))
+    if n == 'Stone Beetle' and shoots(a) and step >= 2:
+        if step >= 3 or getattr(t, 'plate', 0) != ROUND[0]:
+            t.plate = ROUND[0]
+            return None
+    if (n == 'Spider' and not shoots(a) or n == 'Wasp' and getattr(t, 'mark', None) is a) and step >= 2 and getattr(t, 'foiled', 0) != ROUND[0]:
+        t.foiled = ROUND[0]
+        return 1
+    return 0
+
+
+def clan_struck(a, t, enemies, hit):
+    """After a Strike: the other blade, the partner's wolf, and whether anyone can still see you."""
+    c, w = clan_of(a), paired(a)
+    if w and w is not a and hit and clan_of(w)['step'] >= 3 and t.alive() and getattr(w, 'there', 0) != ROUND[0] and random.random() < CLAN['near']:
+        w.there = ROUND[0]
+        take(t, max(0, w.Edge - getattr(t, 'Armor', 0)))
+    if not c:
+        return
+    if c['name'] == 'Centipede':
+        near = at_close(enemies)
+        for e in near[:2] if c['step'] >= 2 else near[:1]:
+            take(e, max(0, (a.T if c['step'] >= 3 else c['half']) - getattr(e, 'Armor', 0)))
+    a.gone = random.random() < CLAN['alone']
+
+
 def palms(T, **how):
     return dict(
         palm={**dict(n=PALM['n'][T - 1] + (T >= 5), dmg=PALM['dmg'], again=True, great=T >= 2, all=T >= 5, many=T >= 5, boom=T >= 5), **how},
@@ -433,19 +565,9 @@ BUILDS = {
     'Rider, courier': lambda T: dict(ride=dict(
         nature='shade', cap=3, start=3 if T >= 5 else 0, high=T >= 3, slip=T >= 3, swing=T >= 3,
         hit=int(T >= 5), guard=T >= 5, hp=T if T >= 5 else 0)),
-    # III: Clan Initiate, Coated Edge, Slow Rot, Two Venoms, Lizard Skin,
-    #      Lizard Patience, Paralysing Dose.  V adds Black Lotus (keystone:
-    #      poison deals Tier), Screaming Dose, Mark the Quarry, Silver Blades.
-    'Shadow Arts': lambda T: dict(ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
-                                  gambit=(2, 'Stunned', 1) if T >= 3 else None, gambit_need='Poisoned'),
-    # Centipede and Wolf with the poison. III: Centipede Grip, Wolf Pair, Four Knives, Flicker Away,
-    #      Coated Edge, Two Venoms, Paralysing Dose, Mark the Quarry.
-    # V adds Lizard Skin, Lizard Patience, Screaming Dose, Black Lotus (keystone), Slow Rot,
-    #      Two Marks, Silver Blades of Ovis, Stone Beetle Skin (keystone).
-    'Shadow Arts, many blades': lambda T: dict(
-        ambush=True, ambush_pen=9 if T >= 5 else 0, press_aim=1, edge=1, poison=T if T >= 5 else 1, two_venoms=T >= 2,
-        **(dict(boon=1, flicker=True, flicker_cost=1, gambit=(2, 'Stunned', 1), gambit_need='Poisoned') if T >= 3 else {}),
-        **(dict(gambit_dmg=2 * T) if T >= 5 else {})),
+    # the hidden clans: a poisoner and a blade (shadow() lists the nodes, `clans` runs all thirteen)
+    'Shadow Arts': lambda T: shadow(T, 'Viper'),
+    'Shadow Arts, many blades': lambda T: shadow(T, 'Centipede'),
     # III: Answering Blade, Quick Whistle, A Lifted Hand, Will Alone, Blades in
     #      Orbit, Many Edges (six weapons), Hungry Steel, Blades Already Drawn.
     # V adds Crushing Weight (keystone: orbit damage ignores 1 Armor), Thousand
@@ -618,7 +740,7 @@ CLASH = [False]  # clashes of wills, for both sides (the `styles` test plays the
 def clash(a, t, m):
     """Clash of wills (combat.md): the target may spend its interrupt and enough Flame to match
     the Strike, or one more to win and hit back. True if the Strike is cancelled."""
-    if t.mob is not None or a.mob is not None or m.get('imperceptible') or getattr(t, 'intr_round', 0) == ROUND[0]:
+    if t.mob is not None or a.mob is not None or m.get('imperceptible') or clan_of(a).get('own') == 'Centipede' or clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly or getattr(t, 'intr_round', 0) == ROUND[0]:
         return False
     bid = max(1, a.F + a.T - t.T)
     if t.F < bid:
@@ -789,6 +911,16 @@ def kind(f):
 def wards(t, d, src):
     """What a style's own defences take off a foe's Strike that has hit."""
     m = t.m
+    c = m.get('clan')
+    if c and d:
+        if c['name'] == 'Stone Beetle' and (c['step'] >= 3 and not shoots(src) or c['step'] == 1 and shoots(src)) and getattr(t, 'plate', 0) != ROUND[0]:
+            t.plate = ROUND[0]  # the shell: a shot, and at Tier V a blow
+            d = (d + 1) // 2
+        elif c.get('back') and t.F >= 1 and d >= 3 and getattr(t, 'intr_round', 0) != ROUND[0]:
+            t.F -= 1
+            t.intr_round = ROUND[0]  # Beetle's Back
+            d = max((d + 1) // 2 if c['own'] == 'Stone Beetle' or 'back' not in t.used else 0, 0) or max(0, d - t.T)
+            t.used.add('back')
     if t.shielded is not None:
         who, how = t.shielded
         if who.alive():
@@ -1704,6 +1836,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.HP -= 1
         if m.get('regen'):
             a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + m['regen'])
+        if m.get('clan'):
+            clan_turn(a, tgts)
         if m.get('stone') and not a.stone:
             in_stone(a, True)
         if m.get('gem'):
@@ -1718,8 +1852,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 return
     if has(a, 'Poisoned'):
         a.HP -= a.st['Poisoned']  # 1, or the poisoner's Tier with Black Lotus
-        acts -= a.st.get('purge', 1)  # an action to purge it (two with Two Venoms)
-        a.st.pop('Poisoned'); a.st.pop('purge', None)
+        if not getattr(a, 'venom', False):
+            acts -= a.st.get('purge', 1)  # an action to purge it (two with Two Venoms)
+            a.st.pop('Poisoned'); a.st.pop('purge', None)
+        elif a.venom == 1 and a.st['Poisoned'] >= CLAN['purge']:
+            acts -= 1  # a clan's poison: worth an action, never two
+            a.st.pop('Poisoned')
         if not a.alive():
             return
     if has(a, 'Stunned'):
@@ -1911,6 +2049,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
             scale -= 1
     pressed = getattr(a, 'pressed_ally', False)
     a.pressed_ally = False
+    if getattr(a, 'wired', False) and random.random() < CLAN['wire']:
+        acts -= 1  # Immobile, and the foe it wants is somewhere else
+    a.wired = False
     if pressed:
         acts -= 1
     struck = dazed  # a gambit takes the Strike's place
@@ -1951,7 +2092,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             r = roll(scale + sim.attack_bonus(a))
             a.F -= g[0]
             if r >= t.Def:
-                t.st[g[1]] = g[2]
+                t.st[m['gambit_stale'] if m.get('gambit_stale') and a.gambits_used > 1 else g[1]] = g[2]
                 if m.get('gambit_dmg'):
                     take(t, m['gambit_dmg'])
             else:
@@ -2024,6 +2165,15 @@ def turn(a, allies, enemies, cfg, foes_acted):
             sb = m.get('first_boon', 0) if not a.first_done else 0
             if m.get('soul', {}).get('dive') and a.shown and not pressed:
                 sb += 1  # Descend Like Judgment, on the turn's first attack
+            if m.get('clan'):
+                sb += m['clan'].get('brand', False) and (a.mark is t) and ('brand' not in a.used or m['clan']['own'] == 'Wasp')
+                a.used.add('brand')
+                sb += m['clan']['name'] == 'Panther' and m['clan']['step'] >= 2 and a.sly
+                sb += m['clan']['own'] == 'Moth' and a.T >= 2
+            wolf = paired(a) if a.side == 'pc' else None
+            if wolf and clan_of(wolf)['step'] >= 2 and getattr(wolf, 'paired_r', 0) != ROUND[0] and random.random() < CLAN['near']:
+                wolf.paired_r = ROUND[0]
+                sb += 1
             fresh_foe = m.get('draw_cut') and not a.first_done and not foes_acted and ROUND[0] == 1
             if m.get('draw_cut') and not a.first_done and not fresh_foe:
                 sb += 1  # Blade at Rest: a boon, or your Tier in damage on a foe that hasn't acted
@@ -2066,7 +2216,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 hazy = tm.get('haze') and (tm['haze'] != 'first' or getattr(t, 'hazed', 0) != ROUND[0])
                 if hazy:
                     t.hazed = ROUND[0]
-                cursed = (1 if hazy else 0) + (1 if has(a, 'Angry') else 0)
+                foil = clan_foil(t, a)
+                if foil is None:
+                    r = -1
+                cursed = (1 if hazy else 0) + (1 if has(a, 'Angry') else 0) + (foil or 0) + (1 if has(a, 'Blinded') else 0)
                 if cursed and r >= t.Def:
                     r -= max(random.randint(1, 6) for _ in range(cursed))
                 if tm.get('flicker') and r >= t.Def and t.F >= tm.get('flicker_cost', 0) and getattr(t, 'intr_round', 0) != ROUND[0]:
@@ -2182,6 +2335,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     k = min(m['road']['blow'], a.miles)  # Road Behind the Blow
                     a.miles -= k
                     d += k
+                if a.side == 'pc':
+                    d += clan_edge(a, t)
                 if m.get('both_hit') and press_hits:
                     d += m['both_hit']
                 if m.get('bloodied_dmg') and a.HP <= a.maxHP // 2:
@@ -2222,6 +2377,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
                 if metal:
                     pen = 9  # Answer in Metal
+                if clan_of(a).get('name') == 'Panther' and clan_of(a)['step'] >= 3 and a.sly:
+                    pen = 9
                 if eye and (eye.get('pen') or perfect):
                     pen += 9 if perfect else a.look  # Twenty Five Cuts, the keystone and the Strike
                 if hands and pr['pen']:
@@ -2317,6 +2474,16 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if m.get('poison') and t.alive() and t.mob is None:
                     t.st['Poisoned'] = m['poison']
                     t.st['purge'] = 2 if m.get('two_venoms') else 1
+                    if m.get('clan'):
+                        t.venom = t.st.pop('purge')
+                        if clan_of(a)['name'] == 'Viper' and clan_of(a)['step'] >= 3:
+                            t.venom = 2  # nobody can purge it
+                        if clan_of(a).get('coat') and ('coat' not in a.used or clan_of(a)['own'] == 'Viper'):
+                            a.used.add('coat')  # Coated Edge, the first time
+                            t.F = max(0, t.F - 2)
+                if a.side == 'foe' and clan_of(t).get('name') == 'Toad' and clan_of(t)['step'] >= 2 and a.mob is None and not shoots(a) and getattr(t, 'spat', 0) != ROUND[0]:
+                    t.spat = ROUND[0]
+                    a.st['Poisoned'], a.venom = tm.get('poison', 1), 2 if tm.get('two_venoms') else 1
                 if m.get('hit_flame'):
                     a.F_next = m['hit_flame']
                 if before and not t.alive():
@@ -2370,6 +2537,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 flurry(a, t, enemies, r >= t.Def)
             struck = True
             a.first_done = True
+            if a.side == 'pc':
+                clan_struck(a, t, enemies, r >= tdef)
             if not a.alive():
                 break
             if a.side == 'pc':
@@ -3198,6 +3367,10 @@ STYLES = {
     'Rider of the Endless Path': ['Rider, lancer', 'Rider, keeper', 'Rider, courier'],
     'Invincible Heavy Crashing Wave': ['Invincible Heavy Crashing Wave'],
 }
+HIDDEN = [f'Shadow Arts, {c}' for c in CLANS]
+BUILDS.update({f'Shadow Arts, {c}': (lambda T, c=c: shadow(T, c)) for c in CLANS})
+BUILDS['Shadow Arts, no clan'] = lambda T: shadow(T, '', obsession=False)
+BUILDS['Shadow Arts, no tricks'] = lambda T: shadow(T, 'Viper', tricks=False)
 PALMS = ['Empty Palms', 'Empty Palms, many palms only', 'Empty Palms, great palm only', 'Empty Palms, one palm']
 PROUD = ['Leisure Kicks', 'Leisure Kicks, rich', 'Leisure Kicks, hands never out']
 BEGGARS = ['Invincible Heavy Crashing Wave', 'Crashing Wave, sober', 'Crashing Wave, a purse of 2', 'Crashing Wave, a purse of 4']
@@ -3230,7 +3403,13 @@ BEFORE = {
     # the tree with no eye: flat immunities, a crit range and a still body
     'Twenty Five Purities': lambda T: dict(eye=None, **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
                                            **(dict(font=2, regen=1) if T >= 5 else {})),
-    'Shadow Arts, many blades': lambda T: dict(flicker_cost=0),
+    # one general-purpose assassin, and one with the Centipede's and Wolf's nodes
+    'Shadow Arts': lambda T: dict(clan=None, armor=0, ambush=True, ambush_pen=9, poison=T if T >= 5 else 1, two_venoms=True,
+                                  gambit=(2, 'Stunned', 1) if T >= 3 else None, gambit_need='Poisoned', gambit_stale=None, gambit_dmg=0),
+    'Shadow Arts, many blades': lambda T: dict(
+        clan=None, armor=0, ambush=True, ambush_pen=9 if T >= 5 else 0, press_aim=1, edge=1, poison=T if T >= 5 else 1, two_venoms=T >= 2,
+        gambit_stale=None, gambit_dmg=2 * T if T >= 5 else 0,
+        **(dict(boon=1, flicker=True, flicker_cost=0, gambit=(2, 'Stunned', 1), gambit_need='Poisoned') if T >= 3 else {})),
     **dict.fromkeys(('Pattram Sword Hand', 'Pattram, cleaving'), lambda T: dict(
         wind=None, edge=1, drop_flame=int(T >= 3), r4curse=True if T < 5 else 'bloodied')),
     'Leisure Kicks': lambda T: dict(kick=2 if T >= 5 else 1, both_hit=T, two_press=T >= 2, pride=None),  # kick, then punch
@@ -3311,6 +3490,12 @@ def archers(N=3000):
     styles(N, tiers=(1, 2, 3, 4, 5), only=ARCHERS + ['Ki Rata, dodging'])
 
 
+def clans(N=2500):
+    """The Shadow Arts: all thirteen clans with the same stolen tricks, then no clan and no tricks.
+    `clans long` puts five of them in fights where everyone has twice the HP."""
+    styles(N, only=HIDDEN + STYLES['The Shadow Arts'] + ['Shadow Arts, no clan', 'Shadow Arts, no tricks', 'Ki Rata, dodging'])
+
+
 def gems(N=4000):
     """Diamond Soul's two ways, against the usual share of foes with sorcery and against half of them."""
     for share in (0.1, 0.5):
@@ -3370,7 +3555,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'The Shadow Arts' if build.startswith('Shadow Arts') else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -3467,22 +3652,22 @@ def wide(N=2500):
         print(f"{'Ki Rata, dodging':28s}{gain('Ki Rata, dodging'):+26.1f}", flush=True)
 
 
-def shapes(N=1500):
+def shapes(N=1500, ways=SHAPED, tiers=(1, 2, 3, 4, 5)):
     """The same gain at every Tier, in fights of the usual length and in long ones."""
-    names = ['Bare engine'] + SHAPED
-    jobs = [(T, e, b, N, False) + long for long in ((), ('long',)) for T in range(1, 6) for b in names for e in MIXED]
+    names = ['Bare engine'] + ways
+    jobs = [(T, e, b, N, False) + long for long in ((), ('long',)) for T in tiers for b in names for e in MIXED]
     with Pool() as pool:
         won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
     for long in (), ('long',):
-        print('== ' + ('long fights (twice the HP)' if long else 'usual fights') + ', gain at Tiers I to V')
-        for b in SHAPED:
-            print(f'{b:32s}' + ''.join(f"{100 * st.mean(won[(T, e, b, N, False) + long] - won[(T, e, 'Bare engine', N, False) + long] for e in MIXED):+7.1f}" for T in range(1, 6)), flush=True)
+        print('== ' + ('long fights (twice the HP)' if long else 'usual fights') + ', gain at Tiers ' + ', '.join(map(str, tiers)))
+        for b in ways:
+            print(f'{b:32s}' + ''.join(f"{100 * st.mean(won[(T, e, b, N, False) + long] - won[(T, e, 'Bare engine', N, False) + long] for e in MIXED):+7.1f}" for T in tiers), flush=True)
 
 
 def styles(N=4000, tiers=(3, 5), only=None, bare=False):
     """Every style, one fighter of it with three of the others: how much more often the party
     wins than with a fighter who has no style at all in the same seat."""
-    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + ARCHERS[1:] + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
+    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + ARCHERS[1:] + HIDDEN + ['Shadow Arts, no clan', 'Shadow Arts, no tricks'] + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
     jobs = [(T, e, b, N, bare) for T in tiers for b in names for e in MIXED]
     with Pool() as pool:
         won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
@@ -3596,6 +3781,14 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['archers']:
         archers()
+        sys.exit()
+    if sys.argv[1:] == ['clans', 'long']:
+        shapes(1200, [f'Shadow Arts, {c}' for c in ('Viper', 'Centipede', 'Toad', 'no clan', 'no tricks')], (1, 3, 5))
+        sys.exit()
+    if sys.argv[1:2] == ['clans']:
+        if 'before' in sys.argv:  # only the two builds of STYLES change
+            before()
+        clans()
         sys.exit()
     if sys.argv[1:] == ['gems']:
         gems()

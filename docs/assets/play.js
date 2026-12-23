@@ -443,7 +443,7 @@
     "Put Out the Lights": "Free, once a fight (Bat clan, Tier V). Every foe is Blinded until the end of its next turn.",
     "Throw a Voice": "Free, once a turn (Fox clan). A foe within Medium takes a curse on its next attack, and your next Strike against it this turn deals extra damage equal to half your Tier. From Tier III two foes hear it.",
     "The Dead Call": "Free, once a fight (Fox clan, Tier V). Every foe is Dazed until the end of its next turn.",
-    "Clan Trap": "Free, once a turn (Scorpion clan, from Tier III). Set a trap within Short: the first foe to enter is Immobile until it spends an action, and takes your Edge in damage. You can have two at a time.",
+    "Clan Trap": "Free, once a turn (Scorpion clan, from Tier III). Set a trap within Short: the first foe to enter is Immobile until it spends an action, and takes half your Tier in damage (round up). You can have two at a time.",
     "The Thirteenth School": "Once a fight: vanish and reappear at Close to any foe, and Strike it with your whole Flame, ignoring Guard and Armor. If it drops, become Concealed again. Every trick you know is fresh again.",
     "Shadow-Step": "Halo 3+: once a round, teleport to Close with your Quarry. Your Strikes against your Quarry get +1 boon.",
     "Signature": "Halo 6+: your Signature. It drops Halo to 0."
@@ -2293,7 +2293,7 @@
   // u.clan is the clan they belong to, and works only in the clan's Form. u.known holds
   // the tricks everyone here has seen: the "First time" of a trick (a clause with the
   // condition "fresh:X", or the ability's "first" records) works only while it isn't there.
-  var CLAN_TRAP = { st: ["Immobile"], dmg: "E", hold: 1 };
+  var CLAN_TRAP = { st: ["Immobile"], dmg: "hT", hold: 1 };
   function clanHalf(u) { return Math.ceil(u.T / 2); }
   // a character saved before there were clans gets the one whose trick they learned first
   function clanFor(h) {
@@ -2335,16 +2335,16 @@
       case "Bat": more(["clanHit:glide"]); break;
       case "Moth":
         more(["movedNow"]); add("freeMove", 2); add("nodiff", 1); add("tag", 1, { k: "noFall" });
-        if (T3) { add("freeWithdraw", 1); add("def", 1); }
+        if (T3) add("freeWithdraw", 1);
         break;
       case "Spider":
         more(["close"]); add("high", 1);
         if (T3) add("curseIn", 1, { once: "round", if: ["aClose"] });
         if (T5) add("onhit", 1, { on: "strike", st: ["Immobile"], if: ["close"] });
         break;
-      case "Viper": add("onhit", 1, { on: "strike", st: ["Poisoned"] }); add("tag", 1, { k: "venomHalf" }); break;
+      case "Viper": more(undefined); add("onhit", 1, { on: "strike", st: ["Poisoned"] }); add("tag", 1, { k: "venomHalf" }); break;
       case "Toad": more(undefined); add("immune", 1, { st: ["Disarmed"] }); add("tag", 1, { k: "alsoBladed" }); break;
-      case "Wolf": more(["mateAt"]); add("trig", 1, { on: "fightStart", what: "ask", ask: "partner" }); if (T3) add("boon", 1, { on: "strike", if: ["mateAt"] }); break;
+      case "Wolf": more(["mateAt"]); add("trig", 1, { on: "fightStart", what: "ask", ask: "partner" }); if (T3) add("boon", 1, { on: "strike", if: ["mateAt", "pairFirst"] }); break;
       case "Stone Beetle": add("armor", 1); break;
       case "Scorpion": more(["tSt:Immobile"]); add("trig", 1, { on: "fightStart", what: "ask", ask: "trap" }); if (T3) add("traps", 2); break;
       case "Wasp":
@@ -2368,14 +2368,17 @@
     if (G.over) return;
     if (tn && inClan(a, "Centipede") && alive(a) && !tn.centipede) {
       var near = foesAtClose(a), n = a.T >= 5 ? a.T : clanHalf(a);
+      near.sort(function (x, y) { return (y === on) - (x === on) || gLeft(x) - gLeft(y); });
       if (near.length) {
         tn.centipede = 1;
-        if (a.T < 3) near = [near.indexOf(on) >= 0 ? on : near.slice().sort(function (x, y) { return gLeft(x) - gLeft(y); })[0]];
-        log("pc", "Another blade finds " + near.map(nm).join(", ") + ": " + n + " damage (Centipede clan).");
-        near.forEach(function (f) { if (alive(f)) damage(f, n, a); });
+        near = near.slice(0, a.T >= 3 ? 2 : 1);
+        log("pc", "Another blade finds " + near.map(nm).join(", ") + ": " + n + " damage, less Armor (Centipede clan).");
+        near.forEach(function (f) { if (alive(f)) damage(f, Math.max(0, n - armorOf(f)), a); });
         await settleScars();
       }
     }
+    var pack = [a, byId(a.mateId)].filter(function (w) { return w && inClan(w, "Wolf", 3) && w.roundFlags && pairAt(a, t) && band(a, t) === 0; })[0];
+    if (pack) pack.roundFlags.pairFirst = 1;
     if (!r || !r.hit) return;
     var wolf = sideOf(a.side).filter(function (w) { return w !== a && inClan(w, "Wolf", 5) && w.mateId === a.id && !w.down && w.roundFlags && !w.roundFlags.pair && alive(on) && band(w, on) === 0; })[0];
     if (wolf) {
@@ -2400,13 +2403,14 @@
   }
   // Toad, Tier III: whoever hits them from Close is Poisoned
   function toadStings(t, a) {
-    if (!inClan(t, "Toad", 3) || a.side === t.side || !alive(a) || band(a, t) > 0 || S(a, "Poisoned")) return;
+    if (!inClan(t, "Toad", 3) || a.side === t.side || !alive(a) || band(a, t) > 0 || !t.roundFlags || t.roundFlags.sting) return;
+    t.roundFlags.sting = 1;
     setStatus(a, "Poisoned", 99, t); if (S(a, "Poisoned")) log("pc", nm(a) + " has touched " + nm(t) + ", and is Poisoned (Toad clan).");
   }
   // the start of a turn: the Toad grows back, and the Wasp's foe isn't its own master
   async function clanTurn(u) {
     if (!alive(u) || u.down) return;
-    if (inClan(u, "Toad", 5) && u.HP < u.maxHP) { var h = Math.min(u.T, u.maxHP - u.HP); u.HP += h; log("pc", nm(u) + " grows back " + h + " HP (Toad clan)."); }
+    if (inClan(u, "Toad", 5) && u.HP <= u.maxHP / 2) { var h = Math.min(clanHalf(u), u.maxHP - u.HP); u.HP += h; log("pc", nm(u) + " grows back " + h + " HP (Toad clan)."); }
     var m = inClan(u, "Wasp", 5) && byId(u.gmarked);
     if (!m || !alive(m)) return;
     var n = Math.min(2, m.F); m.F -= n;
@@ -2426,7 +2430,7 @@
     by.roundFlags.trapThere = 1;
     log("pc", "The trap at " + esc(ZS()[z].name) + " was there all along: " + nm(f) + " is Immobile until it spends an action (" + nm(by) + ", Scorpion clan).");
     setStatus(f, "Immobile", 99, by); if (f.st.Immobile) f.st.Immobile.trap = true;
-    damage(f, by.edge, by);
+    damage(f, clanHalf(by), by);
     return true;
   }
   // the computer uses whatever its clan gives for free
@@ -7387,6 +7391,7 @@
       case "staff": return !!u.staffy;
       // The Shadow Arts
       case "fresh": return fresh(u, arg);
+      case "pairFirst": return ![u, byId(u.mateId)].some(function (w) { return w && inClan(w, "Wolf", 3) && w.roundFlags && w.roundFlags.pairFirst; });
       case "mateAt": return !!t && band(u, t) === 0 && pairAt(u, t);
       case "tFlame": return !!t && t.F > 0;
       case "meHid": return S(u, "Concealed");
@@ -8451,7 +8456,7 @@
     }
     if (k === "trap") { // the Scorpion's, before anyone has moved
       var tz = ZS().filter(function (q) { return dist(u.pos, q.i) <= 2; }), tf = nearestFoe(u), at = tf ? trapZone(u, { r: 2 }) : u.pos;
-      if (me) at = (await ask("Where is " + nm(u) + "'s trap? The first foe to enter is Immobile until it spends an action, and takes " + u.edge + " damage.", tz.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
+      if (me) at = (await ask("Where is " + nm(u) + "'s trap? The first foe to enter is Immobile until it spends an action, and takes " + clanHalf(u) + " damage.", tz.map(function (q) { return { label: q.name, text: bandName(dist(u.pos, q.i)) + " from " + u.name, v: q.i + 1 }; }))) - 1;
       if (G.token !== tok) return;
       setTrap(u, { r: 2 }, CLAN_TRAP, "Clan Trap", { dest: at });
       return;
@@ -8463,7 +8468,7 @@
       u.mateId = w.id; w.mateId = u.id;
       var pair = u.has["Wolf's Partner"] ? [{ x: "def", n: 1, if: ["mateClose"] }] : [];
       if (inClan(u, "Wolf")) pair.push({ x: "dmg", n: "hT", on: "strike", if: ["mateAt"] });
-      if (inClan(u, "Wolf", 3)) pair.push({ x: "boon", n: 1, on: "strike", if: ["mateAt"] });
+      if (inClan(u, "Wolf", 3)) pair.push({ x: "boon", n: 1, on: "strike", if: ["mateAt", "pairFirst"] });
       gHold(u, w, pair, "fight", src);
       log("pc", nm(u) + " and " + nm(w) + " fight as a pair (" + esc(src) + ").");
     }

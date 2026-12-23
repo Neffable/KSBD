@@ -196,7 +196,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 - **Finishing Blow**: Finishing Blow against your Quarry adds your Halo to the damage.
 - **Core trait, *Quarry*** · Free: Mark one foe at the start of a fight. You always know where it is, it can't hide from you, and your Strikes against it get +1 Edge. When it falls, you can spend an action to mark a new one. *Rung 2:* +2 Edge instead, and when your Quarry falls you mark a new one at once, for free.
-- *Shadow School*: choose one of the six schools below at creation. *Second School* teaches you more. Each gives you one effect in a fight and one outside it.
+- *Shadow School*: choose one of the six schools below at creation. *Second School* teaches you more. Each gives you one effect in a fight and one outside it. If you learn [the Shadow Arts](styles.md#clans-and-tricks), your Shadow School is your clan there, and the Form is free. A *Second School* gives you its effects, not a second clan.
 - *Moth*: **In a fight**, your free move can cover two bands, and difficult features never slow you. **Outside**, you walk on water and along ropes and ledges, and no fall hurts you.
 - *Panther*: **In a fight**, you start Concealed. **Outside**, you make no sound at all, and get +1 die to Sneak.
 - *Wasp*: **In a fight**, your first hit on your Quarry brands it: you see through its eyes, and get +1 Defense against it for the rest of the fight. **Outside**, brand someone with a touch, and for a day you can look through their eyes for a moment at a time. You can keep one brand like this.

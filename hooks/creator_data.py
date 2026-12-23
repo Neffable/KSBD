@@ -949,7 +949,7 @@ def on_config(config, **kwargs):
     foes = _sibling("foe_attacks").load(config["docs_dir"], ATTACK_TAGS)
     _foes_blob = json.dumps(foes, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # the hidden clans of the Shadow Arts, for the hero panel
-    clans = [c for t in _data["styles"] for c in t.get("clans", [])]
+    clans = [c for t in _data["trees"] for c in t.get("clans", [])]
     _clans_blob = json.dumps(clans, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # every stat block and what play mode does with each move, for the fight builder
     blocks = _sibling("foe_blocks").compile_all(config["docs_dir"])

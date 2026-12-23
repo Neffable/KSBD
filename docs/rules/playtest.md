@@ -643,7 +643,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 4 | Sword Souls | Lore: Jagganoth's art. Its place, level with Sword Law, is this game's choice | +33 | **+20** |
 | 4 | Head of John | Guess | +25 | **+18** |
 | 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21**, now +18 ([rebuilt](#the-lent-skin)) |
-| 5 | The Shadow Arts | Guess | +20 | **+19** |
+| 5 | The Shadow Arts | Guess | +20 | **+19**, now +21 ([rebuilt](#one-obsession)) |
 | 5 | Howl of the Cursed | Guess | +14 | **+15** |
 | 5 | Rider of the Endless Path | Guess | +12 | **+14** |
 | 5 | Shivering Arrow | Guess | +10 | **+12**, now +17 ([rebuilt](#the-held-arrow)) |
@@ -999,6 +999,40 @@ The script has no bands and no capstone, so it doesn't count reach. That makes t
 **First things to change** if it's too strong at your table: the third palm waits until Tier V. If it's too weak, *No Wasted Palm* rolls every missed palm again, not just one.
 
 `python3 tools/combat-sim/builds.py palms` prints the tables.
+
+## One obsession
+
+The [Shadow Arts](styles.md#the-shadow-arts) used to be one general-purpose assassin. Now a character belongs to one of thirteen clans, whose obsession always works, and steals tricks that work fully only once a fight. The test is the one from [One of each style](#one-of-each-style): one fighter of the clan with three fighters of other styles, 2,500 fights for each number, so chance moves one by about 1 point. All thirteen know the same stolen tricks and their own clan's.
+
+| Clan | Gain at Tier III | Gain at Tier V | Mean |
+| --- | --- | --- | --- |
+| Toad | +25 | +26 | **+25** |
+| Fox | +25 | +23 | **+24** |
+| Centipede | +21 | +25 | **+23** |
+| Wolf | +22 | +23 | **+23** |
+| Lizard | +20 | +22 | **+21** |
+| Scorpion | +20 | +22 | **+21** |
+| Moth | +20 | +21 | **+20** |
+| Spider | +23 | +18 | **+20** |
+| Stone Beetle | +17 | +24 | **+20** |
+| Wasp | +19 | +22 | **+20** |
+| Panther | +20 | +20 | **+20** |
+| Viper | +19 | +17 | **+18** |
+| Bat | +16 | +19 | **+17** |
+| *No clan, only the tricks* | +12 | +16 | **+14** |
+| *A Viper with no tricks* | +12 | +7 | **+9** |
+
+- **The strength stayed where it was.** The thirteen average +21. In the same test the old tree's best build, with the Centipede's and Wolf's nodes, gains +21, and the old poisoner only +5.
+- **You need both halves.** The tricks without a clan, or a clan without tricks, are worth about half to two thirds of the whole.
+- **The clans are close, not equal.** Toad and Fox lead, Bat and Viper trail. Bat, Moth, Panther and Spider are about where people stand, and the script has no bands, so they're worth more on a map than here.
+- **Fading hardly shows.** In fights where everyone has twice the HP, a Viper, a Centipede and a Toad gain about as much as in short ones, or a little more, because the obsession and the poison keep working. Running out of surprises changes what you can do more than how often you win.
+- **At Tier I** a Viper gains +13, a Centipede and a Toad +12.
+
+**Not counted:** the capstone, *Nobody Saw*, clan law, and being hunted. The script guesses how often a partner is at Close (60%), how often a foe walks into a trap (70%) and whether a Panther ends a turn alone (60%).
+
+**If it's too strong at your table,** make *Beetle's Back* cost 2 Flame, or have the Toad's blood Poison one foe a fight. **If it's too weak,** let every trick be fresh again when you've dropped a foe.
+
+`python3 tools/combat-sim/builds.py clans` prints the table, and `clans long` the long fights.
 
 ## Path balance
 
