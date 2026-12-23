@@ -325,7 +325,13 @@
 .kp-fx-float.kp-fx-flame { color: #ffb347; font-size: 0.75rem; }
 .kp-fx-float.kp-fx-status { color: #c7b8ff; font-size: 0.72rem; }
 @keyframes kp-fxfloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -26px; } }
-@media (prefers-reduced-motion: reduce) { .kp-fx-line, .kp-fx-float { animation-name: kp-fxfade; } @keyframes kp-fxfade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } } }
+/* the name of an action, over whoever is doing it */
+.kp-fx-act { position: fixed; transform: translate(-50%, -100%); max-width: min(16rem, 70vw); padding: 0.2rem 0.6rem; border-radius: 0.35rem; text-align: center; font: 700 0.9rem/1.2 system-ui, sans-serif;
+  color: #fff3dc; background: rgba(20, 14, 12, 0.9); border: 1px solid #5f86b8; box-shadow: 0 3px 12px rgba(0,0,0,0.6); animation: kp-fxact 2800ms ease-out forwards; }
+.kp-fx-act::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: #140e0c; border: solid #5f86b8; border-width: 0 1px 1px 0; }
+.kp-fx-act-foe, .kp-fx-act-foe::after { border-color: #c0533a; }
+@keyframes kp-fxact { 0% { opacity: 0; margin-top: 8px; } 7% { opacity: 1; margin-top: 0; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kp-fx-line, .kp-fx-float, .kp-fx-act { animation-name: kp-fxfade; } @keyframes kp-fxfade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } } }
 
 /* map cards */
 .kp-pop { position: fixed; z-index: 30; width: 19rem; max-width: calc(100vw - 16px); max-height: 70vh; overflow-y: auto; padding: 0.6rem 0.75rem; border-radius: 8px;

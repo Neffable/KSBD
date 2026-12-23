@@ -1396,8 +1396,34 @@
     toSee = false;
     if (TUT.on || UI.setup.speed && !G.fast) render();
     var held = TUT.on && TUT.beat();
-    await (held || pause(700));
+    await (held || pause(1000));
   }
+
+  // The name of what someone does, over their head as they start it. When the
+  // computer plays them, the fight stops a moment so the name can be read
+  // before the dice are thrown; what a person plays never waits.
+  var doing = null; // the action under way: one name covers all its attacks
+  function personPlays(u) {
+    var mine = G.turn && G.turn.u === u;
+    if (mine && G.turn.auto) return false;
+    return u.side === "foe" ? gmRuns(u) : u.crew ? !!mine : u.ctrl === "me";
+  }
+  function watched() { return !!UI.setup.speed && !G.fast; }
+  function sayName(u, name) {
+    if (!name || G.over || doing && doing.id === u.id && doing.tok === G.token) return false;
+    fx("act", { on: u.id, text: name });
+    return true;
+  }
+  async function callOut(u, name) {
+    if (!personPlays(u) && watched()) render(); // where they stand now
+    if (sayName(u, name) && !personPlays(u)) await pause(600);
+  }
+  async function named(u, name, run) {
+    await callOut(u, name);
+    var was = doing; doing = { id: u.id, tok: G.token };
+    try { return await run(); } finally { doing = was; }
+  }
+  function actName(u, a) { return a.id === "Signature" ? u.sig : a.id === "By hand" ? "" : (a.label || a.id).replace(/ \([^)]*\)$/, ""); }
 
   // ------------------------------------------------------------ numbers
   function haloLit(u, n) { return u.side === "pc" && u.halo >= n; }
@@ -3543,6 +3569,7 @@
   var TEST = { oldClash: false, turtle: false };
   async function clash(a, t, w, cw, o) {
     G.clashRound = G.round + ":" + t.id;
+    await callOut(t, "Clash");
     var aF = a.F, tF = t.F;
     t.F -= cw; gainHalo(t);
     var at = w + a.T, dt = cw + t.T;
@@ -3700,10 +3727,11 @@
   // A Press never rolls (combat.md): it hits unless an ability turns it aside
   async function press(a, t, o) {
     o = o || {};
+    var label = o.label || "Press";
+    await callOut(a, label);
     swoop(a, t, o);
     gunSpin(a, t);
     if (a.drawN) dropDraw(a, "lets the arrow go for a quick shot");
-    var label = o.label || "Press";
     if (gNoAnswer(a, t, "press", o)) o = Object.assign({}, o, { noReact: true });
     var rx = await reactions(a, t, "press", o);
     t = rx.t;
@@ -3840,6 +3868,7 @@
       if (gunEmpty(a, t)) { log("info", nm(a) + "'s gun is empty: no Strike until it's loaded."); return { hit: false }; }
       shotFired(a, t);
     }
+    await callOut(a, o.label || "Strike");
     gunSpin(a, t);
     o.wager = w;
     var F0 = a.F, land = null;
@@ -4186,6 +4215,7 @@
 
   async function gambit(a, t, cost, label, effect, o) {
     o = o || {};
+    await callOut(a, label);
     if (label !== "Bring Down") swoop(a, t, o);
     if (cost && t.gp && t.gp.length && a.side !== t.side) { var gx = gsum(t, "gambitCost", null, a, {}); if (gx.n) { cost += gx.n; log("pc", "It costs " + nm(a) + " " + gx.n + " more Flame (" + esc(gx.why.join(", ")) + ")."); } }
     gunSpin(a, t);
@@ -4438,6 +4468,8 @@
     }
     await gIntMove(u, from0, leaving, how);
     if (u.side === "pc" && alive(u)) await foeWatch(u, from0);
+    // let the computer's step finish before whatever it does next
+    if (tc && !personPlays(u) && watched() && alive(u) && !G.over) { render(); await pause(450); }
     return true;
   }
 
@@ -5231,6 +5263,7 @@
     var t = T(), free = !t.moved;
     if (free) t.moved = true; else t.acts--;
     u.unloaded = false;
+    sayName(u, "Load");
     log("info", nm(u) + " loads the gun" + (free ? " (free move)" : " (1 action)") + ".");
   }
   // the computer loads with a free move it isn't using, or with an action when a Strike follows
@@ -9867,10 +9900,10 @@
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
     if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
-    await a.run(u, t, o || {});
+    await named(u, actName(u, a), function () { return a.run(u, t, o || {}); });
     if (u.beast) await claws(u);
     afterAction(u, id); BAG.goldCount();
-    await pause(300);
+    await pause(700);
     render();
     return true;
   }
@@ -10052,6 +10085,7 @@
   async function crewAuto(c) {
     var aim = aimOf(c), t = aim && aim.side === "foe" && alive(aim) ? aim : nearestFoe(c);
     if (!t) return;
+    G.turn.auto = true;
     if (!G.turn.moved && band(c, t) > c.reach && !canMove(c)) { var cs = bestStep(c, t); if (cs) { G.turn.moved = true; await stepUnit(c, cs, "move"); } }
     var attacked = G.turn.struck || G.turn.pressed;
     while (G.turn.acts > 0 && alive(c) && alive(t) && !attacked) {
@@ -10060,6 +10094,7 @@
       if (c.F >= Math.max(1, g)) await strike(c, t, c.F, {});
       else await press(c, t);
       G.turn.acts--; attacked = true;
+      await pause(700);
     }
   }
 
@@ -10067,7 +10102,8 @@
   function tt0(f) { return G.turn && G.turn.u === f && G.turn.acts > 0; }
   // A foe's Signature: once a fight, when it's bloodied or its Halo reaches 6, whichever is first.
   // Like a hero's, it drops Halo to 0 (to 5 from 10).
-  async function foeSignature(f, t) {
+  function foeSignature(f, t) { return named(f, f.def.sig.name, function () { return foeSigNow(f, t); }); }
+  async function foeSigNow(f, t) {
     f.once.sig = true;
     if (buildsHalo(f)) f.halo = f.halo >= 10 ? 5 : 0;
     var sg = f.def.sig;
@@ -10317,6 +10353,7 @@
   function foeBid(f, tt) {
     var hired = allies(f);
     f.roundFlags.bid = true; tt.acts--;
+    sayName(f, "Open the Bidding");
     hired.forEach(function (x) { addFlame(x, 2); });
     log("foe", nm(f) + ": <b>“Let the bidding open!”</b> " + hired.map(nm).join(", ") + " gain 2 Flame (Open the Bidding).");
   }
@@ -10346,6 +10383,7 @@
     var there = atFeet(f), w = f.F;
     f.once.black = true; tt.acts--; f.F = 0;
     show(f, "Black Flame");
+    await callOut(f, "Black Flame");
     log("foe", nm(f) + " erupts in <b>black flame</b>: a Burst at Close, friend or foe.");
     there = await gShielded(f, there, w, "fire");
     for (var i = 0; i < there.length; i++) {
@@ -10392,7 +10430,7 @@
   // it comes in at a run: a free Press on whoever it ran at
   async function foeRushIn(f, t, tt, how) {
     log("foe", nm(f) + " " + how + ".");
-    if (!await gBraced(f, t)) await press(f, t);
+    await named(f, how === "charges" ? "Charge" : "Rush", async function () { if (!await gBraced(f, t)) await press(f, t); });
     foeCharge(f, tt);
   }
   // the moves of the Tier II and III foes; returns "strike", "press" or "act"
@@ -10498,7 +10536,7 @@
     if (y.bodyFlame && t.bodies > k) { used(t, "bodyFlame"); var n = Math.min(y.bodyFlame, k); addFlame(t, n); log("foe", nm(t) + " closes over the gap: +" + n + " Flame."); }
     return k;
   }
-  function foeSay(f, name, text) { log("foe", nm(f) + ": <b>" + esc(name) + "</b>. " + text); }
+  function foeSay(f, name, text) { sayName(f, name); log("foe", nm(f) + ": <b>" + esc(name) + "</b>. " + text); }
   function foeSt(f, t, list) {
     (list || []).forEach(function (s) { if (alive(t)) setStatus(t, s[0], s[1], f); });
     var on = (list || []).filter(function (s) { return alive(t) && S(t, s[0]); }).map(function (s) { return s[0]; });
@@ -10507,6 +10545,7 @@
   function foeShove(f, t, n) { if (n && alive(t) && !S(t, "Immobile")) moveAway(t, f, n, true, true); }
   // an area from f: each one caught is rolled for, then hurt and marked
   async function foeAreaHit(f, list, w, sp, label) {
+    await callOut(f, label);
     list = await gShielded(f, list.filter(function (x) { return x !== f && alive(x) && !x.down && !x.vanishTill; }), w, label);
     log("foe", nm(f) + ": <b>" + esc(label) + "</b> catches " + (list.length ? list.map(nm).join(", ") : "no one") + ".");
     var hits = 0;
@@ -11386,7 +11425,7 @@
     // Phantasm: one of them stops to see through it
     var sham = (G.wards || []).filter(function (w) { return w.till === "seen" && w.z.indexOf(f.pos) >= 0; })[0];
     if (sham && G.turn.acts > 1) { G.turn.acts--; G.wards = G.wards.filter(function (w) { return w !== sham; }); log("foe", nm(f) + " spends an action seeing through " + esc(sham.name) + "."); }
-    await pause(300);
+    await pause(600);
     toSee = false;
     if (TUT.on) await TUT.beat();
     var only = null;
@@ -11402,6 +11441,7 @@
     var tt = G.turn;
     // someone is running the foes: they play the turn, or leave the rest of it to the computer
     if (gmRuns(f) && await gmTurn(f, tt, only, blocked) !== "auto") { await settleScars(); if (G.turn === tt) { endTurn(f); G.turn = null; } render(); return; }
+    tt.auto = true;
     if (foeSigReady(f) && tt0(f) && foeSigUseful(f)) await foeSignature(f);
     if (!alive(f) || G.over) { endTurn(f); G.turn = null; return; }
     if (!tt.pressed && !tt.struck && await foeOpen(f, tt) || !alive(f) || G.over) { endTurn(f); G.turn = null; render(); return; }
@@ -11532,7 +11572,7 @@
     if (NET.guest) { NET.act({ k: "act", id: id, o: o, sel: UI.sel }); return; }
     var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
-    try { await a.run(u, t, o || {}); if (u.beast) { beastVigor(u); await claws(u); } afterAction(u, id); BAG.goldCount(); }
+    try { await named(u, actName(u, a), function () { return a.run(u, t, o || {}); }); if (u.beast) { beastVigor(u); await claws(u); } afterAction(u, id); BAG.goldCount(); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }
     G.busy = false;
     dropIfIdle(snap);
@@ -12882,6 +12922,7 @@
     if (NET.host && G && !G.fast) NET.fx(kind, o);
     if (kind === "dice") { if (G && !G.fast) DICE.roll(o); return; }
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
+    if (kind === "act") { drawName(o); return; } // at once: a redraw would wait for the dice
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
     // draw on the next render, so tokens are where the event left them
@@ -12893,6 +12934,22 @@
     var r = el.getBoundingClientRect();
     if (!r.width) return null;
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height };
+  }
+  function drawName(o) {
+    var t = tokRect(o.on), u = byId(o.on), v = mapView();
+    if (!t || !u) return;
+    fxLayer.querySelectorAll(".kp-fx-act").forEach(function (e) { if (e.dataset.on === String(o.on)) e.remove(); });
+    // a token still sliding is headed for where its slide ends
+    var tok = root.querySelector('.kp-board .kp-tok[data-unit="' + o.on + '"]'), m = new DOMMatrix(getComputedStyle(tok).transform);
+    var r = v ? v.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth }, ms = Math.round(2800 / clamp(UI.setup.speed, 0.5, 2));
+    var el = document.createElement("div");
+    el.className = "kp-fx-act kp-fx-act-" + u.side; el.dataset.on = o.on; el.textContent = o.text;
+    el.style.animationDuration = ms + "ms";
+    fxLayer.appendChild(el);
+    var w = el.offsetWidth / 2 + 4, left = Math.max(0, r.left) + w, right = Math.min(window.innerWidth, r.right) - w;
+    el.style.left = clamp(t.x - m.e, left, Math.max(left, right)) + "px";
+    el.style.top = Math.max(t.y - m.f - t.h / 2 - 7, Math.max(0, r.top) + el.offsetHeight + 4) + "px";
+    setTimeout(function () { el.remove(); }, ms);
   }
   function flushFx() {
     fxFlushing = false;
@@ -12953,7 +13010,9 @@
         var f = document.createElement("div");
         f.className = "kp-fx-float kp-fx-" + (e.cls || "dmg");
         f.textContent = e.text;
-        f.style.left = t.x + "px"; f.style.top = (t.y - t.h / 2 - 4 - (n - 1) * 16) + "px";
+        // above the name of what they're doing, if that's still up
+        var act = Array.prototype.filter.call(fxLayer.querySelectorAll(".kp-fx-act"), function (x) { return x.dataset.on === String(e.on); })[0];
+        f.style.left = t.x + "px"; f.style.top = ((act ? act.offsetTop - act.offsetHeight : t.y - t.h / 2) - 4 - (n - 1) * 16) + "px";
         f.style.animationDuration = Math.round(dur * 1.3) + "ms";
         fxLayer.appendChild(f);
         setTimeout(function () { f.remove(); }, dur * 1.3);
