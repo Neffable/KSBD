@@ -272,11 +272,11 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "hide", "bite", "hurtNear", "passVertigo"}
+             "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
         "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
-ATK_OK = {"kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
+ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
+           "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
            "shown", "burnt"}
 
 
@@ -1184,23 +1184,19 @@ LINKS = [
     (r"Burning Sweat also hurts foes at Short", frider("Burning Sweat", on="foes", set={"r": 1})),
     (r"Red Flush also gives \+1 to hit", P("hit", n=1, on="attack", **iff("bloodied"))),
     # Flying Snow
-    (r"difficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
+    (r"[Dd]ifficult features never slow you, and you can stand on water, branches, banners or falling debris", P("nodiff", n=1)),
     (r"You leave no tracks and make no sound", NOTE),
     (r"If you start a fight standing on a feature, you may begin Concealed", P("trig", on="fightStart", what="conceal", n=1, **iff("onFeature"))),
-    (r"\+1 more Defense against attacks from Medium or further", P("def", n=1, **iff("farDef"))),
-    (r"After a Press, Withdraw costs you nothing this turn", P("freeWithdraw", n=1, **iff("pressedNow"))),
     (r"Your free move doesn't end your concealment|Moving doesn't end your concealment, even across open ground", NOTE),
     (r"Drift Aside also gives you 1 Flame", irider("Drift Aside", do=[dict(e="flame", n=1)])),
     (r"Your free move covers two bands", P("freeMove", n=2)),
     (r"The first attack each round of each ally at Close to you also counts as made from high ground", P("aura", what="high", n=1, r=0, **iff("firstRound"))),
     (r"Leap the Field costs no action", frider("Leap the Field", freeOnce=1)),
     (r"You fly freely", P("nodiff", n=1)),
-    (r"While flying, \+1 Defense, and your free move covers two bands", [P("def", n=1), P("freeMove", n=2)]),
-    (r"Strikes after moving this turn get \+1 Edge per band moved \(max \+2\)", P("edge", n="bands", max=2, on="strike")),
-    (r"Weightless Blade's bonus also gives your Presses \+1 to hit when you've moved two or more bands", P("hit", n=1, on="press", **iff("moved2"))),
-    (r"A Strike after Leap the Field that also deals half damage to every foe at Close to the target",
-     dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "if": ["did:Leap the Field"]})),
-    (r"The main target of Avalanche is also Stunned", rider("Avalanche", mainSt=["Stunned"])),
+    # halfAll: once a fight, but the others still take half
+    (r"(?:Once a fight, )?crash with at least 3 Drift: the Strike also deals half damage to every foe at Close to the target",
+     dict(x="atk", atk={"kind": "strike", "area": "burst", "mainFull": 1, "halfAll": 1, "weight": 1, "if": ["drift:3"]})),
+    (r"If you spent 5 Drift, the main target of Avalanche is also Stunned", rider("Avalanche", mainSt=["Stunned"], **iff("drift:5"))),
     # bows
     (r"Your Bow Strikes deal \+1 damage, or \+Tier if you drew before the shot",
      [P("dmg", n=1, on="strike", tag="Bow", **iff("!drawn")), P("dmg", n="T", on="strike", tag="Bow", **iff("drawn"))]),
@@ -1539,8 +1535,8 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "stance", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal"}
-INT_IF = {"gemOff", "lesson", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift"}
+INT_IF = {"gemOff", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [

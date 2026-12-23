@@ -157,6 +157,8 @@ Matches: years listening to the wind (6 XP root), lightness, one leaf, water, fl
 
 Gaps: the capstone **Bamboo Grove** is an interception power (step in and take an attack for an ally). Nothing in the lore suggests it. Proposed: make the capstone about vanishing and mockery, as the master did (untouchable for a round, then bound away to any band). The Falling Snow attack branch is invented, which is needed for a combat tree.
 
+Rebuilt December 2026 around Drift: weightless until you take your weight back for one blow. The crash is Ethan's idea and this game's own reading, so it stays on the rules page and off the lore page.
+
 ### 16. Sword Souls (Good)
 
 Matches: Blood Draining Sword Soul as orbiting levitated blades, Turn Back the Parry and Drive Into the Sea (Incubus driven into the sea), Crushing Weight (nearly crushing Solomon), the Red God who turns all edges from his flesh, death poetry, Blood Sated Sword Soul cleaving mountains as capstone.

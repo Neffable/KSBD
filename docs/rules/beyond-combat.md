@@ -107,7 +107,7 @@ An **adventure** is a run of trouble with one goal, from setting out to being sa
 | **Downtime** (between adventures) | Full | Clear all | Goes out |
 
 - **HP never climbs past your Wounds.** Each one locks off a quarter of the bar until it clears.
-- **A burned soul grows back slowly.** Maximum HP that an angel burned away with [Aguray Mat](styles.md#burning-your-soul) comes back by their Tier at each long rest, and all of it in downtime.
+- **A burned soul grows back slowly.** Maximum HP that an angel burned away with [Aguray Mat](styles/krayu-mat-and-aguray-mat.md#burning-your-soul) comes back by their Tier at each long rest, and all of it in downtime.
 - **Long rests are limited.** The GM says how many an adventure has when it starts: about one for every three fights, and none for a short or rushed one. Any other night is only sleep, and restores nothing.
 - **Choosing when**: the party decides when to use a long rest, if there's somewhere safe. Resting early wastes HP you hadn't lost and puts out Halo you'd built.
 - **Medicine**: [pale liquor](equipment.md#devil-liquor) clears a Wound once an adventure, at a price, and one very [rare pill](equipment.md#rare-medicine) clears them all. Marks from devil liquor fade in downtime.
