@@ -30,3 +30,35 @@
 @keyframes kps-smoke { from { transform: translate(-3%, 2%) scale(0.96) rotate(-2deg); } to { transform: translate(4%, -3%) scale(1.07) rotate(3deg); } }
 /* wreckage and a broken road are painted too */
 #ksbd-play .kp-painted.kp-dmap .kp-col.kp-ev-collapse::after { display: none; }
+
+/* ---- the map in 3D (play-map3d.js): the picture fills the board, and play.js puts each
+   zone and token where it shows them. Lit hexes are drawn in the picture, not here */
+#ksbd-play .kpa-map.kp-in3d { display: block; padding: 0; overflow: hidden; container-type: normal; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+#ksbd-play .kpa:not(.kpa-wide) .kpa-map.kp-in3d { position: relative; }
+@media (max-width: 40em) { #ksbd-play .kp-3dbar .kp-btn.kp-sm { font-size: 0.7rem; padding: 0.2rem 0.5rem; } }
+#ksbd-play .kp-in3d .kp-mapwrap, #ksbd-play .kp-in3d .kp-mapz { position: absolute; inset: 0; margin: 0; width: auto; height: auto; overflow: hidden; touch-action: none; }
+#ksbd-play.kg .kp-in3d .kp-board.kp-dmap.kp-3d { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; isolation: isolate; }
+#ksbd-play .kp-3d > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ksbd-play.kg .kp-dmap.kp-3d::after, #ksbd-play .kp-dmap.kp-3d .kp-col.kp-dz::before, #ksbd-play .kp-dmap.kp-3d .kp-col.kp-dz::after { display: none; }
+#ksbd-play.kg .kp-dmap.kp-3d .kp-col.kp-dz { z-index: auto; padding: 0 !important; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-dzt { position: static; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-hexo { z-index: 1; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz .kp-hexp { stroke: none !important; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-colh { position: absolute; z-index: 2; left: 50%; bottom: 7%; transform: translateX(-50%); width: max-content; max-width: 78%; flex-wrap: nowrap; white-space: nowrap; opacity: 0.85; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-mv { z-index: 3; top: 26%; bottom: auto; max-width: 86%; white-space: normal; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz > .kp-aoetag { z-index: 2000; }
+#ksbd-play .kp-dmap.kp-3d .kp-shade { position: absolute; z-index: 3; left: 50%; top: 20%; transform: translateX(-50%); }
+/* names only where they matter: a lit hex, one being pointed at, or one whose card is open */
+#ksbd-play .kp-dmap.kp-3d .kp-dz:not(.kp-reach, .kp-pushopt, .kp-zpick, .kp-aoe, :hover, [data-zs*="kp-zs-card"]) > .kp-colh :is(.kp-zn, .kp-zr) { display: none; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz:hover > .kp-colh { opacity: 1; z-index: 1500; }
+/* a finger near a name would hit it instead of the hex */
+@media (hover: none) { #ksbd-play .kp-dmap.kp-3d .kp-dz .kp-colh { pointer-events: none; } }
+/* a token is a badge over its fighter's head; the rest of the button is the fighter */
+#ksbd-play .kp-dmap.kp-3d .kp-tok { position: absolute; flex: none; width: 4.4rem; padding: 0; justify-content: flex-start; overflow: visible; }
+#ksbd-play .kp-dmap.kp-3d .kp-tok.kp-dragging { position: absolute; }
+#ksbd-play.kg .kp-dmap.kp-3d .kp-tok .kp-av { width: 1.9rem; height: 1.9rem; margin: 0 auto !important; padding: 2px; }
+#ksbd-play .kp-dmap.kp-3d .kp-tok .kp-tn { -webkit-line-clamp: 1; }
+#ksbd-play .kp-dmap.kp-3d .kp-tok:not(.kp-alone, .kp-act, .kp-sel) :is(.kp-tn, .kp-tnums, .kp-sts) { display: none; }
+#ksbd-play .kp-3dbar { position: absolute; z-index: 4; display: flex; gap: 0.3rem; width: max-content; }
+#ksbd-play .kp-3dbar .kp-btn.kp-sm { min-height: 2.2rem; min-width: 2.2rem; justify-content: center; text-align: center; padding: 0.2rem 0.6rem; background: #1c191b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+#ksbd-play .kp-3dbar .kp-hint { padding: 0.4rem 0.6rem; background: #1c191b; border-radius: 4px; }
