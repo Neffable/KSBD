@@ -2562,7 +2562,9 @@
   function renderPanel() {
     var fn = { origin: panelOrigin, discipline: panelDiscipline, attributes: panelAttributes, trees: panelTrees, art: panelArt, life: panelLife, gear: panelGear, loadout: panelLoadout, sheet: panelSheet, play: panelPlay }[S.tab] || panelOrigin;
     var s = STEPS[stepIndex()];
+    var list = panel.querySelector(".kc-tlist"), listTop = list ? list.scrollTop : 0;
     panel.innerHTML = '<header class="kc-phead"><h2>' + esc(s.label) + "</h2><p>" + esc(s.hint) + "</p></header>" + fn();
+    if (listTop && (list = panel.querySelector(".kc-tlist"))) list.scrollTop = listTop;
     root.querySelector(".kc-bars").innerHTML = incomingBar() + giftBar() + advBar();
     sheet.innerHTML = sheetHTML();
     root.classList.toggle("kc-on-sheet", S.tab === "sheet");

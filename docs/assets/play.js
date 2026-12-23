@@ -12532,6 +12532,41 @@
   }
 
   var zoom = { k: 1, base: 1 }, pinch = null;
+  // Every draw replaces the whole screen, so the parts that scroll on their own
+  // are put back where they were: the app's side panel and row of abilities (kept
+  // per turn, as picking an ability swaps its tiles for a short card), and the
+  // phone's sheet and card while the same one is open. A new turn starts at the top.
+  var panes = { turn: null, top: 0, left: 0 };
+  function paneSpots() {
+    var w = myWait(), side = root.querySelector(".kpa-side"), acts = root.querySelector(".kpa-acts");
+    function el(q) { return root.querySelector(q); }
+    return { side: side, acts: acts, sheet: el(".kpa-sheetb"), card: el(".kpa-pend"),
+      turn: G.over ? "over" : w ? w.kind + (w.u ? w.u.id : "") + ":" + G.round : null };
+  }
+  function keepPanes() {
+    var o = paneSpots(), d = panes.drawn || {};
+    if (d.turn && !d.pick) { if (o.side) panes.top = o.side.scrollTop; if (o.acts) panes.left = o.acts.scrollLeft; }
+    return { side: o.side ? o.side.scrollTop : 0, acts: o.acts ? o.acts.scrollLeft : 0, sheet: o.sheet ? o.sheet.scrollTop : 0, card: o.card ? o.card.scrollTop : 0, drawn: d };
+  }
+  function putPanes(was) {
+    var o = paneSpots(), d = was.drawn, pick = UI.pending ? UI.pending.id : UI.gm || null;
+    if (o.turn && o.turn !== panes.turn) { panes.turn = o.turn; panes.top = panes.left = 0; was.side = was.acts = 0; }
+    else if (o.turn && !(pick && pick === d.pick)) { was.side = panes.top; was.acts = panes.left; }
+    if (o.side) {
+      o.side.scrollTop = was.side;
+      // the card of a freshly picked ability has to be in view, moving as little as it can
+      var c = pick && pick !== d.pick && o.side.querySelector(".kp-pending");
+      if (c) {
+        var s = o.side.getBoundingClientRect(), b = c.getBoundingClientRect();
+        if (b.bottom > s.bottom) o.side.scrollTop += Math.min(b.bottom - s.bottom + 8, b.top - s.top);
+        else if (b.top < s.top) o.side.scrollTop += b.top - s.top;
+      }
+    }
+    if (o.acts) o.acts.scrollLeft = was.acts;
+    if (o.sheet && d.sheet === UI.sheet) o.sheet.scrollTop = was.sheet;
+    if (o.card && d.pick === pick) o.card.scrollTop = was.card;
+    panes.drawn = { turn: o.turn, pick: pick, sheet: UI.sheet };
+  }
   function render() {
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
@@ -12557,6 +12592,7 @@
     var before = {};
     if (UI.setup.speed) before = tokSpots();
     var mapScroll = mapView(), keepTop = mapScroll ? mapScroll.scrollTop : 0, keepLeft = mapScroll ? mapScroll.scrollLeft : 0;
+    var spots = APP && keepPanes();
     if (APP) { lastWide = wideApp(); root.innerHTML = appHtml(); }
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
@@ -12575,6 +12611,7 @@
     sizeZoom();
     fitZones();
     numberTiles(); hideTip();
+    if (APP) putPanes(spots);
     var mp = mapView();
     if (mp) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; }
     if (fxQueue.length) flushFx();
