@@ -155,7 +155,7 @@ Heavy armour can take one **tag** that removes part of its cost:
 | **Silent** | No curse on stealth: oiled straps, padded joints, or a devil bound to keep it quiet |
 | **Buoyant** | No curse on swimming or climbing: light shell, cork lining or a lifting charm |
 
-- It adds to the Armor you get from your Path, tree nodes and relics. Armor from every source together is **capped at 4**.
+- It adds to the Armor you get from your Path, tree nodes and relics. Armor from every source adds up, with no limit.
 - Worn armour doesn't change your **Guard** (how much Flame a foe needs to Strike you), which is 2 + Tier. It used to: Ethan asked for armour that softens hits rather than delaying them (December 2026).
 - Some styles and Disciplines work only unarmoured or in fine clothes (the Iron Monk's *Iron Body*, the Refined's *Platinum Silk*).
 
@@ -248,22 +248,22 @@ The weapon sizes and armour weights were run through the [mock fight simulator](
 | Heavy armour: +2 Guard and +1 Armor | Heavy armour was much the best choice: Hard fights won 89–93% against 62–76% unarmoured | Heavy armour gives Guard only |
 | Presses stop rolling (December 2026) | Light lost half of its +1 to hit: 63% of Tier I Hard fights, down from 74% | Light's first Press each fight gives 1 more Flame, which brings it to 81% (medium 85%) |
 | *Exalted: Essence*'s numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have [half more HP](foes.md#building-a-foe) instead of a quarter more. Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
-| Worn armour adds to Armor instead of Guard, as *Exalted: Essence*'s adds to Soak: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 88% all in heavy, against 84, 92 and 94% as Guard | The cap on Armor goes from 3 to 4. The Iron Path starts with 2, so at 3 its heavy armour gave no more than light |
+| Worn armour adds to Armor instead of Guard, as *Exalted: Essence*'s adds to Soak: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path starts with 2, so with the limit its heavy armour gave no more than light |
 
 With today's numbers, Hard fights won:
 
 | Choice | Tier I | Tier III | Tier V |
 | --- | --- | --- | --- |
-| Light weapon | 84–93% | 76–94% | 74–97% |
-| Medium weapon | 88–94% | 74–91% | 70–96% |
-| Heavy weapon | 94–97% | 72–92% | 63–95% |
-| No armour | 71–77% | 60–86% | 58–93% |
-| Light armour | 92–94% | 76–93% | 72–97% |
+| Light weapon | 83–93% | 76–92% | 73–97% |
+| Medium weapon | 88–95% | 75–93% | 70–96% |
+| Heavy weapon | 93–96% | 69–92% | 63–94% |
+| No armour | 71–78% | 62–84% | 60–93% |
+| Light armour | 91–95% | 78–93% | 73–97% |
 | Heavy armour | 98–100% | 91–97% | 81–99% |
 
 Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
 
-Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more Edge, and in those fights the three choices land within 4 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
+Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more Edge, and in those fights the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
 
 ### Devil liquor in a fight
 

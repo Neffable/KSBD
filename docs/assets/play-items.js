@@ -188,7 +188,7 @@ window.KSBDItems = function (api) {
   function bonus(h, x, sign) {
     if (!x) return;
     h.edge += sign * (x.edge || 0); h.guard += sign * (x.guard || 0);
-    h.armor = Math.max(0, Math.min(4, h.armor + sign * (x.armor || 0)));
+    h.armor = Math.max(0, h.armor + sign * (x.armor || 0));
     var hp = sign * (x.hpPerTier || 0) * h.T;
     if (hp) { h.vigmax = Math.max(0, h.vigmax + Math.floor((h.HP + hp) / 4) - Math.floor(h.HP / 4)); h.HP += hp; }
   }
@@ -216,7 +216,7 @@ window.KSBDItems = function (api) {
       h.pierce = g.tags.indexOf("Piercing") >= 0 ? 1 : 0; h.smashing = g.tags.indexOf("Smashing") >= 0;
       h.atags = g.kinds.concat(g.tags.filter(function (t) { return t === "Thrown" || t === "Smashing" || t === "Gun"; }));
     }
-    if (got.armour) h.armor = Math.max(0, Math.min(4, h.armor + armorAdd(gearOf(got.armour).weight) - armorAdd(was ? was.weight : "None") + (got.armour.k === "relic" ? 1 : 0) - (b.armRelic ? 1 : 0)));
+    if (got.armour) h.armor = Math.max(0, h.armor + armorAdd(gearOf(got.armour).weight) - armorAdd(was ? was.weight : "None") + (got.armour.k === "relic" ? 1 : 0) - (b.armRelic ? 1 : 0));
     var gw = got.weapon && gearOf(got.weapon), rest = was ? was.rest : ", " + (b.gear || ""), aw = got.armour && nameOf(got.armour) + " (" + gearOf(got.armour).weight.toLowerCase() + " armour)";
     if (aw) rest = ARM.test(rest) ? rest.replace(ARM, aw) : ", " + aw + rest;
     h.gear = (gw ? nameOf(got.weapon) + " (" + gw.size + (gw.ranged ? ", ranged" : "") + (gw.tags.length ? "; " + gw.tags.join(", ") : "") + ")" : was ? b.gear.slice(0, b.gear.length - was.rest.length) : "") + rest;

@@ -1169,7 +1169,7 @@ def thrown(t, d, src):
         if not g or not p.stone or not p.alive():
             continue
         near = p is t or t in at_close([q for q in t.team if q is not p])
-        if g['guard'] and near and p is not t and t.Armor < 3 and d > 0:
+        if g['guard'] and near and p is not t and t.Armor < sim.ARMOR_CAP and d > 0:
             d -= 1
         if getattr(p, 'intr_round', 0) == ROUND[0] or not near and not g['far']:
             continue

@@ -1045,7 +1045,6 @@
     def += tb.tot.def;
     var armor = p.armor + aw.armor + (S.relicArmour ? 1 : 0) + (kind ? 1 : 0) + tb.tot.armor;
     notes.armor = [p.armor ? p.name + " " + p.armor : "", aw.armor ? aw.name.toLowerCase() + " armour " + aw.armor : "", S.relicArmour ? "relic 1" : "", kind ? "Kind Person +1" : ""].filter(Boolean).join(", ");
-    if (armor > 4) { armor = 4; tb.src.armor.push("capped at 4"); }
     var guard = 2 + S.tier + (kr >= 3 ? 1 : 0);
     notes.guard = "2 + Tier " + S.tier + (kr >= 3 ? " + Key 1" : "");
     guard += tb.tot.guard;
@@ -2336,7 +2335,7 @@
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
     h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier") + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
-      stat(st.armor, "Armor", "Path + armour · max 4") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
+      stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
     h += '<div class="lr"><span class="k">Scar</span>' + boxes(1) + '<span class="hint">once a session: stay at 1 HP, take a lasting cost</span></div>';

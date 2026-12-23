@@ -180,7 +180,7 @@ Design decision: these exist so a turn spent waiting still does something, and s
 | **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
 | **Guard** | Minimum Flame to Strike you. 2 + Tier. | Heroic 3–4, Demigod 6–7 |
 | **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
-| **Armor** | Subtracted from every instance of damage (ICON). | 0–4 |
+| **Armor** | Subtracted from every instance of damage (ICON). | 0–4, more for a wall of iron |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |
 

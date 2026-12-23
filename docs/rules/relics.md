@@ -106,7 +106,7 @@ Keep these limits:
 
 - At least one Tier I power with no Needs, so the waking gift has a choice.
 - A power of Tier N is about as strong as a tree node of Tier N. Compare it with the [martial style trees](styles.md) before you write it.
-- Powers that add Armor obey the cap of 4. Powers that add flat stats are passives, written as a plain bonus ("+1 Defense.").
+- Armor from every source adds up, so be sparing with powers that add it. Powers that add flat stats are passives, written as a plain bonus ("+1 Defense.").
 - A relic covers one or two ideas. A sword that does everything is a dull sword.
 
 ## Sample relics

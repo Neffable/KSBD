@@ -287,7 +287,7 @@ class U:
             a += 1
         if getattr(self, 'melted', None) is not None:
             return 0  # Melt Armour
-        return min(sim.ARMOR_CAP if self.side == 'pc' else 3, a)
+        return min(sim.ARMOR_CAP, a)
 
 
 def band(a, b):
@@ -2034,7 +2034,7 @@ class Fight:
         if t.side == 'pc' and t.has('Burning Emblem'):
             pass
         if t.side == 'pc':
-            tarm = min(sim.ARMOR_CAP if t.side == 'pc' else 3, tarm + self.emblem_armor(t))
+            tarm = min(sim.ARMOR_CAP, tarm + self.emblem_armor(t))
         d = max(1, d - max(0, tarm - armor_ignore))
         if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
             d += 1

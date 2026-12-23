@@ -1443,7 +1443,7 @@
     return !!(angel && angel !== t && haloLit(angel, 3) && band(angel, t) <= (angel.T >= 3 ? 1 : 0));
   }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
-  function areaArmor(t) { return Math.min(4, armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0)); }
+  function areaArmor(t) { return armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0); }
   // hazard damage, after armor that counts against hazards
   function falls(hz) { return !!hz && (hz.tags || []).indexOf("falling") >= 0; }
   function hazHurt(t, n, hz) {
@@ -1463,7 +1463,7 @@
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }
-    return clamp(a, 0, 4);
+    return Math.max(0, a);
   }
   function guardOf(t, a) {
     if (S(t, "Exposed")) return 0;
@@ -7150,7 +7150,7 @@
     if (!a || !base) return h;
     var o = Object.assign({}, h, { form: a.form, formText: a.formText, formMore: a.formMore });
     ["Def", "HP", "guard", "edge", "vigmax"].forEach(function (k) { o[k] = h[k] + a[k] - base[k]; });
-    o.armor = clamp(h.armor + a.armor - base.armor, 0, 4);
+    o.armor = Math.max(0, h.armor + a.armor - base.armor);
     o.atags = String(h.atags) === String(b.atags) ? a.atags.slice() : h.atags;
     if (a.plan) {
       // found gear adds to the plan, or takes their own relic out of it
@@ -8062,7 +8062,7 @@
     if (at.haloDrain && t.halo) { var hl = Math.min(t.halo, gv(at.haloDrain, u)); t.halo -= hl; if (hl) log("pc", nm(t) + " loses " + hl + " Halo."); }
     if (at.hexIn) gHexPut(u, t, { fx: at.hexIn, till: at.hexTill || "next" }, at.label || "");
     if (at.allyBoon) gHexPut(u, t, { fx: [{ x: "boonIn", n: at.allyBoon, uses: 1, if: ["!@me"] }], till: "fight" }, at.label || "");
-    if (at.sunderAll) { t.sunder = (t.sunder || 0) + 9; log("pc", nm(t) + "'s Armor is 0 for the rest of the fight."); }
+    if (at.sunderAll) { t.sunder = (t.sunder || 0) + 99; log("pc", nm(t) + "'s Armor is 0 for the rest of the fight."); }
     if (at.term) await setTerm(u, t, { till: "turn", dmg: gv("T", u) + spendWill(u) }, at.label || "");
     if (at.bend) await bendMind(u, t, at.bend);
     if (at.allyFlame) { var fa = await pickAlly(u, at.label || "Flame", 9, "Who gains the Flame?"); if (fa) { var fn = gv(at.allyFlame, u); addFlame(fa, fn); log("pc", nm(fa) + " gains " + fn + " Flame."); } }
@@ -8991,7 +8991,7 @@
         if (x.curse) { t.nextCurse = (t.nextCurse || 0) + 1; log("pc", nm(t) + " takes a curse on its next attack (" + esc(name) + ")."); }
         if (x.drain) { var dq = Math.min(t.F, x.drain); t.F -= dq; log("pc", nm(t) + " loses " + dq + " Flame (" + esc(name) + ")."); }
         if (x.hatred) { t.hated = u.id; setStatus(t, "Hatred", x.turns || 1, u); log("pc", nm(t) + " gains Hatred of " + nm(u) + "."); }
-        if (x.sunder) { t.sunder = (t.sunder || 0) + 9; log("pc", nm(t) + "'s armour crumbles: Armor 0 for the rest of the fight."); }
+        if (x.sunder) { t.sunder = (t.sunder || 0) + 99; log("pc", nm(t) + "'s armour crumbles: Armor 0 for the rest of the fight."); }
         if (x.disarm) disarm(t, u);
         if (x.unbind) dispel(u, t, true);
         if (x.brk) await gBreakThing(u, t, x, name);
