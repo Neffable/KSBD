@@ -52,7 +52,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Leisure Kicks | Too Angry to Aim | Doe Eyes Defense (Black Claw) |
 | Leisure Kicks | Deeper Into Trouble | Deeper-Into-Trouble Technique (Laughing Monster) |
 | Leisure Kicks | Hook the Ankle | Reed-Breaking Banda (Swaying Grass Dance) |
-| Leisure Kicks | Roll With It | Rolling-with-the-Wind Method (Swaying Grass Dance) |
 | Head of John | Stone Brow | Stillness-of-Stone Atemi (Earth Dragon) |
 | Head of John | The Skull Rings Out | Earthshaker Attack (Earth Dragon) |
 | Head of John | Hide Like a Wall | Celestial Tiger Hide (Tiger) |

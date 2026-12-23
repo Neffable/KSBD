@@ -20,7 +20,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Empty Palms](#empty-palms) | Internal, cold Atum | Unarmed |
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only |
 | [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed |
-| [Leisure Kicks](#leisure-kicks) | External, feet only | Unarmed |
+| [Leisure Kicks](#leisure-kicks) | External, feet only; the hands only for killing blows | Unarmed |
 | [Head of John](#head-of-john) | Internal, hardening | Three studs set into the skull (one per branch you start) |
 | [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum) |
 | [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP |
@@ -46,7 +46,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, the nodes that say *Upgrade of* that Form or stance, and its branches' keystone bonuses. You never check a list when you change.
 { #always-on }
 
-- **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
+- **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, Contempt, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
 - **One Form refuses all of this.** While you're in [Ki Rata](#ki-rata)'s *Single Point*, passives and interrupts from other styles don't work.
 
 Design decision (December 2026): most passives used to switch off when you left their Form. Ethan found that too much to keep track of, and was happy for fighters to branch out for a buff. So passives stay on, and the ones that gave the same thing as another style's were changed until each does something of its own. Buying a passive from a second style now gets you something new instead of more of the same number. In the [mock fights](playtest.md#always-on), someone who learns seven other schools just for their buffs does come out a little ahead of someone who puts the same XP into one style, though never ahead of Ki Rata. Seven Forms also take seven teachers, and the capstones and techniques of a deep style do much that the mock fights can't measure.
@@ -596,11 +596,20 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 *External, feet only.* Lore: [Leisure Kicks](../lore/martial-arts/leisure-kicks.md).
 
-Fight with the feet and legs alone, and keep the hands for the killing blow. Fast, rude and contemptuous.
+Pride with legs. You fight with your hands in your sleeves, because nobody here deserves them, and every kick that lands and every blow that misses proves you right. Until somebody touches you.
 
 **Needs:** Unarmed. Reviled: knights of the old orders may treat a known student as an enemy.
 
-**Form (root):** **Beneath My Feet**: your Presses with kicks get +1 to hit. Once a turn, a Strike made with your hands after a Press hit this turn gets +Tier damage.
+**Form (root):** **Beneath My Feet**: you Press and Strike with kicks, and you have *Contempt* and *the killing blow* (below).
+
+**Pride.** The founder swore that no fighter alive was worthy of her fists. You're strongest while nobody has laid a hand on you.
+{ #pride }
+
+- **Contempt** starts at 0. Gain 1 each time one of your kicks hits a foe, and each time a foe's attack misses you. You can hold up to half your Tier (rounded up) + 2. Each point gives you +1 to hit with kicks and +1 Defense.
+- **Torn silk.** When a foe's Strike makes you lose HP, you lose 2 Contempt. Pride is brittle.
+- **The killing blow.** When you Strike a bloodied foe at Close and have any Contempt, you can take your hands out of your sleeves. The blow comes faster than the eye can see: it needs no Guard, nobody can clash with it, and it deals 2 extra damage for each Contempt. It isn't a kick, so Contempt doesn't help it hit. A mob is never worth it.
+- **Worthy after all.** If the killing blow drops the foe, your hands go back in your sleeves and you keep your Contempt. If the foe is still standing, whether you hit or missed, you lose all of it.
+- **Silk and wine.** With 2 or more dots of Resources (see [Merits](beyond-combat.md#merits)), you start each fight with 1 Contempt.
 
 ???+ info "Tree diagram"
 
@@ -608,53 +617,61 @@ Fight with the feet and legs alone, and keep the hands for the killing blow. Fas
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/leisure-kicks.svg).
 
-**Branch: Faster Than the Eye** (speed). Keystone **Rain of Heels** adds to the Form: +1 to hit becomes +2.
+**Branch: Faster Than the Eye** (flurries of kicks). Keystone **Rain of Heels** adds to the Form: when you Strike with a kick, it deals 1 extra damage for every 2 Contempt.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Flicker Kick** | Passive · Unarmed | Form | Your first Press each turn can't be answered by an interrupt. |
 | I | **Light Toes** | Passive · Unarmed | Form | Your first Press each fight gets +1 boon. |
-| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses; each hit gives Flame as normal. |
+| I | **Long Legs** | Passive · Unarmed | Form | Your Presses reach Short. |
+| II | **Two Kicks** | Active · Press | Flicker Kick | Make two Presses. The second gives 1 Flame if it hits and none if it misses. |
 | II | **Flicker Again** | Upgrade of *Flicker Kick* | Flicker Kick | Flicker Kick covers your first two Presses each turn. |
 | II | **Kick Them While Down** | Passive · Unarmed | Flicker Kick or Light Toes | +2 to hit Prone foes. |
+| II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your kicks also reach Short when you Strike. |
+| II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
+| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | While an ally is at Close to your target, your Presses from Short get +1 to hit. |
 | III | **Kick the Head Off** | Passive · Unarmed | Two Kicks | Your Press hits on 15+ also Daze the target. |
 | III | **Both Feet** | Upgrade of *Two Kicks* | Two Kicks | If both Presses of Two Kicks hit, the target also loses 1 Flame. |
 | III | **Kicked Off the Leaf** | Passive | Two Kicks + Fingertip Push ([Flying Snow](#flying-snow)) | After your second Press hit in a turn, move one band for free, ignoring Withdraw. |
 | IV | **Rain of Heels** | Active · Press | Kick the Head Off or Both Feet | Make a Press against every foe at Close, then move one band. |
 | IV | **Land Kicking** | Upgrade of *Rain of Heels* | Rain of Heels | After Rain of Heels moves you, make one Press against a foe at Close to where you land. |
 
-**Branch: Contempt** (taunting). Keystone **Shame** adds to the Form: hatred you cause lasts until the end of the fight.
+**Branch: Den of Sin** (taunts, silk and good wine). Keystone **Shame** adds to the Form: an attack that misses you is worth 2 Contempt instead of 1.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Unworthy of My Fists** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
-| I | **Hands in Sleeves** | Passive | Form | The first time a foe misses you each fight, gain 2 Halo. You never took your hands out of your sleeves. |
-| II | **Mock the Fallen** | Passive | Unworthy of My Fists | When a foe misses you, it loses 1 Flame. |
-| II | **Not Even Looking** | Upgrade of *Unworthy of My Fists* | Unworthy of My Fists | Its target also takes a curse on its first attack against you. |
-| II | **Too Angry to Aim** | Passive | Unworthy of My Fists | Foes with Hatred of you take a curse on Strikes against you. |
-| III | **Den of Sin** | Passive | Mock the Fallen or Not Even Looking | Gain +1 Flame each round you're in reach of two or more foes. |
+| I | **Is That All?** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
+| I | **Fine Silk** | Passive | Form | The first time each fight that a Strike would cost you Contempt, it doesn't. You had the good robe on. |
+| I | **Stand on One Foot** | Passive | Form | You can't be knocked Prone, and difficult features never slow you. |
+| II | **Mock the Fallen** | Passive | Is That All? | When a foe misses you, it loses 1 Flame. |
+| II | **Not Even Looking** | Upgrade of *Is That All?* | Is That All? | Its target also takes a curse on its first attack against you. |
+| II | **Too Angry to Aim** | Passive | Is That All? | Foes with Hatred of you take a curse on Strikes against you. |
+| II | **Pour Another** | Active · Action | Is That All? or Fine Silk | Once a fight, stop for a drink: gain 2 Contempt. Every foe within Short gains Hatred of you. |
+| II | **Bribes and Favours** | Passive | Fine Silk | Once an adventure, buy a favour from somebody in office with no roll: a gate opens, or a magistrate looks the other way. They'll want one back. |
+| III | **Den of Sin** | Passive | Mock the Fallen or Pour Another | Gain +1 Flame each round you're in reach of two or more foes. |
 | III | **Laugh at Them** | Upgrade of *Mock the Fallen* | Mock the Fallen | You gain the Flame the foe loses. |
 | III | **Deeper Into Trouble** | Passive · Unarmed | Mock the Fallen | Your Strikes deal +2 damage to foes with Hatred of you. |
+| III | **Don't Touch the Silk** | Interrupt | Fine Silk | When hit by a foe at Close, push it one band and move one band away. |
 | IV | **Shame** | Gambit (3 Flame) | Den of Sin or Laugh at Them | The target is Weakened and can't use its Form until your next turn. |
 
-**Branch: Abbess's Footwork** (position). Keystone **The Abbess's Mountain** adds to the Form: +1 Defense.
+**Branch: Unworthy of My Fists** (the killing blow, and everyone who saw it). Keystone **Both Hands** adds to the Form: the killing blow ignores Armor.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Long Legs** | Passive · Unarmed | Form | Your Presses reach Short. |
-| I | **Stand on One Foot** | Passive | Form | You can't be knocked Prone, and difficult features never slow you. |
-| II | **Sweep** | Active · Press | Long Legs or Stand on One Foot | A Press that also knocks the target Prone on a hit. |
-| II | **Longer Legs** | Upgrade of *Long Legs* | Long Legs | After a Press hit this turn, your hand Strikes also reach Short. |
-| II | **Hook the Ankle** | Upgrade of *Long Legs* | Long Legs | A Press that hits from Short also pulls the target to Close. |
-| II | **Wolf Kicks** | Passive · Unarmed | Long Legs + Wolf's Partner ([The Shadow Arts](#the-shadow-arts)) | While an ally is at Close to your target, your Presses from Short get +1 to hit. |
-| III | **Push Off the Chest** | Interrupt | Sweep | When hit by a foe at Close, push it one band and move one band away. |
+| I | **Hands in Sleeves** | Passive | Form | The first time a foe misses you each fight, gain 2 Halo. You never took your hands out of your sleeves. |
+| I | **The Sleeve Falls Back** | Upgrade of *Beneath My Feet* | Form | Your killing blow gets +1 boon. |
+| II | **Sweep** | Active · Press | Hands in Sleeves or The Sleeve Falls Back | A Press that also knocks the target Prone on a hit. |
+| II | **They All Saw That** | Passive | Hands in Sleeves or The Sleeve Falls Back | When your killing blow drops a foe, every other foe within Short of you loses 1 Guard, as if a Press had hit it. |
+| III | **Wipe Your Hands** | Passive | They All Saw That | When your killing blow drops a foe, gain Flame equal to half your Contempt (rounded up). |
+| III | **Perhaps You Were Worthy** | Passive | They All Saw That | When your killing blow leaves a foe standing, gain 1 Halo for each Contempt you lose. |
 | III | **Heel on the Neck** | Passive | Sweep + Mock the Fallen | A foe you've knocked Prone loses 1 Flame at the start of its turn and needs an action, not its free move, to stand. |
 | III | **Spinning Sweep** | Upgrade of *Sweep* | Sweep | Sweep also knocks Prone a second foe at Close to the target. |
-| III | **Roll With It** | Passive | Sweep | Once a round, when you're hit, move one band away for free, ignoring Withdraw. |
 | III | **Kick Out of the Ring** | Passive | Sweep + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Sweep against a foe you're holding also pushes it one band when you let go. |
-| IV | **The Abbess's Mountain** | Passive | Push Off the Chest or Heel on the Neck or Spinning Sweep | Pushing a foe into a hazard deals your Tier + 2 damage instead of 2. |
+| IV | **Both Hands** | Passive | Wipe Your Hands or Perhaps You Were Worthy or Spinning Sweep | Once a turn, when your killing blow drops a foe, your other hand can hit another bloodied foe at Close for half that damage, with no roll. If that one is still standing, you lose all your Contempt. |
 
-**Capstone (Tier V, two keystones):** **The Head Leaves the Body** · Strike: once a fight, a Strike with the hands after three Press hits this turn. If it leaves the target bloodied, the target is defeated.
+**Capstone (Tier V, two keystones):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
+
+Design decision (December 2026): this style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
 
 ## Head of John
 

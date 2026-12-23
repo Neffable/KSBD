@@ -142,15 +142,19 @@
   "0-1": "Two Kicks",
   "0-2": "Kick the Head Off",
   "0-3": "Rain of Heels",
-  "1-0": "Unworthy of My Fists",
+  "1-0": "Is That All?",
   "1-1": "Mock the Fallen",
   "1-2": "Den of Sin",
   "1-3": "Shame",
   "2-0": "Long Legs",
   "2-1": "Sweep",
-  "2-2": "Push Off the Chest",
-  "2-3": "The Abbess's Mountain",
-  "Off the Mountain": "The Abbess's Mountain"
+  "2-2": "Don't Touch the Silk",
+  "2-3": "Both Hands",
+  "Off the Mountain": "Both Hands",
+  "The Abbess's Mountain": "Both Hands",
+  "Unworthy of My Fists": "Is That All?",
+  "Push Off the Chest": "Don't Touch the Silk",
+  "Roll With It": "They All Saw That"
  },
  "Head of John": {
   "0-0": "Headbutt",
