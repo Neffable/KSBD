@@ -647,7 +647,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 5 | Howl of the Cursed | Guess | +14 | **+15** |
 | 5 | Rider of the Endless Path | Guess | +12 | **+14** |
 | 5 | Shivering Arrow | Guess | +10 | **+12** |
-| 5 | Leisure Kicks | Guess | +10 | **+12** |
+| 5 | Leisure Kicks | Guess | +10 | **+12**, now +18 ([rebuilt](#pride)) |
 | 5 | Vertigo Bullet | Guess | +11 | **+11** |
 | 5 | Murderous Blade | Guess | +9 | **+10** |
 | 6 | Pilgrim Fist | Lore: a well-known master lost to a low-ranking Ki Rata monk in three moves | +21 | **+20** |
@@ -846,6 +846,40 @@ Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, thr
 - **What the script leaves out.** Distance, statuses, *Stone Doesn't Answer* and the capstone. So *Cut From One Stone* and *Steady Hand* are worth more than it shows.
 
 `python3 tools/combat-sim/builds.py gems` prints the table.
+
+## Pride
+
+In December 2026 [Leisure Kicks](styles.md#leisure-kicks) was rebuilt around contempt. It used to kick and then punch every turn. Now everything is a kick, and the hands come out only to finish somebody.
+
+**How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,000 fights for each number, so chance moves one by about 1 point. The fighter takes their hands out when only that will finish a bloodied foe, or when it saves 3 or more Flame for the next one. *Lone* is one Legend a Tier above the party, and *Horde* is three mobs of 8 and two standard foes.
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Few or no Resources | +16 | +25 | +16 | +18 | +20 |
+| 2 or more dots of Resources | +18 | +27 | +19 | +20 | +22 |
+| Hands never leave the sleeves | +10 | +20 | +11 | +13 | +17 |
+
+| Gain by fight, few or no Resources | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- |
+| Hard | +17 | +10 | +17 |
+| Deadly | +15 | +15 | +18 |
+| Crowd | +15 | +24 | +25 |
+| Horde | +11 | +22 | +12 |
+| Lone | +1 | +4 | +11 |
+
+What this showed:
+
+- **The killing blow earns its place.** It's worth 3 to 6 points, though it isn't something a fighter does every turn.
+- **Wealth helps, but only a little**: about 2 points.
+- **It's still below Crashing Wave**, as the lore says it should be, and close to Sword Souls and Diamond Soul.
+- **Tier II is its best Tier**, because *Two Kicks* arrives there. It was the same before the rebuild (+25). Two full Presses in one action were too much with Contempt on top (+32 at Tier II), so the second kick now gives 1 Flame if it hits and none if it misses.
+- **A cheap blow was easy to answer.** With only a little Flame behind it, foes could clash with the killing blow for next to nothing, and about half of them failed at Tier V. That's why nobody can clash with it.
+
+The script has no bands and no capstone, and leaves out *Pour Another*, *Sweep* and what follows from it. Reach and room to move make the style a little better than it looks here.
+
+**First things to change** if it's too strong at your table: the limit on Contempt is half your Tier + 1, then a solid hit costs all of it. If it's too weak, the killing blow deals 3 extra damage for each Contempt instead of 2.
+
+`python3 tools/combat-sim/builds.py proud` prints the tables.
 
 ## Path balance
 
