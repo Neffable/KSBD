@@ -91,7 +91,9 @@ window.KSBDItems = function (api) {
   // ------------------------------------------------------------ packs
   var far = { packs: {}, xp: {} }; // a guest's copy of the host's
   function packs() { return NET.guest ? far.packs : UI.setup.packs = UI.setup.packs || {}; }
-  function packOf(k) { return cleanPack(packs()[k]); }
+  function packOf(k) { var p = cleanPack(packs()[k]); p.on = p.on.filter(function (id) { return !tooHeavy(k, byId(p, id)); }); return p; }
+  // armour that the stance they start in doesn't allow (styles.md#armour-in-a-form)
+  function tooHeavy(k, it) { return !!it && slotOf(it) === "armour" && !!BASE[k] && !!BASE[k].form && !!api.armWhy(BASE[k].form, gearText(gearOf(it))); }
   // the one-use items on a creator character's own sheet
   function ownItems(k, p) {
     return ((BASE[k] && BASE[k].kit) || []).slice(0, 6).map(function (n, i) {
@@ -330,6 +332,7 @@ window.KSBDItems = function (api) {
     else if (!it) return "That's no longer in the bag.";
     else if (m.op === "on") {
       if (!slotOf(it)) return "";
+      if (tooHeavy(k, it)) return nameOf(it) + " is too heavy for " + BASE[k].form + ", the stance " + BASE[k].name + " starts in." + (api.isCustom(k) ? " They can start in another one, picked in the character creator." : "");
       both(function (P) {
         var q = P(k), s = slotOf(it); if (!byId(q, id)) return;
         q.on = q.on.filter(function (x) { return x !== id && (s === "worn" || slotOf(byId(q, x)) !== s); }).concat(id);

@@ -41,7 +41,7 @@ PRACTICE = re.compile(r"^\*\*Practice \(root\):\*\*", re.M)
 # a companion art's branches have no keystone, and its last one is "Shared:"
 BRANCH = re.compile(r"^\*\*(?:Branch|Shared): (.+?)\*\*(?: \((.+?)\))?\.(?:\s*Keystone \*\*(.+?)\*\*(.*))?$", re.M)
 NODE_HEAD = "| Tier | Node | Type | Needs | Effect |"
-STYLE_HEAD = "| Style | Kind | Needs |"
+STYLE_HEAD = "| Style | Kind | Needs | [Armour](#armour-in-a-form) |"
 TABLE = re.compile(r"^\|.*(?:\n\|.*)*", re.M)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 HERE = re.compile(r"\]\(((?:\.\./|[\w-]+/)*)styles\.md#([\w-]+)\)")
@@ -215,7 +215,7 @@ def on_files(files, config, **kwargs):
 def _grid(table):
     out = ['<div class="kx-tiles kx-styles">']
     seen = set()
-    for link, kind, needs in _rows(table):
+    for link, kind, needs, armour in _rows(table):
         slug = re.search(r"\(#([\w-]+)\)", link).group(1)
         _need(slug in _styles, slug, "the style this row of the table names")
         seen.add(slug)
@@ -223,7 +223,7 @@ def _grid(table):
         pic = (f'<img src="../../{s["picture"]}" alt="" loading="lazy" width="400" height="300">' if s["picture"] else "")
         out.append(f'<a class="kx-tile" id="{slug}" href="{slug}/" style="--band:{s["band"]}">{pic}'
                    f'<div><h3>{html.escape(s["name"])}</h3><p><strong>{html.escape(_plain(kind))}</strong></p>'
-                   f"<p>{html.escape(_plain(needs))}</p></div></a>")
+                   f"<p>{html.escape(_plain(needs))}</p>" + (f"<p>Armour: {html.escape(armour.lower())}</p>" if armour.isalpha() else "") + "</div></a>")
     _need(seen == set(_styles), ", ".join(set(_styles) - seen), "its row in the style table")
     return "\n".join(out + ["</div>"])
 

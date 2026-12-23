@@ -35,6 +35,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
 """
 import os
 import random
+import re
 import statistics as st
 from multiprocessing import Pool
 
@@ -3823,6 +3824,24 @@ def carried(N=2500):
 FELL = [0]  # how often the fighter being measured was down at the end, for `eyes`
 
 
+# What each style lets you wear in its Form (styles.md#armour-in-a-form). ARMOUR_LIMIT=on, the default:
+# everyone wears what suits their Path, or less if their style says so. off: as if there were no limits.
+# most: everyone wears the heaviest armour their style allows, whatever their Path.
+ARMOUR_LIMIT = os.environ.get('ARMOUR_LIMIT', 'on')
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/rules/styles.md'), encoding='utf-8') as _f:
+    LIMITS = {s.split('\n')[0].split(' {')[0].strip(): m.group(1) for s in _f.read().split('\n## ') if (m := re.search(r'^\*\*Armour:\*\* (None|Light|Any)\.', s, re.M))}
+WEIGHTS = ['none', 'light', 'heavy']
+
+
+def dressed(path, style):
+    """The fight settings, with what a fighter of this Path and style wears."""
+    top = {'None': 0, 'Light': 1}.get(LIMITS.get(style), 2)
+    if ARMOUR_LIMIT == 'off' or (style is None and ARMOUR_LIMIT != 'most'):
+        return TUNED
+    wear = top if ARMOUR_LIMIT == 'most' else min(top, WEIGHTS.index(sim.DEFAULT_ARMOUR[path]))
+    return dict(TUNED, armour=WEIGHTS[wear])
+
+
 def mixed_cell(job):
     """How often a party with this build in it wins, whatever Path it's on and whoever the others are."""
     T, enc, build, N, bare, *long = job
@@ -3835,11 +3854,11 @@ def mixed_cell(job):
         seats = draw.sample(list(PATHS), 4)
         four = [draw.choice(STYLES[s]) for s in draw.sample(others, 4)]
         mates = [b for b in four if b not in STYLES.get(style, ())][:3]
-        pcs = [pc(p, T, TUNED, BUILDS[b](T)) for p, b in zip(seats, [build] + (['Bare engine'] * 3 if bare else mates))]
+        pcs = [pc(p, T, dressed(p, style if i == 0 else next((s for s, ways in STYLES.items() if b in ways), None)), BUILDS[b](T)) for i, (p, b) in enumerate(zip(seats, [build] + (['Bare engine'] * 3 if bare else mates)))]
         if build in SWITCH:  # opens in one Form and settles in the other
             c, (a, b, deep) = pcs[0], SWITCH[build]
             c.forms, c.plan, c.now, c.left, c.changes = [BUILDS[a](T if deep else Shallow(T)), BUILDS[b](T)], plan_opener, 0, {}, 0
-            c.raw_armor = sim.pc(c.path, T, TUNED).Armor
+            c.raw_armor = sim.pc(c.path, T, dressed(c.path, style)).Armor
         me = pcs[0]
         draw.shuffle(pcs)  # a hero always goes first, but not always the same one
         for i, p in enumerate(pcs):

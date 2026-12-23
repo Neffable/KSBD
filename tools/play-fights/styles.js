@@ -820,7 +820,7 @@ function tests({ K, X, mk, diff }) {
     return c;
   };
   T['Depth: what counts'] = async () => { const out = ['ss', 'm', 's'].map(k => X.depthOf(tide(k).u)); const a = tide('s'); a.u.HP = 5; out.push(X.depthOf(a.u)); a.u.drunk = 9; out.push(X.depthOf(a.u)); return out.join() === '2,2,1,2,4' || out; };
-  T['Burden: wealth and heavy armour'] = async () => { const f = o => { const c = tide('ss', o); return [X.burdenOf(c.u), X.depthOf(c.u)].join(':'); }; const out = [f({}), f({ burden: 1 }), f({ burden: 4 }), f({ gear: 'Fists, heavy armour.' })]; return out.join() === '0:2,1:1,4:0,1:1' || out; };
+  T['Burden: wealth, and not heavy armour'] = async () => { const f = o => { const c = tide('ss', o); return [X.burdenOf(c.u), X.depthOf(c.u)].join(':'); }; const out = [f({}), f({ burden: 1 }), f({ burden: 4 }), f({ gear: 'Fists, heavy armour.' })]; return out.join() === '0:2,1:1,4:0,0:2' || out; };
   T['The wave: 2, then 3, one body for each Depth'] = async () => { const c = tide('ssss'); const a = await c.go(); const b = await c.go(); return a === '2,3,0' && b === a || [a, b]; };
   T['The wave: again next turn'] = async () => { const c = tide('ss'); await c.go(); X.endTurn(c.u); c.G.turnNo = (c.G.turnNo || 0) + 1; next(c); return await c.go() === '4' || c.hurts(); };
   T['The wave: no foe to throw it into, or none in reach'] = async () => { const a = tide('s'); await a.go(); const quiet = !a.has('The wave'); const b = tide('ss'); X.setCell(b.g, b.Z[0].links[0]); await b.go(); return quiet && b.hurts()[1] === 0 || b.hurts(); };

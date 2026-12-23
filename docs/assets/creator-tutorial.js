@@ -167,8 +167,11 @@
       pick: function () { var w = guide().weapon; C.S.weapon = Object.assign(C.blank().weapon, w, { tags: w.tags.slice(), kinds: (w.kinds || C.guessKinds(w)).slice() }); } },
 
     { tab: "gear", show: ["Armour"], name: "Armour", nums: true, text: function () {
-        return "<b>Their armour.</b> It adds to <b>Armor</b>, which comes off the damage of every hit you take. Light costs you nothing. Heavy is stronger, but you can't Sprint, and you're bad at sneaking, swimming and climbing.";
-      }, pick: function () { C.S.armour = guide().armour === "Heavy" ? "Heavy" : "Light"; } },
+        return "<b>Their armour.</b> It adds to <b>Armor</b>, which comes off the damage of every hit you take. Light costs you nothing. Heavy is stronger, but you can't Sprint, and you're bad at sneaking, swimming and climbing." + (C.forms().length ? " Your stance has a say too: " + esc(C.formName(C.forms()[0])) + " allows " + C.armourLimit(C.forms()[0]) + "." : "");
+      }, pick: function () {
+        var want = guide().armour === "Heavy" ? ["Heavy", "Light", "None"] : ["Light", "None"], f = C.forms();
+        C.S.armour = want.filter(function (w) { return !f.length || f.some(function (x) { return C.formFits(x, w); }); })[0];
+      } },
 
     { tab: "gear", show: ["Relic"], name: "Relic", when: function () { return C.artifact() >= 2; }, text: function () {
         return "<b>Their relic.</b> Choose one from the list under <b>Powers</b>. Its first Tier I power is a gift, so take one now for free. The others cost XP, and you can wake them later.";

@@ -1916,7 +1916,11 @@ def compile_all(data):
             put(t["form"]["name"], "Interrupt" if hold == "Interrupt" else "Passive", hold, None, t["form"]["text"], "style", tree=t["name"])
             put(t["capstone"]["name"], "Active" if last else "Passive", last, None, t["capstone"]["text"], "style", tree=t["name"])["side"] = 1
         else:
-            put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
+            root = put(t["form"]["name"], "Form", None, None, t["form"]["text"], "style", tree=t["name"], bonus=t["form"].get("bonus"))
+        # the heaviest armour the Form and its stances allow: 0 none, 1 light, no entry any
+        limit = {"None": 0, "Light": 1}.get(t.get("armour"))
+        if limit is not None:
+            root["arm"] = limit
         for n in t["nodes"]:
             up = n.get("upgrades")
             if up == "root":
@@ -1924,6 +1928,8 @@ def compile_all(data):
             spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"), own=n.get("own"))
             if n.get("keystone"):
                 spec["key"] = 1
+            if limit is not None and n["type"] == "Stance":
+                spec["arm"] = limit
             if t["kind"] == "companion":
                 spec["side"] = 1  # never takes a loadout slot
             if t["name"] == "Howl of the Cursed" and up != t["form"]["name"] and "either shape" not in n["text"] and n["name"] != "Claws Come Out":

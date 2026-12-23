@@ -18,16 +18,16 @@ const srv = http.createServer((q, s) => {
 (async () => {
   const U = 'http://localhost:' + srv.address().port, b = await chromium.launch(), errs = [];
   // a hero from the first template, who also knows these trees (all of them: every node)
-  const build = async (p, trees, form) => {
+  const build = async (p, trees, form, armour) => {
     await p.goto(U + '/rules/creator/');
     await p.locator('#ksbd-creator [data-act=template]').first().click();
-    await p.evaluate(([trees, form]) => {
+    await p.evaluate(([trees, form, armour]) => {
       const D = JSON.parse(document.getElementById('ksbd-creator-data').textContent), key = Object.keys(localStorage).find(k => { try { return JSON.parse(localStorage[k]).nodes; } catch (e) { return 0; } }), s = JSON.parse(localStorage[key]);
       s.name = 'Ama Vantablack'; s.tier = 5; s.gm = true; s.nodes = {};
       D.trees.forEach(t => { if (t.kind === 'style' ? !trees || trees.includes(t.name) : t.kind === 'companion' && !trees) s.nodes[t.name] = ['root'].concat(t.nodes.map(n => n.name), 'cap'); });
-      s.form = form; s.loadout = []; s.weapon.kinds = ['Unarmed']; s.weapon.name = 'Bare hands';
+      s.form = form; s.loadout = []; s.weapon.kinds = ['Unarmed']; s.weapon.name = 'Bare hands'; s.armour = armour || 'None';
       window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s))); // after the page's own last save
-    }, [trees, form]);
+    }, [trees, form, armour]);
     await p.reload(); await p.waitForTimeout(300);
     return p.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1'] || '{}'), c = Object.values(r).find(x => x.name === 'Ama Vantablack'); return c && { id: c.id, form: c.form, forms: c.alts.map(a => a.form), size: JSON.stringify(c).length, burden: c.burden }; });
   };
@@ -80,6 +80,29 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(fire, [], 'the fire in other Forms: ' + fire.join('; '));
   console.log('every Form matches a fresh start in it (' + who.forms.length + ' Forms, ' + Math.round(who.size / 1024) + ' KB)');
   await ctx.close();
+
+  // ---- armour in a Form (styles.md#armour-in-a-form): Sword Law allows any, Pankrash light, Ki Rata none
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage(); p.on('pageerror', e => errs.push('armour: ' + e.stack));
+    const key = 'ksbd-creator-v1', three = ['Ki Rata', 'Pankrash Circle Fighting', 'Sword Law'];
+    const wear = async (armour, override) => {
+      await p.evaluate(([key, armour, override]) => { const s = JSON.parse(localStorage[key]); s.armour = armour; s.override = !!override; window.addEventListener('beforeunload', () => localStorage.setItem(key, JSON.stringify(s))); }, [key, armour, override]);
+      await p.reload(); await p.waitForTimeout(300); return p.evaluate(key => JSON.parse(localStorage[key]).form, key);
+    };
+    const id = (await build(p, three, 'Ki Rata')).id;
+    A.equal(await wear('None'), 'Ki Rata');
+    A.notEqual(await wear('Light'), 'Ki Rata', 'no Ki Rata in light armour'); A.equal(await wear('Heavy'), 'Sword Law', 'only Sword Law in plate');
+    if (shots) await p.screenshot({ path: path.join(shots, 'armour-creator.png') });
+    A.equal(await wear('None'), 'Ki Rata', 'the stance they picked comes back with the armour off');
+    A.equal(await wear('Heavy', true), 'Ki Rata', 'the GM override lifts the limit'); A.equal(await wear('Heavy'), 'Sword Law');
+    // play mode: the other two are listed, say why, and can't be picked
+    await p.goto(U + '/app/'); await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), id);
+    await p.locator('button', { hasText: 'Ama Vantablack' }).last().click(); await p.locator('.kp-stance').first().click();
+    A.equal(await p.locator('.kp-stbox [data-form]:not([disabled])').count(), 0); A.match(await p.locator('.kp-stbox').innerText(), /it doesn.t allow heavy armour/);
+    if (shots) await p.screenshot({ path: path.join(shots, 'armour-play.png') });
+    A.deepEqual(await p.evaluate(() => { const w = KSBDPlay._t.armWhy, l = ['', 'light armour', 'heavy armour']; return ['Single Point', 'The Circle', 'Law of Shape'].map(f => l.map(g => +!w(f, g)).join('')); }), ['100', '110', '111']);
+    await c.close(); console.log('armour limits hold in the creator and in play');
+  }
 
   // the button
   const run = async (tag, opts) => {
