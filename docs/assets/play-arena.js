@@ -8,7 +8,7 @@
  *
  * A run is a campaign run (play-campaign.js) with one scene, the next battle, and
  * `arena`: { n: battles won, wave: the battle the scene is for, heroes, used: foes met
- * lately, floor: the last floor, last: what the last battle brought, over, at }. So the party,
+ * lately, floor: this round's floor, last: what the last battle brought, over, at }. So the party,
  * Wounds, saving, resuming and friends in the room work as in a campaign. It's kept
  * with the campaigns' progress, under the id "k:arena".
  *
@@ -50,7 +50,8 @@ window.KSBDArena = function (api, camp) {
   function any(l) { return l[Math.floor(Math.random() * l.length)]; }
 
   // ------------------------------------------------------------ the floors
-  // The arena is rebuilt between battles. Each floor is drawn as rows of hexes:
+  // One floor lasts a whole round, the boss included; the next round has another.
+  // Each is drawn as rows of hexes:
   var HEX = {
     ".": { name: "Sand", t: "straw" },
     ",": { name: "Bloody sand", t: "blood" },
@@ -69,9 +70,9 @@ window.KSBDArena = function (api, camp) {
     ["The Broken Pillars", ["..o...", "g..r.g", ".o..o.", "g.r..g", "...o.."]],
     ["The Spiked Floor", [".b..b.", "g.s..g", "..hs..", "g..s.g", ".b..b."]],
     ["The Drowned Floor", [".~~~~.", "g=..=g", "~.bb.~", "g=..=g", ".~~~~."]],
-    ["The Fire Pits", ["..m.b.", "g.f..g", ".m..m.", "g..f.g", ".b.m.."]]
+    ["The Fire Pits", ["..m.b.", "g.f..g", ".m..m.", "g..f.g", ".b.m.."]],
+    ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."]]
   ];
-  var FINAL = ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."]];
   function floorMap(f) {
     var m = { bg: "wall", grid: [f[1][0].length, f[1].length], zones: [], pcs: [], foes: [] }, W = m.grid[0];
     f[1].forEach(function (row, y) {
@@ -146,9 +147,10 @@ window.KSBDArena = function (api, camp) {
   function ready() {
     var r = run(); if (!r || r.arena.over) return;
     var a = r.arena; if (a.wave === a.n || climbing()) return;
-    var p = party(), w = wave(a.n, a.used, p), i = Math.floor(Math.random() * FLOORS.length), f;
-    if (i === a.floor) i = (i + 1) % FLOORS.length;
-    f = w.boss ? FINAL : FLOORS[i]; if (!w.boss) a.floor = i;
+    var p = party(), w = wave(a.n, a.used, p), f;
+    // any floor but the one they've just left
+    if (step(a.n) === 1 || !FLOORS[a.floor]) a.floor = any(FLOORS.map(function (x, i) { return i; }).filter(function (i) { return i !== a.floor; }));
+    f = FLOORS[a.floor];
     r.scenes = [{ id: "w" + a.n, t: "fight", title: place(a.n), text: "", gm: "", cards: [], to: "", lose: "", src: "own",
       fb: FIGHTS.clean({ name: place(a.n), foes: w.foes, map: "arena", own: { name: f[0], map: floorMap(f) }, lvl: "standard" }) }];
     r.i = 0; r.trail = []; r.res = {}; delete r.snap;
@@ -358,7 +360,7 @@ window.KSBDArena = function (api, camp) {
   // before a run: the ordinary party screen, with this in place of the fight picker
   function introHtml() {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
-    return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight wave after wave until your whole party falls. The floor is rebuilt for every battle.</p></div>' +
+    return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight wave after wave until your whole party falls. The floor changes after each boss.</p></div>' +
       "<ul class=\"kpar-rules\"><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
       '<p class="kp-hint">The arena uses copies. ' + (own ? "Nothing that happens there changes your own character sheets." : "Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + bestHtml(5) + "</div>";

@@ -85,7 +85,7 @@ It saves as you type, and you can move, add and delete scenes even while you're 
 
 **Fight in the arena.** *Arena*, on the app's title screen or at the top of the setup screen here, is a run of battles that goes on until your whole party falls. Take a party of up to four, or pick *Solo (one hero)* and go in as a Lone Hero.
 
-- **A round is five battles, and the fifth is a boss.** You see who is coming and what the floor looks like before you open the gate. Each round is harder than the one before, and smaller parties face fewer foes.
+- **A round is five battles, and the fifth is a boss.** You see who is coming and what the floor looks like before you open the gate. The floor stays the same for the whole round and changes after the boss. Each round is harder than the one before, and smaller parties face fewer foes.
 - **After each battle, a short rest.** HP climbs to the next quarter of the bar, or to half from a quarter or lower. [Wounds](beyond-combat.md) stay, and HP can't climb past them. HP carries over from battle to battle only in the arena.
 - **After each boss, a long rest.** HP comes back in full, Halo goes out and each hero clears one Wound.
 - **Every battle pays like a session.** It's worth 4 XP to each hero still standing, and a boss 5, whatever their Tier. You can spend it before the next battle. *Spend* opens the character builder on that hero. What you buy can be undone until you win the next battle. *Spend it all for me* buys more of what each hero already knows, and leaves Ki Rata to you.
