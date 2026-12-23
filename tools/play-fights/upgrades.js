@@ -72,7 +72,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Flicker Again'] = async () => { const c = mk({ abil: ['Flicker Kick', 'Flicker Again'] }); const g = () => c.X.gsum(c.u, 'noInt', 'press', c.f, { preview: true, pre: 1, kind: 'press' }).n; c.hit(); await c.X.press(c.u, c.f); return g() === 1; };
   T['Both Feet'] = async () => { const f = async a => { const c = mk({ lo: ['Two Kicks'], abil: a }); c.f.F = 6; c.hit(); await c.run('Two Kicks'); return c.f.F; }; return await f([]) - await f(['Both Feet']) === 1; };
   T['Land Kicking'] = async () => { const c = mk({ lo: ['Rain of Heels'], abil: ['Land Kicking'], two: 1, at2: 1, T: 4 }); c.hit(); await c.run('Rain of Heels'); c.hit(); await c.X.freeMove(c.u, { to: c.g.pos }); return c.g.pressHits === 1; };
-  T['Not Even Looking'] = async () => { const c = mk({ lo: ['Unworthy of My Fists'], abil: ['Not Even Looking'], F: 6 }); c.hit(); const r = await c.run('Unworthy of My Fists', { wager: 4 }); return r === '' && !!c.f.curseVs; };
+  T['Not Even Looking'] = async () => { const c = mk({ lo: ['Is That All?'], abil: ['Not Even Looking'], F: 6 }); c.hit(); const r = await c.run('Is That All?', { wager: 4 }); return r === '' && !!c.f.curseVs; };
   T['Laugh at Them'] = async () => { const c = mk({ abil: ['Mock the Fallen', 'Laugh at Them'], turn: 'foe', F: 3 }); c.miss(); await c.foeStrike(3); return c.u.F === 4; };
   T['Hook the Ankle'] = async () => { const c = mk({ abil: ['Long Legs', 'Hook the Ankle'], at: 1, reach: 1 }); c.hit(); await c.X.press(c.u, c.f); return c.X.band(c.u, c.f) === 0; };
   T['Spinning Sweep'] = async () => { const c = mk({ lo: ['Sweep'], abil: ['Spinning Sweep'], two: 1 }); c.hit(); const r = await c.run('Sweep'); return r === '' && c.S(c.f, 'Prone') && c.S(c.g, 'Prone'); };

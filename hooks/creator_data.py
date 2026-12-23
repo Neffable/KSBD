@@ -64,6 +64,7 @@ OWN_WORDS = {
     "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
     "Krayu Mat and Aguray Mat": r"\bWings show\b|\bWhole Form\b",
     "Pattram Sword Hand": r"\bignore being winded\b",
+    "Leisure Kicks": r"\bContempt\b|\bkilling blow\b",
     "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",
     "Shivering Arrow": r"\b[Dd]raw\b|\b[Dd]rawn\b",
     "Sword Souls": r"\borbit damage\b|\bcommands? your weapons\b|\bstops your weapons\b|\bin the air\b(?! before)",
@@ -466,7 +467,7 @@ def parse_trees(docs, fname, kind):
             t["capstone"]["needs"] = _needs(cm.group(1))
         _need(t["capstone"]["keys"] <= len(branches), where, "no more capstone keystones than branches")
         # A vow the style asks for, or a pool it keeps, with a bullet for each rule about it
-        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|The still centre\.|The true form\.|At your lowest\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
+        om = re.search(r"^\*\*(The oath: .+?|Miles and Lessons\.|Drift and weight\.|The curse\.|Vertigo\.|The mount\.|The five seals\.|The Quarry\.|The still centre\.|The true form\.|At your lowest\.|Pride\.)\*\*\s*(.+)\n(?:\{.*\}\n)?\n((?:- .+\n)+)", body, flags=re.M)
         if om:
             t["oath"] = {"name": plain(om.group(1)), "text": plain(om.group(2)), "rules": [plain(x[2:]) for x in om.group(3).strip().split("\n")]}
         # and what a second block costs (Aguray Mat)
