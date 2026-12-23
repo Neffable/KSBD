@@ -57,7 +57,7 @@ window.KSBDArena = function (api, camp) {
 
   // ------------------------------------------------------------ the floors
   // One floor lasts a whole round, the boss included; the next round has another.
-  // Each is drawn as rows of hexes:
+  // Each is drawn as rows of hexes. One marked true can also be shown in 3D (D3 in play.js):
   var HEX = {
     ".": { name: "Sand", t: "straw" },
     ",": { name: "Bloody sand", t: "blood" },
@@ -77,10 +77,10 @@ window.KSBDArena = function (api, camp) {
     ["The Spiked Floor", [".b..b.", "g.s..g", "..hs..", "g..s.g", ".b..b."]],
     ["The Drowned Floor", [".~~~~.", "g=..=g", "~.bb.~", "g=..=g", ".~~~~."]],
     ["The Fire Pits", ["..m.b.", "g.f..g", ".m..m.", "g..f.g", ".b.m.."]],
-    ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."]]
+    ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."], true]
   ];
   function floorMap(f) {
-    var m = { bg: "wall", look: "pit", grid: [f[1][0].length, f[1].length], zones: [], pcs: [], foes: [] }, W = m.grid[0];
+    var m = { bg: "wall", look: "pit", solid: f[2], grid: [f[1][0].length, f[1].length], zones: [], pcs: [], foes: [] }, W = m.grid[0];
     f[1].forEach(function (row, y) {
       row.split("").forEach(function (c, x) {
         var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y] }, copy(HEX[c]));
@@ -593,7 +593,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { run: run, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
+  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };

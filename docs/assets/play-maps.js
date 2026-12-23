@@ -81,6 +81,7 @@ window.KSBDMaps = function (api) {
     var g = list(m.grid), out = { own: 1, bg: has(BACKS, m.bg) ? m.bg : "wall", grid: [int(g[0], COLS[0], COLS[1], 5), int(g[1], ROWS[0], ROWS[1], 4)] };
     if (m.odd) out.odd = 1;
     if (m.look === "pit") out.look = "pit"; // an arena, with a crowd round it (play-scene.js)
+    if (m.solid === true) out.solid = true; // can be shown in 3D (play-map3d.js)
     var ids = {}, cells = {};
     out.zones = [];
     list(m.zones).forEach(function (z) {

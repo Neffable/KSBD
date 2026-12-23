@@ -11962,7 +11962,9 @@
   function boardHtml() {
     var ref = rangeRef();
     var e = G.enc, Z = e.Z;
-    var pt = lastPortrait = portrait(), W = pt ? e.H : MAPW, H = pt ? MAPW : e.H;
+    D3.begin(e);
+    lastPortrait = portrait();
+    var pt = lastPortrait && !D3.now, W = pt ? e.H : MAPW, H = pt ? MAPW : e.H;
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     // each zone's box is its hex's bounding box; the hex inside it (pointy-
     // topped, or flat-topped when the map is on its side) is the tap target
@@ -11989,7 +11991,7 @@
       if (pp) evs += " kp-pushopt kp-aoe kp-aoe-" + (pp.hz ? "danger" : "push");
       else if (zpick && zpick.indexOf(c) >= 0) evs += " kp-zpick" + (UI.pending.dest === c ? " kp-zpick-on" : "");
       var traps = (G.traps || []).filter(function (tr) { return tr.z === c && alive(byId(tr.by)); });
-      boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + evs + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
+      boxes.push('<div class="kp-col kp-dz' + (reach ? " kp-reach" : "") + evs + (cls && D3.now ? '" data-zs="' + cls : "") + '" data-col="' + c + '" data-row="0" style="left:' + (bx[0] / W * 100).toFixed(3) + "%;top:" + (bx[1] / H * 100).toFixed(3) + "%;width:" + (bx[2] / W * 100).toFixed(3) + "%;height:" + (bx[3] / H * 100).toFixed(3) + "%;padding:" + pad.map(function (v) { return (v / W * 100).toFixed(2) + "%"; }).join(" ") + '">' +
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
@@ -12001,7 +12003,7 @@
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
     });
-    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + (SCENE.can(e) ? " kp-painted" : "") + '" style="--kp-ar:' + W + " / " + H + '"><svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() && !SCENE.can(e) ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>' + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
+    return '<div class="kp-mapwrap"><div class="kp-mapz"><div class="kp-board kp-dmap' + (pt ? " kp-port" : "") + (SCENE.can(e) || D3.now ? " kp-painted" : "") + (D3.now ? " kp-3d" : "") + '" style="--kp-ar:' + W + " / " + H + '">' + (D3.now ? "" : '<svg class="kp-msvg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><g' + (pt ? ' transform="matrix(0 1 1 0 0 0)"' : "") + ">" + mapBase(e) + (mapFills() && !SCENE.can(e) ? mapPast(e) : "") + hi.join("") + "</g></svg>" + '<div class="kp-amb kp-amb-' + esc(e.map.bg || "none") + '" aria-hidden="true"></div>') + boxes.join("") + "</div></div></div>" + (APP ? "" : sceneHtml());
   }
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
@@ -12253,10 +12255,8 @@
   }
   function showArea(id) {
     clearArea();
-    var w = G && myWait();
-    if (!w || w.kind !== "act" || G.busy || !id) return;
-    var pv = previewArea(id, w.u, byId(UI.sel));
-    if (!pv) return;
+    var w = G && myWait(), pv = w && w.kind === "act" && !G.busy && id ? previewArea(id, w.u, byId(UI.sel)) : null;
+    if (!pv) { D3.marks(); return; }
     Object.keys(pv.z).forEach(function (i) {
       var el = root.querySelector('.kp-board .kp-col.kp-dz[data-col="' + i + '"]'); if (!el) return;
       var z = pv.z[i];
@@ -12268,6 +12268,7 @@
       el.className += " kp-aoe kp-aoe-u";
       var tg = document.createElement("span"); tg.className = "kp-utag"; tg.textContent = pv.u[uid]; el.appendChild(tg);
     });
+    if (D3.now) { D3.marks(); return; }
     // phones: the action card covers the bottom of the map, so bring the lit zone above it
     var map = APP && root.querySelector(".kpa-map"), pend = root.querySelector(".kpa-pend");
     if (map && pend && !wideApp()) {
@@ -12815,7 +12816,7 @@
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
-    SCENE.attach(root.querySelector(".kp-dmap"), G.enc, portrait(), mapFills(), featsAt);
+    if (!D3.now) SCENE.attach(root.querySelector(".kp-dmap"), G.enc, portrait(), mapFills(), featsAt);
     hearPinch(); DICE.load(); DICE.tidy();
     if (TUT.after) TUT.after();
     if (GAME.after) GAME.after();
@@ -12823,13 +12824,14 @@
     if (ol) ol.scrollTop = atBottom ? ol.scrollHeight : logScroll;
     toolBox = root.querySelector(".kp-tools .kp-mbox"); if (toolBox) toolBox.scrollTop = toolTop;
     if (zoom.enc !== G.enc.id) { zoom.enc = G.enc.id; zoom.auto = zoom.look = true; }
-    sizeZoom();
-    fitZones();
+    if (!D3.now) { sizeZoom(); fitZones(); }
     numberTiles(); hideTip();
     if (APP) putPanes(spots);
     var mp = mapView();
-    if (mp) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; putSpot(spot); }
-    if (mapFills()) shift = followFight();
+    if (mp && !D3.now) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; putSpot(spot); }
+    D3.attach();
+    if (D3.now) { /* it follows the fight itself */ }
+    else if (mapFills()) shift = followFight();
     else if (APP || zoom.k > 1) {
       if (mp && !pinch && !(pan && pan.on)) {
         var actId = G.turn && G.turn.u ? G.turn.u.id : null, first = zoom.look && !actId && sideOf("pc")[0];
@@ -12872,7 +12874,240 @@
     });
   }
   var fitTimer = null;
-  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { var s = viewSpot(); sizeZoom(); fitZones(); putSpot(s); } }, 80); });
+  window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { if (D3.now) return; var s = viewSpot(); sizeZoom(); fitZones(); putSpot(s); D3.buttons(); } }, 80); });
+
+  // ------------------------------------------------------------ the map in 3D
+  // A trial, for maps marked `solid`: the place and the fighters are drawn in 3D
+  // (play-map3d.js, made in tools/map3d) under the same board as always. Zones and
+  // tokens keep their elements, so taps, drags, cards and effects work as they do on
+  // the flat map; here each is put where the picture shows it, again whenever the
+  // camera or a fighter moves. Only the app has it, and only if WebGL works.
+  var D3 = (function () {
+    var self = { now: false }, KEY = "ksbd-play-map3d", lib = "", view = null, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null;
+    self.can = function (e) { return APP && lib !== "off" && !!e && !!e.map.solid && !!document.getElementById("ksbd-map3d"); };
+    // the trial fight opens in 3D; anywhere else you ask for it
+    function wanted(e) { var v = null; try { v = localStorage.getItem(KEY); } catch (x) { /* no storage */ } return v ? v === "on" : e.id === "champion"; }
+    function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); }
+    function load() {
+      if (lib) return;
+      lib = "loading";
+      var s = document.createElement("script"), at = document.getElementById("ksbd-map3d");
+      s.src = at.getAttribute("href"); s.onerror = off;
+      s.onload = function () {
+        try { view = window.KSBDMap3D.create({ base: s.src.replace(/[^/]*$/, "models/"), onLost: off, onFrame: place }); } catch (e) { off(); return; } // no WebGL
+        view.ready.then(function () { lib = "ready"; if (G && UI.screen === "play") render(); });
+      };
+      document.head.appendChild(s);
+    }
+    // is this draw of the board in 3D? Called first thing in it
+    self.begin = function (e) {
+      var want = self.can(e) && wanted(e), was = self.now;
+      if (want) load();
+      self.now = want && lib === "ready";
+      if (self.now !== was) { zoom.enc = null; UI.followed = null; } // the other view opens afresh
+    };
+    self.toggle = function () { try { localStorage.setItem(KEY, wanted(G.enc) ? "off" : "on"); } catch (x) { /* no storage */ } render(); };
+    function kindOf3(z) { return { face: "pillar", railing: "barricade", stair: "block", door: "gate" }[z.prop] || ""; }
+    function unit3(u) {
+      var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
+      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
+        looks: [lent(u) ? "allison" : String(u.name).toLowerCase().split(/[\s\d]/)[0], u.tpl || u.key || u.def && u.def.key || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
+        ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
+    }
+    // no ready-made hero is Allison, so in the trial fight the first of the party wears her model, unless a hero of that name is there
+    function lent(u) {
+      var h = G.enc.id === "champion" ? sideOf("pc").filter(function (x) { return !x.crew; }) : [];
+      return h[0] === u && !h.some(function (x) { return /^allison\b/i.test(x.name); });
+    }
+    // the lit hexes, from the same classes that light them on the flat map
+    var AOE = { danger: "#ff4d3a", hit: "#e0644a", maybe: "#e0a04a", ally: "#5aa0e6", land: "#b07ae0", push: "#d8b24a" };
+    self.marks = function () {
+      if (!self.now) return;
+      view.setMarks(Object.keys(zs).map(function (i) {
+        var el = zs[i], c = " " + el.className + " " + (el.dataset.zs || "") + " ", has = function (n) { return c.indexOf(" " + n + " ") >= 0; }, fill = "", line = "";
+        Object.keys(AOE).forEach(function (k) { if (!line && has("kp-aoe-" + k)) { line = AOE[k]; fill = k === "maybe" ? "" : AOE[k]; } });
+        if (!line && has("kp-zpick")) { line = "#d8b24a"; fill = has("kp-zpick-on") ? line : ""; }
+        if (!line && has("kp-zs-card")) line = "#ffd06a";
+        if (!line && has("kp-reach")) { line = has("kp-zs-danger") ? "#ff6a48" : "#58e0cc"; fill = line; }
+        if (!line && has("kp-zs-here")) line = "#fff4dc";
+        if (!line && has("kp-zs-zreach")) line = "#a8503c";
+        return { zone: +i, fill: fill, line: line };
+      }).filter(function (m) { return m.line; }));
+    };
+    function px(n) { return n.toFixed(1) + "px"; }
+    // lay the zones and tokens over the picture. `end`: where the fighters are going, not where they are
+    function place(camera, end) {
+      if (!self.now) return;
+      if (camera) Object.keys(zs).forEach(function (i) {
+        var p = view.hex(+i), el = zs[i], l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+        p.forEach(function (q) { l = Math.min(l, q.x); r = Math.max(r, q.x); t = Math.min(t, q.y); b = Math.max(b, q.y); });
+        el.x3 = l; el.y3 = t;
+        el.style.left = px(l); el.style.top = px(t); el.style.width = px(r - l); el.style.height = px(b - t);
+        el.querySelector(".kp-hexp").setAttribute("points", p.map(function (q) { return ((q.x - l) / (r - l) * 100).toFixed(1) + "," + ((q.y - t) / (b - t) * 100).toFixed(1); }).join(" "));
+      });
+      toks.forEach(function (k) {
+        var at = view.unit(k.id, end); if (!at) return;
+        var top = at.head.y - k.badge, wide = Math.max(k.w, (at.feet.y - at.head.y) * 0.6);
+        k.el.style.left = px(at.head.x - wide / 2 - k.zone.x3); k.el.style.top = px(top - k.zone.y3); k.el.style.width = px(wide); k.el.style.height = px(Math.max(k.badge, at.feet.y + 4 - top));
+        k.el.style.zIndex = 1000 - Math.round(at.far * 20);
+      });
+    }
+    // for anything that measures a token: they stand where they'll end up while fn looks
+    self.rest = function (fn) { return view.rest(function () { place(true, true); return fn(); }); };
+    self.spot = function (id) { return self.rest(function () { var o = view.canvas.getBoundingClientRect(), at = view.unit(id, true); return at && { x: o.left + at.chest.x, y: o.top + at.chest.y }; }); };
+    self.strike = function (e) { if (self.now && UI.setup.speed && !reducedMotion()) view.strike(e.from, e.to, e.cls !== "miss", 420 / clamp(UI.setup.speed, 0.6, 2)); };
+
+    // the part of the picture no panel lies over, in its own pixels; the log leaves two ways round it
+    function free() {
+      var o = view.canvas.getBoundingClientRect(), f = mapFree(), log = root.querySelector(".kpa-log"), low = root.querySelector(".kpa-pend, .kpa-ticker"), foot = low && low.offsetHeight ? Math.min(f.bottom, low.getBoundingClientRect().top) : f.bottom;
+      var bar = root.querySelector(".kp-3dbar"), r = { left: f.left - o.left + 6, right: f.right - o.left - 6, top: f.top - o.top + 10 + (bar ? bar.offsetHeight : 0), bottom: foot - o.top - 6 }, c = log && log.getBoundingClientRect();
+      return !c ? [r] : [Object.assign({}, r, { bottom: c.top - o.top - 6 }), Object.assign({}, r, { left: c.right - o.left + 6 })];
+    }
+    function biggest(rs) { return rs.slice().sort(function (a, b) { return (b.right - b.left) * (b.bottom - b.top) - (a.right - a.left) * (a.bottom - a.top); })[0]; }
+    function ms(n) { return UI.setup.speed && !reducedMotion() ? n / Math.max(1, UI.setup.speed) : 0; }
+    // turned so the heroes come in from the left, or from the bottom of a tall screen
+    function side(r) { return r.bottom - r.top > (r.right - r.left) * 1.1 ? -Math.PI / 2 : 0; }
+    function tops(u) { var at = view.unit(u.id, true); return at ? [at.at, [at.at[0], at.at[1] + at.tall, at.at[2]]] : []; }
+    // everyone in sight, or the whole floor
+    function open(all) {
+      var r = biggest(free()), c = Object.assign(view.goal(), { yaw: side(r), pitch: r.bottom - r.top > r.right - r.left ? 1.02 : 0.9 }), ps = [];
+      if (all) G.enc.Z.forEach(function (z) { ps.push(view.middle(z.i)); }); else G.units.forEach(function (u) { if (!u.gone && !u.vanished) ps = ps.concat(tops(u)); });
+      var g = clamp((r.right - r.left) * 0.07, 24, 70); // room for their badges, and for a mob's width
+      return view.fit(ps, { left: r.left + g, right: r.right - g, top: r.top + (all ? 10 : 48), bottom: r.bottom - 26 }, c, all ? 4 : 7);
+    }
+    // a fight opens with everyone in sight, but on a phone no further out than hexes a finger can hit: true if that leaves someone out
+    function start3() {
+      var c = open(); view.look(c, 0);
+      var u = G.turn && G.turn.u || sideOf("pc")[0] || G.units[0];
+      var wide = view.rest(function () { var xs = view.hex(u.pos).map(function (p) { return p.x; }); return Math.max.apply(null, xs) - Math.min.apply(null, xs); });
+      var r = biggest(free()), least = clamp(Math.min(r.right - r.left, r.bottom - r.top) * 0.26, 56, 92); // smaller on a phone on its side
+      var near = mapFills() || wide >= least ? c : Object.assign({}, c, { dist: c.dist * wide / least });
+      view.look(near, 0);
+      return near !== c;
+    }
+    self.whole = function () { hands = true; view.look(open(true), ms(400)); buttons(); };
+    // follow the fight, as followFight() does on the flat map: as little as it takes to show whoever acts, then whoever they aim at, then the rest
+    function follow() {
+      var act = G.turn && G.turn.u || null, sel = byId(UI.sel), k = [act && act.id, act && act.pos, UI.pending && UI.pending.id, UI.sel, sel && sel.pos, UI.logOpen].join();
+      if (zoom.look) { hands = false; if (!start3()) { key = k; return; } key = null; }
+      if (held && held.on || touch || k === key && !UI.look) return;
+      key = k;
+      var me = byId(UI.look) || act || zoom.look && sideOf("pc")[0]; if (!me) return;
+      var from = view.goal(), best = null;
+      view.rest(function () {
+        function box(id) { var a = view.unit(id, true); return a && { l: a.feet.x - 30, r: a.feet.x + 30, t: a.head.y - 44, b: a.feet.y + 10 }; }
+        var units = G.units.filter(function (u) { return !u.gone && !u.vanished; }), near = function (a, b) { return dist(a.pos, me.pos) - dist(b.pos, me.pos); };
+        var lit = toks.filter(function (t) { return t.el.classList.contains("kp-tgtable"); }).map(function (t) { return byId(t.id); });
+        var list = [me, act, sel].concat(lit.sort(near), units.sort(near)).filter(function (u, i, l) { return u && l.indexOf(u) === i; }).map(function (u) { return box(u.id); }).filter(Boolean);
+        if (!list.length) return;
+        free().forEach(function (f) {
+          var u = null, n = 0;
+          list.forEach(function (q) { var m = u ? { l: Math.min(u.l, q.l), r: Math.max(u.r, q.r), t: Math.min(u.t, q.t), b: Math.max(u.b, q.b) } : q; if (!u || m.r - m.l <= f.right - f.left && m.b - m.t <= f.bottom - f.top) { u = m; n++; } });
+          var by = function (lo, hi, a, b) { return lo < a ? a - lo : hi > b ? b - hi : 0; }, x = by(u.l, u.r, f.left, f.right), y = by(u.t, u.b, f.top, f.bottom);
+          if (!best || n > best.n || n === best.n && Math.abs(x) + Math.abs(y) < Math.abs(best.x) + Math.abs(best.y)) best = { n: n, x: x, y: y, at: { x: (u.l + u.r) / 2, y: (u.t + u.b) / 2 } };
+        });
+      });
+      if (best && (best.x || best.y)) { view.drag(best.at, { x: best.at.x + best.x, y: best.at.y + best.y }); if (ms(1)) { var to = view.goal(); view.look(from, 0); view.look(to, ms(320)); } }
+    }
+    // after each redraw: the picture goes back under the new board, and catches up with the fight
+    self.attach = function () {
+      buttons();
+      if (!self.now) return;
+      var e = G.enc, m = mapView(), board = root.querySelector(".kp-board"), id = JSON.stringify(e.map);
+      m.classList.add("kp-in3d"); m.removeAttribute("style");
+      board.insertBefore(view.canvas, board.firstChild);
+      zoom.k = zoom.base = 1;
+      view.size(board.clientWidth, board.clientHeight);
+      view.setPlace({ key: id, w: MAPW / e.hw, h: e.H / e.hw, zones: e.Z.map(function (z) { return { i: z.i, x: z.cx / e.hw, z: z.cy / e.hw, kind: kindOf3(z) }; }) });
+      if (floorOf !== id) { floorOf = id; [50, portrait() ? 130 : 170].forEach(function (ppu) { SCENE.floor(e, 0.35, ppu, function (cv) { if (view && floorOf === id) view.setFloor(cv); }); }); } // a rough one at once, then a sharp one
+      zs = {}; root.querySelectorAll(".kp-board .kp-dz").forEach(function (el) { zs[el.dataset.col] = el; });
+      view.setUnits(G.units.filter(function (u) { return !u.gone && !u.vanished; }).map(unit3), zoom.look ? 0 : ms(420));
+      toks = Array.prototype.map.call(root.querySelectorAll(".kp-board .kp-tok[data-unit]"), function (el) {
+        el.classList.toggle("kp-alone", el.parentNode.querySelectorAll(".kp-tok").length < 2);
+        return { el: el, id: el.dataset.unit, zone: el.closest(".kp-dz"), badge: 0, w: 0 };
+      });
+      toks.forEach(function (k) { k.badge = k.el.scrollHeight + 2; k.w = k.el.offsetWidth; });
+      self.marks(); follow();
+      self.rest(function () {}); view.draw();
+    };
+
+    // ---- turning, moving and zooming. A drag moves the ground with the pointer
+    function at(x, y) { var o = view.canvas.getBoundingClientRect(); return { x: x - o.left, y: y - o.top }; }
+    function mine() { hands = true; if (UI.card) { UI.card = null; placePop(); } }
+    self.down = function (ev) { held = { x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, turn: ev.button === 2, on: false }; };
+    self.move = function (ev) {
+      if (!held || ev.pointerId !== held.pid) return;
+      if (!(ev.buttons & 3) || !self.now) { self.up(); return; }
+      if (!held.on) {
+        if (Math.abs(ev.clientX - held.sx) + Math.abs(ev.clientY - held.sy) < 6) return;
+        held.on = true; clearTimeout(hoverTimer); mine(); root.setPointerCapture(ev.pointerId); root.classList.add("kp-panning");
+      }
+      if (held.turn) view.around(centre(), 1, (held.x - ev.clientX) * 0.007, (ev.clientY - held.y) * 0.005);
+      else view.drag(at(held.x, held.y), at(ev.clientX, ev.clientY));
+      held.x = ev.clientX; held.y = ev.clientY;
+    };
+    self.up = function () {
+      var h = held; held = null; if (!h || !h.on) return;
+      root.classList.remove("kp-panning");
+      if (!h.turn) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); }
+    };
+    function centre() { var r = biggest(free()); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }
+    self.turn = function (n) { mine(); view.around(centre(), 1, n * Math.PI / 6, 0, ms(260)); buttons(); };
+    self.wheel = function (by, x, y) { mine(); view.around(at(x, y), Math.exp(-clamp(by, -60, 60) / 260), 0); buttons(); };
+    // one finger moves the map; two pinch it, twist it, and tip it when they slide up or down together
+    function fingersOn(ev) {
+      var on = Array.prototype.filter.call(ev.touches, function (t) { return t.target.closest && t.target.closest(".kpa-map") && !t.target.closest(".kp-tok.kp-drag"); });
+      if (!on.length || on.length !== ev.touches.length || on.length > 2) return null;
+      var a = on[0], b = on[1] || a;
+      return { n: on.length, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.max(30, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), a: Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX) };
+    }
+    self.touchStart = function (ev) {
+      var f = fingersOn(ev); touch = f && Object.assign(f, { on: f.n > 1, sx: f.x, sy: f.y });
+      if (touch && touch.on) { if (ev.cancelable) ev.preventDefault(); clearTimeout(pressTimer); endDrag(null, true); mine(); }
+    };
+    self.touchMove = function (ev) {
+      var f = touch && fingersOn(ev); if (!f || f.n !== touch.n) return;
+      if (!touch.on) { if (Math.hypot(f.x - touch.sx, f.y - touch.sy) < 9) return; clearTimeout(pressTimer); mine(); }
+      if (ev.cancelable) ev.preventDefault();
+      if (f.n === 1) view.drag(at(touch.x, touch.y), at(f.x, f.y));
+      else {
+        var turn = Math.atan2(Math.sin(f.a - touch.a), Math.cos(f.a - touch.a));
+        view.around(at(f.x, f.y), f.d / touch.d, turn, 0);
+        view.drag(at(touch.x, touch.y), at(f.x, f.y));
+      }
+      touch = Object.assign(f, { on: true, sx: touch.sx, sy: touch.sy });
+    };
+    self.touchEnd = function (ev) {
+      if (!touch || touch.n > 1 && fingersOn(ev) && fingersOn(ev).n > 1) return;
+      if (touch.on) { suppressClick = true; setTimeout(function () { suppressClick = false; }, 60); if (ev.cancelable) ev.preventDefault(); }
+      touch = null; self.touchStart(ev); // a finger that stays down goes on moving the map
+      buttons();
+    };
+
+    // the buttons on the map: into 3D and back, and round
+    function buttons() {
+      var m = mapView(), was = root.querySelector(".kp-3dbar"); if (was) was.remove();
+      if (!m || !self.can(G.enc)) return;
+      var bar = document.createElement("div"), b = function (what, label, title) { return '<button type="button" class="kp-btn kp-sm" data-d3="' + what + '" title="' + title + '"' + (label.length < 2 ? ' aria-label="' + title + '"' : "") + ">" + label + "</button>"; };
+      bar.className = "kp-3dbar";
+      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", "↺", "Turn the map left (Q)") + b("right", "↻", "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : b("on", "3D view", "See this map in 3D");
+      m.parentNode.insertBefore(bar, m.nextSibling);
+      var panel = mapFills() && root.querySelector(".kpa-side"), fit = root.querySelector(".kp-zoomfit"), z = !self.now && fit ? fit.offsetHeight + 6 : 0;
+      bar.style.top = (panel ? panel.offsetTop : m.offsetTop) + 8 + z + "px"; bar.style.left = (panel ? panel.offsetLeft : m.offsetLeft + m.offsetWidth) - bar.offsetWidth - 8 + "px";
+    }
+    self.buttons = buttons;
+    self.click = function (what) {
+      if (what === "left" || what === "right") self.turn(what === "left" ? -1 : 1);
+      else if (what === "whole") self.whole();
+      else if (what === "back") { hands = false; key = null; start3(); follow(); buttons(); }
+      else self.toggle();
+    };
+    self.view = function () { return view; };
+    // most hexes don't show their names here, so tapping one opens its card, unless a tap there does something: its name, or null
+    self.named = function (el) { return self.now && !myPush() && el.matches(".kp-hexp") && !el.closest(".kp-reach, .kp-zpick") ? el.closest(".kp-col").querySelector(".kp-colh") : null; };
+    window.addEventListener("resize", function () { if (self.now && G && UI.screen === "play") setTimeout(function () { if (self.now && UI.screen === "play") { UI.still = true; self.attach(); if (!hands) { key = null; start3(); follow(); } } }, 90); });
+    return self;
+  })();
 
   // ------------------------------------------------------------ zooming the board
   // Pinch the board (or scroll over it; Ctrl and scroll on the rules page, which
@@ -12919,7 +13154,7 @@
   // Opening the log or resizing the window changes the room around the board:
   // keep the same spot of it in the middle.
   function viewSpot() {
-    var b = mapFills() && G && root.querySelector(".kpa-map .kp-board"); if (!b) return null;
+    var b = mapFills() && !D3.now && G && root.querySelector(".kpa-map .kp-board"); if (!b) return null;
     var f = mapFree(), r = b.getBoundingClientRect();
     return { x: ((f.left + f.right) / 2 - r.left) / r.width, y: ((f.top + f.bottom) / 2 - r.top) / r.height, room: zoom.room };
   }
@@ -13071,6 +13306,7 @@
     return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) };
   }
   function pinchStart(ev) {
+    if (D3.now) { D3.touchStart(ev); return; }
     var f = fingers(ev), v = mapView(), z = v && v.querySelector(".kp-mapz");
     if (!f || !z || !G || UI.screen !== "play") return;
     ev.preventDefault();
@@ -13082,6 +13318,7 @@
     setZoom(zoom.k);
   }
   function pinchMove(ev) {
+    if (D3.now) { D3.touchMove(ev); return; }
     var f = pinch && fingers(ev), v = mapView();
     if (!f || !v) return;
     if (ev.cancelable) ev.preventDefault();
@@ -13090,6 +13327,7 @@
     v.scrollLeft += r.left + pinch.x * zoom.k - f.x; v.scrollTop += r.top + pinch.y * zoom.k - f.y;
   }
   function pinchEnd(ev) {
+    if (D3.now) { D3.touchEnd(ev); return; }
     if (!pinch || fingers(ev)) return;
     pinch = null;
     setZoom(zoom.k < 1.06 ? 1 : zoom.k);
@@ -13101,6 +13339,7 @@
     var v = root.firstChild;
     // a trackpad's pinch arrives as Ctrl and scroll
     v.addEventListener("wheel", function (ev) {
+      if (D3.now && UI.screen === "play" && ev.target.closest(".kpa-map")) { ev.preventDefault(); D3.wheel(ev.deltaY * (ev.deltaMode === 1 ? 30 : 1), ev.clientX, ev.clientY); return; }
       var pinching = ev.ctrlKey || ev.metaKey;
       if (!pinching && (!APP || ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) || !G || UI.screen !== "play" || !ev.target.closest(APP ? ".kpa-map" : ".kp-board")) return;
       ev.preventDefault();
@@ -13125,7 +13364,7 @@
     root.querySelectorAll(".kp-board .kp-tok[data-unit]").forEach(function (el) {
       var id = el.dataset.unit, u = byId(id), r0 = before[id];
       if (u && u.fx && UI.flashed[id] !== u.fx.at && Date.now() - u.fx.at < 1500 + DICE.held) { UI.flashed[id] = u.fx.at; el.classList.add("kp-fx-" + u.fx.kind); }
-      if (!r0 || reduce) return;
+      if (!r0 || reduce || D3.now) return; // in 3D the fighters walk there themselves
       var r1 = now[id], dx = r0.x - r1.x, dy = r0.y - r1.y;
       if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
       el.style.transition = "none";
@@ -13159,7 +13398,7 @@
   function tokRect(id) {
     var el = root.querySelector('.kp-board .kp-tok[data-unit="' + id + '"] .kp-av');
     if (!el) return null;
-    var r = el.getBoundingClientRect();
+    var r = D3.now ? D3.rest(function () { return el.getBoundingClientRect(); }) : el.getBoundingClientRect();
     if (!r.width) return null;
     var b = el.closest(".kp-board").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     return { x: x, y: y, h: r.height, bx: (x - b.left) / b.width, by: (y - b.top) / b.height };
@@ -13186,7 +13425,7 @@
     var dur = Math.round(1100 / Math.max(0.5, UI.setup.speed || 1));
     var stack = {}, sounds = {}, shake = false;
     // zoomed in, fighters can be off screen: keep their effects off the bars
-    var vr = zoom.k > 1 && mapView() ? mapFree() : null;
+    var vr = (D3.now || zoom.k > 1) && mapView() ? mapFree() : null;
     fxLayer.style.clipPath = vr ? "inset(" + [vr.top, window.innerWidth - vr.right, window.innerHeight - vr.bottom, vr.left].map(function (n) { return Math.max(0, n) + "px"; }).join(" ") + ")" : "";
     q.forEach(function (e) {
       if (e.kind === "line") sounds[e.cls === "crit" ? "crit" : e.cls === "miss" ? "miss" : e.cls === "press" ? "press" : "hit"] = 1;
@@ -13222,7 +13461,8 @@
         if (e.ev === "collapse") shake = true;
       }
       if (e.kind === "line") {
-        var a = tokRect(e.from), b = tokRect(e.to);
+        D3.strike(e);
+        var a = D3.now ? D3.spot(e.from) : tokRect(e.from), b = D3.now ? D3.spot(e.to) : tokRect(e.to);
         if (!a || !b) return;
         var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
         if (len < 4) return;
@@ -13279,7 +13519,7 @@
   }
   function diceOne(u, v, why) { fx("dice", { by: u.id, d: [[6, v, true]], total: v, say: why || "", cls: "hit" }); }
   var DICE = (function () {
-    var self = { held: 0 }, lib = "", tray = null, queue = [], holding = false, since = 0, now = null, timer = 0, fade = 0, waits = [];
+    var self = { held: 0, color: function (u) { return look(u)[0]; } }, lib = "", tray = null, queue = [], holding = false, since = 0, now = null, timer = 0, fade = 0, waits = [];
     var layer = document.createElement("div"), shield = document.createElement("div");
     layer.className = "kp-dice"; layer.setAttribute("aria-hidden", "true"); layer.hidden = true;
     shield.className = "kp-diceshield"; shield.hidden = true;
@@ -13618,7 +13858,7 @@
   pop.addEventListener("click", function (ev) { if (ev.target.closest(".kp-popx")) { UI.card = null; placePop(); } });
   document.addEventListener("click", function (ev) {
     if (!UI.card) return;
-    if (pop.contains(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
+    if (pop.contains(ev.target) || D3.named(ev.target) || ev.target.closest("#ksbd-play .kp-colh") || ev.target.closest("#ksbd-play .kp-board .kp-tok")) return;
     UI.card = null; placePop();
   });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && !UI.modal && root.querySelector(".kp-modal .kpc-call")) root.querySelector('[data-camp="call-shut"]').click(); else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
@@ -13688,13 +13928,15 @@
   function holdPan(x, y) { var v = mapView(); pan.x = x + v.scrollLeft; pan.y = y + v.scrollTop; }
   root.addEventListener("pointerdown", function (ev) {
     var v = mapView();
-    if (ev.pointerType !== "mouse" || ev.button !== 0 || !v || !v.contains(ev.target) || !G || UI.screen !== "play" || ev.target.closest(".kp-tok.kp-drag")) return;
+    if (D3.now && ev.pointerType === "mouse" && (ev.button === 0 || ev.button === 2) && v.contains(ev.target) && UI.screen === "play" && !(ev.button === 0 && ev.target.closest(".kp-tok.kp-drag"))) { D3.down(ev); return; }
+    if (D3.now || ev.pointerType !== "mouse" || ev.button !== 0 || !v || !v.contains(ev.target) || !G || UI.screen !== "play" || ev.target.closest(".kp-tok.kp-drag")) return;
     if (v.scrollWidth <= v.clientWidth && v.scrollHeight <= v.clientHeight) return;
     var box = v.getBoundingClientRect();
     if (ev.clientX - box.left - v.clientLeft >= v.clientWidth || ev.clientY - box.top - v.clientTop >= v.clientHeight) return; // on a scroll bar
     pan = { sx: ev.clientX, sy: ev.clientY, pid: ev.pointerId, on: false }; holdPan(ev.clientX, ev.clientY);
   });
   root.addEventListener("pointermove", function (ev) {
+    D3.move(ev);
     if (!pan || ev.pointerId !== pan.pid) return;
     var v = mapView();
     if (!v || !(ev.buttons & 1)) { endPan(); return; }
@@ -13707,6 +13949,7 @@
     v.scrollLeft = pan.x - ev.clientX; v.scrollTop = pan.y - ev.clientY;
   });
   function endPan() {
+    D3.up();
     if (!pan) return;
     var on = pan.on; pan = null;
     if (!on) return;
@@ -13714,7 +13957,7 @@
     suppressClick = true; setTimeout(function () { suppressClick = false; }, 0); // letting go over a lit zone isn't a step there
   }
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { root.addEventListener(n, endPan); });
-  root.addEventListener("contextmenu", function (ev) { if (ev.target.closest(".kp-board .kp-tok")) ev.preventDefault(); });
+  root.addEventListener("contextmenu", function (ev) { if (ev.target.closest(D3.now ? ".kp-board" : ".kp-board .kp-tok")) ev.preventDefault(); });
   root.addEventListener("pointerover", function (ev) {
     if (ev.pointerType !== "mouse") return;
     var tk = ev.target.closest(".kp-board .kp-tok");
@@ -13805,7 +14048,7 @@
   // Enter confirms the open action, E ends the turn, U or Ctrl+Z undoes,
   // T and Shift+T step through the foes as targets, Esc backs out, ? lists the keys.
   var KEYS = [["1–9, 0", "pick an action tile, or a choice in a pop-up"], ["Enter", "use the open action (its top choice)"], ["S", "show your stances"], ["E", "end the turn"],
-    ["U or Ctrl+Z", "undo (back past End turn too)"], ["T / Shift+T", "next / previous foe as the target"], ["Esc", "back out of an action"], ["?", "show or hide these keys"]];
+    ["U or Ctrl+Z", "undo (back past End turn too)"], ["T / Shift+T", "next / previous foe as the target"], ["Esc", "back out of an action"], ["Q / R", "turn a map shown in 3D"], ["?", "show or hide these keys"]];
   function keysHtml() {
     if (!UI.keys) return "";
     return '<div class="kp-keys" role="note"><b>Keys</b>' + KEYS.map(function (k) { return "<span><kbd>" + esc(k[0]) + "</kbd> " + esc(k[1]) + "</span>"; }).join("") + "</div>";
@@ -13834,6 +14077,7 @@
     if (k === "Escape" && UI.pending && !UI.card) { UI.pending = null; render(); return; }
     if ((k === "s" || k === "S") && mine && myWait().kind === "act" && !UI.pushPick && stanceShown(myWait().u)) { ev.preventDefault(); UI.stances = myWait().u.id; render(); return; }
     if (k === "?") { UI.keys = !UI.keys; render(); return; }
+    if (/^[qr]$/i.test(k) && D3.now) { ev.preventDefault(); D3.turn(/q/i.test(k) ? -1 : 1); return; }
     if ((k === "u" || k === "U") && mine && canUndo()) { ev.preventDefault(); undo(); render(); return; }
     if ((k === "e" || k === "E") && mine && myWait().kind === "act" && !UI.pushPick) { ev.preventDefault(); endMine(); return; }
     if (k === "Enter" && UI.pending && mine && !(ev.target && ev.target.closest && ev.target.closest("button"))) {
@@ -13862,12 +14106,13 @@
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     if (ev.target.closest("[data-zoomfit]")) { zoomBtn(); return; }
+    var d3 = ev.target.closest("[data-d3]"); if (d3) { D3.click(d3.dataset.d3); return; }
     // picking where a push goes: a tap anywhere in a lit hex picks it
     var pz = myPush() && !askedMe() && ev.target.closest(".kp-board .kp-col.kp-pushopt");
     if (pz && root.contains(pz)) { sendPush(+pz.dataset.col); return; }
     var gzp = UI.pending && G && !UI.modal && ev.target.closest(".kp-board .kp-col.kp-zpick");
     if (gzp && root.contains(gzp)) { UI.pending.dest = +gzp.dataset.col; UI.pending.mode = undefined; render(); return; }
-    var zh = ev.target.closest(".kp-board .kp-colh");
+    var zh = ev.target.closest(".kp-board .kp-colh") || D3.named(ev.target);
     if (zh && G && UI.screen !== "setup") {
       var zc = +zh.parentNode.dataset.col, zr = +zh.parentNode.dataset.row;
       UI.card = UI.card && UI.card.type === "zone" && UI.card.col === zc && UI.card.row === zr ? null : { type: "zone", col: zc, row: zr };
@@ -14031,6 +14276,9 @@
   // campaigns: the builder, and the one being played
   CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
+  // the arena's floor that can be shown in 3D, as a fight of its own
+  (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor (3D trial)", level: "Standard", text: "An arena floor to try the 3D map on. The fighters and scenery are stand-ins. Turn it with the buttons on the map, two fingers or the right mouse button.",
+    foes: [["king", 1], ["axe", 1], ["canallan", 3]], map: CAMP.arena.floor(4) });
   // the game master's menus keep what was picked, and stay open, when the page is drawn again
   root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.tooladd; if (!k) return; (UI.toolAdd = UI.toolAdd || {})[k] = ev.target.value; if (k !== "gz") return; root.querySelectorAll("[data-keep]").forEach(function (d) { UI.kept[d.dataset.keep] = d.open; }); render(); });
   root.addEventListener("toggle", function (ev) { var k = ev.target.dataset && ev.target.dataset.keep; if (k) (UI.kept = UI.kept || {})[k] = ev.target.open; }, true);
@@ -14044,7 +14292,7 @@
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
+    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,

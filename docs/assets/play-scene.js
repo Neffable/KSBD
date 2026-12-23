@@ -739,7 +739,7 @@
       worker = new Worker(SRC);
       worker.onmessage = function (m) {
         var j = jobs[m.data.id]; if (!j) return;
-        if (m.data.done) { if (j.set && j.set.from) { j.set.from.cvs.forEach(function (c) { c.remove(); }); j.set.from = null; } delete jobs[m.data.id]; return; }
+        if (m.data.done) { if (j.set && j.set.from) { j.set.from.cvs.forEach(function (c) { c.remove(); }); j.set.from = null; } delete jobs[m.data.id]; if (j.done) j.done(j.cv); return; }
         if (!j.cv.width || j.cv.width !== m.data.w) { j.cv.width = m.data.w; j.cv.height = j.rows; }
         j.cv.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(m.data.px), m.data.w, m.data.h), 0, m.data.y);
       };
@@ -761,6 +761,14 @@
       return e.svgGrid || (e.svgGrid = api.mapDefs() + [["rgba(12,6,4,0.42)", 4], ["rgba(255,236,200,0.42)", 1.7]].map(function (l) {
         return '<g fill="none" stroke="' + l[0] + '" stroke-width="' + l[1] + '" stroke-linejoin="round">' + e.Z.map(function (z) { return '<polygon points="' + api.hexPts(z, 1.5) + '"/>'; }).join("") + "</g>";
       }).join(""));
+    },
+    // only the ground of map e, with nothing standing on it, `past` hexes further than its edge: the 3D map lays it on its floor
+    floor: function (e, past, ppu, done) {
+      if (!this.can(e)) return;
+      boot(); if (broken) return;
+      var W = 1000 / e.hw, HH = e.H / e.hw, id = next;
+      layer({ flat: false, look: e.map.look, ink: 1, bg: e.map.bg || "wall", grid: e.map.grid, odd: e.map.odd || 0, own: true, walls: [], w: W, h: HH, zones: e.Z.map(function (z) { return { x: z.cx / e.hw, y: z.cy / e.hw, t: z.t, name: "", prop: "", feats: [] }; }) }, [-past, -past, W + past, HH + past], ppu, W, HH);
+      jobs[id].done = done;
     },
     can: function (e) { return !broken && !!window.Worker && !!SRC && !!e.Z; },
     // the canvases for map e. flat: turned on its side; wide: the map fills the window

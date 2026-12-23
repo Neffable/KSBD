@@ -1,0 +1,132 @@
+// The 3D trial of the Champion's Floor (D3 in play.js, tools/map3d): the board's hexes and tokens
+// sit where the picture shows them however it's turned, taps, drags and pinches do what they should,
+// the switch is remembered, a .glb loads, and without WebGL or the file the flat map is there.
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/map3d.js /tmp/site [screenshot folder]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
+const R = process.argv[2], SHOTS = process.argv[3];
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+// a box as a .glb: 2 wide, 4 tall, 1 deep, standing off to one side
+function glb() {
+  const pos = [], idx = []; for (let i = 0; i < 8; i++) pos.push(5 + (i & 1) * 2, 3 + (i >> 1 & 1) * 4, (i >> 2) - 7);
+  for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) idx.push(f[0], f[2], f[1], f[0], f[3], f[2]);
+  const bin = Buffer.concat([Buffer.from(new Float32Array(pos).buffer), Buffer.from(new Uint16Array(idx).buffer)]);
+  let j = JSON.stringify({ asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1, material: 0 }] }], materials: [{ pbrMetallicRoughness: { baseColorFactor: [0.2, 0.6, 0.3, 1] } }],
+    buffers: [{ byteLength: bin.length }], bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 96 }, { buffer: 0, byteOffset: 96, byteLength: 72 }], accessors: [{ bufferView: 0, componentType: 5126, count: 8, type: 'VEC3', min: [5, 3, -7], max: [7, 7, -6] }, { bufferView: 1, componentType: 5123, count: 36, type: 'SCALAR' }] });
+  while (j.length % 4) j += ' ';
+  const h = Buffer.alloc(20), c = Buffer.alloc(8); h.write('glTF', 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(28 + j.length + bin.length, 8); h.writeUInt32LE(j.length, 12); h.write('JSON', 16); c.writeUInt32LE(bin.length, 0); c.write('BIN\0', 4);
+  return Buffer.concat([h, Buffer.from(j), c, bin]);
+}
+const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (u === '/box.glb') { s.writeHead(200); return s.end(glb()); } let p = path.join(R, decodeURIComponent(u)); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); }).listen(0);
+
+async function open(b, o, init) {
+  const errs = [], p = await b.newPage(o); p.on('pageerror', e => errs.push(e.stack)); p.errs = errs;
+  await p.addInitScript(() => { window.KSBD_RELAY = ''; }); if (init) await p.addInitScript(init);
+  await p.goto('http://localhost:' + srv.address().port + '/app/'); return p;
+}
+const shot = async (p, n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
+const start = async (p, enc = 'champion') => {
+  await p.evaluate(enc => KSBDPlay.setup({ party: { cutter: 'me', monk: 'ai' }, enc, ask: false, speed: 0, map: '', gm: '' }), enc);
+  await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.waiting && !g.busy; });
+  if (await p.locator('[data-pick]').count()) await p.locator('[data-pick]').first().click();
+  await p.waitForFunction(() => { const w = KSBDPlay.state().waiting; return w && w.kind === 'act'; });
+};
+const in3d = p => p.waitForFunction(() => KSBDPlay.d3.now, null, { timeout: 30000 });
+const calm = async p => { await p.waitForFunction(() => !KSBDPlay.d3.view().info().moving); await p.waitForTimeout(60); };
+const cam = p => p.evaluate(() => KSBDPlay.d3.view().goal());
+const pos = p => p.evaluate(() => KSBDPlay.state().waiting.u.pos);
+// every hex in sight is tapped where it's drawn, and every badge is over its fighter's head
+const lined = (p, why) => p.evaluate(() => {
+  const v = KSBDPlay.d3.view(), o = v.canvas.getBoundingClientRect(), g = KSBDPlay.state(), bad = []; let seen = 0;
+  g.enc.Z.forEach(z => { const h = v.hex(z.i), x = o.left + h.reduce((a, q) => a + q.x, 0) / 6, y = o.top + h.reduce((a, q) => a + q.y, 0) / 6, e = document.elementsFromPoint(x, y).find(q => q.classList.contains('kp-hexp')); if (x < 5 || y < 60 || x > innerWidth - 5 || y > innerHeight - 5) return; if (e) { seen++; if (+e.closest('.kp-col').dataset.col !== z.i) bad.push(z.name + ' is ' + e.closest('.kp-col').dataset.col); } });
+  g.units.filter(u => !u.gone).forEach(u => { const at = v.unit(u.id), a = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]').getBoundingClientRect(); if (Math.abs((a.left + a.right) / 2 - o.left - at.head.x) > 2 || a.top - o.top > at.head.y || a.bottom - o.top < at.feet.y) bad.push(u.name + ' is out of place'); });
+  return { seen, bad };
+}).then(r => { A.deepEqual(r.bad, [], why); A(r.seen > 12, why + ': only ' + r.seen + ' hexes in sight'); });
+// a spot on a lit (or unlit) hex with nothing over it
+const hex = (p, lit) => p.evaluate(lit => {
+  for (const z of KSBDPlay.state().enc.Z) {
+    const h = KSBDPlay.d3.view().hex(z.i), o = KSBDPlay.d3.view().canvas.getBoundingClientRect(), mx = h.reduce((a, q) => a + q.x, 0) / 6, my = h.reduce((a, q) => a + q.y, 0) / 6;
+    for (const [i, k] of [[0, 0], [0, 0.5], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.5]]) { const x = o.left + mx + (h[i].x - mx) * k, y = o.top + my + (h[i].y - my) * k, e = document.elementFromPoint(x, y), c = e && e.classList.contains('kp-hexp') && e.closest('.kp-col'); if (c && +c.dataset.col === z.i && c.classList.contains('kp-reach') === lit) return { x, y, i: z.i }; }
+  }
+}, lit);
+
+async function desk(b) {
+  const p = await open(b, { viewport: { width: 1440, height: 850 } });
+  // somewhere else: no switch, and the 3D file isn't fetched
+  await start(p, 'bridge'); A.equal(await p.locator('.kp-3dbar').count(), 0); A.equal(await p.evaluate(() => !!window.KSBDMap3D), false);
+  await start(p); await in3d(p); await calm(p); await lined(p, 'at the start'); await shot(p, 'desk');
+  A.equal(await p.locator('.kp-ground').count(), 0, 'the drawn map is under the 3D one');
+  // turned by the button, a key and the right mouse button
+  let c = await cam(p); await p.locator('[data-d3=right]').click(); await calm(p); A(Math.abs((await cam(p)).yaw - c.yaw) > 0.4); await lined(p, 'turned');
+  await p.keyboard.press('q'); await calm(p); A(Math.abs((await cam(p)).yaw - c.yaw) < 0.01, 'and back');
+  const was = await pos(p); c = await cam(p);
+  await p.mouse.move(600, 420); await p.mouse.down({ button: 'right' }); await p.mouse.move(400, 380, { steps: 5 }); await p.mouse.up({ button: 'right' }); await calm(p);
+  let n = await cam(p); A(Math.abs(n.yaw - c.yaw) > 0.8 && n.pitch !== c.pitch, 'the right button turns it'); await lined(p, 'turned by hand'); await shot(p, 'desk-turned');
+  // moved: what was under the mouse is still under it
+  let h = await hex(p, true); await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(h.x + 90, h.y + 40, { steps: 5 }); await p.mouse.up(); await calm(p);
+  A.equal(await p.evaluate(([x, y]) => +document.elementsFromPoint(x, y).find(e => e.classList.contains('kp-hexp')).closest('.kp-col').dataset.col, [h.x + 90, h.y + 40]), h.i, 'the ground moves with the mouse'); A.equal(await pos(p), was, 'a drag is not a step');
+  c = await cam(p); await p.mouse.wheel(0, -200); await calm(p); A((await cam(p)).dist < c.dist - 0.5, 'the wheel zooms'); A.equal(await pos(p), was);
+  await p.locator('[data-d3=back]').click(); await calm(p); await lined(p, 'back at the fight');
+  // an unlit hex opens its card, a lit one is a step
+  h = await hex(p, false); await p.mouse.click(h.x, h.y); A(await p.locator('.kp-pop').isVisible(), 'no card'); await p.keyboard.press('Escape'); await p.mouse.click(h.x, h.y);
+  h = await hex(p, true); await p.mouse.click(h.x, h.y); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p); await lined(p, 'after a step');
+  // the switch, both ways, remembered
+  await p.locator('[data-d3=flat]').click(); await p.locator('.kp-msvg').waitFor(); A.equal(await p.evaluate(() => KSBDPlay.d3.now), false); await start(p); await p.waitForTimeout(300); A.equal(await p.evaluate(() => KSBDPlay.d3.now), false, 'flat is remembered');
+  const zf = await p.locator('.kp-zoomfit').boundingBox(), sw = await p.locator('.kp-3dbar').boundingBox(); A(sw.y >= zf.y + zf.height, 'the switch covers Zoom in');
+  await p.locator('[data-d3=on]').click(); await in3d(p); await calm(p); await lined(p, 'back in 3D');
+  // drag the hero to a lit hex
+  const d = await p.evaluate(() => { const t = document.querySelector('.kp-tok.kp-drag').getBoundingClientRect(); return [(t.left + t.right) / 2, t.top + 14]; }); h = await hex(p, true);
+  await p.mouse.move(...d); await p.mouse.down(); await p.mouse.move(h.x, h.y, { steps: 6 }); await p.mouse.up(); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p);
+  // a crowd in one hex on the block, one of them up in the air, one down
+  await p.evaluate(() => { const g = KSBDPlay.state(), at = g.enc.Z.find(z => /^Block/.test(z.name)).i; g.units.forEach((u, i) => { u.pos = at; if (i === 1) u.alt = 2; }); KSBDPlay._t.render(); }); await calm(p); await lined(p, 'in a crowd'); await shot(p, 'desk-crowd');
+  A(await p.evaluate(() => { const v = KSBDPlay.d3.view(), g = KSBDPlay.state(), y = g.units.map(u => v.unit(u.id).at); return y.every(q => q[1] > 0.1) && y[1][1] > y[0][1] + 1 && new Set(y.map(q => q[0].toFixed(2) + q[2].toFixed(2))).size === y.length; }), 'they stand apart, on the block, and the flyer over them');
+  // Allison's model is lent to the first hero, and only fetched here
+  A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /allison\.glb/.test(r.name) && r.transferSize > 1e5).length)), 1, 'no model');
+  // the scene costs little to draw
+  const i = await p.evaluate(() => { KSBDPlay.d3.view().draw(); return new Promise(r => setTimeout(() => r(KSBDPlay.d3.view().info()), 300)); }); A(i.calls < 120 && i.triangles < 150000, JSON.stringify(i)); A.equal(i.moving, false, 'it draws while nothing moves');
+  // a model takes a stand-in's place, resized and on the ground
+  const m = await p.evaluate(async () => { const v = KSBDMap3D.create({ models: { hero: '/box.glb', pillar: '/missing.glb' }, onLost() {}, onFrame() {} }); await v.ready; document.body.appendChild(v.canvas); v.size(300, 300); v.setPlace({ key: 'x', w: 3, h: 3, zones: [{ i: 0, x: 1, z: 1, kind: 'pillar' }] }); v.setUnits([{ id: 'a', zone: 0, side: 'pc', up: 0, color: '#fff', size: 1, bodies: 0, down: false, looks: ['nobody', 'hero'], ring: '' }], 0);
+    v.look({ x: 1, z: 1, dist: 6, yaw: 0, pitch: 0.6 }, 0); await new Promise(r => setTimeout(r, 300)); const at = v.unit('a'), c = document.createElement('canvas'); c.width = c.height = 300; v.draw(); await new Promise(r => requestAnimationFrame(() => { c.getContext('2d').drawImage(v.canvas, 0, 0, 300, 300); r(); })); const d = c.getContext('2d').getImageData(Math.round(at.chest.x), Math.round(at.chest.y), 1, 1).data; v.canvas.remove(); return [...d]; });
+  A(m[1] > m[0] && m[1] > m[2], 'the model is not there: ' + m);
+  A.deepEqual(p.errs, []); await p.close();
+}
+
+async function phone(b) {
+  const p = await open(b, { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), t = await p.context().newCDPSession(p);
+  const touch = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  await start(p); await in3d(p); await calm(p); await lined(p, 'phone'); await shot(p, 'phone');
+  const was = await pos(p), before = await cam(p); let h = await hex(p, true);
+  await touch('touchStart', [[h.x, h.y]]); for (let k = 1; k < 6; k++) await touch('touchMove', [[h.x + 10 * k, h.y - 12 * k]]); await touch('touchEnd', []); await calm(p);
+  A.notDeepEqual(await cam(p), before, 'a finger moves it'); A.equal(await pos(p), was, 'and is not a step'); await lined(p, 'phone, moved');
+  const c = await cam(p); await touch('touchStart', [[150, 330], [250, 330]]); for (let k = 1; k < 9; k++) { const a = k * 0.07, r = 50 + k * 5; await touch('touchMove', [[200 - Math.cos(a) * r, 330 - Math.sin(a) * r], [200 + Math.cos(a) * r, 330 + Math.sin(a) * r]]); } await touch('touchEnd', []); await calm(p);
+  const n = await cam(p); A(n.dist < c.dist * 0.75, 'a pinch zooms'); A(Math.abs(n.yaw - c.yaw) > 0.4, 'a twist turns'); A.equal(await p.evaluate(() => visualViewport.scale), 1, 'the page zoomed'); await shot(p, 'phone-twisted');
+  A.equal(await pos(p), was); await p.locator('[data-d3=back]').tap(); await calm(p); await p.waitForTimeout(100);
+  h = await hex(p, true); await p.touchscreen.tap(h.x, h.y); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p); await lined(p, 'phone, after a step');
+  // turned on its side
+  await p.setViewportSize({ width: 800, height: 390 }); await p.waitForFunction(() => { const v = KSBDPlay.d3.view(); return v.canvas.clientWidth === 800 && Math.abs(v.canvas.width / v.canvas.height - v.canvas.clientWidth / v.canvas.clientHeight) < 0.05; }); await p.waitForTimeout(500); await calm(p); await lined(p, 'phone on its side');
+  A.deepEqual(p.errs, []); await p.close();
+}
+
+// a whole fight played by the computer in 3D, with attacks, falls and dice
+async function fight(b) {
+  const p = await open(b, { viewport: { width: 1000, height: 700 } });
+  await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'ai', monk: 'ai', white: 'ai' }, enc: 'champion', ask: false, speed: 3, map: '' })); await in3d(p);
+  await p.waitForFunction(() => KSBDPlay.state().round > 1, null, { timeout: 50000 }); await shot(p, 'fight');
+  await p.evaluate(() => { KSBDPlay.ui.setup.speed = 0; }); await p.waitForFunction(() => KSBDPlay.state().over, null, { timeout: 50000 }); A.deepEqual(p.errs, []); await p.close();
+}
+
+async function without(b) {
+  // the arena itself stays flat until asked
+  const p = await open(b, { viewport: { width: 1200, height: 800 } }); await p.evaluate(() => { const e = KSBDPlay.encounters.find(x => x.id === 'champion'); e.id = 'other'; }); await start(p, 'other'); A.equal(await p.locator('[data-d3=on]').count(), 1); A.equal(await p.evaluate(() => KSBDPlay.d3.now), false); await p.close();
+  for (const [why, init, block] of [['no WebGL', () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; }], ['no file', null, true]]) {
+    const q = await open(b, { viewport: { width: 1200, height: 800 } }, init || undefined); if (block) await q.route('**/play-map3d.js*', r => r.abort());
+    await start(q); await q.waitForFunction(() => !KSBDPlay.d3.can(KSBDPlay.state().enc)); await q.locator('.kp-msvg').waitFor(); A.equal(await q.locator('.kp-3dbar').count(), 0, why); A.deepEqual(q.errs, [], why); await q.close();
+  }
+  // the graphics card gives out in the middle of a fight
+  const l = await open(b, { viewport: { width: 1200, height: 800 } }); await start(l); await in3d(l); await calm(l); await l.evaluate(() => KSBDPlay.d3.view().canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await l.waitForFunction(() => !KSBDPlay.d3.now); await l.locator('.kp-msvg').waitFor(); A.deepEqual(l.errs, []); await l.close();
+}
+
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
+  const r = await Promise.allSettled(Object.entries({ desk, phone, fight, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
+  await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
+})();
