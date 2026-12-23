@@ -9,8 +9,8 @@
  * players are tabs of one browser, talking over a BroadcastChannel.
  *
  * Messages from a guest: hello, bye, sit, stand, choose, act, move, end, undo,
- * loose, crew, speed, answer, push, back, foe, gm, bag. From the host: heroes, state, note,
- * closed, keep.
+ * loose, crew, speed, answer, push, back, foe, gm, bag, arena. From the host: heroes, state, note,
+ * closed, keep, arena.
  *
  * When someone drops out: the host plays their heroes, or hands them to the
  * computer (setMode). When the host does, any guest can take over: `keep` is what
@@ -570,6 +570,11 @@ window.KSBDTogether = function (NET, A) {
       if (no2) link.send({ k: "note", text: no2 }, from);
       A.render(); resend(); return;
     }
+    if (m.k === "arena") { // XP spent on a hero they play, or ready for the next battle
+      var no3 = inFight() ? "The battle had already started, so nothing was bought. The XP is still there." : A.CAMP.arena.fromFriend(from, m, function (x) { x.k = "arena"; link.send(x, from); });
+      if (no3) link.send({ k: "note", text: no3 }, from);
+      A.render(); resend(); return;
+    }
     if (m.k === "gmtool") { if (inFight() && G().gm === from) { UI.pending = null; A.gmTool(m); } resend(); return; }
     if (m.k === "stand") { stand(from, String(m.key)); saveRoom(); A.render(); resend(); return; }
     if (inFight()) {
@@ -715,11 +720,12 @@ window.KSBDTogether = function (NET, A) {
     openRoom({ code: code, key: key, players: ps, seats: st });
     if (f) { A.resume(f); A.log("info", esc(NET.name(HOST)) + " is the host now."); A.render(); }
   }
-  function over(why) { status = why; NET.on = NET.cut = false; UI.screen = "together"; UI.modal = UI.pushPick = UI.pending = null; A.render(); }
+  function over(why) { A.CAMP.arena.cut(); status = why; NET.on = NET.cut = false; UI.screen = "together"; UI.modal = UI.pushPick = UI.pending = null; A.render(); }
   function fromHost(from, m) {
     if (from !== HOST) return;
     if (m.k === "closed") over("closed");
     else if (m.k === "note") { note = String(m.text); A.render(); }
+    else if (m.k === "arena") { note = ""; A.CAMP.arena.fromHost(m); }
     else if (m.k === "notes") { gmNotes = String(m.text || ""); gmCards = Array.isArray(m.cards) ? m.cards : []; A.render(); }
     else if (m.k === "call") { UI.call = m.call && typeof m.call === "object" ? m.call : null; if (UI.call && !UI.call.end && UI.screen === "play") UI.tools = false; A.render(); }
     else if (m.k === "hands") {
@@ -749,6 +755,7 @@ window.KSBDTogether = function (NET, A) {
     A.BAG.arrive(m.bags, NET.me, room.party.filter(function (h) { return h.pid === NET.me; }).map(function (h) { return h.key; }), room.gm === NET.me);
     if (!f) A.BAG.regear(); else if (A.BAG.wore(f.units.map(function (x) { return x[0]; }))) A.registerGen();
     if (!f) { A.setState(null); UI.screen = "together"; UI.modal = UI.pushPick = UI.pending = null; watching = false; A.render(); return; }
+    if (A.CAMP.arena.cut()) note = "The host opened the gate while you were choosing, so nothing was bought. The XP is still there.";
     var fresh = f.no !== seenNo || !old;
     if (m.log.keep && !old) return; // a piece of a log we never had: the full one is on its way
     if (fresh) { seenNo = f.no; UI.sel = UI.card = UI.sheet = UI.rangeFrom = null; UI.pending = null; flash = {}; }
@@ -789,6 +796,7 @@ window.KSBDTogether = function (NET, A) {
     A.render();
   };
   NET.bag = function (m) { note = ""; link.send({ k: "bag", m: m }); };
+  NET.arena = function (m) { note = ""; m.k = "arena"; link.send(m); };
   NET.gmNotes = function () { return gmNotes; };
   NET.gmCards = function () { return gmCards; };
   NET.hands = function () { return hands || []; };
@@ -831,9 +839,9 @@ window.KSBDTogether = function (NET, A) {
       return "<h3>Join a shared fight</h3><p>Room <b>" + esc(code) + '</b></p><div class="kp-row"><label>Your name <input type="text" class="kp-netname" maxlength="20" value="' + esc(cleanName(store(localStorage, NAME_KEY))) + '"></label><button type="button" class="kp-btn kp-main" data-net="join">Join</button></div>';
     }
     if (say) return "<h3>Shared fight</h3><p>" + say + "</p>" + (/^(none|full|replaced)$/.test(status) ? '<div class="kp-row"><button type="button" class="kp-btn" data-net="retry">Try again</button></div>' : "") + leave;
-    var L = room, party = L.party.map(function (h) {
+    var L = room, arena = !L.fight && L.camp && L.camp.arena, party = L.party.map(function (h) {
       var mine = h.pid === NET.me, free = !NET.here(h.pid) || h.pid === HOST;
-      return heroCard(h, mine ? '<button type="button" class="kp-btn kp-sm kp-on" data-net="stand" data-key="' + esc(h.key) + '">Yours: give back</button>' + (L.fight ? "" : A.BAG.pill(h.key)) : free ? '<button type="button" class="kp-btn kp-sm" data-net="sit" data-key="' + esc(h.key) + '">Play them</button>' : "",
+      return heroCard(h, mine ? '<button type="button" class="kp-btn kp-sm kp-on" data-net="stand" data-key="' + esc(h.key) + '">Yours: give back</button>' + (L.fight ? "" : A.BAG.pill(h.key) + (arena ? A.CAMP.arena.guestHero(arena, h.key) : "")) : free ? '<button type="button" class="kp-btn kp-sm" data-net="sit" data-key="' + esc(h.key) + '">Play them</button>' : "",
         mine ? "You" : h.ctrl === "ai" ? "Computer" : esc(NET.name(free ? HOST : h.pid)));
     }).join("");
     var C = L.camp, out = '<div class="kpc">' + A.CAMP.callHtml() + (C && L.gm === NET.me ? A.CAMP.callForm() : "") + "</div>" + (C ? '<div class="kpc"><p class="kp-hint">' + esc(C.name) + " · " + esc(C.at) + '</p><h2 class="kpc-title">' + esc(C.title) + '</h2><div class="kpc-prose">' + String(C.text).split(/\n+/).map(function (t) { return t.trim() ? "<p>" + esc(t) + "</p>" : ""; }).join("") + "</div>" +
@@ -843,7 +851,7 @@ window.KSBDTogether = function (NET, A) {
         (C.find ? "<p><b>💰 " + esc(C.find) + ".</b></p>" : "") + A.CAMP.bagHtml((C.bag || []).slice(0, 60)) + "</div>" : "") +
       (C && !C.fight ? "" : "<h3>" + (L.fight ? "A fight is under way: " : "Next fight: ") + esc(L.enc) + "</h3>" + (L.text ? "<p>" + esc(L.text) + "</p>" : "")) +
       (C && C.tier ? '<p class="kp-hint">Everyone climbs a Tier here. If you brought your own character, raise them in the character creator, then give them back and bring them again.</p>' : "") + (note ? '<p class="kp-bad" role="alert">' + esc(note) + "</p>" : "") +
-      "<h4>The party</h4><p class=\"kp-hint\">Pick who you play. You can take more than one.</p><div class=\"kp-heroes\">" + party + "</div>";
+      "<h4>The party</h4><p class=\"kp-hint\">Pick who you play. You can take more than one.</p><div class=\"kp-heroes\">" + party + "</div>" + (arena ? A.CAMP.arena.guestReady(arena) : "");
     var gm = L.gm === NET.me;
     if (L.gm || !L.fight) out += '<h4>The foes</h4><div class="kp-row"><span>' + (gm ? "You run the foes." : L.gm ? esc(NET.name(L.gm)) + " runs the foes." : "The computer runs the foes.") + "</span>" +
       (gm ? A.BAG.awardBtn() + '<button type="button" class="kp-btn kp-sm kp-on" data-net="gm">Yours: give back</button>' : L.gm ? "" : '<button type="button" class="kp-btn kp-sm" data-net="gm" data-v="1">Run the foes</button>') + "</div>";
@@ -853,7 +861,7 @@ window.KSBDTogether = function (NET, A) {
       out += "<h4>Your characters</h4>" + (L.room ? "" : L.shut ? '<p class="kp-hint">An arena run keeps the party it started with.</p>' : '<p class="kp-hint">The party is full. The host can make room for one of yours.</p>') + '<div class="kp-heroes">' +
         ids.map(function (id) { return heroCard(own[id], L.room ? '<button type="button" class="kp-btn kp-sm" data-net="sit" data-own="1" data-key="c:' + esc(id) + '">Bring them</button>' : ""); }).join("") + "</div>";
     }
-    out += '<p class="kp-hint">' + (L.fight ? "Take a hero to step in, or just watch." : C ? "The host moves the story on." : "The fight starts when the host starts it.") + "</p>" + (L.fight ? '<div class="kp-row"><button type="button" class="kp-btn" data-net="watch">Watch</button></div>' : "");
+    out += '<p class="kp-hint">' + (L.fight ? "Take a hero to step in, or just watch." : arena ? "The host opens the gate." : C ? "The host moves the story on." : "The fight starts when the host starts it.") + "</p>" + (L.fight ? '<div class="kp-row"><button type="button" class="kp-btn" data-net="watch">Watch</button></div>' : "");
     return NET.barHtml() + out + leave;
   }
   NET.draw = function () {

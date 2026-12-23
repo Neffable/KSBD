@@ -1,7 +1,8 @@
 // The arena: runs one on a phone by touch, from the title screen to the last hero's fall. Between
 // battles it checks the short rest, XP spent by hand and by the computer, the long rest and climb
 // after the boss, reloading, and that one-off play and the player's own sheets stay as they were.
-// Then a solo run, the player's own hero, the rules page, and a friend in the room.
+// Then a solo run, the player's own hero, the rules page, and a friend in the room who spends
+// their own XP.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/arena.js /tmp/site [screenshot folder]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const R = process.argv[2], SHOTS = process.argv[3];
@@ -45,9 +46,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await go(p, 'win', { hp: 0.3 }); await shot('won', p); A.equal(await p.locator('[data-cmd=again]').count(), 0, 'no second tries');
   s = await S(p); A.equal(s.camp.arena.n, 1); if (process.env.V) console.log(s.hp, s.wounds, await p.evaluate(() => KSBDPlay.state().units.filter(u => u.side === 'pc').map(u => [u.key, u.HP, u.maxHP, u.woundHP, u.ashes, u.wounds, u.down])));
   A.deepEqual([s.hp[K1], s.hp[K2]], [2, 2], 'HP to the next quarter');
-  await next(p); A.match(await text(p), /Battle won[\s\S]*2 XP each[\s\S]*short rest/i); await shot('between', p);
+  await next(p); A.match(await text(p), /Battle won[\s\S]*4 XP each[\s\S]*short rest/i); await shot('between', p);
   // XP spent by hand, in the builder over the screen
-  const left = () => p.evaluate(k => KSBDPlay.bag.left(k), K1), was = await left(); A.equal(was, 2);
+  const left = () => p.evaluate(k => KSBDPlay.bag.left(k), K1), was = await left(); A.equal(was, 4, "a session's XP");
   await tap('[data-arena=spend][data-id="' + K1 + '"]', p); await p.locator('iframe.kp-arshow').waitFor(); await shot('spend', p);
   A(await frame(p).locator('body').innerText());
   await p.evaluate(() => window.KSBDArenaLink.close()); await p.locator('iframe.kp-arshow').waitFor({ state: 'detached' });
@@ -65,13 +66,13 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.locator('iframe.kp-arshow').waitFor({ state: 'detached' }); A(await left() < had, 'bought in the builder'); const now = await left();
   await tap('[data-game=menu]', p).catch(() => {}); await p.reload(); await tap('[data-arena=open]', p); await idle(p); A.equal(await left(), now, 'what was bought is kept');
   await go(p, 'win'); await next(p);
-  const abil = q => q.evaluate(k => { const h = KSBDPlay.heroes[k]; return [h.T, (h.abil || []).length]; }, K1), before = await abil(p);
+  const abil = q => q.evaluate(k => { const h = KSBDPlay.heroes[k]; return [h.T, (h.abil || []).length]; }, K1), before = await abil(p); A.equal(before[0], 2, 'enough XP for Tier II'); A.match(await text(p), /Everyone climbs to Tier II\.[\s\S]*Tier III in \d+ XP/);
   await tap('[data-arena=auto]', p); await idle(p); await shot('spent', p); A(await left() < 8, 'nothing was bought'); const after = await abil(p);
   A(after[1] >= before[1]);
   A.match(await text(p), /Face the boss/); await shot('boss', p);
   A.equal((await S(p)).camp.scenes[0].fb.own.name, "The Champion's Floor");
   await go(p, 'win', { hp: 0.2 }); await next(p); await shot('round2', p); s = await S(p);
-  A.deepEqual([s.camp.arena.n, s.hp, s.wounds], [5, {}, {}], 'a long rest'); A.equal((await abil(p))[0], 2, 'Tier II'); A.match(await text(p), /climbs to Tier II[\s\S]*/);
+  A.deepEqual([s.camp.arena.n, s.hp, s.wounds], [5, {}, {}], 'a long rest'); A.equal((await abil(p))[0], 2, 'Tier II'); A.match(await text(p), /5 XP each[\s\S]*long rest/i); A(!/climbs/.test(await text(p)), 'no climb for a boss alone');
   // harder than round one
   A(await p.evaluate(() => { const x = KSBDPlay.campaigns.arena, q = { n: 4, T: 2 }; return [0, 1, 2, 3, 4].every(i => [1, 2, 3, 4, 5, 6, 7].every(r => x.budget(r * 5 + i, q) > x.budget(r * 5 - 5 + i, q))); }), 'each round is harder');
   // one hero falls for good, then the other
@@ -122,6 +123,25 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const seat = await G.locator('[data-net=sit]').last().getAttribute('data-key'); await tap('[data-net=sit][data-key="' + seat + '"]', G); await H.waitForTimeout(400);
   await tap('[data-game=tab][data-k=fight]', H); await tap('[data-cmd=start]', H); await G.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().units.some(u => /^c:ar-/.test(u.key))); await H.waitForFunction(() => KSBDPlay.state().waiting || KSBDPlay.state().round);
   await end(H, 'win'); await done(G); await next(H); await H.waitForTimeout(400); A.match(await text(G), /Round 1, battle 2/); await shot('guest-after', G);
+  // the friend spends for the hero they play, and only that one; the host sees how they're getting on
+  const K = seat, L = q => q.evaluate(k => KSBDPlay.bag.left(k), K), gframe = G.frameLocator('iframe.kp-arframe'), shown = q => q.locator('iframe.kp-arshow').waitFor(), gone = q => q.locator('iframe.kp-arshow').waitFor({ state: 'detached' });
+  A.equal(await L(H), 4); A.equal(await G.locator('[data-arena=mine]').count(), 1); A.equal(await H.locator('[data-arena=spend][data-id="' + K + '"]').count(), 0);
+  A.match(await text(H), /Kay: not ready yet[\s\S]*Open the gate anyway/i); await shot('host-waiting', H);
+  await tap('[data-arena=mine]', G); await shown(G); await H.waitForTimeout(300); A.match(await text(H), /Kay: choosing upgrades/); await shot('guest-spend', G);
+  await gframe.getByRole('button', { name: 'Spend it for me' }).tap(); await gframe.getByRole('button', { name: 'Back to the arena' }).tap(); await gone(G); await H.waitForTimeout(500);
+  A(await L(H) < 4, 'the host has what they bought'); A.equal(await L(G), await L(H)); const kept = await L(H);
+  // the computer spends only for the host's own
+  const other = Object.keys((await arena(H)).heroes).find(k => k !== K); await tap('[data-arena=auto]', H); await idle(H); A(await H.evaluate(k => KSBDPlay.bag.left(k), other) < 4); A.equal(await L(H), kept);
+  await tap('[data-arena=ready]', G); await H.waitForTimeout(400); A.match(await text(H), /Kay: ready/); A(!/anyway/i.test(await H.locator('[data-cmd=start]').first().innerText())); await shot('host-ready', H); await shot('guest-ready', G);
+  await tap('[data-arena=unready]', G); await H.waitForTimeout(400); A.match(await text(H), /Kay: not ready yet/);
+  // the gate opens while they're choosing: their builder closes, and the XP is still there. Ready doesn't carry over.
+  await tap('[data-arena=mine]', G); await shown(G); await tap('[data-cmd=start]', H); await gone(G); await G.waitForFunction(() => KSBDPlay.state() && !KSBDPlay.state().over);
+  await end(H, 'win'); await done(G); await next(H); await H.waitForTimeout(400); A.equal(await L(H), kept + 4); A.match(await text(G), /nothing was bought/); A.match(await text(H), /Kay: not ready yet/);
+  // a hero that isn't theirs, or a made-up one, changes nothing
+  const snap = JSON.stringify((await arena(H)).heroes); await G.evaluate(k => { KSBDPlay.net.arena({ op: 'put', key: k, n: 2, hero: { build: {}, snap: { tier: 5 } } }); KSBDPlay.net.arena({ op: 'get', key: k }); }, other);
+  await G.evaluate(k => KSBDPlay.net.arena({ op: 'put', key: k, n: 2, hero: { build: {}, snap: { tier: 5 } } }), K); await H.waitForTimeout(500); A.equal(JSON.stringify((await arena(H)).heroes), snap); A.equal(await G.locator('iframe.kp-arshow').count(), 0);
+  // they give the hero back, or leave: the host spends for them again
+  await tap('[data-net=stand]', G); await H.waitForTimeout(400); A.equal(await H.locator('[data-arena=spend]').count(), 2); A(!/Your friends/i.test(await text(H)));
 
   A.deepEqual(errs, []); console.log('all arena checks passed'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

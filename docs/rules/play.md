@@ -87,12 +87,13 @@ It saves as you type, and you can move, add and delete scenes even while you're 
 
 - **A round is five battles, and the fifth is a boss.** You see who is coming and what the floor looks like before you open the gate. Each round is harder than the one before, and smaller parties face fewer foes.
 - **After each battle, a short rest.** HP climbs to the next quarter of the bar, or to half from a quarter or lower. [Wounds](beyond-combat.md) stay, and HP can't climb past them. HP carries over from battle to battle only in the arena.
-- **After each boss, a long rest.** HP comes back in full, Halo goes out, each hero clears one Wound, and everyone climbs a Tier, up to Tier V.
-- **XP after every battle**, which you can spend before the next one. A round pays about what a hero earns before their next Tier: 13 XP at Tier I, 37 at II, 38 at III and 50 from IV on. *Spend* opens the character builder on that hero. What you buy can be undone until the next battle. *Spend it all for me* buys more of what each hero already knows, and leaves Ki Rata to you.
+- **After each boss, a long rest.** HP comes back in full, Halo goes out and each hero clears one Wound.
+- **Every battle pays like a session.** It's worth 4 XP to each hero still standing, and a boss 5, whatever their Tier. You can spend it before the next battle. *Spend* opens the character builder on that hero. What you buy can be undone until you win the next battle. *Spend it all for me* buys more of what each hero already knows, and leaves Ki Rata to you.
+- **Heroes climb a Tier when they've earned enough.** The marks are the [usual ones](trees.md#experience-growing-between-tiers): 25 XP for Tier II, 62 for III, 100 for IV and 150 for V, counting the 12 at creation. A quick-start hero reaches Tier II after the fourth battle.
 - **Four Wounds put a hero out of the run.** The others fight on against fewer foes, and the last one standing fights as a Lone Hero. There are no second tries.
 - **The arena uses copies.** Your own characters go in at their own Tier with everything they have, and their sheets don't change. Quick-start heroes start at Tier I.
 - **Leave whenever you like**, even in the middle of a battle: the arena keeps your place. It also keeps your ten best runs.
-- **With friends**, open a room on the *Friends* step once the run has started. They can play the heroes already in it, but can't bring their own.
+- **With friends**, open a room on the *Friends* step once the run has started. They can play the heroes already in it, but can't bring their own. Each friend spends the XP of the heroes they play, on their own screen, and taps *I'm ready*. You see who's ready, and you open the gate.
 
 How far runs get when the computer plays them is in [Simulated playtest](simulated-playtest.md#the-arena).
 
