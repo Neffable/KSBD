@@ -475,16 +475,21 @@ SAID = {
         [trig("fightStart", "readFoe"), P("def", n=1, **iff("tRead", "aFirst"))],
 
     # ---- Demon Flips the Cart
-    "Each fight you start Hungry (skipped your meals), gain +1 Flame a round and lose 1 HP a round":
-        [trig("fightStart", "ask", ask="hungry"), trig("turn", "hunger", 1, **iff("fact:hungry"))],
-    "While bloodied, you lose no HP from going Hungry and gain 2 Flame a round from it instead of 1": [tag("bellyFire", **iff("bloodied"))],
-    "If you ate your full meals before the fight, start it with +1 Flame": [trig("fightStart", "ask", ask="fed")],
+    # The furnace: "heat" is 1 + your Heat, and the two after it are keystones' gifts to the Form (0 without
+    # them). Heat rising, Fuel burning, meals and what the fire takes are in play.js: stoke, burnFuel.
+    "you have Heat and Fuel (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
+    "Your Unarmed Strikes and thrown objects get +1 Edge, and +1 more for each point of Heat":
+        [P("edge", n="heat", on="strike", tag=["Unarmed", "Thrown"]), P("armor", n="heatArmor", **iff("heat:3")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
+    "While you have no Fuel, your Heat rises by 2 a turn, not 1, and your Unarmed Strikes and thrown objects deal +2 damage":
+        [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
+    "At Heat 3 or more, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("heat:3"))],
+    "At Heat 3 or more, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("heat:3")), P("ignCover", **iff("heat:3"))],
+    "When you drop a foe, you prop it in the way: +1 Defense until your next turn": [trig("drop", "def", 1)],
     "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
     "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
         [P("dmg", n=1, on="strike"), cost("Hook", less=1, min=1)],
     "When you throw a foe into another creature, both take your Tier in damage and the second is Dazed":
         [P("pushCrash", n="T", st2=["Dazed"], **iff("did:Hurl a Man"))],
-    "Thrown objects hit as a Burst": [tag("boulder")],
     "If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter": STORY,
 
     "The first Strike against you each round from a foe at Close takes a curse": [P("curseIn", n=1, once="round", **iff("aClose", "isStrike"))],

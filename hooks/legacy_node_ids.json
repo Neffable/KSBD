@@ -174,13 +174,14 @@
   "0-3": "Throw the Ship",
   "1-0": "Steaming Body",
   "1-1": "Clog the Bridge",
-  "1-2": "Fuel",
+  "1-2": "Dead Men and Horses",
   "1-3": "Shoulder It",
   "2-0": "Burning Sweat",
   "2-1": "Red Flush",
   "2-2": "Steam Cloud",
   "2-3": "Last Meal",
-  "Nothing Holds Me": "Ox in the Arms"
+  "Nothing Holds Me": "Ox in the Arms",
+  "Fuel": "Dead Men and Horses"
  },
  "Flying Snow": {
   "0-0": "On One Leaf",

@@ -22,7 +22,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed |
 | [Leisure Kicks](#leisure-kicks) | External, feet only | Unarmed |
 | [Head of John](#head-of-john) | Internal, hardening | Three studs set into the skull (one per branch you start) |
-| [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum) |
+| [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else |
 | [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP |
 | [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights | A heavy Bow: a great bow |
 | [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual |
@@ -46,7 +46,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, the nodes that say *Upgrade of* that Form or stance, and its branches' keystone bonuses. You never check a list when you change.
 { #always-on }
 
-- **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
+- **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, Heat, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
 - **One Form refuses all of this.** While you're in [Ki Rata](#ki-rata)'s *Single Point*, passives and interrupts from other styles don't work.
 
 Design decision (December 2026): most passives used to switch off when you left their Form. Ethan found that too much to keep track of, and was happy for fighters to branch out for a buff. So passives stay on, and the ones that gave the same thing as another style's were changed until each does something of its own. Buying a passive from a second style now gets you something new instead of more of the same number. In the [mock fights](playtest.md#always-on), someone who learns seven other schools just for their buffs does come out a little ahead of someone who puts the same XP into one style, though never ahead of Ki Rata. Seven Forms also take seven teachers, and the capstones and techniques of a deep style do much that the mock fights can't measure.
@@ -58,7 +58,7 @@ Design decision (December 2026): most passives used to switch off when you left 
 
 - **What changes.** The Form's effect, its upgrades and its keystones: the new ones work at once, and the old ones stop. Everything else you own [stays on](#always-on). Your loadout stays as you packed it, and its techniques work in any Form.
 - **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form, its upgrades or its keystones give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
-- **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form.
+- **What a Form has stored waits in it.** Miles, Hunger, Heat, Fuel, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
 - **Leaving Ki Rata breaks your focus.** Until the start of your next turn you're Exposed to the next Strike against you.
 - **A beast can't change Form.** Turn human first (see [Howl of the Cursed](#howl-of-the-cursed)).
@@ -727,11 +727,28 @@ Harden the self until no blade can cut you. The head is both shield and hammer.
 
 *Internal and external, strength.* Lore: [Demon Flips the Cart](../lore/martial-arts/demon-flips-the-cart.md).
 
-Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush red, and burn if they go hungry.
+You are a furnace. Hot black Atum floods your flesh and grows hotter every round, until you can throw a house, and it burns through food the whole time. When the food runs out, it burns you.
 
-**Needs:** **Humans and devils only** (hot black Atum). Find a wandering master. You must eat three or four times as much as normal.
+**Needs:** **Humans and devils only** (hot black Atum). Find a wandering master. You must eat three or four times as much as anyone else.
 
-**Form (root):** **Kindled Flesh**: +2 Edge on Unarmed Strikes and thrown objects. Each fight you start Hungry (skipped your meals), gain +1 Flame a round and lose 1 HP a round.
+**Form (root):** **Kindled Flesh**: you have *Heat* and *Fuel* (below). Your Unarmed Strikes and thrown objects get +1 Edge, and +1 more for each point of Heat.
+
+**The furnace.** You start slowly and end as a catastrophe, for somebody.
+{ #the-furnace }
+
+- **Heat** starts each fight at 0 and rises by 1 at the start of each of your turns. It never rises above 2 at Tier I, 3 at Tiers II and III, or 4 from Tier IV. It decides what you can lift, and anything you can lift, you can throw.
+- **Fuel** is the food in your belly, from 0 to 6. The fire burns some at the end of each of your turns: 1 at Heat 1 or 2, and 2 at Heat 3 or 4. If there isn't enough, it burns what's there and then it eats you: you lose HP equal to twice your Heat. Armor, vigor and interrupts can't stop it.
+- **Eat** · Action: once a turn, get a whole meal down in the middle of the fight and gain 3 Fuel. You carry three meals into each fight. They don't count as items.
+- **Combustion.** If the fire takes your last HP, you go up in flames as you fall. Everyone at Close, friend or foe, takes damage equal to twice your Heat.
+- **What you ate today** decides how you start. If you ate three or four times what anyone else does, you have 4 Fuel and three meals on you. If you ate what everybody else eats, you have 1 Fuel and no meals. If you ate nothing, you have neither.
+- **Who pays for it.** With at least 1 dot of Resources (see [Merits](beyond-combat.md#merits)), or somebody rich or kind enough to feed you, you eat your fill. Without, someone has to win, hunt, beg or steal the food each day, and that takes a [roll](beyond-combat.md#the-action-roll). If it fails, you eat what everybody else eats.
+
+| Heat | You can lift | Edge from Kindled Flesh | Fuel burned each turn |
+| --- | --- | --- | --- |
+| 1 | A man in armour | +2 | 1 |
+| 2 | An ox cart, and the ox | +3 | 1 |
+| 3 | A boulder the size of a house | +4 | 2 |
+| 4 | A ship | +5 | 2 |
 
 ???+ info "Tree diagram"
 
@@ -739,53 +756,61 @@ Hot black Atum floods the flesh with unbelievable strength. Masters steam, flush
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/demon-flips-the-cart.svg).
 
-**Branch: Lift the Cart** (strength). Keystone **Throw the Ship** adds to the Form: +1 more Edge.
+**Branch: Lift the Cart** (throwing bigger and bigger things). Keystone **Throw the Ship** adds to the Form: you start each fight at Heat 1, so your first turn is at Heat 2.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **One Finger** | Passive | Form | Lift or throw anything up to a cart; thrown objects deal Strike damage at Short. |
-| I | **Load Bearer** | Passive | Form | You can't be pushed by a foe of your size or smaller. |
-| II | **Hurl a Man** | Active · Strike | One Finger | A Strike that pushes the target three bands (Extreme if it was at Long). |
+| I | **By the Belt** | Upgrade of *Kindled Flesh* | Form | When your Strike hits a foe at Close, you can throw it one band, or two at Heat 3 or more. |
+| II | **Hurl a Man** | Active · Strike | One Finger or By the Belt | A Strike that pushes the target three bands (Extreme if it was at Long). |
 | II | **Pick Up the Wall** | Upgrade of *One Finger* | One Finger | Thrown objects reach Medium. |
 | II | **Lift From the Ring** | Passive | One Finger + Pankration Hold ([Pankrash Circle Fighting](#pankrash-circle-fighting)) | A Strike against a foe you're holding pushes it two bands when you let go. |
-| II | **Ox in the Arms** | Passive · Unarmed or Thrown | One Finger or Load Bearer | Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame. |
+| II | **Ox in the Arms** | Passive · Unarmed or Thrown | One Finger or By the Belt | Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame. |
 | II | **Skull Like a Cartwheel** | Passive | One Finger + Headbutt ([Head of John](#head-of-john)) | When you throw a foe into another creature, both take your Tier in damage and the second is Dazed. |
-| III | **House-Sized Boulder** | Passive | Hurl a Man | Thrown objects hit as a Burst. |
+| III | **House-Sized Boulder** | Upgrade of *Kindled Flesh* | Hurl a Man or Pick Up the Wall | At Heat 3 or more, whatever you throw at a foe beyond Close hits as a Burst. |
+| III | **Tear Down the House** | Upgrade of *Kindled Flesh* | Pick Up the Wall or Ox in the Arms | At Heat 3 or more, your Strikes ignore Scale and cover. |
 | III | **Man Into Men** | Upgrade of *Hurl a Man* | Hurl a Man | A foe hurled into another foe deals your Edge to both. |
-| IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men | Once a fight, hurl something huge: Wave area, Strike damage to all in it. |
+| IV | **Throw the Ship** | Active · Strike | House-Sized Boulder or Man Into Men or Tear Down the House | Once a fight, at Heat 4, hurl something huge: Wave area, Strike damage to all in it. |
 | IV | **Landslide** | Upgrade of *Throw the Ship* | Throw the Ship | Foes Throw the Ship hits are also Prone. |
 
-**Branch: Hold the Bridge** (endurance). Keystone **Shoulder It** adds to the Form: ignore the Hungry HP loss.
+**Branch: Hold the Bridge** (steaming, fed, and in the way). Keystone **Shoulder It** adds to the Form: +1 Armor while your Heat is 3 or more.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Steaming Body** | Passive | Form | The first time you're bloodied each fight, gain vigor equal to half your Tier (rounded up). |
-| I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | If you ate your full meals before the fight, start it with +1 Flame. |
-| II | **Clog the Bridge** | Passive | Steaming Body | Foes can't move past you at Close without your leave. |
+| I | **Load Bearer** | Passive | Form | You can't be pushed by a foe of your size or smaller. |
+| I | **Eat Like Three** | Upgrade of *Kindled Flesh* | Form | A meal gives you 4 Fuel, not 3, and the first time you Eat each fight is Free. |
+| II | **Clog the Bridge** | Passive | Steaming Body or Load Bearer | Foes can't move past you at Close without your leave. |
 | II | **Hot to Touch** | Upgrade of *Steaming Body* | Steaming Body | A foe that Presses you from Close takes 1 damage. |
 | II | **Heat Haze** | Upgrade of *Steaming Body* | Steaming Body | The first Strike against you each round from a foe at Close takes a curse. |
-| III | **Fuel** | Passive | Clog the Bridge or Hot to Touch | Dropping a foe restores HP equal to your Tier. |
+| II | **Shut the Damper** | Upgrade of *Kindled Flesh* | Eat Like Three | Once on each of your turns, you can let your Heat fall by 1 or 2 (Free). |
+| III | **Dead Men and Horses** | Passive | Clog the Bridge | When you drop a foe, you prop it in the way: +1 Defense until your next turn. |
 | III | **Immovable Bulk** | Upgrade of *Clog the Bridge* | Clog the Bridge | You can't be pushed while a foe is at Close to you. |
-| III | **Burn the Miss** | Passive | Clog the Bridge | When a foe at Close misses you, it takes damage equal to half your Tier (rounded up). |
-| IV | **Shoulder It** | Interrupt | Fuel or Immovable Bulk | Once a round, take a hit meant for an ally at Close. |
+| III | **Burn the Miss** | Passive | Clog the Bridge or Hot to Touch | When a foe at Close misses you, it takes damage equal to half your Tier (rounded up). |
+| III | **Share the Table** | Upgrade of *Kindled Flesh* | Shut the Damper | When you Eat, an ally at Close eats too and regains HP equal to your Tier. Once a fight for each ally. |
+| IV | **Shoulder It** | Interrupt | Dead Men and Horses or Immovable Bulk or Share the Table | Once a round, take a hit meant for an ally at Close. |
 
-**Branch: Self-Immolation** (sacrifice). Keystone **Last Meal** adds to the Form: Burning Sweat is free once a fight.
+**Branch: Last Meal** (stop eating, and burn). Keystone **Last Meal** adds to the Form: +1 more damage while you have no Fuel.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Burning Sweat** | Active · Action | Form | Foes at Close take damage equal to your Tier. |
 | I | **Burning Blood** | Passive | Form | While bloodied, you can't be Weakened. |
+| II | **Empty Belly** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | While you have no Fuel, your Heat rises by 2 a turn, not 1, and your Unarmed Strikes and thrown objects deal +2 damage. |
+| II | **Let It Out** | Upgrade of *Kindled Flesh* | Burning Sweat or Burning Blood | When the fire eats you, every foe at Close takes damage equal to your Heat. |
 | II | **Red Flush** | Passive | Burning Sweat or Burning Blood | While bloodied, +1 Edge. |
 | II | **Scalding Sweat** | Upgrade of *Burning Sweat* | Burning Sweat | Each foe Burning Sweat hurts also loses 1 Guard, as if you'd hit it with a Press. |
 | II | **Feast of Sweat** | Passive | Burning Sweat + Taste ([Murderous Blade](#murderous-blade)) | Each foe Burning Sweat hurts gives you 1 vigor. |
-| III | **Steam Cloud** | Gambit (2 Flame) | Red Flush | Everyone at Close is Blinded until your next turn (not you). |
-| III | **Fire in the Belly** | Passive | Red Flush + Steaming Body | While bloodied, you lose no HP from going Hungry and gain 2 Flame a round from it instead of 1. |
+| III | **Steam Cloud** | Gambit (2 Flame) | Red Flush or Let It Out | Everyone at Close is Blinded until your next turn (not you). |
+| III | **Fire in the Belly** | Upgrade of *Kindled Flesh* | Empty Belly | If you have no Fuel at the start of your turn, gain 1 Flame. |
 | III | **Crimson Flush** | Upgrade of *Red Flush* | Red Flush | Red Flush also gives +1 to hit. |
 | III | **Breath Like a Forge** | Upgrade of *Burning Sweat* | Scalding Sweat | Burning Sweat also hurts foes at Short. |
-| IV | **Last Meal** | Active · Action | Steam Cloud or Fire in the Belly or Crimson Flush | Once a story, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. |
+| IV | **Last Meal** | Active · Action | Steam Cloud or Fire in the Belly or Crimson Flush | Once a story, while you have no Fuel, burn up: everything at Short or closer takes your max HP in damage, and you die unless an ally Rescues you this round. |
 | IV | **Embers Remain** | Upgrade of *Last Meal* | Last Meal | If an ally Rescues you after Last Meal, you come back at half HP instead of a quarter. |
 
-**Capstone (Tier V, two keystones):** **Ippo Kemon's Fury** · Free: once a fight, for the rest of the round you may make a Strike as each of your actions, and each one hurls its target out of the scene if it leaves it bloodied.
+**Capstone (Tier V, two keystones):** **Ippo Kemon's Fury** · Free: once a fight, at Heat 4, for the rest of the round you may make a Strike as each of your actions, and each one hurls its target out of the scene if it leaves it bloodied.
+
+Design decision (December 2026): the lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. Numbers for Heat and Fuel, and eating in the middle of a fight, are this game's reading. The style is the opposite of [Pattram Sword Hand](#pattram-sword-hand), which starts deadly and tires. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth.
 
 ## Flying Snow
 
