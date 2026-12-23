@@ -641,7 +641,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23**, now +25 ([rebuilt](#at-your-lowest)) |
 | 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22**, now +23 ([rebuilt](#many-palms)) |
 | 4 | Sword Souls | Lore: Jagganoth's art. Its place, level with Sword Law, is this game's choice | +33 | **+20** |
-| 4 | Head of John | Guess | +25 | **+18** |
+| 4 | Head of John | Guess | +25 | **+18**, now +19 ([rebuilt](#the-head-that-wont-die)) |
 | 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21**, now +18 ([rebuilt](#the-lent-skin)) |
 | 5 | The Shadow Arts | Guess | +20 | **+19** |
 | 5 | Howl of the Cursed | Guess | +14 | **+15** |
@@ -963,6 +963,28 @@ The script has no bands and no capstone, and leaves out *Pour Another*, *Sweep* 
 **First things to change** if it's too strong at your table: the limit on Contempt is half your Tier + 1, then a solid hit costs all of it. If it's too weak, the killing blow deals 3 extra damage for each Contempt instead of 2.
 
 `python3 tools/combat-sim/builds.py proud` prints the tables.
+
+## The head that won't die
+
+[Head of John](styles/head-of-john.md#the-head-that-wont-die) was rebuilt in December 2026. The old tree made the whole body hard. Now only the head is: a crit you can see coming does nothing, a hit can be taken on the brow for Flame, and when the body falls the head goes on biting.
+
+**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 3,000 fights for each number, so chance moves one by about 1 point. One Strike in ten comes from a foe the monk can't see. The *talking head* put their XP into the Third Stud instead of the Second. The last row is the same fighter as the first, but the head dies with the body.
+
+| Gain at Tier | I | II | III | IV | V | Mean of III and V |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Head of John** | +12 | +14 | +18 | +20 | +21 | **+19** |
+| The talking head | +13 | +13 | +13 | +14 | +16 | **+15** |
+| The old tree | +20 | +22 | +19 | +17 | +14 | **+16** |
+| If the head died with the body | +12 | +13 | +13 | +14 | +11 | **+12** |
+
+- **It's worth about what it was**, but it grows. The old tree gave most of its toughness at Tier I and then fell behind. The new one starts softer, because the rest of you is.
+- **Living on is a third of the style at Tier III and half of it at Tier V.** A head that bites every round is a Press the party would otherwise have lost.
+- **The first version was too strong**, at +25. *Take It on the Brow* cost 1 Flame and could stop all of a blow meant for a friend. Now it costs 2, and a friend always takes half.
+- **First things to change.** If it's too strong, let the head act every second round, or move *Flat Against the Studs* to Tier IV, which costs it about 2 points. If it's too weak, make *Take It on the Brow* cost 1 for everyone who only guards themselves.
+
+The script leaves out the capstone, bands, Rescue with no harm done, and everything that happens between fights. So a party with a healer gets more from this style than the table shows.
+
+`python3 tools/combat-sim/builds.py heads` prints the table.
 
 ## Many palms
 

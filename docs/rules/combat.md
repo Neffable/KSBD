@@ -242,6 +242,7 @@ This replaces ICON's resolve pools. The upside: a fight visibly heats up, and th
 - At 0 HP you are **defeated** and take a **Wound**, which locks off a quarter of your full HP (rounded down) until it clears (ICON). A long rest clears one Wound, and downtime clears them all (see [Recovery](beyond-combat.md#recovery)). Four Wounds and the character is out of the story.
 - Once per session, instead of being defeated, you may take a **Scar** (Exalted's dramatic injury): drop to 1 HP and mark a lasting narrative cost (a broken weapon, a lost name, a hurt ally, a debt to a devil). Scars clear at story milestones.
 - **Rescue** · Action (3 Flame): an ally at Close brings you back at a quarter HP.
+- One style lives on after this. Anyone who has [Head of John](styles.md#the-head-that-wont-die)'s three studs is *just a head* while they're down, and their fourth Wound kills only the body.
 
 ## Convictions in a fight
 
