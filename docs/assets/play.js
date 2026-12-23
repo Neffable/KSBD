@@ -2556,7 +2556,7 @@
       switch (e.e) {
         case "miss": v += c.chance ? est * (7 - c.chance) / 6 : c.tierCost && kind === "gambit" ? 4 : est; break;
         case "soldier": v += est; break;
-        case "skin": v += Math.min(est, skinSaves(p, t, o)); break;
+        case "skin": var sv = Math.min(est, skinSaves(p, t, o)); if (sv >= 2) v += sv + 1; break; // two points of Armor are worth the Flame
         case "stSrc": case "clearSelf": v += 0.7; break;
         case "reroll": v += est * 0.5; break;
         case "half": v += est / 2; break;
