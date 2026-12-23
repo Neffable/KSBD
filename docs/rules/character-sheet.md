@@ -29,10 +29,10 @@ To fill one in on screen instead, use the [character creator](creator.md).
 </div>
 <h3>Combat</h3>
 <div class="row">
-<div class="f w4"><span class="line"></span><span class="lbl">Weapon (size · tags)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Armour · relic</span></div>
+<div class="f w4"><span class="line"></span><span class="lbl">Weapon (size · to hit · tags)</span></div><div class="f w3"><span class="line"></span><span class="lbl">Armour · relic</span></div>
 </div>
 <div class="stats">
-<div class="stat"><span class="val"></span><span class="lbl">Defense</span><span class="sub">Path + Grace shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Guard</span><span class="sub">2 + Tier + armour</span></div><div class="stat"><span class="val"></span><span class="lbl">Edge</span><span class="sub">Tier + weapon (+1 Edge Path)</span></div><div class="stat"><span class="val"></span><span class="lbl">Armor</span><span class="sub">armour + techniques · max 3</span></div><div class="stat"><span class="val"></span><span class="lbl">Max HP</span><span class="sub">Path + 4 × Tier + Might shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Bloodied</span><span class="sub">half HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Vigor max</span><span class="sub">¼ HP + 2 × Resolve shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Will die</span><span class="sub">Art Path: d6 · Art opened: d4</span></div>
+<div class="stat"><span class="val"></span><span class="lbl">Defense</span><span class="sub">Path + Grace shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Guard</span><span class="sub">2 + Tier</span></div><div class="stat"><span class="val"></span><span class="lbl">Edge</span><span class="sub">Tier + weapon (+1 Edge Path)</span></div><div class="stat"><span class="val"></span><span class="lbl">Armor</span><span class="sub">Path + armour + techniques</span></div><div class="stat"><span class="val"></span><span class="lbl">Max HP</span><span class="sub">Path + 4 × Tier + Might shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Bloodied</span><span class="sub">half HP</span></div><div class="stat"><span class="val"></span><span class="lbl">Vigor max</span><span class="sub">¼ HP + 2 × Resolve shift</span></div><div class="stat"><span class="val"></span><span class="lbl">Will die</span><span class="sub">Art Path: d6 · Art opened: d4</span></div>
 </div>
 <div class="two">
 <div class="panel">
@@ -55,7 +55,7 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <h4>Turn</h4>
 <ul class="ref">
 <li>Start: <b>+1 Flame</b> (Tier III–IV +2, V +3). Then 1 move + 2 actions: one Press and one Strike (or gambit) at most, one technique per attack.</li>
-<li><b>Press</b> vs Defense: hit +2 Flame (15+: +1, foe −1), foe −1 Guard; miss +1 Flame.</li>
+<li><b>Press</b>, no roll: +2 Flame, foe −1 Guard.</li>
 <li><b>Strike</b>: wager Flame ≥ Guard. Hit: wager + Edge − Armor (20+: +Tier). Miss: −1 Flame. Wager <b>all</b> = <b>Declared</b>: hit +Tier, miss lose all.</li>
 <li>Spend Flame: <b>+1 Halo</b> (once an action). Flame over 10: 2 = 1 Halo. Act on a Conviction: +1 Flame.</li>
 <li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Aim (and your move) +1 boon at Short+.</li>
@@ -75,7 +75,7 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="slot"><span class="n">1</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">2</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">3</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">4</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">5</span><span class="line"></span><span class="src">tree / Discipline</span></div><div class="slot"><span class="n">6</span><span class="line"></span><span class="src">tree / Discipline</span></div>
 </div>
 <div class="row"><div class="f w6"><span class="line"></span><span class="lbl">Signature</span></div></div>
-<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · Rush (Press + Move) +1 boon, then −2 Defense · cover vs Short or further: light +1 Defense, heavy +2 · concealment: a curse from Medium+ · area Strikes deal half damage to each foe.<br><b>Turn slots:</b> Strike · Press (1 action each; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits</b> (Guile shift lowers their cost, min 1)<b>:</b> everyone has Feint 2 (Exposed) and Shove 3 (push 1 band). Hooked weapon: Disarm 3 (Weakened), Hook 2 (Immobile). Flexible weapon: Hook 3. Pulling weapon: Pull 2 (drag 1 band). Smashing weapon: Shove 2, Sweep 4 (Prone, Dazed).</div>
+<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · Rush (Press + Move) +1 Flame, then −2 Defense · cover vs Short or further: light +1 Defense, heavy +2 · concealment: a curse from Medium+ · area Strikes deal half damage to each foe.<br><b>Turn slots:</b> Strike · Press (1 action each; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits</b> (Guile shift lowers their cost, min 1)<b>:</b> everyone has Feint 2 (Exposed) and Shove 3 (push 1 band). Hooked weapon: Disarm 3 (Weakened), Hook 2 (Immobile). Flexible weapon: Hook 3. Pulling weapon: Pull 2 (drag 1 band). Smashing weapon: Shove 2, Sweep 4 (Prone, Dazed).</div>
 </section>
 
 <section class="page">

@@ -22,7 +22,7 @@ Relics come from the **Artifact** Merit (see [Merits](beyond-combat.md#merits)) 
 | **2: Relic** | A relic weapon, armour piece or worn object | Powers of Tier I to III, usually four to six |
 | **3: Great relic** | A relic of legend | Powers of Tier I to V, usually six to eight, and a **legend power** |
 
-**Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags (see [Equipment](equipment.md#weapon-tags)). Relic armour gives +1 Guard more than its weight.
+**Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags (see [Equipment](equipment.md#weapon-tags)). Relic armour gives +1 Armor more than its weight.
 
 ## Attunement
 
@@ -58,7 +58,7 @@ Every relic is made of something, and what it's made of shapes what it can becom
 
 | Material | What it is | Trait | Powers lean toward | Resonant | Dissonant |
 | --- | --- | --- | --- | --- | --- |
-| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | +1 boon on Presses against devils | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
+| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | Your first Press each round against a devil gives 1 more Flame | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
 | **Devil-bound** | Iron, bone or a box with a devil pinned inside by vacus needles | Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive | Debt, hunger, contracts, power that has a price | Devils, and anyone with the Devil Bound Merit | Angels |
 | **Heartsblood** | Forged in secret by its first owner's own will, often from something worthless | When you clash while holding it, add 1 to your total | Will, Declared Strikes, clashes, cutting what can't be cut | Its maker, and their lineage (students written "X ten Y") | — |
 | **War-relic** | Made for a demiurge or one of their generals, often in the Universal War | Your Strikes with it deal +1 damage to foes of a higher Tier | Scale, conquest, sweeping many foes, a demiurge's sin or Word | The Demiurge cult Creed, and Key-holders | The Concordant Creed |
@@ -106,7 +106,7 @@ Keep these limits:
 
 - At least one Tier I power with no Needs, so the waking gift has a choice.
 - A power of Tier N is about as strong as a tree node of Tier N. Compare it with the [martial style trees](styles.md) before you write it.
-- Powers that add Armor obey the cap of 3. Powers that add flat stats are passives, written as a plain bonus ("+1 Defense.").
+- Armor from every source adds up, so be sparing with powers that add it. Powers that add flat stats are passives, written as a plain bonus ("+1 Defense.").
 - A relic covers one or two ideas. A sword that does everything is a dull sword.
 
 ## Sample relics

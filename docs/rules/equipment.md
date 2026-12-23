@@ -10,17 +10,19 @@ title: Equipment
 
 Equipment is kept light, in the spirit of *Exalted: Essence*'s panoply: a weapon is a **size** plus up to **two tags**, armour is one of two **weights**, and anything legendary is a [relic](relics.md) that grows with you. Gear matters, but your styles and Discipline do the heavy lifting. In KSBD a broken sword in the right hands beats a perfect one in the wrong hands.
 
-Design decision: weapons barely differ in raw damage. Each size trades something, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
+Design decision (December 2026): the to-hit and damage numbers are *Exalted: Essence*'s accuracy and damage for light, medium and heavy weapons. Each size trades one for the other, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
 
 ## Weapons
 
 Your **Edge** is your Tier plus your weapon's bonus (see [Combat](combat.md#guard-edge-armor-defense)).
 
-| Size | Examples | Edge | Trade-off |
-| --- | --- | --- | --- |
-| **Light** | Knife, short sword, chain, bare hands | +0 | **+1 to hit** on every attack |
-| **Medium** | Sword, spear, axe, staff | +1 | — |
-| **Heavy** | Greatsword, maul, halberd | +2 | **−2 Defense** while you wield it |
+| Size | Examples | To hit | Edge | Also |
+| --- | --- | --- | --- | --- |
+| **Light** | Knife, short sword, chain, bare hands | +2 | +0 | Your first Press each fight gives 1 more Flame |
+| **Medium** | Sword, spear, axe, staff | +1 | +1 | — |
+| **Heavy** | Greatsword, maul, halberd | +0 | +2 | — |
+
+**To hit** is added to every attack that rolls, so to Strikes and gambits. A Press doesn't roll, and neither does a clash.
 
 - **Unarmed** counts as a light weapon. Unarmed martial styles add their own bonuses on top.
 - **Ranged weapons** (bows, crossbows, guns) use the same sizes. A ranged weapon reaches **Medium** (light) or **Long** (medium and heavy), but it can't Press or Strike a foe at Close, unless it has the Point-Blank tag.
@@ -41,7 +43,7 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Flexible** | Your attacks ignore the Defense bonus from light and heavy cover (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), and Hook costs you 1 less Flame |
-| **Paired** | Once a turn, a Press exceed (15+) gives you 1 more Flame |
+| **Paired** | Once a fight, a Press gives you 2 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
@@ -138,9 +140,9 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 
 ## Armour
 
-The "armour" term in the Guard formula (2 + Tier + armour) comes from what you wear.
+What you wear adds to your **Armor**, which comes off the damage of every hit (see [Combat](combat.md#guard-edge-armor-defense)).
 
-| Weight | Guard | Cost |
+| Weight | Armor | Cost |
 | --- | --- | --- |
 | **None** (robes, street clothes) | +0 | — |
 | **Light** (leather, lacquer, a knight's coat) | +1 | — |
@@ -153,8 +155,8 @@ Heavy armour can take one **tag** that removes part of its cost:
 | **Silent** | No curse on stealth: oiled straps, padded joints, or a devil bound to keep it quiet |
 | **Buoyant** | No curse on swimming or climbing: light shell, cork lining or a lifting charm |
 
-- Worn armour raises **Guard** (how much Flame a foe needs to Strike you), not the **Armor** stat. Armor comes from your Path, tree nodes and relics.
-- Armor from every source is **capped at 3**. Past that, damage maths breaks.
+- It adds to the Armor you get from your Path, tree nodes and relics. Armor from every source adds up, with no limit.
+- Worn armour doesn't change your **Guard** (how much Flame a foe needs to Strike you), which is 2 + Tier. It used to: Ethan asked for armour that softens hits rather than delaying them (December 2026).
 - Some styles and Disciplines work only unarmoured or in fine clothes (the Iron Monk's *Iron Body*, the Refined's *Platinum Silk*).
 
 ## Relics
@@ -167,7 +169,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | **2: Relic** | A relic weapon, armour piece or worn object, with powers up to Tier III |
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
-- **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Guard more than its weight.
+- **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
 - **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP, like *Exalted*'s Evocations. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
 
 ## Consumables
@@ -244,19 +246,24 @@ The weapon sizes and armour weights were run through the [mock fight simulator](
 | --- | --- | --- |
 | Light: +1 to hit on Presses only. Heavy: −1 Defense | Heavy was best and light worst everywhere: light won 68% of Hard Legend fights at Tier I, heavy 87% | Light gets +1 to hit on **every** attack; heavy costs **−2** Defense |
 | Heavy armour: +2 Guard and +1 Armor | Heavy armour was much the best choice: Hard fights won 89–93% against 62–76% unarmoured | Heavy armour gives Guard only |
+| Presses stop rolling (December 2026) | Light lost half of its +1 to hit: 63% of Tier I Hard fights, down from 74% | Light's first Press each fight gives 1 more Flame, which brings it to 81% (medium 85%) |
+| *Exalted: Essence*'s numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have [half more HP](foes.md#building-a-foe) instead of a quarter more. Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
+| Worn armour adds to Armor instead of Guard, as *Exalted: Essence*'s adds to Soak: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path starts with 2, so with the limit its heavy armour gave no more than light |
 
-With the final numbers, Hard fights won:
+With today's numbers, Hard fights won:
 
 | Choice | Tier I | Tier III | Tier V |
 | --- | --- | --- | --- |
-| Light weapon | 68% | 78–92% | 72–94% |
-| Medium weapon | 71–77% | 71–91% | 61–94% |
-| Heavy weapon | 69–83% | 66–91% | 54–91% |
-| No armour | 74–76% | 63–87% | 52–90% |
-| Light armour | 72–74% | 71–90% | 58–93% |
-| Heavy armour | 80–84% | 77–93% | 66–93% |
+| Light weapon | 83–93% | 76–92% | 73–97% |
+| Medium weapon | 88–95% | 75–93% | 70–96% |
+| Heavy weapon | 93–96% | 69–92% | 63–94% |
+| No armour | 71–78% | 62–84% | 60–93% |
+| Light armour | 91–95% | 78–93% | 73–97% |
+| Heavy armour | 98–100% | 91–97% | 81–99% |
 
-Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist. Heavy armour stays slightly ahead in the simulation, which doesn't model its real costs: no Sprint, and curses on stealth and movement.
+Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
+
+Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more Edge, and in those fights the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
 
 ### Devil liquor in a fight
 

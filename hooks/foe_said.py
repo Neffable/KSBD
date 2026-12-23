@@ -15,7 +15,7 @@ compendium foes' moves" in docs/assets/play.js:
              heal (share of damage)  burst, sweep, wave (who else it hits)  haz (fire left behind)  allyBoon
              ignScale  hitPress  vs [{if, boon, edge, pierce, st, drain}]  first {boon, edge, exposed}
              charge {edge, burst, push, shove}  school [status, one picked]  noStrike  split
-  Presses    pressSt [status] (on 15+)  pressDrain n  pressGuard n  pressBoon n
+  Presses    pressSt [status] (the first on each character)  pressDrain n  pressGuard n  pressGain n (Flame, first on each)
   Defence    steady (no push or pull)  immune [status]  shoveCost n  bodyLess n  noAreaBody  bodyFlame n  dr n
              last {clear} (left at 1 HP once)  halve (one Strike)  mirror  ward n  areaWeak n  boarded  noCrit
              keepHid  form  bloat n  drill
@@ -58,7 +58,7 @@ TEXT = {
     "the clutch thinks as one. It is never Dazed, Blinded or made to rout, and a Feint on it fails. When it loses bodies to a Strike, it gains 1 Flame per body lost, at most 3.": {"immune": ["Dazed", "Blinded"], "noRout": 1, "bodyFlame": 3},
     "Rush, then a Strike that also hits everyone else at Close to its target (a Burst).": {"charge": {"burst": 1}},
     "it ignores Poisoned and Dazed. When it drops, its shade gets loose: a Tier I mob of 3 bound shades (see the Shades) appears where it fell.": {"immune": ["Poisoned", "Dazed"], "spawn": ["shades", 3]},
-    "a Press with +1 boon against a foe holding a weapon it hasn't seen before.": {"pressBoon": 1},
+    "a Press against a foe holding a weapon it hasn't seen before gives 1 more Flame.": {"pressGain": 1},
     "a Strike that, on a hit, also leaves the target Vulnerable until the end of its next turn.": {"hit": [["Vulnerable", 1]]},
     "when its Strike is clashed and it's tied or losing, it can spend its interrupt to add more Flame to its total (see Clash of wills).": {"overbear": 1},
     "a goblin's nose. +1 boon on attacks against a bloodied foe.": {"vs": [{"if": "bloodied", "boon": 1}]},
@@ -90,7 +90,7 @@ TEXT = {
     "the floor around it becomes a Lingering hazard of acid (5 damage). Its Guard drops by 2 and it gets +2 Edge.": {"phase": {"2": {"guard": -2, "edge": 2, "meltHaz": ["Acid", 5]}}},
     "it tries to sink back into the depths. If it ends a round with no foe at Close, it escapes and heals fully by the next time it is met.": {"phase": {"3": {"escape": "alone"}}},
     "once a fight, a Field: Strike damage at its full Flame to everyone in it, and one target who is hit is swallowed (Immobile, Blinded, takes its Tier at the start of each of its turns until someone deals it 8 damage in one hit).": ({"sig": {"area": "field", "r": 1, "dmg": 1}}, "It doesn't swallow anyone."),
-    "its attacks reach Medium. A Press that hits on an exceed leaves the target Dazed.": {"reach": 2, "pressSt": ["Dazed"]},
+    "its attacks reach Medium. The first time it Presses each character, they're Dazed.": {"reach": 2, "pressSt": ["Dazed"]},
     "Routs at half, scattering into the clouds.": {"flies": 1},
     "it can't be made Immobile or Prone, and leaving Close with it costs it nothing (no Withdraw).": {"immune": ["Immobile", "Prone"]},
     "a Strike against a target that another foe attacked this round; it ignores 1 Armor.": {"vs": [{"if": "ganged", "pierce": 1}]},
@@ -110,7 +110,7 @@ TEXT = {
     "a foe may choose to take a curse on every attack against the basilisk for the round; if it does, True Measure can't target it that round.": "Your heroes can't choose to look away.",
     "a Strike at Close; on a hit the target is Immobile until the end of its next turn.": {"hit": [["Immobile", 1]]},
     "once a fight, every foe within Short who isn't looking away is Dazed and Pacified until the end of their next turn.": {"sig": {"area": "within", "r": 1, "st": [["Dazed", 1], ["Pacified", 1]]}},
-    "a Press that hits on an exceed takes an item from the target: it is Weakened until it spends an action to get the item back.": ({"pressSt": ["Weakened"]}, "Weakened ends after the target's next turn instead of costing an action."),
+    "the first time it Presses each character, it takes an item from them: they're Weakened until they spend an action to get the item back.": ({"pressSt": ["Weakened"]}, "Weakened ends after the target's next turn instead of costing an action."),
     "Mindless nuisances; they rout at half and take the item with them.": {},
     # ---------------------------------------------------------------- devils
     "once a round, at the start of its turn, return one lost body (it can't go above its starting bodies). Never routs; it obeys.": {"regrow": 1, "noRout": 1},
@@ -170,7 +170,7 @@ TEXT = {
     "a foe it names loses 2 Flame.": {"named": 2},
     "it has never felt the sun. While it is in Yre, it ignores Concealment and invisible features.": "The maps aren't in Yre, so it sees as others do.",
     "once a fight, when bloodied, it gains HP equal to 3 × the number of priests who have dropped this fight.": {"sig": {"when": "bloodied", "self": {"healPriests": 3}}},
-    "a Press that hits on an exceed leaves the target Pacified (the acolytes already knew where it would step). Never routs while an inquisitor is in the scene.": {"pressSt": ["Pacified"], "stay": ["inquisitor-of-the-eye"]},
+    "the first time they Press each character, that character is Pacified (the acolytes already knew where they would step). Never routs while an inquisitor is in the scene.": {"pressSt": ["Pacified"], "stay": ["inquisitor-of-the-eye"]},
     "once a round, interrupt, when a foe attacks an ally within Short, that ally gets +2 Defense against it (the Lady foretold it).": {"foresee": 2},
     "a mob it leads attacks now; against a witch or a user of the Art it gets +1 boon.": ({"leads": "points out a heretic: the acolytes attack now (Inquest)"}, "The mob gets no extra boon against users of the Art."),
     "its attacks reach Long, and it can Press and Strike different targets in the same turn.": {"reach": 3, "split": 1},
@@ -189,7 +189,7 @@ TEXT = {
     "at the end of the first round it raises the alarm: a mob of Priests of the Count (on Foes and encounters) arrives in two rounds.": ({"alarm": ["priests-of-the-count", 4]}, "The priests come in round 4, and only if it is still standing."),
     "it opens at once if fed a victim (a defeated foe, or a willing ally). It can't move, and it has no Strike of its own.": ({"rooted": 1, "noStrike": 1}, "You can't feed it."),
     "an ally who can see it gains 2 Flame or moves one band.": ({"acts": [{"flame": 2, "r": 4, "who": "one"}]}, "It always gives Flame, never the move."),
-    "a Press that hits on an exceed leaves the target Prone.": {"pressSt": ["Prone"]},
+    "the first time it Presses each character, they're knocked Prone.": {"pressSt": ["Prone"]},
     "+1 damage against a target that is Prone or Immobile. Routs at half unless paid; the guild has never not been paid.": {"vs": [{"if": "Prone|Immobile", "edge": 1}], "noRout": 1},
     "its attacks reach Extreme. A Strike that hits is a Burst. Its crew loads the cannon, so it's always ready to fire.": {"reach": 4, "burst": 1, "noLoad": 1},
     "it can't be pushed, made Prone or Immobile, and attacks from Close (boarders on its deck) ignore its Armor.": {"steady": 1, "immune": ["Prone", "Immobile"], "boarded": 1, "flies": 1},

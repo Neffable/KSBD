@@ -162,12 +162,12 @@
       } },
 
     { tab: "gear", show: ["Weapon"], name: "Weapon", text: function () {
-        return "<b>Their weapon.</b> Start from a sample, or name your own. <b>Edge</b> is extra damage: heavier hits harder but makes you easier to hit. Then give it up to two <b>tags</b>, and set its <b>kind</b>, since some styles only work with a blade, a bow or bare hands.";
+        return "<b>Their weapon.</b> Start from a sample, or name your own. <b>Edge</b> is extra damage: heavier hits harder, lighter hits more often. Then give it up to two <b>tags</b>, and set its <b>kind</b>, since some styles only work with a blade, a bow or bare hands.";
       }, more: function () { return !C.S.weapon.name && !C.S.weapon.tags.length; },
       pick: function () { var w = guide().weapon; C.S.weapon = Object.assign(C.blank().weapon, w, { tags: w.tags.slice(), kinds: (w.kinds || C.guessKinds(w)).slice() }); } },
 
     { tab: "gear", show: ["Armour"], name: "Armour", nums: true, text: function () {
-        return "<b>Their armour.</b> It raises <b>Guard</b>: the Flame a foe has to spend before they can Strike you. Light costs you nothing. Heavy is stronger, but you can't Sprint, and you're bad at sneaking, swimming and climbing.";
+        return "<b>Their armour.</b> It adds to <b>Armor</b>, which comes off the damage of every hit you take. Light costs you nothing. Heavy is stronger, but you can't Sprint, and you're bad at sneaking, swimming and climbing.";
       }, pick: function () { C.S.armour = guide().armour === "Heavy" ? "Heavy" : "Light"; } },
 
     { tab: "gear", show: ["Relic"], name: "Relic", when: function () { return C.artifact() >= 2; }, text: function () {

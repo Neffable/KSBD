@@ -595,7 +595,7 @@ window.KSBDTogether = function (NET, A) {
     }
     else if (m.k === "choose") { var u = A.byId(m.u); if (w && w.kind === "choose" && w.ready.indexOf(u) >= 0) w.resolve(u); }
     else if (m.k === "foe") { if (w && w.kind === "foe" && !g.busy) w.resolve(String(m.key), +m.w); }
-    else if (m.k === "speed") { if (w && w.kind === "choose") A.seoSpeed(+m.to); }
+    else if (m.k === "speed") { if (w && (w.kind === "choose" || act)) A.seoSpeed(+m.to); }
     else if (m.k === "crew") UI.setup.cmdCrew = !!m.on;
     else if (!act) return;
     else if (m.k === "end") A.endMine();

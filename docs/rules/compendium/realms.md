@@ -66,7 +66,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 **Attacks.** A lotus staff (no tag).
 
 - *Mykossian Signs* · Action: an ally who can see it gains 2 Flame or moves one band.
-- *Lotus Staff*: a Press that hits on an exceed leaves the target Prone.
+- *Lotus Staff*: the first time it Presses each character, they're knocked Prone.
 
 **Where and who.** The Palace of Radiance. Mottom's clerk knights.
 

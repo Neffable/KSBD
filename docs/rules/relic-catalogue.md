@@ -51,9 +51,9 @@ Carried at the head of an army that crossed a hundred universes, and planted in 
 | Tier | Power | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Rally to the Banner** | Passive | — | At the start of a fight, one ally within Short gains 1 Flame. |
-| I | **Reach of Armies** | Passive | — | Against a foe of a higher Tier, your Presses with it exceed on 14+. |
+| I | **Reach of Armies** | Passive | — | Your first Press with it each fight against a foe of a higher Tier gives 1 more Flame. |
 | II | **Plant the Standard** | Active · Action | Rally to the Banner | Once a fight, plant it. Until you pull it up (your free move), you can't move, and you and allies at Close to you can't be pushed and get +1 Defense. |
-| II | **Charge of the Host** | Active · Press + Move | Reach of Armies | Once a fight, Rush two bands instead of one, without becoming Overextended. The Press gets +2 boons. |
+| II | **Charge of the Host** | Active · Press + Move | Reach of Armies | Once a fight, Rush two bands instead of one, without becoming Overextended. The Press gives 2 more Flame. |
 | III | **Marked for Conquest** | Passive | Plant the Standard or Charge of the Host | A foe of a higher Tier at Close to you takes +1 damage from your allies' Strikes. Resonant: +2. |
 | IV | **Break the Line** | Active · Strike | Charge of the Host | Once a fight, Strike in a Wave out to Short, at full damage. Each foe hit is pushed one band. |
 | V | **Conqueror's Due** | Passive | Break the Line + Marked for Conquest | When you defeat a foe of a higher Tier, gain 3 Flame and 1 Halo. |
@@ -86,7 +86,7 @@ Pressed into wax, it means a debt is owed. Pressed into a face, it means the deb
 | --- | --- | --- | --- | --- |
 | I | **Kiss the Ring** | Passive | — | Out of a fight, a boon on Command and Sway rolls with people who know whose ring it is. |
 | I | **My People** | Passive | — | When an ally within Short defeats a foe, gain 1 Flame. |
-| II | **Point and Order** | Active · Action | Kiss the Ring | Once a fight, an ally within Medium makes a Press at once, with +1 boon. |
+| II | **Point and Order** | Active · Action | Kiss the Ring | Once a fight, an ally within Medium makes a Press at once and gains 1 more Flame. |
 | II | **An Example Made** | Passive | My People | When you defeat a foe, every other foe that saw it takes a curse on its next attack. |
 | III | **Collect** | Upgrade of *Point and Order* | Point and Order + An Example Made | Point and Order works twice a fight. The second time, the ally may Strike instead of Press. |
 
@@ -119,7 +119,7 @@ Ordinary steel from an ordinary forge. Then someone won a hundred duels with it,
 
 | Tier | Power | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Known Weight** | Passive | — | A Press with it that misses gives 2 Flame instead of 1. |
+| I | **Known Weight** | Passive | — | Once a fight, a Strike with it that misses costs you no Flame. |
 | I | **The Name Spreads** | Passive | — | Out of a fight, a boon on Sway rolls with fighters who've heard of the sword. |
 | II | **Answer the Challenge** | Interrupt | Known Weight | When a foe at Close Strikes you and misses, Press it. |
 | II | **A Hundred Duels** | Passive | The Name Spreads | +1 Defense against a foe you've fought in an earlier fight. |
@@ -426,7 +426,7 @@ Gun Witches juggle their guns while they fire. These two are said to be cut from
 
 | Tier | Power | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Juggled Fire** | Passive | — | They never need [loading](equipment.md#loading), and your Paired exceed gives 2 Flame instead of 1. |
+| I | **Juggled Fire** | Passive | — | They never need [loading](equipment.md#loading), and their Paired bonus works twice a fight. |
 | I | **Two Barrels** | Passive | — | Your attacks with them reach Long. |
 | II | **Gun Kata** | Interrupt | Juggled Fire | When a foe at Close attacks you, Press it first. |
 | II | **Witch's Shot** | Gambit (3 Flame) | Two Barrels | The target is pinned down: Immobile. |

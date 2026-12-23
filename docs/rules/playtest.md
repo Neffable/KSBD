@@ -1359,6 +1359,30 @@ What this showed:
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.
 
+## A Press without a roll
+
+Ethan found that rolling for a Press didn't feel good and slowed the game down. So a [Press](combat.md#the-two-attacks) now always works. In the same pass, [weapons](equipment.md#weapons) took *Exalted: Essence*'s to-hit and damage numbers, heavy weapons stopped costing Defense, and [worn armour](equipment.md#armour) went from Guard to Armor. These were tested together, because each one moves the others.
+
+**Method.** The two full parties from [Simulated playtest](simulated-playtest.md), with their abilities, against the sample encounters at every Tier, 500 fights each. The last columns are the chance to win.
+
+| Version | Attack rolls a fight | Rounds (Standard / Hard / Deadly) | Standard | Hard | Deadly |
+| --- | --- | --- | --- | --- | --- |
+| Before: a Press rolls | 37 | 2.5 / 4.0 / 4.1 | 100% | 96% | 83% |
+| No roll, and the new weapons | 15 | 2.3 / 3.7 / 3.5 | 100% | 99% | 96% |
+| The same, foes with half more HP | 16 | 2.4 / 4.0 / 3.9 | 100% | 96% | 92% |
+| The same, armour adds to Armor (the rules now) | 17 | 2.4 / 4.1 / 4.0 | 100% | 95% | 87% |
+
+- **Less than half the dice, and the fights last as long.** A fight still has about 21 Presses in it. They just don't need a roll.
+- **What makes up for the lost roll.** A boon on a Press has nothing to do now, so a Rush, a light weapon and the Edge Path each give 1 more Flame instead. Giving 1 more Flame for every boon was tried first, and it was far too strong: 91 to 95% of Deadly fights won.
+- **A mob loses one body a round to Presses,** the first time one lands. Taking a body every time emptied mobs before they acted.
+- **Foes got tougher to match.** They have half more HP, where they had a quarter more. Characters hit with more of their Strikes now.
+- **Armour is an even choice in these fights.** Deadly fights won: 84% with nobody armoured, 87% all in light, 90% all in heavy. As Guard it was 84, 92 and 94%.
+- **Armor has no limit now.** It used to stop at 3, which made heavy armour no better than light for the Iron Path. Ethan chose to drop the limit, and it moves wins by 2 points at most. The one style it lifts is Diamond Soul, by 4 to 5 points, because Gem Skin's +3 now adds to what you wear.
+- **The styles keep their order at the top.** Ki Rata is still first (+32), with the Art of Cutting and the Twenty Five Purities next (+24).
+- **The Disciplines spread out.** The gap between a Path's best and worst Discipline is now 10 points for Iron and Edge, 6 for Breath and 11 for Art. The Wall of Throne and the Refined are the furthest behind, by 6 and 7 points. They're the first to look at if it shows at the table.
+
+`python3 tools/combat-sim/table.py scale` runs it. Set `PRESS=roll` in front to go back to every old number at once, or one of the settings at the top of `sim.py` to change a single one.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.

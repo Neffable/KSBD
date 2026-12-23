@@ -132,7 +132,10 @@ window.KSBDFights = function (api) {
       return true;
     });
   }
-  // o, for the arena: { p: the party, B: the budget, cap: turns the foes may have, skip: foes to leave out, start: who is there already }
+  // o, for the arena: { p: the party, B: the budget, cap: turns the foes may have, skip: foes to leave out, start: who is there already,
+  // mix: for one or two heroes, whose few points buy a foe or two: no leaning towards mobs, and not `last`, the shape of the wave before.
+  // A lone hero who meets two gets a mob for one of them: two of the others beat too many }
+  function lineup(foes) { return foes.map(function (e) { return FOES[e[0]].kind + e[1]; }).sort().join(); }
   function roll(lvl, o) {
     o = o || {};
     var p = o.p || party(), B = o.B || budget(lvl, p.n), ks = pool(p, lvl, o.skip), best = null, cap = p.n + (lvl === "deadly" ? 1 : 0), start = o.start || [];
@@ -155,7 +158,7 @@ window.KSBDFights = function (api) {
       if (!foes.length) continue;
       var led = foes.some(function (e) { return FOES[e[0]].leads || FOES[e[0]].leadAny; }), mob = foes.some(function (e) { return FOES[e[0]].kind === "mob"; });
       var strays = foes.filter(function (e) { return FOES[e[0]].where !== home; }).length;
-      var score = -left / B * 6 + (led && !mob ? -0.6 : 0) + (mob ? 0.4 : 0) - strays * 0.3 + (foes.length > 1 ? 0.3 : 0) + Math.random();
+      var score = -left / B * 6 + (led && !mob ? -0.6 : 0) + (mob && !o.mix ? 0.4 : 0) - (o.mix && lineup(foes) === o.last ? 3 : 0) - (o.mix && p.n === 1 && foes.length > 1 && !mob ? 3 : 0) - strays * 0.3 + (foes.length > 1 ? 0.3 : 0) + Math.random();
       if (!best || score > best.score) best = { score: score, foes: foes };
     }
     return best ? best.foes : [["thugs", 1]];
@@ -327,5 +330,5 @@ window.KSBDFights = function (api) {
     if (!ev.target.querySelector(".kpf-block")) ev.target.insertAdjacentHTML("beforeend", block(id.slice(1)));
   }, true);
 
-  return { adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, turns: turns, single: single, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
+  return { adopt: adopt, clean: clean, saved: saved, title: title, names: names, withOwnMap: withOwnMap, encounter: encounter, pack: pack, unpack: shape, setupHtml: setupHtml, ready: function () { return cur().foes.length > 0; }, moves: moves, slot: function (s) { return SLOT[s] || s; }, pick: function (k) { act("more", k); }, roll: roll, turns: turns, single: single, lineup: lineup, catalogue: catalogue, cost: cost, budget: budget, total: total, party: party };
 };
