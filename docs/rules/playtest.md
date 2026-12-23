@@ -346,41 +346,66 @@ Four of the build together:
 
 ## The beast's Hide
 
-[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. One time in five, a Lost beast finds a friend is the nearest creature and attacks them. 3,000 fights a cell.
+[Howl of the Cursed](styles.md#howl-of-the-cursed) gives you a second health bar, the Hide, for as long as you're the beast, and makes you dangerous to your friends when it's gone. It was rebuilt in December 2026: Wildness, being beaten back and turning human in a fight all went. The script plays three characters: the *beast* who feeds and heals, the *leash* who keeps a hold on it, and the *curse* who spreads it. All of them change on their first turn. The script has no bands, so half the time a savage miss finds an ally at Close, and otherwise it hurts the beast. 3,000 fights a cell.
 
 One of the build in a bare party, which is closer to a real one:
 
 | One of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bare engine | 16% | 44% | 62% | 20% | 33% | 72% | 25% |
-| Howl of the Cursed, beast | 23% | 58% | 73% | 31% | 52% | 80% | 39% |
-| Howl of the Cursed, leash | 19% | 56% | 74% | 34% | 51% | 83% | 39% |
-| Howl of the Cursed, curse | 22% | 56% | 74% | 33% | 57% | 77% | 41% |
-| Murderous Blade | 29% | 64% | 73% | 38% | 63% | 83% | 48% |
-| Pankrash | 28% | 56% | 70% | 29% | 52% | 86% | 47% |
-| Pattram Sword Hand | 39% | 61% | 72% | 32% | 50% | 83% | 37% |
-| Ki Rata, later fights | 52% | 67% | 87% | 55% | 69% | 92% | 62% |
+| Bare engine | 17% | 43% | 63% | 21% | 32% | 71% | 25% |
+| Howl of the Cursed, beast | 26% | 63% | 75% | 35% | 54% | 82% | 41% |
+| Howl of the Cursed, leash | 21% | 64% | 79% | 40% | 58% | 82% | 44% |
+| Howl of the Cursed, curse | 34% | 66% | 80% | 43% | 67% | 80% | 48% |
+| Murderous Blade | 29% | 63% | 76% | 38% | 61% | 82% | 46% |
+| Pankrash | 43% | 66% | 86% | 60% | 65% | 87% | 65% |
+| Pattram Sword Hand | 34% | 72% | 77% | 47% | 71% | 89% | 56% |
+| Ki Rata, later fights | 58% | 70% | 91% | 64% | 74% | 95% | 73% |
 
 Four of the build together:
 
 | Four of the build | Tier I Deadly | Tier III Hard (2 elites) | Tier III Legend alone | Tier III Deadly | Tier V Hard (2 elites) | Tier V Legend alone | Tier V Deadly |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bare engine | 16% | 42% | 63% | 23% | 33% | 70% | 24% |
-| Howl of the Cursed, beast | 49% | 86% | 92% | 70% | 93% | 98% | 86% |
-| Howl of the Cursed, leash | 36% | 89% | 95% | 74% | 90% | 98% | 81% |
-| Howl of the Cursed, curse | 32% | 84% | 90% | 68% | 90% | 93% | 75% |
-| Murderous Blade | 49% | 84% | 84% | 64% | 89% | 91% | 76% |
-| Pankrash | 68% | 83% | 90% | 63% | 84% | 97% | 82% |
-| Pattram Sword Hand | 77% | 87% | 93% | 71% | 84% | 99% | 82% |
-| Ki Rata, later fights | 80% | 82% | 96% | 81% | 87% | 99% | 88% |
+| Bare engine | 16% | 42% | 64% | 21% | 32% | 72% | 23% |
+| Howl of the Cursed, beast | 61% | 94% | 97% | 79% | 97% | 99% | 91% |
+| Howl of the Cursed, leash | 45% | 95% | 98% | 85% | 97% | 99% | 90% |
+| Howl of the Cursed, curse | 67% | 90% | 96% | 80% | 95% | 98% | 85% |
+| Murderous Blade | 50% | 83% | 83% | 62% | 89% | 91% | 77% |
+| Pankrash | 72% | 95% | 88% | 82% | 96% | 94% | 88% |
+| Pattram Sword Hand | 82% | 97% | 98% | 92% | 99% | 100% | 98% |
+| Ki Rata, later fights | 85% | 86% | 98% | 89% | 99% | 100% | 99% |
 
-- **3 HP a Tier is the right size.** The three sit among the other killing arts at Tiers III and V, and behind them at Tier I. One more HP a Tier for the beast (4 at Tier III, 5 at Tier V) takes four of them from 70% to 87% in the Tier III Deadly fight, and past everything else on this page.
-- **Changing takes your free move, not an action.** When it cost an action, four cursed fighters lost their first turn and won no more Tier I Deadly fights than four with no style at all.
-- **The hit that breaks the Hide carries on into your HP.** When the Hide swallowed the rest of that hit, four of them won 98% of Tier V Deadly fights.
-- **The Bite isn't a gambit.** It started as one, for 2 Flame, and a cursed fighter who used it did worse than a bare one, because it took the place of a Strike.
-- **The last moon.** Either way of taking the capstone puts four of them at about 90% in the Tier V Deadly fight. When the beast wins, *It Knows My Name* has to stop working: with it, four beasts who could never hurt a friend won every fight.
-- **What to lower first.** If the beast won't stay down at your table, take *Flesh Knits* away before you touch the Hide. If being Lost never matters, make the nearest *ally* the prey on a tie.
-- **What the script leaves out.** Where people stand (which is what decides who a Lost beast attacks), allies calling you back, *Claws Come Out*, *Pounce*, *Old Fear*, *Turn on Them*, and going hungry between fights.
+A Hide that healing can mend might be too much beside a healer, so three of each build also fought the Deadly fight with a [Medicine Palm](styles.md#medicine-palm) healer:
+
+| Three of the build, and... | Tier I, a bare fighter | Tier I, a healer | Tier III, a bare fighter | Tier III, a healer | Tier V, a bare fighter | Tier V, a healer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Howl of the Cursed, beast | 54% | 57% | 68% | 76% | 81% | 92% |
+| Howl of the Cursed, leash | 40% | 57% | 77% | 84% | 81% | 93% |
+| Howl of the Cursed, curse | 61% | 61% | 72% | 78% | 78% | 90% |
+| Murderous Blade | 44% | 50% | 59% | 71% | 72% | 90% |
+| Pankrash | 68% | 70% | 81% | 84% | 87% | 93% |
+
+And because *The Beast Learns* takes the Hide into another Form, one leash with every node of both styles changed Form on its second turn:
+
+| Tier V Deadly, one in a bare party | The Form alone | The beast in it |
+| --- | --- | --- |
+| Sword Law | 64% | 53% |
+| Pattram Sword Hand | 58% | 43% |
+| Murderous Blade | 45% | 50% |
+| Krayu Mat, twin soul | 77% | 83% |
+| Head of John | 35% | 38% |
+| Pankrash | 62% | 67% |
+| Shadow Arts | 48% | 50% |
+| Sword Souls | 40% | 49% |
+| Cutting | 34% | 41% |
+
+- **3 HP a Tier still works, because the Edge came down.** The beast can't be beaten back any more, and the Hide mends. To pay for that, the Edge that used to climb from 1 to 3 is a flat 1. With 2 Edge, four of the beast won about 75% of Tier I Deadly fights instead of 61%. In [One of each style](#one-of-each-style) the three builds are now worth +14, +15 and +18.
+- **A healer is not a problem.** The healer helps the three cursed builds about as much as it helps the other styles in the table, except at Tier I, where the leash gains the most.
+- **Being savage costs about 3 or 4 points.** That's how much more often the party wins when a savage miss hurts nobody.
+- **Taking the beast to another Form is worth 9 points at best.** It costs an action, and Forms that are strongest in the first rounds, like Sword Law and Pattram Sword Hand, are better off without it.
+- **Three nodes came down.** *Come Back* mends the Hide by your Tier, not twice that. *Bad Blood* works once a round. *Answering Howl* gives Flame to one ally, not all of them.
+- **The last moon.** The two ways are close: one of the build wins 46% to 57% of Tier V Deadly fights if you win, and 47% to 53% if the beast does.
+- **What to lower first.** Take the Hide to 2 HP a Tier. That costs each build about 3 points at Tier V.
+- **What the script leaves out.** Where people really stand, *Claws Come Out*, *Pounce*, *Maul*, *Old Fear*, *Turn on Them*, *Second Skin*, *On My Terms* and going hungry between fights.
 
 `python3 tools/combat-sim/builds.py cursed` prints the tables.
 
@@ -644,7 +669,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 4 | Head of John | Guess | +25 | **+18**, now +19 ([rebuilt](#the-head-that-wont-die)) |
 | 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21**, now +18 ([rebuilt](#the-lent-skin)) |
 | 5 | The Shadow Arts | Guess | +20 | **+19**, now +21 ([rebuilt](#one-obsession)) |
-| 5 | Howl of the Cursed | Guess | +14 | **+15** |
+| 5 | Howl of the Cursed | Guess | +14 | **+15**, now +16 ([rebuilt](#the-beasts-hide)) |
 | 5 | Rider of the Endless Path | Guess | +12 | **+14** |
 | 5 | Shivering Arrow | Guess | +10 | **+12**, now +17 ([rebuilt](#the-held-arrow)) |
 | 5 | Leisure Kicks | Guess | +10 | **+12**, now +18 ([rebuilt](#pride)) |

@@ -64,9 +64,9 @@ Only someone who can fly leaves the ground: an angel with its wings out, someone
 - **Going up or down** is moving. Each band costs what any other band costs: your free move, then a Sprint. One across and one up is two bands.
 - **Range** between two characters is the larger of the distance across and the difference in height. A flyer two bands up and one band across is at Medium.
 - **How high.** Long, under an open sky. Indoors the roof is at Short, and somewhere cramped there's no room to fly at all.
-- **In the air** you have high ground on anyone lower. Hazards and Difficult ground don't touch you, and you get no cover. Leaving Close never takes a Withdraw when you can fly.
+- **In the air** you have high ground on anyone lower. Hazards, Difficult ground and traps set on the ground don't touch you, and you get no cover. Leaving Close never takes a Withdraw when you can fly.
 - **Swooping.** If you attack someone lower with anything but a ranged attack, a thrown weapon or the Art, you come down to their height as you hit. The attack still has high ground. Once you've attacked, you can't go up until your next turn.
-- **Falling.** If you're knocked Prone, Stunned or can't fly any more while you're in the air, you fall. You take 2 damage for each band and you're Prone. If there's a hazard underneath, take its damage instead if that's worse.
+- **Falling.** If you're knocked Prone, Stunned or can't fly any more while you're in the air, you fall. You take 2 damage for each band and you're Prone. If there's a hazard underneath, take its damage instead if that's worse. If a technique puts you at Close with someone in the air and you can't fly, you're up there for that attack and fall once it's done.
 - **Bringing someone down.** Everyone can try the [*Bring Down*](#gambits-exalted-gambits-icon-statuses) gambit. A pull from below brings a flyer down one band, with no fall.
 
 **Push and pull**

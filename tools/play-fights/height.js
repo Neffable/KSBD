@@ -41,6 +41,18 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
     turn(a); const hz = G.enc.Z.find(z => z.feats.some(q => q.type === 'hazard')); if (hz) { a.pos = hz.i; a.alt = 1; t.endTurn(a); o.haz = a.maxHP - a.HP; }
     // GM-run foe choices
     G.turn = t.newTurnCtx(f, 2); f.alt = 1; a.pos = safe[0]; a.alt = 0; f.st = {}; o.gm = t.gmChoices(f, G.turn, null, () => false).opts.filter(x => /Fly/.test(x.id)).map(x => [x.id, x.off]);
+    // newer pieces: a trap on the ground, a savage miss, a step out of nowhere, a head's bite
+    const pin = x => ({ by: c.id, z: link, name: 'Test trap', st: ['Immobile'], dmg: 0, hold: true });
+    turn(a); f.pos = link; f.alt = 1; G.traps = [pin()]; t.zoneEnter(f, safe[0], link); o.trapAir = [!!f.st.Immobile, G.traps.length];
+    delete f.alt; t.zoneEnter(f, safe[0], link); o.trapGround = [!!f.st.Immobile, G.traps.length]; G.traps = []; f.st = {};
+    const claw = async up => { turn(c); G.units.forEach(x => { if (x !== c && x !== a) x.pos = link; }); c.pos = a.pos = safe[0]; a.alt = up; c.swings = [{ hit: false, at: [f.id], savage: true }]; await t.claws(c); return [a.maxHP - a.HP > 0 || false, c.maxHP - c.HP > 0]; };
+    o.clawUp = await claw(1); o.clawDown = await claw(0);
+    turn(c); f.pos = link; f.alt = 2; f.HP = f.maxHP = 200; c.pos = safe[0]; c.F = 6; const was = c.has['The Thirteenth School']; c.has['The Thirteenth School'] = 1;
+    await t.action('The Thirteenth School').run(c, f, {}); o.school = [c.pos === link, c.alt, t.band(c, f)]; if (!was) delete c.has['The Thirteenth School'];
+    t.fallCheck(); o.schoolFell = [c.alt || 0, !!c.st.Prone];
+    const bite = async up => { turn(a); G.turn = null; c.custom = true; c.st = {}; c.down = true; c.form = 'Studded Skull'; c.HP = 0; c.ctrl = 'ai'; c.pos = f.pos = link; f.alt = up; G.units.forEach(x => { if (x !== c && x !== f) x.pos = safe[0]; }); const n = G.log.length; await t.headsAct(G.token); c.down = false; return JSON.stringify(G.log.slice(n)).includes('Teeth') || f.HP < f.maxHP; };
+    o.just = (c.down = true, t.justHead(Object.assign(c, { form: 'Studded Skull', custom: true }))); c.down = false;
+    o.biteUp = await bite(1); f.HP = f.maxHP; o.biteDown = await bite(0);
     G.turn = null; return o;
   });
   ok('no wings showing: no flying, and never for Mathra', !r.flies0 && !r.cutter && !r.showCut && r.flies1);
@@ -55,6 +67,10 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
   ok('a sword can\'t reach up', r.reachUp === 'out of reach', r.reachUp);
   ok('Bring Down', r.bdShow && !r.bdWhy && r.bd[0] === 0 && r.bd[1] === 4 && r.bd[2], [r.bdWhy, r.bd]);
   ok('hazards don\'t reach the air', !r.haz, r.haz); ok('a foe you run can go up and down', r.gm.length === 2, r.gm);
+  ok('a trap on the ground: not for someone overhead', '' + r.trapAir === 'false,1' && '' + r.trapGround === 'true,0', [r.trapAir, r.trapGround]);
+  ok('a savage miss can\'t catch a friend overhead', '' + r.clawUp === 'false,true' && '' + r.clawDown === 'true,false', [r.clawUp, r.clawDown]);
+  ok('The Thirteenth School beside a flyer, then the drop', '' + r.school === 'true,2,0' && '' + r.schoolFell === '0,true', [r.school, r.schoolFell]);
+  ok('a head on the ground can\'t bite a flyer', r.just && !r.biteUp && r.biteDown, [r.just, r.biteUp, r.biteDown]);
   ok('Extreme +n', await pg.evaluate(() => { const P = window.KSBDPlay; return [3, 4, 5, 7].map(P._t.bandName).join() === 'Long,Extreme,Extreme +1,Extreme +3'; }));
 
   // all-AI fights: the angel, and every foe turned into a flier, so that both sides meet height
