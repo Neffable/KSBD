@@ -54,10 +54,6 @@ Martial arts effects come from the one-line summaries in docs/dev/exalted-3e/ (c
 | Leisure Kicks | Hook the Ankle | Reed-Breaking Banda (Swaying Grass Dance) |
 | Head of John | Stone Brow | Stillness-of-Stone Atemi (Earth Dragon) |
 | Head of John | The Skull Rings Out | Earthshaker Attack (Earth Dragon) |
-| Head of John | Hide Like a Wall | Celestial Tiger Hide (Tiger) |
-| Head of John | Skull Like a Stone | Stone Dragon's Skin (Earth Dragon) |
-| Head of John | Hear the Heartbeat | Hearing the Heart's Song (Silver-Voiced Nightingale) |
-| Head of John | Same Rhythm Twice | Harmony in Opposition Stance (Silver-Voiced Nightingale) |
 | Demon Flips the Cart | Ox in the Arms | Oaken Thew Exertion (Dragon-Blooded Brawl), checked |
 | Demon Flips the Cart | Landslide | Avalanche Method (Earth Dragon) |
 | Demon Flips the Cart | Heat Haze | Overwhelming Fire Majesty Stance (Fire Dragon) |

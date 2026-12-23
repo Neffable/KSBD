@@ -300,7 +300,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "exceed", "aHatred",
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut",
-           "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "below", "bigger", "legend", "tHolds", "movedLast",
+           "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
@@ -1155,9 +1155,6 @@ LINKS = [
     (r"While an ally is at Close to your target, your Presses from Short get \+1 to hit", P("hit", n=1, on="press", **iff("tAllyClose", "far"))),
     # Head of John
     (r"A Headbutt that hits makes the target Dazed", rider("Headbutt", st=["Dazed"])),
-    (r"Studded Skull's Armor also counts against Areas and hazards twice", [P("areaArmor", n=1), tag("hazSoft")]),
-    (r"(?:Impervious: )?Bladed attacks deal 2 less damage to you", P("dr", n=2, **iff("aTag:Bladed"))),
-    (r"Impervious also works against Bow, Thrown and gun attacks", P("dr", n=2, **iff("aTag:Bow|Thrown|Gun", "!aTag:Bladed"))),
     (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
      [P("dr", n=1, **iff("aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Bladed")), P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Bladed"))]),
     (r"Skin Turns Blades also works against Unarmed attacks, and it takes 2 off the damage instead of 1",
@@ -1165,9 +1162,9 @@ LINKS = [
       P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
     (r"Bladed attacks also deal 1 less damage to you", P("dr", n=1, **iff("aTag:Bladed"))),
+    (r"Skull Charge also knocks Prone a second foe at Close to the target", rider("Skull Charge", nearSt=["Prone"])),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
     (r"When you use Take It on the Brow, the attacker takes a curse on its next attack", irider("Take It on the Brow", do=[dict(e="curseNext")])),
-    (r"Anticipate works once a round, not once a fight, against the same foe each time", irider("Anticipate", set={"once": "round", "sameFoe": 1})),
     # Demon Flips the Cart (Heat, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
     (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
@@ -1281,6 +1278,8 @@ CODED = {
     "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
     # Diamond Soul
     "The Worldstone Whole",
+    # Head of John
+    "Good Thread", "The Elder's Neck",
     # Demon Flips the Cart
     "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Fire in the Belly",
     # Shivering Arrow
@@ -1531,8 +1530,8 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "pushSrc", "stSrc", "noIntSrc", "drainSrc", "strike", "press", "follow", "reroll", "reflect", "stay1", "heal",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
-          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift"}
-INT_IF = {"sorcery", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused"}
+          "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "brow"}
+INT_IF = {"sorcery", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1554,6 +1553,8 @@ INT_TRIG = [
     (r"[Ww]hen a foe attacks you or an ally within Short", dict(on="attacked", who="any", r=1)),
     (r"[Ww]hen an ally is attacked", dict(on="attacked", who="ally", r=9)),
     (r"[Ww]hen a Strike hits an ally at Close to you", dict(on="hit", who="ally", r=0, k="strike")),
+    (r"[Ww]hen a Strike you can see coming hits you", dict(on="hit", k="strike", **{"if": ["seen"]})),
+    (r"[Ww]hen a Strike you can see coming would defeat you", dict(on="defeat", k="strike", **{"if": ["seen"]})),
     (r"[Ww]hen a melee Strike targets you", dict(on="attacked", k="strike", tag="melee")),
     (r"[Ww]hen a spell or a ranged Strike targets you alone", dict(on="attacked", k="strike", tag="ranged")),
     (r"[Ww]hen a Strike targets you", dict(on="attacked", k="strike")),
@@ -1593,7 +1594,8 @@ INT_FX = [
     (r"halve a Strike's damage", [dict(e="half")], dict(on="hit", k="strike")),
     (r"halve damage from an Area", [dict(e="half")], dict(on="hit", tag="area")),
     (r"[Aa]n ally within Short halves the damage of one hit", [dict(e="half")], dict(on="hit", who="ally", r=1)),
-    (r"block a Strike with your head: take half damage", [dict(e="half")], dict(on="hit", k="strike")),
+    (r"block it with your head: take half damage", [dict(e="brow")], None),
+    (r"your head gets there first: take no damage from it", [dict(e="zero")], None),
     (r"add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow",
      [dict(e="def", n="W", far="2W")], None),
     (r"stone rises in the way: they have heavy cover against it", [dict(e="def", n=2)], None),
