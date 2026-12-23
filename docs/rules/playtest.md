@@ -646,7 +646,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 5 | The Shadow Arts | Guess | +20 | **+19** |
 | 5 | Howl of the Cursed | Guess | +14 | **+15** |
 | 5 | Rider of the Endless Path | Guess | +12 | **+14** |
-| 5 | Shivering Arrow | Guess | +10 | **+12** |
+| 5 | Shivering Arrow | Guess | +10 | **+12**, now +17 ([rebuilt](#the-held-arrow)) |
 | 5 | Leisure Kicks | Guess | +10 | **+12** |
 | 5 | Vertigo Bullet | Guess | +11 | **+11** |
 | 5 | Murderous Blade | Guess | +9 | **+10** |
@@ -846,6 +846,34 @@ Diamond Soul was rebuilt in December 2026. A fighter hardens their own body, thr
 - **What the script leaves out.** Distance, statuses, *Stone Doesn't Answer* and the capstone. So *Cut From One Stone* and *Steady Hand* are worth more than it shows.
 
 `python3 tools/combat-sim/builds.py gems` prints the table.
+
+## The held arrow
+
+In December 2026 [Shivering Arrow](styles/shivering-arrow.md#judgment-and-the-draw) was rebuilt. Drawing used to be an action that gave the next Strike a bonus. Now you judge one foe, draw a little further each turn, and choose when to let go.
+
+**Method.** One archer beside three fighters of other styles, as in [One of each style](#one-of-each-style), 3,000 fights for each number, so chance moves one by about 1 point. The archer judges the toughest foe and draws every turn. While the Hold is 2 or more, a judged foe comes for the archer about one time in three. The rest of the time the archer's friends are in the way.
+
+| When the archer lets go | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| When the arrow would drop the foe, or can't get better | +11 | +18 | +14 | +14 | +19 |
+| As soon as there's an arrow on the string | +9 | +13 | +12 | +13 | +19 |
+| Only at the longest draw | +11 | +17 | +14 | +14 | +18 |
+
+| How often the judged foe reaches the archer | Tier III | Tier V | Mean |
+| --- | --- | --- | --- |
+| One time in ten: friends hold the line | +16 | +20 | **+18** |
+| One time in three (used above) | +14 | +19 | **+17** |
+| Six times in ten: nobody holds the line | +12 | +15 | **+13** |
+
+- **It rises a little inside its group**, from +12 to +17. Ki Rata is still at +34.
+- **Waiting pays, but not always.** Up to Tier IV, choosing your moment is worth about 2 points more than letting go at once. At Tier V fights are over sooner, and the quick archer does just as well.
+- **Friends matter.** If nobody keeps the judged foe away, the style loses a quarter of its worth.
+- **The first version was far too weak**, worse than having no style at all. An archer who only draws makes no Flame and has nothing to put behind the arrow. That's why a Draw takes the place of your Press and gives 2 Flame.
+- **First things to change.** If it's too strong, make Hold 3 worth +6 Edge and Hold 4 worth +10. If it's too weak, let only a hit of three times your Tier cost Hold, for everyone.
+
+The script leaves out bands, the capstone and *Road Warden*. Shooting from far away is worth more at a real table than it looks here, and so is *Pin*. It also lets every archer judge rightly.
+
+`python3 tools/combat-sim/builds.py archers` prints the first table. The second comes from changing `lure` in `ARROW`.
 
 ## Path balance
 

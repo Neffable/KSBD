@@ -21,6 +21,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py gems        (Diamond Soul, guarding and lending, and with more sorcery about)
+     python3 tools/combat-sim/builds.py archers     (Shivering Arrow: letting go early, late, or when it matters)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
@@ -73,6 +74,8 @@ SNOW = lambda T: dict(
     **{'def': 0}, **(dict(ward=-3) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}),
     **(dict(snowfall=6) if T >= 5 else {}))
 
+
+ARROW = dict(edge=(0, 2, 4, 8, 12), flame=2, lure=0.35)  # Shivering Arrow: Edge at each stage of Hold, Flame for drawing, and how often a judged foe comes for the archer
 
 BUILDS = {
     'Bare engine': lambda T: {},
@@ -206,14 +209,16 @@ BUILDS = {
     # V adds Drift Away, You Can't Hit Snow (keystone), Snow Settles, Light Again, Into the
     #      Ground, Avalanche (keystone, up to 5 Drift), Buried.
     'Flying Snow': SNOW,
-    # III: Hold the Draw, Aim Into the Wound, Through Stone, Meditate First, Named Arrow, Name
-    #      Carved Deep, Quick Shot, Thorned Arrow, Guard the Pilgrim.
-    # V adds Whiskers Blown Off, Fifteen Miles (keystone: a free draw once a fight), Judge Twice,
-    #      Tyrant's Bane, Seeking Flight (keystone: +2 damage to the foe you named), Breaking Day.
-    # Range isn't counted: the script has no bands, so foes reach the archer like anyone else.
-    'Shivering Arrow': lambda T: dict(
-        draw=dict(thorn=T if T >= 3 else 0, pen=T >= 3, aim=T >= 3, free=T >= 5), named=dict(dmg=2 if T >= 5 else 0),
-        **(dict(sure=True, pilgrim=2) if T >= 3 else {})),
+    # Rebuilt in December 2026: judge one foe, then draw, and every turn you hold makes the arrow
+    # worse to be in front of. archer_turn() plays it; see it for the keys of `judge`.
+    # III: Hold the Draw, Aim Into the Wound, Through Stone, Whiskers Blown Off, Meditate First, Say It
+    #      Aloud, Named Arrow, Quick Shot.
+    # V adds Breath Held Long, Fifteen Miles (keystone: Hold 1 from the start), Over the Horizon, It Can
+    #      Hear the String, Tyrant's Bane, Seeking Flight (keystone: +2 damage), Wild with Joy.
+    'Shivering Arrow': lambda T: judging(T),
+    # The same nodes, let go as soon as there's Flame for it, and never before the last stage.
+    'Shivering Arrow, hasty': lambda T: judging(T, wait=1),
+    'Shivering Arrow, patient': lambda T: judging(T, wait=9),
     # III: Skin Turns Blades, Skin Turns Fists, Kettle Body, Twenty-Five Breaths, See the Flaw,
     #      Every Weakness, Still Water, Three Nights of Typhoon, Unmoved Monk.
     # V adds Starve Untroubled, Pure Vessel (keystone, +1 Armor), Vessel Without Crack, Twenty Five
@@ -439,6 +444,13 @@ COMBOS = {
 }
 
 
+def judging(T, **how):
+    return dict(judge=dict(dict(
+        top=min(4, T + 1), wait=0, tough=3, keep=T >= 5, aim=2 if T >= 2 else 0, stone=2 if T >= 2 else 4,
+        line=T >= 3, aloud=True, named=T >= 2, start=int(T >= 5), horizon=T >= 5, hear=T >= 5, bane=T if T >= 5 else 0,
+        seek=2 if T >= 5 else 0, joy=2 if T >= 5 else 0), **how))
+
+
 def combo(name, T, best):
     base, dip = COMBOS[name]
     m, d = dict(BUILDS[base](T)), dip(T)
@@ -501,7 +513,8 @@ def pc(path, T, cfg, mods):
     c.speed = 0
     c.drift, c.solid, c.falling = 0, False, False   # Flying Snow: Drift held, whether its weight is back
     c.Def += m['snow']['light'] if m.get('snow') else 0
-    c.stored = c.drawn = c.kettled = c.nights = c.warded = 0
+    c.stored = c.kettled = c.nights = c.warded = 0
+    c.hold, c.judged = (m.get('judge') or {}).get('start', 0), None  # Shivering Arrow
     c.lent, c.hard, c.unlent = None, False, c.Armor  # Diamond Soul: whose skin it has on loan
     c.stone = bool(m.get('stone') or m.get('gem'))  # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
@@ -829,14 +842,111 @@ def thrown(t, d, src):
     return d
 
 
+def shoots(f):
+    if getattr(f, 'far', None) is None:
+        f.far = random.random() < RANGED
+    return f.far
+
+
+def shaken(t, d):
+    """Shivering Arrow: a hard hit costs a held draw a stage."""
+    j = t.m['judge']
+    if t.hold and d >= j['tough'] * t.T:
+        if j['keep'] and 'keep' not in t.used:
+            t.used.add('keep')  # Breath Held Long
+        else:
+            t.hold -= 1
+
+
+def loose(a, t, enemies, allies):
+    """The arrow goes: a Strike with all the Flame and everything the draw has built."""
+    j, n = a.m['judge'], a.hold
+    a.hold = 0
+    legend, jd = n >= 4, t is a.judged
+    if not jd:
+        n = min(n, 1)
+    sure = legend and jd
+    if jd and j['named'] and 'named' not in a.used:
+        a.used.add('named')  # Named Arrow
+        sure = True
+    if not sure and CLASH[0] and clash(a, t, a.m):
+        a.F = 0
+        return
+    r = roll(max(-3, min(3, a.T - t.T)) + jd) + a.strike_hit + min(j['aim'], max(0, n - 1))
+    if r < t.Def and not sure:
+        a.F = max(0, a.F - 1)
+        return
+    crit = r >= 20 or legend and jd
+    d = a.F + a.Edge + ARROW['edge'][n] + (a.T if crit else 0) + (j['seek'] + (j['bane'] if getattr(t, 'guilty', False) else 0) if jd else 0)
+    pen = n >= j['stone']
+    a.F = 0
+    take(t, max(1, d - (0 if pen else getattr(t, 'Armor', 0))))
+    t.press = 0
+    if j['line'] and n >= 3:
+        near = [e for e in at_close(enemies) if e is not t]
+        if near:
+            take(near[0], max(1, (d + 1) // 2 - (0 if pen else getattr(near[0], 'Armor', 0))))  # Whiskers Blown Off
+    if not t.alive():
+        a.drops += 1
+        if j['horizon'] and legend and 'horizon' not in a.used:
+            a.used.add('horizon')
+            a.hold = 2  # Over the Horizon
+        if jd and j['joy'] and 'joy' not in a.used:
+            a.used.add('joy')
+            for p in allies:
+                p.F = min(10, p.F + j['joy'])
+
+
+def archer_turn(a, allies, enemies, cfg):
+    """Shivering Arrow. judge=dict(top= the most Hold, wait= 0 lets go when it
+    pays, 1 at once, 9 only at the top; the rest are nodes)."""
+    j = a.m['judge']
+    up = [e for e in enemies if e.alive() and e.mob is None]
+    if not up:
+        a.hold = min(a.hold, 1)
+        return turn(a, allies, enemies, cfg, True)
+    if a.judged is None or not a.judged.alive():
+        a.judged = max(up, key=lambda e: (e.turns, e.HP))
+        if j['aloud'] and 'aloud' not in a.used:
+            a.used.add('aloud')
+            a.judged.F = max(0, a.judged.F - 2)  # Say It Aloud
+    t = a.judged
+    if has(a, 'Stunned') or has(a, 'Prone'):
+        a.hold = 0
+    small = t.HP <= a.Edge + a.F + 2 and t.turns < 2
+    if not a.hold and small:
+        return turn(a, allies, enemies, cfg, True)  # not worth an arrow: Press and Strike
+    a.F = min(10, a.F + cfg['fpt'](a.T))
+    acts = 0 if has(a, 'Stunned') else 1 if has(a, 'Dazed') else 2
+    if has(a, 'Poisoned'):
+        a.HP -= a.st['Poisoned']
+        acts -= a.st.get('purge', 1)
+        a.st.pop('Poisoned'); a.st.pop('purge', None)
+    if acts > 0 and a.alive():
+        if a.hold < j['top']:
+            a.hold += 1
+        if acts:
+            a.F = min(10, a.F + ARROW['flame'])  # drawing, or holding it at the top
+            acts -= 1
+        n = a.hold
+        armor = 0 if n >= j['stone'] else getattr(t, 'Armor', 0)
+        kills = a.F + a.Edge + ARROW['edge'][n] - armor >= t.HP + getattr(t, 'vig', 0)
+        go = a.F >= t.guard and (kills or j['wait'] == 1 or n >= j['top'] and (j['wait'] == 9 or a.F >= 8) or not j['wait'] and a.F >= 10 and n >= 3)
+        if acts > 0 and go:
+            loose(a, t, enemies, allies)
+            acts -= 1
+        elif acts > 0:
+            a.F = min(10, a.F + 1)  # Gather
+    if a.hold >= 3 and j['hear'] and t.alive():
+        t.F = max(0, t.F - 1)  # It Can Hear the String
+    tick(a)
+
+
 def leftover(a, m, allies, enemies, acts):
     """No Strike this turn: what the spare action goes on. Returns the actions left."""
     if m.get('prayer') and 'prayer' not in a.used:
         a.used.add('prayer')  # Prayer of Forgiveness
         a.F = min(10, a.F + m['prayer'])
-        return acts - 1
-    if m.get('draw'):
-        a.drawn += 1
         return acts - 1
     if m.get('soul'):
         acts -= pyre(a, enemies)
@@ -963,6 +1073,8 @@ def take(t, d, src=None):
     if m is not None and getattr(t, 'ash', 0) and d >= 2 * t.T:
         t.ash -= 1
         d = max(0, d - t.T)
+    if m is not None and m.get('judge') and src is not None:
+        shaken(t, d)
     v = getattr(t, 'vig', 0)
     if m is not None and m.get('road') and src is not None:
         d = on_the_road(t, d, src)
@@ -1528,6 +1640,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
         g = getattr(a, 'goaded', None)
         if g is not None:
             t, a.goaded = g if g.alive() else t, None
+        bow = next((e for e in tgts if e.m.get('judge') and e.hold >= 2 and e.judged is a), None)
+        if bow is not None and random.random() < ARROW['lure']:
+            t = bow  # it knows who the arrow is for
     if hw and a.beast and a.wild >= 3 and not hw.get('named') and random.random() < LOST_FRIEND:
         near = [p for p in allies if p is not a and p.alive()]
         if near:
@@ -1546,6 +1661,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
         scale -= 1
     if a.side == 'foe' and has(t, 'Prone'):
         scale += 1
+    if a.side == 'foe':
+        if bow is not None and t is not bow:
+            scale -= 1  # Hatred of the archer
+        if t.m.get('judge') and t.hold >= 3 and shoots(a):
+            scale -= 1  # the air shivers
     if a.side == 'foe' and t.m.get('stone') and not t.stone and getattr(t, 'intr_round', 0) != ROUND[0]:
         t.intr_round = ROUND[0]  # Quick Crystal
         in_stone(t, True)
@@ -1572,16 +1692,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
         aim += m['opening']  # Low Oak Opening
     if m.get('bloodied_aim') and a.HP <= a.maxHP // 2:
         aim += m['bloodied_aim']  # Crimson Flush
-    nm = m.get('named')
-    if nm is not None and getattr(a, 'judged', None) is None:
-        a.judged = max(tgts, key=lambda e: (e.mob is None, e.turns, e.HP))  # Meditate First
-    judged = nm is not None and a.judged is t
-    if judged:
-        scale += 1
-    dr = m.get('draw')
-    if dr and dr['free'] and 'draw' not in a.used and not a.drawn and a.F >= t.guard:
-        a.used.add('draw')  # Fifteen Miles
-        a.drawn = 1
     if rd:
         if rd.get('high') and 'wall' not in a.used and any(a.F >= e.guard for e in enemies if e.alive()):
             a.used.add('wall')  # Up the Wall: high ground, once a fight
@@ -1730,9 +1840,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 r2 = roll(scale + sb + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + aim
                 both = min(r, r2) >= tdef
                 r, crit = max(r, r2), max(r, r2) >= 20
-            if a.side == 'pc' and r < t.Def and not clashed and m.get('sure') and judged and 'sure' not in a.used:
-                a.used.add('sure')  # Named Arrow
-                r = t.Def
             if a.side == 'foe' and not clashed:
                 hazy = tm.get('haze') and (tm['haze'] != 'first' or getattr(t, 'hazed', 0) != ROUND[0])
                 if hazy:
@@ -1795,12 +1902,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += a.T  # Soul Leads
                     if m.get('stone'):
                         d += ((a.T + 1) // 2 if m['stone'].get('half') else a.T) + a.stored  # Shatter Out, Stored Force
-                    if a.drawn:
-                        d += 1 + min(a.T + 1, a.drawn) + dr['thorn']  # Drawn Breath, Hold the Draw, Thorned Arrow
-                    if judged:
-                        d += nm['dmg']
-                    if m.get('pilgrim') and foes_acted:
-                        d += m['pilgrim']  # Guard the Pilgrim
                     if prey is t and a.breath:
                         d += let_go(a, t)
                 if lo and lo['cling'] and not lo['burden']:
@@ -1886,8 +1987,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
                 if metal:
                     pen = 9  # Answer in Metal
-                if a.side == 'pc' and a.drawn and dr['pen']:
-                    pen = 9  # Through Stone
                 gross = d
                 d -= max(0, armor_t - pen)
                 d = max(1, d)
@@ -2013,7 +2112,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if not a.alive():
                 break
             if a.side == 'pc':
-                a.drawn = 0
                 if m.get('stone') and a.stone:
                     in_stone(a, False)
                     a.stored = 0
@@ -2463,6 +2561,8 @@ def fight_b(pcs, foes, cfg, maxr=15):
                 p.owes = int(bool(stop))  # Stop Time costs an action of the turn you use it in
                 if p.m.get('doctor'):
                     doctor_turn(p, pcs, foes, cfg)
+                elif p.m.get('judge'):
+                    archer_turn(p, pcs, foes, cfg)
                 else:
                     turn(p, pcs, foes, cfg, foes_acted=i > 0)
                 p.owes = 0
@@ -2878,6 +2978,14 @@ def souls(N=4000):
     styles(N, only=STYLES['Krayu Mat and Aguray Mat'] + ['Aguray Mat, half burned', 'Ki Rata, dodging', 'Cutting, every cut'])
 
 
+ARCHERS = ['Shivering Arrow', 'Shivering Arrow, hasty', 'Shivering Arrow, patient']
+
+
+def archers(N=3000):
+    """Shivering Arrow at every Tier: let go when it pays, at once, or only at the top."""
+    styles(N, tiers=(1, 2, 3, 4, 5), only=ARCHERS + ['Ki Rata, dodging'])
+
+
 def gems(N=4000):
     """Diamond Soul's two ways, against the usual share of foes with sorcery and against half of them."""
     for share in (0.1, 0.5):
@@ -2906,7 +3014,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -3016,7 +3124,7 @@ def shapes(N=1500):
 def styles(N=4000, tiers=(3, 5), only=None, bare=False):
     """Every style, one fighter of it with three of the others: how much more often the party
     wins than with a fighter who has no style at all in the same seat."""
-    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
+    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + ARCHERS[1:] + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
     jobs = [(T, e, b, N, bare) for T in tiers for b in names for e in MIXED]
     with Pool() as pool:
         won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
@@ -3096,6 +3204,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['souls']:
         souls()
+        sys.exit()
+    if sys.argv[1:] == ['archers']:
+        archers()
         sys.exit()
     if sys.argv[1:] == ['gems']:
         gems()

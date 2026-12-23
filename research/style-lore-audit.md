@@ -133,6 +133,8 @@ Gaps:
 - **Road Warden** (Quick Shot, Two Arrows, Volley, Locust Rain) is a rapid-fire branch. The whole art is one patient shot. Proposed: rebuild it as the Peregrine Knights' road duty (bells "that always ring the crack of breaking day", walking all their lives, guarding the road) and keep only one cheap shot for when the knight must act now.
 - The herbal brew, prayer and silverwood greatbow of the ritual could be Tier I nodes of the Long Draw.
 
+Rebuilt in December 2026 around the judgment and one arrow held for as long as you can bear it. The stages of the draw, the foe's Hatred, the shivering air and the amends are this game's own reading, so they stay on the rules page and off the lore page.
+
 ### 13. Krayu Mat and Aguray Mat (Good)
 
 Matches: angels only, oldest art, made against unbound devils and lesser gods, too strong for a weak soul flame, Twin Soul Form (White Chain), the "stiff sadness", made against stone, fire and darkness, capstone named from Reeve's line.
