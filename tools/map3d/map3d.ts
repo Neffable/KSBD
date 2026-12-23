@@ -25,7 +25,7 @@ export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: numb
 type P2 = { x: number; y: number };
 
 /** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe", "crowd of foes", "pillar" or "barricade". Files sit in docs/assets/models. */
-const MODELS: Record<string, string> = { allison: 'allison.glb' };
+const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb' };
 
 const FOV = 28, HEX = 1 / Math.sqrt(3), BLOCK = 0.2, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, WALL = 0.46, OUT = 0.13, LIFT = 0.1;
 const PITCH = [0.5, 1.45] as const, DIST = [4, 24] as const;

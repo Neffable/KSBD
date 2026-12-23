@@ -96,6 +96,7 @@ async function desk(b) {
   A(await p.evaluate(() => { const v = KSBDPlay.d3.view(), g = KSBDPlay.state(), y = g.units.map(u => v.unit(u.id).at); return y.every(q => q[1] > 0.1) && y[1][1] > y[0][1] + 1 && new Set(y.map(q => q[0].toFixed(2) + q[2].toFixed(2))).size === y.length; }), 'they stand apart, on the block, and the flyer over them');
   // Allison's model is lent to the first hero, and only fetched here
   A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /allison\.glb/.test(r.name) && r.transferSize > 1e5).length)), 1, 'no model');
+  A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /jagganoth\.glb/.test(r.name) && r.transferSize > 1e5).length)), 1, "no foe's model");
   // the scene costs little to draw
   const i = await p.evaluate(() => { KSBDPlay.d3.view().draw(); return new Promise(r => setTimeout(() => r(KSBDPlay.d3.view().info()), 300)); }); A(i.calls < 120 && i.triangles < 150000, JSON.stringify(i)); A.equal(i.moving, false, 'it draws while nothing moves');
   // a model takes a stand-in's place, resized and on the ground

@@ -12932,15 +12932,18 @@
     function kindOf3(z) { return { face: "pillar", railing: "barricade", stair: "block", door: "gate" }[z.prop] || ""; }
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
-      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: [lent(u) ? "allison" : String(u.name).toLowerCase().split(/[\s\d]/)[0], u.tpl || u.key || u.def && u.def.key || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
+      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
+        looks: [lent(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
-    // no ready-made hero is Allison, so in the trial fight the first of the party wears her model, unless a hero of that name is there
+    // nobody ready-made in the trial fight has a model, so they're lent: Allison's to the first of the party and
+    // Jagganoth's to the King of the Broken Bridge, unless someone of that name is there
     function lent(u) {
-      var h = G.enc.id === "champion" ? sideOf("pc").filter(function (x) { return !x.crew; }) : [];
-      return h[0] === u && !h.some(function (x) { return /^allison\b/i.test(x.name); });
+      if (G.enc.id !== "champion") return "";
+      var h = sideOf("pc").filter(function (x) { return !x.crew; }), here = function (n) { return G.units.some(function (x) { return first(x) === n; }); };
+      return u === h[0] && !here("allison") ? "allison" : u.key === "king" && !here("jagganoth") ? "jagganoth" : "";
     }
+    function first(u) { return String(u.name).toLowerCase().split(/[\s\d]/)[0]; }
     // the lit hexes, from the same classes that light them on the flat map
     var AOE = { danger: "#ff4d3a", hit: "#e0644a", maybe: "#e0a04a", ally: "#5aa0e6", land: "#b07ae0", push: "#d8b24a" };
     self.marks = function () {
