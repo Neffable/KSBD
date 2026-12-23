@@ -302,10 +302,11 @@ window.KSBDCampaigns = function (api) {
     ARENA.register(); // its heroes go with it
     api.saveSetup();
   }
-  // called with every saveSetup()
+  // called with every saveSetup(). False if another window has ended this run since: saving it would bring it back
   function keep() {
-    var r = run(); if (!r || NET.guest) return;
-    var o = read(RUNS); o[r.id] = Object.assign({}, r, { at: Date.now(), state: take(STATE) }); write(RUNS, o);
+    var r = run(); if (!r || NET.guest) return true;
+    var o = read(RUNS); if (r.arena && ARENA.stale(r, o[r.id])) return false;
+    o[r.id] = Object.assign({}, r, { at: Date.now(), state: take(STATE) }); write(RUNS, o); return true;
   }
   function go(i, back) {
     var r = run(), f = api.saved(), from = scene(), d = dun();

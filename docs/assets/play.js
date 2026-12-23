@@ -931,7 +931,7 @@
   try { var saved = JSON.parse(localStorage.getItem("ksbd-play-v1") || "null"); if (saved) Object.assign(UI.setup, saved); } catch (e) { /* no storage */ }
   var LOG_KEY = "ksbd-play-log"; // whether the combat log was left minimized
   try { UI.logOpen = localStorage.getItem(LOG_KEY) !== "min"; } catch (e) { /* no storage */ }
-  function saveSetup() { if (TUT.on || NET.guest) return; if (CAMP) CAMP.keep(); try { localStorage.setItem("ksbd-play-v1", JSON.stringify(NET.host ? NET.ownSetup(UI.setup) : UI.setup)); } catch (e) { /* no storage */ } }
+  function saveSetup() { if (TUT.on || NET.guest) return; if (CAMP && CAMP.keep() === false) return; try { localStorage.setItem("ksbd-play-v1", JSON.stringify(NET.host ? NET.ownSetup(UI.setup) : UI.setup)); } catch (e) { /* no storage */ } }
 
   var uid = 0;
   function baseUnit(o) {

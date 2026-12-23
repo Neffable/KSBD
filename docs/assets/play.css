@@ -995,3 +995,8 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-friends li::before { content: "○ "; color: var(--kp-muted); }
 #ksbd-play .kpar-friends .kpar-yes::before { content: "✓ "; color: #6fbf6a; }
 #ksbd-play .kpar-yes { font-weight: 700; }
+#ksbd-play .kpar-keep { list-style: none; margin: 0.4rem 0 0.8rem; padding: 0; }
+#ksbd-play .kpar-keep > li { margin: 0 0 0.35rem; padding: 0.5rem 0.7rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); }
+#ksbd-play .kpar-keep li ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+#ksbd-play .kpar-keeprow { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
+#ksbd-play .kpar-keeprow .kp-btn { flex: none; min-height: 2.6rem; }

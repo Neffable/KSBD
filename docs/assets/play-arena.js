@@ -23,17 +23,23 @@
  * own character sheet never changes. UI.setup.hp is the quarters of the bar a hero
  * has after a short rest (beyond-combat.md, Recovery); no entry means full.
  *
+ * A hero made from the player's own character also has own: its id in the roster, from:
+ * the original's build when it was copied, and base: the copy's XP then. saveBack() puts
+ * the copy's build in the original's place if the original hasn't changed since. If it
+ * has, only the XP crosses (xpOnly), as a game master's award would. What it replaced
+ * waits under "ksbd-play-arena-undo-v1", one a character.
+ *
  * With friends, each player spends for the heroes they play: the host sends the build,
  * the friend's own browser opens the creator on it, and the result comes back (theirs(),
  * fromFriend(), fromHost()). The host sees who is ready, but can open the gate anyway.
  *
  * The best runs are saved under "ksbd-play-arena-v1": { id: { id, name, n, T, at } }.
- * Test: tools/play-fights/arena.js. Balance: tools/play-fights/arena-runs.js.
+ * Test: tools/play-fights/arena.js, and arena-keep.js for the copies. Balance: tools/play-fights/arena-runs.js.
  */
 window.KSBDArena = function (api, camp) {
   "use strict";
   var esc = api.esc, UI = api.UI, root = api.root, HEROES = api.HEROES, BASE = api.BASE, FOES = api.FOES, ROMAN = api.ROMAN, FIGHTS = api.FIGHTS, MAPS = api.MAPS, NET = api.NET, BAG = api.BAG;
-  var ID = "k:arena", BEST = "ksbd-play-arena-v1", ROUND = 5, KEY = /^c:ar-[\w-]{1,60}$/;
+  var ID = "k:arena", BEST = "ksbd-play-arena-v1", UNDO = "ksbd-play-arena-undo-v1", ROSTER = "ksbd-play-roster-v1", STORE = "ksbd-creator-v1", ROUND = 5, KEY = /^c:ar-[\w-]{1,60}$/;
   // XP for a battle and for a boss: what one session pays (trees.md, 3 to 5). A hero climbs
   // to the next Tier once they've earned what heroes usually have by then, the 12 at creation included.
   var PAY = 4, BOSSPAY = 5, CLIMB = { 1: 25, 2: 62, 3: 100, 4: 150 };
@@ -102,6 +108,7 @@ window.KSBDArena = function (api, camp) {
       var h = a.heroes[k]; if (!KEY.test(k) || !isObj(h) || !isObj(h.build) || !isObj(h.snap) || !h.snap.name) return;
       var l = isObj(h.left) ? h.left : {};
       o.heroes[k] = { build: h.build, snap: h.snap, earned: h.earned === undefined ? undefined : int(h.earned, 0, 99999), up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
+      if (typeof h.own === "string" && h.own) { o.heroes[k].own = h.own.slice(0, 200); o.heroes[k].base = int(h.base, 0, 99999); if (isObj(h.from)) o.heroes[k].from = h.from; if (h.xpOnly === true) o.heroes[k].xpOnly = true; }
     });
     if (isObj(a.last)) o.last = { n: int(a.last.n, 0, 9999), xp: String(a.last.xp || "").slice(0, 200), boss: a.last.boss === true, climbed: int(a.last.climbed, 0, 5), all: a.last.all === true };
     return o;
@@ -114,6 +121,15 @@ window.KSBDArena = function (api, camp) {
     if (r) Object.keys(UI.setup.party || {}).forEach(function (k) { if (!on[k]) delete UI.setup.party[k]; });
   }
   function regear() { register(); BAG.regear(); }
+  // Another window may have ended this run, or started a new one, since this window last saved it.
+  // `held` is the run this window has saved, and gone means that it must leave the saved one alone.
+  var held = 0, gone = false;
+  function stale(r, st) {
+    var at = r.arena.at, now = isObj(st) && isObj(st.arena) ? +st.arena.at || 0 : -1;
+    gone = held === at ? now !== at : now > at;
+    if (!gone) held = at;
+    return gone;
+  }
 
   // ------------------------------------------------------------ who comes through the gate
   function party() { var ks = standing(); return { n: Math.max(1, ks.length), T: ks.reduce(function (m, k) { return Math.max(m, HEROES[k].T || 1); }, 1) }; }
@@ -285,7 +301,7 @@ window.KSBDArena = function (api, camp) {
   // the creator's save for one of the player's own characters: in the roster, or still open in the creator
   function buildOf(k) {
     var c = api.roster()[k.slice(2)], s; if (c && isObj(c.build)) return c.build;
-    try { s = JSON.parse(localStorage.getItem("ksbd-creator-v1") || "null"); } catch (e) { s = null; }
+    s = json(STORE);
     return s && c && s.name === c.name && s.discipline === c.disc ? s : null;
   }
   function lacking() { return team().filter(function (k) { return api.isCustom(k) && !buildOf(k); }); }
@@ -297,7 +313,7 @@ window.KSBDArena = function (api, camp) {
         var own = api.isCustom(key), t = own ? null : READY[HEROES[key].base || key], id = "c:ar-" + (own ? key.slice(2) : HEROES[key].base || key).replace(/[^\w-]/g, "").slice(0, 60), p;
         if (own) { xp[id] = BAG.entries(key); link().xp = xp[id]; p = k.load(buildOf(key)); on[id] = conv[key]; }
         else { link().xp = []; p = k.template(t[0], BASE[key].name); on[id] = t[1]; }
-        heroes[id] = { build: p.build, snap: p.snap, up: false, left: p.todo }; seats[id] = was[key];
+        heroes[id] = { build: p.build, snap: p.snap, up: false, left: p.todo }; if (own) Object.assign(heroes[id], { own: key.slice(2), from: bare(buildOf(key)), base: +p.build.xpEarned || 0 }); seats[id] = was[key];
       });
       camp.leave();
       UI.setup.convOn = UI.setup.convOn || {}; Object.keys(on).forEach(function (id) { if (on[id]) UI.setup.convOn[id] = on[id]; else delete UI.setup.convOn[id]; });
@@ -306,6 +322,116 @@ window.KSBDArena = function (api, camp) {
       regear(); ready(); UI.arenaPick = false; api.saveSetup();
       if (api.tab) api.tab("fight");
     });
+  }
+
+  // ------------------------------------------------------------ saving a run's gains to the original
+  // what isn't the arena's business: these always stay as they are on the original
+  var KEEPS = ["tab", "portrait", "play", "adv", "kept", "player", "name", "notes", "appearance", "background", "meritNotes", "gaveNote", "override"], XP = ["xpEarned", "xpGot"];
+  var look = "", undoing = "", dropping = false;
+  function json(key) { var o; try { o = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { o = null; } return isObj(o) ? o : null; }
+  function bare(b) { var o = copy(b); ["tab", "portrait", "play", "adv", "kept"].forEach(function (k) { delete o[k]; }); return o; }
+  function sorted(x) { return Array.isArray(x) ? x.map(sorted) : isObj(x) ? Object.keys(x).sort().reduce(function (o, k) { o[k] = sorted(x[k]); return o; }, {}) : x; }
+  // the same choices, whatever a newer creator has added since
+  function same(old, now) { return Object.keys(old).every(function (k) { return KEEPS.indexOf(k) >= 0 || XP.indexOf(k) >= 0 || JSON.stringify(sorted(old[k])) === JSON.stringify(sorted(now[k])); }); }
+  // XP changed by hand on the sheet. XP a game master gave since doesn't count: it's still in the list
+  // in play-items.js, so the creator adds it again to whatever build it finds.
+  function xpSame(h, id, b) {
+    if (JSON.stringify(b.xpGot || []) === JSON.stringify(h.from.xpGot || [])) return b.xpEarned === h.from.xpEarned;
+    var had = (h.build.xpGot || []).concat(h.from.xpGot || []);
+    return +b.xpEarned === h.base + BAG.entries("c:" + id).reduce(function (n, e) { return n + ((b.xpGot || []).indexOf(e.a) >= 0 && had.indexOf(e.a) < 0 ? e.n : 0); }, 0);
+  }
+  function idOf(s) { return (s.name + "-" + s.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  // the character open in the creator is saved on its own as well
+  function sheet(id) { var s = json(STORE); return s && s.v === 1 && s.name && idOf(s) === id ? s : null; }
+  function nameOf(k) { return run().arena.heroes[k].snap.name; }
+  // the original this hero is a copy of; a run from before saving back works it out from the key
+  function origin(k) {
+    var h = run().arena.heroes[k], id = h.own || k.slice(5), c = api.roster()[id];
+    if (!c || !h.own && c.name !== h.snap.name) return null;
+    var b = buildOf("c:" + id), list = BAG.entries(k), won = list.reduce(function (n, e) { return n + (/^The arena, /.test(e.w || "") ? e.n : 0); }, 0);
+    if (!b) return null;
+    return { id: id, snap: c, build: b, base: h.own ? h.base : total(k) - won, xpOnly: !!h.xpOnly || !!b.override || !(h.own && h.from ? same(h.from, b) && xpSame(h, id, b) : (+c.saved || 0) < run().arena.at) };
+  }
+  function total(k) { var b = run().arena.heroes[k].build, got = b.xpGot || []; return (+b.xpEarned || 0) + BAG.entries(k).reduce(function (n, e) { return n + (got.indexOf(e.a) >= 0 ? 0 : e.n); }, 0); }
+  function fresh(now, was) { return (now || []).filter(function (x, i, l) { return (was || []).indexOf(x) < 0 && l.indexOf(x) === i; }); }
+  function raised(now, was) { return Object.keys(now || {}).filter(function (n) { return +now[n] > (+(was || {})[n] || 0); }).map(function (n) { return n + " " + (+(was || {})[n] || 0) + " to " + now[n]; }); }
+  // What saving would change, or null if there's nothing to save: { id, name, xp, xpOnly, why, lines }
+  function gains(k) {
+    var h = run().arena.heroes[k], o = h && HEROES[k] ? origin(k) : null; if (!o) return null;
+    var xp = Math.max(0, total(k) - o.base), g = { id: o.id, name: o.snap.name, xp: xp, xpOnly: o.xpOnly, why: "", lines: [] }, b = h.build, was = o.build, s = h.snap;
+    if (o.xpOnly) {
+      if (!xp) return null;
+      g.why = was.override ? g.name + "'s sheet uses GM override, so only the XP is added." : h.xpOnly ? "Only the XP came across last time, so it's the same again." : g.name + "'s sheet has changed since the copy was made, so only the XP is added. Nothing on it is replaced.";
+      g.lines = ["+" + xp + " XP to spend in the character creator"]; return g;
+    }
+    if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
+    if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k)) + " left to spend");
+    [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", b.mastery && b.mastery !== was.mastery ? [b.mastery] : []]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
+    if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear they have in the run");
+    return g.lines.length ? g : null;
+  }
+  function unsaved() { return climbing() ? [] : keys().filter(gains); }
+  function undos() { return json(UNDO) || {}; }
+  function store(key, o) { localStorage.setItem(key, JSON.stringify(o)); }
+  // the original gets this build and its numbers, in the play list and on the creator's sheet
+  function write(id, entry, adv) {
+    var r = json(ROSTER) || {}, s = sheet(id); r[id] = entry; store(ROSTER, r);
+    if (s) store(STORE, Object.assign({}, s, entry.build, { adv: adv || null, kept: Date.now() }));
+  }
+  function saveBack(k) {
+    var g = gains(k); if (!g || climbing()) return Promise.resolve(false);
+    return work("Saving to " + g.name + "'s sheet…", function (c) {
+      var a = run().arena, h = a.heroes[k], o = origin(k), s = sheet(o.id), u = undos(), t = total(k), last = u[o.id];
+      var rec = { name: g.name, at: Date.now(), run: a.at, key: k, xp: g.xp, was: o.snap, adv: s && s.adv || null, prev: { own: o.id, from: h.from, base: o.base, xpOnly: !!h.xpOnly } };
+      try {
+        if (g.xpOnly) {
+          rec.a = "ar" + rec.at.toString(36); u[o.id] = rec; store(UNDO, u);
+          BAG.credit(o.id, g.name, [{ a: rec.a, n: g.xp, t: rec.at, w: "From the arena" }]);
+          Object.assign(h, { own: o.id, base: t, xpOnly: true });
+        } else {
+          var p = load(c, k), b = bare(Object.assign({}, o.build, p.build));
+          KEEPS.forEach(function (f) { if (o.build[f] !== undefined) b[f] = copy(o.build[f]); });
+          b = bare(b); rec.made = b; u[o.id] = rec; store(UNDO, u);
+          write(o.id, Object.assign({}, p.snap, { id: o.id, name: o.snap.name, saved: Date.now(), build: b }));
+          Object.assign(h, { own: o.id, base: +p.build.xpEarned || 0, from: b });
+        }
+      } catch (e) { console.warn(e); full = true; if (last) u[o.id] = last; else delete u[o.id]; try { store(UNDO, u); } catch (x) { /* no room for that either */ } }
+      look = ""; api.saveSetup();
+    }).then(function (ok) { return after(ok, "undo", g.id); });
+  }
+  var full = false;
+  function after(ok, what, id) { if (full) { full = false; ok = false; wrong = "This browser's storage is full or turned off, so the sheet wasn't changed."; } api.render(); if (ok) again(what, id); return ok; }
+  function again(what, id) { var b = [].filter.call(root.querySelectorAll('[data-arena="' + what + '"]'), function (x) { return !id || x.dataset.id === id; })[0]; if (b) b.focus({ preventScroll: true }); }
+  // would putting it back lose work done on the sheet since?
+  function undoLoses(id) { var u = undos()[id], b = u && buildOf("c:" + id); return !!(u && !u.a && b && !(same(u.made, b) && (b.xpEarned === u.made.xpEarned || (b.xpGot || []).length !== (u.made.xpGot || []).length))); }
+  function putBack(id) {
+    var l = undos(), u = l[id], r = run(), h = r && u && r.arena.at === u.run ? r.arena.heroes[u.key] : null; if (!u) return;
+    try {
+      // the creator may have added the XP by now, so it's taken off again rather than crossed out
+      if (u.a) BAG.credit(id, u.name, [{ a: u.a + "b", n: -u.xp, t: Date.now(), w: "From the arena, undone" }]);
+      else write(id, u.was, u.adv);
+      delete l[id]; store(UNDO, l);
+      if (h) { ["from", "xpOnly"].forEach(function (f) { delete h[f]; }); Object.assign(h, u.prev); if (!u.prev.from) h.from = bare(u.was.build || {}); }
+    } catch (e) { console.warn(e); full = true; }
+    api.saveSetup(); after(true, "look", u.key);
+  }
+  function keepHtml() {
+    if (NET.guest || climbing()) return "";
+    var l = keys().map(function (k) { return [k, gains(k)]; }).filter(function (x) { return x[1]; });
+    return l.length ? '<h4>Save to your own characters</h4><p class="kp-hint">The copies in this run gained something the originals don\'t have. It\'s up to you whether to keep it.</p><ul class="kpar-keep">' + l.map(function (x) {
+      var k = x[0], g = x[1], on = look === k, id = ' data-id="' + esc(k) + '"';
+      return "<li><div class=\"kpar-keeprow\"><b>" + esc(g.name) + "</b>" + btn("look", on ? "Not now" : "See what would change", "kp-sm", id + ' aria-expanded="' + on + '" aria-label="' + esc(g.name) + ": " + (on ? "not now" : "see what would change") + '"') + "</div>" +
+        (on ? "<ul>" + g.lines.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (g.why ? '<p class="kp-hint">' + esc(g.why) + "</p>" : "") + '<p class="kp-hint">Wounds and items from the run stay in the arena. You can undo this.</p>' + btn("keep", (g.xpOnly ? "Add the XP to " : "Save to ") + esc(g.name), "kp-main", id) : "") + "</li>";
+    }).join("") + "</ul>" : "";
+  }
+  function undoHtml() {
+    var l = NET.guest ? {} : undos(), ids = Object.keys(l).filter(function (id) { return isObj(l[id]) && isObj(l[id].was) && api.roster()[id]; });
+    return ids.length ? '<ul class="kpar-keep">' + ids.map(function (id) {
+      var u = l[id], s = sheet(id), n = esc(String(u.name || "").slice(0, 80));
+      return '<li><div class="kpar-keeprow"><span role="status">✓ <b>' + n + "</b> " + (u.a ? "got " + int(u.xp, 0, 99999) + " XP from the arena" : "has what the copy gained") + ', saved <span class="kp-hint">' + esc(new Date(+u.at || 0).toLocaleDateString()) + "</span></span>" + btn("undo", undoing === id ? "Undo anyway" : "Undo", "kp-sm" + (undoing === id ? " kpf-sure" : ""), ' data-id="' + esc(id) + '" aria-label="' + (undoing === id ? "Undo anyway: " : "Undo: ") + n + '"') + "</div>" +
+        (undoing === id ? '<p class="kpf-warn" role="alert">⚠ ' + n + "'s sheet has changed since. Undoing loses those changes too.</p>" : "") +
+        (!s && !u.a ? '<p class="kp-hint">The character creator has someone else open, so the change shows here in play mode.</p>' : "") + "</li>";
+    }).join("") + "</ul>" : "";
   }
 
   // ------------------------------------------------------------ after a battle
@@ -363,8 +489,8 @@ window.KSBDArena = function (api, camp) {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
     return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight wave after wave until your whole party falls. The floor changes after each boss.</p></div>' +
       "<ul class=\"kpar-rules\"><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
-      '<p class="kp-hint">The arena uses copies. ' + (own ? "Nothing that happens there changes your own character sheets." : "Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
-      (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + bestHtml(5) + "</div>";
+      '<p class="kp-hint">' + (own ? "<b>A copy of " + esc(team().filter(api.isCustom).map(function (k) { return HEROES[k].name; }).join(" and ")) + " goes in.</b> The original stays as it is. You can save what the copy gains to it later, during the run or when it ends." : "The arena uses copies. Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
+      (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + undoHtml() + bestHtml(5) + "</div>";
   }
   function introGo() { return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="start"' + (busy || !team().length || lacking().length ? " disabled" : "") + ">Enter the arena</button>"; }
   function track(a) {
@@ -383,7 +509,7 @@ window.KSBDArena = function (api, camp) {
     var ks = keys(), some = yours().filter(function (k) { return toPick(k).length; });
     return '<h4>Your heroes</h4><ul class="kpar-team">' + ks.map(function (k) {
       var h = HEROES[k], out = wounds(k) >= 4, l = toPick(k), by = theirs(k); if (!h) return "";
-      return '<li class="' + (out ? "kpar-out" : "") + '"><div><b>' + esc(h.name) + '</b> <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (out ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + (out || h.T > 4 ? "" : '<br><span class="kp-hint">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, CLIMB[h.T] - earned(k)) + " XP</span>") + "</div>" +
+      return '<li class="' + (out ? "kpar-out" : "") + '"><div><b>' + esc(h.name) + '</b> <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (out ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + (out || h.T > 4 ? "" : '<br><span class="kp-hint">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, CLIMB[h.T] - earned(k)) + " XP</span>") + (run().arena.n || !run().arena.heroes[k].own || BAG.left(k) < 1 ? "" : '<br><span class="kp-hint">The ' + BAG.left(k) + " XP is unspent on the original's sheet.</span>") + "</div>" +
         (out ? "" : by ? '<span class="kp-hint">' + esc(NET.name(by)) + " plays them" + (l.length ? "<br>" + esc(l.join(", ")) + " to spend" : "") + "</span>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", "kp-sm" + (l.length ? " kp-main" : ""), ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
     }).join("") + "</ul>" + (some.length ? "<p>" + btn("auto", "Spend it all for me", "kp-sm") + ' <span class="kp-hint">The computer buys more of what each hero already knows.</span></p>' : "");
   }
@@ -393,10 +519,11 @@ window.KSBDArena = function (api, camp) {
   var sure = false;
   function setupHtml() {
     var r = run(), a = r.arena, s = camp.scene();
-    if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">The run is over</h2><p>' + (a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
+    if (gone) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">This run has ended</h2><p>It was ended in another window, or a new one was started there. This window can\'t go on with it.</p><div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
+    if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">The run is over</h2><p>' + (a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + keepHtml() + undoHtml() + (dropping ? '<p class="kpf-warn" role="alert">⚠ What ' + esc(unsaved().map(nameOf).join(" and ")) + " gained isn't saved to the original. Press again to leave it behind.</p>" : "") + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
     var p = party(), fb = s && a.wave === a.n && s.fb;
     return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + esc(place(a.n)) + "</h2>" + track(a) +
-      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + status() + heroesHtml() + friendsHtml() +
+      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + status() + heroesHtml() + keepHtml() + undoHtml() + friendsHtml() +
       (fb ? "<h4>Next through the gate</h4><div class=\"kpc-fight\">" + MAPS.thumb(MAPS.clean(fb.own.map)) + "<div><b>" + esc(fb.own.name) + '</b><p class="kp-hint">' + esc(FIGHTS.names(fb.foes)) + "</p></div></div>" : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>") +
       (p.n < keys().length ? '<p class="kp-hint">Fewer foes come for a smaller party' + (p.n === 1 ? ", and a hero alone fights as a Lone Hero" : "") + ".</p>" : "") +
       '<div class="kp-row kpc-nav">' + btn("leave", "Leave for now") + btn("quit", sure ? "End this run for good?" : "End the run", sure ? "kpf-sure" : "") + "</div></div>";
@@ -404,6 +531,7 @@ window.KSBDArena = function (api, camp) {
   function mine() { var f = api.saved(); return !!(f && f.camp && f.camp.id === ID); }
   function goHtml() {
     var a = run().arena;
+    if (gone) return "";
     if (a.over) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="new">New run</button>';
     if (mine()) return '<button type="button" class="kp-btn kp-main" data-campgo data-cmd="resume">Back to the battle</button>';
     return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (busy || a.wave !== a.n || !standing().length ? " disabled" : "") + ">" + (step(a.n) === ROUND ? "Face the boss" : "Open the gate") + (notReady().length ? " anyway" : "") + "</button>";
@@ -411,7 +539,7 @@ window.KSBDArena = function (api, camp) {
   function overHtml(how, small) { return '<button type="button" class="kp-btn kp-main' + (small ? " kp-sm" : "") + '" data-cmd="setup">' + (how === "win" ? "Rest and go on" : "The run is over") + "</button>"; }
   // the party step during a run: who plays them, and their bags
   function partyHtml(convRow) {
-    return '<h3>1. Your party</h3><p class="kp-hint">These are copies for the arena. Your own characters, and what your other fights left them with, stay as they were.</p><div class="kp-heroes">' + keys().filter(function (k) { return HEROES[k]; }).map(function (k) {
+    return '<h3>1. Your party</h3><p class="kp-hint">These are copies for the arena. Your own characters stay as they were until you choose to save a copy\'s gains to them.</p><div class="kp-heroes">' + keys().filter(function (k) { return HEROES[k]; }).map(function (k) {
       var h = HEROES[k], v = UI.setup.party[k] || "ai";
       return '<div class="kp-hero"><div><b>' + esc(h.name) + "</b>, " + esc(h.title) + ' <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (wounds(k) >= 4 ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + '<p class="kp-hint">' + esc(h.disc) + " · " + esc(h.path) + " Path · " + esc(h.gear) + "</p><p>" + BAG.pill(k) + "</p>" + convRow(k) + "</div>" +
         '<div class="kp-seg">' + [["me", NET.host && v === "me" && NET.seat(k) !== NET.me ? NET.name(NET.seat(k)) : "You"], ["ai", "AI"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (v === o[0] ? " kp-on" : "") + '" data-party="' + esc(k) + '" data-v="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div></div>";
@@ -432,15 +560,15 @@ window.KSBDArena = function (api, camp) {
   function open() {
     if (NET.guest) return;
     var r = camp.runOf(ID);
-    sure = false; wrong = "";
+    sure = dropping = false; look = undoing = wrong = "";
     if (r && r.arena && Object.keys(r.arena.heroes).length) { if (!run()) camp.enter(ID); UI.arenaPick = false; toSetup("fight"); if (!run().arena.over) climb(); }
     else { camp.leave(); UI.arenaPick = true; toSetup("party"); }
   }
   function toSetup(tab) { UI.screen = "setup"; UI.modal = null; if (api.tab) api.tab(tab); api.render(); }
-  function forget() { if (mine()) api.dropFight(); camp.leave(); api.dropCamp(ID); regear(); }
+  function forget() { var old = gone; if (!old && mine()) api.dropFight(); camp.leave(); if (!old) api.dropCamp(ID); gone = false; regear(); }
   root.addEventListener("click", function (ev) {
-    var b = ev.target.closest("[data-arena]"), what = b && b.dataset.arena, was = sure; if (!b || b.disabled) { if (sure && !b) sure = false; return; }
-    sure = false;
+    var b = ev.target.closest("[data-arena]"), what = b && b.dataset.arena, was = sure, drop = dropping, un = undoing; if (!b || b.disabled) { if (sure && !b) sure = false; return; }
+    sure = dropping = false; undoing = "";
     if (what === "open") open();
     else if (busy) return;
     else if (what === "mine") NET.arena({ op: "get", key: b.dataset.id });
@@ -451,7 +579,13 @@ window.KSBDArena = function (api, camp) {
     else if (what === "spend") spend(b.dataset.id);
     else if (what === "auto") spendFor(yours());
     else if (what === "retry") { if (climbing()) climb(); else { ready(); api.saveSetup(); api.render(); } }
-    else if (what === "leave") { if (run() && run().arena.over) forget(); else camp.leave(); UI.arenaPick = false; UI.screen = api.APP ? "title" : "setup"; api.render(); }
+    else if (what === "look") { look = look === b.dataset.id ? "" : b.dataset.id; api.render(); again("look", b.dataset.id); }
+    else if (what === "keep") saveBack(b.dataset.id);
+    else if (what === "undo") {
+      if (un !== b.dataset.id && undoLoses(b.dataset.id)) { undoing = b.dataset.id; api.render(); again("undo", b.dataset.id); } else putBack(b.dataset.id);
+    }
+    else if ((what === "new" || what === "leave") && !drop && !gone && run() && run().arena.over && unsaved().length) { dropping = true; api.render(); again(what); }
+    else if (what === "leave") { if (run() && (gone || run().arena.over)) forget(); else camp.leave(); UI.arenaPick = false; UI.screen = api.APP ? "title" : "setup"; api.render(); }
     else if (what === "new") { forget(); UI.arenaPick = true; toSetup("party"); }
     else if (what === "quit") {
       if (!was) { sure = true; api.render(); var q = root.querySelector('[data-arena="quit"]'); if (q) q.focus({ preventScroll: true }); return; }
@@ -459,7 +593,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { run: run, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
+  return { run: run, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };
