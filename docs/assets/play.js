@@ -1371,6 +1371,7 @@
   var MATH = {}, mathN = 0;
   function log(cls, html, math) {
     G.logN = (G.logN || 0) + 1;
+    if (cls === "roll" || cls === "sig" || cls === "foe") toSee = true;
     var e = { cls: cls, html: html, r: G.round };
     var mm = /data-mi="(\d+)"/.exec(html);
     if (mm && MATH[mm[1]]) { e.m = MATH[mm[1]]; delete MATH[mm[1]]; }
@@ -1383,6 +1384,17 @@
     var s = UI.setup.speed, tok = G.token;
     if (!s || G.fast) return Promise.resolve();
     return new Promise(function (r) { (NET.on ? NET.wait : setTimeout)(function () { if (G && G.token === tok) r(); }, ms / s); });
+  }
+
+  // a gap after each thing a foe does, so it can be read before the next one.
+  // The tutorial waits for a tap instead.
+  var toSee = false;
+  async function foeBeat() {
+    if (!toSee || G.over) return;
+    toSee = false;
+    if (TUT.on || UI.setup.speed && !G.fast) render();
+    var held = TUT.on && TUT.beat();
+    await (held || pause(700));
   }
 
   // ------------------------------------------------------------ numbers
@@ -4774,6 +4786,8 @@
           if (G.token !== myToken) return;
           if (!fnext) continue; // the last one waiting was taken out of the fight
           await foeTurn(fnext);
+          if (G.token !== myToken) return;
+          await foeBeat();
         }
         if (G.token !== myToken) return;
         await settleScars();
@@ -11313,6 +11327,8 @@
     var sham = (G.wards || []).filter(function (w) { return w.till === "seen" && w.z.indexOf(f.pos) >= 0; })[0];
     if (sham && G.turn.acts > 1) { G.turn.acts--; G.wards = G.wards.filter(function (w) { return w !== sham; }); log("foe", nm(f) + " spends an action seeing through " + esc(sham.name) + "."); }
     await pause(300);
+    toSee = false;
+    if (TUT.on) await TUT.beat();
     var only = null;
     if (S(f, "Hatred") && f.hated && alive(byId(f.hated))) only = byId(f.hated);
     else if (f.heldBy && alive(byId(f.heldBy))) only = byId(f.heldBy);
@@ -11341,6 +11357,7 @@
     while (tt.acts > 0 && alive(t) && alive(f) && guard++ < 6 && !G.over) {
       if (f.kind === "mob" && (pressed || struck)) pressed = struck = true; // a mob makes one attack a turn (foes.md)
       await settleScars();
+      await foeBeat();
       if (!alive(t)) break;
       // a foe with a charge of its own takes the run-up when it can
       if (ffx(f).charge && !pressed && !tt.used.Sprint && tt.acts >= 2 && band(f, t) === 1 && alt(f) === alt(t) && !canMove(f) && !foesAtClose(f).length) {
@@ -11409,6 +11426,7 @@
     // actions left and nothing worth attacking: hold back (combat.md)
     var hb = 0;
     while (alive(f) && !G.over && tt.acts > 0 && hb++ < 3) {
+      await foeBeat();
       var coming = enemies(f).filter(function (h) { return !h.down && band(f, h) > f.reach && band(f, h) <= f.reach + 2; });
       if (!pressed && !tt.used.Ready && coming.length) {
         coming.sort(function (a, b) { return attackWorth(f, b, f.pos, 1) - attackWorth(f, a, f.pos, 1); });
@@ -11432,8 +11450,9 @@
         var zr = zoneRisk(f, z);
         if (zr < br) { br = zr; back = z; }
       });
-      if (back !== null) await stepUnit(f, { to: back }, "slip");
+      if (back !== null) { await foeBeat(); await stepUnit(f, { to: back }, "slip"); }
     }
+    await foeBeat();
     endTurn(f);
     G.turn = null;
     render();
@@ -12483,7 +12502,7 @@
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
       '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (s.hideFoes ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied, and each of its moves once it has used it" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
-      '<div class="kp-row"><span>Speed</span>' + [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + (s.speed === o[0] ? " kp-on" : "") + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      speedRow() +
       '<div class="kp-row">' + (camp ? CAMP.goHtml() : arena ? CAMP.arena.introGo() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
       '<p class="kp-hint">Your characters, maps, fights and campaigns are saved only in this browser. <a href="' + (APP ? "backup/" : "../../app/backup/") + '">Back them up or load a backup</a>.</p></div>';
   }
@@ -12542,7 +12561,7 @@
     else root.innerHTML = '<div class="kp">' +
       '<div class="kp-top"><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" +
       (G.turn && G.turn.u ? '<span class="kp-pill kp-turnp">' + esc(G.turn.u.name) + "</span>" : "") +
-      '<span class="kp-sp"></span>' + soundBtn() + (toolsFor() ? '<button type="button" class="kp-btn kp-sm" data-tool="open">Game master</button>' : "") + ((G.camp || NET.guest) && CAMP.hands().length ? '<button type="button" class="kp-btn kp-sm" data-camp="hands">Handouts</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
+      '<span class="kp-sp"></span>' + speedBtn() + soundBtn() + (toolsFor() ? '<button type="button" class="kp-btn kp-sm" data-tool="open">Game master</button>' : "") + ((G.camp || NET.guest) && CAMP.hands().length ? '<button type="button" class="kp-btn kp-sm" data-camp="hands">Handouts</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></div>' +
       (NET.on ? NET.barHtml() : "") + orderHtml() + boardHtml() +
       '<div class="kp-cols2"><div>' + panelHtml() + foeCard(sel) + "</div>" + logHtml() + "</div>" +
       modalHtml() + "</div>";
@@ -12884,6 +12903,17 @@
   function cardLinks() {
     var u = UI.card && UI.card.type === "unit" && !pop.hidden ? byId(UI.card.id) : null;
     if (u && G) showLinks(linksOf(u)); else clearLinks();
+  }
+  var SPEEDS = [[0.5, "Slow"], [1, "Normal"], [3, "Fast"], [0, "Instant"]];
+  // on the setup screen and in the app's fight menu
+  function speedRow() {
+    return '<div class="kp-row kp-speed"><span>Speed</span>' + SPEEDS.map(function (o) { var on = UI.setup.speed === o[0]; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-speedset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
+  }
+  // on the rules page's fight bar: each tap picks the next speed
+  function speedBtn() {
+    if (NET.guest) return ""; // the host's speed sets the pace
+    var i = SPEEDS.map(function (o) { return o[0]; }).indexOf(UI.setup.speed), next = SPEEDS[(i + 1) % SPEEDS.length];
+    return '<button type="button" class="kp-btn kp-sm" data-speedset="' + next[0] + '" title="How fast the fight plays out. Tap for ' + next[1] + '">Speed: ' + (i < 0 ? "Custom" : SPEEDS[i][1]) + "</button>";
   }
   function soundBtn() { var on = soundOn(); return '<button type="button" class="kp-btn kp-sm kp-snd" data-cmd="sound" aria-pressed="' + on + '" title="Sound effects ' + (on ? "on" : "off") + '">' + (on ? "🔊" : "🔇") + "</button>"; }
   function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
@@ -13400,7 +13430,7 @@
   });
 
   // what play-tutorial.js works with
-  TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, guardOf: guardOf, band: band };
+  TUT.api = { ui: UI, root: root, app: APP, title: !!GAME.title, state: function () { return G; }, newGame: newGame, render: render, foes: FOES, buildMap: buildMap, byId: byId, defense: defense, guardOf: guardOf, band: band, saveSetup: saveSetup };
   // the map builder: its screen, and the player's own maps
   var MAPS = window.KSBDMaps({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, MAPW: MAPW, ENCOUNTERS: ENCOUNTERS, FEAT: FEAT, HAZ: HAZ, PROPS: PROPS,
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
@@ -13443,7 +13473,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, saveSetup: saveSetup, reducedMotion: reducedMotion });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, saveSetup: saveSetup, reducedMotion: reducedMotion });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();

@@ -220,6 +220,9 @@ body.kpa-page .kp-sc .kp-sch b, body.kpa-page .kp-tip .kp-tiph b { font-family: 
 #ksbd-play .kg-menu { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: 1rem; background: rgba(8, 5, 6, 0.78); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 #ksbd-play .kg-menu.kg-new { animation: kg-in 0.15s; }
 .kg-mbox { width: min(100%, 22rem); display: grid; gap: 0.55rem; }
+#ksbd-play .kg-mbox .kp-speed { justify-content: space-between; flex-wrap: nowrap; gap: 0.3rem; margin: 0; }
+#ksbd-play .kg-mbox .kp-speed > span { font: 700 0.95rem/1.2 Cinzel, Georgia, serif; }
+#ksbd-play .kg-mbox .kp-speed .kp-btn { flex: 1; justify-content: center; text-align: center; min-height: 2.75rem; padding-inline: 0.2rem; }
 .kg-mbox h2 { margin: 0 0 0.4rem; text-align: center; font: 800 1.7rem/1.1 Cinzel, Georgia, serif; letter-spacing: 0.1em; color: #f3cf86; text-shadow: 0 0 20px rgba(224, 90, 40, 0.7); }
 
 /* ---- banners and numbers ---- */

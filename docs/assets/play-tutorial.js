@@ -33,7 +33,7 @@
   A.buildMap(TUT.enc);
 
   // ------------------------------------------------------------ the lesson
-  var game = null, at = 0, mem = {}, real = null;
+  var game = null, at = 0, mem = {}, real = null, hold = null, speed = null;
   function G() { return A.state(); }
   function me() { return G().units.filter(function (u) { return u.side === "pc"; })[0]; }
   function foe() { return G().units.filter(function (u) { return u.side === "foe"; })[0]; }
@@ -44,12 +44,23 @@
 
   // Each step: text() is what the coach says; `act`, `move` or `end` is the one
   // thing it lets you do; `hi` lists what to light up (the first that's on
-  // screen); done() moves on by itself. A step with none of those has a Next button.
+  // screen); done() moves on by itself. A `beat` step belongs to the bravo's turn:
+  // its Next button comes once the fight has stopped there (TUT.beat), and `early`
+  // ones say their piece before that. A step with none of those has a Next button.
   var STEPS = [
     { text: function () { return "You play <b>Mathra</b>, a duelist. A guild bravo wants her purse. The coach lights up what to tap. For two rounds the dice are set, so you see each rule work."; }, next: "Start" },
 
+    { text: function () { return "<b>Read your screen.</b> The green bar is your <b>HP</b>: at 0 you're down. The flame is your <b>Flame</b>, " + me().F + " now. It rises as you fight, and it's what you spend to hurt people."; },
+      hi: [".kpa-bar .kpa-hp, .kpa-bar .kpa-res", ".kp-res .kp-r-hp, .kp-res .kp-r-hp + .kp-r"] },
+
+    { text: function () { return "The two " + (A.app ? "gold diamonds" : "dots by Turn") + " are your <b>actions</b>. The " + (A.app ? "sun" : "star") + " is <b>Halo</b>: it goes up by 1 when you spend Flame on an attack. At 3 and 6 it turns on stronger powers."; },
+      hi: [".kpa-bar .kpa-pips, .kpa-bar .kpa-res", ".kp-res .kp-r-turn, .kp-res .kp-r-hp + .kp-r + .kp-r"] },
+
     { move: true, text: function () { return "<b>Move.</b> Your sword only reaches <b>Close</b>: the same hex. You get one free move a turn. Tap the bravo's hex."; },
       done: function () { return A.band(me(), foe()) === 0 && myTurn(); } },
+
+    { text: function () { var d = A.defense(foe(), me()); return "<b>Defense</b> is what an attack has to roll. You roll a 20-sided die, and " + d + " or more hits the bravo: that's " + Math.min(100, (21 - d + (me().hit || 0)) * 5) + "% of the time. To hit you it needs " + A.defense(me(), foe()) + "."; },
+      hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
     { act: "Press", text: function () {
         return pend("Press") ? "The card shows your chance to hit and what a hit does. Use it."
@@ -65,17 +76,21 @@
       }, hi: [".kp-wcard", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
       done: function () { return G().turn && G().turn.struck && myTurn(); } },
 
-    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>: your wager, plus your <b>Edge</b>, plus Mathra's own tricks. Flame you wager is spent" + (foe().HP <= mem.hp - 9 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
+    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>: the Flame you wagered, plus your <b>Edge</b> of " + me().edge + ", plus Mathra's own tricks. Edge is damage you add to every Strike that lands. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left."; } },
 
-    { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both. End your turn."; }, hi: ['[data-cmd="end"]'],
+    { text: function () { return "Flame you wager is spent" + (foe().HP <= mem.hp - 9 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " Spending it raised your Halo to " + me().halo + ". A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
+
+    { end: true, text: function () { return "<b>Two actions a turn</b>, with one Press and one Strike at most. You've used both, so end your turn."; }, hi: ['[data-cmd="end"]'],
       done: function () { return !G().waiting; } },
 
-    { text: function () { return "<b>The bravo's turn.</b> It plays by the same rules: Press, then Strike."; }, enter: function () { mem.mg = A.guardOf(me(), foe()); }, watch: true,
-      done: function () { return myTurn(2); } },
+    // the bravo's turns: it stops after each thing it does until you tap Next
+    { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Sides take turns, one character at a time. It plays by the same rules as you: Press, then Strike."; }, enter: function () { mem.mg = A.guardOf(me(), foe()); } },
 
-    { text: function () { return "Its Press hit, so <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". Then it Struck with all its Flame and missed, and lost the lot. That's the risk of going all in."; } },
+    { beat: true, text: function () { return "<b>It Presses, and hits.</b> Its roll reached your Defense of " + A.defense(me(), foe()) + ". Now it has " + flame(foe().F) + ", and <b>your</b> Guard fell from " + mem.mg + " to " + A.guardOf(me(), foe()) + ". That's enough for it to Strike."; } },
 
-    { act: "Press", text: function () { return pend("Press") ? "Same again." : "<b>Round 2.</b> You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
+    { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in."; } },
+
+    { act: "Press", text: function () { return pend("Press") ? "Same again." : "<b>Round 2.</b> A new round starts once everyone has acted. You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
       hi: ["[data-go]", TILE("Press")], done: function () { return G().turn && G().turn.pressed && myTurn(2); } },
 
     { act: "Guard Up", text: function () {
@@ -85,15 +100,14 @@
     { end: true, text: function () { return "Harder to hit, and " + flame(me().F) + " in hand. End your turn and let it come."; }, hi: ['[data-cmd="end"]'],
       enter: function () { mem.mhp = me().HP; mem.hp = foe().HP; }, done: function () { return !G().waiting; } },
 
-    { watch: true, text: function () {
-        if (UI.modal && /^Clash/.test(UI.modal.title)) return "Match its total and the Strike is cancelled. Beat it and you <b>hit back</b>. Flame you wager is spent either way.";
-        if (UI.modal) mem.asked = true;
-        if (UI.modal) return "Its Press just missed, because of Guard Up. Now it Strikes, and you can answer with a <b>Clash of wills</b>: you both add your Flame to your Tier, and the higher total wins.";
-        if (mem.asked) return "The Strike comes in.";
-        return "<b>The bravo's turn.</b> Its Press needs a better roll now.";
-      }, done: function () { return myTurn(3); } },
+    { beat: true, early: true, text: function () { return "<b>The bravo's turn.</b> Guard Up makes your Defense " + A.defense(me(), foe()) + " for now, so its Press needs a better roll."; } },
 
-    { text: function () {
+    { beat: true, text: function () { return "<b>Its Press misses</b>, because of Guard Up. A miss still gives it 1 Flame, so it has " + flame(foe().F) + ". Your Guard is " + A.guardOf(me(), foe()) + ", so it can Strike."; } },
+
+    { beat: true, early: true, text: function () {
+        if (UI.modal && /^Clash/.test(UI.modal.title)) return "Match its total and the Strike is cancelled. Beat it and you <b>hit back</b>. Flame you wager is spent either way.";
+        if (UI.modal) return "Now it Strikes, and you can answer with a <b>Clash of wills</b>. Each side adds the Flame it wagers to its <b>Tier</b>, and the higher total wins. Tier is how powerful someone is, from 1 to 5. You're both Tier " + me().T + ".";
+        if (!hold) return "The Strike comes in.";
         var hurt = mem.mhp - me().HP, back = mem.hp - foe().HP;
         var what = G().clashRound === "2:" + me().id
           ? (back > 0 ? "You won the clash and hit back for <b>" + back + " damage</b>." : hurt > 0 ? "It won the clash and hit you for " + hurt + "." : "You stopped its Strike cold.")
@@ -131,6 +145,14 @@
     var by = { "pc press 1": 2, "pc strike 1": 5, "foe press 1": 1, "foe strike 1": -3, "pc press 2": 3, "foe press 2": -1 }[a.side + " " + kind + " " + G().round];
     return by === undefined ? 0 : Math.max(1, Math.min(19, A.defense(t, a) + by - (a.hit || 0)));
   };
+  // the fight stops here until Next: returns what it should wait for, if anything
+  TUT.beat = function () {
+    if (!guided()) return null;
+    var p = new Promise(function (r) { hold = r; });
+    A.render();
+    return p;
+  };
+  function letGo() { var r = hold; hold = null; if (r) r(); }
   TUT.reacts = function () { return !guided() || G().round > 1; };
   TUT.moves = function (c) { return !guided() || !!step().move && c === foe().pos; };
   TUT.shows = function (id) {
@@ -141,7 +163,7 @@
   TUT.before = function () {
     if (!TUT.on) return;
     if (UI.screen === "setup" || !G()) { leave(); return; }
-    if (G() !== game) { game = G(); mem = {}; at = 0; }
+    if (G() !== game) { game = G(); mem = {}; at = 0; hold = null; }
     if (game.over) { finish(); game.overShown = true; return; } // the coach has the last word, not the summary sheet
     while (guided() && step().done && step().done()) go(at + 1);
     // one hero: no need to ask who acts next
@@ -167,13 +189,11 @@
 
   function card() {
     // while an action plays out, the line that asked for it stays put
-    var s = step(), t = mem.line = s.act && !myTurn() && mem.line || s.text();
+    var s = step(), wait = s.act || s.move || s.end || s.free || s.beat && !hold;
+    var t = mem.line = (s.act && !myTurn() || s.beat && !hold && !s.early) && mem.line || s.text();
     if (!t) return "";
-    var steps = STEPS.slice(0, FREE).filter(function (x) { return !x.watch; }).length;
-    var n = STEPS.slice(0, at + 1).filter(function (x) { return !x.watch; }).length;
-    var wait = s.act || s.move || s.end || s.watch || s.free;
     return "<p>" + t + "</p>" + (s.free ? "" : '<div class="kp-coachb">' + (wait ? "" : '<button type="button" class="kp-btn kp-main kp-sm" data-coach="next">' + (s.next || "Next") + "</button>") +
-      "<small>" + n + " of " + steps + '</small><span class="kp-sp"></span>' + (UI.modal || !myTurn() ? "" : '<button type="button" class="kp-coachx" data-coach="skip">Skip the lesson</button>') + "</div>");
+      "<small>" + (at + 1) + " of " + FREE + '</small><span class="kp-sp"></span>' + (UI.modal || !myTurn() && !hold ? "" : '<button type="button" class="kp-coachx" data-coach="skip">Skip the lesson</button>') + "</div>");
   }
   function endCard() {
     var win = game.over === "win";
@@ -189,7 +209,7 @@
     els.forEach(function (e) { if (e) e.classList.add("kp-tut-hi"); });
     // it can be below the fold on the rules page, or at the edge of the phone's map or action card
     var k = at + (UI.pending ? "p" : "");
-    if (els[0] && mem.shown !== k && (!A.app || s.move || UI.pending)) { mem.shown = k; requestAnimationFrame(function () { if (els[0].isConnected) els[0].scrollIntoView({ block: s.move ? "center" : "nearest" }); }); }
+    if (els[0] && mem.shown !== k && (!A.app || s.move || UI.pending)) { requestAnimationFrame(function () { if (!els[0].isConnected) return; mem.shown = k; els[0].scrollIntoView({ block: s.move ? "center" : "nearest" }); }); }
   }
   // read each new line out once, for screen readers
   var live = document.createElement("div"), said = "";
@@ -213,7 +233,9 @@
   function leave() {
     if (real) real.sound = UI.setup.sound;
     UI.setup = real || UI.setup;
-    TUT.on = false; real = null; game = null; at = 0;
+    TUT.on = false; real = null; game = null; at = 0; hold = null;
+    // a speed picked in the lesson's menu is meant for every fight
+    if (speed !== null) { UI.setup.speed = speed; speed = null; A.saveSetup(); }
   }
   function finish() { try { localStorage.setItem(DONE_KEY, "1"); } catch (e) { /* no storage */ } }
   // the way in, at the top of the setup screen
@@ -235,11 +257,12 @@
     c.classList.remove("kp-nudge"); void c.offsetWidth; c.classList.add("kp-nudge");
   }
   root.addEventListener("click", function (ev) {
-    var b = ev.target.closest("[data-coach]");
+    var b = ev.target.closest("[data-coach]"), sp = TUT.on && ev.target.closest("[data-speedset]");
+    if (sp) speed = +sp.dataset.speedset;
     if (b) {
       ev.stopPropagation();
       if (b.dataset.coach === "start") start();
-      else if (TUT.on && myTurn()) { UI.pending = null; go(b.dataset.coach === "skip" ? FREE : at + 1); A.render(); }
+      else if (TUT.on && (myTurn() || hold)) { UI.pending = null; go(b.dataset.coach === "skip" ? FREE : at + 1); letGo(); A.render(); }
       return;
     }
     if (!TUT.on || !guided() || UI.modal) return;
