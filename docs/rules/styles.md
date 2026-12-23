@@ -381,7 +381,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **Form (root):** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below).
 
-**Many palms.** Throw everything, then throw it again. The whole style is in this table.
+**Many palms.** Throw everything, then throw it again. These four rules are the whole style.
 { #many-palms }
 
 - **Palms of air.** Your Unarmed Presses and Strikes reach Short at Tier I, Medium from Tier II and Long from Tier IV. Nobody can see a palm of air. They see dust jump, and then the wall behind them breaks.
