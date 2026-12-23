@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": { "build": "node make.js" },
+  "dependencies": { "cannon-es": "0.20.0", "three": "0.186.1" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

@@ -297,6 +297,19 @@
 #ksbd-play .kp-resume { padding: 0.5rem 0.7rem; margin-bottom: 0.6rem; border: 1px solid var(--kp-accent); border-radius: var(--kp-radius); background: var(--kp-accent-bg); }
 @media (max-width: 40em) { #ksbd-play .kp-sum { overflow-x: auto; } #ksbd-play .kp-shade { width: 4.2rem; } }
 
+/* the 3D dice: they roll over the map, and a tap anywhere puts them down */
+.kp-dice { position: fixed; inset: 0; z-index: 19; pointer-events: none; overflow: hidden; }
+.kp-dice[hidden], .kp-diceshield[hidden] { display: none; }
+.kp-dice canvas { position: absolute; display: block; }
+.kp-dice.kp-dicegone { opacity: 0; transition: opacity 450ms ease-in 600ms; }
+.kp-diceshield { position: fixed; inset: 0; z-index: 40; cursor: pointer; touch-action: manipulation; }
+.kp-dicesum { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; padding: 0.15rem 0.55rem 0.2rem; border: 1px solid #8a7a5a; border-radius: 8px; background: rgba(20, 16, 18, 0.9); color: #f6ecd8; font-family: system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.kp-dicesum b { font-size: 1.35rem; line-height: 1.15; }
+.kp-dicesum small { font-size: 0.72rem; color: #d3c6ae; }
+.kp-dicesum-miss { border-color: #6b6468; } .kp-dicesum-miss b { color: #b9b2b4; }
+.kp-dicesum-crit { border-color: #ffcf6e; box-shadow: 0 0 14px rgba(255, 207, 110, 0.6); } .kp-dicesum-crit b { color: #ffd76e; }
+#ksbd-play.kp-rolling .kp-modal, #ksbd-play.kp-rolling .kpa-pend, #ksbd-play.kp-rolling .kpa-sheet, #ksbd-play.kp-rolling .kp-pushbar { visibility: hidden; }
+
 /* map effects: attack lines and floating numbers (layer lives outside #ksbd-play) */
 .kp-fxl { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
 .kp-fx-line { position: fixed; height: 3px; margin-top: -1.5px; transform-origin: 0 50%; border-radius: 2px; animation: kp-fxline 800ms ease-out forwards; background: linear-gradient(90deg, rgba(255,255,255,0), #e0644a); box-shadow: 0 0 6px rgba(224,100,74,0.8); }
