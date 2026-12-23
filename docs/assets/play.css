@@ -301,7 +301,7 @@
 .kp-dice { position: fixed; inset: 0; z-index: 19; pointer-events: none; overflow: hidden; }
 .kp-dice[hidden], .kp-diceshield[hidden] { display: none; }
 .kp-dice canvas { position: absolute; display: block; }
-.kp-dice.kp-dicegone { opacity: 0; transition: opacity 450ms ease-in 600ms; }
+.kp-dice.kp-dicegone { opacity: 0; transition: opacity 450ms ease-in 2600ms; }
 .kp-diceshield { position: fixed; inset: 0; z-index: 40; cursor: pointer; touch-action: manipulation; }
 .kp-dicesum { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; padding: 0.15rem 0.55rem 0.2rem; border: 1px solid #8a7a5a; border-radius: 8px; background: rgba(20, 16, 18, 0.9); color: #f6ecd8; font-family: system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
 .kp-dicesum b { font-size: 1.35rem; line-height: 1.15; }

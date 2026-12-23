@@ -61,6 +61,20 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   }
   console.log('ok: the dice match the log, and the log waits');
 
+  // ---- they lie there about three seconds, the fight goes on under them, and a tap or a key clears them
+  const lying = () => p.evaluate(() => !document.querySelector('.kp-dice').hidden);
+  const lands = async () => { await strike(p); await p.waitForFunction(() => window.struck && document.querySelector('.kp-diceshield').hidden); };
+  await lands(); await p.waitForTimeout(1900); A.ok(await lying(), 'gone too soon');
+  A.equal(await p.evaluate(() => +getComputedStyle(document.querySelector('.kp-dice')).opacity), 1); A.ok(await p.evaluate(() => !document.elementFromPoint(300, 400).closest('.kp-dice, .kp-diceshield')), 'they are in the way');
+  await p.waitForTimeout(1700); A.equal(await lying(), false, 'still there');
+  for (const how of ['tap', 'key', 'question']) {
+    await lands(); A.ok(await lying());
+    if (how === 'tap') await p.mouse.click(4, 400); else if (how === 'key') await p.keyboard.press('Shift');
+    else await p.evaluate(() => { KSBDPlay._t.askModal(null, 'Well?', '', [{ label: 'Yes', v: 1 }]); KSBDPlay._t.render(); });
+    A.equal(await lying(), false, how + ' did not clear them');
+  }
+  await p.locator('.kp-mopt').last().click(); console.log('ok: they lie there, out of the way');
+
   // ---- a tap, and a key, put them down
   for (const how of ['tap', 'key']) {
     await strike(p); await p.waitForFunction(() => !document.querySelector('.kp-diceshield').hidden);
