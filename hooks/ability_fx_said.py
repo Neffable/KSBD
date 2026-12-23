@@ -426,7 +426,7 @@ SAID = {
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
 
     # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
-    "When you show your Wings, move one band for free, ignoring Withdraw": [tag("featherStep")],
+    "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw": [tag("featherStep", once="fight")],
     "While your Wings show, your first attack each turn after you move a band gets +1 boon":
         [P("boon", n=1, on="attack", once="turn", **iff("shown:1", "movedNow"))],
     "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
@@ -436,7 +436,7 @@ SAID = {
     "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
         [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
     "Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2": [tag("foldBack", once="fight")],
-    "You can show two stages of your true form at once": [tag("burstSeams")],
+    "Each action you spend can show two stages of your true form instead of one": [tag("burstSeams")],
     "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
     "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
     "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
