@@ -76,7 +76,7 @@ Design decision (December 2026): you used to choose one Form for the whole fight
 
 Design decision (December 2026): attack tags let styles combo where the fiction says they should, as *Exalted*'s weapon keywords do. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
-**Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, because the path is meant to break you.
+**Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, and every one of them takes something from you for good.
 
 Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore about the style, and from what the lore says about the Mendicant Knights who use it.
 
@@ -976,11 +976,30 @@ Patience, judgment and one shot that travels fifteen miles. The longer you draw,
 
 *Internal, perfection.* Lore: [Twenty Five Purities Path](../lore/martial-arts/twenty-five-purities.md).
 
-Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an awareness of your own flaws that breaks most who walk it.
+Twenty-five ways to hone the soul, written down by a madman. Your skin turns blades, and you can see the flaw in anyone you look at. You can see your own just as clearly, and you can't stop looking.
 
-**Needs:** One of the eighty-eight copies of the manual. **Madness**: each keystone you learn gives you a Flaw of self-loathing for perfection. This tree has four branches, and its capstone needs three keystones: three Flaws before the last purity.
+**Needs:** One of the eighty-eight copies of the manual. Each keystone, and the capstone, costs you something human for good (see *What it costs*). This tree has four branches, and its capstone needs three keystones, because the path is meant to break you.
 
-**Form (root):** **First Purity**: immune to poison, disease and ageing. +1 Armor.
+**Form (root):** **First Purity**: immune to poison, disease and ageing, and you have *the eye that can't close* (below). +1 Armor.
+
+**The eye that can't close.** You see every flaw there is, theirs and yours.
+{ #the-eye }
+
+- **Clarity.** At the start of each of your turns, choose how clearly to look, from 0 to 3. That's your Clarity until your next turn. In another Form it's 0.
+- **What you see in them.** Your Strikes deal 2 extra damage for each point of Clarity. Anyone else who has read the manual has no flaw for you to find.
+- **What you see in yourself.** Each time you miss an attack, and the first time each round a foe's attack takes HP from you, you lose HP equal to your Clarity. Nothing reduces it, and it can defeat you. An attack on several foes misses only if it misses the first of them.
+- **It stops closing.** Once you own two of this style's keystones, the lowest Clarity you can choose is 1.
+
+**What it costs.** Every great purity takes something human from you. When you learn one of this style's keystones, choose something from this list that you haven't given up yet. No rest, medicine or sorcery ever brings it back.
+{ #what-it-costs }
+
+- **Food.** You never eat or drink again. Nothing you'd have to swallow does anything for you: not medicine, not wine, not devil liquor.
+- **Sleep.** You never sleep again. A long rest doesn't clear a Wound for you. Downtime still does.
+- **Comfort.** Nobody's kindness quite reaches you. When someone else gives you HP or vigor, you get half (round up).
+- **Fear.** Nothing tells you to stop any more. You can't Guard Up, and you can't Withdraw.
+- **Joy.** Doing what you believe in feels like nothing. Acting on a Conviction gives you no Flame.
+- **Something else.** You and the GM can agree on another loss, as long as you'd miss it in a fight or at a rest.
+- **A piece of your body.** Only the capstone asks for this. Choose an eye, a hand, a foot or your voice. It's gone, and nobody has to describe how. Your maximum HP is lower by your Tier for good, and you and the GM agree on one thing you can't do any more.
 
 ???+ info "Tree diagram"
 
@@ -988,70 +1007,76 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/twenty-five-purities-path.svg).
 
-**Branch: Purity of Flesh** (toughness). Keystone **Pure Vessel** adds to the Form: +1 more Armor.
+**Branch: Purity of Flesh** (the untouchable body). Keystone **Pure Vessel** adds to the Form: +1 more Armor.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Skin Turns Blades** | Passive | Form | Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press. |
-| I | **Bare Feet on Stone** | Passive | Form | Difficult features and hazards of the ground never slow you. |
-| II | **Through the Typhoon** | Passive | Skin Turns Blades | You ignore hazards and push effects. |
+| I | **Nothing Got In** | Passive | Form | Once a round, when a foe's Strike hits you and takes no HP, gain 1 Flame. |
+| II | **Through the Typhoon** | Passive | Skin Turns Blades or Nothing Got In | Fire, frost, floods and broken ground are only weather: hazards never hurt you, nothing on the ground slows you, and you can't be pushed. |
 | II | **Skin Turns Fists** | Upgrade of *Skin Turns Blades* | Skin Turns Blades | Skin Turns Blades also works against Unarmed attacks, and it takes 2 off the damage instead of 1. |
-| II | **Cold Breath** | Passive | Skin Turns Blades or Bare Feet on Stone | Hazards of heat and cold don't hurt you, and you take no damage for ending your turn in a hazard. |
+| II | **Blood Stays In** | Upgrade of *First Purity* | Nothing Got In | A wound that takes no more HP than half your Tier (rounded up) doesn't stir the eye. |
 | II | **Kettle Body** | Interrupt | Skin Turns Blades | Once a fight, before an attack on you is rolled, halve its damage if it hits. If it misses, the attacker loses 1 Flame. |
-| III | **Starve Untroubled** | Passive | Through the Typhoon or Cold Breath | You need no food or sleep, and each Wound locks off only half as much of your HP. |
-| III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | You can't be Weakened or Blinded. |
-| IV | **Pure Vessel** | Interrupt | Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
+| III | **Not a Mark on You** | Upgrade of *First Purity* | Through the Typhoon or Blood Stays In | If no foe has taken HP from you since your last turn, the first Strike you hit with this turn counts your Clarity twice. |
+| III | **Starve Untroubled** | Passive | Through the Typhoon | Each Wound locks off only half as much of your HP. |
+| III | **Purity of Blood** | Upgrade of *First Purity* | Through the Typhoon | While your Clarity is 2 or more, you can't be Weakened or Blinded. |
+| IV | **Pure Vessel** | Interrupt | Not a Mark on You or Starve Untroubled or Purity of Blood | Once a fight, cancel all damage from one hit. |
 | IV | **Vessel Without Crack** | Upgrade of *Pure Vessel* | Pure Vessel | Once you've used Pure Vessel, once a round when you're hit, double your Armor against that hit. |
 
-**Branch: Purity of Mind** (will). Keystone **Refuse** adds to the Form: immune to Hatred and Sealed.
+**Branch: Purity of Sight** (finding the flaw, and one perfect cut). Keystone **Twenty Five Cuts** adds to the Form: your Strikes also ignore as much Armor as your Clarity.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **See the Flaw** | Passive | Form | Once a fight, learn a foe's lowest defence; your first attack gets +1 boon. |
+| I | **Look Harder** | Upgrade of *First Purity* | Form | After you miss an attack and the eye has hurt you for it, you can raise your Clarity by 1 (max 3). |
+| II | **Strike the Imperfection** | Gambit (2 Flame) | See the Flaw | The target is Exposed. |
+| II | **Flaw Remembered** | Upgrade of *Strike the Imperfection* | Strike the Imperfection | For the rest of the fight, your first attack each round against a foe you've Exposed this way gets +1 boon. |
+| III | **Every Weakness** | Upgrade of *First Purity* | Strike the Imperfection or Look Harder | Each point of Clarity makes your Strikes crit 1 lower: on 19+ at 1, 18+ at 2 and 17+ at 3. |
+| III | **Flaws in Everything** | Upgrade of *See the Flaw* | See the Flaw | See the Flaw works once on each foe, not once a fight. |
+| III | **Self-Loathing Clarity** | Upgrade of *First Purity* | Look Harder + Unclouded | When the eye hurts you, the next Strike you hit with deals that much extra damage. Only the last hurt counts. |
+| III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
+| IV | **Twenty Five Cuts** | Active · Strike | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
+| IV | **The Perfect Cut** | Upgrade of *Twenty Five Cuts* | Twenty Five Cuts | Once a fight, while your Clarity is 3, Twenty Five Cuts can't miss, and it needs no Exposed foe. |
+
+**Branch: Purity of Mind** (a will nothing can bend). Keystone **Refuse** adds to the Form: the eye takes 1 less HP from you each time.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Unclouded** | Passive | Form | You can't be Dazed or charmed unless you choose. |
 | I | **Empty Bowl** | Passive | Form | Once a fight, ignore a curse on one roll. |
-| II | **No Illusion** | Passive | Unclouded | You see through illusions and concealment. |
-| II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be Pacified. |
+| II | **No Illusion** | Passive | Unclouded | You see through illusions and concealment, and you know a disguised creature's true face. |
+| II | **Unbent** | Upgrade of *Unclouded* | Unclouded | You also can't be Pacified, and you're immune to Hatred. |
 | II | **Mind Like a Closed Gate** | Passive | Unclouded or Empty Bowl | Places, hazards and auras can't warp or taint you or what you carry (a broken world's rot, a hell's pull on the mind). Powers aimed straight at you still work, and it doesn't undo a change you already have. |
 | II | **Silent Rebuke** | Gambit (2 Flame) | Unclouded or Empty Bowl | One look of pure contempt for the impure: the target is Pacified. |
+| III | **Make Them Look** | Upgrade of *Silent Rebuke* | Silent Rebuke | They see what you see: the target also takes damage equal to twice your Clarity, and Armor doesn't count. |
+| III | **I Already Knew** | Upgrade of *First Purity* | No Illusion or Silent Rebuke | Once a fight, when the eye would hurt you, gain that much Flame instead. |
 | III | **Perfect Will** | Passive | No Illusion or Unbent | +2 to clashes of will. |
 | III | **Clear as Stone** | Passive | No Illusion + Clear Stone ([Diamond Soul](#diamond-soul)) | When you win a clash of wills, gain 2 Halo. |
-| III | **Through Every Veil** | Upgrade of *No Illusion* | No Illusion | You also see Concealed creatures and know a disguised one's true face. |
 | III | **Word Without Lies** | Active · Action | No Illusion or Unbent | Speak one plain truth: every illusion and charm within Short ends, and every Concealed foe there is no longer Concealed. |
-| IV | **Refuse** | Interrupt | Perfect Will or Clear as Stone or Through Every Veil | Once a fight, ignore the effect of the Art on you. |
-| IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. |
+| IV | **Refuse** | Interrupt | I Already Knew or Perfect Will or Clear as Stone | Once a fight, ignore the effect of the Art on you. |
+| IV | **Bent to My Shape** | Passive | Refuse | A power that would change your body or mind for good (a curse, a transformation, a rewritten memory) only makes a small change that fits who you are. You and the GM choose it. It can't touch what you gave up yourself. |
 
-**Branch: Purity of Sight** (insight). Keystone **Twenty Five Cuts** adds to the Form: Strike the Imperfection costs 1 less.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **See the Flaw** | Passive | Form | Once a fight, learn a foe's lowest defence; your first attack gets +1 boon. |
-| I | **Twenty-Five Breaths** | Passive | Form | You start each fight with 2 Halo. |
-| II | **Strike the Imperfection** | Gambit (2 Flame) | See the Flaw | The target is Exposed. |
-| II | **Flaw Remembered** | Upgrade of *Strike the Imperfection* | Strike the Imperfection | For the rest of the fight, your first attack each round against a foe you've Exposed this way gets +1 boon. |
-| III | **Every Weakness** | Passive | Strike the Imperfection | Your crits happen on 18+ against anyone who hasn't read the manual. |
-| III | **Flaws in Everything** | Upgrade of *See the Flaw* | See the Flaw | See the Flaw works once on each foe, not once a fight. |
-| III | **Self-Loathing Clarity** | Passive | Strike the Imperfection + Unclouded | Your first Strike each fight gets +1 to hit for each Flaw this path has given you (at least +1). |
-| III | **See the Death Coming** | Passive | See the Flaw | +1 Defense against foes you've used See the Flaw on. |
-| IV | **Twenty Five Cuts** | Active · Strike | Every Weakness or Flaws in Everything or Self-Loathing Clarity | A Strike that ignores Armor and Guard against an Exposed foe and leaves it Vulnerable. |
-
-**Branch: Purity of Water** (breath). Keystone **The Font Within** adds to the Form: at the start of each of your turns, regain 1 vigor.
+**Branch: Purity of Water** (quieting the eye, and looking after others). Keystone **The Font Within** adds to the Form: you can always choose Clarity 0, and when you do, regain vigor equal to half your Tier (rounded up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Still Water** | Passive | Form | Once a fight, when you spend a turn without attacking, gain 2 Flame. |
-| I | **Drink Nothing** | Passive | Form | You need no water, and you can hold your breath for a full scene. |
+| I | **Look Away** | Upgrade of *First Purity* | Form | Once a fight, when the eye would hurt you, shut it: you lose no HP, and your Clarity is 0 until your next turn. |
+| I | **Twenty-Five Breaths** | Passive | Form | You start each fight with 2 Halo. |
 | II | **Three Nights of Typhoon** | Passive | Still Water | Each round you don't move, +1 Armor (max +1), lost when you move. |
-| II | **Guardian of the Font** | Passive | Still Water or Drink Nothing | Allies at Close to you can't be Poisoned or Weakened. |
+| II | **Guardian of the Font** | Passive | Still Water or Look Away | Allies at Close to you can't be Poisoned or Weakened. |
 | II | **Deeper Water** | Upgrade of *Still Water* | Still Water | Still Water also clears one status from you. |
 | II | **Font and Palm** | Passive | Still Water + Wisdom ([Empty Palms](#empty-palms)) | When Still Water gives you Flame, also gain 1 Halo. |
-| II | **Share the Font** | Active · Action | Still Water or Drink Nothing | Once a fight, clear one status from yourself or an ally at Close, who also regains HP equal to your Tier. |
+| II | **Share the Font** | Active · Action | Still Water or Twenty-Five Breaths | Once a fight, clear one status from yourself or an ally at Close, who also regains HP equal to your Tier. |
 | III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | Once a round, when a foe misses you, clear one status from yourself. |
 | III | **Water Finds the Flaw** | Passive | Guardian of the Font + See the Flaw | See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon. |
 | III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | The Armor stays until you're pushed, not until you move. |
 | IV | **The Font Within** | Interrupt | Breath Between Purities or Water Finds the Flaw or Unmoved Monk | Once a fight, when you'd be bloodied, regain HP equal to your Tier instead. |
 | IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | The Font Within also restores your Flame to its starting amount. |
 
-**Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: you are immune to every status. Once a story, survive anything at 1 HP. Each time you use it, gain a Scar from self-mutilation.
+**Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: once a story, for the rest of the fight, your Clarity is 5, the eye can't hurt you, and you're immune to every status, because there's nothing left in you to find. Learning it costs you a piece of your body.
+
+Design decision (December 2026): the lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. *Broken Worlds* adds that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can.
 
 ## The Shadow Arts
 
