@@ -2,7 +2,8 @@
  *
  * Loaded before play-campaign.js, which calls KSBDArena(api, camp). A run is five
  * battles a round, the fifth against a boss: a short rest and XP after each battle, a
- * long rest and a climb in Tier after the boss, and a bigger foe budget every round.
+ * long rest after the boss, and a bigger foe budget every round. Heroes climb a Tier when
+ * they've earned enough XP.
  * It ends when the whole party falls.
  *
  * A run is a campaign run (play-campaign.js) with one scene, the next battle, and
@@ -13,7 +14,7 @@
  *
  * heroes are copies: { "c:ar-...": { build, snap, up, left } }. build is the character
  * creator's own save and snap the numbers it works out from it, the same shape as in
- * its roster. up is a climb still to make, left what the creator says there is to pick.
+ * its roster. earned is all their XP so far, up a climb still to make, left what the creator says there is to pick.
  * Only the creator can work a character out, so its page is opened in a frame: out of
  * sight to start a run, to climb and to spend XP for the player, and over the screen
  * when they spend it themselves. window.KSBDArenaLink is what the two pages share.
@@ -22,6 +23,10 @@
  * own character sheet never changes. UI.setup.hp is the quarters of the bar a hero
  * has after a short rest (beyond-combat.md, Recovery); no entry means full.
  *
+ * With friends, each player spends for the heroes they play: the host sends the build,
+ * the friend's own browser opens the creator on it, and the result comes back (theirs(),
+ * fromFriend(), fromHost()). The host sees who is ready, but can open the gate anyway.
+ *
  * The best runs are saved under "ksbd-play-arena-v1": { id: { id, name, n, T, at } }.
  * Test: tools/play-fights/arena.js. Balance: tools/play-fights/arena-runs.js.
  */
@@ -29,11 +34,11 @@ window.KSBDArena = function (api, camp) {
   "use strict";
   var esc = api.esc, UI = api.UI, root = api.root, HEROES = api.HEROES, BASE = api.BASE, FOES = api.FOES, ROMAN = api.ROMAN, FIGHTS = api.FIGHTS, MAPS = api.MAPS, NET = api.NET, BAG = api.BAG;
   var ID = "k:arena", BEST = "ksbd-play-arena-v1", ROUND = 5, KEY = /^c:ar-[\w-]{1,60}$/;
-  // XP for each battle of a round, by the hero's Tier. A round at a Tier pays what a hero
-  // usually earns there before the next (trees.md): 25 by Tier II, 62 by III, 100 by IV, 150 by V.
-  var PAY = { 1: [2, 2, 2, 2, 5], 2: [6, 7, 7, 7, 10], 3: [7, 7, 7, 7, 10], 4: [9, 9, 9, 9, 14], 5: [9, 9, 9, 9, 14] };
+  // XP for a battle and for a boss: what one session pays (trees.md, 3 to 5). A hero climbs
+  // to the next Tier once they've earned what heroes usually have by then, the 12 at creation included.
+  var PAY = 4, BOSSPAY = 5, CLIMB = { 1: 25, 2: 62, 3: 100, 4: 150 };
   // foe points for each battle past one a hero, for a party of four, and what each round adds
-  // (STEP, and LATE more from round 5 on: there the heroes have stopped climbing)
+  // (STEP, and LATE more once the heroes have stopped climbing, after round 7)
   var ASK = [-1, -0.5, 0, 0.5, 1], STEP = 0.5, LATE = 1;
   // the creator's quick-start templates in order, with the Conviction trigger nearest each hero's own
   var READY = { cutter: [0, "declared"], monk: [1, "avenge"], boss: [2, "fell"], angel: [3, "protect"], white: [4, "signature"], hunter: [5, "fell"] };
@@ -95,9 +100,9 @@ window.KSBDArena = function (api, camp) {
     if (isObj(a.heroes)) Object.keys(a.heroes).slice(0, 4).forEach(function (k) {
       var h = a.heroes[k]; if (!KEY.test(k) || !isObj(h) || !isObj(h.build) || !isObj(h.snap) || !h.snap.name) return;
       var l = isObj(h.left) ? h.left : {};
-      o.heroes[k] = { build: h.build, snap: h.snap, up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
+      o.heroes[k] = { build: h.build, snap: h.snap, earned: h.earned === undefined ? undefined : int(h.earned, 0, 99999), up: h.up === true, left: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } };
     });
-    if (isObj(a.last)) o.last = { n: int(a.last.n, 0, 9999), xp: String(a.last.xp || "").slice(0, 200), boss: a.last.boss === true, climbed: int(a.last.climbed, 0, 5) };
+    if (isObj(a.last)) o.last = { n: int(a.last.n, 0, 9999), xp: String(a.last.xp || "").slice(0, 200), boss: a.last.boss === true, climbed: int(a.last.climbed, 0, 5), all: a.last.all === true };
     return o;
   }
   // the run's heroes join the list play mode picks from, for as long as it's being played
@@ -112,7 +117,7 @@ window.KSBDArena = function (api, camp) {
   // ------------------------------------------------------------ who comes through the gate
   function party() { var ks = standing(); return { n: Math.max(1, ks.length), T: ks.reduce(function (m, k) { return Math.max(m, HEROES[k].T || 1); }, 1) }; }
   // points to spend on foes: a small party gets a smaller share of the extra, but a Lone Hero's grows faster
-  function budget(n, p) { return Math.max(1, p.n + ASK[n % ROUND] * (p.n + 1) / 5 + (STEP * (roundOf(n) - 1) + LATE * Math.max(0, roundOf(n) - 5)) * (p.n === 1 ? 5 : p.n) / 4); }
+  function budget(n, p) { return Math.max(1, p.n + ASK[n % ROUND] * (p.n < 3 ? 2 : p.n + 1) / 5 + (STEP * (roundOf(n) - 1) + LATE * Math.max(0, roundOf(n) - 7)) * (p.n === 1 ? 5 : p.n) / 4); }
   // the boss: a Legend if the party is up to one, else an elite, else the best single foe there is
   function boss(B, p, used) {
     function ok(kinds, loose) {
@@ -185,18 +190,20 @@ window.KSBDArena = function (api, camp) {
     regear();
   }
   var opened = "";
-  function saved(p) { if (opened && run()) { put(opened, p); api.saveSetup(); } }
+  function saved(p) { if (lent) { lent.pack = p; return; } if (opened && run()) { put(opened, p); api.saveSetup(); } }
+  function showFrame() { frame.classList.add("kp-arshow"); frame.removeAttribute("aria-hidden"); frame.tabIndex = 0; document.documentElement.classList.add("kp-arlock"); frame.focus(); }
+  function hideFrame() { link().open = false; frame.classList.remove("kp-arshow"); frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1; document.documentElement.classList.remove("kp-arlock"); }
   function spend(key) {
     var from = document.activeElement;
     work("Opening the character builder…", function (k) { load(k, key); opened = key; link().open = true; k.show(); }).then(function (ok) {
       if (!ok) return;
-      frame.classList.add("kp-arshow"); frame.removeAttribute("aria-hidden"); frame.tabIndex = 0; document.documentElement.classList.add("kp-arlock"); frame.focus();
+      showFrame();
     });
     if (from && from.blur) from.blur();
   }
   function close() {
-    var key = opened; opened = ""; link().open = false;
-    frame.classList.remove("kp-arshow"); frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1; document.documentElement.classList.remove("kp-arlock");
+    if (lent) { giveBack(true); return; }
+    var key = opened; opened = ""; hideFrame();
     api.saveSetup(); api.render();
     var b = root.querySelector('[data-arena="spend"][data-id="' + key + '"]') || root.querySelector('[data-cmd="start"]'); if (b) b.focus({ preventScroll: true });
   }
@@ -208,6 +215,66 @@ window.KSBDArena = function (api, camp) {
       keys().forEach(function (key) { if (!run().arena.heroes[key].up) return; load(k, key); put(key, k.climb()); run().arena.heroes[key].up = false; });
       ready(); api.saveSetup();
     });
+  }
+
+  // ------------------------------------------------------------ with friends
+  // the friend who plays this hero and so spends their XP, if it isn't the host
+  function theirs(k) { var p = NET.host && UI.setup.party[k] !== "ai" ? NET.seat(k) : NET.HOST; return p && p !== NET.HOST && NET.plays(p) ? p : ""; }
+  function yours() { return standing().filter(function (k) { return !theirs(k); }); }
+  // what the friends are doing before the battle `n`: "" (nothing yet), "in" (in the builder) or "ready"
+  var doing = { n: -1, who: {} };
+  function does(p) { return run() && doing.n === run().arena.n && doing.who[p] || ""; }
+  function set(p, v) { var n = run().arena.n; if (doing.n !== n) doing = { n: n, who: {} }; doing.who[p] = v; }
+  function friends() { var l = []; standing().forEach(function (k) { var p = theirs(k); if (p && l.indexOf(p) < 0) l.push(p); }); return l; }
+  function notReady() { return friends().filter(function (p) { return does(p) !== "ready"; }); }
+  function friendsHtml() {
+    var l = friends();
+    return l.length ? '<h4>Your friends</h4><ul class="kpar-friends" role="status">' + l.map(function (p) { var d = does(p); return '<li class="' + (d === "ready" ? "kpar-yes" : "") + '"><b>' + esc(NET.name(p)) + "</b>: " + (d === "ready" ? "ready" : d === "in" ? "choosing upgrades" : "not ready yet") + "</li>"; }).join("") + "</ul>" : "";
+  }
+  // The host: what a friend sent. Returns what to tell them if it can't be done.
+  // Their browser works the hero out, as it does for one they bring to an ordinary fight.
+  function fromFriend(from, m, reply) {
+    var r = run(), a = r && r.arena, k = String(m.key), h = a && Object.prototype.hasOwnProperty.call(a.heroes, k) ? a.heroes[k] : null;
+    if (!a || a.over) return "The run is over.";
+    if (m.op === "ready") { set(from, m.on ? "ready" : ""); return ""; }
+    if (!h || theirs(k) !== from || wounds(k) >= 4) return "That hero isn't yours to spend for.";
+    if (m.op === "get") {
+      if (h.up || climbing()) return "The party is still climbing a Tier. Try again in a moment.";
+      set(from, "in"); reply({ key: k, n: a.n, hero: { build: h.build }, xp: BAG.entries(k) }); return "";
+    }
+    if (m.op !== "put") return "";
+    set(from, "");
+    if (!m.hero) return ""; // looked, and bought nothing
+    var b = m.hero.build, s = m.hero.snap, was = h.snap, l = isObj(m.hero.left) ? m.hero.left : {};
+    if (+m.n !== a.n) return "The next battle had already come, so nothing was bought. The XP is still there.";
+    if (!isObj(b) || !isObj(s) || JSON.stringify(m.hero).length > 250000 || ["name", "disc", "path", "tier"].some(function (f) { return s[f] !== was[f]; })) return "That hero couldn't be read, so nothing was bought.";
+    b.override = false;
+    put(k, { build: b, snap: s, todo: { abilities: int(l.abilities, 0, 9), mastery: int(l.mastery, 0, 1) } }); api.saveSetup();
+    return "";
+  }
+  // The friend: `lent` is the hero in their builder, { key, n, pack: what came of it }
+  var lent = null;
+  function fromHost(m) {
+    if (!NET.guest || lent || !isObj(m.hero) || !isObj(m.hero.build)) return;
+    work("Opening the character builder…", function (k) { link().xp = Array.isArray(m.xp) ? m.xp : []; k.load(m.hero.build); lent = { key: String(m.key), n: +m.n, pack: null }; link().open = true; k.show(); }).then(function (ok) {
+      if (ok && lent) showFrame(); else if (!ok) NET.arena({ op: "put", key: String(m.key), n: +m.n });
+    });
+  }
+  function giveBack(send) {
+    var l = lent, p = l.pack; lent = null; hideFrame();
+    if (send) NET.arena({ op: "put", key: l.key, n: l.n, hero: p ? { build: p.build, snap: p.snap, left: p.todo } : undefined });
+    api.render();
+    var b = root.querySelector('[data-arena="mine"][data-id="' + l.key + '"]'); if (b) b.focus({ preventScroll: true });
+  }
+  // the battle started, or the room closed, with a friend still in the builder
+  function cut() { if (!lent) return false; giveBack(false); return true; }
+  function guestHero(c, k) {
+    var h = c.heroes[k]; if (!h) return "";
+    return h.out ? "" : btn("mine", h.pick.length ? "Spend " + esc(h.pick.join(", ")) : "Look over", "kp-sm" + (h.pick.length ? " kp-main" : ""), ' data-id="' + esc(k) + '"');
+  }
+  function guestReady(c) {
+    var d = c.friends[NET.me]; if (d === undefined) return status();
+    return status() + '<div class="kp-row">' + (d === "ready" ? '<span class="kpar-yes" role="status">You\'re ready.</span> ' + btn("unready", "Not yet", "kp-sm") : btn("ready", "I'm ready", "kp-main")) + "</div>";
   }
 
   // ------------------------------------------------------------ starting one
@@ -249,18 +316,23 @@ window.KSBDArena = function (api, camp) {
       if (to < 4) hp[u.key] = Math.max(1, to); else delete hp[u.key];
     });
   }
+  // all the XP a hero has had, what they started the run with included
+  function earned(k) { var h = run().arena.heroes[k], got = h.build.xpGot || []; return h.earned !== undefined ? h.earned : (+h.build.xpEarned || 0) + BAG.entries(k).reduce(function (n, e) { return n + (got.indexOf(e.a) >= 0 ? 0 : Math.max(0, e.n)); }, 0); }
   function over(how) {
     var r = run(), a = r.arena; if (a.over) return;
     if (how !== "win") { end(); return; }
-    var b = a.n % ROUND, last = { n: a.n, boss: b === ROUND - 1, climbed: 0 }, got = {};
-    standing().forEach(function (k) { var n = PAY[int(HEROES[k].T, 1, 5)][b]; got[n] = 1; BAG.give([k], n, "The arena, " + place(a.n).toLowerCase()); });
-    last.xp = Object.keys(got).join(" or ");
+    var b = a.n % ROUND, last = { n: a.n, boss: b === ROUND - 1, climbed: 0, all: true }, n = b === ROUND - 1 ? BOSSPAY : PAY;
+    standing().forEach(function (k) {
+      var h = a.heroes[k], T = HEROES[k].T || 1; h.earned = earned(k) + n;
+      if (T < 5 && h.earned >= CLIMB[T]) { h.up = true; last.climbed = Math.max(last.climbed, T + 1); } else last.all = false;
+    });
+    BAG.give(standing(), n, "The arena, " + place(a.n).toLowerCase());
+    last.xp = String(n);
     a.n++;
     keys().forEach(function (k) { delete a.heroes[k].build.adv; }); // what was bought before this battle is locked now
     if (last.boss) {
       api.restUp(false); UI.setup.hp = {}; UI.setup.scars = {}; UI.setup.seen = {};
       Object.keys(UI.setup.packs || {}).forEach(function (k) { if (isObj(UI.setup.packs[k])) { UI.setup.packs[k].gone = []; UI.setup.packs[k].paled = false; } });
-      keys().forEach(function (k) { var T = HEROES[k].T || 1; if (T < 5 && wounds(k) < 4) { a.heroes[k].up = true; last.climbed = Math.max(last.climbed, T + 1); } });
     } else shortRest();
     a.last = last;
     if (standing().length) ready(); else end();
@@ -287,7 +359,7 @@ window.KSBDArena = function (api, camp) {
   function introHtml() {
     var no = lacking(), up = team().filter(function (k) { return HEROES[k].base && HEROES[k].T > 1; }), own = team().some(api.isCustom);
     return '<h3>2. The arena</h3><div class="kpc"><h2 class="kpc-title">The arena</h2><div class="kpc-prose"><p>Fight wave after wave until your whole party falls. The floor is rebuilt for every battle.</p></div>' +
-      "<ul class=\"kpar-rules\"><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, one Wound cleared, and everyone climbs a Tier.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
+      "<ul class=\"kpar-rules\"><li><b>Between battles:</b> a short rest, and XP you can spend at once. HP climbs to the next quarter, and Wounds stay.</li><li><b>Every fifth battle is a boss.</b> Then comes a long rest: full HP, and one Wound cleared.</li><li><b>Every battle pays XP</b> like a whole session: " + PAY + " each, and " + BOSSPAY + " for a boss. Heroes climb a Tier when they've earned enough.</li><li><b>Each round is harder</b> than the one before.</li></ul>" +
       '<p class="kp-hint">The arena uses copies. ' + (own ? "Nothing that happens there changes your own character sheets." : "Your one-off fights and campaigns keep their own Wounds and XP.") + (up.length ? " Quick-start heroes all start at Tier I here." : "") + "</p>" +
       (no.length ? '<p class="kpf-warn">⚠ ' + esc(no.map(function (k) { return HEROES[k].name; }).join(", ")) + (no.length > 1 ? " were" : " was") + ' saved before the arena was built, so it can\'t level them yet. Open them once in the <a href="' + esc(api.creator) + '">character creator</a> and come back.</p>' : "") + status() + bestHtml(5) + "</div>";
   }
@@ -305,15 +377,15 @@ window.KSBDArena = function (api, camp) {
   }
   function toPick(k) { var l = run().arena.heroes[k].left || {}, x = BAG.left(k); return [x > 0 ? x + " XP" : "", l.abilities ? many(l.abilities, "free ability").replace("abilitys", "abilities") : "", l.mastery ? "a mastery" : ""].filter(Boolean); }
   function heroesHtml() {
-    var ks = keys(), some = ks.filter(function (k) { return wounds(k) < 4 && toPick(k).length; });
+    var ks = keys(), some = yours().filter(function (k) { return toPick(k).length; });
     return '<h4>Your heroes</h4><ul class="kpar-team">' + ks.map(function (k) {
-      var h = HEROES[k], out = wounds(k) >= 4, l = toPick(k); if (!h) return "";
-      return '<li class="' + (out ? "kpar-out" : "") + '"><div><b>' + esc(h.name) + '</b> <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (out ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + "</div>" +
-        (out ? "" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", "kp-sm" + (l.length ? " kp-main" : ""), ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
+      var h = HEROES[k], out = wounds(k) >= 4, l = toPick(k), by = theirs(k); if (!h) return "";
+      return '<li class="' + (out ? "kpar-out" : "") + '"><div><b>' + esc(h.name) + '</b> <span class="kp-pill">Tier ' + ROMAN[h.T] + "</span>" + (wounds(k) ? ' <span class="kp-wound">' + (out ? "4 Wounds: out of the run" : many(wounds(k), "Wound")) + "</span>" : "") + "<br>" + barHtml(k) + (out || h.T > 4 ? "" : '<br><span class="kp-hint">Tier ' + ROMAN[h.T + 1] + " in " + Math.max(1, CLIMB[h.T] - earned(k)) + " XP</span>") + "</div>" +
+        (out ? "" : by ? '<span class="kp-hint">' + esc(NET.name(by)) + " plays them" + (l.length ? "<br>" + esc(l.join(", ")) + " to spend" : "") + "</span>" : btn("spend", l.length ? "Spend " + esc(l.join(", ")) : "Look over", "kp-sm" + (l.length ? " kp-main" : ""), ' data-id="' + esc(k) + '" aria-label="' + esc(h.name) + ": " + (l.length ? "spend " + esc(l.join(", ")) : "look over") + '"')) + "</li>";
     }).join("") + "</ul>" + (some.length ? "<p>" + btn("auto", "Spend it all for me", "kp-sm") + ' <span class="kp-hint">The computer buys more of what each hero already knows.</span></p>' : "");
   }
   function lastWords(l) {
-    return (l.boss ? "The boss is down." : "Battle won.") + " " + (l.xp ? "+" + l.xp + " XP each. " : "") + (l.boss ? "A long rest: full HP, and one Wound cleared from each hero." + (l.climbed ? " Everyone climbs to Tier " + ROMAN[l.climbed] + "." : "") : "A short rest: HP climbs to the next quarter.");
+    return (l.boss ? "The boss is down." : "Battle won.") + " " + (l.xp ? "+" + l.xp + " XP each. " : "") + (l.boss ? "A long rest: full HP, and one Wound cleared from each hero." : "A short rest: HP climbs to the next quarter.") + (l.climbed ? (l.all ? " Everyone climbs to Tier " + ROMAN[l.climbed] : " Heroes with enough XP climb a Tier") + "." : "");
   }
   var sure = false;
   function setupHtml() {
@@ -321,7 +393,7 @@ window.KSBDArena = function (api, camp) {
     if (a.over) return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">The run is over</h2><p>' + (a.n ? "The party won <b>" + many(a.n, "battle") + "</b> and fell in round " + roundOf(a.n) + "." : "The party fell in its first battle.") + "</p>" + status() + bestHtml(10) + '<div class="kp-row kpc-nav">' + btn("leave", "Leave the arena") + "</div></div>";
     var p = party(), fb = s && a.wave === a.n && s.fb;
     return '<h3>2. The arena</h3><div class="kpc kpar"><h2 class="kpc-title">' + esc(place(a.n)) + "</h2>" + track(a) +
-      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + status() + heroesHtml() +
+      (a.last ? '<p class="kpar-last" role="status">' + esc(lastWords(a.last)) + "</p>" : "") + status() + heroesHtml() + friendsHtml() +
       (fb ? "<h4>Next through the gate</h4><div class=\"kpc-fight\">" + MAPS.thumb(MAPS.clean(fb.own.map)) + "<div><b>" + esc(fb.own.name) + '</b><p class="kp-hint">' + esc(FIGHTS.names(fb.foes)) + "</p></div></div>" : busy ? "" : "<p>" + btn("retry", "Go on", "kp-main") + "</p>") +
       (p.n < keys().length ? '<p class="kp-hint">Fewer foes come for a smaller party' + (p.n === 1 ? ", and a hero alone fights as a Lone Hero" : "") + ".</p>" : "") +
       '<div class="kp-row kpc-nav">' + btn("leave", "Leave for now") + btn("quit", sure ? "End this run for good?" : "End the run", sure ? "kpf-sure" : "") + "</div></div>";
@@ -331,7 +403,7 @@ window.KSBDArena = function (api, camp) {
     var a = run().arena;
     if (a.over) return '<button type="button" class="kp-btn kp-main" data-campgo data-arena="new">New run</button>';
     if (mine()) return '<button type="button" class="kp-btn kp-main" data-campgo data-cmd="resume">Back to the battle</button>';
-    return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (busy || a.wave !== a.n || !standing().length ? " disabled" : "") + ">" + (step(a.n) === ROUND ? "Face the boss" : "Open the gate") + "</button>";
+    return '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (busy || a.wave !== a.n || !standing().length ? " disabled" : "") + ">" + (step(a.n) === ROUND ? "Face the boss" : "Open the gate") + (notReady().length ? " anyway" : "") + "</button>";
   }
   function overHtml(how, small) { return '<button type="button" class="kp-btn kp-main' + (small ? " kp-sm" : "") + '" data-cmd="setup">' + (how === "win" ? "Rest and go on" : "The run is over") + "</button>"; }
   // the party step during a run: who plays them, and their bags
@@ -343,8 +415,9 @@ window.KSBDArena = function (api, camp) {
     }).join("") + "</div>";
   }
   function lobby() {
-    var r = run(), a = r.arena;
-    return { ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : place(a.n), title: a.over ? "The run is over" : place(a.n), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) : "Fight until the whole party falls.", fight: !a.over && a.wave === a.n, tier: false };
+    var r = run(), a = r.arena, hs = {}, fs = {};
+    if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
+    return { arena: { heroes: hs, friends: fs }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : place(a.n), title: a.over ? "The run is over" : place(a.n), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) : "Fight until the whole party falls.", fight: !a.over && a.wave === a.n, tier: false };
   }
   // for the title screen: how the run stands, or the best there's been
   function note() {
@@ -367,10 +440,13 @@ window.KSBDArena = function (api, camp) {
     sure = false;
     if (what === "open") open();
     else if (busy) return;
+    else if (what === "mine") NET.arena({ op: "get", key: b.dataset.id });
+    else if (what === "ready" || what === "unready") NET.arena({ op: "ready", on: what === "ready" });
+    else if (NET.guest) return;
     else if (what === "start") start();
     else if (what === "cancel") { UI.arenaPick = false; api.render(); }
     else if (what === "spend") spend(b.dataset.id);
-    else if (what === "auto") spendFor(standing());
+    else if (what === "auto") spendFor(yours());
     else if (what === "retry") { if (climbing()) climb(); else { ready(); api.saveSetup(); api.render(); } }
     else if (what === "leave") { if (run() && run().arena.over) forget(); else camp.leave(); UI.arenaPick = false; UI.screen = api.APP ? "title" : "setup"; api.render(); }
     else if (what === "new") { forget(); UI.arenaPick = true; toSetup("party"); }
@@ -381,6 +457,7 @@ window.KSBDArena = function (api, camp) {
   });
 
   return { run: run, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
+    fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };
 };
