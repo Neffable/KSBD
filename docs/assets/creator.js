@@ -80,6 +80,7 @@
   // the baseline of 2 in each (normalize fills it in), not a new character's 1.
   function fromSaved(s) { return Object.assign(blank(), { attributes: {} }, s); }
 
+  var WEIGHTS = ["None", "Light", "Heavy"]; // up here because the first normalize() needs it
   var S;
   try { S = ARENA ? null : JSON.parse(localStorage.getItem(STORE)); } catch (e) { S = null; }
   S = S && S.v === 1 ? fromSaved(S) : blank();
@@ -161,7 +162,7 @@
   // abilities it gives: play mode swaps to one when you Change Form in a fight
   // (styles.md#change-form). Nothing for a character who knows one Form.
   function formSnapshots() {
-    var list = formOptions(), now = S.form;
+    var list = formOptions(), now = S.form; // the ones their armour rules out too: play mode can take it off them
     if (list.length < 2 || list.indexOf(now) < 0) return [];
     try {
       return list.map(function (f) {
@@ -396,8 +397,14 @@
     });
     prune();
     if (S.heirloom && (!tree(S.heirloom) || tree(S.heirloom).kind !== "style")) S.heirloom = "";
-    var forms = formOptions();
-    if (forms.indexOf(S.form) < 0) S.form = forms.filter(function (f) { return formTree(f) === formTree(S.form); })[0] || forms[0] || "";
+    var forms = formsWorn();
+    // too heavily dressed for the stance they picked: another one, until the armour comes off
+    if (S.formWant && forms.indexOf(S.formWant) >= 0) S.form = S.formWant;
+    if (S.formWant === S.form || formOptions().indexOf(S.formWant) < 0) S.formWant = "";
+    if (forms.indexOf(S.form) < 0) {
+      if (formOptions().indexOf(S.form) >= 0 && !S.formWant) S.formWant = S.form;
+      S.form = forms.filter(function (f) { return formTree(f) === formTree(S.form); })[0] || forms[0] || "";
+    }
     var cands = loadoutCandidates().map(function (c) { return c.id; });
     S.loadout = S.loadout.filter(function (id) { return cands.indexOf(id) >= 0; });
     if (!S.override) S.loadout = S.loadout.slice(0, LOADOUT_MAX);
@@ -718,7 +725,7 @@
 
   // ------------------------------------------------------------ numbers
   // Burden, for Invincible Heavy Crashing Wave: what they own, in dots. Something made to
-  // drink from is free. Heavy armour adds 1 more while it's worn.
+  // drink from is free.
   function burdenDots() { return +(S.merits.Resources || 0) + (relicSample() && /gourd|cup|jug|bottle|flask/i.test(relicSample().item || relicSample().name) ? 0 : artifactRating()); }
   function artifactRating() { return +(S.merits.Artifact || 0); }
 
@@ -1138,6 +1145,12 @@
     artColours().forEach(function (c) { out.push("art:" + c); });
     return out;
   }
+  // Each style says how heavy the armour can be in its Form (styles.md#armour-in-a-form)
+  function armourLimit(f) { var t = tree(formTree(f)); return t && t.armour || "Any"; }
+  function limitText(l) { return l === "None" ? "no armour" : l === "Light" ? "light armour at most" : "any armour"; }
+  function formFits(f, weight) { var l = armourLimit(f); return !!S.override || l === "Any" || WEIGHTS.indexOf(weight || armourWeight().name) <= WEIGHTS.indexOf(l); }
+  // the Forms they know and can be in, in the armour they wear
+  function formsWorn() { return formOptions().filter(function (f) { return formFits(f); }); }
 
   // ------------------------------------------------------------ checks
   function checks() {
@@ -1163,6 +1176,8 @@
     if (S.artNote) w.push(["warn", "Your old Art tree is now Words of the Art: check your Words on the Art step."]);
     if (S.path === "Art" && !artColours().length) w.push(["todo", "Learn your free subject on the Art step."]);
     if (!formOptions().length) w.push(["todo", "Learn at least one Form (a martial style, or a subject of the Art)."]);
+    var heavy = formOptions().filter(function (f) { return !formFits(f); });
+    if (heavy.length) w.push([S.form ? "warn" : "todo", armourWeight().name + " armour is too heavy for " + heavy.map(function (f) { return formInfo(f).name + " (" + limitText(armourLimit(f)) + ")"; }).join(", ") + (S.form ? "." : ". You have no stance to fight in: change your armour on the Gear step, or learn another Form.")]);
     if (sideArt() && standsAlone()) w.push(["warn", formInfo(S.form).name + " stands alone: " + sideArt() + " doesn't work while you're in it."]);
     if (isVatra()) w.push(["warn", "Subjects of two colours make you a vatra: a second Will die, and a Taboo."]);
     if (artifactRating() >= 2 && !relicMaterial()) w.push(["todo", "Choose what your relic is made of (Gear step)."]);
@@ -1268,7 +1283,7 @@
   function autoLoadout() {
     var c = loadoutCandidates();
     S.loadout = c.slice(0, LOADOUT_MAX).map(function (q) { return q.id; });
-    var forms = formOptions();
+    var forms = formsWorn();
     if (forms.length && forms.indexOf(S.form) < 0) S.form = forms[0];
   }
 
@@ -1327,7 +1342,7 @@
     S.convictions = shuffle(CONVICTIONS).slice(0, 3);
     var size = pick(D.equipment.sizes);
     S.weapon = { name: "", size: size.name, ranged: false, tags: shuffle(D.equipment.tags.map(function (x) { return x.name; }).filter(function (n) { return n !== "Gun" && n !== "Point-Blank" && n !== "Flame"; })).slice(0, Math.random() < 0.5 ? 1 : 2), kinds: [pick(["Bladed", "Bladed", "Unarmed"])], relic: false };
-    S.armour = pick(D.equipment.armour).name;
+    S.armour = pick(D.equipment.armour.filter(function (x) { return !formOptions().length || formOptions().some(function (f) { return formFits(f, x.name); }); })).name;
     S.name = pick(NAME_A) + pick(NAME_B);
     normalize();
     autoLoadout();
@@ -1599,7 +1614,8 @@
     var v = '<div class="kc-tview"><header class="kc-thead"><div><h3>' + esc(t.name) + '</h3><p class="kc-card-s">' + esc(t.tagline) + "</p></div>" +
       '<span class="kc-pill">' + (S.nodes[t.name] || []).length + " / " + (t.nodes.length + 2) + " nodes</span></header>";
     if (t.needs) v += '<p class="kc-needs"><b>Needs</b> ' + esc(t.needs) + "</p>";
-    if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots() + (armourWeight().name === "Heavy" ? 1 : 0); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
+    if (t.armour) v += '<p class="kc-needs"><b>Armour</b> ' + esc(limitText(t.armour).replace(/^./, function (c) { return c.toUpperCase(); }) + " in its Form. " + t.armourWhy) + (formFits(t.name) ? "" : ' <span class="kc-warn">You wear ' + esc(S.armour.toLowerCase()) + " armour.</span>") + "</p>";
+    if (/^At your lowest/.test((t.oath || {}).name || "")) { var bn = burdenDots(); v += '<p class="kc-hint"><b>Your Burden: ' + bn + ".</b> " + (bn ? "It comes off your Depth in every fight." : "You own nothing worth stealing.") + "</p>"; }
     if (/^The furnace/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Who feeds you?</b> ' + (+(S.merits.Resources || 0) ? "You have Resources, so you eat your fill and start each fight with 4 Fuel and three meals." : "You have no dots of Resources. Unless someone else pays, each day's food takes a roll.") + "</p>";
     if (/^Pride/.test((t.oath || {}).name || "")) v += '<p class="kc-hint"><b>Silk and wine:</b> ' + (+(S.merits.Resources || 0) >= 2 ? "your Resources start every fight with 1 Contempt." : "with 2 dots of Resources, you'd start every fight with 1 Contempt.") + "</p>";
     [t.oath, t.price].forEach(function (b) { if (b) v += '<details class="kc-needs kc-oath"><summary><b>' + esc(b.name) + "</b></summary><p>" + esc(b.text) + "</p><ul><li>" + b.rules.map(esc).join("</li><li>") + "</li></ul></details>"; });
@@ -1886,6 +1902,8 @@
     h += section("Weapon", "", w);
     var aw = armourWeight();
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Armor +" + x.armor + "</span>", title: x.examples }; }), S.armour, "armour");
+    var tight = formOptions().filter(function (f) { return !formFits(f); });
+    if (tight.length) a += '<p class="kc-warn">Too heavy for ' + esc(tight.map(function (f) { return formInfo(f).name + " (" + limitText(armourLimit(f)) + ")"; }).join(", ")) + ". Their other abilities still work.</p>";
     a += '<p class="kc-hint">' + esc(aw.examples) + (aw.cost ? ". " + esc(aw.cost) : "") + ".</p>";
     if (S.armour === "Heavy" && E.armourTags.length) {
       var at = '<div class="kc-chips">';
@@ -1971,7 +1989,7 @@
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
     if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
-    else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + "</span>" }; }), S.form, "form") +
+    else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + (formFits(f) ? "" : " · " + limitText(armourLimit(f))) + "</span>", title: formFits(f) ? "" : "Your armour is too heavy for it" }; }), S.form, "form") +
       (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text) : ""));
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
@@ -2064,7 +2082,7 @@
         put(n.name, n.type + (n.cost ? " · " + n.cost + " Flame" : "") + " · " + t, withUps(n.text, upsOf(t, m2[2])), n.type, slotOf(n));
       }
     });
-    var others = formOptions().filter(function (f) { return f !== S.form; });
+    var others = formsWorn().filter(function (f) { return f !== S.form; });
     if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its effect, upgrades and keystones take over from this Form's.", "Active", "Action");
     if (S.form && tree(formTree(S.form))) {
       var ft = formTree(S.form), tr = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
@@ -2697,7 +2715,7 @@
       case "armour": S.armour = v; if (v !== "Heavy") S.armourTag = ""; break;
       case "atag": S.armourTag = S.armourTag === v ? "" : v; break;
       case "key": S.key.has = !S.key.has; break;
-      case "form": S.form = v; break;
+      case "form": if (formFits(v)) { S.form = v; S.formWant = ""; } break;
       case "artopen": if (S.artOpen) { if (lockedWhy("open")) { flash(el, lockedWhy("open")); return; } S.artOpen = false; S.words = []; S.deep = []; S.workings = []; } else if (!openGate()) S.artOpen = true; else { flash(el, openGate()); return; } break;
       case "spellnear": spellNear = !spellNear; break;
       case "learnspell": {
@@ -2960,7 +2978,7 @@
     abilities: takenAbilities, freeAbilities: freeAbilities, abilityBlock: abilityBlock,
     groupDots: groupDots, groupMax: ATTR_GROUP_DOTS, actionsUsed: actionFreeUsed, actionsFree: function () { return actionCap().total; }, actionTop: ACTION_FREE_TOP,
     specCount: specCount, specMax: specialtyMax, meritPoints: meritPoints, meritFree: meritFree,
-    tree: tree, treeBlock: treeBlock, nodeGate: nodeGate, owned: owned, has: has, xpLeft: xpLeft, forms: formOptions,
+    tree: tree, treeBlock: treeBlock, nodeGate: nodeGate, owned: owned, has: has, xpLeft: xpLeft, forms: formOptions, formFits: formFits, formName: function (f) { return formInfo(f).name; }, armourLimit: function (f) { return limitText(armourLimit(f)); },
     canPay: function (t, id) { return !xpBlock(nodeCost(t, id, freeRootTree()), ""); },
     artColours: artColours, homeColour: homeColour, knows: knows, wordGate: wordGate,
     artifact: artifactRating, relicMaterial: relicMaterial, relicPowers: relicPowers, relicOwned: ownedRelicPowers, relicGate: relicGate,

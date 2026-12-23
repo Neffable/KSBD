@@ -11,33 +11,33 @@ title: Martial style trees
 
 Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
 
-| Style | Kind | Needs |
-| --- | --- | --- |
-| [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon (a broken one works) |
-| [Sword Law](#sword-law) | Sword creed | A medium or heavy Bladed weapon: a sword or heavier |
-| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Fist art, armed or not; defensive | Any weapon or none |
-| [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed |
-| [Empty Palms](#empty-palms) | Internal, cold Atum; many palms, thrown far | Unarmed |
-| [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only |
-| [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed |
-| [Leisure Kicks](#leisure-kicks) | External, feet only; the hands only for killing blows | Unarmed |
-| [Head of John](#head-of-john) | Internal, hardening; the head only | Three studs set into the skull (one per branch you start) |
-| [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else |
-| [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP |
-| [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights; patient | A heavy Bow: a great bow |
-| [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual |
-| [The Shadow Arts](#the-shadow-arts) | Assassin schools | Initiation into one of the thirteen hidden clans, and its clan law |
-| [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade |
-| [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm |
-| [Diamond Soul](#diamond-soul) | Internal, gem-body; protective | A shard of the Worldstone to commune with daily |
-| [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands |
-| [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest |
-| [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none |
-| [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you |
-| [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon |
-| [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing |
-| [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works beside any Form except Ki Rata's |
-| [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works beside any Form except Ki Rata's |
+| Style | Kind | Needs | [Armour](#armour-in-a-form) |
+| --- | --- | --- | --- |
+| [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon (a broken one works) | Light |
+| [Sword Law](#sword-law) | Sword creed | A medium or heavy Bladed weapon: a sword or heavier | Any |
+| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Fist art, armed or not; defensive | Any weapon or none | Light |
+| [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed | None |
+| [Empty Palms](#empty-palms) | Internal, cold Atum; many palms, thrown far | Unarmed | None |
+| [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only | Any |
+| [Pattram Sword Hand](#pattram-sword-hand) | External killing school | Unarmed | Light |
+| [Leisure Kicks](#leisure-kicks) | External, feet only; the hands only for killing blows | Unarmed | None |
+| [Head of John](#head-of-john) | Internal, hardening; the head only | Three studs set into the skull (one per branch you start) | Light |
+| [Demon Flips the Cart](#demon-flips-the-cart) | Internal and external, strength | Humans and devils only (hot black Atum). You eat three or four times as much as anyone else | Any |
+| [Flying Snow](#flying-snow) | Internal, lightness | Learned over years by listening to the wind; the root costs 6 XP | None |
+| [Shivering Arrow](#shivering-arrow) | Archery, Peregrine Knights; patient | A heavy Bow: a great bow | Any |
+| [Twenty Five Purities Path](#twenty-five-purities-path) | Internal, perfection | One of the eighty-eight copies of the manual | None |
+| [The Shadow Arts](#the-shadow-arts) | Assassin schools | Initiation into one of the thirteen hidden clans, and its clan law | Light |
+| [Sword Souls](#sword-souls) | Weapons moved by will | A weapon of your own that you swing or throw. Jagganoth's two secrets need his oath or his blade | Any |
+| [Medicine Palm](#medicine-palm) | Healing art of travelling doctors | A copy of the Blood Flower Manual or a doctor of the order to teach you, and an oath to do no harm | Light |
+| [Diamond Soul](#diamond-soul) | Internal, gem-body; protective | A shard of the Worldstone to commune with daily | None |
+| [Pilgrim Fist](#pilgrim-fist) | Wandering order's fist art | Join the wandering order of pilgrims, troubadours and merchants. A staff, a spear, a blade or bare hands | Light |
+| [Murderous Blade](#murderous-blade) | Forbidden draining art | One iron or steel weapon, bonded to you with your own blood and fed fresh blood at every long rest | Any |
+| [Howl of the Cursed](#howl-of-the-cursed) | A curse, not a school | A curse: settle its trigger, its beast and its craving with the GM. Any weapon, or none | Light |
+| [Vertigo Bullet](#vertigo-bullet) | Gun Witches' gun art | One or more guns, and a Gun Witch to teach you | Light |
+| [Rider of the Endless Path](#rider-of-the-endless-path) | Mounted art | A bonded mount: a beast, a machine or a bound shade. Any weapon | Any |
+| [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave) | Mendicant Knights' art, for crowds | Taught by Mendicant Knights. Strongest if you own nothing | None |
+| [Five Elements Internal Technique](#five-elements-internal-technique) | Companion art; internal | A teacher of the exercises, and time to do them. Works beside any Form except Ki Rata's | — |
+| [Fierce Horse Soul](#fierce-horse-soul) | Companion art; internal, defensive | An angelic order to teach you. Any Origin, though most who practise it are angels. Works beside any Form except Ki Rata's | — |
 
 ## How to read a tree
 
@@ -57,6 +57,7 @@ Design decision (December 2026): most passives used to switch off when you left 
 { #change-form }
 
 - **What changes.** The Form's effect, its upgrades and its keystones: the new ones work at once, and the old ones stop. Everything else you own [stays on](#always-on). Your loadout stays as you packed it, and its techniques work in any Form.
+- **Your armour has to allow it.** Each style says how heavy that can be (see [Armour in a Form](#armour-in-a-form)).
 - **Nothing starts over.** Whatever you've used up this fight, round or turn stays used up, even if you come back to a Form. Anything a Form, its upgrades or its keystones give you at the start of a fight comes only from the Form you started in. Start-of-fight gifts from passives always come.
 - **What a Form has stored waits in it.** Miles, Hunger, a drawn bow and the like stay as you left them, and do nothing until you're back in that Form. The one exception is the fire of [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace), which keeps burning whatever Form you're in.
 - **Your HP.** If the new Form has a higher max HP, you don't regain any HP. If it has a lower one, you lose only what's over it.
@@ -64,6 +65,16 @@ Design decision (December 2026): most passives used to switch off when you left 
 - **A beast can't change Form**, unless it knows *The Beast Learns*, and then once a fight (see [Howl of the Cursed](#howl-of-the-cursed)). It takes its Hide along, but leaves the rest of what *Cursed Flesh* gives, as with any other Form.
 
 Design decision (December 2026): you used to choose one Form for the whole fight. Ethan wanted fighters who know two styles to switch in the middle of one, with no limit on how often. The action is the price: a turn spent changing is a turn without a Press or a Strike. In the [mock fights](playtest.md#changing-form-in-a-fight), two styles you switch between are no stronger than one style that cost the same XP, so it needs no limit.
+
+**Armour in a Form.** Each style names the heaviest [armour](equipment.md#armour) you can wear in its Form: *None*, *Light* or *Any*. In heavier armour you can't be in that Form.
+{ #armour-in-a-form }
+
+- **It limits the Form and nothing else.** The style's passives, interrupts, techniques and gambits work in any armour, unless they need something only the Form has. A style's *stance* has the same limit as its Form.
+- **None** means robes, street clothes or fine clothes.
+- **Changing Form.** You can only change to a Form that your armour allows, so if you switch between two, dress for the stricter one. If your armour allows none of your Forms, you fight without one.
+- **No limit.** Companion arts have no Form, and the Forms of the Art work in any armour. So does a gem skin somebody lends you, because you aren't in the Form yourself.
+
+Design decision (December 2026): once worn armour took damage off every hit, nearly everyone would have worn plate. *Exalted: Essence* lets each martial art say what armour its Form allows, and Ethan wanted that limit on the Form alone, to keep it simple.
 
 **Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *Clean Line* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. A tag written *Unarmed or Thrown* means either.
 { #attack-tags }
@@ -87,6 +98,8 @@ Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diam
 One act, perfected: cutting down your opponent. The tree rewards single, decisive Strikes and will over steel.
 
 **Needs:** A Bladed weapon (a broken one works). Any Origin.
+
+**Armour:** Light. Plate slows the one cut that matters.
 
 **Form (root):** **First Cut**: your Strikes ignore 1 Armor. While in this Form you can't make more than one Strike a turn, even with abilities that grant extra attacks, except the extra Strikes this tree gives (Meti's Infinite Edge, Unbroken Stream).
 
@@ -155,6 +168,8 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 A sword is a tool for splitting men. No hesitation, no subtlety: the hand becomes the sword.
 
 **Needs:** A medium or heavy Bladed weapon: a sword or heavier. Taught by Ryo ten Ryam's line or the Belligerent Knights.
+
+**Armour:** Any. Many Belligerent Knights wear power armour.
 
 **Form (root):** **Law of Shape**: +2 Edge (+3 from Tier III); +1 Defense; +1 HP per Tier. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame.
 
@@ -225,6 +240,8 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion.
 
 **Needs:** Any weapon or none. Taught in the Ring of Power, or by anyone of Lord Intra's line.
+
+**Armour:** Light. A circle has to be able to turn.
 
 **Form (root):** **The Circle**: you have *Stillness* and *the Turn* (below). Any weapon you hold, or none, deals the same damage.
 
@@ -302,6 +319,8 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
 **Needs:** Unarmed. Taught by the last of the Monks of the Silent Voice or their heirs; learning it any other way gets you hunted. GM approval required: ask your GM before you learn it.
 
+**Armour:** None. Nothing may weigh on the breath.
+
 !!! warning "GM approval required"
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
@@ -378,6 +397,8 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 An open hand, moving gently, thirty paces from you. Then a palm of air that nobody saw hits you like an ox cart, and the next one is already on its way. It was made for killing things the size of a temple.
 
 **Needs:** Unarmed. Cold atum: humans and devils pay 1 XP more a node.
+
+**Armour:** None. The meridians have to line up, and nothing may press on them.
 
 **Form (root):** **Aligned Meridians**: your Unarmed attacks throw invisible palms of air, and every Strike is a flurry of them (below).
 
@@ -460,6 +481,8 @@ Design decision (December 2026): the old Form was +1 damage to big things, which
 The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face, but the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
 **Needs:** **Angels only.** A weak soul flame would be torn apart by it.
+
+**Armour:** Any. The flame finds its way out of whatever is on top of it. Your own shell is your body, so it never counts as armour.
 
 **Form (root):** **Resplendent Soul**: on your turn, you can spend an action to show one more stage of your true form, and you can do it more than once in the same turn. Folding away as many stages as you like is free. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
 
@@ -553,6 +576,8 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Needs:** Unarmed. Taught in the Low Oak province, by a brutal school.
 
+**Armour:** Light. It wears you out fast enough without plate.
+
 **Form (root):** **Sword Hand**: your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed. Your Unarmed Strikes get +4 Edge (+6 from Tier III) until you're winded. From round 4 on you're winded: you lose that Edge, take a curse on all attacks and have only one action a turn. Dropping a foe gives you your wind back until the end of your next turn.
 
 ???+ info "Tree diagram"
@@ -617,6 +642,8 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 Pride with legs. You fight with your hands in your sleeves, because nobody here deserves them, and every kick that lands and every blow that misses proves you right. Until somebody touches you.
 
 **Needs:** Unarmed. Reviled: knights of the old orders may treat a known student as an enemy.
+
+**Armour:** None. Armour would admit that somebody might touch you.
 
 **Form (root):** **Beneath My Feet**: you Press and Strike with kicks, and you have *Contempt* and *the killing blow* (below).
 
@@ -698,6 +725,8 @@ Design decision (December 2026): this style used to follow every kick with a pun
 Three metal studs, driven through your own skull. After that nothing can cut your head, break it or take it off you in any way that matters. The rest of you is as soft as anybody else. So you put your head in the way, you hit people with it, and when your body dies you go on without it until somebody finds you another.
 
 **Needs:** Three studs set into the skull (one per branch you start). Three weeks of healing before the root works.
+
+**Armour:** Light. Only your head is hard, and plate would hide the rest of you.
 
 **Form (root):** **Studded Skull**: a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 Edge. When your body falls, your head doesn't (below).
 
@@ -784,6 +813,8 @@ Design decision (December 2026): the lore is about a head. The old tree gave +1 
 You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black Atum. Light it and you're strong enough to throw an ox cart, a house or a ship, for as long as there's food to burn. When the food runs out, it burns you.
 
 **Needs:** **Humans and devils only** (hot black Atum). Find a wandering master. You must eat three or four times as much as anyone else.
+
+**Armour:** Any. With the fire lit, plate weighs nothing.
 
 **Form (root):** **Kindled Flesh**: you can light the fire in your flesh, and put it out (below). While it's lit, your Unarmed Strikes and thrown objects get +2 Edge.
 
@@ -877,6 +908,8 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Needs:** Learned over years by listening to the wind; the root costs 6 XP.
 
+**Armour:** None. You weigh almost nothing, so you can't carry any weight.
+
 **Form (root):** **Light Body**: you weigh almost nothing. Difficult features never slow you, and you can stand on water, branches, banners or falling debris. You have +1 Defense, but your Strikes deal half damage. You gather Drift when you move and when attacks miss you, and you can take your weight back to put all of it into one Strike.
 
 **Drift and weight.** You're light until you choose to be heavy, and heavy only for a moment.
@@ -954,6 +987,8 @@ Design decision (December 2026): the lore has a master nobody could touch, and n
 You decide that someone has to die, and you say so. Then you draw, and hold, and everyone waits. The air shivers, your foe grows desperate, stone stops mattering. You can let go whenever you like: early is a good shot, and late is a legend.
 
 **Needs:** A heavy Bow: a great bow. Taught by Peregrine Knights; a student swears to protect the King's Road.
+
+**Armour:** Any. Peregrine Knights shoot in full armour.
 
 **Form (root):** **Drawn Breath**: your Bow Strikes reach Long, and you have *Judge*, *Draw* and *Hold* (below).
 
@@ -1041,6 +1076,8 @@ Design decision (December 2026): the comic's knight decides that it's "right and
 Twenty-five ways to hone the soul, written down by a madman. Your skin turns blades, and you can see the flaw in anyone you look at. You can see your own just as clearly, and you can't stop looking.
 
 **Needs:** One of the eighty-eight copies of the manual. Each keystone, and the capstone, costs you something human for good (see *What it costs*). This tree has four branches, and its capstone needs three keystones, because the path is meant to break you.
+
+**Armour:** None. Your skin turns blades. Covering it up would be a flaw.
 
 **Form (root):** **First Purity**: immune to poison, disease and ageing, and you have *the eye that can't close* (below). +1 Armor.
 
@@ -1147,6 +1184,8 @@ Design decision (December 2026): the lore says the book frees its readers from p
 Thirteen hidden clans, and each does one thing better than anyone alive. You belong to one of them. Its art is your obsession and it never fails you. Everything else you know, you stole, and a stolen trick only works properly once.
 
 **Needs:** Initiation into one of the thirteen hidden clans, and its clan law. A Hunter's Shadow School is their clan already, so a Hunter needs no initiation and learns this Form for free. This tree has four branches; the capstone still needs any two keystones.
+
+**Armour:** Light. Nobody hides in plate.
 
 **Form (root):** **Clan Initiate**: at the start of a fight you may begin Concealed. Your first Strike from concealment ignores Guard. You have your clan's obsession, and its tricks are always fresh (below).
 
@@ -1266,6 +1305,8 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
 **Needs:** A weapon of your own that you swing or throw: a sword, an axe, a hammer, even a staff, but not a bow or a gun. Learn the calls from a teacher, or live with one weapon until it answers you. Two secrets at the top are Jagganoth's own, *Blood Draining Sword Soul* and *Blood Sated Sword Soul*: to learn those you also need a Belligerent Knight's oath to him, or a blade he once made orbit him.
 
+**Armour:** Any. Your will does the moving.
+
 | Tier | What you move | How you command it |
 | --- | --- | --- |
 | I | One weapon that flies out, cuts and returns | Out loud, with a word or a whistle |
@@ -1349,6 +1390,8 @@ An art of healing and medicine first. Its doctors re-align the Atum with precise
 
 **Needs:** A copy of the Blood Flower Manual or a doctor of the order to teach you, and the oath.
 
+**Armour:** Light. Doctors dress for the road and keep their fingers free.
+
 **Form (root):** **Healing Press**: once a turn, an ally at Close you Press (no roll) regains vigor equal to your Tier + 1. It works on every race with an Atum: humans, servants, devils and angels alike.
 
 **The oath: do no harm.** Everyone who learns this style swears it.
@@ -1429,6 +1472,8 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Needs:** A shard of the Worldstone to commune with daily.
 
+**Armour:** None. Your own skin is the armour.
+
 **Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Entering or leaving the stance is free, once on each of your turns, before you attack.
 
 **The gem skin.** Everything in this tree comes from being hard, and being hard has one price.
@@ -1507,6 +1552,8 @@ Design decision (December 2026): *Broken Worlds* says that communing with the sh
 The road never ends, so neither do you. Pilgrims hit lightly, lose often and get up again, and whoever beats them once has taught them something. One famous master lost both arms to a junior Ki Rata monk in three moves. The order still tells that story, because it's a lesson.
 
 **Needs:** Join the wandering order of pilgrims, troubadours and merchants. You fight with what you carry on the road: a staff, a spear, a blade or your bare hands.
+
+**Armour:** Light. You wear what you can walk in all day.
 
 **Form (root):** **Road Stance**: moving a band on your own turn earns you a Mile, and you can hold up to 5. When a hit damages you, you can spend Miles to take 1 less damage for each. When a foe's Strike hits you, you learn its Lesson: you get +1 Defense against that foe.
 
@@ -1588,6 +1635,8 @@ Design decision (December 2026): the lore gives this style one famous defeat and
 Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone it cuts, and shares the life with you. It's always hungry, and the hungrier it gets, the harder it hits.
 
 **Needs:** One weapon of iron or steel, bonded to you with your own blood and fed fresh blood at every long rest. It has to touch the wound: a sword, a spear, a claw, a chain, a hammer or a club studded with nails works, swung or thrown. Bows and guns don't, and neither do wood, stone, silver or bare hands.
+
+**Armour:** Any. The weapon doesn't care what you wear.
 
 - **The bond.** Your weapon wakes the first time you feed it your own blood, and only one can be awake at a time. To bond another you have to let the old one starve, and it won't go quietly (the GM decides how). Without your bonded weapon in hand, this Form does nothing.
 - **A drink** is HP equal to your Tier + 1. Vigor and Armor don't stop it.
@@ -1671,13 +1720,15 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 **Needs:** To be cursed: bitten, hexed, or born to it. Settle your trigger, your beast and your craving with the GM. Any weapon, or none.
 
+**Armour:** Light. Leather stretches over a beast, and plate doesn't.
+
 **Form (root):** **Cursed Flesh**: once a fight, you can spend your free move to change into your beast. The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 Edge. When you drop a foe as the beast, the Hide regains HP equal to your Tier.
 
 **The curse.** You choose what it looks like. It decides the rest.
 { #the-curse }
 
 - **What's yours.** Choose a *trigger* (moonlight, a certain liquid, an herb), a *beast* to turn into, and a *craving*: something vile that you have to eat (rot, raw flesh, blood, filth).
-- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway. The beast can use any weapon you can.
+- **Changing.** Your trigger has to touch you, so carry some with you. If it touches you when you don't want it to, you change anyway. If you're in heavy armour when that happens, it bursts off you, and it's no use until somebody mends it. The beast can use any weapon you can.
 - **The beast's tree.** Everything else in this tree works only while you're the beast, unless it says *in either shape*.
 - **The Hide.** Damage comes off your vigor first, then the Hide, then your own HP. Damage that breaks the Hide carries on into your HP. The Hide starts full each time you change.
 - **Mending the Hide.** Anything that heals you mends your own HP first and then the Hide. While you're the beast, vigor you gain counts as healing too. What this tree gives the Hide goes straight to the Hide.
@@ -1753,6 +1804,8 @@ Design decision (December 2026): *Broken Worlds* gives the trigger, the pain, th
 A gun is a fist that arrives early. Gun Witches step inside your guard, put the barrel against your ribs and keep turning round you, until you can't say which way is up or where the next shot is coming from.
 
 **Needs:** One or more guns. The Gun Witches, the fourth order of witches, teach it, or someone who left them. Any Origin.
+
+**Armour:** Light. You have to keep turning round them.
 
 **Form (root):** **Barrel to the Chest**: your guns work at Close as precise melee weapons, and they never need [loading](equipment.md#loading). Once a turn, when you attack a foe at Close after moving a band this turn, it gains 1 Vertigo, and your gun Strikes deal +1 damage to a foe with 2 Vertigo, or +2 to a foe with 3.
 
@@ -1831,6 +1884,8 @@ Design decision (December 2026): *Broken Worlds* gives Vertigo Bullet two lines:
 You and your mount are one fighter with two bodies. The further you ride before the blow, the harder it lands. On foot you are half of yourself.
 
 **Needs:** A mount bonded to you: a warhorse, a motorbike, a car, a monster, a bound shade. Any weapon.
+
+**Armour:** Any. The mount carries it.
 
 **Form (root):** **Two Bodies, One Road**: each band you ride on your own turn after the first gives you 1 Speed, and you can hold up to 3. Your Strikes deal +1 damage for each Speed. After you Strike, hit or miss, your Speed drops to 0.
 
@@ -1914,13 +1969,15 @@ Power from humility. You throw the first foe into the second and those two into 
 
 **Needs:** Any weapon or none; most of its knights use whatever is nearest. Taught by Mendicant Knights, who will teach anyone but want to see your purse first.
 
+**Armour:** None. Armour is one more thing to cling to.
+
 **Form (root):** **Rising Tide**: you have *Depth*, *Drink* and *the wave* (below).
 
 **At your lowest.** The less you have to hold on to, the harder you are to stop.
 { #at-your-lowest }
 
 - **Depth** is how low you've sunk. Start at 1 and take away your Burden. Then add 1 for each cup you've drunk this fight, 1 while you're bloodied, and 1 while two or more foes, or a mob, are at Close to you. Depth is never below 0, and never above half your Tier (rounded up) + 2.
-- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)), and 1 while you wear heavy armour. Anything made to drink from is free, even a relic. Asking a friend to hold your purse changes nothing, because it's still yours. Give it away for good and its Burden goes with it.
+- **Burden** is what you own: 1 for each dot of Resources or Artifact you have (see [Merits](beyond-combat.md#merits)). Anything made to drink from is free, even a relic. Asking a friend to hold your purse changes nothing, because it's still yours. Give it away for good and its Burden goes with it.
 - **Drink** · Free: once a turn, have a cup from your own jug, up to three in a fight. The first only warms you up. Each one after it takes 1 off all your attack rolls until the fight ends. Wine of Lam and [devil liquor](equipment.md#devil-liquor) count as a cup too, on top of what they do.
 - **The wave.** Once a turn, when your Strike hits a foe at Close, you throw it into another foe at Close to it, then both of them into the next. The wave catches as many more bodies as your Depth, and there's no roll. The first takes 2 damage, the next 3, the next 4 and so on, minus Armor (at least 1). It catches each foe once. A mob is as many bodies as it has left: it loses one each time the wave catches it.
 

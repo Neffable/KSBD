@@ -1383,6 +1383,45 @@ Ethan found that rolling for a Press didn't feel good and slowed the game down. 
 
 `python3 tools/combat-sim/table.py scale` runs it. Set `PRESS=roll` in front to go back to every old number at once, or one of the settings at the top of `sim.py` to change a single one.
 
+## Armour in a Form
+
+Once worn armour took damage off every hit, each martial style got a limit on what you can wear in its Form: none, light or any (see [Armour in a Form](styles.md#armour-in-a-form)).
+
+**Method.** The mixed parties of [One of each style](#one-of-each-style), 4,000 fights for each number, so chance moves one by about 1 point. The *gain* is how much more often a party wins with this fighter in it than with one who has no style. In the first two columns everyone wears what suits their Path (Iron heavy, Breath light, Edge and Art none), or less if their style says so. In the last, everyone wears the heaviest armour their style allows, and the fighter with no style wears heavy, so every gain is lower. Compare the numbers inside one column.
+
+| Style (best build) | Armour | No limits | With the limits | Everyone at their limit |
+| --- | --- | --- | --- | --- |
+| Ki Rata | None | +31 | **+32** | +26 |
+| The Art of Cutting | Light | +24 | **+24** | +20 |
+| Twenty Five Purities Path | None | +24 | **+23** | +18 |
+| Krayu Mat | Any | +22 | **+22** | +22 |
+| The Shadow Arts | Light | +22 | **+22** | +18 |
+| Demon Flips the Cart | Any | +21 | **+22** | +20 |
+| Pankrash Circle Fighting | Light | +22 | **+22** | +18 |
+| Pattram Sword Hand | Light | +21 | **+21** | +17 |
+| Sword Law | Any | +20 | **+21** | +19 |
+| Invincible Heavy Crashing Wave | None | +22 | **+21** | +16 |
+| Head of John | Light | +20 | **+20** | +16 |
+| Empty Palms | None | +21 | **+20** | +15 |
+| Howl of the Cursed | Light | +20 | **+19** | +16 |
+| Diamond Soul | None | +21 | **+18** | +14 |
+| Pilgrim Fist | Light | +17 | **+17** | +14 |
+| Sword Souls | Any | +15 | **+15** | +15 |
+| Shivering Arrow | Any | +15 | **+15** | +12 |
+| Leisure Kicks | None | +16 | **+14** | +10 |
+| Medicine Palm | Light | +14 | **+14** | +11 |
+| Rider of the Endless Path | Any | +12 | **+12** | +11 |
+| Vertigo Bullet | Light | +11 | **+11** | +8 |
+| Murderous Blade | Any | +10 | **+10** | +10 |
+| Flying Snow | None | +10 | **+9** | +4 |
+
+- **Ki Rata still leads**, by about 8 points, even though it goes without armour. When everyone dresses for the fight, its lead over Krayu Mat is about 4.
+- **Diamond Soul comes back down.** It had gained 4 to 5 points when the limit on Armor went, because plate added to Gem Skin. Now it's back at the +18 it had after its [rebuild](#the-lent-skin).
+- **The unarmoured styles pay the most when everyone dresses for the fight.** Flying Snow, Leisure Kicks and Empty Palms feel it first. If one falls behind at your table, let its Form wear light armour.
+- **Parties win a little less,** because fewer of them wear plate. A party with one unstyled fighter wins 43% of Hard fights at Tier III, where it won 50%, and 69% at Tier V, the same as before.
+
+`python3 tools/combat-sim/builds.py styles` runs it with the limits. Set `ARMOUR_LIMIT=off` in front for no limits, or `ARMOUR_LIMIT=most` for everyone at their limit.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
