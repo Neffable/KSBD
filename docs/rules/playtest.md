@@ -633,7 +633,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 1 | Ki Rata | Lore: the most dangerous fist art in the multiverse | +20 | **+36** |
 | 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +24 | **+28** |
 | 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23**, now +22 ([rebuilt](#the-still-centre)) |
-| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. | +15 | **+16**, now +25 ([rebuilt](#the-true-form)) |
+| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. | +15 | **+16**, now +23 ([rebuilt](#the-true-form)) |
 | 4 | Twenty Five Purities Path | Guess | +24 | **+24**, still +24 ([rebuilt](#the-eye-that-cant-close)) |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
 | 4 | Demon Flips the Cart | Guess | +31 | **+23**, now +21 ([rebuilt](#the-furnace)) |
@@ -742,22 +742,25 @@ The script leaves out the capstone, foes who learn to wait, and how well a real 
 
 Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles/krayu-mat-and-aguray-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
 
-**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each, with the rebuilt Pankrash among the partners. In the script the angel shows one more stage every turn, one friend at Close is caught in the Burning Crown each turn, and an Aguray Mat fighter burns their soul whenever it's worth it.
+At first each turn showed one more stage for free, and the Burning Crown burned friends as well. Later the same month both changed: **a stage now costs an action**, as many times a turn as you have actions, and **the fire burns only enemies**. To pay for the action, the soul's own blow in the Whole Form went from Tier + 2 to Tier x 2, plus 2.
 
-| Build | Gain, Tier III | Gain, Tier V | Mean |
-| --- | --- | --- | --- |
-| Ki Rata, for comparison | +35 | +34 | **+35** |
-| Aguray Mat, whole soul | +24 | +32 | **+28** |
-| The Art of Cutting, for comparison | +22 | +32 | **+27** |
-| Krayu Mat, Twin Soul first | +25 | +26 | **+25** |
-| Krayu Mat, Wings first | +13 | +25 | **+19** |
-| Aguray Mat, half its soul already burned | −7 | +4 | **−1** |
+**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each. In the script the angel spends one action a turn on the next stage until everything shows. An Aguray Mat fighter burns their soul whenever it's worth it, and shows a stage only with an action they have no better use for, until there's no soul left to burn.
 
-- **Ki Rata still leads.** It's 6 points ahead of the best Krayu Mat build and 9 ahead of the one you can play in every fight.
-- **Aguray Mat is a loan.** With a whole soul it's as strong as a master of cutting. After it has burned all it can, it's worth no more than having no style at all, and it takes several long rests to grow back. Over an adventure it comes out below Twin Soul.
+| Build | Gain, Tier III | Gain, Tier V | Mean | Mean with free stages |
+| --- | --- | --- | --- | --- |
+| Ki Rata, for comparison | +34 | +29 | **+31** | +31 |
+| The Art of Cutting, for comparison | +22 | +27 | **+24** | +24 |
+| Krayu Mat, Twin Soul first | +22 | +24 | **+23** | +21 |
+| Aguray Mat, whole soul | +20 | +24 | **+22** | +23 |
+| Krayu Mat, Wings first | +21 | +23 | **+22** | +16 |
+| Aguray Mat, half its soul already burned | −10 | +3 | **−3** | −3 |
+
+- **Its place hasn't moved.** It's just under The Art of Cutting and well under Ki Rata. Both columns were measured on the same day, so they're lower than the figures from when the style was first rebuilt.
+- **One stage a turn is usually best.** Spending both actions on it in the first turn comes out about a point worse, because you give up your first attack. It's still a real choice when nobody is in reach yet.
+- **Aguray Mat is a loan.** With a whole soul it's as strong as Twin Soul. After it has burned all it can, it's worth no more than having no style at all, and it takes several long rests to grow back.
+- **First Feather and Burst the Seams are worth more now,** because they save actions.
 - **Wings is undersold.** The script has no bands, so flying, reach and free moves count for nothing in it.
-- **The fire on friends is worth watching.** It's half your Tier a turn. If your table finds that no fun, raise the Defense cost of the Burning Crown to 2 and let the fire spare allies.
-- **First things to change.** If the style is too strong, lower the soul's blow from Tier + 2 to Tier. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
+- **First things to change.** If the style is too strong, lower the soul's blow to Tier + 2 again, which costs about 3 points. If it's too weak, raise the Burning Crown's fire from half your Tier to your whole Tier, which is worth about 5. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
 
 `python3 tools/combat-sim/builds.py souls` prints the table.
 
