@@ -123,7 +123,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Divide the Many** | Passive · Bladed | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
-| III | **Cut Before the Bow** | Passive | Blade at Rest | If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round. Your first turn then has one action instead of two. |
+| III | **Cut Before the Bow** | Passive | Blade at Rest | If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
 | III | **Never Fully Drawn** | Upgrade of *Return to the Scabbard* | Return to the Scabbard | Return to the Scabbard can be used twice a fight. |
 | IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
 | IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |
@@ -133,11 +133,11 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Half-Step** | Passive | Form | After a Press, move one band, ignoring Withdraw. |
-| I | **Unhurried Feet** | Passive | Form | Your free move ignores difficult features. |
+| I | **Unhurried Feet** | Passive | Form | Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike. |
 | II | **Afterimage** | Interrupt | Half-Step or Unhurried Feet | When an attack misses you, leave a shade behind and move one band away. |
 | II | **Two Steps** | Upgrade of *Half-Step* | Half-Step | Half-Step also works after a Strike, hit or miss. |
 | II | **Sever the Distance** | Passive · Bladed | Half-Step + Space ([Words of the Art](art.md#space)) | After you teleport, your next Strike this turn deals +Tier damage. |
-| II | **Sheathe After the Clash** | Passive | Afterimage | When you win a clash of wills, move one band for free and keep 2 of the Flame you wagered. |
+| II | **Sheathe After the Clash** | Passive | Afterimage | When you win a clash of wills, move one band for free and keep 2 of the Flame you wagered. Once a fight, winning a clash of wills also sheathes your blade: your next attack and your next Strike count as your first of the fight again. |
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
 | III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
 | III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared. With hate, anything is a weapon. |
@@ -147,14 +147,14 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Cut the Thread** | Gambit (2 Flame) | Form | End one stance, mark or summon on the target. |
-| I | **Find the Seam** | Passive | Form | Once a fight, learn which stance, mark or summoned thing a foe relies on most (the GM answers truly). |
+| I | **Cut the Thread** | Gambit (2 Flame) | Form | End one thing the target relies on: a stance, a mark, a summon, Guard Up, Ready, Concealed or a bonus to Defense. |
+| I | **Find the Seam** | Passive | Form | Once a fight, learn a foe's Defense, Guard and Armor. |
 | II | **Draw the Line** | Active · Action | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
-| II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread also ends one ongoing Art effect on the target. |
+| II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread ends two things instead of one, and can also end an ongoing Art effect. |
 | III | **Cut the Word** | Gambit (3 Flame) | Sever Reach or Unravel | The target is Sealed and can't use the Art until the end of its next turn. |
 | III | **Cut the Tendon** | Gambit (2 Flame) | Sever Reach | The target is Immobile. If it's at Close to you, it's also Prone. |
-| III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, also end one stance or mark on a foe at Close, at no Flame. |
+| III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, also end one thing *Cut the Thread* could end on a foe at Close, at no Flame. |
 | III | **One Step, One Cut** | Upgrade of *Sever Reach* | Sever Reach | Once a fight, a Strike reaches Medium, and afterwards you stand at Close to the target. |
 | III | **Cut the Spell** | Interrupt | Cut the Word | Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier). If you win, it fails. |
 | IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon | The target can't gain Flame until your next turn. |

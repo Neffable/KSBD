@@ -16,7 +16,7 @@ title: Combat
 - **Changing Form.** If you know more than one Form, you can spend an action to switch to another (*Change Form*, once a turn). See [Martial style trees](styles.md#change-form).
 - **Extra Strikes.** A Strike that a technique gives you outside your two actions (*Meti's Infinite Edge*, *Terrible Sight* and the like) is a plain Strike: riders that count your first Strike, your Presses this turn or a foe falling (*One Cut*, *Clean Line*, *A Few Serious Blows*) don't apply to it again.
 - **Given actions.** An action someone gives you (*Haste*, *Lesson by Pain* and the like) can't be used to give another one, so two characters can't pass it back and forth.
-- **Sheathing.** A sheathe (*Return to the Scabbard* in [The Art of Cutting](styles.md#the-art-of-cutting)) resets every rider that counts your first attack or first Strike of the fight (*One Cut*, *A Few Serious Blows*, *Thought Is Slower*, *Blade at Rest* and the like): your next attack and your next Strike count as your first again. Riders that work once per foe or once a round aren't affected.
+- **Sheathing.** A sheathe (*Return to the Scabbard* and *Sheathe After the Clash* in [The Art of Cutting](styles.md#the-art-of-cutting)) resets every rider that counts your first attack or first Strike of the fight (*One Cut*, *A Few Serious Blows*, *Thought Is Slower*, *Blade at Rest* and the like): your next attack and your next Strike count as your first again. Riders that work once per foe or once a round aren't affected.
 
 ## Turn slots
 

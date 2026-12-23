@@ -1422,6 +1422,22 @@ Once worn armour took damage off every hit, each martial style got a limit on wh
 
 `python3 tools/combat-sim/builds.py styles` runs it with the limits. Set `ARMOUR_LIMIT=off` in front for no limits, or `ARMOUR_LIMIT=most` for everyone at their limit.
 
+## Weak links in the Art of Cutting
+
+Ethan asked which nodes of [The Art of Cutting](styles.md#the-art-of-cutting) didn't pull their weight. *Cut Before the Bow* was the clearest. A Tier III character starts with 2 Flame and a foe of that Tier has Guard 5, so its Strike could rarely be paid for without *Through the Guard*. Now that Strike ignores Guard.
+
+**Method.** The first full party from [Simulated playtest](simulated-playtest.md) against the nine sample encounters of Tiers III to V, 1,200 fights each. Its Cutter has the node or doesn't. The numbers are the chance to win.
+
+| Cut Before the Bow | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- |
+| Not taken | 94% | 94% | 100% |
+| Before | 94% | 91% | 100% |
+| Now | 96% | 92% | 100% |
+
+- **It's worth its slot at Tier III now, and not too strong.** At Tier IV the party still wins slightly less often with it, because the first turn loses an action.
+- ***Sheathe After the Clash*** also sheathes the blade once a fight now. It moved these results by less than half a point, because this Cutter seldom wins a clash.
+- **Not measured:** *Unhurried Feet*, *Find the Seam*, *Cut the Thread*, *Unravel* and *Cut Between Moments*. The mock fights don't play them.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
