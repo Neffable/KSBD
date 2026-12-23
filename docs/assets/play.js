@@ -929,6 +929,8 @@
   var G = null, CAMP = null;
   var UI = { sel: null, pending: null, logOpen: true, setup: { party: { cutter: "me", monk: "me", angel: "me", white: "me" }, enc: "bridge", ask: true, speed: 1 } };
   try { var saved = JSON.parse(localStorage.getItem("ksbd-play-v1") || "null"); if (saved) Object.assign(UI.setup, saved); } catch (e) { /* no storage */ }
+  var LOG_KEY = "ksbd-play-log"; // whether the combat log was left minimized
+  try { UI.logOpen = localStorage.getItem(LOG_KEY) !== "min"; } catch (e) { /* no storage */ }
   function saveSetup() { if (TUT.on || NET.guest) return; if (CAMP) CAMP.keep(); try { localStorage.setItem("ksbd-play-v1", JSON.stringify(NET.host ? NET.ownSetup(UI.setup) : UI.setup)); } catch (e) { /* no storage */ } }
 
   var uid = 0;
@@ -4881,6 +4883,11 @@
   function choosePc(ready) {
     var mine = ready.filter(function (u) { return u.ctrl === "me"; });
     if (!mine.length) return Promise.resolve(ready[0]);
+    // a hero fighting alone is the only one who can go: don't ask
+    if (ready.length === 1 && heroes().length === 1) {
+      if (!UI.sel || !alive(byId(UI.sel)) || byId(UI.sel).side !== "foe") UI.sel = null;
+      return Promise.resolve(ready[0]);
+    }
     return new Promise(function (resolve) {
       G.waiting = { kind: "choose", ready: ready, resolve: function (u) { G.waiting = null; resolve(u); } };
       if (!UI.sel || !alive(byId(UI.sel)) || byId(UI.sel).side !== "foe") UI.sel = null;
@@ -9696,11 +9703,29 @@
   // instead of the free move. Half-Step and the Will rider give extra moves
   // that ignore Withdraw. Seo's Fold Space makes the free move a teleport.
   // your own move on your turn, which Undo can take back
-  // Imperceptible Speed: Seo's one band a round, between turns
+  // Imperceptible Speed: Seo's one band a round, between turns. Alone, nobody
+  // asks who acts next, so it's offered as her turn starts instead.
+  function speedNow() {
+    var w = myWait(), seo = byKey("white"), t = G.turn;
+    if (!w || !seo || !alive(seo) || seo.ctrl !== "me" || !mineU(seo) || seo.roundFlags.speed || canMove(seo, true) || G.round < 1) return null;
+    if (w.kind === "choose") return seo;
+    return w.kind === "act" && w.u === seo && heroes().length === 1 && !G.busy && !UI.pending && !t.bonus && !t.moved && !t.pressed && !t.struck && t.acts >= 2 ? seo : null;
+  }
+  function speedHtml() {
+    var seo = speedNow();
+    return seo ? '<p class="kp-hint">Imperceptible Speed (once a round): Seo ' + (seo.T >= 2 ? "teleports" : "moves") + ' one band now.</p><div class="kp-row">' + links(seo.pos).map(function (z) { return '<button type="button" class="kp-btn kp-sm" data-speed="' + z + '">Seo → ' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>" : "";
+  }
   function seoSpeed(to) {
     var seo = byKey("white");
     if (!seo || !alive(seo) || seo.roundFlags.speed || !mineU(seo)) return;
     if (NET.guest) { NET.act({ k: "speed", to: to }); return; }
+    if (G.waiting && G.waiting.kind === "act") {
+      if (!speedNow()) return;
+      var mine = G.turn; snapshot("Imperceptible Speed");
+      seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0); G.busy = true;
+      stepUnit(seo, { to: to }, seo.T >= 2 ? "teleport" : "slip").then(function () { log("pc", nm(seo) + (seo.T >= 2 ? " teleports" : " moves") + " with imperceptible speed."); conviction(seo); G.turn = mine; G.busy = false; render(); });
+      return;
+    }
     seo.roundFlags.speed = true; G.turn = newTurnCtx(seo, 0);
     stepUnit(seo, { to: to }, seo.T >= 2 ? "teleport" : "slip").then(function () { log("pc", nm(seo) + (seo.T >= 2 ? " teleports" : " moves") + " with imperceptible speed."); conviction(seo); G.turn = null; render(); });
   }
@@ -12171,14 +12196,12 @@
     if (!w) return '<div class="kp-panel kp-wait">' + (NET.on ? partyHtml() : "") + '<p>' + (NET.on && NET.waitText() ? NET.waitText() : G.turn && G.turn.u ? esc(G.turn.u.name) + " is acting…" : "…") + "</p></div>";
     if (w.kind === "foe" || w.foe) return gmPanel(w);
     if (w.kind === "choose") {
-      var seo = byKey("white");
-      var speed = seo && alive(seo) && seo.ctrl === "me" && mineU(seo) && !seo.roundFlags.speed && !canMove(seo, true) && G.round >= 1;
       return '<div class="kp-panel"><h3>Who acts next?</h3><p class="kp-hint">Your side acts. Pick a hero (or tap their token).</p>' + partyHtml() +
-        (speed ? '<p class="kp-hint">Imperceptible Speed (once a round): Seo ' + (seo.T >= 2 ? "teleports" : "moves") + ' one band now.</p><div class="kp-row">' + links(seo.pos).map(function (z) { return '<button type="button" class="kp-btn kp-sm" data-speed="' + z + '">Seo → ' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>" : "") +
+        speedHtml() +
         (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u);
+    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u) + speedHtml();
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -12317,7 +12340,7 @@
         return '<div class="kpa-foe' + (UI.sel === f.id ? " kp-on" : "") + '">' + (u ? '<button type="button" class="kp-btn kp-sm' + (UI.sel === f.id ? " kp-on" : "") + '" data-tgt="' + f.id + '">' + (UI.sel === f.id ? "Targeted" : "Target") + "</button> " + bandName(span(u, f)) + (inReach(u, f) ? " ⚔" : "") : "") + statCard(f) + "</div>";
       }).join("") || '<p class="kp-hint">No foes left.</p>';
     }
-    else if (k === "log") body = logHtml();
+    else if (k === "log") body = logHtml("kpa-logs");
     else if (k === "scene") body = sceneHtml() || '<p class="kp-hint">No scene features here.</p>';
     return '<div class="kpa-sheet" role="dialog" aria-label="Details"><div class="kpa-sheeth">' + tabs.map(function (x) { return '<button type="button" class="kp-btn kp-sm' + (k === x[0] ? " kp-on" : "") + '" data-sheet="' + x[0] + '">' + x[1] + "</button>"; }).join("") + '<span class="kp-sp"></span><button type="button" class="kp-btn kp-sm" data-sheet="close" aria-label="Close">✕</button></div><div class="kpa-sheetb">' + body + "</div></div>";
   }
@@ -12328,8 +12351,8 @@
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
       '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button></header>';
     if (wide) {
-      return '<div class="kp kpa kpa-wide">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
-        '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + logHtml() + "</aside></div>" + modalHtml() + "</div>";
+      return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + logHtml("kpa-log") +
+        '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + "</aside></div>" + modalHtml() + "</div>";
     }
     var pend = UI.pending && myWait() && myWait().kind === "act" ? '<div class="kpa-pend">' + pendingHtml(myWait().u, byId(UI.sel)) + "</div>" : gmWait() && gmPending(gmWait()) ? '<div class="kpa-pend">' + gmCard(gmWait(), gmPending(gmWait())) + "</div>" : "";
     return '<div class="kp kpa">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
@@ -12439,10 +12462,13 @@
     return "·";
   }
   function mathHtml(m) { return '<div class="kp-tiph"><b>How it adds up</b></div>' + m.map(function (x, i) { return '<p class="' + (i === 0 ? "kp-mh" : /^=/.test(x) ? "kp-mt" : /^(Hit|Missed)/.test(x) ? "kp-mr" : "") + '">' + esc(x) + "</p>"; }).join(""); }
-  function logHtml() {
+  // On a wide app window the log lies over the map's bottom left corner ("kpa-log")
+  // and can be shrunk to its title; a phone's sheet ("kpa-logs") always shows it all.
+  function logHtml(where) {
+    var open = UI.logOpen || where === "kpa-logs", over = where === "kpa-log";
     var base = Math.max(0, G.log.length - 120);
     var items = G.log.slice(-120).map(function (l, i) { return '<li class="kp-l-' + l.cls + (l.m && !veiled(l) ? " kp-hasm" : "") + '"' + (l.m && !veiled(l) ? ' data-li="' + (base + i) + '" tabindex="0"' : "") + '><span class="kp-li" aria-hidden="true">' + logIcon(l) + "</span><span>" + logText(l) + "</span></li>"; }).join("");
-    return '<div class="kp-log' + (UI.logOpen ? "" : " kp-closed") + '"><div class="kp-logh"><b>Combat log</b><button type="button" class="kp-btn kp-sm" data-cmd="log">' + (UI.logOpen ? "Hide" : "Show") + "</button></div><ol>" + items + "</ol></div>";
+    return '<div class="kp-log' + (where ? " " + where : "") + (open ? "" : " kp-closed") + '"><div class="kp-logh"><b>Combat log</b>' + (where === "kpa-logs" ? "" : '<button type="button" class="kp-btn kp-sm" data-cmd="log" aria-expanded="' + open + '"' + (over ? ' aria-label="' + (open ? "Minimize" : "Open") + ' the combat log" title="' + (open ? "Minimize" : "Open") + '">' + (open ? "–" : "+") : ">" + (open ? "Hide" : "Show")) + "</button>") + "</div><ol>" + items + "</ol></div>";
   }
 
   function foeCard(t) {
@@ -12622,7 +12648,8 @@
     var logScroll = keepLog ? keepLog.scrollTop : null;
     var atBottom = keepLog ? keepLog.scrollTop + keepLog.clientHeight >= keepLog.scrollHeight - 8 : true;
     var before = {};
-    if (UI.setup.speed) before = tokSpots();
+    if (UI.setup.speed && !UI.still) before = tokSpots(); // the map changes size with the log: nobody has moved
+    UI.still = false;
     var mapScroll = mapView(), keepTop = mapScroll ? mapScroll.scrollTop : 0, keepLeft = mapScroll ? mapScroll.scrollLeft : 0;
     var spots = APP && keepPanes();
     if (APP) { lastWide = wideApp(); root.innerHTML = appHtml(); }
@@ -12703,7 +12730,8 @@
   function lookAt(id, mid) {
     var v = mapView(), tk = v && v.querySelector('.kp-tok[data-unit="' + id + '"]');
     if (!tk) return;
-    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-ticker"); // the last log lines lie over the map
+    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-ticker, .kpa-log"); // the log lies over the map
+    if (tick && tick.classList.contains("kpa-log") && t.left > tick.getBoundingClientRect().right) tick = null; // a computer: clear of it
     var low = tick && tick.offsetHeight ? Math.min(m.bottom, tick.getBoundingClientRect().top) : m.bottom - 40, foot = Math.max(low - 5, m.top + 60);
     if (mid || t.top < m.top + 20 || t.bottom > foot) v.scrollTop += (t.top + t.bottom) / 2 - (m.top + low) / 2;
     if (zoom.k > 1 && (mid || t.left < m.left + 10 || t.right > m.right - 10)) v.scrollLeft += (t.left + t.right) / 2 - (m.left + m.right) / 2;
@@ -12744,7 +12772,7 @@
     zoom.k = k;
     var v = mapView(), z = v && v.querySelector(".kp-mapz");
     if (!z) return;
-    var on = k > 1, fit = root.querySelector(".kp-zoomfit");
+    var on = k > 1, fit = root.querySelector(".kp-zoomfit"), corner = root.querySelector(".kpa-log"); // zoomed in, the map scrolls clear of the log
     v.classList.toggle("kp-zoomed", on);
     // a second finger must not scroll the board while the pinch is moving it
     v.style.overflow = pinch ? "hidden" : "";
@@ -12753,7 +12781,7 @@
       z.style.width = zoom.w + "px"; z.style.height = zoom.h + "px";
       z.style.transform = "scale(" + k / zoom.base + ")";
       // keep it centred until it outgrows the space, and leave room to scroll to its end
-      z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px 0 " + zoom.h * (k - 1) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
+      z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px 0 " + (zoom.h * (k - 1) + (on && corner ? corner.offsetHeight + 8 : 0)) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
     } else z.removeAttribute("style");
     var big = on || zoom.base > 1;
     if (big && !fit) {
@@ -13420,7 +13448,7 @@
       if (ds.oath && UI.setup.oath) { delete UI.setup.oath[ds.oath]; saveSetup(); render(); return; }
       if (ds.cmd === "rest" || ds.cmd === "downtime") { restUp(ds.cmd === "downtime"); saveSetup(); render(); return; }
       if (ds.cmd === "newsession") { UI.setup.scars = {}; UI.setup.seen = {}; saveSetup(); render(); return; }
-      if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; render(); return; }
+      if (ds.cmd === "log") { UI.logOpen = !UI.logOpen; try { localStorage.setItem(LOG_KEY, UI.logOpen ? "open" : "min"); } catch (e) { /* no storage */ } UI.still = true; render(); return; }
       if (ds.cmd === "undo") { undo(); render(); return; }
       if (ds.cmd === "sound") { UI.setup.sound = !soundOn(); saveSetup(); if (UI.setup.sound) sfx("blip"); render(); return; }
       if (ds.cmd === "end" && myWait() && myWait().kind === "act" && !G.busy) { endMine(); return; }
