@@ -63,7 +63,7 @@ Design decision (December 2026): you used to choose one Form for the whole fight
 **Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot or an attack tag. Three limits keep it a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
 { #companion-arts }
 
-**Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+2 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +2 Edge, not +3. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
+**Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+4 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +4 Edge, not +5. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
 { #same-bonus-best-one }
 
 Design decision (December 2026): attack tags let styles combo where the fiction says they should, as *Exalted*'s weapon keywords do. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
@@ -97,7 +97,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Blade at Rest** | Passive · Bladed | Form | Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: +1 boon, or +Tier damage instead if the target hasn't acted yet this fight or you've sheathed since your last Strike. |
 | II | **Through the Guard** | Active · Strike | Clean Line | Once a fight, Strike at the target's Guard − 2. |
 | II | **Ryam's Lesson** | Passive | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
-| II | **All or Nothing** | Passive | Clean Line | Your Declared Strikes deal +1 damage. |
+| II | **All or Nothing** | Passive | Clean Line | Your Declared Strikes deal extra damage equal to half your Tier (rounded up). |
 | II | **Return to the Scabbard** | Active · Action | Blade at Rest | Once a fight, sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* if you've spent it. |
 | III | **Divide the Many** | Passive | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
@@ -148,7 +148,12 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 **Needs:** A medium or heavy Bladed weapon: a sword or heavier. Taught by Ryo ten Ryam's line or the Belligerent Knights.
 
-**Form (root):** **Law of Shape**: +1 Edge (+2 from Tier III). When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame.
+**Form (root):** **Law of Shape**: +2 Edge (+3 from Tier III); +1 Defense; +1 HP per Tier. When your Strike hits, you may push the target one band. Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame.
+
+**The poison of the hilt.** Sword Law is strong from the first lesson and stays strong, and it never lets go of you. Once you own *The Hand Becomes the Sword*, whatever Form you're in:
+
+- **You can't hold back.** Any living foe you drop dies. You can't choose to spare it, and an ability that would knock it out kills it instead.
+- **Your hand is a sword.** Outside a fight, rolls that need a gentle hand take a curse: tending a wound, picking a lock, calming an animal, holding a child.
 
 ???+ info "Tree diagram"
 
@@ -156,7 +161,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/sword-law.svg).
 
-**Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword** adds to the Form: +1 Edge more.
+**Branch: Weight** (raw damage). Keystone **The Hand Becomes the Sword** adds to the Form: +1 Edge more; +1 Armor; +1 HP per Tier; and you can't spare anyone (see *The poison of the hilt*).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -285,7 +290,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 
     Ki Rata is the most dangerous fist art on the Wheel, and it's meant to be the strongest style in these rules. It's also a death sentence to learn without leave. Talk to your GM and get their approval before you spend XP on any Ki Rata node.
 
-**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 6, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you. While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
+**Form (root):** **Single Point**: your Unarmed Strikes gain Edge equal to your Tier + 2 against a foe you've hit with a Press this turn. If you put more Flame into a Strike or a Ki Rata technique than your Tier + 2 (or 6, if that's higher), take 1 damage for each Flame over it, hit or miss, ignoring Armor. If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you. While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art. The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom.
 
 **The price.** Ki Rata hits harder than any other style, and it costs more than XP:
 
@@ -310,7 +315,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
 | II | **Meridian Map** | Passive | One-Point Blow + Wrong Meridian ([Medicine Palm](#medicine-palm)) | A One-Point Blow against a Weakened foe also leaves it Sealed until the end of its next turn. |
-| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals 5 extra damage. |
+| III | **Eight Points** | Passive | Two-Point Blow or Pin-Prick | When you wager 8+ Flame on a Strike at one foe, it deals 8 extra damage. |
 | III | **Four Points** | Upgrade of *Two-Point Blow* | Two-Point Blow | Two-Point Blow reaches Medium and ignores cover. |
 | III | **Point Through the Palm** | Passive | Two-Point Blow + Bell Across the Yard ([Empty Palms](#empty-palms)) | Your Presses reach Short, and a Press that hits from Short gives +1 Flame. |
 | IV | **Ten-Point Blow** | Active · Strike | Eight Points or Four Points | Once a fight, a Strike that hits as a Burst. You take damage equal to your Tier, on top of Single Point's. |
@@ -331,15 +336,15 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | III | **Lasting Numbness** | Upgrade of *Numbing Point* | Numbing Point | Numbing Point lasts until the target spends an action to shake it off. |
 | IV | **Silent Voice** | Gambit (4 Flame) | The 46th Strike or Mercy of the Temple | The target is Sealed and Stunned. |
 
-**Branch: Time Stop** (speed and evasion). Keystone **Stop Time** adds to the Form: +1 Defense and +1 interrupt.
+**Branch: Time Stop** (speed and evasion). Keystone **Stop Time** adds to the Form: +2 Defense and +1 interrupt.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Breathing Method** | Passive | Form | Start each fight with +1 Flame. Once a turn, when your Press hits, gain 1 Flame. |
+| I | **Breathing Method** | Passive | Form | Start each fight with +2 Flame. Once a turn, when your Press hits, gain 2 Flame. |
 | I | **Hidden Channel** | Upgrade of *Single Point* | Form | Once a fight, Single Point's self-damage doesn't hurt you. |
+| I | **Coil Away** | Interrupt | Form | Once a round, after a Strike hits you, halve its damage. |
 | II | **Stolen Moment** | Interrupt | Breathing Method | Once a fight, take one action at the start of any foe's turn. |
-| II | **Coil Away** | Interrupt | Breathing Method | Once a round, after a Strike hits you, halve its damage. |
-| II | **Second Breath** | Upgrade of *Breathing Method* | Breathing Method | Also gain 1 Flame the first time you're bloodied each fight. |
+| II | **Second Breath** | Upgrade of *Breathing Method* | Breathing Method | +1 HP per Tier. Also gain 1 Flame the first time you're bloodied each fight. |
 | II | **Empty the Lungs** | Passive | Breathing Method | A Press that hits also makes the target lose 1 Flame. |
 | III | **Ten Thousand Blows** | Active · Press | Stolen Moment or Second Breath | A Press against one foe at Close: ten thousand blows in a moment. On a hit, its Guard drops by your Tier instead of 1. |
 | III | **Unseen Fingers** | Passive | Stolen Moment + Slow, Frightening Form | Foes you've Pacified can't use interrupts against you. |
@@ -548,7 +553,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 
 **Needs:** Unarmed. Taught in the Low Oak province, by a brutal school.
 
-**Form (root):** **Sword Hand**: your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, and your Unarmed Strikes get +2 Edge. From round 4 on, take a curse on all attacks unless you've dropped a foe.
+**Form (root):** **Sword Hand**: your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed. Your Unarmed Strikes get +4 Edge (+6 from Tier III) until you're winded. From round 4 on you're winded: you lose that Edge, take a curse on all attacks and have only one action a turn. Dropping a foe gives you your wind back until the end of your next turn.
 
 ???+ info "Tree diagram"
 
@@ -573,7 +578,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | IV | **Sever Rock** | Active · Strike | Cleave Bone or Strip to the Bone | A Strike that ignores Armor and cover and removes one feature at the target's band. |
 | IV | **Thirty Places** | Upgrade of *Sever Rock* | Sever Rock | A foe Sever Rock drops is scattered to thirty places: it can't be Rescued, and a devil or angel can't return. |
 
-**Branch: Killing School** (speed). Keystone **Terrible Sight** adds to the Form: the round-4 curse starts at round 6.
+**Branch: Killing School** (speed). Keystone **Terrible Sight** adds to the Form: you're winded from round 5, not round 4.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
@@ -583,7 +588,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **Blood Before Breakfast** | Upgrade of *First Blood* | First Blood | First Blood gives +2 starting Flame if you Strike on your first turn. |
 | II | **Two Blows, One Breath** | Passive | First Blood | If your Press and Strike both hit the same foe in one turn, the Strike deals +1 damage. |
 | II | **Killer's Stare** | Gambit (2 Flame) | First Blood | The target gains Hatred of you and can't move away from you on its next turn. |
-| III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 1 Flame and clears the round-4 curse. |
+| III | **Kill to Rest** | Passive | A Few Serious Blows or Blood Before Breakfast | Dropping a foe gives you 2 Flame. |
 | III | **Serious Blow** | Upgrade of *A Few Serious Blows* | A Few Serious Blows | A Few Serious Blows also applies to your first Strike against each new foe. |
 | III | **Three Blows** | Upgrade of *Two Blows, One Breath* | Two Blows, One Breath | Two Blows, One Breath adds +2 damage instead of +1. |
 | IV | **Terrible Sight** | Active · Strike | Kill to Rest or Serious Blow | Once a fight, Strike, and if it drops the target, Strike again at another foe in reach. |
@@ -599,9 +604,9 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **Vomit Again** | Upgrade of *Train Until You Vomit* | Train Until You Vomit | +1 Armor while bloodied. |
 | II | **Iron Skull Drills** | Passive | Train Until You Vomit + Impervious ([Head of John](#head-of-john)) | Unarmed attacks deal 1 less damage to you. |
 | III | **Last Strength** | Interrupt | Ruined Body or Vomit Again | Once a fight, when you'd be defeated, make a Strike first. |
-| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +2 damage and the round-4 curse doesn't apply. |
+| III | **Exhausted Killer** | Passive | Ruined Body + A Few Serious Blows | While bloodied, your Strikes deal +2 damage, and being winded doesn't curse your attacks. |
 | III | **Predator's Hunger** | Upgrade of *Sword Hand* | Ruined Body | While bloodied, your Unarmed Strikes get +1 to hit. |
-| IV | **Three Monks** | Passive | Last Strength or Exhausted Killer | You may ignore the round-4 curse for the rest of the fight by taking 1 Debt to your school. |
+| IV | **Three Monks** | Passive | Last Strength or Exhausted Killer | You may ignore being winded for the rest of the fight by taking 1 Debt to your school. |
 
 **Capstone (Tier V, two keystones):** **Evil School** · Free: once a fight, for the rest of the round every unarmed Strike you make ignores Guard and drops any foe it leaves bloodied. Afterwards you're Stunned and take a Scar.
 
@@ -1005,7 +1010,7 @@ Twenty-five ways to hone the soul. Near-immunity to the flesh's weakness, and an
 | III | **Breath Between Purities** | Passive | Three Nights of Typhoon or Deeper Water | When a foe misses you, gain 1 Flame (once a round). |
 | III | **Water Finds the Flaw** | Passive | Guardian of the Font + See the Flaw | See the Flaw also tells your allies at Close; their first attack against that foe gets +1 boon. |
 | III | **Unmoved Monk** | Upgrade of *Three Nights of Typhoon* | Three Nights of Typhoon | The Armor stays until you're pushed, not until you move. |
-| IV | **The Font Within** | Interrupt | Breath Between Purities or Water Finds the Flaw or Unmoved Monk | Once a fight, when you'd be bloodied, regain HP equal to twice your Tier instead. |
+| IV | **The Font Within** | Interrupt | Breath Between Purities or Water Finds the Flaw or Unmoved Monk | Once a fight, when you'd be bloodied, regain HP equal to your Tier instead. |
 | IV | **Ovis's Clear Spring** | Upgrade of *The Font Within* | The Font Within | The Font Within also restores your Flame to its starting amount. |
 
 **Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: you are immune to every status. Once a story, survive anything at 1 HP. Each time you use it, gain a Scar from self-mutilation.
@@ -1110,7 +1115,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | IV | A storm that crushes a foe, turns blows back or splits the field | Will alone |
 | V | *Blood Sated Sword Soul*, which cleaves mountains | Will alone, once a story |
 
-**Form (root):** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn it swings round once more: one foe at Short or closer takes *orbit damage* equal to half your Tier (rounded down, but at least 1). You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
+**Form (root):** **Answering Blade**: your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand. At the end of your turn it swings round once more: one foe at Short or closer takes 1 *orbit damage*. You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed.
 
 **Orbit damage** is what your weapons do by themselves at the end of your turn. It needs no roll and can't be clashed, but Armor lowers it.
 
@@ -1133,11 +1138,11 @@ Design decision (December 2026): this tree used to start at Tier III with at lea
 | II | **Ten Thousand Clean Lines** | Passive | Quick Whistle + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your orbit damage gets +1 against a foe you've hit with a Press this turn. |
 | III | **Will Alone** | Passive | A Lifted Hand | You need no word and no gesture: being Sealed never stops your weapons. In Answering Blade, your Strikes and Presses reach Medium. |
 | III | **Blades in Orbit** | Upgrade of *Answering Blade* | Will Alone | Many weapons circle you now, not one. Orbit damage hits every foe at Close, or one foe at Short if none is at Close. |
-| III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 Edge per three weapons you keep in the air (max +2). |
+| III | **Many Edges** | Passive · Bladed or Smashing | Will Alone | +1 Edge per three weapons you keep in the air (max +1). |
 | III | **Drive Into the Sea** | Active · Strike | A Lifted Hand | A Strike that may push the target up to two bands; into a hazard it takes Edge damage again. |
 | III | **Look Down on Them** | Upgrade of *Ride the Blade* | Ride the Blade | In Ride the Blade, you always count as having high ground. |
 | IV | **Crushing Weight** | Active · Action | Blades in Orbit or Drive Into the Sea | Your weapons bear down on a foe within Short: it's Immobile and Vulnerable. |
-| IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +3). |
+| IV | **Thousand Edges** | Upgrade of *Many Edges* | Many Edges | Many Edges counts one per two weapons instead of three (max +2). |
 | IV | **Blood Draining Sword Soul** | Upgrade of *Answering Blade* | Crushing Weight + Blades in Orbit | Jagganoth's own secret: it needs his oath or his blade. When your orbit damage hurts a bloodied foe, regain 1 vigor for each. |
 
 **Branch: Edges Turn From Flesh** (defence). Keystone **Turn All Edges** adds to the Form: +1 Armor.
@@ -1165,7 +1170,7 @@ Design decision (December 2026): this tree used to start at Tier III with at lea
 | I | **Death Poetry** | Passive | Form | When you drop a foe, gain 2 Flame and 1 Halo. |
 | I | **Hungry Steel** | Passive | Form | Your orbit damage gets +1 against a bloodied foe. |
 | II | **Scatter the Field** | Active · Strike | Death Poetry | A Strike in a Sweep area, each foe for half damage. |
-| II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | Start each fight with +2 Flame. |
+| II | **Blades Already Drawn** | Passive | Death Poetry or Hungry Steel | Start each fight with +1 Flame. |
 | II | **Reaping Ring** | Passive | Death Poetry or Hungry Steel | +1 to hit against mobs. |
 | II | **Devil-King's Thirst** | Passive | Death Poetry + Taste ([Murderous Blade](#murderous-blade)) | When your orbit damage drops a foe, regain HP equal to your Tier. |
 | II | **Lesson of the Law** | Passive | Scatter the Field + Wide Arc ([Sword Law](#sword-law)) | Your area Strikes deal +1 damage to each foe. |

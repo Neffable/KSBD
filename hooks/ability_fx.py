@@ -305,7 +305,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "beast", "claws", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
+           "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
 
 
 def conds_ok(cs):
@@ -896,7 +896,7 @@ PASSIVES = [
     (r"(?:Start (?:each|every) fight with|start the fight with) \+(\d) Flame(?: and (\d) Halo)?",
      lambda m: [P("startF", n=int(m.group(1)))] + ([P("startHalo", n=int(m.group(2)))] if m.group(2) else [])),
     (r"\+(\d) starting Flame", lambda m: P("startF", n=int(m.group(1)))),
-    (r"(?:When you drop a foe|Dropping a foe)(?:,)? (?:gives you|gain|restores) (?:(\d) Flame|HP equal to your Tier)(?: and (\d) Halo)?(?: and clears the round-4 curse)?",
+    (r"(?:When you drop a foe|Dropping a foe)(?:,)? (?:gives you|gain|restores) (?:(\d) Flame|HP equal to your Tier)(?: and (\d) Halo)?",
      lambda m: [P("trig", on="drop", what="flame" if m.group(1) else "hp", n=int(m.group(1)) if m.group(1) else "T")] +
                ([P("trig", on="drop", what="halo", n=int(m.group(2)))] if m.group(2) else [])),
     (r"When you drop a foe, gain (\d) Flame and (\d) Halo",
@@ -935,7 +935,9 @@ PASSIVES = [
     (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features)",
      lambda m: P("nodiff", n=1)),
     (r"While bloodied, \+(\d) Edge", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
-    (r"While bloodied, your Strikes deal \+(\d) damage(?: and the round-4 curse doesn't apply)?",
+    (r"While bloodied, your Strikes deal \+(\d) damage, and being winded doesn't curse your attacks",
+     lambda m: [P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]}), prider("Sword Hand", on="curseSelf", addIf=["!bloodied"])]),
+    (r"While bloodied, your Strikes deal \+(\d) damage",
      lambda m: P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
     (r"Crowd Is a Wall: .*|\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
      lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
@@ -1043,7 +1045,10 @@ LINKS = [
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest
-    (r"\+1 Edge \(\+2 from Tier III\)", [P("edge", n=1, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
+    (r"\+2 Edge \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
+    (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
+    (r"\+2 Edge \(\+3 from Tier III\); \+1 Defense; \+1 HP per Tier",
+     [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3")), P("def", n=1)]),
     (r"Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
@@ -1070,8 +1075,8 @@ LINKS = [
      irider("Stagger Aside", works=[dict(e="hold")])),
     (r"Your misses still deal half your Tier \(rounded up\) in damage", P("missDmg", n="hT")),
     # Ki Rata
-    (r"your Unarmed Strikes gain Edge equal to your Tier against a foe you've hit with a Press this turn",
-     P("edge", n="T", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
+    (r"your Unarmed Strikes gain Edge equal to your Tier \+ 2 against a foe you've hit with a Press this turn",
+     P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
     (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 6, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
      P("recoil", over=2, floor=6)),
     (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
@@ -1083,8 +1088,8 @@ LINKS = [
     (r"You can't do this while your focus is broken", NOTE),
     (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
-    (r"When you wager 8\+ Flame on a Strike at one foe, it deals 5 extra damage",
-     P("dmg", n=5, on="strike", **iff("wager:8", "!area"))),
+    (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
+     P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
     (r"A One-Point Blow against a Weakened foe also leaves it Sealed" + UNTIL, rider("One-Point Blow", st=["Sealed"], **iff("tSt:Weakened"))),
     (r"Ten-Point Blow can be used twice a fight, and each use costs you its self-damage", rider("Ten-Point Blow", set={"uses": 2})),
     (r"You can choose to leave any foe you drop alive and conscious, and they can't act until the end of the scene", NOTE),
@@ -1132,9 +1137,13 @@ LINKS = [
     (r"You ignore Wound penalties and the first status each fight", [tag("noWound"), P("shrug", n=1)]),
     (r"Hardship ignores the first two statuses each fight", P("shrug", n=1)),
     (r"\+1 Flame at the start of your turn if you moved two or more bands on your last turn", P("trig", on="turn", what="flame", n=1, **iff("movedLast:2"))),
-    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed, and your Unarmed Strikes get \+2 Edge",
-     [tag("alsoBladed"), P("edge", n=2, on="strike", tag="Unarmed")]),
-    (r"From round 4 on, take a curse on all attacks unless you've dropped a foe", P("curseSelf", n=1, on="attack", **iff("!round<=3", "!dropped"))),
+    (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed", tag("alsoBladed")),
+    (r"Your Unarmed Strikes get \+4 Edge \(\+6 from Tier III\) until you're winded",
+     [P("edge", n=4, on="strike", tag="Unarmed", **iff("!winded")), P("edge", n=2, on="strike", tag="Unarmed", **iff("!winded", "tier:3"))]),
+    # what "winded" means is play.js winded(): one action a turn, too
+    (r"From round 4 on you're winded: you lose that Edge, take a curse on all attacks and have only one action a turn",
+     [tag("wind"), P("curseSelf", n=1, on="attack", **iff("winded"))]),
+    (r"Dropping a foe gives you your wind back until the end of your next turn", NOTE),
     (r"In rounds 1-3, your Unarmed Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed", **iff("round<=3"))),
     (r"Your Strikes deal their damage straight past vigor", P("pastVig", n=1, on="strike")),
     (r"Drawn Strikes also deal their damage straight past vigor", P("pastVig", n=1, on="strike", **iff("drawn"))),
@@ -1637,7 +1646,7 @@ INT_FX = [
     (r"it hits you instead", [dict(e="redirect")], None),
     (r"absorb it; gain Flame equal to its source's Tier", [dict(e="absorb")], None),
     (r"they stay at 1 HP", [dict(e="stay1")], None),
-    (r"regain HP equal to twice your Tier instead", [dict(e="heal", n="2T")], None),
+    (r"regain HP equal to your Tier instead", [dict(e="heal", n="T")], None),
     (r"(?:and )?become Weakened until the end of your next turn", [dict(e="selfSt", st=["Weakened"])], None),
     (r"halve its damage if it hits", [dict(e="kettle")], None),
     (r"(?:it|the attacker) takes damage equal to your Tier anyway", [dict(e="hurtSrc", n="T")], None),

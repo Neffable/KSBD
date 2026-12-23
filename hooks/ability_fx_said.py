@@ -446,8 +446,7 @@ SAID = {
         [P("breakFeat", on="strike", types=["cover"], need="cover", once="fight", **iff("close"))],
     "After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor": [P("pierce", n=1, on="strike", tag="Unarmed", **iff("pressHit"))],
     "Your Unarmed Strikes can't be Disarmed or broken, and striking stone, iron or armour never hurts you": [P("immune", st=["Disarmed"])],
-    "You may ignore the round-4 curse for the rest of the fight by taking 1 Debt to your school":
-        [tag("monks"), prider("Sword Hand", on="curseSelf", addIf=["!fact:monks"])],
+    "You may ignore being winded for the rest of the fight by taking 1 Debt to your school": [tag("monks")],
     "your Presses with kicks get +1 to hit": [P("hit", n=1, on="press", tag="Unarmed")],
     "Once a turn, a Strike made with your hands after a Press hit this turn gets +Tier damage":
         [P("dmg", n="T", on="strike", tag="Unarmed", once="turn", **iff("pressHit"))],
@@ -565,8 +564,8 @@ SAID = {
     # ---- Sword Souls ("voice": your weapons still hear you, play.js gcond)
     "your Strikes and Presses reach Short, because your weapon flies out, cuts and returns to your hand":
         [P("reach", n=1, on="strike", **iff("voice")), P("reach", n=1, on="press", **iff("voice"))],
-    "At the end of your turn it swings round once more: one foe at Short or closer takes orbit damage equal to half your Tier (rounded down, but at least 1)":
-        [trig("turnEnd", "orbit", "lT", **iff("voice"))],
+    "At the end of your turn it swings round once more: one foe at Short or closer takes 1 orbit damage":
+        [trig("turnEnd", "orbit", 1, **iff("voice"))],
     "You command it out loud, with a word or a whistle, so this Form does nothing while you're Sealed": NOTE,
     "Your Presses against foes at Short get +1 to hit": [P("hit", n=1, on="press", **iff("far", "near:1"))],
     "You always know where every weapon within Medium is, held or hidden": STORY,
@@ -584,8 +583,8 @@ SAID = {
     "In Ride the Blade, you always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
     "Many weapons circle you now, not one": NOTE,
     "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
-    "+1 Edge per three weapons you keep in the air (max +2)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=2, on="strike")],
-    "Many Edges counts one per two weapons instead of three (max +3)": [prider("Many Edges", on="edge", set={"n": "blades2", "max": 3})],
+    "+1 Edge per three weapons you keep in the air (max +1)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=1, on="strike")],
+    "Many Edges counts one per two weapons instead of three (max +2)": [prider("Many Edges", on="edge", set={"n": "blades2", "max": 2})],
     "Jagganoth's own secret: it needs his oath or his blade": STORY,
     "When your orbit damage hurts a bloodied foe, regain 1 vigor for each": [tag("orbitDrain")],
     "Your orbit damage gets +1 against a foe you've hit with a Press this turn": [tag("orbitPressed")],

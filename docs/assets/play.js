@@ -352,7 +352,7 @@
     "Subdue": "Without Harm. Your next Strike deals no damage; on a hit the target is Pacified and can't act on its next turn.",
     "Release breath": "Store the Breath. Your next Strike lets out all the Flame you've stored, as extra damage.",
     "Pay in blood": "Blood Price, once a round. Turn HP into Flame for this turn's Strike: 2 HP for each. What you don't use is gone.",
-    "Drop the curse": "Three Monks. Ignore Sword Hand's curse for the rest of the fight, for 1 Debt to your school.",
+    "Drop the curse": "Three Monks. Ignore being winded for the rest of the fight, for 1 Debt to your school.",
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
@@ -419,7 +419,7 @@
   });
   Object.assign(TEXT, {
     "Still Mind": "You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame.",
-    "All or Nothing": "Your Declared Strikes deal +1 damage.",
+    "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up).",
     "Read the Line": "After any Press, hit or miss, your next Strike this turn gets +1 boon.",
     "Two Steps": "Half-Step also works after a Strike, hit or miss.",
     "Divide the Many": "A Strike also hits a second foe at Close to the target, for half damage.",
@@ -1670,7 +1670,7 @@
     if (t.crew) { t.gone = true; log("dmg", nm(t) + " is scattered."); return; }
     if (src && src.side !== t.side) palmMercy(src);
     if (t.asleep) src = null; // put to sleep, not dropped: nothing that feeds on a fall happens
-    if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; }
+    if (src && src.side !== t.side) { (src.felled = src.felled || {})[t.id] = 1; src.dropN = (src.dropN || 0) + 1; src.dropR = G.round; }
     if (src && src.gp && src.side !== t.side) gtrig(src, "drop", t, {});
     // Rot Spreads: the poison jumps to one foe at Close
     if (t.side === "foe" && !t.asleep && S(t, "Poisoned") && sideOf("pc").some(function (p) { return gtag(p, "rot"); })) {
@@ -3321,7 +3321,7 @@
     if (o.declared) { dmg += a.T; notes.push("Declared +" + a.T); }
     if (a.has && a.has["One Cut"] && (a.firstStrike || a.oneCutAgain) || o.label === "Bladeless Cut") { dmg += a.T; notes.push("One Cut +" + a.T); }
     a.oneCutAgain = false;
-    if (a.has && a.has["All or Nothing"] && o.declared) { dmg += 1; notes.push("All or Nothing +1"); }
+    if (a.has && a.has["All or Nothing"] && o.declared) { var aon = Math.ceil(a.T / 2); dmg += aon; notes.push("All or Nothing +" + aon); }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
     if (a.has && a.has["Clean Line"] && G.turn && G.turn.u === a && G.turn.pressHits) { var cl = G.turn.pressHits * (gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1); dmg += cl; notes.push("Clean Line +" + cl); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
@@ -3742,6 +3742,7 @@
       Object.keys(u.st).forEach(function (s0) { u.st[s0].seen = true; });
     }
     var acts = S(u, "Stunned") ? 0 : S(u, "Dazed") ? 1 : 2;
+    if (acts > 1 && winded(u)) { acts = 1; log("pc", nm(u) + " is winded: one action, a curse on attacks and no Edge from Sword Hand."); }
     if (u.slowStart) { u.slowStart = false; acts = Math.min(acts, 1); } // Cut Before the Bow
     return acts;
   }
@@ -4585,7 +4586,7 @@
       if (u.vanished) await reappear(u);
       if (u.vanishTill) await gReturn(u);
       if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
-      log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs ? " (Dazed: one action)" : "") + ".");
+      log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
       if (!bonusActs) beastStart(u);
       if ((u.tpl === "hunter" || u.custom && u.disc === "The Hunter") && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
     }
@@ -4982,8 +4983,8 @@
         damage(u, price(n), null, { past: true });
         u.F += n; T().bloodF = n;
       } },
-    { id: "Drop the curse", group: "free", label: "Ignore the round-4 curse (1 Debt)", show: function (u) { return gtag(u, "monks") && G.round >= 4 && !(u.facts && u.facts.monks); }, avail: function () { return ""; },
-      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); log("pc", nm(u) + " fights on without the curse."); } },
+    { id: "Drop the curse", group: "free", label: "Ignore being winded (1 Debt)", show: function (u) { return gtag(u, "monks") && winded(u) && !(u.facts && u.facts.monks); }, avail: function () { return ""; },
+      run: async function (u) { (u.facts = u.facts || {}).monks = true; takeDebt(u, "Three Monks, to the school"); if (T().acts < 2 && !T().struck && !T().pressed && !S(u, "Dazed")) T().acts++; log("pc", nm(u) + " fights on as if fresh."); } },
     // ---- Command Matter (an Art Form): add or remove a feature
     { id: "Command Matter", group: "free", show: function (u) { return !!u.custom && u.form === "Command Matter"; },
       avail: function (u, t) { return first(T().used["Command Matter"] ? "once a turn" : "", S(u, "Sealed") ? "Sealed" : "", commandPlan(u, t) ? "" : "nothing to shape in reach"); },
@@ -5640,7 +5641,7 @@
     await handFix(p, a);
   }
 
-  // an amount: 2, "T" (Tier), "2T", "T+1", "hT" (half Tier, rounded up), "lT" (half Tier, rounded down, at least 1), "E" (Edge), "H" (Halo), "W" (Will die)
+  // an amount: 2, "T" (Tier), "2T", "T+1", "hT" (half Tier, rounded up), "E" (Edge), "H" (Halo), "W" (Will die)
   function gv(v, u) {
     if (typeof v === "number") return v;
     var T = u.T || 1;
@@ -5650,7 +5651,6 @@
       case "3T": return 3 * T;
       case "-T": return -T;
       case "hT": return Math.ceil(T / 2);
-      case "lT": return Math.max(1, Math.floor(T / 2));
       case "E": return u.edge;
       case "H": return u.halo || 0;
       case "W": return u.will || 0;
@@ -5753,6 +5753,7 @@
       case "movedLast": return (u.bandsLast || 0) >= (+arg || 1);
       case "bands": return (u.bandsTurn || 0) >= (+arg || 1);
       case "dropped": return !!u.dropN;
+      case "winded": return winded(u);
       case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
       case "pursued": return !!(G.turn && G.turn.u === u && G.turn.pursued);
       case "pressedNow": return !!(G.turn && G.turn.u === u && G.turn.pressed);
@@ -5912,6 +5913,10 @@
     });
     if (style) { total += style.n; why = why.concat(style.names); style.cs.forEach(function (c) { if (ctx && !ctx.preview) onceUse(u, c, t); }); }
     return { n: total, why: why.filter(function (n, i, all) { return all.indexOf(n) === i; }) };
+  }
+  // Sword Hand: out of breath from round 4 (5 with Terrible Sight), unless you dropped a foe this round or last
+  function winded(u) {
+    return G.round >= (u.has && u.has["Terrible Sight"] ? 5 : 4) && !(u.dropR >= G.round - 1) && !(u.facts && u.facts.monks) && gtag(u, "wind");
   }
   function gflag(u, x, t, ctx) { return gmatch(u, x, null, t, ctx || {}).length > 0; }
   // a switch an ability turns on, looked up by name (hooks/ability_fx.py, "tag")

@@ -112,7 +112,7 @@ These tables are from the December 2026 style pass (2,000 fights a cell); see th
 What this showed, and what changed:
 
 - **HP nodes were too strong.** In this engine an extra 2 HP per Tier on every character moved a Deadly fight by 25 to 30 points, more than any damage node. Every "+2 HP per Tier" tree node is now "+1 HP per Tier" (Old Shell, Ancient Hide, Train Until You Vomit, Steaming Body, Starve Untroubled, Gem Weight, Mendicant's Body). The same bonus on the Kind Person Origin and the Iron Body talent is unchanged for now.
-- **Some new riders stacked too well.** These were cut back: *All or Nothing* (+2 damage, and only on a Declared all-in Strike; +1 since [one of each style](#one-of-each-style)), *Three Blows* and *Exhausted Killer* (+2, not +Tier), *Predator's Hunger* (+1 to hit, not Edge), *First Touch* (+1), *First Blood* (+1 starting Flame, +2 with its upgrade), *A Few Serious Blows* (+2, or +Tier against a higher-Tier foe), and *Older Than Gods* (now extends Primal Movement to every Legend instead of adding Edge).
+- **Some new riders stacked too well.** These were cut back: *All or Nothing* (+2 damage, and only on a Declared all-in Strike; half your Tier since [one of each style](#one-of-each-style)), *Three Blows* and *Exhausted Killer* (+2, not +Tier), *Predator's Hunger* (+1 to hit, not Edge), *First Touch* (+1), *First Blood* (+1 starting Flame, +2 with its upgrade), *A Few Serious Blows* (+2, or +Tier against a higher-Tier foe), and *Older Than Gods* (now extends Primal Movement to every Legend instead of adding Edge).
 - **Read the spread with care.** Trees whose nodes are mostly flat numbers (Pattram, Ki Rata, Head of John) look strongest here, because the script can credit them in full. Trees built on movement, statuses, gambits and areas (Cutting's Severance, Murderous Blade's drain, Krayu Mat's protection, and most of the Art) look weaker than they are, because it can't. The result to trust is that no build but Ki Rata, which is meant to, wins more than about 85–90% of Deadly fights, and that nothing else stands out the way the uncut Pattram build did (it won 99%).
 - **December 2026 style pass.** Before it, Deadly at Tier III / V was Pattram Sword Hand 78% / 87%, Ki Rata 69% / 90%, Head of John 73% / 78% and Murderous Blade 42% / 46%. Three trims and one boost: *A Few Serious Blows* +1 (was +2; still +Tier against a higher-Tier foe), *Kill to Rest* 1 Flame (was 2), *Eight Points* adds half your Tier, rounded up (was your Tier), *Skull Like a Stone* no longer adds Armor while bloodied (it now stops you being knocked Prone while bloodied), and *Frenzy* counts foes you've left bloodied as well as foes you've dropped. The script also got more honest: Murderous Blade's *Feed Now* and *Choke on It* are now played (most of its gain came from that), and Pattram's round-4 curse now applies at Tier V too, lifted only while bloodied, as the build has no *Terrible Sight*. After: Pattram 70% / 82%, Ki Rata 62% / 74%, Head of John 68% / 74%, Murderous Blade 62% / 70%. Pattram's Tier V number is now level with Pankrash (84%) and Medicine Palm (80%) rather than above them.
 - Every build sits well above the bare engine. That's expected, since the bare engine was always meant as a floor. If table play finds fights too easy, raise encounter budgets before cutting tree nodes.
@@ -121,7 +121,7 @@ What this showed, and what changed:
 
 In the lore Ki Rata is the most dangerous fist art there is, but in the tables above it used to trail Pattram Sword Hand (Deadly 62% against 70% at Tier III, 74% against 82% at Tier V). Now it's built to lead, by hitting one foe harder, and its price went up with it.
 
-(These tables came before [one of each style](#one-of-each-style), which gave Pattram and Sword Law more Edge and made *Coil Away* work once a round.)
+(These tables came before [one of each style](#one-of-each-style), which changed Ki Rata, Pattram, Sword Law and Sword Souls the most.)
 
 - **Stronger:** *Single Point* gives your Tier in Edge against a foe you've Pressed this turn (was +1 per Press), *Eight Points* adds 5 damage against one foe (was half your Tier), and *Breathing Method* also gives 1 Flame on a Press that hits.
 - **More dangerous:** every Flame you put into a Strike over your Tier + 2 (or 6, if that's higher) costs you 1 HP. *Ten-Point Blow*'s keystone halves that, and *Hidden Channel* spares you once a fight. The Form shuts out your other styles' passives, and the GM gains 1 Doom the first time it's seen each session. Being Dazed, Stunned, knocked Prone or beaten in a clash breaks your focus.
@@ -159,7 +159,7 @@ Deadly at the other Tiers, four of the build:
 
 - **It's a price for the lone master.** One Ki Rata fighter whose foes go after their focus wins 7 to 15 fewer Deadly fights in a hundred, and is still ahead of Pattram. *Monk's Silence* makes little difference here. Four of them hardly notice, since only one is open at a time and they hit back just as hard. Foes that give up a Strike to do it are easier to beat overall, so it pays most for a foe whose Strike Dazes or knocks Prone by itself, with a friend to take the opening. `python3 tools/combat-sim/builds.py focus` runs this table.
 - **Why the dodge costs 3 Flame.** *Outside the Moment* was first a free miss once a fight, on top of *Coil Away*. One fighter with both in a bare party won 70% / 78% of Deadly fights at Tiers III / V (55% / 63% without), and four of them won every fight. Then it spent *Coil Away*'s one use and 3 Flame: 58% / 69%. (*Coil Away* is once a round now, and the dodge is still once a fight.) At Tier III the fighter gives up *First Touch* and *Empty the Lungs* for the branch.
-- **Halving one Strike is strong in fours, whoever has it.** *Coil Away* alone takes four Ki Rata fighters from about 80% to 96% of Deadly fights at Tier III, and it would take four Pattram fighters from 71% to 89%. The rows in the tables above don't have it. If a whole table plays this branch, raise the budget. At Tier II, where *Coil Away* now sits, one fighter who takes it wins no more than one who doesn't.
+- **Halving one Strike is strong in fours, whoever has it.** *Coil Away* alone takes four Ki Rata fighters from about 80% to 96% of Deadly fights at Tier III, and it would take four Pattram fighters from 71% to 89%. The rows in the tables above don't have it. If a whole table plays this branch, raise the budget. At Tier II, where *Coil Away* sat at the time, one fighter who took it won no more than one who didn't. It is a Tier I node now.
 - The 46th Strike, Ten-Point Blow's area, Stop Time and the capstone aren't in these numbers, nor is being hunted.
 
 ### The style for crowds
@@ -548,63 +548,82 @@ Every table above puts four copies of a build, or one with three bare characters
 
 **Method.** One fighter of the style joins three fighters of three other styles, picked at random, on random Paths and in random turn order. The *gain* is that party's win rate minus the same party's with a fighter who has no style at all. It's the average of three fights: *Hard* (2 elites and 3 standard foes), *Deadly* (a Legend and 2 standard foes) and *Crowd* (5 standard foes and 2 mobs of 6), at Tiers III and V, 4,000 fights each. Chance moves a number by about 1 point. All 24 styles are in it, nine of them for the first time: Empty Palms, Fierce Horse Soul, Leisure Kicks, Demon Flips the Cart, Flying Snow, Shivering Arrow, Twenty Five Purities, Diamond Soul and Invincible Heavy Crashing Wave. Each style is shown by its best build.
 
-**The order** is a draft, strongest group first. "Lore" means the lore says so; "guess" means it doesn't, and the place is this game's reading.
+**The order**, strongest group first. "Lore" means the lore says so; "guess" means it doesn't, and the place is this game's reading. Ki Rata is meant to stand apart, by more than any other two groups do.
 
 | Place | Style | Why it's here | Gain before | Gain after |
 | --- | --- | --- | --- | --- |
-| 1 | Ki Rata | Lore: the most dangerous fist art in the multiverse | +20 | **+31** |
-| 2 | Sword Souls | Lore: Jagganoth's art, which wrecked Rayuba and nearly crushed Solomon David. Its exact place is a guess | +33 | **+27** |
-| 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +25 | **+27** |
+| 1 | Ki Rata | Lore: the most dangerous fist art in the multiverse | +20 | **+36** |
+| 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +24 | **+28** |
 | 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23** |
-| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals | +15 | **+17** |
-| 3 | Sword Law | Lore: there is no beating someone the sword has subsumed | +11 | **+15** |
-| 4 | Twenty Five Purities Path | Guess | +24 | **+26** |
-| 4 | Demon Flips the Cart | Guess | +31 | **+24** |
+| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals | +15 | **+16** |
+| 4 | Twenty Five Purities Path | Guess | +24 | **+24** |
+| 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
+| 4 | Demon Flips the Cart | Guess | +31 | **+23** |
+| 4 | Pattram Sword Hand | Lore: one of the strongest external styles, short of breath | +13 | **+23** |
 | 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23** |
-| 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+23** |
-| 4 | Head of John | Guess | +25 | **+19** |
-| 4 | Pattram Sword Hand | Lore: one of the strongest external styles | +13 | **+17** |
-| 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+23** |
+| 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22** |
+| 4 | Sword Souls | Lore: Jagganoth's art. Its place, level with Sword Law, is this game's choice | +33 | **+20** |
+| 4 | Head of John | Guess | +25 | **+18** |
+| 5 | Diamond Soul | Lore: its strikes are feeble; the rest is a guess | +22 | **+21** |
 | 5 | The Shadow Arts | Guess | +20 | **+19** |
 | 5 | Howl of the Cursed | Guess | +14 | **+15** |
 | 5 | Rider of the Endless Path | Guess | +12 | **+14** |
-| 5 | Vertigo Bullet | Guess | +11 | **+12** |
 | 5 | Shivering Arrow | Guess | +10 | **+12** |
 | 5 | Leisure Kicks | Guess | +10 | **+12** |
-| 5 | Murderous Blade | Guess | +9 | **+11** |
-| 6 | Pilgrim Fist | Lore: a well-known master lost to a low-ranking Ki Rata monk in three moves | +21 | **+21** |
+| 5 | Vertigo Bullet | Guess | +11 | **+11** |
+| 5 | Murderous Blade | Guess | +9 | **+10** |
+| 6 | Pilgrim Fist | Lore: a well-known master lost to a low-ranking Ki Rata monk in three moves | +21 | **+20** |
 | 6 | Flying Snow | Guess: an art of lightness, not of killing | +32 | **+19** |
-| 6 | Medicine Palm | Lore: healers, sworn to do no harm | +12 | **+14** |
+| 6 | Medicine Palm | Lore: healers, sworn to do no harm | +12 | **+12** |
 | 6 | Fierce Horse Soul | Lore: a very narrow use, nearly all defence | +4 | **+4** |
+
+Place 2 is empty on purpose: it's the gap under Ki Rata.
+
+**A style's shape matters as much as its place.** Four styles have a character in the lore that one average hides, so they were also measured at every Tier (1,500 fights each, so chance is nearer 2 points), and again in *long* fights where every foe has twice the HP. The best builds of the other strong styles run from +16 to +24 at Tier III and +23 to +27 at Tier V in the usual fights.
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Ki Rata | +32 | +35 | +36 | +39 | +36 |
+| The Art of Cutting | +7 | +8 | +23 | +21 | +34 |
+| Sword Law | +20 | +18 | +23 | +22 | +24 |
+| Pattram Sword Hand | +18 | +17 | +24 | +24 | +20 |
+| Pattram, long fights | +8 | +8 | +16 | +12 | +15 |
+| Sword Law, long fights | +22 | +21 | +25 | +22 | +26 |
+
+- **Ki Rata** leads at every Tier. It pays with its focus, with its own blood when it overreaches, and by being hunted.
+- **Pattram Sword Hand** is terrible for three rounds, then runs out of breath. Make a fight last and it loses between a quarter and a half of its worth.
+- **The Art of Cutting** is the weakest of the strong styles for a beginner. A master passes every style but Ki Rata.
+- **Sword Law** is the better sword style at Tiers I and II, is level with Cutting at III and IV, and keeps growing at Tier V while a Cutting master pulls ahead. Its price isn't in the numbers: from Tier IV it can't spare anyone.
 
 **What was wrong.** Ki Rata was only about eleventh. Its lead in [the deadliest style](#the-deadliest-style) came from one seat: an Iron Path fighter who always acts first. In a random seat it was ordinary. The styles above it had something cheap that worked every round, most often an interrupt that halves a blow for nothing. The script used to count those once a fight.
 
 **What changed.**
 
-- **Ki Rata:** *Coil Away* works once a round (was once a fight). *Outside the Moment* stays once a fight.
-- **Sword Law and Pattram, up:** *Law of Shape* gives +1 Edge, +2 from Tier III (was nothing). *Sword Hand* gives +2 Edge on Unarmed Strikes (was +1).
+- **Ki Rata, up:** *Single Point* gives your Tier + 2 in Edge (was your Tier). *Breathing Method* gives 2 starting Flame and 2 on a Press hit (was 1 and 1), and *Second Breath* also gives 1 HP per Tier. *Coil Away* comes at Tier I and works once a round (was Tier II, once a fight). *Eight Points* deals 8 extra damage (was 5), and *Stop Time* gives +2 Defense (was +1). Every drawback stays as it was.
+- **Pattram, up and shorter of breath:** *Sword Hand* gives +4 Edge, +6 from Tier III (was +1). From round 4 you're winded: no such Edge, a curse, and one action a turn, until you drop a foe (was only the curse). With *Terrible Sight* it starts at round 5 (was round 6). *Kill to Rest* gives 2 Flame (was 1).
+- **Sword Law, up:** *Law of Shape* gives +2 Edge (+3 from Tier III), +1 Defense and 1 HP per Tier (was nothing). *The Hand Becomes the Sword* adds +1 Armor and another 1 HP per Tier, and brings *The poison of the hilt*.
+- **The Art of Cutting:** *All or Nothing* adds half your Tier in damage, rounded up (was +2).
+- **Sword Souls, down:** orbit damage is 1 (was half your Tier, rounded up), *Many Edges* stops at +1 and *Thousand Edges* at +2 (were +2 and +3), and *Blades Already Drawn* gives 1 Flame (was 2).
 - **Halving a blow costs Flame:** *Take It on the Brow* costs 1 and no longer gives 2, *Spinning Ward* and *Drift Aside* cost 2, *Flicker Away* costs 1. *Kettle Body* covers one attack (was every attack for a round).
-- **Sword Souls:** orbit damage is half your Tier rounded down, at least 1 (was rounded up).
 - **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier).
 - **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow).
-- **The Art of Cutting:** *All or Nothing* deals +1 damage (was +2).
 - **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2).
-- **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), and *Song of Winning* works once a fight (was once a round).
+- **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
 
 **What to know.**
 
-- **Parties win a little less.** The styles you're fighting beside got weaker on average, so a party with one unstyled fighter went from 65% to 55% in Hard fights at Tier V. Read the gains, not the raw win rates, when you compare.
-- **Ki Rata needs its Time Stop branch for this.** Without *Coil Away* and *Outside the Moment* a Ki Rata fighter gains the party only +13. Being hunted isn't in its number either.
-- **Ki Rata isn't first everywhere.** At Tier III it leads every other style by at least 6 points. At Tier V it's level with The Art of Cutting (both about +33), with Sword Souls (+31) and Twenty Five Purities (+31) close behind. Sword Souls beats it against crowds (86% against 75%), and Empty Palms is as good against a Legend.
-- **Head of John, then Sword Souls, is not a problem with one of them.** In a mixed party at Tier V, a fighter who opens in one and changes to the other adds +25, against +31 for staying in Sword Souls and +18 for staying in Head of John. With every node of both, +26.
-- **Four of a kind still break it.** Four Ki Rata fighters with *Coil Away* and *Outside the Moment* now win over 99% of the older Deadly fight. That was 96% at Tier III already, and it isn't what this pass measures.
+- **Parties win a little less.** The styles you're fighting beside changed too, so a party with one unstyled fighter went from 65% to 58% in Hard fights at Tier V. Read the gains, not the raw win rates, when you compare.
+- **Ki Rata is first in all three fights at both Tiers.** It leads the next style by 11 points at Tier III and by 3 at Tier V, where the next style is a master of cutting. The third is 9 behind. With Ki Rata at Tier V the party already wins about nine fights in ten, so there's little room left above it.
+- **Ki Rata needs its Time Stop branch for this.** Without *Coil Away* and *Outside the Moment* a Ki Rata fighter gains the party only +19. Being hunted isn't in its number either.
+- **Head of John, then Sword Souls, is not a problem with one of them.** In a mixed party at Tier V, a fighter who opens in one and changes to the other adds +20, against +23 for staying in Sword Souls and +17 for staying in Head of John. With every node of both, +21.
+- **Four of a kind still break it.** Four Ki Rata fighters with this branch won 96% of the older Deadly fight at Tier III before any of this, and they are stronger now. That isn't what this pass measures.
 
-**Still out of place.** Krayu Mat and Sword Law sit lower than their lore, though Krayu Mat reaches +26 at Tier V. Diamond Soul, Flying Snow and Pilgrim Fist's troubadour sit higher. If they bother your table, make the second *Unbreakable* from *Stone All Through* cost 3 Flame, *Drift Aside* cost 3, and *Marching Song* cost 2 Miles.
+**Still out of place.** Krayu Mat sits lower than its lore, though it reaches +24 at Tier V. Pilgrim Fist's troubadour, Flying Snow and Diamond Soul sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles, *Drift Aside* cost 3, and the second *Unbreakable* from *Stone All Through* cost 3 Flame.
 
-**What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks.
+**What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
-`python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one, and `switch` the change of Form.
+`python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one, `shapes` the Tier by Tier one, and `switch` the change of Form.
 
 ## Path balance
 

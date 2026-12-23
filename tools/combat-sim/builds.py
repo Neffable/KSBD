@@ -19,6 +19,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py companions  (Five Elements beside each strong style)
      python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
+     python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
      python3 tools/combat-sim/builds.py styles      (one of every style in a mixed party; add
                                                      `before` for the texts before the pass)
 """
@@ -55,19 +56,19 @@ BUILDS = {
     # The same, with the cuts the line above leaves out: Blade at Rest, All or Nothing, Through
     # the Guard, Divide the Many; V adds Ryam's Lesson, Unbroken Stream and The Life Cut.
     'Cutting, every cut': lambda T: dict(
-        pen=1 + (T >= 4), dmg_press=2 if T >= 3 else 1, draw_cut=True, declared=1 + (T >= 5) if T >= 2 else 0,
-        **(dict(under=1 + (T >= 5), splash=dict(n=1, plus=0)) if T >= 3 else {}),
+        pen=1 + (T >= 4), dmg_press=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
+        under=(T >= 2) + (T >= 5), **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {}),
         **(dict(stream=True, life_cut=True, imperceptible=True, **{'def': 2}) if T >= 5 else {})),
     # III: Law of Shape, Naked Instrument, Hungry for Blood, Iron Wrist,
     #      Blade Without Fear, Never Step Back, Splitting Blow.
     # V adds The Hand Becomes the Sword (keystone, +1 Edge), Split the
     #      Mountain, Thought Is Slower, Kill Your Master, No Hesitation, Wide Arc.
-    # (December 2026, "one of each style": Law of Shape gives +1 Edge, +2 from Tier III,
-    #  and Sword Hand below +2 instead of +1.)
-    'Sword Law': lambda T: dict(edge=2 + 2 * (T >= 3) + (T >= 5), pen=1, **{'def': 1}),
+    # (December 2026, "one of each style": Law of Shape gives +2 Edge, +3 from Tier III,
+    #  +1 Defense and 1 HP per Tier; the keystone also gives +1 Armor and 1 HP per Tier.)
+    'Sword Law': lambda T: dict(edge=3 + 2 * (T >= 3) + (T >= 5), pen=int(T >= 2), hp_t=1 + (T >= 5), armor=int(T >= 5), **{'def': 2}),
     # The same, using Splitting Blow (both actions, a bigger wager) and Thought Is Slower.
     'Sword Law, splitting': lambda T: dict(
-        edge=2 + 2 * (T >= 3) + (T >= 5), pen=1, first_boon=1, split=2 if T >= 5 else 1.5 if T >= 3 else 0, **{'def': 1}),
+        BUILDS['Sword Law'](T), first_boon=1, split=2 if T >= 5 else 1.5 if T >= 3 else 0),
     # III: Sword Hand, Part Flesh, First Blood, A Few Serious Blows,
     #      Two Blows One Breath, Kill to Rest, Train Until You Vomit.
     # V adds Three Blows, Exhausted Killer, Ruined Body, Blood Before
@@ -76,8 +77,12 @@ BUILDS = {
     #  now applies at Tier V too, lifted only while bloodied by Exhausted Killer, and
     #  Sunder Armour counts as 1 more Armor ignored.)
     'Pattram Sword Hand': lambda T: dict(
-        edge=2, pen=1 + (T >= 5), flame0=1 + (T >= 5), first=1, both_hit=1 + (T >= 5), drop_flame=1,
-        hp_t=1, bloodied_dmg=2 if T >= 5 else 0, r4curse=True if T < 5 else 'bloodied'),
+        wind=dict(edge=6 if T >= 3 else 4, spent=True, killer=T >= 5, **{'from': 4 + (T >= 5)}),
+        pen=1 + (T >= 5), flame0=1 + (T >= 5), first=int(T >= 2), both_hit=(T >= 2) + (T >= 5), drop_flame=2 * (T >= 3),
+        hp_t=1, bloodied_dmg=2 if T >= 5 else 0),
+    # (Then, "one of each style": +4 Edge, +6 from Tier III, for three rounds. After that you're
+    #  winded, with no Edge, a curse and one action a turn, unless you've just dropped a foe.
+    #  The keystone Terrible Sight gives one more round, and Kill to Rest 2 Flame.)
     # III: Single Point, One-Point Blow, First Touch, Two-Point Blow,
     #      Breathing Method, Empty the Lungs, Eight Points.
     # V adds Pin-Prick, Four Points, Ten-Point Blow (keystone), Second
@@ -87,7 +92,10 @@ BUILDS = {
     #  hits. The price: 1 damage to you for each Flame wagered over Tier + 2, or 6 if higher (half with
     #  the keystone, none once a fight with Hidden Channel), and 1 Doom each, all spent
     #  in this fight.)
-    'Ki Rata': lambda T: dict(dmg_press=T, pen=9, first_touch=1, eight=5 if T >= 3 else 0, drain=1, flame0=1, press_flame=1,
+    # (December 2026, "one of each style": Tier + 2 in Edge, Eight Points 8 damage, Breathing
+    #  Method 2 Flame at the start and 2 on a Press that hits. Tier V also throws the Burst of
+    #  Ten-Point Blow, once a fight.)
+    'Ki Rata': lambda T: dict(dmg_press=T + 2, pen=9, first_touch=1, eight=8 if T >= 3 else 0, drain=1, flame0=2, press_flame=2, ten=T >= 5, hp_t=int(T >= 5),
                               safe=max(6, T + 2), selfhalf=T >= 5, channel=T >= 5, doom=1, focus=True),
     # III: Drinking Edge, Taste, Scent of Blood, Frenzy, Drink the Fire,
     #      Starve the Blade, Choke on It, Feed Now.
@@ -182,7 +190,7 @@ BUILDS = {
     'Twenty Five Purities': lambda T: dict(
         armor=1 + (T >= 5), skin=0.9 if T >= 2 else 0.5, flame0=1, first_boon=1,
         **(dict(kettle='one', crit=18, nights=1, still_water=2) if T >= 3 else {}),
-        **(dict(hp_t=1, cancel=1, font=True, regen=1) if T >= 5 else {})),
+        **(dict(hp_t=1, cancel=1, font=1, regen=1) if T >= 5 else {})),
     # III: Quick Crystal, Facets, Gem Weight, Shatter Out, Sharp Release, Shard Rain, Glittering
     #      Guard, Stored Force.
     # V adds Hardness, Adamant, Unbreakable (keystone, +1 Armor out of the stance), Stone All Through.
@@ -324,8 +332,8 @@ BUILDS = {
     # Orbit damage never rolls. With no bands here, half the living foes (rounded
     # up) count as at Close.
     'Sword Souls': lambda T: dict(
-        edge=3 if T >= 5 else 2, flame0=2,
-        orbit=dict(dmg=max(1, T // 2), blood=1, pierce=int(T >= 5), drink=int(T >= 5)),
+        edge=2 if T >= 5 else 1, flame0=1,
+        orbit=dict(dmg=1, blood=1, pierce=int(T >= 5), drink=int(T >= 5)),
         **(dict(drop_flame=2, scatter=1, cleave=1) if T >= 5 else {})),
     # The same with Spinning Ward, which halves one Strike a round for 2 Flame.
     'Sword Souls, warded': lambda T: dict(BUILDS['Sword Souls'](T), ward=-2),
@@ -359,8 +367,8 @@ BUILDS = {
 }
 # Down the Time Stop branch as well: Coil Away and Outside the Moment. At Tier III they
 # take the place of First Touch and Empty the Lungs; at Tier V there's room for all, and for
-# Ten Thousand Blows and Stop Time (keystone: +1 Defense; an extra turn once a fight).
-BUILDS['Ki Rata, dodging'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0, outside='step', coil_round=True, **({'def': 1, 'stop_time': True} if T >= 5 else dict(first_touch=0, drain=0)))
+# Ten Thousand Blows and Stop Time (keystone: +2 Defense; an extra turn once a fight).
+BUILDS['Ki Rata, dodging'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0, outside='step' if T >= 3 else 'coil', coil_round=True, **({'def': 2, 'stop_time': True} if T >= 5 else dict(first_touch=0, drain=0)))
 # Doom comes once a session: this is every fight after the first.
 BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 
@@ -687,7 +695,7 @@ def take(t, d, src=None):
     if was_up and m.get('font') and 0 < t.HP <= t.maxHP // 2 and 'font' not in t.used and getattr(t, 'intr_round', 0) != ROUND[0]:
         t.used.add('font')  # The Font Within
         t.intr_round = ROUND[0]
-        t.HP = min(t.maxHP, t.HP + 2 * t.T)
+        t.HP = min(t.maxHP, t.HP + m['font'] * t.T)
     if was_up and m.get('bloodied_flame') and 0 < t.HP <= t.maxHP // 2 and 'bf' not in t.used:
         t.used.add('bf')
         t.F = min(10, t.F + m['bloodied_flame'])  # Devil-bound: the devil wants you alive
@@ -1122,6 +1130,14 @@ def turn(a, allies, enemies, cfg, foes_acted):
     if (m.get('r4curse') and ROUND[0] >= 4 and not a.drops
             and not (m['r4curse'] == 'bloodied' and a.HP <= a.maxHP // 2)):
         scale -= 1  # Sword Hand: a curse from round 4 until you drop a foe (Exhausted Killer: not while bloodied)
+    wn, winded = m.get('wind'), False
+    if wn:  # Sword Hand as it is now: Edge while your breath lasts; then none, and a curse, unless you've just dropped a foe
+        winded = ROUND[0] >= wn['from'] and a.drops <= getattr(a, 'drops_seen', 0)
+        a.drops_seen = a.drops
+        if winded and wn.get('spent') and acts:
+            acts = 1  # you can barely walk
+        if winded and not (wn.get('killer') and a.HP <= a.maxHP // 2):
+            scale -= 1
     pressed = getattr(a, 'pressed_ally', False)
     a.pressed_ally = False
     if pressed:
@@ -1331,6 +1347,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += m['bloodied_dmg']
                 if m.get('first_touch') and not foes_acted:
                     d += m['first_touch']
+                if wn and not winded:
+                    d += max(0, wn['edge'] - m.get('edge', 0))  # same bonus, best one
                 if m.get('eight') and a.F >= 8:
                     d += m['eight']
                 if m.get('edge_legend') and t.mob is None and t.T >= a.T and t.turns > 2:
@@ -1375,7 +1393,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                             take(e, max(1, part - (getattr(e, 'Armor', 0) if sp.get('tier') else 0)))
                             if not e.alive():
                                 a.drops += 1
-                if m.get('stream') and (crit or says):  # Meti's Infinite Edge, Unbroken Stream
+                if m.get('stream') and (crit or says and not (m['stream'] == 'once' and 'stream' in a.used)):  # Meti's Infinite Edge, Unbroken Stream
+                    if not crit:
+                        a.used.add('stream')
                     near = [e for e in enemies if e is not t and e.alive() and (e.mob is not None or f0 >= e.guard)]
                     if near:
                         e = near[0]
@@ -1850,15 +1870,17 @@ def orbit(a, enemies):
 
 
 def area_strike(a, enemies, scale):
-    """Cleave the Mountain (once a fight, full damage) or Scatter the Field (half)
+    """Cleave the Mountain or Ten-Point Blow (once a fight, full damage) or Scatter the Field (half)
     in place of a Strike at one foe, when enough foes are in reach. None if not."""
     m = getattr(a, 'm', {})
-    if not m.get('cleave') and not m.get('scatter'):
+    if not m.get('cleave') and not m.get('scatter') and not m.get('ten'):
         return None
     near = at_close(enemies)
-    full = m.get('cleave') and 'cleave' not in a.used and ROUND[0] >= HALO_ROUND and len(near) >= 2
+    full = (m.get('cleave') or m.get('ten')) and 'cleave' not in a.used and ROUND[0] >= HALO_ROUND and len(near) >= 2
     if full:
         a.used.add('cleave')
+        if m.get('ten'):
+            a.HP -= a.T  # Ten-Point Blow hurts whoever throws it
     else:
         if not m.get('scatter') or len(near) < 3:
             return None
@@ -2215,21 +2237,23 @@ STYLES = {
     'Invincible Heavy Crashing Wave': ['Invincible Heavy Crashing Wave'],
 }
 # What those builds were before the pass, for `styles before`.
+OLD_KI = lambda T: dict(hp_t=0, dmg_press=T, eight=5 if T >= 3 else 0, flame0=1, press_flame=1)
+OLD_SOULS = lambda T: dict(edge=3 if T >= 5 else 2, flame0=2, orbit=dict(BUILDS['Sword Souls'](T)['orbit'], dmg=(T + 1) // 2))
 BEFORE = {
-    'Ki Rata, dodging': lambda T: dict(coil_round=False, step_once=False),
-    'Sword Souls': lambda T: dict(orbit=dict(BUILDS['Sword Souls'](T)['orbit'], dmg=(T + 1) // 2)),
-    'Sword Souls, warded': lambda T: dict(ward=0, orbit=dict(BUILDS['Sword Souls'](T)['orbit'], dmg=(T + 1) // 2)),
-    'Sword Law': lambda T: dict(edge=1 + (T >= 3) + (T >= 5)),
-    'Sword Law, splitting': lambda T: dict(edge=1 + (T >= 3) + (T >= 5)),
+    **dict.fromkeys(('Ki Rata', 'Ki Rata, later fights'), lambda T: OLD_KI(T)),
+    'Ki Rata, dodging': lambda T: dict(OLD_KI(T), coil_round=False, step_once=False, outside='step' if T >= 3 else 'coil' if T >= 2 else None, **{'def': int(T >= 5)}),
+    'Sword Souls': lambda T: OLD_SOULS(T),
+    'Sword Souls, warded': lambda T: dict(OLD_SOULS(T), ward=0),
+    **dict.fromkeys(('Sword Law', 'Sword Law, splitting'), lambda T: dict(edge=1 + (T >= 3) + (T >= 5), hp_t=0, armor=0, **{'def': 1})),
     'Cutting, every cut': lambda T: dict(declared=2 + (T >= 5) if T >= 2 else 0),
     'Pankrash, drunk at Lam': lambda T: dict(flame0=2, **(dict(splash=dict(n=1, plus=0)) if T >= 2 else {}), **(dict(miss_dmg=True) if T >= 3 else {})),
     'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
     'Demon Flips the Cart': lambda T: dict(burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
     'Flying Snow': lambda T: dict(ward=1, edge=T, boon=1, high1=False) if T >= 3 else dict(ward=0) if T == 2 else {},
-    'Twenty Five Purities': lambda T: dict(kettle=True, nights=2) if T >= 3 else {},
+    'Twenty Five Purities': lambda T: dict(kettle=True, nights=2, font=2 if T >= 5 else 0) if T >= 3 else {},
     'Shadow Arts, many blades': lambda T: dict(flicker_cost=0),
-    'Pattram Sword Hand': lambda T: dict(edge=1),
-    'Pattram, cleaving': lambda T: dict(edge=1),
+    **dict.fromkeys(('Pattram Sword Hand', 'Pattram, cleaving'), lambda T: dict(
+        wind=None, edge=1, drop_flame=int(T >= 3), r4curse=True if T < 5 else 'bloodied')),
     'Diamond Soul': lambda T: dict(stone=dict(again=T >= 3, stored=T >= 3)),
     'Invincible Heavy Crashing Wave': lambda T: dict(both_hit=T, **(dict(splash=dict(n=9, plus=2 if T >= 3 else 0, area=True)) if T >= 2 else {})),
     'Pilgrim Fist, troubadour': lambda T: dict(song=dict(BUILDS['Pilgrim Fist, troubadour'](T)['song'], win='drop' if T >= 3 else '')),
@@ -2267,7 +2291,7 @@ def switch(N=4000):
 
 def mixed_cell(job):
     """How often a party with this build in it wins, whatever Path it's on and whoever the others are."""
-    T, enc, build, N, bare = job
+    T, enc, build, N, bare, *long = job
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
@@ -2291,8 +2315,29 @@ def mixed_cell(job):
         foes = [foe(*e[:1], T + e[1], TUNED, *e[2:]) for e in MIXED[enc]]
         for f in foes:
             f.m, f.drops, f.first_done, f.halves, f.st = {}, 0, True, 0, {}
+        for u in pcs + foes if long else []:  # a long fight: everyone has twice the HP
+            u.HP, u.maxHP = 2 * u.HP, 2 * u.maxHP
+            if u.mob is not None:
+                u.mob *= 2
         won += fight_b(pcs, foes, TUNED)[1] is True
     return won / N
+
+
+# One way to play each style that the lore gives a shape, and the ways that rank just below Ki Rata.
+SHAPED = ['Ki Rata, dodging', 'Cutting, every cut', 'Sword Law, splitting', 'Pattram, cleaving', 'Sword Souls, warded',
+          'Pankrash, drunk at Lam', 'Twenty Five Purities', 'Demon Flips the Cart', 'Empty Palms', 'Invincible Heavy Crashing Wave', 'Diamond Soul']
+
+
+def shapes(N=1500):
+    """The same gain at every Tier, in fights of the usual length and in long ones."""
+    names = ['Bare engine'] + SHAPED
+    jobs = [(T, e, b, N, False) + long for long in ((), ('long',)) for T in range(1, 6) for b in names for e in MIXED]
+    with Pool() as pool:
+        won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
+    for long in (), ('long',):
+        print('== ' + ('long fights (twice the HP)' if long else 'usual fights') + ', gain at Tiers I to V')
+        for b in SHAPED:
+            print(f'{b:32s}' + ''.join(f"{100 * st.mean(won[(T, e, b, N, False) + long] - won[(T, e, 'Bare engine', N, False) + long] for e in MIXED):+7.1f}" for T in range(1, 6)), flush=True)
 
 
 def styles(N=4000, tiers=(3, 5), only=None, bare=False):
@@ -2357,6 +2402,11 @@ if __name__ == '__main__':
         if 'before' in sys.argv:
             before()
         styles(bare='bare' in sys.argv)
+        sys.exit()
+    if sys.argv[1:2] == ['shapes']:
+        if 'before' in sys.argv:
+            before()
+        shapes()
         sys.exit()
     if sys.argv[1:2] == ['switch']:
         if 'before' in sys.argv:

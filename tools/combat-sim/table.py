@@ -2133,7 +2133,7 @@ class Fight:
             notes.append(f'Clean Line +{k}')
             use(a, 'Clean Line')
         if a.has('All or Nothing') and declare and a.F == 0:
-            d += 1
+            d += (a.T + 1) // 2
             notes.append('All or Nothing')
             use(a, 'All or Nothing')
         # Wall
