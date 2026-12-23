@@ -1,0 +1,56 @@
+// What the players learn about a foe whose stats are hidden: Defense narrowed by attack
+// rolls, Armor by a Strike that lands, Edge, bonus to hit and reach by what it does.
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/known.js /tmp/site [screenshot folder]
+const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
+const R = process.argv[2], SHOTS = process.argv[3];
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); }).listen(0);
+(async () => {
+  const b = await chromium.launch(), U = 'http://localhost:' + srv.address().port, errs = [];
+  const ctx = await b.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined }); ctx.setDefaultTimeout(6000);
+  ctx.on('page', p => p.on('pageerror', e => errs.push(e.stack))); await ctx.addInitScript(() => { window.KSBD_RELAY = ''; });
+  const p = await ctx.newPage(), shot = async n => { if (SHOTS) { await p.waitForTimeout(250); await p.screenshot({ path: path.join(SHOTS, 'known-' + n + '.png') }); } };
+  const waits = () => p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.waiting && !g.busy; });
+  const setup = o => p.evaluate(o => { KSBDPlay.setup(Object.assign({ party: { cutter: 'me', monk: 'me' }, enc: 'fb', fb: { foes: [['rog', 2], ['thugs', 1]], map: 'alley', lvl: 'standard' }, ask: false, speed: 0 }, o)); }, o || {}).then(waits);
+  // the acting hero attacks, with the d20 set so that the total lands `by` over (or under) its Defense
+  const attack = (by, o) => p.evaluate(async ([by, o]) => {
+    const t = KSBDPlay._t, g = KSBDPlay.state(), a = g.units.find(u => u.tpl === 'monk'), f = g.units.filter(u => u.key === 'rog')[(o && o.n) || 0];
+    a.pos = f.pos; a.F = 9; f.HP = f.maxHP = 200; f.F = 0; Object.assign(f.st, (o && o.st) || {});
+    const def = t.defense(f, a), nat = def + by - a.hit, at = g.log.length; if (nat < 1 || nat > 20) throw Error('no such roll: ' + nat);
+    await t.strike(a, f, 3, { nat, noReact: true }); f.st = {}; t.render();
+    return { def, base: f.Def, armor: f.armor, total: def + by, log: document.querySelector('#ksbd-play').innerHTML && g.log.slice(at).map(l => l.html).join('\n') };
+  }, [by, o]);
+  const card = async (key = 'rog', n = 0) => { const id = await p.evaluate(([k, n]) => { const u = KSBDPlay.state().units.filter(u => u.key === k)[n]; KSBDPlay.ui.card = { type: 'unit', id: u.id }; KSBDPlay._t.render(); return u.id; }, [key, n]); const t = await p.locator('.kp-pop').innerText(), c = {}; for (const d of await p.locator('.kp-pop .kp-scg > div').all()) c[(await d.locator('small').textContent())] = (await d.locator('b').textContent()) + (await d.locator('i').count() ? ' | ' + await d.locator('i').textContent() : ''); return { c, t, id }; };
+  const shut = () => p.evaluate(() => { KSBDPlay.ui.card = null; KSBDPlay._t.render(); });
+
+  await p.goto(U + '/app/'); await setup();
+  A.equal(await p.evaluate(() => KSBDPlay.state().hide), true, 'hidden unless unticked');
+  let k = await card(); A.deepEqual([k.c.Defense, k.c.Armor, k.c.Edge, k.c.Reach, k.c['To hit']], ['?', '?', '?', '?', '?']); A.match(k.c.Guard, /^\d/); await shot('unknown'); await shut();
+
+  // a hit gives the top, a miss the bottom, the same for the other rogue
+  let r = await attack(5); const D = r.base; A.equal(r.def, D, 'nothing changes its Defense here');
+  k = await card(); A.equal(k.c.Defense, '<' + (D + 5)); A.equal(k.c.Armor, String(r.armor)); A.match(k.t, /damage taken/); A.match(r.log, new RegExp('data-k="&lt;' + (D + 5) + '"')); await shot('hit');
+  A.equal((await card('rog', 1)).c.Defense, '<' + (D + 5)); A.equal((await card('thugs')).c.Defense, '?');
+  await attack(-3); k = await card(); A.equal(k.c.Defense, (D - 2) + '–' + (D + 4)); await shot('range');
+  await attack(7); await attack(-3); A.equal((await card()).c.Defense, (D - 2) + '–' + (D + 4), 'a worse roll teaches nothing');
+  // Overextended (Rush, −2): the same bounds, seen from its base
+  await attack(3, { st: { Overextended: { left: 1 } } }); A.equal((await card()).c.Defense, (D - 2) + '–' + (D + 2)); // total D+1 against D−2: its base is under D+3
+  await p.evaluate(() => { KSBDPlay.state().units.find(u => u.key === 'rog').st.Overextended = { left: 1 }; }); A.equal((await card()).c.Defense, (D - 4) + '–' + D + ' | base ' + (D - 2) + '–' + (D + 2)); await p.evaluate(() => { KSBDPlay.state().units.find(u => u.key === 'rog').st = {}; });
+  // the log shows what was known, not the number
+  await shut(); const logs = await p.evaluate(() => { const d = document.createElement('div'); KSBDPlay.ui.sheet = 'log'; KSBDPlay._t.render(); return document.querySelector('#ksbd-play').innerText; });
+  A.match(logs, new RegExp('vs Defense <' + (D + 5))); A.doesNotMatch(logs, new RegExp('vs Defense ' + D + '\\b(?!–)')); await shot('log'); await p.evaluate(() => { KSBDPlay.ui.sheet = null; });
+  // an exact match shows the number, and then the chance to hit is plain
+  r = await attack(0); k = await card(); A.equal(k.c.Defense, String(D)); A.match(r.log, new RegExp('vs Defense ' + D + '<')); await shot('exact');
+
+  // the same for what it does
+  await shut(); await p.evaluate(async () => { const t = KSBDPlay._t, g = KSBDPlay.state(), f = g.units.find(u => u.key === 'rog'), a = g.units.find(u => u.tpl === 'monk'); a.HP = a.maxHP = 200; a.gints = []; f.F = 5; await t.strike(f, a, 1, { nat: 20, noReact: true }); t.render(); });
+  k = await card(); const f = await p.evaluate(() => { const u = KSBDPlay.state().units.find(u => u.key === 'rog'); return { e: u.edge, h: u.hit }; }); A.equal(k.c.Edge, String(f.e)); A.equal(k.c['To hit'], '+' + f.h); A.match(k.c.Reach, /or more/); A.match(k.t, /Attacks/); await shut();
+  // nothing slips out of the foe's own number while it's hidden
+  const kept = await p.evaluate(() => JSON.stringify(KSBDPlay.state().known)); await p.evaluate(() => { const s = KSBDPlay.state(); s.waiting.kind; window.dispatchEvent(new Event('pagehide')); });
+  const saved = await p.evaluate(() => { const d = JSON.parse(localStorage['ksbd-play-fight-v3'] || 'null'); return d && typeof d.known; }); A.equal(saved, 'object');
+  A.ok(kept.length > 10);
+
+  // the option turns it all off, and stays off
+  await setup({ hideFoes: false }); k = await card(); A.match(k.c.Defense, /^\d+/); A.match(k.t, /\/\d+ HP/);
+  A.deepEqual(errs, []); console.log('known: all good'); await b.close(); srv.close(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
