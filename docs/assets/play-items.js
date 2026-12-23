@@ -702,6 +702,6 @@ window.KSBDItems = function (api) {
     Object.keys(far.xp).forEach(function (k) { if (k.indexOf(pre) === 0 && far.xp[k].length) credit(k.slice(pre.length), (BASE[k] || {}).name, far.xp[k]); });
   }
 
-  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
+  return { D: D, op: op, rested: rested, goldTurn: goldTurn, goldCount: goldCount, goldEnd: goldEnd, chips: chips, limit: limit, regear: regear, wore: wore, late: late, arm: arm, settle: settle, boom: boom, ai: ai, html: html, over: over, click: click, pill: pill, awardBtn: awardBtn, share: share, arrive: arrive, give: give, credit: credit, left: left, entries: entries, packOf: packOf, dress: dress, wearOf: wearOf,
     cleanItem: cleanItem, cleanItems: cleanItems, make: make, nameOf: nameOf, fullName: fullName, itemMenu: itemMenu, spells: SPELLS, cleanPack: cleanPack, cleanEntries: cleanEntries };
 };

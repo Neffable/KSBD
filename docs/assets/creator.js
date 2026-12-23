@@ -1385,7 +1385,7 @@
   function advBar() {
     if (!S.adv) return "";
     var x = xp(), cw = climbWhy();
-    if (ARENA) return '<div class="kc-advbar"><div class="kc-adv-t"><b>' + esc(S.name) + " in the arena</b><span>" + (x.budget - x.spent) + " XP to spend · what was bought before the last battle is locked. Your own character sheet isn't touched.</span></div>" +
+    if (ARENA) return '<div class="kc-advbar"><div class="kc-adv-t"><b>' + esc(S.name) + " in the arena</b><span>" + (x.budget - x.spent) + " XP to spend · what was bought before the last battle is locked. Your own sheet only changes if you save this to it from the arena.</span></div>" +
       '<button type="button" class="kc-btn"' + attrs("arenaspend") + ">Spend it for me</button>" + '<button type="button" class="kc-btn primary"' + attrs("arenadone") + ">Back to the arena</button></div>";
     var h = '<div class="kc-advbar"><div class="kc-adv-t"><b>Level-up mode</b><span>' + (x.budget - x.spent) + " XP to spend · earlier purchases are locked</span></div>" +
       '<div class="kc-adv-add"><input type="number" min="1" max="50" value="3" data-k="advAmount" aria-label="XP to add"><input data-k="advNote" placeholder="What for (optional)"><button type="button" class="kc-btn"' + attrs("advadd") + ">Add XP</button></div>" +
@@ -2963,7 +2963,13 @@
   // XP given while this page is open: pick it up when they look at it again, but not from under a half-typed field
   function lookForXp() { var f = document.activeElement; if (f && root.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return; if (takeXp()) render(); }
   window.addEventListener("focus", lookForXp);
-  window.addEventListener("storage", function (e) { if (e.key === PLAY_XP) lookForXp(); });
+  window.addEventListener("storage", function (e) {
+    if (e.key === PLAY_XP) { lookForXp(); return; }
+    // the arena, in another window, saved a run's gains to this character (play-arena.js): show the new sheet, or the next change here would undo it
+    if (e.key !== STORE || LESSON.on) return;
+    var n; try { n = JSON.parse(e.newValue); } catch (x) { return; }
+    if (n && n.v === 1 && n.kept && n.kept !== S.kept && n.name === S.name && n.discipline === S.discipline) { S = Object.assign(fromSaved(n), { tab: S.tab }); render(); }
+  });
 
   // what creator-tutorial.js works with (only the app's builder loads it)
   window.KSBDCreator = {

@@ -118,7 +118,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await q.evaluate(() => window.KSBDArenaLink.close());
   A.equal(await q.evaluate(() => localStorage['ksbd-play-roster-v1']), mine, 'their own sheet'); A.equal(await q.evaluate(() => localStorage['ksbd-play-xp-v1'] || '{}'), '{}');
   // an old save the arena can't level says what to do
-  await q.locator('[data-arena=quit]').click(); await q.locator('[data-arena=quit]').click(); await q.locator('[data-arena=new]').click();
+  await q.locator('[data-arena=quit]').click(); await q.locator('[data-arena=quit]').click(); await q.locator('[data-arena=new]').click(); A.match(await text(q), /isn't saved to the original/); await q.locator('[data-arena=new]').click();
   await q.evaluate(() => { const r = JSON.parse(localStorage['ksbd-play-roster-v1']); delete r.zed.build; localStorage['ksbd-play-roster-v1'] = JSON.stringify(r); }); await q.reload(); await q.locator('[data-arena=open]').click();
   await q.evaluate(() => { KSBDPlay.ui.setup.party = {}; }); await q.locator('[data-party="c:zed"][data-v=me]').click(); A.match(await text(q), /Open them once/); A(await q.locator('[data-arena=start]').isDisabled());
 
