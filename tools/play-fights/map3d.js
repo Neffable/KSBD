@@ -49,6 +49,19 @@ const hex = (p, lit) => p.evaluate(lit => {
   }
 }, lit);
 
+// a fighter is picked up by their body and follows the pointer: let go over a dark hex they go back, over a lit one they move there
+async function carried(p, go, drop) {
+  const from = await pos(p), grab = () => p.evaluate(() => { const t = document.querySelector('.kp-tok.kp-drag .kp-body3').getBoundingClientRect(); return [(t.left + t.right) / 2, (t.top + t.bottom) / 2]; });
+  const feet = () => p.evaluate(() => { const v = KSBDPlay.d3.view(), o = v.canvas.getBoundingClientRect(), f = v.unit(KSBDPlay.state().waiting.u.id).feet; return [o.left + f.x, o.top + f.y]; });
+  for (const lit of [false, true]) {
+    const c = await cam(p), h = await hex(p, lit), home = await feet(); await go(await grab(), [h.x, h.y]); await p.waitForTimeout(150);
+    const f = await feet(); A(Math.hypot(f[0] - h.x, f[1] - h.y) < 30, 'the model is not under the pointer: ' + f + ' / ' + h.x + ',' + h.y); A.deepEqual(await cam(p), c, 'the map moved instead'); A.equal(await p.locator('.kp-dropover').count(), lit ? 1 : 0);
+    await shot(p, 'carried-' + (await p.evaluate(() => innerWidth)) + lit); await drop();
+    if (lit) await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); else { await p.waitForTimeout(400); await calm(p); A.equal(await pos(p), from); const g = await feet(); A(Math.hypot(g[0] - home[0], g[1] - home[1]) < 2, 'not back in their hex'); }
+    await calm(p); await lined(p, 'after a drop');
+  }
+}
+
 async function desk(b) {
   const p = await open(b, { viewport: { width: 1440, height: 850 } });
   // somewhere else: no switch, and the 3D file isn't fetched
@@ -74,8 +87,8 @@ async function desk(b) {
   const zf = await p.locator('.kp-zoomfit').boundingBox(), sw = await p.locator('.kp-3dbar').boundingBox(); A(sw.y >= zf.y + zf.height, 'the switch covers Zoom in');
   await p.locator('[data-d3=on]').click(); await in3d(p); await calm(p); await lined(p, 'back in 3D');
   // drag the hero to a lit hex
-  const d = await p.evaluate(() => { const t = document.querySelector('.kp-tok.kp-drag').getBoundingClientRect(); return [(t.left + t.right) / 2, t.top + 14]; }); h = await hex(p, true);
-  await p.mouse.move(...d); await p.mouse.down(); await p.mouse.move(h.x, h.y, { steps: 6 }); await p.mouse.up(); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p);
+  await carried(p, async (a, b) => { await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(...b, { steps: 6 }); }, () => p.mouse.up());
+  A.equal(await p.locator('.kp-board .kp-av').count(), 0, 'a round icon is on the map'); A(await p.locator('.kp-board .kp-tok .kp-tn').count() >= 3, 'names');
   // a crowd in one hex on the block, one of them up in the air, one down
   await p.evaluate(() => { const g = KSBDPlay.state(), at = g.enc.Z.find(z => /^Block/.test(z.name)).i; g.units.forEach((u, i) => { u.pos = at; if (i === 1) u.alt = 2; }); KSBDPlay._t.render(); }); await calm(p); await lined(p, 'in a crowd'); await shot(p, 'desk-crowd');
   A(await p.evaluate(() => { const v = KSBDPlay.d3.view(), g = KSBDPlay.state(), y = g.units.map(u => v.unit(u.id).at); return y.every(q => q[1] > 0.1) && y[1][1] > y[0][1] + 1 && new Set(y.map(q => q[0].toFixed(2) + q[2].toFixed(2))).size === y.length; }), 'they stand apart, on the block, and the flyer over them');
@@ -101,6 +114,9 @@ async function phone(b) {
   const n = await cam(p); A(n.dist < c.dist * 0.75, 'a pinch zooms'); A(Math.abs(n.yaw - c.yaw) > 0.4, 'a twist turns'); A.equal(await p.evaluate(() => visualViewport.scale), 1, 'the page zoomed'); await shot(p, 'phone-twisted');
   A.equal(await pos(p), was); await p.locator('[data-d3=back]').tap(); await calm(p); await p.waitForTimeout(100);
   h = await hex(p, true); await p.touchscreen.tap(h.x, h.y); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p); await lined(p, 'phone, after a step');
+  if (await p.locator('[data-d3=back]').count()) { await p.locator('[data-d3=back]').tap(); await calm(p); }
+  await start(p); await in3d(p); await calm(p); let last;
+  await carried(p, async (a, b) => { await touch('touchStart', [a]); for (let k = 1; k < 7; k++) await touch('touchMove', [last = [a[0] + (b[0] - a[0]) * k / 6, a[1] + (b[1] - a[1]) * k / 6]]); }, () => touch('touchEnd', []));
   // turned on its side
   await p.setViewportSize({ width: 800, height: 390 }); await p.waitForFunction(() => { const v = KSBDPlay.d3.view(); return v.canvas.clientWidth === 800 && Math.abs(v.canvas.width / v.canvas.height - v.canvas.clientWidth / v.canvas.clientHeight) < 0.05; }); await p.waitForTimeout(500); await calm(p); await lined(p, 'phone on its side');
   A.deepEqual(p.errs, []); await p.close();
