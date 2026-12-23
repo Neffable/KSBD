@@ -396,14 +396,10 @@ SAID = {
     "Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed": [tag("alsoBladed"), P("immune", st=["Disarmed"])],
     "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
 
-    # ---- Pankrash Circle Fighting (its stance is a second Form: genSetup in play.js)
+    # ---- Pankrash Circle Fighting (its Form, stance and most of its nodes are written out in play.js)
     "When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up)": [tag("falseOpening")],
     "A clasher who wins by only 1 gets no counter-Strike": [tag("noCounter1")],
-    "Once a fight, a Strike that ignores Scale and size, and treats the target as Tier I for Guard": [strike(ignScale=1, asTier1=1)],
-    "Your Unarmed attacks are also Bladed, with your best weapon's Edge": [tag("alsoBladed")],
-    "A second Form: you sway like a drunk at closing time": NOTE,
-    "Attacks against you take a curse, and you can't Withdraw": [P("curseIn", n=1), tag("noWithdraw")],
-    "Your Strikes deal the same damage with any weapon or none, as in The Circle": NOTE,
+    "Pull a foe within Short to Close with you": [A(kind="gambit", reach=1, pullIn=1)],
 
     # ---- Ki Rata, Empty Palms
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
@@ -425,10 +421,32 @@ SAID = {
     "When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it": [tag("petals")],
     "Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them":
         [dict(x="int", on="attacked", who="ally", r=0, k="strike", once="round", do=[dict(e="clashFor")], **iff("devil"))],
-    "When you use Petal Shield, you can also use Set the Bone on one ally it reaches, without spending an action": [tag("plumMercy")],
     "Foes you've made Immobile take a curse on attacks against your allies": [tag("pinned")],
     "You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby": NOTE,
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
+
+    # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
+    "When you show your Wings, move one band for free, ignoring Withdraw": [tag("featherStep")],
+    "While your Wings show, your first attack each turn after you move a band gets +1 boon":
+        [P("boon", n=1, on="attack", once="turn", **iff("shown:1", "movedNow"))],
+    "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
+    "While your Wings show, your Presses reach Short too": [P("reach", n=1, on="press", **iff("shown:1"))],
+    "While your Wings show, your Presses get +1 to hit": [P("hit", n=1, on="press", **iff("shown:1"))],
+    "While your Wings show, you can't be pushed or made Immobile": [P("immune", st=["push", "Immobile"], **iff("shown:1"))],
+    "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
+        [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
+    "Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2": [tag("foldBack", once="fight")],
+    "You can show two stages of your true form at once": [tag("burstSeams")],
+    "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
+    "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
+    "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
+        [me("burn", "T+3"), P("foes", r=1, dmg="2T", pierce=1)],
+    "While a quarter or more of your maximum HP is burned away, your Strikes get +2 Edge": [P("edge", n=2, on="strike", **iff("burnt"))],
+    "Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
+        [me("burn", "3T")],
+    "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
+    "Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it":
+        [give("zero", 1, "team", 1), me("bloom")],
 
     # ---- Fierce Horse Soul
     "After your free move covers two bands, your next Quick Shot this turn gets +1 to hit": [P("hit", n=1, on="press", only="Quick Shot", **iff("moved2"))],
@@ -493,7 +511,7 @@ SAID = {
         [tag("drift"), P("dmg", n="drift", on="strike", **iff("crash"))],
     "While you're light, +1 Defense": [P("def", n=1, **iff("adrift"))],
     "Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift":
-        [dict(x="int", on="hit", who="self", **iff("adrift"), do=[dict(e="move", n=1), dict(e="half"), dict(e="drift", n=1)])],
+        [dict(x="int", on="hit", who="self", once="round", **iff("adrift"), do=[dict(e="move", n=1), dict(e="half"), dict(e="drift", n=1)])],
     "A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1": [tag("harder")],
     "When a foe at Close misses you and the blow carries you, it can stumble after you into the band you land in": [tag("dance")],
     "If there's a hazard there, the foe is hurt as if you'd pushed it in": NOTE,

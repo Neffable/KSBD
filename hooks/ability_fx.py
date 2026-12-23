@@ -275,7 +275,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "wise", "readFoe", "doom", "def", "freeRush", "store", "force", "hunger", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch"}
 SELF = {"flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
-        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human"}
+        "plant", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "human", "burn"}
 ATK_OK = {"weight", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
@@ -305,7 +305,8 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "isStrike", "notAttacked", "gnext", "hitMe",
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "tTaken", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
-           "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused"}
+           "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
+           "shown", "burnt"}
 
 
 def conds_ok(cs):
@@ -1063,17 +1064,9 @@ LINKS = [
      [P("immune", st=["Pacified"]), P("dmg", n=2, on="strike", **iff("bloodied", "declared"))]),
     (r"You can't be knocked Prone while you hold a sword", P("immune", st=["Prone"], tag="Bladed")),
     (r"\+1 to clashes of wills? against devils and anything of black flame", P("clash", n=1, **iff("devil"))),
-    # Pankrash Circle Fighting
+    # Pankrash Circle Fighting (the Turn and Stillness are written out in play.js)
     (r"On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1", tag("holyFool")),
-    (r"If the cursed attack misses, your next Strike against that foe counts as Declared, and a miss loses only 1 Flame",
-     irider("Bad Time to Swing", miss=[dict(e="hammer")])),
-    (r"When Stagger Aside works, gain 2 Flame", irider("Stagger Aside", works=[dict(e="flame", n=2)])),
-    (r"When Stagger Aside works, your next attack against that foe gets \+1 boon", irider("Stagger Aside", works=[dict(e="boonVs")])),
-    (r"When Stagger Aside turns a hit into a miss, your next One-Point Blow against that foe gets \+1 boon",
-     irider("Stagger Aside", works=[dict(e="boonVs", only="One-Point Blow")])),
-    (r"When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold(?: \(no roll, no Flame\))?",
-     irider("Stagger Aside", works=[dict(e="hold")])),
-    (r"Your misses still deal half your Tier \(rounded up\) in damage", P("missDmg", n="hT")),
+    (r"Your One-Point Blow against a foe you hold gets \+1 boon", rider("One-Point Blow", boons=1, **iff("tHeld"))),
     # Ki Rata
     (r"your Unarmed Strikes gain Edge equal to your Tier \+ 2 against a foe you've hit with a Press this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
@@ -1116,10 +1109,9 @@ LINKS = [
     (r"Strikes that Resplendent Soul makes divine also deal \+Tier damage", tag("divineDeep")),
     (r"Primal Movement's bonus also counts against every Legend, whatever its size or Tier", P("edge", n=1, on="strike", **iff("legend", "!higher"))),
     (r"If both rolls of Twin Soul Form would hit, add your Tier to the damage", rider("Twin Soul Form", bothDmg="T")),
-    (r"a shield of holy fire shaped like a blossoming flower opens over everyone at Short or closer: until the start of your next turn, "
-     r"you and your allies in it take no damage, and foes can't move into it",
-     [dict(x="give", what="zero", n=1, who="team", r=1), dict(x="self", what="bloom", n=1)]),
-    (r"Foes inside the flower when it opens are Blinded", frider("Aguray Mat", add=[dict(x="foes", r=1, st=["Blinded"])])),
+    (r"Foes inside the flower when it opens are Blinded", frider("The Holy Plum Blossom", add=[dict(x="foes", r=1, st=["Blinded"])])),
+    (r"Six Wings also knocks every foe it hits Prone", rider("Six Wings", st=["Prone"])),
+    (r"Pyre reaches foes at Medium", frider("Pyre", on="foes", set={"r": 2})),
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Fierce Horse Soul
     (r"[Yy]our free move toward your target ignores difficult features and Withdraw", P("pursuit", n=1)),
@@ -1296,10 +1288,14 @@ LINKS = [
 # there, so no records are read for them, or they would count twice.
 CODED = {
     "No Form at All",
-    "Two Steps", "Again, Stupidly", "Lord Intra's Circle", "Second Petal", "Shell of Ages", "Divide the Many", "Knock Them Together",
+    "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
-    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Artless Strike", "Pankration Hold", "Lizard Skin", "Only Shadows",
+    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Pack", "Hunter's Patience",
+    # Pankrash Circle Fighting
+    "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
+    "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
+    "Shield of Meat", "Nothing Is Too Big", "The Beetle and the Lion",
 }
 
 

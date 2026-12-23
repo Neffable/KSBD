@@ -333,7 +333,10 @@ def give(u, *names, **valued):
 
 
 def wall(T):
-    """Angel of the Thorn (template): Wall of Throne, Krayu Mat."""
+    """Angel of the Thorn (template): Wall of Throne, Krayu Mat.
+
+    This is Krayu Mat as it was before its rebuild around the true form (December 2026), so that
+    the fights written up in simulated-playtest.md still play out. builds.py has the new style."""
     u = base_pc('Ithiel', 'Iron', T, (3, 1, 2, 2, 1, 3), 'medium', 'heavy', 'Angel')
     u.disc = 'Wall of Throne'
     give(u, 'Resplendent Soul', 'Petal Shield', 'Old Shell', 'Plant the Staff', 'Judgment', 'Shield Wall',
@@ -374,7 +377,8 @@ def cutter(T):
 
 
 def monk(T):
-    """Iron Monk brawler (template): Pankrash Circle Fighting."""
+    """Iron Monk brawler (template): Pankrash Circle Fighting, as it was before the December 2026
+    rebuild ("the still centre"), like the boss below: builds.py plays the new tree."""
     u = base_pc('Gub', 'Breath', T, (3, 2, 1, 3, 1, 2), 'light', 'none')
     u.disc = 'Iron Monk'
     give(u, 'The Circle', "Lord Intra's Circle", 'One More Cup', 'Pankration Hold', 'Bottle to the Head',

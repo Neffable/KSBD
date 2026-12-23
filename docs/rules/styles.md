@@ -15,7 +15,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 | --- | --- | --- |
 | [The Art of Cutting](#the-art-of-cutting) | Sword art; White-touched | A Bladed weapon (a broken one works) |
 | [Sword Law](#sword-law) | Sword creed | A medium or heavy Bladed weapon: a sword or heavier |
-| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Unarmed or any weapon; a road to Royalty | Any weapon or none |
+| [Pankrash Circle Fighting](#pankrash-circle-fighting) | Fist art, armed or not; defensive | Any weapon or none |
 | [Ki Rata](#ki-rata) | Internal and external fist art | Unarmed |
 | [Empty Palms](#empty-palms) | Internal, cold Atum | Unarmed |
 | [Krayu Mat and Aguray Mat](#krayu-mat-and-aguray-mat) | Angelic arts | Angels only |
@@ -43,7 +43,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 **Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are always on while you're in the Form, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are ready while you're in the Form without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo-exalteds-anima-icons-limit-break)). Using one doesn't lower your Halo.
 
-**Stances.** Pankrash Circle Fighting, Sword Souls and Diamond Soul each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, you switch to it and back with *Change Form*, below. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. A stance doesn't take a loadout slot.
+**Stances.** Pankrash Circle Fighting, Sword Souls and Diamond Soul each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, you switch to it and back with *Change Form*, below. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. No Form and no stance takes a loadout slot: you bring every one you know.
 
 **Change Form** · Action: in a fight, switch to another Form you know. It can be another style's Form, a stance or a [Form of the Art](art.md#how-the-art-works). You can do it as often as you like, but only once a turn, like any other ability.
 { #change-form }
@@ -212,13 +212,22 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 
 ## Pankrash Circle Fighting
 
-*Unarmed or any weapon; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
+*Fist art, armed or not; defensive; a road to Royalty.* Lore: [Pankrash Circle Fighting](../lore/martial-arts/pankrash.md).
 
-No technique, no art: the idiot's blow. A tree of foolishness, drink and the continuous cutting motion of Royalty.
+The still centre. You stand where you are, let the foe swing with everything it has, and send its own strength back at it. The beetle doesn't need to be stronger than the lion.
 
 **Needs:** Any weapon or none. Taught in the Ring of Power, or by anyone of Lord Intra's line.
 
-**Form (root):** **The Circle**: your first attack each round against a foe who has attacked you gets +1 boon. Any weapon you hold, or none, deals the same damage.
+**Form (root):** **The Circle**: you have *Stillness* and *the Turn* (below). Any weapon you hold, or none, deals the same damage.
+
+**The still centre.** A blow that reaches you becomes part of your circle.
+{ #the-still-centre }
+
+- **Stillness.** You're Still for as long as you're on your own feet. While you're Still, you can't be pushed, pulled or knocked Prone. Two things break it until the end of your next turn: stepping away from a foe at Close by your own choice, and a Turn that fails.
+- **The Turn** · Interrupt. When a foe at Close Strikes you while you're Still, you can stake Flame before it says its wager: up to your Tier + 3. The GM settles the wager in secret first, then you both show. You can always ask how much Flame the foe has, and it has to wager at least your Guard, unless you're Exposed.
+- **If your stake matches the wager or beats it,** the blow goes round your circle, with no roll. The foe's wager is spent, and the blow lands on that foe or on another foe at Close to you, your choice. It deals the foe's wager + the foe's own Edge, minus Armor. You lose only the Flame you staked above the wager, so a perfect guess is free.
+- **If your stake is too low,** you lose all of it, your Stillness breaks, and the Strike hits you with no roll.
+- **What you can't turn.** Presses, gambits, Areas, and anything from Short or further. A Strike you tried to turn can't be clashed as well.
 
 ???+ info "Tree diagram"
 
@@ -226,57 +235,56 @@ No technique, no art: the idiot's blow. A tree of foolishness, drink and the con
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/pankrash-circle-fighting.svg).
 
-**Branch: The Idiot's Blow** (surprise). Keystone **The Beetle Cuts the Lion** adds to the Form: Artless Strike costs 2.
+**Branch: The Axis** (staying unmoved). Keystone **The Unmoved** adds to the Form: +1 Armor while you're Still.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Artless Strike** | Gambit (3 Flame) | Form | The gambit is itself a Strike: wager any Flame on top of its cost, with no Guard requirement and Scale ignored, as if the target were Exposed. |
+| I | **Planted Feet** | Passive | Form | If you end your turn Still and made no Strike or gambit in it, gain 1 Flame. |
 | I | **No Form at All** | Passive | Form | +1 Defense against foes of a higher Tier. There's nothing in your movements for them to read. |
-| II | **Dedicated to Foolishness** | Passive | Artless Strike or No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
-| II | **Again, Stupidly** | Upgrade of *Artless Strike* | Artless Strike | If Artless Strike misses, you lose no Flame. |
-| II | **False Opening** | Passive | Artless Strike or No Form at All | When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up). A clasher who wins by only 1 gets no counter-Strike. |
-| II | **Bad Time to Swing** | Interrupt | Artless Strike | Once a round, when a foe attacks you, that attack takes a curse, and the foe is Exposed to your next Strike. |
-| II | **Knock Them Together** | Passive | Artless Strike | A Strike against a foe at Close to another foe also deals damage equal to your Tier to that second foe. |
-| III | **Confounding** | Passive | Dedicated to Foolishness | Foes you've made Exposed this fight take a curse on attacks against you. |
-| III | **Holy Fool** | Upgrade of *Dedicated to Foolishness* | Dedicated to Foolishness | On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1. |
-| III | **Then the Hammer** | Upgrade of *Bad Time to Swing* | Bad Time to Swing | If the cursed attack misses, your next Strike against that foe counts as Declared, and a miss loses only 1 Flame. |
-| IV | **The Beetle Cuts the Lion** | Active · Strike | Confounding or Holy Fool | Once a fight, a Strike that ignores Scale and size, and treats the target as Tier I for Guard. |
-
-**Branch: Sword-Saint** (Lord Intra). Keystone **King of Swords** adds to the Form: +1 Edge with any weapon or none.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Plum Tree Fast** | Passive | Form | Once a session, after a day spent fasting and meditating, start the next fight with +2 Flame and 2 Halo. |
-| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
-| II | **No Sword Needed** | Passive · Unarmed | Plum Tree Fast | Your Unarmed attacks are also Bladed, with your best weapon's Edge. |
-| II | **Vagrant in a Barrel** | Passive | Plum Tree Fast or Pankration Hold | +1 Defense while you wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
-| II | **Ringside Crowd** | Passive | Pankration Hold | +1 Defense for each foe at Close to you beyond the first. |
-| II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
-| III | **No Steps** | Passive | No Sword Needed | Royalty has no steps: once a turn, after a Strike that hits, move one band for free. |
-| III | **No Effort** | Passive | No Sword Needed or Vagrant in a Barrel | Royalty needs no effort: when your Strike hits, keep 1 of the Flame you wagered. |
+| II | **Heavier Than It Looks** | Upgrade of *The Circle* | Planted Feet | You can stake up to 2 more Flame on the Turn. |
+| II | **Vagrant in a Barrel** | Passive | Planted Feet or No Form at All | +1 Defense while you wear no armour. The sword masters' tradition began with a vagrant who lived in a barrel. |
+| II | **Dedicated to Foolishness** | Passive | No Form at All | When you roll a 1–5 on an attack, gain 1 Flame. |
+| II | **Lam Tavern Stance** | Stance | No Form at All | A second Form: the drunk sways, and the centre stays where it is. You have Stillness, the Turn and its upgrades, as in The Circle. Stepping away from a foe doesn't break your Stillness, but you can stake 2 less Flame on the Turn. |
+| III | **Take Root** | Upgrade of *The Circle* | Heavier Than It Looks | A Turn that fails doesn't break your Stillness, and the Strike deals your Tier less damage. |
+| III | **Deep Well** | Passive | Heavier Than It Looks or Vagrant in a Barrel | +1 HP per Tier. |
+| III | **Behind the Stone** | Passive | Vagrant in a Barrel | While you're Still, allies at Close to you can't be pushed, pulled or knocked Prone. |
 | III | **Two Masters** | Passive | Vagrant in a Barrel + Clean Line ([The Art of Cutting](#the-art-of-cutting)) | Your Declared Strikes ignore 1 Armor. |
-| III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
-| IV | **King of Swords** | Passive | No Steps or No Effort | Foes of a lower Tier can't clash your Strikes. |
+| III | **Holy Fool** | Upgrade of *Dedicated to Foolishness* | Dedicated to Foolishness | On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1. |
+| IV | **The Unmoved** | Passive | Take Root or Deep Well | While you're Still, you can't be Dazed, Stunned or made Immobile. |
 
-**Branch: Drunk at Lam** (luck). Keystone **Continuous Motion** adds to the Form: Stagger Aside works on 4–6.
+**Branch: The Orbit** (sending it back). Keystone **Everything Comes Round** adds to the Form: a blow you turn deals extra damage equal to half your Tier (rounded up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **One More Cup** | Passive | Form | Once a session, drinking before a fight gives +1 starting Flame and a curse on your first attack. |
-| I | **Lord Intra's Circle** | Upgrade of *The Circle* | Form | The Circle's boon also works against a foe who attacked an ally at Close to you. |
-| II | **Stagger Aside** | Interrupt | One More Cup | When hit, roll a d6; on 5–6 it's a miss instead. |
-| II | **Bottomless Cup** | Upgrade of *One More Cup* | One More Cup | One More Cup works every fight instead of once a session. The curse still applies. |
-| II | **Lam Tavern Stance** | Stance | One More Cup | A second Form: you sway like a drunk at closing time. Attacks against you take a curse, and you can't Withdraw. Your Strikes deal the same damage with any weapon or none, as in The Circle. |
-| II | **Spit in the Eye** | Active · Action | One More Cup | Once a fight, spray your drink in the face of a foe at Close: it's Blinded. |
-| III | **Loose Wrists** | Passive | Stagger Aside | Your misses still deal half your Tier (rounded up) in damage. |
-| III | **Drunken Throw** | Passive | Stagger Aside + Pankration Hold | When Stagger Aside turns a hit into a miss and the attacker is at Close, it's held as if by Pankration Hold (no roll, no Flame). |
-| III | **Fall Down Laughing** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, gain 2 Flame. |
-| III | **Lean Back, Swing Forward** | Upgrade of *Stagger Aside* | Stagger Aside | When Stagger Aside works, your next attack against that foe gets +1 boon. |
-| III | **Spilled Cup, Full Cup** | Upgrade of *Lam Tavern Stance* | Lam Tavern Stance | In Lam Tavern Stance, the first attack that misses you each round gives you 1 Flame. |
-| III | **Drunken Points** | Passive | Stagger Aside + One-Point Blow ([Ki Rata](#ki-rata)) | When Stagger Aside turns a hit into a miss, your next One-Point Blow against that foe gets +1 boon. |
-| IV | **Continuous Motion** | Passive | Loose Wrists or Fall Down Laughing | After a Strike that hits, gain 2 Flame. |
+| I | **Round and Back** | Upgrade of *The Circle* | Form | A blow you turn deals extra damage equal to half your Tier (rounded up). |
+| I | **Come and Try** | Gambit (1 Flame) | Form | The target gains Hatred of you. |
+| II | **Into the Next One** | Upgrade of *The Circle* | Round and Back | When you turn a blow, a second foe at Close to you takes damage equal to your Tier. |
+| II | **Empty the Hand** | Upgrade of *The Circle* | Round and Back | Once a fight for each foe, when you turn a Strike made with a weapon, you keep the weapon: the foe is Disarmed. |
+| II | **False Opening** | Passive | Come and Try | When a foe's clash cancels your Strike (a stand-off or a loss), you get back half your wager (round up). A clasher who wins by only 1 gets no counter-Strike. |
+| III | **Borrowed Strength** | Passive | Round and Back or False Opening | After you turn a blow, your next Strike before the end of your next turn deals extra damage equal to your Tier. |
+| III | **Arrows Too** | Upgrade of *The Circle* | Empty the Hand | Once a fight, you can turn a Strike from Short or further. It can only go back to whoever sent it. |
+| III | **Meant for Them** | Upgrade of *The Circle* | Into the Next One | You can turn a Strike at an ally at Close to you as if it were at you. If the Turn fails, it hits you instead. |
+| IV | **Everything Comes Round** | Passive | Borrowed Strength or Arrows Too | Once a round, when you turn a blow, you get your interrupt back. |
 
-**Capstone (Tier V, two keystones):** **Royalty Has No Steps** · Free: once a fight, take a full turn after every turn of yours this round (a continuous cutting motion). During it, every Strike you make costs no Flame and is wagered at your full Flame.
+**Branch: The Hold** (dragging, gripping, throwing). Keystone **Nothing Is Too Big** adds to the Form: Pankration Hold costs 1 less Flame.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **Pankration Hold** | Gambit (3 Flame) | Form | The target is Immobile and you're at Close with it until one of you spends an action to break free. The fighters of the Ring of Power still learn this much. |
+| I | **Drag Them In** | Gambit (2 Flame) | Form | Pull a foe within Short to Close with you. |
+| II | **Bear Hug** | Upgrade of *Pankration Hold* | Pankration Hold | A foe you hold takes damage equal to your Tier at the start of each of its turns. |
+| II | **Bigger They Are** | Upgrade of *Pankration Hold* | Pankration Hold | Pankration Hold ignores Scale and size: a giant has a wrist like anyone else. |
+| II | **Ringside Crowd** | Passive | Pankration Hold | +1 Defense for each foe at Close to you beyond the first. |
+| III | **Over the Hip** | Upgrade of *The Circle* | Drag Them In | A foe at Close that's hit by a blow you turn is also knocked Prone. |
+| III | **Caught Mid-Swing** | Passive | Bear Hug or Bigger They Are | When you send a blow back at a foe at Close, you also hold it as if by Pankration Hold (no roll, no Flame), unless you're holding someone already. |
+| III | **Throw Out of the Ring** | Active · Action | Ringside Crowd or Bear Hug | Push a held foe two bands; into a hazard, double damage. |
+| III | **Shield of Meat** | Passive | Ringside Crowd | While you hold a foe, other foes take a curse on attacks against you. |
+| III | **Grip and Point** | Passive | Bear Hug + One-Point Blow ([Ki Rata](#ki-rata)) | Your One-Point Blow against a foe you hold gets +1 boon. |
+| IV | **Nothing Is Too Big** | Passive | Throw Out of the Ring or Caught Mid-Swing | Your Strikes against a foe you hold deal extra damage equal to your Tier. |
+
+**Capstone (Tier V, two keystones):** **The Beetle and the Lion** · Interrupt: once a fight, when a foe at Close Strikes you while you're Still, turn the blow without staking anything, however big it is. It goes back to that foe carrying all the Flame the foe has, wagered or not, plus the foe's Edge and your Tier, and the total is doubled. It ignores Armor, and the foe is left with no Flame. An idiot's blow: nobody told the beetle it couldn't.
+
+Design decision (December 2026): this tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
 
 ## Ki Rata
 
@@ -423,11 +431,31 @@ An ancient style made for fighting void monsters. Unassuming blows land with the
 
 *Angelic arts.* Lore: [Krayu Mat and Aguray Mat](../lore/martial-arts/krayu-mat.md).
 
-The oldest martial art in existence: the primal killing movements of angels made for unbound devils and lesser gods, and the grieving soul's flower of holy fire.
+The oldest martial art in existence. An angel is a flame wearing a suit of armour, and Krayu Mat lets the flame out: first the wings, then a burning crown, then the whole of what's inside. It's terrible to face and not much safer to stand beside, because the more of you there is outside the armour, the less there is in it. Aguray Mat is the art within the art, where you burn your own soul to make holy fire.
 
 **Needs:** **Angels only.** A weak soul flame would be torn apart by it.
 
-**Form (root):** **Resplendent Soul**: your Strikes count as divine (ignore Armor) against devils and anything of black flame.
+**Form (root):** **Resplendent Soul**: once on each of your turns, for free, you can show one more stage of your true form, or fold away as many as you like. Your Strikes also count as divine (ignore Armor) against devils and anything of black flame.
+
+**The true form.** It comes out in three stages, in order. Each one adds to the ones before it.
+{ #the-true-form }
+
+- **In the shell.** You start every fight with nothing showing.
+- **1. Wings.** You can fly: you cross gaps, water and Difficult ground freely, and leaving Close doesn't count as a Withdraw. Your Strikes reach Short.
+- **2. Burning Crown.** Your Strikes get +2 Edge against devils, Legends and anything bigger than you or of a higher Tier. At the end of each of your turns, everyone else at Close, friend or foe, takes fire damage equal to half your Tier (round up), and Armor counts against it. You have −1 Defense, because the shell is emptying.
+- **3. Whole Form.** You're enormous, and you can't be pushed. Once on each of your turns, when you Strike, hit or miss, your soul strikes too, from another side: one foe within Short takes damage equal to your Tier + 2, and Armor counts against it. Your penalty is −2 Defense in all.
+- **The shell bursts.** If you're defeated in your Whole Form, everyone at Close, friend or foe, takes damage equal to your Tier x 2, and Armor counts against it.
+- **Folding away.** If you change to another Form, or the fight ends, all of it goes back into the shell.
+
+**Burning your soul.** Some Aguray Mat techniques cost a piece of you.
+{ #burning-your-soul }
+
+- **What you pay.** Lower your maximum HP by the amount the technique says. If you have more HP than your new maximum, you lose the extra. It isn't damage, so nothing can reduce it.
+- **The limit.** You can't burn your maximum HP below half of what it would normally be, and a Wound counts toward that half. If you can't pay the whole cost, you can't use the technique.
+- **Growing back.** Healing never brings it back. Each long rest returns an amount equal to your Tier, and downtime returns all of it.
+- **Whose fire it is.** Fire made by burning your soul knows your friends. The fire of the Burning Crown doesn't.
+
+Design decision (December 2026): the lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
 ???+ info "Tree diagram"
 
@@ -435,51 +463,61 @@ The oldest martial art in existence: the primal killing movements of angels made
 
     Scroll sideways on a small screen, or [open it full size](tree-diagrams/krayu-mat-and-aguray-mat.svg).
 
-**Branch: Resplendent Soul Fist** (killing). Keystone **Ten Thousand Places** adds to the Form: divine against everything, not just black flame.
+**Branch: Wings** (speed and flight). Keystone **Six Wings** adds to the Form: your true form costs you 1 less Defense at every stage.
+
+| Tier | Node | Type | Needs | Effect |
+| --- | --- | --- | --- | --- |
+| I | **First Feather** | Upgrade of *Resplendent Soul* | Form | When you show your Wings, move one band for free, ignoring Withdraw. |
+| I | **Descend Like Judgment** | Passive | Form | While your Wings show, your first attack each turn after you move a band gets +1 boon. |
+| I | **Eyes in the Wings** | Passive | Form | While your Wings show, your attacks ignore cover. |
+| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
+| II | **Long Feathers** | Upgrade of *Resplendent Soul* | First Feather | While your Wings show, your Presses reach Short too. |
+| II | **One Down, Next** | Passive | Descend Like Judgment | Once a turn, when you drop a foe, Rush another foe for free. |
+| II | **Doom Is Near** | Passive | Law in the Bones or Eyes in the Wings | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
+| II | **Kick From Above** | Passive | First Feather + Light Toes ([Leisure Kicks](#leisure-kicks)) | While your Wings show, your Presses get +1 to hit. |
+| III | **Wind Off the Wings** | Active · Action | Long Feathers | Push every foe at Close one band. |
+| III | **Nothing to Hold** | Passive | Long Feathers or One Down, Next | While your Wings show, you can't be pushed or made Immobile. |
+| III | **Carried Out of It** | Active · Action | One Down, Next or Doom Is Near | An ally within Short comes to Close to you and clears one status. |
+| IV | **Six Wings** | Active · Strike | Wind Off the Wings or Nothing to Hold | Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it. |
+| IV | **Nowhere Is Far** | Upgrade of *Six Wings* | Six Wings | Six Wings also knocks every foe it hits Prone. |
+
+**Branch: Twin Soul** (killing what's bigger than you). Keystone **Ten Thousand Places** adds to the Form: while your Whole Form shows, your Strikes are divine against everything.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Primal Movement** | Passive | Form | +1 Edge against foes bigger than you or of a higher Tier. |
 | I | **Holy Fire Hands** | Upgrade of *Resplendent Soul* | Form | Resplendent Soul also counts against the dead and anything raised or bound by the Art. |
+| I | **Old Shell** | Passive | Form | +1 HP per Tier. |
 | II | **Twin Soul Form** | Active · Strike | Primal Movement | Body and soul strike at once: a Strike that rolls twice and keeps the better. |
 | II | **Older Than Gods** | Upgrade of *Primal Movement* | Primal Movement | Primal Movement's bonus also counts against every Legend, whatever its size or Tier. |
-| II | **One Down, Next** | Passive | Primal Movement | Once a turn, when you drop a foe, Rush another foe for free. |
-| III | **Made Against Giants** | Passive | Twin Soul Form | Your Strikes ignore Scale. |
+| II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
+| II | **Fold Back In** | Upgrade of *Resplendent Soul* | Old Shell | Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2. |
+| III | **Burst the Seams** | Upgrade of *Resplendent Soul* | Twin Soul Form | You can show two stages of your true form at once. |
 | III | **Soul Leads** | Upgrade of *Twin Soul Form* | Twin Soul Form | If both rolls of Twin Soul Form would hit, add your Tier to the damage. |
-| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Made Against Giants | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
-| IV | **Ten Thousand Places** | Active · Strike | Made Against Giants or Soul Leads | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
+| III | **Made Against Giants** | Passive | Twin Soul Form or Older Than Gods | Your Strikes ignore Scale. |
+| III | **Holy Fire Burns Deep** | Upgrade of *Resplendent Soul* | Holy Fire Hands + Twin Soul Form | Strikes that Resplendent Soul makes divine also deal +Tier damage. |
+| III | **From Both Sides** | Upgrade of *Resplendent Soul* | Twin Soul Form | When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press. |
+| IV | **Ten Thousand Places** | Active · Strike | Burst the Seams or Made Against Giants | Once a fight, a Strike that deals your full damage to the target and half to every foe at Close to it. |
 
-**Branch: Holy Plum Blossom** (protection). Keystone **Aguray Mat** adds to the Form: Petal Shield also clears a status from each ally.
+**Branch: Aguray Mat** (holy fire). Keystone **The Holy Plum Blossom** adds to the Form: the first time you burn your soul each fight, it costs half (round up).
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Petal Shield** | Active · Action | Form | You and allies at Close gain vigor equal to your Tier. |
+| I | **Soul for Tinder** | Passive | Form | Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier. |
 | I | **Falling Petals** | Passive | Form | When an ally at Close is hit, you can move to Close with the attacker as your free move on your next turn, even if you've used it. |
-| II | **Stiff Sadness** | Passive | Petal Shield | When an ally at Close is defeated, gain 3 Flame and 2 Halo. |
 | II | **Second Petal** | Upgrade of *Petal Shield* | Petal Shield | Petal Shield reaches allies at Short. |
+| II | **Pyre** | Active · Action | Soul for Tinder | Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor. |
+| II | **Stiff Sadness** | Passive | Petal Shield or Falling Petals | When an ally at Close is defeated, gain 3 Flame and 2 Halo. |
 | II | **Light Before the Dark** | Interrupt | Petal Shield or Falling Petals | Once a round, when a devil or a thing of black flame attacks an ally at Close, clash it for them. |
-| II | **Mercy of the Plum** | Passive | Petal Shield + Set the Bone ([Medicine Palm](#medicine-palm)) | When you use Petal Shield, you can also use Set the Bone on one ally it reaches, without spending an action. |
-| III | **Blossoming Fire** | Active · Action | Stiff Sadness or Second Petal | Allies at Close take half damage until your next turn. |
+| III | **Burn Brighter** | Upgrade of *Pyre* | Pyre | Pyre reaches foes at Medium. |
+| III | **What's Left Burns Hotter** | Passive | Pyre | While a quarter or more of your maximum HP is burned away, your Strikes get +2 Edge. |
 | III | **Grief Becomes Fire** | Passive | Stiff Sadness + Primal Movement | After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame. |
 | III | **Pinned Blossom** | Passive | Petal Shield + Close and Pin ([Fierce Horse Soul](#fierce-horse-soul)) | Foes you've made Immobile take a curse on attacks against your allies. |
-| IV | **Aguray Mat** | Active · Action | Blossoming Fire or Grief Becomes Fire | Once a fight, a shield of holy fire shaped like a blossoming flower opens over everyone at Short or closer: until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
-| IV | **Blinding Bloom** | Upgrade of *Aguray Mat* | Aguray Mat | Foes inside the flower when it opens are Blinded. |
+| IV | **The Holy Plum Blossom** | Active · Action | Burn Brighter or What's Left Burns Hotter or Grief Becomes Fire | Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer. Every foe inside takes damage equal to your Tier x 2, ignoring Armor. Until the start of your next turn, you and your allies in it take no damage, and foes can't move into it. |
+| IV | **Blinding Bloom** | Upgrade of *The Holy Plum Blossom* | The Holy Plum Blossom | Foes inside the flower when it opens are Blinded. |
 
-**Branch: Ancient Forms** (endurance). Keystone **Unbreakable Order** adds to the Form: +1 Armor.
-
-| Tier | Node | Type | Needs | Effect |
-| --- | --- | --- | --- | --- |
-| I | **Old Shell** | Passive | Form | +1 HP per Tier. |
-| I | **Law in the Bones** | Passive | Form | You know when someone in sight breaks a vow, and your first attack against an oathbreaker gets +1 boon. |
-| II | **Remembered Lives** | Passive | Old Shell | Once a fight, use a technique from any martial tree you owned in a past incarnation (ask the GM). |
-| II | **Shell of Ages** | Upgrade of *Old Shell* | Old Shell | +1 Armor against Areas. |
-| II | **Doom Is Near** | Passive | Law in the Bones | You can't be ambushed, and at the start of a fight you know if a devil is hiding nearby. |
-| III | **Stone, Fire and Darkness** | Interrupt | Remembered Lives | Halve one hit's damage from a hazard or the Art. |
-| III | **Many Lives Remembered** | Upgrade of *Remembered Lives* | Remembered Lives | Remembered Lives works twice a fight. |
-| III | **Wall Against Black Flame** | Passive | Shell of Ages | +1 Armor against devils and things of black flame. |
-| IV | **Unbreakable Order** | Passive | Stone, Fire and Darkness or Many Lives Remembered | You can't be pushed, pulled or made Immobile. |
-
-**Capstone (Tier V, two keystones):** **What They Would Wreak Upon Flesh** · Free: Krayu Mat used without restraint. Once a fight, your Strikes this round deal double damage and every foe you hit is Stunned. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
+**Capstone (Tier V, two keystones):** **The Ancient Form** · Free: for a moment you are what angels were when they fought lesser gods. Once a fight, on your turn, show your Whole Form at once. Until the end of your next turn it costs you no Defense, your soul strikes every foe within Short instead of one, and your Strikes deal double damage to devils, Legends and anything bigger than you or of a higher Tier. You take a Law Nature scene afterwards: you must enforce the Old Law on the nearest offender.
 
 ## Fierce Horse Soul
 

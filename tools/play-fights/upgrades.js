@@ -22,13 +22,6 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Void of Mercy: ignores Armor once'] = async () => { const n = Object.keys(JSON.parse(document.getElementById('ksbd-play-fx').textContent)).find(k => { const s = JSON.parse(document.getElementById('ksbd-play-fx').textContent)[k]; return (s.fx || []).some(x => x.spend === 'Fill Him with Death'); }); const c = mk({ abil: [n, 'Fill Him with Death'], fArm: 2, F: 9 }); (c.f.by = {})[c.u.id + '|Fill Him with Death'] = 1; const p = () => c.X.gsum(c.u, 'pierce', 'strike', c.f, { preview: true }).n; const before = p(); c.hit(); await c.strike(3); return before === 99 && p() === 0; };
   // ---- Pankrash
   T['Holy Fool'] = async () => { const c = mk({ abil: ['Dedicated to Foolishness', 'Holy Fool'], F: 3 }); c.miss(); await c.X.press(c.u, c.f); return c.u.F === 3 + 3 + 1; };
-  T['Then the Hammer'] = async () => { const c = mk({ abil: ['Bad Time to Swing', 'Then the Hammer'], turn: 'foe', F: 6 }); c.u.intReady = true; c.miss(); await c.foeStrike(3); const g = !!c.u.gdecl; c.G.turn = c.X.newTurnCtx(c.u, 2); c.miss(); await c.strike(3); return g && c.u.F === 5 && c.has('Declared'); };
-  T['Loose Wrists'] = async () => { const c = mk({ abil: ['Loose Wrists'], F: 5 }); c.miss(); await c.strike(3); return c.f.HP === 199; };
-  const stag = async ab => { const c = mk({ abil: ['Stagger Aside'].concat(ab), turn: 'foe', F: 4 }); c.u.intReady = true; c.q(0.72, 0.99, 0.99, 0.99); await c.foeStrike(4); return c; };
-  T['Fall Down Laughing'] = async () => (await stag(['Fall Down Laughing'])).u.F === 6;
-  T['Lean Back, Swing Forward'] = async () => { const c = await stag(['Lean Back, Swing Forward']); return c.X.boons(c.u, c.f, 'press', { preview: true }).net === 1; };
-  T['Drunken Throw'] = async () => { const c = await stag(['Drunken Throw', 'Pankration Hold']); return c.f.heldBy === c.u.id && c.S(c.f, 'Immobile'); };
-  T['Drunken Points'] = async () => { const c = await stag(['Drunken Points']); return c.X.boons(c.u, c.f, 'strike', { preview: true }).net === 0 && c.X.boons(c.u, c.f, 'strike', { preview: true, label: 'One-Point Blow' }).net === 1; };
   T['Grief Becomes Fire'] = async () => { const c = mk({ abil: ['Stiff Sadness', 'Grief Becomes Fire'], ally: 1, F: 4 }); c.b.once.scar = true; c.X.damage(c.b, 99, c.f); return !!c.u.gdecl && c.u.F === 7; };
   // ---- Ki Rata
   const ki = (o) => mk(Object.assign({ form: 'Single Point', atags: ['Unarmed'], T: 3, F: 8 }, o)), left = c => c.u.HP + c.u.vig;
@@ -64,7 +57,7 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Holy Fire Burns Deep'] = async () => await diff({ form: 'Resplendent Soul', abil: ['Holy Fire Burns Deep'], foe: 'bruiser', F: 5 }, { abil: [] }, async c => { c.hit(); return c.strike(3); }) === 2;
   T['Holy Fire Hands'] = async () => { const c = mk({ form: 'Resplendent Soul', abil: ['Holy Fire Hands'], foe: 'legion', fArm: 2, F: 5 }); c.f.def.undead = true; c.hit(); await c.strike(3); return c.has('divine'); };
   T['Soul Leads'] = async () => await diff({ lo: ['Twin Soul Form'], abil: ['Soul Leads'], F: 5 }, { abil: [] }, async c => { c.hit(); await c.run('Twin Soul Form', { wager: 5 }); return 200 - c.f.HP; }) === 2;
-  T['Aguray Mat'] = async () => { const c = mk({ lo: ['Aguray Mat'], abil: ['Blinding Bloom'], ally: 1, two: 1, at2: 2 }); const r = await c.run('Aguray Mat'); c.X.damage(c.b, 9, c.f); c.G.turn = c.X.newTurnCtx(c.g, 2); return r === '' && c.b.HP + c.b.vig === 40 + c.b.vig && c.S(c.f, 'Blinded') && c.u.bloomOn; };
+  T['The Holy Plum Blossom'] = async () => { const c = mk({ lo: ['The Holy Plum Blossom'], abil: ['Blinding Bloom'], ally: 1, two: 1, at2: 2 }); const r = await c.run('The Holy Plum Blossom'); c.X.damage(c.b, 9, c.f); c.G.turn = c.X.newTurnCtx(c.g, 2); return r === '' && c.b.HP + c.b.vig === 40 + c.b.vig && c.S(c.f, 'Blinded') && c.u.bloomOn; };
   // ---- Fierce Horse Soul
   T['Chariot Sprint'] = async () => { const c = mk({ abil: ['Chariot Sprint'] }); await c.run('Sprint', { dir: { to: c.Z[0].links[0] } }); return c.G.turn.acts === 2 && c.u.pos !== 0; };
   T['Horizon Gaze'] = async () => { const c = mk({ abil: ['Horizon Gaze'], at: 2 }); c.hit(); const r = await c.run('Rush'); return r === '' && c.X.band(c.u, c.f) === 0 && c.f.pressHits === 1; };
@@ -106,7 +99,6 @@ function tests({ K, X, mk, diff, HIT }) {
   // ---- Flying Snow
   T['Fingertip Push'] = async () => { const c = mk({ abil: ['Fingertip Push'], at: 3 }); const l = c.Z[0].links[0]; await c.X.freeMove(c.u, { to: l }); const l2 = c.Z[l].links.find(z => z !== 0); await c.X.freeMove(c.u, { to: l2 }); const p = c.u.pos; await c.X.freeMove(c.u, { to: c.Z[l2].links[0] }); return p === l2 && c.u.pos === l2 && c.G.turn.acts === 2; };
   T['Take Flight'] = async () => { const c = mk({ lo: ['Leap the Field'], abil: ['Take Flight'], at: 2 }); await c.run('Leap the Field', { dest: c.f.pos }); const a = c.G.turn.acts; await c.run('Leap the Field', { dest: 0 }); return a === 2 && c.G.turn.acts === 1; };
-  T['Avalanche after Leap'] = async () => { const c = mk({ lo: ['Leap the Field', 'Avalanche'], abil: ['Buried'], F: 9 }); const no = await c.run('Avalanche', { wager: 4 }); await c.run('Leap the Field', { dest: 0 }); c.hit(); const y = await c.run('Avalanche', { wager: 4 }); return /only after Leap/.test(no) && y === '' && c.S(c.f, 'Stunned'); };
   T['Allies share high ground'] = async () => { const fx = JSON.parse(document.getElementById('ksbd-play-fx').textContent); const n = Object.keys(fx).find(k => (fx[k].fx || []).some(x => x.x === 'aura' && x.what === 'high')); const c = mk({ abil: [n], ally: 1 }); return c.X.boons(c.b, c.f, 'press', { preview: true }).why.includes('high ground'); };
   // ---- Purities
   T['Vessel Without Crack'] = async () => { const c = mk({ abil: ['Pure Vessel', 'Vessel Without Crack'], armor: 2, turn: 'foe' }); c.u.intReady = false; c.hit(); const a = await c.foeStrike(3); c.u.gonce['i:Pure Vessel'] = true; c.hit(); const b = await c.foeStrike(3); c.hit(); const d = await c.foeStrike(3); return a - b === 2 && d === a; };

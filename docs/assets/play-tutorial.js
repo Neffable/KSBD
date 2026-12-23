@@ -202,7 +202,7 @@
     var s = UI.setup;
     if (!TUT.on) real = s;
     TUT.on = true;
-    UI.setup = Object.assign({}, s, { party: { cutter: "me" }, mode: "solo", tier: 0, wounds: {}, halo: {}, scars: {}, seen: {}, ask: true, confirm: true,
+    UI.setup = Object.assign({}, s, { party: { cutter: "me" }, mode: "solo", tier: 0, wounds: {}, halo: {}, soul: {}, scars: {}, seen: {}, ask: true, confirm: true,
       speed: s.speed && s.speed < 1 ? s.speed : 1, soloTune: { hp: 1.5, flame: 0 } });
     UI.screen = "play"; UI.modal = null;
     A.newGame();

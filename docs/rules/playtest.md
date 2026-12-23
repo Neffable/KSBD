@@ -554,8 +554,8 @@ Every table above puts four copies of a build, or one with three bare characters
 | --- | --- | --- | --- | --- |
 | 1 | Ki Rata | Lore: the most dangerous fist art in the multiverse | +20 | **+36** |
 | 3 | The Art of Cutting | Lore: Meti was the undisputed master of the sword | +24 | **+28** |
-| 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23** |
-| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals | +15 | **+16** |
+| 3 | Pankrash Circle Fighting | Lore: Lord Intra may be the only mortal stronger than Meti | +27 | **+23**, now +22 ([rebuilt](#the-still-centre)) |
+| 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. | +15 | **+16**, now +25 ([rebuilt](#the-true-form)) |
 | 4 | Twenty Five Purities Path | Guess | +24 | **+24** |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
 | 4 | Demon Flips the Cart | Guess | +31 | **+23** |
@@ -607,7 +607,7 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Halving a blow costs Flame:** *Take It on the Brow* costs 1 and no longer gives 2, *Spinning Ward* and *Drift Aside* cost 2, *Flicker Away* costs 1. *Kettle Body* covers one attack (was every attack for a round).
 - **Demon Flips the Cart:** *Ox in the Arms* stays at +1 damage, *Red Flush* gives +1 Edge (was +2), *Heat Haze* curses only the first Strike each round, and *Last Meal* makes Burning Sweat free once a fight (was once a turn).
 - **Flying Snow:** *High Ground Always* counts for your first attack each round (was always), and *Weightless Blade* stops at +2 Edge (was your Tier).
-- **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow).
+- **Pankrash:** *One More Cup* gives 1 Flame (was 2), *Loose Wrists* deals half your Tier (was all of it), and *Knock Them Together* deals your Tier to the second foe (was half the blow). The whole tree has been [rebuilt](#the-still-centre) since.
 - **Diamond Soul and Crashing Wave:** *Shatter Out* and *High Tide* add half your Tier in Edge, rounded up (was all of it), *Stored Force* stops at the same number, and *Heavy Crash* gives +1 damage (was +2).
 - **Twenty Five Purities and Pilgrim Fist:** *Three Nights of Typhoon* stops at +1 Armor (was +2), *The Font Within* heals your Tier (was twice that), and *Song of Winning* works once a fight (was once a round).
 
@@ -619,11 +619,69 @@ Place 2 is empty on purpose: it's the gap under Ki Rata.
 - **Head of John, then Sword Souls, is not a problem with one of them.** In a mixed party at Tier V, a fighter who opens in one and changes to the other adds +20, against +23 for staying in Sword Souls and +17 for staying in Head of John. With every node of both, +21.
 - **Four of a kind still break it.** Four Ki Rata fighters with this branch won 96% of the older Deadly fight at Tier III before any of this, and they are stronger now. That isn't what this pass measures.
 
-**Still out of place.** Krayu Mat sits lower than its lore, though it reaches +24 at Tier V. Pilgrim Fist's troubadour, Flying Snow and Diamond Soul sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles, *Drift Aside* cost 3, and the second *Unbreakable* from *Stone All Through* cost 3 Flame.
+**Still out of place.** Pilgrim Fist's troubadour, Flying Snow and Diamond Soul sit higher than their groups. If they bother your table, make *Marching Song* cost 2 Miles, *Drift Aside* cost 3, and the second *Unbreakable* from *Stone All Through* cost 3 Flame.
 
 **What the script leaves out.** It has no bands, no capstones, and only some pushes, statuses and Gambits. So it probably undersells the styles that live on distance and position: Fierce Horse Soul, Shivering Arrow and Leisure Kicks. Keystones count from Tier V in the script, so Tier IV is a little low for every style.
 
 `python3 tools/combat-sim/builds.py styles` prints the full table, `styles before` the old one, `shapes` the Tier by Tier one, and `switch` the change of Form.
+
+## The still centre
+
+In December 2026 [Pankrash Circle Fighting](styles.md#pankrash-circle-fighting) was rebuilt. It had been a tree of lucky, artless blows. Now a fighter stands still, stakes Flame against a foe's wager without seeing it, and sends the blow back.
+
+**How the script plays it.** Before a foe at Close says its wager, the fighter stakes the Flame that pays best on average, knowing how much Flame the foe has but not how much of it is in the blow. A foe who could get its own blow back wagers a random part of its Flame half the time, and all of it otherwise. One foe in five shoots or throws from further away and can't be turned. The fighter keeps 7 Flame for the foes' turns, and only Strikes when that would drop someone, when the foe is Exposed, or at 10 Flame.
+
+**Results.** The *gain* is what one fighter adds to a mixed party, as in [One of each style](#one-of-each-style).
+
+| Gain at Tier | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- |
+| Usual fights | +16 | +26 | +21 | +21 | +22 |
+| Long fights (twice the HP) | +20 | +29 | +26 | +25 | +25 |
+
+| How many foes attack from range | Tier I | Tier III | Tier V |
+| --- | --- | --- | --- |
+| None | +20 | +26 | +24 |
+| One in five (the usual) | +17 | +21 | +21 |
+| Half | +13 | +14 | +18 |
+| All | +5 | +6 | +8 |
+
+What this showed:
+
+- **It lands where the old tree was.** One fighter adds +22 on average at Tiers III and V, against +23 for the old one, among the strong styles and under Ki Rata and a master of cutting.
+- **It needs a foe who comes to it.** Against nothing but archers it loses about two thirds of its worth. Bring *Arrows Too*, or a friend with a bow.
+- **It's a duellist, not a crowd fighter.** It adds +27 in the Deadly fight at Tier III, and +15 in the Crowd.
+- **The refund is what makes it work.** At first a stake was lost whether it worked or not, and the style came out weak: guessing right cost as much as being hit. So you now lose only what you stake above the wager.
+- **Drawing the blows doesn't pay.** A fighter who used *Come and Try* every round did worse than one who waited, because it takes more hits than it can turn.
+- **The wrestler's way is weaker on paper**, at +15. The script counts being held only as a lost action and leaves out throws, hazards and everything else a held foe makes possible.
+
+The script leaves out the capstone, foes who learn to wait, and how well a real player reads the table. A table that always wagers everything makes the style stronger, and one that never does makes it weaker.
+
+**First things to change** if it's too strong at your table: *Heavier Than It Looks* adds 1 instead of 2, then *Everything Comes Round* works once a fight. If it's too weak, *The Turn* starts at your Tier + 4.
+
+`python3 tools/combat-sim/builds.py styles` prints the average, and `shapes` the Tier by Tier table.
+
+## The true form
+
+Krayu Mat and Aguray Mat were rebuilt in December 2026 around the angel's [true form](styles/krayu-mat-and-aguray-mat.md#the-true-form) coming out of the armour in stages. The goal was to lift the style from about fifteenth to the group just under Ki Rata, where the lore puts it, and to make the player pay for it.
+
+**Method.** The same as [One of each style](#one-of-each-style): one fighter of the style beside three others, 4,000 fights each, with the rebuilt Pankrash among the partners. In the script the angel shows one more stage every turn, one friend at Close is caught in the Burning Crown each turn, and an Aguray Mat fighter burns their soul whenever it's worth it.
+
+| Build | Gain, Tier III | Gain, Tier V | Mean |
+| --- | --- | --- | --- |
+| Ki Rata, for comparison | +35 | +34 | **+35** |
+| Aguray Mat, whole soul | +24 | +32 | **+28** |
+| The Art of Cutting, for comparison | +22 | +32 | **+27** |
+| Krayu Mat, Twin Soul first | +25 | +26 | **+25** |
+| Krayu Mat, Wings first | +13 | +25 | **+19** |
+| Aguray Mat, half its soul already burned | −7 | +4 | **−1** |
+
+- **Ki Rata still leads.** It's 6 points ahead of the best Krayu Mat build and 9 ahead of the one you can play in every fight.
+- **Aguray Mat is a loan.** With a whole soul it's as strong as a master of cutting. After it has burned all it can, it's worth no more than having no style at all, and it takes several long rests to grow back. Over an adventure it comes out below Twin Soul.
+- **Wings is undersold.** The script has no bands, so flying, reach and free moves count for nothing in it.
+- **The fire on friends is worth watching.** It's half your Tier a turn. If your table finds that no fun, raise the Defense cost of the Burning Crown to 2 and let the fire spare allies.
+- **First things to change.** If the style is too strong, lower the soul's blow from Tier + 2 to Tier. If Aguray Mat never seems worth it, let a long rest bring back twice your Tier.
+
+`python3 tools/combat-sim/builds.py souls` prints the table.
 
 ## Path balance
 

@@ -113,6 +113,9 @@ const tap = seed => {
   });
   [h, a] = await settle();
   const labels = p => p.evaluate(() => [...document.querySelectorAll('.kp-mopt')].map(e => e.textContent).join('|'));
+  // Gub stands in The Circle, so his player is asked about the Turn first, and isn't told the wager
+  ok('the Turn is asked of the one Struck, before the wager', /Stake 3/.test(await labels(A)) && !/Stake/.test(await labels(H)) && !/wagering/.test(await A.textContent('.kp-modal')), await labels(A));
+  await A.locator('.kp-mopt', { hasText: "Don't turn it" }).click(); [h, a] = await settle();
   const lh = await labels(H), la = await labels(A);
   ok('each is asked about their own interrupts', /Plant the Staff/i.test(lh) && !/Plant the Staff/i.test(la) && /Clash/i.test(la) && !/Clash/i.test(lh), lh + ' // ' + la);
   await H.locator('.kp-mopt', { hasText: 'Let it happen' }).click(); [h, a] = await settle();
@@ -134,7 +137,7 @@ const tap = seed => {
   await settle(); await A.goto('about:blank'); await H.waitForFunction(() => document.querySelectorAll('.kp-mopt').length > 0);
   ok('the host answers for someone who left', true);
   await A.goto(url + '?join=' + code); await A.waitForFunction(() => KSBDPlay.ui.screen === 'play'); [h, a] = await settle();
-  ok('a reload gets the hero and the question back', /Gub/.test(await labels(A)) && !/Gub/.test(await labels(H)) && await heroOf() === pid);
+  ok('a reload gets the hero and the question back', /Stake 3/.test(await labels(A)) && !/Stake|Gub/.test(await labels(H)) && await heroOf() === pid);
   await A.locator('.kp-mopt').last().click(); [h] = await settle(); if (h.can.modal) await H.locator('.kp-mopt').last().click(); await settle(); await back();
   // your own character
   await A.evaluate(() => localStorage.setItem('ksbd-play-roster-v1', JSON.stringify({ abc: { name: 'Zed <i>', title: 'Zed', path: 'Violence', disc: 'The Hunter', tier: 1, Def: 7, HP: 20, armor: 0, guard: 3, edge: 2, F: 2, abil: [], loadout: [], gear: 'Sword', form: '', sig: '', conv: 'x', plan: { actions: [] } } })));
