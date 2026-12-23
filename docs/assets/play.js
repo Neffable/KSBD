@@ -395,6 +395,7 @@
     "By hand": "What's on this sheet that play mode doesn't run. Pick one and it spends what it costs and goes in the log, then you change the numbers and statuses it changes.",
     "Gem form": "Gem Skin. Enter or leave the stance, free, once a turn, before you attack: +3 Armor while it's on, but your Strikes deal half damage.",
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
+    "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Your Strikes deal no damage until the fight is over.",
     "Change Form": "One action. Switch to another Form you know. Its effect, upgrades and keystones take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
@@ -544,7 +545,7 @@
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
-      wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
+      wpnRelic: !!c.wpnRelic, armRelic: !!c.armRelic, xpLeft: clamp(Math.round(+c.xpLeft) || 0, -999, 999), xpGot: names(c.xpGot, 200), born: +c.born || 0, burden: clamp(Math.round(+c.burden) || 0, 0, 6), gave: names(c.gave, 8), wealth: clamp(Math.round(+c.wealth) || 0, 0, 5)
     };
     if (net) BASE[key].net = true;
     if (generic && c.sig) SIGTEXT[c.sig] = (c.sigText || "") + (c.sigSlot === "Strike" ? " (Play mode plays it as a Signature Strike: wager any Flame; it ignores Guard and Armor and adds your Tier to the damage.)" : " (By hand: play mode spends the action and the Halo, writes this in the log, and you apply it.)");
@@ -813,7 +814,7 @@
   // all, and either puts Halo out. At four Wounds only downtime brings a hero back.
   function restUp(downtime) {
     var w = UI.setup.wounds || {}, left = {};
-    if (!downtime) Object.keys(w).forEach(function (k) { var n = w[k] >= 4 ? w[k] : w[k] - 1; if (n > 0) left[k] = n; });
+    if (!downtime) Object.keys(w).forEach(function (k) { var n = w[k] >= 4 || ((HEROES[k] || {}).gave || []).indexOf("Sleep") >= 0 ? w[k] : w[k] - 1; if (n > 0) left[k] = n; });
     UI.setup.wounds = left; UI.setup.halo = {};
     // soul burned with Aguray Mat grows back by your Tier at each long rest
     var so = UI.setup.soul || {}, ash = {};
@@ -1652,6 +1653,7 @@
       return n;
     }
     if (t.HP <= 0) return defeatMaybe(t, src, n, o);
+    if (rest > 0 && src && src.side !== t.side && eyeForm(t)) eyeStung(t, rest);
     return n;
   }
 
@@ -1831,6 +1833,7 @@
   function conviction(u) {
     if (!u || !u.conv || u.side !== "pc" || u.crew || !alive(u) || u.roundFlags.conv) return;
     u.roundFlags.conv = true;
+    if (gaveUp(u, "Joy")) { log("info", nm(u) + " does what they believe in, and feels nothing: no Flame."); return; }
     addFlame(u, 1);
     log("pc", nm(u) + " acts on a Conviction, <i>" + esc(u.conv) + "</i>: +1 Flame.");
   }
@@ -2696,7 +2699,7 @@
     var near = enemies(a).filter(function (f) { return f !== t && band(f, t) === 0; }); // before anyone is pushed
     if (list.indexOf("wood") >= 0) {
       var pal = up("wood") && allies(a).filter(function (x) { return !x.crew && band(x, a) === 0; }).sort(function (x, y) { return x.HP + x.vig - y.HP - y.vig; })[0];
-      [a].concat(pal ? [pal] : []).forEach(function (x) { x.vig = Math.max(x.vig, Math.min(x.vigmax || a.T, x.vig + a.T)); log("pc", nm(x) + " has " + x.vig + " vigor" + why("wood")); });
+      [a].concat(pal ? [pal] : []).forEach(function (x) { x.vig = Math.max(x.vig, Math.min(x.vigmax || a.T, x.vig + given(x, a, a.T))); log("pc", nm(x) + " has " + x.vig + " vigor" + why("wood")); });
     }
     if (list.indexOf("fire") >= 0) [t].concat(up("fire") ? near : []).forEach(function (f) { if (alive(f)) { log("pc", nm(f) + " burns" + why("fire")); damage(f, 2, a); } });
     if (list.indexOf("metal") >= 0 && up("metal") && alive(t)) { t.pressHits += 1; log("pc", nm(t) + "'s Guard is now " + guardOf(t, a) + " (Filed to an Edge)."); }
@@ -2848,7 +2851,7 @@
       case "drainSrc": if (alive(a)) { var ds = Math.min(a.F, x.n); a.F -= ds; log("pc", nm(a) + " loses " + ds + " Flame (" + esc(c.src) + ")."); } break;
       case "stSrc": after.push(function () { gIntSt(a, x.st, p, c); }); break;
       case "pushSrc": if (alive(a)) moveAway(a, p, x.n || 1, true, true); break;
-      case "healTgt": after.push(function () { if (alive(t)) { var n = palmHalf(p, gv(x.n, p)); t.HP = Math.min(t.maxHP, t.HP + n); log("pc", nm(t) + " regains " + n + " HP (" + esc(c.src) + ")."); palmGift(p, t, "hp"); } }); break;
+      case "healTgt": after.push(function () { if (alive(t)) { var n = given(t, p, palmHalf(p, gv(x.n, p))); t.HP = Math.min(t.maxHP, t.HP + n); log("pc", nm(t) + " regains " + n + " HP (" + esc(c.src) + ")."); palmGift(p, t, "hp"); } }); break;
     }
   }
   // ---- Diamond Soul, the gem skin (styles.md#the-gem-skin)
@@ -3385,6 +3388,7 @@
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.gp) gtrig(t, "missed", a, gctx(t, a, "press", {}));
       gMissHurt(a, t);
+      await eyeMiss(a, o);
       await driftMiss(t, a, "press", 0);
       prideMiss(t, a);
       await gIntMissed(a, t, "press", o, rx);
@@ -3481,6 +3485,7 @@
       if (rx.miss) prideMiss(t, a);
       rx.after.forEach(function (f) { f(); });
       bloodSpent(a, w);
+      await eyeMiss(a, o);
       return { hit: false };
     }
     if (rx.half) o.half = true;
@@ -3540,6 +3545,7 @@
       if (rx.likeWater) moveAway(t, a, 1, true);
       if (t.tpl === "monk" && haloLit(t, 3)) drunkenFlow(t);
       gMissHurt(a, t, o);
+      await eyeMiss(a, o);
       await driftMiss(t, a, "strike", w);
       prideMiss(t, a);
       await gIntMissed(a, t, "strike", o, rx);
@@ -3708,7 +3714,11 @@
     dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
     var wasB = bloodied(t);
     var past = gx && gmatch(a, "pastVig", "strike", t, gx).length > 0;
+    var hpWas = t.HP;
+    if (eyeForm(a) && G.turn && G.turn.u === a) G.turn.eyeSpent = 1;
+    a.sore = 0;
     var dealt = damage(t, Math.max(0, dmg), a, { math: dmath, area: !!o.area && o.noPay, past: past, noReturn: o.noReturn });
+    if (a.side !== t.side && alive(t) && t.HP >= hpWas && t.roundFlags && !t.roundFlags.gotIn && gtag(t, "gotIn")) { t.roundFlags.gotIn = 1; addFlame(t, 1); log("pc", nm(t) + " isn't marked: +1 Flame (Nothing Got In)."); }
     if (dealt > 0 && a.roundFlags) a.roundFlags.bled = 1; // fresh blood, for Drinking Edge
     if (dealt > 0 && t.drinkBy === a.id && t.drinkRd === G.round && a.vig < a.vigmax) { var dv = Math.min(a.vigmax - a.vig, dealt); a.vig += dv; log("pc", nm(a) + " drinks from the wound: +" + dv + " vigor (Taste the Wound)."); }
     if (a.side === "foe" && t.side === "pc") (t.struckBy = t.struckBy || {})[a.id] = 1;
@@ -3793,7 +3803,7 @@
     var rx = await reactions(a, t, "gambit", o);
     t = rx.t;
     noteAttack(a, t, "gambit");
-    if (rx.miss || rx.cancel) { log("info", esc(label) + " misses."); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
+    if (rx.miss || rx.cancel) { log("info", esc(label) + " misses."); rx.after.forEach(function (f) { f(); }); await eyeMiss(a, o); return { hit: false }; }
     var ro = Object.assign({}, o, { defBonus: rx.defBonus, curseX: rx.curse, curseWhy: rx.curseWhy, worse: rx.worse });
     var r = rollAttack(a, t, "gambit", ro);
     log("roll", nm(a) + " uses " + esc(label) + " on " + nm(t) + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
@@ -3805,7 +3815,7 @@
       rx.after = rx.after.concat(hxG.after);
     }
     if (r.hit) { noteHit(a, t); await effect(t); }
-    else { gAllyTrig(a, "allyMiss"); a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); gMissHurt(a, t, o); await driftMiss(t, a, "gambit", 0); prideMiss(t, a); await gIntMissed(a, t, "gambit", o, rx); }
+    else { gAllyTrig(a, "allyMiss"); a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); gMissHurt(a, t, o); await eyeMiss(a, o); await driftMiss(t, a, "gambit", 0); prideMiss(t, a); await gIntMissed(a, t, "gambit", o, rx); }
     rx.after.forEach(function (f) { f(); });
     return r;
   }
@@ -3814,6 +3824,7 @@
   function foesAtClose(u) { return enemies(u).filter(function (e) { return band(e, u) === 0; }); }
   function canMove(u, teleport, slip) {
     if (!teleport && !slip && u.gp && u.gp.length && foesAtClose(u).length && gtag(u, "noWithdraw")) return "you can't Withdraw in this stance";
+    if (!teleport && !slip && gaveUp(u, "Fear") && foesAtClose(u).length) return "you gave up Fear: you can't Withdraw";
     if (S(u, "Immobile") && !teleport) return "Immobile";
     if (u.heldBy && !teleport) return "held";
     if (u.planted && !teleport) return "the standard is planted";
@@ -4051,7 +4062,7 @@
     (G.wards || []).forEach(function (w) {
       var by = byId(w.by);
       if (!w.vig || !by || by === u || by.side !== u.side || w.z.indexOf(u.pos) < 0 || !(u.vig < u.vigmax)) return;
-      u.vig = Math.min(u.vigmax, u.vig + w.vig); log("pc", nm(u) + " gains " + w.vig + " vigor on holy ground (" + esc(w.name) + ").");
+      var wv = given(u, by, w.vig); u.vig = Math.min(u.vigmax, u.vig + wv); log("pc", nm(u) + " gains " + wv + " vigor on holy ground (" + esc(w.name) + ").");
     });
     if (u.def && u.def.drinkingSong && u.bodies >= 6) { addFlame(u, 1); log("foe", nm(u) + " sings: +1 Flame (Drinking Song)."); }
     if (u.def && u.def.fx && u.side === "foe") foeStart(u);
@@ -4122,6 +4133,7 @@
       if (u.noAtkOn && (u.noAtkOn.no || 0) < (G.turn ? G.turn.no : 0)) u.noAtkOn = null;
     }
     u.struckLast = !!(G.turn && G.turn.u === u && G.turn.struck);
+    if (!(G.turn && G.turn.bonus)) u.eyeHit = false;
     if (u.has && u.has["Hunter's Patience"] && alive(u) && !u.roundFlags.hitQuarry && alive(byId(u.quarry))) {
       var more = (u.patience || 0) < u.T * (gtag(u, "patience2") ? 2 : 1);
       if (more) { u.patience = (u.patience || 0) + 1; addFlame(u, 1); }
@@ -4129,7 +4141,7 @@
       log("pc", nm(u) + " waits for the moment: " + (more ? "+1 Flame, and " : "") + "+" + u.patEdge + " Edge on the next Strike against the Quarry (Hunter's Patience).");
     }
     var hz = alive(u) && featU(u, "hazard", u);
-    if (hz && hazOf(hz).lasting && !gtag(u, "noEndHaz")) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase().replace(/^the /, "")) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
+    if (hz && hazOf(hz).lasting) { log("dmg", nm(u) + " ends the turn in the " + esc(hz.name.toLowerCase().replace(/^the /, "")) + " (" + featLabel(hz) + ")."); damage(u, hazHurt(u, hz.dmg || 2, hz), null); }
     Object.keys(u.st).forEach(function (s) {
       var x = u.st[s];
       if (x.left >= 50) return;
@@ -4966,6 +4978,82 @@
     else if (n < want && !(low && !n)) await aiDo(u, "Show form", t, { n: Math.min(want, n + (gtag(u, "burstSeams") ? 2 : 1)) });
   }
 
+  // ---- Twenty Five Purities Path, the eye that can't close (First Purity)
+  // u.clar: Clarity until their next turn. u.eyeHit: a foe has taken HP from them since
+  // their last turn. u.sore: the eye's last hurt, for Self-Loathing Clarity. u.last25: the
+  // capstone. Its bonuses are records like any other's (eyeRecords), so previews show them.
+  var PURE = ["Pure Vessel", "Twenty Five Cuts", "Refuse", "The Font Within"];
+  function eyeForm(u) { return !!u && u.form === "First Purity"; }
+  function clarityOf(u) { return !eyeForm(u) ? 0 : u.last25 ? 5 : u.clar || 0; }
+  function eyeFloor(u) { return !u.has["The Font Within"] && PURE.filter(function (n) { return u.has[n]; }).length > 1 ? 1 : 0; }
+  // a foe who has read the manual too has no flaw to find
+  function readManual(t) { return !!t && (eyeForm(t) || /Twenty Five Purities/i.test(t.def && t.def.name || "")); }
+  function eyeClean(u) { return !u.eyeHit && !!(G.turn && G.turn.u === u && !G.turn.eyeSpent) && gtag(u, "eyeClean"); }
+  function eyeRecords(u) {
+    var put = function (src, x) { u.gp.push(Object.assign({ src: src, tr: "Twenty Five Purities Path", g: "s", on: "strike", if: ["eye"] }, x)); };
+    put("Clarity", { x: "dmg", n: "eye" });
+    if (gtag(u, "eyeSore")) u.gp.push({ x: "dmg", n: "sore", on: "strike", src: "Self-Loathing Clarity", tr: "Twenty Five Purities Path", g: "s" });
+    if (gtag(u, "eyeCrit")) put("Every Weakness", { x: "critOn", n: "eyeCrit" });
+    if (u.has["Twenty Five Cuts"]) put("Twenty Five Cuts", { x: "pierce", n: "clarity" });
+    u.gp.push({ x: "immune", st: ["Poisoned"], src: "First Purity", tr: "Twenty Five Purities Path", g: "s" });
+  }
+  function eyeSays(u) {
+    var n = clarityOf(u);
+    return (n ? "Strikes deal +" + 2 * n + " damage. " + (u.last25 ? "The eye can't hurt you, and neither can any status." : "Each miss, and the first time a foe takes HP from you each round, costs you " + (eyeBite(u, n) ? eyeBite(u, n) + " HP." : "nothing."))
+      : "The eye is as good as closed: no bonus, and it can't hurt you.") + (u.last25 ? "" : " You choose again at the start of your turn, from " + eyeFloor(u) + " to 3.");
+  }
+  // the start of their turn: how clearly do they look?
+  async function openEye(u) {
+    if (!eyeForm(u) || u.last25) return;
+    var low = eyeFloor(u), foes = enemies(u).filter(function (f) { return !readManual(f); }), n;
+    if (u.ctrl === "me" && asks()) {
+      var tok = G.token, opts = [];
+      for (var k = 3; k >= low; k--) opts.push({ label: k ? "Clarity " + k : "Clarity 0: look at nothing", v: k + 1,
+        text: k ? "+" + 2 * k + " damage on Strikes" + (gtag(u, "eyeCrit") ? ", crits on " + (20 - k) + "+" : "") + (u.has["Twenty Five Cuts"] ? ", ignore " + k + " Armor" : "") + ". A miss or a wound costs you " + (eyeBite(u, k) ? eyeBite(u, k) + " HP" : "nothing")
+          : u.has["The Font Within"] ? "The eye can't hurt you, and you regain " + Math.ceil(u.T / 2) + " vigor" : "No bonus, and the eye can't hurt you" });
+      n = await askModal(u, "The eye that can't close", "How clearly does " + nm(u) + " look, until their next turn?", opts) - 1;
+      if (G.token !== tok) return;
+    } else {
+      // the computer looks hard when it has the Flame to use it and the HP to pay for it
+      var guard = foes.reduce(function (m, f) { return Math.min(m, guardOf(f, u)); }, 99);
+      n = u.F + 2 < guard || u.HP <= 3 ? 0 : u.HP <= 6 ? 1 : 3;
+    }
+    u.clar = clamp(n || 0, low, 3);
+    log("pc", nm(u) + (u.clar ? " looks: <b>Clarity " + u.clar + "</b>." : " looks at nothing: Clarity 0."));
+    if (!u.clar && u.has["The Font Within"] && u.vig < u.vigmax) {
+      var v = Math.min(Math.ceil(u.T / 2), u.vigmax - u.vig); u.vig += v; log("pc", nm(u) + " regains " + v + " vigor (The Font Within).");
+    }
+  }
+  function eyeBite(u, n) { return Math.max(0, n - (u.has.Refuse ? 1 : 0)); }
+  // the eye turns on them: after a miss, or the first wound each round. The two ways out are
+  // used by themselves: the Flame when there's 2 or more in it, the shut eye when it matters
+  function eyeHurts(u, missed) {
+    var n = alive(u) && !u.last25 ? eyeBite(u, clarityOf(u)) : 0;
+    if (!n || G.over) return;
+    var flame = n > 1 && u.F < 10 && gtagRec(u, "eyeFlame"), shut = (u.HP <= n || bloodied(u)) && gtagRec(u, "eyeShut");
+    if (flame) { onceUse(u, flame); addFlame(u, n); log("pc", nm(u) + " has heard it all before: +" + n + " Flame (I Already Knew)."); return; }
+    if (shut) { onceUse(u, shut); u.clar = 0; log("pc", nm(u) + " shuts the eye: no harm, and Clarity 0 until their next turn (Look Away)."); return; }
+    log("dmg", nm(u) + " sees exactly what went wrong.");
+    damage(u, n, null, { past: true });
+    if (!alive(u)) return;
+    if (gtag(u, "eyeSore")) u.sore = n;
+    if (missed && u.clar < 3 && gtag(u, "eyeHarder")) { u.clar++; log("pc", nm(u) + " looks harder: Clarity " + u.clar + "."); }
+  }
+  // a foe took HP from them
+  function eyeStung(u, n) {
+    u.eyeHit = true;
+    if (!clarityOf(u) || u.roundFlags.eye || n <= Math.ceil(u.T / 2) && gtag(u, "eyeCalm")) return;
+    u.roundFlags.eye = 1; eyeHurts(u);
+  }
+  // an area attack misses if it misses its first target
+  async function eyeMiss(a, o) { if (a.side === "pc" && clarityOf(a) && !(o && o.noPay && (o.area || o.second))) { eyeHurts(a, true); await settleScars(); } }
+
+  // What the path has cost them (styles.md, "What it costs"), from the creator
+  function gaveUp(u, what) { var h = u && HEROES[u.key]; return !!h && (h.gave || []).indexOf(what) >= 0; }
+  // HP or vigor from someone else: half of it reaches a hero who gave up comfort
+  function given(u, by, n) { return u !== by && n > 1 && gaveUp(u, "Comfort") ? Math.ceil(n / 2) : n; }
+
+
   // ---- Leisure Kicks, pride (Beneath My Feet)
   // u.contempt: what they hold, up to contemptMax. Every Strike in the Form is a kick but
   // the killing blow, which is a tile of its own and strikes with { hands: true }.
@@ -5314,6 +5402,7 @@
       if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
       log("turn", nm(u) + (bonusActs ? " takes an action now" : "'s turn") + (acts === 0 ? " (Stunned: no actions)" : acts === 1 && !bonusActs && S(u, "Dazed") ? " (Dazed: one action)" : "") + ".");
       if (!bonusActs) beastStart(u);
+      if (!bonusActs && eyeForm(u) && alive(u)) { var eyeTok = G.token; render(); await openEye(u); if (G.token !== eyeTok) return; }
       if ((u.tpl === "hunter" || u.custom && u.disc === "The Hunter") && (!u.quarry || (u.T >= 2 && !alive(byId(u.quarry))))) { u.quarryLocked = false; autoQuarry(u); }
       else if (!bonusActs && hunts(u) && !hunterOf(u) && (!u.quarry || quarryFell(u))) { u.quarryLocked = false; autoQuarry(u); }
     }
@@ -5562,8 +5651,8 @@
         if (o.mode === "flame") { var n = Math.min(o.n || 1, u.F); u.F -= n; addFlame(who, n * k2); gainHalo(u); log("pc", nm(u) + " kindles " + nm(who) + ": +" + n * k2 + " Flame" + (k2 > 1 ? ", doubled (Blaze of Glory)" : "") + "."); if (u.creed === "Dead Man") { addFlame(u, 1); log("pc", nm(u) + " gains 1 Flame for giving it away (Dead Man)."); } }
         else if (o.mode === "vigor") {
           var m = Math.min(o.n || 1, u.F);
-          u.F -= m; who.vig = Math.min(who.vigmax, who.vig + 2 * m * k2);
-          log("pc", nm(u) + " kindles " + (who !== u ? nm(who) : u.custom ? "themself" : "himself") + ": +" + 2 * m * k2 + " vigor.");
+          u.F -= m; var kv = given(who, u, 2 * m * k2); who.vig = Math.min(who.vigmax, who.vig + kv);
+          log("pc", nm(u) + " kindles " + (who !== u ? nm(who) : u.custom ? "themself" : "himself") + ": +" + kv + " vigor.");
           if (who !== u && u.creed === "Dead Man") addFlame(u, 1);
           gainHalo(u);
         } else if (o.mode === "clear") {
@@ -5689,7 +5778,7 @@
         T().pressed = true; T().acts--;
         if (who === u) u.gonce["healSelf"] = true;
         var n = palmHalf(u, gsum(u, "healPress", null, null, {}).n);
-        var give = function (a, k) { a.vig = Math.max(a.vig, Math.min(Math.max(a.vigmax || 0, k), a.vig + k)); log("pc", nm(u) + " presses the right points on " + (a === u ? "themself" : nm(a)) + ": +" + k + " vigor (Healing Press)."); };
+        var give = function (a, k) { k = given(a, u, k); a.vig = Math.max(a.vig, Math.min(Math.max(a.vigmax || 0, k), a.vig + k)); log("pc", nm(u) + " presses the right points on " + (a === u ? "themself" : nm(a)) + ": +" + k + " vigor (Healing Press)."); };
         give(who, n);
         palmGift(u, who, "vig");
         if (who !== u && palmKey(u, "Last Press")) { addFlame(who, 1); log("pc", nm(who) + " gains 1 Flame (Last Press)."); }
@@ -5734,6 +5823,16 @@
         log("pc", "For a moment " + nm(u) + " is what angels were when they fought lesser gods (<b>The Ancient Form</b>).");
         if (formUp(u) < 3) showForm(u, 3);
       } },
+    // ---- Twenty Five Purities Path: nothing left in them to find
+    { id: "Yebn Bal Pura's Last Purity", group: "free", show: function (u) { return !!u.has["Yebn Bal Pura's Last Purity"] && eyeForm(u); },
+      avail: function (u) { return u.once.last25 ? "once a story" : ""; },
+      run: async function (u) {
+        u.once.last25 = true; u.last25 = true;
+        Object.keys(u.st).filter(bad).forEach(function (x) { clearStatus(u, x); });
+        log("pc", nm(u) + " looks at everything, and there's nothing left to find (<b>Yebn Bal Pura's Last Purity</b>): Clarity 5 for the rest of the fight. The eye can't hurt them, and no status can touch them.");
+        moment(u.name + " opened the eye all the way.");
+      } },
+
     // ---- Leisure Kicks: the hands come out
     { id: "Killing blow", group: "attack", wager: true, show: function (u) { return kicks(u); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), t ? handsWhy(u, t) : "", wagerOk(u, t, true)); },
@@ -5848,7 +5947,7 @@
       run: async function (u) {
         T().used["Petal Shield"] = true; T().acts--;
         var who = sideOf("pc").filter(function (x) { return band(x, u) <= (u.has["Second Petal"] ? 1 : 0) && !x.crew; });
-        who.forEach(function (x) { x.vig = Math.min(x.vigmax, x.vig + u.T); });
+        who.forEach(function (x) { x.vig = Math.min(x.vigmax, x.vig + given(x, u, u.T)); });
         log("pc", nm(u) + " opens the petal shield: +" + u.T + " vigor for " + who.map(nm).join(", ") + ".");
       } },
     // ---- White Hand
@@ -5959,7 +6058,7 @@
         else { u.st.Overextended = { left: 99 }; log("info", nm(u) + " charges in: <b>Overextended</b> (−2 Defense) until their next turn."); }
         if (alive(u) && band(u, t) === 0) { var r = await press(u, t, { boons: 1, label: "Rush" }); if (r.hit) T().pressHits++; }
       } },
-    { id: "Guard Up", group: "other", avail: function (u) { return first(needAct(), usedName("Guard Up")); },
+    { id: "Guard Up", group: "other", avail: function (u) { return first(gaveUp(u, "Fear") ? "you gave up Fear" : "", needAct(), usedName("Guard Up")); },
       run: async function (u) { T().used["Guard Up"] = true; T().acts--; delete u.st.Overextended; u.st.Guarded = { left: 99 }; log("info", nm(u) + " guards up: +2 Defense until their next turn."); } },
     { id: "Ready", group: "other", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), usedName("Ready")); },
       run: async function (u, t) { T().used.Ready = true; T().pressed = true; T().acts--; u.readyOn = t.id; u.st.Ready = { left: 99 }; log("info", nm(u) + " readies a Press against " + nm(t) + "."); } },
@@ -6162,7 +6261,7 @@
     if (u.gp.some(function (c) { return c.x === "immune" && c.aura === undefined && c.st.indexOf("push") >= 0 && !c.if; })) u.noPush = true;
     if (u.form === "Cursed Flesh") clawTag(u);
     u.staffy = u.atags.indexOf("Unarmed") >= 0 || /staff/i.test(h.gear || "");
-    u.flawN = h.abil.filter(function (n) { var s = afx(n); return s && s.key && s.src === "Twenty Five Purities Path"; }).length;
+    if (eyeForm(u)) eyeRecords(u);
     if (gtag(u, "mercy")) u.holdBack = true;
     if (prideForm(u) && !again && (h.wealth || 0) >= 2) { u.contempt = 1; log("pc", nm(u) + " arrives in fine silk, with good wine already inside: 1 Contempt."); }
     if (u.has["Mendicant's Vow"] && !burdenOf(u)) { u.guard += 1; u.vowOn = true; }
@@ -6239,6 +6338,7 @@
     if (h.vigmax < was.vigmax) u.vig = Math.min(u.vig, u.vigmax);
     if (gtag(u, "mercy") !== mercy) u.holdBack = !mercy;
     u.relOn = false; u.fallOn = false; u.shown = 0; u.ancient = 0; // the true form goes back in the shell
+    u.clar = 0; u.last25 = false;
     if (!sameTree) {
       var back = u.waits[(afx(to) || {}).src || to] || {};
       u.drawN = back.drawN || 0; u.drawT = back.drawT || 0; u.drawNo = back.drawNo;
@@ -6508,7 +6608,10 @@
       case "fallen": return Object.keys(u.felled || {}).length;
       case "full": return u.maxHP;
       case "bands2": return 2 * gv("bands", u);
-      case "flaws": return Math.max(1, u.flawN || 0);
+      case "clarity": return clarityOf(u); // Twenty Five Purities
+      case "eye": return 2 * clarityOf(u) * (eyeClean(u) ? 2 : 1);
+      case "eyeCrit": return 20 - clarityOf(u);
+      case "sore": return u.sore || 0;
       case "blades3": return Math.floor((u.blades || 0) / 3);
       case "blade": return u.thirst || 0; // Murderous Blade's Hunger
       case "2blade": return 2 * (u.thirst || 0);
@@ -6601,6 +6704,8 @@
       case "bands": return (u.bandsTurn || 0) >= (+arg || 1);
       case "dropped": return !!u.dropN;
       case "winded": return winded(u);
+      case "clarity": return clarityOf(u) >= +arg;
+      case "eye": return clarityOf(u) > 0 && !readManual(t);
       case "shown": return formUp(u) >= (+arg || 1); // Krayu Mat: stages of the true form
       case "burnt": return 4 * (u.ashes || 0) >= soulWhole(u); // Aguray Mat
       case "aTag": return !!t && arg.split("|").some(function (g) { return (t.atags || []).indexOf(g) >= 0 && (g !== "Thrown" || band(u, t) >= 1); }); // Thrown only counts when it's thrown
@@ -6777,6 +6882,7 @@
   // the record itself, for a tag that works only so often
   function gtagRec(u, k) { return u && u.gp && u.gp.length ? gmatch(u, "tag", null, null, {}).filter(function (c) { return c.k === k; })[0] : undefined; }
   function gimmune(u, s, by) {
+    if (u.last25 && eyeForm(u) && bad(s)) return true;
     if ((s === "Dazed" || s === "Pacified" || s === "push") && skinHard(u) && byId(u.lent.by).has["Cut From One Stone"]) return true;
     if (gmatch(u, "immune", null, by || null, {}).some(function (c) { return c.aura === undefined && c.st.indexOf(s) >= 0; })) return true;
     // "Allies at Close to you can't be knocked Prone"
@@ -6916,6 +7022,7 @@
     });
     if (at.asTier1 && t) at.guardMinus = (at.guardMinus || 0) + Math.max(0, t.T - 1);
     at.gname = name;
+    if (name === "Twenty Five Cuts" && clarityOf(u) >= 3 && gtagRec(u, "eyePerfect")) { at.auto = 1; delete at.if; }
     if (at.kind === "gambit" && s.palm !== undefined) palmAtk(u, t, at, s.palm);
     return at;
   }
@@ -7094,6 +7201,7 @@
     if (at.noHeal) { t.noHeal = true; log("pc", nm(t) + " can't regain HP or vigor for the rest of the fight (Seal the Spring)."); }
     if (at.stopHeart) palmStop(u, t, gv(at.dmg, u));
     else if (at.dmg && at.kind === "gambit") damage(t, gv(at.dmg, u), u);
+    if (at.label === "Silent Rebuke" && gtag(u, "eyeShow") && clarityOf(u) && !readManual(t)) { log("pc", nm(t) + " sees what " + nm(u) + " sees (Make Them Look)."); damage(t, 2 * clarityOf(u), u); if (!alive(t)) return; }
     if (at.ram) u.speed = 0;
     if (at.sleep) palmSleep(u, t, at.label);
     if (at.palm !== undefined) palmPoints(u, t);
@@ -7145,8 +7253,9 @@
   function palmGift(u, a, what) {
     if (!u.mercy) return;
     u.mercy = false;
-    if (what === "hp") a.HP = Math.min(a.maxHP, a.HP + u.T); else a.vig = Math.max(a.vig, Math.min(a.vigmax || 0, a.vig + u.T));
-    log("pc", "Mercy: " + nm(a) + " regains " + u.T + " " + (what === "hp" ? "HP" : "vigor") + " more.");
+    var n = given(a, u, u.T);
+    if (what === "hp") a.HP = Math.min(a.maxHP, a.HP + n); else a.vig = Math.max(a.vig, Math.min(a.vigmax || 0, a.vig + n));
+    log("pc", "Mercy: " + nm(a) + " regains " + n + " " + (what === "hp" ? "HP" : "vigor") + " more.");
   }
   // using a Forbidden Point breaks the oath; false if the player holds back
   async function palmOath(u, name) {
@@ -7224,7 +7333,7 @@
     defeat(t, u);
     if (!gtag(u, "catchFalling")) return;
     var al = pressAllies(u).filter(alive).sort(function (a, b) { return a.vig / (a.vigmax || 1) - b.vig / (b.vigmax || 1); })[0];
-    if (al) { al.vig = Math.max(al.vig, Math.min(al.vigmax || 0, al.vig + u.T)); log("pc", nm(al) + " regains " + u.T + " vigor (Catch Them Falling)."); }
+    if (al) { var cv = given(al, u, u.T); al.vig = Math.max(al.vig, Math.min(al.vigmax || 0, al.vig + cv)); log("pc", nm(al) + " regains " + cv + " vigor (Catch Them Falling)."); }
   }
   // Stop the Heart
   function palmStop(u, t, n) {
@@ -7338,6 +7447,7 @@
     if (at.asDrawn && !u.drawN) u.drawN = 1;
     var x = gStrikeOpts(u, name, at, Object.assign({ t: t }, o));
     if (at.autoW) x.noPay = true;
+    if (name === "Twenty Five Cuts" && x.auto) { onceUse(u, gtagRec(u, "eyePerfect")); log("pc", nm(u) + " has seen exactly where it goes (The Perfect Cut)."); }
     if (at.knives) { await gKnives(u, t, at, name, w, x); return; }
     var others = at.area ? gArea(u, t, at) : [];
     if (at.eachGuard) others = others.filter(function (f) { return at.ignGuard || S(f, "Exposed") || guardOf(f, u) <= w; });
@@ -7393,7 +7503,7 @@
     log("pc", nm(u) + " throws " + list.length + " knives at once: " + list.map(function (f, i) { return nm(f) + " " + parts[i]; }).join(", ") + " Flame.");
     for (var i = 0; i < list.length; i++) {
       if (!alive(list[i]) || !alive(u)) continue;
-      var f0 = u.F, r = await strike(u, list[i], parts[i], Object.assign({}, x, { noPay: true, declared: all, wasConcealed: hid }));
+      var f0 = u.F, r = await strike(u, list[i], parts[i], Object.assign({}, x, { noPay: true, second: i > 0, declared: all, wasConcealed: hid }));
       if (r && r.hit) { if (u.F >= f0) paid += parts[i]; } else missed = true;
     }
     // hits spend their part; a miss costs 1, or everything if it was all in
@@ -7887,6 +7997,7 @@
         var needy = who.slice().sort(function (a, b) { return a.HP / a.maxHP - b.HP / b.maxHP; })[0], half = function (n) { return sp.palm === 0 && (x.what === "hp" || x.what === "vig") ? palmHalf(u, n) : n; };
         who.forEach(function (a) {
           var n = half(amt(x.n));
+          if (x.what === "vig" || x.what === "hp") n = given(a, u, n);
           if (x.what === "vig") { a.vig = Math.min(Math.max(a.vigmax || 0, n), a.vig + n); }
           else if (x.what === "def" && x.long) gHold(u, a, [{ x: "def", n: n }], "round2", name);
           else if (x.what === "def") { a.tempDef = (a.tempDef || 0) + n; a.gDefTill = u.id; }
@@ -8855,6 +8966,7 @@
     await aiForm(u, t);
     await aiGem(u, t);
     await aiLow(u, t);
+    if (u.has["Yebn Bal Pura's Last Purity"] && (bloodied(u) || enemies(u).some(function (f) { return gcond("bigger", u, f, {}); }))) await aiDo(u, "Yebn Bal Pura's Last Purity", t);
     // a friend about to be the nearest thing to a Lost beast: call its name first
     if (callable(u).some(function (a) { return a.wild >= 3 && !a.acted && friendNear(a); })) await aiDo(u, "Call them back", t);
     var kin = preyOf(u);
@@ -10499,6 +10611,7 @@
     if (gtag(u, "drift") || u.solid) out.push(u.solid ? '<span class="kp-st kp-st-snow" title="Solid after a crash, until the start of your next turn: no Defense from being light, −1 more, and no Drift">Solid</span>'
       : '<span class="kp-st kp-st-snow" title="Light: Strikes deal half damage unless you take your weight back. Then the Strike deals +2 for each Drift if you have 3 or more, and all of it is spent">Drift ' + (u.drift || 0) + "/" + driftCap(u) + "</span>");
     if (formUp(u)) out.push('<span class="kp-st kp-st-form" title="' + esc(STAGE_TEXT[formUp(u)]) + '">' + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) + "</span>");
+    if (eyeForm(u) && (u.clar !== undefined || u.last25)) out.push('<span class="kp-st kp-st-form" title="' + esc(eyeSays(u)) + '">Clarity ' + clarityOf(u) + "</span>");
     if (u.lent) out.push('<span class="kp-st kp-st-form" title="A gem skin lent by ' + esc(byId(u.lent.by).name) + ': +3 Armor and half damage from Strikes while hard">' + (u.lent.hard ? "Lent gem skin" : "Lent skin (off)") + "</span>");
     if (u.ward) out.push('<span class="kp-st kp-st-form" title="Until their next turn, sorcery does nothing to them or to allies within Short">Nothing Gets Past</span>');
     if (u.whole) out.push('<span class="kp-st kp-st-form" title="' + esc(TEXT["The Worldstone Whole"]) + '">The Worldstone Whole</span>');
@@ -10911,7 +11024,7 @@
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
-    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️"
+    "Show form": "🔥", "Fold form": "🐚", Drink: "🍶", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
   function iconOf(a) { return ICONS[a.id] || KICON[kindOf(a)] || "•"; }
@@ -11158,7 +11271,8 @@
     var now = u.form || u.formOff, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
     var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
     // an angel's true form: the stage showing, and what it does, stand in for the rules text
-    var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : "";
+    var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : eyeForm(u) ? ": Clarity " + clarityOf(u) : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : "";
+    if (eyeForm(u)) text = eyeSays(u);
     if (lowForm(u)) text = "Once a turn, a Strike that hits at Close throws the foe into the next one, and the wave catches up to " + depthOf(u) + " more. Depth: " + depthWhy(u) + ".";
     if (formUp(u)) text = STAGE_TEXT[formUp(u)] + (u.ashes ? " Burned away: " + u.ashes + " max HP." : "");
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
@@ -12353,7 +12467,7 @@
     state: function () { return G; }, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, depthOf: depthOf, burdenOf: burdenOf, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, beastStart: beastStart, beastEnd: beastEnd, preyOf: preyOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

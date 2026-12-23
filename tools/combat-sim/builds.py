@@ -21,6 +21,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
      python3 tools/combat-sim/builds.py gems        (Diamond Soul, guarding and lending, and with more sorcery about)
+     python3 tools/combat-sim/builds.py eyes        (Twenty Five Purities: how clearly to look)
      python3 tools/combat-sim/builds.py proud       (Leisure Kicks: rich or not, and with the hands left in the sleeves)
      python3 tools/combat-sim/builds.py beggars     (Crashing Wave: poor or rich, drunk or sober, few foes or many)
      python3 tools/combat-sim/builds.py shapes      (Tier by Tier, in usual and long fights)
@@ -73,6 +74,11 @@ SNOW = lambda T: dict(
               hard=T >= 3, pen=2 * (T >= 3), keep=T >= 5, again=T >= 5, burst=T >= 5),
     **{'def': 0}, **(dict(ward=-3) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}),
     **(dict(snowfall=6) if T >= 5 else {}))
+
+
+# Twenty Five Purities, by Flesh and Sight: see clarity() and gaze() for the keys.
+EYE = lambda T: dict(dmg=2, floor=int(T >= 5), numb=(T + 1) // 2 if T >= 2 else 0, unmarked=True,
+                     crit=T >= 3, clean=T >= 3, pen=T >= 5, perfect=T >= 5, loathe=T >= 5)
 
 
 def abbess(T, start=0, **pride):
@@ -226,14 +232,21 @@ BUILDS = {
     'Shivering Arrow': lambda T: dict(
         draw=dict(thorn=T if T >= 3 else 0, pen=T >= 3, aim=T >= 3, free=T >= 5), named=dict(dmg=2 if T >= 5 else 0),
         **(dict(sure=True, pilgrim=2) if T >= 3 else {})),
-    # III: Skin Turns Blades, Skin Turns Fists, Kettle Body, Twenty-Five Breaths, See the Flaw,
-    #      Every Weakness, Still Water, Three Nights of Typhoon, Unmoved Monk.
-    # V adds Starve Untroubled, Pure Vessel (keystone, +1 Armor), Vessel Without Crack, Twenty Five
-    #      Cuts (keystone), Breath Between Purities, The Font Within (keystone).
+    # Rebuilt in December 2026, "the eye that can't close": Clarity, 0 to 3, chosen every turn. See
+    # clarity() and gaze(). The old tree is in BEFORE.
+    # III: Skin Turns Blades, Nothing Got In, See the Flaw, Look Harder (left out), Skin Turns Fists,
+    #      Blood Stays In, Kettle Body, Every Weakness, Not a Mark on You.
+    # V adds Unclouded, Through the Typhoon, Self-Loathing Clarity, Starve Untroubled, Pure Vessel (keystone,
+    #      +1 Armor), Twenty Five Cuts (keystone, its Form bonus), The Perfect Cut.
     'Twenty Five Purities': lambda T: dict(
-        armor=1 + (T >= 5), skin=0.9 if T >= 2 else 0.5, skin_off=1 + (T >= 2), skin_guard=1, first_boon=1,
-        **(dict(kettle='one', crit=18, nights=1, still_water=2) if T >= 3 else {}),
-        **(dict(cancel=1, font=1, regen=1) if T >= 5 else {})),
+        eye=EYE(T), armor=1 + (T >= 5), skin=0.9 if T >= 2 else 0.5, skin_off=1 + (T >= 2), skin_guard=1, first_boon=1,
+        **(dict(kettle='one') if T >= 3 else {}), **(dict(cancel=1) if T >= 5 else {})),
+    # The one who quiets it, by Mind and Water. III: Still Water, Look Away, See the Flaw, Unclouded, Three
+    #      Nights of Typhoon, Deeper Water, Silent Rebuke, I Already Knew, Unmoved Monk.
+    # V adds Skin Turns Blades, Breath Between Purities, Refuse (keystone), The Font Within (keystone), Ovis's Clear Spring.
+    'Twenty Five Purities, calm': lambda T: dict(
+        eye=dict(dmg=2, floor=0, away=True, flame=T >= 3, less=int(T >= 5), font=T >= 5), armor=1, first_boon=1, still_water=2,
+        **(dict(nights=1) if T >= 2 else {}), **(dict(font=1, regen=1, skin=0.5, skin_off=1, skin_guard=1) if T >= 5 else {})),
     # Rebuilt in December 2026: harden your own body, throw that hardness at sorcery and at blows
     # meant for friends, and lend it. See thrown() below for the keys of `gem`.
     # III: Facets, Gem Weight, Hardness, Thrown Skin, Turn the Word, Glittering Guard, Stone Doesn't Answer, Wide Wall.
@@ -506,6 +519,7 @@ def pc(path, T, cfg, mods):
         burn_soul(c, c.maxHP // 2, True)
     c.prey, c.breath = None, 0               # Fierce Horse Soul: the Quarry, and the breath stored for it
     c.miles = 0
+    c.look = c.stung = c.sore = 0            # Twenty Five Purities: Clarity, the round a wound last stirred the eye, and what it owes
     c.contempt, c.silk = 0, 0                # Leisure Kicks: Contempt, and hits Fine Silk still takes
     if m.get('pride'):
         c.silk = int(m['pride']['fine'])
@@ -747,6 +761,42 @@ def wards(t, d, src):
         drifted(t)
         return (d + 1) // 2
     return d
+
+
+# Twenty Five Purities Path: the eye that can't close (styles.md). `eye` holds: floor (the lowest
+# Clarity you can choose), numb (the most HP a wound can take without stirring
+# the eye), less (Refuse), loathe (Self-Loathing Clarity), away (Look Away), flame (I Already Knew),
+# clean (Not a Mark on You), dmg (what a point adds to a Strike), crit (Every Weakness), pen (the Twenty
+# Five Cuts keystone), perfect (The Perfect Cut), font (The Font Within's Form bonus), unmarked (Nothing Got In).
+LOOK = [None]  # always this Clarity, or None to choose each turn
+
+
+def clarity(a, tgts):
+    """How clearly this fighter looks this turn."""
+    e = a.m['eye']
+    if LOOK[0] is not None:
+        return max(e['floor'], LOOK[0])
+    ready = a.F + 2 >= min(t.guard for t in tgts)
+    return max(e['floor'], 0 if not ready or a.HP <= 3 else 1 if a.HP <= 6 else 3)
+
+
+def gaze(a):
+    """You miss, or a foe draws blood: you see your own failure just as clearly."""
+    e = a.m['eye']
+    n = max(0, a.look - e.get('less', 0))
+    if not n:
+        return
+    if e.get('away') and 'away' not in a.used and a.HP <= n + a.maxHP // 4:
+        a.used.add('away')
+        a.look = 0
+        return
+    if e.get('flame') and 'knew' not in a.used:
+        a.used.add('knew')
+        a.F = min(10, a.F + n)
+        return
+    a.HP -= n
+    if e.get('loathe'):
+        a.sore = n
 
 
 def drifted(t, n=1):
@@ -1027,6 +1077,15 @@ def take(t, d, src=None):
             beaten_back(t)
     was_up = m is not None and t.HP > t.maxHP // 2
     t.HP -= d
+    if m is not None and m.get('eye') and src is not None:
+        if d > 0:
+            t.marked = True
+            if t.HP > 0 and d > m['eye'].get('numb', 0) and t.stung != ROUND[0]:
+                t.stung = ROUND[0]
+                gaze(t)
+        elif m['eye'].get('unmarked') and getattr(t, 'proud', 0) != ROUND[0]:
+            t.proud = ROUND[0]
+            t.F = min(10, t.F + 1)  # Nothing Got In
     if m is not None and m.get('pride') and src is not None and d > 0:
         torn(t)
     if m is not None and t.HP <= 0 and d > 0 and getattr(t, 'shown', 0) >= 3:
@@ -1572,6 +1631,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
     scale = max(-3, min(3, a.T - t.T))
     if m.get('noscale') and scale < 0:
         scale = 0
+    eye = m.get('eye') if a.side == 'pc' else None
+    if eye:
+        a.look = clarity(a, tgts)
+        a.clean, a.marked = eye.get('clean') and not getattr(a, 'marked', True), False
+        if not a.look and eye.get('font'):
+            a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + (a.T + 1) // 2)
     scale += m.get('boon', 0)  # Angel-stuff against devils
     if a.side == 'foe' and getattr(a, 'howled', False):
         a.howled = False  # The Howl: a curse on its next attack
@@ -1769,7 +1834,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 r = -1  # Nothing to Cling To: +2 Defense at 0 Flame
             if clashed:
                 r = -1
-            crit = r >= m.get('crit', 20)
+            perfect = eye and eye.get('perfect') and a.look == 3 and 'perfect' not in a.used and ROUND[0] >= HALO_ROUND and t.mob is None and a.F >= 5
+            if perfect:  # The Perfect Cut: at Clarity 3 it can't miss, once a fight
+                a.used.add('perfect')
+                r = max(r, tdef)
+            crit = r >= m.get('crit', 20) - (a.look if eye and eye.get('crit') else 0)  # Every Weakness
             both = False
             if m.get('twin') and a.side == 'pc' and not clashed:  # Twin Soul Form: roll twice, keep the better
                 r2 = roll(scale + sb + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0) + aim
@@ -1850,6 +1919,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += m['pilgrim']  # Guard the Pilgrim
                     if prey is t and a.breath:
                         d += let_go(a, t)
+                if eye:
+                    d += a.look * eye['dmg'] * (2 if a.clean else 1) + a.sore
+                    a.sore, a.clean = 0, False
                 if hands:
                     d += pr['dmg'] * a.contempt
                 elif pr and pr['kick']:
@@ -1937,6 +2009,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9  # Ten Thousand Places: the Whole Form is divine against everything
                 if metal:
                     pen = 9  # Answer in Metal
+                if eye and (eye.get('pen') or perfect):
+                    pen += 9 if perfect else a.look  # Twenty Five Cuts, the keystone and the Strike
                 if a.side == 'pc' and a.drawn and dr['pen']:
                     pen = 9  # Through Stone
                 if hands and pr['pen']:
@@ -2056,6 +2130,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 a.F = 0 + getattr(a, 'F_next', 0)
                 a.F_next = 0
             else:
+                if eye:
+                    gaze(a)
                 if m.get('miss_dmg') and not clashed and t.alive():
                     wrist = (a.T + 1) // 2 if m['miss_dmg'] == 'half' else a.T
                     take(t, max(0, wrist - max(0, armor_t - m.get('pen', 0))))  # Loose Wrists
@@ -2149,6 +2225,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 metal = answer(a, t, enemies) or metal
             else:
                 a.F += 1 + m.get('press_miss_flame', 0)
+                if eye:
+                    gaze(a)
                 if tm.get('pride'):
                     swell(t, tm['pride']['miss'])
                 if tm.get('snow'):
@@ -2849,7 +2927,7 @@ STYLES = {
     'Demon Flips the Cart': ['Demon Flips the Cart'],
     'Flying Snow': ['Flying Snow'],
     'Shivering Arrow': ['Shivering Arrow'],
-    'Twenty Five Purities Path': ['Twenty Five Purities'],
+    'Twenty Five Purities Path': ['Twenty Five Purities', 'Twenty Five Purities, calm'],
     'The Shadow Arts': ['Shadow Arts', 'Shadow Arts, many blades'],
     'Sword Souls': ['Sword Souls', 'Sword Souls, warded'],
     'Medicine Palm': ['Medicine Palm, healer', 'Medicine Palm, sworn doctor', 'Medicine Palm, fallen doctor'],
@@ -2882,7 +2960,9 @@ BEFORE = {
         **dict({'def': int(T >= 3)}, **(dict(miss_dmg=True) if T >= 3 else {})), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
     'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
     'Demon Flips the Cart': lambda T: dict(burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
-    'Twenty Five Purities': lambda T: dict(kettle=True, nights=2, font=2 if T >= 5 else 0) if T >= 3 else {},
+    # the tree with no eye: flat immunities, a crit range and a still body
+    'Twenty Five Purities': lambda T: dict(eye=None, **(dict(kettle=True, crit=18, nights=2, still_water=2) if T >= 3 else {}),
+                                           **(dict(font=2, regen=1) if T >= 5 else {})),
     'Shadow Arts, many blades': lambda T: dict(flicker_cost=0),
     **dict.fromkeys(('Pattram Sword Hand', 'Pattram, cleaving'), lambda T: dict(
         wind=None, edge=1, drop_flame=int(T >= 3), r4curse=True if T < 5 else 'bloodied')),
@@ -2983,6 +3063,9 @@ def beggars(N=2500, ways=()):
             print(f'{b:32s}' + ''.join(f'{x:+8.1f}' for x in g) + f'{st.mean(g[:3]):+8.1f}', flush=True)
 
 
+FELL = [0]  # how often the fighter being measured was down at the end, for `eyes`
+
+
 def mixed_cell(job):
     """How often a party with this build in it wins, whatever Path it's on and whoever the others are."""
     T, enc, build, N, bare, *long = job
@@ -3000,6 +3083,7 @@ def mixed_cell(job):
             c, (a, b, deep) = pcs[0], SWITCH[build]
             c.forms, c.plan, c.now, c.left, c.changes = [BUILDS[a](T if deep else Shallow(T)), BUILDS[b](T)], plan_opener, 0, {}, 0
             c.raw_armor = sim.pc(c.path, T, TUNED).Armor
+        me = pcs[0]
         draw.shuffle(pcs)  # a hero always goes first, but not always the same one
         for i, p in enumerate(pcs):
             p.team = pcs
@@ -3014,6 +3098,7 @@ def mixed_cell(job):
             if u.mob is not None:
                 u.mob *= 2
         won += fight_b(pcs, foes, TUNED)[1] is True
+        FELL[0] += not me.alive()
     return won / N
 
 
@@ -3114,6 +3199,25 @@ def styles(N=4000, tiers=(3, 5), only=None, bare=False):
     return gain
 
 
+def eye_cell(job):
+    LOOK[0], FELL[0] = job[0], 0
+    return mixed_cell(job[1:]), FELL[0] / job[4]
+
+
+def eyes(N=4000, tiers=(1, 3, 5)):
+    """Twenty Five Purities in a mixed party: always looking as clearly as that, or choosing every
+    turn. How much more often the party wins, and how often the fighter is down at the end."""
+    ways = [('Bare engine', None)] + [(b, look) for b in STYLES['Twenty Five Purities Path'] for look in (0, 1, 2, 3, None)]
+    jobs = [(look, T, e, b, N, False) for b, look in ways for T in tiers for e in MIXED]
+    with Pool() as pool:
+        got = dict(zip(jobs, pool.map(eye_cell, jobs, 1)))
+    print(f"{'one in a mixed party: gain, down':40s} Clarity | " + ' | '.join(f'T{T}'.center(11) for T in tiers))
+    for b, look in ways:
+        print(f"{b:40s} {'chosen' if look is None else look:>7} | " + ' | '.join(
+            f'{100 * st.mean(got[look, T, e, b, N, False][0] - got[None, T, e, "Bare engine", N, False][0] for e in MIXED):+5.1f}'
+            f' {st.mean(got[look, T, e, b, N, False][1] for e in MIXED):5.0%}' for T in tiers))
+
+
 def crowds(N=1500):
     for T in (3, 5):
         print(f'== Tier {T}  (win % / rounds)   ' + ' | '.join(CROWDS))
@@ -3173,6 +3277,9 @@ if __name__ == '__main__':
         if 'before' in sys.argv:
             before()
         switch()
+        sys.exit()
+    if sys.argv[1:] == ['eyes']:
+        eyes()
         sys.exit()
     if sys.argv[1:] == ['proud']:
         proud()
