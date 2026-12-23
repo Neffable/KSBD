@@ -681,7 +681,7 @@ def pc(path, T, cfg, mods):
     m = dict(mods)
     c.m = m
     c.Edge += m.get('edge', 0)
-    c.Armor = min(3, c.Armor + m.get('armor', 0))
+    c.Armor = min(sim.ARMOR_CAP, c.Armor + m.get('armor', 0))
     c.Def += m.get('def', 0)
     c.HP = c.maxHP = c.maxHP + m.get('hp_t', 0) * T + m.get('hp', 0)
     c.F += m.get('flame0', 0) + m.get('party_flame0', 0)
@@ -727,7 +727,7 @@ def pc(path, T, cfg, mods):
     c.stone = bool(m.get('stone') or m.get('gem'))  # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
     if c.stone:
-        c.Armor = min(3, c.Armor + 3)
+        c.Armor = min(sim.ARMOR_CAP, c.Armor + 3)
     c.cancels = m.get('cancel', 0)
     c.points = m.get('turn_point', 0)
     c.unders = m.get('under', 0)
@@ -1096,7 +1096,7 @@ def weigh(c, solid):
 def in_stone(c, on):
     """Diamond Soul: into Gem Skin or out of it. The old tree's `stone` and the `gem` it is now."""
     c.stone = on
-    c.Armor = min(3, c.bare_armor + (3 if on else 0))
+    c.Armor = min(sim.ARMOR_CAP, c.bare_armor + (3 if on else 0))
 
 
 SORCERY = [0.1]  # how many foes fight with sorcery (about the compendium's share)
@@ -1106,7 +1106,7 @@ GEM = dict(keep=2, soft=True, bold=0.3)  # Flame kept for throwing; whether it e
 def lend(q, giver):
     """Lend the Skin: Gem Skin for someone else, price and all (None: it's over)."""
     q.lent, q.hard = giver, bool(giver)
-    q.Armor = min(3, q.unlent + (3 if q.hard else 0))
+    q.Armor = min(sim.ARMOR_CAP, q.unlent + (3 if q.hard else 0))
 
 
 def drops_it(a, tgts):
@@ -1122,7 +1122,7 @@ def loan_turn(a, tgts):
     if not a.lent.alive():
         return lend(a, None)
     a.hard = not (drops_it(a, tgts) or a.HP > a.maxHP * GEM['bold'] and a.F + 2 >= min(e.guard for e in tgts))
-    a.Armor = min(3, a.unlent + (3 if a.hard else 0))
+    a.Armor = min(sim.ARMOR_CAP, a.unlent + (3 if a.hard else 0))
 
 
 def gem_turn(a, allies, tgts):
@@ -1181,7 +1181,7 @@ def thrown(t, d, src):
                 p.used.add('back')
                 take(src, 2 * p.T)
             return 0
-        cut = p.Armor - min(3, t.Armor + (g['guard'] and near))
+        cut = p.Armor - min(sim.ARMOR_CAP, t.Armor + (g['guard'] and near))
         if p is not t and cut >= 2 and p.F >= g['throw'] and d >= 3:
             p.intr_round = ROUND[0]
             p.F -= g['throw']
@@ -1917,7 +1917,7 @@ def change_form(a, to):
     if a.shown:
         show(a, 0)  # the true form goes back in the shell
     a.Edge += new.get('edge', 0) - old.get('edge', 0)
-    a.Armor = min(3, a.raw_armor + new.get('armor', 0))
+    a.Armor = min(sim.ARMOR_CAP, a.raw_armor + new.get('armor', 0))
     a.Def += new.get('def', 0) - old.get('def', 0)
     a.maxHP += (new.get('hp_t', 0) - old.get('hp_t', 0)) * a.T
     a.HP = min(a.HP, a.maxHP)
@@ -2807,7 +2807,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             a.F = min(10, a.F + m['still_water'])
         if m.get('nights') and a.nights < m['nights']:
             a.nights += 1  # Three Nights of Typhoon
-            a.Armor = min(3, a.Armor + 1)
+            a.Armor = min(sim.ARMOR_CAP, a.Armor + 1)
         if m.get('hunt') and prey is not None and prey.alive():
             breathe(a, 1 if struck else 2)  # Store the Breath
         if m.get('stone'):

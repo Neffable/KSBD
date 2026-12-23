@@ -22,7 +22,7 @@ Relics come from the **Artifact** Merit (see [Merits](beyond-combat.md#merits)) 
 | **2: Relic** | A relic weapon, armour piece or worn object | Powers of Tier I to III, usually four to six |
 | **3: Great relic** | A relic of legend | Powers of Tier I to V, usually six to eight, and a **legend power** |
 
-**Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags (see [Equipment](equipment.md#weapon-tags)). Relic armour gives +1 Guard more than its weight.
+**Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags (see [Equipment](equipment.md#weapon-tags)). Relic armour gives +1 Armor more than its weight.
 
 ## Attunement
 
@@ -106,7 +106,7 @@ Keep these limits:
 
 - At least one Tier I power with no Needs, so the waking gift has a choice.
 - A power of Tier N is about as strong as a tree node of Tier N. Compare it with the [martial style trees](styles.md) before you write it.
-- Powers that add Armor obey the cap of 3. Powers that add flat stats are passives, written as a plain bonus ("+1 Defense.").
+- Powers that add Armor obey the cap of 4. Powers that add flat stats are passives, written as a plain bonus ("+1 Defense.").
 - A relic covers one or two ideas. A sword that does everything is a dull sword.
 
 ## Sample relics

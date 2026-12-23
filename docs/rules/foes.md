@@ -65,7 +65,7 @@ Design decision, December 2026: in the mock fights, foe Halo moves win rates by 
 - **Sharper**: the foe adds its Tier to its attack rolls (Strikes and gambits).
 - **Deadlier**: its Strikes deal three times its Tier in extra damage. Write it into Edge: a Tier III foe with Edge 4 Strikes with Edge 13.
 
-Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 96% of the Hard ones and 92% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts one or two of them down (see [the test](playtest.md#a-press-without-a-roll)).
+Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 95% of the Hard ones and 87% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts about two of them down (see [the test](playtest.md#a-press-without-a-roll)).
 
 Design decision (December 2026): this used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw.
 

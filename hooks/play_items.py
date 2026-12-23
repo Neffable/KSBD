@@ -33,7 +33,7 @@ def build(data):
     return {
         "use": [{"name": c["name"], "slot": c["slot"] or "", "text": c["text"], "out": c["slot"] == "Outside a fight"} for c in e["consumables"]],
         "sizes": [{k: s[k] for k in ("name", "edge", "hit")} for s in e["sizes"]],
-        "armour": [{"name": a["name"], "guard": a["guard"]} for a in e["armour"]],
+        "armour": [{"name": a["name"], "armor": a["armor"]} for a in e["armour"]],
         "tags": tags, "kinds": [t["name"] for t in e["attackTags"]],
         "weapons": [{"name": s["name"], "size": s["size"].split(" ")[0], "ranged": "ranged" in s["size"], "tags": s["tags"], "kinds": s["kinds"]} for s in e["samples"] if s["name"] != "Bare hands"],
         # what a paper talisman can hold: a Red spell cast on your own turn

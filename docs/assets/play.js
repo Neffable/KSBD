@@ -335,7 +335,7 @@
     },
     boss: {
       name: "Vorga", title: "Devil gang boss", path: "Iron", disc: "The Boss", origin: "Devil", creed: "Knight Belligerent",
-      Def: 5, HP: 21, armor: 2, guard: 4, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 3, reach: 0,
+      Def: 5, HP: 21, armor: 3, guard: 3, edge: 2, hit: 1, F: 0, halo: 1, vigmax: 3, reach: 0,
       gear: "Cleaver (Medium; Smashing), light armour. Comes with a crew of four lackeys.", smashing: true,
       form: "The Circle", abil: ["Get Him!", "Make an Example", "Pankration Hold", "Round and Back", "No Form at All", "Shove", "Smashing Sweep"],
       loadout: ["Get Him!", "Make an Example", "Pankration Hold"],
@@ -344,7 +344,7 @@
     },
     angel: {
       name: "Ithiel", title: "Angel of the Thorn", path: "Iron", disc: "Wall of Throne", origin: "Angel", creed: "Concordant",
-      Def: 5, HP: 22, armor: 2, guard: 5, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 7, reach: 1,
+      Def: 5, HP: 22, armor: 4, guard: 3, edge: 2, hit: 1, F: 0, halo: 0, vigmax: 7, reach: 1,
       gear: "Knight's spear (Medium; Reach, Piercing), heavy armour.", pierce: 1,
       form: "Resplendent Soul", abil: ["Judgment", "Shield Wall", "Plant the Staff", "Petal Shield", "Tenets", "Law in the Bones", "Holy Fire"],
       loadout: ["Judgment", "Shield Wall", "Petal Shield"],
@@ -362,7 +362,7 @@
     },
     hunter: {
       name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
-      Def: 11, HP: 13, armor: 0, guard: 4, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 5, reach: 2,
+      Def: 11, HP: 13, armor: 1, guard: 3, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 5, reach: 2,
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 Edge.",
       form: "Clan Initiate", clan: "Lizard", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
       loadout: ["Hamstring"],
@@ -1443,7 +1443,7 @@
     return !!(angel && angel !== t && haloLit(angel, 3) && band(angel, t) <= (angel.T >= 3 ? 1 : 0));
   }
   // an area's damage after Armor (Shell of Ages adds 1 Armor against Areas)
-  function areaArmor(t) { return Math.min(3, armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0)); }
+  function areaArmor(t) { return Math.min(4, armorOf(t) + (t.has && t.has["Shell of Ages"] ? 1 : 0) + (t.gp && t.gp.length ? gsum(t, "areaArmor", null, null, { preview: true }).n : 0)); }
   // hazard damage, after armor that counts against hazards
   function falls(hz) { return !!hz && (hz.tags || []).indexOf("falling") >= 0; }
   function hazHurt(t, n, hz) {
@@ -1463,7 +1463,7 @@
       if (t.has && t.has["The Unmoved"] && isStill(t)) a += 1;
       if (skinHard(t)) a += 3;
     }
-    return clamp(a, 0, 3);
+    return clamp(a, 0, 4);
   }
   function guardOf(t, a) {
     if (S(t, "Exposed")) return 0;
@@ -7150,7 +7150,7 @@
     if (!a || !base) return h;
     var o = Object.assign({}, h, { form: a.form, formText: a.formText, formMore: a.formMore });
     ["Def", "HP", "guard", "edge", "vigmax"].forEach(function (k) { o[k] = h[k] + a[k] - base[k]; });
-    o.armor = clamp(h.armor + a.armor - base.armor, 0, 3);
+    o.armor = clamp(h.armor + a.armor - base.armor, 0, 4);
     o.atags = String(h.atags) === String(b.atags) ? a.atags.slice() : h.atags;
     if (a.plan) {
       // found gear adds to the plan, or takes their own relic out of it
@@ -7524,7 +7524,7 @@
       case "rode2": return !!(G.turn && G.turn.u === u && G.turn.rode >= 2);
       case "concealed": return S(u, "Concealed") || !!ctx.wasConcealed;
       case "unseen": return S(u, "Concealed") || !!ctx.wasConcealed || !!t && S(t, "Blinded");
-      case "unarmoured": return !u.armor;
+      case "unarmoured": return !/\b(light|heavy) armour/i.test((HEROES[u.key] || {}).gear || "");
       case "allyClose": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0; });
       case "close": case "aClose": return !!t && band(u, t) === 0;
       case "far": return !!t && band(u, t) >= 1;

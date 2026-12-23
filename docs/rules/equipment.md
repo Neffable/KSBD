@@ -140,9 +140,9 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 
 ## Armour
 
-The "armour" term in the Guard formula (2 + Tier + armour) comes from what you wear.
+What you wear adds to your **Armor**, which comes off the damage of every hit (see [Combat](combat.md#guard-edge-armor-defense)).
 
-| Weight | Guard | Cost |
+| Weight | Armor | Cost |
 | --- | --- | --- |
 | **None** (robes, street clothes) | +0 | — |
 | **Light** (leather, lacquer, a knight's coat) | +1 | — |
@@ -155,8 +155,8 @@ Heavy armour can take one **tag** that removes part of its cost:
 | **Silent** | No curse on stealth: oiled straps, padded joints, or a devil bound to keep it quiet |
 | **Buoyant** | No curse on swimming or climbing: light shell, cork lining or a lifting charm |
 
-- Worn armour raises **Guard** (how much Flame a foe needs to Strike you), not the **Armor** stat. Armor comes from your Path, tree nodes and relics.
-- Armor from every source is **capped at 3**. Past that, damage maths breaks.
+- It adds to the Armor you get from your Path, tree nodes and relics. Armor from every source together is **capped at 4**.
+- Worn armour doesn't change your **Guard** (how much Flame a foe needs to Strike you), which is 2 + Tier. It used to: Ethan asked for armour that softens hits rather than delaying them (December 2026).
 - Some styles and Disciplines work only unarmoured or in fine clothes (the Iron Monk's *Iron Body*, the Refined's *Platinum Silk*).
 
 ## Relics
@@ -169,7 +169,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | **2: Relic** | A relic weapon, armour piece or worn object, with powers up to Tier III |
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
-- **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Guard more than its weight.
+- **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
 - **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP, like *Exalted*'s Evocations. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
 
 ## Consumables
@@ -247,20 +247,23 @@ The weapon sizes and armour weights were run through the [mock fight simulator](
 | Light: +1 to hit on Presses only. Heavy: −1 Defense | Heavy was best and light worst everywhere: light won 68% of Hard Legend fights at Tier I, heavy 87% | Light gets +1 to hit on **every** attack; heavy costs **−2** Defense |
 | Heavy armour: +2 Guard and +1 Armor | Heavy armour was much the best choice: Hard fights won 89–93% against 62–76% unarmoured | Heavy armour gives Guard only |
 | Presses stop rolling (December 2026) | Light lost half of its +1 to hit: 63% of Tier I Hard fights, down from 74% | Light's first Press each fight gives 1 more Flame, which brings it to 81% (medium 85%) |
-| *Exalted: Essence*'s numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have [half more HP](foes.md#building-a-foe) instead of a quarter more. Light keeps its extra Flame: without it, a light party wins 56% of Tier I fights against two elites, with it 73% |
+| *Exalted: Essence*'s numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have [half more HP](foes.md#building-a-foe) instead of a quarter more. Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
+| Worn armour adds to Armor instead of Guard, as *Exalted: Essence*'s adds to Soak: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 88% all in heavy, against 84, 92 and 94% as Guard | The cap on Armor goes from 3 to 4. The Iron Path starts with 2, so at 3 its heavy armour gave no more than light |
 
 With today's numbers, Hard fights won:
 
 | Choice | Tier I | Tier III | Tier V |
 | --- | --- | --- | --- |
-| Light weapon | 68–72% | 72–91% | 66–96% |
-| Medium weapon | 73–80% | 73–90% | 62–94% |
-| Heavy weapon | 86% | 66–90% | 56–93% |
-| No armour | 69–78% | 62–85% | 57–94% |
-| Light armour | 69–77% | 78–92% | 60–95% |
-| Heavy armour | 84–91% | 78–93% | 60–95% |
+| Light weapon | 84–93% | 76–94% | 74–97% |
+| Medium weapon | 88–94% | 74–91% | 70–96% |
+| Heavy weapon | 94–97% | 72–92% | 63–95% |
+| No armour | 71–77% | 60–86% | 58–93% |
+| Light armour | 92–94% | 76–93% | 72–97% |
+| Heavy armour | 98–100% | 91–97% | 81–99% |
 
-Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist. Heavy armour stays slightly ahead in the simulation, which doesn't model its real costs: no Sprint, and curses on stealth and movement.
+Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
+
+Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more Edge, and in those fights the three choices land within 4 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
 
 ### Devil liquor in a fight
 

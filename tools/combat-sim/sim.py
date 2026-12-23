@@ -14,7 +14,8 @@ PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # D
 # MOB_PRESS=1: a Press takes a body off a mob; 2: only the first Press on it each round does.
 # EDGE_PRESS=bloodied: the Edge Path's extra Flame comes from Pressing a bloodied foe. RUSH=flame: a Rush is
 # worth 1 more Flame (table.py). LIGHT_FIRST: the extra Flame from a light weapon's first Press each fight.
-# WEAPON_HIT: to-hit for light, medium and heavy weapons. HEAVY_DEF: Defense while wielding a heavy one. FOE_HP and PC_HP multiply HP, and FOE_GUARD and
+# WEAPON_HIT: to-hit for light, medium and heavy weapons. HEAVY_DEF: Defense while wielding a heavy one.
+# ARMOUR_TO: what worn armour adds to, 'armor' or (as it was) 'guard'. ARMOR_CAP: the most Armor a character has. FOE_HP and PC_HP multiply HP, and FOE_GUARD and
 # PC_GUARD add to Guard. FOE_HP=1.2 on top of table.py's quarter more is the half more in foes.md.
 PRESS = os.environ.get('PRESS', 'flat')
 AUTO = PRESS != 'roll'
@@ -23,6 +24,8 @@ EDGE_PRESS = os.environ.get('EDGE_PRESS', 'bloodied' if AUTO else '')
 RUSH = os.environ.get('RUSH', 'flame' if AUTO else 'boon')
 LIGHT_FIRST = int(os.environ.get('LIGHT_FIRST', int(AUTO)))
 WEAPON_HIT = [int(x) for x in os.environ.get('WEAPON_HIT', '2,1,0' if AUTO else '1,0,0').split(',')]
+ARMOUR_TO = os.environ.get('ARMOUR_TO', 'armor' if AUTO else 'guard')
+ARMOR_CAP = int(os.environ.get('ARMOR_CAP', 4))
 HEAVY_DEF = int(os.environ.get('HEAVY_DEF', 0 if AUTO else -2))
 FOE_HP, PC_HP = float(os.environ.get('FOE_HP', 1.2 if AUTO else 1)), float(os.environ.get('PC_HP', 1))
 FOE_GUARD, PC_GUARD = int(os.environ.get('FOE_GUARD', 0)), int(os.environ.get('PC_GUARD', 0))
@@ -58,7 +61,7 @@ class C:
     def guard(s): return max(0,s.G-s.press)
     def alive(s): return (s.mob>0) if s.mob is not None else s.HP>0
 WEAPONS = {'light': (0, WEAPON_HIT[0], 0), 'medium': (1, WEAPON_HIT[1], 0), 'heavy': (2, WEAPON_HIT[2], HEAVY_DEF)}  # Edge, to-hit, Defense
-ARMOUR = {'none': (0, 0), 'light': (1, 0), 'heavy': (2, 0)}  # Guard, Armor
+ARMOUR = {'none': (0, 0), 'light': (0, 1), 'heavy': (0, 2)} if ARMOUR_TO == 'armor' else {'none': (0, 0), 'light': (1, 0), 'heavy': (2, 0)}  # Guard, Armor
 DEFAULT_ARMOUR = {'Iron': 'heavy', 'Edge': 'none', 'Breath': 'light', 'Art': 'none'}
 
 
@@ -67,7 +70,7 @@ def pc(path,T,cfg):
     hp=hp+cfg['pc_hp_per_tier']*T
     we, wh, wd = WEAPONS[cfg.get('weapon', 'medium')]
     ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]
-    c=C(path,'pc',T,d+wd,hp,min(3,ar+aa),2+T+ag,T+we+sum(pe),T-1,role=path)
+    c=C(path,'pc',T,d+wd,hp,min(ARMOR_CAP,ar+aa),2+T+ag,T+we+sum(pe),T-1,role=path)
     c.press_hit=wh
     c.strike_hit=wh
     c.quick=LIGHT_FIRST if cfg.get('weapon') == 'light' else 0  # the first Press of a fight gives this much more Flame

@@ -151,7 +151,7 @@ Flame is your momentum in this fight. It starts at **Tier − 1**, rises at the 
 
 Boons, curses and bonuses to hit are only for attacks that roll: Strikes, gambits and spells. A Press doesn't use up a bonus or a curse on your "first" or "next" attack, and Defense and light or heavy cover don't stop it. Full cover does, because you can't attack through it. An ability that triggers when a Press hits always triggers. If an ability turns a Press aside (makes it miss, cancels it or takes its target out of reach), you gain 1 Flame and nothing else happens. Only then does a Press count as a miss.
 
-Design decision (December 2026): a Press used to roll like a Strike. Ethan found that rolling for it didn't feel good and slowed the game down, so now only the attacks that hurt someone roll. In mock fights that takes a fight from about 37 attack rolls to 16, with no change to how many rounds it lasts. The [mock fights](playtest.md#a-press-without-a-roll) show what else moved to make room for it.
+Design decision (December 2026): a Press used to roll like a Strike. Ethan found that rolling for it didn't feel good and slowed the game down, so now only the attacks that hurt someone roll. In mock fights that takes a fight from about 37 attack rolls to 17, with no change to how many rounds it lasts. The [mock fights](playtest.md#a-press-without-a-roll) show what else moved to make room for it.
 
 **Strike** · Strike (the decisive attack)
 
@@ -178,9 +178,9 @@ Design decision: these exist so a turn spent waiting still does something, and s
 | Stat | What it does | Typical value |
 | --- | --- | --- |
 | **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
-| **Guard** | Minimum Flame to Strike you. 2 + Tier + armour (0–2). | Heroic 3–5, Demigod 7–9 |
+| **Guard** | Minimum Flame to Strike you. 2 + Tier. | Heroic 3–4, Demigod 6–7 |
 | **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
-| **Armor** | Subtracted from every instance of damage (ICON). | 0–2 |
+| **Armor** | Subtracted from every instance of damage (ICON). | 0–4 |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |
 

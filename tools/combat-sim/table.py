@@ -287,7 +287,7 @@ class U:
             a += 1
         if getattr(self, 'melted', None) is not None:
             return 0  # Melt Armour
-        return min(3, a)
+        return min(sim.ARMOR_CAP if self.side == 'pc' else 3, a)
 
 
 def band(a, b):
@@ -311,8 +311,8 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
     pe = more[0] if more else 0  # Path Edge bonus
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
     we, wh, wd = sim.WEAPONS[weapon]
-    ag = {'none': 0, 'light': 1, 'heavy': 2}[armour]
-    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar, 2 + T + ag, T + we + pe, T - 1 + wi)
+    ag, aa = sim.ARMOUR[armour]
+    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar + aa, 2 + T + ag, T + we + pe, T - 1 + wi)
     u.path, u.origin, u.hit = path, origin, wh
     u.quick = sim.LIGHT_FIRST if weapon == 'light' else 0  # its first Press each fight gives this much more Flame
     u.attrs, u.weapon, u.armour = attrs, weapon, armour
@@ -2034,7 +2034,7 @@ class Fight:
         if t.side == 'pc' and t.has('Burning Emblem'):
             pass
         if t.side == 'pc':
-            tarm = min(3, tarm + self.emblem_armor(t))
+            tarm = min(sim.ARMOR_CAP if t.side == 'pc' else 3, tarm + self.emblem_armor(t))
         d = max(1, d - max(0, tarm - armor_ignore))
         if t.side == 'pc' and t.halo >= 3 and t.disc == 'Belligerent Knight':
             d += 1

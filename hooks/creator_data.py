@@ -776,7 +776,7 @@ def parse_equipment(docs):
     armour = []
     for w, g, c in table(secs["Armour"])[1:]:
         wm = re.match(r"\*\*(\w+)\*\*\s*\((.+)\)", w)
-        armour.append({"name": wm.group(1), "examples": wm.group(2), "guard": int(g.replace("+", "")),
+        armour.append({"name": wm.group(1), "examples": wm.group(2), "armor": int(g.replace("+", "")),
                        "cost": plain(c) if c.strip() != "—" else ""})
     armour_tags = [{"name": plain(t), "text": plain(e)}
                    for t, e in table(secs["Armour"].split("one **tag**", 1)[1])[1:]]
