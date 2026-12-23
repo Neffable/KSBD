@@ -75,5 +75,34 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     await pg.evaluate(() => KSBDPlay.setup({})); await pg.waitForTimeout(100); ok(!(await look()).fit, name + ' new fight still zoomed');
     console.log(name, 'done'); await ctx.close();
   }
+  // the big map opens zoomed in on whoever is acting, out and in again with the button, and follows the turn
+  for (const [name, dev, url, k0] of [['phone', 'iPhone 13', '/app/', 70], ['sideways', 'iPhone 13 landscape', '/app/', 90], ['tablet', 'iPad Mini', '/app/', 90], ['page', 'iPhone 13', '/rules/play/', 70]].filter(r => !process.argv[4] || 'big' === process.argv[4])) {
+    const ctx = await b.newContext(devices[dev]), pg = await ctx.newPage();
+    pg.on('pageerror', e => ok(false, 'big ' + name + ' pageerror ' + e.message));
+    await pg.goto(base + url);
+    await pg.evaluate(() => KSBDPlay.setup({ party: { cutter3: 'me', monk3: 'me' }, enc: 'pursuers', speed: 0, ask: false, gm: '' }));
+    await pg.waitForFunction(() => { const g = KSBDPlay.state(); return g.waiting && !g.busy; });
+    const seen = id => pg.evaluate(id => { const v = (document.querySelector('.kpa-map') || document.querySelector('.kp-mapwrap')).getBoundingClientRect(), t = document.querySelector('.kp-board .kp-tok[data-unit="' + id + '"]').getBoundingClientRect(), f = document.querySelector('.kp-zoomfit'), h = document.querySelector('.kp-board .kp-dz').getBoundingClientRect(); return { in: t.left >= v.left - 2 && t.right <= v.right + 2 && t.top >= v.top - 2 && t.bottom <= v.bottom + 2, hex: Math.min(h.width, h.height), btn: f && f.textContent }; }, id);
+    const pick = async () => { if (await pg.locator('[data-pick]').count()) await pg.locator('[data-pick]').first().tap(); await pg.waitForFunction(() => { const w = KSBDPlay.state().waiting; return w && w.kind === 'act' || KSBDPlay.state().over; }); await pg.waitForTimeout(150); return pg.evaluate(() => (KSBDPlay.state().waiting || {}).u && KSBDPlay.state().waiting.u.id); };
+    // answer whatever the fight asks (a clash, a Scar) with its first choice
+    await pg.evaluate(() => setInterval(() => { const o = document.querySelector('[data-mopt]:not([disabled])'); if (o) o.click(); }, 50));
+    let u = await pick(), a = await seen(u);
+    ok(a.in && a.hex >= k0 && a.btn === 'Whole map', 'big ' + name + ' opens on the hero ' + JSON.stringify(a));
+    if (shots) await pg.screenshot({ path: path.join(shots, 'big-' + name + '.png') });
+    await pg.locator('.kp-zoomfit').tap(); a = await seen(u); ok(a.btn === 'Zoom in' && a.hex < k0, 'big ' + name + ' whole map ' + JSON.stringify(a));
+    await pg.evaluate(() => KSBDPlay._t.render()); ok((await seen(u)).btn === 'Zoom in', 'big ' + name + ' a redraw keeps the whole map');
+    await pg.locator('.kp-zoomfit').tap(); a = await seen(u); ok(a.in && a.btn === 'Whole map', 'big ' + name + ' back in ' + JSON.stringify(a));
+    // step along the road; the hero stays in view, and so does the next one to act
+    for (let i = 0; i < 4 && u; i++) {
+      // well clear of the zone's name, which opens its card instead
+      const z = await pg.evaluate(() => { const v = (document.querySelector('.kpa-map') || document.querySelector('.kp-mapwrap')).getBoundingClientRect();
+      for (let y = Math.min(v.bottom, innerHeight) - 24; y > Math.max(v.top, 0) + 24; y -= 6) for (let x = v.left + 6; x < v.right - 6; x += 9) { const e = document.elementFromPoint(x, y); if (e && e.classList.contains('kp-hexp') && e.closest('.kp-reach') && [[-20, 0], [20, 0], [0, -20], [0, 16]].every(d => document.elementFromPoint(x + d[0], y + d[1]) === e)) return { x, y, to: +e.closest('.kp-col').dataset.col }; } return null; });
+      if (z) { await pg.touchscreen.tap(z.x, z.y); await pg.waitForTimeout(150); const at = await pg.evaluate(id => KSBDPlay.state().units.find(x => x.id === id).pos, u); ok(at === z.to, 'big ' + name + ' tap went to ' + at + ' not ' + z.to); }
+      await pg.evaluate(() => { const w = KSBDPlay.state().waiting; if (w && w.kind === 'act') w.resolve(); document.querySelectorAll('.kp-pop').forEach(e => e.remove()); });
+      await pg.waitForFunction(() => { const g = KSBDPlay.state(); return g.over || g.waiting && !g.busy; }); if (await pg.evaluate(() => KSBDPlay.state().over)) break;
+      u = await pick(); if (u) { a = await seen(u); ok(a.in, 'big ' + name + ' turn ' + i + ' out of view ' + JSON.stringify(a)); }
+    }
+    console.log('big', name, 'done'); await ctx.close();
+  }
   await b.close(); srv.close(); console.log(bad ? bad + ' failed' : 'all good'); process.exit(bad ? 1 : 0);
 })();
