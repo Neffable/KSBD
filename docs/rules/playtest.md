@@ -661,7 +661,7 @@ Every table above puts four copies of a build, or one with three bare characters
 | 3 | Krayu Mat | Lore: the oldest art, too strong for mortals. | +15 | **+16**, now +23 ([rebuilt](#the-true-form)) |
 | 4 | Twenty Five Purities Path | Guess | +24 | **+24**, still +24 ([rebuilt](#the-eye-that-cant-close)) |
 | 4 | Sword Law | Lore: strong and well rounded, but a master of cutting passes it | +11 | **+23** |
-| 4 | Demon Flips the Cart | Guess | +31 | **+23**, now +21 ([rebuilt](#the-furnace)) |
+| 4 | Demon Flips the Cart | Guess | +31 | **+23**, now +22 ([rebuilt](#the-furnace)) |
 | 4 | Pattram Sword Hand | Lore: one of the strongest external styles, short of breath | +13 | **+23** |
 | 4 | Invincible Heavy Crashing Wave | Lore: one knight beat Kin Kiran and 130 students, so it's above Leisure Kicks | +23 | **+23**, now +25 ([rebuilt](#at-your-lowest)) |
 | 4 | Empty Palms | Lore: YISUN's open palm is an unbeatable move | +20 | **+22**, now +23 ([rebuilt](#many-palms)) |
@@ -855,34 +855,51 @@ The script leaves out the capstone, hazards, high ground beyond *High Ground Alw
 
 ## The furnace
 
-In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now Heat rises every round and gives Edge, and it burns Fuel. When the Fuel runs out, it burns the fighter.
+In December 2026 [Demon Flips the Cart](styles/demon-flips-the-cart.md#the-furnace) was rebuilt around food. Hunger used to be a bonus: 1 Flame a round for 1 HP, and one node took the HP cost away. Now you light a fire that gives +2 Edge at once and burns 1 Fuel a turn. When the Fuel runs out, it burns the fighter. (In between, for a short while, the Edge climbed round by round.)
 
-**How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
+**How the script plays it.** One fighter of the style joins three others, as in [One of each style](#one-of-each-style), 2,500 fights for each number, so chance moves one by about 1 point. Everyone lights the fire on their first turn and leaves it lit. *Fed* starts with 4 Fuel and three meals. It eats when it has an action to spare, takes the free meal of *Eat Like Three*, and gives up its Press to eat when the fire is about to kill it. *No money for food* is the same fighter with 1 Fuel and no meals. *Starving* has the Last Meal branch and eats nothing on purpose (from Tier II, when *Empty Belly* opens). In *long* fights everyone has twice the HP.
 
 | Gain at Tier | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
-| Fed | +10 | +8 | +20 | +18 | +22 |
-| No money for food | −1 | −3 | +5 | +4 | +12 |
-| Starving | – | +12 | +14 | +18 | +19 |
-| The old tree | +15 | +12 | +23 | +22 | +24 |
-| Fed, long fights | +14 | +11 | +24 | +22 | +25 |
-| No money for food, long fights | −8 | −9 | +3 | −2 | +10 |
-| Starving, long fights | – | +10 | +12 | +10 | +18 |
-| Pattram Sword Hand | +15 | +14 | +21 | +19 | +18 |
-| Pattram, long fights | +7 | +6 | +13 | +8 | +13 |
+| Fed | +7 | +6 | +20 | +20 | +24 |
+| No money for food | 0 | −5 | +7 | +6 | +14 |
+| Starving | – | +18 | +19 | +20 | +17 |
+| The old tree | +13 | +11 | +21 | +22 | +21 |
+| Fed, long fights | +10 | +8 | +25 | +25 | +26 |
+| No money for food, long fights | −3 | −11 | +2 | −4 | +8 |
+| Starving, long fights | – | +19 | +16 | +15 | +17 |
+| Pattram Sword Hand | +14 | +13 | +20 | +19 | +16 |
+| Pattram, long fights | +6 | +6 | +12 | +9 | +11 |
 
 What this showed:
 
-- **It's Pattram's opposite.** A fed fighter is worth 3 or 4 points more in a long fight than in a short one. Pattram loses between 5 and 11.
-- **A full belly is most of the style.** Without food it gives about a quarter of what it should at Tier III. At Tiers I and II the fighter would do better in no Form at all, and in a long fight they are a danger to themselves.
-- **Starving on purpose is a real choice, with a clock.** It keeps up with the fed fighter in short fights at Tiers II and IV, and falls behind when a fight drags on.
-- **It's a little weaker than the old tree**, by about 2 points at Tiers III and V, and by 4 or 5 at Tier I, where you start slowly. Against crowds it's better, because a boulder hits everyone near where it lands. Against a Legend it's worse.
+- **It still isn't Pattram.** Both are strong from the first round now. But a fed fighter is worth 2 to 5 points more in a long fight than in a short one, and Pattram loses between 5 and 10.
+- **A full belly is most of the style.** Without food it gives about a third of what it should at Tier III. At Tier II the fighter would do better to leave the fire out, and in a long fight they are a danger to themselves.
+- **Starving on purpose is a real choice, with a clock.** In short fights it's well ahead of the fed fighter at Tier II and level with them at Tiers III and IV. From Tier III it falls 9 or 10 points behind when a fight drags on.
+- **It's about as strong as the old tree** from Tier III, and 5 or 6 points weaker at Tiers I and II. Against crowds it's better, because a boulder hits everyone near where it lands. Against a Legend it's worse.
 
-The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust.
+**The fire in another Form.** The fire stays lit when you change Form, so ten other styles that fight with their fists were tried with it too: light it, spend an action to change, and fight on in the other Form with +2 Edge and the usual meals. The numbers are the gain at Tiers III and V, with 1,500 fights for each in the long ones.
 
-**First things to change** if it's too strong at your table: start at 3 Fuel, then take the +1 Edge out of *Kindled Flesh* so that Heat is all you get (about 3 points). If it's too weak, give 1 HP per Tier with the Form (about 4 points).
+| Style | Alone | With the fire | Alone, long fights | With the fire, long fights |
+| --- | --- | --- | --- | --- |
+| Pankrash Circle Fighting | +21, +17 | +15, +14 | +26, +17 | +20, +15 |
+| Empty Palms | +18, +27 | +18, +25 | +22, +25 | +22, +24 |
+| Krayu Mat | +21, +24 | +19, +19 | +30, +25 | +29, +24 |
+| Pattram Sword Hand | +20, +16 | +10, +13 | +13, +10 | +2, +8 |
+| Leisure Kicks | +18, +20 | +9, +15 | +25, +23 | +16, +19 |
+| Invincible Heavy Crashing Wave | +21, +22 | +17, +17 | +26, +24 | +22, +23 |
+| Diamond Soul | +15, +19 | +14, +17 | +15, +15 | +14, +13 |
+| Twenty Five Purities Path | +22, +25 | +15, +23 | +17, +21 | +15, +20 |
+| Pilgrim Fist | +6, +8 | +7, +7 | +9, +11 | +9, +10 |
+| Head of John | +19, +19 | +15, +18 | +22, +19 | +17, +18 |
 
-`python3 tools/combat-sim/builds.py demons` prints the tables.
+Nobody comes out ahead by more than chance. (At Tier I Pilgrim Fist gains about 3 points, and Pattram and Twenty Five Purities lose 7 or 8.) The action it takes to change Form, and the ones spent eating, cost about as much as the strength gives, or more. So carrying the fire is safe to allow, and it's a thing to do when you're already burning and the fight changes, not a trick to open with. Ki Rata wasn't tried, because it shuts the strength out.
+
+The script has no bands, so throwing people about isn't in these numbers, and neither are *Dead Men and Horses*, *Share the Table*, *Last Meal* itself or the capstone. It also doesn't burn your friends when you combust, and nobody in it puts the fire out.
+
+**First things to change** if it's too strong at your table: let the fire burn 2 Fuel a turn from Tier III (about 1 or 2 points), then lower the Form to +1 Edge (about 3 points). If it's too weak at Tiers I and II, give it +3 Edge there (about 4 points at Tier I).
+
+`python3 tools/combat-sim/builds.py demons` prints the first table, and `demons carried` the short fights of the second.
 
 ## The lent skin
 

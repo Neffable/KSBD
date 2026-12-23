@@ -495,15 +495,16 @@ SAID = {
     "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
-    # The furnace: "heat" is 1 + your Heat, and the two after it are keystones' gifts to the Form (0 without
-    # them). Heat rising, Fuel burning, meals and what the fire takes are in play.js: stoke, burnFuel.
-    "you have Heat and Fuel (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
-    "Your Unarmed Strikes and thrown objects get +1 Edge, and +1 more for each point of Heat":
-        [P("edge", n="heat", on="strike", tag=["Unarmed", "Thrown"]), P("armor", n="heatArmor", **iff("heat:3")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
-    "While you have no Fuel, your Heat rises by 2 a turn, not 1, and your Unarmed Strikes and thrown objects deal +2 damage":
+    # The furnace: "fireEdge" is 2, and 3 with a keystone; the two after it are the other keystones' gifts to
+    # the Form (0 without them). Lighting the fire, Fuel, meals, what the fire takes and the strength it
+    # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
+    "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
+    "While it's lit, your Unarmed Strikes and thrown objects get +2 Edge":
+        [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit")), P("armor", n="fireArmor", **iff("lit", "fuel")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
+    "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
         [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
-    "At Heat 3 or more, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("heat:3"))],
-    "At Heat 3 or more, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("heat:3")), P("ignCover", **iff("heat:3"))],
+    "While the fire is lit, whatever you throw at a foe beyond Close hits as a Burst": [tag("boulder", **iff("lit"))],
+    "While the fire is lit, your Strikes ignore Scale and cover": [P("ignScale", on="strike", **iff("lit")), P("ignCover", **iff("lit"))],
     "When you drop a foe, you prop it in the way: +1 Defense until your next turn": [trig("drop", "def", 1)],
     "You can't be pushed by a foe of your size or smaller": [P("immune", st=["push"], **iff("!bigger"))],
     "Your Unarmed Strikes and thrown objects (Thrown) deal +1 damage, and Hook costs you 1 less Flame":
