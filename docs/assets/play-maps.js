@@ -11,13 +11,15 @@ window.KSBDMaps = function (api) {
   "use strict";
   var esc = api.esc, UI = api.UI, root = api.root;
   var KEY = "ksbd-play-maps-v1", CODE = "KSBDMAP1:";
-  var COLS = [3, 7], ROWS = [3, 5]; // any bigger and tokens get too small to tap on a phone
+  var COLS = [3, 10], ROWS = [3, 8]; // a map with small hexes opens zoomed in (autoZoom in play.js)
+
+  var FAR = 6; // spaces between the two sides' nearest starts before the builder says something
 
   // ------------------------------------------------------------ what you can paint
-  var GROUNDS = { cobble: "Cobbles", stone: "Stone", tile: "Tiles", plank: "Planks", straw: "Straw", mud: "Mud", blood: "Blood", roof: "Rooftop", water: "Water", void: "Open air" };
-  var FLAT = { cobble: "#48423e", stone: "#3d3a37", tile: "#50443f", plank: "#5b4733", straw: "#5e5238", mud: "#413830", blood: "#6e231f", roof: "#3b302c", water: "#2c5560", void: "#151313", wall: "#221d1c", sky: "#3a3140" };
-  var BACKS = { wall: "Indoors (walls)", roof: "Rooftops", water: "Water", sky: "Sky" };
-  var PROP_NAMES = { stair: "Stairs", door: "Door", rubbish: "Rubbish", lamp: "Lamp", stall: "Stall", booth: "Booth", railing: "Railing", hooks: "Hooks", crowd: "Crowd", smoke: "Smoke", edge: "Ledge", face: "Stone face" };
+  var GROUNDS = { cobble: "Cobbles", stone: "Stone", tile: "Tiles", plank: "Planks", straw: "Straw", mud: "Mud", blood: "Blood", ash: "Dust", roof: "Rooftop", water: "Water", void: "Open air", mist: "Mist" };
+  var FLAT = { cobble: "#48423e", stone: "#3d3a37", tile: "#50443f", plank: "#5b4733", straw: "#5e5238", mud: "#413830", blood: "#6e231f", roof: "#3b302c", water: "#2c5560", void: "#151313", wall: "#221d1c", sky: "#3a3140", ash: "#55504b", mist: "#747278" };
+  var BACKS = { wall: "Indoors (walls)", roof: "Rooftops", water: "Water", sky: "Sky", mist: "Mist" };
+  var PROP_NAMES = { stair: "Stairs", door: "Door", rubbish: "Rubbish", lamp: "Lamp", stall: "Stall", booth: "Booth", railing: "Railing", hooks: "Hooks", crowd: "Crowd", smoke: "Smoke", edge: "Ledge", face: "Stone face", tree: "Bare tree", tent: "Tent", shrine: "Shrine", hand: "Stone hand" };
   // "t" is the ground a preset lays down with it
   var TERRAIN = [
     { label: "Light cover", f: { type: "cover", grade: "light", name: "Crates" } },
@@ -49,7 +51,7 @@ window.KSBDMaps = function (api) {
   function int(x, a, b, or) { x = Math.round(+x); return isFinite(x) ? Math.max(a, Math.min(b, x)) : or; }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function list(x) { return Array.isArray(x) ? x : []; }
-  function coord(z) { return "ABCDEFG"[z.h[0]] + (z.h[1] + 1); }
+  function coord(z) { return "ABCDEFGHIJ"[z.h[0]] + (z.h[1] + 1); }
   // a hex you haven't named is called after what's in it, and where it is
   function autoName(z) {
     var fs = z.feats || [], f = fs.filter(function (x) { return x.type === "hazard"; })[0] || fs[0];
@@ -155,6 +157,8 @@ window.KSBDMaps = function (api) {
       var lost = Z.filter(function (z) { return !hz(z) && !safe[z.i]; });
       if (lost.length) warns.push(names(lost) + " can't be reached without crossing a hazard or a gap, so the computer's characters will never go there.");
     }
+    var gap = Math.min.apply(null, pcs.map(function (a) { return Math.min.apply(null, foes.map(function (b) { return e.D[a.i][b.i]; })); }));
+    if (gap > FAR) warns.push("The two sides start " + gap + " spaces apart, so anyone without a long reach will spend the first rounds walking. " + FAR + " or fewer gets them fighting sooner.");
     if (Z.filter(function (z) { return !hz(z); }).length < 8) warns.push("Fewer than 8 safe hexes: a full party and its foes will be cramped.");
     return { errs: errs, warns: warns };
   }
@@ -243,7 +247,7 @@ window.KSBDMaps = function (api) {
   var ED = null; // { m: {id, name, map}, tab, tool: {tab: index}, sel, undo, redo, saved }
   var LIST = { del: null, msg: "" };
   function open(m) {
-    ED = { m: { id: m.id, name: m.name, map: m.map }, tab: "ground", tool: { ground: "cobble", terrain: 0, hazard: 0, prop: "door", start: "pcs" }, sel: null, undo: [], redo: [], saved: store(m) };
+    ED = { m: { id: m.id, name: m.name, map: m.map }, tab: "ground", tool: { ground: "cobble", terrain: 0, hazard: 0, prop: "door", start: "pcs" }, sel: null, zoom: 1, undo: [], redo: [], saved: store(m) };
     LIST.del = null; LIST.msg = "";
     UI.screen = "maps"; draw(); toTop();
   }
@@ -303,7 +307,7 @@ window.KSBDMaps = function (api) {
       var z = c.z, x = pt ? c.cy : c.cx, y = pt ? c.cx : c.cy, w = pt ? c.hh : c.hw, h = pt ? c.hw : c.hh;
       var pi = z ? map.pcs.indexOf(z.id) : -1, fi = z ? map.foes.indexOf(z.id) : -1;
       var fs = z && z.feats || [];
-      var say = z ? z.name + ", " + GROUNDS[z.t] + fs.map(function (f) { return ", " + f.name + " (" + api.featLabel(f) + ")"; }).join("") + (pi >= 0 ? ", heroes start " + (pi + 1) : "") + (fi >= 0 ? ", foes start " + (fi + 1) : "") : "Empty hex " + "ABCDEFG"[c.c] + (c.r + 1);
+      var say = z ? z.name + ", " + GROUNDS[z.t] + fs.map(function (f) { return ", " + f.name + " (" + api.featLabel(f) + ")"; }).join("") + (pi >= 0 ? ", heroes start " + (pi + 1) : "") + (fi >= 0 ? ", foes start " + (fi + 1) : "") : "Empty hex " + "ABCDEFGHIJ"[c.c] + (c.r + 1);
       return '<button type="button" class="kpm-cell" data-c="' + c.c + '" data-r="' + c.r + '" aria-label="' + esc(say) + '" style="left:' + ((x - w / 2) / W * 100).toFixed(2) + "%;top:" + ((y - h / 2) / H * 100).toFixed(2) + "%;width:" + (w / W * 100).toFixed(2) + "%;height:" + (h / H * 100).toFixed(2) + '%">' +
         (z ? '<span class="kpm-n">' + esc(z.name) + "</span>" + (fs.length ? "<span>" + fs.map(function (f) { return '<span class="kp-feat kp-f-' + f.type + '">' + api.featInfo(f).icon + (f.from ? " R" + f.from : "") + "</span>"; }).join("") + "</span>" : "") +
           (pi >= 0 ? '<span class="kpm-s kpm-s-pc">Hero ' + (pi + 1) + "</span>" : "") + (fi >= 0 ? '<span class="kpm-s kpm-s-foe">Foe ' + (fi + 1) + "</span>" : "") : '<span class="kpm-plus">+</span>') + "</button>";
@@ -353,7 +357,7 @@ window.KSBDMaps = function (api) {
     // on a phone the map lies on its side, so its columns run down the screen
     return '<div class="kpm-ed"><div class="kpm-head"><button type="button" class="kp-btn kp-sm" data-do="list">‹ Maps</button><input type="text" maxlength="40" data-mname aria-label="Map name" value="' + esc(m.name) + '">' +
       '<button type="button" class="kp-btn kp-sm" data-do="undo" aria-label="Undo"' + (ED.undo.length ? "" : " disabled") + '>↶</button><button type="button" class="kp-btn kp-sm" data-do="redo" aria-label="Redo"' + (ED.redo.length ? "" : " disabled") + ">↷</button></div>" +
-      '<div class="kpm-main"><div class="kpm-left"><div class="kpm-board' + (ED.tab === "hex" ? "" : " kpm-paint") + (pt ? " kpm-port" : "") + '" style="--kp-ar:' + b.ar + '">' + b.html + "</div></div>" +
+      '<div class="kpm-main"><div class="kpm-left"><div class="kpm-view' + (isBig(map) ? " kpm-big" : "") + '"><div class="kpm-board' + (ED.tab === "hex" ? "" : " kpm-paint") + (pt ? " kpm-port" : "") + '" style="--kp-ar:' + b.ar + (isBig(map) ? ";--kpm-z:" + ED.zoom : "") + '">' + b.html + "</div></div>" + zoomRow(map) + "</div>" +
       '<div class="kpm-side"><div class="kpm-tabs" role="group" aria-label="Tools">' + TABS.map(function (t) { return btn('data-tab="' + t[0] + '"', t[1], ED.tab === t[0]); }).join("") + "</div>" +
       '<p class="kp-hint">' + HOW[ED.tab] + '</p><div class="kpm-pal">' + paletteHtml() + "</div>" +
       '<div class="kpm-checks" aria-live="polite">' + checksHtml() + "</div>" +
@@ -361,6 +365,26 @@ window.KSBDMaps = function (api) {
       '<h4>The whole map</h4><div class="kp-row">' + size(pt ? 1 : 0, "Across") + size(pt ? 0 : 1, "Down") + "</div>" +
       '<div class="kp-row"><label>Around it <select data-bg>' + Object.keys(BACKS).map(function (k) { return '<option value="' + k + '"' + (map.bg === k ? " selected" : "") + ">" + BACKS[k] + "</option>"; }).join("") + "</select></label></div>" +
       '<div class="kp-row"><button type="button" class="kp-btn kp-sm" data-do="code">Copy a code for this map</button></div><p class="kp-hint" data-codemsg>Paste the code on another device to open the map there.</p><textarea class="kpm-code" readonly hidden aria-label="Map code"></textarea></div></div></div>';
+  }
+  // A big map gets a box to move around in, with the hexes kept big enough to
+  // tap: on a phone the board fills the width and scrolls. ED.zoom makes it bigger.
+  function isBig(map) { return map.grid[0] > 7 || map.grid[1] > 5; }
+  function zoomRow(map) {
+    if (!isBig(map)) return "";
+    return '<div class="kp-row kpm-zoom">' + btn('data-zoom="-1" aria-label="Make the map smaller"' + (ED.zoom <= 1 ? " disabled" : ""), "−") + btn('data-zoom="1" aria-label="Make the map bigger"' + (ED.zoom >= 2.5 ? " disabled" : ""), "+") +
+      '<span class="kp-hint">' + (api.portrait() ? "Two fingers move and zoom the map." : "Zoom") + "</span></div>";
+  }
+  // z times the normal size, keeping the spot at x, y of the screen (or the middle) where it is
+  function setZoom(z, x, y) {
+    var v = root.querySelector(".kpm-view"), b = v && v.querySelector(".kpm-board"); if (!b) return;
+    var m = v.getBoundingClientRect(), a = b.getBoundingClientRect();
+    if (x === undefined) { x = m.left + m.width / 2; y = m.top + m.height / 2; }
+    var fx = (x - a.left) / a.width, fy = (y - a.top) / a.height;
+    ED.zoom = Math.max(1, Math.min(2.5, z)); b.style.setProperty("--kpm-z", ED.zoom);
+    a = b.getBoundingClientRect();
+    v.scrollLeft += a.left + fx * a.width - x; v.scrollTop += a.top + fy * a.height - y;
+    var out = root.querySelector('[data-zoom="-1"]'), into = root.querySelector('[data-zoom="1"]');
+    if (out) { out.disabled = ED.zoom <= 1; into.disabled = ED.zoom >= 2.5; }
   }
   function savedText() { return ED.saved ? "Saved on this device as you go." : "Couldn't save: this browser's storage is full or turned off."; }
   function listHtml() {
@@ -382,10 +406,12 @@ window.KSBDMaps = function (api) {
   function toTop() { root.scrollIntoView({ block: "start" }); }
   function draw() {
     var sc = root.querySelector(".kpa-scroll"), top = sc && root.querySelector(".kpm") ? sc.scrollTop : 0;
+    var view = root.querySelector(".kpm-view"), vx = view ? view.scrollLeft : 0, vy = view ? view.scrollTop : 0;
     lastPt = api.portrait();
     var body = ED ? editorHtml() : listHtml();
     root.innerHTML = '<div class="kp kpm' + (api.APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(api.APP_HOME) + '">‹ KSBD</a><b>Map builder</b></header><div class="kpa-scroll">' + body + "</div>" : '">' + body) + "</div>";
     var el = root.firstChild; sc = root.querySelector(".kpa-scroll"); if (sc) sc.scrollTop = top;
+    view = el.querySelector(".kpm-view"); if (view) { view.scrollLeft = vx; view.scrollTop = vy; }
     // play.js listens on root for the fight's own buttons: keep ours to ourselves
     el.addEventListener("click", function (ev) { ev.stopPropagation(); click(ev); });
     el.addEventListener("change", function (ev) { ev.stopPropagation(); changed(ev.target); });
@@ -403,7 +429,16 @@ window.KSBDMaps = function (api) {
     root.querySelector('[data-do="redo"]').disabled = !ED.redo.length;
   }
   function paintable(board) {
-    var stroke = null;
+    var stroke = null, down = {}, two = null; // two: a second finger is down, moving and zooming the map
+    function pair() {
+      var a = Object.keys(down).map(function (k) { return down[k]; });
+      return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.max(20, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)) };
+    }
+    function slide() {
+      var p = pair(), v = board.parentNode;
+      v.scrollLeft -= p.x - two.x; v.scrollTop -= p.y - two.y; two.x = p.x; two.y = p.y;
+      setZoom(two.k * p.d / two.d, p.x, p.y);
+    }
     function hit(ev) {
       var b = boardInner(), r = board.getBoundingClientRect();
       var x = (ev.clientX - r.left - board.clientLeft) / board.clientWidth * b.W, y = (ev.clientY - r.top - board.clientTop) / board.clientHeight * b.H;
@@ -419,17 +454,31 @@ window.KSBDMaps = function (api) {
       stroke.done[k] = 1; paint(c.c, c.r, stroke.off); ED.m.map = clean(ED.m.map); refresh();
     }
     board.addEventListener("pointerdown", function (ev) {
-      if (ED.tab === "hex" || stroke || ev.pointerType === "mouse" && ev.button !== 0) return;
+      if (ED.tab === "hex" || ev.pointerType === "mouse" && ev.button !== 0) return;
       ev.preventDefault();
+      if (ev.pointerType === "touch" && isBig(ED.m.map)) {
+        down[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        if (Object.keys(down).length === 2) {
+          // the first finger wasn't painting after all: take back what it did
+          if (stroke) { var was = stroke.before; stroke = null; if (state() !== was) { restore(was); refresh(true); } }
+          two = pair(); two.k = ED.zoom; board.setPointerCapture(ev.pointerId);
+        }
+        if (two) return;
+      }
+      if (stroke) return;
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       stroke = { id: ev.pointerId, done: {}, before: state() };
       board.setPointerCapture(ev.pointerId); step(ev);
     });
     board.addEventListener("pointermove", function (ev) {
+      if (down[ev.pointerId]) {
+        down[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        if (two) { if (Object.keys(down).length === 2) slide(); return; }
+      }
       if (!stroke || ev.pointerId !== stroke.id) return;
       (ev.getCoalescedEvents && ev.getCoalescedEvents().length ? ev.getCoalescedEvents() : [ev]).forEach(step);
     });
-    function end(ev) { if (!stroke || ev.pointerId !== stroke.id) return; var s = stroke; stroke = null; keep(s.before); refresh(true); }
+    function end(ev) { delete down[ev.pointerId]; if (!Object.keys(down).length) two = null; if (!stroke || ev.pointerId !== stroke.id) return; var s = stroke; stroke = null; keep(s.before); refresh(true); }
     board.addEventListener("pointerup", end);
     board.addEventListener("pointercancel", end);
   }
@@ -455,6 +504,7 @@ window.KSBDMaps = function (api) {
     LIST.del = null;
     if (d.tab) { ED.tab = d.tab; draw(); return; }
     if (d.tool) { ED.tool[ED.tab] = /^\d+$/.test(d.tool) ? +d.tool : d.tool; draw(); return; }
+    if (d.zoom) { setZoom(ED.zoom + 0.5 * +d.zoom); return; }
     if (d.size) { change(function () { ED.m.map.grid[+d.size] += +d.by; }); draw(); return; }
     if (d.fdmg && z) { change(function () { z.feats[+d.fdmg].dmg += +d.by; }); draw(); return; }
     if (d.fdel && z) { change(function () { z.feats.splice(+d.fdel, 1); }); draw(); return; }

@@ -14,7 +14,7 @@ await p.locator('[data-do=new]').tap(); await shot(p,'ed0');
 const map=()=>p.evaluate(()=>KSBDPlay.maps.all()[0]);
 const cell=(c,r)=>p.locator(`.kpm-cell[data-c="${c}"][data-r="${r}"]`);
 // the map is drawn again as you paint, so a cell can be gone for a moment
-const ctr=async(c,r)=>{let x=null;for(let i=0;!x&&i<20;i++)x=await cell(c,r).boundingBox();return [x.x+x.width/2,x.y+x.height/2]};
+const ctr=async(c,r)=>{let x=null;for(let i=0;!x&&i<50;i++){x=await cell(c,r).boundingBox();if(!x)await p.waitForTimeout(20)}return [x.x+x.width/2,x.y+x.height/2]};
 const cdp=await ctx.newCDPSession(p);
 const drag=async cs=>{for(let i=0;i<cs.length;i++){const [x,y]=await ctr(...cs[i]);await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x,y}]})}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
 await p.locator('[data-tab=hazard]').tap(); await drag([[2,0],[2,1],[2,2],[2,3]]);
@@ -39,13 +39,28 @@ await p.locator('[data-cmd=start]').tap();await p.waitForTimeout(1500);await sho
 console.log(await p.evaluate(()=>[KSBDPlay.state().enc.id,KSBDPlay.state().enc.mapName,KSBDPlay.state().units.map(u=>u.name+'@'+KSBDPlay.state().enc.Z[u.pos].name)]));
 await p.evaluate(()=>{localStorage['ksbd-play-maps-v1']='{}'});await p.reload();
 if(await p.locator('[data-cmd=resume]').count()){await p.locator('[data-cmd=resume]').tap();await p.waitForTimeout(500);console.log('resumed on',await p.evaluate(()=>KSBDPlay.state().enc.mapName+' '+KSBDPlay.state().enc.Z.length))}else A.fail('no fight to resume');
+ // the biggest map on a phone: hexes big enough to tap, painted at both ends, two fingers move and zoom without painting
+await p.evaluate(()=>{const M=KSBDPlay.maps,z=[];for(let r=0;r<8;r++)for(let c=0;c<10;c++)z.push({id:'h'+c+'_'+r,auto:1,t:'cobble',h:[c,r]});M.open({id:'m:big',name:'Big',map:M.clean({bg:'sky',grid:[10,8],zones:z,pcs:['h2_3'],foes:['h9_7']})})});
+m=await map();A.deepEqual(m.map.grid,[10,8]);A.equal(m.map.zones.length,80);A.match(m.warn.join(),/spaces apart/);A(await p.locator('[data-size="0"][data-by="1"]').isDisabled());
+let bx=await cell(0,0).boundingBox();A(bx.width>=44&&bx.height>=44,'small hexes '+JSON.stringify(bx));
+await p.locator('[data-tab=ground]').tap();await p.locator('[data-tool=water]').tap();await p.locator('.kpm-view').scrollIntoViewIfNeeded();
+await cell(0,0).tap();A.equal((await map()).map.zones.find(z=>z.id==='h0_0').t,'water');
+const [gx,gy]=await ctr(1,3),wide=()=>p.evaluate(()=>[document.querySelector('.kpm-board').getBoundingClientRect().width,document.querySelector('.kpm-view').scrollTop]);const w0=await wide();
+const tp=(type,ps)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:ps.map((q,id)=>({x:q[0],y:q[1],id}))});
+await tp('touchStart',[[gx,gy+60]]);await tp('touchStart',[[gx,gy+60],[gx+50,gy+110]]);for(let i=1;i<=6;i++)await tp('touchMove',[[gx-i*4,gy+60-i*12],[gx+50+i*4,gy+110-i*4]]);await tp('touchEnd',[]);
+const w1=await wide();A(w1[0]>w0[0]*1.3&&w1[1]>w0[1]+20,'two fingers '+w0+' '+w1);A.equal((await map()).map.zones.filter(z=>z.t==='water').length,1);
+await cell(9,7).scrollIntoViewIfNeeded();await cell(9,7).tap();A.equal((await map()).map.zones.find(z=>z.id==='h9_7').t,'water');await shot(p,'big');
+while(await p.locator('[data-zoom="-1"]').isEnabled())await p.locator('[data-zoom="-1"]').tap();A.equal((await wide())[0],w0[0]);
+await p.evaluate(()=>{localStorage['ksbd-play-maps-v1']='{}'});
 // desktop site page
 const c2=await b.newContext({viewport:{width:1366,height:800}}),q=await c2.newPage();q.on('pageerror',e=>errs.push(e.stack));await q.goto(U+'/rules/play/');
 await q.evaluate(()=>{const M=KSBDPlay.maps;const e=KSBDPlay.encounters.find(e=>e.id==='prison');M.open({id:'m:a',name:'Prison copy',map:M.clean(e.map)})});
 await shot(q,'desk');
 await q.evaluate(()=>document.getElementById('ksbd-play').scrollIntoView());await shot(q,'desk2');
 // AI fights on own copies of every map and a max-size one
-const res=await q.evaluate(async()=>{const M=KSBDPlay.maps,out=[];const big={bg:'roof',grid:[7,5],zones:[],pcs:['a0_2','a0_3'],foes:['a6_2','a6_3']};for(let r=0;r<5;r++)for(let c=0;c<7;c++)big.zones.push({id:'a'+c+'_'+r,t:'roof',h:[c,r],auto:1});
- const maps=KSBDPlay.encounters.map(e=>[e.id,e.map]).concat([['big',big]]);
+const res=await q.evaluate(async()=>{const M=KSBDPlay.maps,out=[];const big={bg:'roof',grid:[10,8],zones:[],pcs:['a0_2','a0_3'],foes:['a9_2','a9_3']};for(let r=0;r<8;r++)for(let c=0;c<10;c++)big.zones.push({id:'a'+c+'_'+r,t:'roof',h:[c,r],auto:1});
+ // a long wall of hazard between the two sides with one way round, at the far end: nobody may get stuck behind it
+ const chasm=JSON.parse(JSON.stringify(big));chasm.pcs=['a3_0','a3_1'];chasm.foes=['a6_0','a6_1'];chasm.zones.forEach(z=>{if((z.h[0]===4||z.h[0]===5)&&z.h[1]<7){z.t='void';z.feats=[{type:'hazard',name:'Long drop',dmg:4,tags:['falling']}]}});
+ const maps=KSBDPlay.encounters.map(e=>[e.id,e.map]).concat([['big',big],['chasm',chasm]]);
  for(const [n,mp] of maps)for(const enc of ['alley','prison','hell71','hollows']){M.open({id:'m:t'+n,name:n,map:M.clean(mp)});const t0=Date.now();KSBDPlay.setup({party:{cutter:'ai',monk:'ai',angel:'ai',white:'ai'},enc,map:'m:t'+n,ask:false,speed:0});while(!KSBDPlay.state().over&&Date.now()-t0<15000)await new Promise(r=>setTimeout(r,20));const G=KSBDPlay.state();if(G.enc.mapName!==n||!G.over||/Something went wrong|Error:/.test(G.log.map(l=>l.html).join()))out.push([n,enc,G.over,G.round,G.enc.mapName])}return {bad:out,runs:maps.length*4}});
 console.log(JSON.stringify(res));A.deepEqual(res.bad,[]);A.deepEqual(errs,[]);console.log('all map builder checks passed');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

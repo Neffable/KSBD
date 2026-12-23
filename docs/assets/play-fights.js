@@ -12,7 +12,7 @@ window.KSBDFights = function (api) {
   "use strict";
   var esc = api.esc, UI = api.UI, root = api.root, FOES = api.FOES, ROMAN = api.ROMAN, MAPS = api.MAPS, MONS = api.MONS;
   var KEY = "ksbd-play-fights-v1";
-  var MAPNAMES = { alley: "Back alley", bridge: "Broken Bridge", hollows: "Butchery in the Hollows", praman: "Market on Hell 71", oscar: "Airship deck", nightout: "Old King's Road", pearl: "The Golden Pearl", prison: "The Prison of Air", hell71: "Pleasure house on Hell 71" };
+  var MAPNAMES = { alley: "Back alley", bridge: "Broken Bridge", hollows: "Butchery in the Hollows", praman: "Market on Hell 71", oscar: "Airship deck", nightout: "Old King's Road", pearl: "The Golden Pearl", prison: "The Prison of Air", hell71: "Pleasure house on Hell 71", pursuers: "Crossroads on the King's Road" };
   // what each difficulty adds to one point a hero, for one to four heroes. Four is
   // the foes.md table; its flat +2 and +3 lost small parties most of their fights
   // (tools/play-fights/builder.js), so they get less, and a lone hero's Easy isn't nothing.

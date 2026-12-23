@@ -463,6 +463,8 @@ Whole runs of the [play mode's arena](play.md), with the computer playing both s
 | Three heroes | 93% | 71% | 50% | 18 |
 | Four heroes | 86% | 79% | 57% | 19 |
 
+The computer's foes learned to walk round hazards after those runs. In 24 more first rounds each, a party of four then beat the first boss 79% of the time and a pair 75%.
+
 The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Two changes came out of these runs. With a bigger boss budget, a party of four lost to the first boss six times in ten. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's, or about half of solo runs went well into round 4. From round 6 the budget climbs faster still, because heroes stop climbing at Tier V.
 
 ### Rests and Wounds
