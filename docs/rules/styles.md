@@ -858,7 +858,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 - **Drift.** Each band you move on your own turn gives you 1 Drift, up to 2 a turn, and out and back counts. Teleporting doesn't, and neither does being pushed, pulled or carried. You can hold up to 3. You start each fight with none and lose what's left when it ends.
 - **Blows carry you.** When an attack misses you, you gain 1 Drift. Once a round, it can also carry you one band away for free, ignoring Withdraw.
-- **The crash.** When you make a Strike, you can take your weight back before you roll. The Strike deals full damage, plus 1 for each Drift you have, or plus 2 for each if you have at least 3. Hit or miss, all your Drift is spent.
+- **The crash.** When you make a Strike, you can take your weight back before you roll. The Strike deals full damage, and if you have at least 3 Drift, it deals 2 more for each. With less than 3 it's only an ordinary blow. Hit or miss, all your Drift is spent.
 - **Solid.** After a crash you're solid until the start of your next turn. You lose the Form's Defense and take −1 Defense on top, and you can't gain Drift. If you're also Overextended, only the bigger penalty counts.
 - **Nowhere to go.** An attack that misses you gives you nothing while you're Prone, Immobile or held, or in a tight space such as a stairwell, a cellar or a packed crowd.
 
@@ -874,7 +874,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 | --- | --- | --- | --- | --- |
 | I | **On One Leaf** | Passive | Form | While you're light, +1 Defense. |
 | I | **Snow Underfoot** | Upgrade of *Light Body* | Form | You leave no tracks and make no sound. If you start a fight standing on a feature, you may begin Concealed. |
-| II | **Drift Aside** | Interrupt (2 Flame) | On One Leaf | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
+| II | **Drift Aside** | Interrupt (3 Flame) | On One Leaf | Once a round, after a hit while you're light, move one band away, halve the damage and gain 1 Drift. |
 | II | **The Harder They Swing** | Upgrade of *Light Body* | On One Leaf or Snow Underfoot | A Strike with 5 or more Flame behind it gives you 2 Drift when it misses you, not 1. |
 | II | **Mock and Bound** | Gambit (1 Flame) | On One Leaf | The target gains Hatred of you, and you move one band. |
 | II | **Snow Veil** | Active · Action | On One Leaf or Wind's Ear | Once a fight, vanish into drifting snow and wind: you're Concealed. |
@@ -919,7 +919,7 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Capstone (Tier V, two keystones):** **Bamboo Grove** · Free: you can't be pinned, grabbed, made Immobile or Prone. Once a fight, on your turn, mock your foes and bound away as the master did in the grove: move to any band and become light again, and until the start of your next turn every attack against you misses.
 
-Design decision (December 2026): the lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift counts double from 3 up so that waiting for the crash beats crashing every turn.
+Design decision (December 2026): the lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
 
 ## Shivering Arrow
 

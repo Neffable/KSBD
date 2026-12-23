@@ -51,12 +51,12 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 # you, up to `cap`. A Strike made light does half damage; one that takes your weight
 # back spends all your Drift for `dmg` each, and leaves you solid until your next turn.
 # `light` and `open`: Defense while light, and what being solid takes off.
-# `big`: from how much Drift each counts `dmg` rather than 1. `at`: how much this fighter
+# `big`: with less Drift than this a crash adds nothing. `at`: how much this fighter
 # waits for. `snowfall`: You Can't Hit Snow, the roll that makes a hit miss once a round.
 SNOW = lambda T: dict(
     snow=dict(per=2 if T >= 3 else 1, cap=5 if T >= 5 else 3, at=3, dmg=2, big=3, light=2, open=1,
               hard=T >= 3, pen=2 * (T >= 3), keep=T >= 5, again=T >= 5, burst=T >= 5),
-    **{'def': 0}, **(dict(ward=-2) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}),
+    **{'def': 0}, **(dict(ward=-3) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}),
     **(dict(snowfall=6) if T >= 5 else {}))
 
 
@@ -1458,7 +1458,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if sn and a.drift >= min(sn['at'], sn['cap']):
                 a.falling = True
                 weigh(a, True)
-            clashed = CLASH[0] and clash(a, t, m)
             back, how = turned(a, t, m, allies) if a.side == 'foe' else (0, None)
             a.F -= back
             clashed = how == 'turned' or not how and CLASH[0] and clash(a, t, m)
@@ -1632,7 +1631,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if has(a, 'Weakened'):
                     d //= 2
                 if sn and a.falling:
-                    d += (sn['dmg'] if a.drift >= sn['big'] else 1) * a.drift
+                    d += sn['dmg'] * a.drift if a.drift >= sn['big'] else 0
                 elif sn:
                     d = max(1, d // 2)  # a blow with no weight behind it
                 if m.get('gem'):
@@ -2641,7 +2640,7 @@ def mixed_cell(job):
 
 
 # One way to play each style that the lore gives a shape, and the ways that rank just below Ki Rata.
-SHAPED = ['Ki Rata, dodging', 'Cutting, every cut', 'Sword Law, splitting', 'Pattram, cleaving', 'Sword Souls, warded',
+SHAPED = ['Flying Snow', 'Ki Rata, dodging', 'Cutting, every cut', 'Sword Law, splitting', 'Pattram, cleaving', 'Sword Souls, warded',
           'Pankrash', 'Twenty Five Purities', 'Demon Flips the Cart', 'Empty Palms', 'Invincible Heavy Crashing Wave', 'Diamond Soul']
 
 

@@ -4501,7 +4501,7 @@
   // −1 Defense, unless Overextended is already taking more
   function heavyNow(u) { return !!u.solid && !S(u, "Overextended"); }
   function driftCap(u) { return u.has && u.has.Avalanche ? 5 : 3; } // the crash keystone
-  function driftDmg(n) { return n >= 3 ? 2 * n : n; }
+  function driftDmg(n) { return n >= 3 ? 2 * n : 0; }
   function addDrift(u, n, why) {
     if (!isLight(u)) return 0;
     var was = u.drift || 0; u.drift = Math.min(driftCap(u), was + n);
@@ -4567,13 +4567,13 @@
     var n = a.drift || 0, go = !!(o.crash || a.fallOn);
     if (!go && !o.noPay) {
       if (a.ctrl === "me" && asks()) go = await askModal(a, "Light Body", nm(a) + " Strikes " + nm(t) + " with <b>" + n + "</b> Drift. Take their weight back?", [
-        { label: "Crash", text: (secret(t) ? "Full damage" : "About " + driftSays(a, t, w, o, true) + " damage") + (n ? ", with +" + driftDmg(n) + " from Drift" : "") + ". " + a.name + " is solid until their next turn: easier to hit, and no Drift", v: true },
+        { label: "Crash", text: (secret(t) ? "Full damage" : "About " + driftSays(a, t, w, o, true) + " damage") + (driftDmg(n) ? ", with +" + driftDmg(n) + " from Drift" : "") + ". " + a.name + " is solid until their next turn: easier to hit, and no Drift", v: true },
         { label: "Stay light", text: (secret(t) ? "Half damage" : "About " + driftSays(a, t, w, o, false) + " damage") + ". Keep the Drift", v: false }]);
       else { var left = gLeft(t); go = n >= 3 || driftSays(a, t, w, o, false) < left && driftSays(a, t, w, o, true) >= left; }
     }
     a.fallOn = false;
     a.fall = { n: go ? n : 0, crash: !!go };
-    if (go) { a.solid = true; a.drift = 0; a.fell = a.fall; log("pc", nm(a) + " takes their weight back and comes down" + (n ? ": " + n + " Drift, +" + driftDmg(n) + " damage" : "") + "."); }
+    if (go) { a.solid = true; a.drift = 0; a.fell = a.fall; log("pc", nm(a) + " takes their weight back and comes down" + (driftDmg(n) ? ": " + n + " Drift, +" + driftDmg(n) + " damage" : "") + "."); }
     return true;
   }
   function driftLand(a, t, o) {
@@ -5353,7 +5353,7 @@
     { id: "Subdue", group: "free", label: "End the next Strike by subduing", show: function (u) { return gtag(u, "subdue"); }, avail: function () { return strikeSlot(); },
       run: async function (u) { u.subdueOn = !u.subdueOn; log("info", nm(u) + (u.subdueOn ? "'s next Strike will subdue instead of hurting" : " will Strike to hurt after all") + " (Without Harm)."); } },
     { id: "Crash", group: "free", label: "Take your weight back", show: function (u) { return gtag(u, "drift"); }, avail: function (u) { return u.solid ? "solid until your next turn" : strikeSlot(); },
-      run: async function (u) { u.fallOn = !u.fallOn; log("info", nm(u) + (u.fallOn ? "'s next Strike is a crash: full damage" + (u.drift ? ", +" + driftDmg(u.drift) + " from Drift" : "") : " stays light after all") + " (Light Body)."); } },
+      run: async function (u) { u.fallOn = !u.fallOn; log("info", nm(u) + (u.fallOn ? "'s next Strike is a crash: full damage" + (driftDmg(u.drift || 0) ? ", +" + driftDmg(u.drift) + " from Drift" : "") : " stays light after all") + " (Light Body)."); } },
     { id: "Release breath", group: "free", label: "Release the stored breath", show: function (u) { return gtag(u, "release") && (u.store > 0 || u.relOn); }, avail: function () { return strikeSlot(); },
       run: async function (u) { u.relOn = !u.relOn; log("info", nm(u) + (u.relOn ? "'s next Strike lets out the stored breath: +" + u.store + " damage" : " keeps the breath in") + " (Store the Breath)."); } },
     { id: "Pay in blood", group: "free", label: "Pay in blood", show: function (u) { return gtag(u, "bloodPrice"); },
@@ -10030,7 +10030,7 @@
       if (known.length) out.push('<span class="kp-st kp-st-road" title="Lessons: +1 Defense against ' + esc(known.map(function (f) { return f.name; }).join(", ")) + '">Lessons ' + known.length + "</span>");
     }
     if (gtag(u, "drift") || u.solid) out.push(u.solid ? '<span class="kp-st kp-st-snow" title="Solid after a crash, until the start of your next turn: no Defense from being light, −1 more, and no Drift">Solid</span>'
-      : '<span class="kp-st kp-st-snow" title="Light: Strikes deal half damage unless you take your weight back. Then the Strike deals +1 for each Drift, or +2 for each if you have 3 or more, and all of it is spent">Drift ' + (u.drift || 0) + "/" + driftCap(u) + "</span>");
+      : '<span class="kp-st kp-st-snow" title="Light: Strikes deal half damage unless you take your weight back. Then the Strike deals +2 for each Drift if you have 3 or more, and all of it is spent">Drift ' + (u.drift || 0) + "/" + driftCap(u) + "</span>");
     if (formUp(u)) out.push('<span class="kp-st kp-st-form" title="' + esc(STAGE_TEXT[formUp(u)]) + '">' + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) + "</span>");
     if (u.ashes) out.push('<span class="kp-st kp-st-form" title="Maximum HP burned away with Aguray Mat. Each long rest brings back their Tier">Burned ' + u.ashes + "</span>");
     if (u.beast) {
