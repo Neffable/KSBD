@@ -165,7 +165,7 @@
   "0-0": "On One Leaf",
   "0-1": "Drift Aside",
   "0-2": "Nothing to Strike",
-  "0-3": "Snowfall",
+  "0-3": "You Can't Hit Snow",
   "1-0": "Fingertip Push",
   "1-1": "High Ground Always",
   "1-2": "Leap the Field",
@@ -173,7 +173,8 @@
   "2-0": "Descend",
   "2-1": "Weightless Blade",
   "2-2": "Mock and Bound",
-  "2-3": "Avalanche"
+  "2-3": "Avalanche",
+    "Snowfall": "You Can't Hit Snow", "Leaf in the Wind": "The Harder They Swing", "Wind Between Blows": "Ride the Gust", "Blade Like Snow": "Snow Settles"
  },
  "Shivering Arrow": {
   "0-0": "Hold the Draw",

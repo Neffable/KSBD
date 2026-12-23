@@ -46,6 +46,14 @@ from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 #   makes it miss instead, for 3 Flame and only with your focus whole),
 #   doom (Doom the GM gets to spend),
 #   halve (halve one hit a fight), vigor_drink (heal half damage)
+# Flying Snow: Drift from moving on your turn (`per`, on average) and from attacks that miss
+# you (`miss`), up to `cap`. A Strike made light does half damage; one that takes your weight
+# back spends all your Drift for `dmg` each, and leaves you solid until your next turn.
+# `light` and `open`: Defense while light, and what being solid takes off.
+SNOW = lambda T: dict(
+    snow=dict(per=2 if T >= 3 else 1, cap=5 if T >= 5 else 3, miss=1, hard=T >= 3, dmg=2, light=2, open=2, big=3,
+              pen=2 * (T >= 3), keep=T >= 5, again=T >= 5, burst=T >= 5, at=3),
+    **{'def': 0}, **(dict(ward=-2) if T >= 2 else {}), **(dict(high1=True) if T >= 3 else {}), **(dict(snowfall=6) if T >= 5 else {}))
 BUILDS = {
     'Bare engine': lambda T: {},
     # III: First Cut, Clean Line, Edge of Intent, Through the Guard, Half-Step,
@@ -172,9 +180,7 @@ BUILDS = {
     #      Weightless Blade, Wind-Blown Blade.
     # V adds Nothing to Strike, Snowfall (keystone, +1 Defense), Leap the Field, Flight
     #      (keystone), Storm Rider (+1 Defense), Blade Like Snow, Mock and Bound.
-    'Flying Snow': lambda T: dict(
-        **{'def': 1 + 2 * (T >= 5)}, **(dict(ward=-2) if T >= 2 else {}),
-        **(dict(edge=2, high1=True) if T >= 3 else {}), **(dict(snowfall=5, press_aim=1) if T >= 5 else {})),
+    'Flying Snow': lambda T: dict(SNOW(T)),
     # III: Hold the Draw, Aim Into the Wound, Through Stone, Meditate First, Named Arrow, Name
     #      Carved Deep, Quick Shot, Thorned Arrow, Guard the Pilgrim.
     # V adds Whiskers Blown Off, Fifteen Miles (keystone: a free draw once a fight), Judge Twice,
@@ -445,6 +451,8 @@ def pc(path, T, cfg, mods):
     c.st = {}
     c.broken, c.held, c.last, c.run, c.whole = set(), None, None, 0, False  # Five Elements: its seals
     c.speed = 0
+    c.drift, c.solid, c.falling = 0, False, False   # Flying Snow: Drift held, whether its weight is back
+    c.Def += m['snow']['light'] if m.get('snow') else 0
     c.stored = c.drawn = c.kettled = c.nights = c.warded = 0
     c.stone = bool(m.get('stone'))           # Diamond Soul: in Gem Skin
     c.bare_armor = c.Armor
@@ -526,12 +534,27 @@ def wards(t, d, src):
         t.used.add('kettle')
         t.intr_round, t.kettled = ROUND[0], ROUND[0] if m['kettle'] != 'one' else 0
         return (d + 1) // 2
-    if 'ward' in m and d >= min(4 + max(0, -m['ward']), left) and t.F + m['ward'] >= 0 and t.warded < m.get('ward_uses', 99):
+    if 'ward' in m and not t.solid and d >= min(4 + max(0, -m['ward']), left) and t.F + m['ward'] >= 0 and t.warded < m.get('ward_uses', 99):
         t.warded += 1
         t.intr_round = ROUND[0]  # Take It on the Brow, Drift Aside, Spinning Ward
         t.F = min(10, t.F + m['ward'])
+        drifted(t)
         return (d + 1) // 2
     return d
+
+
+def drifted(t, n=1):
+    """Flying Snow: something has carried you along while you're light."""
+    if t.m.get('snow') and not t.solid:
+        t.drift = min(t.m['snow']['cap'], t.drift + n)
+
+
+def weigh(c, solid):
+    """Flying Snow: take your weight back, or let it go. Light is hard to hit and solid is easy."""
+    if c.solid != solid:
+        sn = c.m['snow']
+        c.solid = solid
+        c.Def += (-1 if solid else 1) * (sn['light'] + sn['open'])
 
 
 def in_stone(c, on):
@@ -1005,6 +1028,12 @@ def turn(a, allies, enemies, cfg, foes_acted):
     hw = m.get('howl') if a.side == 'pc' else None
     if hw and acts:
         acts = max(0, acts - beast_turn(a, hw, allies, enemies))
+    sn = m.get('snow') if a.side == 'pc' else None
+    if sn:
+        weigh(a, False)  # your weight goes at the start of your turn
+        if not has(a, 'Immobile'):
+            drifted(a, sn['per'])
+        a.falling = False
     if m.get('road'):
         if has(a, 'Prone'):
             a.st.pop('Prone')  # the free move goes on standing up: no Mile
@@ -1194,7 +1223,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('under') and a.unders and pressed and t.mob is None and t.guard - 2 <= a.F < t.guard and a.F >= 3:
             a.unders -= 1  # Through the Guard
             feed = True
-        if not struck and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
+        floating = sn and t.mob is None and a.drift < min(sn['at'], sn['cap']) and a.F <= sn.get('bank', 7) and not a.F // 2 + a.Edge >= t.HP
+        if not struck and not floating and (a.F >= t.guard or ((exposed or feed) and a.F >= 1)) and (getattr(a, 'splitting', False) or pressed or exposed or a.F >= t.guard + cfg['press_first_margin'] or t.mob is not None):
             if exposed:
                 scale = max(scale, 0)
                 t.st.pop('Exposed', None)
@@ -1214,6 +1244,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     w = min(w, max(m['safe'], 0 if exposed or feed else t.guard))
                 kept, a.F = a.F - w, w
             f0 = a.F  # the Flame you Strike with
+            if sn and a.drift >= min(sn['at'], sn['cap']):
+                a.falling = True
+                weigh(a, True)
             clashed = CLASH[0] and clash(a, t, m)
             sb = m.get('first_boon', 0) if not a.first_done else 0
             fresh_foe = m.get('draw_cut') and not a.first_done and not foes_acted and ROUND[0] == 1
@@ -1273,6 +1306,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.intr_round = ROUND[0]  # Little-Finger Parry
                     if random.randint(1, 6) >= tm['parry']:
                         r = -1
+                if r < t.Def and tm.get('snow'):
+                    drifted(t, 2 if tm['snow']['hard'] and a.F >= 5 else 1)
+                    a.F = max(0, a.F - tm['snow'].get('tire', 0))
                 if r < t.Def:
                     t.F = min(10, t.F + tm.get('miss_flame', 0))
                     a.press += tm.get('miss_guard', 0)
@@ -1365,6 +1401,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += 2
                 if has(a, 'Weakened'):
                     d //= 2
+                if sn and a.falling:
+                    d += (sn['dmg'] if a.drift >= sn['big'] else 1) * a.drift
+                elif sn:
+                    d = max(1, d // 2)  # a blow with no weight behind it
                 if m.get('gem'):
                     d = max(1, d // 2)  # Gem Skin: your Strikes deal half damage
                 pen = m.get('pen', 0) + (m.get('ambush_pen', 0) if m.get('ambush') and not a.first_done else 0)
@@ -1373,6 +1413,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     pen = 9
                 if rd and a.speed >= 2:
                     pen += rd.get('lance', 0)  # Lance Through Plate
+                if sn and a.falling:
+                    pen += sn['pen']
                 if metal:
                     pen = 9  # Answer in Metal
                 if a.side == 'pc' and a.drawn and dr['pen']:
@@ -1385,6 +1427,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('strike_st') and t.alive() and t.mob is None:
                     t.st[m['strike_st']] = 1
+                if sn and a.falling and sn['burst'] and (sn['burst'] == 'always' or 'aval' not in a.used and ROUND[0] >= HALO_ROUND) and a.drift >= 3:
+                    a.used.add('aval')  # Avalanche, with Buried
+                    if a.drift >= 5 and t.mob is None and t.alive():
+                        t.st['Stunned'] = 1
+                    for e in at_close(enemies):
+                        if e is not t:
+                            take(e, max(1, (gross + 1) // 2 - getattr(e, 'Armor', 0)))
                 sp = m.get('splash')
                 if sp:  # Divide the Many, Breaking Wave with Second Wave
                     for e in [e for e in at_close(enemies) if e is not t][:sp['n']]:
@@ -1478,6 +1527,13 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     a.F = 0 if m.get('allin') or says else max(0, a.F - 1)
             if rd and (r >= t.Def or not rd.get('brakes')):
                 a.speed = rd.get('wheel', 0)  # spent, and Wheel Around rides on
+            if sn and a.falling:
+                hit = r >= t.Def
+                a.drift = a.drift // 2 if sn['keep'] and not hit else 0
+                a.falling = False
+                if hit and sn['again'] and 'again' not in a.used:
+                    a.used.add('again')  # Light Again
+                    weigh(a, False)
             struck = True
             a.first_done = True
             if a.side == 'pc':
@@ -1541,6 +1597,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 metal = answer(a, t, enemies) or metal
             else:
                 a.F += 1 + m.get('press_miss_flame', 0)
+                if tm.get('snow'):
+                    drifted(t)
             a.F = min(10, a.F)
             pressed = True
         else:
@@ -2249,7 +2307,6 @@ BEFORE = {
     'Pankrash, drunk at Lam': lambda T: dict(flame0=2, **(dict(splash=dict(n=1, plus=0)) if T >= 2 else {}), **(dict(miss_dmg=True) if T >= 3 else {})),
     'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
     'Demon Flips the Cart': lambda T: dict(burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
-    'Flying Snow': lambda T: dict(ward=1, edge=T, boon=1, high1=False) if T >= 3 else dict(ward=0) if T == 2 else {},
     'Twenty Five Purities': lambda T: dict(kettle=True, nights=2, font=2 if T >= 5 else 0) if T >= 3 else {},
     'Shadow Arts, many blades': lambda T: dict(flicker_cost=0),
     **dict.fromkeys(('Pattram Sword Hand', 'Pattram, cleaving'), lambda T: dict(

@@ -102,6 +102,7 @@
 #ksbd-play .kp-st-concealed, #ksbd-play .kp-st-exposed, #ksbd-play .kp-st-quarry { background: var(--kp-accent-bg); }
 #ksbd-play .kp-st-guilty { background: rgba(212, 168, 74, 0.18); }
 #ksbd-play .kp-st-press { background: var(--kp-blue-bg); }
+#ksbd-play .kp-st-snow { background: #2c4a5e; color: #e8f6ff; }
 #ksbd-play .kp-st-road { background: #5a4520; color: #ffeecb; }
 #ksbd-play .kp-st-beast { background: #4a2f5c; color: #f3e2ff; }
 #ksbd-play .kp-st-spin { background: #5a2350; color: #ffe3f7; }
