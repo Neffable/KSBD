@@ -17,7 +17,7 @@ Seven layers, each simple on its own. Depth comes from how they combine.
     | Path | Role | Base Def / HP | Path mechanic |
     | --- | --- | --- | --- |
     | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: bonus effects when its Discipline's condition is met |
-    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Finishing Blow* vs bloodied targets; an exceed on a Press gives +1 more Flame |
+    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Finishing Blow* vs bloodied targets; Pressing a bloodied foe gives 1 more Flame |
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
@@ -65,7 +65,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence; more cost XP).
-7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon, +1 on the Edge Path), HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
+7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier + armour), Edge (Tier + weapon, +1 on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
 8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 
 ### Starting above Tier I

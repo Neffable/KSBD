@@ -59,7 +59,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Belligerent Oath** | Active · Action | Name a foe: your Strikes against it get +2 Edge until it falls. | Once a fight, move the oath to a new foe at no cost | Gain 2 Flame when the named foe falls | The named foe is also Vulnerable while the oath lasts |
 | **Shrug It Off** | Passive | Once a fight, end a status on yourself at the start of your turn. | Use it twice a fight | Gain 1 Flame each time you use it | You also can't be Dazed |
 | **Headlong** | Passive | Withdraw never costs you an action. | Foes must spend 2 actions to Withdraw from you | Your free move covers two bands when it takes you toward a foe | You can't be made Immobile |
-| **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press gets +1 to hit | After the two Presses, make a Strike as part of the same action |
+| **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | After the two Presses, make a Strike as part of the same action |
 
 ### Wall of Throne
 
@@ -114,7 +114,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | --- | --- | --- | --- | --- | --- |
 | **Make an Example** | Active · Action | Spend a lackey (remove a member) to gain 3 Flame, or to make your next gambit hit automatically. | Spending a lackey gives 4 Flame instead of 3 | You also Daze one foe at Close to you | Once a fight it costs no lackey |
 | **Meat Shield** | Interrupt | A lackey takes a Strike meant for you. | A lackey can also take a Strike meant for an ally at Close to you | The lackey survives on a d6 roll of 4–6 | Once a round it doesn't use your interrupt |
-| **Get Him!** | Active · Action | Every lackey Presses one foe you name. | Your lackeys get +1 to hit on these Presses | The named foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
+| **Get Him!** | Active · Action | Every lackey Presses one foe you name. | The foe also loses 1 Flame | The named foe also loses its interrupt this round | Then make a Strike against the foe as part of the same action |
 | **Lieutenant** | Passive | One lackey is a Lieutenant: an elite with your Tier's stats − 1 that can Strike. | It fights in a Form from a tree you know | It can use two of your abilities | You have two Lieutenants; the second takes only one turn a round |
 | **Rally** | Active · Action | Bring back two lost lackeys. | Bring back three lost lackeys | They come back at Close to you | Rally also heals your Lieutenant fully; without a Lieutenant, it brings back every lost lackey instead |
 | **Turf** | Passive | At the start of a fight, claim one zone: that zone and the ones touching it are your turf. While you're on your turf, +1 boon on your first attack each round. | You also get +1 Defense on your turf | Your lackeys get the boon too | The boon applies to every attack you make there |
@@ -125,7 +125,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 **Plays like:** Fast, slippery and deadly against wounded foes. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
 
-**Finishing Blow** (Edge's Path mechanic): a Strike against a bloodied foe gets an extra effect set by your Discipline. An exceed on a Press gives you +1 more Flame.
+**Finishing Blow** (Edge's Path mechanic): a Strike against a bloodied foe gets an extra effect set by your Discipline. Pressing a bloodied foe gives you 1 more Flame.
 
 ### Cutter
 
@@ -138,8 +138,8 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. | Remove the cap on the wager | Both attacks get +1 to hit | Twice a fight, use it without spending an action |
-| **Read the Line** | Passive | After any Press, hit or miss, your next Strike this turn gets +1 boon. | If you don't Strike this turn, the boon waits until you do | That Strike also gets +1 Edge | That Strike also crits on 18+ |
+| **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. | Remove the cap on the wager | The Strike gets +1 to hit | Twice a fight, use it without spending an action |
+| **Read the Line** | Passive | After any Press, your next Strike this turn gets +1 boon. | If you don't Strike this turn, the boon waits until you do | That Strike also gets +1 Edge | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit the foe is also Immobile | It doesn't use your interrupt |
 | **Sever** | Gambit (3 Flame) | End one ongoing effect, stance or summoned thing on the target. | Sever costs 2 Flame | A summoned creature it hits is destroyed outright | It ends every ongoing effect on the target |
 | **Still Mind** | Passive | You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame. | You also can't be Pacified | Gain 1 Flame whenever a foe tries to Daze you | You also can't be given Hatred |
@@ -202,7 +202,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 - *Wasp*: **In a fight**, your first hit on your Quarry brands it: you see through its eyes, and get +1 Defense against it for the rest of the fight. **Outside**, brand someone with a touch, and for a day you can look through their eyes for a moment at a time. You can keep one brand like this.
 - *Scorpion*: **In a fight**, set one trap before the first round, at any band out to Medium: the first foe to enter is Immobile and takes your Edge. **Outside**, with a few minutes' work you can rig a door or a path, and you know at once when it's sprung.
 - *Toad*: **In a fight**, your body hides its own weapons: you can't be Disarmed, and your first hit each fight leaves the foe Poisoned. **Outside**, no search finds what you carry, and you can hide one small thing inside your body.
-- *Wolf*: **In a fight**, a pack-mate (a beast or a person) harries your Quarry: your first Press against it each round gets +1 boon. The pack-mate can't be targeted, takes no turns of its own, and uses your numbers when *Pack* has it attack. **Outside**, it scouts, guards and carries messages for you.
+- *Wolf*: **In a fight**, a pack-mate (a beast or a person) harries your Quarry: your first Press against it each round gives 1 more Flame. The pack-mate can't be targeted, takes no turns of its own, and uses your numbers when *Pack* has it attack. **Outside**, it scouts, guards and carries messages for you.
 - **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon. *Rung 3:* Teleport any number of times a round, ignoring Withdraw.
 - **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice. *Rung 5 Ultimate: the Strike can't be clashed and ignores Guard.*
 
@@ -214,7 +214,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier). | You can gain up to twice your Tier in Flame | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
 | **Hamstring** | Gambit (2 Flame) | The Quarry is Immobile and Exposed. | It lasts two rounds | Hamstring costs 1 Flame | The Quarry is also knocked Prone |
 | **Track** | Passive | Out of combat, follow any trail no older than a week. | Follow trails up to a month old | You also learn how hurt or afraid the quarry is | You can follow a trail through doors to other worlds |
-| **Pack** | Active · Press | You and your Wolf pack-mate (or an ally) each Press your Quarry; you gain the Flame from both hits. | The pack-mate's Press gets +1 to hit | The pack-mate also makes a Strike using your Edge | You have two pack-mates |
+| **Pack** | Active · Press | You and your Wolf pack-mate (or an ally) each Press your Quarry; you gain the Flame from both. | The pack-mate's Press lowers Guard by 1 more | The pack-mate also makes a Strike using your Edge | You have two pack-mates |
 | **Killing Ground** | Passive | Choose the band where a fight starts, if you planned the ambush. | Foes start Prone | You get one extra action in the first round | Foes start Dazed |
 
 ## Breath
@@ -279,7 +279,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | **Drunken Stagger** | Interrupt | When attacked, move one band; it takes a curse. | You also gain 1 Flame | Move two bands | Once a fight, the attack misses outright |
 | **Bottle to the Head** | Active · Press | Press and break an improvised weapon: on a hit the target is Dazed. | A hit gives 1 more Flame | You can throw it at a foe within Short | Your first hit with it on each foe in a fight Stuns the foe instead; after that, it Dazes |
 | **Iron Body** | Passive | +1 Armor while unarmoured. | +2 Armor instead | You also gain +2 HP per Tier | You also can't be Weakened |
-| **Hundred Fists** | Active · Press | Make three Presses against foes at Close, no more than two of them against the same foe. | Make four Presses | Each Press gets +1 to hit | Then make a Strike as part of the same action |
+| **Hundred Fists** | Active · Press | Make three Presses against foes at Close, no more than two of them against the same foe. | Make four Presses | Your next Strike this turn gets +1 to hit | Then make a Strike as part of the same action |
 | **Humble** | Passive | Foes of a higher Tier underestimate you: your first Strike against each counts as against an Exposed foe. | That first Strike also adds your Tier to damage | The effect lasts until you've hit that foe with two Strikes | It applies to every Strike until that foe is bloodied |
 | **Raining Wine** | Active · Action | Spit burning wine: Burst at Short, your Tier in damage, all Blinded. | It deals twice your Tier | Allies in the area gain 1 Flame instead of being hurt | You can centre the Burst within Medium |
 
@@ -288,7 +288,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 *a renowned, impatient teacher of a school.* A teacher who instructs a student mid-fight and turns foes' blows aside.
 
 - **Kindle rider**: Kindle on your student is free once a round.
-- **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 boon and +1 Flame. *Rung 2:* Instruct is a free action once a round.
+- **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 Flame, and +1 boon if it's a Strike. *Rung 2:* Instruct is a free action once a round.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
 - **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail. *Rung 3:* Also allies at Close to you.
 - **Signature, *Sublime Parry*** · Action: Until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage. *Rung 5 Ultimate: every attack against you or your student misses on a d6 roll of 3–6.*

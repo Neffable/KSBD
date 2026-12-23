@@ -118,7 +118,7 @@ Lore: [Factions](../../lore/factions.md).
 
 **Attacks.** Staves (no tag).
 
-- *Guidance from the Lady*: a Press that hits on an exceed leaves the target Pacified (the acolytes already knew where it would step). Never routs while an inquisitor is in the scene.
+- *Guidance from the Lady*: the first time they Press each character, that character is Pacified (the acolytes already knew where they would step). Never routs while an inquisitor is in the scene.
 
 **Where and who.** Sanctum, the temple-ziggurats on Jadis's worlds. Temple of the Eye Revealed.
 

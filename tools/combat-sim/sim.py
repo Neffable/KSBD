@@ -8,19 +8,23 @@ Run: python3 tools/combat-sim/sim.py            (encounter tuning)
 """
 import os, random, statistics as st
 PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus
-# A Press without a roll (tried December 2026). PRESS=roll: the rule as written. PRESS=flat: a Press
-# always works, for 2 Flame and 1 Guard. PRESS=boon: the same, with 1 more Flame if it would have
-# had a boon and 1 less if a curse. PRESS=boonx: that, but Scale doesn't count. MOB_PRESS=1: a Press takes a body off a mob;
-# MOB_PRESS=2: only the first Press on it each round does. EDGE_PRESS=bloodied:
-# the Edge Path's extra Flame comes from Pressing a bloodied foe. FOE_HP and PC_HP multiply HP, and
-# FOE_GUARD and PC_GUARD add to Guard.
-PRESS = os.environ.get('PRESS', 'roll')
+# A Press works without a roll (combat.md, December 2026). PRESS=flat, the default: 2 Flame and 1 Guard
+# every time. PRESS=roll goes back to the rule before that, with everything below it. PRESS=boon: flat, with
+# 1 more Flame if it would have had a boon and 1 less if a curse. PRESS=boonx: that, but Scale doesn't count.
+# MOB_PRESS=1: a Press takes a body off a mob; 2: only the first Press on it each round does.
+# EDGE_PRESS=bloodied: the Edge Path's extra Flame comes from Pressing a bloodied foe. RUSH=flame: a Rush is
+# worth 1 more Flame (table.py). LIGHT_FIRST: the extra Flame from a light weapon's first Press each fight.
+# WEAPON_HIT: to-hit for light, medium and heavy weapons. HEAVY_DEF: Defense while wielding a heavy one. FOE_HP and PC_HP multiply HP, and FOE_GUARD and
+# PC_GUARD add to Guard. FOE_HP=1.2 on top of table.py's quarter more is the half more in foes.md.
+PRESS = os.environ.get('PRESS', 'flat')
 AUTO = PRESS != 'roll'
-MOB_PRESS = int(os.environ.get('MOB_PRESS', 0))
-EDGE_PRESS = os.environ.get('EDGE_PRESS', '')
-RUSH = os.environ.get('RUSH', 'boon')  # with PRESS=flat, what a Rush is worth: 'none', or 'flame' for 1 more Flame (table.py)
-LIGHT_HIT, LIGHT_FIRST = int(os.environ.get('LIGHT_HIT', 1)), int(os.environ.get('LIGHT_FIRST', 0))  # light weapons
-FOE_HP, PC_HP = float(os.environ.get('FOE_HP', 1)), float(os.environ.get('PC_HP', 1))
+MOB_PRESS = int(os.environ.get('MOB_PRESS', 2 if AUTO else 0))
+EDGE_PRESS = os.environ.get('EDGE_PRESS', 'bloodied' if AUTO else '')
+RUSH = os.environ.get('RUSH', 'flame' if AUTO else 'boon')
+LIGHT_FIRST = int(os.environ.get('LIGHT_FIRST', int(AUTO)))
+WEAPON_HIT = [int(x) for x in os.environ.get('WEAPON_HIT', '2,1,0' if AUTO else '1,0,0').split(',')]
+HEAVY_DEF = int(os.environ.get('HEAVY_DEF', 0 if AUTO else -2))
+FOE_HP, PC_HP = float(os.environ.get('FOE_HP', 1.2 if AUTO else 1)), float(os.environ.get('PC_HP', 1))
 FOE_GUARD, PC_GUARD = int(os.environ.get('FOE_GUARD', 0)), int(os.environ.get('PC_GUARD', 0))
 def pressed_for(net, edge=False, bloodied=False, scale=0):
     """Flame from a Press that needs no roll."""
@@ -53,7 +57,7 @@ class C:
     @property
     def guard(s): return max(0,s.G-s.press)
     def alive(s): return (s.mob>0) if s.mob is not None else s.HP>0
-WEAPONS = {'light': (0, 1, 0), 'medium': (1, 0, 0), 'heavy': (2, 0, -2)}  # Edge, to-hit, Defense
+WEAPONS = {'light': (0, WEAPON_HIT[0], 0), 'medium': (1, WEAPON_HIT[1], 0), 'heavy': (2, WEAPON_HIT[2], HEAVY_DEF)}  # Edge, to-hit, Defense
 ARMOUR = {'none': (0, 0), 'light': (1, 0), 'heavy': (2, 0)}  # Guard, Armor
 DEFAULT_ARMOUR = {'Iron': 'heavy', 'Edge': 'none', 'Breath': 'light', 'Art': 'none'}
 
@@ -65,8 +69,8 @@ def pc(path,T,cfg):
     ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]
     c=C(path,'pc',T,d+wd,hp,min(3,ar+aa),2+T+ag,T+we+sum(pe),T-1,role=path)
     c.press_hit=wh
-    c.strike_hit=LIGHT_HIT if AUTO and wh else wh
-    c.quick=LIGHT_FIRST if AUTO and wh else 0  # the first Press of a fight gives this much more Flame
+    c.strike_hit=wh
+    c.quick=LIGHT_FIRST if cfg.get('weapon') == 'light' else 0  # the first Press of a fight gives this much more Flame
     return tweak(c)
 def foe(*a,**k): return tweak(foe_(*a,**k))
 def foe_(kind,T,cfg,role='',n=5,players=4):

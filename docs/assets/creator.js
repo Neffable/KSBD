@@ -1040,8 +1040,8 @@
     var notes = {};
     var gs = shift("Grace"), ms = shift("Might"), ws = shift("Wits"), rs = shift("Resolve"), us = shift("Guile");
     function sg(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n); }
-    var def = p.defense + sz.defense + (hasTag("Shield") ? 1 : 0) + gs;
-    notes.def = p.name + " " + p.defense + (sz.defense ? ", " + sz.name.toLowerCase() + " weapon " + sz.defense : "") + (hasTag("Shield") ? ", shield +1" : "") + (gs ? ", Grace " + sg(gs) : "");
+    var def = p.defense + (hasTag("Shield") ? 1 : 0) + gs;
+    notes.def = p.name + " " + p.defense + (hasTag("Shield") ? ", shield +1" : "") + (gs ? ", Grace " + sg(gs) : "");
     def += tb.tot.def;
     var armor = p.armor + (kind ? 1 : 0) + tb.tot.armor;
     notes.armor = (p.armor ? p.name + " " + p.armor : "") + (kind ? (p.armor ? ", " : "") + "Kind Person +1" : "");
@@ -1872,7 +1872,7 @@
     E.samples.forEach(function (s, i) { w += opt(i, s.name + " · " + s.size + " · " + s.tags.join(", "), false); });
     w += "</select></label></div>";
     w += '<div class="kc-row"><span class="kc-row-k">Size</span>' + seg(E.sizes.map(function (z) {
-      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>Edge +" + z.edge + (z.tradeoff !== "—" ? " · " + esc(z.tradeoff) : "") + "</span>", title: z.examples };
+      return { v: z.name, label: "<b>" + esc(z.name) + "</b><span>+" + z.hit + " to hit · Edge +" + z.edge + (z.also ? " · " + esc(z.also) : "") + "</span>", title: z.examples };
     }), S.weapon.size, "size") + "</div>";
     w += '<div class="kc-row">' + toggle(S.weapon.ranged, "ranged", null, "Ranged") + (art >= 2 ? toggle(S.weapon.relic, "wrelic", null, "Relic weapon (+1 Edge, third tag)") : "") + "</div>";
     var tagChips = "";
@@ -2146,7 +2146,8 @@
   // roll a d6 for each left over and add (boons) or subtract (curses) the
   // highest. The result is applied to Flame and Halo; Undo puts them back.
   function rollState(P) {
-    if (!P.roll) P.roll = { kind: "press", net: 0, def: 8, armor: 0, wager: "", cost: 3, last: null, undo: null };
+    if (!P.roll) P.roll = { kind: "strike", net: 0, def: 8, armor: 0, wager: "", cost: 3, last: null, undo: null };
+    if (P.roll.kind === "press") { P.roll.kind = "strike"; P.roll.last = null; } // saved when a Press still rolled
     return P.roll;
   }
   function rollDie(n) { return 1 + Math.floor(Math.random() * n); }
@@ -2161,10 +2162,7 @@
     var total = d20 + mod, def = Math.max(0, R.def | 0), hit = total >= def;
     var out = { d20: d20, dice: dice, net: net, total: total, def: def, hit: hit, kind: R.kind, lines: [] };
     R.undo = { flame: P.flame, halo: P.halo };
-    if (R.kind === "press") {
-      if (hit) { var g = total >= 15 ? 3 : 2; addFlame(g); out.lines.push("+" + g + " Flame" + (total >= 15 ? " (15+: the foe also loses 1 Flame)" : "") + ". The foe's Guard drops by 1."); }
-      else { addFlame(1); out.lines.push("+1 Flame (a Press always gives something)."); }
-    } else if (R.kind === "strike") {
+    if (R.kind === "strike") {
       var wager = R.wager === "" || R.wager == null ? P.flame : Math.min(P.flame, R.wager | 0);
       out.wager = wager;
       var allIn = wager > 0 && wager >= P.flame;  // wagering all your Flame Declares the Strike
@@ -2240,7 +2238,7 @@
     // Numbers
     h += '<div class="kc-pstats">' + [["Defense", st.def], ["Guard", st.guard], ["Edge", st.edge], ["Armor", st.armor]].map(function (x) { return '<div class="kc-tile"><b>' + x[1] + "</b><span>" + x[0] + "</span></div>"; }).join("") + "</div>";
     // Dice roller
-    var R = rollState(P), kinds = [["press", "Press"], ["strike", "Strike"], ["gambit", "Gambit"]];
+    var R = rollState(P), kinds = [["strike", "Strike"], ["gambit", "Gambit"]];
     function num(k, val, lbl, ph) { return '<label class="kc-rfield"><span>' + lbl + '</span><input type="number" inputmode="numeric" min="0" max="99" data-k="roll-' + k + '" value="' + esc(val) + '"' + (ph != null ? ' placeholder="' + esc(ph) + '"' : "") + "></label>"; }
     h += '<section class="kc-pcard kc-roll"><header><h3>Roll</h3><span class="kc-plbl">d20 + boons − curses vs Defense</span></header>' +
       '<div class="kc-prow">' + kinds.map(function (x) { return pb("rkind:" + x[0], x[1], R.kind === x[0] ? "on" : ""); }).join("") + "</div>" +
@@ -2275,7 +2273,7 @@
     // Flame
     h += '<section class="kc-pcard"><header><h3>Flame</h3><span class="kc-pbig">' + P.flame + "<small> / 10</small></span><span class=\"kc-plbl\">over 10: 2 = 1 Halo</span></header><div class=\"kc-ptrack\">";
     for (var f = 0; f <= 10; f++) h += '<span class="' + (f <= P.flame && f ? "on" : "") + '">' + f + "</span>";
-    h += '</div><div class="kc-prow">' + pb("flame:1", "+1 <small>Press miss</small>") + pb("flame:2", "+2 <small>Press hit</small>") + pb("flame:3", "+3 <small>Press 15+</small>") + pb("flame:-1", "−1 <small>Strike miss</small>") + "</div>" +
+    h += '</div><div class="kc-prow">' + pb("flame:1", "+1 <small>Gather</small>") + pb("flame:2", "+2 <small>Press</small>") + pb("flame:3", "+3 <small>Rush</small>") + pb("flame:-1", "−1 <small>Strike miss</small>") + "</div>" +
       '<div class="kc-prow"><span class="kc-plbl">Spend (+1 Halo)</span>' + [1, 2, 3, 4, 5].map(function (k) { return pb("spend:" + k, String(k), "sm"); }).join("") + pb("spend:99", "All", "sm") + "</div></section>";
     // Halo
     var tell = P.halo >= 10 ? "Golden" : P.halo >= 6 ? "Body-flame" : P.halo >= 3 ? "Halo" : P.halo >= 1 ? "Spark" : "Unlit";
@@ -2311,7 +2309,7 @@
     h += "</section>";
     h += '<details class="kc-pitem kc-pref"><summary><b>Quick rules</b></summary><ul class="kc-pref-l">' +
       "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place. One interrupt a round.</li>" +
-      "<li><b>Press</b> vs Defense: hit +2 Flame (15+: +1 more, foe −1 Flame), and the foe's Guard −1. Miss: +1 Flame.</li>" +
+      "<li><b>Press:</b> no roll. +2 Flame, and the foe's Guard −1.</li>" +
       "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li><b>All in:</b> wager all your Flame and the Strike is Declared: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
       "<li><b>Gambits:</b> " + esc(gambitLine(st)) + ", plus any in your loadout.</li></ul></details>";
@@ -2337,7 +2335,7 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+1 to hit (light) · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier + armour") + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier + armour") + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
       stat(st.armor, "Armor", "max 3") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
@@ -2347,7 +2345,7 @@
     h += '<div class="panel"><h4>Statuses</h4><div class="chips">';
     ["Blinded", "Concealed", "Dazed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
     h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
-      "<li><b>Press</b> (1 action) vs Defense: hit +2 Flame (15+: +1, foe −1); miss +1. Hit lowers foe's Guard by 1.</li>" +
+      "<li><b>Press</b> (1 action), no roll: +2 Flame, foe's Guard −1.</li>" +
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +

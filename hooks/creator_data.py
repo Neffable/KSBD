@@ -760,10 +760,9 @@ def parse_equipment(docs):
     text = read(docs, "equipment.md")
     secs = dict(sections(text, 2))
     sizes = []
-    for size, ex, edge, trade in table(secs["Weapons"])[1:]:
+    for size, ex, hit, edge, also in table(secs["Weapons"])[1:]:
         sizes.append({"name": plain(size), "examples": plain(ex), "edge": int(edge.replace("+", "")),
-                      "tradeoff": plain(trade), "hit": 1 if "+1 to hit" in trade else 0,
-                      "defense": -2 if "−2 Defense" in trade else 0})
+                      "hit": int(hit.replace("+", "")), "also": plain(also) if also.strip() != "—" else ""})
     tags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Weapon tags"])[1:]]
     _need("Attack tags" in secs, "equipment.md", "the Attack tags section")
     atags = [{"name": plain(t), "text": plain(e)} for t, e in table(secs["Attack tags"])[1:]]

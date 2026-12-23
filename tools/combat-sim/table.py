@@ -310,10 +310,11 @@ def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'
     d, hp, ar, *more = PATH_BASE[path]
     pe = more[0] if more else 0  # Path Edge bonus
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
-    we, wh, wd = {'light': (0, 1, 0), 'medium': (1, 0, 0), 'heavy': (2, 0, -2)}[weapon]
+    we, wh, wd = sim.WEAPONS[weapon]
     ag = {'none': 0, 'light': 1, 'heavy': 2}[armour]
     u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar, 2 + T + ag, T + we + pe, T - 1 + wi)
     u.path, u.origin, u.hit = path, origin, wh
+    u.quick = sim.LIGHT_FIRST if weapon == 'light' else 0  # its first Press each fight gives this much more Flame
     u.attrs, u.weapon, u.armour = attrs, weapon, armour
     u.vigmax = u.maxHP // 4 + 2 * re_
     u.guile = gu
@@ -1674,6 +1675,9 @@ class Fight:
                 self.L(f'      The Press drops one of {t.name}.')
                 if t.bodies <= 0:
                     self.defeat(t, a)
+            if getattr(a, 'quick', 0):
+                g += a.quick
+                a.quick = 0
             if a.has('Bottle to the Head') and label == 'Bottle to the Head':
                 g += 1
             if self.pile is not None and self.pile[0] is t and self.pile[1] == self.round:

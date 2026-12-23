@@ -58,7 +58,7 @@ Every relic is made of something, and what it's made of shapes what it can becom
 
 | Material | What it is | Trait | Powers lean toward | Resonant | Dissonant |
 | --- | --- | --- | --- | --- | --- |
-| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | +1 boon on Presses against devils | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
+| **Angel-stuff** | Puresilver, feathers, halo-glass: things exhaled or shed by angels | Your first Press each round against a devil gives 1 more Flame | Silence, emptiness, sealing the Art, purging devils | Angels | Devils |
 | **Devil-bound** | Iron, bone or a box with a devil pinned inside by vacus needles | Once a fight, when you become Bloodied, gain 2 Flame: the devil wants you alive | Debt, hunger, contracts, power that has a price | Devils, and anyone with the Devil Bound Merit | Angels |
 | **Heartsblood** | Forged in secret by its first owner's own will, often from something worthless | When you clash while holding it, add 1 to your total | Will, Declared Strikes, clashes, cutting what can't be cut | Its maker, and their lineage (students written "X ten Y") | — |
 | **War-relic** | Made for a demiurge or one of their generals, often in the Universal War | Your Strikes with it deal +1 damage to foes of a higher Tier | Scale, conquest, sweeping many foes, a demiurge's sin or Word | The Demiurge cult Creed, and Key-holders | The Concordant Creed |

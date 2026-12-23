@@ -50,7 +50,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 **Attacks.** Small fists and teeth (Unarmed).
 
 - *Born Liar*: Red Art, gambit, 2 Flame, at Short: the target gains Hatred of a foe the imp names (a spoken lie it believes) until the end of its next turn.
-- *Shiny*: a Press that hits on an exceed lets the imp take a small item. It keeps it.
+- *Shiny*: the first time the imp Presses each character, it takes a small item. It keeps it.
 
 **Where and who.** Throne's guild offices and gambling dens. Blue devils.
 

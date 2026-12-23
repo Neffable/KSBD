@@ -21,7 +21,7 @@ Foes use the same engine as player characters: Press and Strike, Flame, Guard, E
 
 **Mobs** (ICON's mob, Exalted's battle group)
 
-- A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). A Press that hits on an exceed (15+) also removes one body.
+- A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). The first Press on it each round also removes one body.
 - The mob makes one attack a turn. While it has six or more bodies it gets **+1 boon**, and its Strikes deal **+1 damage** for every three bodies left.
 - Areas (Burst, Sweep, Wave, Field) hit a mob at full damage and remove an extra body.
 - When a mob first drops to half its bodies, it **routs** (flees or surrenders) unless it has a leader in the scene or is mindless.
@@ -50,7 +50,7 @@ Start from the foe's Tier and type, then pick a role.
 | **Starting Flame** | Tier − 1 | Tier | Tier + 1 | 0 |
 | **Moves** | 2 | 3–4 | 2–3 per phase, plus a Signature | 1 |
 
-Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, +2 for a Press that hits, +1 for one that misses.
+Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, and +2 for a Press.
 
 **Halo.** Elites and Legends build [Halo](combat.md#halo-exalteds-anima-icons-limit-break) exactly as player characters do, from 0 at the start of a fight: +1 each time they spend Flame on a Strike, gambit or move, and from overflow Flame. Standard foes and mobs don't: their atum never shows. (As in Exalted, where an enemy Exalt burns anima like a player's, and mortals and battle groups don't.) A foe has no Discipline, so its Halo does two things:
 
@@ -61,11 +61,13 @@ Design decision, December 2026: in the mock fights, foe Halo moves win rates by 
 
 **Against a full party.** The numbers in the table above, and the [compendium's](compendium/index.md) stat blocks, were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe fights with three changes on top of its stat block:
 
-- **Tougher**: a quarter more HP, rounded. A mob has a quarter more bodies (at most 12).
-- **Sharper**: the foe adds its Tier to its attack rolls (Press, Strike and gambits).
+- **Tougher**: half more HP, rounded. A mob has a quarter more bodies (at most 12).
+- **Sharper**: the foe adds its Tier to its attack rolls (Strikes and gambits).
 - **Deadlier**: its Strikes deal three times its Tier in extra damage. Write it into Edge: a Tier III foe with Edge 4 Strikes with Edge 13.
 
-Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, the sample encounters land near the targets: about 100% for Standard, 80 to 95% for Hard and 40 to 60% for Deadly, mostly in 3 to 5 rounds.
+Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 96% of the Hard ones and 92% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts one or two of them down (see [the test](playtest.md#a-press-without-a-roll)).
+
+Design decision (December 2026): this used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw.
 
 **Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
 

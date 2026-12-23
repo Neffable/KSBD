@@ -41,7 +41,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // ---- gear changes the numbers, and back
   const base = await hero('cutter'), at = (await pack('cutter')).items;
   await tap('[data-bag=open][data-k=cutter]'); await shot('bag'); await tap('[data-bag=on][data-id="' + at[1].id + '"]'); let h = await hero('cutter');
-  A.deepEqual([h.edge - base.edge, h.Def - base.Def], [2, -2]); A.match(h.gear, /^Greatsword \(Heavy/); // Medium to Heavy, and two hands
+  A.deepEqual([h.edge - base.edge, h.Def - base.Def], [2, 0]); A.equal(h.hit, base.hit - 1); A.match(h.gear, /^Greatsword \(Heavy/); // Medium to Heavy, and two hands
   // the relic takes the same hand; its first Tier I power is free, the next costs XP
   await tap('[data-bag=on][data-id="' + at[0].id + '"]'); h = await hero('cutter'); A.equal(h.reach, 2); A.equal(h.hit, base.hit + 1); A.match(h.gear, /^Sorrow \(Light, ranged; .*Gun/); A.equal(h.edge, base.edge - 1 + 1 + 1); A.deepEqual((await pack('cutter')).on, [at[0].id]);
   const ones = await p.evaluate(() => KSBDPlay.bag.D.relics.find(r => r.name === 'A puresilver pistol').powers.filter(x => x.tier === 1 && !x.needs.length).map(x => x.name));

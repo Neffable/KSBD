@@ -41,7 +41,7 @@ from multiprocessing import Pool
 import sim
 from sim import PATHS, TUNED, ENCOUNTERS, roll, foe, fight
 
-KICK_DAZE = os.environ.get('KICK_DAZE', '')  # with PRESS=flat: 'always', or 'once' for the first time on each foe
+KICK_DAZE = os.environ.get('KICK_DAZE', 'always' if sim.AUTO else '')  # with PRESS=flat: 'always', or 'once' for the first time on each foe
 
 # Each build: the nodes it owns at Tier III (about 8 purchases) and Tier V
 # (about 16), reduced to numbers. T is the character's Tier. Keys:
