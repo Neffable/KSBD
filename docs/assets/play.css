@@ -938,3 +938,10 @@
 @media (max-height: 499px) and (min-width: 641px) and (max-width: 59.99em) {
   #ksbd-play .kpa-bar .kp-stance small { -webkit-line-clamp: 1; }
 }
+
+/* in the air: lifted off the ground, with wings and the height above it */
+#ksbd-play .kp-board .kp-tok.kp-aloft .kp-av { margin-top: -0.35rem; margin-bottom: 0.35rem; box-shadow: 0 0 0 1px rgba(174,214,241,0.7), 0 0.75rem 0.5rem -0.15rem rgba(0,0,0,0.75); }
+#ksbd-play .kp-board .kp-tok.kp-aloft.kp-act .kp-av { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-accent), 0 0.85rem 0.5rem 0 rgba(0,0,0,0.75); }
+#ksbd-play .kp-board .kp-tok.kp-aloft.kp-sel .kp-av { box-shadow: 0 0 0 2px #141214, 0 0 0 4px var(--kp-red), 0 0.85rem 0.5rem 0 rgba(0,0,0,0.75); }
+#ksbd-play .kp-wings { position: absolute; z-index: 3; left: 50%; top: -0.55rem; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.1rem 0.3rem; border-radius: 999px; border: 1px solid #0b0a0a; background: #cfe6f5; color: #17303f; font-size: 0.56rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+#ksbd-play .kp-wings svg { width: 0.95rem; height: 0.6rem; }

@@ -564,6 +564,7 @@ SAID = {
     "When a fight starts, loose an arrow high over one band with no foe in it": [trig("fightStart", "ask", ask="loose")],
     "The first foe to enter that band takes a Strike from you as if you'd wagered its Guard (no Flame spent), with Tyrant's Bane": NOTE,
     "If no one enters, it falls harmlessly when the fight ends": NOTE,
+    "Bands past Extreme don't make them harder to hit with": NOTE,
     "Your arrows bend around cover and concealment": [P("ignCover", n=1, tag="Bow"), tag("arrowBend")],
     "A Press with the bow at Medium; on a hit move one band": [A(kind="press", reach=2, hitMove=1)],
     "For when the knight must act now": NOTE,
@@ -659,7 +660,7 @@ SAID = {
     "You need no word and no gesture: being Sealed never stops your weapons": [tag("willAlone")],
     "In Answering Blade, your Strikes and Presses reach Medium":
         [P("reach", n=2, on="strike", **iff("form:Answering Blade")), P("reach", n=2, on="press", **iff("form:Answering Blade"))],
-    "A second Form: you stand on your weapon and fly": NOTE,
+    "A second Form: you stand on your weapon and fly": [P("flies", n=1, **iff("form:Ride the Blade", "voice"))],
     "Your free move covers two bands and ignores Withdraw, and difficult features never slow you":
         [P("freeMove", n=2, **iff("voice")), P("freeWithdraw", n=1, **iff("voice")), P("nodiff", n=1, **iff("voice"))],
     "While you're flying, +1 Defense": [P("def", n=1, **iff("voice"))],
@@ -858,12 +859,12 @@ SAID = {
     "While you're above half HP, Blood Price costs 1 HP per Flame": [tag("bloodCheap")],
     "Blood Price can also pay for gambits": [tag("bloodAny")],
 
-    # ---- Howl of the Cursed. The change, the Hide, Wildness and being Lost are in play.js
-    # ("beast..."). compile_all adds the "beast" condition to this tree's passives and actives,
-    # so only what works in either shape is spelled out ("wild<2": Wildness 0 or 1).
+    # ---- Howl of the Cursed. The change, the Hide and being savage are in play.js
+    # (beastChange, savage, claws). compile_all adds the "beast" condition to this tree's
+    # passives and actives ("hideUp": the Hide has HP left).
     "once a fight, you can spend your free move to change into your beast": [tag("cursed")],
-    "The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get Edge from its Wildness":
-        [P("edge", n="wild", on="strike", **iff("beast"))],
+    "The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 Edge":
+        [P("edge", n="beastEdge", on="strike", **iff("beast"))],
     "When you drop a foe as the beast, the Hide regains HP equal to your Tier": [trig("drop", "hide", "T", **iff("beast"))],
     # a medium weapon: +1 Edge, without a light one's +1 to hit
     "Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed":
@@ -872,29 +873,31 @@ SAID = {
     "Once a round, when your Strike hits a bloodied foe, the Hide regains HP equal to your Tier":
         [trig("strikeHit", "hide", "T", once="round", **iff("beast", "hitBlood"))],
     "Your Rushes don't leave you Overextended": [tag("pounce")],
-    "At the start of your turn, the Hide regains 1 HP": [trig("turn", "hide", 1, **iff("beast"))],
+    "At the start of your turn, if the Hide has any HP left, it regains 1 HP": [trig("turn", "hide", 1, **iff("hideUp"))],
     "While the Hide is at half its HP or less, your Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("hideLow"))],
     "Foes Bigger Than the Door hits are also Prone": [rider("Bigger Than the Door", st=["Prone"])],
-    "At the end of your turn, you can spend 2 Flame to stop your Wildness rising": [tag("biteTongue")],
-    "An ally who calls you back lowers your Wildness by 2 instead of 1, and gains 1 Flame": [tag("trueName")],
-    "Turn human by choice: regain HP equal to half of what's left of the Hide (round up)": [me("human")],
-    "You aren't Dazed": NOTE,
-    "While your Wildness is 0 or 1, you get +1 to hit": [P("hit", n=1, on="attack", **iff("wild<2"))],
-    "When you're beaten back, gain 2 Flame": [tag("wakeUp")],
-    "When you're beaten back, you can spend 2 Flame not to be Dazed": [tag("secondSkin")],
+    "When a savage attack misses, you can spend 1 Flame so that your claws catch nobody": [tag("biteTongue")],
+    "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gains 1 Flame": [tag("trueName")],
+    "Once a fight, hold still until you know yourself again: the Hide regains HP equal to your Tier": [me("hide", "T")],
+    "While the Hide has any HP left, you get +1 to hit": [P("hit", n=1, on="attack", **iff("hideUp"))],
+    "Once a fight, when the Hide breaks, gain 2 Flame": [tag("wakeUp")],
+    "Healing can mend the Hide before your own HP, if you like": [tag("hideFirst")],
     "In either shape, you keep your claws, and your Strikes in your own shape get +1 Edge": [P("edge", n=1, on="strike", **iff("!beast"))],
-    "When your Wildness would rise, you can keep it where it is": [tag("holdWild")],
-    "Once a session, after you've been beaten back, you can change a second time in the same fight": [tag("myTerms")],
+    "Once a fight, when a hit would break the Hide, the Hide keeps 1 HP": [tag("holdHide")],
+    "The rest of that hit still carries on into your own HP": NOTE,
+    "Once a session, as the beast, you can spend your free move to change again: the Hide is full": [tag("myTerms")],
+    "Once a fight, the beast can change Form, into any Form you know but Ki Rata's": [tag("beastLearns")],
+    "You're still the beast, with what's left of your Hide, and you can still be savage": NOTE,
     "When you change, every foe at Close loses 1 Flame": [tag("theLook")],
     "Your teeth leave the curse behind: the first time your Strike hits a foe, it loses 1 Flame, and it's Bitten until the end of the fight":
         [trig("strikeHit", "bite", 1, **iff("!tBitten"))],
     "A foe you Bite is also Poisoned": [tag("fever")],
-    "The Howl also gives each ally within Short 1 Flame": [frider("The Howl", add=[give("flame", 1, "allies", 1)])],
+    "The Howl also gives one ally within Short 1 Flame": [frider("The Howl", add=[give("flame", 1, "ally", 1)])],
     "Foes The Howl reaches also lose 1 Flame": [frider("The Howl", on="foes", set={"drain": 1})],
     "Your Strikes against a foe you've Bitten deal +2 damage": [P("dmg", n=2, on="strike", **iff("tBitten"))],
     "Once a fight against each foe: a foe you've Bitten within Short forgets its friends and attacks the nearest of them at once":
         [P("foe", r=1, turncoat=1, perFoe=1, **iff("tBitten"))],
-    "While you're Lost, foes at Close take a curse on attacks against you": [P("curseIn", n=1, **iff("beastLost", "aClose"))],
+    "While you're savage, foes at Close take a curse on attacks against you": [P("curseIn", n=1, **iff("savage", "aClose"))],
     "Once a fight, a foe you've Bitten that has dropped gets up as a beast on your side": [P("summon", what="beast", n=1)],
     "Until the end of the fight it makes one Press at your band on each of your turns": NOTE,
     "The Pack brings back two beasts, if two foes you've Bitten have dropped": [frider("The Pack", on="summon", set={"n": 2})],
