@@ -118,6 +118,8 @@ Rebuilt in December 2026, from Ethan's reading of the comic (no page numbers yet
 
 Matches: three studs, one branch per stud (a strong fit), three weeks of healing, the unbreakable head that no blade cuts, headbutts that break bone and walls, the elder whose head lived four weeks, studs blocking Atum (Meridian Block), Forehead Beam and Read the Heart [BW].
 
+**Rebuilt in December 2026** around the head alone. The old tree gave Armor and took damage off every blade, so the whole body was hard. Now only the head is, blows with it hit harder, and it lives on when the body dies, until it finds a new body or its own is mended. Both gaps below are answered. The three days, the price of a new body and what a head can do in a fight are this game's own reading, so they stay on the rules page and off the lore page.
+
 Gaps:
 - **Uncomfortable in Cold** is the lore's joke drawback, but the node grants "can't be Weakened". Rename the node and keep the drawback as flavour.
 - **Four Weeks** (keystone) is about the head surviving death, while the capstone **The Elder's Neck** is a once-a-story rise. That's fine, but the keystone's Form bonus "+1 Defense" has nothing to do with four weeks. Minor.

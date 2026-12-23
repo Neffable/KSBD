@@ -20,6 +20,7 @@ Run: python3 tools/combat-sim/builds.py             (tree builds)
      python3 tools/combat-sim/builds.py changers    (changing Form in the middle of a fight)
      python3 tools/combat-sim/builds.py switch      (Head of John, then Sword Souls, in a mixed party)
      python3 tools/combat-sim/builds.py souls       (Krayu Mat and Aguray Mat, fresh and with half a soul burned)
+     python3 tools/combat-sim/builds.py heads       (Head of John: the brow, the talking head, and a head that dies with its body)
      python3 tools/combat-sim/builds.py gems        (Diamond Soul, guarding and lending, and with more sorcery about)
      python3 tools/combat-sim/builds.py archers     (Shivering Arrow: letting go early, late, or when it matters)
      python3 tools/combat-sim/builds.py eyes        (Twenty Five Purities: how clearly to look)
@@ -192,23 +193,24 @@ BUILDS = {
     'Murderous Blade': lambda T: dict(hunger=dict(start=1, drink=T + 1, floor=int(T >= 5), leash=2 if T >= 5 else 0),
                                       vigor_drink=T >= 5, kill_heal=T, soul_draw=T >= 5,
                                       frenzy=2, frenzy_max=2, drop_flame=3, bloodied_hit=1, feed_now=T >= 3, choke=T >= 3),
-    # The angels' arts since "true forms" (December 2026). Every build shows one more stage of its
-    # true form a turn (two with Burst the Seams): Wings, the Burning Crown (Edge on giants, and
-    # fire on whoever is near), the Whole Form (the soul lands a blow of its own). Each stage after
+    # The angels' arts since "true forms" (December 2026). Each turn a build spends one
+    # action on one more stage of its true form (two stages with Burst the Seams, and First Feather
+    # gives the Wings for free): Wings, the Burning Crown (Edge on giants, and
+    # fire on every foe near), the Whole Form (the soul lands a blow of its own). Each stage after
     # Wings costs 1 Defense. This script has no bands, so flight, reach and free moves are left out.
     # III: First Feather, Descend Like Judgment, One Down, Next, Long Feathers, Nothing to Hold,
     #      Primal Movement, Old Shell, Fold Back In.
     # V adds Six Wings (keystone: a stage less to pay for), Nowhere Is Far, Twin Soul Form, Soul
     #      Leads, Made Against Giants, Burst the Seams, Ten Thousand Places (keystone).
     'Krayu Mat, wings': lambda T: dict(
-        soul=dict(cheap=int(T >= 5), dive=1, fold=T >= 2, fast=T >= 5), vig0=1, edge_legend=1,
+        soul=dict(feather=1, cheap=int(T >= 5), dive=1, fold=T >= 2, fast=T >= 5), vig0=1, edge_legend=1,
         **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
     # III: Primal Movement, Older Than Gods, Twin Soul Form, Soul Leads, Made Against Giants,
     #      Burst the Seams, Old Shell, Fold Back In.
     # V adds Ten Thousand Places (keystone: divine in the Whole Form), From Both Sides, Holy Fire
     #      Hands, Holy Fire Burns Deep, Six Wings (keystone), Descend Like Judgment, Long Feathers, Nothing to Hold.
     'Krayu Mat, twin soul': lambda T: dict(
-        soul=dict(cheap=int(T >= 5), dive=int(T >= 5), fold=T >= 2, fast=T >= 3, sides=T >= 5, deep=T >= 5),
+        soul=dict(feather=T >= 5, cheap=int(T >= 5), dive=int(T >= 5), fold=T >= 2, fast=T >= 3, sides=T >= 5, deep=T >= 5),
         vig0=1, edge_legend=1,
         twin=T >= 2, twin_dmg=T >= 3, noscale=T >= 3, whole_pen=9 if T >= 5 else 0),
     # Aguray Mat, which burns away max HP for fire (BURN, below). I: Soul for Tinder, Petal Shield.
@@ -217,21 +219,24 @@ BUILDS = {
     #      costs half), Twin Soul Form, Soul Leads, Made Against Giants, Burst the Seams, Ten
     #      Thousand Places (keystone).
     'Aguray Mat': lambda T: dict(
-        soul=dict(cheap=0, fold=T >= 2, fast=T >= 5, burns=True, pyre=T >= 2, hot=2 if T >= 3 else 0, half=T >= 5),
+        soul=dict(spare=1, cheap=0, fold=T >= 2, fast=T >= 5, burns=True, pyre=T >= 2, hot=2 if T >= 3 else 0, half=T >= 5),
         vig0=1, edge_legend=1, blossom=T >= 5,
         **(dict(twin=True, twin_dmg=True, noscale=True, whole_pen=9) if T >= 5 else {})),
-    # III: Studded Skull, Impervious, Take It on the Brow, Hardening Breath,
-    #      Skull Like a Stone, Thick Skull, Iron in the Bone.
-    # V adds No Blade Cuts It (keystone, +1 Armor) and the Third Stud branch.
-    # (December 2026: Skull Like a Stone no longer adds Armor while bloodied.)
-    'Head of John': lambda T: dict(armor=1 + (T >= 5), halve=1),
-    # Played as the page says: Take It on the Brow works once a round for 1 Flame, Impervious
-    # takes 2 off a blade, and Headbutt is a Strike with +2 Edge.
-    # III: Impervious, Headbutt, Take It on the Brow, Break the Wall, Crack Bone, Iron in
-    #      the Bone.  V adds No Blade Cuts It (keystone), Forehead Beam, the Third Stud.
-    'Head of John, by the book': lambda T: dict(
-        armor=1 + (T >= 5), skin=0.5, edge=2, strike_st='Dazed' if T >= 3 else None,
-        **(dict(ward=-1) if T >= 2 else {}), **({'def': 1} if T >= 5 else {})),
+    # Rebuilt in December 2026, "the head that won't die": only the head is hard, and it goes on when the
+    # body falls. See brow() and just_a_head() for the keys of `head`. The old tree is in BEFORE.
+    # III: Headbutt, Impervious, Callused Scalp, Take It on the Brow, Break the Wall, Broken on the Brow, Flat Against
+    #      the Studs, Crack Bone.
+    # V adds Skull Charge, Forehead Beam (keystone: +1 Edge), Brow Like a Wall, No Blade Cuts It (keystone: the brow is free),
+    #      Iron in the Bone, Keep Talking, The Skull Rings Out.
+    'Head of John': lambda T: dict(
+        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None,
+        head=dict(brow=None if T < 2 else 1 if T >= 5 else 2, flat=T >= 3, smash=T >= 3, scalp=True, last=T >= 5, wall=T >= 5, shout=T >= 5)),
+    # The one who lives on as a head. III: Headbutt, Keep Talking, Read the Heart, Bite Down, Impervious, Take It on the
+    #      Brow, Throw Me, Crack Bone.
+    # V adds Good Thread, Four Weeks (keystone), Forehead Beam (keystone), Meridian Block, Seen It Coming, Skull Charge, Closed Meridians.
+    'Head of John, talking head': lambda T: dict(
+        edge=2 + (T >= 5), pen=9, strike_st='Dazed' if T >= 3 else None,
+        head=dict(brow=None if T < 2 else 2, shout=True, teeth=T >= 2, throw=T >= 3, weeks=T >= 5)),
     # The nine styles the script had never played (December 2026, "one of each style").
     # Rebuilt in December 2026: a Strike is a flurry of palms, or one great palm. See flurry().
     # III: No Wasted Palm, Made for Monsters, The Great Palm, Prayer of Forgiveness, Wisdom, Little-Finger
@@ -785,9 +790,87 @@ def kind(f):
     return f.kind01
 
 
+UNSEEN = 0.1  # Head of John: how many Strikes come from somewhere you aren't looking
+
+
+def rang(t, src):
+    """Head of John: a blow has met the head and done nothing."""
+    h = t.m['head']
+    if h.get('scalp'):
+        t.F = min(10, t.F + 1)  # Callused Scalp
+    if h.get('smash') and src.mob is None and kind(src) < 0.6 and not getattr(src, 'smashed', False):
+        src.smashed = True  # Broken on the Brow
+        src.Edge = max(0, src.Edge - 2)
+    return 0
+
+
+def brow(p, t, d, src):
+    """Head of John: p's head gets in the way of a Strike that has hit t (p, or a friend at Close). Keys of
+    `head`: brow (what Take It on the Brow costs), flat (Flat Against the Studs), smash (Broken on the Brow), scalp
+    (Callused Scalp), last (No Blade Cuts It), wall (Brow Like a Wall), and those of just_a_head()."""
+    h = p.m['head']
+    if not d or random.random() < UNSEEN:
+        return d
+    if p is t and src.total >= 20:
+        return rang(p, src)  # Studded Skull: a crit goes for the head
+    if getattr(p, 'intr_round', 0) == ROUND[0] or h['brow'] is None:
+        return d
+    left = t.HP + getattr(t, 'vig', 0)
+    after = 0 if p is t and h.get('flat') and src.total >= 15 else (d + 1) // 2  # a friend's blow only half meets you
+    if p is t and h.get('last') and 'last' not in p.used and after >= left:
+        p.used.add('last')
+        p.intr_round = ROUND[0]
+        return rang(p, src)
+    if p.F >= h['brow'] and d - after >= 2:
+        p.intr_round = ROUND[0]
+        p.F -= h['brow']
+        return after or rang(p, src)
+    return d
+
+
+def just_a_head(p, allies, foes, cfg):
+    """Head of John, at the end of a round, with the body down: one thing. Bite (a Press), or Shout (Keep Talking).
+    Keys of `head`: shout, teeth (Bite Down), throw (Throw Me!), weeks (Four Weeks: a Strike as well)."""
+    h = p.m['head']
+    p.F = min(10, p.F + cfg['fpt'](p.T))
+    near = [f for f in foes if f.alive()]
+    if not h.get('throw') and random.random() < 0.3:
+        near = []  # they've moved on, and you can't follow
+    if not near:
+        up = [a for a in allies if a.alive()]
+        if h.get('shout') and up:
+            a = min(up, key=lambda a: a.F)
+            a.F = min(10, a.F + 1)
+        return
+    t = min(near, key=lambda f: (f.mob is not None, f.guard))
+    r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p))
+    if r >= t.Def:
+        p.F = min(10, p.F + 2 + (r >= 15))
+        if t.mob is None:
+            t.press += 1
+        elif r >= 15:
+            t.mob -= 1
+        if r >= 15:
+            t.F = max(0, t.F - 1)
+    else:
+        p.F = min(10, p.F + 1)
+    if h.get('weeks') and t.alive() and (p.F >= t.guard or t.mob is not None):
+        r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p))
+        if r >= t.Def:
+            take(t, max(1, p.F + p.Edge + (p.T if r >= 20 else 0)))
+            p.F, t.press = 0, 0
+        else:
+            p.F = max(0, p.F - 1)
+
+
 def wards(t, d, src):
     """What a style's own defences take off a foe's Strike that has hit."""
     m = t.m
+    if m.get('head'):
+        d = brow(t, t, d, src)
+    for p in t.team if getattr(t, 'team', None) and d >= 6 else ():
+        if p is not t and p.alive() and (p.m.get('head') or {}).get('wall') and t in at_close([q for q in t.team if q is not p]):
+            d = brow(p, t, d, src)  # Brow Like a Wall
     if t.shielded is not None:
         who, how = t.shielded
         if who.alive():
@@ -1124,6 +1207,8 @@ def leftover(a, m, allies, enemies, acts):
         return acts - 1
     if m.get('soul'):
         acts -= pyre(a, enemies)
+        if acts and a.m['soul'].get('spare'):
+            acts -= soul_turn(a, acts, True)
         if not acts:
             return 0
     if m.get('circle_turn'):
@@ -1482,7 +1567,8 @@ def beast_edge(a, h):
 
 
 # what each stage of the true form is worth
-SOUL = dict(edge=2, blow=lambda T: T + 2, fire=lambda T: (T + 1) // 2, cost=1, free=1)
+SOUL = dict(edge=2, blow=lambda T: 2 * T + 2, fire=lambda T: (T + 1) // 2, cost=1, free=1,
+            rush=1)  # the most actions a turn spent on showing it: both on turn one does worse
 
 
 def show(a, n):
@@ -1493,16 +1579,29 @@ def show(a, n):
     a.Def -= a.def_cost
 
 
-def soul_turn(a):
-    """The start of an angel's turn: one more stage, or all of it folded away when it's hurt."""
+def soul_turn(a, acts, spare=False):
+    """An angel's turn: stages of the true form shown for an action each, or all of it folded away when
+    it's hurt. Returns the actions spent. `spare`: called with an action that has no better use, the
+    only time an Aguray Mat build shows anything until its soul is burned."""
     so = a.m['soul']
     low = a.HP * 3 <= a.maxHP
     if low and so.get('fold') and 'fold' not in a.used and a.shown >= 2:
         a.used.add('fold')  # Fold Back In
         a.vig = min(a.maxHP // 4, getattr(a, 'vig', 0) + 2 * a.T)
         show(a, 0)
-    elif not low or a.shown:
+        return 0
+    if low and not a.shown:
+        return 0
+    if so.get('feather') and 'feather' not in a.used:
+        a.used.add('feather')  # First Feather: the Wings are free, once a fight
+        show(a, max(1, a.shown))
+    if so.get('spare') and not spare and (a.whole_hp - a.ashes - BURN['tinder'][0](a.T)) * 2 >= a.whole_hp:
+        return 0  # while there's soul left to burn, a Strike is worth more
+    spent = 0
+    while spent < min(acts, SOUL['rush']) and a.shown < 3:
         show(a, min(3, a.shown + (2 if so.get('fast') else 1)))
+        spent += 1
+    return spent
 
 
 # Aguray Mat: max HP burned, damage dealt
@@ -1553,8 +1652,6 @@ def soul_end(a, allies, enemies, struck):
     if a.shown >= 2:
         for e in at_close(enemies):
             burn(e, SOUL['fire'](a.T))
-        for p in at_close([p for p in allies if p is not a])[:1]:  # friends keep their distance: one gets caught
-            burn(p, SOUL['fire'](a.T))
 
 
 def shell_bursts(a):
@@ -1692,8 +1789,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
         for p in allies:
             if p.shielded is not None and p.shielded[0] is a:
                 p.shielded = None  # the flower lasts until your next turn
-        if m.get('soul'):
-            soul_turn(a)
         if m.get('furnace'):
             stoke(a, m['furnace'])
         if m.get('hungry'):  # the old Kindled Flesh, on an empty stomach
@@ -1725,6 +1820,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         acts = 0
     elif has(a, 'Dazed'):
         acts = min(acts, 1)
+    if a.side == 'pc' and m.get('soul'):
+        acts -= soul_turn(a, acts)
     if m.get('heal'):
         # Healing Press: the Press action goes to an ally at Close (no roll).
         hurt = sorted([p for p in allies if p.alive() and getattr(p, 'vig', 0) < p.maxHP // 4 and p.HP < p.maxHP], key=lambda p: p.HP / p.maxHP)
@@ -2237,6 +2334,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += m['palm']['n'] * palm_dmg(a, t, True)
                 before = t.alive()
                 was_bl = t.mob is None and t.HP <= t.maxHP // 2
+                a.total = r
                 take(t, d, a if a.side == 'foe' else None)
                 if m.get('strike_st') and t.alive() and t.mob is None:
                     t.st[m['strike_st']] = 1
@@ -2890,6 +2988,10 @@ def fight_b(pcs, foes, cfg, maxr=15):
             for _ in range(f.turns):
                 if f.alive():
                     turn(f, foes, pcs, cfg, True)
+        if any(p.alive() for p in pcs):
+            for p in pcs:
+                if not p.alive() and p.m.get('head') and not p.m['head'].get('dead'):
+                    just_a_head(p, pcs, foes, cfg)
         if not any(f.alive() for f in foes):
             return r, True
         if not any(p.alive() for p in pcs):
@@ -3179,7 +3281,7 @@ STYLES = {
     'Krayu Mat and Aguray Mat': ['Krayu Mat, wings', 'Krayu Mat, twin soul', 'Aguray Mat'],
     'Pattram Sword Hand': ['Pattram Sword Hand', 'Pattram, cleaving'],
     'Leisure Kicks': ['Leisure Kicks'],
-    'Head of John': ['Head of John', 'Head of John, by the book'],
+    'Head of John': ['Head of John', 'Head of John, talking head'],
     'Demon Flips the Cart': ['Demon Flips the Cart', 'Demon Flips the Cart, starving'],
     'Flying Snow': ['Flying Snow'],
     'Shivering Arrow': ['Shivering Arrow'],
@@ -3219,7 +3321,9 @@ BEFORE = {
         circle_turn=None, circle=True, artless=2 if T >= 5 else 3, flame0=2, first_boon=-1,
         **(dict(stagger=4 if T >= 5 else 5, stagger_flame=2, splash=dict(n=1, plus=0)) if T >= 2 else {}),
         **dict({'def': int(T >= 3)}, **(dict(miss_dmg=True) if T >= 3 else {})), **(dict(hit_flame=3, edge=1) if T >= 5 else {})),
-    'Head of John, by the book': lambda T: dict(ward=2) if T >= 2 else {},
+    # a harder body: flat Armor, 2 off a blade, and half of one Strike a round
+    **dict.fromkeys(('Head of John', 'Head of John, talking head'), lambda T: dict(
+        head=None, pen=0, armor=1 + (T >= 5), skin=0.5, edge=2, **(dict(ward=-1) if T >= 2 else {}), **({'def': 1} if T >= 5 else {}))),
     # Aligned Meridians as a reach and +1 on giants, with an extra Guard from the keystone
     'Empty Palms': lambda T: dict(palm=None, big=2, parry_cost=0, turn_cost=0, parry_p=1 if T >= 5 else 0.6, miss_guard=int(T >= 5), press_curse=int(T >= 5), turn_point=2 * (T >= 5), guard=int(T >= 5), first=T if T >= 3 else 0),
     'Demon Flips the Cart': lambda T: dict(OLD_DEMON(T), burn=dict(scald=T >= 3, free=T >= 5), **(dict(dmg=2, bloodied_dmg=2, haze=True) if T >= 3 else {})),
@@ -3273,8 +3377,8 @@ MIXED = {
 
 # Head of John for the opening, then Sword Souls for good (the pair to watch in `changers`).
 SWITCH = {
-    'Head of John, then Sword Souls': ('Head of John, by the book', 'Sword Souls, warded', False),
-    'the same, every node of both': ('Head of John, by the book', 'Sword Souls, warded', True),
+    'Head of John, then Sword Souls': ('Head of John', 'Sword Souls, warded', False),
+    'the same, every node of both': ('Head of John', 'Sword Souls, warded', True),
 }
 for _b, (_first, _then, _deep) in SWITCH.items():
     BUILDS[_b] = lambda T, a=_first, deep=_deep: BUILDS[a](T if deep else Shallow(T))
@@ -3282,7 +3386,7 @@ for _b, (_first, _then, _deep) in SWITCH.items():
 
 def switch(N=4000):
     """One switcher in a mixed party, against one who stays in either Form."""
-    styles(N, tiers=(5,), only=['Head of John, by the book', 'Sword Souls, warded', 'Ki Rata, dodging'] + list(SWITCH))
+    styles(N, tiers=(5,), only=['Head of John', 'Sword Souls, warded', 'Ki Rata, dodging'] + list(SWITCH))
 
 
 def burnt(way):
@@ -3306,6 +3410,16 @@ ARCHERS = ['Shivering Arrow', 'Shivering Arrow, hasty', 'Shivering Arrow, patien
 def archers(N=3000):
     """Shivering Arrow at every Tier: let go when it pays, at once, or only at the top."""
     styles(N, tiers=(1, 2, 3, 4, 5), only=ARCHERS + ['Ki Rata, dodging'])
+
+
+HEADS = ['Head of John', 'Head of John, talking head', 'Head of John, once the body falls', 'the old Head of John']
+BUILDS[HEADS[2]] = lambda T: dict(BUILDS['Head of John, talking head'](T), head=dict(BUILDS['Head of John, talking head'](T)['head'], dead=True))
+BUILDS[HEADS[3]] = lambda T: dict(BEFORE['Head of John'](T), strike_st='Dazed' if T >= 3 else None)
+
+
+def heads(N=3000):
+    """Head of John at every Tier: both ways, the second with a head that dies when its body does, and the old tree."""
+    styles(N, tiers=(1, 2, 3, 4, 5), only=HEADS)
 
 
 def gems(N=4000):
@@ -3394,7 +3508,7 @@ def mixed_cell(job):
     draw = random.Random(f'{T} {enc} {bare}')  # the same partners and seats for every build
     random.seed(str(job))
     CLASH[0] = True
-    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'Shivering Arrow' if build in ARCHERS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
+    style = HOME.get(build) or HOME_DEMON.get(build) or next((s for s, ways in STYLES.items() if build in ways), 'Invincible Heavy Crashing Wave' if build in BEGGARS else 'Leisure Kicks' if build in PROUD else 'Empty Palms' if build in PALMS else 'Shivering Arrow' if build in ARCHERS else 'Head of John' if build in HEADS else 'Sword Souls' if build in SWITCH else 'Krayu Mat and Aguray Mat' if build in BUILDS and 'soul' in BUILDS[build](5) else None)
     others, won = list(STYLES), 0
     for _ in range(N):
         seats = draw.sample(list(PATHS), 4)
@@ -3433,9 +3547,9 @@ SHAPED = ['Flying Snow', 'Ki Rata, dodging', 'Cutting, every cut', 'Sword Law, s
 # nodes (Tier I to II ones at Tier III) and spends the rest on passives from other trees, each of
 # which costs its Form too: the ones that never depend on a weapon, and that suit any fighter.
 # Never Step Back, Vagrant in a Barrel, Old Shell, Steaming Body, Mendicant's Body, Train Until
-# You Vomit and First Blood, Impervious, Skin Turns Blades, Knees and Jabs, Death Poetry.
+# You Vomit and First Blood, Skin Turns Blades, Knees and Jabs, Death Poetry.
 WIDE = {
-    "other styles' defences": lambda T: dict(vig0=1, blood_vig=1, blood_less=1, hp_t=1, flame0=1, skin=0.5, skin_off=3, skin_guard=1,
+    "other styles' defences": lambda T: dict(vig0=1, blood_vig=1, blood_less=1, hp_t=1, flame0=1, skin=0.5, skin_off=1, skin_guard=1,
                                **{'def': 2 if T >= 5 else 1}, **(dict(miss_flame=1, drop_flame=2) if T >= 5 else {})),
     # Clean Line, Naked Instrument, Death Poetry and Drink the Fire, Taste, Scent of Blood, Thought Is
     # Slower, First Blood and Train Until You Vomit, Old Shell, Part Flesh or Iron Wrist.
@@ -3474,7 +3588,7 @@ for _s, _ways in STYLES.items():
 def wide(N=2500):
     """One fighter in a mixed party who goes deep in a style, against one who spends the same XP on
     other styles' passives instead: how much more often the party wins than with no style in the seat."""
-    names = ['Sword Law', 'Pankrash', 'Empty Palms', 'Krayu Mat, twin soul', 'Pattram Sword Hand', 'Head of John, by the book', 'Demon Flips the Cart',
+    names = ['Sword Law', 'Pankrash', 'Empty Palms', 'Krayu Mat, twin soul', 'Pattram Sword Hand', 'Head of John', 'Demon Flips the Cart',
              'Twenty Five Purities', 'Sword Souls, warded', 'Murderous Blade', 'Pilgrim Fist, pilgrim', 'Cutting, every cut', 'Ki Rata, dodging']
     ways = [None] + list(WIDE)
     jobs = [(T, e, b, N, False) for T in (3, 5) for e in MIXED
@@ -3506,7 +3620,7 @@ def shapes(N=1500):
 def styles(N=4000, tiers=(3, 5), only=None, bare=False):
     """Every style, one fighter of it with three of the others: how much more often the party
     wins than with a fighter who has no style at all in the same seat."""
-    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + ARCHERS[1:] + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
+    names = ['Bare engine'] + [b for ways in list(STYLES.values()) + [list(SWITCH) + HEADS[2:] + ARCHERS[1:] + ['Aguray Mat, half burned'] if only else []] for b in ways if not only or b in only]
     jobs = [(T, e, b, N, bare) for T in tiers for b in names for e in MIXED]
     with Pool() as pool:
         won = dict(zip(jobs, pool.map(mixed_cell, jobs, 1)))
@@ -3623,6 +3737,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:] == ['archers']:
         archers()
+        sys.exit()
+    if sys.argv[1:] == ['heads']:
+        heads()
         sys.exit()
     if sys.argv[1:] == ['gems']:
         gems()

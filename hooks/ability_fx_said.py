@@ -426,7 +426,7 @@ SAID = {
     "Halve one hit's damage from a hazard or the Art": [tag("hazHalf")],
 
     # the true form and the burned soul themselves are in play.js (showForm, burnSoul)
-    "When you show your Wings, move one band for free, ignoring Withdraw": [tag("featherStep")],
+    "Once a fight, you can show your Wings without spending an action, and move one band for free as you do, ignoring Withdraw": [tag("featherStep", once="fight")],
     "While your Wings show, your first attack each turn after you move a band gets +1 boon":
         [P("boon", n=1, on="attack", once="turn", **iff("shown:1", "movedNow"))],
     "While your Wings show, your attacks ignore cover": [P("ignCover", n=1, on="attack", **iff("shown:1"))],
@@ -436,7 +436,7 @@ SAID = {
     "Once a fight, a Strike in a Wave out to Medium that deals full damage to every foe in it":
         [P("atk", atk={"kind": "strike", "area": "wave", "reach": 2, "full": 1})],
     "Once a fight, when you fold away two or more stages at once, gain vigor equal to your Tier x 2": [tag("foldBack", once="fight")],
-    "You can show two stages of your true form at once": [tag("burstSeams")],
+    "Each action you spend can show two stages of your true form instead of one": [tag("burstSeams")],
     "When your soul strikes a foe from your Whole Form, that foe also loses 1 Guard, as if you'd hit it with a Press": [tag("bothSides")],
     "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
     "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
@@ -463,17 +463,36 @@ SAID = {
     "A foe you've knocked Prone loses 1 Flame at the start of its turn and needs an action, not its free move, to stand": [tag("heel")],
 
     # ---- Head of John
-    "You can't be beheaded or killed by a single blow while you have HP left; a hit that would take you from full to zero leaves you at 1": [tag("skull")],
-    "Crits against you never ignore your Armor": [tag("studs")],
+    # A crit on the head, what meeting a blow with it does, and the head's one act a round once its
+    # body falls are in play.js: browStops, rang, headsAct. "skull" is 2, or 3 with the keystone.
+    "a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 Edge":
+        [tag("headCrit"), P("edge", n="skull", on="strike", **iff("headMove"))],
+    "When your body falls, your head doesn't (below)": NOTE,
+    "A Strike at Close with your head": [A(kind="strike", close=1)],
+    "Strikes with your head ignore cover and destroy one feature at Close: a door, a pillar, a temple wall":
+        [P("ignCover", **iff("headMove")), P("breakFeat", on="strike", types=["cover"], need="cover", **iff("headMove", "close"))],
+    "The skin of your head and neck can't be cut, burned or choked, and blades slide off your open eyes: you can't be Blinded": [P("immune", st=["Blinded"])],
+    "When a foe's Strike meets your head and deals no damage, gain 1 Flame": [tag("scalp")],
+    "Your studs are cut gems": NOTE,
+    "When you Take It on the Brow against sorcery, you take no damage from it": [tag("gemStuds")],
+    "A good blow aims for the head": NOTE,
+    "If the Strike's total was 15 or more, you take no damage from it": [tag("flatStuds")],
+    "When a Strike with a weapon meets your head and deals no damage, the weapon breaks: that foe's Strikes deal 2 less damage for the rest of the fight":
+        [tag("browBreak")],
+    "A foe has one weapon to break": NOTE,
+    "The studs ache in cold weather": NOTE,
+    "They always take half": NOTE,
+    "When you Take It on the Brow against a Bladed Strike, the attacker loses 2 Flame": [tag("studDrain")],
     "When you lose a clash and the clasher's counter-Strike lands on you, it becomes a Press hit instead: no damage, the clasher gains 2 Flame and your Guard drops by 1":
         [tag("brow")],
-    "You ignore Wound penalties, and while bloodied you can't be knocked Prone": [tag("noWound"), P("immune", st=["Prone"], **iff("bloodied"))],
-    "Your Armor counts double against crits": [P("armorX", n=2, **iff("crit"))],
     "You can't be surprised, and you act normally in the first round of an ambush": NOTE,
     "Read the Heart works on a foe in a fight too, and your first attack against it gets +1 boon":
         [trig("fightStart", "readFoe"), P("boon", n=1, on="attack", **iff("tRead", "tNew"))],
-    "+1 Defense against the first attack each round from a foe you've read with Read the Heart":
-        [trig("fightStart", "readFoe"), P("def", n=1, **iff("tRead", "aFirst"))],
+    "While you're just a head, you can shout advice at the end of the round instead: an ally within Short gains 1 Flame": [tag("headShout")],
+    "While you're just a head, a foe your teeth hit is Immobile": [tag("headBite")],
+    "While you're just a head and an ally is at Close, they can throw you: your teeth reach a foe at Short, and you bounce back": [tag("headThrow")],
+    "Your head can live for four weeks on its own, not three days": STORY,
+    "While you're just a head, you can also Strike a foe your teeth can reach at the end of the round": [tag("headWeeks")],
 
     # ---- Demon Flips the Cart
     # The furnace: "fireEdge" is 2, and 3 with a keystone; the two after it are the other keystones' gifts to

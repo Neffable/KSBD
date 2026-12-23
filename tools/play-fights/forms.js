@@ -102,7 +102,7 @@ const srv = http.createServer((q, s) => {
     await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 2, 'looking is free'); await p.keyboard.press('s');
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
     await p.mouse.move(5, 5); await p.waitForTimeout(400);
-    const n = await me(); A.equal(n.form, 'Studded Skull'); A(n.armor > a.armor && n.acts === 1, JSON.stringify([a, n]));
+    const n = await me(); A.equal(n.form, 'Studded Skull'); A(n.armor === a.armor && n.acts === 1, JSON.stringify([a, n]));
     // they know all of Ki Rata, so Monk's Silence holds the focus that leaving would break
     A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their focus/.test(l.html)))); await shot('changed');
     A(/Studded Skull/.test(await says()));
