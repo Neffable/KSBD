@@ -849,7 +849,7 @@ SAID = {
     "Once a turn, when you attack a foe at Close after moving a band this turn, it gains 1 Vertigo, and your gun Strikes deal +1 damage to a foe with 2 Vertigo, or +2 to a foe with 3":
         [tag("vertigo")] + [P("dmg", n=1, on="strike", tag="Gun", **iff(f"vert:{k}")) for k in (2, 3)],
     "On a hit, the target's Guard drops by 1 more": [A(guardDrop=2)],
-    "Your guns never need loading, whichever Form you're in, and you can't be Disarmed": [tag("noLoad"), P("immune", st=["Disarmed"])],
+    "Your guns never need loading, and you can't be Disarmed": [tag("noLoad"), P("immune", st=["Disarmed"])],
     "Your Strikes against foes at Close deal +1 damage": [P("dmg", n=1, on="strike", **iff("close"))],
     "Your Strikes against foes at Close also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("close"))],
     "When Pistol-Whip hits, the target takes a curse on its next attack": [rider("Pistol-Whip", curseNext=1)],

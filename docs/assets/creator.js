@@ -848,7 +848,7 @@
     return t;
   }
   function tagOk(n) { var at = attackTags(); return !n.tag || n.tag.some(function (x) { return at.indexOf(x) >= 0; }); }
-  // A tagged passive (Passive · Bladed) works in any Form; an upgrade goes with it.
+  // A tagged passive (Passive · Bladed) works only for those attacks; an upgrade goes with it.
   function nodeTag(t, n) {
     if (n.tag) return n.tag;
     var up = n.upgrades && n.upgrades !== "root" ? nodeOf(t, n.upgrades) : null;
@@ -866,27 +866,30 @@
   }
   function gambitLine(st) { return ["Feint " + st.feint + " (Exposed)"].concat(st.gambits).join(" · "); }
 
-  // Tagged passives (and their upgrades) owned in trees other than the
-  // current Form's: they work in any Form (styles.md#attack-tags).
+  // Passives and interrupts (and their upgrades) owned in trees other than the
+  // current Form's: they work in any Form (styles.md#always-on), but for upgrades of a
+  // Form you aren't in and what speaks of something only its own Form has ("own": Drift, Miles).
   function travelling() {
     var ft = S.form && tree(formTree(S.form)) ? formTree(S.form) : "", out = [];
     if (ft && (tree(ft).rules || {}).alone) return out; // Ki Rata stands alone
     Object.keys(S.nodes).forEach(function (t) {
       if (t === ft || !tree(t) || tree(t).kind !== "style") return;
       (S.nodes[t] || []).forEach(function (id) {
-        var n = nodeOf(t, id), tg = n && nodeTag(t, n);
-        if (tg && (n.type === "Passive" || n.type === "Upgrade")) out.push({ tree: t, node: n, tag: tg });
+        var n = nodeOf(t, id), top = n;
+        for (var i = 0; i < 4 && top && top.type === "Upgrade"; i++) {
+          if (top.own) return;
+          top = top.upgrades === "root" ? null : nodeOf(t, top.upgrades);
+        }
+        if (top && !top.own && (top.type === "Passive" || top.type === "Interrupt")) out.push({ tree: t, node: n, tag: nodeTag(t, n) });
       });
     });
     return out;
   }
 
   // Flat bonuses from techniques (parsed from the rules text by the build hook).
-  // Discipline passives always count; a tree's Form, passives, upgrades of
-  // the Form or a passive, and keystone bonuses count only while that tree is
-  // your current Form.
-  // Tagged passives (Passive · Bladed) count from any tree you own, if your
-  // weapon's attacks carry the tag. Edge from two styles doesn't add up: only
+  // Discipline passives always count, and so do the passives of every tree you own
+  // (tagged ones if your weapon's attacks carry the tag). A Form, the upgrades of a
+  // Form and the keystone bonuses count only while you stand in it. Edge from two styles doesn't add up: only
   // the biggest style total counts (styles.md#same-bonus-best-one).
   function techBonuses() {
     var tot = { def: 0, armor: 0, guard: 0, edge: 0, hpPerTier: 0 }, src = { def: [], armor: [], guard: [], edge: [], hpPerTier: [] };
@@ -1125,7 +1128,7 @@
   // pages for actives; every gambit is a Strike and every interrupt an Interrupt.
   function slotOf(o) { return !o ? "" : o.slot || (o.type === "Gambit" ? "Strike" : o.type === "Interrupt" ? "Interrupt" : ""); }
   function slotBadge(o) {
-    if (o && o.tag) return '<span class="kc-slotb kc-atag" title="Attack tag: works in any Form, for attacks with this tag">' + esc(o.tag.join(" or ")) + "</span>";
+    if (o && o.tag) return '<span class="kc-slotb kc-atag" title="Attack tag: works only for attacks with this tag">' + esc(o.tag.join(" or ")) + "</span>";
     var sl = slotOf(o); return sl && sl !== o.type ? '<span class="kc-slotb" title="Turn slot: what it spends on your turn">' + esc(sl) + "</span>" : "";
   }
   function section(title, meta, body) {
@@ -1764,7 +1767,7 @@
     KINDS.forEach(function (k) { var at = byName(E.attackTags, k); kindChips += chip(S.weapon.kinds.indexOf(k) >= 0, "wkind", k, esc(k), at ? at.text : ""); });
     var at = attackTags();
     w += '<div class="kc-row kc-row-top"><span class="kc-row-k">Kind</span><div class="kc-chips">' + kindChips + "</div></div>" +
-      '<p class="kc-hint">Attack tags are free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": tagged style passives (Passive · Bladed, say) work for them in any Form.</p>";
+      '<p class="kc-hint">Attack tags are free. Your attacks with it are ' + (at.length ? at.join(", ") : "untagged") + ": tagged style passives (Passive · Bladed, say) work for them.</p>";
     h += section("Weapon", "", w);
     var aw = armourWeight();
     var a = seg(E.armour.map(function (x) { return { v: x.name, label: "<b>" + esc(x.name) + "</b><span>Guard +" + x.guard + "</span>", title: x.examples }; }), S.armour, "armour");
@@ -1866,7 +1869,7 @@
     c.forEach(function (q) { var on = S.loadout.indexOf(q.id) >= 0; pool += chip(on, "slot", q.id, esc(q.name) + " " + typeBadge(q.type) + slotBadge(q), q.src, on ? "" : limitWhy(S.loadout.length, LOADOUT_MAX, "active abilities in your loadout")); });
     pool += "</div>";
     h += section("Active abilities", counter(S.loadout.length, LOADOUT_MAX, "slots"), slots +
-      '<p class="kc-hint">Actives and gambits from your Discipline and trees, and the spells you prepare, take a slot. Passives are always on, interrupts from your Discipline and current Form are always ready (one a round), and so are Turn spells of your current Form\'s colour. Upgrades and deepened Words ride along with what they improve. Tap to add or remove, and change it between fights.</p>' +
+      '<p class="kc-hint">Actives and gambits from your Discipline and trees, and the spells you prepare, take a slot. Passives are always on, interrupts from your Discipline and trees are always ready (one a round), and so are Turn spells of your current Form\'s colour. Upgrades and deepened Words ride along with what they improve. Tap to add or remove, and change it between fights.</p>' +
       (c.length ? pool : '<p class="kc-hint">Nothing to slot yet.</p>'));
     h += section("Signature", "Halo 6+", feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text));
     h += section("Your turn at a glance", "printed on the sheet", turnGlance());
@@ -1947,7 +1950,7 @@
       }
     });
     var others = formOptions().filter(function (f) { return f !== S.form; });
-    if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its passives and interrupts take over from this Form's.", "Active", "Action");
+    if (S.form && others.length) put("Change Form", "Everyone", "Switch to " + others.map(function (f) { return formInfo(f).name; }).join(" or ") + ". Its effect, upgrades and keystones take over from this Form's.", "Active", "Action");
     if (S.form && tree(formTree(S.form))) {
       var ft = formTree(S.form), tr = tree(ft), st = formStance(S.form), fi = formInfo(S.form);
       var formText = fi.text + formMore(S.form).map(function (m) { return " + " + m[0] + ": " + m[1]; }).join("");
@@ -1958,10 +1961,10 @@
         put(n.name, n.type + (n.tag ? " · " + n.tag.join(" or ") : "") + " · " + ft, withUps(n.text, upsOf(ft, id)), n.type, slotOf(n));
       });
     }
-    // Tagged passives from your other styles work in any Form (styles.md#attack-tags).
+    // Passives and interrupts from your other styles work in any Form (styles.md#always-on).
     travelling().forEach(function (x) {
-      if (x.node.type !== "Passive") return;
-      put(x.node.name, "Passive · " + x.tag.join(" or ") + " · " + x.tree + " (any Form)", withUps(x.node.text, upsOf(x.tree, x.node.name)), "Passive");
+      if (x.node.type === "Upgrade") return;
+      put(x.node.name, x.node.type + (x.tag ? " · " + x.tag.join(" or ") : "") + " · " + x.tree, withUps(x.node.text, upsOf(x.tree, x.node.name)), x.node.type, slotOf(x.node));
     });
     // A companion art works in any Form but one that stands alone (styles.md#companion-arts).
     var side = sideArt();

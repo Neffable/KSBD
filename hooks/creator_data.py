@@ -46,7 +46,7 @@ TYPE_CELL = re.compile(r"^(\w+)(?: · ([A-Za-z +]+?))?(?: \((\d+) Flame\))?(?: o
 
 
 # Attack tags (equipment.md#attack-tags): a style passive tagged with one
-# ("Passive · Bladed") works in any Form, for attacks that carry the tag.
+# ("Passive · Bladed") works only for attacks that carry the tag.
 ATTACK_TAGS = ("Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun")
 
 
@@ -54,6 +54,37 @@ def attack_tags(cell):
     """'Unarmed or Thrown' -> ['Unarmed', 'Thrown'], or None if any part is unknown."""
     parts = [p.strip() for p in cell.split(" or ")]
     return parts if all(p in ATTACK_TAGS for p in parts) else None
+
+
+# Passives and interrupts work in every Form (styles.md#always-on), but some speak
+# of something only their own Form has: Drift, Gem Skin, Miles. In another Form
+# there's nothing for them to work on. The words that give one away, by tree; a node
+# that says "In <its Form>, ..." is one of these too.
+OWN_WORDS = {
+    "Pankrash Circle Fighting": r"\bStill\b|\bturn(?:ed)? a blow\b|\bsend a blow back\b",
+    "Krayu Mat and Aguray Mat": r"\bWings show\b|\bWhole Form\b",
+    "Pattram Sword Hand": r"\bignore being winded\b",
+    "Flying Snow": r"\blight\b|\bDrift\b|\bcrash\b",
+    "Shivering Arrow": r"\b[Dd]raw\b|\b[Dd]rawn\b",
+    "Sword Souls": r"\borbit damage\b|\bcommands? your weapons\b|\bstops your weapons\b|\bin the air\b(?! before)",
+    "Diamond Soul": r"\bGem Skin\b",
+    "Pilgrim Fist": r"\bMiles?\b|\bLessons?\b|\bRoad Stance\b",
+    "Murderous Blade": r"\bHunger\b|\bweapon would drink\b",
+    "Vertigo Bullet": r"\bVertigo\b",
+    "Rider of the Endless Path": r"\bSpeed\b",
+    "Invincible Heavy Crashing Wave": r"\bDepth\b|\bthe wave\b|\byour wave\b|\bcups\b|\byou Drink\b",
+}
+# ...and these, which name such a thing but do something without it too
+OWN_NOT = {"Fold the Wind", "Two Palms, One Wave", "Thorned Arrow", "Nowhere to Hide"}
+
+
+def own_form(tree, form, node):
+    """Does this passive or interrupt (or its upgrade) need its own Form to do anything?"""
+    if node["name"] in OWN_NOT:
+        return False
+    if tree == "Howl of the Cursed":  # the beast's, but for what works in either shape
+        return "either shape" not in node["text"] and node["name"] != "Claws Come Out"
+    return node["text"].startswith("In " + form + ", ") or bool(re.search(OWN_WORDS.get(tree, r"(?!)"), node["text"]))
 
 
 def slot_ok(slot):
@@ -417,8 +448,14 @@ def parse_trees(docs, fname, kind):
                     _need(n["tag"], where, f"the attack tag of passive {n['name']} (Passive · Bladed, say)")
                     n["slot"] = None
                 _need(n["type"] != "Upgrade" or n["upgrades"], where, f"the target of upgrade {n['name']}")
+                if n["type"] in ("Passive", "Interrupt", "Upgrade") and not side and own_form(head, t["form"]["name"], n):
+                    n["own"] = True
                 nodes.append(n)
             branches.append(br)
+        kinds = {n["name"]: n["type"] for n in nodes}
+        for n in nodes:  # an upgrade of a technique goes where the technique goes
+            if n["type"] == "Upgrade" and kinds.get(n["upgrades"]) not in (None, "Passive", "Interrupt", "Upgrade"):
+                n.pop("own", None)
         t["branches"], t["nodes"] = branches, nodes
         wants = r"needs ([^)]+)" if side else r"(\w+) keystones"
         cm = re.search(r"^\*\*Capstone \(Tier V, " + wants + r"\):\*\*\s+\*\*(.+?)\*\*(?: · ([A-Za-z +]+))?:\s*(.*)$", body, flags=re.M)
@@ -445,8 +482,8 @@ def parse_trees(docs, fname, kind):
             rules["origins"] = ["Human", "Devil"]
         if re.search(r"GM approval required", needs):
             rules["gmApproval"] = True
-        if "passives from your other styles don't work" in t["form"]["text"]:
-            rules["alone"] = True  # Ki Rata: no tagged passives from other trees in this Form
+        if "passives and interrupts from your other styles don't work" in t["form"]["text"]:
+            rules["alone"] = True  # Ki Rata: nothing from other trees works in this Form
         m = re.search(r"root costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))

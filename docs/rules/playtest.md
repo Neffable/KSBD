@@ -597,6 +597,29 @@ The numbers are how much more often a switcher won than someone who stayed in th
 
 `python3 tools/combat-sim/builds.py changers` prints the tables.
 
+## Always on
+
+Every passive and interrupt you own [works in every Form](styles.md#always-on), so a second style's buffs are never switched off. The worry is a fighter who learns a little of everything. The same gifts used to turn up in many styles (+1 HP per Tier in seven of them, 1 more starting Flame in four), and they would all have added up.
+
+**Method.** The mixed parties of [One of each style](#one-of-each-style), 2,500 fights each. One fighter goes *deep*: every node the script knows for their style at that Tier. The *wide* one stops two Tiers earlier in the same style and spends the rest, about 45 XP at Tier III and 75 at Tier V, on seven or more other schools' passives, each paid for with its Form. "Old texts" is the same wide fighter with the passives as they were before this pass. The numbers are the average gain of twelve styles over a fighter with no style.
+
+| Fighter | Tier III | Tier V |
+| --- | --- | --- |
+| Deep in one style | +18 | +20 |
+| Stops two Tiers earlier and buys nothing more | +9 | +13 |
+| Wide, other styles' defences | +25 | +27 |
+| Wide, other styles' attacks | +27 | +26 |
+| Wide, defences with the old texts | +32 | +33 |
+| Ki Rata, for comparison | +35 | +34 |
+
+- **Making the passives distinct matters.** With the old texts, a wide fighter nearly matched Ki Rata. Now it falls 7 to 10 points short.
+- **Wide is still a little stronger than deep in this script,** by about 7 points. Some of that is the script: it has no bands, no capstones and few statuses, which is most of what a deep style buys. One or two borrowed schools add about 1 to 5 points each at Tier III, less at Tier V.
+- **Ki Rata stays on top on average,** and it can't borrow anything. The two best wide fighters, Sword Souls and Krayu Mat at the bottom, come level with it.
+- **The first thing to change if it shows at the table:** make every Form after your third cost 1 XP more than the last. That leaves a fighter with two or three styles alone and only charges the collector.
+- **The styles themselves kept their strength.** *Old Shell*, *Steaming Body*, *Burn the Miss*, *Mendicant's Body*, *Deep Well*, *Blades Already Drawn*, *Fast Hands* and the Purities' skin all changed, and each style's gain moved by about 2 points or less, which is close to the luck of the dice.
+
+`python3 tools/combat-sim/builds.py wide` prints the full table, and `builds.py styles passives` plays every style with the old texts.
+
 ## One of each style
 
 Every table above puts four copies of a build, or one with three bare characters, on the field. Real parties are mixed, and four players with the same loadout break the balance of any game. So this pass asks a different question: how much more often does a party win because **one** of its four fights in this style?

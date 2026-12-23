@@ -306,7 +306,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "word", "armored", "tQuarry", "tOwes", "@me", "oathOf", "round", "always", "movedNow", "hitQuarry", "tStruck<2", "tNamed",
            "mySt", "tWise", "tRead", "aFirst", "tAtkAlly", "voice", "walls", "fromHigh", "noAtkLast", "hurt", "knows", "mateClose", "staff", "iron", "blade", "vert", "spun", "aimed", "speed", "rode2", "mounted",
            "hunt", "huntFar", "huntGuilty", "takeable", "adrift", "crash", "drift", "beast", "claws", "winded", "hitBlood", "hideLow", "wild<2", "tBitten", "beastLost", "focused",
-           "shown", "burnt"}
+           "shown", "burnt", "isPress", "moreFlame", "depth"}
 
 
 def conds_ok(cs):
@@ -930,6 +930,17 @@ PASSIVES = [
     (r"Foes of a lower Tier can't clash your Strikes", lambda m: P("noClashLower", n=1)),
     (r"Your first attack each round counts as made from high ground, wherever you stand", lambda m: P("high", n=1, **iff("firstRound"))),
     (r"(?:Foes at Close|Foes at Close to you) take a curse on (?:Strikes|attacks) against you", lambda m: P("curseIn", n=1, **{"if": ["aClose"]})),
+    (r"While two or more foes are at Close to you, attacks against you from Short or further take a curse", lambda m: P("curseIn", n=1, **iff("crowd:2", "far"))),
+    (r"Foes at Close take a curse on Presses against you", lambda m: P("curseIn", n=1, **iff("aClose", "isPress"))),
+    (r"Start each fight with vigor equal to half your Tier \(rounded up\)", lambda m: P("trig", on="fightStart", what="vig", n="hT")),
+    (r"The first time you're bloodied each fight, gain vigor equal to half your Tier \(rounded up\)", lambda m: P("trig", on="bloodied", what="vig", n="hT", once="fight")),
+    (r"When a foe at Close misses you, it takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="missed", what="hurtSrc", n="hT", **iff("close"))),
+    (r"(?:Once a round, )?[Ww]hen a foe misses you, clear one status from yourself", lambda m: P("trig", on="missed", what="clear", n=1, once="round", **iff("hasBad"))),
+    (r"The first foe whose Strike hits you each fight takes damage equal to half your Tier \(rounded up\)", lambda m: P("trig", on="hit", what="hurtSrc", n="hT", once="fight")),
+    (r"While you're bloodied, attacks deal 1 less damage to you", lambda m: P("dr", n=1, **iff("bloodied"))),
+    (r"You need no food or sleep, and each Wound locks off only half as much of your HP", lambda m: tag("halfWound")),
+    (r"A clash of wills that would be a stand-off is a win for you", lambda m: tag("tieWins")),
+    (r"\+(\d) to clashes of wills against anyone with more Flame than you", lambda m: P("clash", n=int(m.group(1)), **iff("moreFlame"))),
     (r"You ignore hazards and push effects", lambda m: [P("immune", st=["push"]), P("nohaz", n=1)]),
     (r"(?:Your free move ignores Withdraw|Withdraw never costs you an action|Free move doesn't trigger Withdraw)", lambda m: P("freeWithdraw", n=1)),
     (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
@@ -940,7 +951,10 @@ PASSIVES = [
      lambda m: [P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]}), prider("Sword Hand", on="curseSelf", addIf=["!bloodied"])]),
     (r"While bloodied, your Strikes deal \+(\d) damage",
      lambda m: P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
-    (r"Crowd Is a Wall: .*|\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
+    (r"While your Depth is (\d) or more, \+1 Defense for each foe at Close beyond the first \(max \+(\d)\)",
+     lambda m: P("def", n="crowd", max=int(m.group(2)), **iff("depth:" + m.group(1)))),
+    (r"The first time a foe misses you each fight, gain 2 Halo", lambda m: P("trig", on="missed", what="halo", n=2, once="fight")),
+    (r"\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
      lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
     (r"\+1 Edge for each foe at Close to you beyond the first \(max Tier\)", lambda m: P("edge", n="crowd", on="strike", max="T")),
     (r"Your area Strikes deal full damage instead of half", lambda m: P("fullArea", n=1)),
@@ -1055,8 +1069,8 @@ LINKS = [
     (r"Splitting Blow counts your wager twice instead of one and a half times", rider("Splitting Blow", set={"wagerMult": 2})),
     (r"Wide Arc deals full damage to mobs", rider("Wide Arc", mobFull=1)),
     (r"The boon applies to your first attack against each foe, not just your first each fight", prider("Thought Is Slower", swap={"first": "tNew"})),
-    (r"You can't be pushed, and foes gain 1 less Flame from Presses that hit you while you're in this Form",
-     [P("immune", st=["push"]), P("pressLess", n=1, **iff("form:Law of Shape"))]),
+    (r"You can't be pushed, and foes gain 1 less Flame from Presses that hit you",
+     [P("immune", st=["push"]), P("pressLess", n=1)]),
     (r"A foe with Hatred of you also can't Withdraw from you", tag("leash")),
     (r"Your next Strike against a foe you filled with death ignores Armor",
      P("pierce", n="all", on="strike", spend="Fill Him with Death", **iff("by:Fill Him with Death"))),
@@ -1079,7 +1093,7 @@ LINKS = [
     (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
      dict(x="int", on="hit", k="strike", who="self", once="fight", cost=3, do=[dict(e="miss"), dict(e="move", n=1)], **{"with": "Coil Away", "if": ["focused"]})),
     (r"You can't do this while your focus is broken", NOTE),
-    (r"While you're in this Form, passives from your other styles don't work, whatever their attack tag, and neither does a companion art", tag("alone")),
+    (r"While you're in this Form, passives and interrupts from your other styles don't work, and neither does a companion art", tag("alone")),
     (r"Once a fight, Single Point's self-damage doesn't hurt you", prider("Single Point", on="recoil", set={"spare": 1})),
     (r"When you wager 8\+ Flame on a Strike at one foe, it deals 8 extra damage",
      P("dmg", n=8, on="strike", **iff("wager:8", "!area"))),
@@ -1148,7 +1162,11 @@ LINKS = [
     (r"Studded Skull's Armor also counts against Areas and hazards twice", [P("areaArmor", n=1), tag("hazSoft")]),
     (r"(?:Impervious: )?Bladed attacks deal 2 less damage to you", P("dr", n=2, **iff("aTag:Bladed"))),
     (r"Impervious also works against Bow, Thrown and gun attacks", P("dr", n=2, **iff("aTag:Bow|Thrown|Gun", "!aTag:Bladed"))),
-    (r"Skin Turns Blades also works against Unarmed attacks", P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed"))),
+    (r"Bladed attacks deal 1 less damage to you, and a foe whose Bladed attack hits you loses 1 Guard, as if you'd hit it with a Press",
+     [P("dr", n=1, **iff("aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Bladed")), P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Bladed"))]),
+    (r"Skin Turns Blades also works against Unarmed attacks, and it takes 2 off the damage instead of 1",
+     [P("dr", n=1, **iff("aTag:Bladed")), P("dr", n=2, **iff("aTag:Unarmed", "!aTag:Bladed")), P("trig", on="hit", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed")),
+      P("trig", on="pressed", what="guardSrc", n=1, **iff("aTag:Unarmed", "!aTag:Bladed"))]),
     (r"Bladed attacks (?:can't crit you|can't crit against you)", P("nocrit", n=1, **iff("aTag:Bladed"))),
     (r"Bladed attacks also deal 1 less damage to you", P("dr", n=1, **iff("aTag:Bladed"))),
     (r"Take It on the Brow can also block a Strike aimed at an ally at Close", irider("Take It on the Brow", set={"who": "any", "r": 0})),
@@ -1262,7 +1280,7 @@ CODED = {
     "No Form at All",
     "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
-    "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
+    "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
     "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Pack", "Hunter's Patience",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
@@ -1846,7 +1864,9 @@ def compile_all(data):
     """Every ability in the creator data -> {name: spec}, plus a coverage report."""
     out, report = {}, []
 
-    def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None):
+    def put(name, typ, slot, cost, text, group, upgrades=None, tree=None, bonus=None, verb=None, tag=None, own=None):
+        if own:  # "In Single Point, once a round, ...": play mode drops it in any other Form
+            text = re.sub(r"^In [^,]+, (o)(?=nce a round)", lambda m: m.group(1).upper(), text)
         spec, r = read_ability(name, typ, slot, cost, text, upgrades, tree, verb)
         spec["g"] = {"spell": "m"}.get(group, group[0])
         if name in CODED and group in ("style", "discipline", "spell"):
@@ -1854,6 +1874,8 @@ def compile_all(data):
             spec.pop("fx", None)
         if tag:
             spec["tag"] = tag
+        if own:
+            spec["own"] = 1  # speaks of something only its own Form has
         if spec["s"] == "part":
             spec["rest"] = " ".join(x + "." for x in r.left)
         if spec["s"] == "none":
@@ -1884,7 +1906,7 @@ def compile_all(data):
             up = n.get("upgrades")
             if up == "root":
                 up = t["form"]["name"]
-            spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"))
+            spec = put(n["name"], n["type"], n.get("slot"), n.get("cost"), n["text"], "style", up, t["name"], n.get("bonus"), tag=n.get("tag"), own=n.get("own"))
             if n.get("keystone"):
                 spec["key"] = 1
             if t["kind"] == "companion":

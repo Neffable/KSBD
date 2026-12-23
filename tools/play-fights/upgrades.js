@@ -5,7 +5,7 @@
 function tests({ K, X, mk, diff, HIT }) {
   const T = {};
   // ---- The Art of Cutting, Sword Law
-  T['Ahead of the Blade'] = async () => await diff({ abil: ['Clean Line', 'Ahead of the Blade'], F: 6 }, { abil: ['Clean Line'] }, async c => { c.f.F = 1; c.G.turn.pressHits = 2; c.hit(); return c.strike(3); }) === 2;
+  T['Ahead of the Blade'] = async () => await diff({ abil: ['Clean Line', 'Ahead of the Blade'], atags: ['Bladed'], F: 6 }, { abil: ['Clean Line'], atags: ['Bladed'] }, async c => { c.f.F = 1; c.G.turn.pressHits = 2; c.hit(); return c.strike(3); }) === 2;
   T["Meti's Infinite Edge"] = async () => { const c = mk({ abil: ["Meti's Infinite Edge"], two: 1, F: 8 }); c.crit(); await c.strike(4); return c.g.HP < 200 && c.u.F === 4; };
   T['Infinite Edge needs a crit'] = async () => { const c = mk({ abil: ["Meti's Infinite Edge"], two: 1, F: 8 }); c.hit(); await c.strike(4); return c.g.HP === 200; };
   T['Unbroken Stream'] = async () => { const c = mk({ abil: ["Meti's Infinite Edge", 'Unbroken Stream'], two: 1, F: 4 }); c.hit(); await c.strike(4); return c.g.HP < 200; };
