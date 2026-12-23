@@ -6,8 +6,41 @@ Run: python3 tools/combat-sim/sim.py            (encounter tuning)
      python3 tools/combat-sim/sim.py equipment  (weapon and armour test)
      python3 tools/combat-sim/sim.py liquor     (devil liquor test, about 15 seconds)
 """
-import random, statistics as st
+import os, random, statistics as st
 PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus
+# A Press without a roll (tried December 2026). PRESS=roll: the rule as written. PRESS=flat: a Press
+# always works, for 2 Flame and 1 Guard. PRESS=boon: the same, with 1 more Flame if it would have
+# had a boon and 1 less if a curse. PRESS=boonx: that, but Scale doesn't count. MOB_PRESS=1: a Press takes a body off a mob;
+# MOB_PRESS=2: only the first Press on it each round does. EDGE_PRESS=bloodied:
+# the Edge Path's extra Flame comes from Pressing a bloodied foe. FOE_HP and PC_HP multiply HP, and
+# FOE_GUARD and PC_GUARD add to Guard.
+PRESS = os.environ.get('PRESS', 'roll')
+AUTO = PRESS != 'roll'
+MOB_PRESS = int(os.environ.get('MOB_PRESS', 0))
+EDGE_PRESS = os.environ.get('EDGE_PRESS', '')
+RUSH = os.environ.get('RUSH', 'boon')  # with PRESS=flat, what a Rush is worth: 'none', or 'flame' for 1 more Flame (table.py)
+LIGHT_HIT, LIGHT_FIRST = int(os.environ.get('LIGHT_HIT', 1)), int(os.environ.get('LIGHT_FIRST', 0))  # light weapons
+FOE_HP, PC_HP = float(os.environ.get('FOE_HP', 1)), float(os.environ.get('PC_HP', 1))
+FOE_GUARD, PC_GUARD = int(os.environ.get('FOE_GUARD', 0)), int(os.environ.get('PC_GUARD', 0))
+def pressed_for(net, edge=False, bloodied=False, scale=0):
+    """Flame from a Press that needs no roll."""
+    if PRESS == 'boonx': net -= scale
+    f = 2 + ((net > 0) - (net < 0) if PRESS in ('boon', 'boonx') else 0)
+    return f + (1 if edge and bloodied and EDGE_PRESS == 'bloodied' else 0)
+def tweak(c):
+    if c.side == 'pc': c.G += PC_GUARD; c.HP = c.maxHP = round(c.maxHP * PC_HP)
+    else:
+        c.G += FOE_GUARD
+        if c.mob is None: c.HP = c.maxHP = round(c.maxHP * FOE_HP)
+    return c
+NOW = [0]  # the round, for MOB_PRESS=2
+def bodies(t):
+    """How many bodies a Press that needs no roll takes off this mob."""
+    if MOB_PRESS != 2: return MOB_PRESS
+    if getattr(t, 'pressed_in', 0) == NOW[0]: return 0
+    t.pressed_in = NOW[0]
+    return 1
+def hurt_half(t): return t.mob is None and t.HP <= t.maxHP / 2
 def roll(net):
     r=random.randint(1,20)
     if net>0: r+=max(random.randint(1,6) for _ in range(net))
@@ -32,9 +65,11 @@ def pc(path,T,cfg):
     ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]
     c=C(path,'pc',T,d+wd,hp,min(3,ar+aa),2+T+ag,T+we+sum(pe),T-1,role=path)
     c.press_hit=wh
-    c.strike_hit=wh
-    return c
-def foe(kind,T,cfg,role='',n=5,players=4):
+    c.strike_hit=LIGHT_HIT if AUTO and wh else wh
+    c.quick=LIGHT_FIRST if AUTO and wh else 0  # the first Press of a fight gives this much more Flame
+    return tweak(c)
+def foe(*a,**k): return tweak(foe_(*a,**k))
+def foe_(kind,T,cfg,role='',n=5,players=4):
     adj={'brute':(-2,1.5,1,0,0),'skirm':(2,.75,0,0,0),'def':(0,1,0,1,1),'':(0,1,0,0,0)}[role]
     if kind=='mob':
         c=C('mob','foe',T,7,0,0,1+T,T,0,mob=n); c.thr=T+2; return c
@@ -80,6 +115,10 @@ def turn(a,allies,enemies,cfg):
                 d=max(1,d); take(t,d,a.T); t.press=0; a.F=0
             else: a.F=max(0,a.F-1)
             struck=True
+        elif not pressed and AUTO:
+            a.F=min(10,a.F+pressed_for(scale+attack_bonus(a),a.path=='Edge',hurt_half(t),scale)+getattr(a,'quick',0)); a.quick=0; pressed=True
+            if t.mob is None: t.press+=1
+            else: t.mob-=bodies(t)
         elif not pressed:
             r=roll(scale+attack_bonus(a))+getattr(a,'press_hit',0)
             if r>=t.Def:
@@ -94,6 +133,7 @@ def turn(a,allies,enemies,cfg):
         acts-=1
 def fight(pcs,foes,cfg,maxr=15):
     for r in range(1,maxr+1):
+        NOW[0]=r
         for p in pcs:
             if p.alive(): turn(p,pcs,foes,cfg)
         if not any(f.alive() for f in foes): return r,True

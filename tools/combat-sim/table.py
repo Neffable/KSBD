@@ -50,6 +50,7 @@ import random
 import re
 import statistics as st
 import sys
+import sim
 from collections import Counter, defaultdict
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'rules')
@@ -1590,6 +1591,7 @@ class Fight:
         if getattr(a, 'aim', False) and band(a, t) >= 1:
             a.aim = False  # Aim: +1 boon on the next Strike or Press at Short or further
             net += 1
+        self.last_net = net
         r, nat = roll(net, self.rng)
         if self.answer is not None and self.round <= self.answer[1] and self.answer[0].alive():
             r2, nat2 = roll(net, self.rng)  # Atru's Answer: allies keep the better roll, foes the worse
@@ -1640,11 +1642,15 @@ class Fight:
         defend = t.defense(a) + getattr(t, 'foreseen', 0) + self.cover(a, t)
         r, nat = self.attack_roll(a, t, boons)
         r += a.hit + bonus if a.side == 'pc' else bonus
-        hit = r >= defend
+        if sim.AUTO:
+            r = 14
+        hit = sim.AUTO or r >= defend
         a.pressed = True
         if hit:
             self.school_hit(a, t)
-            g = 2
+            g = sim.pressed_for(self.last_net, a.side == 'pc' and a.path == 'Edge', not t.mob and t.HP <= t.maxHP / 2, self.scale(a, t)) if sim.AUTO else 2
+            if sim.AUTO and sim.RUSH == 'flame' and boons > 0 and at_close(a, t):
+                g += 1  # a Rush
             if TUNE['palm'] and a.has('Healing Press'):
                 a.touched = (self.turn_id, id(t))
             lock = []
@@ -1663,6 +1669,11 @@ class Fight:
                     self.L(f'      The exceed drops one of {t.name}.')
                     if t.bodies <= 0:
                         self.defeat(t, a)
+            if sim.AUTO and t.mob and sim.bodies(t):
+                t.bodies -= 1
+                self.L(f'      The Press drops one of {t.name}.')
+                if t.bodies <= 0:
+                    self.defeat(t, a)
             if a.has('Bottle to the Head') and label == 'Bottle to the Head':
                 g += 1
             if self.pile is not None and self.pile[0] is t and self.pile[1] == self.round:
@@ -4126,7 +4137,7 @@ class Fight:
                     self.do_strike(p, t, 1)
                     p.opener = True
         for r in range(1, maxr + 1):
-            self.round = r
+            self.round = sim.NOW[0] = r
             for f in self.foes:
                 f.int_left = {'elite': 1, 'Legend': len(self.pcs)}.get(f.kind, 0)
             for p in self.pcs:
@@ -4180,6 +4191,9 @@ def build_foes(enc, foes, players=4):
             if 'Sweetie' in name:
                 tag = [' (Sweetie Pie)', ' (Honey Bunch)'][i] if n == 2 else tag
             f = make_foe(foes[name], players, tag)
+            f.G += sim.FOE_GUARD
+            if not f.mob:
+                f.HP = f.maxHP = round(f.maxHP * sim.FOE_HP)
             if 'Sweetie' in name:
                 f.name = ['Sweetie Pie', 'Honey Bunch'][i] if n == 2 else f.name
             if name in ('Blue Bellied Meng and Red Tusked Saar',):
@@ -4201,6 +4215,8 @@ def one_fight(party, label, foes_db, seed=None, rules=RULES, log=False, party_ti
     LOG.lines = []
     pcs = build_party(party, T)
     for p in pcs:
+        p.G += sim.PC_GUARD
+        p.HP = p.maxHP = round(p.maxHP * sim.PC_HP)
         for k in STRIP:
             p.feats.pop(k, None)
             if k in p.loadout:
