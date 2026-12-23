@@ -41,7 +41,7 @@ window.KSBDTogether = function (NET, A) {
   // ------------------------------------------------------------ making what arrives safe
   // Play mode writes names, log lines and questions into the page as HTML. Only
   // the few plain tags it uses itself get through, exactly as it writes them.
-  var TAG = /^<\/?(b|i|em|strong|small|span|br|p|ul|li)( class="[\w -]*")?( data-mi="\d+")?>$/;
+  var TAG = /^<\/?(b|i|em|strong|small|span|br|p|ul|li)( class="[\w -]*")?( data-mi="\d+")?( data-k="(?:(?:&[lg]t;)?-?\d+|-?\d+–-?\d+)")?>$/;
   function scrubText(s) {
     if (/</.test(s)) s = s.replace(/<[^<>]*>?/g, function (t) { return TAG.test(t) ? t : t.replace(/</g, "&lt;"); });
     // a quote and an equals sign could turn an attribute into a script
