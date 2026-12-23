@@ -232,22 +232,43 @@ window.KSBDGame = (function () {
     S.menuUp = S.menu;
     banner(G);
   }
-  // a word across the map when a round starts or the fight ends
+  // large words across the map when a round or a turn starts, or the fight ends
   var bn = document.createElement("div");
   bn.className = "kg-banner"; bn.hidden = true; bn.setAttribute("aria-hidden", "true");
   document.body.appendChild(bn);
-  var bnGame = null, bnTimer = null;
+  var bnGame = null, bnTimer = null, bnRound = 0, bnFirst = false;
+  // a guest's copy of the fight is a new one with every change
+  function sameFight(G) { return bnGame === G || A.NET.guest && !!bnGame && !!G && bnGame.enc === G.enc; }
+  function show(cls, html, ms) {
+    // across the part of the map the panels leave clear
+    var r = A.mapFree();
+    bn.className = "kg-banner" + cls; bn.innerHTML = html;
+    bn.style.left = r ? r.left + "px" : ""; bn.style.right = r ? window.innerWidth - r.right + "px" : "";
+    bn.style.top = r ? (r.top + Math.min(r.bottom, window.innerHeight)) / 2 + "px" : "";
+    bn.style.animationDuration = ms + "ms";
+    bn.hidden = true; void bn.offsetWidth; bn.hidden = false;
+    clearTimeout(bnTimer); bnTimer = setTimeout(hush, ms);
+  }
+  function hush() { clearTimeout(bnTimer); bn.hidden = true; }
+  // "Mathra's turn": gone before the computer moves (turnGap in play.js), and at once
+  // when you act. If the round has just started too, the same words say so.
+  function turn(o) {
+    var G = A.state(), key = "r" + o.round;
+    if (UI.screen !== "play" || UI.modal || G.over) return;
+    var fresh = !sameFight(G) || S.banner !== key, first = !sameFight(G);
+    bnGame = G; S.banner = key;
+    var round = !A.TUT.on && (fresh || !bn.hidden && Date.now() - bnRound < 1500);
+    if (fresh) { bnRound = Date.now(); bnFirst = first; }
+    show(" kg-turn kg-turn-" + o.side, (round ? "<small>Round " + o.round + (bnFirst ? " · " + A.esc(G.enc.name) : "") + "</small>" : "") + "<b>" + A.esc(o.name) + (/s$/.test(o.name) ? "’" : "’s") + " turn</b>", Math.round(1250 / A.clamp(UI.setup.speed, 0.5, 3)));
+  }
   function banner(G) {
     var key = G.over || "r" + G.round;
-    if (bnGame === G && S.banner === key) return;
-    var first = bnGame !== G;
+    if (sameFight(G) && S.banner === key) { bnGame = G; return; }
+    var first = !sameFight(G);
     bnGame = G; S.banner = key;
     if (!UI.setup.speed || G.fast || UI.modal || !G.over && (A.TUT.on || !G.round)) return;
-    bn.className = "kg-banner" + (G.over ? " kg-" + G.over : "");
-    bn.innerHTML = "<b>" + (G.over === "win" ? "Victory" : G.over ? "Defeat" : "Round " + G.round) + "</b>" + (first && !G.over ? "<small>" + A.esc(G.enc.name) + "</small>" : "");
-    bn.hidden = true; void bn.offsetWidth; bn.hidden = false;
-    clearTimeout(bnTimer);
-    bnTimer = setTimeout(function () { bn.hidden = true; }, G.over ? 2400 : 1500);
+    bnRound = Date.now(); bnFirst = first;
+    show(G.over ? " kg-" + G.over : "", "<b>" + (G.over === "win" ? "Victory" : G.over ? "Defeat" : "Round " + G.round) + "</b>" + (first && !G.over ? "<small>" + A.esc(G.enc.name) + "</small>" : ""), G.over ? 2400 : 1500);
   }
 
   // ------------------------------------------------------------ after each draw
@@ -264,6 +285,7 @@ window.KSBDGame = (function () {
     n.setAttribute("aria-label", play ? "Menu" : camp ? "Back to your campaigns" : "Back to the title screen");
     n.innerHTML = ui(play ? "menu" : "back");
     if (home) { if (A.NET.guest && !play) home.remove(); else home.parentNode.replaceChild(n, home); }
+    if (!play) hush();
     if (play) fight(el);
     else if (el.querySelector(".kg-sec")) return;
     else if (UI.screen === "setup" && el.querySelector(".kp-setup")) setup(el);
@@ -321,5 +343,5 @@ window.KSBDGame = (function () {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, face: face, resized: resized };
+  return { tab: function (t) { S.tab = t; }, tabNow: function () { return S.tab; }, init: init, title: title, after: after, turn: turn, hush: function () { if (!A.state() || !A.state().over) hush(); }, face: face, resized: resized };
 })();

@@ -42,13 +42,13 @@ const play = async ([setup, seed]) => {
     const tiles = all('.kp-tile[data-gmo]'), hit = tiles.filter(e => !/^(Guard Up|Gather|Ready)\|/.test(e.dataset.gmo)), moves = all('.kp-moves [data-gmgo]'), tg = all('[data-tgt]').filter(e => e.dataset.tgt !== P.ui.sel);
     const r = rnd(20);
     if (r === 0) { used.auto = (used.auto || 0) + 1; go(all('[data-gmgo="auto"]')); }
-    else if (r === 1) go(all('.kp-endrow [data-gmgo="end"], .kpa-actrow [data-gmgo="end"]'));
+    else if (r === 1) go(all('.kp-endrow [data-gmgo="end"], .kpa-actrow [data-gmgo="end"], .kpa-topend [data-gmgo="end"]'));
     else if (r < 5 && tg.length) go(tg);
     else if (r < 9 && moves.length) { used.move = (used.move || 0) + 1; go(moves); }
     else if (r === 9 && moves.length && all('.kp-col.kp-reach').length) { used.map = (used.map || 0) + 1; const z = go(all('.kp-col.kp-reach')); }
     else if (hit.length) go(hit);
     else if (tiles.length) go(tiles);
-    else go(all('.kp-endrow [data-gmgo="end"], .kpa-actrow [data-gmgo="end"]'));
+    else go(all('.kp-endrow [data-gmgo="end"], .kpa-actrow [data-gmgo="end"], .kpa-topend [data-gmgo="end"]'));
   }
   return { over: g.over, round: g.round, taps, used, bad, idle, log: bad.length || !g.over ? g.log.slice(-6).map(l => l.html.replace(/<[^>]*>/g, '')) : [] };
 };
