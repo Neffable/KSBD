@@ -258,7 +258,7 @@ FX_OK = {"edge", "dmg", "boon", "hit", "pierce", "ignGuard", "ignScale", "ignCov
          "clash", "startF", "startHalo", "trig", "onhit", "push", "mult", "curseIn", "rider", "stat", "high", "nodiff",
          "freeWithdraw", "noClashLower", "noIntVs", "give", "self", "foe", "foes", "mark", "noInt", "int", "nocrit", "steal", "sunder", "aura", "fullArea", "artResist", "divided", "command",
          "trap", "trapFx", "terrain", "terrainFx", "summon", "traps", "breakFeat", "breakHaz", "hazPush", "hazPushSet", "pushCrash",
-         "holdDmg", "holdPush", "gate", "draw", "holdDraw", "drawKeep", "drawHit",
+         "holdDmg", "holdPush", "gate", "draw", "drawHit",
          "irider", "frider", "prider", "tag", "again", "lunge", "pressLess", "missDmg", "recoil", "slay", "pursuit", "freeSprint", "freeMove",
          "rush", "curseSelf", "pastVig", "loanF", "dr", "pullClose", "armorX", "areaArmor", "healPress", "halfOut", "pushMore",
          "buff", "hex", "cost", "exceedOn", "critOn", "auraVs", "wall", "missFlame", "endHurt", "reroll", "gambitCost", "lend",
@@ -990,11 +990,8 @@ PASSIVES = [
     (r"A Strike against a foe you're holding pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike")),
     (r"A Sweep against a foe you're holding also pushes it (one|two) bands? when you let go", lambda m: P("holdPush", n=num(m.group(1)), on="strike", **{"if": ["area"]})),
     (r"Foes can't move past you at Close without spending an action", lambda m: P("gate", n=1)),
-    # drawing a bow over several actions
-    (r"If you spend an action drawing, your next Strike gets \+(\d) Edge and reaches Extreme", lambda m: P("draw", n=int(m.group(1)))),
-    (r"You can keep a draw over several turns; each extra action drawing adds \+1 Edge \(max Tier\)", lambda m: P("holdDraw", n=1)),
-    (r"Taking damage doesn't break your draw", lambda m: P("drawKeep", n=1)),
-    (r"Each extra action spent drawing also gives \+1 to hit \(max \+(\d)\)", lambda m: P("drawHit", n=1, max=int(m.group(1)))),
+    # Shivering Arrow: what each stage of Hold does is written out in play.js (HOLD_EDGE)
+    (r"A drawn Strike gets \+1 to hit for each Hold after the first \(max \+(\d)\)", lambda m: P("drawHit", n=1, max=int(m.group(1)))),
     (r"[Yy]our next drawn Strike gets \+1 boon", lambda m: P("boon", n=1, on="strike", **{"if": ["drawn"]})),
     (r"Drawn Strikes reach any distance in the scene and beyond, if you know where the target is", lambda m: P("stat", n=0)),
     (r"Using Pin doesn't spend or break your draw", lambda m: P("stat", n=0)),
@@ -1286,6 +1283,9 @@ CODED = {
     "The Worldstone Whole",
     # Demon Flips the Cart
     "By the Belt", "Eat Like Three", "Shut the Damper", "Share the Table", "Let It Out", "Fire in the Belly",
+    # Shivering Arrow
+    "Hold the Draw", "Through Stone", "Breath Held Long", "Whiskers Blown Off", "Blown Aside", "Over the Horizon", "Say It Aloud", "Judge Twice",
+    "It Can Hear the String", "Wild with Joy",
     # Leisure Kicks
     "Beneath My Feet", "Fine Silk", "The Sleeve Falls Back", "They All Saw That", "Wipe Your Hands", "Perhaps You Were Worthy", "Both Hands",
     # Invincible Heavy Crashing Wave
