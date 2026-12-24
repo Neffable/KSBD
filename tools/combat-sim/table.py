@@ -221,6 +221,8 @@ class U:
         self.pillar = False
         self.fold_left = 0
         self.press_hits = 0
+        self.line = (None, 0)    # The Line (Clean Line): the foe and the stacks
+        self.line_now = 0        # what this Strike spends
         self.held_by = None
         self.exposed_to = None  # Bad Time to Swing: Exposed to one character's next Strike
         self.patience = 0
@@ -1244,13 +1246,12 @@ class Fight:
 
     def sheathe_after(self, u):
         """Sheathe After the Clash: once a fight, the next Strike is a "first Strike" again."""
-        if not self.R['sheathe'] or u.once['sac'] or not (u.once['onecut'] or u.once['bar'] or u.once['afsb']):
+        if not self.R['sheathe'] or u.once['sac'] or not (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['draw']):
             return
         u.once['sac'] = 1
-        for k in ('onecut', 'bar', 'afsb'):
+        for k in ('onecut', 'bar', 'afsb', 'draw'):
             u.once[k] = 0
         u.first_strike_done = False
-        u.sheathed = True
         use(u, 'Sheathe After the Clash')
         self.L(f'      {u.name} sheathes the blade: Sheathe After the Clash.')
 
@@ -1718,6 +1719,10 @@ class Fight:
             if not t.mob:
                 t.press += 1
             a.press_hits += 1
+            if a.has('Clean Line') and a.side != t.side:  # The Line: a stack for each Press on one foe
+                if a.line[0] is not t:
+                    a.line = (t, 0)
+                a.line = (t, a.line[1] + (2 if a.has('Ahead of the Blade') and a.F > t.F else 1))
             self.L(f'    {a.name} {verb(label, "Presses")} {t.name}: {r} vs {defend}, hit. Flame {a.F}' + (f'; Guard now {self.guard_vs(a, t)}' if not t.mob else '') + '.')
             if a.side == 'foe' and t.side == 'pc':
                 self.on_foe_hit(a, t)
@@ -1812,6 +1817,9 @@ class Fight:
         if wager is None:
             wager = a.F
         g = self.guard_vs(a, t)
+        a.line_now = 0
+        if a.line[0] is t:  # spent on this Strike, hit or miss
+            a.line_now, a.line = a.line[1], (None, 0)
         ex = exposed or t.S('Exposed') or (t.exposed_to is a)
         if self.humble(a, t):
             ex = True
@@ -1822,12 +1830,8 @@ class Fight:
             a.unseen_now = True
             use(a, 'Unseen Blade')
         if a.side == 'pc' and self.R['sheathe'] and a.has('Blade at Rest') and not a.once['bar'] and label not in EXTRA_STRIKES:
-            a.once['bar'] = 1  # the draw-cut: +Tier damage if the target hasn't acted yet, else +1 boon
-            if not getattr(t, 'acted', True) or getattr(a, 'sheathed', False):
-                a.bar_dmg = True
-            else:
-                boons += 1
-            a.sheathed = False
+            a.once['bar'] = 1
+            boons += 1
             use(a, 'Blade at Rest')
         if a.quarry is t:
             a.at_quarry = True
@@ -2125,10 +2129,6 @@ class Fight:
             d += a.T
             notes.append('One Cut')
             use(a, 'One Cut')
-        if getattr(a, 'bar_dmg', False):
-            a.bar_dmg = False
-            d += a.T
-            notes.append('Blade at Rest')
         if a.path == 'Edge' and t.bloodied():
             if a.disc == 'Cutter':
                 d += a.T
@@ -2160,11 +2160,11 @@ class Fight:
         if a.disc == 'Cutter' and a.halo >= 3:
             pen += 2 if a.T >= 3 else 1
             use(a, 'Hair-Fine Edge (Halo)')
-        if a.has('Clean Line') and a.press_hits and not extra:
-            k = a.press_hits * (2 if a.has('Ahead of the Blade') and a.F + wager > t.F else 1)
-            d += k
-            notes.append(f'Clean Line +{k}')
+        if a.line_now:
+            d += a.line_now
+            notes.append(f'The Line +{a.line_now}')
             use(a, 'Clean Line')
+            a.line_now = 0
         if a.has('All or Nothing') and declare and a.F == 0:
             d += (a.T + 1) // 2
             notes.append('All or Nothing')
@@ -2860,16 +2860,15 @@ class Fight:
         if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 1
                 and u.moved_n == 0 and t is not None and band(u, t) <= u.reach
                 and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
-                and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['ttg'])
-                and (u.F >= self.guard_vs(u, t) + 1 or (u.once['ttg'] and u.F >= self.guard_vs(u, t) - 2))
+                and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['ttg', id(t)])
+                and (u.F >= self.guard_vs(u, t) + 1 or (u.once['ttg', id(t)] and u.F >= self.guard_vs(u, t) - self.under(u)))
                 and t.HP > u.F + u.Edge):
             u.once['rts'] += 1
-            for k in ('onecut', 'bar', 'afsb'):
+            for k in ('onecut', 'bar', 'afsb', 'draw'):  # and Draw and Cut is ready again
                 u.once[k] = 0
             u.first_strike_done = False
-            u.sheathed = True
-            if u.once['ttg']:
-                u.once['ttg'] -= 1  # the sheathe gives back a use of Through the Guard
+            if u.once['ttg', id(t)]:
+                u.once['ttg', id(t)] -= 1  # the sheathe gives back a use of Through the Guard
             self.L(f'    {u.name} sheathes the blade: Return to the Scabbard.')
             use(u, 'Return to the Scabbard')
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
@@ -2998,7 +2997,7 @@ class Fight:
                     continue
             if want_strike and self.clash_risk(u, t, u.F):
                 want_strike = False if not pressed else want_strike
-            if want_strike and pressed and u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and acts >= 1:
+            if want_strike and pressed and self.draw_ready(u) and acts >= 1:
                 want_strike = False  # Draw and Cut below: one more Press before the same Strike
             if want_strike:
                 self.do_strike(u, t, acts)
@@ -3016,8 +3015,9 @@ class Fight:
                 u.press_target = t
                 acts -= 1
                 continue
-            # Draw and Cut: a second Press and the Strike in one action
-            if not struck and u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and t.alive():
+            # Draw and Cut: a second Press and the Strike in one action, then the blade is out
+            if not struck and self.draw_ready(u) and t.alive():
+                u.once['draw'] = 1
                 use(u, 'Draw and Cut')
                 self.L(f'    {u.name}: Draw and Cut.')
                 self.press(u, t)
@@ -3036,6 +3036,13 @@ class Fight:
                 struck = True
                 acts -= 1
                 continue
+            # a spare action puts the blade away, and Draw and Cut is ready again
+            if u.once['draw'] and 'Draw and Cut' in u.loadout:
+                u.once['draw'] = 0
+                use(u, 'Sheathe')
+                self.L(f'    {u.name} sheathes the blade.')
+                acts -= 1
+                continue
             # an action with nothing better to do: Guard Up if a foe can reach you, else Gather
             if self.R.get('basic') and not getattr(u, 'held_back', False):
                 u.held_back = True
@@ -3052,6 +3059,14 @@ class Fight:
                 acts -= 1
                 continue
             break
+
+    def under(self, u):
+        """How far below Guard Through the Guard strikes."""
+        return 3 if u.has('Guard Means Nothing') else 2
+
+    def draw_ready(self, u):
+        """Draw and Cut works once, then again each time the blade is sheathed."""
+        return u.has('Draw and Cut') and 'Draw and Cut' in u.loadout and not u.once['draw']
 
     def clash_risk(self, u, t, wager, check_only=False):
         """Would the target win a clash against this Strike?"""
@@ -3181,8 +3196,8 @@ class Fight:
             use(u, 'The Beetle Cuts the Lion')
             self.strike(u, t, label='The Beetle Cuts the Lion', exposed=True, declare=dec)
             return
-        if u.has('Through the Guard') and 'Through the Guard' in u.loadout and u.F >= max(1, g - 2) and not t.mob and u.once['ttg'] < (2 if u.has('Guard Means Nothing') else 1) and not ex:
-            u.once['ttg'] += 1
+        if u.has('Through the Guard') and 'Through the Guard' in u.loadout and u.F >= max(1, g - self.under(u)) and not t.mob and not u.once['ttg', id(t)] and not ex:
+            u.once['ttg', id(t)] += 1  # once against each foe
             use(u, 'Through the Guard')
             self.L(f'    {u.name}: Through the Guard.')
             self.strike(u, t, declare=dec, ignore_guard=True, edge=2)  # +2 damage

@@ -119,7 +119,7 @@
         var u = me(), f = foe(), g = A.guardOf(f, u), t = G().turn;
         if (UI.modal) return "";
         if (!myTurn()) return "The bravo's turn. If it Strikes, you can clash.";
-        if (G().round === 3 && !t.pressed && !t.struck) return "<b>Now finish it.</b> The dice are real from here, and all of Mathra's actions are open. <b>Draw and Cut</b> is a Press and a Strike in one action.";
+        if (G().round === 3 && !t.pressed && !t.struck) return "<b>Now finish it.</b> The dice are real from here, and all of Mathra's actions are open. <b>Draw and Cut</b> is a Press and a Strike in one action, once, until you spend an action to sheathe the blade.";
         if (!t.acts) return "Both actions used. End your turn.";
         if (t.struck) return "You've used your Strike. <b>Guard Up</b> or <b>Gather</b> is a good use of what's left, then end your turn.";
         if (A.band(u, f) > 0) return "It's out of reach. Move into its hex.";

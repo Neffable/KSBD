@@ -393,10 +393,11 @@
     "Purge": "Purge the poison (ends Poisoned).",
     "Break free": "Break a hold (ends Immobile from a hold).",
     "Stand up": "You're no longer Prone.",
-    "Draw and Cut": "Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2.",
+    "Draw and Cut": "Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again.",
+    "Sheathe": "Put your blade back in its sheath, so you can use Draw and Cut again.",
     "Parting Cut": "Interrupt. When a foe Withdraws from Close, Strike it.",
     "One Cut": "Your first Strike each fight gets +Tier Edge.",
-    "Clean Line": "A Strike that hits deals +1 damage for each Press you hit this turn.",
+    "Clean Line": "When you Press a foe, you gain a stack of The Line against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss.",
     "Edge of Intent": "A Declared Strike ignores 1 more Armor.",
     "Half-Step": "After a Press, move one band, ignoring Withdraw.",
     "First Cut": "Your Strikes ignore 1 Armor. You can't make more than one Strike a turn.",
@@ -3826,6 +3827,7 @@
       if (gain) fx("float", { on: fa.id, text: "+" + gain + " Flame", cls: "flame" });
       fx("float", { on: t.id, text: "Guard −1", cls: "status" });
       t.pressHits += 1;
+      lineUp(a, t);
       if (t.kind === "mob" && t.pressBody !== G.round) { t.pressBody = G.round; log("info", "The first Press on it this round takes a body."); damage(t, 1, a, { oneBody: true }); }
       var met = (a.pressedWho || {})[t.id]; (a.pressedWho = a.pressedWho || {})[t.id] = 1;
       if (a.def && a.def.holyWater && !met) { setStatus(t, "Dazed", 1, a); log("foe", nm(t) + " is splashed with holy water: Dazed."); }
@@ -3899,6 +3901,17 @@
     if (t.T >= 3) addFlame(t, 1);
     log("pc", nm(t) + " sways out of it (Drunken Flow): +1 Defense" + (t.T >= 3 ? " and 1 Flame" : "") + ".");
   }
+  // The Line (Clean Line): a stack for each Press on one foe, spent on your next
+  // Bladed Strike against it, hit or miss. Pressing someone else starts it over.
+  function lineUp(a, t) {
+    if (!a.has || !a.has["Clean Line"] || a.side === t.side) return;
+    if (!a.line || a.line.id !== t.id) a.line = { id: t.id, n: 0 };
+    a.line.n += gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1;
+    log("info", nm(a) + " has The Line against " + nm(t) + ": +" + a.line.n + " damage on the next Bladed Strike (Clean Line).");
+  }
+  function lineOn(a, t) { return a.line && t && a.line.id === t.id && (a.atags || []).indexOf("Bladed") >= 0 ? a.line.n : 0; }
+  function lineTake(a, t) { var l = lineOn(a, t) ? a.line : null; if (l) a.line = null; return l; }
+
   // wager checks happen in the caller
   async function strike(a, t, w, o) {
     swoop(a, t, o);
@@ -3934,6 +3947,7 @@
     await callOut(a, o.label || "Strike");
     gunSpin(a, t);
     o.wager = w;
+    o.line = lineTake(a, t);
     var F0 = a.F, land = null;
     if (o.noPay && o.area && riding(a)) a.speed = a.speedRun || 0;
     if (ffx(a).adv) o.adv = true;
@@ -4054,7 +4068,6 @@
     bloodSpent(a, w);
     if (t.gp && t.gp.length && a.side !== t.side && alive(t) && alive(a)) gtrig(t, "struck", a, {});
     if (riding(a)) rideStrike(a, o, r.hit);
-    a.resheathed = false;
     if (a.firstStrike) a.firstStrike = false;
     if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
     if (a.side === "foe") a.once.firstStrike = true;
@@ -4163,7 +4176,7 @@
     if (a.has && a.has["Nothing Is Too Big"] && t.heldBy === a.id) { dmg += a.T; notes.push("Nothing Is Too Big +" + a.T); }
     if (a.has && a.has["All or Nothing"] && o.declared) { var aon = Math.ceil(a.T / 2); dmg += aon; notes.push("All or Nothing +" + aon); }
     if (a.def && a.def.kill) { dmg += 2; notes.push("Kill +2"); }
-    if (a.has && a.has["Clean Line"] && G.turn && G.turn.u === a && G.turn.pressHits) { var cl = G.turn.pressHits * (gtag(a, "cleanLine2") && a.F > t.F ? 2 : 1); dmg += cl; notes.push("Clean Line +" + cl); }
+    if (o.line && o.line.id === t.id) { dmg += o.line.n; notes.push("The Line +" + o.line.n); }
     if (o.bothDmg && o.both) { dmg += gv(o.bothDmg, a); notes.push("both rolls hit +" + gv(o.bothDmg, a)); }
     if (a.creed === "Knight Belligerent" && t.T > a.T) { dmg += 1; notes.push("Knight Belligerent +1"); }
     if (a.disc === "The Hunter" && a.quarry === t.id) { var qe = a.T >= 2 ? 2 : 1; dmg += qe; notes.push("Quarry +" + qe); if (a.patEdge) { dmg += a.patEdge; notes.push("Hunter's Patience +" + a.patEdge); } }
@@ -6423,7 +6436,7 @@
   function wagerChoices(u, t, min, max, o) {
     o = o || {};
     var dark = darkArm(t), arm = o.ignoreArmor || dark ? 0 : Math.max(0, armorOf(t) - (u.pierce || 0) - (u.form === "First Cut" ? 1 : 0)), out = [];
-    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (u.has["One Cut"] && u.firstStrike || o.bladeless ? u.T : 0) + (o.will || 0);
+    var base = u.edge + (u.nextEdge || 0) + (u.kind === "mob" && u.bodies >= 3 ? Math.floor(u.bodies / 3) : 0) + (u.has["One Cut"] && u.firstStrike || o.bladeless ? u.T : 0) + lineOn(u, t) + (o.will || 0);
     var ga = o.gen || {};
     if (ga.edge && ga.edge !== "W") base += gv(ga.edge, u);
     if (ga.edgeFrom) base += (ga.edgeFrom === "Guard" ? u.guard : u.halo || 0) - u.edge;
@@ -6477,6 +6490,8 @@
     return x;
   }
 
+  // Draw and Cut works once, then again each time the blade is sheathed
+  function drawOut(u) { return !!(u.gonce && u.gonce.drawOut); }
   function drawFree(u) { return gtag(u, "drawTwice") && (u.gonce.drawTwice || 0) < 2; }
   function feintCost(u, t) { return u.gp ? gCost(u, "Feint", t, u.feintCost) : u.feintCost; }
   function rushBands(u) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "rush", null, null, {}).forEach(function (c) { n = Math.max(n, c.n); }); return n; }
@@ -6504,9 +6519,9 @@
       } },
     // ---- Cutter
     { id: "Draw and Cut", group: "abil", cap: function (u) { return gtag(u, "drawFree") ? 99 : u.T + 2; }, show: function (u) { return inLoadout(u, "Draw and Cut"); },
-      avail: function (u, t) { return first(foeTarget(t), drawFree(u) ? "" : needAct(), usedName("Draw and Cut"), pressSlot(), strikeSlot(), inReach(u, t) ? "" : "out of reach"); },
+      avail: function (u, t) { return first(foeTarget(t), drawFree(u) ? "" : needAct(), usedName("Draw and Cut"), drawOut(u) ? "sheathe your blade first" : "", pressSlot(), strikeSlot(), inReach(u, t) ? "" : "out of reach"); },
       run: async function (u, t, o) {
-        T().used["Draw and Cut"] = true; T().pressed = true; T().struck = true;
+        T().used["Draw and Cut"] = true; T().pressed = true; T().struck = true; u.gonce.drawOut = 1;
         if (drawFree(u)) { u.gonce.drawTwice = (u.gonce.drawTwice || 0) + 1; log("pc", nm(u) + " spends no action on it (" + (2 - u.gonce.drawTwice) + " left this fight)."); } else T().acts--;
         log("pc", nm(u) + " draws and cuts in one motion.");
         var r = await press(u, t, { gname: "Draw and Cut" }); if (r.hit) T().pressHits++;
@@ -6523,6 +6538,9 @@
         await doHeroStrike(u, t, w, { label: "Draw and Cut" });
         afterPress(u);
       } },
+    { id: "Sheathe", group: "abil", show: function (u) { return inLoadout(u, "Draw and Cut"); },
+      avail: function (u) { return first(drawOut(u) ? "" : "your blade is already sheathed", needAct()); },
+      run: async function (u) { T().acts--; u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: Draw and Cut is ready again."); } },
     // ---- Monk
     { id: "Bottle to the Head", group: "abil", show: function (u) { return inLoadout(u, "Bottle to the Head"); },
       avail: function (u, t) { return first(foeTarget(t), needAct(), usedName("Bottle to the Head"), pressSlot(), inReach(u, t) ? "" : "out of reach"); },
@@ -7697,7 +7715,6 @@
       case "tHeld": return !!t && t.heldBy === u.id;
       case "drawn": return !!ctx.drawn || (!!ctx.need && (u.drawN || 0) > 0);
       case "unsheathed": return !sheathed(u);
-      case "drawCut": return !!t && (!t.everActed || !!u.resheathed);
       // your first attack (or Strike) against this foe, this fight or this round
       case "tNew": return !!t && ((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id] + (ctx.pre || 0) <= 1 || !!t && !((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id];
       case "tRound": return !!t && ((u.roundFlags && u.roundFlags["at:" + t.id]) || 0) + (ctx.pre || 0) <= 1;
@@ -7917,8 +7934,8 @@
   }
 
   // the blade goes back in its sheath: the next attack and Strike are the first of the fight again
-  function sheathed(u) { return !!u.firstStrike && !u.nAtk; }
-  function sheathe(u, src) { u.firstStrike = true; u.nAtk = 0; u.resheathed = true; log("pc", nm(u) + " sheathes the blade: the next attack and Strike count as the first of the fight again (" + esc(src) + ")."); }
+  function sheathed(u) { return !!u.firstStrike && !u.nAtk && !drawOut(u); }
+  function sheathe(u, src) { u.firstStrike = true; u.nAtk = 0; var out = drawOut(u); if (out) u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: the next attack and Strike count as the first of the fight again" + (out ? ", and Draw and Cut is ready" : "") + " (" + esc(src) + ")."); }
 
   // something happened to u (an event the rules text names): run what follows
   function gtrig(u, ev, other, ctx) {
@@ -8413,7 +8430,7 @@
     var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t), free = gFreeAct(u, name);
     if (at.palm === 2 && !(await palmOath(u, name))) return;
     if (at.palm === 2) u.gonce.noGoing = true;
-    if (at.eachFoe) u.gonce["ef:" + name + t.id] = true;
+    if (at.eachFoe) { u.gonce["ef:" + name + t.id] = true; (u.efLast = u.efLast || {})[name] = t.id; }
     gCostUse(u, name, t);
     gOnceUse(u, name);
     (T().did = T().did || {})[name] = 1;
@@ -9096,7 +9113,9 @@
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
         else if (x.what === "sheathe") sheathe(u, name);
-        else if (x.what === "regain") { var rk = "a:" + x.name; if (u.gonce[rk]) { u.gonce[rk]--; log("pc", nm(u) + " can use " + esc(x.name) + " again."); } }
+        else if (x.what === "regain") { var rk = "ef:" + x.name, on = [aimOf(u), t, byId((u.efLast || {})[x.name])].filter(function (f) { return f && alive(f) && u.gonce[rk + f.id]; })[0];
+          if (on) { delete u.gonce[rk + on.id]; log("pc", nm(u) + " can use " + esc(x.name) + " on " + nm(on) + " again."); }
+        }
         else if (x.what === "hide") mendHide(u, n2, " (" + esc(name) + ")");
         else if (x.what === "feed") { if (u.thirst) { u.thirst = Math.max(0, u.thirst - n2); log("pc", nm(u) + "'s weapon calms: Hunger " + u.thirst + " (" + esc(name) + ")."); } }
         else if (x.what === "taunt") { u.taunt = name; log("pc", nm(u) + " stands in the way: until their next turn, foes at Close to them take a curse on attacks against anyone else (" + esc(name) + ")."); }
@@ -10160,6 +10179,7 @@
       if (await aiForm(u, t, true)) continue;
       if (u.beast && t && u.gacts && u.gacts.indexOf("Turn on Them") >= 0 && await aiDo(u, ownId("Turn on Them"), t)) continue;
       if (quarryFell(u) && await aiDo(u, "Mark Quarry", nearestFoe(u))) continue;
+      if (drawOut(u) && await aiDo(u, "Sheathe", t)) continue;
       if ((bloodied(u) || foesAtClose(u).length) && await aiDo(u, "Guard Up", t)) continue;
       if (t && band(u, t) > reachOf(u) && await aiDo(u, "Ready", t)) continue;
       if (await aiDo(u, "Gather", t)) continue;
@@ -11795,6 +11815,8 @@
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2, and Fierce Horse Soul is stronger against it">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
+    var lf = u.line && byId(u.line.id);
+    if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "</span>");
     if (u.pressHits) out.push('<span class="kp-st kp-st-press" title="Guard lowered by Presses">Guard −' + u.pressHits + "</span>");
     return out.join("");
   }
@@ -12206,7 +12228,7 @@
   }
   // an icon for every action, as on a game hotbar (kind icon if none)
   var ICONS = {
-    Press: "✊", Strike: "⚔️", Feint: "🎭", "Draw and Cut": "🗡️", "Bottle to the Head": "🍾", "Pankration Hold": "🤼", Kindle: "🔥",
+    Press: "✊", Strike: "⚔️", Feint: "🎭", "Draw and Cut": "🗡️", Sheathe: "🗡️", "Bottle to the Head": "🍾", "Pankration Hold": "🤼", Kindle: "🔥",
     "Get Him!": "📣", "Make an Example": "💀", Shove: "✋", "Smashing Sweep": "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
     "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Shadow-Step": "👤", "Divided Self": "👥",
