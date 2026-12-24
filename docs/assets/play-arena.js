@@ -77,10 +77,10 @@ window.KSBDArena = function (api, camp) {
     ["The Spiked Floor", [".b..b.", "g.s..g", "..hs..", "g..s.g", ".b..b."]],
     ["The Drowned Floor", [".~~~~.", "g=..=g", "~.bb.~", "g=..=g", ".~~~~."]],
     ["The Fire Pits", ["..m.b.", "g.f..g", ".m..m.", "g..f.g", ".b.m.."]],
-    ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."], true]
+    ["The Champion's Floor", [".b.o.b.", "g..,..g", ".o,h,o.", "g..,..g", ".b.o.b."]]
   ];
   function floorMap(f) {
-    var m = { bg: "wall", look: "pit", solid: f[2], grid: [f[1][0].length, f[1].length], zones: [], pcs: [], foes: [] }, W = m.grid[0];
+    var m = { bg: "wall", look: "pit", grid: [f[1][0].length, f[1].length], zones: [], pcs: [], foes: [] }, W = m.grid[0];
     f[1].forEach(function (row, y) {
       row.split("").forEach(function (c, x) {
         var id = "h" + x + "_" + y, z = Object.assign({ id: id, h: [x, y] }, copy(HEX[c]));

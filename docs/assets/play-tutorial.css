@@ -10,6 +10,8 @@
 #ksbd-play .kp-coachb .kp-btn.kp-main { background: #d8b24a; border-color: #d8b24a; color: #1c1710; }
 #ksbd-play .kp-coachx { background: none; border: 0; padding: 0.4rem 0; font-size: 0.75rem; color: #c9bfae; text-decoration: underline; }
 #ksbd-play .kpa .kp-coach { margin: 0.35rem 0.5rem; }
+/* on a computer the map fills the whole window, and the coach lies over it */
+#ksbd-play .kpa-wide > .kp-coach { position: relative; z-index: 3; }
 #ksbd-play .kp-mbox .kp-coach { margin: 0 0 0.7rem; }
 /* on the rules page it stays in view while you scroll to the buttons */
 #ksbd-play:not([data-app]) .kp > .kp-coach { position: sticky; top: 3rem; z-index: 6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }

@@ -12,7 +12,7 @@ const PARTIES = [['cutter', 'monk', 'angel', 'white'], ['cutter', 'hunter', 'bos
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 
 async function run(b, job) {
-  const pg = await b.newPage(), errs = [];
+  const pg = await b.newPage(), errs = []; await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } });
   pg.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' ')));
   pg.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); });
   await pg.route(u => !/localhost/.test(u.host), r => r.abort());
@@ -45,7 +45,7 @@ async function run(b, job) {
   const b = await chromium.launch();
   let jobs = [];
   if (mode === 'foes') {
-    const pg = await b.newPage(); await pg.goto('http://localhost:' + srv.address().port + '/app/');
+    const pg = await b.newPage(); await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } }); await pg.goto('http://localhost:' + srv.address().port + '/app/');
     const foes = await pg.evaluate(() => KSBDPlay.fights.catalogue().map(k => [k, KSBDPlay.foes[k].T, KSBDPlay.foes[k].kind])); await pg.close();
     const only = process.env.ONLY && process.env.ONLY.split(',');
     for (let i = 0; i < (+process.argv[4] || 1); i++) foes.filter(f => !only || only.includes(f[0])).forEach(([k, T, kind], j) => jobs.push({ foes: process.env.SQUAD ? [[k, 2], ['thugs', 1], ['canallan', 1]] : kind === 'mob' ? [[k, 1], ['thugs', 1]] : [[k, 1]], T: Math.min(3, T), party: PARTIES[(i + j) % 5], name: k }));

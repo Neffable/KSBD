@@ -13,22 +13,23 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
   const b = await chromium.launch(), base = 'http://localhost:' + srv.address().port;
   const runs = [];
   for (const where of ['app', 'page']) for (const wager of ['first', 'last']) for (const clash of ['win', 'tie', 'lose', 'no']) runs.push({ where, wager, clash });
+  runs.push({ where: 'desk', wager: 'first', clash: 'win' }, { where: 'desk', wager: 'last', clash: 'no' }); // the app on a computer, where the fight is in 3D
   // one page per run, four at a time
   const play = async run => {
     const name = Object.values(run).join('/');
     const ctx = await b.newContext(run.where === 'app' ? devices['iPhone 13'] : { viewport: { width: 1280, height: 900 } });
     const pg = await ctx.newPage(); pg.setDefaultTimeout(15000);
-    pg.on('pageerror', e => ok(false, name + ' pageerror ' + e.message));
+    pg.on('pageerror', e => ok(false, name + ' pageerror ' + e.stack));
     const tap = async l => run.where === 'app' ? l.tap() : l.click();
     const st = () => pg.evaluate(() => { const g = KSBDPlay.state(), m = g.units.find(u => u.side === 'pc'), f = g.units.find(u => u.side === 'foe'); return { round: g.round, side: g.side, over: g.over, waiting: g.waiting && !g.busy && g.waiting.kind, modal: KSBDPlay.ui.modal && KSBDPlay.ui.modal.title, me: { F: m.F, HP: m.HP, pos: m.pos }, foe: { F: f.F, HP: f.HP, pos: f.pos } }; });
     let shot = 0; const snap = async () => { if (shots && run.wager === 'first' && run.clash === 'win') await pg.screenshot({ path: path.join(shots, run.where + '-' + String(++shot).padStart(2, '0') + '.png') }); };
     // a real fight waits to be resumed, and the party has a Wound
-    await pg.goto(base + (run.where === 'app' ? '/app/' : '/rules/play/'));
+    await pg.goto(base + (run.where !== 'page' ? '/app/' : '/rules/play/'));
     await pg.evaluate(() => { localStorage.setItem('ksbd-play-fight-v3', JSON.stringify({ enc: 'bridge', round: 2, units: [] })); localStorage.setItem('ksbd-play-v1', JSON.stringify({ party: { monk: 'me', angel: 'ai' }, enc: 'praman', wounds: { cutter: 2 }, halo: { cutter: 4 }, scars: { cutter: 'a lost name' }, ask: true, speed: 1 })); });
     await pg.reload();
     const kept = () => pg.evaluate(() => localStorage.getItem('ksbd-play-fight-v3') + localStorage.getItem('ksbd-play-v1'));
     const before = await kept();
-    await snap(); if (run.where === 'app') await tap(pg.locator('[data-game="learn"]')); // the app asks which tutorial
+    await snap(); if (run.where !== 'page') await tap(pg.locator('[data-game="learn"]')); // the app asks which tutorial
     await tap(pg.locator('[data-coach="start"]'));
     if (!shots || run !== runs[0]) await pg.evaluate(() => { KSBDPlay.ui.setup.speed = 5; });
     const coach = pg.locator('.kp-coach'), said = [];
@@ -71,6 +72,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
       if (/dice are real/.test(t)) { ok(await pg.locator('.kp-tile').count() > 6, name + ' tiles open up'); break; }
       await pg.waitForTimeout(80);
     }
+    if (run.where === 'desk') ok(await pg.evaluate(() => KSBDPlay.d3.now), name + ' is in 3D');
     const s = await st();
     ok(s.round === 3 && !s.over, name + ' reaches round 3: ' + JSON.stringify(s));
     ok(refused > 3, name + ' tried to break out');
@@ -100,7 +102,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
     ok(await kept() === before, name + ' left the setup and the saved fight alone');
     await tap(pg.locator('.kp-coach [data-cmd="setup"]'));
     // the app offers it on its title screen, the rules page at the top of the setup
-    if (run.where === 'app') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 1, name + ' offers a replay'); }
+    if (run.where !== 'page') { await tap(pg.locator('[data-game="title"]')); await tap(pg.locator('[data-game="learn"]')); ok(await pg.locator('.kg-title [data-coach="start"]').count() === 1, name + ' offers a replay'); }
     else ok(await pg.locator('.kp-invite-old').count() === 1, name + ' offers a replay');
     ok(await pg.evaluate(() => KSBDPlay.ui.setup.enc === 'praman' && KSBDPlay.ui.setup.party.monk === 'me' && !KSBDPlay.tut.on), name + ' setup is back');
     ok(await kept() === before, name + ' setup after leaving'); await snap();
