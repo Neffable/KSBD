@@ -223,8 +223,7 @@ window.KSBDGame = (function () {
         (wide || UI.modal ? "" : item('data-sheet="log"', "log", "Combat log")) +
         (A.toolsFor() ? item('data-tool="open"', "gm", "Game master's tools", "Add a foe, change HP, end the fight") : "") +
         ((G.camp || guest) && A.CAMP.hands().length ? item('data-camp="hands"', "log", "Handouts", "What the game master has shown") : "") +
-        '<button type="button" class="kg-item" data-game="sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "<span><b>Sound: " + (A.soundOn() ? "on" : "off") + "</b></span></button>" +
-        (guest ? "" : A.speedRow()) + A.diceRow() +
+        A.soundRow() + (guest ? "" : A.speedRow()) + A.diceRow() +
         (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
         item('data-cmd="setup"', "leave", guest ? "Leave the shared fight" : A.TUT.on ? "Leave the tutorial" : "Leave the fight", guest || A.TUT.on || G.over || !A.saved() ? "" : "Continue it from the title screen") + "</div>";
       el.appendChild(m);
@@ -257,6 +256,7 @@ window.KSBDGame = (function () {
     if (UI.screen !== "play" || UI.modal || G.over) return;
     var fresh = !sameFight(G) || S.banner !== key, first = !sameFight(G);
     bnGame = G; S.banner = key;
+    A.sfx(o.side === "pc" ? "turn" : "foeturn");
     var round = !A.TUT.on && (fresh || !bn.hidden && Date.now() - bnRound < 1500);
     if (fresh) { bnRound = Date.now(); bnFirst = first; }
     show(" kg-turn kg-turn-" + o.side, (round ? "<small>Round " + o.round + (bnFirst ? " · " + A.esc(G.enc.name) : "") + "</small>" : "") + "<b>" + A.esc(o.name) + (/s$/.test(o.name) ? "’" : "’s") + " turn</b>", Math.round(1250 / A.clamp(UI.setup.speed, 0.5, 3)));
@@ -295,7 +295,7 @@ window.KSBDGame = (function () {
   function click(ev) {
     var b = ev.target.closest("[data-game]"), t = ev.target.closest("button, a");
     // anything picked from the menu closes it, except its own switches
-    if (S.menu && t && t.closest(".kg-menu") && !b && t.dataset.speedset === undefined && !t.dataset.diceset) {
+    if (S.menu && t && t.closest(".kg-menu") && !b && t.dataset.speedset === undefined && !t.dataset.diceset && !t.dataset.soundset) {
       S.menu = false;
       // leaving works in the middle of a question too
       if (t.dataset.cmd === "setup") { S.toTitle = !A.NET.guest; if (!A.NET.guest) UI.modal = UI.pushPick = null; }

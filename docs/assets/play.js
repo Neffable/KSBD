@@ -209,6 +209,7 @@
   // with no zone are scenery. "odd": 1 shifts the even rows instead, so a
   // row can be added on top without moving the rest. A zone's links are the hexes it shares an
   // edge with (plus extras), and its box (z.r) is the hex's bounding box.
+  var SND = window.KSBDSound || {}; // makes the sounds (play-sound.js)
   var SCENE = window.KSBDScene || { can: function () { return false; }, attach: function () {}, start: function () {} }; // paints the ground (play-scene.js)
   var MAPW = 1000, SQ3 = Math.sqrt(3);
   function hexTouch(a, b) {
@@ -1793,7 +1794,7 @@
       }
     }
     if (o.adv) res.both = low + mod + bd.v >= def;
-    fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss" });
+    fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", way: wayOf(a, t, kind, o) });
     if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
     else if (res.crit && kind === "strike") fx("float", { on: t.id, text: "Crit!", cls: "crit" });
     diceAttack(a, t, o, thrown, nat, bd, mod, res);
@@ -3800,7 +3801,7 @@
     if (rx.miss || rx.cancel) { if (alive(a)) addFlame(a, 1); log("info", nm(a) + "'s Press is turned aside: 1 Flame and nothing else."); noteAttack(a, t, "press"); swung(a, t, false, o); if (rx.miss) prideMiss(t, a); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
     var wasConcealedP = S(a, "Concealed");
     var r = { hit: true };
-    fx("line", { from: a.id, to: t.id, cls: "press" });
+    fx("line", { from: a.id, to: t.id, cls: "press", way: wayOf(a, t, "press", o) });
     if (a.side === "foe") { show(a, "*"); if (band(a, t) > 0) used(a, "reach"); }
     noteAttack(a, t, "press");
     log("press", nm(a) + (o.label ? " uses " + esc(label) + " on " : " Presses ") + nm(t) + ".");
@@ -4742,6 +4743,7 @@
     if (NET.guest) { NET.act({ k: "undo" }); return; }
     if (!inTurnUndo()) return undoEnd();
     var s = G.undo.list.pop();
+    fx("undo", {});
     restoreUnits(s.units);
     restoreFeats(s.feats);
     var t = G.turn;
@@ -4783,6 +4785,7 @@
     RNG.log.length = h.rngAt;
     UI.sel = h.sel; UI.pending = null; UI.card = null; UI.sheet = null;
     fxQueue.length = 0; if (fxLayer) fxLayer.textContent = "";
+    fx("undo", {});
     log("info", "↶ Took back the end of " + nm(u) + "'s turn and everything after it.");
     G.logN = h.logN;
     runGame(true, u).catch(function (e) { console.error(e); log("info", "Something went wrong: " + esc(e.message)); render(); });
@@ -6564,7 +6567,7 @@
             if (t.kind === "mob" && t.pressBody !== G.round) { t.pressBody = G.round; damage(t, 1, c, { oneBody: true }); }
           }
           if (hits) addFlame(c, 2);
-          fx("line", { from: c.id, to: t.id, cls: "press" });
+          fx("line", { from: c.id, to: t.id, cls: "press", way: wayOf(c, t, "press") });
           noteAttack(c, t, "press");
           got += hits;
         });
@@ -12862,6 +12865,7 @@
     }
     UI.look = null; zoom.look = false;
     if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads
+    hear();
     pendingArea();
     animateTokens(before);
     placePop();
@@ -13436,6 +13440,7 @@
   function fx(kind, o) {
     if (kind === "dice" && !NET.guest) o.pace = UI.setup.speed;
     if (NET.host && G && !G.fast) NET.fx(kind, o);
+    if (kind === "undo") { heard = null; if (UI.setup.speed) sfx("undo"); return; }
     if (kind === "dice") { if (G && !G.fast) { if (GAME.hush) GAME.hush(); DICE.roll(o); } return; }
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
     if (GAME.turn) { if (kind === "turn") { var tg = G; DICE.then(function () { if (G && (G === tg || NET.guest)) GAME.turn(o); }); } else if (kind === "act") GAME.hush(); }
@@ -13474,12 +13479,14 @@
     fxFlushing = false;
     var q = fxQueue; fxQueue = [];
     var dur = Math.round(1100 / Math.max(0.5, UI.setup.speed || 1));
-    var stack = {}, sounds = {}, shake = false;
+    var stack = {}, sounds = {}, blows = [], shake = false;
     // zoomed in, fighters can be off screen: keep their effects off the bars
     var vr = (D3.now || zoom.k > 1) && mapView() ? mapFree() : null;
     fxLayer.style.clipPath = vr ? "inset(" + [vr.top, window.innerWidth - vr.right, window.innerHeight - vr.bottom, vr.left].map(function (n) { return Math.max(0, n) + "px"; }).join(" ") + ")" : "";
     q.forEach(function (e) {
-      if (e.kind === "line") sounds[e.cls === "crit" ? "crit" : e.cls === "miss" ? "miss" : e.cls === "press" ? "press" : "hit"] = 1;
+      if (e.kind === "line") { var bw = [SND.way ? SND.way(e.way) : "", ["crit", "miss", "press"].indexOf(e.cls) >= 0 ? e.cls : "hit"]; if (blows.join(";").indexOf(bw.join()) < 0) blows.push(bw); }
+      if (e.kind === "float" && e.cls === "zero") sounds.block = 1;
+      if (e.kind === "float" && e.cls === "status" && !/^Guard /.test(e.text)) sounds.status = 1;
       if (e.kind === "float" && e.cls === "flame") sounds.flame = 1;
       if (e.kind === "float" && e.cls === "big") { sounds.big = 1; shake = true; }
       if (e.kind === "line" && e.cls === "crit") shake = true;
@@ -13540,8 +13547,16 @@
       }
     });
     if (shake && !reducedMotion()) { var bd = root.querySelector(".kp-board"); if (bd) { bd.classList.remove("kp-shake"); void bd.offsetWidth; bd.classList.add("kp-shake"); } }
-    var order = ["miss", "press", "hit", "crit", "big", "flame", "ko", "fire", "rumble"], k = 0;
-    order.forEach(function (n) { if (sounds[n]) { var d = 60 * k++; setTimeout(function () { sfx(n); }, d); } });
+    // each weapon is heard before its blow lands, and what came of it after that
+    var at = 0, hits = {};
+    blows.slice(0, 4).forEach(function (b, i) {
+      var w = (SND.ways || {})[b[0]] || [0], land = 0.08 * i + w[0];
+      sfx(b[0], { at: 0.08 * i });
+      if (!hits[b[1]]) { hits[b[1]] = 1; sfx(b[1], { at: land }); }
+      if (w[1] && (b[1] === "hit" || b[1] === "crit") && !hits[w[1]]) { hits[w[1]] = 1; sfx(w[1], { at: land }); }
+      at = Math.max(at, land + 0.06);
+    });
+    ["block", "big", "flame", "status", "ko", "fire", "rumble"].forEach(function (n) { if (sounds[n]) { sfx(n, { at: at }); at += 0.06; } });
   }
 
   // ------------------------------------------------------------ dice on the map
@@ -13633,7 +13648,7 @@
       catch (e) { off(); return; }
       now.list = list; now.rect = rect; now.beat = still ? 650 : s < 1 ? 500 : s < 3 ? 280 : 160;
       var roll = now;
-      if (!still) now.knocks.forEach(function (k) { setTimeout(function () { if (now === roll && !roll.down) sfx("clack", k.hard); }, k.at * ms); });
+      if (!still) now.knocks.forEach(function (k) { setTimeout(function () { if (now === roll && !roll.down) sfx("clack", { hard: k.hard }); }, k.at * ms); });
       later(land, ms);
     }
     function land() {
@@ -13750,43 +13765,50 @@
   function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
 
   // ------------------------------------------------------------ sound
-  // Small synthesised effects (no sound files): the toggle sits in the top bar.
-  var AC = null;
+  // play-sound.js makes them; here is what they're for. The switch sits in the top
+  // bar, and the app's menu has the volume too (kept for this browser, like the dice).
+  var VOL_KEY = "ksbd-play-volume", VOLS = [["off", "Off"], ["quiet", "Quiet"], ["normal", "Normal"], ["loud", "Loud"]];
   function soundOn() { return UI.setup.sound !== false; }
-  function sfx(name, hard) {
-    if (!soundOn()) return;
-    try {
-      if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; AC = new C(); }
-      if (AC.state === "suspended") AC.resume();
-      var t0 = AC.currentTime + 0.01, out = AC.createGain();
-      out.gain.value = 0.22; out.connect(AC.destination);
-      var noise = function (len, f0, f1, q, vol, type) {
-        var n = Math.floor(AC.sampleRate * len), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
-        for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-        var src = AC.createBufferSource(); src.buffer = buf;
-        var fl = AC.createBiquadFilter(); fl.type = type || "bandpass"; fl.Q.value = q || 1;
-        fl.frequency.setValueAtTime(f0, t0); fl.frequency.exponentialRampToValueAtTime(f1, t0 + len);
-        var g = AC.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + len);
-        src.connect(fl); fl.connect(g); g.connect(out); src.start(t0); src.stop(t0 + len + 0.02);
-      };
-      var tone = function (type, f0, f1, len, vol, at) {
-        var o = AC.createOscillator(), g = AC.createGain(), st = t0 + (at || 0);
-        o.type = type; o.frequency.setValueAtTime(f0, st); o.frequency.exponentialRampToValueAtTime(f1, st + len);
-        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(vol, st + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, st + len);
-        o.connect(g); g.connect(out); o.start(st); o.stop(st + len + 0.02);
-      };
-      if (name === "hit") { noise(0.12, 1800, 300, 0.8, 0.9); tone("sine", 140, 60, 0.14, 0.6); }
-      else if (name === "press") { noise(0.08, 1200, 400, 1.2, 0.6); tone("triangle", 220, 120, 0.08, 0.25); }
-      else if (name === "crit") { noise(0.18, 3000, 500, 0.7, 1); tone("square", 660, 640, 0.35, 0.12); tone("square", 990, 960, 0.35, 0.08); tone("sine", 120, 45, 0.3, 0.7); }
-      else if (name === "big") { tone("sine", 90, 35, 0.4, 0.8); noise(0.3, 600, 80, 0.6, 0.7, "lowpass"); }
-      else if (name === "miss") { noise(0.22, 600, 3200, 2.5, 0.35); }
-      else if (name === "flame") { tone("sine", 660, 990, 0.18, 0.18); tone("sine", 990, 1320, 0.2, 0.12, 0.06); }
-      else if (name === "ko") { tone("sawtooth", 180, 50, 0.5, 0.18); noise(0.45, 900, 90, 0.7, 0.6, "lowpass"); }
-      else if (name === "fire") { noise(1.2, 400, 2400, 0.4, 0.7); noise(0.8, 120, 60, 0.5, 0.6, "lowpass"); }
-      else if (name === "rumble") { noise(1.2, 220, 50, 0.6, 1, "lowpass"); tone("sine", 60, 30, 1, 0.5); }
-      else if (name === "clack") { var v = 0.2 + 0.7 * hard; noise(0.035, 3400, 1500, 2.2, v); tone("triangle", 1100 - 400 * hard, 420, 0.03, 0.25 * v); }
-      else if (name === "blip") { tone("sine", 880, 1320, 0.12, 0.2); }
-    } catch (err) { /* no audio */ }
+  function volume() { try { var v = localStorage.getItem(VOL_KEY); return SND.levels && SND.levels.indexOf(v) >= 0 ? v : "normal"; } catch (e) { return "normal"; } }
+  function sfx(name, o) { if (soundOn() && SND.play) SND.play(name, volume(), o); }
+  function setVolume(v) {
+    UI.setup.sound = v !== "off";
+    if (v !== "off") try { localStorage.setItem(VOL_KEY, v); } catch (e) { /* no storage */ }
+    saveSetup(); sfx("hit"); render();
+  }
+  function soundRow() {
+    var now = soundOn() ? volume() : "off";
+    return '<div class="kp-row kp-speed"><span>Sound</span>' + VOLS.map(function (o) { var on = o[0] === now; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-soundset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, function () { if (soundOn() && SND.wake) SND.wake(); }, { capture: true, passive: true }); });
+  // what an attack is made with, for how it sounds
+  function wayOf(a, t, kind, o) {
+    var foe = a.side === "foe" ? foeAttacks(a.key).text : "", has = (a.atags || []).join() || (HEROES[a.key] || {}).gear || foe; // a quick-start hero has only the words on their sheet
+    var is = function (re) { return re.test(has); }, far = band(a, t) >= 1;
+    if (o && o.art || isSorcery(a, kind, o)) return "magic";
+    if (is(/\bGun\b/) && (far || has === "Gun")) return "gun";
+    if (is(/\bBow\b/)) return "bow";
+    if (is(/\bThrown\b/) && far) return "thrown";
+    if (/\b(jaws|teeth|fangs|claws|beaks|dewclaw|mandibles|mouths)\b/i.test(foe) || a.clawBlade) return "claw";
+    return is(/\bBladed\b/) ? "blade" : is(/\bSmashing\b/) ? "heavy" : is(/\bUnarmed\b|\bfists\b/i) ? "fist" : is(/\b(jian|sword|spear|kni(fe|ves)|cleaver|axe)\b/i) ? "blade" : "swing";
+  }
+  // Moving, healing and the end of the fight have no effect on the map to go with:
+  // they're heard by comparing each redraw with the last, so a friend's screen, which
+  // is only sent the new state, hears them too. Undo clears `heard`, so it's quiet.
+  var heard = null;
+  function hear() {
+    var was = heard, quiet = !UI.setup.speed || G.fast, out = {}, tok = NET.guest ? G.enc : G.token; // a guest gets a new G, token and all, with every change
+    heard = { tok: tok, over: G.over, u: {} };
+    G.units.forEach(function (u) {
+      var b = was && was.u[u.id], up = alive(u), n = heard.u[u.id] = { pos: u.pos, alt: alt(u), hp: u.kind === "mob" ? u.bodies : u.HP, vig: u.vig || 0, up: up };
+      if (!b || !up) return;
+      if (n.pos !== b.pos || n.alt !== b.alt) out[u.fx && u.fx.kind === "push" && Date.now() - u.fx.at < 1500 + DICE.held ? "shove" : n.alt || b.alt ? "fly" : u.mount && u.mount.up ? "hooves" : "step"] = 1;
+      if (n.hp > b.hp && b.up) out.heal = 1;
+      else if (n.vig > b.vig) out.vigor = 1;
+    });
+    if (quiet || !was || was.tok !== tok) return;
+    Object.keys(out).forEach(function (k, i) { sfx(k, { at: 0.05 * i }); });
+    if (G.over && !was.over) sfx(G.over === "win" ? "win" : "lose", { at: 0.6 });
   }
 
   // ------------------------------------------------------------ map cards
@@ -14210,6 +14232,7 @@
     if (ds.hidefoes !== undefined && el.tagName === "INPUT") { UI.setup.hideFoes = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
+    if (ds.soundset) { setVolume(ds.soundset); return; }
     if (ds.diceset) { try { localStorage.setItem(DICE_KEY, ds.diceset); } catch (e) { /* no storage */ } render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
     if (ds.two !== undefined && el.tagName === "INPUT") { UI.moveTwo = el.checked; render(); return; }
@@ -14355,7 +14378,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, soundRow: soundRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();
