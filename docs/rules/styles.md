@@ -132,14 +132,14 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Half-Step** | Passive | Form | After a Press, move one band, ignoring Withdraw. |
+| I | **Half-Step** | Passive | Form | After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it. |
 | I | **Unhurried Feet** | Passive | Form | Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike. |
 | II | **Afterimage** | Interrupt | Half-Step or Unhurried Feet | When an attack misses you, leave a shade behind and move one band away. |
 | II | **Two Steps** | Upgrade of *Half-Step* | Half-Step | Half-Step also works after a Strike, hit or miss. |
 | II | **Sever the Distance** | Passive · Bladed | Half-Step + Space ([Words of the Art](art.md#space)) | After you teleport, your next Strike this turn deals +Tier damage. |
-| II | **Sheathe After the Clash** | Passive | Afterimage | When you win a clash of wills, move one band for free and keep 2 of the Flame you wagered. Once a fight, winning a clash of wills also sheathes your blade: your next attack and your next Strike count as your first of the fight again. |
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
 | III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
+| III | **Already Gone** | Upgrade of *Afterimage* | Afterimage | Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for *Cut Between Moments*. |
 | III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared. With hate, anything is a weapon. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
 

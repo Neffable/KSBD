@@ -384,6 +384,9 @@ SAID = {
         [P("foe", r=1, unbind=1)],
 
     # ---- styles: The Art of Cutting, Sword Law
+    "Afterimage becomes a passive": NOTE,
+    "It works once a round and no longer uses your interrupt": [irider("Afterimage", set={"free": "always", "once": "round"})],
+    "It still counts as an interrupt for Cut Between Moments": NOTE,  # as every free interrupt does
     "Once against each foe, Strike at its Guard - 2 with +2 damage": [A(kind="strike", guardMinus=2, dmg=2, eachFoe=1)],
     "Through the Guard is made at the target's Guard - 3 instead of - 2": [rider("Through the Guard", set={"guardMinus": 3})],
     "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
@@ -396,8 +399,6 @@ SAID = {
     "That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared": NOTE,  # lifeCut does it
     "With hate, anything is a weapon": NOTE,
     "Once a round, when you use an interrupt, also end one thing Cut the Thread could end on a foe at Close, at no Flame": [tag("cutMoment", once="round")],
-    "Once a fight, winning a clash of wills also sheathes your blade: your next attack and your next Strike count as your first of the fight again":
-        [trig("clashWin", "sheathe", once="fight", **iff("unsheathed"))],
     "Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
     # no foe in play mode casts the Art

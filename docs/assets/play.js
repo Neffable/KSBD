@@ -399,7 +399,7 @@
     "One Cut": "Your first Strike each fight gets +Tier Edge.",
     "Clean Line": "When you Press a foe, you gain a stack of The Line against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss.",
     "Edge of Intent": "A Declared Strike ignores 1 more Armor.",
-    "Half-Step": "After a Press, move one band, ignoring Withdraw.",
+    "Half-Step": "After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it.",
     "First Cut": "Your Strikes ignore 1 Armor. You can't make more than one Strike a turn.",
     "Bottle to the Head": "Press and break an improvised weapon: the target is Dazed.",
     "Pankration Hold": "Gambit. The target is Immobile and you're at Close with it until one of you spends an action to break free.",
@@ -3756,6 +3756,7 @@
 
   // ------------------------------------------------------------ attacks
   function noteAttack(a, t, kind) {
+    halfStep(a, kind);
     if (t.summon === "double" && a.side !== t.side && a.F > 0) { a.F -= 1; log("pc", nm(a) + " swings at an illusion and loses 1 Flame."); }
     lineAttack(a, t);
     if (!G.roundAttacked) G.roundAttacked = {};
@@ -6546,7 +6547,7 @@
   function holdCost(u) { return u.has && u.has["Nothing Is Too Big"] ? 2 : 3; }
   var ACTIONS = [
     { id: "Press", group: "attack", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), inReach(u, t, reachOf(u, "press")) ? "" : "out of reach"); },
-      run: async function (u, t) { T().pressed = true; T().acts--; var r = await press(u, t); if (r.hit) T().pressHits++; afterPress(u); } },
+      run: async function (u, t) { T().pressed = true; T().acts--; var r = await press(u, t); if (r.hit) T().pressHits++; } },
     { id: "Strike", group: "attack", wager: true, avail: function (u, t) { var x = strikeExtras(u, t); return first(foeTarget(t), needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t, x.ignoreGuard)); },
       run: async function (u, t, o) { T().struck = true; T().acts--; var x = strikeExtras(u, t); await doHeroStrike(u, t, o.wager, Object.assign(x, o)); } },
     // ---- the Boss's crew, when you command it: a mob makes one attack a turn (foes.md)
@@ -6573,15 +6574,14 @@
         if (!alive(t)) return;
         // the wager is chosen after the Press, from the Flame you have now
         var cap = gtag(u, "drawFree") ? 99 : u.T + 2, m = minWager(u, t), top = Math.min(cap, u.F), w;
-        if (top < m) { log("info", "Not enough Flame to cut through (Guard " + guardOf(t, u) + ")."); afterPress(u); return; }
+        if (top < m) { log("info", "Not enough Flame to cut through (Guard " + guardOf(t, u) + ")."); return; }
         if (u.ctrl === "me") {
           var ch = wagerChoices(u, t, m, top);
           ch.push({ label: "Don't cut", text: "Keep your Flame; the Strike is spent", v: 0 });
           w = await askModal(u, "Draw and Cut: the cut", wagerIntro(u, t, m, top, cap > 90 ? "" : "cap Tier + 2 = " + cap + (u.F > cap ? ", so not all in" : ""), "You have <b>" + u.F + "</b> Flame after the Press."), ch);
-          if (!w) { log("info", nm(u) + " holds the cut."); afterPress(u); return; }
+          if (!w) { log("info", nm(u) + " holds the cut."); return; }
         } else w = clamp(o.wager || u.F, m, top);
         await doHeroStrike(u, t, w, { label: "Draw and Cut" });
-        afterPress(u);
       } },
     { id: "Sheathe", group: "abil", show: function (u) { return inLoadout(u, "Draw and Cut"); },
       avail: function (u) { return first(drawOut(u) ? "" : "your blade is already sheathed", needAct()); },
@@ -7759,7 +7759,6 @@
       case "tFresh": return !!t && !t.everActed;
       case "tHeld": return !!t && t.heldBy === u.id;
       case "drawn": return !!ctx.drawn || (!!ctx.need && (u.drawN || 0) > 0);
-      case "unsheathed": return !sheathed(u);
       // your first attack (or Strike) against this foe, this fight or this round
       case "tNew": return !!t && ((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id] + (ctx.pre || 0) <= 1 || !!t && !((ctx.kind === "strike" ? u.strOn : u.atkOn) || {})[t.id];
       case "tRound": return !!t && ((u.roundFlags && u.roundFlags["at:" + t.id]) || 0) + (ctx.pre || 0) <= 1;
@@ -7978,10 +7977,9 @@
     });
   }
 
-  // the blade goes back in its sheath: the next attack and Strike are the first of the fight again
-  function sheathed(u) { return !!u.firstStrike && !u.nAtk && !drawOut(u); }
-  // (`atk`: the next attack of any kind too)
-  function sheathe(u, src, atk) { u.firstStrike = true; if (atk) u.nAtk = 0; var out = drawOut(u); if (out) u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: the next " + (atk ? "attack and Strike count" : "Strike counts") + " as the first of the fight again" + (out ? ", and Draw and Cut is ready" : "") + " (" + esc(src) + ")."); }
+  // the blade goes back in its sheath: the next Strike is the first of the fight again
+  function sheathed(u) { return !!u.firstStrike && !drawOut(u); }
+  function sheathe(u, src) { u.firstStrike = true; var out = drawOut(u); if (out) u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: the next Strike counts as the first of the fight again" + (out ? ", and Draw and Cut is ready" : "") + " (" + esc(src) + ")."); }
 
   // something happened to u (an event the rules text names): run what follows
   function gtrig(u, ev, other, ctx) {
@@ -8019,7 +8017,6 @@
         case "clear": var bs = Object.keys(u.st).filter(bad).sort(function (a, b) { return (c.miles && /Stunned|Dazed/.test(b) ? 1 : 0) - (c.miles && /Stunned|Dazed/.test(a) ? 1 : 0); })[0]; if (bs) { clearStatus(u, bs); log("pc", nm(u) + " shakes off " + bs + why + "."); } break;
         case "allyFlame": var al = allies(u).filter(function (x) { return !x.crew && band(x, u) <= (c.r || 0); }).sort(function (a, b) { return a.F - b.F; })[0]; if (al) { addFlame(al, n); log("pc", nm(al) + " gains " + n + " Flame from " + nm(u) + why + "."); } break;
         case "keep": n = Math.min(n, ctx && ctx.wager || 0); if (n) { addFlame(u, n); log("pc", nm(u) + " keeps " + n + " of the Flame" + why + "."); } break;
-        case "sheathe": sheathe(u, c.src, true); break;
         case "keepHalf": if (ctx && ctx.lost) { addFlame(u, Math.floor(ctx.lost / 2)); log("pc", nm(u) + " keeps half the Flame" + why + "."); } break;
         case "keepAll": if (ctx && ctx.lost) { addFlame(u, ctx.lost); log("pc", nm(u) + " keeps the Flame" + why + "."); } break;
         case "burnClose": foesAtClose(u).forEach(function (f) { log("pc", nm(f) + " is caught" + why + "."); damage(f, n, u); }); break;
@@ -8534,7 +8531,6 @@
         if (at.bothSt) at.bothSt.forEach(function (st) { setStatus(t, st, 1, u); log("pc", "Both kicks at once: " + nm(t) + " is <b>" + st + "</b>."); });
       }
       if (at.after === "move" && alive(u)) { T().halfStep = 1; if (at.landPress) T().landPress = 1; }
-      afterPress(u);
       return;
     }
     // a Strike
@@ -8624,7 +8620,6 @@
     if (r.hit) T().pressHits++;
     if (r.hit && at.proneDmg && alive(t) && S(t, "Prone")) { log("pc", nm(u) + " lands on " + nm(t) + " (Fall on Them)."); damage(t, Math.max(0, gv(at.proneDmg, u) - armorOf(t)), u); await settleScars(); }
     if (at.then) await gThen(u, t, at.cap ? Object.assign({ cap: at.cap }, at.then) : at.then, name);
-    afterPress(u);
   }
   // the most an ability lets you wager: Bloody Charge's cap is off while you're bloodied
   function gCap(u, at) { return at.cap && !bloodied(u) ? gv(at.cap, u) : 99; }
@@ -9679,7 +9674,7 @@
       if (rsc) return first(u.F >= rsc.n ? "" : "needs " + rsc.n + " Flame", heroes().some(function (a) { return a.down && band(a, u) <= rsc.r; }) ? "" : "no fallen ally in reach");
       var trp = fx.filter(function (x) { return x.x === "trap" || x.x === "terrain"; })[0];
       if (trp && trp.x === "terrain" && !groundPlans(u, trp, null, t).length) return "nothing to shape in reach";
-      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; }) && u.firstStrike && !drawOut(u)) return "your blade is already sheathed";
+      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; }) && sheathed(u)) return "your blade is already sheathed";
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sink"; })) return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin"; })) return "only in Gem Skin";
@@ -9863,7 +9858,8 @@
     if (keep) { onceUse(u, keep); log("pc", nm(u) + "'s Will die stays at " + w + " (" + esc(keep.src) + ")."); return w; }
     u.will = 1; if (w && u.tpl === "white") T().extraMove = (T().extraMove || 0) + 1; return w; }
 
-  function afterPress(u) { if (u.has && u.has["Half-Step"] && alive(u)) T().halfStep = 1; }
+  // Half-Step: after your own Press, and after your Strike with Two Steps
+  function halfStep(u, kind) { if (u.has && u.has["Half-Step"] && (kind === "press" || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
 
   async function doHeroStrike(u, t, w, o) {
     o = o || {};
@@ -9880,7 +9876,6 @@
     var r0 = await strike(u, t, w, o), hits = r0 && r0.hit ? 1 : 0;
     for (var i = 0; i < near.length; i++) if (alive(near[i]) && alive(u)) { var r1 = await strike(u, near[i], w, { label: o.label, area: true, half: true, noPay: true, unpaid: true, declared: allDecl }); if (r1 && r1.hit) hits++; }
     if (near.length && hits >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, hits);
-    if (u.has && u.has["Two Steps"] && u.has["Half-Step"] && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1;
   }
 
   async function signature(u, t, o) {

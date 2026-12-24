@@ -223,6 +223,7 @@ class U:
         self.press_hits = 0
         self.line = (None, 0)    # The Line (Clean Line): the foe and the stacks
         self.line_now = 0        # what this Strike spends
+        self.shade_round = None  # Already Gone: the round it last worked in
         self.held_by = None
         self.exposed_to = None  # Bad Time to Swing: Exposed to one character's next Strike
         self.patience = 0
@@ -1239,21 +1240,7 @@ class Fight:
         t.F = 0
         d = w + t.Edge - max(0, a.armor())
         self.damage(a, max(1, d), t)
-        if t.has('Sheathe After the Clash'):
-            t.F = 2
-            self.sheathe_after(t)
         return 'def'
-
-    def sheathe_after(self, u):
-        """Sheathe After the Clash: once a fight, the next Strike is a "first Strike" again."""
-        if not self.R['sheathe'] or u.once['sac'] or not (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['draw']):
-            return
-        u.once['sac'] = 1
-        for k in ('onecut', 'bar', 'afsb', 'draw'):
-            u.once[k] = 0
-        u.first_strike_done = False
-        use(u, 'Sheathe After the Clash')
-        self.L(f'      {u.name} sheathes the blade: Sheathe After the Clash.')
 
     def clash_bid(self, a, t, wager):
         """The least Flame t must wager to block a's Strike (a tie cancels it, with no counter)."""
@@ -1298,9 +1285,6 @@ class Fight:
                 self.damage(a, d, t)
         else:
             self.L(f'      {a.name} is out of reach: no counter-Strike.')
-        if t.has('Sheathe After the Clash'):
-            t.F = max(t.F, 2)
-            self.sheathe_after(t)
         return 'def'
 
     def int_ready(self, p, t, a):
@@ -1801,8 +1785,12 @@ class Fight:
             use(t, 'Drunken Flow')
             if t.T >= 3:
                 self.add_flame(t, 1)
-        if t.has('The Shade Cuts') and self.interrupt_free(t):
-            self.spend_interrupt(t)
+        gone = t.has('Already Gone')  # Afterimage once a round, without the interrupt
+        if t.has('The Shade Cuts') and (t.shade_round != self.round if gone else self.interrupt_free(t)):
+            if gone:
+                t.shade_round = self.round
+            else:
+                self.spend_interrupt(t)
             use(t, 'Afterimage + The Shade Cuts')
             self.L(f'    {t.name}\'s shade cuts back:')
             self.press(t, a, label='shade Press')
