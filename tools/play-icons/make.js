@@ -18,7 +18,7 @@ const EMOJI = {
 // scene features, swapped only inside their own chips
 const FEAT = { '▣': 'stone-wall', '▲': 'mountaintop', '≈': 'swamp', '✕': 'spikes', '◐': 'fog', '✸': 'fire', '⤓': 'falling', '≋': 'big-wave' };
 // the menus
-const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', resume: 'hourglass', learn: 'open-book', map: 'treasure-map', log: 'scroll-unfurled', gm: 'scroll-quill', full: 'expand', leave: 'exit-door', party: 'three-friends', fight: 'battle-gear', friends: 'shaking-hands', options: 'cog', site: 'secret-book', hero: 'visored-helm', save: 'save', win: 'laurel-crown', lose: 'broken-skull' };
+const UI = { menu: 'hamburger-menu', back: 'kg-back', play: 'crossed-swords', resume: 'hourglass', learn: 'open-book', map: 'treasure-map', log: 'scroll-unfurled', gm: 'scroll-quill', full: 'expand', leave: 'exit-door', party: 'three-friends', fight: 'battle-gear', friends: 'shaking-hands', options: 'cog', site: 'secret-book', hero: 'visored-helm', save: 'save', win: 'laurel-crown', lose: 'broken-skull', foe: 'death-skull' };
 // a crest for each hero and Discipline
 const HERO = { cutter: 'katana', monk: 'sake-bottle', boss: 'crown', angel: 'angel-wings', white: 'magic-palm', hunter: 'thrown-daggers' };
 const DISC = { 'Belligerent Knight': 'crossed-swords', 'Wall of Throne': 'angel-wings', Juggernaut: 'mailed-fist', 'The Boss': 'crown', Cutter: 'katana', 'Shadeside Knife': 'cloak-dagger', Duellist: 'sword-clash', 'The Hunter': 'hunter-eyes',

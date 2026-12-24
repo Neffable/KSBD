@@ -1,14 +1,16 @@
-/* KSBD play mode: monsters of your own.
+/* KSBD play mode: the enemy builder.
  *
- * Loaded before play.js, which calls KSBDMonsters(api). Each one starts from a foe
- * in the compendium: change its name, numbers and moves, borrow moves from other
- * foes, and write some that the game master runs by hand. The builder is
- * UI.screen "monsters", opened from the fight builder.
+ * Loaded before play.js, which calls KSBDMonsters(api). An enemy starts from nothing
+ * or from a foe in the compendium: set its name, numbers, weapon and model, put moves
+ * together (play-moves.js), borrow moves from other foes, and write some that the
+ * game master runs by hand. The builder is UI.screen "monsters", opened from the
+ * title screen and the fight builder.
  *
  * Saved in this browser under "ksbd-play-monsters-v1":
- *   { "mo_...": { id, base, name, T, kind, role, Def, guard, edge, armor, HP | HPper |
- *     thr and bodies, F, reach, drop: [names of the base's moves left out],
- *     add: [[foe, move]], own: [{ name, text }], at } }
+ *   { "mo_...": { id, base ("" when it's built from nothing), name, T, kind, role, Def,
+ *     guard, edge, armor, HP | HPper | thr and bodies, F, reach, kin, atk: { t, g: [tags] },
+ *     look: { m: model, z: size } (LOOKS in play.js), drop: [names of the base's moves left
+ *     out], add: [[foe, move]], made: [moves put together], own: [{ name, text }], at } }
  * Each is also in FOES under its id, so fights use it like any other foe. A fight
  * carries the records of the monsters in it (recs), for friends, campaigns and
  * fights that outlive the monster: lend() puts those in FOES without saving them.
@@ -21,7 +23,11 @@ window.KSBDMonsters = function (api) {
   var KINDS = { mob: "Mob", standard: "Standard", elite: "Elite", Legend: "Legend" }, ROLES = ["brute", "skirmisher", "artillery", "controller", "leader", "defender"], REACH = ["Close", "Short", "Medium", "Long"];
   var NOBASE = { nand: 1, sister: 1 }; // their own code goes by who they are
   var NUMS = { Def: [1, 20], guard: [0, 15], edge: [0, 25], armor: [0, 8], HP: [1, 200], HPper: [1, 60], thr: [1, 15], bodies: [1, 12], F: [0, 10] };
-  var ED = null, del = null, said = "";
+  var TAGS = ["Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun"], KIN = { "": "Mortal, beast or anything else", devil: "A devil", angel: "An angel" };
+  // what an enemy built from nothing stands on
+  var BLANK = { key: "", name: "Enemy", T: 1, kind: "standard", role: "brute", reach: 0, list: [] };
+  var ED = null, del = null, said = "", home = "";
+  var MV = window.KSBDMoves({ esc: esc, foes: function () { return bases().filter(function (k) { return FOES[k].T < 6; }); }, foeName: function (k) { return FOES[k].name; }, isMob: function (k) { return FOES[k].kind === "mob"; }, byTier: function (ks, on) { return byTier(ks, on); } });
 
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
@@ -30,6 +36,7 @@ window.KSBDMonsters = function (api) {
   function int(x, r, d) { x = Math.round(+x); return isFinite(x) ? Math.max(r[0], Math.min(r[1], x)) : d; }
   function real(k) { return has(FOES, k) && FOES[k].list && FOES[k].key === k && !FOES[k].own; }
   function bases() { return Object.keys(FOES).filter(function (k) { return real(k) && !NOBASE[k]; }); }
+  function baseOf(m) { return m.base ? FOES[m.base] : BLANK; }
   function isMove(m) { return !!m[1] && m[0] !== "note"; }
 
   // ------------------------------------------------------------ the numbers in docs/rules/foes.md, "Building a foe"
@@ -50,29 +57,39 @@ window.KSBDMonsters = function (api) {
 
   // ------------------------------------------------------------ the records
   function clean(m) {
-    if (!isObj(m) || !ID.test(m.id) || !real(m.base) || NOBASE[m.base]) return null;
-    var b = FOES[m.base], T = int(m.T, [1, 5], Math.min(5, b.T)), leg = b.kind === "Legend";
-    var kind = leg ? "Legend" : has(KINDS, m.kind) && m.kind !== "Legend" ? m.kind : b.kind, role = ROLES.indexOf(m.role) >= 0 ? m.role : b.role, u = usual(T, kind, role);
+    if (!isObj(m) || !ID.test(m.id) || m.base !== "" && (!real(m.base) || NOBASE[m.base])) return null;
+    var b = baseOf(m), T = int(m.T, [1, 5], Math.min(5, b.T)), leg = b.kind === "Legend";
+    var kind = leg ? "Legend" : has(KINDS, m.kind) && (m.kind !== "Legend" || !m.base) ? m.kind : b.kind, role = ROLES.indexOf(m.role) >= 0 ? m.role : b.role, u = usual(T, kind, role);
     var o = { id: m.id, base: m.base, name: line(m.name, 40), T: T, kind: kind, role: role, at: +m.at || 0, reach: int(m.reach, [0, 3], b.reach || 0) };
     ["Def", "guard", "edge", "armor", "F"].concat(sizes(kind)).forEach(function (k) { o[k] = int(m[k], NUMS[k], u[k]); });
     o.drop = b.hand ? [] : (Array.isArray(m.drop) ? m.drop : []).map(String).filter(function (n, i, all) { return all.indexOf(n) === i && b.list.some(function (x) { return x[1] === n; }); });
     o.add = (Array.isArray(m.add) ? m.add : []).filter(function (a) { return Array.isArray(a) && lendable(a[0]).some(function (x) { return x[1] === a[1]; }); }).slice(0, MAXMOVES).map(function (a) { return [a[0], a[1]]; });
     o.own = (Array.isArray(m.own) ? m.own : []).filter(isObj).slice(0, MAXMOVES).map(function (x) { return { name: line(x.name, 40), text: line(x.text, 400) }; });
+    var sig = false;
+    o.made = (Array.isArray(m.made) ? m.made : []).map(MV.clean).filter(function (x) {
+      if (!x || MV.KINDS[x.p].legend && kind !== "Legend" || x.p === "sig" && sig) return false;
+      if (x.p === "sig") sig = true;
+      return true;
+    }).slice(0, MAXMOVES);
+    if (!m.base) o.kin = has(KIN, m.kin) ? m.kin : "";
+    if (isObj(m.atk) || !m.base) { var a = isObj(m.atk) ? m.atk : { g: ["Bladed"] }; o.atk = { t: line(a.t, 60).replace(/[();]/g, ""), g: TAGS.filter(function (t) { return Array.isArray(a.g) && a.g.indexOf(t) >= 0; }) }; }
+    var look = api.LOOKS.clean(m.look); if (look) o.look = look;
     return o;
   }
   // the moves another foe can lend: those with effects of their own, outside a Legend's phases
   function lendable(k) { return real(k) ? FOES[k].list.filter(function (m) { return isMove(m) && m[5] && (m[3] === "run" || m[3] === "part") && !/^phase/.test(m[0]) && !m[5].pair && !m[5].phase; }) : []; }
   function fresh(k) {
-    var b = FOES[k], o = { id: "mo_" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), base: k, name: "", T: Math.min(5, b.T), kind: b.kind, role: b.role, reach: b.reach || 0 };
+    var b = k ? FOES[k] : BLANK, o = { id: "mo_" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), base: k, name: "", T: Math.min(5, b.T), kind: b.kind, role: b.role, reach: b.reach || 0 };
     Object.keys(NUMS).forEach(function (n) { if (b[n] !== undefined) o[n] = b[n]; });
     return clean(o);
   }
 
-  // effects from several moves, put together as hooks/foe_blocks.py does
+  // effects from several moves, put together as hooks/foe_blocks.py does. Of two numbers the larger counts
   function merge(into, more) {
     Object.keys(more).forEach(function (k) {
       var v = more[k], w = into[k];
-      if (k === "reach") into[k] = Math.max(v, w || 0);
+      if (typeof v === "number" && typeof w === "number") into[k] = Math.max(v, w);
+      else if (w === "all") return; // clears everything already
       else if (k === "sig" && w) return; // one Signature each: its own first
       else if (Array.isArray(v) && Array.isArray(w)) into[k] = w.concat(copy(v));
       else if (isObj(v) && isObj(w)) merge(w, v);
@@ -81,18 +98,22 @@ window.KSBDMonsters = function (api) {
     return into;
   }
   function put(m, lent) {
-    var b = FOES[m.base], list = b.list.filter(function (x) { return m.drop.indexOf(x[1]) < 0; }).concat(m.add.map(function (a) { return lendable(a[0]).filter(function (x) { return x[1] === a[1]; })[0]; }).filter(Boolean)), fx = {};
+    var b = baseOf(m), names = b.list.map(function (x) { return x[1]; }).concat(m.add.map(function (a) { return a[1]; })), made = m.made.map(function (x) { return MV.build(x, names); }).filter(Boolean), list = b.list.filter(function (x) { return m.drop.indexOf(x[1]) < 0; }).concat(m.add.map(function (a) { return lendable(a[0]).filter(function (x) { return x[1] === a[1]; })[0]; }).filter(Boolean)).concat(made), fx = {};
     list.forEach(function (x) { if (x[5]) merge(fx, x[5]); });
     delete fx.pair;
     var own = m.own.filter(function (x) { return x.name || x.text; }).map(function (x) { return ["", x.name || "Its own move", x.text, "not", "The game master runs this one by hand."]; });
     // a foe whose moves are written out in play.js brings that code along
     var f = b.hand ? Object.assign({}, b) : { swims: b.swims, moves: "" };
-    f.name = m.name || "Your " + b.name; f.look = b.name; f.block = b.block || b.name;
+    f.name = m.name || "Your " + (m.base ? b.name : "enemy"); f.block = b.block || b.name;
+    if (m.base) f.look = b.name; // its crest
+    f.dress = m.look;
+    if (m.kin) f[m.kin] = true;
+    if (m.atk) f.atk = { text: (m.atk.t || (m.atk.g.length ? "Its weapon" : "Its power")) + " (" + (m.atk.g.join(", ") || "no tag") + ")", tags: m.atk.g };
     ["T", "kind", "role", "Def", "guard", "edge", "armor", "F", "reach", "HP", "HPper", "thr", "bodies"].forEach(function (k) { if (m[k] === undefined) delete f[k]; else f[k] = m[k]; });
     delete f.pairOf; delete f.sisters;
     ["devil", "angel", "human", "beast", "priest"].concat(b.kin || []).forEach(function (k) { if (b[k]) f[k] = b[k]; });
     if (Object.keys(fx).length || !b.hand) api.wire(f, fx, list.concat(own));
-    f.key = m.id; f.list = list.concat(own); f.hand = false; f.where = "Your monsters"; f.kin = b.kin; f.at = undefined; f.own = true; f.lent = !!lent; f.rec = m;
+    f.key = m.id; f.list = list.concat(own); f.hand = false; f.where = "Your enemies"; f.kin = m.kin || b.kin; f.at = undefined; f.own = true; f.lent = !!lent; f.rec = m;
     FOES[m.id] = f;
   }
   function read() { var o; try { o = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { o = null; } return isObj(o) ? o : {}; }
@@ -125,50 +146,66 @@ window.KSBDMonsters = function (api) {
   }
   function listHtml() {
     var ms = all();
-    return "<p>Start from a foe in the compendium and make it your own: another name, other numbers, other moves. It's then in the fight builder's list with the rest.</p>" +
-      '<label>Start from <select data-mon-base>' + byTier(bases(), UI.monBase) + "</select></label><p>" + btn('data-mon="new"', "Make a monster", "kp-main") + "</p>" +
+    return "<p>Build an enemy from nothing, or start from one in the compendium and change it. It's then in the fight builder's list with the rest, and the game master can add it in the middle of a fight.</p>" +
+      "<p>" + btn('data-mon="blank"', "Build one from nothing", "kp-main") + "</p>" +
+      '<label>Or start from <select data-mon-base>' + byTier(bases(), UI.monBase) + "</select></label><p>" + btn('data-mon="new"', "Change this one") + "</p>" + (ms.length ? "<h3>Your enemies</h3>" : "") +
       (ms.length ? ms.map(function (m) {
-        return '<div class="kpc-card"><b>' + esc(FOES[m.id].name) + '</b><p class="kp-hint">Tier ' + ROMAN[m.T] + " " + m.kind + ", " + m.role + ", from " + esc(FOES[m.base].name) + ". " + sums(m) + '</p><div class="kp-row">' + btn('data-mon="edit" data-id="' + m.id + '"', "Edit") + btn('data-mon="copy" data-id="' + m.id + '"', "Copy") +
+        return '<div class="kpc-card">' + api.LOOKS.pic(m.look, "kp-lookpic") + '<b>' + esc(FOES[m.id].name) + '</b><p class="kp-hint">Tier ' + ROMAN[m.T] + " " + m.kind + ", " + m.role + (m.base ? ", from " + esc(FOES[m.base].name) : "") + ". " + sums(m) + '</p><div class="kp-row">' + btn('data-mon="edit" data-id="' + m.id + '"', "Edit") + btn('data-mon="copy" data-id="' + m.id + '"', "Copy") +
           btn('data-mon="del" data-id="' + m.id + '"', del === m.id ? "Delete it for good?" : "Delete", del === m.id ? "kpf-sure" : "") + "</div></div>";
       }).join("") : '<p class="kp-hint">None yet.</p>');
   }
   function num(m, k, label, hint) { return "<label>" + label + ' <input type="number" inputmode="numeric" min="' + NUMS[k][0] + '" max="' + NUMS[k][1] + '" data-mon-f="' + k + '" value="' + m[k] + '">' + (hint ? '<small class="kp-hint">' + hint + "</small>" : "") + "</label>"; }
   function moveHtml(x, b) { return '<div class="kpo-move"><div><b>' + esc(x[1]) + "</b>" + (x[0] ? ' <span class="kp-hint">' + esc(api.slot(x[0])) + "</span>" : "") + ": " + esc(x[2]) + (x[4] ? ' <small class="kp-hint">' + esc(x[4]) + "</small>" : "") + "</div>" + b + "</div>"; }
   function editHtml() {
-    var m = ED, b = FOES[m.base], full = m.add.length >= MAXMOVES, lender = UI.monFrom && lendable(UI.monFrom).length ? UI.monFrom : "";
-    var gone = b.list.filter(function (x) { return isMove(x) && m.drop.indexOf(x[1]) >= 0; });
-    return '<div class="kp-row">' + btn('data-mon="list"', "‹ All your monsters") + btn('data-mon="use"', "Put it in a fight", "kp-main") + '<span class="kp-hint" role="status" data-mon-said>' + esc(said) + "</span></div>" +
-      '<label>Name <input type="text" maxlength="40" data-mon-f="name" placeholder="' + esc("Your " + b.name) + '" value="' + esc(m.name) + '"></label><p class="kp-hint">Made from ' + esc(b.name) + ".</p>" +
-      '<div class="kpo-grid"><label>Tier <select data-mon-f="T">' + [1, 2, 3, 4, 5].map(function (T) { return opt(T, ROMAN[T], T === m.T); }).join("") + "</select></label><label>Kind <select data-mon-f=\"kind\"" + (b.kind === "Legend" ? " disabled" : "") + ">" + Object.keys(KINDS).filter(function (k) { return (k === "Legend") === (b.kind === "Legend"); }).map(function (k) { return opt(k, KINDS[k], k === m.kind); }).join("") +
-      '</select></label><label>Role <select data-mon-f="role">' + ROLES.map(function (r) { return opt(r, r.charAt(0).toUpperCase() + r.slice(1), r === m.role); }).join("") + "</select></label></div>" +
+    var m = ED, b = baseOf(m), leg = m.base && b.kind === "Legend", full = m.add.length >= MAXMOVES, lender = UI.monFrom && lendable(UI.monFrom).length ? UI.monFrom : "";
+    var gone = b.list.filter(function (x) { return isMove(x) && m.drop.indexOf(x[1]) >= 0; }), atk = m.atk || { t: "", g: [] };
+    var sigs = b.list.filter(function (x) { return x[0] === "sig" && m.drop.indexOf(x[1]) < 0; }).length + m.add.filter(function (a) { return lendable(a[0]).some(function (x) { return x[0] === "sig" && x[1] === a[1]; }); }).length + m.made.filter(function (x) { return x.p === "sig"; }).length;
+    return '<div class="kp-row">' + btn('data-mon="list"', "‹ All your enemies") + btn('data-mon="use"', "Put it in a fight", "kp-main") + '<span class="kp-hint" role="status" data-mon-said>' + esc(said) + "</span></div>" +
+      '<label>Name <input type="text" maxlength="40" data-mon-f="name" placeholder="' + esc("Your " + (m.base ? b.name : "enemy")) + '" value="' + esc(m.name) + '"></label>' + (m.base ? '<p class="kp-hint">Made from ' + esc(b.name) + ".</p>" : "") +
+      '<div class="kpo-grid"><label>Tier <select data-mon-f="T">' + [1, 2, 3, 4, 5].map(function (T) { return opt(T, ROMAN[T], T === m.T); }).join("") + "</select></label><label>Kind <select data-mon-f=\"kind\"" + (leg ? " disabled" : "") + ">" + Object.keys(KINDS).filter(function (k) { return !m.base || (k === "Legend") === !!leg; }).map(function (k) { return opt(k, KINDS[k], k === m.kind); }).join("") +
+      '</select></label><label>Role <select data-mon-f="role">' + ROLES.map(function (r) { return opt(r, r.charAt(0).toUpperCase() + r.slice(1), r === m.role); }).join("") + "</select></label>" +
+      (m.base ? "" : '<label>What it is <select data-mon-f="kin">' + Object.keys(KIN).map(function (k) { return opt(k, KIN[k], k === m.kin); }).join("") + "</select></label>") + "</div>" +
+      '<div data-mon-sum>' + sumHtml(m) + "</div>" +
+      "<h3>Model</h3>" + api.LOOKS.html('data-look="mon"', m.look) +
       '<h3>Numbers</h3><p class="kp-hint">Changing the Tier, kind or role moves these by what the rules give. In a fight every foe also gets the full-party bonuses.</p><div class="kpo-grid">' + num(m, "Def", "Defense") + num(m, "guard", "Guard") + num(m, "edge", "Edge") + num(m, "armor", "Armor") +
       (m.kind === "mob" ? num(m, "bodies", "Bodies") + num(m, "thr", "Threshold") : m.kind === "Legend" ? num(m, "HPper", "HP per hero") : num(m, "HP", "HP")) + num(m, "F", "Flame at the start") +
       '<label>Its attacks reach <select data-mon-f="reach">' + REACH.map(function (r, i) { return opt(i, r, i === m.reach); }).join("") + "</select></label></div><p>" + btn('data-mon="usual"', "Set the usual numbers for its Tier, kind and role") + "</p>" +
-      "<h3>Moves</h3>" + (b.hand ? '<p class="kp-hint">' + esc(b.name) + "'s own moves come as a set. You can add to them.</p>" : "") +
+      '<h3>What it fights with</h3><label>In words <input type="text" maxlength="60" data-mon-atk placeholder="' + esc(m.atk ? "A chipped cleaver" : api.attacks(m.base) || "Nothing") + '" value="' + esc(atk.t) + '"></label><div class="kp-row kpo-tags" role="group" aria-label="Attack tags">' + TAGS.map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (atk.g.indexOf(t) >= 0 ? " kp-on" : "") + '" aria-pressed="' + (atk.g.indexOf(t) >= 0) + '" data-mon="tag" data-id="' + t + '">' + t + "</button>"; }).join("") +
+      (m.base && m.atk ? btn('data-mon="unatk"', "Back to " + esc(b.name) + "'s own") : "") + '</div><p class="kp-hint">' + (m.atk ? "Pick every tag that fits. Fire, spells and whips have none. A Gun has to be loaded, unless it has the passive for that." : "It fights with what " + esc(b.name) + " does until you change this.") + "</p>" +
+      '<h3>Moves</h3><p class="kp-hint">' + { mob: "One move is usual for a mob.", standard: "Two moves are usual for a standard enemy.", elite: "Three or four moves are usual for an elite.", Legend: "Two or three moves for each phase, and a Signature, are usual for a Legend." }[m.kind] + " The computer plays these, and you can pick them yourself when you run the foes.</p>" + (b.hand ? '<p class="kp-hint">' + esc(b.name) + "'s own moves come as a set. You can add to them.</p>" : "") +
       b.list.filter(function (x) { return isMove(x) && m.drop.indexOf(x[1]) < 0; }).map(function (x) { return moveHtml(x, b.hand ? "" : btn('data-mon="drop" data-id="' + esc(x[1]) + '" aria-label="Take out ' + esc(x[1]) + '"', "✕")); }).join("") +
       m.add.map(function (a, i) { var x = lendable(a[0]).filter(function (y) { return y[1] === a[1]; })[0]; return moveHtml(x, btn('data-mon="unadd" data-id="' + i + '" aria-label="Take out ' + esc(x[1]) + '"', "✕")); }).join("") +
       (gone.length ? '<div class="kp-row"><span>Taken out</span>' + gone.map(function (x) { return btn('data-mon="keep" data-id="' + esc(x[1]) + '"', "Put back " + esc(x[1])); }).join("") + "</div>" : "") +
+      m.made.map(MV.form).join("") +
+      (m.made.length < MAXMOVES ? '<h4>Make a move</h4><div class="kpo-kinds">' + Object.keys(MV.KINDS).filter(function (p) { return !MV.KINDS[p].legend || m.kind === "Legend"; }).map(function (p) { var had = p === "sig" && sigs; return btn('data-mon="make" data-id="' + p + '"' + (had ? ' disabled title="It has a Signature already"' : ""), esc(MV.KINDS[p].label)); }).join("") + "</div>" : "") +
       (full ? "" : '<h4>Borrow a move</h4><div class="kpo-grid"><label>From <select data-mon-from>' + opt("", "Pick a foe", !lender) + byTier(Object.keys(FOES).filter(function (k) { return lendable(k).length; }), lender) + "</select></label></div>" +
         (lender ? lendable(lender).map(function (x) { var on = m.add.some(function (a) { return a[0] === lender && a[1] === x[1]; }); return moveHtml(x, btn('data-mon="add" data-id="' + esc(x[1]) + '" aria-label="Add ' + esc(x[1]) + '"' + (on ? " disabled" : ""), on ? "Added" : "Add")); }).join("") : "")) +
-      '<h4>Moves you run by hand</h4><p class="kp-hint">The computer doesn\'t play these. In a fight they\'re in the game master\'s tools, with a button that says in the log that it was used.</p>' +
+      '<h4>Moves you run by hand</h4><p class="kp-hint">For anything the lists above can\'t do. The computer doesn\'t play these: in a fight they\'re in the game master\'s tools, with a button that says in the log that it was used.</p>' +
       m.own.map(function (x, i) { return '<fieldset class="kpc-way"><legend>Your move ' + (i + 1) + '</legend><label>Name <input type="text" maxlength="40" data-mon-own="name" data-n="' + i + '" value="' + esc(x.name) + '"></label><label>What it does <textarea rows="2" maxlength="400" data-mon-own="text" data-n="' + i + '">' + esc(x.text) + "</textarea></label>" + btn('data-mon="unown" data-id="' + i + '"', "Remove") + "</fieldset>"; }).join("") +
       (m.own.length < MAXMOVES ? "<p>" + btn('data-mon="own"', "Write a move") + "</p>" : "");
   }
+  // what it costs in a fight, and whatever is past the usual for its Tier, kind and role: the points don't count that
+  function sumHtml(m) {
+    var u = usual(m.T, m.kind, m.role), L = { Def: "Defense", guard: "Guard", edge: "Edge", armor: "Armor", HP: "HP", HPper: "HP per hero", thr: "Threshold", bodies: "Bodies", F: "Flame" }, up = [], down = [];
+    Object.keys(L).forEach(function (k) { if (m[k] === undefined || u[k] === undefined || m[k] === u[k] || k === "bodies" && m[k] <= 8 && m[k] >= 3) return; (m[k] > u[k] ? up : down).push(L[k] + (m[k] > u[k] ? " +" : " −") + Math.abs(m[k] - u[k])); });
+    return '<p class="kp-hint">' + esc(api.worth(m.id)) + "</p>" + (up.length || down.length ? '<p class="kp-hint">Against the usual for its Tier, kind and role: ' + up.concat(down).join(", ") + ". The points don't count that.</p>" : "");
+  }
   function draw() {
     var sc = root.querySelector(".kpa-scroll"), top = sc && root.querySelector(".kpo-page") ? sc.scrollTop : 0;
-    var body = '<div class="kpc kpc-page kpo-page">' + (ED ? editHtml() : btn('data-mon="out"', "‹ Back to the fight") + listHtml()) + "</div>";
-    root.innerHTML = '<div class="kp' + (api.APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(api.APP_HOME) + '">‹ KSBD</a><b>' + (ED ? "Edit a monster" : "Your monsters") + '</b></header><div class="kpa-scroll">' + body + "</div>" : '"><h3>' + (ED ? "Edit a monster" : "Your monsters") + "</h3>" + body) + "</div>";
+    var body = '<div class="kpc kpc-page kpo-page">' + (ED ? editHtml() : btn('data-mon="out"', home === "title" ? "‹ Back" : "‹ Back to the fight") + listHtml()) + "</div>";
+    root.innerHTML = '<div class="kp' + (api.APP ? ' kpa kpa-setup"><header class="kpa-top"><a class="kpa-home" href="' + esc(api.APP_HOME) + '">‹ KSBD</a><b>' + (ED ? "Edit an enemy" : "Enemy builder") + '</b></header><div class="kpa-scroll">' + body + "</div>" : '"><h3>' + (ED ? "Edit an enemy" : "Enemy builder") + "</h3>" + body) + "</div>";
     sc = root.querySelector(".kpa-scroll"); if (sc) sc.scrollTop = top;
   }
-  function open(id) { ED = id ? all().filter(function (m) { return m.id === id; })[0] || null : null; del = null; said = ""; UI.screen = "monsters"; api.render(); }
-  function begin(k) { if (!real(k) || NOBASE[k]) return; var m = fresh(k); store(m); open(m.id); }
+  function open(id) { ED = id ? all().filter(function (m) { return m.id === id; })[0] || null : null; del = null; said = ""; if (UI.screen !== "monsters") home = UI.screen; UI.screen = "monsters"; api.render(); }
+  function begin(k) { if (k !== "" && (!real(k) || NOBASE[k])) return; var m = fresh(k); store(m); open(m.id); }
   function out() { ED = null; UI.setup.enc = "fb"; UI.screen = "setup"; api.saveSetup(); if (api.tab) api.tab("fight"); api.render(); }
   function click(what, id) {
     var sure = del, m = ED; del = null;
     if (what === "open" || what === "list") { open(); return; }
     if (what === "from") { begin(id); return; }
     if (what === "new") { begin(root.querySelector("[data-mon-base]").value); return; }
-    if (what === "out") { out(); return; }
+    if (what === "blank") { begin(""); return; }
+    if (what === "out") { if (home === "title") { ED = null; UI.screen = "title"; api.render(); } else out(); return; }
     if (what === "edit") { open(id); return; }
     if (what === "copy") { var c = clean(all().filter(function (x) { return x.id === id; })[0]); c.id = fresh(c.base).id; c.name = line(FOES[id].name + " copy", 40); store(c); open(c.id); return; }
     if (what === "del") { if (sure !== id) del = id; else { var o = read(); delete o[id]; write(o); load(); } api.render(); return; }
@@ -179,11 +216,19 @@ window.KSBDMonsters = function (api) {
     if (what === "keep") m.drop = m.drop.filter(function (n) { return n !== id; });
     if (what === "add") m.add.push([UI.monFrom, id]);
     if (what === "unadd") m.add.splice(+id, 1);
+    if (what === "make") m.made.push(MV.fresh(id));
+    if (what === "unmake") m.made.splice(+id, 1);
+    if (what === "tag") { if (!m.atk) m.atk = { t: "", g: [] }; var at = m.atk.g.indexOf(id); if (at < 0) m.atk.g.push(id); else m.atk.g.splice(at, 1); }
+    if (what === "unatk") delete m.atk;
     if (what === "own") m.own.push({ name: "", text: "" });
     if (what === "unown") m.own.splice(+id, 1);
-    ED = m = clean(m); store(m); draw(); if (api.after) api.after();
-    var f = what === "own" ? root.querySelectorAll('[data-mon-own="name"]') : null; if (f && f.length) f[f.length - 1].focus();
+    redo(m);
+    var f = what === "own" ? root.querySelectorAll('[data-mon-own="name"]') : what === "make" ? root.querySelectorAll('[data-mon-made="name"]') : what === "tag" ? root.querySelectorAll('[data-mon="tag"][data-id="' + id + '"]') : null; if (f && f.length) f[f.length - 1].focus({ preventScroll: what !== "own" });
+    if (what === "make" && f.length) f[f.length - 1].closest("fieldset").scrollIntoView({ block: "nearest" });
   }
+  function redo(m) { ED = clean(m); store(ED); draw(); if (api.after) api.after(); }
+  // a model or a size picked for the enemy being edited
+  function dress(patch) { if (!ED || UI.screen !== "monsters") return; ED.look = Object.assign({}, ED.look, patch); redo(ED); }
   root.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-mon]");
     if (b && !b.disabled) { ev.preventDefault(); click(b.dataset.mon, b.dataset.id); }
@@ -194,8 +239,14 @@ window.KSBDMonsters = function (api) {
     if (d.monBase !== undefined) { UI.monBase = v; return; }
     if (!m || UI.screen !== "monsters") return;
     if (d.monFrom !== undefined) { if (ev.type === "change") { UI.monFrom = v; draw(); if (api.after) api.after(); root.querySelector("[data-mon-from]").focus({ preventScroll: true }); } return; }
-    if (d.monOwn) m.own[+d.n][d.monOwn] = line(v, d.monOwn === "name" ? 40 : 400);
+    if (d.monMade) {
+      var mv = m.made[+d.n]; if (!mv) return;
+      if (d.monMade === "name") mv.name = line(v, 40);
+      else { if (ev.type !== "change") return; mv[d.monMade] = v; redo(m); root.querySelector('[data-mon-made="' + d.monMade + '"][data-n="' + d.n + '"]').focus({ preventScroll: true }); return; }
+    } else if (d.monAtk !== undefined) { if (!v && !m.atk) return; if (!m.atk) { redo(Object.assign(m, { atk: { t: line(v, 60), g: api.tags(m.base) } })); var w = root.querySelector("[data-mon-atk]"); w.focus({ preventScroll: true }); w.setSelectionRange(v.length, v.length); return; } m.atk.t = line(v, 60).replace(/[();]/g, ""); }
+    else if (d.monOwn) m.own[+d.n][d.monOwn] = line(v, d.monOwn === "name" ? 40 : 400);
     else if (k === "name") m.name = line(v, 40);
+    else if (k === "kin") m.kin = has(KIN, v) ? v : "";
     else if (/^(T|kind|role)$/.test(k)) {
       if (ev.type !== "change") return;
       // carry on from what's there: only the difference between the two is applied
@@ -205,10 +256,10 @@ window.KSBDMonsters = function (api) {
     } else if (k === "reach") m.reach = int(v, [0, 3], 0);
     else if (k) { if (v === "") return; m[k] = int(v, NUMS[k], m[k]); if (ev.type === "change") ev.target.value = m[k]; }
     else return;
-    store(m); var st = root.querySelector("[data-mon-said]"); if (st) st.textContent = said;
+    store(m); var st = root.querySelector("[data-mon-said]"), sm = root.querySelector("[data-mon-sum]"); if (st) st.textContent = said; if (sm) sm.innerHTML = sumHtml(m);
   }
   root.addEventListener("input", typed); root.addEventListener("change", typed);
 
   load();
-  return { draw: draw, open: open, all: all, clean: clean, store: store, recs: recs, lend: lend, usual: usual, load: load, canStart: function (k) { return real(k) && !NOBASE[k]; } };
+  return { dress: dress, moves: MV, draw: draw, open: open, all: all, clean: clean, store: store, recs: recs, lend: lend, usual: usual, load: load, canStart: function (k) { return real(k) && !NOBASE[k]; } };
 };

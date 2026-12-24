@@ -64,9 +64,10 @@ window.KSBDGame = (function () {
     return u.side === "pc" ? heroCrest(A.HEROES[u.key] || { disc: u.disc }, u.tpl || u.key) : foeCrest(u.def || u);
   }
   // inside a character's disc: the crest, with a mob's bodies or its number when there are several alike
-  function face(u) {
+  // (or the picture of a model picked for it)
+  function face(u, text, pic) {
     var no = /\s(\d+)$/.exec(u.name || "");
-    return icon(crest(u), "kg-crest") + (u.kind === "mob" ? '<span class="kg-n">' + u.bodies + "</span>" : no ? '<span class="kg-n kg-no">' + no[1] + "</span>" : "");
+    return (pic || icon(crest(u), "kg-crest")) + (u.kind === "mob" ? '<span class="kg-n">' + u.bodies + "</span>" : no ? '<span class="kg-n kg-no">' + no[1] + "</span>" : "");
   }
 
   // ------------------------------------------------------------ the title screen
@@ -103,6 +104,7 @@ window.KSBDGame = (function () {
         item('data-camp="list"', "log", "Campaigns", "Fights and story, scene by scene") +
         (root.dataset.creator ? link(root.dataset.creator, "hero", "Character builder", "Make a hero or level one up") : "") +
         item('data-mapset="build"', "map", "Map builder") +
+        item('data-mon="open"', "foe", "Enemy builder") +
         (root.dataset.backup ? link(root.dataset.backup, "save", "Back up", "Save or load your characters, maps, fights and campaigns") : "")) +
         '<div class="kg-minor"><button type="button" class="kg-round" data-game="sound" aria-label="Sound ' + (A.soundOn() ? "on" : "off") + '" title="Sound">' + icon(A.soundOn() ? "speaker" : "speaker-off") + "</button>" +
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +

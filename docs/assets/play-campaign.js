@@ -663,7 +663,7 @@ window.KSBDCampaigns = function (api) {
       (mine.length ? '<optgroup label="Your fights">' + mine.map(function (x) { return opt(x.id, x.name, x.id === id); }).join("") + "</optgroup>" : "") +
       '<optgroup label="From the compendium">' + api.ENCOUNTERS.map(function (e) { return opt(e.id, e.name + " (" + e.level + ")", s.src === "set" && s.enc === e.id); }).join("") + "</optgroup></select></label>" +
       (s.src === "set" ? '<label>Its Tier <select data-kpc="tier">' + [0, 1, 2, 3, 4, 5].map(function (t) { return opt(t, t ? "Tier " + ROMAN[t] : "The party's", s.tier === t); }).join("") + "</select></label>" : '<p class="kp-hint">' + esc(FIGHTS.names(s.fb.foes)) + ". Foes you built fight as printed, whatever the party's size.</p>") +
-      (gone ? "<p>" + btn('data-camp="adopt"', "Add it to your fights") + ' <span class="kp-hint">Then you can change it there, with its map and monsters.</span></p>' : "") +
+      (gone ? "<p>" + btn('data-camp="adopt"', "Add it to your fights") + ' <span class="kp-hint">Then you can change it there, with its map and enemies.</span></p>' : "") +
       "<p>" + btn('data-camp="build"', "Build a fight") + ' <span class="kp-hint">Save it there, and it\'s in this list.</span></p>';
   }
   function tick(k, on, text) { return '<label class="kp-chk"><input type="checkbox" data-kpc="' + k + '"' + (on ? " checked" : "") + "> " + text + "</label>"; }

@@ -1006,3 +1006,19 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpar-keep li ul { margin: 0.4rem 0; padding-left: 1.2rem; }
 #ksbd-play .kpar-keeprow { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
 #ksbd-play .kpar-keeprow .kp-btn { flex: none; min-height: 2.6rem; }
+
+/* picking a model (LOOKS in play.js), and moves put together in the enemy builder */
+#ksbd-play .kp-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 0.4rem; margin: 0.4rem 0; }
+#ksbd-play .kp-look { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; padding: 0.3rem 0.2rem 0.35rem; border: 1px solid var(--kp-line-2); border-radius: var(--kp-radius); background: var(--kp-surface); color: inherit; font: inherit; font-size: 0.68rem; line-height: 1.2; text-align: center; cursor: pointer; }
+#ksbd-play .kp-look img, #ksbd-play .kp-look i { width: 3.6rem; height: 3.6rem; object-fit: contain; }
+#ksbd-play .kp-look img { border-radius: 50%; background: radial-gradient(circle, rgba(234, 223, 202, 0.42), rgba(234, 223, 202, 0) 70%); }
+#ksbd-play .kp-look i { display: grid; place-items: center; font-style: normal; font-size: 1.6rem; color: var(--kp-muted); }
+#ksbd-play .kp-look.kp-on { border-color: var(--kp-gold); box-shadow: inset 0 0 0 1px var(--kp-gold); }
+#ksbd-play .kp-look:focus-visible { outline: 2px solid var(--kp-gold); outline-offset: 2px; }
+#ksbd-play .kp-look:disabled { opacity: 0.5; cursor: default; }
+#ksbd-play .kp-facepic { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); }
+#ksbd-play .kp-lookpic { float: right; width: 3.4rem; height: 3.4rem; object-fit: contain; }
+#ksbd-play .kpo-kinds { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+#ksbd-play .kpo-kinds .kp-btn, #ksbd-play .kpo-tags .kp-btn { min-height: 2.4rem; }
+#ksbd-play .kpo-made select { width: 100%; max-width: 100%; }
+#ksbd-play .kpo-says { margin: 0.5rem 0; }
