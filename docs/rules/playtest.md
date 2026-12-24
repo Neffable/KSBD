@@ -1438,6 +1438,15 @@ Ethan asked which nodes of [The Art of Cutting](styles.md#the-art-of-cutting) di
 - ***Sheathe After the Clash*** also sheathes the blade once a fight now. It moved these results by less than half a point, because this Cutter seldom wins a clash.
 - **Not measured:** *Unhurried Feet*, *Find the Seam*, *Cut the Thread*, *Unravel* and *Cut Between Moments*. The mock fights don't play them.
 
+### Second pass on the Art of Cutting
+
+Three more parts of the tree were stronger on paper than in a fight. *Through the Guard* now deals +2 damage, *Return to the Scabbard* costs the free move instead of an action, and *Sever Fate* lets a Declared Strike land a gambit once a fight. *Find the Seam* went from a passive to a free ability, because you choose when to use it and on whom.
+
+- ***Through the Guard* is worth taking now.** With it, the party of the table above wins 0.7 points more often at Tiers III and IV. Before, it made no difference.
+- ***Return to the Scabbard* still barely shows,** at 0.1 points. That's within the error of the test.
+- **The style keeps its place.** In a party with three other styles, the Art of Cutting gives +24 points before and after, and Ki Rata still leads it with +31.
+- **Not measured:** the new *Sever Fate* and *Find the Seam*. The mock fights don't play Severance.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
