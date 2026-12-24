@@ -7072,6 +7072,8 @@
         var why = diffNeed(u, nextCell(u, o.dir), "sprint");
         if (why) { log("info", esc(why) + "."); return; }
         var fs = sprintFree(u);
+        // sprinting out of Close is still a Withdraw: it takes the free move too, if that's left
+        if (!T().moved && mustWithdraw(u, pursues(u, nextCell(u, o.dir).c))) { T().moved = true; log("info", nm(u) + " uses the free move as well to Withdraw from Close."); }
         if (!fs) { T().acts--; T().paidSprint = true; }
         T().used.Sprint = true; if (await stepUnit(u, o.dir, "sprint")) { log("info", nm(u) + " sprints" + (fs ? riding(u) ? " for free, in the saddle" : " for free (Unlimited Chariot)" : "") + "."); if (!fs && gtag(u, "fullTilt")) { addSpeed(u, 1); log("pc", nm(u) + " rides flat out: Speed " + u.speed + " (Full Tilt)."); } }
       } },
@@ -9911,7 +9913,7 @@
   }
 
   // Free move: one band toward/away. Withdrawing from Close costs an action
-  // instead of the free move. Half-Step and the Will rider give extra moves
+  // as well as the free move. Half-Step and the Will rider give extra moves
   // that ignore Withdraw. Seo's Fold Space makes the free move a teleport.
   // your own move on your turn, which Undo can take back
   // Imperceptible Speed: Seo's one band a round, between turns. Alone, nobody
@@ -9951,6 +9953,8 @@
   function moveBands(u) { var n = 1; if (u.gp && u.gp.length) gmatch(u, "freeMove", null, null, {}).forEach(function (c) { n = Math.max(n, c.n); }); return n; }
   // the second band of a two-band free move: Withdraw and Difficult ground still stop it
   function canMoreMove(u, c, hunt) { return !!(G.turn.moreMove > 0) && (!holders(u).length || !!hunt || u.role === "skirmisher" || gflagSafe(u, "freeWithdraw")) && (!slowU(u) || !!(hunt && hunt.diff)); }
+  // leaving Close is a Withdraw for u: a foe holds it there and nothing lets it slip away
+  function mustWithdraw(u, hunt) { return holders(u).length > 0 && !hunt && u.tpl !== "white" && u.role !== "skirmisher" && !(u.gp && gflag(u, "freeWithdraw")); }
   async function freeMove(u, dir) {
     var t = T();
     var leaving = holders(u).length > 0;
@@ -9963,11 +9967,11 @@
     if (leaving && !fold && t.halfStep) { t.halfStep = 0; how = "slip"; }
     else if (!t.moved) {
       if (fold) { how = "teleport"; steps = (dir.two === undefined ? UI.moveTwo : dir.two) ? 2 : 1; t.moved = true; }
-      else if (leaving && !hunt && u.role !== "skirmisher" && !(u.gp && gflag(u, "freeWithdraw"))) {
-        if (t.acts < 1) { log("info", "Withdrawing from Close costs an action, and you have none left."); render(); return; }
+      else if (mustWithdraw(u, hunt)) {
+        if (t.acts < 1) { log("info", "Withdrawing from Close costs an action as well as your free move, and you have no actions left."); render(); return; }
         diffWhy = !canMove(u) && inb && diffNeed(u, np, "move", 1);
         if (diffWhy) { log("info", esc(diffWhy) + "."); render(); return; }
-        t.acts--; how = "move"; log("info", nm(u) + " Withdraws (1 action instead of the free move).");
+        t.acts--; t.moved = true; how = "move"; log("info", nm(u) + " Withdraws (1 action and the free move).");
       } else {
         diffWhy = !canMove(u) && inb && !(hunt && hunt.diff) && diffNeed(u, np, "move");
         if (diffWhy) { log("info", esc(diffWhy) + "."); render(); return; }
@@ -10460,7 +10464,7 @@
     for (var i = 0; i < path.length && alive(f); i++) {
       if (i === 0) {
         var wc = foesAtClose(f).length ? withdrawCost(f) : 0;
-        if (wc) { tt.acts -= wc; log("foe", nm(f) + " Withdraws (" + wc + " action" + (wc > 1 ? "s" : "") + ")."); }
+        if (wc) { tt.acts -= wc; log("foe", nm(f) + " Withdraws (" + wc + " action" + (wc > 1 ? "s" : "") + " and the free move)."); }
         tt.moved = true;
         if (!await stepUnit(f, { to: path[0] }, "move")) return false;
       } else {
@@ -11241,7 +11245,7 @@
         add({ id: "back", kind: "zone", to: z, cost: "Step back: free" }, async function () { tt.back = true; await stepUnit(f, { to: z }, "slip"); });
       } else if (!tt.moved) {
         var slow = slowU(f);
-        if (wd <= acts && !diffNeed(f, np, "move", wd)) add({ id: "move", kind: "zone", to: z, cost: [wd ? "Withdraw" : "Move", slow ? "Sprint (Difficult)" : ""].filter(Boolean).join(" + ") + (wd + (slow ? 1 : 0) ? ": " + (wd + (slow ? 1 : 0)) + " action" + (wd + (slow ? 1 : 0) > 1 ? "s" : "") : "") }, function () { return foeWalk(f, [z]); });
+        if (wd <= acts && !diffNeed(f, np, "move", wd)) add({ id: "move", kind: "zone", to: z, cost: [wd ? "Withdraw" : "Move", slow ? "Sprint (Difficult)" : ""].filter(Boolean).join(" + ") + (wd + (slow ? 1 : 0) ? ": " + (wd + (slow ? 1 : 0)) + " action" + (wd + (slow ? 1 : 0) > 1 ? "s" : "") + (wd ? " + free move" : "") : "") }, function () { return foeWalk(f, [z]); });
       }
       if (acts < 1 || tt.used.Sprint || diffNeed(f, np, "sprint") || !tt.moved && !(x.charge && !at)) return;
       if ((f.reach === 0 || x.charge) && !noPress) ts.filter(function (t) { return t.pos === z && alt(t) === alt(f); }).forEach(function (t) {
@@ -12156,7 +12160,7 @@
     var pend = UI.pending ? UI.pending.id : null;
     if (pend === "Sprint") {
       if (dd !== 1 || actionById("Sprint").avail(u) || diffNeed(u, np, "sprint")) return null;
-      info.how = "sprint"; info.cost = sprintFree(u) ? "Sprint: free" : "Sprint: 1 action";
+      info.how = "sprint"; info.cost = (sprintFree(u) ? "Sprint: free" : "Sprint: 1 action") + (!t.moved && mustWithdraw(u, hunt) ? " + free move (Withdraw)" : "");
     }
     else if (pend === "Rush") {
       var ra = actionById("Rush"), sel = byId(UI.sel);
@@ -12167,9 +12171,9 @@
     else if (leaving && !fold && t.halfStep) { info.cost = "Free step"; }
     else if (!t.moved) {
       if (fold) info.cost = "Fold (teleport)";
-      else if (leaving && !hunt && u.role !== "skirmisher" && !(u.gp && gflag(u, "freeWithdraw"))) {
+      else if (mustWithdraw(u, hunt)) {
         if (t.acts < 1 || (df && diffNeed(u, np, "move", 1))) return null;
-        info.cost = df ? "Withdraw + Sprint: 2 actions" : "Withdraw: 1 action";
+        info.cost = df ? "Withdraw + Sprint: 2 actions + free move" : "Withdraw: 1 action + free move";
       } else {
         if (hunt && hunt.diff) df = null;
         if (df && diffNeed(u, np, "move")) return null;
