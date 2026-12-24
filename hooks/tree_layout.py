@@ -7,7 +7,8 @@ Tier (a node that needs another node of its own Tier goes in a second row of
 that Tier), each branch keeps to its own column, and every prerequisite is a
 line from the bottom of one node to the top of the next. Upgrades that only
 need the technique they improve ride inside that node as small chips, so the
-tree shows techniques, not every add-on.
+tree shows techniques, not every add-on. A chip sits in its technique's row, so
+it says its own Tier after its name: "+ Two Steps · II".
 
 A companion art has no keystones: its shared branch stands in the middle, under
 the others, and its capstone hangs from the nodes it names.
@@ -27,7 +28,8 @@ import textwrap
 
 NODE_W = 128          # box width
 NAME_CH = 16          # characters per line of a node name
-CHIP_CH = 19          # characters per line of an upgrade chip
+ROMAN = ["", "I", "II", "III", "IV", "V"]
+CHIP_CH = 21          # characters per line of an upgrade chip
 X_GAP = 12            # between boxes in one branch
 BRANCH_GAP = 30       # between branches
 MAX_PER_ROW = 2       # boxes of one branch side by side; more wrap to a second row
@@ -149,7 +151,8 @@ def layout(t):
         cross_lines = [ln for c in cross for ln in _wrap(c, 26)]
         chips = []
         for c in chips_of.get(key, []):
-            chips.append({"name": c, "lines": _wrap("+ " + c, CHIP_CH)})
+            # no-break spaces: the Tier never stands on a line of its own
+            chips.append({"name": c, "lines": _wrap("+ %s\u00a0·\u00a0%s" % (c, ROMAN[by[c]["tier"]]), CHIP_CH)})
         h = 10 + 11 + 14 * len(lines) + (10 * len(cross_lines) + 3 if cross_lines else 0)
         h += sum(_chip_h(c["lines"]) + 4 for c in chips) + (2 if chips else 0) + 6
         boxes[key] = {"name": name, "kind": kind, "cls": cls, "tier": tier, "branch": branch,
