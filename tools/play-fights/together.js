@@ -59,7 +59,9 @@ const tap = seed => {
 };
 
 (async () => {
-  const b = await chromium.launch(), errs = [], room = async relay => { const c = await b.newContext({ viewport: { width: 1200, height: 1000 } }); c.setDefaultTimeout(RELAY ? 15000 : 5000); await c.addInitScript(u => { window.KSBD_RELAY = u; }, relay); return c; };
+  const sounds = new Set(), b = await chromium.launch(), errs = [], room = async relay => { const c = await b.newContext({ viewport: { width: 1200, height: 1000 } }); c.setDefaultTimeout(RELAY ? 15000 : 5000); await c.addInitScript(u => { window.KSBD_RELAY = u; }, relay);
+    await c.exposeFunction('heardSound', (guest, n) => { if (guest) sounds.add(n); });
+    await c.addInitScript(() => { let v; Object.defineProperty(window, 'KSBDSound', { get: () => v, set: x => { v = x; const was = x.play; x.play = (n, l, o) => { window.heardSound(!!(window.KSBDPlay && KSBDPlay.net.guest), n); was(n, l, o); }; } }); }); return c; };
   const hostCtx = await room(RELAY), guestCtx = RELAY ? await room('ws://localhost:' + wire.address().port) : hostCtx;
   const page = async (url, ctx) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|WebSocket connection to/.test(m.text())) errs.push(m.text()); }); await p.goto(url); return p; };
   const url = 'http://localhost:' + srv.address().port + '/rules/play/';
@@ -283,5 +285,7 @@ const tap = seed => {
     // closing the room ends it for everyone
     await H.click('[data-net="close"]'); await A.waitForFunction(() => /closed the room/.test(document.body.textContent)); const late = await page(url + '?join=' + code, guestCtx); await late.waitForFunction(() => /isn't open/.test(document.body.textContent) || document.querySelector('.kp-netname')); if (await late.locator('.kp-netname').count()) { await late.fill('.kp-netname', 'Late'); await late.click('[data-net="join"]'); await late.waitForFunction(() => /isn't open/.test(document.body.textContent)); }
   }
+  const mute = PER ? ['step', 'press'].filter(n => !sounds.has(n)) : [];
+  if (mute.length) { bad++; console.log('the guest never heard: ' + mute.join(', ')); }
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
