@@ -12688,7 +12688,7 @@
     var creatorHref = CREATOR;
     var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k]; }).length;
     var solo = s.mode === "solo", built = s.enc === "fb";
-    var encRows = ENCOUNTERS.map(function (e) {
+    var encRows = ENCOUNTERS.filter(function (e) { return e.id !== "champion" || D3.can(e) || UI.setup.enc === e.id; }).map(function (e) {
       var foes = e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).map(function (f) { return FOES[f[0]].name; });
       return '<button type="button" class="kp-enc' + (s.enc === e.id ? " kp-on" : "") + '" data-enc="' + e.id + '"><b>' + esc(e.name) + "</b> <span class=\"kp-pill\">" + esc(e.level) + "</span><span>" + esc(e.text) + '</span><span class="kp-hint">' + esc(foes.join(", ")) + "</span>" + (e.field ? '<span class="kp-hint">Scene: ' + esc(e.field.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(", ")) + "</span>" : "") + "</button>";
     }).join("");
@@ -12904,7 +12904,9 @@
   // camera or a fighter moves. Only the app has it, and only if WebGL works.
   var D3 = (function () {
     var self = { now: false }, KEY = "ksbd-play-map3d", lib = "", view = null, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null;
-    self.can = function (e) { return APP && lib !== "off" && !!e && !!e.map.solid && !!document.getElementById("ksbd-map3d"); };
+    // computers only: phones and tablets, where a finger is the main pointer, keep the drawn map
+    var mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
+    self.can = function (e) { return APP && mouse.matches && lib !== "off" && !!e && !!e.map.solid && !!document.getElementById("ksbd-map3d"); };
     // the trial fight opens in 3D; anywhere else you ask for it
     function wanted(e) { var v = null; try { v = localStorage.getItem(KEY); } catch (x) { /* no storage */ } return v ? v === "on" : e.id === "champion"; }
     function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); }
@@ -12930,15 +12932,18 @@
     function kindOf3(z) { return { face: "pillar", railing: "barricade", stair: "block", door: "gate" }[z.prop] || ""; }
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
-      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: [lent(u) ? "allison" : String(u.name).toLowerCase().split(/[\s\d]/)[0], u.tpl || u.key || u.def && u.def.key || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
+      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
+        looks: [lent(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
-    // no ready-made hero is Allison, so in the trial fight the first of the party wears her model, unless a hero of that name is there
+    // nobody ready-made in the trial fight has a model, so they're lent: Allison's to the first of the party and
+    // Jagganoth's to the King of the Broken Bridge, unless someone of that name is there
     function lent(u) {
-      var h = G.enc.id === "champion" ? sideOf("pc").filter(function (x) { return !x.crew; }) : [];
-      return h[0] === u && !h.some(function (x) { return /^allison\b/i.test(x.name); });
+      if (G.enc.id !== "champion") return "";
+      var h = sideOf("pc").filter(function (x) { return !x.crew; }), here = function (n) { return G.units.some(function (x) { return first(x) === n; }); };
+      return u === h[0] && !here("allison") ? "allison" : u.key === "king" && !here("jagganoth") ? "jagganoth" : "";
     }
+    function first(u) { return String(u.name).toLowerCase().split(/[\s\d]/)[0]; }
     // the lit hexes, from the same classes that light them on the flat map
     var AOE = { danger: "#ff4d3a", hit: "#e0644a", maybe: "#e0a04a", ally: "#5aa0e6", land: "#b07ae0", push: "#d8b24a" };
     self.marks = function () {
@@ -14304,7 +14309,7 @@
   CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
   // the arena's floor that can be shown in 3D, as a fight of its own
-  (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor (3D trial)", level: "Standard", text: "An arena floor to try the 3D map on. The scenery and most fighters are stand-ins. Drag a hero to a lit hex to move them. Turn the map with the buttons on the map, two fingers or the right mouse button.",
+  (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor (3D trial)", level: "Standard", text: "An arena floor to try the 3D map on. The scenery and most fighters are stand-ins. Drag a hero to a lit hex to move them. Turn the map with the buttons on the map, Q and R or the right mouse button.",
     foes: [["king", 1], ["axe", 1], ["canallan", 3]], map: CAMP.arena.floor(4) });
   // the game master's menus keep what was picked, and stay open, when the page is drawn again
   root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.tooladd; if (!k) return; (UI.toolAdd = UI.toolAdd || {})[k] = ev.target.value; if (k !== "gz") return; root.querySelectorAll("[data-keep]").forEach(function (d) { UI.kept[d.dataset.keep] = d.open; }); render(); });
