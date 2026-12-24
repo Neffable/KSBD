@@ -1940,7 +1940,7 @@ def change_form(a, to):
 
 
 def turn(a, allies, enemies, cfg, foes_acted):
-    a.F = min(10, a.F + cfg['fpt'](a.T))
+    a.F = min(10, a.F + cfg['fpt'](a.T) + (4 if getattr(a, 'dying', False) else 0))  # The Life Cut: 4 Flame
     if a.side == 'pc' and getattr(a, 'unfocused', False):
         a.unfocused = False
         a.st.pop('Exposed', None)  # a split second: over by your next turn
@@ -2333,7 +2333,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 r += (max(random.randint(1, 6) for _ in range(pr['boon'])) if pr['boon'] else 0) if hands else a.contempt
             says = 0
             if m.get('declared'):  # Declare it only when that's worth losing all your Flame on a miss
-                p = min(0.95, max(0.05, (21 - t.Def + getattr(a, 'strike_hit', 0) + aim + 3.5 * (scale + sb)) / 20))
+                p = 1 if getattr(a, 'dying', False) else min(0.95, max(0.05, (21 - t.Def + getattr(a, 'strike_hit', 0) + aim + 3.5 * (scale + sb)) / 20))
                 says = 'name' not in a.used and m.get('keep') or p * m['declared'] > (1 - p) * max(0, a.F - 2)
             tm = getattr(t, 'm', None) or {}
             if (tm.get('paradox') or tm.get('curse_first')) and getattr(t, 'rint', 0) != ROUND[0]:
@@ -2342,6 +2342,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     roll(scale + sim.attack_bonus(a)) + getattr(a, 'strike_hit', 0)
                 r = min(r, r2) if tm.get('paradox') else r2
             tdef = t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a)
+            if getattr(a, 'dying', False):
+                r = max(r, tdef)  # The Life Cut: it can't miss
             if r < tdef and (tm.get('lesson') or {}).get('miss') and a.side == 'foe' and id(a) not in t.lessons:
                 t.lessons[id(a)] = 1  # The Master Who Lost: a miss teaches you too
             if t.Def <= r < tdef:

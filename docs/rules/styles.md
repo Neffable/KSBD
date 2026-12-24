@@ -140,7 +140,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
 | III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
 | III | **Already Gone** | Upgrade of *Afterimage* | Afterimage | Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for *Cut Between Moments*. |
-| III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared. With hate, anything is a weapon. |
+| III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
 
 **Branch: Severance** (control). Keystone **Sever Fate** adds to the Form: your gambits cost 1 less, and once a fight, when a Declared Strike of yours hits, it also lands a gambit you know from this branch, with no roll and no cost.

@@ -3992,6 +3992,7 @@
     gunSpin(a, t);
     o.wager = w;
     o.line = lineTake(a, t);
+    if (a.lifeCut && a.lifeCut.on) o.auto = true;
     var F0 = a.F, land = null;
     if (o.noPay && o.area && riding(a)) a.speed = a.speedRun || 0;
     if (ffx(a).adv) o.adv = true;
@@ -4620,7 +4621,7 @@
     u.movedTurn = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false;
     if (u.solid) { u.solid = false; if (gtag(u, "drift")) log("pc", nm(u) + " is light again."); }
-    if (u.lifeCut) { u.lifeCut.on = true; u.gdecl = { why: "The Life Cut" }; }
+    if (u.lifeCut) { u.lifeCut.on = true; addFlame(u, 4); log("pc", nm(u) + " gains 4 Flame, and their Strikes this turn can't miss (The Life Cut)."); }
     if (u.side === "foe" && !S(u, "Concealed") && !(u.def && u.def.invisible)) u.wasSeen = true;
     if (u.unfocused) { u.unfocused = false; if (S(u, "Exposed") && u.st.Exposed.focus) delete u.st.Exposed; }
     if (u.st.Overextended) delete u.st.Overextended;
@@ -4697,7 +4698,7 @@
       if (mine) {
         bloodSpent(u, 0);
         u.petalTo = null; u.turnsDone = (u.turnsDone || 0) + 1; u.atkLast = !!(G.turn.struck || G.turn.pressed);
-        if (u.lifeCut && u.lifeCut.on) { u.lifeCut = null; u.gdecl = null; log("info", nm(u) + "'s borrowed moment is over (The Life Cut)."); }
+        if (u.lifeCut && u.lifeCut.on) { u.lifeCut = null; log("info", nm(u) + "'s borrowed moment is over (The Life Cut)."); }
         // Borrowed Face: newly hidden, wearing the face of someone a foe trusts
         var face = S(u, "Concealed") && !G.turn.hid0 && gtagRec(u, "borrowed"), fooled = face && nearestFoe(u);
         if (fooled) { onceUse(u, face); fooled.noAtkOn = { id: u.id, no: G.turnNo || 0 }; log("pc", nm(u) + " steps out wearing a face " + nm(fooled) + " trusts: its next attack must be on someone else (Borrowed Face)."); }
@@ -12255,6 +12256,7 @@
     a.roundFlags = rf; t.once = on;
     var gh = a.gp && a.gp.length ? gsum(a, "hit", kind, t, Object.assign(gctx(a, t, kind, Object.assign({ preview: true }, o || {})), { preview: true })).n : 0;
     if (kind === "strike" && holdOn(a, t) >= 4) return { p: 100, why: ["Hold 4: it can't miss"], net: bc.net };
+    if (kind === "strike" && a.lifeCut && a.lifeCut.on) return { p: 100, why: ["The Life Cut: it can't miss"], net: bc.net };
     var far = farAim(a, t, kind), need = defense(t, a) - (a.hit || 0) - gh + far + aimLost(a) - kickAim(a, kind, o), n = Math.min(Math.abs(bc.net), 6), p = 0;
     for (var k = 0; k <= 6; k++) {
       if (k === 0 && n) continue;

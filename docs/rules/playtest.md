@@ -1459,8 +1459,17 @@ Ethan changed the sword arts in several places:
 - *Half-Step*'s free move can't be answered by an interrupt.
 - *Already Gone* is new. It makes *Afterimage* a passive that works once a round.
 - *Sheathe After the Clash* is gone.
+- *The Life Cut* gives 4 Flame and Strikes that can't miss on your last turn, instead of Declared Strikes without a weapon.
 
-**The style keeps its place.** One fighter of the Art of Cutting with three of other styles, 4,000 fights a cell, gains +24.7 points over a fighter with no style. It was +24.2 before, which is within the error of the test.
+**The style is a little stronger, and passes Ki Rata at Tier V.** One fighter of the style with three of other styles, 4,000 fights a cell. The numbers are the points gained over a fighter with no style, and the error is about 1.
+
+| Style | Tier III | Tier V |
+| --- | --- | --- |
+| The Art of Cutting, before | +23 | +26 |
+| The Art of Cutting, now | +23 | +28 |
+| Ki Rata, now | +36 | +27 |
+
+*The Life Cut* makes the difference at Tier V. Without its new text the style stood at +26 there.
 
 **The Cutter got weaker.** The four Edge Disciplines took turns in the same seat of both parties, in every Hard and Deadly encounter, 300 fights each. The numbers are the chance to win.
 

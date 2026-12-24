@@ -396,8 +396,7 @@ SAID = {
     "That Strike ignores Guard": NOTE,  # so does this
     "Your first turn then has one action instead of two": NOTE,  # cutFirst does both
     "Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn": [tag("lifeCut", once="fight")],
-    "That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared": NOTE,  # lifeCut does it
-    "With hate, anything is a weapon": NOTE,
+    "At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss": NOTE,  # lifeCut does it
     "Once a round, when you use an interrupt, also end one thing Cut the Thread could end on a foe at Close, at no Flame": [tag("cutMoment", once="round")],
     "Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
