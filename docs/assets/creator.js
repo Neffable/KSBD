@@ -2382,7 +2382,7 @@
       h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + (c.slot ? " · " + c.slot : "") + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
     h += '</div><div class="row">' + F(6, d.signature.name, "Signature") + "</div>";
-    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
+    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action and your free move · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
 
     // Page 2: your turn
     var tp = turnPlan();

@@ -52,7 +52,7 @@ Distance is always between two characters (or a character and a feature). Past E
 
 - **Move** · Move: change your band by one toward or away from one character.
 - **Sprint** · Action: move one more band.
-- **Withdraw** · Action: if a foe is at Close with you, moving away takes an action instead of your free move. Teleporting and *slip* effects ignore this.
+- **Withdraw** · Action + Move: if a foe is at Close with you, moving away takes an action as well as your free move. If you've already spent your free move this turn, it takes the action alone. Teleporting and *slip* effects ignore this, and a free move that ignores Withdraw costs only the free move.
 - **Teleport**: put yourself at any band from a character, up to the range the ability gives (Medium unless it says otherwise).
 - **Rush** · Press + Move: charge one band toward a foe and, if that puts you at Close, Press them as part of the same action. The charge makes that Press give **1 more Flame**. Until your next turn you're **Overextended**: −2 Defense. You can Rush into Difficult ground but not out of it. An ability that gives you a Rush for free, or as part of another action, doesn't spend your free move, but you're still Overextended.
 
