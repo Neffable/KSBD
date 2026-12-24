@@ -24,8 +24,8 @@ export type Rect = { left: number; top: number; right: number; bottom: number };
 export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: number };
 type P2 = { x: number; y: number };
 
-/** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe", "crowd of foes", "pillar" or "barricade". Files sit in docs/assets/models. */
-const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb' };
+/** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe" or "crowd of foes". Files sit in docs/assets/models. */
+const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb' };
 /** Models are as tall as each other, sword and all: one with a sword in the air is made this much bigger. */
 const GROWN: Record<string, number> = { saar: 1.14 };
 
@@ -139,7 +139,16 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   const glow = new THREE.CanvasTexture(dot);
 
   const made = new Map<string, THREE.Group>();
-  const ready = Promise.all(Object.keys(models).map(k => load(base + models[k], k === 'pillar' ? 0.8 : k === 'barricade' ? 0.36 : TALL * (GROWN[k] || 1)).then(g => void made.set(k, g), e => console.warn('3D map: could not load ' + k, e))));
+  // a model is fetched the first time someone who wears it is on the map; until it's here they're a stand-in
+  const asked = new Map<string, Promise<void>>(), broken = new Set<string>();
+  let units: Unit[] = [];
+  function wear(u: Unit) {
+    const k = u.looks.find(x => Object.hasOwn(models, x) && !broken.has(x));
+    if (!k || asked.has(k)) return;
+    asked.set(k, load(base + models[k], TALL * (GROWN[k] || 1)).then(g => void made.set(k, g), e => { broken.add(k); console.warn('3D map: could not load ' + k, e); }).then(() => { if (!lost && place) setUnits(units, 0); }));
+  }
+  /** When every model asked for so far is here. */
+  const loaded = async () => { await Promise.all(asked.values()); };
 
   let place: Place | null = null, ground: THREE.Group | null = null, round: Wall[] = [], floor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
   const pieces = new Map<string, Piece>(), leaving: { node: THREE.Object3D; start: number; ms: number }[] = [];
@@ -308,6 +317,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   const baseG = new THREE.CylinderGeometry(0.155, 0.17, 0.035, 22), baseM = { pc: new THREE.MeshToonMaterial({ color: BASES.pc, gradientMap: steps }), foe: new THREE.MeshToonMaterial({ color: BASES.foe, gradientMap: steps }) };
   const standG = new THREE.CylinderGeometry(0.012, 0.012, 1, 6).translate(0, 0.5, 0), standM = new THREE.MeshBasicMaterial({ color: '#d9ecff', transparent: true, opacity: 0.55 });
   function setUnits(list: Unit[], ms: number) {
+    units = list; list.forEach(wear);
     const at = spots(list), now = performance.now(), seen = new Set(list.map(u => u.id));
     pieces.forEach((p, id) => {
       if (seen.has(id)) return;
@@ -478,7 +488,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   }
 
   return {
-    canvas, ready, setPlace, setLive, setPatch, setFloor, setMarks, setUnits, carry, strike, look, goal, fit, draw,
+    canvas, loaded, setPlace, setLive, setPatch, setFloor, setMarks, setUnits, carry, strike, look, goal, fit, draw,
     size(W: number, H: number) {
       if (W === w && H === h) return;
       // a panel opened or closed: hexes stay as large as they were

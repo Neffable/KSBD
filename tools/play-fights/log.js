@@ -55,6 +55,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // ---- zoomed in, the bottom left of the map scrolls clear of the log
   const z = await open(1440, 800, { cutter: 'me' }, 'pursuers');
+  await z.evaluate(() => { localStorage.setItem('ksbd-play-map3d', 'off'); KSBDPlay._t.render(); }); await z.locator('.kp-msvg').waitFor(); // the flat map scrolls, the 3D one has a camera
   A.ok(await z.evaluate(() => { const v = document.querySelector('.kpa-map'); v.scrollTop = v.scrollHeight; v.scrollLeft = 0; return document.querySelector('.kp-board').getBoundingClientRect().bottom <= document.querySelector('.kpa-log').getBoundingClientRect().top + 2; }), 'the log hides the last row'); await z.context().close();
 
   // ---- a party is still asked; Seo alone keeps Imperceptible Speed, once a round, and can undo it
