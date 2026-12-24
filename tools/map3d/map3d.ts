@@ -11,9 +11,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { FINE, HEX, Shape, corners, hash, shade, steps } from './shape';
+import { type Live, type Place, type Wall, type Zone, cuts, footOf, isLow, kindOf, props, surround, topOf } from './scenery';
 
-export type Zone = { i: number; x: number; z: number; kind: 'pillar' | 'barricade' | 'block' | 'gate' | '' };
-export type Place = { key: string; w: number; h: number; zones: Zone[] };
 export type Unit = {
   id: string; zone: number; side: 'pc' | 'foe'; up: number; color: string; size: number; bodies: number; down: boolean;
   /** models to look for, best first */
@@ -25,164 +25,11 @@ export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: numb
 type P2 = { x: number; y: number };
 
 /** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe", "crowd of foes", "pillar" or "barricade". Files sit in docs/assets/models. */
-const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb' };
+const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb' };
 
-const FOV = 28, HEX = 1 / Math.sqrt(3), BLOCK = 0.2, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, WALL = 0.46, OUT = 0.13, LIFT = 0.1;
-const PITCH = [0.5, 1.45] as const, DIST = [4, 24] as const;
+const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1;
+const PITCH = [0.5, 1.45] as const, DIST = [4, 34] as const;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-function hash(a: number, b: number) {
-  let n = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ 0x5bd1e995;
-  n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39);
-  return ((n ^ (n >>> 15)) >>> 0) / 4294967296;
-}
-const corners = (r: number) => [0, 1, 2, 3, 4, 5].map(k => [Math.sin((k * Math.PI) / 3) * r, -Math.cos((k * Math.PI) / 3) * r] as const);
-
-// ------------------------------------------------------------ the inked look
-// flat steps of light, and a black shell a little bigger than each shape for its outline
-const steps = new THREE.DataTexture(new Uint8Array([70, 70, 150, 215, 255]), 5, 1, THREE.RedFormat);
-steps.minFilter = steps.magFilter = THREE.NearestFilter;
-steps.needsUpdate = true;
-const toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps });
-const shell = (wide: number) => {
-  const m = new THREE.MeshBasicMaterial({ color: '#0c0809', side: THREE.BackSide });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${wide.toFixed(4)};`); };
-  m.customProgramCacheKey = () => 'ink' + wide;
-  return m;
-};
-const INK = shell(0.009), FINE = shell(0.006);
-
-/** Shapes gathered into one mesh, each part with its own colour. */
-class Shape {
-  private parts: THREE.BufferGeometry[] = [];
-  add(g: THREE.BufferGeometry, color: string | THREE.Color, x = 0, y = 0, z = 0, turn: [number, number, number] = [0, 0, 0]) {
-    const q = g.index ? g.toNonIndexed() : g.clone();
-    q.deleteAttribute('uv');
-    q.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn, 'YXZ')), new THREE.Vector3(1, 1, 1)));
-    const c = new THREE.Color(color), n = q.getAttribute('position').count, a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) c.toArray(a, i * 3);
-    q.setAttribute('color', new THREE.BufferAttribute(a, 3));
-    this.parts.push(q);
-    g.dispose();
-    return this;
-  }
-  box(w: number, h: number, d: number, color: string | THREE.Color, x: number, y: number, z: number, turn: [number, number, number] = [0, 0, 0]) {
-    return this.add(new THREE.BoxGeometry(w, h, d), color, x, y + h / 2, z, turn);
-  }
-  mesh(ink: THREE.Material | null = INK) {
-    const g = new THREE.Group();
-    if (!this.parts.length) return g;
-    const all = mergeGeometries(this.parts), m = new THREE.Mesh(all, toon);
-    m.castShadow = m.receiveShadow = true;
-    g.add(m);
-    if (ink) {
-      // corners share one normal, so the outline doesn't split there
-      const s = all.clone();
-      s.deleteAttribute('normal'); s.deleteAttribute('color');
-      const w = mergeVertices(s, 1e-4);
-      w.computeVertexNormals();
-      g.add(new THREE.Mesh(w, ink));
-    }
-    return g;
-  }
-}
-const shade = (hex: string, k: number) => new THREE.Color(hex).multiplyScalar(k);
-
-// ------------------------------------------------------------ stand-ins: the place
-function pillar(s: Shape, x: number, z: number, seed: number) {
-  const st = (k: number) => shade('#a2917c', 0.8 + hash(seed, k) * 0.35);
-  s.box(0.4, 0.09, 0.4, st(0), x, 0, z);
-  const tall = 2 + Math.floor(hash(seed, 7) * 2);
-  for (let k = 0; k < tall; k++) s.add(new THREE.CylinderGeometry(0.135, 0.145, 0.25, 9), st(k + 1), x + (hash(seed, k + 20) - 0.5) * 0.025, 0.09 + 0.125 + k * 0.25, z, [0, k, 0]);
-  s.add(new THREE.CylinderGeometry(0.07, 0.135, 0.12, 7), st(5), x + 0.015, 0.09 + tall * 0.25 + 0.05, z, [0, 0, 0.2]);
-  for (let k = 0; k < 3; k++) s.add(new THREE.DodecahedronGeometry(0.04 + hash(seed, k + 30) * 0.03), st(k + 9), x + Math.cos(k * 2.3 + seed) * 0.27, 0.03, z + Math.sin(k * 2.3 + seed) * 0.27);
-}
-function barricade(s: Shape, x: number, z: number, turn: number, seed: number) {
-  const wood = (k: number) => shade('#8a6038', 0.7 + hash(seed, k) * 0.5), c = Math.cos(turn), n = Math.sin(turn);
-  const at = (u: number, v: number) => [x + u * c + v * n, z - u * n + v * c] as const;
-  for (let k = 0; k < 3; k++) { const p = at(0, 0); s.add(new THREE.BoxGeometry(0.72, 0.065, 0.035), wood(k), p[0], 0.08 + k * 0.085, p[1], [0, turn, (hash(seed, k + 9) - 0.5) * 0.12]); }
-  for (let k = 0; k < 6; k++) {
-    const p = at(-0.3 + k * 0.12, 0.05);
-    s.add(new THREE.CylinderGeometry(0.004, 0.022, 0.4, 5), wood(k + 20), p[0], 0.17, p[1], [0.55, turn, (hash(seed, k + 30) - 0.5) * 0.3]);
-  }
-}
-function block(s: Shape, x: number, z: number) {
-  s.add(new THREE.CylinderGeometry(HEX * 0.95, HEX * 0.98, BLOCK - 0.05, 6), '#8f7f6c', x, (BLOCK - 0.05) / 2, z);
-  s.add(new THREE.CylinderGeometry(HEX * 0.9, HEX * 0.9, 0.05, 6), '#c0ad90', x, BLOCK - 0.025, z);
-  [-1, 1].forEach(q => { s.box(0.12, BLOCK * 0.62, 0.34, '#a08f79', x + q * 0.52, 0, z); s.box(0.12, BLOCK * 0.3, 0.38, '#93826d', x + q * 0.62, 0, z); });
-}
-
-type Wall = { nx: number; nz: number; group: THREE.Group };
-const ROBES = ['#6b2a1e', '#5d4a2b', '#33424a', '#4b394d', '#7d6440', '#3d332e', '#877a66'];
-/** The wall round the sand and the crowd above it, in four sides, so the one the camera looks over can be left out. */
-function walls(p: Place, glow: THREE.Texture, foot: Shape): Wall[] {
-  const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([nx, nz]) => ({ nx: nx!, nz: nz!, s: new Shape(), seats: [] as THREE.Matrix4[], robes: [] as THREE.Color[], lamps: [] as THREE.Vector3[] }));
-  const gates = p.zones.filter(z => z.kind === 'gate').map(z => ({ z: z.z, east: z.x > p.w / 2 }));
-  // walk round a rounded rectangle `out` past the hexes, a step at a time
-  const round = (out: number, step: number, fn: (x: number, z: number, nx: number, nz: number, k: number, long: number) => void) => {
-    const r = 0.7 + out, x0 = -out, x1 = p.w + out, z0 = -out, z1 = p.h + out, lx = x1 - x0 - 2 * r, lz = z1 - z0 - 2 * r, arc = (Math.PI / 2) * r;
-    const runs = [
-      [lx, (t: number) => [x0 + r + t, z0, 0, -1]], [arc, (t: number) => bend(x1 - r, z0 + r, -Math.PI / 2 + t / r)],
-      [lz, (t: number) => [x1, z0 + r + t, 1, 0]], [arc, (t: number) => bend(x1 - r, z1 - r, t / r)],
-      [lx, (t: number) => [x1 - r - t, z1, 0, 1]], [arc, (t: number) => bend(x0 + r, z1 - r, Math.PI / 2 + t / r)],
-      [lz, (t: number) => [x0, z1 - r - t, -1, 0]], [arc, (t: number) => bend(x0 + r, z0 + r, Math.PI + t / r)],
-    ] as const;
-    function bend(cx: number, cz: number, a: number) { return [cx + Math.cos(a) * r, cz + Math.sin(a) * r, Math.cos(a), Math.sin(a)]; }
-    let k = 0;
-    runs.forEach(([len, at]) => { const n = Math.max(1, Math.round(len / step)), w = len / n; for (let i = 0; i < n; i++) { const q = at((i + 0.5) * w); fn(q[0]!, q[1]!, q[2]!, q[3]!, k++, w); } });
-  };
-  const side = (nx: number, nz: number) => sides.reduce((a, b) => (b.nx * nx + b.nz * nz > a.nx * nx + a.nz * nz + 1e-6 ? b : a));
-  const gate = (x: number, z: number, nx: number) => gates.some(g => Math.abs(nx) > 0.9 && g.east === x > p.w / 2 && Math.abs(g.z - z) < 0.36);
-  const face = (nx: number, nz: number) => Math.atan2(nx, nz);
-  for (let row = 0; row < 2; row++) round(OUT + 0.1, row ? 0.31 : 0.36, (x, z, nx, nz, k, w) => {
-    if (!gate(x, z, nx)) side(nx, nz).s.box(w * 1.04, WALL / 2, 0.2, shade('#9c8a75', 0.72 + hash(k, row) * 0.3), x, (row * WALL) / 2, z, [0, face(nx, nz), 0]);
-  });
-  round(OUT + 0.1, 0.5, (x, z, nx, nz, k, w) => {
-    const s = side(nx, nz).s, a = face(nx, nz);
-    s.box(w * 1.06, 0.045, 0.27, shade('#c1ad8f', 0.85 + hash(k, 5) * 0.2), x, WALL, z, [0, a, 0]);
-    if (k % 3 === 1 && !gate(x, z, nx)) { // hangings down the inside
-      const ix = x - nx * 0.112, iz = z - nz * 0.112;
-      s.box(0.24, 0.34, 0.012, '#c89a3c', ix, 0.12, iz, [0, a, 0]); s.box(0.2, 0.33, 0.02, '#8c1c14', ix, 0.13, iz, [0, a, 0]);
-    }
-  });
-  // the edge of the floor, which stays when the wall over it is left out
-  round(OUT + 0.08, 0.42, (x, z, nx, nz, k, w) => foot.box(w * 1.05, 0.38, 0.24, shade('#7d6d5c', 0.8 + hash(k, 8) * 0.25), x, -0.34, z, [0, face(nx, nz), 0]));
-  gates.forEach(g => {
-    const q = side(g.east ? 1 : -1, 0), n = g.east ? 1 : -1, x = g.east ? p.w + OUT + 0.1 : -OUT - 0.1;
-    q.s.box(0.02, WALL, 0.72, '#080506', x + n * 0.09, 0, g.z);
-    [-1, 1].forEach(e => q.s.box(0.3, WALL + 0.14, 0.12, '#b09c80', x, 0, g.z + e * 0.38));
-    q.s.box(0.32, 0.12, 0.92, '#c1ad8f', x, WALL + 0.02, g.z);
-    for (let k = -3; k < 4; k++) q.s.box(0.022, WALL, 0.022, '#4d4744', x - n * 0.05, 0, g.z + k * 0.09);
-    q.s.box(0.026, 0.026, 0.64, '#4d4744', x - n * 0.05, 0.24, g.z);
-    [-1, 1].forEach(e => { q.s.add(new THREE.CylinderGeometry(0.05, 0.02, 0.07, 7), '#4d4744', x - n * 0.05, WALL + 0.19, g.z + e * 0.38); q.lamps.push(new THREE.Vector3(x - n * 0.05, WALL + 0.29, g.z + e * 0.38)); });
-  });
-  for (let tier = 0; tier < 4; tier++) {
-    const out = OUT + 0.4 + tier * 0.36, y = WALL - 0.06 + tier * 0.19, dim = 1 - tier * 0.2;
-    round(out, 0.6, (x, z, nx, nz, k, w) => side(nx, nz).s.box(w * 1.08, 0.14, 0.38, shade('#5a4c42', dim * (0.85 + hash(k, tier) * 0.2)), x, y - 0.12, z, [0, face(nx, nz), 0]));
-    round(out, 0.19, (x, z, nx, nz, k) => {
-      if (hash(k, tier + 40) > 0.84) return;
-      const q = side(nx, nz), j = (hash(k, tier + 50) - 0.5) * 0.12, s = 0.85 + hash(k, tier + 60) * 0.35;
-      q.seats.push(new THREE.Matrix4().compose(new THREE.Vector3(x + nx * j, y + 0.02, z + nz * j), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(k, tier) * 6), new THREE.Vector3(s, s, s)));
-      q.robes.push(shade(ROBES[Math.floor(hash(k, tier + 70) * ROBES.length)]!, dim * 0.9));
-    });
-  }
-  const body = new THREE.CylinderGeometry(0.03, 0.075, 0.17, 6).translate(0, 0.085, 0), head = new THREE.IcosahedronGeometry(0.042, 1).translate(0, 0.2, 0);
-  [body, head].forEach(g => g.deleteAttribute('uv'));
-  const person = mergeGeometries([body.toNonIndexed(), head.index ? head.toNonIndexed() : head]), cloth = new THREE.MeshToonMaterial({ gradientMap: steps });
-  const flame = new THREE.ConeGeometry(0.035, 0.13, 6), hot = new THREE.MeshBasicMaterial({ color: '#ffb347' });
-  const light = new THREE.SpriteMaterial({ map: glow, color: '#ff9a3c', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
-  return sides.map(q => {
-    const group = q.s.mesh(), crowd = new THREE.InstancedMesh(person, cloth, q.seats.length);
-    q.seats.forEach((m, i) => { crowd.setMatrixAt(i, m); crowd.setColorAt(i, q.robes[i]!); });
-    group.add(crowd);
-    q.lamps.forEach(v => {
-      const f = new THREE.Mesh(flame, hot), g = new THREE.Sprite(light);
-      f.position.copy(v); g.position.copy(v); g.scale.setScalar(0.9);
-      group.add(f, g);
-    });
-    return { nx: q.nx, nz: q.nz, group };
-  });
-}
-
 // ------------------------------------------------------------ stand-ins: the fighters
 /** A carved piece: a base in its side's colour, and whoever stands on it. It looks along +z. */
 function figure(u: Unit): THREE.Group {
@@ -271,9 +118,10 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   let lost = false;
   canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); lost = true; cancelAnimationFrame(raf); onLost(); });
 
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 110);
   scene.background = new THREE.Color('#0c090a');
-  scene.add(new THREE.HemisphereLight('#fff0dc', '#6a5560', 1.5));
+  const sky = new THREE.HemisphereLight('#fff0dc', '#6a5560', 1.5);
+  scene.add(sky);
   const sun = new THREE.DirectionalLight('#ffe9c8', 2.4);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
@@ -310,7 +158,6 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   };
   const lit = new THREE.Group();
   scene.add(lit);
-  const topOf = (z: Zone) => (z.kind === 'block' ? BLOCK : 0);
   const zone = (i: number) => place!.zones.find(z => z.i === i)!;
 
   function clear(o: THREE.Object3D) {
@@ -319,42 +166,108 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   }
   /** Which way a hex's pillar or barricade stands from its middle: outward, so whoever is there faces the fight. */
   const away = (p: Place, z: Zone) => { const x = z.x - p.w / 2, y = z.z - p.h / 2, l = Math.hypot(x, y); return l < 0.3 ? [0, 0] : [x / l, y / l]; };
+  const MARGIN = 0.35; // the painted ground reaches this far past the hexes
+  const flatHex = (r: number, x: number, y: number, z: number) => new THREE.CircleGeometry(HEX * r, 6, Math.PI / 2).rotateX(-Math.PI / 2).translate(x, y, z);
+  /** Where there's ground: everywhere but the drops and pools or, out in the open, only the hexes. */
+  function groundMask(p: Place) {
+    const k = 80, c = document.createElement('canvas'), g = c.getContext('2d')!, bare = p.bg === 'sky' || p.bg === 'mist' || p.bg === 'water';
+    c.width = Math.round((p.w + 2 * MARGIN) * k); c.height = Math.round((p.h + 2 * MARGIN) * k);
+    const hex = (z: Zone, r: number) => { g.beginPath(); corners(HEX * r).forEach(([x, y]) => g.lineTo((z.x + x + MARGIN) * k, (z.z + y + MARGIN) * k)); g.fill(); };
+    if (bare) p.zones.forEach(z => { if (!isLow(z.t)) hex(z, 1.005); });
+    else { g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-out'; p.zones.forEach(z => { if (isLow(z.t)) hex(z, 1.01); }); }
+    return new THREE.CanvasTexture(c);
+  }
+  // cut a flat material to the mask
+  function cut<T extends THREE.Material>(m: T, mask: THREE.Texture): T {
+    m.onBeforeCompile = q => {
+      q.uniforms.cutTo = { value: mask };
+      q.vertexShader = 'varying vec2 vCut;\n' + q.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCut = uv;');
+      q.fragmentShader = 'varying vec2 vCut;\nuniform sampler2D cutTo;\n' + q.fragmentShader.replace('void main() {', 'void main() {\nif (texture2D(cutTo, vCut).a < 0.5) discard;');
+    };
+    m.customProgramCacheKey = () => 'cut' + m.type;
+    return m;
+  }
+  /** What lies under and past the hexes: a river, clouds, or the pools and drops in a floor. */
+  const BELOW: Record<string, number> = { water: -0.1, sky: -4.5, mist: -1.8 };
+  const patches: Record<string, THREE.MeshBasicMaterial> = {};
+  const patch = (k: string) => patches[k] || (patches[k] = new THREE.MeshBasicMaterial({ vertexColors: true, color: { water: '#23535c', sky: '#4d3a4b', mist: '#6f6c74' }[k] || '#0a080c' }));
+  function setPatch(k: string, pic: HTMLCanvasElement) {
+    const t = new THREE.CanvasTexture(pic), m = patch(k);
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 4;
+    m.map?.dispose(); m.map = t; m.color.set('#fff'); m.needsUpdate = true;
+    draw();
+  }
+  const PATCH = 14; // how much ground one picture of water or cloud covers
+  function spread(g: THREE.BufferGeometry, dim: (x: number, z: number) => number) {
+    const at = g.getAttribute('position'), uv = new Float32Array(at.count * 2), c = new Float32Array(at.count * 3);
+    for (let i = 0; i < at.count; i++) { const x = at.getX(i), z = at.getZ(i); uv[i * 2] = x / PATCH; uv[i * 2 + 1] = -z / PATCH; c.fill(dim(x, z), i * 3, i * 3 + 3); }
+    return g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)).setAttribute('color', new THREE.BufferAttribute(c, 3));
+  }
+  function below(p: Place, g: THREE.Group) {
+    if (BELOW[p.bg]) {
+      const y = BELOW[p.bg]!, r = Math.hypot(p.w, p.h) / 2;
+      g.add(new THREE.Mesh(spread(new THREE.PlaneGeometry(80, 80, 60, 60).rotateX(-Math.PI / 2).translate(p.w / 2, y, p.h / 2), (x, z) => 1 - 0.8 * clamp((Math.hypot(x - p.w / 2, z - p.h / 2) - r - (p.bg === 'water' ? 0.5 : 3)) / 9, 0, 1)), patch(p.bg)));
+      return;
+    }
+    (['water', 'mist', 'void'] as const).forEach(t => {
+      const zs = p.zones.filter(z => z.t === t); if (!zs.length) return;
+      g.add(new THREE.Mesh(spread(mergeGeometries(zs.map(z => flatHex(1.04, z.x, t === 'water' ? -0.1 : t === 'mist' ? -0.5 : -1.65, z.z))), () => 1), patch(t)));
+    });
+  }
+  const MOODS: Record<string, [string, string, number, string, number, string]> = {
+    wall: ['#fff0dc', '#6a5560', 1.5, '#ffe9c8', 2.4, '#0c090a'], roof: ['#cdd4f4', '#4d4a62', 1.5, '#d3dcff', 1.9, '#090a10'], water: ['#eef1f5', '#5f6670', 1.5, '#fff1dc', 2.3, '#050c0e'],
+    sky: ['#ffe6cc', '#5f4a6c', 1.5, '#ffd9a6', 2.5, '#0d0a10'], mist: ['#ebe9ef', '#6d6a74', 1.5, '#f4f1ea', 1.9, '#18171a'],
+  };
+  let things: THREE.Group | null = null, now = '';
   function setPlace(p: Place) {
     if (place && place.key === p.key) return;
     if (ground) clear(ground);
+    if (things) { clear(things); things = null; }
+    now = '';
     pieces.forEach(q => drop(q)); pieces.clear();
     lit.clear();
     place = p;
-    const g = (ground = new THREE.Group()), s = new Shape(), m = 0.35;
-    floor = new THREE.Mesh(new THREE.PlaneGeometry(p.w + 2 * m, p.h + 2 * m).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#a8845a' }));
-    floor.position.set(p.w / 2, 0, p.h / 2);
-    const dusk = new THREE.Mesh(floor.geometry, new THREE.ShadowMaterial({ color: '#1a0c08', opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
-    dusk.position.copy(floor.position); dusk.receiveShadow = true; dusk.renderOrder = 1;
-    g.add(floor, dusk);
-    p.zones.forEach(z => {
-      const [ax, az] = away(p, z) as [number, number], model = made.get(z.kind);
-      if (model) { const c = model.clone(); c.position.set(z.x + ax * 0.26, 0, z.z + az * 0.26); c.rotation.y = Math.atan2(ax, az); g.add(c); }
-      else if (z.kind === 'pillar') pillar(s, z.x + ax * 0.24, z.z + az * 0.24, z.i + 1);
-      else if (z.kind === 'barricade') barricade(s, z.x - ax * 0.3, z.z - az * 0.3, Math.atan2(-ax, -az), z.i + 1);
-      else if (z.kind === 'block') block(s, z.x, z.z);
-    });
+    const g = (ground = new THREE.Group()), s = new Shape(), W = p.w + 2 * MARGIN, H = p.h + 2 * MARGIN, mask = groundMask(p), mood = MOODS[p.bg] || MOODS.wall!;
+    sky.color.set(mood[0]); sky.groundColor.set(mood[1]); sky.intensity = mood[2]; sun.color.set(mood[3]); sun.intensity = mood[4]; (scene.background as THREE.Color).set(mood[5]);
+    // the ground and the tops of the raised hexes, one picture over all of it
+    const flats = [new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2).translate(p.w / 2, 0, p.h / 2)];
+    p.zones.forEach(z => { if (topOf(p, z)) flats.push(flatHex(0.97, z.x, topOf(p, z), z.z)); });
+    const top = mergeGeometries(flats), at = top.getAttribute('position'), uv = top.getAttribute('uv');
+    for (let i = 0; i < at.count; i++) uv.setXY(i, (at.getX(i) + MARGIN) / W, 1 - (at.getZ(i) + MARGIN) / H);
+    floor?.material.map?.dispose();
+    floor = new THREE.Mesh(top, cut(new THREE.MeshBasicMaterial({ color: p.pit ? '#a8845a' : '#6f6459' }), mask));
+    const dusk = new THREE.Mesh(top, cut(new THREE.ShadowMaterial({ color: '#1a0c08', opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), mask));
+    dusk.receiveShadow = true; dusk.renderOrder = 1;
+    g.add(floor, dusk, cuts(p));
+    below(p, g);
     ([['#1a0c06', 0.5, 1], ['#ffecc8', 0.3, 0.985]] as const).forEach(([color, opacity, k]) => {
-      const lines = new THREE.Mesh(mergeGeometries(p.zones.map(z => gridG.clone().scale(k, 1, k).translate(z.x, topOf(z) + 0.003, z.z))), paint(color, opacity));
+      const lines = new THREE.Mesh(mergeGeometries(p.zones.map(z => gridG.clone().scale(k, 1, k).translate(z.x, topOf(p, z) + 0.003, z.z))), paint(color, opacity));
       lines.renderOrder = 2; g.add(lines);
     });
-    round = walls(p, glow, s);
-    g.add(s.mesh());
+    round = surround(p, glow, s);
+    if (!s.empty) g.add(s.mesh());
     round.forEach(q => g.add(q.group));
     scene.add(g);
     const r = Math.hypot(p.w, p.h) / 2 + 1.2, c = sun.shadow.camera;
     sun.target.position.set(p.w / 2, 0, p.h / 2);
-    sun.position.set(p.w / 2 - 5, 9, p.h / 2 - 4);
-    c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 24;
+    sun.position.set(p.w / 2 - 5, 9, p.h / 2 - 4).sub(sun.target.position).multiplyScalar(Math.max(1, r / 6)).add(sun.target.position);
+    c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 24 + 2 * r;
     c.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate = true;
     draw();
   }
-  function setFloor(pic: HTMLCanvasElement) { // the painted ground, 0.35 past the hexes all round
+  /** What's on the hexes now. */
+  function setLive(live: Live[]) {
+    const k = JSON.stringify(live);
+    if (!place || k === now) return;
+    now = k;
+    if (things) clear(things);
+    things = props(place, live, made, glow);
+    scene.add(things);
+    renderer.shadowMap.needsUpdate = true;
+    draw();
+  }
+  function setFloor(pic: HTMLCanvasElement) { // the painted ground
     if (!floor) return;
     const t = new THREE.CanvasTexture(pic);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -364,7 +277,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   function setMarks(marks: Mark[]) {
     lit.clear();
     marks.forEach(m => {
-      const z = zone(m.zone), y = topOf(z) + 0.006;
+      const z = zone(m.zone), y = topOf(place!, z) + 0.006;
       const put = (g: THREE.BufferGeometry, mat: THREE.Material, order: number) => { const o = new THREE.Mesh(g, mat); o.position.set(z.x, y, z.z); o.renderOrder = order; lit.add(o); };
       if (m.fill) put(fillG, paint(m.fill, 0.26, 2), 3);
       if (m.line) put(lineG, paint(m.line, 0.95, 3), 4);
@@ -379,13 +292,13 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     const out = new Map<string, THREE.Vector3>(), by = new Map<number, Unit[]>();
     list.forEach(u => by.set(u.zone, (by.get(u.zone) || []).concat(u)));
     by.forEach((us, i) => {
-      const z = zone(i), [ax, az] = away(place!, z) as [number, number], full = z.kind === 'pillar' ? -0.14 : z.kind === 'barricade' ? 0.12 : 0, n = us.length;
+      const z = zone(i), [ax, az] = away(place!, z) as [number, number], kind = kindOf(place!, z), full = kind === 'pillar' ? -0.14 : kind === 'barricade' ? 0.12 : 0, n = us.length;
       // heroes to the left of the hex and foes to the right, as they came in
       us.sort((a, b) => (a.side === b.side ? 0 : a.side === 'pc' ? -1 : 1));
       us.forEach((u, k) => {
         const r = n < 2 ? 0 : n < 4 ? 0.22 : 0.29, a = Math.PI + ((k + 0.5) / n - 0.5) * 2 * Math.PI + (n > 1 && us[0]!.side === us[n - 1]!.side ? 0.5 : 0);
         // round the hex from its left side: k = 0 is upper left
-        out.set(u.id, new THREE.Vector3(z.x + ax * full + (n === 2 ? (k ? r : -r) : Math.cos(a) * r), topOf(z) + u.up * STOREY, z.z + az * full + (n === 2 ? 0 : Math.sin(a) * r)));
+        out.set(u.id, new THREE.Vector3(z.x + ax * full + (n === 2 ? (k ? r : -r) : Math.cos(a) * r), footOf(place!, z) + u.up * STOREY, z.z + az * full + (n === 2 ? 0 : Math.sin(a) * r)));
       });
     });
     return out;
@@ -442,7 +355,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       aim(cam);
       const g = under(at.x, at.y); if (!g || !place) return;
       const x = clamp(g.x, 0, place.w), z = clamp(g.z, 0, place.h), low = place.zones.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
-      p.held = new THREE.Vector3(x, topOf(low), z);
+      p.held = new THREE.Vector3(x, topOf(place, low), z);
     } else if (p.held) { p.from = p.node.position.clone(); p.faceFrom = p.node.rotation.y; p.held = undefined; p.start = performance.now(); p.ms = ms; p.hop = 0; }
     renderer.shadowMap.needsUpdate = true;
     draw();
@@ -469,7 +382,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       n.rotation.set(0, p.faceFrom + d * k, 0);
       if (p.held) n.position.set(p.held.x, p.held.y + LIFT, p.held.z);
       p.ring.position.set(n.position.x, (p.held ? p.held.y : p.to.y) + 0.012, n.position.z);
-      const z = zone(p.unit.zone), low = topOf(z);
+      const z = zone(p.unit.zone), low = footOf(place!, z);
       p.stand.visible = p.unit.up > 0;
       if (p.stand.visible) { p.stand.position.set(n.position.x, low, n.position.z); p.stand.scale.y = Math.max(0.01, n.position.y - low); }
       if (p.unit.down) { n.rotation.x = -Math.PI / 2; n.position.y += 0.09 * p.size; }
@@ -563,7 +476,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   }
 
   return {
-    canvas, ready, setPlace, setFloor, setMarks, setUnits, carry, strike, look, goal, fit, draw,
+    canvas, ready, setPlace, setLive, setPatch, setFloor, setMarks, setUnits, carry, strike, look, goal, fit, draw,
     size(W: number, H: number) {
       if (W === w && H === h) return;
       // a panel opened or closed: hexes stay as large as they were
@@ -590,8 +503,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       return out;
     },
     /** A hex's corners on the screen. */
-    hex(i: number): P2[] { const z = zone(i), y = topOf(z); return corners(HEX * 0.97).map(([x, d]) => project(z.x + x, y, z.z + d)); },
-    middle(i: number): [number, number, number] { const z = zone(i); return [z.x, topOf(z), z.z]; },
+    hex(i: number): P2[] { const z = zone(i), y = topOf(place!, z); return corners(HEX * 0.97).map(([x, d]) => project(z.x + x, y, z.z + d)); },
+    middle(i: number): [number, number, number] { const z = zone(i); return [z.x, topOf(place!, z), z.z]; },
     /** A fighter on the screen: feet, chest and the top of the head, and how far off they are. `end`: where they're going rather than where they are. */
     unit(id: string, end = false) {
       const p = pieces.get(id); if (!p) return null;

@@ -27,7 +27,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   ENC.forEach((e, x) => only.forEach(k => PARTIES.forEach((p, y) => { for (let i = 0; i < N / PARTIES.length; i++) jobs.push([e, k, p, 7919 * x + 1000 * y + i + 1]); })));
   async function worker() {
     for (let j; (j = jobs.shift());) {
-      const [enc, kit, mates, seed] = j, pg = await b.newPage(); // one page a fight: a single page slows down over many fights
+      const [enc, kit, mates, seed] = j, pg = await b.newPage(); await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } }); // one page a fight: a single page slows down over many fights
       pg.on('pageerror', e => console.log('PAGE ERROR', enc, kit, e.message));
       await pg.addInitScript(s => { Math.random = function () { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
       await pg.route('**/*', r => ['image', 'font', 'stylesheet'].includes(r.request().resourceType()) ? r.abort() : r.continue());

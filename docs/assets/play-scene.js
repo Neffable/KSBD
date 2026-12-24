@@ -596,7 +596,7 @@
       near.push(ds.filter(function (d) { return d[0] < ds[0][0] + 0.75; }).slice(0, 5).map(function (d) { return d[1]; }));
     }
     var th = things(job);
-    return { near: near, cw: cw, ch: ch, lo: lo, CW: CW, ground: job.zones.map(function (z) { return groundOf(job, z); }), past: job.look === "pit" ? pit(job) : round(job), things: th.filter(function (t) { return !t.face; }), cards: th.filter(function (t) { return t.face; }).sort(function (a, b) { return a.y - b.y; }), lights: lights(job), mood: MOOD[job.bg] || MOOD.wall };
+    return { near: near, cw: cw, ch: ch, lo: lo, CW: CW, ground: job.zones.map(function (z) { return groundOf(job, z); }), past: job.look === "pit" ? pit(job) : job.bare ? function () {} : round(job), things: th.filter(function (t) { return !t.face; }), cards: th.filter(function (t) { return t.face; }).sort(function (a, b) { return a.y - b.y; }), lights: lights(job), mood: MOOD[job.bg] || MOOD.wall };
   }
   // how far a point is from a zone. A gate's paving runs on out to its wall
   function far(job, z, x, y) {
@@ -766,8 +766,15 @@
     floor: function (e, past, ppu, done) {
       if (!this.can(e)) return;
       boot(); if (broken) return;
-      var W = 1000 / e.hw, HH = e.H / e.hw, id = next;
-      layer({ flat: false, look: e.map.look, ink: 1, bg: e.map.bg || "wall", grid: e.map.grid, odd: e.map.odd || 0, own: true, walls: [], w: W, h: HH, zones: e.Z.map(function (z) { return { x: z.cx / e.hw, y: z.cy / e.hw, t: z.t, name: "", prop: "", feats: [] }; }) }, [-past, -past, W + past, HH + past], ppu, W, HH);
+      var W = 1000 / e.hw, HH = e.H / e.hw, id = next, dry = e.Z.filter(function (z) { return !isLow(z.t); }); // its pools and drops are cut out there
+      layer({ flat: false, look: e.map.look, ink: 1, bg: e.map.bg || "wall", grid: e.map.grid, odd: e.map.odd || 0, own: true, bare: true, walls: [], w: W, h: HH, zones: (dry.length ? dry : e.Z).map(function (z) { return { x: z.cx / e.hw, y: z.cy / e.hw, t: z.t, name: "", prop: "", feats: [] }; }) }, [-past, -past, W + past, HH + past], ppu, W, HH);
+      jobs[id].done = done;
+    },
+    // a square of water, sky or mist, `size` hexes a side, for what lies under the 3D map
+    patch: function (t, size, ppu, done) {
+      boot(); if (broken) return;
+      var id = next, z = { x: size / 2, y: size / 2, t: t === "sky" ? "void" : t, name: "", prop: "", feats: [] };
+      layer({ flat: false, ink: 1, bg: t === "sky" ? "sky" : "wall", grid: [1, 1], odd: 0, own: true, bare: true, walls: [], w: size, h: size, zones: [z] }, [0, 0, size, size], ppu, size, size);
       jobs[id].done = done;
     },
     can: function (e) { return !broken && !!window.Worker && !!SRC && !!e.Z; },

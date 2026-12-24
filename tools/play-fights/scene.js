@@ -9,7 +9,7 @@ const ENCS = ['alley', 'bridge', 'hollows', 'praman', 'oscar', 'nightout', 'pear
 
 async function open(b, o, init) {
   const errs = [], p = await b.newPage(Object.assign({ deviceScaleFactor: 1 }, o)); p.on('pageerror', e => errs.push(e.stack)); p.errs = errs;
-  await p.addInitScript(() => { window.KSBD_RELAY = ''; }); if (init) await p.addInitScript(init);
+  await p.addInitScript(() => { window.KSBD_RELAY = ''; }); await p.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } }); if (init) await p.addInitScript(init);
   await p.goto('http://localhost:' + srv.address().port + '/app/'); return p;
 }
 const start = async (p, enc) => { await p.evaluate(enc => KSBDPlay.setup({ party: { cutter: 'me' }, enc, ask: false, speed: 0, map: '' }), enc); await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.waiting && !g.busy; }); };

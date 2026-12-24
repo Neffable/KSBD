@@ -9,7 +9,7 @@ const PARTIES = [['cutter', 'monk', 'angel', 'white'], ['cutter', 'hunter', 'bos
 const ONE = ['cutter', 'monk', 'boss', 'angel', 'white', 'hunter'];
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 async function run(b, i) {
-  const c = await b.newContext(), pg = await c.newPage(), errs = [];
+  const c = await b.newContext(), pg = await c.newPage(), errs = []; await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } });
   pg.on('pageerror', e => errs.push(e.message));
   pg.on('console', m => { if (m.type() === 'error' && !/404|ERR_FAILED/.test(m.text())) errs.push(m.text()); });
   await pg.route(u => !/localhost/.test(u.host), r => r.abort());

@@ -12688,7 +12688,7 @@
     var creatorHref = CREATOR;
     var n = Object.keys(s.party).filter(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k]; }).length;
     var solo = s.mode === "solo", built = s.enc === "fb";
-    var encRows = ENCOUNTERS.filter(function (e) { return e.id !== "champion" || D3.can(e) || UI.setup.enc === e.id; }).map(function (e) {
+    var encRows = ENCOUNTERS.map(function (e) {
       var foes = e.foes.filter(function (f) { return f[1] <= Math.max(1, n); }).map(function (f) { return FOES[f[0]].name; });
       return '<button type="button" class="kp-enc' + (s.enc === e.id ? " kp-on" : "") + '" data-enc="' + e.id + '"><b>' + esc(e.name) + "</b> <span class=\"kp-pill\">" + esc(e.level) + "</span><span>" + esc(e.text) + '</span><span class="kp-hint">' + esc(foes.join(", ")) + "</span>" + (e.field ? '<span class="kp-hint">Scene: ' + esc(e.field.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(", ")) + "</span>" : "") + "</button>";
     }).join("");
@@ -12897,7 +12897,7 @@
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { if (D3.now) return; var s = viewSpot(); sizeZoom(); fitZones(); putSpot(s); D3.buttons(); } }, 80); });
 
   // ------------------------------------------------------------ the map in 3D
-  // A trial, for maps marked `solid`: the place and the fighters are drawn in 3D
+  // On a computer the place and the fighters of every fight are drawn in 3D
   // (play-map3d.js, made in tools/map3d) under the same board as always. Zones and
   // tokens keep their elements, so taps, drags, cards and effects work as they do on
   // the flat map; here each is put where the picture shows it, again whenever the
@@ -12906,9 +12906,9 @@
     var self = { now: false }, KEY = "ksbd-play-map3d", lib = "", view = null, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null;
     // computers only: phones and tablets, where a finger is the main pointer, keep the drawn map
     var mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
-    self.can = function (e) { return APP && mouse.matches && lib !== "off" && !!e && !!e.map.solid && !!document.getElementById("ksbd-map3d"); };
-    // the trial fight opens in 3D; anywhere else you ask for it
-    function wanted(e) { var v = null; try { v = localStorage.getItem(KEY); } catch (x) { /* no storage */ } return v ? v === "on" : e.id === "champion"; }
+    self.can = function (e) { return APP && mouse.matches && lib !== "off" && !!e && !!e.Z && SCENE.can(e) && !!document.getElementById("ksbd-map3d"); };
+    // every fight opens in 3D until you ask for the drawn map
+    function wanted() { try { return localStorage.getItem(KEY) !== "off"; } catch (x) { return true; } }
     function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); }
     function load() {
       if (lib) return;
@@ -12923,20 +12923,41 @@
     }
     // is this draw of the board in 3D? Called first thing in it
     self.begin = function (e) {
-      var want = self.can(e) && wanted(e), was = self.now;
+      var want = self.can(e) && wanted(), was = self.now;
       if (want) load();
       self.now = want && lib === "ready";
       if (self.now !== was) { zoom.enc = null; UI.followed = null; } // the other view opens afresh
     };
-    self.toggle = function () { try { localStorage.setItem(KEY, wanted(G.enc) ? "off" : "on"); } catch (x) { /* no storage */ } render(); };
-    function kindOf3(z) { return { face: "pillar", railing: "barricade", stair: "block", door: "gate" }[z.prop] || ""; }
+    self.toggle = function () { try { localStorage.setItem(KEY, wanted() ? "off" : "on"); } catch (x) { /* no storage */ } render(); };
+    // the map as it's drawn in 3D: what never changes in a fight, and what does
+    function place3(e, id) {
+      return { key: id, w: MAPW / e.hw, h: e.H / e.hw, bg: e.map.bg || "wall", pit: e.map.look === "pit", own: !!e.map.own, grid: e.map.grid, odd: e.map.odd || 0,
+        walls: e.map.own ? (e.map.cut || []).map(function (c) { return c.map(function (k) { return e.zid[k]; }); }) : [],
+        zones: e.Z.map(function (z) { return { i: z.i, x: z.cx / e.hw, z: z.cy / e.hw, t: z.t, name: z.name || "", prop: z.prop || "", high: (z.feats || []).some(function (f) { return f.type === "high"; }) }; }) };
+    }
+    function live3(e) {
+      return e.Z.map(function (z) {
+        var fs = featsAt(z.i).map(function (f) { return { type: f.type, name: f.name, grade: f.grade, ev: f.ev }; });
+        return { i: z.i, prop: z.propIf && !fs.some(function (f) { return f.type === z.propIf; }) ? "" : z.prop || "", feats: fs };
+      });
+    }
+    // the water or the clouds under it, painted once
+    var painted = {};
+    function under3(e) {
+      [e.map.bg].concat(e.Z.map(function (z) { return z.t; })).forEach(function (t) {
+        if (["water", "sky", "mist"].indexOf(t) < 0 || painted[t]) return;
+        painted[t] = 1; SCENE.patch(t, 14, 70, function (cv) { if (view) view.setPatch(t, cv); });
+      });
+    }
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: [lent(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
+        looks: [lent(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
-    // nobody ready-made in the trial fight has a model, so they're lent: Allison's to the first of the party and
+    // foes who can share another's model: Layla Brimstone is a Gun Witch
+    var SAME = { "layla-brimstone": "gun-witch" };
+    // nobody ready-made in this fight has a model, so they're lent: Allison's to the first of the party and
     // Jagganoth's to the King of the Broken Bridge, unless someone of that name is there
     function lent(u) {
       if (G.enc.id !== "champion") return "";
@@ -13023,7 +13044,7 @@
       var me = byId(UI.look) || act || zoom.look && sideOf("pc")[0]; if (!me) return;
       var from = view.goal(), best = null;
       view.rest(function () {
-        function box(id) { var a = view.unit(id, true); return a && { l: a.feet.x - 30, r: a.feet.x + 30, t: a.head.y - 44, b: a.feet.y + 10 }; }
+        function box(id) { var a = view.unit(id, true), w = a && Math.max(30, (a.feet.y + 8 - a.head.y) * 0.31 + 4); return a && { l: Math.min(a.feet.x, a.head.x) - w, r: Math.max(a.feet.x, a.head.x) + w, t: a.head.y - 44, b: a.feet.y + 10 }; }
         var units = G.units.filter(function (u) { return !u.gone && !u.vanished; }), near = function (a, b) { return dist(a.pos, me.pos) - dist(b.pos, me.pos); };
         var lit = toks.filter(function (t) { return t.el.classList.contains("kp-tgtable"); }).map(function (t) { return byId(t.id); });
         var list = [me, act, sel].concat(lit.sort(near), units.sort(near)).filter(function (u, i, l) { return u && l.indexOf(u) === i; }).map(function (u) { return box(u.id); }).filter(Boolean);
@@ -13046,7 +13067,7 @@
       board.insertBefore(view.canvas, board.firstChild);
       zoom.k = zoom.base = 1;
       view.size(board.clientWidth, board.clientHeight);
-      view.setPlace({ key: id, w: MAPW / e.hw, h: e.H / e.hw, zones: e.Z.map(function (z) { return { i: z.i, x: z.cx / e.hw, z: z.cy / e.hw, kind: kindOf3(z) }; }) });
+      view.setPlace(place3(e, id)); view.setLive(live3(e)); under3(e);
       if (floorOf !== id) { floorOf = id; [50, portrait() ? 130 : 170].forEach(function (ppu) { SCENE.floor(e, 0.35, ppu, function (cv) { if (view && floorOf === id) view.setFloor(cv); }); }); } // a rough one at once, then a sharp one
       zs = {}; root.querySelectorAll(".kp-board .kp-dz").forEach(function (el) { zs[el.dataset.col] = el; });
       view.setUnits(G.units.filter(function (u) { return !u.gone && !u.vanished; }).map(unit3), zoom.look ? 0 : ms(420));
@@ -13960,7 +13981,7 @@
   function holdPan(x, y) { var v = mapView(); pan.x = x + v.scrollLeft; pan.y = y + v.scrollTop; }
   root.addEventListener("pointerdown", function (ev) {
     var v = mapView();
-    if (D3.now && ev.pointerType === "mouse" && (ev.button === 0 || ev.button === 2) && v.contains(ev.target) && UI.screen === "play" && !(ev.button === 0 && ev.target.closest(".kp-tok.kp-drag"))) { D3.down(ev); return; }
+    if (D3.now && v && ev.pointerType === "mouse" && (ev.button === 0 || ev.button === 2) && v.contains(ev.target) && UI.screen === "play" && !(ev.button === 0 && ev.target.closest(".kp-tok.kp-drag"))) { D3.down(ev); return; }
     if (D3.now || ev.pointerType !== "mouse" || ev.button !== 0 || !v || !v.contains(ev.target) || !G || UI.screen !== "play" || ev.target.closest(".kp-tok.kp-drag")) return;
     if (v.scrollWidth <= v.clientWidth && v.scrollHeight <= v.clientHeight) return;
     var box = v.getBoundingClientRect();
@@ -14308,8 +14329,8 @@
   // campaigns: the builder, and the one being played
   CAMP = window.KSBDCampaigns({ esc: esc, restUp: restUp, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, creator: CREATOR, BAG: BAG, HEROES: HEROES, BASE: BASE, isCustom: isCustom, roster: roster, registerOne: registerOne, FOES: FOES, ENCOUNTERS: ENCOUNTERS, ROMAN: ROMAN, FIGHTS: FIGHTS, MAPS: MAPS, NET: NET, tab: GAME.tab, tabNow: GAME.tabNow,
     findEnc: findEnc, saved: savedFight, dropFight: dropFight, endFight: function () { if (G) { G.token = {}; G.waiting = null; } }, saveSetup: saveSetup, render: render, log: log, state: function () { return G; } });
-  // the arena's floor that can be shown in 3D, as a fight of its own
-  (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor (3D trial)", level: "Standard", text: "An arena floor to try the 3D map on. The scenery and most fighters are stand-ins. Drag a hero to a lit hex to move them. Turn the map with the buttons on the map, Q and R or the right mouse button.",
+  // the grandest of the arena's floors, as a fight of its own
+  (function (e) { gatherField(e); buildMap(e); ENCOUNTERS.push(e); })({ id: "champion", name: "The Champion's Floor", level: "Standard", text: "A bout on the arena's grandest floor, round the block where its champions are made.",
     foes: [["king", 1], ["axe", 1], ["canallan", 3]], map: CAMP.arena.floor(4) });
   // the game master's menus keep what was picked, and stay open, when the page is drawn again
   root.addEventListener("change", function (ev) { var k = ev.target.dataset && ev.target.dataset.tooladd; if (!k) return; (UI.toolAdd = UI.toolAdd || {})[k] = ev.target.value; if (k !== "gz") return; root.querySelectorAll("[data-keep]").forEach(function (d) { UI.kept[d.dataset.keep] = d.open; }); render(); });

@@ -1,5 +1,5 @@
-// The 3D trial of the Champion's Floor (D3 in play.js, tools/map3d): the board's hexes and tokens
-// sit where the picture shows them however it's turned, taps, drags and pinches do what they should,
+// Battles in 3D (D3 in play.js, tools/map3d): every fight, arena floor and home-made map opens in 3D
+// on a computer and draws something in every hex that has something in it; the board's hexes and tokens sit where the picture shows them however it's turned, taps, drags and pinches do what they should,
 // the switch is remembered, a .glb loads, and without WebGL or the file the flat map is there.
 // Only computers have it: phones and tablets keep the drawn map.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/map3d.js /tmp/site [screenshot folder]
@@ -36,12 +36,12 @@ const calm = async p => { await p.waitForFunction(() => !KSBDPlay.d3.view().info
 const cam = p => p.evaluate(() => KSBDPlay.d3.view().goal());
 const pos = p => p.evaluate(() => KSBDPlay.state().waiting.u.pos);
 // every hex in sight is tapped where it's drawn, and every badge is over its fighter's head
-const lined = (p, why) => p.evaluate(() => {
+const lined = (p, why, least = 12) => p.evaluate(() => {
   const v = KSBDPlay.d3.view(), o = v.canvas.getBoundingClientRect(), g = KSBDPlay.state(), bad = []; let seen = 0;
   g.enc.Z.forEach(z => { const h = v.hex(z.i), x = o.left + h.reduce((a, q) => a + q.x, 0) / 6, y = o.top + h.reduce((a, q) => a + q.y, 0) / 6, e = document.elementsFromPoint(x, y).find(q => q.classList.contains('kp-hexp')); if (x < 5 || y < 60 || x > innerWidth - 5 || y > innerHeight - 5) return; if (e) { seen++; if (+e.closest('.kp-col').dataset.col !== z.i) bad.push(z.name + ' is ' + e.closest('.kp-col').dataset.col); } });
   g.units.filter(u => !u.gone).forEach(u => { const at = v.unit(u.id), a = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]').getBoundingClientRect(); if (Math.abs((a.left + a.right) / 2 - o.left - at.head.x) > 2 || a.top - o.top > at.head.y || a.bottom - o.top < at.feet.y) bad.push(u.name + ' is out of place'); });
   return { seen, bad };
-}).then(r => { A.deepEqual(r.bad, [], why); A(r.seen > 12, why + ': only ' + r.seen + ' hexes in sight'); });
+}).then(r => { A.deepEqual(r.bad, [], why); A(r.seen > least, why + ': only ' + r.seen + ' hexes in sight'); });
 // a spot on a lit (or unlit) hex with nothing over it
 const hex = (p, lit) => p.evaluate(lit => {
   for (const z of KSBDPlay.state().enc.Z) {
@@ -65,9 +65,7 @@ async function carried(p, go, drop) {
 
 async function desk(b) {
   const p = await open(b, { viewport: { width: 1440, height: 850 } });
-  // somewhere else: no switch, and the 3D file isn't fetched
-  await start(p, 'bridge'); A.equal(await p.locator('.kp-3dbar').count(), 0); A.equal(await p.evaluate(() => !!window.KSBDMap3D), false);
-  await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); A(await p.evaluate(() => document.querySelector('#ksbd-play').innerHTML.includes('champion')), 'a computer is offered the trial');
+  A.equal(await p.evaluate(() => !!window.KSBDMap3D), false, 'the 3D file is fetched before a fight');
   await start(p); await in3d(p); await calm(p); await lined(p, 'at the start'); await shot(p, 'desk');
   A.equal(await p.locator('.kp-ground').count(), 0, 'the drawn map is under the 3D one');
   // turned by the button, a key and the right mouse button
@@ -100,7 +98,7 @@ async function desk(b) {
   // the scene costs little to draw
   const i = await p.evaluate(() => { KSBDPlay.d3.view().draw(); return new Promise(r => setTimeout(() => r(KSBDPlay.d3.view().info()), 300)); }); A(i.calls < 120 && i.triangles < 150000, JSON.stringify(i)); A.equal(i.moving, false, 'it draws while nothing moves');
   // a model takes a stand-in's place, resized and on the ground
-  const m = await p.evaluate(async () => { const v = KSBDMap3D.create({ models: { hero: '/box.glb', pillar: '/missing.glb' }, onLost() {}, onFrame() {} }); await v.ready; document.body.appendChild(v.canvas); v.size(300, 300); v.setPlace({ key: 'x', w: 3, h: 3, zones: [{ i: 0, x: 1, z: 1, kind: 'pillar' }] }); v.setUnits([{ id: 'a', zone: 0, side: 'pc', up: 0, color: '#fff', size: 1, bodies: 0, down: false, looks: ['nobody', 'hero'], ring: '' }], 0);
+  const m = await p.evaluate(async () => { const v = KSBDMap3D.create({ models: { hero: '/box.glb', pillar: '/missing.glb' }, onLost() {}, onFrame() {} }); await v.ready; document.body.appendChild(v.canvas); v.size(300, 300); v.setPlace({ key: 'x', w: 3, h: 3, bg: 'water', pit: false, own: false, grid: [1, 1], odd: 0, walls: [], zones: [{ i: 0, x: 1, z: 1, t: 'stone', name: 'Broken pillar', prop: '', high: false }] }); v.setLive([{ i: 0, prop: '', feats: [] }]); v.setUnits([{ id: 'a', zone: 0, side: 'pc', up: 0, color: '#fff', size: 1, bodies: 0, down: false, looks: ['nobody', 'hero'], ring: '' }], 0);
     v.look({ x: 1, z: 1, dist: 6, yaw: 0, pitch: 0.6 }, 0); await new Promise(r => setTimeout(r, 300)); const at = v.unit('a'), c = document.createElement('canvas'); c.width = c.height = 300; v.draw(); await new Promise(r => requestAnimationFrame(() => { c.getContext('2d').drawImage(v.canvas, 0, 0, 300, 300); r(); })); const d = c.getContext('2d').getImageData(Math.round(at.chest.x), Math.round(at.chest.y), 1, 1).data; v.canvas.remove(); return [...d]; });
   A(m[1] > m[0] && m[1] > m[2], 'the model is not there: ' + m);
   A.deepEqual(p.errs, []); await p.close();
@@ -124,11 +122,11 @@ async function touch(b) {
   A.deepEqual(p.errs, []); await p.close();
 }
 
-// phones and tablets keep the drawn map: no switch, no 3D file, even if 3D was picked before, and the trial isn't offered
+// phones and tablets keep the drawn map: no switch, no 3D file, even if 3D was picked before, and the Champion's Floor is offered all the same
 async function phone(b) {
   for (const [n, o] of [['phone', devices['iPhone 13']], ['tablet', devices['iPad Pro 11 landscape']]]) {
     const { defaultBrowserType, ...set } = o, p = await open(b, set, () => { try { localStorage.setItem('ksbd-play-map3d', 'on'); } catch (e) { /* none */ } });
-    const offered = () => p.locator('[data-enc=champion]').count(); await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); A.equal(await offered(), 0, n + ' offers the trial');
+    const offered = () => p.locator('[data-enc=champion]').count(); await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); A.equal(await offered(), 1, n + ' does not offer it');
     await start(p); await p.locator('.kp-msvg').waitFor(); A.equal(await p.locator('.kp-3dbar').count(), 0, n); A.deepEqual(await p.evaluate(() => [KSBDPlay.d3.now, !!window.KSBDMap3D]), [false, false], n); A(await p.locator('.kp-board .kp-tok .kp-av').count() >= 3, n + ': the tokens'); await shot(p, n);
     A.deepEqual(p.errs, []); await p.close();
   }
@@ -142,9 +140,35 @@ async function fight(b) {
   await p.evaluate(() => { KSBDPlay.ui.setup.speed = 0; }); await p.waitForFunction(() => KSBDPlay.state().over, null, { timeout: 50000 }); A.deepEqual(p.errs, []); await p.close();
 }
 
+// every map there is, turned to all four sides: nothing breaks, the hexes line up, and it stays cheap to draw
+async function every(b) {
+  const p = await open(b, { viewport: { width: 1200, height: 800 } }), last = async () => { A.deepEqual(p.errs, []); };
+  const ids = await p.evaluate(() => {
+    const P = KSBDPlay, add = (id, map) => { const e = P.maps.withMap(P.encounters.find(x => x.id === 'bridge'), id, { name: id, map: P.maps.clean(map) }); e.id = id; P.encounters.push(e); }, ids = P.encounters.map(e => e.id);
+    for (let i = 0; i < 4; i++) { add('floor' + i, P.campaigns.arena.floor(i)); ids.push('floor' + i); }
+    // a map with every prop, ground and danger of the map builder on it, and walls between hexes
+    const props = ['stair', 'rubbish', 'lamp', 'edge', 'booth', 'railing', 'door', 'hooks', 'stall', 'crowd', 'tree', 'tent', 'shrine', 'hand', 'face', 'smoke'], ground = ['cobble', 'plank', 'tile', 'stone', 'straw', 'mud', 'ash', 'blood', 'roof'];
+    for (const bg of ['wall', 'roof', 'water', 'sky', 'mist']) {
+      const zones = []; for (let n = 0; n < 24; n++) if (n !== 16) zones.push(Object.assign({ id: 'h' + n, name: '', h: [n % 6, n / 6 | 0], t: ({ 17: 'water', 18: 'void', 19: 'mist' })[n] || ground[n % 9] }, n < 16 ? { prop: props[n] } : n === 22 ? { feats: [{ type: 'hazard', name: 'Fire', dmg: 2 }] } : n === 23 ? { feats: [{ type: 'high', name: 'High ground' }] } : {}));
+      add('own-' + bg, { bg, grid: [6, 4], zones, pcs: ['h6', 'h12'], foes: ['h10', 'h11'], cut: [['h7', 'h8'], ['h8', 'h14']] }); ids.push('own-' + bg);
+    }
+    return ids;
+  });
+  A(ids.length >= 20, 'only ' + ids.length + ' maps');
+  for (const id of ids) {
+    await p.evaluate(enc => KSBDPlay.setup({ party: { cutter: 'me', monk: 'ai' }, enc, ask: false, speed: 0, map: '', gm: '' }), id); await in3d(p); await calm(p);
+    // it opens with everyone clear of the panels
+    const under = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), top = q('.kpa-main').top, right = q('.kpa-side').left, log = document.querySelector('.kpa-log') && q('.kpa-log'), out = []; document.querySelectorAll('.kp-board .kp-tok').forEach(t => { const r = t.querySelector('.kp-body3').getBoundingClientRect(); if (r.top < top - 3 || r.right > right + 3 || r.left < -3 || r.bottom > innerHeight + 3 || log && r.left < log.right - 3 && r.bottom > log.top + 3) out.push(t.dataset.unit); }); return out; });
+    A.deepEqual(under, [], id + ' opens with someone under a panel');
+    for (const yaw of [0, 1.6, 3.1, 4.7]) {
+      await p.evaluate(yaw => { const v = KSBDPlay.d3.view(), g = v.goal(); v.look(Object.assign({}, g, { yaw }), 0); }, yaw); await calm(p); await lined(p, id + ' turned ' + yaw, 4);
+    }
+    const i = await p.evaluate(() => { KSBDPlay.d3.view().draw(); return new Promise(r => setTimeout(() => r(KSBDPlay.d3.view().info()), 150)); }); A(i.calls < 130 && i.triangles < 150000, id + ' costs too much: ' + JSON.stringify(i)); await last();
+  }
+  await p.close();
+}
+
 async function without(b) {
-  // the arena itself stays flat until asked
-  const p = await open(b, { viewport: { width: 1200, height: 800 } }); await p.evaluate(() => { const e = KSBDPlay.encounters.find(x => x.id === 'champion'); e.id = 'other'; }); await start(p, 'other'); A.equal(await p.locator('[data-d3=on]').count(), 1); A.equal(await p.evaluate(() => KSBDPlay.d3.now), false); await p.close();
   for (const [why, init, block] of [['no WebGL', () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; }], ['no file', null, true]]) {
     const q = await open(b, { viewport: { width: 1200, height: 800 } }, init || undefined); if (block) await q.route('**/play-map3d.js*', r => r.abort());
     await start(q); await q.waitForFunction(() => !KSBDPlay.d3.can(KSBDPlay.state().enc)); await q.locator('.kp-msvg').waitFor(); A.equal(await q.locator('.kp-3dbar').count(), 0, why); A.deepEqual(q.errs, [], why); await q.close();
@@ -155,6 +179,6 @@ async function without(b) {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
-  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
+  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
   await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
 })();

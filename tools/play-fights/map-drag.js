@@ -13,7 +13,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0);
 
 async function run(b, url, enc) {
-  const app = url === '/app/', errs = [], p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const app = url === '/app/', errs = [], p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } });
   p.on('pageerror', e => errs.push(e.stack));
   await p.goto('http://localhost:' + srv.address().port + url);
   await p.evaluate(enc => KSBDPlay.setup({ party: { cutter: 'me', monk: 'ai' }, enc, speed: 0, ask: false, gm: '' }), enc);

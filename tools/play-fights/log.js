@@ -46,7 +46,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     const p = await open(w, h, { cutter: 'me' }, enc), n = await p.evaluate(() => KSBDPlay.state().enc.Z.length), hid = [];
     for (let i = 0; i < n; i++) {
       await p.evaluate(i => { KSBDPlay.state().units.forEach(u => { if (u.side === 'pc') u.pos = i; }); document.querySelector('.kp-tok').click(); }, i);
-      const c = await p.evaluate(() => { const a = document.querySelector('.kp-board .kp-tok[data-unit="' + KSBDPlay.state().units.find(u => u.side === 'pc').id + '"] .kp-av').getBoundingClientRect(), l = document.querySelector('.kpa-log').getBoundingClientRect(); return a.left < l.right - 2 && a.bottom > l.top + 4; });
+      await p.waitForFunction(() => !KSBDPlay.d3.now || !KSBDPlay.d3.view().info().moving);
+      const c = await p.evaluate(() => { const a = document.querySelector('.kp-board .kp-tok[data-unit="' + KSBDPlay.state().units.find(u => u.side === 'pc').id + '"] :is(.kp-av, .kp-body3)').getBoundingClientRect(), l = document.querySelector('.kpa-log').getBoundingClientRect(); return a.left < l.right - 2 && a.bottom > l.top + 4; });
       if (c) hid.push(i);
     }
     A.deepEqual(hid, [], enc + ' at ' + w + ': the log covers someone'); await p.context().close();
