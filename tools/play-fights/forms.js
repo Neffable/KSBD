@@ -118,7 +118,7 @@ const srv = http.createServer((q, s) => {
     await tile.waitFor({ timeout: 8000 }); const a = await me(); A.equal(a.form, 'Single Point');
     // the wide button names the stance and what it does; the list has the others, and none of them is an action tile
     A(/Single Point/.test(await says()) && (await says()).length > 60, await says()); A.equal(await p.locator('[data-act="Change Form"]').count(), 0);
-    const box = await tile.boundingBox(), par = await tile.evaluate(e => e.parentNode.clientWidth); A(box.width > par * 0.85, 'wide: ' + box.width + ' of ' + par);
+    const box = await tile.boundingBox(), par = await tile.evaluate(e => e.parentNode.clientWidth); A(box.width > par * (await tile.evaluate(e => !!e.closest('.kpa-picks')) ? 0.38 : 0.85), 'wide: ' + box.width + ' of ' + par); // on phones the target is beside it
     await p.mouse.move(5, 5); await shot('turn'); await tile.click(); await shot('pick');
     A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Studded Skull', 'Gem Skin']);
     A(/keystone/.test(await p.locator('.kp-stbox [data-form="Studded Skull"]').innerText()), 'the keystones it adds');

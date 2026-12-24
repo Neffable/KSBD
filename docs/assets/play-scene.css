@@ -50,6 +50,7 @@
 #ksbd-play .kp-dmap.kp-3d .kp-shade { position: absolute; z-index: 3; left: 50%; top: 20%; transform: translateX(-50%); }
 /* names only where they matter: a lit hex, one being pointed at, or one whose card is open */
 #ksbd-play .kp-dmap.kp-3d .kp-dz:not(.kp-reach, .kp-pushopt, .kp-zpick, .kp-aoe, :hover, [data-zs*="kp-zs-card"]) > .kp-colh :is(.kp-zn, .kp-zr) { display: none; }
+#ksbd-play .kp-dmap.kp-3d .kp-dz:not(:hover) > .kp-under { visibility: hidden; }
 #ksbd-play .kp-dmap.kp-3d .kp-dz:hover > .kp-colh { opacity: 1; z-index: 1500; }
 /* a finger near a name would hit it instead of the hex */
 @media (hover: none) { #ksbd-play .kp-dmap.kp-3d .kp-dz .kp-colh { pointer-events: none; } }

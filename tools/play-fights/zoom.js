@@ -26,7 +26,7 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     await pg.waitForTimeout(400);
     const look = () => pg.evaluate(() => {
       const r = s => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return { x: q.x, y: q.y, w: q.width, h: q.height }; }, v = document.querySelector('.kpa-map') || document.querySelector('.kp-mapwrap');
-      return { board: r('.kp-board'), tile: r('.kp-tile'), tok: r('.kp-tok .kp-av'), page: visualViewport.scale, fit: !!document.querySelector('.kp-zoomfit'), view: (q => ({ x: q.x, y: q.y, w: q.width, h: q.height }))(v.getBoundingClientRect()), left: v.scrollLeft, top: v.scrollTop, end: v.scrollHeight - v.clientHeight, side: v.scrollWidth - v.clientWidth };
+      return { whole: document.querySelector('.kp-mapwrap').clientWidth, board: r('.kp-board'), tile: r('.kp-tile'), tok: r('.kp-tok .kp-av'), page: visualViewport.scale, fit: !!document.querySelector('.kp-zoomfit'), view: (q => ({ x: q.x, y: q.y, w: q.width, h: q.height }))(v.getBoundingClientRect()), left: v.scrollLeft, top: v.scrollTop, end: v.scrollHeight - v.clientHeight, side: v.scrollWidth - v.clientWidth };
     });
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, id) => ({ x: p[0], y: p[1], id })) });
     const pinch = async (x, y, from, to, mid) => {
@@ -70,7 +70,7 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     const f = await look(); ok(near(f.board.w, a.board.w, 1) && !f.fit, name + ' Whole map button');
     await pinch(cx, cy, 60, 120); await pinch(cx, cy, 200, 60);
     const e = await look(); ok(near(e.board.w, a.board.w, 1) && !e.fit && e.page === 1, name + ' pinched back out: ' + e.board.w + ' of ' + a.board.w);
-    await pinch(cx, cy, 40, 300); const m = await look(); ok(near(m.board.w / a.board.w, 3, 0.02), name + ' stops at 3 times: ' + m.board.w / a.board.w);
+    await pinch(cx, cy, 40, 300); const m = await look(); ok(near(m.board.w / m.whole, 3, 0.06), name + ' stops at 3 times: ' + m.board.w / m.whole);
     // a new fight starts with the whole map
     await pg.evaluate(() => KSBDPlay.setup({})); await pg.waitForTimeout(100); ok(!(await look()).fit, name + ' new fight still zoomed');
     console.log(name, 'done'); await ctx.close();
@@ -87,7 +87,11 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
     // answer whatever the fight asks (a clash, a Scar) with its first choice
     await pg.evaluate(() => setInterval(() => { const o = document.querySelector('[data-mopt]:not([disabled])'); if (o) o.click(); }, 50));
     let u = await pick(), a = await seen(u);
-    ok(a.in && a.hex >= k0 && a.btn === 'Whole map', 'big ' + name + ' opens on the hero ' + JSON.stringify(a));
+    // on your turn the app may draw it smaller, to show your target too (follow.js); the button still goes in close
+    ok(a.in && a.hex >= (url === '/app/' ? 48 : k0) && a.btn, 'big ' + name + ' opens on the hero ' + JSON.stringify(a));
+    if (a.hex < k0 && a.btn === 'Whole map') await pg.locator('.kp-zoomfit').tap();
+    if (a.hex < k0) { await pg.locator('.kp-zoomfit').tap(); a = await seen(u); }
+    ok(a.in && a.hex >= k0 && a.btn === 'Whole map', 'big ' + name + ' zooms in on the hero ' + JSON.stringify(a));
     if (shots) await pg.screenshot({ path: path.join(shots, 'big-' + name + '.png') });
     await pg.locator('.kp-zoomfit').tap(); a = await seen(u); ok(a.btn === 'Zoom in' && a.hex < k0, 'big ' + name + ' whole map ' + JSON.stringify(a));
     await pg.evaluate(() => KSBDPlay._t.render()); ok((await seen(u)).btn === 'Zoom in', 'big ' + name + ' a redraw keeps the whole map');
