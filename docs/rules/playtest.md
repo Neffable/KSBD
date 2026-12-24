@@ -1449,13 +1449,14 @@ Three more parts of the tree were stronger on paper than in a fight. *Through th
 
 ### Draw and Cut, The Line and Through the Guard
 
-Ethan changed the sword arts in five places:
+Ethan changed the sword arts in six places:
 
 - The Cutter's [*Draw and Cut*](disciplines.md#cutter) works once, and then the blade has to go back in its sheath, which costs an action.
 - *Blade at Rest* is a plain +1 boon on the first Strike of the fight.
 - *Clean Line* builds stacks of *The Line* with each Press on the same foe, and the next Bladed Strike spends them. *Ahead of the Blade* gives two stacks a Press instead of doubling the damage.
 - *Through the Guard* works once against each foe, not once a fight.
 - *Guard Means Nothing* makes it Guard − 3, instead of giving a second use.
+- *Return to the Scabbard* costs an action again and gives 2 Flame. It resets your first Strike, but no longer your first attack or *Through the Guard*.
 
 **The style keeps its place.** One fighter of the Art of Cutting with three of other styles, 4,000 fights a cell, gains +24.7 points over a fighter with no style. It was +24.2 before, which is within the error of the test.
 
@@ -1470,6 +1471,7 @@ Ethan changed the sword arts in five places:
 
 - The loss comes from *Draw and Cut*, and it's largest at Tiers II to IV, at 3 to 6 points.
 - The plain sheathe is rarely worth an action in the mock fights. A Press and a Strike cost the same two actions as a sheathe and a *Draw and Cut*, so the computer only sheathes when it has nothing better to do.
+- *Return to the Scabbard* is worth its action now, because it gives as much Flame as the Press it replaces. The computer uses it far more often than the plain sheathe, but the Cutter still wins 81%.
 
 ## Still to test
 

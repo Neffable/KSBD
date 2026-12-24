@@ -7980,7 +7980,8 @@
 
   // the blade goes back in its sheath: the next attack and Strike are the first of the fight again
   function sheathed(u) { return !!u.firstStrike && !u.nAtk && !drawOut(u); }
-  function sheathe(u, src) { u.firstStrike = true; u.nAtk = 0; var out = drawOut(u); if (out) u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: the next attack and Strike count as the first of the fight again" + (out ? ", and Draw and Cut is ready" : "") + " (" + esc(src) + ")."); }
+  // (`atk`: the next attack of any kind too)
+  function sheathe(u, src, atk) { u.firstStrike = true; if (atk) u.nAtk = 0; var out = drawOut(u); if (out) u.gonce.drawOut = 0; log("pc", nm(u) + " sheathes the blade: the next " + (atk ? "attack and Strike count" : "Strike counts") + " as the first of the fight again" + (out ? ", and Draw and Cut is ready" : "") + " (" + esc(src) + ")."); }
 
   // something happened to u (an event the rules text names): run what follows
   function gtrig(u, ev, other, ctx) {
@@ -8018,7 +8019,7 @@
         case "clear": var bs = Object.keys(u.st).filter(bad).sort(function (a, b) { return (c.miles && /Stunned|Dazed/.test(b) ? 1 : 0) - (c.miles && /Stunned|Dazed/.test(a) ? 1 : 0); })[0]; if (bs) { clearStatus(u, bs); log("pc", nm(u) + " shakes off " + bs + why + "."); } break;
         case "allyFlame": var al = allies(u).filter(function (x) { return !x.crew && band(x, u) <= (c.r || 0); }).sort(function (a, b) { return a.F - b.F; })[0]; if (al) { addFlame(al, n); log("pc", nm(al) + " gains " + n + " Flame from " + nm(u) + why + "."); } break;
         case "keep": n = Math.min(n, ctx && ctx.wager || 0); if (n) { addFlame(u, n); log("pc", nm(u) + " keeps " + n + " of the Flame" + why + "."); } break;
-        case "sheathe": sheathe(u, c.src); break;
+        case "sheathe": sheathe(u, c.src, true); break;
         case "keepHalf": if (ctx && ctx.lost) { addFlame(u, Math.floor(ctx.lost / 2)); log("pc", nm(u) + " keeps half the Flame" + why + "."); } break;
         case "keepAll": if (ctx && ctx.lost) { addFlame(u, ctx.lost); log("pc", nm(u) + " keeps the Flame" + why + "."); } break;
         case "burnClose": foesAtClose(u).forEach(function (f) { log("pc", nm(f) + " is caught" + why + "."); damage(f, n, u); }); break;
@@ -8475,7 +8476,7 @@
     var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t), free = gFreeAct(u, name);
     if (at.palm === 2 && !(await palmOath(u, name))) return;
     if (at.palm === 2) u.gonce.noGoing = true;
-    if (at.eachFoe) { u.gonce["ef:" + name + t.id] = true; (u.efLast = u.efLast || {})[name] = t.id; }
+    if (at.eachFoe) u.gonce["ef:" + name + t.id] = true;
     gCostUse(u, name, t);
     gOnceUse(u, name);
     (T().did = T().did || {})[name] = 1;
@@ -9158,9 +9159,6 @@
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
         else if (x.what === "sheathe") sheathe(u, name);
-        else if (x.what === "regain") { var rk = "ef:" + x.name, on = [aimOf(u), t, byId((u.efLast || {})[x.name])].filter(function (f) { return f && alive(f) && u.gonce[rk + f.id]; })[0];
-          if (on) { delete u.gonce[rk + on.id]; log("pc", nm(u) + " can use " + esc(x.name) + " on " + nm(on) + " again."); }
-        }
         else if (x.what === "hide") mendHide(u, n2, " (" + esc(name) + ")");
         else if (x.what === "feed") { if (u.thirst) { u.thirst = Math.max(0, u.thirst - n2); log("pc", nm(u) + "'s weapon calms: Hunger " + u.thirst + " (" + esc(name) + ")."); } }
         else if (x.what === "taunt") { u.taunt = name; log("pc", nm(u) + " stands in the way: until their next turn, foes at Close to them take a curse on attacks against anyone else (" + esc(name) + ")."); }
@@ -9681,7 +9679,7 @@
       if (rsc) return first(u.F >= rsc.n ? "" : "needs " + rsc.n + " Flame", heroes().some(function (a) { return a.down && band(a, u) <= rsc.r; }) ? "" : "no fallen ally in reach");
       var trp = fx.filter(function (x) { return x.x === "trap" || x.x === "terrain"; })[0];
       if (trp && trp.x === "terrain" && !groundPlans(u, trp, null, t).length) return "nothing to shape in reach";
-      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; }) && sheathed(u)) return "your blade is already sheathed";
+      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; }) && u.firstStrike && !drawOut(u)) return "your blade is already sheathed";
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sink"; })) return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin"; })) return "only in Gem Skin";
@@ -9844,16 +9842,16 @@
       var name = u.gacts[i], s = afx(name), fx = gfx(u, name);
       if (s.atk || (s.c || 0) > u.F || T().used["g1:" + name]) continue;
       var sm = fx.filter(function (x) { return x.x === "summon"; })[0], tp = fx.filter(function (x) { return x.x === "trap"; })[0], tr = fx.filter(function (x) { return x.x === "terrain"; })[0];
-      var go = false;
+      var go = false, sh = false; // sh: a sheathe, worth an action when the Strike follows it
       if (sm) go = !(u.summons || []).some(function (id) { var c = byId(id); return c && alive(c) && c.summon === sm.what; });
       if (tp) go = goneQuiet() ? false : tp.line ? band(u, t) === 1 && !trapsOf(u).some(function (q) { return q.line; }) : trapsOf(u).filter(function (q) { return !q.line; }).length === 0 && band(u, t) >= 1;
       if (tr) { var pl = groundPlans(u, tr, null, t)[0]; go = !!pl && pl.v >= 3; }
       if (fx.some(function (x) { return x.x === "self" && x.what === "gate"; })) go = foesAtClose(u).length === 0 && sideOf("pc").some(function (p) { return p !== u && !p.crew && band(p, u) <= 1; });
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; })) go = foesAtClose(u).length > 0 && pressAllies(u).length > 0;
-      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) go = !u.firstStrike && !T().struck && !T().moved && band(u, t) <= reachOf(u);
+      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) { sh = !u.firstStrike && !T().struck && T().acts > 1 && band(u, t) <= reachOf(u) && u.F + 2 >= guardOf(t, u); go = sh; }
       // one a turn, and not at the cost of an attack: only when the Flame won't
       // make a Strike yet or the foe is still far off (a summon is always worth it)
-      if (!go || T().used.g1 || (!sm && s.slot !== "Move" && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
+      if (!go || T().used.g1 || (!sm && !sh && s.slot !== "Move" && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
       T().used["g1:" + name] = true;
       if (await aiDo(u, ownId(name), t, {})) T().used.g1 = true;
     }

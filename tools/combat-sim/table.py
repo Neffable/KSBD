@@ -2856,19 +2856,19 @@ class Fight:
             acts -= 1
             t = u.oath
         self.free_openers(u, t, es)
-        # Return to the Scabbard: spend the free move to make the next Strike a "first Strike" again
-        if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 1
-                and u.moved_n == 0 and t is not None and band(u, t) <= u.reach
+        # Return to the Scabbard: spend an action for 2 Flame and to make the next Strike a "first Strike" again
+        if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
+                and t is not None and band(u, t) <= u.reach
                 and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
-                and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['ttg', id(t)])
-                and (u.F >= self.guard_vs(u, t) + 1 or (u.once['ttg', id(t)] and u.F >= self.guard_vs(u, t) - self.under(u)))
+                and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['draw'])
+                and u.F + 2 >= self.guard_vs(u, t)
                 and t.HP > u.F + u.Edge):
             u.once['rts'] += 1
+            acts -= 1
+            self.add_flame(u, 2)
             for k in ('onecut', 'bar', 'afsb', 'draw'):  # and Draw and Cut is ready again
                 u.once[k] = 0
             u.first_strike_done = False
-            if u.once['ttg', id(t)]:
-                u.once['ttg', id(t)] -= 1  # the sheathe gives back a use of Through the Guard
             self.L(f'    {u.name} sheathes the blade: Return to the Scabbard.')
             use(u, 'Return to the Scabbard')
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()

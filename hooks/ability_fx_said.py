@@ -386,6 +386,8 @@ SAID = {
     # ---- styles: The Art of Cutting, Sword Law
     "Once against each foe, Strike at its Guard - 2 with +2 damage": [A(kind="strike", guardMinus=2, dmg=2, eachFoe=1)],
     "Through the Guard is made at the target's Guard - 3 instead of - 2": [rider("Through the Guard", set={"guardMinus": 3})],
+    "You gain 2 Flame, and your next Strike counts as your first of the fight again": [P("self", what="flame", n=2)],  # the sheathe does both
+    "This also counts for any ability that triggers when you sheathe": NOTE,
     "Your first Strike of the fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
     "When a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
     "That Strike ignores Guard": NOTE,  # so does this
