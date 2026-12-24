@@ -12921,7 +12921,7 @@
       s.src = at.getAttribute("href"); s.onerror = off;
       s.onload = function () {
         try { view = window.KSBDMap3D.create({ base: s.src.replace(/[^/]*$/, "models/"), onLost: off, onFrame: place }); } catch (e) { off(); return; } // no WebGL
-        view.ready.then(function () { lib = "ready"; if (G && UI.screen === "play") render(); });
+        lib = "ready"; if (G && UI.screen === "play") render();
       };
       document.head.appendChild(s);
     }
