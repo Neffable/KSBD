@@ -119,7 +119,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | II | **Through the Guard** | Active · Strike | Clean Line | Once against each foe, Strike at its Guard − 2 with +2 damage. |
 | II | **Ryam's Lesson** | Passive · Bladed | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
 | II | **All or Nothing** | Passive · Bladed | Clean Line | Your Declared Strikes deal extra damage equal to half your Tier (rounded up). |
-| II | **Return to the Scabbard** | Active · Move | Blade at Rest | Once a fight, sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* against a foe you've used it on. |
+| II | **Return to the Scabbard** | Active · Action | Blade at Rest | Once a fight, sheathe your blade mid-fight. You gain 2 Flame, and your next Strike counts as your first of the fight again. This also counts for any ability that triggers when you sheathe. |
 | III | **Divide the Many** | Passive · Bladed | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard is made at the target's Guard − 3 instead of − 2. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line. |
@@ -132,15 +132,15 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Half-Step** | Passive | Form | After a Press, move one band, ignoring Withdraw. |
+| I | **Half-Step** | Passive | Form | After a Press, move one band for free. The move ignores Withdraw, and no interrupt can answer it. |
 | I | **Unhurried Feet** | Passive | Form | Every move you make ignores difficult features: your free move, a Sprint, a Rush, *Half-Step* and *Afterimage* alike. |
 | II | **Afterimage** | Interrupt | Half-Step or Unhurried Feet | When an attack misses you, leave a shade behind and move one band away. |
 | II | **Two Steps** | Upgrade of *Half-Step* | Half-Step | Half-Step also works after a Strike, hit or miss. |
 | II | **Sever the Distance** | Passive · Bladed | Half-Step + Space ([Words of the Art](art.md#space)) | After you teleport, your next Strike this turn deals +Tier damage. |
-| II | **Sheathe After the Clash** | Passive | Afterimage | When you win a clash of wills, move one band for free and keep 2 of the Flame you wagered. Once a fight, winning a clash of wills also sheathes your blade: your next attack and your next Strike count as your first of the fight again. |
 | III | **Between Moments** | Interrupt | Afterimage or Sever the Distance | Once a round, act out of turn order right after an ally. |
 | III | **The Shade Cuts** | Upgrade of *Afterimage* | Afterimage | The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame. |
-| III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared. With hate, anything is a weapon. |
+| III | **Already Gone** | Upgrade of *Afterimage* | Afterimage | Afterimage becomes a passive. It works once a round and no longer uses your interrupt. It still counts as an interrupt for *Cut Between Moments*. |
+| III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
 
 **Branch: Severance** (control). Keystone **Sever Fate** adds to the Form: your gambits cost 1 less, and once a fight, when a Declared Strike of yours hits, it also lands a gambit you know from this branch, with no roll and no cost.

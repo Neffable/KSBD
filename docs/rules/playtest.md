@@ -1435,7 +1435,6 @@ Ethan asked which nodes of [The Art of Cutting](styles.md#the-art-of-cutting) di
 | Now | 96% | 92% | 100% |
 
 - **It's worth its slot at Tier III now, and not too strong.** At Tier IV the party still wins slightly less often with it, because the first turn loses an action.
-- ***Sheathe After the Clash*** also sheathes the blade once a fight now. It moved these results by less than half a point, because this Cutter seldom wins a clash.
 - **Not measured:** *Unhurried Feet*, *Find the Seam*, *Cut the Thread*, *Unravel* and *Cut Between Moments*. The mock fights don't play them.
 
 ### Second pass on the Art of Cutting
@@ -1449,15 +1448,28 @@ Three more parts of the tree were stronger on paper than in a fight. *Through th
 
 ### Draw and Cut, The Line and Through the Guard
 
-Ethan changed the sword arts in five places:
+Ethan changed the sword arts in several places:
 
 - The Cutter's [*Draw and Cut*](disciplines.md#cutter) works once, and then the blade has to go back in its sheath, which costs an action.
 - *Blade at Rest* is a plain +1 boon on the first Strike of the fight.
 - *Clean Line* builds stacks of *The Line* with each Press on the same foe, and the next Bladed Strike spends them. *Ahead of the Blade* gives two stacks a Press instead of doubling the damage.
 - *Through the Guard* works once against each foe, not once a fight.
 - *Guard Means Nothing* makes it Guard − 3, instead of giving a second use.
+- *Return to the Scabbard* costs an action again and gives 2 Flame. It resets your first Strike, but no longer your first attack or *Through the Guard*.
+- *Half-Step*'s free move can't be answered by an interrupt.
+- *Already Gone* is new. It makes *Afterimage* a passive that works once a round.
+- *Sheathe After the Clash* is gone.
+- *The Life Cut* gives 4 Flame and Strikes that can't miss on your last turn, instead of Declared Strikes without a weapon.
 
-**The style keeps its place.** One fighter of the Art of Cutting with three of other styles, 4,000 fights a cell, gains +24.7 points over a fighter with no style. It was +24.2 before, which is within the error of the test.
+**The style is a little stronger, and passes Ki Rata at Tier V.** One fighter of the style with three of other styles, 4,000 fights a cell. The numbers are the points gained over a fighter with no style, and the error is about 1.
+
+| Style | Tier III | Tier V |
+| --- | --- | --- |
+| The Art of Cutting, before | +23 | +26 |
+| The Art of Cutting, now | +23 | +28 |
+| Ki Rata, now | +36 | +27 |
+
+*The Life Cut* makes the difference at Tier V. Without its new text the style stood at +26 there.
 
 **The Cutter got weaker.** The four Edge Disciplines took turns in the same seat of both parties, in every Hard and Deadly encounter, 300 fights each. The numbers are the chance to win.
 
@@ -1470,6 +1482,8 @@ Ethan changed the sword arts in five places:
 
 - The loss comes from *Draw and Cut*, and it's largest at Tiers II to IV, at 3 to 6 points.
 - The plain sheathe is rarely worth an action in the mock fights. A Press and a Strike cost the same two actions as a sheathe and a *Draw and Cut*, so the computer only sheathes when it has nothing better to do.
+- *Return to the Scabbard* is worth its action now, because it gives as much Flame as the Press it replaces. The computer uses it far more often than the plain sheathe, but the Cutter still wins 81%.
+- *Already Gone* is safe but modest. For a Cutter who has *Afterimage* and *The Shade Cuts*, it adds 0.2 points or less in the Hard and Deadly fights of Tiers III to V, 1,200 fights each. *The Shade Cuts* adds 3 to 5 at Tiers III and IV. The mock fights don't count what moving out of reach is worth.
 
 ## Still to test
 

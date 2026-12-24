@@ -275,7 +275,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "clearSt", "ask", "theirFlame", "nextBoon",
              "wise", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
-SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "regain", "bloom",
+SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
@@ -300,7 +300,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty", "unseen",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred",
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "unsheathed",
+           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
@@ -855,8 +855,6 @@ ACTIONS = [
     (r"Push a held foe two bands; into a hazard, double damage", lambda m: dict(x="foe", r=0, push=2, need=["held"], hazx2=1)),
     # a sheathed blade
     (r"[Ss]heathe your blade mid-fight", lambda m: dict(x="self", what="sheathe", n=1)),
-    (r"Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of (.+?) against a foe you've used it on",
-     lambda m: dict(x="self", what="regain", n=1, name=m.group(1))),
 ]
 
 
