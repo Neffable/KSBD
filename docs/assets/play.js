@@ -1469,14 +1469,53 @@
     fx("act", { on: u.id, text: name });
     return true;
   }
-  async function callOut(u, name) {
+  // `at`: who it's aimed at, one fighter or several. They're marked before the dice
+  // are thrown, with a line from whoever is acting.
+  async function callOut(u, name, at) {
+    var ids = [].concat(at || []).filter(function (t) { return t && t !== u && alive(t); }).map(function (t) { return t.id; });
+    if (ids.length) UI.aimAt = { by: u.id, to: ids[0], no: G.turnNo };
     if (!personPlays(u) && watched()) render(); // where they stand now
-    if (sayName(u, name) && !personPlays(u)) await pause(600);
+    var said = sayName(u, name);
+    if (ids.length && !G.over) fx("aim", { from: u.id, to: ids });
+    if (said && !personPlays(u)) await pause(600);
   }
-  async function named(u, name, run) {
-    await callOut(u, name);
+  async function named(u, name, run, at) {
+    await callOut(u, name, at);
     var was = doing; doing = { id: u.id, tok: G.token };
     try { return await run(); } finally { doing = was; }
+  }
+  // What was done to each hero since their own last turn, kept on them as [what, who, how
+  // much] so Undo and shared fights carry it, and told in a line as their turn starts.
+  function since(t, what, by, n) {
+    if (!t || t.side !== "pc" || t.crew || G.turn && G.turn.u === t) return;
+    t.since = (t.since || []).concat([[what, by ? by.name : "", n || 0, by ? by.side : ""]]).slice(-60);
+  }
+  function recapHtml(u) {
+    if (u.crew || u.lieut || G.turn && G.turn.bonus || G.round < 2 && !(u.since || []).length) return "";
+    var by = {}, order = [], out = [], fell = [], down = [], sts = [];
+    (u.since || []).forEach(function (e) {
+      if (e[0] === "fell") { fell.push(e); return; }
+      if (e[0] === "down") { down.push(e); return; }
+      if (e[0] === "status") { if (S(u, e[1]) && sts.indexOf(e[1]) < 0) sts.push(e[1]); return; }
+      var k = e[1] + "|" + e[3]; if (!by[k]) { by[k] = { name: e[1], side: e[3], hurt: 0, miss: 0, press: 0, none: 0 }; order.push(k); }
+      if (e[0] === "hurt") by[k].hurt += e[2]; else by[k][e[0]]++;
+    });
+    function who(name, side) { return '<b class="kp-n kp-' + (side === "foe" ? "foe" : "pc") + '">' + esc(name) + "</b>"; }
+    function times(n) { return n < 2 ? "" : n === 2 ? " twice" : " " + n + " times"; }
+    // the worst first
+    order.sort(function (a, b) { return by[b].hurt - by[a].hurt; }).forEach(function (k) {
+      var x = by[k], did = [];
+      if (!x.name) { if (x.hurt) out.push("you took <b>" + x.hurt + "</b> damage"); return; }
+      if (x.hurt) did.push("hit you for <b>" + x.hurt + "</b>");
+      if (x.none) did.push("did you no harm" + times(x.none));
+      if (x.press) did.push("Pressed you" + times(x.press));
+      if (x.miss) did.push("missed you" + times(x.miss));
+      if (did.length) out.push(who(x.name, x.side) + " " + (did.length > 1 ? did.slice(0, -1).join(", ") + " and " + did[did.length - 1] : did[0]));
+    });
+    if (sts.length) out.push("you're " + esc(sts.join(" and ")));
+    if (down.length) out.push(down.map(function (e) { return who(e[1], "pc"); }).join(" and ") + " went down");
+    if (fell.length) out.push(fell.map(function (e) { return who(e[1], "foe"); }).join(" and ") + (fell.length > 1 ? " were" : " was") + " beaten");
+    return "<b>Since your last turn:</b> " + (out.length ? out.join("; ") : "nobody touched you") + ".";
   }
   // Whose turn it is, in large words across the app's map (GAME.turn). A turn the
   // computer plays starts once they've gone (turnGap), so they never cover what it does.
@@ -1610,7 +1649,7 @@
     if (s === "Prone" && riding(t) && !throwRider(t)) return; // knocked down is knocked off
     if (left === undefined) left = 1;
     if (G.turn && G.turn.u === t && left < 50) left += 1;
-    if (!t.st[s]) fx("float", { on: t.id, text: s, cls: "status" });
+    if (!t.st[s]) { fx("float", { on: t.id, text: s, cls: "status" }); if (bad(s)) since(t, "status", { name: s }); }
     t.st[s] = { left: left, src: src ? src.id : null };
     if (t.drawN && (s === "Stunned" || s === "Prone")) dropDraw(t, "is " + s + ", and the arrow falls");
     if (s === "Dazed" || s === "Stunned" || s === "Prone") breakFocus(t, s === "Prone" ? "knocked Prone" : s);
@@ -1795,6 +1834,7 @@
     }
     if (o.adv) res.both = low + mod + bd.v >= def;
     fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", way: wayOf(a, t, kind, o) });
+    if (!res.hit && a.side !== t.side) since(t, "miss", a);
     if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
     else if (res.crit && kind === "strike") fx("float", { on: t.id, text: "Crit!", cls: "crit" });
     diceAttack(a, t, o, thrown, nat, bd, mod, res);
@@ -1829,6 +1869,7 @@
     if (n > 0 && t.zeroBy && alive(byId(t.zeroBy))) { log("pc", nm(t) + " is inside the " + esc(t.zeroWhy || "shield") + ": no damage."); n = 0; }
     if (n > 0 && src && src.side === "foe" && t.side === "pc") n = wholeStone(t, n, src);
     if (n > 0 && t.miles && src && src.side !== t.side) n = roadSoften(t, n, o);
+    if (n > 0) since(t, "hurt", src, n); else if (src) since(t, "none", src);
     if (n <= 0) { log("info", nm(t) + " takes no damage.", o.math); fx("float", { on: t.id, text: "0", cls: "zero" }); return 0; }
     if (t.kind === "mob") {
       var k = Math.max(1, Math.floor(n / t.thr)) + (o.area ? 1 : 0);
@@ -1970,6 +2011,7 @@
   }
 
   function defeat(t, src) {
+    if (!t.crew && !t.summon) G.units.forEach(function (x) { if (x !== t) since(x, t.side === "pc" ? "down" : "fell", t); });
     fx("ko", { on: t.id, side: t.side });
     delete t.alt; // down, wherever they were
     if (t.heldBy) releaseHold(t);
@@ -3632,7 +3674,7 @@
   var TEST = { oldClash: false, turtle: false };
   async function clash(a, t, w, cw, o) {
     G.clashRound = G.round + ":" + t.id;
-    await callOut(t, "Clash");
+    await callOut(t, "Clash", a);
     var aF = a.F, tF = t.F;
     t.F -= cw; gainHalo(t);
     var at = w + a.T, dt = cw + t.T;
@@ -3791,7 +3833,7 @@
   async function press(a, t, o) {
     o = o || {};
     var label = o.label || "Press";
-    await callOut(a, label);
+    await callOut(a, label, t);
     swoop(a, t, o);
     gunSpin(a, t);
     if (a.drawN) dropDraw(a, "lets the arrow go for a quick shot");
@@ -3825,6 +3867,7 @@
       addFlame(fa, gain);
       if (gain) fx("float", { on: fa.id, text: "+" + gain + " Flame", cls: "flame" });
       fx("float", { on: t.id, text: "Guard −1", cls: "status" });
+      if (a.side !== t.side) since(t, "press", a);
       t.pressHits += 1;
       if (t.kind === "mob" && t.pressBody !== G.round) { t.pressBody = G.round; log("info", "The first Press on it this round takes a body."); damage(t, 1, a, { oneBody: true }); }
       var met = (a.pressedWho || {})[t.id]; (a.pressedWho = a.pressedWho || {})[t.id] = 1;
@@ -3931,7 +3974,7 @@
       if (gunEmpty(a, t)) { log("info", nm(a) + "'s gun is empty: no Strike until it's loaded."); return { hit: false }; }
       shotFired(a, t);
     }
-    await callOut(a, o.label || "Strike");
+    await callOut(a, o.label || "Strike", t);
     gunSpin(a, t);
     o.wager = w;
     var F0 = a.F, land = null;
@@ -4280,7 +4323,7 @@
 
   async function gambit(a, t, cost, label, effect, o) {
     o = o || {};
-    await callOut(a, label);
+    await callOut(a, label, t);
     if (label !== "Bring Down") swoop(a, t, o);
     if (cost && t.gp && t.gp.length && a.side !== t.side) { var gx = gsum(t, "gambitCost", null, a, {}); if (gx.n) { cost += gx.n; log("pc", "It costs " + nm(a) + " " + gx.n + " more Flame (" + esc(gx.why.join(", ")) + ")."); } }
     gunSpin(a, t);
@@ -4615,6 +4658,7 @@
   }
   function endTurn(u) {
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
+    if (G.turn && G.turn.u === u && !G.turn.bonus) u.since = [];
     if (u.roundFlags) delete u.roundFlags.aim;
     if (G.turn && G.turn.u === u && !G.turn.bonus) armTires(u);
     if (u.gp && u.gp.length && alive(u)) {
@@ -6388,6 +6432,7 @@
     return new Promise(function (resolve) {
       G.waiting = { kind: "act", u: u, resolve: function () { G.waiting = null; resolve(); } };
       if (localU(u)) aimFirst(u);
+      if (G.turn && G.turn.seen === undefined) G.turn.seen = G.logN || 0; // nothing done yet
       render();
     });
   }
@@ -9996,7 +10041,7 @@
     var a = actionById(id);
     if (!a || (a.show && !a.show(u)) || a.avail(u, t)) return false;
     if (o && typeof o.wager === "number") o.wager = aiFlame(u, t, o.wager);
-    await named(u, actName(u, a), function () { return a.run(u, t, o || {}); });
+    await named(u, actName(u, a), function () { return a.run(u, t, o || {}); }, targets(a, u) && t);
     if (u.beast) await claws(u);
     afterAction(u, id); BAG.goldCount();
     await pause(700);
@@ -10481,7 +10526,7 @@
     var there = atFeet(f), w = f.F;
     f.once.black = true; tt.acts--; f.F = 0;
     show(f, "Black Flame");
-    await callOut(f, "Black Flame");
+    await callOut(f, "Black Flame", there);
     log("foe", nm(f) + " erupts in <b>black flame</b>: a Burst at Close, friend or foe.");
     there = await gShielded(f, there, w, "fire");
     for (var i = 0; i < there.length; i++) {
@@ -10528,7 +10573,7 @@
   // it comes in at a run: a free Press on whoever it ran at
   async function foeRushIn(f, t, tt, how) {
     log("foe", nm(f) + " " + how + ".");
-    await named(f, how === "charges" ? "Charge" : "Rush", async function () { if (!await gBraced(f, t)) await press(f, t); });
+    await named(f, how === "charges" ? "Charge" : "Rush", async function () { if (!await gBraced(f, t)) await press(f, t); }, t);
     foeCharge(f, tt);
   }
   // the moves of the Tier II and III foes; returns "strike", "press" or "act"
@@ -10644,7 +10689,7 @@
   function foeShove(f, t, n) { if (n && alive(t) && !S(t, "Immobile")) moveAway(t, f, n, true, true); }
   // an area from f: each one caught is rolled for, then hurt and marked
   async function foeAreaHit(f, list, w, sp, label) {
-    await callOut(f, label);
+    await callOut(f, label, list);
     list = await gShielded(f, list.filter(function (x) { return x !== f && alive(x) && !x.down && !x.vanishTill; }), w, label);
     log("foe", nm(f) + ": <b>" + esc(label) + "</b> catches " + (list.length ? list.map(nm).join(", ") : "no one") + ".");
     var hits = 0;
@@ -11699,7 +11744,7 @@
     if (NET.guest) { NET.act({ k: "act", id: id, o: o, sel: UI.sel }); return; }
     var snap = snapshot(a.label || id);
     G.busy = true; UI.pending = null; render();
-    try { await named(u, actName(u, a), function () { return a.run(u, t, o || {}); }); if (u.beast) { beastVigor(u); await claws(u); } afterAction(u, id); BAG.goldCount(); }
+    try { await named(u, actName(u, a), function () { return a.run(u, t, o || {}); }, targets(a, u) && t); if (u.beast) { beastVigor(u); await claws(u); } afterAction(u, id); BAG.goldCount(); }
     catch (e) { console.error(e); log("info", "Error: " + esc(e.message)); }
     G.busy = false;
     dropIfIdle(snap);
@@ -12350,6 +12395,23 @@
     }).join("") + "</div>";
   }
 
+  // what attacks on you are up against: Defense, Guard and Armor as they stand now, marked
+  // when something has moved them. Cover only counts against attackers at Short or further
+  function toughOf(u) {
+    var d = defense(u), g = guardOf(u), a = armorOf(u), base = u.Def + u.defBonus, cov = featU(u, "cover", u), was = defLines(u);
+    function way(n, from) { return n < from ? " kp-bad" : n > from ? " kp-up" : ""; }
+    return [
+      { k: "Defense", s: "Def", n: d, cls: way(d, base), why: "What an attack roll must reach to hit you" + (was.length ? ": " + was.join(", ") : ""), note: cov ? "+" + (cov.grade === "light" ? 1 : 2) + " in cover" : "" },
+      { k: "Guard", s: "Guard", n: g, cls: way(g, u.guard), why: "The least Flame a Strike on you must wager" + (g !== u.guard ? ": base " + u.guard + (S(u, "Exposed") ? ", Exposed" : u.pressHits ? ", Pressed −" + u.pressHits : "") : ""), note: g !== u.guard ? "of " + u.guard : "" },
+      { k: "Armor", s: "Armor", n: a, cls: way(a, u.armor + u.armorBonus), why: "Taken off the damage of each hit on you", note: "" }];
+  }
+  function toughRow(u) {
+    return '<div class="kp-r kp-r-tough"><b>Defense</b>' + toughOf(u).map(function (x, i) { return '<span class="kp-slot' + x.cls + '" title="' + esc(x.why) + '">' + (i ? x.k + " " : "") + "<strong>" + x.n + "</strong>" + (x.note ? " <small>" + esc(x.note) + "</small>" : "") + "</span>"; }).join("") + "</div>";
+  }
+  function toughLine(u) {
+    return '<span class="kpa-tough">' + toughOf(u).map(function (x) { return '<span class="' + x.cls.trim() + '" title="' + esc(x.why) + '">' + x.s + " <b>" + x.n + "</b>" + (x.k === "Defense" && x.note ? " <small>" + esc(x.note) + "</small>" : "") + "</span>"; }).join("") + "</span>";
+  }
+
   // the acting hero's resources, as a bar
   function resHtml(u, tt) {
     function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
@@ -12361,6 +12423,7 @@
     if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
     return '<div class="kp-res">' +
       '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (bloodied(u) ? ' <span class="kp-bad">bloodied</span>' : "") + "</div>" +
+      toughRow(u) +
       '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
       '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
       clanRow(u) +
@@ -12394,7 +12457,7 @@
         (canUndo() ? '<div class="kp-row">' + undoBtn() + "</div>" : "") + keysHtml() + "</div>";
     }
     var u = w.u, t = byId(UI.sel), tt = G.turn;
-    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u) + speedHtml();
+    var head = partyHtml() + '<div class="kp-me"><b>' + esc(u.name) + "</b> <span>" + esc(u.crew ? "Lackeys, on " + (byId(u.owner) || {}).name + "'s turn" : u.lieut ? (u.acted === 2 ? "its second turn" : "on " + (byId(u.owner) || {}).name + "'s turn") + (u.form ? ", in " + u.form : "") : u.title) + "</span></div>" + (function (h) { return h && '<p class="kp-recap">' + h + "</p>"; })(recapHtml(u)) + (u.crew ? crewResHtml(u, tt) : resHtml(u, tt)) + stanceBar(u) + crewToggle(u) + speedHtml();
     var foes = enemies(u).slice().sort(function (a, b) { return band(a, u) - band(b, u); });
     var tgt = '<div class="kp-tgts"><span class="kp-hint">Target</span>' + foes.map(function (f) {
       var r = inReach(u, f);
@@ -12444,7 +12507,7 @@
   // The stance button: a wide one that always shows the stance a hero is in and
   // what it does. It opens the list of the others they know.
   function stanceShown(u) { return !!(u && !u.crew && (u.form || u.formOff)) && (!TUT.on || TUT.shows("Change Form")); }
-  function stanceBar(u) {
+  function stanceBar(u, alone) {
     if (!stanceShown(u)) return "";
     var now = u.form || u.formOff, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
     var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
@@ -12458,7 +12521,7 @@
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
     return '<button type="button" class="kp-btn kp-stance' + (why ? " kp-stance-no" : "") + '" data-stance="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
       '<span class="kp-ti" aria-hidden="true">' + iconOf(actionById("Change Form")) + '</span><span class="kp-stb"><b><i>Stance</i> ' + esc(now + stage) + (u.form ? "" : " (off)") + "</b><small>" + esc(text + more) + "</small></span>" +
-      '<span class="kp-stgo">' + (n ? "Change" : "Read") + "</span></button>" + fireBar(u);
+      '<span class="kp-stgo">' + (n ? "Change" : "Read") + "</span></button>" + (alone ? "" : fireBar(u));
   }
   // Demon Flips the Cart: the fire has a button of its own, under the stance's
   function fireBar(u) {
@@ -12523,12 +12586,14 @@
     var hp = u.crew ? clamp(Math.round(100 * u.bodies / u.startBodies), 0, 100) : clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100), acts = "";
     for (var i = 0; i < Math.max(2, tt.acts); i++) acts += '<i class="' + (i < tt.acts ? "kp-pipa" : "kp-pip0") + '"></i>';
     var g = actionGroups(u, t);
-    var row = [].concat(g.fly, g.attack, g.abil, g.sig, g.move, g.free, g.other).join("");
+    // what you can use now comes first; the rest follow, dimmed, in the same order
+    var all = [].concat(g.fly, g.attack, g.abil, g.sig, g.move, g.free, g.other), off = function (h) { return h.indexOf('aria-disabled="true"') >= 0; };
+    var row = all.filter(function (h) { return !off(h); }).concat(all.filter(off)).join("");
     return '<div class="kpa-bar">' +
       '<div class="kpa-barrow"><span class="kp-ppa kp-ppa-sm kp-pp-' + esc(u.tpl || u.key) + '" style="--hp:' + Math.round(hp * 3.6) + 'deg;--hpc:' + (hp > 50 ? "#6fbf73" : hp > 25 ? "#d8b968" : "#e07a62") + '"><span>' + face(u, initials(u.name)) + '</span></span><b>' + esc(u.name) + '</b><span class="kpa-hp" title="' + (u.crew ? "Bodies" : "HP") + '"><span style="width:' + hp + '%"></span></span><small>' + (u.crew ? u.bodies + "/" + u.startBodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? " +" + u.vig : "")) + "</small>" +
-        '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" +
+        '<span class="kpa-res">🔥' + u.F + (u.crew ? "" : " ✦" + u.halo) + (u.will !== undefined ? " ◆" + u.will : "") + "</span>" + '<span class="kp-r kpa-pips">' + acts + "</span>" + '<span class="kpa-mv">' + (tt.moved ? "moved" : "move: tap a zone") + "</span>" + toughLine(u) +
         '<span class="kp-sp"></span>' + (u.crew || u.lieut ? '<button type="button" class="kp-btn kp-sm" data-cmd="crewauto" title="The crew finishes this turn on its own">Let loose</button>' : "") + '<button type="button" class="kp-btn kp-sm" data-sheet="turn">Details</button></div>' +
-      '<div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : " out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u) +
+      '<div class="kpa-picks"><div class="kpa-barrow kpa-tgtrow">' + (t ? '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 ' + esc(t.name) + " <small>" + bandName(span(u, t)) + (inReach(u, t) ? " ⚔ in reach" : ", out of reach") + (function (d) { return d && " · Def " + esc(d); })(hid(t) ? defSeen(t, u) : String(defense(t, u))) + " · Guard " + guardOf(t, u) + "</small></button>" : '<button type="button" class="kp-btn kp-sm kpa-tgt" data-sheet="target">🎯 Pick a target</button>') + crewToggle(u) + "</div>" + stanceBar(u, true) + "</div>" + fireBar(u) +
       '<div class="kpa-actrow"><div class="kpa-acts">' + row + '</div>' + undoBtn("kpa-end") + endBtn(u, "kpa-end", "Done") + "</div>" + keysHtml() + "</div>";
   }
   function sheetHtml() {
@@ -12551,11 +12616,14 @@
     var wide = wideApp();
     if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
     var last = G.log.slice(-2).map(function (l) { return '<span class="kp-l-' + l.cls + '">' + logText(l) + "</span>"; }).join("");
+    // your turn opens on what was done to you; the log's last lines come back once you act
+    var mw = myWait(), told = mw && mw.kind === "act" && G.turn && G.turn.u === mw.u && G.turn.seen === (G.logN || 0) ? recapHtml(mw.u) : "";
+    if (told) last = '<span class="kp-recap">' + told + "</span>";
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
       '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button>' + (wide ? topEnd() : "") + '</header>';
     if (wide) {
       return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + logHtml("kpa-log") +
-        '<aside class="kpa-side">' + panelHtml() + foeCard(byId(UI.sel)) + sceneHtml() + "</aside></div>" + modalHtml() + "</div>";
+        '<aside class="kpa-side">' + panelHtml() + "</aside></div>" + modalHtml() + "</div>";
     }
     var pend = UI.pending && myWait() && myWait().kind === "act" ? '<div class="kpa-pend">' + pendingHtml(myWait().u, byId(UI.sel)) + "</div>" : gmWait() && gmPending(gmWait()) ? '<div class="kpa-pend">' + gmCard(gmWait(), gmPending(gmWait())) + "</div>" : "";
     return '<div class="kp kpa">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
@@ -12881,6 +12949,7 @@
     D3.attach();
     if (D3.now) { /* it follows the fight itself */ }
     else if (mapFills()) shift = followFight();
+    else if (APP) followHand();
     else if (APP || zoom.k > 1) {
       if (mp && !pinch && !(pan && pan.on)) {
         var actId = G.turn && G.turn.u ? G.turn.u.id : null, first = zoom.look && !actId && sideOf("pc")[0];
@@ -12892,7 +12961,7 @@
     UI.look = null; zoom.look = false;
     if (fxQueue.length) flushFx(); // once the map has stopped moving, so they land on the right heads
     hear();
-    pendingArea();
+    pendingArea(); AIM.place();
     animateTokens(before);
     placePop();
     if (shift && UI.setup.speed && !reducedMotion()) {
@@ -12907,7 +12976,8 @@
     root.querySelectorAll(".kp-dmap .kp-dz").forEach(function (dz) {
       var box = dz.querySelector(".kp-dzt");
       if (!box) return;
-      dz.classList.remove("kp-fit1", "kp-fit2");
+      dz.classList.remove("kp-fit1", "kp-fit2", "kp-pack", "kp-nohead");
+      Array.prototype.forEach.call(box.children, function (k) { if (dz.dataset.packed) k.style.left = k.style.top = ""; }); delete dz.dataset.packed;
       box.style.transform = "";
       if (!box.children.length) return;
       function over() {
@@ -12920,8 +12990,54 @@
       dz.classList.add("kp-fit1"); o = over();
       if (o.s >= 0.99) return;
       dz.classList.add("kp-fit2"); o = over();
-      if (o.s < 0.99) box.style.transform = "scale(" + Math.max(0.35, o.s * 0.97).toFixed(3) + ")";
+      if (o.s < 0.99 && !packZone(dz, box)) box.style.transform = "scale(" + Math.max(0.35, o.s * 0.97).toFixed(3) + ")";
     });
+  }
+  // Set a crowd out in rows across the hex, as big as they'll go. The zone's name
+  // makes way if they'd be small under it (its card still has it).
+  function rowsOf(n, most) {
+    var out = [];
+    (function add(left, row) {
+      if (!left) { out.push(row); return; }
+      if (row.length === 4) return;
+      for (var i = Math.min(left, most); i; i--) add(left - i, row.concat(i));
+    })(n, []);
+    return out;
+  }
+  function packZone(dz, box) {
+    var toks = Array.prototype.slice.call(box.children), n = toks.length, W = dz.offsetWidth, H = dz.offsetHeight, hexp = dz.querySelector(".kp-hexp");
+    if (!hexp || !n || n > 16 || toks.some(function (k) { return !k.classList.contains("kp-tok"); })) return false;
+    var pts = hexp.getAttribute("points").split(" ").map(function (p) { p = p.split(","); return [p[0] / 100 * W, p[1] / 100 * H]; }), cx = W / 2, cy = H / 2;
+    // how far inside every edge a spot is
+    function inside(x, y) {
+      return Math.min.apply(null, pts.map(function (a, i) {
+        var b = pts[(i + 1) % pts.length], ex = b[0] - a[0], ey = b[1] - a[1], l = Math.hypot(ex, ey), side = (ex * (cy - a[1]) - ey * (cx - a[0])) < 0 ? -1 : 1;
+        return side * (ex * (y - a[1]) - ey * (x - a[0])) / l;
+      }));
+    }
+    function lay(rows, d, top) {
+      var step = d * 1.1, y = (top + H) / 2 - step * (rows.length - 1) / 2, out = [];
+      for (var i = 0; i < rows.length; i++, y += step) for (var j = 0; j < rows[i]; j++) {
+        var x = cx + (j - (rows[i] - 1) / 2) * step;
+        if (y - d / 2 < top || inside(x, y) < d / 2) return null;
+        out.push([x, y]);
+      }
+      return out;
+    }
+    var most = Math.max(20, parseFloat(getComputedStyle(toks[0].querySelector(".kp-av")).width)), kinds = rowsOf(n, n > 9 ? 5 : 4);
+    function best(top) {
+      var got = { d: 0 };
+      kinds.forEach(function (rows) {
+        for (var d = Math.max(10, Math.floor(got.d) + 1); d <= most; d++) { var at = lay(rows, d, top); if (!at) break; got = { d: d, at: at }; }
+      });
+      return got;
+    }
+    var head = dz.querySelector(".kp-colh"), under = best(head.offsetTop + head.offsetHeight), over = under.d >= Math.min(30, most) ? under : best(0), got = over.d > under.d ? over : under;
+    if (!got.d) return false;
+    dz.classList.add("kp-pack"); dz.dataset.packed = "1"; if (got === over && over !== under) dz.classList.add("kp-nohead");
+    box.style.setProperty("--d", got.d + "px");
+    toks.forEach(function (k, i) { k.style.left = (got.at[i][0] - got.d / 2).toFixed(1) + "px"; k.style.top = (got.at[i][1] - got.d / 2).toFixed(1) + "px"; });
+    return true;
   }
   var fitTimer = null;
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { if (D3.now) return; var s = viewSpot(); sizeZoom(); fitZones(); putSpot(s); D3.buttons(); } }, 80); });
@@ -13055,6 +13171,21 @@
       }).filter(function (m) { return m.line; }));
     };
     function px(n) { return n.toFixed(1) + "px"; }
+    // once the picture rests: words on the ground that would print over a fighter's name, or over
+    // each other, step aside. What a move costs wins over what the ground is called
+    var tidyTimer = null;
+    function tidy() {
+      if (!self.now) return;
+      var q = function (s) { return Array.prototype.slice.call(root.querySelectorAll(".kp-board " + s)); }, kept = [];
+      var words = q(".kp-dz > .kp-mv").concat(q(".kp-dz > .kp-shade"), q(".kp-dz > .kp-colh"));
+      toks.forEach(function (k) { if (k.tag.isConnected) kept.push(k.tag.getBoundingClientRect()); });
+      var hide = words.map(function (w) {
+        var r = w.getBoundingClientRect(); if (!r.width) return false;
+        if (kept.some(function (o) { return r.left < o.right - 2 && r.right > o.left + 2 && r.top < o.bottom - 2 && r.bottom > o.top + 2; })) return true;
+        kept.push(r); return false;
+      });
+      words.forEach(function (w, i) { w.classList.toggle("kp-under", hide[i]); });
+    }
     // lay the zones and tokens over the picture. `end`: where the fighters are going, not where they are
     function place(camera, end) {
       if (!self.now) return;
@@ -13072,6 +13203,8 @@
         k.body.style.width = px(body); k.body.style.height = px(tall);
         k.el.style.zIndex = 1000 - Math.round(at.far * 20);
       });
+      if (!end) AIM.place();
+      clearTimeout(tidyTimer); tidyTimer = setTimeout(tidy, 90);
     }
     // the model hangs from the pointer while it's dragged, its feet on the ground there; with no pointer it goes back to its hex
     self.carry = function (id, p) { if (self.now) view.carry(id, p ? at(p.x, p.y) : null, ms(220)); };
@@ -13151,7 +13284,7 @@
       });
       toks.forEach(function (k) { k.badge = k.tag.offsetHeight + 2; k.w = k.tag.offsetWidth; });
       self.marks(); follow();
-      self.rest(function () {}); view.draw();
+      self.rest(function () {}); view.draw(); tidy();
     };
 
     // ---- turning, moving and zooming. A drag moves the ground with the pointer
@@ -13288,8 +13421,8 @@
   }
   // Move the map as little as it takes to show the first of these boxes and as many
   // of the rest as fit with it, clear of the panels. Returns how far it went.
-  function frame(els, mid) {
-    var v = mapView(), f = mapFree(), log = root.querySelector(".kpa-log"), c = log && log.getBoundingClientRect(), best = null;
+  function frame(els, mid, room) {
+    var v = mapView(), f = room || mapFree(), log = root.querySelector(".kpa-log"), c = log && log.getBoundingClientRect(), best = null;
     var x0 = v.scrollLeft, y0 = v.scrollTop, g = 8, rs = els.map(function (e) { return e.getBoundingClientRect(); });
     if (!rs.length) return null;
     // the log takes the bottom left corner: stay above it or to the right of it
@@ -13338,6 +13471,53 @@
     zoom.fill = zoom.open * zoom.w; setZoom(zoom.open);
     return followFight();
   }
+  // Phones and small windows. The bar leaves little of the map on your turn, so it's
+  // drawn small enough to show you and your target, or everyone if they'd still be a
+  // comfortable size, and moved to show them.
+  function handRoom(v) {
+    var r = v.getBoundingClientRect(), low = root.querySelector(".kpa-pend, .kpa-ticker"), b = low && low.offsetHeight ? Math.min(r.bottom, low.getBoundingClientRect().top) : r.bottom;
+    return { left: r.left, right: r.right, top: r.top, bottom: Math.max(b, r.top + 60) };
+  }
+  // call it with the board at its normal size
+  function fitTurn(v, usual) {
+    var w = myWait(), u = w && w.kind === "act" && w.u;
+    if (!APP || !u || G.over) { zoom.turn = null; return usual; }
+    var key = G.turnNo + ":" + u.id, was = zoom.turn && zoom.turn.key === key && zoom.turn.win === window.innerWidth ? zoom.turn : null;
+    if (!zoom.auto) { if (!was) zoom.turn = null; return was ? was.k : usual; } // you've zoomed it yourself
+    if (was && UI.pending) return was.k; // its card is over the map: that only moves
+    var f = handRoom(v), hex = v.querySelector(".kp-dz").getBoundingClientRect(), small = Math.min(hex.width, hex.height);
+    function need(us) {
+      var l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+      us.forEach(function (x) { var z = v.querySelector('.kp-dz[data-col="' + x.pos + '"]'); if (!z) return; z = z.getBoundingClientRect(); l = Math.min(l, z.left); t = Math.min(t, z.top); r = Math.max(r, z.right); b = Math.max(b, z.bottom); });
+      return r > l ? Math.min((f.right - f.left - 14) / (r - l), (f.bottom - f.top - 14) / (b - t)) : usual;
+    }
+    var all = need(G.units.filter(function (x) { return !x.gone && !x.vanished && (alive(x) || x.down); })), t = byId(UI.sel);
+    var k = Math.min(usual, all * small >= 76 ? all : Math.max(need([u].concat(t && alive(t) ? t : [])), 50 / small));
+    if (was) k = Math.min(k, was.k); // it doesn't jump about while you play
+    zoom.turn = { key: key, k: k, win: window.innerWidth };
+    return k;
+  }
+  // zoomed all the way out: the whole map, or as small as your turn drew it
+  function zoomOut() {
+    var k = zoomLow(); if (zoom.usual <= 1 && !mapFills()) zoom.auto = true;
+    setZoom(k);
+  }
+  function zoomLow() { return zoom.turn && !mapFills() ? Math.min(1, zoom.turn.k) : 1; }
+  // whoever acts and whoever they aim at stay in sight; it stays where you put it until that changes
+  function followHand() {
+    var v = mapView(), act = G.turn && G.turn.u || zoom.look && sideOf("pc")[0] || null, w = myWait(), mine = w && w.kind === "act" ? w.u : null;
+    if (!v || pinch || pan && pan.on || !act) return;
+    var aim = UI.aimAt && UI.aimAt.by === act.id && UI.aimAt.no === G.turnNo ? byId(UI.aimAt.to) : null, t = mine ? byId(UI.sel) : aim, turn = act.id + ":" + G.turnNo + !!mine;
+    var key = [turn, act.pos, t && t.id, t && t.pos, UI.pending && UI.pending.id].join(), was = UI.followed, drawn = zoom.auto ? zoom.k : zoom.drawn;
+    if (key === was && drawn === zoom.drawn && !zoom.look && !UI.look) return;
+    UI.followed = key; zoom.drawn = drawn;
+    function all(q) { return Array.prototype.slice.call(v.querySelectorAll(q)); }
+    function tok(u) { return u && v.querySelector('.kp-tok[data-unit="' + u.id + '"]'); }
+    var me = tok(byId(UI.look)) || tok(act); if (!me) return;
+    var o = me.getBoundingClientRect(), far = function (e) { var r = e.getBoundingClientRect(); return Math.hypot(r.left - o.left, r.top - o.top); }, near = function (a, b) { return far(a) - far(b); };
+    var list = [me, tok(act), tok(t)].concat(all(".kp-tok.kp-tgtable").sort(near), all(".kp-dz.kp-zpick, .kp-dz.kp-pushopt").sort(near), mine ? all(".kp-tok.kp-foe").sort(near).concat(all(".kp-tok").sort(near), all(".kp-dz.kp-reach").sort(near)) : []);
+    frame(list.filter(function (e, i, l) { return e && l.indexOf(e) === i; }), !!mine && String(was).indexOf(turn) !== 0, handRoom(v));
+  }
   // How far in a map opens: 1 unless its hexes would be too small to tap or to
   // hold a token, then enough to make them a comfortable size.
   function autoZoom() {
@@ -13366,9 +13546,9 @@
   // the button on the board: out to the whole map, or back in to whoever is acting
   function zoomBtn() {
     zoom.auto = false;
-    if (zoom.k > 1) { setZoom(1); return; }
+    if (zoom.k > 1) { zoomOut(); return; }
     var u = G.turn && G.turn.u || sideOf("pc")[0];
-    setZoom(zoom.open > 1.05 ? zoom.open : 1.8); if (u) lookAt(u.id, true);
+    setZoom(Math.max(zoom.open, zoom.usual) > 1.05 ? Math.max(zoom.open, zoom.usual) : 1.8); if (u) lookAt(u.id, true);
   }
   // measure the board at its normal size, then put the zoom back on
   function sizeZoom() {
@@ -13383,8 +13563,9 @@
     zoom.x = br.left - vr.left - parseFloat(cs.paddingLeft); zoom.y = br.top - vr.top - parseFloat(cs.paddingTop);
     // small hexes are laid out at the size they open at, so names and tokens fit
     // in them as they do on any other map, and scaled from there
-    zoom.base = autoZoom();
-    if (zoom.base > 1) { b.style.minWidth = "0"; b.style.width = zoom.w * zoom.base + "px"; }
+    zoom.usual = autoZoom(); zoom.base = fills ? zoom.usual : fitTurn(v, zoom.usual);
+    b.classList.toggle("kp-tiny", !fills && zoom.base < 1 && b.querySelector(".kp-dz").offsetHeight * zoom.base < 80);
+    if (zoom.base !== 1) { b.style.minWidth = "0"; b.style.width = zoom.w * zoom.base + "px"; }
     if (!fills) zoom.open = zoom.base;
     else if (zoom.auto && (zoom.look || zoom.win !== win) || !zoom.fill) { setZoom(zoom.base); zoom.fill = fillZoom(v) * zoom.w; }
     // opening the log leaves the board less room, but it stays as big as it was
@@ -13392,6 +13573,8 @@
     zoom.win = win;
     setZoom(zoom.auto ? zoom.open : zoom.k);
     zoom.room = fills ? v.style.padding + zoom.w.toFixed(1) : "";
+    // an action's card lies over the foot of the map: leave room to bring anyone clear of it
+    var card = !fills && APP && root.querySelector(".kpa-pend"); if (card) v.style.paddingBottom = card.offsetHeight + 8 + "px";
     v.scrollLeft = x; v.scrollTop = y;
   }
   function setZoom(k) {
@@ -13403,14 +13586,15 @@
     // a second finger must not scroll the board while the pinch is moving it
     v.style.overflow = pinch ? "hidden" : "";
     if (!APP) v.style.height = on ? zoom.vh + "px" : "";
-    if (on || zoom.base > 1) {
-      z.style.width = zoom.w + "px"; z.style.height = zoom.h + "px";
+    if (on || k < 1 || zoom.base !== 1) {
+      var lw = Math.min(1, zoom.base); // laid out small, it takes no more room than that
+      z.style.width = zoom.w * lw + "px"; z.style.height = zoom.h * lw + "px";
       z.style.transform = "scale(" + k / zoom.base + ")";
       // keep it centred until it outgrows the space, and leave room to scroll to its end
-      z.style.margin = Math.max(0, zoom.y - zoom.h * (k - 1) / 2) + "px " + (mapFills() ? Math.max(0, zoom.w * (k - 1)) : 0) + "px " + (zoom.h * (k - 1) + (on && corner ? corner.offsetHeight + 8 : 0)) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
+      z.style.margin = (k < 1 ? Math.max(0, (v.clientHeight - zoom.h * k) / 2 - parseFloat(getComputedStyle(v).paddingTop)) : Math.max(0, zoom.y - zoom.h * (k - 1) / 2)) + "px " + (mapFills() ? Math.max(0, zoom.w * (k - 1)) : 0) + "px " + (zoom.h * (k - lw) + (on && corner ? corner.offsetHeight + 8 : 0)) + "px " + Math.max(0, zoom.x - zoom.w * (k - 1) / 2) + "px";
     } else z.removeAttribute("style");
     // fingers pinch, but a mouse needs to see that any map can be zoomed
-    var big = on || zoom.base > 1 || APP && MOUSE.matches;
+    var big = on || zoom.usual > 1 || APP && MOUSE.matches;
     if (big && !fit) {
       fit = document.createElement("button");
       fit.type = "button"; fit.className = "kp-btn kp-sm kp-zoomfit"; fit.dataset.zoomfit = "1";
@@ -13445,7 +13629,7 @@
     var f = pinch && fingers(ev), v = mapView();
     if (!f || !v) return;
     if (ev.cancelable) ev.preventDefault();
-    setZoom(clamp(pinch.k * f.d / pinch.d, 1, 3));
+    setZoom(clamp(pinch.k * f.d / pinch.d, zoomLow(), 3));
     var r = v.querySelector(".kp-board").getBoundingClientRect();
     v.scrollLeft += r.left + pinch.x * zoom.k - f.x; v.scrollTop += r.top + pinch.y * zoom.k - f.y;
   }
@@ -13453,7 +13637,7 @@
     if (D3.now) { D3.touchEnd(ev); return; }
     if (!pinch || fingers(ev)) return;
     pinch = null;
-    setZoom(zoom.k < 1.06 ? 1 : zoom.k);
+    if (zoom.k < zoomLow() * 1.06) zoomOut(); else setZoom(zoom.k > 0.94 && zoom.k < 1.06 ? 1 : zoom.k);
     if (UI.card) placePop();
   }
   // Each redraw replaces the board, but a finger's events keep going to the
@@ -13509,11 +13693,16 @@
     if (kind === "dice" && !NET.guest) o.pace = UI.setup.speed;
     if (NET.host && G && !G.fast) NET.fx(kind, o);
     if (kind === "undo") { heard = null; if (UI.setup.speed) sfx("undo"); return; }
-    if (kind === "dice") { if (G && !G.fast) { if (GAME.hush) GAME.hush(); DICE.roll(o); } return; }
+    if (kind === "dice") { if (G && !G.fast) { if (GAME.hush) GAME.hush(); if (!DICE.roll(o) && o.end && o.vs !== "" && o.pace) fx0("float", { on: o.to, text: o.total + " vs Defense " + o.vs, cls: "vs" }); } return; }
+    fx0(kind, o);
+  }
+  // here only: whatever it is has been sent on already
+  function fx0(kind, o) {
     if (!G || !UI.setup.speed || G.fast || UI.screen === "setup") return;
     if (GAME.turn) { if (kind === "turn") { var tg = G; DICE.then(function () { if (G && (G === tg || NET.guest)) GAME.turn(o); }); } else if (kind === "act") GAME.hush(); }
     if (kind === "turn") return;
-    if (kind === "act") { drawName(o); return; } // at once: a redraw would wait for the dice
+    if (kind === "aim") { AIM.draw(o); return; }
+    if (kind === "act") { AIM.clear(); drawName(o); return; } // at once: a redraw would wait for the dice
     if (kind === "ko") o = Object.assign({ rect: tokRect(o.on) }, o);
     fxQueue.push(Object.assign({ kind: kind }, o));
     // draw on the next render, so tokens are where the event left them
@@ -13527,6 +13716,38 @@
     var b = el.closest(".kp-board").getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     return { x: x, y: y, h: r.height, bx: (x - b.left) / b.width, by: (y - b.top) / b.height };
   }
+  // Who an attack is aimed at: a ring round them and a line from whoever is acting,
+  // up from when it's named until it lands. It follows the map as that moves.
+  var AIM = (function () {
+    var self = {}, on = null, timer = 0;
+    self.clear = function () { clearTimeout(timer); if (on) on.els.forEach(function (e) { e.line.remove(); e.ring.remove(); }); on = null; };
+    self.place = function () {
+      if (!on) return;
+      if (UI.screen !== "play") { self.clear(); return; }
+      var v = mapView() && mapFree(), a = D3.now ? D3.spot(on.from) : tokRect(on.from);
+      on.els.forEach(function (e) {
+        var b = D3.now ? D3.spot(e.to) : tokRect(e.to), sees = function (p) { return p && v && p.x > v.left && p.x < v.right && p.y > v.top && p.y < v.bottom; }, ok = sees(a) && sees(b);
+        e.line.hidden = !ok; e.ring.hidden = !sees(b); if (!sees(b)) return;
+        var rb = D3.now ? 26 : b.h / 2 + 7;
+        e.ring.style.left = b.x + "px"; e.ring.style.top = b.y + "px"; e.ring.style.width = e.ring.style.height = rb * 2 + "px";
+        if (!ok) return;
+        var dx = b.x - a.x, dy = b.y - a.y, far = Math.hypot(dx, dy), ra = D3.now ? 18 : a.h / 2 + 2, len = far - ra - rb;
+        e.line.hidden = len < 6;
+        e.line.style.left = a.x + dx / far * ra + "px"; e.line.style.top = a.y + dy / far * ra + "px"; e.line.style.width = len + "px"; e.line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+      });
+    };
+    self.draw = function (o) {
+      self.clear();
+      var u = byId(o.from); if (!u) return;
+      function el(c) { var e = document.createElement("div"); e.className = c + " kp-aim-" + u.side; fxLayer.insertBefore(e, fxLayer.firstChild); return e; }
+      on = { from: o.from, els: o.to.map(function (id) { return { to: id, line: el("kp-fx-aim"), ring: el("kp-fx-ring") }; }) };
+      self.place();
+      timer = setTimeout(self.clear, 3600 / clamp(UI.setup.speed, 0.5, 2));
+    };
+    // the blow has landed
+    self.done = function (from) { if (on && on.from === from) { clearTimeout(timer); timer = setTimeout(self.clear, 500); } };
+    return self;
+  })();
   function drawName(o) {
     var t = tokRect(o.on), u = byId(o.on), v = mapView();
     if (!t || !u) return;
@@ -13587,7 +13808,7 @@
         if (e.ev === "collapse") shake = true;
       }
       if (e.kind === "line") {
-        D3.strike(e);
+        D3.strike(e); AIM.done(e.from);
         var a = D3.now ? D3.spot(e.from) : tokRect(e.from), b = D3.now ? D3.spot(e.to) : tokRect(e.to);
         if (!a || !b) return;
         var dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
@@ -13649,7 +13870,7 @@
       var b = x.b, top = false;
       ((b && b.rolls) || []).forEach(function (v) { var best = b === bd && !top && v === Math.abs(b.v); if (best) top = true; out.push([6, v, best]); });
     });
-    if (out.length) fx("dice", { by: a.id, to: t.id, d: out, neg: bd.v < 0, total: res.total, say: nat + (mod ? " " + signed(mod) : "") + (bd.v ? " " + signed(bd.v) : ""), cls: res.hit ? (res.crit ? "crit" : "hit") : "miss" });
+    if (out.length) fx("dice", { by: a.id, to: t.id, d: out, neg: bd.v < 0, total: res.total, say: nat + (mod ? " " + signed(mod) : "") + (bd.v ? " " + signed(bd.v) : ""), cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", vs: secret(t) && !defKnown(t) ? "" : res.def, end: res.hit ? (res.crit ? "Crit" : "Hit") : "Miss" });
   }
   function diceOne(u, v, why) { fx("dice", { by: u.id, d: [[6, v, true]], total: v, say: why || "", cls: "hit" }); }
   var DICE = (function () {
@@ -13694,11 +13915,12 @@
     self.hold = function () { return holding && UI.screen === "play"; };
     self.then = function (fn) { if (holding) waits.push(fn); else fn(); };
     self.roll = function (o) {
-      if (lib !== "ready" || !on(o.pace) || document.hidden || UI.screen !== "play") return;
+      if (lib !== "ready" || !on(o.pace) || document.hidden || UI.screen !== "play") return false;
       queue.push(o);
-      if (holding) return;
+      if (holding) return true;
       holding = true; since = Date.now();
       Promise.resolve().then(start); // whatever else is rolled in the same breath goes in the same throw
+      return true;
     };
     function start() {
       if (!queue.length || !tray) { release(); return; }
@@ -13727,7 +13949,10 @@
         el.className = "kp-dicesum kp-dicesum-" + (o.cls === "crit" ? "crit" : o.cls === "miss" ? "miss" : "hit");
         var b = document.createElement("b"), sm = document.createElement("small");
         b.textContent = o.total; sm.textContent = (o.say === String(o.total) ? "" : o.say) + (who ? (o.say === String(o.total) ? "" : " · ") + who.name : "");
-        el.appendChild(b); if (sm.textContent) el.appendChild(sm);
+        el.appendChild(b);
+        // what it had to reach, if that's known, and what came of it
+        if (o.end) { var vs = document.createElement("span"), end = document.createElement("i"); vs.textContent = o.vs === "" || o.vs === undefined ? "" : "vs Defense " + o.vs; end.textContent = o.end; if (vs.textContent) el.appendChild(vs); el.appendChild(end); }
+        if (sm.textContent) el.appendChild(sm);
         layer.appendChild(el);
         var w = el.offsetWidth / 2 + 4, h = el.offsetHeight, y = p.y + p.r + 2;
         if (y + h > r.top + r.height) y = p.y - p.r - h - 2;
@@ -13894,7 +14119,7 @@
     var mi = moveInfo(c, r);
     return "<b>" + esc(z ? z.name : "Zone") + "</b>" +
       (me ? ' <span class="kp-hint">' + bandName(Math.max(dist(c, me.pos), alt(me))) + " from " + esc(me.name) + "</span>" : "") +
-      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " + esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
+      (fs.length ? "<ul>" + fs.map(function (f) { return '<li><span class="kp-feat kp-f-' + f.type + '">' + featInfo(f).icon + " " + esc(f.name) + "</span> " + esc(featLabel(f) + (f.type === "hazard" ? " (" + (f.dmg || 2) + " damage)" : "") + ": " + featInfo(f).text) + (f.immune ? " Not the " + esc(f.immune.map(function (k) { return FOES[k] ? FOES[k].name.toLowerCase() : k; }).join(", ")) + "." : "") + (f.until ? " Until round " + f.until + "." : "") + "</li>"; }).join("") + "</ul>" : '<p class="kp-hint">Open ground: no features.</p>') +
       (later.length ? '<p class="kp-hint">From round ' + later[0].from + ": " + esc(later.map(function (f) { return f.name + " (" + featLabel(f) + ")"; }).join(", ")) + ".</p>" : "") +
       (who.length ? "<p>" + who.map(function (u) { return nm(u) + ' <span class="kp-hint">' + (hid(u) ? esc(hidLine(u)) : u.kind === "mob" ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP") + (u.down ? ", down" : "") + "</span>"; }).join("<br>") + "</p>" : '<p class="kp-hint">Nobody is here.</p>') +
       (mi ? '<p class="kp-mvp">' + esc(myStepTo(c, r)) + ". Tap the zone to go.</p>" : "");
@@ -13976,7 +14201,7 @@
     clearLinks();
     if (!UI.card || !G || UI.screen === "setup") { pop.hidden = true; return; }
     var html, anchor;
-    if (UI.card.type === "zone") { html = zoneCard(UI.card.col, UI.card.row); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"][data-row="' + UI.card.row + '"] .kp-colh'); }
+    if (UI.card.type === "zone") { html = zoneCard(UI.card.col, UI.card.row); anchor = root.querySelector('.kp-col[data-col="' + UI.card.col + '"][data-row="' + UI.card.row + '"] ' + (UI.card.hover ? ".kp-hexp" : ".kp-colh")); }
     else {
       var u = byId(UI.card.id);
       if (!u || u.gone) { UI.card = null; pop.hidden = true; return; }
@@ -13984,7 +14209,7 @@
     }
     if (!anchor) { pop.hidden = true; return; }
     pop.innerHTML = '<button type="button" class="kp-popx" aria-label="Close">×</button>' + html;
-    pop.hidden = false;
+    pop.hidden = false; pop.classList.toggle("kp-hovered", !!UI.card.hover);
     var r = anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
     if (UI.card.type === "unit") cardLinks();
     if (vw < 640) { pop.classList.add("kp-sheet"); pop.style.left = pop.style.top = ""; return; }
@@ -13993,7 +14218,10 @@
     var left = r.right + 8, top = r.top;
     if (left + pw > vw - 8) left = r.left - pw - 8;
     if (left < 8) { left = Math.max(8, Math.min(vw - pw - 8, r.left)); top = r.bottom + 8; }
-    if (top + ph > vh - 8) top = Math.max(8, vh - ph - 8);
+    if (top + ph > vh - 8) top = vh - ph - 8;
+    // a hex can start above the part of the map in sight
+    var bar = APP && UI.card.type === "zone" && root.querySelector(".kpa-top");
+    top = Math.max(top, 8, bar ? Math.min(bar.getBoundingClientRect().bottom + 8, vh - ph - 8) : 8);
     pop.style.left = left + "px"; pop.style.top = top + "px";
   }
   pop.addEventListener("click", function (ev) { if (ev.target.closest(".kp-popx")) { UI.card = null; placePop(); } });
@@ -14005,13 +14233,19 @@
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && UI.card) { UI.card = null; placePop(); } else if (ev.key === "Escape" && UI.hand && !UI.modal) { UI.hand = null; render(); } else if (ev.key === "Escape" && !UI.modal && root.querySelector(".kp-modal .kpc-call")) root.querySelector('[data-camp="call-shut"]').click(); else if (ev.key === "Escape" && UI.tools && !UI.modal) { UI.tools = false; render(); } });
   window.addEventListener("scroll", function () { if (UI.card) placePop(); }, { passive: true });
   window.addEventListener("resize", function () { if (UI.card) placePop(); });
-  // long-press a token on touch; hover with a mouse
+  // the zone under a pointer, if the ground there does anything, now or later
+  function groundOf(el) {
+    var z = el.closest(".kp-board .kp-dz");
+    return z && G && UI.screen === "play" && featsAt(+z.dataset.col, 0, true).some(function (f) { return !f.until || G.round < f.until; }) ? z : null;
+  }
+  // long-press a fighter or the ground on touch; point at them with a mouse
   var pressTimer = null, hoverTimer = null, suppressClick = false;
   root.addEventListener("pointerdown", function (ev) {
-    var tk = ev.target.closest(".kp-board .kp-tok");
-    if (!tk || ev.pointerType === "mouse") return;
-    clearTimeout(pressTimer);
-    pressTimer = setTimeout(function () { suppressClick = true; UI.card = { type: "unit", id: tk.dataset.unit }; placePop(); }, 450);
+    var tk = ev.target.closest(".kp-board .kp-tok"), gr = tk ? null : groundOf(ev.target);
+    if (ev.pointerType === "mouse") { clearTimeout(hoverTimer); if (gr && UI.card && UI.card.hover) { UI.card = null; placePop(); } return; }
+    clearTimeout(pressTimer); suppressClick = false; // a held finger may never have clicked
+    if (!tk && !gr) return;
+    pressTimer = setTimeout(function () { if (pinch || pan && pan.on) return; suppressClick = true; UI.card = tk ? { type: "unit", id: tk.dataset.unit } : { type: "zone", col: +gr.dataset.col, row: +gr.dataset.row }; placePop(); }, 450);
   });
   ["pointerup", "pointercancel", "pointermove"].forEach(function (n) {
     root.addEventListener(n, function (ev) { if (n === "pointermove" && ev.pointerType === "mouse") return; if (n !== "pointermove" || (Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6)) clearTimeout(pressTimer); });
@@ -14106,14 +14340,18 @@
   root.addEventListener("pointerover", function (ev) {
     if (ev.pointerType !== "mouse") return;
     var tk = ev.target.closest(".kp-board .kp-tok");
+    var gr = tk || ev.buttons || UI.pending || myPush() ? null : groundOf(ev.target);
+    if (gr && UI.card && UI.card.type === "zone" && UI.card.col === +gr.dataset.col) return;
     clearTimeout(hoverTimer);
-    if (!tk) return;
-    hoverTimer = setTimeout(function () { UI.card = { type: "unit", id: tk.dataset.unit, hover: true }; placePop(); }, 450);
+    if (!tk && !gr) return;
+    if (gr && UI.card && !UI.card.hover) return; // a card opened with a click stays
+    hoverTimer = setTimeout(function () { UI.card = tk ? { type: "unit", id: tk.dataset.unit, hover: true } : { type: "zone", col: +gr.dataset.col, row: +gr.dataset.row, hover: true }; placePop(); }, 450);
   });
   root.addEventListener("pointerout", function (ev) {
     if (ev.pointerType !== "mouse") return;
     var tk = ev.target.closest(".kp-board .kp-tok");
-    if (!tk || (ev.relatedTarget && tk.contains(ev.relatedTarget))) return;
+    var to = ev.relatedTarget, gr = tk ? null : ev.target.closest(".kp-board .kp-dz");
+    if (!tk && !gr || to && (tk ? tk.contains(to) : gr.contains(to) && !to.closest(".kp-tok"))) return;
     clearTimeout(hoverTimer);
     if (UI.card && UI.card.hover) { UI.card = null; placePop(); }
   });
@@ -14260,7 +14498,7 @@
     var zh = ev.target.closest(".kp-board .kp-colh") || D3.named(ev.target);
     if (zh && G && UI.screen !== "setup") {
       var zc = +zh.parentNode.dataset.col, zr = +zh.parentNode.dataset.row;
-      UI.card = UI.card && UI.card.type === "zone" && UI.card.col === zc && UI.card.row === zr ? null : { type: "zone", col: zc, row: zr };
+      UI.card = UI.card && !UI.card.hover && UI.card.type === "zone" && UI.card.col === zc && UI.card.row === zr ? null : { type: "zone", col: zc, row: zr };
       placePop(); return;
     }
     var el = ev.target.closest("button, input") || ev.target.closest(".kp-col.kp-reach, .kp-col.kp-pushopt");

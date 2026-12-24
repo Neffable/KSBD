@@ -182,7 +182,7 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 #ksbd-play.kg .kpa-bar { position: relative; z-index: 5; gap: 0.4rem; background: linear-gradient(180deg, #2a1c1a, #120d0e); border-top: 1px solid var(--kg-gold-2); box-shadow: inset 0 2px 0 rgba(217, 169, 78, 0.14), 0 -6px 18px rgba(0, 0, 0, 0.6); }
 #ksbd-play.kg .kpa-barrow > b { font: 700 1rem/1.15 Cinzel, Georgia, serif; color: #f8e8c6; }
 #ksbd-play .kg-vitals { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; column-gap: 0.55rem; row-gap: 0.2rem; }
-#ksbd-play .kg-vitals > .kp-ppa { grid-area: 1 / 1 / 3 / 2; width: 2.9rem; height: 2.9rem; }
+#ksbd-play .kg-vitals > .kp-ppa { grid-area: 1 / 1 / 4 / 2; width: 2.9rem; height: 2.9rem; }
 #ksbd-play .kg-vitals > b { grid-area: 1 / 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #ksbd-play .kg-vitals > .kpa-hp { grid-area: 2 / 2; width: 100%; height: 1rem; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.7); background: #2a0f0b; box-shadow: 0 0 0 1px var(--kg-gold-2); box-sizing: border-box; }
 #ksbd-play .kg-vitals > .kpa-hp > span { background: linear-gradient(180deg, #8fd07f, #3f8a3c); transition: width 0.3s; }
@@ -191,8 +191,9 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 #ksbd-play .kg-vitals > .kpa-pips { grid-area: 2 / 3; justify-self: end; display: inline-flex; gap: 0.25rem; }
 #ksbd-play.kg .kpa-pips i { width: 0.85rem; height: 0.85rem; margin: 0; border-radius: 2px; transform: rotate(45deg) scale(0.8); box-shadow: 0 0 0 1px #0c090a; }
 #ksbd-play.kg .kp-pipa { background: linear-gradient(135deg, #ffe7a8, #d9942e); }
+#ksbd-play .kg-vitals > .kpa-tough { grid-area: 3 / 2 / 4 / 4; }
 #ksbd-play .kg-vitals > .kpa-mv, #ksbd-play .kg-vitals > .kp-sp { display: none; }
-#ksbd-play .kg-vitals > .kp-btn { grid-row: 1 / 3; align-self: stretch; }
+#ksbd-play .kg-vitals > .kp-btn { grid-row: 1 / 4; align-self: stretch; }
 #ksbd-play.kg .kpa-tgt { min-height: 2rem; border-color: #a8452f; background: linear-gradient(90deg, rgba(150, 50, 30, 0.45), rgba(40, 16, 12, 0.5)); }
 
 #ksbd-play.kg .kp-btn.kp-tile { border-radius: 5px; border: 1px solid color-mix(in srgb, var(--kp-kc, #888) 55%, #1a1212); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--kp-kc, #888) 34%, #191314), #130e0f 82%); box-shadow: inset 0 0 0 2px #0c090a, inset 0 0 0 3px color-mix(in srgb, var(--kp-kc, #888) 26%, transparent), 0 2px 5px rgba(0, 0, 0, 0.6); }

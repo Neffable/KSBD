@@ -305,6 +305,7 @@
 .kp-diceshield { position: fixed; inset: 0; z-index: 40; cursor: pointer; touch-action: manipulation; }
 .kp-dicesum { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; padding: 0.15rem 0.55rem 0.2rem; border: 1px solid #8a7a5a; border-radius: 8px; background: rgba(20, 16, 18, 0.9); color: #f6ecd8; font-family: system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
 .kp-dicesum b { font-size: 1.35rem; line-height: 1.15; }
+.kp-dicesum span { font-size: 0.8rem; font-weight: 600; } .kp-dicesum i { font: 800 0.95rem/1.2 system-ui, sans-serif; color: #ff9a80; } .kp-dicesum-miss i { color: #c9c2c4; } .kp-dicesum-crit i { color: #ffd76e; }
 .kp-dicesum small { font-size: 0.72rem; color: #d3c6ae; }
 .kp-dicesum-miss { border-color: #6b6468; } .kp-dicesum-miss b { color: #b9b2b4; }
 .kp-dicesum-crit { border-color: #ffcf6e; box-shadow: 0 0 14px rgba(255, 207, 110, 0.6); } .kp-dicesum-crit b { color: #ffd76e; }
@@ -323,9 +324,16 @@
 .kp-fx-float.kp-fx-zero, .kp-fx-float.kp-fx-miss { color: #d0d0d0; font-size: 0.85rem; }
 .kp-fx-float.kp-fx-crit { color: #ffd76e; font-size: 1.1rem; }
 .kp-fx-float.kp-fx-flame { color: #ffb347; font-size: 0.75rem; }
+.kp-fx-float.kp-fx-vs { color: #fff3dc; font-size: 0.8rem; }
 .kp-fx-float.kp-fx-status { color: #c7b8ff; font-size: 0.72rem; }
 @keyframes kp-fxfloat { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -26px; } }
 /* the name of an action, over whoever is doing it */
+.kp-fx-aim { position: fixed; height: 4px; margin-top: -2px; transform-origin: 0 50%; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--aim) 0 9px, transparent 9px 15px); filter: drop-shadow(0 0 2px #000); animation: kp-fxaim 0.5s linear infinite; }
+.kp-fx-aim::after { content: ""; position: absolute; right: -9px; top: -5px; border: solid transparent; border-width: 7px 0 7px 11px; border-left-color: var(--aim); }
+.kp-fx-ring { position: fixed; transform: translate(-50%, -50%); box-sizing: border-box; border: 3px solid var(--aim); border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0,0,0,0.75), 0 0 12px var(--aim); }
+.kp-aim-foe { --aim: #ff6a48; } .kp-aim-pc { --aim: #8fc0f0; }
+@keyframes kp-fxaim { to { background-position: 15px 0; } }
+@media (prefers-reduced-motion: reduce) { .kp-fx-aim { animation: none; } }
 .kp-fx-act { position: fixed; transform: translate(-50%, -100%); max-width: min(16rem, 70vw); padding: 0.2rem 0.6rem; border-radius: 0.35rem; text-align: center; font: 700 0.9rem/1.2 system-ui, sans-serif;
   color: #fff3dc; background: rgba(20, 14, 12, 0.9); border: 1px solid #5f86b8; box-shadow: 0 3px 12px rgba(0,0,0,0.6); animation: kp-fxact 2800ms ease-out forwards; }
 .kp-fx-act::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: #140e0c; border: solid #5f86b8; border-width: 0 1px 1px 0; }
@@ -337,6 +345,7 @@
 .kp-pop { position: fixed; z-index: 30; width: 19rem; max-width: calc(100vw - 16px); max-height: 70vh; overflow-y: auto; padding: 0.6rem 0.75rem; border-radius: 8px;
   background: #1c1917; color: #e8dfd0; border: 1px solid #4a423b; box-shadow: 0 8px 24px rgba(0,0,0,0.6); font-size: 0.74rem; line-height: 1.4; }
 .kp-pop[hidden] { display: none; }
+.kp-pop.kp-hovered { pointer-events: none; } .kp-pop.kp-hovered .kp-popx { display: none; }
 .kp-pop p { margin: 0.35rem 0 0; }
 .kp-pop ul { margin: 0.35rem 0 0 1rem; padding: 0; }
 .kp-pop li { margin: 0.15rem 0; }
@@ -500,6 +509,16 @@
 #ksbd-play .kp-dmap .kp-fit2 .kp-tok { width: 2.7rem; flex-basis: 2.7rem; padding: 0; }
 #ksbd-play .kp-dmap .kp-fit2 .kp-tok .kp-av { width: 2.1rem; height: 2.1rem; }
 #ksbd-play .kp-dmap .kp-fit2 .kp-tn { font-size: 0.52rem; -webkit-line-clamp: 1; }
+/* a crowd set out in rows across the hex (packZone) */
+#ksbd-play .kp-dmap .kp-dz.kp-pack > .kp-dzt { position: absolute; inset: 0; display: block; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-tok.kp-tok { position: absolute; width: var(--d); height: var(--d); padding: 0; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-tok .kp-av.kp-av { flex: none; box-sizing: border-box; width: var(--d); height: var(--d); padding: 2px; margin: 0; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-tn { display: none; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-fl.kp-fl, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-ha.kp-ha { font-size: 9px; min-width: 0; padding: 1px 3px; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-fl.kp-fl::before, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-ha.kp-ha::before { width: 7px; height: 7px; font-size: 7px; }
+#ksbd-play .kp-dmap .kp-dz.kp-nohead > .kp-colh, #ksbd-play .kp-dmap .kp-dz.kp-nohead > .kp-mv { visibility: hidden; }
+/* a phone's map drawn small to show you and your target: the hexes keep their ranges, not their names */
+#ksbd-play .kp-dmap.kp-tiny .kp-zn, #ksbd-play .kp-dmap.kp-tiny .kp-tn { display: none; }
 #ksbd-play .kp-dmap .kp-mv { position: absolute; z-index: 3; bottom: 13%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 50%; justify-content: center; text-align: center; }
 #ksbd-play .kp-dmap.kp-port .kp-mv { bottom: 4%; max-width: 50%; }
 #ksbd-play .kp-dmap .kp-col.kp-reach { cursor: pointer; box-shadow: none; }
@@ -1022,3 +1041,11 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kpo-kinds .kp-btn, #ksbd-play .kpo-tags .kp-btn { min-height: 2.4rem; }
 #ksbd-play .kpo-made select { width: 100%; max-width: 100%; }
 #ksbd-play .kpo-says { margin: 0.5rem 0; }
+
+/* what was done to you since your last turn */
+#ksbd-play p.kp-recap { margin: 0.35rem 0; padding: 0.35rem 0.55rem; border-left: 3px solid var(--kp-accent); background: rgba(212, 168, 74, 0.1); font-size: 0.8rem; line-height: 1.4; }
+
+/* your own Defense, Guard and Armor */
+#ksbd-play .kp-r-tough .kp-slot { color: inherit; opacity: 1; } #ksbd-play .kp-r-tough strong { font-size: 1.08em; }
+#ksbd-play .kp-r-tough .kp-bad, #ksbd-play .kpa-tough .kp-bad { color: #f0907c; } #ksbd-play .kp-r-tough .kp-up, #ksbd-play .kpa-tough .kp-up { color: #8fd07f; }
+#ksbd-play .kpa-tough { display: flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.78rem; line-height: 1.25; }
