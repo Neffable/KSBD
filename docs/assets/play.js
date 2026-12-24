@@ -4101,6 +4101,7 @@
     if (a.firstStrike) a.firstStrike = false;
     if (a.quarry === t.id) a.patEdge = 0; // what Hunter's Patience saved up goes on one Strike, hit or miss
     if (a.side === "foe") a.once.firstStrike = true;
+    if (r.hit && declared && !o.noPay && alive(a) && !G.over) await fateLands(a, t);
     if (a.gp && a.gp.length && alive(a) && !o.noPay) {
       var rc = overFlame(a, w);
       if (rc && rc.spare) { rc.by.spare--; log("pc", nm(a) + " lets the force out through a hidden channel: no self-damage this time (Hidden Channel)."); }
@@ -4131,6 +4132,19 @@
     var t = G.turn; if (!t || t.u !== u || !t.bloodF) return;
     var left = Math.min(u.F, Math.max(0, t.bloodF - w)); t.bloodF = 0;
     if (left) { u.F -= left; log("info", nm(u) + "'s unused " + left + " Flame of blood is gone."); }
+  }
+  // Sever Fate, the Severance keystone: once a fight a Declared Strike in First Cut lands a gambit as well
+  var SEVERANCE = ["Sever Fate", "Cut the Word", "Cut the Tendon", "Cut the Thread"];
+  function fateOn(u) { return u.form === "First Cut" && !!(u.has && u.has["Sever Fate"]); }
+  async function fateLands(a, t) {
+    if (!fateOn(a) || a.gonce && a.gonce.fate || !alive(t)) return;
+    var able = SEVERANCE.filter(function (n) { return a.has[n] && (n !== "Cut the Thread" || cuttable(t)); }), pick = able[0];
+    if (a.ctrl === "me" && asks()) pick = await askModal(a, "Sever Fate", nm(a) + "'s Declared Strike hit " + nm(t) + ". Once a fight, it also lands a gambit, with no roll and no cost.", able.map(function (n) { return { label: n, text: GEN_TEXT[n] || "", v: n }; }).concat([{ label: "Save it", v: null }]));
+    else if (t.kind === "mob") pick = null; // the computer keeps it for something bigger
+    if (!pick) return;
+    (a.gonce = a.gonce || {}).fate = 1;
+    log("pc", nm(a) + "'s Strike lands " + esc(pick) + " too (Sever Fate).");
+    await gApply(a, t, Object.assign({ label: pick }, gatk(a, pick, t)));
   }
   // Meti's Infinite Edge: a crit (or a Declared hit) carries on into another foe
   async function gAgain(a, t, w, r, declared, o) {
@@ -8150,6 +8164,7 @@
       if (r.set !== undefined) c = Math.min(c, r.set); else if (c) c = Math.max(r.min || 0, c - r.less);
     });
     if (name === "Lend the Skin" && u.has["One Stone"]) c = 0; // its keystone
+    if (c && fateOn(u) && isGambit(name)) c -= 1; // Sever Fate
     if (s.palm === 2 && c) c = gtag(u, "noGoing") && !u.gonce.noGoing ? 0 : palmKey(u, "Stop the Heart") ? c - 1 : c;
     if (name === "Feint" && t && t.gp && t.gp.length) c = Math.max(1, c - gsum(t, "feintLess", null, u, { preview: true }).n);
     // Flame paid for in blood is for a Strike: a gambit has to find its own
@@ -8451,7 +8466,8 @@
     at.label = name;
     if (s.rest) log("info", '<span class="kp-why">' + esc(name) + ": play mode does what it can read; apply the rest yourself: " + esc(s.rest) + "</span>");
     if (!at.kind) {
-      if (!free) T().acts--;
+      if (s.slot === "Move") T().moved = true;
+      else if (!free) T().acts--;
       else if (!/Free/.test(s.slot || "")) {
         var fr1 = (u.friders[name] || []).some(function (r) { return r.freeRound; });
         if (fr1) u.roundFlags["free:" + name] = true; else u.gonce["free:" + name] = true;
@@ -8824,7 +8840,7 @@
   }
   // Before the first round, one question at a time: what only the player knows (is this your turf, did
   // you plan the ambush, does this fight decide your geas), and turns taken early
-  var ASKS = ["turf", "ambush", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap", "seam"];
+  var ASKS = ["turf", "ambush", "geas", "fed", "blades", "partner", "arrow", "loose", "owes", "terms", "mount", "trap"];
   async function gAsk(u, k, src, me, tok) {
     var yn = { ambush: "Did " + u.name + " plan this ambush? If so, they choose where the foes are when it starts.", geas: "Does this fight stand between " + u.name + " and the task of their geas?" }[k];
     var ask = function (body, opts) { return askModal(u, src, body, opts, opts.length > 4 ? "kp-mgrid" : ""); };
@@ -8912,14 +8928,6 @@
       if (inClan(u, "Wolf", 3)) pair.push({ x: "boon", n: 1, on: "strike", if: ["mateAt", "pairFirst"] });
       gHold(u, w, pair, "fight", src);
       log("pc", nm(u) + " and " + nm(w) + " fight as a pair (" + esc(src) + ").");
-    }
-    if (k === "seam") { // the biggest foe, unless the player picks another
-      var sf = enemies(u).filter(function (x) { return !x.summon; }).sort(function (a, b) { return b.T - a.T || (b.HP || 0) - (a.HP || 0); }), s1 = sf[0];
-      if (me && G.hide && sf.length > 1) s1 = await ask("Whose Defense, Guard and Armor does " + esc(u.name) + " learn?", sf.map(function (x) { return { label: x.name, v: x }; }));
-      if (G.token !== tok || !s1) return;
-      learn(s1, "d", s1.Def, s1.Def); learn(s1, "a", s1.armor, s1.armor);
-      log("pc", nm(u) + " finds the seam in " + nm(s1) + ": Defense " + s1.Def + ", Guard " + guardOf(s1, u) + ", Armor " + armorOf(s1) + " (" + esc(src) + ").");
-      return;
     }
     if (k === "arrow") {
       var fs = enemies(u).sort(function (a, b) { return b.T - a.T || (b.HP || 0) - (a.HP || 0); }), f = fs[0];
@@ -9337,6 +9345,11 @@
   function tillSays(till, u) { return { next: " until " + esc(u.name) + "'s next turn", endnext: " until the end of " + esc(u.name) + "'s next turn", round: " this round", round2: " until the end of the next round", fight: " for the rest of the fight" }[till] || ""; }
   // Learning about a foe: what's on its stat card, said out loud
   function gLearn(u, t, what, name) {
+    if (what === "seam") { // its Defense, Guard and Armor, and nothing else
+      learn(t, "d", t.Def, t.Def); learn(t, "a", t.armor, t.armor);
+      log("pc", nm(u) + " finds the seam in " + nm(t) + ": Defense " + t.Def + ", Guard " + guardOf(t, u) + ", Armor " + armorOf(t) + " (" + esc(name) + ").");
+      return;
+    }
     t.read = what === "moves" ? (t.read && t.read !== "moves" ? "all" : "moves") : what === "stats" || t.read === "moves" ? "all" : "stats";
     if (t.read !== "moves") { learn(t, "d", t.Def, t.Def); learnArm(t, armorOf(t), 0); }
     var f = t.def || {}, sig = f.sig ? "Signature: " + f.sig.name + ". " + (f.sig.text || "") : "No Signature.";
@@ -9598,6 +9611,7 @@
     log("pc", nm(u) + " marks " + nm(q) + why + ".");
   }
   // a hit that ends a stance, mark or summoned thing on the target
+  function cuttable(t) { return !!(t.summon || t.st.Guarded || t.st.Ready || t.st.Concealed || t.tempDef > 0 || t.halfBy); }
   // n: how many things go (Unravel cuts two)
   function dispel(u, t, unbind, all, n) {
     if (t.summon) { log("pc", nm(u) + " cuts the thread: " + nm(t) + " is gone."); defeat(t, u); return; }
@@ -9624,7 +9638,7 @@
   function gAvail(u, t, name) {
     var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t);
     var hush = (at.art || s.verb || s.word) && S(u, "Sealed") && !gtag(u, "castSealed");
-    var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" && G.fallenSong ? "once a fight for the whole party" : "", hush ? "Sealed" : "");
+    var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : s.slot === "Move" ? T().moved ? "uses your free move, already spent" : "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" && G.fallenSong ? "once a fight for the whole party" : "", hush ? "Sealed" : "");
     if (base) return base;
     if (s.palm === 0 && u.oath === "broken") return OATHLESS;
     if (s.beast && !u.beast) return "only as the beast";
@@ -9817,10 +9831,10 @@
       if (tr) { var pl = groundPlans(u, tr, null, t)[0]; go = !!pl && pl.v >= 3; }
       if (fx.some(function (x) { return x.x === "self" && x.what === "gate"; })) go = foesAtClose(u).length === 0 && sideOf("pc").some(function (p) { return p !== u && !p.crew && band(p, u) <= 1; });
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; })) go = foesAtClose(u).length > 0 && pressAllies(u).length > 0;
-      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) go = !u.firstStrike && !T().struck && T().acts >= 2;
+      if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; })) go = !u.firstStrike && !T().struck && !T().moved && band(u, t) <= reachOf(u);
       // one a turn, and not at the cost of an attack: only when the Flame won't
       // make a Strike yet or the foe is still far off (a summon is always worth it)
-      if (!go || T().used.g1 || (!sm && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
+      if (!go || T().used.g1 || (!sm && s.slot !== "Move" && u.F >= Math.max(1, guardOf(t, u)) && band(u, t) <= reachOf(u) + 1)) continue;
       T().used["g1:" + name] = true;
       if (await aiDo(u, ownId(name), t, {})) T().used.g1 = true;
     }
@@ -13049,7 +13063,7 @@
   // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
   // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
   var LOOKS = (function () {
-    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"]];
+    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"]];
     var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
     function find(m) { return ALL.filter(function (a) { return a[0] === m; })[0]; }
     // null when it's nothing out of the ordinary
@@ -13140,8 +13154,8 @@
         looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", as],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
-    // foes who can share another's model: Layla Brimstone is a Gun Witch
-    var SAME = { "layla-brimstone": "gun-witch" };
+    // foes who can share another's model: Layla Brimstone is a Gun Witch, and a knight's master is a knight
+    var SAME = { "layla-brimstone": "gun-witch", "belligerent-knight-master": "belligerent-knight" };
     // and a pair with one stat block, told apart by name. Of nameless Pursuers every second one is the archer
     function twin(u) {
       if (u.key === "pursuer") return G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 2 ? "archer" : "";

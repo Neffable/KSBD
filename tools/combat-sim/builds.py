@@ -2252,9 +2252,10 @@ def turn(a, allies, enemies, cfg, foes_acted):
             feed = True
         if not struck and m.get('split') and acts == 2 and not pressed and a.F >= t.guard and a.F * (m['split'] - 1) >= 3 and t.mob is None:
             a.splitting = True  # Splitting Blow: both actions on one Strike
+        a.under_now = False
         if not struck and m.get('under') and a.unders and pressed and t.mob is None and t.guard - 2 <= a.F < t.guard and a.F >= 3:
             a.unders -= 1  # Through the Guard
-            feed = True
+            feed = a.under_now = True
         if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
                 t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + m['pride']['dmg'] * a.contempt):
             feed = True  # the killing blow ignores Guard
@@ -2414,6 +2415,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 if a.side == 'pc':
                     if getattr(a, 'splitting', False):
                         d += int(a.F * (m['split'] - 1))
+                    if a.under_now:
+                        d += 2  # Through the Guard
                     if fresh_foe:
                         d += a.T
                     if m.get('big') and t.turns > 2:
