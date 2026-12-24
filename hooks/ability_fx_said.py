@@ -393,7 +393,8 @@ SAID = {
     "Once a round, when you use an interrupt, also end one thing Cut the Thread could end on a foe at Close, at no Flame": [tag("cutMoment", once="round")],
     "Once a fight, winning a clash of wills also sheathes your blade: your next attack and your next Strike count as your first of the fight again":
         [trig("clashWin", "sheathe", once="fight", **iff("unsheathed"))],
-    "Once a fight, learn a foe's Defense, Guard and Armor": [trig("fightStart", "ask", ask="seam")],
+    "Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor": [P("foe", r=9, learn="seam")],
+    "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
     # no foe in play mode casts the Art
     "Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier)": NOTE,
     "If you win, it fails": NOTE,

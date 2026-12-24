@@ -116,10 +116,10 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | I | **Clean Line** | Passive · Bladed | Form | A Strike that hits deals +1 damage for each Press you hit this turn. |
 | I | **Edge of Intent** | Upgrade of *First Cut* | Form | A Declared Strike made in this Form ignores 1 more Armor. |
 | I | **Blade at Rest** | Passive · Bladed | Form | Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: +1 boon, or +Tier damage instead if the target hasn't acted yet this fight or you've sheathed since your last Strike. |
-| II | **Through the Guard** | Active · Strike | Clean Line | Once a fight, Strike at the target's Guard − 2. |
+| II | **Through the Guard** | Active · Strike | Clean Line | Once a fight, Strike at the target's Guard − 2 with +2 damage. |
 | II | **Ryam's Lesson** | Passive · Bladed | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
 | II | **All or Nothing** | Passive · Bladed | Clean Line | Your Declared Strikes deal extra damage equal to half your Tier (rounded up). |
-| II | **Return to the Scabbard** | Active · Action | Blade at Rest | Once a fight, sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* if you've spent it. |
+| II | **Return to the Scabbard** | Active · Move | Blade at Rest | Once a fight, sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* if you've spent it. |
 | III | **Divide the Many** | Passive · Bladed | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
 | III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
 | III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
@@ -143,12 +143,12 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **The Life Cut** | Passive | Afterimage | Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn. That turn your Strikes need no weapon (a broken blade, a stone, your own hand) and count as Declared. With hate, anything is a weapon. |
 | IV | **Imperceptible** | Passive | Between Moments or The Shade Cuts | No interrupts can be used against you during your turn. |
 
-**Branch: Severance** (control). Keystone **Sever Fate** adds to the Form: your gambits cost 1 less.
+**Branch: Severance** (control). Keystone **Sever Fate** adds to the Form: your gambits cost 1 less, and once a fight, when a Declared Strike of yours hits, it also lands a gambit you know from this branch, with no roll and no cost.
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Cut the Thread** | Gambit (2 Flame) | Form | End one thing the target relies on: a stance, a mark, a summon, Guard Up, Ready, Concealed or a bonus to Defense. |
-| I | **Find the Seam** | Passive | Form | Once a fight, learn a foe's Defense, Guard and Armor. |
+| I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor. Your next Strike that hits it this fight ignores its Armor. |
 | II | **Draw the Line** | Active · Action | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
 | II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread ends two things instead of one, and can also end an ongoing Art effect. |

@@ -2856,8 +2856,9 @@ class Fight:
             acts -= 1
             t = u.oath
         self.free_openers(u, t, es)
-        # Return to the Scabbard: spend an action to make the next Strike a "first Strike" again
-        if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
+        # Return to the Scabbard: spend the free move to make the next Strike a "first Strike" again
+        if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 1
+                and u.moved_n == 0 and t is not None and band(u, t) <= u.reach
                 and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
                 and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['ttg'])
                 and (u.F >= self.guard_vs(u, t) + 1 or (u.once['ttg'] and u.F >= self.guard_vs(u, t) - 2))
@@ -2871,7 +2872,6 @@ class Fight:
                 u.once['ttg'] -= 1  # the sheathe gives back a use of Through the Guard
             self.L(f'    {u.name} sheathes the blade: Return to the Scabbard.')
             use(u, 'Return to the Scabbard')
-            acts -= 1
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
         crewless = TUNE['iron_review'] and u.disc == 'The Boss' and u.T < 5 and not (self.crew(u) is not None and self.crew(u).alive())
         if u.halo >= self.R['signature_halo'] and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
@@ -3181,11 +3181,11 @@ class Fight:
             use(u, 'The Beetle Cuts the Lion')
             self.strike(u, t, label='The Beetle Cuts the Lion', exposed=True, declare=dec)
             return
-        if u.has('Through the Guard') and 'Through the Guard' in u.loadout and u.F < g and u.F >= g - 2 and u.once['ttg'] < (2 if u.has('Guard Means Nothing') else 1) and not ex:
+        if u.has('Through the Guard') and 'Through the Guard' in u.loadout and u.F >= max(1, g - 2) and not t.mob and u.once['ttg'] < (2 if u.has('Guard Means Nothing') else 1) and not ex:
             u.once['ttg'] += 1
             use(u, 'Through the Guard')
             self.L(f'    {u.name}: Through the Guard.')
-            self.strike(u, t, declare=dec, ignore_guard=True)
+            self.strike(u, t, declare=dec, ignore_guard=True, edge=2)  # +2 damage
             return
         if u.has('Black Lotus') and 'Black Lotus' in u.loadout and t.S('Poisoned') and not t.mob:
             use(u, 'Black Lotus')
