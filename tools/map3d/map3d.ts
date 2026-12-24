@@ -26,9 +26,9 @@ type P2 = { x: number; y: number };
 
 /** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe" or "crowd of foes". Files sit in docs/assets/models.
  *  A game master can pick any of them for anyone: add a new one to LOOKS in play.js, and its picture with pictures.js. */
-export const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb', archer: 'archer.glb', 'belligerent-knight': 'knight.glb' };
+export const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb', archer: 'archer.glb', 'belligerent-knight': 'knight.glb', 'penitent-labour-brigade': 'penitent.glb' };
 /** Models are as tall as each other, sword and all: one with a sword in the air is made this much bigger. */
-export const GROWN: Record<string, number> = { saar: 1.14 };
+export const GROWN: Record<string, number> = { saar: 1.14, 'penitent-labour-brigade': 1.2 };
 
 const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1;
 const PITCH = [0.5, 1.45] as const, DIST = [4, 34] as const;

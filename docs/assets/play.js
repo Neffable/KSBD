@@ -13091,7 +13091,7 @@
   // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
   // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
   var LOOKS = (function () {
-    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"]];
+    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"], ["penitent-labour-brigade", "Penitent"]];
     var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
     function find(m) { return ALL.filter(function (a) { return a[0] === m; })[0]; }
     // null when it's nothing out of the ordinary
