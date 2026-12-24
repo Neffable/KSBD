@@ -12933,7 +12933,7 @@
   // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
   // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
   var LOOKS = (function () {
-    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"]];
+    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"]];
     var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
     function find(m) { return ALL.filter(function (a) { return a[0] === m; })[0]; }
     // null when it's nothing out of the ordinary
@@ -13026,8 +13026,11 @@
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch
     var SAME = { "layla-brimstone": "gun-witch" };
-    // and a pair with one stat block, told apart by name
-    function twin(u) { var m = /^(?:Blue Bellied (Meng)|Red Tusked (Saar))\b/.exec(u.name); return m ? (m[1] || m[2]).toLowerCase() : ""; }
+    // and a pair with one stat block, told apart by name. Of nameless Pursuers every second one is the archer
+    function twin(u) {
+      if (u.key === "pursuer") return G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 2 ? "archer" : "";
+      var m = /^(?:Blue Bellied (Meng)|Red Tusked (Saar))\b/.exec(u.name); return m ? (m[1] || m[2]).toLowerCase() : "";
+    }
     // nobody ready-made in this fight has a model, so they're lent: Allison's to the first of the party and
     // Jagganoth's to the King of the Broken Bridge, unless someone of that name is there
     function lent(u) {
