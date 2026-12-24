@@ -25,7 +25,9 @@ export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: numb
 type P2 = { x: number; y: number };
 
 /** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe", "crowd of foes", "pillar" or "barricade". Files sit in docs/assets/models. */
-const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb' };
+const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb' };
+/** Models are as tall as each other, sword and all: one with a sword in the air is made this much bigger. */
+const GROWN: Record<string, number> = { saar: 1.14 };
 
 const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1;
 const PITCH = [0.5, 1.45] as const, DIST = [4, 34] as const;
@@ -137,7 +139,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   const glow = new THREE.CanvasTexture(dot);
 
   const made = new Map<string, THREE.Group>();
-  const ready = Promise.all(Object.keys(models).map(k => load(base + models[k], k === 'pillar' ? 0.8 : k === 'barricade' ? 0.36 : TALL).then(g => void made.set(k, g), e => console.warn('3D map: could not load ' + k, e))));
+  const ready = Promise.all(Object.keys(models).map(k => load(base + models[k], k === 'pillar' ? 0.8 : k === 'barricade' ? 0.36 : TALL * (GROWN[k] || 1)).then(g => void made.set(k, g), e => console.warn('3D map: could not load ' + k, e))));
 
   let place: Place | null = null, ground: THREE.Group | null = null, round: Wall[] = [], floor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null;
   const pieces = new Map<string, Piece>(), leaving: { node: THREE.Object3D; start: number; ms: number }[] = [];

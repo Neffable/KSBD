@@ -12952,11 +12952,13 @@
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
       return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: [lent(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
+        looks: [lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch
     var SAME = { "layla-brimstone": "gun-witch" };
+    // and a pair with one stat block, told apart by name
+    function twin(u) { var m = /^(?:Blue Bellied (Meng)|Red Tusked (Saar))\b/.exec(u.name); return m ? (m[1] || m[2]).toLowerCase() : ""; }
     // nobody ready-made in this fight has a model, so they're lent: Allison's to the first of the party and
     // Jagganoth's to the King of the Broken Bridge, unless someone of that name is there
     function lent(u) {
