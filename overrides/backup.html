@@ -57,7 +57,7 @@
 
   <section>
     <h2>Load a backup</h2>
-    <p>Characters, maps, monsters, fights and campaigns in the file are added to what's here. If both have the same one, the newer is kept.</p>
+    <p>Characters, maps, enemies, fights and campaigns in the file are added to what's here. If both have the same one, the newer is kept.</p>
     <label class="btn main">Choose a backup file<input type="file" id="pick"></label>
     <details>
       <summary>Or paste backup text</summary>
@@ -118,7 +118,7 @@
   // Wounds, Halo, Scars, Debt and bags that carry between fights
   function carries(s) { return some(s) && ["wounds", "halo", "scars", "debt", "packs", "soul", "hp"].some(function (k) { return some(s[k]); }); }
   function list(ul, d) {
-    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "monster", "monsters"], [XP, "hero with XP from play", "heroes with XP from play"], [ARENA, "best arena run", "best arena runs"]].map(function (r) {
+    var rows = [[ROSTER, "character", "characters"], [MAPS, "map", "maps"], [FIGHTS, "built fight", "built fights"], [CAMPS, "campaign", "campaigns"], [RUNS, "campaign in progress", "campaigns in progress"], [MONSTERS, "enemy", "enemies"], [XP, "hero with XP from play", "heroes with XP from play"], [ARENA, "best arena run", "best arena runs"]].map(function (r) {
       var it = items(d, r[0]);
       return it.length ? it.length + " " + (it.length === 1 ? r[1] : r[2]) + ": " + it.map(function (x) { return x.name || "unnamed"; }).join(", ") : "";
     });

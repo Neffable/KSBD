@@ -96,7 +96,8 @@ window.KSBDIcons = {
   "hero": "visored-helm",
   "save": "save",
   "win": "laurel-crown",
-  "lose": "broken-skull"
+  "lose": "broken-skull",
+  "foe": "death-skull"
  },
  "hero": {
   "cutter": "katana",

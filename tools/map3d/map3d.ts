@@ -24,17 +24,18 @@ export type Rect = { left: number; top: number; right: number; bottom: number };
 export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: number };
 type P2 = { x: number; y: number };
 
-/** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe" or "crowd of foes". Files sit in docs/assets/models. */
-const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb' };
+/** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe" or "crowd of foes". Files sit in docs/assets/models.
+ *  A game master can pick any of them for anyone: add a new one to LOOKS in play.js, and its picture with pictures.js. */
+export const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb' };
 /** Models are as tall as each other, sword and all: one with a sword in the air is made this much bigger. */
-const GROWN: Record<string, number> = { saar: 1.14 };
+export const GROWN: Record<string, number> = { saar: 1.14 };
 
 const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1;
 const PITCH = [0.5, 1.45] as const, DIST = [4, 34] as const;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 // ------------------------------------------------------------ stand-ins: the fighters
 /** A carved piece: a base in its side's colour, and whoever stands on it. It looks along +z. */
-function figure(u: Unit): THREE.Group {
+export function figure(u: Unit): THREE.Group {
   const s = new Shape(), pc = u.side === 'pc', base = BASES[u.side], main = u.color, dark = shade(main, 0.6), pale = pc ? '#ecd9b8' : '#cdb7a0', metal = '#c9ccd2';
   if (u.bodies > 0) { // a mob: as many as it has bodies, up to nine
     s.add(new THREE.CylinderGeometry(0.27, 0.29, 0.03, 22), base, 0, 0.015, 0);
@@ -74,7 +75,7 @@ function figure(u: Unit): THREE.Group {
 
 // ------------------------------------------------------------ models
 /** Loads a .glb and stands it on the ground, `tall` high, in the flat colours and ink of the rest. A rig keeps the pose it was saved in. */
-async function load(url: string, tall: number): Promise<THREE.Group> {
+export async function load(url: string, tall: number): Promise<THREE.Group> {
   const { scene } = await new GLTFLoader().loadAsync(url), out = new THREE.Group(), found: THREE.Mesh[] = [], box = new THREE.Box3(), at = new THREE.Vector3();
   scene.updateMatrixWorld(true);
   scene.traverse(o => { if (o instanceof THREE.Mesh) found.push(o); });
@@ -297,7 +298,9 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   }
 
   // ---------------------------------------------------------- who stands where
-  const lookOf = (u: Unit) => { const k = u.looks.find(x => made.has(x)); return k ? 'model:' + k + u.side : [u.side, u.color, Math.min(9, u.bodies), u.size > 1.1].join(); };
+  /** A mob in a model is up to three of them, fewer as it falls. */
+  const crew = (u: Unit) => (u.bodies ? Math.min(3, Math.ceil(u.bodies / 2)) : 0);
+  const lookOf = (u: Unit) => { const k = u.looks.find(x => made.has(x)); return k ? 'model:' + k + u.side + crew(u) : [u.side, u.color, Math.min(9, u.bodies), u.size > 1.1].join(); };
   function drop(p: Piece) { scene.remove(p.node, p.ring, p.stand); if (!p.look.startsWith('model:')) clear(p.node); }
   function spots(list: Unit[]) {
     const out = new Map<string, THREE.Vector3>(), by = new Map<number, Unit[]>();
@@ -332,9 +335,16 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
         if (old) drop(old);
         const model = u.looks.map(k => made.get(k)).find(Boolean), node = new THREE.Group();
         if (model) { // on the same base as the stand-ins, in its side's colour
-          const m = model.clone(), base = new THREE.Mesh(baseG, baseM[u.side]);
-          m.position.y = 0.035; base.position.y = 0.0175; base.castShadow = base.receiveShadow = true;
-          node.add(base, m);
+          const base = new THREE.Mesh(baseG, baseM[u.side]), n = crew(u);
+          base.position.y = 0.0175; base.castShadow = base.receiveShadow = true;
+          if (n) base.scale.set(1.7, 0.85, 1.7);
+          node.add(base);
+          for (let i = 0; i < Math.max(1, n); i++) {
+            const m = model.clone(), a = (i / n) * 6.283 + 0.6;
+            m.position.set(n > 1 ? Math.sin(a) * 0.15 : 0, 0.035, n > 1 ? Math.cos(a) * 0.15 : 0);
+            if (n) m.scale.setScalar(0.62);
+            node.add(m);
+          }
         } else node.add(figure(u));
         const ring = new THREE.Mesh(ringG, paint('#fff', 1)), stand = new THREE.Mesh(standG, standM);
         scene.add(node, ring, stand);

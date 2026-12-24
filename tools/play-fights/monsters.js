@@ -46,11 +46,11 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.deepEqual(bad.slice(0, 3), [null, null, null]); A.equal(bad[3].HP, 200); A.equal(bad[3].T, 5); A.deepEqual(bad[3].add, []); A.doesNotMatch(bad[3].own[0].name, /</); A.equal('x' in bad[3], false);
 
   // ---- shared: a friend who has never seen the monster
-  await p.evaluate(() => { const M = KSBDPlay.monsters, m = M.clean({ id: 'mo_shared', base: 'rog', name: 'Shared one', own: [{ name: 'Howl', text: 'Loud.' }] }); M.store(m); localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({}, KSBDPlay.ui.setup, { party: { cutter: 'me', monk: 'me' }, wounds: {}, enc: 'fb', fb: { foes: [['mo_shared', 1]], map: 'alley', lvl: 'standard' } })); }); await p.reload();
+  await p.evaluate(() => { const M = KSBDPlay.monsters, m = M.clean({ id: 'mo_shared', base: 'rog', name: 'Shared one', own: [{ name: 'Howl', text: 'Loud.' }], look: { m: 'saar', z: 1.3 }, made: [{ p: 'gambit', name: 'Trip', st: 'Prone' }] }); M.store(m); localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({}, KSBDPlay.ui.setup, { party: { cutter: 'me', monk: 'me' }, wounds: {}, enc: 'fb', fb: { foes: [['mo_shared', 1]], map: 'alley', lvl: 'standard' } })); }); await p.reload();
   await tap('[data-game=new]'); await tap('[data-game=tab][data-k=friends]'); await tap('[data-net=open]'); const url = await p.locator('[data-net=copy]').getAttribute('data-url');
   const c2 = await ctx.newPage(); await c2.goto(url); await c2.evaluate(() => { delete KSBDPlay.foes.mo_shared; }); await c2.locator('.kp-netname').fill('Bo'); await tap('[data-net=join]', c2); await tap('[data-net=sit][data-key=monk]', c2); await c2.locator('text=Yours: give back').waitFor();
   await p.bringToFront(); await tap('[data-game=tab][data-k=fight]'); await tap('[data-cmd=start]'); await waits(); await c2.locator('.kpa-map').waitFor();
-  A.equal(await c2.evaluate(() => KSBDPlay.foes.mo_shared.lent && KSBDPlay.state().units.find(u => u.side === 'foe').def.name), 'Shared one'); await c2.close();
+  A.equal(await c2.evaluate(() => KSBDPlay.foes.mo_shared.lent && KSBDPlay.state().units.find(u => u.side === 'foe').def.name), 'Shared one'); A.deepEqual(await c2.evaluate(() => { const d = KSBDPlay.foes.mo_shared; return [d.dress, d.fx.gam[0].n]; }), [{ m: 'saar', z: 1.3 }, 'Trip']); await p.evaluate(() => KSBDPlay._t.gmTool({ op: 'look', id: KSBDPlay.state().units[0].id, m: 'meng', z: 1 })); await c2.waitForFunction(() => (KSBDPlay.state().units[0].dress || {}).m === 'meng'); await c2.close();
 
   // ---- every base, and every move that can be lent, in fights the computer plays
   const q = await ctx.newPage(); await q.goto(U + '/app/');

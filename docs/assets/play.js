@@ -897,7 +897,7 @@
   // menus, icons and crests. On the rules page GAME is empty and nothing changes.
   var GAME = APP && window.KSBDGame || {};
   // what's drawn inside a character's disc: a crest in the app, else the text
-  function face(u, text) { if (hid(u)) { u = Object.assign({}, u, { bodies: "" }); if (/^\d+$/.test(String(text))) text = initials(u.name); } return GAME.face ? GAME.face(u, text) : esc(text); }
+  function face(u, text) { if (hid(u)) { u = Object.assign({}, u, { bodies: "" }); if (/^\d+$/.test(String(text))) text = initials(u.name); } var p = LOOKS.pic(dressOf(u), "kp-facepic"); return GAME.face ? GAME.face(u, text, p) : p || esc(text); }
   // A shared fight (play-together.js) plugs in here. One browser, the host,
   // runs the fight; the others (NET.guest) draw a copy of G and send what they
   // tap through NET.act. A hero's `pid` names the player it belongs to.
@@ -1030,7 +1030,7 @@
     var el = document.getElementById("ksbd-play-foes");
     try { return el ? JSON.parse(el.textContent) : {}; } catch (e) { return {}; }
   })();
-  function foeAttacks(key) { var f = FOES[key]; return (f && FOE_ATTACKS[f.block || f.name]) || { text: "", tags: [] }; }
+  function foeAttacks(key) { var f = FOES[key]; return f && f.atk || (f && FOE_ATTACKS[f.block || f.name]) || { text: "", tags: [] }; }
   function attacksLine(u) { var a = u.side === "foe" ? foeAttacks(u.key).text : ""; return a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : ""; }
   function mkFoe(key, n, tag, up, pcs) {
     var f = FOES[key], d = up || 0, T = Math.max(f.T, Math.min(5, f.T + d));
@@ -10566,11 +10566,12 @@
     if (!x) return NOFX;
     if (!x.phase || !(u.phase > 1)) return x;
     var k = u.key + ":" + u.phase;
-    if (FXC[k]) return FXC[k];
+    if (FXC[k] && FXC[k].of === x) return FXC[k].fx; // one of your own can change between fights
     var o = Object.assign({}, x);
     ["gam", "acts"].forEach(function (m) { if (o[m]) o[m] = o[m].filter(function (r) { return !r.p1; }); });
     for (var i = 2; i <= u.phase; i++) if (x.phase[i]) mergeFx(o, x.phase[i]);
-    return (FXC[k] = o);
+    FXC[k] = { of: x, fx: o };
+    return o;
   }
   function foeKin(u, k) { return !!(u.def && u.def[k]); }
   // whether a foe's bonus against some targets applies to this one
@@ -11272,6 +11273,12 @@
     if (!G || G.over || TUT.on || !toolsReady()) return;
     var u = m.id !== undefined ? byId(String(m.id)) : null, n = clamp(Math.round(+m.n) || 0, -20, 20), by = " <small>(game master)</small>", tok = G.token;
     if (m.op === "end") { G.undo = null; G.hist = []; UI.pending = null; callIt(m.how === "win" ? "win" : "lose"); return; }
+    if (m.op === "look") {
+      // how someone looks changes nothing in the fight, so Undo still works after it
+      if (!u) return;
+      (m.all ? G.units.filter(function (x) { return x.side === u.side && x.key === u.key; }) : [u]).forEach(function (x) { x.dress = LOOKS.clean(m) || { m: "", z: 1 }; });
+      saveLook(); render(); return;
+    }
     if (m.op === "add") {
       if (!has(FOES, m.key) || !FOES[m.key].list || sideOf("foe").length >= MAXTOKENS || !ZS()[+m.zone]) return;
       u = spawnFoe(m.key, 0, +m.zone); u.acted = foeTurns(u); // it acts from next round
@@ -11343,6 +11350,16 @@
     else if (w && w.kind === "act" && !alive(w.u)) w.resolve();
     render();
   }
+  // models picked since the turn began go into its undo steps, and into the saved fight, too
+  function saveLook() {
+    var on = {}; G.units.forEach(function (x) { if (x.dress) on[x.id] = x.dress; });
+    function put(json) { return JSON.stringify(JSON.parse(json).map(function (x) { if (on[x.id]) x.dress = on[x.id]; return x; })); }
+    ((G.undo || {}).list || []).concat((G.hist || []).reduce(function (l, h) { return l.concat(h, h.undo || []); }, [])).forEach(function (s) { s.units = put(s.units); });
+    if (TUT.on || NET.guest) return;
+    var d = savedFight(); if (!d || !d.units) return;
+    d.units.forEach(function (x) { if (on[x.id]) x.dress = on[x.id]; });
+    try { localStorage.setItem(FIGHT_KEY, JSON.stringify(d)); } catch (e) { /* no storage */ }
+  }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   // the moves on its card that the game leaves to a person
   function byHand(u) { return u.def && u.def.list ? u.def.list.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m[3] === "not" && x.m[1] && !/^phase/.test(x.m[0]); }) : []; }
@@ -11365,23 +11382,28 @@
         (fs.length ? '<div class="kp-row">' + fs.map(function (f, i) { return '<button type="button" class="kp-btn kp-sm" data-tool="unfeat" data-id="' + z.i + '" data-n="' + i + '" data-name="' + esc(f.name) + '" aria-label="Take ' + esc(f.name) + " out of " + esc(z.name) + '"' + off + ">" + esc(f.name) + " ✕</button>"; }).join("") + "</div>" : '<p class="kp-hint">Nothing special there now.</p>') +
         '<div class="kp-toolrow">' + pick("gf", "What to add", MAPS.LAY.map(function (l, i) { return [i, l.label]; })) + go("feat", String(z.i), "Add", "Add it to " + z.name) + "</div></details>";
     }
+    function lookRow(u) {
+      var id = "look-" + u.id, d = dressOf(u), alike = G.units.filter(function (x) { return x.side === u.side && x.key === u.key && !x.gone; }).length > 1;
+      return '<details data-keep="' + esc(id) + '"' + (kept[id] ? " open" : "") + "><summary>Model: " + esc(LOOKS.name(d)) + "</summary>" + LOOKS.html('data-look="u" data-id="' + esc(u.id) + '"', d, off) +
+        (alike ? '<div class="kp-row">' + go("lookall", u.id, "Use it for all of them", "Every " + (u.def ? u.def.name : u.name) + " looks like " + u.name) + "</div>" : "") + "</details>";
+    }
     function row(u) {
       var mob = u.kind === "mob", what = mob ? "bodies" : "HP", at = hid(u) ? what : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP";
       function s(op, n, w) { return b(op, u.id, n, (n > 0 ? "+" : "−") + Math.abs(n), u.name + ": " + (n > 0 ? "add " : "take ") + Math.abs(n) + " " + w); }
       return '<div class="kp-tool"><div>' + nm(u) + (u.down ? " (down)" : "") + (u.side === "foe" ? b("out", u.id, 0, "Leaves", u.name + " leaves the fight") : "") + "</div>" +
         '<div class="kp-toolrow">' + (mob ? "" : s("hp", -5, what)) + s("hp", -1, what) + "<b>" + at + "</b>" + s("hp", 1, what) + (mob ? "" : s("hp", 5, what)) + "</div>" +
         (u.side === "foe" ? byHand(u).map(function (x) { return '<div class="kp-toolrow"><button type="button" class="kp-btn kp-sm kp-toolsay" data-tool="say" data-id="' + esc(u.id) + '" data-n="' + x.i + '"' + off + ">Use " + esc(x.m[1]) + "</button></div>"; }).join("") : "") +
-        moreHtml(u) + '<div class="kp-toolrow">' + s("flame", -1, "Flame") + "<b>🔥 " + u.F + "</b>" + s("flame", 1, "Flame") + "</div></div>";
+        moreHtml(u) + lookRow(u) + '<div class="kp-toolrow">' + s("flame", -1, "Flame") + "<b>🔥 " + u.F + "</b>" + s("flame", 1, "Flame") + "</div></div>";
     }
     var groups = {}, zone = ZS()[add.zone] ? +add.zone : G.enc.zid && G.enc.map.foes ? G.enc.zid[G.enc.map.foes[0]] : 0;
-    FIGHTS.catalogue().forEach(function (k) { var f = FOES[k], g = f.own ? "Your monsters" : "Tier " + ROMAN[f.T]; (groups[g] = groups[g] || []).push(k); });
+    FIGHTS.catalogue().forEach(function (k) { var f = FOES[k], g = f.own ? "Your enemies" : "Tier " + ROMAN[f.T]; (groups[g] = groups[g] || []).push(k); });
     var notes = NET.guest ? NET.gmNotes() : G.camp ? CAMP.notes() : "", full = sideOf("foe").length >= MAXTOKENS;
     return '<div class="kp-modal kp-tools" role="dialog" aria-modal="true" aria-label="Game master\'s tools"><div class="kp-mbox"><h3>Game master\'s tools</h3>' +
       (off ? '<p class="kp-hint" role="status">Something is happening in the fight. You can change it as soon as it waits for someone.</p>' : "") + CAMP.notesHtml(notes, CAMP.cardsHtml(NET.guest ? NET.gmCards() : G.camp ? CAMP.cards() : [])) + CAMP.callForm() +
       (G.hide && !NET.guest && !G.gm ? '<label class="kp-chk"><input type="checkbox" data-peek ' + (UI.peek ? "checked" : "") + "> Show me the foes' stats" + (NET.on ? " (they stay hidden from your friends)" : "") + "</label>" : "") +
       '<div class="kp-row">' + BAG.awardBtn() + "</div>" +
       "<h4>The foes</h4>" + sideOf("foe").map(row).join("") +
-      groundHtml() + '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your monsters") - (x === "Your monsters"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
+      groundHtml() + '<h4>Add a foe</h4><div class="kp-tooladd"><label>Who <select data-tooladd="key">' + Object.keys(groups).sort(function (x, y) { return (y === "Your enemies") - (x === "Your enemies"); }).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (k) { return '<option value="' + esc(k) + '"' + (add.key === k ? " selected" : "") + ">" + esc(FOES[k].name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>" +
       '<label>Where <select data-tooladd="zone">' + ZS().map(function (z) { return '<option value="' + z.i + '"' + (zone === z.i ? " selected" : "") + ">" + esc(z.name) + "</option>"; }).join("") + '</select></label><button type="button" class="kp-btn" data-tool="add"' + (full ? " disabled" : off) + ">Add</button></div>" +
       '<p class="kp-hint">' + (full ? "The map is full." : "It arrives now and acts from the next round.") + "</p>" +
       "<h4>The heroes</h4>" + G.units.filter(function (u) { return u.side === "pc" && (alive(u) || u.down) && !u.gone && !u.summon; }).map(row).join("") +
@@ -11399,9 +11421,13 @@
     else if (op === "unst") m = { op: op, id: ds.id, s: ds.n };
     else if (op === "feat") m = { op: op, zone: +ds.id, n: +el.parentNode.querySelector("select").value };
     else if (op === "unfeat") m = { op: op, zone: +ds.id, n: +ds.n, name: ds.name };
+    else if (op === "lookall") m = Object.assign({ op: "look", id: ds.id, all: true }, dressOf(byId(ds.id)) || { m: "", z: 1 });
     else m = { op: op, id: ds.id, n: +ds.n };
+    toolSend(m, op === "add" ? '[data-tool="add"]' : '[data-tool="' + op + '"][data-id="' + ds.id + '"]' + (ds.n !== undefined ? '[data-n="' + ds.n + '"]' : ""));
+  }
+  function toolSend(m, back) {
     if (NET.guest) { NET.act(Object.assign({ k: "gmtool" }, m)); return; }
-    gmTool(m).then(function () { var q = op === "add" ? '[data-tool="add"]' : '[data-tool="' + op + '"][data-id="' + ds.id + '"][data-n="' + ds.n + '"]', f = UI.tools && root.querySelector(q); if (f) f.focus({ preventScroll: true }); });
+    gmTool(m).then(function () { var f = UI.tools && root.querySelector(back); if (f) f.focus({ preventScroll: true }); });
   }
 
   // ---- what the person running the foes sees
@@ -12900,6 +12926,44 @@
   var fitTimer = null;
   window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (G && UI.screen !== "setup") { if (D3.now) return; var s = viewSpot(); sizeZoom(); fitZones(); putSpot(s); D3.buttons(); } }, 80); });
 
+  // ------------------------------------------------------------ who wears which model
+  // The models there are (MODELS in tools/map3d/map3d.ts), for the pickers in the enemy
+  // builder, the fight builder and the game master's tools. "" is whatever they'd wear
+  // anyway and "plain" the carved figure. The pictures are made by tools/map3d/pictures.js.
+  // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
+  // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
+  var LOOKS = (function () {
+    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"]];
+    var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
+    function find(m) { return ALL.filter(function (a) { return a[0] === m; })[0]; }
+    // null when it's nothing out of the ordinary
+    function clean(o) {
+      if (!o || typeof o !== "object") return null;
+      var m = find(o.m) ? o.m : "", z = SIZES.some(function (s) { return s[0] === +o.z; }) ? +o.z : 1;
+      return m || z !== 1 ? { m: m, z: z } : null;
+    }
+    function src(m) { return at.replace(/play\.js.*$/, "") + "models/" + m + ".webp"; }
+    function pic(o, cls) { return o && find(o.m) && o.m && o.m !== "plain" ? '<img class="' + cls + '" src="' + esc(src(o.m)) + '" alt="" draggable="false">' : ""; }
+    function name(o) { o = clean(o) || { m: "", z: 1 }; return find(o.m)[1] + (o.z !== 1 ? ", " + SIZES.filter(function (s) { return s[0] === o.z; })[0][1].toLowerCase() : ""); }
+    // attrs: data-look and data-id say whose it is (see the click below)
+    function html(attrs, o, off) {
+      o = clean(o) || { m: "", z: 1 };
+      function b(k, v, on, text, cls) { return '<button type="button" class="' + cls + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" ' + attrs + ' data-look-' + k + '="' + v + '"' + (off || "") + ">" + text + "</button>"; }
+      return '<div class="kp-looks" role="group" aria-label="Model">' + ALL.map(function (a) { return b("m", a[0], a[0] === o.m, (a[0] ? '<img src="' + esc(src(a[0])) + '" alt="" loading="lazy" draggable="false">' : '<i aria-hidden="true">?</i>') + "<span>" + esc(a[1]) + "</span>", "kp-look"); }).join("") + "</div>" +
+        '<div class="kp-row kp-looksize" role="group" aria-label="Size">' + SIZES.map(function (s) { return b("z", s[0], s[0] === o.z, s[1], "kp-btn kp-sm"); }).join("") + '</div><p class="kp-hint">Models stand on the 3D map, on computers. On the flat map its picture is on the token.</p>';
+    }
+    return { ALL: ALL, clean: clean, pic: pic, name: name, html: html };
+  })();
+  function dressOf(u) { return u && (u.dress || G && G.enc && G.enc.looks && u.side === "foe" && has(G.enc.looks, u.key) && G.enc.looks[u.key] || u.def && u.def.dress) || null; }
+  root.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-look]"); if (!b || b.disabled) return;
+    var d = b.dataset, patch = d.lookM !== undefined ? { m: d.lookM } : { z: +d.lookZ }, again = '[data-look="' + d.look + '"]' + (d.id ? '[data-id="' + d.id + '"]' : "") + (d.lookM !== undefined ? '[data-look-m="' + d.lookM + '"]' : '[data-look-z="' + d.lookZ + '"]');
+    if (d.look === "mon") MONS.dress(patch);
+    else if (d.look === "fb") FIGHTS.dress(d.id, patch);
+    else { var u = byId(d.id); if (!u) return; toolSend(Object.assign({ op: "look", id: d.id }, dressOf(u) || { m: "", z: 1 }, patch), again); return; }
+    var f = root.querySelector(again); if (f) f.focus({ preventScroll: true });
+  });
+
   // ------------------------------------------------------------ the map in 3D
   // On a computer the place and the fighters of every fight are drawn in 3D
   // (play-map3d.js, made in tools/map3d) under the same board as always. Zones and
@@ -12955,8 +13019,9 @@
     }
     function unit3(u) {
       var c = u.side === "pc" ? DICE.color(u) : "#7d3226", tok = root.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), has = function (n) { return tok && tok.classList.contains(n); };
-      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1, bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
-        looks: [lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe"],
+      var dr = dressOf(u) || { m: "", z: 1 }, as = u.kind === "mob" ? "crowd of foes" : u.side === "pc" ? "hero" : "foe";
+      return { id: u.id, zone: u.pos, side: u.side, up: alt(u), color: c, size: dr.z * (u.kind === "Legend" ? 1.45 : u.kind === "elite" || lent(u) === "jagganoth" ? 1.2 : u.crew ? 0.85 : 1), bodies: u.kind === "mob" ? Math.max(1, u.bodies) : 0, down: !!u.down,
+        looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", as],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch
@@ -14338,9 +14403,10 @@
     featInfo: featInfo, featLabel: featLabel, buildMap: buildMap, hexPts: hexPts, mapDefs: mapDefs, propSvg: propSvg, portrait: portrait, saveSetup: saveSetup, render: render });
 
   // the fight builder: fights the player puts together, or rolls
-  var MONS = window.KSBDMonsters({ esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, FOES: FOES, ROMAN: ROMAN, wire: wireFoe, saveSetup: saveSetup, render: render,
+  var MONS = window.KSBDMonsters({ LOOKS: LOOKS, attacks: function (k) { return k ? foeAttacks(k).text : ""; }, tags: function (k) { return k ? foeAttacks(k).tags.slice() : []; },
+    worth: function (k) { var p = FIGHTS.party(), c = Math.round(FIGHTS.cost(k, p) * 100) / 100, b = FIGHTS.budget("standard", p.n); return "It costs " + c + (c === 1 ? " point" : " points") + " in a fight. A Standard fight for your party (" + (p.n > 1 ? p.n + " heroes" : "one hero") + " at Tier " + ROMAN[p.T] + ") has " + b + "."; }, esc: esc, UI: UI, root: root, APP: APP, APP_HOME: APP_HOME, FOES: FOES, ROMAN: ROMAN, wire: wireFoe, saveSetup: saveSetup, render: render,
     slot: function (s) { return FIGHTS.slot(s); }, pick: function (k) { FIGHTS.pick(k); }, tab: function (t) { if (GAME.tab) GAME.tab(t); }, after: function () { if (GAME.after) GAME.after(); } });
-  var FIGHTS = window.KSBDFights({ MONS: MONS, esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,
+  var FIGHTS = window.KSBDFights({ LOOKS: LOOKS, MONS: MONS, esc: esc, UI: UI, root: root, FOES: FOES, HEROES: HEROES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, ROMAN: ROMAN,
     attacks: function (k) { return foeAttacks(k).text; }, buildMap: buildMap, gatherField: gatherField, saveSetup: saveSetup, render: render });
 
   // XP, bags and loot
@@ -14370,7 +14436,7 @@
 
   // test hook: lets an automated check read the state and run fights
   window.KSBDPlay = {
-    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, tut: TUT, net: NET, bag: BAG, base: BASE,
+    state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
