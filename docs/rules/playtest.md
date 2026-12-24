@@ -1459,6 +1459,7 @@ Ethan changed the sword arts in several places:
 - *Half-Step*'s free move can't be answered by an interrupt.
 - *Already Gone* is new. It makes *Afterimage* a passive that works once a round.
 - *Sheathe After the Clash* is gone.
+- *One Step, One Cut* is an extra free move before a Strike, once a fight, instead of a Strike that reaches Medium. The mock fights play neither version, so the numbers below don't include it.
 - *The Life Cut* gives 4 Flame and Strikes that can't miss on your last turn, instead of Declared Strikes without a weapon.
 
 **The style is a little stronger, and passes Ki Rata at Tier V.** One fighter of the style with three of other styles, 4,000 fights a cell. The numbers are the points gained over a fighter with no style, and the error is about 1.

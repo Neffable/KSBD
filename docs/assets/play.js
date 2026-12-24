@@ -1599,12 +1599,11 @@
     if (t.side === "foe" && swarmed(t, "swarmGuard")) g -= 1;
     return Math.max(0, g);
   }
-  function reachOf(u, kind, noLunge) {
+  function reachOf(u, kind) {
     var r = u.reach;
     if (u.tpl === "cutter" && haloLit(u, 3)) r = Math.max(r, u.T >= 3 ? 2 : 1);
     if (formUp(u) && (kind || "strike") === "strike") r = Math.max(r, 1); // Wings
     if (u.gp && u.gp.length) gmatch(u, "reach", kind || "strike", null, {}).forEach(function (c) { r = Math.max(r, gv(c.n, u)); });
-    if (!noLunge && (kind || "strike") === "strike" && u.gp && u.gp.length) gmatch(u, "lunge", null, null, {}).forEach(function (c) { r = Math.max(r, c.n); });
     if (airForm(u) && u.atags.indexOf("Unarmed") >= 0) r = Math.max(r, airReach(u, kind || "strike")); // palms of air
     if (u.drawN && (kind || "strike") === "strike") r = 4; // the string sings
     if (S(u, "Blinded") && !blindAim(u)) r = 0;
@@ -3663,7 +3662,7 @@
   // Poem of Steel: no interrupts until the swordsman's next turn
   function hushed(f) { return !!f.noIntBy && alive(byId(f.noIntBy)); }
   // and an empty gun has nothing to answer with
-  function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike", true) && !gunEmpty(t, a); }
+  function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
   // a won clash's counter-Strike deals the winning margin + Edge, minus Armor
   function counterDmg(t, a, margin) { var d = margin + t.edge - armorOf(a); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
   // the clasher's wager: enough to tie (which cancels the Strike) against an attacker total of w + Tier,
@@ -3757,6 +3756,7 @@
   // ------------------------------------------------------------ attacks
   function noteAttack(a, t, kind) {
     halfStep(a, kind);
+    if (G.turn && G.turn.u === a && G.turn.stepCut) { G.turn.stepCut = 0; G.turn.moved = true; G.turn.moreMove = 0; } // One Step, One Cut: the extra move was for before this
     if (t.summon === "double" && a.side !== t.side && a.F > 0) { a.F -= 1; log("pc", nm(a) + " swings at an illusion and loses 1 Flame."); }
     lineAttack(a, t);
     if (!G.roundAttacked) G.roundAttacked = {};
@@ -3993,16 +3993,11 @@
     o.wager = w;
     o.line = lineTake(a, t);
     if (a.lifeCut && a.lifeCut.on) o.auto = true;
-    var F0 = a.F, land = null;
+    var F0 = a.F;
     if (o.noPay && o.area && riding(a)) a.speed = a.speedRun || 0;
     if (ffx(a).adv) o.adv = true;
     if (a.gp && a.gp.length) {
       if (gNoAnswer(a, t, "strike", o)) o.noReact = true;
-      // One Step, One Cut: the Strike carries you the last band or two
-      if (band(a, t) > reachOf(a, "strike", true) && o.reach === undefined) {
-        var lg = gmatch(a, "lunge", null, t, {})[0];
-        if (lg && band(a, t) <= lg.n && !canMove(a)) { onceUse(a, lg); land = lg; }
-      }
     }
     // Named Arrow, carved deep: it can't miss, and it counts as Declared
     if (a.arrowFor && a.arrowFor === t.id && w > 0 && !o.noPay && (a.atags || []).indexOf("Bow") >= 0) { a.arrowFor = null; o.auto = true; if (gtag(a, "arrowDeep")) { o.declared = true; o.softMiss = "Name Carved Deep"; } log("pc", nm(a) + " looses the arrow with " + nm(t) + "'s name on it."); }
@@ -4020,7 +4015,6 @@
     var wasHid = S(a, "Concealed");
     noteAttack(a, t, "strike");
     a.keepHid = false;
-    if (land && alive(a)) { beside(a, t); log("pc", nm(a) + " crosses the distance in one step and stands at Close to " + nm(t) + " (" + esc(land.src) + ")."); }
     if (rx.cancel || rx.miss) {
       if (!rx.lostWager) log("info", nm(a) + "'s Strike comes to nothing. They keep their Flame but lose 1.");
       if (!o.noPay && !rx.lostWager) a.F = Math.max(0, a.F - 1);
@@ -4165,7 +4159,7 @@
   async function gAgain(a, t, w, r, declared, o) {
     var c = gmatch(a, "again", "strike", t, Object.assign(gctx(a, t, "strike", o), { crit: r.crit, declared: declared })).filter(function (x) { return !x.miss; })[0];
     if (!c) return;
-    var near = enemies(a).filter(function (f) { return f !== t && band(a, f) <= reachOf(a, "strike", true); }), f2 = near[0];
+    var near = enemies(a).filter(function (f) { return f !== t && band(a, f) <= reachOf(a, "strike"); }), f2 = near[0];
     if (!f2) return;
     if (near.length > 1 && a.ctrl === "me" && asks()) f2 = await askModal(a, c.src, nm(a) + "'s cut carries on: a second Strike at another foe, with the same wager of <b>" + w + "</b>, at no Flame cost.", near.map(function (f) { return { label: f.name, text: (secret(f) ? "" : "Defense " + defense(f, a) + ", ") + "Guard " + guardOf(f, a), v: f }; }).concat([{ label: "Leave it", v: null }]));
     if (!f2) return;
@@ -6471,6 +6465,8 @@
   function T() { return G.turn; }
   function inReach(u, t, r) { return t && band(u, t) <= (r === undefined ? reachOf(u) : r) && (!S(u, "Blinded") || band(u, t) === 0 || blindAim(u, t)); }
   function needAct(n) { return T().acts >= (n || 1) ? "" : "no actions left"; }
+  // your free move is spent, or it's the extra one before a Strike, which is only for moving
+  function moveGone() { return T().moved || T().stepCut; }
   function strikeSlot() { return T().struck ? "already used your Strike this turn" : ""; }
   function pressSlot() { return T().pressed ? "already Pressed this turn" : ""; }
   function usedName(id) { return T().used[id] ? "already used this turn" : ""; }
@@ -6904,7 +6900,7 @@
       } },
     // ---- Howl of the Cursed: the change
     { id: "Change shape", group: "free", label: "Become the beast", show: function (u) { return gtag(u, "cursed") && (!u.beast || gtag(u, "myTerms")); },
-      avail: function (u) { return first(changeWhy(u), T().moved ? "it takes your free move, already spent" : ""); },
+      avail: function (u) { return first(changeWhy(u), moveGone() ? "it takes your free move, already spent" : ""); },
       run: async function (u) { T().moved = true; await beastChange(u); } },
     // ---- Change Form: another style's, or a second stance of this one
     { id: "Change Form", group: "other", show: function (u) { return formsOf(u).length > 0; },
@@ -7085,14 +7081,14 @@
       avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), t && !alt(t) ? "it's on the ground" : "", t && gimmune2(t, "Prone") ? "it can't be brought down" : "", canFell(u, t) ? "" : "out of reach", u.F >= 3 ? "" : "needs 3 Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await bringDown(u, t, 3); } },
     { id: "Mount up", group: "move", show: function (u) { return !!u.mount && !riding(u); },
-      avail: function (u) { var w = gtag(u, "whistle"); return first(u.mount.HP > 0 ? "" : "your mount is wrecked", !w && dist(u.pos, u.mount.pos) > 0 ? "your mount is at " + ZS()[u.mount.pos].name : "", !w && T().moved ? "uses your free move, already spent" : "", u.heldBy ? "held" : ""); },
+      avail: function (u) { var w = gtag(u, "whistle"); return first(u.mount.HP > 0 ? "" : "your mount is wrecked", !w && dist(u.pos, u.mount.pos) > 0 ? "your mount is at " + ZS()[u.mount.pos].name : "", !w && moveGone() ? "uses your free move, already spent" : "", u.heldBy ? "held" : ""); },
       run: async function (u) {
         if (!gtag(u, "whistle")) T().moved = true;
         u.mount.up = true; u.mount.pos = u.pos;
         if (S(u, "Prone")) clearStatus(u, "Prone");
         log("pc", nm(u) + " is back in the saddle.");
       } },
-    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), T().moved ? "uses your free move, already spent" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), band(u, t) === 0 ? "already at Close" : alt(t) !== alt(u) && !flies(u) ? "in the air: you can't charge up there" : dist(u.pos, t.pos) + Math.abs(alt(u) - alt(t)) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
+    { id: "Rush", group: "move", avail: function (u, t) { var nx = nextCell(u, toward(u, t)); return first(foeTarget(t), needAct(), pressSlot(), moveGone() ? "uses your free move, already spent" : "", u.drawN ? "not while you hold a draw" : "", canMove(u), band(u, t) === 0 ? "already at Close" : alt(t) !== alt(u) && !flies(u) ? "in the air: you can't charge up there" : dist(u.pos, t.pos) + Math.abs(alt(u) - alt(t)) <= rushBands(u) ? "" : "too far: Rush moves " + (rushBands(u) > 1 ? "two bands" : "one band"), slowU(u) ? "can't charge out of Difficult ground" : ""); },
       run: async function (u, t) {
         T().acts--; T().pressed = true; T().moved = true;
         if (band(u, t) > 1) {
@@ -7111,13 +7107,13 @@
     { id: "Ready", group: "other", avail: function (u, t) { return first(foeTarget(t), needAct(), pressSlot(), usedName("Ready")); },
       run: async function (u, t) { T().used.Ready = true; T().pressed = true; T().acts--; u.readyOn = t.id; u.st.Ready = { left: 99 }; log("info", nm(u) + " readies a Press against " + nm(t) + "."); } },
     { id: "Aim", group: "other", show: function (u) { return reachOf(u) >= 1; },
-      avail: function (u) { return first(needAct(), usedName("Aim"), T().moved ? "you've already used your free move" : "", enemies(u).some(function (f) { return alive(f) && band(u, f) >= 1 && band(u, f) <= reachOf(u); }) ? "" : "no foe at Short or further in your reach"); },
+      avail: function (u) { return first(needAct(), usedName("Aim"), moveGone() ? "you've already used your free move" : "", enemies(u).some(function (f) { return alive(f) && band(u, f) >= 1 && band(u, f) <= reachOf(u); }) ? "" : "no foe at Short or further in your reach"); },
       run: async function (u) { T().used.Aim = true; T().acts--; T().moved = true; u.roundFlags.aim = true; log("info", nm(u) + " stands still and takes aim: +1 boon on the next Strike at range this turn."); } },
     { id: "Load", group: "other", show: function (u) { return gunEmpty(u); },
       avail: function (u) { return T().moved ? needAct() : S(u, "Prone") ? "stand up first: that's your free move" : ""; },
       run: async function (u) { loadGun(u); } },
     { id: "Circle", group: "move", show: function (u) { return gtag(u, "vertigo"); },
-      avail: function (u) { return first(T().moved ? "you've already used your free move" : "", S(u, "Prone") ? "stand up first: that's your free move" : "", foesAtClose(u).length ? "" : "no foe at Close", canMove(u)); },
+      avail: function (u) { return first(moveGone() ? "you've already used your free move" : "", S(u, "Prone") ? "stand up first: that's your free move" : "", foesAtClose(u).length ? "" : "no foe at Close", canMove(u)); },
       run: async function (u) { T().moved = true; u.circled = true; log("pc", nm(u) + " circles, and the room turns with them: it counts as moving a band."); } },
     { id: "Gather", group: "other", avail: function (u) { return first(needAct(), usedName("Gather")); },
       run: async function (u) { T().used.Gather = true; T().acts--; var gn = 1 + (u.gp && u.gp.length ? gsum(u, "gather", null, null, {}).n : 0); addFlame(u, gn); log("info", nm(u) + " gathers themself: +" + gn + " Flame."); } },
@@ -7505,7 +7501,7 @@
     if (s.verb && S(u, "Sealed") && !gtag(u, "castSealed")) return "Sealed";
     if (i.kind === "I") return !u.intReady ? "interrupt spent" : S(u, "Sealed") ? "Sealed" : "";
     var free = /Free/.test(i.slot);
-    return first(free ? "" : needAct(), /Press/.test(i.slot) ? pressSlot() : "", /Strike/.test(i.slot) || i.kind === "G" ? strikeSlot() : "", /Move/.test(i.slot) && T().moved ? "free move already used" : "");
+    return first(free ? "" : needAct(), /Press/.test(i.slot) ? pressSlot() : "", /Strike/.test(i.slot) || i.kind === "G" ? strikeSlot() : "", /Move/.test(i.slot) && moveGone() ? "free move already used" : "");
   }
   // pay for it and write it down
   function handPay(u, i) {
@@ -9157,6 +9153,7 @@
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
         else if (x.what === "sheathe") sheathe(u, name);
+        else if (x.what === "stepCut") { T().moved = false; T().moreMove = 0; T().stepCut = 1; log("pc", nm(u) + " has another free move before the Strike (" + esc(name) + ")."); }
         else if (x.what === "hide") mendHide(u, n2, " (" + esc(name) + ")");
         else if (x.what === "feed") { if (u.thirst) { u.thirst = Math.max(0, u.thirst - n2); log("pc", nm(u) + "'s weapon calms: Hunger " + u.thirst + " (" + esc(name) + ")."); } }
         else if (x.what === "taunt") { u.taunt = name; log("pc", nm(u) + " stands in the way: until their next turn, foes at Close to them take a curse on attacks against anyone else (" + esc(name) + ")."); }
@@ -9653,7 +9650,7 @@
   function gAvail(u, t, name) {
     var s = afx(name), at = gatk(u, name, t), cost = gCost(u, name, t);
     var hush = (at.art || s.verb || s.word) && S(u, "Sealed") && !gtag(u, "castSealed");
-    var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : s.slot === "Move" ? T().moved ? "uses your free move, already spent" : "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" && G.fallenSong ? "once a fight for the whole party" : "", hush ? "Sealed" : "");
+    var base = first(gOnceWhy(u, name), gFreeAct(u, name) ? "" : s.slot === "Move" ? moveGone() ? "uses your free move, already spent" : "" : needAct(), cost && u.F < cost ? "needs " + cost + " Flame" : "", s.miles && (u.miles || 0) < s.miles ? "needs " + s.miles + " Mile" + (s.miles > 1 ? "s" : "") : "", name === "Song for the Fallen" && G.fallenSong ? "once a fight for the whole party" : "", hush ? "Sealed" : "");
     if (base) return base;
     if (s.palm === 0 && u.oath === "broken") return OATHLESS;
     if (s.beast && !u.beast) return "only as the beast";
@@ -9664,7 +9661,7 @@
     if (burnOf(u, name)) { var noBurn = burnWhy(u, burnOf(u, name)); if (noBurn) return noBurn; }
     if (at.halo6 && !haloLit(u, 6)) return "needs Halo 6";
     if (at.eachFoe && t && u.gonce["ef:" + name + t.id]) return "once a fight against each foe";
-    if (at.kind === "rush") return first(foeTarget(t), pressSlot(), T().moved ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
+    if (at.kind === "rush") return first(foeTarget(t), pressSlot(), moveGone() ? "uses your free move, already spent" : "", canMove(u), !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : t && band(u, t) > Math.max(gReach(u, at), rushBands(u)) ? "too far: it moves " + (gReach(u, at) > 1 ? ["", "", "two", "three", "four"][gReach(u, at)] + " bands" : "one band") : "", featU(u, "difficult") && !at.slip && slowU(u) ? "can't charge out of Difficult ground" : "", gNeedWhy(u, t, at));
     if (!at.kind) {
       var fx = gfx(u, name).filter(function (x) { return !x.opt; });
       if (givenDepth && givesAct(fx)) return "you're using an action someone gave you";
@@ -9678,6 +9675,7 @@
       var trp = fx.filter(function (x) { return x.x === "trap" || x.x === "terrain"; })[0];
       if (trp && trp.x === "terrain" && !groundPlans(u, trp, null, t).length) return "nothing to shape in reach";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; }) && sheathed(u)) return "your blade is already sheathed";
+      if (fx.some(function (x) { return x.x === "self" && x.what === "stepCut"; })) return first(T().moved ? "" : "use your free move first", strikeSlot(), needAct() ? "needs an action left to Strike" : "", canMove(u), S(u, "Prone") || !mustWithdraw(u) || T().acts > 1 ? "" : "Withdrawing would leave no action to Strike");
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sink"; })) return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin"; })) return "only in Gem Skin";
@@ -9860,6 +9858,14 @@
     var w = u.will || 0, keep = w > 1 && u.wordNow && gtagRec(u, "wordWill");
     if (keep) { onceUse(u, keep); log("pc", nm(u) + "'s Will die stays at " + w + " (" + esc(keep.src) + ")."); return w; }
     u.will = 1; if (w && u.tpl === "white") T().extraMove = (T().extraMove || 0) + 1; return w; }
+
+  // One Step, One Cut: when one more band puts a Strike that lands in reach
+  async function aiStepCut(u, t, r) {
+    var n = (u.gacts || []).filter(function (k) { return gfx(u, k).some(function (x) { return x.what === "stepCut"; }); })[0];
+    if (!n || !alive(t) || band(u, t) !== r + 1 || u.F < guardOf(t, u) || mustWithdraw(u) || slowU(u)) return;
+    var st = bestStep(u, t);
+    if (st && await aiDo(u, ownId(n), t, {})) await freeMove(u, st);
+  }
 
   // Half-Step: after your own Press, and after your Strike with Two Steps
   function halfStep(u, kind) { if (u.has && u.has["Half-Step"] && (kind === "press" || kind === "strike" && u.has["Two Steps"]) && alive(u) && G.turn && G.turn.u === u) T().halfStep = 1; }
@@ -10140,6 +10146,7 @@
     if (!alive(t)) t = nearestFoe(u); if (!t) return;
     if (band(u, t) >= 1 && band(u, t) <= rushBands(u) && (reachOf(u) === 0 || gtag(u, "vertigo")) && !bloodied(u) && !t0.moved && !T().pressed && await aiDo(u, "Rush", t)) { /* charged */ }
     if (band(u, t) > r && !t0.moved && !canMove(u)) { var st0 = bestStep(u, t); if (st0) await freeMove(u, st0); if (T().moreMove > 0 && alive(u) && alive(t) && band(u, t) > r && (st0 = bestStep(u, t))) await freeMove(u, st0); }
+    await aiStepCut(u, t, r);
     if ((u.tpl === "white" || u.form === "Divided Self") && band(u, t) > Math.max(2, reachOf(u))) await aiDo(u, "Divided Self", t, { dest: jumpToward(u, t, 2), n: 2 });
     if (u.form === "Command Matter" && await aiDo(u, "Command Matter", t)) { /* shaped the ground */ }
     await aiOneOffs(u, t);

@@ -10,7 +10,6 @@ function tests({ K, X, mk, diff, HIT }) {
   T['Infinite Edge needs a crit'] = async () => { const c = mk({ abil: ["Meti's Infinite Edge"], two: 1, F: 8 }); c.hit(); await c.strike(4); return c.g.HP === 200; };
   T['Unbroken Stream'] = async () => { const c = mk({ abil: ["Meti's Infinite Edge", 'Unbroken Stream'], two: 1, F: 4 }); c.hit(); await c.strike(4); return c.g.HP < 200; };
   T['The Shade Cuts'] = async () => { const c = mk({ abil: ['Afterimage', 'The Shade Cuts'], turn: 'foe', F: 2 }); c.u.intReady = true; c.q(0, 0.72, 0.72, 0.72); await c.foeStrike(3); return c.has('shade stays behind') && c.f.pressHits === 1 && c.u.F > 2; };
-  T['One Step, One Cut'] = async () => { const c = mk({ abil: ['One Step, One Cut'], at: 2, F: 5 }); const r = c.X.reachOf(c.u); c.hit(); const d = await c.strike(3); return r === 2 && d > 0 && c.X.band(c.u, c.f) === 0 && c.X.reachOf(c.u) < 2; };
   T['Law of Shape hesitates'] = async () => { const c = mk({ form: 'Law of Shape', F: 5 }); c.X.endTurn(c.u); return c.u.F === 4; };
   T['Step Through'] = async () => { const c = mk({ form: 'Law of Shape', abil: ['Step Through'], F: 5 }); c.hit(); await c.strike(3); return c.X.band(c.u, c.f) === 1 && c.G.turn.halfStep === 1; };
   T['Split the Mountain'] = async () => { const c = mk({ lo: ['Splitting Blow'], abil: ['Split the Mountain'] }); return c.X.gatk(c.u, 'Splitting Blow').wagerMult === 2; };
