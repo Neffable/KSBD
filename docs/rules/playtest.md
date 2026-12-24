@@ -1447,6 +1447,30 @@ Three more parts of the tree were stronger on paper than in a fight. *Through th
 - **The style keeps its place.** In a party with three other styles, the Art of Cutting gives +24 points before and after, and Ki Rata still leads it with +31.
 - **Not measured:** the new *Sever Fate* and *Find the Seam*. The mock fights don't play Severance.
 
+### Draw and Cut, The Line and Through the Guard
+
+Ethan changed the sword arts in five places:
+
+- The Cutter's [*Draw and Cut*](disciplines.md#cutter) works once, and then the blade has to go back in its sheath, which costs an action.
+- *Blade at Rest* is a plain +1 boon on the first Strike of the fight.
+- *Clean Line* builds stacks of *The Line* with each Press on the same foe, and the next Bladed Strike spends them. *Ahead of the Blade* gives two stacks a Press instead of doubling the damage.
+- *Through the Guard* works once against each foe, not once a fight.
+- *Guard Means Nothing* makes it Guard − 3, instead of giving a second use.
+
+**The style keeps its place.** One fighter of the Art of Cutting with three of other styles, 4,000 fights a cell, gains +24.7 points over a fighter with no style. It was +24.2 before, which is within the error of the test.
+
+**The Cutter got weaker.** The four Edge Disciplines took turns in the same seat of both parties, in every Hard and Deadly encounter, 300 fights each. The numbers are the chance to win.
+
+| Edge Discipline | Before | Now |
+| --- | --- | --- |
+| The Hunter | 92% | 92% |
+| Duellist | 89% | 89% |
+| Shadeside Knife | 83% | 84% |
+| Cutter | 84% | 81% |
+
+- The loss comes from *Draw and Cut*, and it's largest at Tiers II to IV, at 3 to 6 points.
+- The plain sheathe is rarely worth an action in the mock fights. A Press and a Strike cost the same two actions as a sheathe and a *Draw and Cut*, so the computer only sheathes when it has nothing better to do.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.

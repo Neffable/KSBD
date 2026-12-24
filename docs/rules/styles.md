@@ -76,7 +76,7 @@ Design decision (December 2026): you used to choose one Form for the whole fight
 
 Design decision (December 2026): once worn armour took damage off every hit, nearly everyone would have worn plate. *Exalted: Essence* lets each martial art say what armour its Form allows, and Ethan wanted that limit on the Form alone, to keep it simple.
 
-**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *Clean Line* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. A tag written *Unarmed or Thrown* means either.
+**Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. A tag written *Unarmed or Thrown* means either.
 { #attack-tags }
 
 **Companion arts.** A companion art is a small tree that has a **practice** where other styles have a Form. The practice isn't a Form, so you never stand in it: you choose your Form from another style as usual, and everything you own in the companion art works beside it, without a loadout slot, its gambits and Strikes too. There are two of them, [Five Elements Internal Technique](#five-elements-internal-technique) and [Fierce Horse Soul](#fierce-horse-soul). Three limits keep a companion art a side dish. You can learn only **one companion art**. It still has to share your one interrupt a round with everything else you know. And Ki Rata shuts it out: while you're in *Single Point*, none of it works. It counts as one style for "same bonus, best one" below. No node in another tree needs one from a companion art, because you might have chosen the other. Nodes cost what they always do, and the capstone needs Halo 6 like any other.
@@ -113,17 +113,17 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Clean Line** | Passive · Bladed | Form | A Strike that hits deals +1 damage for each Press you hit this turn. |
+| I | **Clean Line** | Passive | Form | When you Press a foe, you gain a stack of *The Line* against it. Stacks last from turn to turn, but Pressing a different foe loses them and starts you over at 1. Your next Bladed Strike against that foe deals +1 damage for each stack. Then you lose them all, hit or miss. |
 | I | **Edge of Intent** | Upgrade of *First Cut* | Form | A Declared Strike made in this Form ignores 1 more Armor. |
-| I | **Blade at Rest** | Passive · Bladed | Form | Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: +1 boon, or +Tier damage instead if the target hasn't acted yet this fight or you've sheathed since your last Strike. |
-| II | **Through the Guard** | Active · Strike | Clean Line | Once a fight, Strike at the target's Guard − 2 with +2 damage. |
+| I | **Blade at Rest** | Passive · Bladed | Form | Your first Strike of the fight gets +1 boon. |
+| II | **Through the Guard** | Active · Strike | Clean Line | Once against each foe, Strike at its Guard − 2 with +2 damage. |
 | II | **Ryam's Lesson** | Passive · Bladed | Clean Line + Naked Instrument ([Sword Law](#sword-law)) | +1 Edge on Declared Strikes. The lineage remembers where the cut came from. |
 | II | **All or Nothing** | Passive · Bladed | Clean Line | Your Declared Strikes deal extra damage equal to half your Tier (rounded up). |
-| II | **Return to the Scabbard** | Active · Move | Blade at Rest | Once a fight, sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* if you've spent it. |
+| II | **Return to the Scabbard** | Active · Move | Blade at Rest | Once a fight, sheathe your blade mid-fight. Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of *Through the Guard* against a foe you've used it on. |
 | III | **Divide the Many** | Passive · Bladed | Clean Line | A Strike also hits a second foe at Close to the target, for half damage. |
-| III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard can be used twice a fight. |
-| III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than the target, Clean Line counts each Press you hit twice. |
-| III | **Cut Before the Bow** | Passive | Blade at Rest | If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
+| III | **Guard Means Nothing** | Upgrade of *Through the Guard* | Through the Guard | Through the Guard is made at the target's Guard − 3 instead of − 2. |
+| III | **Ahead of the Blade** | Upgrade of *Clean Line* | Clean Line + Through the Guard | If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line. |
+| III | **Cut Before the Bow** | Passive | Blade at Rest | When a fight starts, move up to two bands and make a Strike before the first round. That Strike ignores Guard. Your first turn then has one action instead of two. |
 | III | **Never Fully Drawn** | Upgrade of *Return to the Scabbard* | Return to the Scabbard | Return to the Scabbard can be used twice a fight. |
 | IV | **Meti's Infinite Edge** | Passive | Divide the Many or Guard Means Nothing | On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent. |
 | IV | **Unbroken Stream** | Upgrade of *Meti's Infinite Edge* | Meti's Infinite Edge | Meti's Infinite Edge also triggers on any Declared Strike that hits. |

@@ -138,7 +138,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. | Remove the cap on the wager | The Strike gets +1 to hit | Twice a fight, use it without spending an action |
+| **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again. | Remove the cap on the wager | The Strike gets +1 to hit | Twice a fight, use it without spending an action |
 | **Read the Line** | Passive | After any Press, your next Strike this turn gets +1 boon. | If you don't Strike this turn, the boon waits until you do | That Strike also gets +1 Edge | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit the foe is also Immobile | It doesn't use your interrupt |
 | **Sever** | Gambit (3 Flame) | End one ongoing effect, stance or summoned thing on the target. | Sever costs 2 Flame | A summoned creature it hits is destroyed outright | It ends every ongoing effect on the target |

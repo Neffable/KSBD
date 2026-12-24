@@ -51,7 +51,8 @@ KICK_DAZE = os.environ.get('KICK_DAZE', 'always' if sim.AUTO else '')  # with PR
 #   miss_hurt (a foe that misses you takes this per half Tier), drawn_first (the first foe whose
 #   Strike hits you takes half your Tier), press_curse (foes' Presses against you), skin_off and skin_guard
 #   (what `skin` takes off a hit, and the Guard its attacker loses)
-#   pen (ignore Armor), dmg (flat Strike damage), dmg_press (per Press hit
+#   pen (ignore Armor), dmg (flat Strike damage), line (stacks of The Line a
+#   Press gives while you have more Flame than the foe, 1 otherwise), dmg_press (per Press hit
 #   this turn), allin (damage when the Strike spends all Flame), first (damage
 #   on the first Strike of the fight), bloodied_dmg, both_hit (damage when the
 #   Press and the Strike hit the same foe this turn), drop_flame (Flame on a
@@ -273,12 +274,12 @@ BUILDS = {
     #      Divide the Many, Ahead of the Blade.
     # V adds Meti's Infinite Edge (keystone), Afterimage, Between Moments,
     #      Imperceptible (keystone), Guard Means Nothing, Ryam's Lesson.
-    'Cutting': lambda T: dict(pen=1 + (T >= 4), dmg_press=2 if T >= 3 else 1, **({'def': 2} if T >= 5 else {})),
+    'Cutting': lambda T: dict(pen=1 + (T >= 4), line=2 if T >= 3 else 1, **({'def': 2} if T >= 5 else {})),
     # The same, with the cuts the line above leaves out: Blade at Rest, All or Nothing, Through
     # the Guard, Divide the Many; V adds Ryam's Lesson, Unbroken Stream and The Life Cut.
     'Cutting, every cut': lambda T: dict(
-        pen=1 + (T >= 4), dmg_press=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
-        under=(T >= 2) + (T >= 5), **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {}),
+        pen=1 + (T >= 4), line=2 if T >= 3 else 1, draw_cut=True, declared=(T + 1) // 2 + (T >= 5) if T >= 2 else 0,
+        under=(T >= 2) * 2 + (T >= 5), **(dict(splash=dict(n=1, plus=0)) if T >= 3 else {}),
         **(dict(stream=True, life_cut=True, imperceptible=True, **{'def': 2}) if T >= 5 else {})),
     # III: Law of Shape, Naked Instrument, Hungry for Blood, Iron Wrist,
     #      Blade Without Fear, Never Step Back, Splitting Blow.
@@ -630,14 +631,14 @@ BUILDS['Ki Rata, later fights'] = lambda T: dict(BUILDS['Ki Rata'](T), doom=0)
 # passives from a second style, which work in any Form. Each entry: the base
 # build and the dip's numbers. "Same bonus, best one" (styles.md#same-bonus-
 # best-one): for the same kind of bonus from two styles, only the bigger counts.
-SAME_KIND = ('edge', 'pen', 'dmg', 'dmg_press', 'first', 'allin', 'bloodied_dmg')
+SAME_KIND = ('edge', 'pen', 'dmg', 'dmg_press', 'line', 'first', 'allin', 'bloodied_dmg')
 COMBOS = {
     # Bladed fists: Naked Instrument (+1 Edge) and Iron Wrist (ignore 1 Armor).
     'Pattram + Sword Law dip': ('Pattram Sword Hand', lambda T: dict(edge=1, pen=1)),
     # A Cutter with Naked Instrument and Iron Wrist.
     'Cutting + Sword Law dip': ('Cutting', lambda T: dict(edge=1, pen=1)),
-    # A Sword Law fighter with Clean Line (+1 damage per Press hit).
-    'Sword Law + Clean Line': ('Sword Law', lambda T: dict(dmg_press=1)),
+    # A Sword Law fighter with Clean Line (The Line).
+    'Sword Law + Clean Line': ('Sword Law', lambda T: dict(line=1)),
     # Sword Law with Many Edges (six weapons in the air; Thousand Edges at Tier V).
     'Sword Law + Many Edges': ('Sword Law', lambda T: dict(edge=min(T, 3 if T >= 5 else 2))),
     # Pankrash with No Sword Needed, Naked Instrument and Iron Wrist.
@@ -731,7 +732,8 @@ def pc(path, T, cfg, mods):
         c.Armor = min(sim.ARMOR_CAP, c.Armor + 3)
     c.cancels = m.get('cancel', 0)
     c.points = m.get('turn_point', 0)
-    c.unders = m.get('under', 0)
+    c.unders = set()  # Through the Guard: the foes you've used it on
+    c.line = (None, 0)  # The Line (Clean Line): the foe and the stacks
     c.shielded = None                        # Krayu Mat: who holds the flower over you, and how well
     c.mount = None
     if m.get('ride'):
@@ -2253,8 +2255,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
         if not struck and m.get('split') and acts == 2 and not pressed and a.F >= t.guard and a.F * (m['split'] - 1) >= 3 and t.mob is None:
             a.splitting = True  # Splitting Blow: both actions on one Strike
         a.under_now = False
-        if not struck and m.get('under') and a.unders and pressed and t.mob is None and t.guard - 2 <= a.F < t.guard and a.F >= 3:
-            a.unders -= 1  # Through the Guard
+        if not struck and m.get('under') and id(t) not in a.unders and pressed and t.mob is None and t.guard - m['under'] <= a.F < t.guard and a.F >= 3:
+            a.unders.add(id(t))  # Through the Guard, 2 below Guard or 3 with Guard Means Nothing
             feed = a.under_now = True
         if m.get('pride') and not m['pride'].get('never') and a.contempt and not struck and t.mob is None and 1 <= a.F < t.guard and t.HP <= t.maxHP // 2 and (
                 t.HP + getattr(t, 'vig', 0) <= a.F + a.Edge - (0 if m['pride']['pen'] else armor_t) + m['pride']['dmg'] * a.contempt):
@@ -2298,6 +2300,9 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     kept = a.F - need
                     a.F -= kept
             f0 = a.F  # the Flame you Strike with
+            line = 0
+            if m.get('line') and a.line[0] is t:
+                line, a.line = a.line[1], (None, 0)  # spent on this Strike, hit or miss
             if sn and a.drift >= min(sn['at'], sn['cap']):
                 a.falling = True
                 weigh(a, True)
@@ -2316,9 +2321,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if wolf and clan_of(wolf)['step'] >= 2 and getattr(wolf, 'paired_r', 0) != ROUND[0] and random.random() < CLAN['near']:
                 wolf.paired_r = ROUND[0]
                 sb += 1
-            fresh_foe = m.get('draw_cut') and not a.first_done and not foes_acted and ROUND[0] == 1
-            if m.get('draw_cut') and not a.first_done and not fresh_foe:
-                sb += 1  # Blade at Rest: a boon, or your Tier in damage on a foe that hasn't acted
+            if m.get('draw_cut') and not a.first_done:
+                sb += 1  # Blade at Rest: a boon on your first Strike
             if m.get('high1') and not pressed:
                 sb += 1  # High Ground Always, on your first attack of the turn
             great = a.side == 'pc' and great_palm(a, t)
@@ -2417,8 +2421,6 @@ def turn(a, allies, enemies, cfg, foes_acted):
                         d += int(a.F * (m['split'] - 1))
                     if a.under_now:
                         d += 2  # Through the Guard
-                    if fresh_foe:
-                        d += a.T
                     if m.get('big') and t.turns > 2:
                         d += m['big']  # Made for Monsters
                     if m.get('twin_dmg') and both:
@@ -2438,7 +2440,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     d += depth(a, enemies) >= 3  # Nothing to Cling To
                 if fu:
                     d += fu.get('thin', 0) if not a.fuel else 0
-                d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + m.get('allin', 0)
+                d += m.get('dmg', 0) + m.get('dmg_press', 0) * press_hits + line + m.get('allin', 0)
                 if m.get('frenzy'):  # +1 per foe dropped (and, from December 2026, per foe left bloodied)
                     d += min(m.get('frenzy_max', a.T), a.drops + len(getattr(a, 'blooded', ())))
                 if hw:
@@ -2744,6 +2746,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if sim.AUTO or r >= t.Def + (2 if tm.get('zero_def') and t.F == 0 else 0) + lesson_def(t, a):
                 a.F += (sim.pressed_for(net, a.path == 'Edge', sim.hurt_half(t), scale) if sim.AUTO else 2) + m.get('press_flame', 0)
                 press_hits += 1
+                if m.get('line'):  # The Line: a stack for each Press on one foe
+                    a.line = (t, (a.line[1] if a.line[0] is t else 0) + (m['line'] if a.F > t.F else 1))
                 if m.get('pride'):
                     swell(a, 1)
                 if r >= 15:
@@ -3896,7 +3900,7 @@ WIDE = {
                                **{'def': 2 if T >= 5 else 1}, **(dict(miss_flame=1, drop_flame=2) if T >= 5 else {})),
     # Clean Line, Naked Instrument, Death Poetry and Drink the Fire, Taste, Scent of Blood, Thought Is
     # Slower, First Blood and Train Until You Vomit, Old Shell, Part Flesh or Iron Wrist.
-    "other styles' attacks": lambda T: dict(edge=1, dmg_press=1, bloodied_hit=1, first_boon=1, flame0=1, hp_t=1, pen=1, vig0=1,
+    "other styles' attacks": lambda T: dict(edge=1, line=1, bloodied_hit=1, first_boon=1, flame0=1, hp_t=1, pen=1, vig0=1,
                               drop_flame=5 if T >= 5 else 2),
     # What the first list was with the old texts: seven times the same HP, four times the same Flame, and more Defense for crowds.
     'the same, old texts': lambda T: dict(hp_t=6 if T >= 5 else 4, flame0=3 if T >= 5 else 2, skin=0.5, skin_off=4, many=True,

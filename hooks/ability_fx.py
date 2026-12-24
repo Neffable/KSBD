@@ -300,7 +300,7 @@ COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArm
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty", "unseen",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred",
            "aExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
-           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "drawCut", "unsheathed",
+           "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn", "unsheathed",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
            "sorcery", "bands", "dropped", "aTag", "pressedNow", "onFeature", "usedInt", "fallen", "tier", "lesson", "own", "did",
            "resonant", "has", "hasBad", "overext", "clasher", "lost", "noKit", "fact", "onTurf", "used", "usedNow", "isStrike", "notAttacked", "gnext", "hitMe",
@@ -855,7 +855,7 @@ ACTIONS = [
     (r"Push a held foe two bands; into a hazard, double damage", lambda m: dict(x="foe", r=0, push=2, need=["held"], hazx2=1)),
     # a sheathed blade
     (r"[Ss]heathe your blade mid-fight", lambda m: dict(x="self", what="sheathe", n=1)),
-    (r"Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of (.+?) if you've spent it",
+    (r"Your next attack and your next Strike count as your first of the fight again, for every ability you have, and you regain one use of (.+?) against a foe you've used it on",
      lambda m: dict(x="self", what="regain", n=1, name=m.group(1))),
 ]
 
@@ -998,9 +998,6 @@ PASSIVES = [
     (r"[Yy]our next drawn Strike gets \+1 boon", lambda m: P("boon", n=1, on="strike", **{"if": ["drawn"]})),
     (r"Drawn Strikes reach any distance in the scene and beyond, if you know where the target is", lambda m: P("stat", n=0)),
     (r"Using Pin doesn't spend or break your draw", lambda m: P("stat", n=0)),
-    # a blade drawn from its sheath
-    (r"Your blade starts each fight in its sheath, and your first Strike of the fight is a draw-cut: \+1 boon, or \+Tier damage instead if the target hasn't acted yet this fight or you've sheathed since your last Strike",
-     lambda m: [P("boon", n=1, on="strike", **{"if": ["first", "!drawCut"]}), P("dmg", n="T", on="strike", **{"if": ["first", "drawCut"]})]),
 ]
 
 
@@ -1050,7 +1047,7 @@ def iff(*c):
 UNTIL = r"(?: until the end of its next turn)?"
 LINKS = [
     # The Art of Cutting
-    (r"If you have more Flame than the target, Clean Line counts each Press you hit twice", tag("cleanLine2")),
+    (r"If you have more Flame than a foe once you've Pressed it, that Press gives two stacks of The Line", tag("cleanLine2")),
     (r"On a crit, make a second Strike against another foe at no Flame cost, wagering what you just spent", P("again", n=1, **iff("crit"))),
     (r"Meti's Infinite Edge also triggers on any Declared Strike that hits", P("again", n=1, **iff("declared"))),
     (r"The shade Afterimage leaves behind makes a Press against the attacker with your bonus, and you gain its Flame",
@@ -1270,6 +1267,7 @@ LINKS = [
 # Abilities play.js has written out by hand and looks up by name (u.has): full
 # there, so no records are read for them, or they would count twice.
 CODED = {
+    "Clean Line",
     "No Form at All",
     "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",

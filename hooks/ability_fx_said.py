@@ -384,7 +384,10 @@ SAID = {
         [P("foe", r=1, unbind=1)],
 
     # ---- styles: The Art of Cutting, Sword Law
-    "If your blade is sheathed when a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
+    "Once against each foe, Strike at its Guard - 2 with +2 damage": [A(kind="strike", guardMinus=2, dmg=2, eachFoe=1)],
+    "Through the Guard is made at the target's Guard - 3 instead of - 2": [rider("Through the Guard", set={"guardMinus": 3})],
+    "Your first Strike of the fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
+    "When a fight starts, move up to two bands and make a Strike before the first round": [tag("cutFirst")],
     "That Strike ignores Guard": NOTE,  # so does this
     "Your first turn then has one action instead of two": NOTE,  # cutFirst does both
     "Once a fight, when a hit would defeat you, stay up at 1 HP until the end of your next turn": [tag("lifeCut", once="fight")],
