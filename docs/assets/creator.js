@@ -1628,7 +1628,7 @@
     }).join("") + (S.treeView !== "list" ? '<button type="button" class="kc-chip' + (S.mapFit ? " on" : "") + '"' + attrs("mapfit", "") + ">Fit to screen</button>" : "") + "</div>";
     if (S.treeView !== "list") {
       v += treeMap(t, free) + "</div>";
-      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades: tap one to read and learn it the same way. Drag an empty part of the tree to move around it.") + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
+      return help.replace("Tap a node to learn it, tap again to forget it.", "Tap a node to read it, then learn or forget it in the card beside the tree. The small \"+\" boxes inside a node are its upgrades, each with its own Tier after its name: tap one to read and learn it the same way. Drag an empty part of the tree to move around it.") + '<div class="kc-trees side">' + list + '<div class="kc-tmain">' + mobile + v + "</div>" + '<aside class="kc-mside">' + mapCard + "</aside></div>";
     }
     v += '<div class="kc-diagram">' + nodeBtn(t, "root", free, "kc-span");
     // a companion art's shared part hangs under all its columns
@@ -1690,7 +1690,7 @@
     Object.keys(L.chips).forEach(function (k) {
       var c = L.chips[k], q = nodeState(t, k, free), n = q.n;
       h += '<button type="button" class="kc-mchip ' + q.state + (selNode.id === k ? " sel" : "") + '" style="left:' + c[0] + "px;top:" + c[1] + "px;width:" + c[2] + "px;height:" + c[3] + 'px"' +
-        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">+ ' + esc(n.name) + "</button>";
+        attrs("sel", k, ' data-t="' + esc(t.name) + '"') + ' title="' + esc(n.name + ": " + n.text) + '">+ ' + esc(n.name) + "\u00a0·\u00a0" + ROMAN[n.tier] + "</button>";
     });
     h += "</div></div>";
     // the selected node, read out in full
