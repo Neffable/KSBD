@@ -19,7 +19,8 @@ export type Unit = {
   /** models to look for, best first */
   looks: string[]; ring: string;
 };
-export type Mark = { zone: number; fill: string; line: string };
+/** `soft`: a thin, faint line, for steps you could take. */
+export type Mark = { zone: number; fill: string; line: string; soft?: boolean };
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: number };
 type P2 = { x: number; y: number };
@@ -163,7 +164,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   // ---------------------------------------------------------- hexes that light up
   const hexShape = () => { const s = new THREE.Shape(); corners(HEX * 0.97).forEach(([x, z], i) => (i ? s.lineTo(x, z) : s.moveTo(x, z))); s.closePath(); return s; };
   const band = (a: number, b: number) => { const s = new THREE.Shape(), o = new THREE.Path(); corners(HEX * a).forEach(([x, z], i) => (i ? s.lineTo(x, z) : s.moveTo(x, z))); corners(HEX * b).forEach(([x, z], i) => (i ? o.lineTo(x, z) : o.moveTo(x, z))); s.closePath(); o.closePath(); s.holes.push(o); return new THREE.ShapeGeometry(s).rotateX(Math.PI / 2); };
-  const fillG = new THREE.ShapeGeometry(hexShape()).rotateX(Math.PI / 2), lineG = band(0.96, 0.895), gridG = band(1, 0.982), ringG = new THREE.RingGeometry(0.2, 0.235, 32).rotateX(-Math.PI / 2);
+  const fillG = new THREE.ShapeGeometry(hexShape()).rotateX(Math.PI / 2), lineG = band(0.96, 0.895), thinG = band(0.955, 0.925), gridG = band(1, 0.982), ringG = new THREE.RingGeometry(0.2, 0.235, 32).rotateX(-Math.PI / 2);
   const paints = new Map<string, THREE.MeshBasicMaterial>();
   const paint = (color: string, opacity: number, over = 1) => {
     const key = color + opacity;
@@ -294,8 +295,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     marks.forEach(m => {
       const z = zone(m.zone), y = topOf(place!, z) + 0.006;
       const put = (g: THREE.BufferGeometry, mat: THREE.Material, order: number) => { const o = new THREE.Mesh(g, mat); o.position.set(z.x, y, z.z); o.renderOrder = order; lit.add(o); };
-      if (m.fill) put(fillG, paint(m.fill, 0.26, 2), 3);
-      if (m.line) put(lineG, paint(m.line, 0.95, 3), 4);
+      if (m.fill) put(fillG, paint(m.fill, m.soft ? 0.13 : 0.26, 2), 3);
+      if (m.line) put(m.soft ? thinG : lineG, paint(m.line, m.soft ? 0.68 : 0.95, 3), 4);
     });
     draw();
   }

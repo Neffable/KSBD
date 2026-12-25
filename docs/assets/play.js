@@ -12184,7 +12184,7 @@
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
         traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
         heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
-        (mi ? '<span class="kp-mv"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
+        (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
         G.units.filter(function (u) { return u.tpl === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + face(u, initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
@@ -13284,14 +13284,14 @@
     self.marks = function () {
       if (!self.now || !Object.keys(zs).every(function (i) { return zs[i].isConnected; })) return; // halfway through a redraw: attach() does it
       view.setMarks(Object.keys(zs).map(function (i) {
-        var el = zs[i], c = " " + el.className + " " + (el.dataset.zs || "") + " ", has = function (n) { return c.indexOf(" " + n + " ") >= 0; }, fill = "", line = "";
+        var el = zs[i], c = " " + el.className + " " + (el.dataset.zs || "") + " ", has = function (n) { return c.indexOf(" " + n + " ") >= 0; }, fill = "", line = "", soft = false;
         Object.keys(AOE).forEach(function (k) { if (!line && has("kp-aoe-" + k)) { line = AOE[k]; fill = k === "maybe" ? "" : AOE[k]; } });
         if (!line && has("kp-zpick")) { line = "#d8b24a"; fill = has("kp-zpick-on") ? line : ""; }
         if (!line && has("kp-zs-card")) line = "#ffd06a";
-        if (!line && has("kp-reach")) { line = has("kp-zs-danger") ? "#ff6a48" : "#58e0cc"; fill = line; }
+        if (!line && has("kp-reach")) { line = has("kp-zs-danger") ? "#ff6a48" : "#58e0cc"; fill = line; soft = true; }
         if (!line && has("kp-zs-here")) line = "#fff4dc";
         if (!line && has("kp-zs-zreach")) line = "#a8503c";
-        return { zone: +i, fill: fill, line: line };
+        return { zone: +i, fill: fill, line: line, soft: soft };
       }).filter(function (m) { return m.line; }));
     };
     function px(n) { return n.toFixed(1) + "px"; }

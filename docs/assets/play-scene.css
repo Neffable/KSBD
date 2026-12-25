@@ -7,8 +7,11 @@
 /* where you can go: clean lines, lit from inside */
 #ksbd-play .kp-painted .kp-zs { filter: none; stroke-linejoin: round; stroke-width: 3; }
 #ksbd-play .kp-painted .kp-zs-zreach { stroke: rgba(255, 120, 88, 0.55); stroke-dasharray: 5 7; }
-#ksbd-play .kp-painted .kp-zs-reach { stroke: #58e0cc; fill: rgba(40, 190, 170, 0.17); stroke-dasharray: none; }
-#ksbd-play .kp-painted .kp-zs-danger { stroke: #ff6a48; fill: rgba(240, 80, 50, 0.2); }
+#ksbd-play .kp-painted .kp-zs-reach { stroke: rgba(88, 224, 204, 0.65); stroke-width: 2; fill: rgba(40, 190, 170, 0.11); stroke-dasharray: none; }
+#ksbd-play .kp-painted .kp-zs-danger { stroke: rgba(255, 106, 72, 0.75); fill: rgba(240, 80, 50, 0.12); }
+/* what a step costs is said quietly, and a plain move most quietly of all */
+#ksbd-play .kp-painted .kp-mv b { color: #b9d6cd; font-weight: 500; opacity: 0.9; }
+#ksbd-play .kp-painted .kp-mv-plain b { opacity: 0.72; }
 #ksbd-play .kp-painted .kp-zs-here { stroke: rgba(255, 244, 220, 0.9); stroke-width: 3; }
 #ksbd-play .kp-painted .kp-zs-card { stroke: #ffd06a; stroke-width: 4; }
 
