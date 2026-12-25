@@ -147,14 +147,14 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
-| I | **Cut the Thread** | Gambit (2 Flame) | Form | End one thing the target relies on: a stance, a mark, a summon, Guard Up, Ready, Concealed or a bonus to Defense. |
+| I | **Cut the Thread** | Gambit (2 Flame) | Form | The target loses 2 Flame. |
 | I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor. Your next Strike that hits it this fight ignores its Armor. |
 | II | **Draw the Line** | Active · Action | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
-| II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread ends two things instead of one, and can also end an ongoing Art effect. |
+| II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread makes the target lose 4 Flame instead of 2. It also ends one ongoing Art effect on the target. |
 | III | **Cut the Word** | Gambit (3 Flame) | Sever Reach or Unravel | The target is Sealed and can't use the Art until the end of its next turn. |
 | III | **Cut the Tendon** | Gambit (2 Flame) | Sever Reach | The target is Immobile. If it's at Close to you, it's also Prone. |
-| III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, also end one thing *Cut the Thread* could end on a foe at Close, at no Flame. |
+| III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, a foe at Close loses 1 Flame. |
 | III | **One Step, One Cut** | Active · Free | Sever Reach | Once a fight, make an extra free move just before you Strike. |
 | III | **Cut the Spell** | Interrupt | Cut the Word | Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier). If you win, it fails. |
 | IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon | The target can't gain Flame until your next turn. |

@@ -2754,12 +2754,12 @@
     }
     p.intReady = false;
   }
-  // Cut Between Moments: any interrupt also cuts what a foe at Close relies on
+  // Cut Between Moments: any interrupt also takes 1 Flame from a foe at Close, the one with the most
   function cutMoment(p) {
     var cm = gtagRec(p, "cutMoment"); if (!cm) return;
-    var f = foesAtClose(p).filter(function (x) { return S(x, "Guarded") || S(x, "Ready") || S(x, "Concealed") || x.tempDef > 0 || x.halfBy; })[0];
+    var f = foesAtClose(p).filter(function (x) { return x.F > 0; }).sort(function (a, b) { return b.F - a.F; })[0];
     if (!f) return;
-    onceUse(p, cm); log("pc", nm(p) + " cuts between moments."); dispel(p, f);
+    onceUse(p, cm); f.F--; log("pc", nm(p) + " cuts between moments: " + nm(f) + " loses 1 Flame.");
   }
   // an interrupt that costs none: always, or the first time each round or fight
   function gIntFree(p, c) { return c.free === "fight" ? !p.gonce["fi:" + c.src] : c.free === "always" || !!c.free && !(p.roundFlags && p.roundFlags["fi:" + c.src]); }
@@ -4147,7 +4147,7 @@
   function fateOn(u) { return u.form === "First Cut" && !!(u.has && u.has["Sever Fate"]); }
   async function fateLands(a, t) {
     if (!fateOn(a) || a.gonce && a.gonce.fate || !alive(t)) return;
-    var able = SEVERANCE.filter(function (n) { return a.has[n] && (n !== "Cut the Thread" || cuttable(t)); }), pick = able[0];
+    var able = SEVERANCE.filter(function (n) { return a.has[n] && (n !== "Cut the Thread" || t.F > 0); }), pick = able[0];
     if (a.ctrl === "me" && asks()) pick = await askModal(a, "Sever Fate", nm(a) + "'s Declared Strike hit " + nm(t) + ". Once a fight, it also lands a gambit, with no roll and no cost.", able.map(function (n) { return { label: n, text: GEN_TEXT[n] || "", v: n }; }).concat([{ label: "Save it", v: null }]));
     else if (t.kind === "mob") pick = null; // the computer keeps it for something bigger
     if (!pick) return;
@@ -8340,7 +8340,7 @@
       if (ha) { t.hated = ha.id; setStatus(t, "Hatred", 1, u); log("info", nm(t) + " gains Hatred of " + nm(ha) + "."); }
     }
     if (at.banish && alive(t) && bloodied(t) && (t.origin === "Devil" || t.origin === "Angel" || (t.def && (t.def.devil || t.def.angel)))) { log("pc", nm(t) + " is banished from the scene."); defeat(t, u); }
-    if (at.dispel || at.unbind) dispel(u, t, !!at.unbind, !!at.dispelAll, at.dispel);
+    if (at.dispel || at.unbind) dispel(u, t, !!at.unbind, !!at.dispelAll);
     if (at.breakFeat && alive(t)) breakFeat(u, t, ["cover", "high", "difficult", "hazard"], at.label || "the blow");
     if (at.slay && t.T <= u.T - at.slay) { log("pc", nm(t) + " is struck down outright."); defeat(t, u); }
     if (at.push && alive(t) && !gpushImmune(t)) {
@@ -9658,12 +9658,10 @@
     log("pc", nm(u) + " marks " + nm(q) + why + ".");
   }
   // a hit that ends a stance, mark or summoned thing on the target
-  function cuttable(t) { return !!(t.summon || t.st.Guarded || t.st.Ready || t.st.Concealed || t.tempDef > 0 || t.halfBy); }
-  // n: how many things go (Unravel cuts two)
-  function dispel(u, t, unbind, all, n) {
-    if (t.summon) { log("pc", nm(u) + " cuts the thread: " + nm(t) + " is gone."); defeat(t, u); return; }
+  function dispel(u, t, unbind, all) {
+    if (t.summon) { log("pc", nm(u) + " cuts the binding: " + nm(t) + " is gone."); defeat(t, u); return; }
     var buffs = ["Guarded", "Ready", "Concealed"].filter(function (s) { return t.st[s]; });
-    if (buffs.length) { (all ? buffs : buffs.slice(0, n || 1)).forEach(function (b) { delete t.st[b]; if (b === "Ready") t.readyOn = null; log("pc", nm(t) + " loses " + b + "."); }); if (all) { t.tempDef = 0; t.halfBy = null; } else if (n > buffs.length && (t.tempDef || t.halfBy)) dispel(u, t); }
+    if (buffs.length) { (all ? buffs : buffs.slice(0, 1)).forEach(function (b) { delete t.st[b]; if (b === "Ready") t.readyOn = null; log("pc", nm(t) + " loses " + b + "."); }); if (all) { t.tempDef = 0; t.halfBy = null; } }
     else if (t.tempDef || t.halfBy) { t.tempDef = 0; t.halfBy = null; log("pc", nm(t) + "'s protection is cut away."); }
     else if (!unbind) log("info", nm(t) + " has nothing to cut.");
     if (unbind && alive(t)) { setStatus(t, "Stunned", 1, u); if (t.F) log("pc", nm(t) + " loses all its Flame and is Stunned."); t.F = 0; }
