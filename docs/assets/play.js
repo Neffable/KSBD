@@ -1372,7 +1372,7 @@
   }
   function hidBits(u, ref) {
     var d = defSeen(u, ref), a = armSeen(u), n = u.kind === "mob" ? u.startBodies - u.bodies : (G.stats[u.id] || {}).taken || 0;
-    return ["Flame " + u.F, "Guard " + guardOf(u, ref), d && "Defense " + d, a && "Armor " + a, n > 0 && (u.kind === "mob" ? n + (n > 1 ? " bodies" : " body") + " lost" : n + " damage taken"), hurt(u) && "bloodied"].filter(Boolean);
+    return [book(u).t && "Tier " + ROMAN[u.T], "Flame " + u.F, "Guard " + guardOf(u, ref), d && "Defense " + d, a && "Armor " + a, n > 0 && (u.kind === "mob" ? n + (n > 1 ? " bodies" : " body") + " lost" : n + " damage taken"), hurt(u) && "bloodied"].filter(Boolean);
   }
   // plain text: "Defense <16" has to be escaped where it goes into HTML
   function hidLine(u, ref) { return hidBits(u, ref).join(", "); }
@@ -1381,7 +1381,7 @@
   // table has seen. Bounds on its own Defense (d) and Armor (a), before cover,
   // Rush, broken armour and the like, so those never make a bound wrong: dl is the
   // least it can be, dh the most. e and h are set once its Edge and its bonus to
-  // hit have shown; r is the farthest band it has attacked from.
+  // hit have shown; r is the farthest band it has attacked from; t once its Tier is known.
   function book(u) { if (!G.known) G.known = {}; return G.known[u.key] || (G.known[u.key] = {}); }
   function learn(u, k, lo, hi) {
     if (!G.hide || !u || u.side !== "foe") return;
@@ -9418,9 +9418,9 @@
   function toughSays(t) { return "Defense " + t.Def + ", Armor " + armorOf(t); }
   // Learning about a foe: what's on its stat card, said out loud
   function gLearn(u, t, what, name) {
-    if (what === "seam") { // its Defense and Armor, and nothing else
-      learnToughness(t);
-      log("pc", nm(u) + " finds the seam in " + nm(t) + ": " + toughSays(t) + " (" + esc(name) + ").");
+    if (what === "seam") { // its Tier, Defense and Armor, and nothing else
+      learnToughness(t); if (G.hide) book(t).t = 1;
+      log("pc", nm(u) + " finds the seam in " + nm(t) + ": Tier " + ROMAN[t.T] + ", " + toughSays(t) + " (" + esc(name) + ").");
       return;
     }
     t.read = what === "moves" ? (t.read && t.read !== "moves" ? "all" : "moves") : what === "stats" || t.read === "moves" ? "all" : "stats";
@@ -14281,7 +14281,7 @@
   function statCard(u) {
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", dark = hid(u), h = pc && HEROES[u.key] ? heroNow(u) : null;
-    var sub = dark ? "A foe" : h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
+    var sub = dark ? (book(u).t ? "Tier " + ROMAN[u.T] + " foe" : "A foe") : h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
     var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
     var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
     var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + face(u, mob ? u.bodies : initials(u.name)) + "</span></span>" +
