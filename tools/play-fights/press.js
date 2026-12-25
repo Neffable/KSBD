@@ -19,6 +19,15 @@ function tests({ K, X, mk }) {
   T['Heroics: Iron gains 1 Flame on a hit, once a round'] = async () => eq([await struck('Iron', true), await struck('Art', true)], [[1, 0, 1], [0, 0, 0]]);
   T['Heroics: a hit on an ally doesn\'t count'] = async () => eq(await struck('Iron', true, true), [0, 0, 0]);
   T['Steady Breath: Breath gains 1 Flame when Pressed, once a round'] = async () => { const f = async path => { const c = mk({ F: 0 }), out = []; c.u.path = path; for (let i = 0; i < 3; i++) { if (i === 2) c.u.roundFlags = {}; const F = c.u.F; await X.press(c.f, c.u); out.push(c.u.F - F); } return out; }; return eq([await f('Breath'), await f('Edge')], [[1, 0, 1], [0, 0, 0]]); };
+  // numbers saved by the creator before Breath had +1 Guard get it here, in every Form, and only once
+  T['A Breath character saved before the change gets its Guard'] = async () => {
+    const R = 'ksbd-play-roster-v1', was = localStorage[R], f = (path, pathGuard) => {
+      localStorage[R] = JSON.stringify({ old: { name: 'Old', path, disc: 'Iron Monk', tier: 1, Def: 8, HP: 16, armor: 0, guard: 3, edge: 1, pathGuard, form: 'A', alts: [{ form: 'A', guard: 3 }, { form: 'B', guard: 2 }], sig: 'x', abil: [] } });
+      for (let i = 0; i < 2; i++) K.setup({ party: { 'c:old': 'ai' }, enc: 'bridge', ask: false, speed: 0, tier: 0 });
+      const u = K.state().units.find(x => x.key === 'c:old'); return [u.guard].concat(K.heroes['c:old'].alts.map(x => x.guard));
+    };
+    try { return eq([f('Breath'), f('Breath', 1), f('Iron')], [[4, 4, 3], [3, 3, 2], [3, 3, 2]]); } finally { if (was === undefined) delete localStorage[R]; else localStorage[R] = was; }
+  };
   T['A mob loses a body to the first Press each round'] = async () => { const c = mk({ F: 0, foe: 'axe' }), n = c.f.bodies, out = []; for (let i = 0; i < 3; i++) { if (i === 2) c.G.round++; await X.press(c.u, c.f); out.push(n - c.f.bodies); } return eq(out, [1, 1, 2]); };
   T['Weapon sizes: to hit, Edge, and no Defense lost'] = async () => { const z = JSON.parse(document.getElementById('ksbd-play-items').textContent).sizes; return eq(z.map(s => [s.name, s.hit, s.edge]), [['Light', 2, 0], ['Medium', 1, 1], ['Heavy', 0, 2]]); };
   T['Worn armour adds to Armor, with no limit'] = async () => { const z = JSON.parse(document.getElementById('ksbd-play-items').textContent).armour, f = n => { const c = mk({}); c.u.armor = n; return X.armorOf(c.u); }; return eq([z.map(a => [a.name, a.armor]), f(4), f(6)], [[['None', 0], ['Light', 1], ['Heavy', 2]], 4, 6]); };

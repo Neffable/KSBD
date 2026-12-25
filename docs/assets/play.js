@@ -658,15 +658,17 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   function registerOne(key, c) {
     if (!c || !c.name) return;
+    // saved before the Breath Path gave +1 Guard: the creator hasn't added it to these numbers
+    var late = c.path === "Breath" && !c.pathGuard ? 1 : 0;
     var generic = !OWNSIG[c.sig]; // SIGTEXT won't do: registering a hero twice finds its own entry there
     var net = HEROES[key] && HEROES[key].net;
     BASE[key] = HEROES[key] = {
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
-      Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
+      Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard + late, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
       halo3: c.halo3 || "", sig: c.sig || "", sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-      alts: altForms(c), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      alts: altForms(c).map(function (a) { a.guard += late; return a; }), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),

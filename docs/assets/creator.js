@@ -144,6 +144,7 @@
       xpLeft: xpLeft(), xpGot: S.xpGot.slice(), born: +S.born || 0, burden: burdenDots(), gave: takers().map(gaveNow).filter(Boolean), clan: clanNow() ? clanNow().name : "", wealth: +(S.merits.Resources || 0),
       halo3: d.halo.name + ": " + d.halo.text, sig: d.signature.name, sigText: d.signature.text, sigSlot: d.signature.slot || "",
       conv: S.convictions.filter(Boolean).join(" · "), saved: Date.now(),
+      pathGuard: 1, // guard counts the Breath Path's +1 (see registerOne in play.js)
       acts: Object.assign({}, S.actions), attrs: Object.assign({}, S.attributes), specs: S.specialties.filter(function (q) { return q.t.trim(); }).map(function (q) { return q.a + ": " + q.t.trim(); })
     };
   }
