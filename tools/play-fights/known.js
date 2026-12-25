@@ -65,6 +65,25 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const saved = await p.evaluate(() => { const d = JSON.parse(localStorage['ksbd-play-fight-v3'] || 'null'); return d && typeof d.known; }); A.equal(saved, 'object');
   A.ok(kept.length > 10);
 
+  // a clash's wagers say what the counter-Strike would deal, without giving its Armor away
+  const clash = (known, armor = 2) => p.evaluate(async ([known, armor]) => {
+    const t = KSBDPlay._t, g = KSBDPlay.state(), f = g.units.find(u => u.key === 'rog'), a = g.units.find(u => u.tpl === 'monk'), was = KSBDPlay.ui.setup.ask, arm = f.armor;
+    KSBDPlay.ui.setup.ask = true; g.known = { rog: known }; f.armor = armor; f.F = 3; f.st = {}; f.pos = a.pos; a.F = 9; a.HP = a.maxHP = 200; a.st = {}; a.intReady = true; a.unstill = 1; g.clashRound = '';
+    const until = async re => { for (let i = 0; i < 200; i++) { const m = KSBDPlay.ui.modal; if (m && re.test(m.title)) return m; await new Promise(r => setTimeout(r, 20)); } throw Error('no card like ' + re + ', but ' + (KSBDPlay.ui.modal || {}).title + ' / ' + g.log.slice(-4).map(l => l.html.replace(/<[^>]*>/g, '')).join(' / ')); };
+    const pick = re => { const e = [...document.querySelectorAll('.kp-mopt')].find(e => re.test(e.textContent)); if (!e) throw Error('no choice like ' + re); e.click(); };
+    const s = t.strike(f, a, 3, { nat: 20 });
+    await until(/Reaction/); pick(/^Clash of wills/); await until(/^Clash of wills/);
+    const body = document.querySelector('.kp-modal').textContent, rows = [...document.querySelectorAll('.kp-mopt')].map(e => e.textContent), hp = f.HP = f.maxHP = 200, top = { margin: 9 + a.T - 3 - f.T, edge: a.edge };
+    window._clash = async () => { pick(/^Wager 9/); await s; const lost = hp - f.HP; KSBDPlay.ui.setup.ask = was; f.armor = arm; t.render(); return lost; };
+    return { body, rows, full: top.margin + top.edge };
+  }, [known, armor]);
+  const land = () => p.evaluate(() => window._clash());
+  let q = await clash({}); A.match(q.rows.join('|'), new RegExp('Wager 9: you win and counter for ' + q.full + ' minus Armor')); A.match(q.body, /Armor \(not known yet\)/); await shot('clash'); A.equal(await land(), q.full - 2);
+  q = await clash({ al: 0, ah: 3 }); A.match(q.rows.join('|'), new RegExp('Wager 9: you win and counter for ' + (q.full - 3) + '–' + q.full)); await land();
+  q = await clash({ al: 2, ah: 2 }); A.match(q.rows.join('|'), new RegExp('Wager 9: you win and counter for ' + (q.full - 2) + '(?!\\d|–)')); A.equal(await land(), q.full - 2);
+  // Armor too thick for the counter doesn't show before it's known
+  q = await clash({}, 50); A.match(q.rows[0], /counter for \d+ minus Armor/); await land();
+
   // the option turns it all off, and stays off
   await setup({ hideFoes: false }); k = await card(); A.match(k.c.Defense, /^\d+/); A.match(k.t, /\/\d+ HP/);
   await shut(); A.deepEqual(await guards(), [true, true, true]);
