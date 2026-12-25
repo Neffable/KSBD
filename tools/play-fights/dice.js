@@ -56,7 +56,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await p.waitForFunction(() => window.struck && document.querySelector('.kp-diceshield').hidden);
     A.notEqual(await p.evaluate(() => document.querySelector('.kp-log ol').innerHTML), html);
     const l = (await lines(p))[0], t = (await p.evaluate(() => window.throws)).slice(seen);
-    A.equal(t.length, 1); const d20 = t[0].dice.filter(d => d.sides === 20 && d.kept); A.deepEqual(d20.map(d => d.value), [l.nat]);
+    // a hit throws its damage dice once the d20 is down: a wager of 3 is one of them
+    const hurt = await p.evaluate(() => KSBDPlay.state().log.slice(window.logAt).map(e => /Damage: 1d6 \[(\d)\]/.exec(e.html)).filter(Boolean).map(m => +m[1]));
+    A.equal(t.length, 1 + hurt.length); if (hurt.length) A.deepEqual(t[1].dice.map(d => [d.sides, d.value, d.kept]), [[6, hurt[0], true]]);
+    const d20 = t[0].dice.filter(d => d.sides === 20 && d.kept); A.deepEqual(d20.map(d => d.value), [l.nat]);
     A.deepEqual(t[0].dice.filter(d => d.sides === 6).map(d => d.value), l.d6);
   }
   console.log('ok: the dice match the log, and the log waits');
@@ -79,7 +82,8 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   for (const how of ['tap', 'key']) {
     await strike(p); await p.waitForFunction(() => !document.querySelector('.kp-diceshield').hidden);
     if (how === 'tap') await p.mouse.click(300, 400); else await p.keyboard.press('Enter');
-    A.equal(await rolling(p), false, how + ' did not skip'); await p.waitForFunction(() => window.struck);
+    A.equal(await rolling(p), false, how + ' did not skip'); const n = await p.evaluate(() => window.throws.length); await p.waitForFunction(() => window.struck);
+    A.equal(await p.evaluate(() => window.throws.length), n, 'the damage dice came anyway');
   }
   // ---- off, and Instant
   const n0 = await p.evaluate(() => window.throws.length);

@@ -157,10 +157,25 @@ Design decision (December 2026): a Press used to roll like a Strike. Ethan found
 
 - Choose how much Flame to wager. It must be at least the target's **Guard**.
 - Roll d20 + your weapon's [to hit](equipment.md#weapons) + boons − curses against Defense.
-- **Hit**: deal **Flame wagered + Edge** damage, minus the target's Armor. A *crit* (total 20+) adds your Tier. All the wagered Flame is spent.
+- **Hit**: roll **1d6 for every 3 Flame you wagered**. Each Flame left over adds 1. Add your **Edge**, then take off the target's Armor: that's the damage. A *crit* (total 20+) adds your Tier. All the wagered Flame is spent.
 - **Miss**: lose 1 Flame and keep the rest.
 
-There is no damage roll. A typical turn is Press, then Strike if the Press got you enough Flame, so the satisfying build-and-release happens inside a single turn.
+| Flame wagered | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **You roll** | 1 | 2 | 1d6 | 1d6 + 1 | 1d6 + 2 | 2d6 | 2d6 + 1 | 2d6 + 2 | 3d6 | 3d6 + 1 |
+
+A typical turn is Press, then Strike if the Press got you enough Flame, so the satisfying build-and-release happens inside a single turn.
+
+**Damage dice**
+{ #damage-dice }
+
+- **Foes roll the same way**, and so do mobs. A mob compares the whole total with its threshold.
+- **An area rolls once.** Everyone it hits takes that roll. Each of them takes off their own Armor, and half damage is worked out at the end.
+- **Flame counted more than once** (*Splitting Blow*, *The Empty One Watches*) is counted first, then turned into dice: a wager of 6 counted twice rolls 4d6.
+- **Anything else that deals damage from a wager rolls it too**: a [clash's](#clash-of-wills) counter-Strike, a blow sent back by *the Turn*, a Strike you make as if you'd wagered Flame. Damage given as a plain number (2 for a hazard, your Tier) isn't rolled.
+- **Roll the damage before anyone answers the hit.** An interrupt that softens or turns aside a hit can wait until the dice are down.
+
+Design decision (December 2026): a Strike used to deal exactly the Flame wagered. It was fast, but Ethan wanted some luck in the damage without much more to work out. Three Flame makes a die because a d6 averages 3.5, so a Strike deals about what it did before, and foes keep their HP. The [mock fights](playtest.md#rolling-for-damage) show what moved.
 
 ## Holding back
 
@@ -179,7 +194,7 @@ Design decision: these exist so a turn spent waiting still does something, and s
 | --- | --- | --- |
 | **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
 | **Guard** | Minimum Flame to Strike you. 2 + Tier. | Heroic 3–4, Demigod 6–7 |
-| **Edge** | Flat damage added to a Strike. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
+| **Edge** | Flat damage added to a Strike's dice. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
 | **Armor** | Subtracted from every instance of damage (ICON). | 0–4, more for a wall of iron |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |
@@ -268,7 +283,7 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 - You clash **before the attack roll**, once the attacker has named the target and its wager. A clash replaces the roll: nobody rolls to hit.
 - **If the attacker's total is higher**, they win: their Strike lands as normal, and the clasher's wager is spent for nothing.
 - **If the totals are equal**, the clash is a stand-off: the Strike is cancelled and both wagers are spent, but nobody wins and there's no counter-Strike.
-- **If the clasher's total is higher**, they win: the Strike is cancelled and the attacker's wager is spent for nothing, and the clasher's **counter-Strike** lands on the attacker with no roll. It deals only the **winning margin** (your total − theirs) + Edge, minus Armor. Matching the attacker turns the blow aside; to really hurt someone with a counter you have to outbid them heavily, which costs more Flame than striking on your own turn.
+- **If the clasher's total is higher**, they win: the Strike is cancelled and the attacker's wager is spent for nothing, and the clasher's **counter-Strike** lands on the attacker with no roll. It deals only the **winning margin** (your total − theirs) + Edge, minus Armor. Roll the margin as if it were wagered Flame: win by 1 or 2 and it's just that number, win by 3 and it's 1d6. Matching the attacker turns the blow aside; to really hurt someone with a counter you have to outbid them heavily, which costs more Flame than striking on your own turn.
 - Abilities that cancel something with a clash (*Cut the Spell*, *Shout Down*) do it on a stand-off too. Abilities that pay off when you **win** a clash (*Clear as Stone*, *Break the Answer*) need the higher total.
 - **Range.** Anyone can clash a Strike aimed at them, from any range, but the counter-Strike is your own attack, so it only lands if the attacker is within your reach. Clash an archer at Long with a sword and you turn the arrow aside; that's all. (Exalted works the same way: a clash is two attacks meeting.)
 - One clash per round, and a clash can't itself be clashed. The one exception is *Overbear* (a [Duellist](disciplines.md#duellist) ability, and a few foes): the attacker spends their interrupt to add Flame to their total once, after the clasher bids, when the clasher has matched or beaten them. Check the attacker's sheet before you bid. A few other abilities bend the clash without breaking this rule: *Hidden Reserve* (Duellist) keeps the attacker's wager secret until the clasher bids, *Shared Wager* ([Pilgrim Fist](styles.md#pilgrim-fist)) lets an ally at Close add Flame to either side's total, *False Opening* ([Pankrash](styles.md#pankrash-circle-fighting)) refunds half the wager of an attacker whose Strike is cancelled, and *Brow Takes the Answer* ([Head of John](styles.md#head-of-john)) turns a counter-Strike into a Press. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).
@@ -276,7 +291,7 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 
 ## The speed budget
 
-Per attack: one d20, compare to Defense, add flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender, and each character has one interrupt a round (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow). That's one fewer than ICON and three fewer than Exalted.
+Per attack: one d20 against Defense, then on a hit a few d6s (three at most from an ordinary wager) and flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender, and each character has one interrupt a round (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow). That's one fewer than ICON and three fewer than Exalted.
 
 
 ## A sample turn
@@ -287,6 +302,6 @@ A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 2, starting Flame 0) faces a Tie
 2. **Press** (action 1): no roll. Flame 1 → 3, and the knight's Guard drops 5 → 4.
 3. She can't Strike yet (she has 3, Guard is 4), so she uses her Strike slot for a **Feint** gambit (action 2), spending 2 Flame: rolls 11, a hit. The knight is Exposed until her side's next turn. Flame 1, Halo 1.
 4. The knight takes its turn and hits her ally.
-5. The ally's turn: Flame 2 → 3. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Damage 3 + 1 Edge − 2 Armor = 2, and the knight's Guard resets to 5.
+5. The ally's turn: Flame 2 → 3. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Three Flame is 1d6, which comes up 4. Damage 4 + 1 Edge − 2 Armor = 3, and the knight's Guard resets to 5.
 
-Each step is one roll at most, and some addition. The tension (when do I cash in?) comes from Exalted; the pace comes from ICON.
+Each step is one attack roll at most, a die or two of damage, and some addition. The tension (when do I cash in?) comes from Exalted; the pace comes from ICON.

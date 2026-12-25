@@ -1383,6 +1383,29 @@ Ethan found that rolling for a Press didn't feel good and slowed the game down. 
 
 `python3 tools/combat-sim/table.py scale` runs it. Set `PRESS=roll` in front to go back to every old number at once, or one of the settings at the top of `sim.py` to change a single one.
 
+## Rolling for damage
+
+Ethan wanted some luck in the damage. So a Strike that hits now [rolls 1d6 for every 3 Flame wagered](combat.md#damage-dice), and each Flame left over adds 1. Before, it dealt exactly the Flame wagered. HP, Armor, Edge and critical hits are the same.
+
+**Method.** The two full parties from [Simulated playtest](simulated-playtest.md), with their abilities, against the sample encounters at every Tier, 1,000 fights each. Foes and mobs roll the same way.
+
+| Budget | Wins, exact damage | Wins, rolled | Rounds, exact damage | Rounds, rolled |
+| --- | --- | --- | --- | --- |
+| Standard | 100% | 100% | 2.4 | 2.4 |
+| Hard | 94% | 94% | 4.2 | 4.0 |
+| Deadly | 85% | 86% | 4.1 | 4.0 |
+
+- **Full parties win as often as before.** HP left, scars and defeats are about the same too. The encounters that moved most are the Tier V fight over Hell 71 (85 to 91%), the satrap's court (76 to 80%) and the Juggernaut Star (83 to 79%).
+- **Hits are about 5% bigger,** because a d6 averages 3.5 for 3 Flame. At Tier I a character's average hit went from 8.6 to 9.1, and at Tier V from 22.5 to 23.7.
+- **The luck shows, but it doesn't take over.** Damage is spread 10 to 15% wider than it was. Most of the spread was already there, in how much Flame each side wagers.
+- **A few more hits are big enough to drop someone from full HP.** For foes hitting characters that's 8.6% of hits at Tier I (was 6.7%), 13.2% at Tier II (was 11.6%), 17.5% at Tier III (was 16.7%), and under 2% at Tiers IV and V.
+- **Crowds are harder for a party without its abilities.** In the simple engine, which has no abilities, two elites and two standard foes went from 94 to 84% won at Tier I, 75 to 64% at Tier III and 68 to 56% at Tier V. Legends moved by about 3 points. Real parties have interrupts, healing and Halo to absorb a bad roll, so these fights are the ones to watch with new players.
+- **The martial styles keep their order.** Each style's gain over having no style moved by about 2 points at most. Ki Rata is still first (+33), then the Art of Cutting (+28) and the Twenty Five Purities (+24).
+
+The Disciplines weren't run again.
+
+`python3 tools/combat-sim/table.py scale` runs it. Set `DAMAGE=flat` in front to go back to exact damage.
+
 ## Armour in a Form
 
 Once worn armour took damage off every hit, each martial style got a limit on what you can wear in its Form: none, light or any (see [Armour in a Form](styles.md#armour-in-a-form)).

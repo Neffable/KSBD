@@ -824,7 +824,7 @@ def turned(a, t, m, foes=()):
         t.borrowed = t.T
     if c.get('well'):
         t.vig = min(t.maxHP // 4, getattr(t, 'vig', 0) + (t.T + 1) // 2)  # Deep Well
-    take(a, max(0, w + a.Edge + c['dmg'] - a.Armor))
+    take(a, max(0, sim.flame(w) + a.Edge + c['dmg'] - a.Armor))
     near = [e for e in foes if e is not a and e.alive() and not getattr(e, 'far', None)]
     if c.get('next') and near:  # Into the Next One
         take(random.choice(near), t.T)
@@ -987,7 +987,7 @@ def just_a_head(p, allies, foes, cfg):
     if h.get('weeks') and t.alive() and (p.F >= t.guard or t.mob is not None):
         r = roll(max(-3, min(3, p.T - t.T)) + sim.attack_bonus(p))
         if r >= t.Def:
-            take(t, max(1, p.F + p.Edge + (p.T if r >= 20 else 0)))
+            take(t, max(1, sim.flame(p.F) + p.Edge + (p.T if r >= 20 else 0)))
             p.F, t.press = 0, 0
         else:
             p.F = max(0, p.F - 1)
@@ -1227,7 +1227,7 @@ def loose(a, t, enemies, allies):
         a.F = max(0, a.F - 1)
         return
     crit = r >= 20 or legend and jd
-    d = a.F + a.Edge + ARROW['edge'][n] + (a.T if crit else 0) + (j['seek'] + (j['bane'] if getattr(t, 'guilty', False) else 0) if jd else 0)
+    d = sim.flame(a.F) + a.Edge + ARROW['edge'][n] + (a.T if crit else 0) + (j['seek'] + (j['bane'] if getattr(t, 'guilty', False) else 0) if jd else 0)
     pen = n >= j['stone']
     a.F = 0
     take(t, max(1, d - (0 if pen else getattr(t, 'Armor', 0))))
@@ -2094,10 +2094,11 @@ def turn(a, allies, enemies, cfg, foes_acted):
         a.sweeps -= 1  # relic: a free Sweep that wagers Tier + 2 Flame that isn't yours
         w = a.T + m.get('sweep_wager', 2)
         half = m.get('sweep_half') == 'all' or (m.get('sweep_half') and a.sweeps == 0 and m.get('free_sweep', 0) > 1)
+        blow = sim.flame(w)  # an area rolls its damage once
         for e in tgts:
             if e.alive() and (e.mob is not None or w >= e.guard):
                 if roll(max(-3, min(3, a.T - e.T))) >= e.Def:
-                    dd = max(1, w + a.Edge - getattr(e, 'Armor', 0))
+                    dd = max(1, blow + a.Edge - getattr(e, 'Armor', 0))
                     take(e, (dd + 1) // 2 if half else dd)
                     if e.mob is None:
                         e.press = 0
@@ -2417,10 +2418,8 @@ def turn(a, allies, enemies, cfg, foes_acted):
                 r = max(t.Def, min(r, 19))  # the stake was too low: it lands with no roll
             if r >= t.Def:
                 metal = answer(a, t, enemies) or metal
-                d = a.F + a.Edge + sim.dmg_bonus(a) + (a.T if (crit if a.side == 'pc' else r >= 20 and not tm.get('facets')) else 0)
+                d = sim.flame(int(a.F * m['split']) if a.side == 'pc' and getattr(a, 'splitting', False) else a.F) + a.Edge + sim.dmg_bonus(a) + (a.T if (crit if a.side == 'pc' else r >= 20 and not tm.get('facets')) else 0)
                 if a.side == 'pc':
-                    if getattr(a, 'splitting', False):
-                        d += int(a.F * (m['split'] - 1))
                     if a.under_now:
                         d += 2  # Through the Guard
                     if m.get('big') and t.turns > 2:
@@ -2882,7 +2881,7 @@ def bonus_strike(q, foes):
     t = min((e for e in foes if q.F >= e.guard), key=lambda e: (e.mob is None, e.HP))
     r = roll(max(-3, min(3, q.T - t.T))) + getattr(q, 'strike_hit', 0) + 1
     if r >= t.Def:
-        take(t, max(1, q.F + q.Edge + (q.T if r >= 20 else 0) - getattr(t, 'Armor', 0)))
+        take(t, max(1, sim.flame(q.F) + q.Edge + (q.T if r >= 20 else 0) - getattr(t, 'Armor', 0)))
         t.press = 0
         q.F = 0
     else:
@@ -3060,7 +3059,7 @@ def doctor_turn(a, allies, enemies, cfg):
         elif a.F >= t.guard and a.F >= 1:
             r = roll(scale) + getattr(a, 'strike_hit', 0)
             if r >= t.Def:
-                d = a.F + a.Edge + (a.T if r >= 20 else 0) + (2 if has(t, 'Vulnerable') else 0)
+                d = sim.flame(a.F) + a.Edge + (a.T if r >= 20 else 0) + (2 if has(t, 'Vulnerable') else 0)
                 d = d // 2 if has(a, 'Weakened') else d
                 take(t, max(1, d - max(0, getattr(t, 'Armor', 0) - m.get('pen', 0))))
                 t.press = 0
@@ -3160,6 +3159,7 @@ def area_strike(a, enemies, scale):
         if not m.get('scatter') or len(near) < 3:
             return None
     w, any_hit = a.F, False
+    blow = sim.flame(w)  # an area rolls its damage once
     for e in near:
         if e.mob is None and w < e.guard:
             continue
@@ -3167,7 +3167,7 @@ def area_strike(a, enemies, scale):
         if r < e.Def:
             continue
         any_hit = True
-        d = max(1, w + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
+        d = max(1, blow + a.Edge + (m.get('dmg', 0) if ship else 0) + (a.T if r >= 20 else 0) - getattr(e, 'Armor', 0))
         take(e, d if full else (d + 1) // 2)
         e.press = 0
         if not e.alive():

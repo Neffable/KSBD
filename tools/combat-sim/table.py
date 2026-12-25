@@ -1238,7 +1238,7 @@ class Fight:
         self.metrics['clash_won_def'] += 1
         w = t.F
         t.F = 0
-        d = w + t.Edge - max(0, a.armor())
+        d = sim.flame(w, self.rng) + t.Edge - max(0, a.armor())
         self.damage(a, max(1, d), t)
         return 'def'
 
@@ -1280,7 +1280,7 @@ class Fight:
         self.metrics['clash_won_def'] += 1
         self.L(f'    {t.name} clashes with {bid} Flame: {bid + t.T + bonus_t} against {wager + a.T + bonus_a}. {t.name} wins.')
         if band(t, a) <= t.reach:
-            d = margin + t.Edge - max(0, a.armor())
+            d = sim.flame(margin, self.rng) + t.Edge - max(0, a.armor())
             if d > 0:
                 self.damage(a, d, t)
         else:
@@ -1798,10 +1798,20 @@ class Fight:
     def on_foe_hit(self, a, t):
         pass
 
+    def blow(self, a, w, label, single):
+        """The damage a wager deals. An area rolls it once for everyone it hits."""
+        if single:
+            return sim.flame(w, self.rng)
+        key = (id(a), self.turn_id, label, w)
+        if getattr(self, 'area_blow', (None,))[0] != key:
+            self.area_blow = (key, sim.flame(w, self.rng))
+        return self.area_blow[1]
+
     def strike(self, a, t, wager=None, label='Strike', exposed=False, boons=0, bonus_hit=0, edge=0, pen=0,
                declare=None, ignore_guard=False, twin=False, area=False, no_clash=False, art=False, double=False,
-               ignore_armor=False, single=True, split=1, hold=None):
-        """A Strike (or a technique that is one). Returns damage dealt or None on a miss."""
+               ignore_armor=False, single=True, split=1, hold=None, again=0):
+        """A Strike (or a technique that is one). Returns damage dealt or None on a miss.
+        again: Flame that counts as wagered but isn't paid."""
         if wager is None:
             wager = a.F
         g = self.guard_vs(a, t)
@@ -1985,13 +1995,13 @@ class Fight:
                     t.mirror_by, t.lie = None, False
                 sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and (m is t or t in getattr(m, 'students', []))), None)
                 if sp is not None and a.alive():
-                    d = wager + a.Edge + (self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T) if a.side == 'foe' else 0)
+                    d = sim.flame(wager, self.rng) + a.Edge + (self.R['foe_edge'] + round(self.R['foe_edge_T'] * a.T) if a.side == 'foe' else 0)
                     self.L(f'    Sublime Parry turns the blow back on {a.name}:')
                     use(sp, 'Sublime Parry')
                     self.damage(a, max(1, d - a.armor()), sp)
             if t.side == 'foe' and t.ftags.get('mirror') and t.once['mirror_r'] != self.round:
                 t.once['mirror_r'] = self.round
-                d = (wager + a.Edge) // 2
+                d = (sim.flame(wager, self.rng) + a.Edge) // 2
                 self.L(f'    {t.name}\'s Mirror Ward turns it back: ')
                 self.damage(a, max(1, d - a.armor()), t)
             return None
@@ -2006,7 +2016,7 @@ class Fight:
         if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied():
             crit = True  # Duellist's Finishing Blow
             use(a, 'Finishing Blow')
-        d = wager + a.Edge + edge + a.next_edge
+        d = self.blow(a, wager + again, label, single) + a.Edge + edge + a.next_edge
         a.next_edge = 0
         notes = []
         if crit:
@@ -2291,7 +2301,7 @@ class Fight:
                 o = min(others, key=lambda f: f.HP if not f.mob else 0)
                 use(a, "Meti's Infinite Edge")
                 self.L(f"      Meti's Infinite Edge: a second cut at {o.name}.")
-                self.strike(a, o, wager=0, label="Meti's Infinite Edge", exposed=True, edge=wager, declare=False)
+                self.strike(a, o, wager=0, label="Meti's Infinite Edge", exposed=True, again=wager, declare=False)
                 self._ttl = False
 
     # --- turns
@@ -2657,7 +2667,7 @@ class Fight:
                 u.pos = t.pos
                 self.L(f'    The Empty One Watches: {u.name} appears beside {t.name}.')
                 use(u, 'Signature: The Empty One Watches')
-                self.strike(u, t, wager=u.F, label='Strike', edge=u.F, ignore_guard=u.T >= 5, no_clash=u.T >= 5)
+                self.strike(u, t, wager=u.F, label='Strike', again=u.F, ignore_guard=u.T >= 5, no_clash=u.T >= 5)
         es = self.enemies(u)
         if not es:
             return

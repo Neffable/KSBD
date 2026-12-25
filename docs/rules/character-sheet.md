@@ -56,10 +56,10 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <ul class="ref">
 <li>Start: <b>+1 Flame</b> (Tier III–IV +2, V +3). Then 1 move + 2 actions: one Press and one Strike (or gambit) at most, one technique per attack.</li>
 <li><b>Press</b>, no roll: +2 Flame, foe −1 Guard.</li>
-<li><b>Strike</b>: wager Flame ≥ Guard. Hit: wager + Edge − Armor (20+: +Tier). Miss: −1 Flame. Wager <b>all</b> = <b>Declared</b>: hit +Tier, miss lose all.</li>
+<li><b>Strike</b>: wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + Edge − Armor (20+: +Tier). Miss: −1 Flame. Wager <b>all</b> = <b>Declared</b>: hit +Tier, miss lose all.</li>
 <li>Spend Flame: <b>+1 Halo</b> (once an action). Flame over 10: 2 = 1 Halo. Act on a Conviction: +1 Flame.</li>
 <li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Aim (and your move) +1 boon at Short+.</li>
-<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin + Edge − Armor.</li>
+<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin (rolled as Flame) + Edge − Armor.</li>
 <li><b>Boons/curses</b> cancel; d6 per one left over, add (or subtract) the highest.</li>
 </ul>
 </div>

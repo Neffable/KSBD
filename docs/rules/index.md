@@ -42,7 +42,7 @@ This is the working draft of the KSBD tabletop rules. The game centres on combat
 
 - **ICON is the chassis.** Its turn structure, d20 attack roll, alternating initiative, two-action turns, six-ability loadout, statuses and foe types (mob, elite, legend) are what make it fast and tactical. We keep all of that.
 - **Exalted supplies the engine and the ladder.** Its *Power* momentum (withering attacks build it, decisive attacks spend it), *Hardness* (you need enough momentum to really hurt someone), *anima* (visible escalation), *Essence* tiers, *Charm modes*, *martial arts styles* (rebuilt here as ability trees) and *gambits* are what give it scale and depth. We bolt those onto the chassis, but strip out Exalted's dice pools, motes and eight-step attack sequence, which are what make it slow.
-- **The rule that holds it together: deep build, shallow turn.** Almost all the complexity is spent at character creation and between fights. At the table, a turn is one move, two actions and usually one d20 roll per attack, with no damage roll.
+- **The rule that holds it together: deep build, shallow turn.** Almost all the complexity is spent at character creation and between fights. At the table, a turn is one move, two actions and one d20 roll for each attack that rolls, with a few d6s of damage when it hits.
 
 ## When the game is set
 
@@ -57,7 +57,7 @@ Design decision: by default a game is set **around the time of Allison's rise**,
 
 | Need | From ICON | From Exalted Essence | Dropped |
 | --- | --- | --- | --- |
-| Fast turns | Move + 2 actions; one attack ability per turn; no repeats | Flat damage (no pool to roll) | Exalted's dice pools, 8 attack steps, flurry penalties |
+| Fast turns | Move + 2 actions; one attack ability per turn; no repeats | Flat Edge and Armor, and a handful of d6s at most | Exalted's dice pools, 8 attack steps, flurry penalties |
 | No wasted turns | Fray: an attack does something even on a miss | Withering attacks always build toward something | — |
 | Initiative | Players always go first, sides alternate, slow turns | — | Join Battle roll |
 | Momentum | — | Power (here **Flame**), cap 10, transferable | — |

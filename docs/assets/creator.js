@@ -2200,10 +2200,13 @@
       out.wager = wager;
       var allIn = wager > 0 && wager >= P.flame;  // wagering all your Flame Declares the Strike
       if (hit) {
-        var crit = total >= 20, dmg = Math.max(0, wager + st.edge - Math.max(0, R.armor | 0) + (crit ? S.tier : 0) + (allIn ? S.tier : 0));
+        // damage: 1d6 for every 3 Flame wagered, and 1 for each left over
+        var blow = [], left = wager % 3, flame = left;
+        for (var w = 0; w < Math.floor(wager / 3); w++) { blow.push(rollDie(6)); flame += blow[w]; }
+        var crit = total >= 20, dmg = Math.max(0, flame + st.edge - Math.max(0, R.armor | 0) + (crit ? S.tier : 0) + (allIn ? S.tier : 0));
         out.dmg = dmg;
         P.flame -= wager; P.halo = Math.min(10, P.halo + 1);
-        out.lines.push("Deal " + dmg + " damage (" + wager + " wagered + " + st.edge + " Edge" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (allIn ? " + " + S.tier + " Declared, all in" : "") + "). Spent " + wager + " Flame, +1 Halo.");
+        out.lines.push("Deal " + dmg + " damage (" + (blow.length ? blow.length + "d6 [" + blow.join(", ") + "]" + (left ? " + " + left : "") : left) + " for " + wager + " Flame wagered + " + st.edge + " Edge" + (R.armor | 0 ? " − " + (R.armor | 0) + " Armor" : "") + (crit ? " + " + S.tier + " crit" : "") + (allIn ? " + " + S.tier + " Declared, all in" : "") + "). Spent " + wager + " Flame, +1 Halo.");
       } else if (allIn) { P.flame = 0; out.lines.push("All in and missed: all your Flame is gone."); }
       else { P.flame = Math.max(0, P.flame - 1); out.lines.push("−1 Flame; you keep the rest."); }
     } else {
@@ -2343,7 +2346,7 @@
     h += '<details class="kc-pitem kc-pref"><summary><b>Quick rules</b></summary><ul class="kc-pref-l">' +
       "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place. One interrupt a round.</li>" +
       "<li><b>Press:</b> no roll. +2 Flame, and the foe's Guard −1.</li>" +
-      "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
+      "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: 1d6 for every 3 Flame wagered, +1 for each left over, + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li><b>All in:</b> wager all your Flame and the Strike is Declared: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
       "<li><b>Gambits:</b> " + esc(gambitLine(st)) + ", plus any in your loadout.</li></ul></details>";
     return h + "</div>";
@@ -2379,11 +2382,11 @@
     ["Blinded", "Concealed", "Dazed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
     h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
       "<li><b>Press</b> (1 action), no roll: +2 Flame, foe's Guard −1.</li>" +
-      "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: wager + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
+      "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li>Spend Flame on anything: <b>+1 Halo</b>. Flame over 10: 2 = 1 Halo.</li>" +
       "<li>Wager <b>all</b> your Flame: Declared, hit +" + S.tier + " damage, miss lose all Flame. Act on a Conviction: +1 Flame (once a round).</li>" +
       "<li><b>Hold back</b> (Action): Guard Up +2 Defense · Ready · Gather +1 Flame · Aim (and your move) +1 boon at Short+.</li>" +
-      "<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin + Edge − Armor.</li></ul></div></div>";
+      "<li><b>Clash</b> (interrupt) a Strike at you: both add wager + Tier, no roll. Tie: cancelled. Win: counter for margin (rolled as Flame) + Edge − Armor.</li></ul></div></div>";
     h += '<h4>Flame <span class="hint">starts at ' + st.flameStart + (st.flameSkip ? " (low Wits: no Flame on your first turn)" : "") + " · cap 10 · lost after the fight</span></h4><div class=\"track\">";
     for (var i = 0; i <= 10; i++) h += '<div class="tc' + (i === st.flameStart ? " start" : "") + '"><span class="num">' + i + '</span><span class="box"></span></div>';
     h += '</div><h4>Halo <span class="hint">' + (st.haloStart ? "starts at " + st.haloStart + " (" + st.haloFrom + ") · " : "") + "3+: " + esc(d.halo.name) + " · 6+: capstone and Tier IV once-a-fight powers; " + esc(d.signature.name) + ", then drop to 0 (from 10: to 5)</span></h4><div class=\"track\">";
