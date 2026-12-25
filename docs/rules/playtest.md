@@ -1402,6 +1402,8 @@ Ethan wanted some luck in the damage. So a Strike that hits now [rolls 1d6 for e
 - **Crowds are harder for a party without its abilities.** In the simple engine, which has no abilities, two elites and two standard foes went from 94 to 84% won at Tier I, 75 to 64% at Tier III and 68 to 56% at Tier V. Legends moved by about 3 points. Real parties have interrupts, healing and Halo to absorb a bad roll, so these fights are the ones to watch with new players.
 - **The martial styles keep their order.** Each style's gain over having no style moved by about 2 points at most. Ki Rata is still first (+33), then the Art of Cutting (+28) and the Twenty Five Purities (+24).
 
+- **The set fights in [play mode](play.md) hold too.** Seven of them were played by the computer 125 times each, before and after. The bridge and the night out were still won every time, the hollows stayed at 98%, and the harder ones moved between 0 and 8 points, all in the party's favour. That's close to the luck of 125 fights.
+
 The Disciplines weren't run again.
 
 `python3 tools/combat-sim/table.py scale` runs it. Set `DAMAGE=flat` in front to go back to exact damage.
