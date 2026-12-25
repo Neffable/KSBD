@@ -1301,7 +1301,7 @@
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
   function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] = (x[k] || 0) + n; }
   // ---- hidden foe stats (on unless the setup option is unticked): the heroes'
-  // players see a foe's Flame, its Guard and whether it's bloodied, each of its
+  // players see a foe's Flame, its Guard and how badly it's hurt (a bar, never the number), each of its
   // moves once it has used it, and what the dice have given away (see learn). secret(u) is for text built for a hero's player; hid(u) is
   // for what this screen draws, so whoever runs the foes sees them in full.
   function hidesFoes() { return UI.setup.hideFoes !== false; }
@@ -1309,6 +1309,9 @@
   function hid(u) { return secret(u) && !seesFoes(); }
   function seesFoes() { return !!UI.peek && !NET.guest || !!G.gm && (NET.on ? G.gm === NET.me : G.gm === NET.HOST); }
   function hurt(u) { return u.kind === "mob" ? u.bodies <= u.startBodies / 2 : bloodied(u); }
+  // how much of its health is left, and a foe's bar colour for it: amber starts where bloodied does
+  function leftOf(u) { return u.kind === "mob" ? (u.startBodies ? clamp(u.bodies / u.startBodies, 0, 1) : 0) : clamp(u.HP / u.maxHP, 0, 1); }
+  function barCol(u) { var f = leftOf(u); return f >= 1 ? "#7fd957" : !hurt(u) ? "#b9c440" : f > 0.25 ? "#e3b23a" : f > 0.125 ? "#ee8a35" : "#f0603a"; }
   // a number in a log line that only some may read: kp-hq shows as "?", kp-hd not at all
   function veil(u, text, cls) { return secret(u) ? '<span class="' + (cls || "kp-hd") + '">' + text + "</span>" : text; }
   var VEIL = /<span class="kp-h([dq])"(?: data-k="([^"]*)")?>[^<]*<\/span>/g; // data-k: what was known of the number, instead of "?"
@@ -11985,9 +11988,9 @@
     if (pa && targets(pa, me) && u.side === "foe" && alive(u)) cls += pa.avail(me, u) ? " kp-tgtno" : " kp-tgtable";
     if (pa && pa.picker && u.side === "pc" && !G.busy && alliesFor(pa, me).indexOf(u) >= 0 && !aimWhy(pa, me, byId(UI.sel))) cls += " kp-tgtable";
     var mob = u.kind === "mob", dark = hid(u);
-    var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : Math.max(0, u.HP) / u.maxHP;
+    var frac = leftOf(u);
     var vfrac = dark || mob ? 0 : u.beast ? u.hide / Math.max(1, u.hideMax) : u.vig ? Math.min(1, u.vig / (u.vigmax || u.vig)) : 0;
-    var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : "#d0523c";
+    var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : barCol(u);
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var guard = u.side === "foe" ? '<span class="kp-gd" title="Guard">' + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null) + "</span>" : ""; // always known, however small the token
     var nums = dark ? (D3.now ? "" : "Guard " + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null)) : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
@@ -14282,8 +14285,8 @@
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", dark = hid(u), h = pc && HEROES[u.key] ? heroNow(u) : null;
     var sub = dark ? (book(u).t ? "Tier " + ROMAN[u.T] + " foe" : "A foe") : h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
-    var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
-    var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
+    var frac = leftOf(u);
+    var col = !pc ? barCol(u) : frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
     var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + face(u, mob ? u.bodies : initials(u.name)) + "</span></span>" +
       "<div><b>" + esc(u.name) + downWord(u) + '</b><small>' + esc(sub) + "</small></div></div>";
     if (alt(u)) out += '<div class="kp-scres">In the air, <b>' + esc(altName(u)) + "</b>: that counts as range from the ground</div>";
