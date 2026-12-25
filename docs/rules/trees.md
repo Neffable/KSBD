@@ -64,7 +64,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 
 
 ??? note "Design note"
 
-    The usual XP marks follow the pace of Exalted Third Edition, where Essence 2 to 5 take 50, 125, 200 and 300 XP at 5 XP a session, so a long campaign of more than a year reaches the top. Ours keep the same shape (steps of about 1 : 2.5 : 4 : 6) at our own earn rate: Tier V comes after about 150 XP, roughly 28–46 sessions, which the GM can stretch or shorten by spacing milestones. By then a character owns about 30 purchases, enough for most of one tree and part of a second.
+    The usual XP marks are paced so that a long campaign of more than a year reaches the top: Tier V comes after about 150 XP, roughly 28–46 sessions, which the GM can stretch or shorten by spacing milestones. By then a character owns about 30 purchases, enough for most of one tree and part of a second.
 
 ??? note "Design note"
 
@@ -72,7 +72,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 
 
 ??? note "Design note"
 
-    Action dots, specialties and Merits can be bought with XP, as Abilities, specialties and Merits are in Exalted. Before, actions grew only at a Tier climb and Merits came only from the story. Climbing still gives an action dot and a specialty free, and the GM can still grant Merits. Actions go to 5, like Exalted's Abilities and our Attributes; free dots stop at 3, so a peak is always paid for. Exalted prices an Ability dot at twice its current rating; ours is a flat 3 XP, the same as a Discipline ability, because actions only matter outside combat. A Merit dot is 3 XP as in Exalted, and a specialty is 2 XP, a little cheaper than a dot because it only fits some rolls.
+    Action dots, specialties and Merits can be bought with XP. Before, actions grew only at a Tier climb and Merits came only from the story. Climbing still gives an action dot and a specialty free, and the GM can still grant Merits. Actions go to 5, like Attributes; free dots stop at 3, so a peak is always paid for. An action dot is a flat 3 XP, the same as a Discipline ability, because actions only matter outside combat. A Merit dot is 3 XP too, and a specialty is 2 XP, a little cheaper than a dot because it only fits some rolls.
 
 ## How the parts fit together
 
@@ -147,11 +147,11 @@ All 23 styles, and the two companion arts, are written out on [Martial style tre
 
 ??? note "Design note"
 
-    The first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have 29 or 30 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. The patterns come from Exalted Third Edition (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md) and the [Lunar trees](../dev/exalted-3e/lunars/index.md)): several entry points per tree, themed sections inside it, permanent upgrades as a large share of the tree, and a few Charms that need a Charm from another tree. A second pass added six or seven nodes to every tree whose effects are adapted from Exalted martial arts Charms (Snake, Tiger, the Dragon styles, Golden Janissary, Steel Devil and others), renamed and rewritten for KSBD. Ethan's view: there's no harm in a tree having many nodes, as long as turns stay fast.
+    The first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have 29 or 30 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. Each tree has several entry points, themed sections inside it, permanent upgrades as a large share of it, and a few nodes that need a node from another tree. A second pass added six or seven nodes to every tree. Ethan's view: there's no harm in a tree having many nodes, as long as turns stay fast.
 
 ??? note "Design note"
 
-    A single skeleton for every tree made them read alike, so a few signature styles now break it. The Shadow Arts and Twenty Five Purities have a **fourth branch** (the hunter clans' arts of the mark, the trap and the voice; the purity of water kept at the Font of Ovis), and Twenty Five Purities' capstone needs three keystones instead of two, each of which [costs something human](styles/twenty-five-purities-path.md#what-it-costs). Pankrash Circle Fighting and Sword Souls each have a **stance** node, a second Form for the same tree, after Exalted's Steel Devil style, where one art has several forms. A stance is picked between fights like any Form, or switched to in one with [*Change Form*](styles.md#change-form).
+    A single skeleton for every tree made them read alike, so a few signature styles now break it. The Shadow Arts and Twenty Five Purities have a **fourth branch** (the hunter clans' arts of the mark, the trap and the voice; the purity of water kept at the Font of Ovis), and Twenty Five Purities' capstone needs three keystones instead of two, each of which [costs something human](styles/twenty-five-purities-path.md#what-it-costs). Pankrash Circle Fighting and Sword Souls each have a **stance** node, a second Form for the same tree. A stance is picked between fights like any Form, or switched to in one with [*Change Form*](styles.md#change-form).
 
 ## The Art is not a tree
 

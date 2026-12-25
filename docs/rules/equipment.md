@@ -8,7 +8,7 @@ Equipment is kept light on purpose: a weapon is a **size** plus up to **two tags
 
 ??? note "Design note"
 
-    The to-hit and damage numbers are *Exalted: Essence*'s accuracy and damage for light, medium and heavy weapons. Each size trades one for the other, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
+    Each weapon size trades accuracy for damage, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
 
 ## Weapons
 
@@ -91,11 +91,11 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 
 ??? note "Design note"
 
-    Attack tags follow *Exalted*'s weapon keywords. Only six, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list.
+    There are only six attack tags, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list.
 
 ??? note "Design note"
 
-    These follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
+    The list is short because tags that would do the same job at the table were merged. Disarming is part of Hooked, a second weapon is covered by Paired, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). There's no tag for mounted or one-handed weapons: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
 ## Example weapons
 
@@ -231,7 +231,7 @@ Every cup, of any colour, leaves a **mark**: a patch of skin gone black and hot,
 
 ??? note "Design note"
 
-    The limit works like *Exalted*'s ghost flower tea, where what your body can take in a season decides when a drug starts to change you, and gold's crash comes from its vision dust. The effects are the lore's own. Pale liquor clears a Wound only once an adventure, as ICON's elixir does for the party, because Wounds are meant to last (see [Recovery](beyond-combat.md#recovery)). See [the test below](#devil-liquor-in-a-fight).
+    The limit is there because your body can only take so much before a drug starts to change you. The effects are the lore's own. Pale liquor clears a Wound only once an adventure, because Wounds are meant to last (see [Recovery](beyond-combat.md#recovery)). See [the test below](#devil-liquor-in-a-fight).
 
 ### Rare medicine
 
@@ -254,8 +254,8 @@ The weapon sizes and armour weights were run through the [mock fight simulator](
 | Light: +1 to hit on Presses only. Heavy: −1 Defense | Heavy was best and light worst everywhere: light won 68% of Hard Legend fights at Tier I, heavy 87% | Light gets +1 to hit on **every** attack; heavy costs **−2** Defense |
 | Heavy armour: +2 Guard and +1 Armor | Heavy armour was much the best choice: Hard fights won 89–93% against 62–76% unarmoured | Heavy armour gives Guard only |
 | Presses stop rolling (December 2026) | Light lost half of its +1 to hit: 63% of Tier I Hard fights, down from 74% | Light's first Press each fight gives 1 more Flame, which brings it to 81% (medium 85%) |
-| *Exalted: Essence*'s numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have half more HP instead of a quarter more (now [printed in their stat blocks](foes.md#building-a-foe)). Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
-| Worn armour adds to Armor instead of Guard, as *Exalted: Essence*'s adds to Soak: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path starts with 2, so with the limit its heavy armour gave no more than light |
+| New weapon numbers: light +2 to hit, medium +1, and heavy without its −2 Defense (December 2026) | Characters hit more often, so fights got shorter and Deadly ones too easy: 96% won in the full-rules fights, up from 83% | Foes have half more HP instead of a quarter more (now [printed in their stat blocks](foes.md#building-a-foe)). Light keeps its extra Flame: without it, a light party wins 67% of Tier II fights against two elites, with it 83% (medium 85%) |
+| Worn armour adds to Armor instead of Guard: light +1, heavy +2 (December 2026) | In the full-rules fights it evens the choice out: Deadly fights won 84% with nobody armoured, 87% all in light and 90% all in heavy, against 84, 92 and 94% as Guard | The limit of 3 on Armor is gone. The Iron Path starts with 2, so with the limit its heavy armour gave no more than light |
 
 With today's numbers, Hard fights won:
 

@@ -115,4 +115,4 @@ An **adventure** is a run of trouble with one goal, from setting out to being sa
 
 ??? note "Design note"
 
-    This is ICON's camp and interlude, except that a long rest clears one Wound. ICON keeps every Wound until the adventure ends, and in [linked mock fights](simulated-playtest.md#rests-and-wounds) that let one bad fight drag down the rest of the adventure.
+    A long rest clears one Wound because the harsher choice, keeping every Wound until the adventure ends, went badly in [linked mock fights](simulated-playtest.md#rests-and-wounds): it let one bad fight drag down the rest of the adventure.

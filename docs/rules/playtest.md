@@ -1361,7 +1361,7 @@ The [enemy compendium](compendium/index.md) comes with fifteen [sample encounter
 
 ## A Press without a roll
 
-Ethan found that rolling for a Press didn't feel good and slowed the game down. So a [Press](combat.md#the-two-attacks) now always works. In the same pass, [weapons](equipment.md#weapons) took *Exalted: Essence*'s to-hit and damage numbers, heavy weapons stopped costing Defense, and [worn armour](equipment.md#armour) went from Guard to Armor. These were tested together, because each one moves the others.
+Ethan found that rolling for a Press didn't feel good and slowed the game down. So a [Press](combat.md#the-two-attacks) now always works. In the same pass, [weapons](equipment.md#weapons) took new to-hit and damage numbers, heavy weapons stopped costing Defense, and [worn armour](equipment.md#armour) went from Guard to Armor. These were tested together, because each one moves the others.
 
 **Method.** The two full parties from [Simulated playtest](simulated-playtest.md), with their abilities, against the sample encounters at every Tier, 500 fights each. The last columns are the chance to win.
 

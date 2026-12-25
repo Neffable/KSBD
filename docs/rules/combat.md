@@ -196,10 +196,6 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Vulnerable** | Take +2 damage from every hit |
 | **Weakened** | Your Strikes deal half damage |
 
-??? note "Design note"
-
-    These are ICON's statuses, trimmed and renamed where needed.
-
 ## A sample turn
 
 A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 2, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
@@ -309,7 +305,7 @@ A mount is anything you ride that moves under its own power: a horse, a giant li
 
 ??? note "Design note"
 
-    The free Sprint, the Defense against foes on foot, and Unhorse come from *Exalted: Essence*; sharing one place and one turn comes from ICON. Essence also makes mounted attacks hit harder. That is left out on purpose: hitting harder from the saddle belongs to the [Rider of the Endless Path](styles.md#rider-of-the-endless-path).
+    A rider and mount share one place and one turn so that riding adds nothing to keep track of. Being mounted doesn't make your attacks hit harder, on purpose: hitting harder from the saddle belongs to the [Rider of the Endless Path](styles.md#rider-of-the-endless-path).
 
 ## Fine print
 
@@ -322,4 +318,4 @@ These only matter once you own an ability that uses them.
 
 ??? note "Design note: how fast a turn should be"
 
-    Per attack: one d20 against Defense, then on a hit a few d6s (three at most from an ordinary wager) and flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender, and each character has one interrupt a round (this replaces Exalted's one-Charm-per-step across eight steps). Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow). That's one fewer than ICON and three fewer than Exalted.
+    Per attack: one d20 against Defense, then on a hit a few d6s (three at most from an ordinary wager) and flat numbers. Per character per attack: at most **one technique** from the attacker and **one interrupt** from the defender, and each character has one interrupt a round. Resources tracked in a fight: HP/vigor, Flame, Halo, interrupts (plus Debt, if you borrow).

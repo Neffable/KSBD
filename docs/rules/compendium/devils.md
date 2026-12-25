@@ -181,6 +181,6 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 **Running it.** An Ebon devil who guards Himself and eats human souls to sustain its flame. It sits on its throne and lets others die for it until someone reaches it.
 
-**Broken Worlds* names seven of the Court (Izzicob, Carnifex, Loabarrisleb, Thrax, Moab, Tawmga and Void) but gives them no powers. This block serves for any of them.*
+*The lore names seven of the Court (Izzicob, Carnifex, Loabarrisleb, Thrax, Moab, Tawmga and Void) but gives them no powers. This block serves for any of them.*
 
 Lore: [Himself](../../lore/characters/himself.md).

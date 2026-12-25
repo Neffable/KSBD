@@ -435,7 +435,7 @@ A tie in a clash of wills no longer goes to the clasher: it cancels the Strike, 
 - **The broken heirloom blade** looked like an outlier (+26) until the script let the target choose, as *Maybe Cut* says: a sensible GM takes Exposed over the damage again. With that, +6.
 - **Relics at 0 or below** are ones whose value the script can't see: support, statuses that last one turn against a Legend with a turn per character, devils-only riders, Debt and fields. Six relics (the lantern, mirror, chalk, pen, bell and comb) are left out for the same reason.
 - **Materials**: Devil-bound +3, War-relic +1 (no fights here have a higher-Tier foe). **Angel-stuff** was +17 when every foe is a devil, more than a whole style build for a free trait. Its trait is now **+1 boon on Presses against devils** (+5).
-- **Attunement cost** (Ethan's call, from Exalted's committed motes): each relic beyond the first costs 1 starting Flame. A character carrying the heirloom blade and the feather nail went from +17 to +16: the cost is felt, but a second relic is still clearly worth carrying.
+- **Attunement cost** (Ethan's call): each relic beyond the first costs 1 starting Flame. A character carrying the heirloom blade and the feather nail went from +17 to +16: the cost is felt, but a second relic is still clearly worth carrying.
 
 ### Solo (play mode)
 
@@ -490,7 +490,7 @@ The foe budget starts at one point a hero, less than that in the first two battl
 | --- | --- | --- | --- |
 | Old, a long rest after every fight | 85% | 0.0 | 0% |
 | Old, one long rest in the adventure | 62% | 0.8 | 6% |
-| ICON: Wounds last the whole adventure | 61% | 2.0 | 31% |
+| Wounds last the whole adventure | 61% | 2.0 | 31% |
 | **Now: a long rest clears one Wound** | **66%** | **1.1** | **15%** |
 | Now, and at most one Wound a fight | 67% | 0.8 | 1% |
 
@@ -499,7 +499,7 @@ The same adventure when everyone already has one Wound, as after a fight that we
 | Rest rule | Wins the second Hard fight | Wins the Deadly fight | Loses a hero |
 | --- | --- | --- | --- |
 | Old, one long rest in the adventure | 95% | 56% | 17% |
-| ICON: Wounds last the whole adventure | 84% | 32% | 76% |
+| Wounds last the whole adventure | 84% | 32% | 76% |
 | **Now: a long rest clears one Wound** | **92%** | **52%** | **48%** |
 | Now, and at most one Wound a fight | 96% | 59% | 26% |
 

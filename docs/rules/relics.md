@@ -30,7 +30,7 @@ You attune to a relic in a scene of focus, bloodshed or ritual. Only one person 
 
 ??? note "Design note"
 
-    Like Exalted's committed motes, carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics starts every fight 2 Flame down. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
+    Carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics starts every fight 2 Flame down. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
 
 ## Awakening powers
 
