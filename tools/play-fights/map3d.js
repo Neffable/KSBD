@@ -92,8 +92,8 @@ async function desk(b) {
   // a crowd in one hex on the block, one of them up in the air, one down
   await p.evaluate(() => { const g = KSBDPlay.state(), at = g.enc.Z.find(z => /^Block/.test(z.name)).i; g.units.forEach((u, i) => { u.pos = at; if (i === 1) u.alt = 2; }); KSBDPlay._t.render(); }); await calm(p); await lined(p, 'in a crowd'); await shot(p, 'desk-crowd');
   A(await p.evaluate(() => { const v = KSBDPlay.d3.view(), g = KSBDPlay.state(), y = g.units.map(u => v.unit(u.id).at); return y.every(q => q[1] > 0.1) && y[1][1] > y[0][1] + 1 && new Set(y.map(q => q[0].toFixed(2) + q[2].toFixed(2))).size === y.length; }), 'they stand apart, on the block, and the flyer over them');
-  // Allison's model is lent to the first hero, and only fetched here
-  await p.waitForFunction(() => performance.getEntriesByType('resource').filter(r => /\.glb/.test(r.name)).length > 1); A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /allison\.glb/.test(r.name) && r.transferSize > 1e5).length)), 1, 'no model');
+  // Mathra's own model stands there, and it's only fetched here
+  await p.waitForFunction(() => performance.getEntriesByType('resource').filter(r => /\.glb/.test(r.name)).length > 1); A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /commander\.glb/.test(r.name) && r.transferSize > 1e5).length)), 1, 'no model');
   A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /jagganoth\.glb/.test(r.name) && r.transferSize > 1e5).length)), 1, "no foe's model");
   // and nobody else's
   A.equal((await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /\.glb/.test(r.name)).length)), 2, 'a model nobody here wears was fetched');
