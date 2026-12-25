@@ -4,7 +4,7 @@ title: Disciplines
 
 # Disciplines
 
-Your Discipline is your job in a fight. Each Path has four, and you pick one. Read the short *Plays like* line under each, choose the one that sounds like fun, and leave the rest of this page alone.
+Your Discipline is your job in a fight. Each Path has four, and you pick one. Read the first lines under each name, choose the one that sounds like fun, and leave the rest of this page alone.
 
 | Path | Disciplines |
 | --- | --- |
