@@ -17,7 +17,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ??? note "Design note"
 
-    Some Disciplines come from the *Broken Worlds* playbooks, for **flavour only**: none of that game's rules are reused. Fury became the Belligerent Knight, Law the Wall of Throne and Beggar the Iron Monk. The Boss, the Hunter, the Master and the Refined are new, and the Refined takes in the Hunger's pact magic. The Fated became a Nature any character can take. Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
+    Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
 
 ## How a Discipline works
 

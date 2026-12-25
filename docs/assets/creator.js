@@ -1964,7 +1964,7 @@
     });
     h += "</select></label>";
     h += '<label class="kc-field"><span>Other relics you\'re attuned to</span><input type="number" min="0" max="5" data-k="relicsOther" value="' + (+S.relicsOther || 0) + '"></label>' +
-      '<p class="kc-hint">Attunement has an ongoing cost, like Exalted\'s committed motes: each relic beyond the first costs 1 starting Flame.</p>';
+      '<p class="kc-hint">Attunement has an ongoing cost: each relic beyond the first costs 1 starting Flame.</p>';
     h += '<p class="kc-hint">Awaken one power a session, after a fight or scene with the relic. A power costs its Tier + 2 XP, the legend power ' + D.relics.legendCost + ". Your first Tier I power is the waking gift, free. " +
       (art >= 3 ? "A great relic reaches Tier V." : "A relic's powers stop at Tier III.") + " Active powers and gambits take a loadout slot; interrupts are ready while you wield it.</p>";
     if (rs) {

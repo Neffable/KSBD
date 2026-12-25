@@ -77,7 +77,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ??? note "Design note"
 
-    Once worn armour took damage off every hit, nearly everyone would have worn plate. *Exalted: Essence* lets each martial art say what armour its Form allows, and Ethan wanted that limit on the Form alone, to keep it simple.
+    Once worn armour took damage off every hit, nearly everyone would have worn plate. So each martial art says what armour its Form allows. Ethan wanted that limit on the Form alone, to keep it simple.
 
 **Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. A tag written *Unarmed or Thrown* means either.
 { #attack-tags }
@@ -90,13 +90,13 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ??? note "Design note"
 
-    Attack tags let styles combo where the fiction says they should, as *Exalted*'s weapon keywords do. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
+    Attack tags let styles combo where the fiction says they should. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, and every one of them takes something from you for good.
 
 ??? note "Design note"
 
-    Styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore about the style, and from what the lore says about the Mendicant Knights who use it.
+    Some styles are only mentioned in passing in the lore (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path), so most of what they do is this game's own. In Five Elements Internal Technique, the first harm of each element is the lore's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore about the style, and from what the lore says about the Mendicant Knights who use it.
 
 ## The Art of Cutting
 
@@ -821,7 +821,7 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
 ??? note "Design note"
 
-    The lore is about a head. The old tree gave +1 Armor, took damage off every blade and shrugged off Wounds, which made the whole body hard, and [Diamond Soul](#diamond-soul) does that. Ethan asked for protection that covers only the head, stronger blows with the head, and a life that goes on after the body's death until a new one is found or an ally brings the old one back. The stages of that life are this game's own reading: the comic's manual gives a head four weeks, and *Broken Worlds* gives it a year and a day and three days to take over a body. Here an ordinary student gets three days, and the elder's four weeks are a keystone. In the [mock fights](playtest.md#the-head-that-wont-die) the style is worth about what it was.
+    The lore is about a head. The old tree gave +1 Armor, took damage off every blade and shrugged off Wounds, which made the whole body hard, and [Diamond Soul](#diamond-soul) does that. Ethan asked for protection that covers only the head, stronger blows with the head, and a life that goes on after the body's death until a new one is found or an ally brings the old one back. The stages of that life are this game's own reading: the comic's manual gives a head four weeks, and another source gives it a year and a day and three days to take over a body. Here an ordinary student gets three days, and the elder's four weeks are a keystone. In the [mock fights](playtest.md#the-head-that-wont-die) the style is worth about what it was.
 
 ## Demon Flips the Cart
 
@@ -1200,7 +1200,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
 ??? note "Design note"
 
-    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. *Broken Worlds* adds that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can.
+    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. The lore also says that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can.
 
 ## The Shadow Arts
 
@@ -1576,7 +1576,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 ??? note "Design note"
 
-    *Broken Worlds* says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. What's left is a guardian who needs friends to do the killing (see the [mock fights](playtest.md#the-lent-skin)).
+    The lore says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. What's left is a guardian who needs friends to do the killing (see the [mock fights](playtest.md#the-lent-skin)).
 
 ## Pilgrim Fist
 
@@ -1776,7 +1776,7 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 
 ??? note "Design note"
 
-    *Broken Worlds* gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many.
+    The lore gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many.
 
 ???+ info "Tree diagram"
 
@@ -1916,7 +1916,7 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 ??? note "Design note"
 
-    *Broken Worlds* gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
+    The lore gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
 
 ## Rider of the Endless Path
 
@@ -2002,7 +2002,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 ??? note "Design note"
 
-    The lore gives this style one line, so the tree is mostly invented. *Broken Worlds* supplies only the picture of a rider with one of many kinds of mount, never its rules. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
+    The lore gives this style one line, so the tree is mostly invented. All it supplies is the picture of a rider with one of many kinds of mount. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
 
 ## Invincible Heavy Crashing Wave
 
@@ -2161,7 +2161,7 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 ??? note "Design note"
 
-    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from the lore. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
 
 ## Fierce Horse Soul
 
@@ -2223,4 +2223,4 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 ??? note "Design note"
 
-    This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. *Broken Worlds* makes its user unstoppable within sight of a guilty target; that's the picture behind the practice, and its rules aren't used. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+    This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. The lore makes its user unstoppable within sight of a guilty target, and that's the picture behind the practice. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.

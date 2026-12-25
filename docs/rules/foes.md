@@ -77,7 +77,7 @@ Write the new numbers on the foe's card before the fight, and the table never do
 
 ??? note "Design note"
 
-    This used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw. That extra HP used to be added at the table, as one more step. Now it's in the table above and in every stat block, and a foe never loses it against a smaller party.
+    This used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took new to-hit numbers, because characters now land more of what they throw. That extra HP used to be added at the table, as one more step. Now it's in the table above and in every stat block, and a foe never loses it against a smaller party.
 
 **Roles.** Pick one. It adjusts the numbers above and suggests moves.
 
