@@ -110,7 +110,6 @@ body.kpa-page #ksbd-play { position: fixed; inset: 0; margin: 0; max-width: none
 @media (max-width: 40em) {
   #ksbd-play .kpa-pend { max-height: 55%; }
   #ksbd-play .kpa-pend .kp-pending > p:not(.kp-cost):not(.kp-odds):not(.kp-bad):not(.kp-hint) { font-size: 0.85em; }
-  #ksbd-play .kpa-pend .kp-tgthint { display: none; }
 }
 #ksbd-play[data-app] .kp-mbox, #ksbd-play[data-app] .kp-pending { background: #1c191b; }
 
@@ -126,3 +125,7 @@ body.kpa-page #ksbd-play { position: fixed; inset: 0; margin: 0; max-width: none
 /* your turn opens on what was done to you, in full */
 #ksbd-play .kpa-ticker:has(.kp-recap) { max-height: 4.6rem; overflow-y: auto; }
 #ksbd-play .kpa-ticker .kp-recap { white-space: normal; }
+
+/* a picked action says who to click over the top of a wide window's map */
+#ksbd-play .kpa-aim { position: absolute; top: 4rem; left: 0.6rem; z-index: 3; max-width: min(34rem, 45vw); display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 0.5rem 0.4rem 0.8rem; background: rgba(24, 17, 17, 0.93); border: 1px solid #d9a94e; border-radius: 0.4rem; color: #f3e6cf; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+#ksbd-play .kpa-aim .kp-btn { flex: none; margin: 0; }

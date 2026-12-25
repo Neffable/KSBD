@@ -6473,6 +6473,41 @@
   function foeTarget(t, calm) { return t && t.side === "foe" && alive(t) ? (t.def && t.def.invisible && !(t.lit >= G.round) && G.turn && G.turn.u && band(G.turn.u, t) > 0 && !heartOf(G.turn.u, t) ? "can't be seen beyond Close" : "") : "pick a foe"; }
   // does this action aim at a foe? (then tapping a foe on the map starts it)
   function targets(a, u) { try { return a.avail(u, null) === "pick a foe"; } catch (e) { return true; } }
+  function whyNot(a, u, t) { try { return a.avail(u, t); } catch (e) { return "pick a foe"; } }
+  // Aiming: a picked action lights whoever it could be used on, and a tap on one of them uses it.
+  // openTo is the foes it's open to now; a tile stays lit while there's one, whoever is targeted
+  function openTo(a, u) { return targets(a, u) ? enemies(u).filter(function (f) { return alive(f) && !whyNot(a, u, f); }) : []; }
+  function aimWhy(a, u, t) { var why = whyNot(a, u, t); return why && openTo(a, u).length ? "" : why; }
+  function takesWager(a, u) { return a.wager === true || (typeof a.wager === "function" && a.wager(u)); }
+  // the allies an action can be given to (one with a wager picks for itself, as its card has no such choice)
+  function alliesFor(a, u) {
+    if (takesWager(a, u)) return [];
+    var pcs = sideOf("pc");
+    return a.picker === "downed" ? fallenBy(u).filter(function (x) { return u.F >= rescueCost(x); })
+      : a.picker === "gally" ? pcs.filter(function (x) { return (x !== u || (typeof a.gme === "function" ? a.gme(u) : a.gme)) && !x.crew && (a.gname === "Lend the Skin" ? canWear(u, lendReach(u)).indexOf(x) >= 0 : band(x, u) <= a.gr); })
+      : a.picker === "ally" ? pcs.filter(function (x) { return x !== u && !x.crew && band(x, u) <= 1; })
+      : a.picker === "kindle" ? pcs.filter(function (x) { return !x.crew && band(x, u) <= 2; }) : [];
+  }
+  function kindleModes(u, to) {
+    var self = to === u.id;
+    // only an Iron Monk can give their own breath back to themselves
+    var modes = [["vigor", self ? "Gain vigor (2 per Flame)" : "Give vigor (2 per Flame)"], ["clear", "Clear a status (2)"]];
+    if (!self) modes.unshift(["flame", "Give Flame"]); else if (u.disc !== "Iron Monk") modes.shift();
+    return modes;
+  }
+  // who the picked action could be used on: tokens to tap, not zones to walk to
+  function aimedAt(u) {
+    var p = UI.pending, a = p && !G.busy ? actionById(p.id) : null;
+    if (!a || ["Rush", "Sprint"].indexOf(a.id) >= 0 || a.picker === "dir") return [];
+    return openTo(a, u).concat(whyNot(a, u, byId(UI.sel)) ? [] : alliesFor(a, u));
+  }
+  // what a wager on t can be
+  function wagerRange(u, a, t) {
+    var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null, hands = a.id === "Killing blow" || a.id === "The Head Leaves the Body";
+    if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
+    var min = (a.id === "Signature" && u.sigGeneric) ? 1 : (a.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
+    return { min: min, max: Math.max(min, a.cap ? Math.min(u.F, a.cap(u)) : u.F), hands: hands, gat: gat };
+  }
   function minWager(u, t, ignoreGuard, gm) {
     if (ignoreGuard || (u.gp && u.gp.length && gmatch(u, "ignGuard", "strike", t, gctx(u, t, "strike", { preview: true })).length)) return 1; return Math.max(1, guardOf(t, u) - (gm || 0)); }
   // the wager choices for a Strike-like action, best first: one row per amount with rough damage
@@ -11516,6 +11551,7 @@
 
   // ---- what the person running the foes sees
   function gmWait() { var w = G && myWait(); return w && w.kind === "foe" && !G.busy ? w : null; }
+  function wagerMoved(t, n) { return t.name + " needs a different wager, so it's now " + n + ". " + tapWord() + " again to go."; }
   function gmSend(key, wager) { UI.gm = null; if (NET.guest) NET.act({ k: "foe", key: key, w: wager }); else { var w = gmWait(); if (w) w.resolve(key, wager); } }
   // tapping zone c: a step there, or a rush at whoever is in it
   function gmZone(w, c) {
@@ -11540,12 +11576,22 @@
   }
   function gmCost(o) { return [o.slot, o.flame ? o.flame + " Flame" : ""].filter(Boolean).join(" · "); }
   function gmPending(w) { return UI.gm && w.opts.filter(function (o) { return o.key === UI.gm && !o.off; })[0] || null; }
+  // the picked move, on this target
+  function gmSame(w, id) {
+    var was = gmPending(w);
+    return was && was.t ? w.opts.filter(function (q) { return q.id === was.id && (q.n || "") === (was.n || "") && q.t === id && !q.off; })[0] || null : null;
+  }
+  function gmWager(o) { return clamp(UI.gmw === undefined || UI.gmw === null ? o.max : UI.gmw, o.min, o.max); }
+  function gmAimText(w, o) { return tapWord() + " a lit target to use " + esc(o.label || o.id) + (o.min !== undefined ? " with <b>" + gmWager(o) + " Flame</b>" + (gmWager(o) === w.u.F && w.u.F > 0 ? " (all in)" : "") : "") + "."; }
   // the card a picked move opens: what it does, the odds, and the wager
   function gmCard(w, o) {
-    var out = '<div class="kp-pending kp-pk-' + o.kind + '"><h4><span class="kp-lg kp-k-' + o.kind + '">' + KINDS[o.kind].label + "</span> " + esc(o.label || o.id) + '</h4><p class="kp-cost">' + esc(gmCost(o)) + "</p><p>" + esc(o.text || "") + "</p>" + gmOdds(w, o), go;
+    var out = '<div class="kp-pending kp-pk-' + o.kind + '"><h4><span class="kp-lg kp-k-' + o.kind + '">' + KINDS[o.kind].label + "</span> " + esc(o.label || o.id) + '</h4><p class="kp-cost">' + esc(gmCost(o)) + "</p><p>" + esc(o.text || "") + "</p>" + gmOdds(w, o) + (o.t ? '<p class="kp-aimline">🎯 ' + gmAimText(w, o) + "</p>" : "") + (UI.gmnote ? '<p class="kp-hint kp-aimnote">' + esc(UI.gmnote) + "</p>" : ""), go = "";
     if (o.min !== undefined) {
-      go = ""; for (var n = o.max; n >= o.min; n--) go += '<button type="button" class="kp-btn' + (n === o.max ? " kp-main" : "") + '" data-gmgo="' + esc(o.key) + '" data-w="' + n + '">Wager ' + n + (n === w.u.F && n > 0 ? " (all in)" : "") + "</button>";
-    } else go = '<button type="button" class="kp-btn kp-main" data-gmgo="' + esc(o.key) + '">Use ' + esc(o.label || o.id) + "</button>";
+      out += '<div class="kp-wset" role="group" aria-label="Flame to wager">';
+      for (var n = o.max; n >= o.min; n--) out += '<button type="button" class="kp-btn' + (n === gmWager(o) ? " kp-on" : "") + '" data-gmw="' + n + '" aria-pressed="' + (n === gmWager(o)) + '" aria-label="Wager ' + n + '"><b>' + n + "</b>" + (n === w.u.F && n > 0 ? "<small>all in</small>" : "") + "</button>";
+      out += "</div>";
+    }
+    go = '<button type="button" class="kp-btn' + (o.t ? "" : " kp-main") + '" data-gmgo="' + esc(o.key) + '"' + (o.min !== undefined ? ' data-w="' + gmWager(o) + '"' : "") + ">Use " + esc(o.label || o.id) + (o.t ? " on " + esc(byId(o.t).name) : "") + "</button>";
     return out + '<div class="kp-row">' + go + '<button type="button" class="kp-btn" data-gmback="1">Back</button></div></div>';
   }
   function gmTiles(w) {
@@ -11590,18 +11636,25 @@
   function gmClick(ds, el) {
     var w = gmWait(); if (!w) return false;
     if (ds.gmback) { UI.gm = null; render(); return true; }
+    if (ds.gmw) { UI.gmw = +ds.gmw; UI.gmnote = ""; render(); return true; }
     if (ds.gmgo) { gmSend(ds.gmgo, ds.w === undefined ? undefined : +ds.w); return true; }
     if (ds.gmo) {
       var o = w.opts.filter(function (q) { return q.key === ds.gmo; })[0];
       if (!o || el.getAttribute("aria-disabled")) return true;
-      if (o.min === undefined && UI.setup.confirm === false) gmSend(o.key); else { UI.gm = o.key; UI.sheet = UI.sheet === "turn" ? UI.sheet : null; render(); }
+      UI.gmw = null; UI.gmnote = "";
+      if (!o.t && o.min === undefined && UI.setup.confirm === false) gmSend(o.key); else { UI.gm = o.key; UI.sheet = UI.sheet === "turn" ? UI.sheet : null; render(); }
       return true;
     }
     if (ds.unit && w.ts.indexOf(ds.unit) < 0) return true; // its own side: long-press or hover for the card
     if (ds.tgt || ds.unit) {
-      var was = gmPending(w), id = ds.tgt || ds.unit; UI.sel = id; UI.look = ds.tgt || null;
-      // the same move, on the new target, if it's open to it
-      if (was && was.t) { var same = w.opts.filter(function (q) { return q.id === was.id && (q.n || "") === (was.n || "") && q.t === id && !q.off; })[0]; UI.gm = same ? same.key : null; }
+      var was = gmPending(w), id = ds.tgt || ds.unit, same = gmSame(w, id); UI.sel = id; UI.look = ds.tgt || null;
+      // the same move, on the new target, if it's open to it: a tap on its token makes it
+      if (was && was.t) UI.gm = same ? same.key : null;
+      if (same && ds.unit) {
+        var gwas = same.min === undefined ? undefined : gmWager(was), gnow = same.min === undefined ? undefined : clamp(gwas, same.min, same.max);
+        if (gwas === gnow) { gmSend(same.key, gnow); return true; }
+        UI.gmw = gnow; UI.gmnote = wagerMoved(byId(id), gnow);
+      }
       render(); return true;
     }
     if (ds.col !== undefined && !ds.unit) { var z = gmZone(w, +ds.col); if (z) gmSend(z.key); return true; }
@@ -11903,9 +11956,10 @@
     if (me && u === me && !G.busy && (!UI.pending || (UI.pending.id === "Sprint" || UI.pending.id === "Rush"))) cls += " kp-drag";
     var gw = gmWait();
     if (gw && gw.ts.indexOf(u.id) >= 0 && band(gw.u, u) <= gw.u.reach) cls += " kp-inreach";
+    if (gw && gmSame(gw, u.id)) cls += " kp-tgtable";
     var pa = me && UI.pending && !G.busy ? actionById(UI.pending.id) : null;
     if (pa && targets(pa, me) && u.side === "foe" && alive(u)) cls += pa.avail(me, u) ? " kp-tgtno" : " kp-tgtable";
-    if (pa && pa.picker === "ally" && u.side === "pc" && u !== me && !u.crew && band(u, me) <= 1) cls += " kp-tgtable";
+    if (pa && pa.picker && u.side === "pc" && !G.busy && alliesFor(pa, me).indexOf(u) >= 0 && !aimWhy(pa, me, byId(UI.sel))) cls += " kp-tgtable";
     var mob = u.kind === "mob", dark = hid(u);
     var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : Math.max(0, u.HP) / u.maxHP;
     var vfrac = dark || mob ? 0 : u.beast ? u.hide / Math.max(1, u.hideMax) : u.vig ? Math.min(1, u.vig / (u.vigmax || u.vig)) : 0;
@@ -12085,9 +12139,10 @@
   function zonePick(me) {
     if (!me || !UI.pending || G.busy) return null;
     var a = actionById(UI.pending.id);
-    if (!a || a.picker !== "gzone") return null;
-    return gzones(me, a, byId(UI.sel), UI.pending);
+    if (!a || aimWhy(a, me, byId(UI.sel))) return null;
+    return a.picker === "gzone" ? gzones(me, a, byId(UI.sel), UI.pending) : a.picker === "teleport" ? jumpZones(me, UI.pending.n) : null;
   }
+  function jumpZones(u, n) { return ZS().filter(function (z) { return z.i !== u.pos && dist(u.pos, z.i) <= n; }).map(function (z) { return z.i; }); }
   function gzones(u, a, t, p) {
     var gx = a.gzone;
     if (gx.x === "self") return zonesIn(u, gx.wn && p && p.spendWill ? gx.wn : gx.n).filter(function (z) { return z !== u.pos; }); // a teleport
@@ -12143,11 +12198,11 @@
   // What stepping into zone (c, r) would do for the hero whose turn it is.
   // Mirrors freeMove() and the Sprint action. Returns null if the step isn't possible.
   function moveInfo(c, r) {
-    var gw = gmWait(); if (gw) return gmMove(gw, c);
+    var gw = gmWait(), aimed = gw && gmPending(gw); if (gw) return aimed && aimed.t ? null : gmMove(gw, c);
     if (!myWait() || myWait().kind !== "act" || G.busy) return null;
     if (TUT.on && !TUT.moves(c)) return null;
     var u = myWait().u, t = G.turn;
-    if (!u) return null;
+    if (!u || aimedAt(u).length) return null; // with an action aimed, a tap on the map picks who, not where to walk
     var dd = dist(u.pos, c);
     if (dd < 1 || dd > (UI.pending && UI.pending.id === "Rush" ? rushBands(u) : u.tpl === "white" && UI.moveTwo && !t.moved ? 2 : 1)) return null;
     var np = { c: c, r: r };
@@ -12332,7 +12387,7 @@
       var pr = isPressTile(a.id), pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       if (pr || pc) out += '<p class="kp-odds">vs ' + esc(t.name) + ": <b>" + (pr ? pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>" : pc + "</b> to hit") + "</p>";
     }
-    if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick a foe first, or tap this and then a foe." : "Can't: " + esc(why) + ".") + "</p>";
+    if (why) out += '<p class="kp-bad">' + (why === "pick a foe" ? "Pick this, then a foe." : openTo(a, u).length ? "Not on " + esc(t.name) + ": " + esc(why) + ". Pick this, then a lit foe." : "Can't: " + esc(why) + ".") + "</p>";
     return out;
   }
   // ---- area previews: which zones and characters an action would touch,
@@ -12598,7 +12653,7 @@
       if (TUT.on && !TUT.shows(a.id)) return;
       if (a.id === "Change Form" || a.id === "Gem form" || a.id === "Light the fire" || a.id === "Put the fire out") return; // on or under the stance button
       if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
-      var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
+      var why = aimWhy(a, u, t);
       if (a.id === "Fly up" || a.id === "Fly down") { groups.fly.push(btn(a.id, a.id, why, a)); return; }
       var label = a.id === "Signature" ? u.sig : (a.label || a.id);
       groups[a.group].push(btn(a.id, label, why, a, a.group === "sig" ? "kp-sigb" : ""));
@@ -12664,7 +12719,7 @@
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
       '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button>' + (wide ? topEnd() : "") + '</header>';
     if (wide) {
-      return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + logHtml("kpa-log") +
+      return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + aimBar() + logHtml("kpa-log") +
         '<aside class="kpa-side">' + panelHtml() + "</aside></div>" + modalHtml() + "</div>";
     }
     var pend = UI.pending && myWait() && myWait().kind === "act" ? '<div class="kpa-pend">' + pendingHtml(myWait().u, byId(UI.sel)) + "</div>" : gmWait() && gmPending(gmWait()) ? '<div class="kpa-pend">' + gmCard(gmWait(), gmPending(gmWait())) + "</div>" : "";
@@ -12672,52 +12727,66 @@
       (pend || '<button type="button" class="kpa-ticker" data-sheet="log">' + last + "</button>") + "</div>" + hotbarHtml() + sheetHtml() + modalHtml() + "</div>";
   }
 
+  // how to use the picked action from the map: who or what to tap, and with how much
+  function tapWord() { return window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches ? "Click" : "Tap"; }
+  function aimText(u, t) {
+    var p = UI.pending, a = p && actionById(p.id); if (!a) return "";
+    var foes = openTo(a, u), ok = !whyNot(a, u, t), name = esc(p.id === "Signature" ? u.sig : a.label || a.id), tap = tapWord();
+    if (foes.length && (takesWager(a, u) || !a.gzone && !alliesFor(a, u).length)) return tap + " a lit foe to use " + name + (p.wager !== undefined && ok ? " with <b>" + p.wager + " Flame</b>" + (p.wager === u.F && p.wager > 0 ? " (all in)" : "") : "") + ".";
+    if (!ok) return foes.length ? tap + " a lit foe first." : "";
+    if (alliesFor(a, u).length) return (foes.length ? "On " + esc(t.name) + ". " : "") + tap + " a lit ally to use " + name + ".";
+    if (a.picker === "gzone" || a.picker === "teleport") return (foes.length ? "On " + esc(t.name) + ". " : "") + tap + " a lit zone to use " + name + ".";
+    return "";
+  }
+  // in a wide window the same line lies over the top of the map, where you're looking
+  function aimBar() {
+    var w = !G.over && myWait(); if (!w || G.busy || UI.modal || UI.pushPick) return "";
+    var o = w.kind === "foe" && gmPending(w), say = w.kind === "act" && UI.pending ? aimText(w.u, byId(UI.sel)) : o && o.t ? gmAimText(w, o) : "";
+    return say ? '<div class="kpa-aim" role="status"><span>🎯 ' + say + '</span><button type="button" class="kp-btn kp-sm" ' + (o ? "data-gmback" : "data-cancel") + '="1">Cancel</button></div>' : "";
+  }
+
   function pendingHtml(u, t) {
     var p = UI.pending, a = actionById(p.id), k = kindOf(a);
     var why; try { why = a.avail(u, t); } catch (e) { why = "pick a foe"; }
-    var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p><p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
+    var out = '<div class="kp-pending kp-pk-' + k + '"><h4><span class="kp-lg kp-k-' + k + '">' + KINDS[k].label + "</span> " + esc(p.id === "Signature" ? u.sig : a.label || p.id) + '</h4><p class="kp-cost">' + esc(costText(a, u)) + "</p>";
+    var about = "<p>" + esc(p.id === "Signature" ? SIGTEXT[u.sig] : TEXT[a.textId || p.id] || "") + "</p>";
     if (t && t.side === "foe" && (k === "attack" || k === "gambit") && a.id !== "Get Him!" && a.id !== "Make an Example") {
       var pr = isPressTile(a.id), hc = hitChance(u, t, pr ? "press" : k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
       var pc = pr ? "" : oddsSeen(hid(t), u, t, k === "gambit" ? "gambit" : "strike", a.id === "Killing blow" || a.id === "The Head Leaves the Body" ? { hands: true } : null);
-      out += '<p class="kp-odds">Against ' + nm(t) + ": " + (pr ? "<b>" + pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>." : (hid(t) && !pc ? (defSeen(t, u) ? "its Defense is <b>" + esc(defSeen(t, u)) + "</b>" : "its Defense is hidden") + " (you roll d20" + (u.hit ? " +" + u.hit : "") : "<b>" + pc + "</b> to hit (Defense " + (hid(t) ? defSeen(t, u) : defense(t, u))) + (u.hit && pc ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ").") + "</p>";
+      about += '<p class="kp-odds">Against ' + nm(t) + ": " + (pr ? "<b>" + pressSays(u, t, a.id === "Rush" ? { plus: 1 } : null) + "</b>." : (hid(t) && !pc ? (defSeen(t, u) ? "its Defense is <b>" + esc(defSeen(t, u)) + "</b>" : "its Defense is hidden") + " (you roll d20" + (u.hit ? " +" + u.hit : "") : "<b>" + pc + "</b> to hit (Defense " + (hid(t) ? defSeen(t, u) : defense(t, u))) + (u.hit && pc ? ", you +" + u.hit : "") + (hc.net ? ", " + Math.abs(hc.net) + (hc.net > 0 ? " boon" : " curse") + (Math.abs(hc.net) > 1 ? "s" : "") : "") + (hc.why.length ? ": " + esc(hc.why.join(", ")) : "") + ").") + "</p>";
     }
-    if (targets(a, u)) out += '<p class="kp-hint kp-tgthint">🎯 Tap a lit foe on the map to ' + (p.wager !== undefined || a.picker ? "target it." : "use it on them.") + "</p>";
+    var how = aimText(u, t);
+    if (how) out += '<p class="kp-aimline">🎯 ' + how + "</p>";
+    if (p.note) out += '<p class="kp-hint kp-aimnote">' + esc(p.note) + "</p>";
+    // a wager is set before the foe is tapped, so on a small screen it comes before the reading
+    if (why || p.wager === undefined || p.preview) { out += about; about = ""; }
     if (a.id === "Rush") out += '<p class="kp-hint">Or drag ' + esc(u.name) + " into a lit foe's zone to charge them.</p>";
-    if (a.picker === "ally") out += '<p class="kp-hint kp-tgthint">Tap a lit ally on the map, or pick one below.</p>';
     if (why) return out + '<p class="kp-bad">Can\'t right now: ' + esc(why) + '.</p><div class="kp-row"><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
-    if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : a.label || p.id) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
+    if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : a.label || p.id) + (targets(a, u) ? " on " + esc(t.name) : "") + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.wager !== undefined) {
-      var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null;
-      var hands = p.id === "Killing blow" || p.id === "The Head Leaves the Body";
-      if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
-      var min = (p.id === "Signature" && u.sigGeneric) ? 1 : (p.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
-      var max = a.cap ? Math.min(u.F, a.cap(u)) : u.F;
-      p.wager = clamp(p.wager, min, Math.max(min, max));
+      var wr = wagerRange(u, a, t), min = wr.min, max = wr.max, hands = wr.hands, gat = wr.gat;
+      p.wager = clamp(p.wager, min, max);
       if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + (a.gen && gatk(u, a.gname).term ? " damage" : " Edge")) + ")</label>";
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
-      // the same card as Draw and Cut's: pick the amount and it goes
+      // the amount is set here, and a tap on a lit foe attacks with it
       var capText = a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "";
-      out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + " Pick how much:</p>" +
-        wagerChoices(u, t, min, max, { hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat }).map(function (c) {
-          return '<button type="button" class="kp-btn kp-mopt kp-main" data-wgo="' + c.v + '"><span>' + esc(c.label) + "</span><small>" + esc(c.text) + "</small></button>";
-        }).join("") + '<button type="button" class="kp-btn kp-mopt" data-cancel="1"><span>Back</span><small>Keep your Flame and pick something else</small></button></div></div>';
+      var rows = wagerChoices(u, t, min, max, { hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
+      out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
+        return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : "~" + c.dmg) + "</small></button>";
+      }).join("") + '</div><p class="kp-wnow"><b>' + esc(now.label) + ".</b> " + esc(now.text) + ".</p></div>" + about;
+      out += '<div class="kp-row"><button type="button" class="kp-btn' + (targets(a, u) ? "" : " kp-main") + '" data-go="1">Use on ' + esc(t.name) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
       return out;
     }
     if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + (a.gen && gatk(u, a.gname).term ? " damage" : " Edge")) + ")</label>";
     if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
     if (a.picker === "ally" || a.picker === "downed" || a.picker === "kindle" || a.picker === "gally") {
-      var list = a.picker === "downed" ? fallenBy(u).filter(function (x) { return u.F >= rescueCost(x); })
-        : a.picker === "gally" ? sideOf("pc").filter(function (x) { return (x !== u || (typeof a.gme === "function" ? a.gme(u) : a.gme)) && !x.crew && (a.gname === "Lend the Skin" ? canWear(u, lendReach(u)).indexOf(x) >= 0 : band(x, u) <= a.gr); })
-        : a.picker === "ally" ? sideOf("pc").filter(function (x) { return x !== u && !x.crew && band(x, u) <= 1; })
-          : sideOf("pc").filter(function (x) { return !x.crew && band(x, u) <= 2; });
+      var list = alliesFor(a, u);
       if (!p.ally || !list.some(function (x) { return x.id === p.ally; })) p.ally = list[0] ? list[0].id : null;
       out += '<div class="kp-row">' + list.map(function (x) { return '<button type="button" class="kp-btn' + (p.ally === x.id ? " kp-on" : "") + '" data-ally="' + x.id + '">' + esc(x.name) + (x === u ? " (self)" : "") + "</button>"; }).join("") + "</div>";
     }
     if (a.picker === "kindle") {
-      var self = p.ally === u.id;
-      // only an Iron Monk can give their own breath back to themselves
-      var modes = [["vigor", self ? "Gain vigor (2 per Flame)" : "Give vigor (2 per Flame)"], ["clear", "Clear a status (2)"]];
-      if (!self) modes.unshift(["flame", "Give Flame"]); else if (u.disc !== "Iron Monk") modes.shift();
+      var modes = kindleModes(u, p.ally);
       if (!modes.some(function (m) { return m[0] === p.mode; })) p.mode = modes[0][0];
       out += '<div class="kp-row">' + modes.map(function (m) { return '<button type="button" class="kp-btn' + (p.mode === m[0] ? " kp-on" : "") + '" data-mode="' + m[0] + '">' + esc(m[1]) + "</button>"; }).join("") + "</div>";
       if (p.mode !== "clear") { p.n = clamp(p.n || 1, 1, u.F); out += '<div class="kp-wager"><button type="button" class="kp-btn" data-n="-1">−</button><b>' + p.n + '</b> Flame<button type="button" class="kp-btn" data-n="1">+</button></div>'; }
@@ -12734,7 +12803,7 @@
     if (a.picker === "gzone") {
       var gx = a.gzone, zl = gzones(u, a, t, p);
       if (p.dest === undefined || zl.indexOf(p.dest) < 0) p.dest = gx.x === "self" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : zl[0]) : gx.x === "ward" ? (t && zl.indexOf(t.pos) >= 0 ? t.pos : u.pos) : gx.x === "terrain" ? zl[0] : trapZone(u, gx, null);
-      out += '<p class="kp-hint">Where? Tap a lit zone, or pick one below.</p><div class="kp-row">' +
+      out += '<div class="kp-row">' +
         zl.map(function (z) { return '<button type="button" class="kp-btn kp-sm' + (p.dest === z ? " kp-on" : "") + '" data-dest="' + z + '">' + esc(ZS()[z].name) + "</button>"; }).join("") + "</div>";
       if (gx.x === "terrain") {
         var pls = groundPlans(u, gx, null, t).filter(function (q) { return q.z === p.dest; });
@@ -12744,7 +12813,7 @@
     }
     if (a.picker === "teleport") {
       p.n = clamp(p.n || Math.min(2, u.will), 1, Math.max(1, Math.min(2, u.will)));
-      var tz = ZS().filter(function (z) { return z.i !== u.pos && dist(u.pos, z.i) <= p.n; }).map(function (z) { return z.i; });
+      var tz = jumpZones(u, p.n);
       if (p.dest === undefined || tz.indexOf(p.dest) < 0) p.dest = tz[0];
       out += '<p class="kp-hint">Teleport up to ' + p.n + " band" + (p.n > 1 ? "s" : "") + " (Will " + u.will + ")" + (u.will >= 2 ? ' <button type="button" class="kp-btn kp-sm" data-n="' + (p.n === 1 ? 1 : -1) + '">' + (p.n === 1 ? "2 bands" : "1 band") + "</button>" : "") + '</p><div class="kp-row">' +
         tz.map(function (z) { return '<button type="button" class="kp-btn kp-sm' + (p.dest === z ? " kp-on" : "") + '" data-dest="' + z + '">' + esc(ZS()[z].name) + (feat(z, 0, "hazard", u) ? " ⚠" : "") + "</button>"; }).join("") + "</div>";
@@ -12872,7 +12941,7 @@
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
       (Object.keys(s.party || {}).some(function (k) { return s.party[k] && s.party[k] !== "off" && HEROES[k] && HEROES[k].disc === "The Boss"; })
         ? '<label class="kp-chk"><input type="checkbox" data-cmdcrew ' + (s.cmdCrew ? "checked" : "") + "> Command the Boss's crew: move it and pick its attack yourself (untick and it acts on its own after the Boss)</label>" : "") +
-      '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick to act on the first tap)</label>" +
+      '<label class="kp-chk"><input type="checkbox" data-confirm ' + (s.confirm !== false ? "checked" : "") + "> Show what an action does before using it (untick and one that needs no target starts on the first tap)</label>" +
       '<label class="kp-chk"><input type="checkbox" data-hidefoes ' + (hidesFoes() ? "checked" : "") + "> Hide the foes' stats: players see only Flame, Guard and whether a foe is bloodied. Its moves show once it has used them, and your attacks narrow down its Defense and Armor" + (NET.on ? ". Whoever runs the foes still sees everything" : "") + "</label>" +
       speedRow() + diceRow() +
       '<div class="kp-row">' + (camp ? CAMP.goHtml() : arena ? CAMP.arena.introGo() : '<button type="button" class="kp-btn kp-main" data-cmd="start"' + (n && (!built || FIGHTS.ready()) ? "" : " disabled") + ">Start the fight</button>") + "</div>" +
@@ -14472,7 +14541,7 @@
   // Keyboard (desktop): 1-9 and 0 pick action tiles (or a choice in a pop-up),
   // Enter confirms the open action, E ends the turn, U or Ctrl+Z undoes,
   // T and Shift+T step through the foes as targets, Esc backs out, ? lists the keys.
-  var KEYS = [["1–9, 0", "pick an action tile, or a choice in a pop-up"], ["Enter", "use the open action (its top choice)"], ["S", "show your stances"], ["E", "end the turn"],
+  var KEYS = [["1–9, 0", "pick an action tile, or a choice in a pop-up"], ["Enter", "use the open action on the foe its card names"], ["S", "show your stances"], ["E", "end the turn"],
     ["U or Ctrl+Z", "undo (back past End turn too)"], ["T / Shift+T", "next / previous foe as the target"], ["Esc", "back out of an action"], ["Q / R", "turn a map shown in 3D"], ["?", "show or hide these keys"]];
   function keysHtml() {
     if (!UI.keys) return "";
@@ -14506,7 +14575,7 @@
     if ((k === "u" || k === "U") && mine && canUndo()) { ev.preventDefault(); undo(); render(); return; }
     if ((k === "e" || k === "E") && mine && myWait().kind === "act" && !UI.pushPick) { ev.preventDefault(); endMine(); return; }
     if (k === "Enter" && UI.pending && mine && !(ev.target && ev.target.closest && ev.target.closest("button"))) {
-      if (clickIf(".kp-pending [data-go]") || clickIf(".kp-pending [data-wgo]")) ev.preventDefault();
+      if (clickIf(".kp-pending [data-go]")) ev.preventDefault();
       return;
     }
     if ((k === "t" || k === "T") && mine) {
@@ -14528,6 +14597,42 @@
     var el = ev.target;
     if (el.tagName === "SELECT" && el.dataset.convon) { UI.setup.convOn = UI.setup.convOn || {}; UI.setup.convOn[el.dataset.convon] = el.value; saveSetup(); }
   });
+  function usePending() { var o = Object.assign({}, UI.pending); ["preview", "off", "note"].forEach(function (k) { delete o[k]; }); exec(UI.pending.id, o); }
+  // A tap on a character with an action picked: uses it on them if it's open to them. A tap
+  // that would change the wager only shows the new one, so no one spends Flame they didn't pick.
+  function aimUnit(x) {
+    var me = myWait().u, p = UI.pending, a = actionById(p.id);
+    if (x && x.side === "foe" && targets(a, me)) {
+      UI.sel = x.id; delete p.note;
+      if (whyNot(a, me, x)) { render(); return true; }
+      delete p.off;
+      if (!takesWager(a, me) && (alliesFor(a, me).length || a.picker === "gzone")) { render(); return true; } // now who, or where
+      if (takesWager(a, me)) {
+        delete p.preview;
+        var first = p.wager === undefined, wr = wagerRange(me, a, x), n = clamp(first ? me.F : p.wager, wr.min, wr.max);
+        if (first) p.spendWill = me.will >= 3;
+        if (n !== p.wager) { p.wager = n; if (!first) p.note = wagerMoved(x, n); render(); return true; }
+      }
+      usePending(); return true;
+    }
+    if (x && alliesFor(a, me).indexOf(x) >= 0) {
+      p.ally = x.id;
+      // what's being given has to suit them; if it doesn't, the card shows what would
+      var fits = a.picker !== "kindle" || kindleModes(me, x.id).some(function (m) { return m[0] === p.mode; });
+      if (fits && !whyNot(a, me, byId(UI.sel))) usePending(); else render();
+      return true;
+    }
+    return false;
+  }
+  function aimZone(c) {
+    var me = myWait().u, p = UI.pending, a = actionById(p.id), t = byId(UI.sel);
+    p.dest = c; p.mode = undefined;
+    // ground that can be shaped more than one way there: pick which on the card
+    var ways = a.gzone && a.gzone.x === "terrain" ? groundPlans(me, a.gzone, null, t).filter(function (q) { return q.z === c; }).length : 1;
+    if (ways > 1 || takesWager(a, me) || whyNot(a, me, t)) { render(); return; }
+    if (a.gzone && a.gzone.x === "terrain") p.mode = "0";
+    usePending();
+  }
   root.addEventListener("click", function (ev) {
     if (suppressClick) { suppressClick = false; ev.preventDefault(); return; }
     if (ev.target.closest("[data-zoomfit]")) { zoomBtn(); return; }
@@ -14535,8 +14640,12 @@
     // picking where a push goes: a tap anywhere in a lit hex picks it
     var pz = myPush() && !askedMe() && ev.target.closest(".kp-board .kp-col.kp-pushopt");
     if (pz && root.contains(pz)) { sendPush(+pz.dataset.col); return; }
-    var gzp = UI.pending && G && !UI.modal && ev.target.closest(".kp-board .kp-col.kp-zpick");
-    if (gzp && root.contains(gzp)) { UI.pending.dest = +gzp.dataset.col; UI.pending.mode = undefined; render(); return; }
+    var aiming = UI.pending && G && !UI.modal && !askedMe() && myWait() && myWait().kind === "act" && !G.busy;
+    var gzp = aiming && !(ev.target.closest(".kp-tok.kp-tgtable")) && ev.target.closest(".kp-board .kp-col.kp-zpick");
+    if (gzp && root.contains(gzp)) { aimZone(+gzp.dataset.col); return; }
+    // the ground under a lit target (and its name) counts as the target, if it's the only one there
+    var under = (aiming || G && gmWait() && gmPending(gmWait())) && ev.target.closest(".kp-board .kp-hexp, .kp-board .kp-colh"), on = under ? under.closest(".kp-col").querySelectorAll(".kp-tok.kp-tgtable") : [];
+    if (on.length === 1) { on[0].click(); return; }
     var zh = ev.target.closest(".kp-board .kp-colh") || D3.named(ev.target);
     if (zh && G && UI.screen !== "setup") {
       var zc = +zh.parentNode.dataset.col, zr = +zh.parentNode.dataset.row;
@@ -14609,21 +14718,7 @@
     if (!G) return;
     if (gmClick(ds, el)) return;
     if (ds.sheet) { UI.sheet = ds.sheet === "close" || UI.sheet === ds.sheet && el.closest(".kpa-top, .kpa-main, .kpa-bar") ? null : ds.sheet; render(); return; }
-    if (ds.unit && UI.pending && myWait() && myWait().kind === "act" && !G.busy) {
-      var pu = byId(ds.unit), pme = myWait().u, pact = actionById(UI.pending.id);
-      if (pu && pu.side === "foe" && targets(pact, pme)) {
-        UI.sel = pu.id;
-        var pw = pact.wager === true || (typeof pact.wager === "function" && pact.wager(pme));
-        if (!pact.avail(pme, pu)) {
-          // a plain action starts at once; one with a wager or a choice opens its card on this target
-          if (!pw && !pact.picker) { var po = Object.assign({}, UI.pending); delete po.preview; delete po.off; exec(pact.id, po); return; }
-          delete UI.pending.off;
-          if (pw && UI.pending.wager === undefined) { UI.pending.wager = pme.F; UI.pending.spendWill = pme.will >= 3; delete UI.pending.preview; }
-        }
-        render(); return;
-      }
-      if (pu && pact.picker === "ally" && pu.side === "pc" && pu !== pme) { UI.pending.ally = pu.id; render(); return; }
-    }
+    if (ds.unit && UI.pending && myWait() && myWait().kind === "act" && !G.busy && aimUnit(byId(ds.unit))) return;
     if (ds.unit) {
       var u = byId(ds.unit);
       UI.rangeFrom = ds.unit;
@@ -14656,25 +14751,28 @@
     }
     if (ds.act && myWait() && myWait().kind === "act" && !G.busy) {
       var a = actionById(ds.act), me = myWait().u;
+      if (whyNot(a, me, byId(UI.sel))) { // the one targeted won't do: the card describes the nearest who will
+        var can = openTo(a, me).sort(function (x, y) { return band(x, me) - band(y, me); })[0];
+        if (can) UI.sel = can.id;
+      }
       if (el.getAttribute("aria-disabled")) { UI.pending = { id: a.id, preview: true, off: true }; render(); return; }
-      var needsPick = a.wager === true || (typeof a.wager === "function" && a.wager(me)) || a.picker;
-      if (!needsPick && UI.setup.confirm !== false && ["By hand", "Fly up", "Fly down"].indexOf(a.id) < 0) { UI.pending = { id: a.id, preview: true }; render(); return; }
+      var needsPick = takesWager(a, me) || a.picker;
+      if (!needsPick && (UI.setup.confirm !== false || targets(a, me)) && ["By hand", "Fly up", "Fly down"].indexOf(a.id) < 0) { UI.pending = { id: a.id, preview: true }; render(); return; }
       if (needsPick) { UI.pending = { id: a.id, wager: (a.wager ? me.F : undefined), spendWill: me.will >= 3 }; if (a.picker === "teleport") UI.pending.n = Math.min(2, me.will); render(); return; }
       exec(a.id, {});
       return;
     }
     if (UI.pending) {
       var pd = UI.pending;
-      if (ds.w) { pd.wager += +ds.w; render(); return; }
-      if (ds.wgo !== undefined) { var wo = Object.assign({}, pd, { wager: +ds.wgo }); delete wo.preview; delete wo.off; exec(pd.id, wo); return; }
+      if (ds.wset !== undefined) { pd.wager = +ds.wset; delete pd.note; render(); return; }
       if (ds.n) { pd.n = (pd.n || 1) + +ds.n; render(); return; }
       if (ds.ally) { pd.ally = ds.ally; render(); return; }
       if (ds.mode) { pd.mode = ds.mode; render(); return; }
       if (ds.dir) { pd.dir = { to: +ds.dir }; render(); return; }
       if (ds.dest) { pd.dest = +ds.dest; render(); return; }
-      if (ds.opt && el.tagName === "INPUT") { pd[ds.opt] = el.checked; return; }
+      if (ds.opt && el.tagName === "INPUT") { pd[ds.opt] = el.checked; render(); return; }
       if (ds.cancel) { UI.pending = null; render(); return; }
-      if (ds.go) { var o = Object.assign({}, pd); delete o.preview; delete o.off; exec(pd.id, o); return; }
+      if (ds.go) { usePending(); return; }
     }
   });
 

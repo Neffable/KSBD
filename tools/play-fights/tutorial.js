@@ -65,8 +65,9 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
       }
       if (await hi.count()) {
         await pg.waitForTimeout(20);
-        const card = await pg.locator('.kp-tut-hi.kp-wcard').count();
-        const target = card ? pg.locator('.kp-wcard [data-wgo]')[run.wager]() : hi.first();
+        // set the wager first, then tap the bravo with it
+        if (await pg.locator('.kp-tut-hi.kp-wset').count()) await tap(pg.locator('.kp-wset [data-wset]')[run.wager]());
+        const target = hi.first();
         await tap(target).catch(async e => { if ((await st()).waiting) throw e; }); continue;
       }
       if (/dice are real/.test(t)) { ok(await pg.locator('.kp-tile').count() > 6, name + ' tiles open up'); break; }
@@ -94,7 +95,7 @@ const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what); } };
       const act = await pg.evaluate(() => { const o = [...document.querySelectorAll('.kp-tile')].filter(x => !x.getAttribute('aria-disabled')).map(x => x.dataset.act); return ['Strike', 'Press', 'Guard Up', 'Gather'].find(x => o.includes(x)); });
       if (!act) { await pg.locator('[data-cmd="end"]').first().click(); continue; }
       await pg.locator('.kp-tile[data-act="' + act + '"]').click();
-      await pg.locator('[data-go], [data-wgo]').first().click();
+      await pg.locator('[data-go]').first().click();
       await pg.waitForTimeout(30);
     }
     const o = await st(); ok(o.over, name + ' ends'); run.end = o.over + ' r' + o.round;
