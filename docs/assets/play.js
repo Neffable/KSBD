@@ -373,7 +373,7 @@
   // What each ability says (shown on the buttons). Quoted from the rules pages.
   var TEXT = {
     "Press": "No roll: it always hits. +2 Flame, and the target's Guard drops by 1 until a Strike lands.",
-    "Strike": "Wager Flame (at least the target's Guard). Hit: wager + Edge − Armor damage; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
+    "Strike": "Wager Flame (at least the target's Guard). Hit: roll 1d6 for every 3 Flame wagered, +1 for each left over, + Edge − Armor; 20+ adds your Tier. All in = Declared: +Tier damage, but a miss loses all your Flame.",
     "Crew Press": "The crew's one attack this turn, as a Press, with no roll: +2 Flame to the crew, and the target's Guard drops by 1. Each lackey Press can feed the Boss.",
     "Crew Strike": "The crew's one attack this turn, as a Strike: wager its Flame (at least the target's Guard). It deals +1 damage for every three bodies left, and six or more bodies give +1 boon.",
     "Feint": "Gambit. On a hit the target is Exposed: the next Strike against it needs no Guard and ignores Scale.",
@@ -1692,6 +1692,28 @@
     return { v: net > 0 ? best : -best, rolls: rolls, txt: (net > 0 ? " +" : " −") + best + " (" + Math.abs(net) + (net > 0 ? " boon" : " curse") + (Math.abs(net) > 1 ? "s" : "") + ")" };
   }
 
+  // What wagered Flame deals (combat.md, the two attacks): 1d6 for every 3 Flame, and 1 for each left over.
+  // window.KSBD_DIE: tests set every one of these dice to 3, which makes the damage the Flame itself.
+  function flameTxt(n) { var k = Math.floor(n / 3), p = n % 3; return k ? k + "d6" + (p ? " + " + p : "") : String(p); }
+  // the least it can deal ("lo"), the most ("hi"), or the average
+  function flameEst(n, how) { var k = Math.floor(n / 3), p = n % 3; return how === "lo" ? k + p : how === "hi" ? 6 * k + p : Math.round(3.5 * k + p); }
+  function rollFlame(w) {
+    var rolls = [], n = w % 3;
+    for (var i = 0; i < Math.floor(w / 3); i++) { var v = window.KSBD_DIE || TUT.on && TUT.die && TUT.die() || d(6); rolls.push(v); n += v; }
+    return { w: w, n: n, rolls: rolls, txt: rolls.length ? flameTxt(w) + " [" + rolls.join(", ") + "] = " + n : String(n) };
+  }
+  // an attack on several people at once rolls its damage once: the dice are thrown the first time they count
+  function showFlame(a, b, why) { if (!b.shown) { b.shown = true; diceFlame(a, b, why); } return b; }
+  // the wager of a Strike as its damage counts it (some abilities count it more than once)
+  function blowFlame(w, o) { return o.wagerMult ? Math.floor(w * o.wagerMult) : w * (o.doubleWager ? 2 : 1); }
+  // the damage dice of one Strike. Everyone an area hits takes the same roll
+  function strikeBlow(a, t, w, o) {
+    var n = blowFlame(w, o), key = [G.turnNo, a.id, o.label, n].join(), b = o.area && o.noPay && a.areaBlow && a.areaBlow.key === key ? a.areaBlow : null;
+    if (!b) { b = rollFlame(n); b.key = key; }
+    a.areaBlow = b;
+    return showFlame(a, b, o.label);
+  }
+
   // boons and curses on an attack from a to t
   function boons(a, t, kind, o) {
     var b = 0, c = 0, why = [];
@@ -2161,7 +2183,7 @@
       // Clash
       if (kind === "strike" && t.intReady && !S(t, "Sealed") && !t.crew && G.clashRound !== G.round + ":" + t.id) {
         var need = guardOf(a, t);
-        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier. Match their total and the Strike is cancelled; " + (counterReach(t, a) ? "beat it and your counter-Strike also deals your winning margin + Edge, minus their Armor." : gunEmpty(t, a) ? "your gun is empty, so there's no counter-Strike." : "they're beyond your reach, so there's no counter-Strike.") + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
+        if (t.F >= 1) out.push({ id: "clash", who: t, label: "Clash of wills (" + t.name + ")", text: "Wager any Flame. Both add Flame + Tier. Match their total and the Strike is cancelled; " + (counterReach(t, a) ? "beat it and your counter-Strike also deals your winning margin (1d6 for every 3, +1 for each left over) + Edge, minus their Armor." : gunEmpty(t, a) ? "your gun is empty, so there's no counter-Strike." : "they're beyond your reach, so there's no counter-Strike.") + (canOverbear(a) ? " Careful: " + a.name + " can Overbear, answering your bid with up to " + (a.F - (o.wager || 0)) + " more Flame." : "") });
       }
       pcs.forEach(function (p) {
         if (!p.intReady || S(p, "Sealed") || S(p, "Stunned")) return;
@@ -2278,7 +2300,7 @@
       if (foeMayClash(a, t, kind, o) && t.F >= 1 && (hid || t.F + t.T >= theirs)) add(t, "clash", "Clash of wills", "Wager Flame against theirs. Match their total and the Strike is cancelled; beat it and " + t.name + " counters.");
       if (!opts.length) break;
       var got = await askModal(null, "The foes' answer", nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
-        (kind !== "strike" ? "." : hid ? ", and hides the wager." : ", wagering <b>" + w + "</b> Flame (about " + gEstDmg(a, t, w, o, null) + " damage if it hits)."), opts.concat([{ label: "Let it happen", v: null }]));
+        (kind !== "strike" ? "." : hid ? ", and hides the wager." : ", wagering <b>" + w + "</b> Flame (" + gEstSays(a, t, w, o) + " damage if it hits)."), opts.concat([{ label: "Let it happen", v: null }]));
       if (!got) break;
       if (got.id === "shield") {
         got.f.intReady = false;
@@ -2290,7 +2312,7 @@
       if (got.id === "foresee") { called = true; out.defBonus += foeCalls(got.f, t); continue; }
       var bids = [];
       for (var x = t.F; x >= 1; x--) {
-        var win = x + t.T >= theirs, tie = x + t.T === theirs, cd = win && !tie && counterReach(t, a) ? counterDmg(t, a, x + t.T - theirs) : 0;
+        var win = x + t.T >= theirs, tie = x + t.T === theirs, cm = x + t.T - theirs, cd = win && !tie && counterReach(t, a) && counterDmg(t, a, cm, undefined, "hi") ? span2(counterDmg(t, a, cm, undefined, "lo"), counterDmg(t, a, cm, undefined, "hi")) : 0;
         if (hid) bids.push({ label: "Wager " + x, v: x });
         else if (win) bids.push({ label: "Wager " + x + (tie ? ": a tie, the Strike is cancelled (no counter)" : cd ? ": it wins and counters for " + cd : ": it wins, the Strike is cancelled"), text: canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past it" : "", v: x });
       }
@@ -2383,12 +2405,12 @@
       if (ask) to = await askModal(p, "The Turn", nm(p) + " has " + nm(a) + "'s blow. Who does it land on?", near.map(function (f) { return { label: f.name, v: f }; }));
       else to = near.filter(function (f) { return f.kind !== "mob" && gLeft(f) <= w + a.edge + turnBonus(p) - armorOf(f); })[0] || a;
     }
-    var bonus = turnBonus(p), raw = (lion ? 2 * (w + a.edge + p.T) : w + a.edge) + bonus, arm = lion ? 0 : armorOf(to), dmg = Math.max(0, raw - arm + (S(to, "Vulnerable") ? 2 : 0));
+    var bl = showFlame(a, rollFlame(w), "the Turn"), bonus = turnBonus(p), raw = (lion ? 2 * (bl.n + a.edge + p.T) : bl.n + a.edge) + bonus, arm = lion ? 0 : armorOf(to), dmg = Math.max(0, raw - arm + (S(to, "Vulnerable") ? 2 : 0));
     log("roll", "<b>" + (lion ? "The Beetle and the Lion." : "The Turn.") + "</b> " + nm(a) + "'s blow goes round " + nm(p) + " and into " + (to === a ? "the one who threw it" : nm(to)) + (lion ? ", with all " + w + " of its Flame, doubled." : ": " + nm(p) + " staked " + stake + " against " + w + "."));
     moment(p.name + " sent " + a.name + "'s own blow " + (to === a ? "back at it." : "into " + to.name + "."));
     await pause(500);
     stat(p, "counter", dmg);
-    damage(to, dmg, p, { math: ["A turned blow: " + a.name + " → " + to.name, "Its wager " + w, "Its Edge +" + a.edge, lion ? "Your Tier +" + p.T + ", all doubled" : "", bonus ? "Round your circle +" + bonus : "", arm ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : "", "= " + dmg + " damage"].filter(Boolean) });
+    damage(to, dmg, p, { math: ["A turned blow: " + a.name + " → " + to.name, "Its wager " + w + ": " + bl.txt, "Its Edge +" + a.edge, lion ? "Your Tier +" + p.T + ", all doubled" : "", bonus ? "Round your circle +" + bonus : "", arm ? "Armor −" + arm : "", S(to, "Vulnerable") ? "Vulnerable +2" : "", "= " + dmg + " damage"].filter(Boolean) });
     if (to.def && to.def.fx && alive(to)) used(to, "hit");
     var next = p.has["Into the Next One"] ? foesAtClose(p).filter(function (f) { return f !== to; }) : [];
     if (next.length) {
@@ -2474,7 +2496,7 @@
     for (;;) {
       if (reactionAsker(opts)) {
         var desc = nm(a) + " " + (kind === "strike" ? "Strikes" : kind === "press" ? "Presses" : "uses a gambit on") + " " + nm(t) +
-          (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (about " + gEstDmg(a, t, o.wager || 0, o, null) + " damage if it hits)." : ".");
+          (kind === "strike" ? ", wagering <b>" + (o.wager || 0) + "</b> Flame (" + gEstSays(a, t, o.wager || 0, o) + " damage if it hits)." : ".");
         choice = await askModal(null, "Reaction", desc, opts.map(function (x) { return { label: x.label, text: x.text, v: x, who: x.who.id }; }).concat([{ label: "Let it happen", v: null }]));
       } else {
         choice = aiPickReaction(opts, a, t, kind, o);
@@ -2493,7 +2515,7 @@
       }
       var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
       if (wins) choices.push(back); else choices.unshift(back);
-      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin (1d6 for every 3, +1 for each left over) + your Edge (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
@@ -3000,10 +3022,10 @@
   }
 
   // roughly the damage a Strike will deal, before it lands (for the card and the AI)
-  function gEstDmg(a, t, w, o, r) {
+  // how: "lo" or "hi" for the least or the most its dice can do. Once they're rolled (o.blow) it's what they show
+  function gEstDmg(a, t, w, o, r, how) {
     o = o || {};
-    var n = w * (o.doubleWager ? 2 : 1);
-    if (o.wagerMult) n = Math.floor(w * o.wagerMult);
+    var n = o.blow ? o.blow.n : flameEst(blowFlame(w, o), how);
     n += a.edge + (o.edge || 0) + (o.dmg || 0) + (o.will || 0) + (a.nextEdge || 0);
     if (a.gmark && a.gmark.id === t.id) n += a.gmark.edge;
     if (a.gp) { var gx = gctx(a, t, "strike", Object.assign({}, o, { preview: true })); gx.preview = true; n += gsum(a, "edge", "strike", t, gx).n + gsum(a, "dmg", "strike", t, gx).n; }
@@ -3018,6 +3040,8 @@
     if (o.great) n += greatDmg(a, t, airPalms(a));
     return a.whole ? 0 : Math.max(0, n);
   }
+  function gEstSays(a, t, w, o) { return span2(gEstDmg(a, t, w, o, null, "lo"), gEstDmg(a, t, w, o, null, "hi")); }
+  function span2(lo, hi) { return lo === hi ? String(hi) : lo + "–" + hi; }
   function gLeft(t) { return t.HP + (t.vig || 0) + (t.beast ? t.hide : 0); }
   // the chance an attack hits, without leaving any trace of the look
   function gHitP(a, t, kind, o) {
@@ -3265,7 +3289,7 @@
         default: await gIntAlso(p, c, x, a, t, out.after);
       }
     }
-    if (c.miss) out.onMiss.push(function () { gIntMissFx(p, c, a, kind === "strike" ? (o.wager || 0) + a.edge : 0); });
+    if (c.miss) out.onMiss.push(function () { gIntMissFx(p, c, a, kind === "strike" ? showFlame(a, rollFlame(o.wager || 0), c.src).n + a.edge : 0); });
   }
   // Fold Away: how far it takes them, where they would land, and whether the attacker still reaches them there
   function foldBands(c) { return c.do.reduce(function (n, x) { return x.e === "moveTgt" ? x.n || 1 : n; }, 1); }
@@ -3672,15 +3696,15 @@
   function hushed(f) { return !!f.noIntBy && alive(byId(f.noIntBy)); }
   // and an empty gun has nothing to answer with
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
-  // a won clash's counter-Strike deals the winning margin + Edge, minus Armor
-  function counterDmg(t, a, margin, arm) { var d = margin + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
+  // a won clash's counter-Strike deals the winning margin, rolled like wagered Flame, + Edge, minus Armor.
+  // how: "lo" or "hi" for the least or the most, a number for what was rolled, nothing for the average
+  function counterDmg(t, a, margin, arm, how) { var d = (typeof how === "number" ? how : flameEst(margin, how)) + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
   // that damage as far as the players can know it: "9", "6–9" once its Armor is narrowed down, or "9 minus Armor"
   function counterSays(t, a, margin) {
-    if (!darkArm(a)) return String(counterDmg(t, a, margin));
+    if (!darkArm(a)) return span2(counterDmg(t, a, margin, undefined, "lo"), counterDmg(t, a, margin, undefined, "hi"));
     var m = /^(\d+)–(\d+)$/.exec(armSeen(a));
-    if (!m) return counterDmg(t, a, margin, 0) + " minus Armor";
-    var lo = counterDmg(t, a, margin, +m[2]), hi = counterDmg(t, a, margin, +m[1]);
-    return lo === hi ? String(hi) : lo + "–" + hi;
+    if (!m) return span2(counterDmg(t, a, margin, 0, "lo"), counterDmg(t, a, margin, 0, "hi")) + " minus Armor";
+    return span2(counterDmg(t, a, margin, +m[2], "lo"), counterDmg(t, a, margin, +m[1], "hi"));
   }
   // the clasher's wager: enough to tie (which cancels the Strike) against an attacker total of w + Tier,
   // or one more when it can afford it and the counter-Strike would land and hurt
@@ -3746,10 +3770,11 @@
       if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but " + nm(a) + " is out of reach (" + bandName(span(t, a)) + "): no counter-Strike."); return true; }
       if (TEST.oldClash) {
         if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return true; }
-        var od = cw + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
+        var od = rollFlame(cw).n + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
         stat(t, "counter", od); damage(a, od, t); await settleScars(); return;
       }
-      var dmg = counterDmg(t, a, dt - at);
+      var cb = showFlame(t, rollFlame(dt - at), "counter-Strike"), dmg = counterDmg(t, a, dt - at, undefined, cb.n);
+      if (cb.rolls.length) { log("roll", "Counter-Strike: " + flameTxt(cb.w) + " [" + cb.rolls.join(", ") + "] = <b>" + cb.n + "</b>."); await pause(250); }
       if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the " + what + " aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return true; }
       if (gtag(a, "brow")) {
         addFlame(t, 2); a.pressHits += 1;
@@ -4019,6 +4044,7 @@
     var far = o.noPay || o.area || o.reach > 3 || o.label === "Bladeless Cut" ? 0 : Math.min(a.F, farCost(a, t));
     if (far) { a.F -= far; w = Math.min(w, a.F); log("pc", nm(a) + " spends " + far + " Flame to cut at " + bandName(span(a, t)) + " (Bladeless Cut)."); }
     o.wager = w;
+    if (o.area && !o.noPay) a.areaBlow = null;
     o.line = lineTake(a, t);
     if (a.lifeCut && a.lifeCut.on) o.auto = true;
     var F0 = a.F;
@@ -4067,6 +4093,9 @@
     var shell = r.hit && beetleShell(a, t, o);
     if (shell === "miss") r = Object.assign({}, r, { hit: false, crit: false });
     if (r.hit) {
+      // the damage is rolled before anyone answers the hit, so they can see how bad it is
+      ho.blow = strikeBlow(a, t, w, ho);
+      if (ho.blow.rolls.length) { log("roll", "Damage: " + flameTxt(ho.blow.w) + " [" + ho.blow.rolls.join(", ") + "] = <b>" + ho.blow.n + "</b>."); await pause(250); }
       if (shell === "half" && !ho.half) { ho.half = true; ho.halfWhy = "The shell (Stone Beetle)"; }
       // interrupts that answer the hit, before its damage
       var hx, onHead = null;
@@ -4199,9 +4228,9 @@
   function bloodyTo(u, t) { return bloodied(t) || S(t, "Poisoned") && gtag(u, "poisonBlood"); }
   async function landStrike(a, t, w, o, r) {
     if (a.fall) a.fall.hit = true;
-    var wager = w * (o.doubleWager ? 2 : 1);
-    if (o.wagerMult) wager = Math.floor(w * o.wagerMult);
-    var dmg = wager + a.edge + (o.edge || 0), notes = [];
+    var blow = o.blow;
+    if (!blow) { blow = strikeBlow(a, t, w, o); if (blow.rolls.length) log("roll", "Damage: " + flameTxt(blow.w) + " [" + blow.rolls.join(", ") + "] = <b>" + blow.n + "</b>."); } // a clash that was won
+    var dmg = blow.n + a.edge + (o.edge || 0), notes = [];
     var pen = 0, ignore = !!o.ignoreArmor;
     var gx = a.gp && a.gp.length ? gctx(a, t, "strike", o) : null, pos0 = t.pos;
     if (o.dmg) { dmg += o.dmg; notes.push(o.label + " +" + o.dmg); }
@@ -4294,7 +4323,7 @@
     if (notes.length) log("info", '<span class="kp-why">' + esc(notes.join(", ")) + "</span>");
     t.pressHits = 0;
     if (S(t, "Exposed")) delete t.st.Exposed;
-    var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (o.doubleWager ? " ×2 = " + wager : "") + " Flame", "Edge +" + (a.edge + (o.edge || 0))].concat(notes.map(function (n) { return n; }));
+    var dmath = ["Strike damage: " + a.name + " → " + t.name, "Wager " + w + (blow.w !== w ? ", counted as " + blow.w : "") + " Flame: " + blow.txt, "Edge +" + (a.edge + (o.edge || 0))].concat(notes.map(function (n) { return n; }));
     if (arm === 0 && armorOf(t) > 0) dmath.push("Armor " + armorOf(t) + " pierced or ignored");
     dmath.push("= " + Math.max(0, dmg) + " damage" + (t.kind === "mob" ? " (a mob loses a body per " + t.thr + ")" : ""));
     var wasB = bloodied(t);
@@ -5364,9 +5393,9 @@
     if (go) { log("pc", nm(a) + " stumbles after " + nm(t) + " (Lead Them a Dance)."); moveAway(a, t, 1, true, true, { c: to, r: 0 }); }
   }
   // the damage a Strike would do made light, or as a crash
-  function driftSays(a, t, w, o, crash) {
+  function driftSays(a, t, w, o, crash, text) {
     var was = a.fallOn; a.fallOn = crash;
-    var n = gEstDmg(a, t, w, o); a.fallOn = was; return n;
+    var n = text ? gEstSays(a, t, w, o) : gEstDmg(a, t, w, o); a.fallOn = was; return n;
   }
   // before a Strike is rolled: does it take their weight back? False if the player thinks better of the Strike
   async function driftFall(a, t, w, o) {
@@ -5377,8 +5406,8 @@
     var n = a.drift || 0, go = !!(o.crash || a.fallOn);
     if (!go && !o.noPay) {
       if (a.ctrl === "me" && asks()) go = await askModal(a, "Light Body", nm(a) + " Strikes " + nm(t) + " with <b>" + n + "</b> Drift. Take their weight back?", [
-        { label: "Crash", text: (darkArm(t) ? "Full damage" : "About " + driftSays(a, t, w, o, true) + " damage") + (driftDmg(n) ? ", with +" + driftDmg(n) + " from Drift" : "") + ". " + a.name + " is solid until their next turn: easier to hit, and no Drift", v: true },
-        { label: "Stay light", text: (darkArm(t) ? "Half damage" : "About " + driftSays(a, t, w, o, false) + " damage") + ". Keep the Drift", v: false }]);
+        { label: "Crash", text: (darkArm(t) ? "Full damage" : driftSays(a, t, w, o, true, true) + " damage") + (driftDmg(n) ? ", with +" + driftDmg(n) + " from Drift" : "") + ". " + a.name + " is solid until their next turn: easier to hit, and no Drift", v: true },
+        { label: "Stay light", text: (darkArm(t) ? "Half damage" : driftSays(a, t, w, o, false, true) + " damage") + ". Keep the Drift", v: false }]);
       else { var left = gLeft(t); go = n >= 3 || driftSays(a, t, w, o, false) < left && driftSays(a, t, w, o, true) >= left; }
     }
     a.fallOn = false;
@@ -6561,15 +6590,17 @@
       if (ga.fist && t.guilty) arm = 0;
       gb += clingEdge(u) + (u.borrowed ? u.borrowed.n : 0) + (o.hands ? 2 * contemptOf(u) : heelDmg(u));
       if (o.hands && u.has["Both Hands"]) arm = 0;
-      var dm = Math.max(0, Math.floor(x * (o.doubleWager ? 2 : ga.wagerMult || 1)) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
-      if (ga.mult) dm *= ga.mult;
-      if (ga.flat) dm = gv(ga.flat, u);
-      if (skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
-      if (great) dm += greatDmg(u, t, palms);
-      if (u.whole) dm = 0;
+      var cnt = blowFlame(x, { doubleWager: o.doubleWager, wagerMult: ga.wagerMult }), dms = ["lo", "", "hi"].map(function (how) {
+        var dm = Math.max(0, flameEst(cnt, how) + base + gb + (all ? u.T : 0) - (gpn >= 99 ? 0 : Math.max(0, arm - gpn)));
+        if (ga.mult) dm *= ga.mult;
+        if (ga.flat) dm = gv(ga.flat, u);
+        if (skinHard(u) || gx && gmatch(u, "halfOut", "strike", t, gx).length) dm = Math.ceil(dm / 2);
+        if (great) dm += greatDmg(u, t, palms);
+        return u.whole ? 0 : dm;
+      });
       var ov = overFlame(u, x);
-      out.push({ dmg: dm, label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
-        text: "About " + dm + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
+      out.push({ dmg: dms[1], lo: dms[0], hi: dms[2], label: "Wager " + x + (gdec && all ? " (Declared: " + u.gdecl.why + ")" : all ? " (all in: Declared)" : ""), v: x,
+        text: (cnt > 2 && dms[0] < dms[2] ? "Rolls " + flameTxt(cnt) + ": " : "") + span2(dms[0], dms[2]) + " damage on a hit" + (dark && !o.ignoreArmor ? ", less its Armor" : "") + (palms && !great ? ", then " + palms + " more palm" + (palms > 1 ? "s" : "") + " for " + AIR_DMG + (palms > 1 ? " each" : "") : "") + (gdec ? "; a miss loses only 1 Flame" : all ? "; a miss loses all your Flame" : "") + (ov ? ov.spare ? "; Hidden Channel spares you" : "; costs you " + ov.n + " HP" : "") });
     }
     if (ga.asDrawn) u.asHold = 0;
     return out;
@@ -8841,7 +8872,8 @@
     if (!c.spit) return;
     var back = enemies(p).filter(function (x) { return band(x, f) === 0; });
     log("pc", nm(p) + " breathes it back out over " + back.map(nm).join(", ") + ".");
-    back.forEach(function (x) { damage(x, Math.max(0, w + f.edge - armorOf(x)), p, { area: true }); });
+    var bl = showFlame(f, rollFlame(w), c.src);
+    back.forEach(function (x) { damage(x, Math.max(0, bl.n + f.edge - armorOf(x)), p, { area: true }); });
   }
   function swallowSafe(q, list) { return list.filter(function (x) { return x.side === "pc" && band(x, q.who) <= q.c.r; }); }
   function swallowOpts(f, list) {
@@ -10388,7 +10420,7 @@
       var v = mine[0], w = f.F;
       var r = rollAttack(f, v, "strike", {});
       log("roll", nm(f) + " shoots " + nm(v) + " in the back: " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
-      if (r.hit) damage(v, Math.max(0, w + f.edge - armorOf(v)), f);
+      if (r.hit) damage(v, Math.max(0, showFlame(f, rollFlame(w), sg.name).n + f.edge - armorOf(v)), f);
       addFlame(f, Math.max(2, w));
       log("foe", nm(f) + " keeps the Flame (" + f.F + ").");
     }
@@ -10555,10 +10587,11 @@
   }
   function fireOn(f, best, w, label, hit) {
     log("foe", nm(f) + " " + label + " (" + bandName(best) + ", " + w + " Flame): " + (hit.length ? hit.map(nm).join(", ") : "no one") + ".");
+    var bl = rollFlame(w);
     hit.forEach(function (x) {
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Fire on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (r.hit) damage(x, Math.max(0, w + f.edge - areaArmor(x)), f, { area: true });
+      if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
     });
     gainHalo(f);
   }
@@ -10613,15 +10646,16 @@
   async function goldStrike(f, t, w) {
     var others = G.units.filter(function (x) { return x !== f && x !== t && alive(x) && band(x, t) === 0; });
     log("foe", nm(f) + "'s Strike bursts into fire around " + nm(t) + ".");
-    f.swallowed = false;
+    f.swallowed = false; f.areaBlow = null;
     await strike(f, t, w, { burst: true, move: "fire" });
     if (f.swallowed) { f.swallowed = false; return; }
+    var bl = f.areaBlow || rollFlame(w);
     others = await gShielded(f, others.filter(alive), w, "fire");
     others.forEach(function (x) {
       if (!alive(x)) return;
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "The fire catches " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (r.hit) damage(x, Math.max(0, w + f.edge - areaArmor(x)), f, { area: true });
+      if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
     });
   }
   function atFeet(f) { return G.units.filter(function (x) { return alive(x) && x !== f && band(x, f) === 0 && !x.down; }); }
@@ -10632,11 +10666,12 @@
     show(f, "Black Flame");
     await callOut(f, "Black Flame", there);
     log("foe", nm(f) + " erupts in <b>black flame</b>: a Burst at Close, friend or foe.");
+    var bl = rollFlame(w);
     there = await gShielded(f, there, w, "fire");
     for (var i = 0; i < there.length; i++) {
       var x = there[i], r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Black flame on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (r.hit) damage(x, Math.max(0, w + f.edge - areaArmor(x)), f, { area: true });
+      if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
     }
     await pause(500);
   }
@@ -10792,7 +10827,8 @@
   }
   function foeShove(f, t, n) { if (n && alive(t) && !S(t, "Immobile")) moveAway(t, f, n, true, true); }
   // an area from f: each one caught is rolled for, then hurt and marked
-  async function foeAreaHit(f, list, w, sp, label) {
+  async function foeAreaHit(f, list, w, sp, label, bl) {
+    bl = bl || rollFlame(w);
     await callOut(f, label, list);
     list = await gShielded(f, list.filter(function (x) { return x !== f && alive(x) && !x.down && !x.vanishTill; }), w, label);
     log("foe", nm(f) + ": <b>" + esc(label) + "</b> catches " + (list.length ? list.map(nm).join(", ") : "no one") + ".");
@@ -10804,7 +10840,7 @@
       if (!r.hit) return;
       hits++;
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
-      else if (sp.dmg) { var n = Math.max(0, w + f.edge - areaArmor(x)); var hurtBy = damage(x, sp.half ? Math.ceil(n / 2) : n, f, { area: true }); if (hurtBy > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); }
+      else if (sp.dmg) { var n = Math.max(0, showFlame(f, bl, label).n + f.edge - areaArmor(x)); var hurtBy = damage(x, sp.half ? Math.ceil(n / 2) : n, f, { area: true }); if (hurtBy > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); }
       if (alive(x)) { foeSt(f, x, sp.st); foeShove(f, x, sp.push); }
     });
     return hits;
@@ -10834,7 +10870,7 @@
       // a Burst catches everyone, a Sweep or a Wave only foes; each takes half (combat.md, Areas)
       var pool = x.wave || x.sweep ? enemies(a) : G.units;
       var more = pool.filter(function (y) { return y !== t && y !== a && alive(y) && (x.wave ? band(y, a) === band(t, a) : x.sweep ? band(y, a) <= (a.reach > 1 ? 0 : a.reach || 0) : band(y, t) === 0); });
-      if (more.length) await foeAreaHit(a, more, w, { dmg: 1, half: 1, st: x.hit }, x.wave ? "The wave" : x.sweep ? "The sweep" : "The burst");
+      if (more.length) await foeAreaHit(a, more, w, { dmg: 1, half: 1, st: x.hit }, x.wave ? "The wave" : x.sweep ? "The sweep" : "The burst", a.areaBlow);
     }
     if (x.hitPress && alive(t) && G.turn && G.turn.u === a && !G.turn.used.again && band(a, t) <= a.reach) { G.turn.used.again = true; used(a, "hitPress"); await press(a, t); }
   }
@@ -10861,7 +10897,7 @@
     if (y === NOFX || !alive(a) || !alive(t) || a.side === t.side) return;
     if (y.mirror && kind === "strike" && !t.roundFlags.mirror) {
       t.roundFlags.mirror = true; used(t, "mirror");
-      var n = Math.max(0, Math.ceil(((w || 0) + a.edge) / 2) - armorOf(a));
+      var n = Math.max(0, Math.ceil((showFlame(a, rollFlame(w || 0), "Mirror Ward").n + a.edge) / 2) - armorOf(a));
       log("foe", nm(t) + "'s ward turns the blow back on " + nm(a) + " (Mirror Ward).");
       damage(a, n, t);
       await settleScars();
@@ -11335,7 +11371,7 @@
       function on(o, run) { o.t = t.id; add(o, run); }
       on({ id: "Press", kind: "attack", slot: "Press", odds: "press", off: first(noPress, far), text: "No roll: +2 Flame, and " + t.name + "'s Guard drops by 1." }, async function () { tt.pressed = true; tt.acts--; await press(f, t); });
       if (!x.noStrike) on({ id: "Strike", kind: "attack", slot: "Strike", odds: "strike", min: min, max: f.F, off: first(noStrike, far, gunEmpty(f, t) ? "its gun is empty: load it first" : "", f.F < min ? "needs " + min + " Flame (Guard " + g + ")" : ""),
-        text: "Damage is the wager plus Edge " + f.edge + ", less Armor " + armorOf(t) + ". A miss loses 1 Flame, or all of it if it wagered everything." }, async function (w) {
+        text: "Damage is 1d6 for every 3 Flame wagered (+1 for each left over) plus Edge " + f.edge + ", less Armor " + armorOf(t) + ". A miss loses 1 Flame, or all of it if it wagered everything." }, async function (w) {
         tt.struck = true; tt.acts--; foeOpening(f, t);
         if (f.key === "nand" && f.phase >= 2) await goldStrike(f, t, w); else await strike(f, t, w, foeStrikeOpts(f, tt));
       });
@@ -12853,7 +12889,7 @@
       var rows = wagerChoices(u, t, min, max, { far: wr.far, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
-        return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : "~" + c.dmg) + "</small></button>";
+        return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";
       }).join("") + '</div><p class="kp-wnow"><b>' + esc(now.label) + ".</b> " + esc(now.text) + ".</p></div>" + about;
       out += '<div class="kp-row"><button type="button" class="kp-btn' + (targets(a, u) ? "" : " kp-main") + '" data-go="1">Use on ' + esc(t.name) + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
       return out;
@@ -14102,9 +14138,11 @@
     });
     if (out.length) fx("dice", { by: a.id, to: t.id, d: out, neg: bd.v < 0, total: res.total, say: nat + (mod ? " " + signed(mod) : "") + (bd.v ? " " + signed(bd.v) : ""), cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", vs: secret(t) && !defKnown(t) ? "" : res.def, end: res.hit ? (res.crit ? "Crit" : "Hit") : "Miss" });
   }
+  // the damage dice of a Strike, thrown once the hit has landed
+  function diceFlame(u, b, why) { if (b.rolls.length) fx("dice", { by: u.id, d: b.rolls.map(function (v) { return [6, v, true]; }), total: b.n, say: flameTxt(b.w) + " damage", cls: "hit", blow: true }); }
   function diceOne(u, v, why) { fx("dice", { by: u.id, d: [[6, v, true]], total: v, say: why || "", cls: "hit" }); }
   var DICE = (function () {
-    var self = { held: 0, color: function (u) { return look(u)[0]; } }, lib = "", tray = null, queue = [], holding = false, since = 0, now = null, timer = 0, fade = 0, waits = [];
+    var self = { held: 0, color: function (u) { return look(u)[0]; } }, lib = "", tray = null, queue = [], holding = false, since = 0, now = null, timer = 0, fade = 0, waits = [], hurried = false;
     var layer = document.createElement("div"), shield = document.createElement("div");
     layer.className = "kp-dice"; layer.setAttribute("aria-hidden", "true"); layer.hidden = true;
     shield.className = "kp-diceshield"; shield.hidden = true;
@@ -14145,6 +14183,8 @@
     self.hold = function () { return holding && UI.screen === "play"; };
     self.then = function (fn) { if (holding) waits.push(fn); else fn(); };
     self.roll = function (o) {
+      // whoever put the attack's dice down early doesn't want to wait for its damage either
+      if (!o.blow) hurried = false; else if (hurried) return false;
       if (lib !== "ready" || !on(o.pace) || document.hidden || UI.screen !== "play") return false;
       queue.push(o);
       if (holding) return true;
@@ -14162,8 +14202,8 @@
         o.at = -1;
         o.d.forEach(function (x) { if (x[2] && (o.at < 0 || x[0] === 20)) o.at = dice.length; dice.push({ sides: x[0] === 20 ? 20 : 6, value: clamp(Math.round(+x[1]) || 1, 1, x[0] === 20 ? 20 : 6), color: x[0] === 20 ? c[0] : six[0], ink: x[0] === 20 ? c[1] : six[1], kept: !!x[2] }); });
       });
-      var ms = still ? 0 : s < 1 ? 1700 : s < 3 ? 1100 : 600;
-      wipe(); layer.hidden = shield.hidden = false; root.classList.add("kp-rolling");
+      var blow = list.every(function (o) { return o.blow; }), ms = still ? 0 : (s < 1 ? 1700 : s < 3 ? 1100 : 600) * (blow ? 0.75 : 1);
+      wipe(blow); layer.hidden = shield.hidden = false; root.classList.add("kp-rolling");
       try { now = tray.roll({ dice: dice, rect: rect, from: first && first.side === "pc" ? "pc" : "foe", ms: ms, still: still }); }
       catch (e) { off(); return; }
       now.list = list; now.rect = rect; now.beat = still ? 650 : s < 1 ? 500 : s < 3 ? 280 : 160;
@@ -14186,7 +14226,10 @@
         layer.appendChild(el);
         var w = el.offsetWidth / 2 + 4, h = el.offsetHeight, y = p.y + p.r + 2;
         if (y + h > r.top + r.height) y = p.y - p.r - h - 2;
-        el.style.left = clamp(p.x, r.left + w, Math.max(r.left + w, r.left + r.width - w)) + "px"; el.style.top = y + "px";
+        var x = clamp(p.x, r.left + w, Math.max(r.left + w, r.left + r.width - w));
+        // the roll that hit is still up while its damage lands: don't cover it
+        layer.querySelectorAll(".kp-dicekept").forEach(function (k) { var q = k.getBoundingClientRect(); if (x + w > q.left && x - w < q.right && y < q.bottom && y + h > q.top) y = q.bottom + 4 + h > r.top + r.height ? q.top - h - 4 : q.bottom + 4; });
+        el.style.left = x + "px"; el.style.top = y + "px";
       });
       later(done, now.beat);
     }
@@ -14201,16 +14244,18 @@
       if (UI.modal || UI.screen !== "play") wipe(); else { layer.classList.add("kp-dicegone"); fade = setTimeout(wipe, 3100); }
       waits.splice(0).forEach(function (f) { f(); });
     }
-    function wipe() {
+    // keep: the damage is about to be thrown, so what the attack rolled stays up, at the top of the map and out of their way
+    function wipe(keep) {
       clearTimeout(fade); layer.classList.remove("kp-dicegone"); layer.hidden = true;
-      layer.querySelectorAll(".kp-dicesum").forEach(function (e) { e.remove(); });
+      layer.querySelectorAll(keep === true ? ".kp-dicekept" : ".kp-dicesum").forEach(function (e) { e.remove(); });
+      if (keep === true) layer.querySelectorAll(".kp-dicesum").forEach(function (e, i) { var r = table(); e.classList.add("kp-dicekept"); e.style.left = r.left + r.width / 2 + "px"; e.style.top = r.top + 10 + i * (e.offsetHeight + 4) + "px"; });
       if (tray) tray.clear();
     }
     // a question that comes up while they lie there mustn't be under them
     self.tidy = function () { if (!holding && !layer.hidden && UI.modal) wipe(); };
     function hurry() {
       if (!holding || !now) return;
-      queue = []; timer++;
+      queue = []; timer++; hurried = true;
       if (!now.down) { try { tray.finish(); } catch (e) { /* they just stop */ } land(); }
       timer++; release();
     }

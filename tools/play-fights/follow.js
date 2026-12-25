@@ -71,7 +71,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
       await p.evaluate(foe => {
         const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.find(x => x.side === 'foe'), d = g.enc.Z; f.pos = g.enc.zid ? f.pos : f.pos; u.HP = u.maxHP = f.HP = f.maxHP = 300; g.known = {}; T.render();
         window.order = []; window.done = false; window.vs = null;
-        window.eye = window.eye || new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { const c = n.classList; if (!c) return; if (c.contains('kp-fx-ring')) window.order.push('ring'); if (c.contains('kp-dicesum')) { window.order.push('dice'); window.vs = n.innerText.replace(/\s+/g, ' '); } })));
+        window.eye = window.eye || new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { const c = n.classList; if (!c) return; if (c.contains('kp-fx-ring')) window.order.push('ring'); if (c.contains('kp-dicesum')) { window.order.push('dice'); window.vs = window.vs || n.innerText.replace(/\s+/g, ' '); /* the attack's; a hit's damage comes after */ } })));
         window.eye.disconnect(); window.eye.observe(document.body, { childList: true, subtree: true });
         g.busy = true; const a = foe ? f : u, t = foe ? u : f; a.F = 6; window.want = [a.id, t.id, KSBDPlay.state().log.length];
         T.strike(a, t, 3, { noReact: true }).then(() => { g.busy = false; window.done = true; });

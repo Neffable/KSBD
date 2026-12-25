@@ -40,6 +40,13 @@ def tweak(c):
         c.G += FOE_GUARD
         if c.mob is None: c.HP = c.maxHP = round(c.maxHP * FOE_HP)
     return c
+# DAMAGE=dice, the default: a Strike rolls 1d6 for every 3 Flame wagered, and each Flame left over adds 1
+# (combat.md, December 2026). DAMAGE=flat goes back to 1 damage for each Flame, with no roll.
+DAMAGE = os.environ.get('DAMAGE', 'dice')
+def flame(n, rng=random):
+    """The damage n wagered Flame deals."""
+    if DAMAGE == 'flat' or n < 3: return n
+    return sum(rng.randint(1, 6) for _ in range(n // 3)) + n % 3
 NOW = [0]  # the round, for MOB_PRESS=2
 def bodies(t):
     """How many bodies a Press that needs no roll takes off this mob."""
@@ -118,7 +125,7 @@ def turn(a,allies,enemies,cfg):
         if not struck and a.F>=t.guard and (pressed or a.F>=t.guard+cfg['press_first_margin'] or t.mob is not None):
             r=roll(scale+attack_bonus(a))+getattr(a,'strike_hit',0)
             if r>=t.Def:
-                d=a.F+a.Edge-t.Armor+dmg_bonus(a)+(a.T if r>=20 else 0)
+                d=flame(a.F)+a.Edge-t.Armor+dmg_bonus(a)+(a.T if r>=20 else 0)
                 d=max(1,d); take(t,d,a.T); t.press=0; a.F=0
             else: a.F=max(0,a.F-1)
             struck=True

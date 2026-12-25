@@ -10,6 +10,8 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
   const b = await chromium.launch(), pg = await b.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await pg.goto('http://localhost:' + srv.address().port + '/rules/play/');
+  // every damage die comes up 3, so 3 Flame is 3 damage and the checks can count on it (damage.js turns this off)
+  await pg.evaluate(() => { window.KSBD_DIE = 3; });
   await pg.evaluate('window.LIB=(' + tests.toString() + ')((' + kit.toString() + ')())');
   const names = await pg.evaluate(() => Object.keys(LIB)); let bad = 0, n = 0;
   for (const t of names) {
