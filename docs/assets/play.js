@@ -12030,6 +12030,11 @@
   // a pair of wings and how high up they are, on the token of whoever is in the air
   var WINGS = '<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M15 17C14 11 11 5 1 2c0 4 2 6 4 7-1 0-2 0-2 0 1 3 3 4 5 4l-2 1c2 2 6 3 9 3zM17 17C18 11 21 5 31 2c0 4-2 6-4 7 1 0 2 0 2 0-1 3-3 4-5 4l2 1c-2 2-6 3-9 3z" fill="currentColor"/></svg>';
   function wingBadge(u) { return alt(u) ? '<span class="kp-wings" title="' + esc("In the air, " + altName(u)) + '">' + WINGS + bandName(alt(u)) + "</span>" : ""; }
+  // a name over a model may take several lines: what follows it stays beside its last word, unless that's a very long one
+  function name3(name, after) {
+    var m = /^(.*\s)?(\S+)\s*$/.exec(name);
+    return !m || m[2].length > 16 ? esc(name) + after : esc(m[1] || "") + '<span class="kp-tl">' + esc(m[2]) + after + "</span>";
+  }
   function token(u) {
     var act = G.turn && G.turn.u === u;
     var sel = UI.sel === u.id;
@@ -12055,7 +12060,7 @@
     var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "foe" ? ", Guard " + guardOf(u) : "") + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
     var open = '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">';
     // in 3D the model is the token: only its name and numbers hang over it
-    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + esc(u.name) + downWord(u) + guard + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
+    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name3(u.name + downWord(u), guard) + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
       '<span class="kp-num3">' + esc(nums) + '<span class="kp-f3">' + u.F + "</span>" + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-h3">' + u.halo + "</span>" : "") + (u.will && !dark ? '<span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span>" + wingBadge(u) + '</span><span class="kp-body3"></span></button>';
     return open +
@@ -13399,6 +13404,23 @@
       });
       words.forEach(function (w, i) { w.classList.toggle("kp-under", hide[i]); });
     }
+    // neighbours' names would print over each other: from the lowest up, one that would is lifted clear of those below it
+    function spread() {
+      var done = [];
+      toks.filter(function (k) { return k.at; }).sort(function (a, b) { return b.at.top + b.badge - a.at.top - a.badge; }).forEach(function (k) {
+        var top = k.at.top, hit, under = function (o) { return Math.abs(o.x - k.at.x) < (o.w + k.name) / 2 + 3 && top < o.top + o.h && top + k.badge > o.top; };
+        while ((hit = done.filter(under)[0])) top = hit.top - k.badge;
+        done.push({ x: k.at.x, w: k.name, top: top, h: k.badge });
+        k.tag.style.transform = top < k.at.top ? "translate(-50%, " + px(top - k.at.top) + ")" : "";
+      });
+    }
+    // how wide a name's longest line is: the box round a wrapped one is wider
+    function lineOf(k) {
+      var g = document.createRange(), t = k.tag.getBoundingClientRect(), n = 0;
+      g.selectNodeContents(k.tag);
+      Array.prototype.forEach.call(g.getClientRects(), function (q) { if (q.width) n = Math.max(n, 2 * Math.max(q.right - (t.left + t.right) / 2, (t.left + t.right) / 2 - q.left)); });
+      return Math.min(n || k.w, k.w);
+    }
     // lay the zones and tokens over the picture. `end`: where the fighters are going, not where they are
     function place(camera, end) {
       if (!self.now) return;
@@ -13415,7 +13437,9 @@
         k.el.style.left = px(at.head.x - wide / 2 - k.zone.x3); k.el.style.top = px(top - k.zone.y3); k.el.style.width = px(wide); k.el.style.height = px(k.badge + tall);
         k.body.style.width = px(body); k.body.style.height = px(tall);
         k.el.style.zIndex = 1000 - Math.round(at.far * 20);
+        k.at = { x: at.head.x, top: top };
       });
+      spread();
       if (!end) AIM.place();
       clearTimeout(tidyTimer); tidyTimer = setTimeout(tidy, 90);
     }
@@ -13442,7 +13466,7 @@
       var r = biggest(free()), c = Object.assign(view.goal(), { yaw: side(r), pitch: r.bottom - r.top > r.right - r.left ? 1.02 : 0.9 }), ps = [];
       if (all) G.enc.Z.forEach(function (z) { ps.push(view.middle(z.i)); }); else G.units.forEach(function (u) { if (!u.gone && !u.vanished) ps = ps.concat(tops(u)); });
       var g = clamp((r.right - r.left) * 0.07, 24, 70); // room for their badges, and for a mob's width
-      return view.fit(ps, { left: r.left + g, right: r.right - g, top: r.top + (all ? 10 : 48), bottom: r.bottom - 26 }, c, all ? 4 : 7);
+      return view.fit(ps, { left: r.left + g, right: r.right - g, top: r.top + (all ? 10 : toks.reduce(function (n, k) { return Math.max(n, k.badge + 4); }, 48)), bottom: r.bottom - 26 }, c, all ? 4 : 7);
     }
     // a fight opens with everyone in sight, but on a phone no further out than hexes a finger can hit: true if that leaves someone out
     function start3() {
@@ -13464,7 +13488,7 @@
       var me = byId(UI.look) || act || zoom.look && sideOf("pc")[0]; if (!me) return;
       var from = view.goal(), best = null;
       view.rest(function () {
-        function box(id) { var a = view.unit(id, true), w = a && Math.max(30, (a.feet.y + 8 - a.head.y) * 0.31 + 4); return a && { l: Math.min(a.feet.x, a.head.x) - w, r: Math.max(a.feet.x, a.head.x) + w, t: a.head.y - 44, b: a.feet.y + 10 }; }
+        function box(id) { var a = view.unit(id, true), w = a && Math.max(30, (a.feet.y + 8 - a.head.y) * 0.31 + 4); return a && { l: Math.min(a.feet.x, a.head.x) - w, r: Math.max(a.feet.x, a.head.x) + w, t: a.head.y - Math.max(44, toks.reduce(function (n, k) { return k.id === id ? k.badge : n; }, 0)), b: a.feet.y + 10 }; }
         var units = G.units.filter(function (u) { return !u.gone && !u.vanished; }), near = function (a, b) { return dist(a.pos, me.pos) - dist(b.pos, me.pos); };
         var lit = toks.filter(function (t) { return t.el.classList.contains("kp-tgtable"); }).map(function (t) { return byId(t.id); });
         var list = [me, act, sel].concat(lit.sort(near), units.sort(near)).filter(function (u, i, l) { return u && l.indexOf(u) === i; }).map(function (u) { return box(u.id); }).filter(Boolean);
@@ -13495,7 +13519,7 @@
         el.classList.toggle("kp-alone", el.parentNode.querySelectorAll(".kp-tok").length < 2);
         return { el: el, id: el.dataset.unit, zone: el.closest(".kp-dz"), tag: el.querySelector(".kp-tag3"), body: el.querySelector(".kp-body3"), badge: 0, w: 0 };
       });
-      toks.forEach(function (k) { k.badge = k.tag.offsetHeight + 2; k.w = k.tag.offsetWidth; });
+      toks.forEach(function (k) { k.badge = k.tag.offsetHeight + 2; k.w = k.tag.offsetWidth; k.name = lineOf(k); });
       self.marks(); follow();
       self.rest(function () {}); view.draw(); tidy();
     };
