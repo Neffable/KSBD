@@ -148,6 +148,19 @@ Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or
 | **Hard** (a Legend alone fits here) | player characters + 2 |
 | **Deadly** (a Legend with help, a final battle) | player characters + 3 |
 
+**What each fight aims for.** These are the targets every balance change is measured against:
+
+| Fight | Won | HP left |
+| --- | --- | --- |
+| **Easy** | 100% | 75–100% |
+| **Standard** | 95% | 50–75% |
+| **Hard** | 80% | 25–50% |
+| **Deadly** | 70% | 0–25% |
+
+*Won* is for a well-built party of four, played well. *HP left* is the whole party's average in the fights it wins. New players will find each fight harder than this.
+
+Design decision (December 2026): Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets above haven't been moved to match yet, so Standard, Hard and Deadly fights are still easier than their targets. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands.
+
 Design decision: a fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
 
 What counts most is how many turns the foes get. The [mock fights](playtest.md) showed that more than one standard foe per player character drags a fight past five rounds and hits much harder than its budget suggests. Spend the rest of a big budget on mobs or elites.
