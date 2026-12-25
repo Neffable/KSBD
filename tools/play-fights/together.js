@@ -35,7 +35,7 @@ const tap = seed => {
   const g = KSBDPlay.state();
   if (all('.kp-mopt').length) return go(all('.kp-mopt.kp-main').length && rnd(3) ? all('.kp-mopt.kp-main') : all('.kp-mopt'));
   if (all('[data-pushto]').length) return go(all('[data-pushto]'));
-  if (all('.kp-pending [data-wgo], .kp-pending [data-go]').length) return go(all('.kp-pending [data-wgo], .kp-pending [data-go]'));
+  if (all('.kp-pending [data-go]').length) return go(all('.kp-pending [data-go]'));
   if (all('.kp-pending [data-cancel]').length) return go(all('.kp-pending [data-cancel]'));
   if (all('[data-pick]').length) return go(all('[data-pick]'));
   if (all('.kp-pending [data-gmgo]').length) return go(all('.kp-pending [data-gmgo]'));

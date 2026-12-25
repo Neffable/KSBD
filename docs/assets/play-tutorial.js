@@ -40,6 +40,7 @@
   function myTurn(round) { var g = G(), w = g.waiting; return !!(w && w.kind === "act" && !g.busy && (!round || g.round === round)); }
   function flame(n) { return "<b>" + n + " Flame</b>"; }
   function pend(id) { return UI.pending && UI.pending.id === id; }
+  var AIM = ".kp-board .kp-tok.kp-tgtable"; // the bravo, once an action is picked
   var TILE = function (id) { return '.kp-tile[data-act="' + id + '"]'; };
 
   // Each step: text() is what the coach says; `act`, `move` or `end` is the one
@@ -60,9 +61,9 @@
       done: function () { return A.band(me(), foe()) === 0 && myTurn(); } },
 
     { act: "Press", text: function () {
-        return pend("Press") ? "The card shows what it gives you. There's no roll: a Press always hits. Use it."
+        return pend("Press") ? "The card shows what it gives you. There's no roll: a Press always hits. Tap the bravo to use it."
           : "<b>Flame and Guard.</b> A Strike costs Flame: at least the target's <b>Guard</b>. The bravo has Guard " + A.guardOf(foe(), me()) + " and you have " + flame(me().F) + ". So <b>Press</b> first.";
-      }, hi: ["[data-go]", TILE("Press")], enter: function () { mem.f0 = me().F; mem.g0 = A.guardOf(foe(), me()); },
+      }, hi: [AIM, TILE("Press")], enter: function () { mem.f0 = me().F; mem.g0 = A.guardOf(foe(), me()); },
       done: function () { return G().turn && G().turn.pressed && myTurn(); } },
 
     { text: function () { return "<b>It always hits.</b> A Press does no damage. It builds you up and wears them down: you went from " + mem.f0 + " to " + flame(me().F) + ", and the bravo's Guard fell from " + mem.g0 + " to <b>" + A.guardOf(foe(), me()) + "</b>."; } },
@@ -71,9 +72,9 @@
       hi: [".kpa-tgt", ".kp-tg.kp-on"] },
 
     { act: "Strike", text: function () {
-        return pend("Strike") ? "<b>Pick a wager.</b> A bigger one hits harder. All in is a <b>Declared</b> Strike: extra damage, but a miss would lose all your Flame. A smaller one risks only 1."
+        return pend("Strike") ? "<b>Pick a wager, then tap the bravo.</b> A bigger one hits harder. All in is a <b>Declared</b> Strike: extra damage, but a miss would lose all your Flame. A smaller one risks only 1."
           : "<b>Strike.</b> Now you have the Flame to get past that Guard. This is what does damage.";
-      }, hi: [".kp-wcard", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
+      }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
       done: function () { return G().turn && G().turn.struck && myTurn(); } },
 
     { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>: the Flame you wagered, plus your <b>Edge</b> of " + me().edge + ", plus Mathra's own tricks. Edge is damage you add to every Strike that lands. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left."; } },
@@ -90,8 +91,8 @@
 
     { beat: true, text: function () { return "<b>It Strikes, and misses.</b> It wagered all its Flame, so the miss lost the lot. That's the risk of going all in."; } },
 
-    { act: "Press", text: function () { return pend("Press") ? "Same again." : "<b>Round 2.</b> A new round starts once everyone has acted. You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
-      hi: ["[data-go]", TILE("Press")], done: function () { return G().turn && G().turn.pressed && myTurn(2); } },
+    { act: "Press", text: function () { return pend("Press") ? "Same again: tap the bravo." : "<b>Round 2.</b> A new round starts once everyone has acted. You gain 1 Flame at the start of each turn, so you have " + flame(me().F) + ". Press again."; },
+      hi: [AIM, TILE("Press")], done: function () { return G().turn && G().turn.pressed && myTurn(2); } },
 
     { act: "Guard Up", text: function () {
         return pend("Guard Up") ? "It lasts until your next turn starts." : "You could Strike with " + flame(me().F) + ", but it wouldn't finish the bravo. This time keep it: Flame defends you too. Use your second action to <b>Guard Up</b>, for +2 Defense.";

@@ -1049,3 +1049,12 @@ html.kp-arlock, html.kp-arlock body { overflow: hidden; }
 #ksbd-play .kp-r-tough .kp-slot { color: inherit; opacity: 1; } #ksbd-play .kp-r-tough strong { font-size: 1.08em; }
 #ksbd-play .kp-r-tough .kp-bad, #ksbd-play .kpa-tough .kp-bad { color: #f0907c; } #ksbd-play .kp-r-tough .kp-up, #ksbd-play .kpa-tough .kp-up { color: #8fd07f; }
 #ksbd-play .kpa-tough { display: flex; flex-wrap: wrap; gap: 0 0.7rem; font-size: 0.78rem; line-height: 1.25; }
+
+/* aiming: what to tap, and the wager it goes with */
+#ksbd-play .kp-aimline { font-weight: 600; color: #ffd9a0; }
+#ksbd-play .kp-aimnote { color: #ffd9a0; }
+#ksbd-play .kp-wset { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0; }
+#ksbd-play .kp-wset .kp-btn { flex: 1 1 3.2rem; max-width: 5.5rem; min-height: 2.75rem; margin: 0; padding: 0.25rem 0.3rem; display: grid; justify-items: center; align-content: center; line-height: 1.15; }
+#ksbd-play .kp-wset .kp-btn small { display: block; opacity: 0.8; }
+#ksbd-play .kp-wset .kp-btn.kp-on { outline: 2px solid #ffd77e; outline-offset: -1px; background: #8a2c1c; color: #fff1d8; }
+#ksbd-play .kp-wnow { font-size: 0.9em; margin: 0.3rem 0; }
