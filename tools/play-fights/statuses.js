@@ -1,0 +1,44 @@
+// The Status row in a fight's side panel: pointing at a status says what it does, who it
+// comes from and how long it lasts; tabbing to it or tapping it does the same.
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/statuses.js /tmp/site [screenshot folder]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
+const R = process.argv[2], SHOTS = process.argv[3];
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.html': 'text/html' };
+const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(s); });
+(async () => {
+  await new Promise(r => srv.listen(0, r));
+  const b = await chromium.launch(), errs = [];
+  const open = async o => {
+    const p = await (await b.newContext(o)).newPage(); p.on('pageerror', e => errs.push(e.stack));
+    await p.addInitScript(() => { window.KSBD_RELAY = ''; localStorage.setItem('ksbd-play-map3d', 'off'); });
+    await p.goto('http://localhost:' + srv.address().port + '/app/'); await p.waitForFunction(() => window.KSBDPlay, null, { timeout: 15000 });
+    await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'bridge', ask: false, speed: 0 }));
+    await p.waitForFunction(() => { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready.find(u => u.key === 'cutter') || w.ready[0]); return w && w.kind === 'act' && !g.busy; }, null, { timeout: 60000 });
+    return p;
+  };
+  const give = (p, st) => p.evaluate(st => { const g = KSBDPlay.state(), u = g.turn.u, f = g.units.find(x => x.side === 'foe'); u.st = {}; Object.keys(st).forEach(k => { u.st[k] = { left: st[k], src: f.id }; }); u.hated = f.id; u.since = [['status', 'Hatred', 0, ''], ['status', 'Dazed', 0, '']]; g.turn.seen = g.logN; KSBDPlay._t.render(); return f.name; }, st);
+  const tip = p => p.evaluate(() => { const t = document.querySelector('.kp-tip'), r = t.getBoundingClientRect(); return t.hidden ? null : { text: t.innerText.replace(/\s+/g, ' ').trim(), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+  const chip = (p, s) => p.locator('.kp-stt[data-st="' + s + '"]').first();
+
+  let p = await open({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+  const foe = await give(p, { Hatred: 1, Dazed: 2, Overextended: 99, Poisoned: 99 });
+  await chip(p, 'Hatred').hover(); let t = await tip(p);
+  A.ok(t && t.in); A.match(t.text, /^Hatred .*against anyone but the one you hate take a curse/i); A.ok(t.text.includes('You hate ' + foe + '.'), t.text); A.match(t.text, /Lasts until the end of this turn\.$/);
+  if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'hatred.png') });
+  await chip(p, 'Dazed').hover(); t = await tip(p); A.match(t.text, /^Dazed .*one action.*until the end of your next turn\.$/i);
+  await chip(p, 'Overextended').hover(); t = await tip(p); A.match(t.text, /−2 Defense.*Lasts until your next turn\.$/);
+  await p.mouse.move(900, 300); A.equal(await tip(p), null, 'the note stays after the mouse has left');
+  A.match(await p.evaluate(() => document.querySelector('.kp-recap').innerText), new RegExp("you're Dazed; you have Hatred of " + foe));
+  await p.keyboard.press('Tab'); await chip(p, 'Poisoned').focus(); A.match((await tip(p)).text, /Purge/);
+  // every status a fight can give has words of its own
+  const all = ['Blinded', 'Concealed', 'Dazed', 'Exposed', 'Overextended', 'Guarded', 'Ready', 'Hatred', 'Immobile', 'Knotted', 'Pacified', 'Poisoned', 'Prone', 'Sealed', 'Stunned', 'Vulnerable', 'Weakened', 'Marked'];
+  await give(p, Object.fromEntries(all.map(s => [s, 1])));
+  for (const s of all) { await chip(p, s).hover(); t = await tip(p); A.ok(t && t.in && t.text.length > s.length + 30 && /\byour?\b/i.test(t.text), s + ': ' + JSON.stringify(t)); }
+  console.log('ok: pointing at a status says what it does');
+
+  // a tablet has no mouse
+  p = await open({ viewport: { width: 1180, height: 820 }, hasTouch: true }); await give(p, { Hatred: 1 });
+  await chip(p, 'Hatred').tap(); A.match((await tip(p)).text, /^Hatred/i); await chip(p, 'Hatred').tap(); A.equal(await tip(p), null);
+  console.log('ok: a tap does the same');
+  A.deepEqual(errs, []); await b.close(); srv.close();
+})().catch(e => { console.error(e); process.exit(1); });
