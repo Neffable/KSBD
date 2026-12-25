@@ -156,7 +156,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Cut the Tendon** | Gambit (2 Flame) | Sever Reach | A target within your reach is Immobile. |
 | III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, a foe at Close loses 1 Flame. |
 | III | **One Step, One Cut** | Active · Free | Sever Reach | Once a fight, make an extra free move just before you Strike. |
-| III | **Cut the Spell** | Interrupt | Cut the Word | Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier). If you win, it fails. |
+| III | **Cut the Spell** | Interrupt | Cut the Word | When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it. An Art power's wager is the Flame it cost. |
 | IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon | The target can't gain Flame until your next turn. |
 
 **Capstone (Tier V, two keystones):** **Bladeless Cut**: there is no such thing as a sword. Your Strikes reach any foe you can see, out to Extreme, armed or not, and Declared Strikes ignore Guard entirely.

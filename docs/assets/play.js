@@ -2792,6 +2792,7 @@
         case "mounted": return riding(p);
         case "focused": return !p.unfocused;
         case "sorcery": return isSorcery(a, kind, o);
+        case "cutSpell": return kind === "gambit" ? isSorcery(a, kind, o) || o.move === "Born Liar" : kind === "strike" && p !== t && (band(a, t) >= 1 || isSorcery(a, kind, o));
         case "lesson": return knowsLesson(p, a);
         case "adrift": return isLight(p);
         case "aVert": return (a.vertigo || 0) >= +arg;
@@ -2814,8 +2815,8 @@
   // can p do what the interrupt asks, here and now
   function gIntCan(p, c, a, t, o) {
     if (gIntHas(c, "clashFor")) {
-      var cb = clashBid(a, p, overbearMax(a, (o && o.wager) || 0), p.F);
-      if (o && (o.noClash || !o.wager) || cb > p.F || G.clashRound === G.round + ":" + p.id) return false;
+      var cb = clashForBid(a, p, o || {});
+      if (o && (o.noClash || !o.wager && o.spell === undefined) || cb > p.F || G.clashRound === G.round + ":" + p.id) return false;
     }
     if (gIntHas(c, "press") && band(p, a) > reachOf(p, "press") && !(c.if || []).some(function (k) { return k.indexOf("aWithin") === 0; })) return false;
     if (gIntHas(c, "strike") && (p.F < Math.max(1, guardOf(a, p)) || gunEmpty(p, a))) return false;
@@ -3231,8 +3232,9 @@
         case "absorb": out.cancel = true; a.swallowed = true; swallow(p, c, a, o.wager || 0); break;
         case "redirect": out.t = p; log("pc", nm(p) + " steps in to take it instead of " + nm(t) + "."); break;
         case "clashFor":
-          await clash(a, p, o.wager || 0, clamp(clashBid(a, p, overbearMax(a, o.wager || 0), p.F), 1, p.F), Object.assign({}, o, { landOn: t }));
-          out.clashDone = true; break;
+          var stopped = await clash(a, p, o.wager || o.spell || 0, clamp(clashForBid(a, p, o), 1, p.F), Object.assign({}, o, { landOn: t }));
+          if (o.spell === undefined) out.clashDone = true; else if (stopped) out.cancel = true;
+          break;
         case "moveTgt": foldAway(t, x.n || 1, a); log("pc", nm(t) + " is folded " + (x.n > 1 ? "two bands" : "one band") + " away."); break;
         case "outMiss": foldedOut(a, t, kind, out, c.src); break;
         case "move":
@@ -3671,8 +3673,12 @@
     var tie = Math.max(1, w + a.T - t.T);
     return tie + 1 <= F && counterReach(t, a) && counterDmg(t, a, 1) > 0 ? tie + 1 : tie;
   }
+  // the same for a clash an ability gives. o.spell: a power of the Art, which wagers the Flame it cost
+  function clashForBid(a, t, o) { return clashBid(a, t, o.spell !== undefined ? o.spell : overbearMax(a, o.wager || 0), t.F); }
   var TEST = { oldClash: false, turtle: false };
+  // true if it stops the attack. A power of the Art (o.spell) is paid for already
   async function clash(a, t, w, cw, o) {
+    var spell = o.spell !== undefined, what = spell ? "power" : "Strike", spend = function () { if (!spell) { a.F = Math.max(0, a.F - w); gainHalo(a); } };
     G.clashRound = G.round + ":" + t.id;
     await callOut(t, "Clash", a);
     var aF = a.F, tF = t.F;
@@ -3698,7 +3704,7 @@
     var old = at === dt ? [a, t].filter(function (x) { return gtag(x, "tieWins"); }) : [];
     if (old.length === 1) { if (old[0] === a) at++; else dt++; log("pc", nm(old[0]) + " wins the tie (Thirty Thousand Years)."); }
     if (dt > at && t.gp) gtrig(t, "clashWin", a, { wager: cw });
-    if (dt >= at && canOverbear(a) && a.F - w >= dt - at + 1 && await gmMay(a, "Overbear", nm(t) + " " + (dt > at ? "is winning" : "has tied") + " the clash, " + dt + " to " + at + ".", "Overbear: " + (dt - at + 1) + " more Flame", a.name + " wins the clash and the Strike lands.")) {
+    if (dt >= at && !spell && canOverbear(a) && a.F - w >= dt - at + 1 && await gmMay(a, "Overbear", nm(t) + " " + (dt > at ? "is winning" : "has tied") + " the clash, " + dt + " to " + at + ".", "Overbear: " + (dt - at + 1) + " more Flame", a.name + " wins the clash and the Strike lands.")) {
       var more = dt - at + 1;
       if (gtag(a, "overbearFree") && a.roundFlags && !a.roundFlags.overbear) a.roundFlags.overbear = true; else a.intReady = false;
       w += more; at += more;
@@ -3712,24 +3718,24 @@
     if (dt >= at) await gIntClashed(a, t);
     if (dt > at) gIntClashWon(t, a);
     if (dt === at && !TEST.oldClash) {
-      a.F = Math.max(0, a.F - w); gainHalo(a);
-      log("info", "A tie: " + nm(t) + " stops the Strike, but only a higher total earns a counter-Strike.");
+      spend();
+      log("info", "A tie: " + nm(t) + " stops the " + what + ", but only a higher total earns a counter-Strike.");
       if (falseOp) { addFlame(a, falseOp); log("pc", nm(a) + " takes back " + falseOp + " of the wager (False Opening)."); }
     } else if (dt >= at) {
-      a.F = Math.max(0, a.F - w); gainHalo(a);
+      spend();
       if (dt > at) breakFocus(a, "beaten in the clash");
       if (gtag(a, "overbearHalf") && w > 1) { addFlame(a, Math.floor(w / 2)); log("pc", nm(a) + " keeps half the wager (Overbear)."); }
       if (falseOp) { addFlame(a, falseOp); log("pc", nm(a) + " takes back " + falseOp + " of the wager (False Opening)."); }
-      if (dt === at + 1 && gtag(a, "noCounter1")) { log("info", nm(t) + " wins the clash by 1 and turns the Strike aside, but there's no opening for a counter-Strike (False Opening)."); return; }
-      if (gunEmpty(t, a)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the gun is empty: no counter-Strike."); return; }
-      if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but " + nm(a) + " is out of reach (" + bandName(span(t, a)) + "): no counter-Strike."); return; }
+      if (dt === at + 1 && gtag(a, "noCounter1")) { log("info", nm(t) + " wins the clash by 1 and turns the " + what + " aside, but there's no opening for a counter-Strike (False Opening)."); return true; }
+      if (gunEmpty(t, a)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but the gun is empty: no counter-Strike."); return true; }
+      if (!counterReach(t, a)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but " + nm(a) + " is out of reach (" + bandName(span(t, a)) + "): no counter-Strike."); return true; }
       if (TEST.oldClash) {
-        if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the Strike aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return; }
+        if (cw < guardOf(a, t)) { log("info", nm(t) + " wins the clash and turns the " + what + " aside, but the wager is short of " + nm(a) + "'s Guard: no counter-Strike."); return true; }
         var od = cw + t.edge - armorOf(a); if (S(t, "Weakened")) od = Math.floor(od / 2); if (S(a, "Vulnerable")) od += 2;
         stat(t, "counter", od); damage(a, od, t); await settleScars(); return;
       }
       var dmg = counterDmg(t, a, dt - at);
-      if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the Strike aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return; }
+      if (!dmg) { log("info", nm(t) + " wins the clash by " + (dt - at) + " and turns the " + what + " aside; the counter-Strike doesn't get past " + nm(a) + "'s Armor."); return true; }
       if (gtag(a, "brow")) {
         addFlame(t, 2); a.pressHits += 1;
         log("pc", nm(t) + " wins the clash by " + (dt - at) + ", and the counter-Strike rings off " + nm(a) + "'s brow (Brow Takes the Answer): no damage, " + nm(t) + " gains 2 Flame and " + nm(a) + "'s Guard drops by 1.");
@@ -3742,6 +3748,10 @@
       damage(a, dmg, t);
       if (a.HP < hp1) tearSilk(a);
       await settleScars();
+    } else if (spell) {
+      log("info", nm(a) + " wins the clash, and the power goes ahead.");
+      breakFocus(t, "beaten in the clash");
+      return false;
     } else {
       log("info", nm(a) + " wins the clash, and the Strike lands.");
       var on = o.landOn || t, hp2 = on.HP;
@@ -3751,6 +3761,7 @@
       if (a.gp) gtrig(a, "clashWin", t, { wager: w }); // the Strike that won is over: what this gives is for the next one
       breakFocus(t, "beaten in the clash"); // after the Strike that won it: the opening is for the next one
     }
+    return dt >= at;
   }
 
   // ------------------------------------------------------------ attacks
@@ -4360,7 +4371,7 @@
       log("roll", nm(a) + " uses " + esc(label) + " on " + nm(t) + ": it hits automatically (Make an Example).");
       await effect(t); return { hit: true };
     }
-    o.move = label;
+    o.move = label; o.spell = cost;
     var rx = await reactions(a, t, "gambit", o);
     t = rx.t;
     noteAttack(a, t, "gambit");
