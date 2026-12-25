@@ -22,7 +22,7 @@ Foes use the same engine as player characters: Press and Strike, Flame, Guard, E
 **Mobs** (ICON's mob, Exalted's battle group)
 
 - A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). The first Press on it each round also removes one body.
-- The mob makes one attack a turn. While it has six or more bodies it gets **+1 boon**, and its Strikes deal **+1 damage** for every three bodies left.
+- The mob makes one attack a turn: a Press, a Strike or a gambit. While it has six or more bodies it gets **+1 boon**, and its Strikes deal **+1 damage** for every three bodies left.
 - Areas (Burst, Sweep, Wave, Field) hit a mob at full damage and remove an extra body.
 - When a mob first drops to half its bodies, it **routs** (flees or surrenders) unless it has a leader in the scene or is mindless.
 - A mob is never Exposed by a Feint, but it can be made Immobile, Prone or Dazed as a whole.
