@@ -153,7 +153,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
 | II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread makes the target lose 4 Flame instead of 2. It also ends one ongoing Art effect on the target. |
 | III | **Cut the Word** | Gambit (3 Flame) | Sever Reach or Unravel | The target is Sealed and can't use the Art until the end of its next turn. |
-| III | **Cut the Tendon** | Gambit (2 Flame) | Sever Reach | The target is Immobile. If it's at Close to you, it's also Prone. |
+| III | **Cut the Tendon** | Gambit (2 Flame) | Sever Reach | A target within your reach is Immobile. |
 | III | **Cut Between Moments** | Passive | Sever Reach + Afterimage | Once a round, when you use an interrupt, a foe at Close loses 1 Flame. |
 | III | **One Step, One Cut** | Active · Free | Sever Reach | Once a fight, make an extra free move just before you Strike. |
 | III | **Cut the Spell** | Interrupt | Cut the Word | Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier). If you win, it fails. |
