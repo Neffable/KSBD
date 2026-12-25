@@ -31,7 +31,9 @@ export const MODELS: Record<string, string> = { allison: 'allison.glb', jagganot
 /** Models are as tall as each other, sword and all: one with a sword in the air is made this much bigger, a very wide one smaller. */
 export const GROWN: Record<string, number> = { saar: 1.14, 'penitent-labour-brigade': 1.2, bruiser: 1.15, 'city-of-knives-duelist': 1.1, frog: 0.82, 'golden-army-warlord': 1.1, 'ssyleth-assassin': 0.85, 'armour-bound-devil': 1.12, 'basilisk-of-sanctum': 0.72, shades: 1.1, 'the-widow': 0.92, 'puppet-wasp-hive': 1.06, 'hunter-school-killer': 1.1, 'clerk-knight': 1.14, 'petal-knight-assassin': 1.12, oscar: 1.1 };
 
-const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1;
+const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1, MOB = 1.5;
+/** How big two in a hex may be, then three, and so on; alone it's ROOMY. */
+const SHARED = [1.1, 0.98, 0.88, 0.8, 0.74];
 const PITCH = [0.5, 1.45] as const, DIST = [4, 34] as const;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 // ------------------------------------------------------------ stand-ins: the fighters
@@ -39,7 +41,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export function figure(u: Unit): THREE.Group {
   const s = new Shape(), pc = u.side === 'pc', base = BASES[u.side], main = u.color, dark = shade(main, 0.6), pale = pc ? '#ecd9b8' : '#cdb7a0', metal = '#c9ccd2';
   if (u.bodies > 0) { // a mob: as many as it has bodies, up to nine
-    s.add(new THREE.CylinderGeometry(0.27, 0.29, 0.03, 22), base, 0, 0.015, 0);
+    s.add(new THREE.CylinderGeometry(0.24, 0.255, 0.03, 22), base, 0, 0.015, 0);
     const n = Math.min(9, u.bodies);
     for (let i = 0; i < n; i++) {
       const ring = n < 2 ? 0 : i < 6 ? 0.18 : 0.07, a = i < 6 ? (i / Math.min(6, n)) * 6.283 : (i / 3) * 6.283 + 0.5, x = Math.sin(a) * ring, z = Math.cos(a) * ring, k = 0.8 + hash(i, 3) * 0.4;
@@ -306,18 +308,31 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   const crew = (u: Unit) => (u.bodies ? Math.min(3, Math.ceil(u.bodies / 2)) : 0);
   const lookOf = (u: Unit) => { const k = u.looks.find(x => made.has(x)); return k ? 'model:' + k + u.side + crew(u) : [u.side, u.color, Math.min(9, u.bodies), u.size > 1.1].join(); };
   function drop(p: Piece) { scene.remove(p.node, p.ring, p.stand); if (!p.look.startsWith('model:')) clear(p.node); }
+  /** Where everyone stands and how big. Those who share a hex stand round its edge, their bases apart, and only as big as that allows. */
   function spots(list: Unit[]) {
-    const out = new Map<string, THREE.Vector3>(), by = new Map<number, Unit[]>();
+    const out = new Map<string, { at: THREE.Vector3; size: number }>(), by = new Map<number, Unit[]>();
     list.forEach(u => by.set(u.zone, (by.get(u.zone) || []).concat(u)));
     by.forEach((us, i) => {
       const z = zone(i), [ax, az] = away(place!, z) as [number, number], kind = kindOf(place!, z), full = kind === 'pillar' ? -0.14 : kind === 'barricade' ? 0.12 : 0, n = us.length;
+      const put = (u: Unit, x: number, y: number, k: number) => out.set(u.id, { at: new THREE.Vector3(z.x + ax * full + x, footOf(place!, z) + u.up * STOREY, z.z + az * full + y), size: u.size * k });
+      if (n < 2) return put(us[0]!, 0, 0, ROOMY);
       // heroes to the left of the hex and foes to the right, as they came in
       us.sort((a, b) => (a.side === b.side ? 0 : a.side === 'pc' ? -1 : 1));
-      us.forEach((u, k) => {
-        const r = n < 2 ? 0 : n < 4 ? 0.22 : 0.29, a = Math.PI + ((k + 0.5) / n - 0.5) * 2 * Math.PI + (n > 1 && us[0]!.side === us[n - 1]!.side ? 0.5 : 0);
-        // round the hex from its left side: k = 0 is upper left
-        out.set(u.id, new THREE.Vector3(z.x + ax * full + (n === 2 ? (k ? r : -r) : Math.cos(a) * r), footOf(place!, z) + u.up * STOREY, z.z + az * full + (n === 2 ? 0 : Math.sin(a) * r)));
+      const room = full ? 0.44 : 0.5, base = (u: Unit, k: number) => 0.17 * u.size * k * (u.bodies ? MOB : 1);
+      // the turn from each to the next, round the hex, that keeps their bases apart
+      const turns = (k: number) => us.map((u, q) => {
+        const o = us[(q + 1) % n]!, a = base(u, k), b = base(o, k), p = room - a, d = room - b;
+        return p <= 0 || d <= 0 ? 9 : Math.acos(clamp((p * p + d * d - (a + b) ** 2) / (2 * p * d), -1, 1)) + (p + d < a + b ? 9 : 0);
       });
+      const sum = (t: number[]) => t.reduce((a, b) => a + b, 0);
+      let k = SHARED[Math.min(n, SHARED.length + 1) - 2]!;
+      while (k > 0.5 && sum(turns(k)) > 6.284) k -= 0.02;
+      const t = turns(k), spare = 6.283 - sum(t), step = t.map(a => (spare > 0 ? a + spare / n : (a * 6.283) / sum(t)));
+      const angles = us.map((_, q) => sum(step.slice(0, q))), pcs = us.filter(u => u.side === 'pc').length;
+      // heroes round the left, foes round the right. In a hex of one side the tallest stands at the back, a mob in front
+      const height = (u: Unit) => u.size * (u.bodies ? 0.5 : 1), tall = us.reduce((b, u, q) => (height(u) > height(us[b]!) + 0.01 ? q : b), 0);
+      const from = pcs && pcs < n ? Math.PI - angles[pcs - 1]! / 2 : n > 2 ? -Math.PI / 2 - angles[tall]! : Math.PI;
+      us.forEach((u, q) => { const d = Math.max(0.12, room - base(u, k)), a = from + angles[q]!; put(u, Math.cos(a) * d, Math.sin(a) * d, k); });
     });
     return out;
   }
@@ -332,7 +347,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       if (ms) leaving.push({ node: p.node, start: now, ms: Math.max(350, ms) }); else drop(p);
     });
     list.forEach(u => {
-      const to = at.get(u.id)!, look = lookOf(u);
+      const { at: to, size } = at.get(u.id)!, look = lookOf(u);
       let p = pieces.get(u.id);
       if (!p || p.look !== look) {
         const old = p;
@@ -341,7 +356,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
         if (model) { // on the same base as the stand-ins, in its side's colour
           const base = new THREE.Mesh(baseG, baseM[u.side]), n = crew(u);
           base.position.y = 0.0175; base.castShadow = base.receiveShadow = true;
-          if (n) base.scale.set(1.7, 0.85, 1.7);
+          if (n) base.scale.set(MOB, 0.85, MOB);
           node.add(base);
           for (let i = 0; i < Math.max(1, n); i++) {
             const m = model.clone(), a = (i / n) * 6.283 + 0.6;
@@ -360,10 +375,9 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
         p.from = p.node.position.clone(); p.to = to; p.start = now; p.ms = ms; p.hop = p.unit.zone !== u.zone ? 0.16 : 0;
       }
       p.unit = u;
-      const size = u.size * (list.filter(o => o.zone === u.zone).length < 4 ? ROOMY : 1); // smaller when a hex fills up
       p.size = size; p.node.scale.setScalar(size);
       p.ring.visible = !!u.ring;
-      if (u.ring) { p.ring.material = paint(u.ring, 0.95, 4); p.ring.scale.setScalar(u.bodies ? size * 1.45 : size); }
+      if (u.ring) { p.ring.material = paint(u.ring, 0.95, 4); p.ring.scale.setScalar(u.bodies ? size * MOB * 0.86 : size); }
     });
     // everyone turns to the nearest enemy
     pieces.forEach(p => {
