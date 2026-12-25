@@ -279,7 +279,7 @@ SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn"
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
-          "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "proneClose", "move", "slay",
+          "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
           "critSt", "uses", "guardMinus", "to", "x", "once", "noFlame", "guiltySt", "unconceal", "banish", "hatredAlly", "hazx2",
           "strip", "full", "noLeave", "dmgFoes", "breakFeat", "dispel", "unbind",
           "set", "mobFull", "selfDmg", "bothDmg", "bothDrain", "bothSt", "plus", "guard2", "pressDry", "curseVs", "untilAct", "stTurns", "crash", "crashFoe", "nearSt",
@@ -678,6 +678,7 @@ def gambit_effects(s):
         lambda m: o.__setitem__("dispel", 1))
     sub(r"^Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame",
         lambda m: o.__setitem__("unbind", 1))
+    s = re.sub(r"^A target within your reach (?=is )", "The target ", s)
     s = re.sub(r"^[Tt]he target (?=can't|gains|takes|is pushed|is pinned)", "", s)
     sub(r"(?:is )?pinned down: " + STLIST, lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
     sub(r"(?:is )?pushed (one|two) bands?(?: and (" + ST + r"))?",
@@ -709,7 +710,6 @@ def gambit_effects(s):
         lambda m: o.__setitem__("noInt", 1))
     sub(r"(?:and )?can't gain Flame(?: from Presses)?(?: until (?:the end of )?(?:your|its) next turn)?", lambda m: o.__setitem__("noFlame", 1))
     sub(r"(?:and )?can't use the Art(?: until the end of its next turn)?", lambda m: o.setdefault("st", []).append("Sealed"))
-    sub(r"If it's at Close to you, it's also Prone", lambda m: o.__setitem__("proneClose", 1))
     sub(r"(?:and )?you move one band", lambda m: o.__setitem__("move", 1))
     sub(r"Push (?:the target|it) (one|two|three) bands?", lambda m: o.__setitem__("push", num(m.group(1))))
     sub(r"Throw the target (one|two|three) bands?", lambda m: o.__setitem__("push", num(m.group(1))))
