@@ -4,10 +4,6 @@ title: "Compendium: Named characters"
 
 # Named characters
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 People from the comic as ready-to-run foes, from Throne's guild bosses to the Seven themselves. Book tags mark spoilers.
 See the [compendium index](index.md) for how to read a stat block and for every foe by Tier, role, place and faction.
 

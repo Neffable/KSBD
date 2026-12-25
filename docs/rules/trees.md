@@ -1,38 +1,14 @@
 ---
-title: Trees and ladders
+title: Experience and trees
 ---
 
-# Trees and ladders
+# Experience and trees
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
-Design decision: every martial art style is its own ability tree. Trees are where character building gets its depth, and turns stay fast because of the loadout cap, not because the trees are small. Ethan's rule: complexity is welcome at character creation as long as each turn in a fight stays quick and has few choices.
-
-Design decision (redesign, December 2026): the first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have 29 or 30 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. The patterns come from Exalted Third Edition (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md) and the [Lunar trees](../dev/exalted-3e/lunars/index.md)): several entry points per tree, themed sections inside it, permanent upgrades as a large share of the tree, and a few Charms that need a Charm from another tree. A second pass added six or seven nodes to every tree whose effects are adapted from Exalted martial arts Charms (Snake, Tiger, the Dragon styles, Golden Janissary, Steel Devil and others), renamed and rewritten for KSBD. Ethan's view: there's no harm in a tree having many nodes, as long as turns stay fast.
-
-Design decision (signature styles, December 2026): a single skeleton for every tree made them read alike, so a few signature styles now break it. The Shadow Arts and Twenty Five Purities have a **fourth branch** (the hunter clans' arts of the mark, the trap and the voice; the purity of water kept at the Font of Ovis), and Twenty Five Purities' capstone needs three keystones instead of two, each of which [costs something human](styles/twenty-five-purities-path.md#what-it-costs). Pankrash Circle Fighting and Sword Souls each have a **stance** node, a second Form for the same tree, after Exalted's Steel Devil style, where one art has several forms. A stance is picked between fights like any Form, or switched to in one with [*Change Form*](styles.md#change-form).
-
-| Layer | Structure | Size | Gate | How it's paid for |
-| --- | --- | --- | --- | --- |
-| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone | Tier per node | XP |
-| **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 12 or 13 nodes: a practice, short branches, one node that joins them and a capstone | Tier per node | XP |
-| **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
-| **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
-| **Loadout** | A cap, not a tree | 6 active abilities or prepared spells + Signature (Forms, stances and interrupts don't count) | — | Chosen between fights; you bring every Form you know, and [changing Form](styles.md#change-form) in one takes an action |
-
-**The five rules of trees**
-
-1. **Each node lists what it needs.** "A or B" means either one; "A + B" means both. Most needs are in the same tree. A few nodes need a node from another tree (written "Node (Tree)"), which rewards mixing styles; owning that node is enough, whichever Form you're in.
-2. **Tier is the only gate for depth.** Exalted uses two gates (Ability dots for depth, Essence for power). Here one number does both: a Tier N node needs Tier N.
-3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). A whole tree costs about 150 XP, so even by Tier V a character who also buys Discipline abilities, Words or Attribute dots hasn't finished one: two students of one style end up with different builds.
-4. **Upgrades never cost a slot.** An upgrade adds to a technique you already own (or to the Form). It works whenever that technique is in your loadout. An upgrade of a Form works while you're in the Form, and an upgrade of a passive or an interrupt is always on with it. Upgrades are written as automatic riders, so they add no new decision at the table.
-5. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline, all your trees and your prepared spells, the passives and interrupts of your Discipline and all your trees, which are [always on](styles.md#always-on), one Form at a time, and your Signature. Deep build, shallow turn.
+This page is about growing: how you **earn XP**, what you **spend it on**, how you **climb a Tier**, and how the martial style trees and Discipline ladders you climb are put together. For your first session you only need [what XP buys](#experience-growing-between-tiers).
 
 ## Experience: growing between Tiers
 
-Design decision: characters grow a little at a time, not only when they climb a Tier. You earn **XP** in play and spend it on single nodes and abilities whenever you have a moment of downtime. Your Tier still caps how deep you can buy. Climbing a Tier is a milestone: it unlocks the next Tier of nodes in every tree and your next Discipline rung.
+Characters grow a little at a time, not only when they climb a Tier. You earn **XP** in play and spend it on single nodes and abilities whenever you have a moment of downtime. Your Tier still caps how deep you can buy. Climbing a Tier is a milestone: it unlocks the next Tier of nodes in every tree and your next Discipline rung.
 
 **Earning XP** (at the end of each session)
 
@@ -62,7 +38,7 @@ That comes to about 3–5 XP a session.
 
 **Climbing a Tier**
 
-Climbing is a **story milestone, and the GM decides when it happens**. XP never unlocks a Tier on its own, and no XP total is required. The GM calls a climb when the story earns it: the end of an arc, a great victory, a death and return, a Key claimed for Tier V. As in Exalted Essence, a Tier is an agreement, not just a number.
+Climbing is a **story milestone, and the GM decides when it happens**. XP never unlocks a Tier on its own, and no XP total is required. The GM calls a climb when the story earns it: the end of an arc, a great victory, a death and return, a Key claimed for Tier V. A Tier is an agreement, not just a number.
 
 **Signs a character is ready** (guidance for the GM, not requirements)
 
@@ -84,37 +60,51 @@ A climb well before these marks makes a character strong in numbers but thin in 
 
 On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next Tier of nodes in every tree.
 
-**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i). Design decision: creation XP was raised from 6 to 12 so a new character starts with a real build.
+**At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i).
 
-The usual XP marks follow the pace of Exalted Third Edition, where Essence 2 to 5 take 50, 125, 200 and 300 XP at 5 XP a session, so a long campaign of more than a year reaches the top. Ours keep the same shape (steps of about 1 : 2.5 : 4 : 6) at our own earn rate: Tier V comes after about 150 XP, roughly 28–46 sessions, which the GM can stretch or shorten by spacing milestones. By then a character owns about 30 purchases, enough for most of one tree and part of a second.
+??? note "Design note"
 
-Design decision (December 2026): node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities and Attribute dots keep their flat costs.
+    The usual XP marks follow the pace of Exalted Third Edition, where Essence 2 to 5 take 50, 125, 200 and 300 XP at 5 XP a session, so a long campaign of more than a year reaches the top. Ours keep the same shape (steps of about 1 : 2.5 : 4 : 6) at our own earn rate: Tier V comes after about 150 XP, roughly 28–46 sessions, which the GM can stretch or shorten by spacing milestones. By then a character owns about 30 purchases, enough for most of one tree and part of a second.
 
-Design decision (December 2026): action dots, specialties and Merits can be bought with XP, as Abilities, specialties and Merits are in Exalted. Before, actions grew only at a Tier climb and Merits came only from the story. Climbing still gives an action dot and a specialty free, and the GM can still grant Merits. Actions go to 5, like Exalted's Abilities and our Attributes; free dots stop at 3, so a peak is always paid for. Exalted prices an Ability dot at twice its current rating; ours is a flat 3 XP, the same as a Discipline ability, because actions only matter outside combat. A Merit dot is 3 XP as in Exalted, and a specialty is 2 XP, a little cheaper than a dot because it only fits some rolls.
+??? note "Design note"
+
+    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities and Attribute dots keep their flat costs.
+
+??? note "Design note"
+
+    Action dots, specialties and Merits can be bought with XP, as Abilities, specialties and Merits are in Exalted. Before, actions grew only at a Tier climb and Merits came only from the story. Climbing still gives an action dot and a specialty free, and the GM can still grant Merits. Actions go to 5, like Exalted's Abilities and our Attributes; free dots stop at 3, so a peak is always paid for. Exalted prices an Ability dot at twice its current rating; ours is a flat 3 XP, the same as a Discipline ability, because actions only matter outside combat. A Merit dot is 3 XP as in Exalted, and a specialty is 2 XP, a little cheaper than a dot because it only fits some rolls.
+
+## How the parts fit together
+
+| Layer | Structure | Size | Gate | How it's paid for |
+| --- | --- | --- | --- | --- |
+| **Martial style** | Full tree | 31–50 nodes: Form + 3 branches (4 in two styles) of 9–13 nodes + capstone | Tier per node | XP |
+| **Companion art** | Small tree, one per character, beside any Form but Ki Rata's | 12 or 13 nodes: a practice, short branches, one node that joins them and a capstone | Tier per node | XP |
+| **Words of the Art** (sorcery) | Not a tree: 6 verbs and 12 subjects that combine into spells, plus deepenings and workings | 51 purchases | Tier per Word, colour per subject | XP |
+| **Discipline** | Short ladder, one rung per Tier | 5 rungs, plus an ability list | Tier, automatic | Free on reaching the Tier; extra abilities with XP |
+| **Loadout** | A cap, not a tree | 6 active abilities or prepared spells + Signature (Forms, stances and interrupts don't count) | — | Chosen between fights; you bring every Form you know, and [changing Form](styles.md#change-form) in one takes an action |
+
+**The five rules of trees**
+
+1. **Each node lists what it needs.** "A or B" means either one; "A + B" means both. Most needs are in the same tree. A few nodes need a node from another tree (written "Node (Tree)"), which rewards mixing styles; owning that node is enough, whichever Form you're in.
+2. **Tier is the only gate for depth.** A Tier N node needs Tier N.
+3. **Nodes are bought one at a time with XP**, whenever you have downtime, not only when you climb a Tier (see [Experience](#experience-growing-between-tiers) below). A whole tree costs about 150 XP, so even by Tier V a character who also buys Discipline abilities, Words or Attribute dots hasn't finished one: two students of one style end up with different builds.
+4. **Upgrades never cost a slot.** An upgrade adds to a technique you already own (or to the Form). It works whenever that technique is in your loadout. An upgrade of a Form works while you're in the Form, and an upgrade of a passive or an interrupt is always on with it. Upgrades are written as automatic riders, so they add no new decision at the table.
+5. **Own many, bring few.** You can own any number of nodes, but the loadout cap decides what reaches the table: six actives across your Discipline, all your trees and your prepared spells, the passives and interrupts of your Discipline and all your trees, which are [always on](styles.md#always-on), one Form at a time, and your Signature. Deep build, shallow turn.
 
 ## Discipline ladders
 
-A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tiers, much like an Exalted Essence Charm's built-in upgrades, so nobody needs a flowchart for their class.
+A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tiers.
 
 | Rung | Tier | What improves |
 | --- | --- | --- |
 | 1 | I | Core trait, Path mechanic, 2 abilities from the Discipline list |
 | 2 | II | The core trait gains its upgraded form; +1 ability |
 | 3 | III | The Halo active effect gains its upgraded form; +1 ability |
-| 4 | IV | A mastery on one Discipline ability (ICON's third upgrade); +1 ability |
-| 5 | V | The Signature gains its **Ultimate** form (ICON's chapter III upgrade); +1 ability |
+| 4 | IV | A mastery on one Discipline ability; +1 ability |
+| 5 | V | The Signature gains its **Ultimate** form; +1 ability |
 
-Each Discipline ability has two talents and you pick one (ICON). Abilities beyond the ladder's free ones cost XP. A Discipline list has eight abilities (the Duellist's has ten), so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
-
-## The Art is not a tree
-
-Design decision (December 2026): sorcery used to have one tree per colour, built like a martial style. Ethan felt that sorcery shouldn't be a tree, so the Art is now learned as a language: **Words of the Art**. Sorcerers buy verbs (Cut, Bind, Turn, Shape, Open, Unmake) and subjects (Space, Stone, Flesh, Mind and eight more) one at a time for 3 XP each, and every verb they know works with every subject they know. Colour lives on the subjects, so a second colour's subject makes you a vatra. Spells are prepared in the loadout before a fight, which keeps turns as short as a martial artist's. Slow, grand sorcery outside combat comes from **workings**, learned in three Circles by Tier.
-
-- An **Art Path** character has the Art open and learns one subject of their Discipline's colour free.
-- Anyone else opens the Art for 6 XP: a d4 Will die and one subject. Angels can't, since they cannot lie.
-- Knowing a subject of a colour gives that colour's Form (*Divided Self*, *Command Matter*, *Voice of Command*).
-
-The full rules, every spell and the workings are on [Words of the Art](art.md).
+Each Discipline ability has two talents and you pick one. Abilities beyond the ladder's free ones cost XP. A Discipline list has eight abilities (the Duellist's has ten), so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
 
 ## Martial styles as trees
 
@@ -132,25 +122,43 @@ The full rules, every spell and the workings are on [Words of the Art](art.md).
                     [Root: the Form]             Tier I
 ```
 
-- **Root: the Form.** Learning a style gives its **Form**, a stance (ICON: one stance at a time). You can fight in the style from day one, and if you know two Forms you can spend an action to [change between them](styles.md#change-form) in a fight.
+- **Root: the Form.** Learning a style gives its **Form**, a stance. You can fight in the style from day one, and if you know two Forms you can spend an action to [change between them](styles.md#change-form) in a fight.
 - **Three branches** (four in The Shadow Arts and Twenty Five Purities), each with a theme (attack, defence, movement, control; each style picks its own) and 9 to 13 nodes. A branch has at least two entry points at Tier I (so a new character has real choices), splits into lanes, and rejoins where a node accepts either lane ("A or B") or needs both ("A + B").
 - **Node types.** *Active* nodes and *gambits* take a loadout slot, and each active names the [turn slot](combat.md#turn-slots) it spends. *Interrupts* don't: the interrupt is an action type everyone has (one a round, see [Combat](combat.md)), so a tree's interrupts are always ready, like its passives. *Passive* nodes are [always on](styles.md#always-on), whichever Form you're in; a passive tagged with an [attack tag](equipment.md#attack-tags) (*Passive · Bladed*) works only for attacks with that tag, and when two styles give one attack the same kind of bonus only the biggest counts (see [Martial style trees](styles.md#same-bonus-best-one)). *Upgrades* add to a technique you own and never take a slot. A *stance* is a second Form for its tree: choose it instead of the root between fights, or switch to it in one with [*Change Form*](styles.md#change-form); while in it, the root's effect, its upgrades and the keystone bonuses are set aside. About a third of every tree is upgrades, and most nodes added in the redesign are upgrades or passives, so the six-slot loadout stays as tight as before: a bigger tree means more choices at creation, not more choices per turn.
 - **Bridges.** Each tree has at least one node that needs nodes from two of its branches, and two to four nodes that need a node from another tree (every tree connects to at least three others): a sister style, a rival school, or a Word of the Art.
-- **Keystones.** Each branch ends in one Tier IV **keystone**. Owning it adds the branch's bonus to the Form itself, Exalted-upgrade style: a master's stance is visibly stronger than a student's.
+- **Keystones.** Each branch ends in one Tier IV **keystone**. Owning it adds the branch's bonus to the Form itself: a master's stance is visibly stronger than a student's.
 - **Capstone.** One per style, Tier V, and you need two keystones (three in Twenty Five Purities). These are the setting-defining feats: cutting without a blade, a punch that breaks a Key's authority, and so on. A capstone you use (rather than one that's always on), and a Tier IV active that works once a fight or once a story, needs Halo 6 or more, so the biggest moves come out once the fight has heated up.
 - **Origin modes** apply to every node, so a Devil and an Angel climbing the same tree still fight differently.
 
 **Companion arts**
 
-Design decision (December 2026): a few arts in the lore are something a fighter does *besides* their style, or have too little written about them for 30 nodes. These become [companion arts](styles.md#companion-arts): about a dozen abilities under a **practice**, which is a root that isn't a Form, with no keystones and one capstone that names the node it needs. There are two: [Five Elements Internal Technique](styles.md#five-elements-internal-technique), and [Fierce Horse Soul](styles.md#fierce-horse-soul), which was a full style until it turned out to be only the hunt. Because a companion has no Form to stand in, it's a boost to every build, so a character can learn only one, no other tree may need a node from it, it runs on the one interrupt a round everyone already has, and Ki Rata shuts it out. A new one should be tested beside the strongest styles, not on its own (see [Playtest results](playtest.md#a-companion-beside-every-style)).
+A few arts in the lore are something a fighter does *besides* their style, or have too little written about them for 30 nodes. These become [companion arts](styles.md#companion-arts): about a dozen abilities under a **practice**, which is a root that isn't a Form, with no keystones and one capstone that names the node it needs. There are two: [Five Elements Internal Technique](styles.md#five-elements-internal-technique), and [Fierce Horse Soul](styles.md#fierce-horse-soul), which was a full style until it turned out to be only the hunt. Because a companion has no Form to stand in, it's a boost to every build, so a character can learn only one, no other tree may need a node from it, it runs on the one interrupt a round everyone already has, and Ki Rata shuts it out. A new one should be tested beside the strongest styles, not on its own (see [Playtest results](playtest.md#a-companion-beside-every-style)).
 
 **Getting nodes**
 
 - **XP** buys nodes in any tree you have access to, at the node's Tier + 2 (a keystone 2 more). XP can be spread across several trees, but you hold only one Form at a time and changing it costs an action, so most characters go deep in one style and dip into a second, often to reach a node that links the two.
-- **Entry requirements** (in place of Exalted's complementary Abilities): a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
+- **Entry requirements**: a teacher or a manual, plus the style's **weapon** (sword, unarmed, spear, chain…). Some styles also need a Path or Origin.
 - **Manuals as loot.** A found manual lets you buy a tree's root and its Tier I nodes. Deeper nodes need a living teacher, or a manual of that depth.
 - **Lineage.** Styles pass from teacher to student, in the setting's "X ten Y" naming ("X, student of Y"). A student of a named lineage gets one free **lineage node**, a technique unique to that line and outside the normal tree. Meti's sword line is the obvious first example.
 
 **Worked example: a Tier I Cutting student.** With 12 creation XP, a player buys the Form *First Cut* (3 XP), then *Clean Line* and its sister entry *Edge of Intent* in the Division branch, and *Half-Step* in Imperceptible Step. None of those takes a loadout slot (two passives and an upgrade), so the loadout still holds only Discipline abilities. At Tier II the same student could take *Through the Guard* (an active, which takes a slot) or *Ryam's Lesson*, which needs *Naked Instrument* from Sword Law: a reason to visit Ryo's school. Another Cutting student who started in Severance with *Cut the Thread* and *Unravel* plays a completely different fight.
 
 All 23 styles, and the two companion arts, are written out on [Martial style trees](styles.md). The Art is on [Words of the Art](art.md).
+
+??? note "Design note"
+
+    The first trees were 14 nodes in one fixed shape, so every style felt the same and each branch offered only one real choice. Trees now have 29 or 30 nodes, branches that split and rejoin, links to other trees, and many small **upgrades** that improve a technique you already own instead of adding a new one. The patterns come from Exalted Third Edition (see [Exalted 3e martial arts](../dev/exalted-3e/martial-arts.md) and the [Lunar trees](../dev/exalted-3e/lunars/index.md)): several entry points per tree, themed sections inside it, permanent upgrades as a large share of the tree, and a few Charms that need a Charm from another tree. A second pass added six or seven nodes to every tree whose effects are adapted from Exalted martial arts Charms (Snake, Tiger, the Dragon styles, Golden Janissary, Steel Devil and others), renamed and rewritten for KSBD. Ethan's view: there's no harm in a tree having many nodes, as long as turns stay fast.
+
+??? note "Design note"
+
+    A single skeleton for every tree made them read alike, so a few signature styles now break it. The Shadow Arts and Twenty Five Purities have a **fourth branch** (the hunter clans' arts of the mark, the trap and the voice; the purity of water kept at the Font of Ovis), and Twenty Five Purities' capstone needs three keystones instead of two, each of which [costs something human](styles/twenty-five-purities-path.md#what-it-costs). Pankrash Circle Fighting and Sword Souls each have a **stance** node, a second Form for the same tree, after Exalted's Steel Devil style, where one art has several forms. A stance is picked between fights like any Form, or switched to in one with [*Change Form*](styles.md#change-form).
+
+## The Art is not a tree
+
+Sorcery is learned as a language: **Words of the Art**. Sorcerers buy verbs (Cut, Bind, Turn, Shape, Open, Unmake) and subjects (Space, Stone, Flesh, Mind and eight more) one at a time for 3 XP each, and every verb they know works with every subject they know. Colour lives on the subjects, so a second colour's subject makes you a vatra. Spells are prepared in the loadout before a fight, which keeps turns as short as a martial artist's. Slow, grand sorcery outside combat comes from **workings**, learned in three Circles by Tier.
+
+- An **Art Path** character has the Art open and learns one subject of their Discipline's colour free.
+- Anyone else opens the Art for 6 XP: a d4 Will die and one subject. Angels can't, since they cannot lie.
+- Knowing a subject of a colour gives that colour's Form (*Divided Self*, *Command Matter*, *Voice of Command*).
+
+The full rules, every spell and the workings are on [Words of the Art](art.md).

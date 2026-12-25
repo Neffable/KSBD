@@ -4,15 +4,11 @@ title: Beyond combat
 
 # Beyond combat
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
-Design decision: rules outside combat stay **light, in the style of ICON's narrative play**. Combat is the focus of this game, so everything else uses one quick roll, a few beliefs, and a handful of resources. Your combat build and your out-of-combat abilities are separate: a deadly swordsman can be hopeless at court.
+The rules outside a fight stay **light**. Everything uses one quick roll, a few beliefs, and a handful of resources. Your combat build and your out-of-combat abilities are separate: a deadly swordsman can be hopeless at court.
 
 ## Actions
 
-Every character rates ten **actions** from 0 to 5 dots. Actions are this game's version of Exalted's Abilities: what you've trained and practised, where [Attributes](characters.md#attributes) are what you were born with or built.
+Every character rates ten **actions** from 0 to 5 dots. Actions are what you've trained and practised, where [Attributes](characters.md#attributes) are what you were born with or built.
 
 | Action | Covers | Usual Attribute |
 | --- | --- | --- |
@@ -29,7 +25,7 @@ Every character rates ten **actions** from 0 to 5 dots. Actions are this game's 
 
 **At creation**: 1 dot from your Origin's people, 2 from your Path's training, 3 more anywhere. Each Tier climbed gives 1 more dot free. Free dots can raise an action to **3** at most.
 
-**Buying dots**: an action dot costs **3 XP** in downtime, like a Discipline ability or a Word of the Art. Bought dots take an action to **4 and 5**, the cap at every Tier, as Exalted's Abilities go to 5. Creation XP can buy them too, the same way it can buy an Attribute's fifth dot. Training needs a reason the story can show: a teacher, practice, or a scene where you used the action and learned from it.
+**Buying dots**: an action dot costs **3 XP** in downtime, like a Discipline ability or a Word of the Art. Bought dots take an action to **4 and 5**, the cap at every Tier. Creation XP can buy them too, the same way it can buy an Attribute's fifth dot. Training needs a reason the story can show: a teacher, practice, or a scene where you used the action and learned from it.
 
 ### Specialties
 
@@ -54,9 +50,9 @@ Roll a d6 for each dot in the action **plus** each dot in the Attribute that fit
 
 ## Convictions
 
-Convictions are your character's beliefs and attachments, replacing Exalted's Intimacies. Write **one Major and two Minor**. Each is a person, place or principle ("I will see Throne burn", "My student comes first").
+Convictions are your character's beliefs and attachments. Write **one Major and two Minor**. Each is a person, place or principle ("I will see Throne burn", "My student comes first").
 
-- **In a fight**: acting on a Conviction gives **+1 Flame**, at most once per round. This replaces the generic stunt award.
+- **In a fight**: acting on a Conviction gives **+1 Flame**, at most once per round.
 - **In a scene**: anyone trying to sway you against a Conviction takes a curse (Major: two curses). Appeals that line up with one get a boon.
 - **Against them**: acting against your Major Conviction lets your Nature take over the scene (see [Origins](origins.md#how-a-nature-works)).
 - **XP**: acting on one when it costs you something earns XP (see [Experience](trees.md#experience-growing-between-tiers)).
@@ -87,7 +83,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 
 ## Merits
 
-Merits are outside resources, kept light from Exalted: **Allies, Backing, Artifact, Command, Contacts, Followers, Influence, Resources**, and **Devil Bound** (a devil serving you under contract). Each is rated 1–3.
+Merits are outside resources: **Allies, Backing, Artifact, Command, Contacts, Followers, Influence, Resources**, and **Devil Bound** (a devil serving you under contract). Each is rated 1–3.
 
 - **Using one**: add its rating as dice to an action roll it fits.
 - **At creation**: 3 points of Merits, plus your Presence shift (2 at Presence 1, 4 at Presence 3).
@@ -117,4 +113,6 @@ An **adventure** is a run of trouble with one goal, from setting out to being sa
 - **Medicine**: [pale liquor](equipment.md#devil-liquor) clears a Wound once an adventure, at a price, and one very [rare pill](equipment.md#rare-medicine) clears them all. Marks from devil liquor fade in downtime.
 - **Scars**: clear one at each Tier climb, or by a story of its own.
 
-Design decision, December 2026: this is ICON's camp and interlude, except that a long rest clears one Wound. ICON keeps every Wound until the adventure ends, and in [linked mock fights](simulated-playtest.md#rests-and-wounds) that let one bad fight drag down the rest of the adventure.
+??? note "Design note"
+
+    This is ICON's camp and interlude, except that a long rest clears one Wound. ICON keeps every Wound until the adventure ends, and in [linked mock fights](simulated-playtest.md#rests-and-wounds) that let one bad fight drag down the rest of the adventure.

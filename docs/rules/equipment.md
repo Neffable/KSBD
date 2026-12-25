@@ -4,13 +4,11 @@ title: Equipment
 
 # Equipment
 
-!!! warning "Draft"
+Equipment is kept light on purpose: a weapon is a **size** plus up to **two tags**, armour is one of two **weights**, and anything legendary is a [relic](relics.md) that grows with you. Gear matters, but your styles and Discipline do the heavy lifting. In KSBD a broken sword in the right hands beats a perfect one in the wrong hands.
 
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
+??? note "Design note"
 
-Equipment is kept light, in the spirit of *Exalted: Essence*'s panoply: a weapon is a **size** plus up to **two tags**, armour is one of two **weights**, and anything legendary is a [relic](relics.md) that grows with you. Gear matters, but your styles and Discipline do the heavy lifting. In KSBD a broken sword in the right hands beats a perfect one in the wrong hands.
-
-Design decision (December 2026): the to-hit and damage numbers are *Exalted: Essence*'s accuracy and damage for light, medium and heavy weapons. Each size trades one for the other, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
+    The to-hit and damage numbers are *Exalted: Essence*'s accuracy and damage for light, medium and heavy weapons. Each size trades one for the other, so no single weapon is simply best (see [the test below](#how-the-numbers-were-checked)).
 
 ## Weapons
 
@@ -42,14 +40,14 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | **Flame** | Ranged, but reaches only Short. +1 Edge at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
 | **Flexible** | Your attacks ignore the Defense bonus from light and heavy cover (full cover still blocks them), and you can use the Hook gambit |
 | **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
-| **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), and Hook costs you 1 less Flame |
+| **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits)), and Hook costs you 1 less Flame |
 | **Paired** | Once a fight, a Press gives you 2 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
 | **Reach** | Melee that also reaches Short |
 | **Shield** | +1 Defense, −1 Edge |
-| **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits-exalted-gambits-icon-statuses)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
+| **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
 | **Two-handed** | +1 Edge. You can't use a shield or a second weapon |
 | **Worn** | Strapped on or part of your body: it can't be dropped or stolen, switching to it is free, and Disarm against you costs 1 more Flame. Natural weapons (claws, horns, a devil's teeth) can't be Disarmed at all |
@@ -69,7 +67,9 @@ Guns hit hard and have to be loaded between shots. This is part of the Gun tag, 
 
 Masters of [Vertigo Bullet](styles.md#vertigo-bullet) never have to stop to load.
 
-Design decision (December 2026): the free move is the price because a bow's reach is its safety. An archer can shoot and step back; a rifle shooter chooses between stepping back and shooting again next turn. Ammunition isn't counted, because it adds bookkeeping without adding a choice.
+??? note "Design note"
+
+    The free move is the price because a bow's reach is its safety. An archer can shoot and step back; a rifle shooter chooses between stepping back and shooting again next turn. Ammunition isn't counted, because it adds bookkeeping without adding a choice.
 
 ## Attack tags
 
@@ -89,9 +89,13 @@ Every attack also carries **attack tags** that say what it's made with. They're 
 - Some style abilities add a tag. Pattram Sword Hand's Form and Sword Law's *The Hand Becomes the Sword* make your Unarmed attacks Bladed too, so a fist fighter can use sword passives.
 - A staff, a club or a whip carries no kind tag unless it has the Smashing tag. That's fine: it just doesn't pick up blade or fist passives.
 
-Design decision (December 2026): attack tags follow *Exalted*'s weapon keywords. Only six, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list.
+??? note "Design note"
 
-Design decision: these follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
+    Attack tags follow *Exalted*'s weapon keywords. Only six, and four of them already existed as weapon tags or style needs, so nobody has to learn a new list.
+
+??? note "Design note"
+
+    These follow *Exalted: Essence*'s tag list, merged where two tags would do the same job at the table. Its Disarming tag is part of Hooked, Off-Hand is covered by Paired, Reaching is our Reach, and Improvised is a rule rather than a tag (see [Weapons](#weapons)). Its Mounted and One-Handed tags are left out: any weapon can be used from the saddle (see [Mounts](combat.md#mounts)), and a ranged weapon here doesn't need two hands unless it's Two-handed.
 
 ## Example weapons
 
@@ -156,7 +160,7 @@ Heavy armour can take one **tag** that removes part of its cost:
 | **Buoyant** | No curse on swimming or climbing: light shell, cork lining or a lifting charm |
 
 - It adds to the Armor you get from your Path, tree nodes and relics. Armor from every source adds up, with no limit.
-- Worn armour doesn't change your **Guard** (how much Flame a foe needs to Strike you), which is 2 + Tier. It used to: Ethan asked for armour that softens hits rather than delaying them (December 2026).
+- Worn armour doesn't change your **Guard** (how much Flame a foe needs to Strike you), which is 2 + Tier.
 - **Martial styles limit what you can wear in their Form**: none, light or any. See [Armour in a Form](styles.md#armour-in-a-form).
 - Some Discipline abilities work only unarmoured or in fine clothes (the Iron Monk's *Iron Body*, the Refined's *Platinum Silk*).
 
@@ -171,7 +175,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
 - **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
-- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP, like *Exalted*'s Evocations. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
+- **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
 
 ## Consumables
 
@@ -225,7 +229,9 @@ Every cup, of any colour, leaves a **mark**: a patch of skin gone black and hot,
 - **Marks fade in downtime**, all of them. Growths don't. Losing one is a story of its own.
 - Every Origin takes marks. On a devil they show as cracks in the mask, and on an angel as smoke under the stone.
 
-Design decision (December 2026): the limit works like *Exalted*'s ghost flower tea, where what your body can take in a season decides when a drug starts to change you, and gold's crash comes from its vision dust. The effects are the lore's own. Pale liquor clears a Wound only once an adventure, as ICON's elixir does for the party, because Wounds are meant to last (see [Recovery](beyond-combat.md#recovery)). See [the test below](#devil-liquor-in-a-fight).
+??? note "Design note"
+
+    The limit works like *Exalted*'s ghost flower tea, where what your body can take in a season decides when a drug starts to change you, and gold's crash comes from its vision dust. The effects are the lore's own. Pale liquor clears a Wound only once an adventure, as ICON's elixir does for the party, because Wounds are meant to last (see [Recovery](beyond-combat.md#recovery)). See [the test below](#devil-liquor-in-a-fight).
 
 ### Rare medicine
 

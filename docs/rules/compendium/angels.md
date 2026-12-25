@@ -4,10 +4,6 @@ title: "Compendium: Angels"
 
 # Angels
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 The Concordant Harmonies and the three paths of the angels: Root, Petal and Thorn, plus the guilds' bought shells. Every angel cannot lie, and most of them reincarnate.
 See the [compendium index](index.md) for how to read a stat block and for every foe by Tier, role, place and faction.
 

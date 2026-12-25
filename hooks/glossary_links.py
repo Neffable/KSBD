@@ -21,7 +21,7 @@ from markdown.extensions.toc import slugify
 GLOSSARY_SRC = "lore/glossary.md"
 GLOSSARY_URL = "lore/glossary/"
 # Overview pages that are mostly link tables; glossary links there are noise.
-SKIP_PAGES = {GLOSSARY_SRC, "lore/index.md", "lore/research/index.md", "rules/character-sheet.md", "rules/creator.md", "app/creator.md"}
+SKIP_PAGES = {GLOSSARY_SRC, "lore/index.md", "lore/research/index.md", "rules/character-sheet.md", "rules/quick-reference.md", "rules/creator.md", "app/creator.md"}
 # Developer resources for games set outside KSBD. Their words (Guilder,
 # Incubus, Shadow Arts...) mean something else there, so leave them unlinked.
 SKIP_PREFIXES = ("dev/icon/", "dev/exalted-essence/", "dev/exalted-3e/")

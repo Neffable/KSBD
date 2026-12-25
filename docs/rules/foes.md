@@ -4,10 +4,6 @@ title: Foes and encounters
 
 # Foes and encounters
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Foes use the same engine as player characters: Press and Strike, Flame, Guard, Edge and the [status list](combat.md#statuses). They are simpler to run. A foe has no tree, no Discipline ladder and no loadout, only a handful of named moves. This page covers how to build foes, how to build a fight, and a set of sample foes from the lore. Ready-to-run foes for every Tier are in the [enemy compendium](compendium/index.md).
 
 ## Foe types
@@ -19,7 +15,7 @@ Foes use the same engine as player characters: Press and Strike, Flame, Guard, E
 | **Elite** | 1 | 2 a round | Half again the HP, one interrupt a round, a stronger move list |
 | **Legend** | 1 | 1 per player character | Phases, one interrupt per player character, clears a status each round |
 
-**Mobs** (ICON's mob, Exalted's battle group)
+**Mobs**
 
 - A mob has a **threshold** instead of HP: Tier + 2. A Strike that hits removes one body for every full threshold of damage it deals (at least one). The first Press on it each round also removes one body.
 - The mob makes one attack a turn: a Press, a Strike or a gambit. While it has six or more bodies it gets **+1 boon**, and its Strikes deal **+1 damage** for every three bodies left.
@@ -62,12 +58,14 @@ A foe has the same HP however many characters it fights, even one alone. Only a 
 
 Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, and +2 for a Press.
 
-**Halo.** Elites and Legends build [Halo](combat.md#halo-exalteds-anima-icons-limit-break) exactly as player characters do, from 0 at the start of a fight: +1 each time they spend Flame on a Strike, gambit or move, and from overflow Flame. Standard foes and mobs don't: their atum never shows. (As in Exalted, where an enemy Exalt burns anima like a player's, and mortals and battle groups don't.) A foe has no Discipline, so its Halo does two things:
+**Halo.** Elites and Legends build [Halo](combat.md#halo) exactly as player characters do, from 0 at the start of a fight: +1 each time they spend Flame on a Strike, gambit or move, and from overflow Flame. Standard foes and mobs don't: their atum never shows. A foe has no Discipline, so its Halo does two things:
 
 - At **6+** (body-flame) it can't use stealth, and lower-Tier characters are **shaken** by it, exactly as foes are by a hero: the first attack each of them makes against it each round takes a curse.
 - An elite or Legend may have a **Signature**, once a fight. It is ready at **Halo 6+ or when the foe becomes bloodied**, whichever comes first, and the GM picks the moment after that. Using it drops Halo to 0 (to 5 from Halo 10), as for a hero. A foe without Halo (a standard foe given a Signature) uses it when bloodied.
 
-Design decision, December 2026: in the mock fights, foe Halo moves win rates by 0 to 5 points (Deadly fights about 2 points harder for the template parties, no change for custom parties). Its main effect is that a foe's Signature can come before it is bloodied. Shaking only works on lower-Tier characters, so it matters in fights against a bigger foe.
+??? note "Design note"
+
+    In the mock fights, foe Halo moves win rates by 0 to 5 points (Deadly fights about 2 points harder for the template parties, no change for custom parties). Its main effect is that a foe's Signature can come before it is bloodied. Shaking only works on lower-Tier characters, so it matters in fights against a bigger foe.
 
 **Against a full party.** The numbers in the table above, and the [compendium's](compendium/index.md) stat blocks, were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe fights with a few changes on top of its stat block. (Its extra HP is already in the block.)
 
@@ -77,9 +75,11 @@ Design decision, December 2026: in the mock fights, foe Halo moves win rates by 
 
 Write the new numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 95% of the Hard ones and 87% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts about two of them down (see [the test](playtest.md#a-press-without-a-roll)).
 
-Design decision (December 2026): this used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw. That extra HP used to be added at the table, as one more step. Now it's in the table above and in every stat block, and a foe never loses it against a smaller party.
+??? note "Design note"
 
-**Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
+    This used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw. That extra HP used to be added at the table, as one more step. Now it's in the table above and in every stat block, and a foe never loses it against a smaller party.
+
+**Roles.** Pick one. It adjusts the numbers above and suggests moves.
 
 | Role | Adjust | Typical moves |
 | --- | --- | --- |
@@ -159,9 +159,11 @@ Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or
 
 *Won* is for a well-built party of four, played well. *HP left* is the whole party's average in the fights it wins. New players will find each fight harder than this.
 
-Design decision (December 2026): Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets above haven't been moved to match yet, so Standard, Hard and Deadly fights are still easier than their targets. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands.
+??? note "Design note"
 
-Design decision: a fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
+    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets above haven't been moved to match yet, so Standard, Hard and Deadly fights are still easier than their targets. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands.
+
+A fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
 
 What counts most is how many turns the foes get. The [mock fights](playtest.md) showed that more than one standard foe per player character drags a fight past five rounds and hits much harder than its budget suggests. Spend the rest of a big budget on mobs or elites.
 

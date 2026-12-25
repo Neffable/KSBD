@@ -6,10 +6,7 @@ title: Martial style trees
 
 # Martial style trees
 
-!!! warning "Draft"
-    These rules are a draft and will change after playtesting.
-
-Every martial art style in the lore is its own ability tree, built to the shape in [Trees and ladders](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
+Every martial art style in the lore is its own ability tree, built to the shape in [Experience and trees](trees.md#martial-styles-as-trees): a Form, three branches (four in two styles) of nine to thirteen nodes that split and rejoin, and a Tier V capstone. Every branch has at least two Tier I entry points. Each tree also has several nodes that need a node from another style or a Word of the Art, and every tree connects to at least three others. Two entries are smaller on purpose: Five Elements Internal Technique and Fierce Horse Soul are [companion arts](#companion-arts), side trees of about a dozen abilities that you practise beside your main style. Pick a style to see its whole tree.
 
 | Style | Kind | Needs | [Armour](#armour-in-a-form) |
 | --- | --- | --- | --- |
@@ -41,7 +38,7 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 
 ## How to read a tree
 
-**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Trees and ladders](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo-exalteds-anima-icons-limit-break)). Using one doesn't lower your Halo.
+**Reading a tree.** The Form is the root and is learned first. Each branch has a theme and its own list of nodes. A node's Tier is the lowest Tier that can buy it, and **Needs** says which nodes you must own first: "A or B" means either, "A + B" means both, and "Node (Tree)" is a node from another tree. A node costs its Tier + 2 XP: 3 at Tier I up to 7 at Tier V, and a keystone 2 more (see [Experience and trees](trees.md#experience-growing-between-tiers)). *Active* nodes take a loadout slot and name the [turn slot](combat.md#turn-slots) they spend (*Active · Strike*), *passive* nodes are [always on](#always-on), whichever Form you're in, *gambits* are new gambits only this style can use (cost in brackets), *interrupts* use your one interrupt a round and, like passives, are always ready without a loadout slot, *upgrades* add to the technique they name and never take a slot, and a *stance* is a second Form for its tree (see below). Each branch ends in a Tier IV **keystone**: owning it adds the branch's bonus to the Form, and the capstone needs two keystones. Statuses are defined in [Combat](combat.md#statuses). Each tree has a **Tree diagram** box above its branches: open it to see the whole tree, with lines for what each node needs. **Big powers need Halo**: a capstone, and any Tier IV active that works once a fight or once a story, can only be used at Halo 6 or more (see [Combat](combat.md#halo)). Using one doesn't lower your Halo.
 
 **What you own is always on.** Every passive and interrupt you own, from every style, works in every Form and stance. So do their upgrades. Only what belongs to a Form itself changes with it: the Form's effect, the nodes that say *Upgrade of* that Form or stance, and its branches' keystone bonuses. You never check a list when you change.
 { #always-on }
@@ -49,7 +46,9 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 - **Some passives need something only their own Form has.** They speak of Drift, Miles, Hunger, Depth, Contempt, a lit fire, a drawn bow, the gem skin or the beast. Without it they have nothing to work on. If a passive or interrupt names its Form ("In *Single Point*"), it works only there.
 - **One Form refuses all of this.** While you're in [Ki Rata](#ki-rata)'s *Single Point*, passives and interrupts from other styles don't work.
 
-Design decision (December 2026): most passives used to switch off when you left their Form. Ethan found that too much to keep track of, and was happy for fighters to branch out for a buff. So passives stay on, and the ones that gave the same thing as another style's were changed until each does something of its own. Buying a passive from a second style now gets you something new instead of more of the same number. In the [mock fights](playtest.md#always-on), someone who learns seven other schools just for their buffs does come out a little ahead of someone who puts the same XP into one style, though never ahead of Ki Rata. Seven Forms also take seven teachers, and the capstones and techniques of a deep style do much that the mock fights can't measure.
+??? note "Design note"
+
+    Most passives used to switch off when you left their Form. Ethan found that too much to keep track of, and was happy for fighters to branch out for a buff. So passives stay on, and the ones that gave the same thing as another style's were changed until each does something of its own. Buying a passive from a second style now gets you something new instead of more of the same number. In the [mock fights](playtest.md#always-on), someone who learns seven other schools just for their buffs does come out a little ahead of someone who puts the same XP into one style, though never ahead of Ki Rata. Seven Forms also take seven teachers, and the capstones and techniques of a deep style do much that the mock fights can't measure.
 
 **Stances.** Pankrash Circle Fighting and Sword Souls each have a *stance* node: a second Form for the same tree. When you pick your Form between fights, you can pick the stance instead of the root. In a fight, you switch to it and back with *Change Form*, below. While you stand in a stance, the root Form's effect, the upgrades of the root and the keystone bonuses (which add to the root) are set aside; the tree's other passives, and the upgrades of the stance, still work. No Form and no stance takes a loadout slot: you bring every one you know.
 
@@ -64,7 +63,9 @@ Design decision (December 2026): most passives used to switch off when you left 
 - **Leaving Ki Rata breaks your focus.** Until the start of your next turn you're Exposed to the next Strike against you.
 - **A beast can't change Form**, unless it knows *The Beast Learns*, and then once a fight (see [Howl of the Cursed](#howl-of-the-cursed)). It takes its Hide along, but leaves the rest of what *Cursed Flesh* gives, as with any other Form.
 
-Design decision (December 2026): you used to choose one Form for the whole fight. Ethan wanted fighters who know two styles to switch in the middle of one, with no limit on how often. The action is the price: a turn spent changing is a turn without a Press or a Strike. In the [mock fights](playtest.md#changing-form-in-a-fight), two styles you switch between are no stronger than one style that cost the same XP, so it needs no limit.
+??? note "Design note"
+
+    You used to choose one Form for the whole fight. Ethan wanted fighters who know two styles to switch in the middle of one, with no limit on how often. The action is the price: a turn spent changing is a turn without a Press or a Strike. In the [mock fights](playtest.md#changing-form-in-a-fight), two styles you switch between are no stronger than one style that cost the same XP, so it needs no limit.
 
 **Armour in a Form.** Each style names the heaviest [armour](equipment.md#armour) you can wear in its Form: *None*, *Light* or *Any*. In heavier armour you can't be in that Form.
 { #armour-in-a-form }
@@ -74,7 +75,9 @@ Design decision (December 2026): you used to choose one Form for the whole fight
 - **Changing Form.** You can only change to a Form that your armour allows, so if you switch between two, dress for the stricter one. If your armour allows none of your Forms, you fight without one.
 - **No limit.** Companion arts have no Form, and the Forms of the Art work in any armour. So does a gem skin somebody lends you, because you aren't in the Form yourself.
 
-Design decision (December 2026): once worn armour took damage off every hit, nearly everyone would have worn plate. *Exalted: Essence* lets each martial art say what armour its Form allows, and Ethan wanted that limit on the Form alone, to keep it simple.
+??? note "Design note"
+
+    Once worn armour took damage off every hit, nearly everyone would have worn plate. *Exalted: Essence* lets each martial art say what armour its Form allows, and Ethan wanted that limit on the Form alone, to keep it simple.
 
 **Attack tags: how styles combo.** Some passives carry an [attack tag](equipment.md#attack-tags) in their Type column: *Passive · Bladed*, *Passive · Unarmed*, *Passive · Bow*, *Passive · Gun*. A tagged passive works only for attacks that carry its tag, whichever Form you're in. That's how styles combo: a Sword Law fighter who learned *All or Nothing* uses it with any blade, and a Pattram fighter, whose fists are Bladed, can use Sword Law's *Naked Instrument*. An upgrade of a tagged passive goes with it, for the same attacks. A tag written *Unarmed or Thrown* means either.
 { #attack-tags }
@@ -85,11 +88,15 @@ Design decision (December 2026): once worn armour took damage off every hit, nea
 **Same bonus, best one.** When two styles give the same kind of bonus to one attack (Edge, to hit, damage, boons, Armor ignored), they don't add up: use the biggest that any one style gives. This is only about attacks: Defense, HP, Guard, Armor and vigor from different styles add up. Bonuses from the same style add up as normal, and so do your Tier, your weapon and its tags, your Discipline, your Path, your relics and your Halo. In Pattram's *Sword Hand* (+4 Edge) with Sword Law's *Naked Instrument* (+1 Edge), a Bladed fist gets +4 Edge, not +5. *Clean Line*'s damage from The Art of Cutting still adds, because damage is a different kind of bonus from Edge.
 { #same-bonus-best-one }
 
-Design decision (December 2026): attack tags let styles combo where the fiction says they should, as *Exalted*'s weapon keywords do. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
+??? note "Design note"
+
+    Attack tags let styles combo where the fiction says they should, as *Exalted*'s weapon keywords do. The "best one" rule keeps a combo about breadth (new riders) rather than piling the same number twice, so the strongest single-style builds stay the ceiling.
 
 **Four branches.** The Shadow Arts and Twenty Five Purities have a fourth branch. More branches means more ways to the capstone, not a longer climb: The Shadow Arts' capstone still needs any two keystones, while Twenty Five Purities asks for three, and every one of them takes something from you for good.
 
-Design decision: styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore about the style, and from what the lore says about the Mendicant Knights who use it.
+??? note "Design note"
+
+    Styles that appear only in *Broken Worlds* (Medicine Palm, Diamond Soul, Murderous Blade, Howl of the Cursed, Vertigo Bullet, Rider of the Endless Path) use its lore only, never its rules. Five Elements Internal Technique does the same: the first harm of each element is the book's, and the answers and the cycle are this game's. Invincible Heavy Crashing Wave is built from a single line of lore about the style, and from what the lore says about the Mendicant Knights who use it.
 
 ## The Art of Cutting
 
@@ -309,7 +316,9 @@ The still centre. You stand where you are, let the foe swing with everything it 
 
 **Capstone (Tier V, two keystones):** **The Beetle and the Lion** · Interrupt: once a fight, when a foe at Close Strikes you while you're Still, turn the blow without staking anything, however big it is. It goes back to that foe carrying all the Flame the foe has, wagered or not ([rolled as damage](combat.md#damage-dice)), plus the foe's Edge and your Tier, and the total is doubled. It ignores Armor, and the foe is left with no Flame. An idiot's blow: nobody told the beetle it couldn't.
 
-Design decision (December 2026): this tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
+??? note "Design note"
+
+    This tree is our own reading. The comic names the style, says Lord Intra mastered it and that a beetle who learned it could cut a lion in half, and never shows how it's fought. It used to be a tree of lucky, artless blows. The still centre comes from an idea in a fan story, and answers the beetle's riddle: it wins with the lion's strength. The price is that it needs a foe willing to hit it. Archers, patient foes and crowds are its bad days (see the [mock fights](playtest.md#the-still-centre)). *Lam Tavern Stance* stays from the old tree, because Intra was found very drunk at Lam.
 
 ## Ki Rata
 
@@ -472,7 +481,9 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 
 **An example.** Ama is a Tier IV student with *The Great Palm* and *No Wasted Palm*, across a courtyard from an elite and two guards. All three are within Long, so she never has to move. She Presses the elite and Strikes it, and throws two more palms at the guards. The Strike hits. One palm hits a guard for 2, the other misses, she rolls it again, and it hits. Next turn the gate falls and something much bigger looks in. It's a Tier above her, which would mean a curse on every attack. She puts all three palms into one, so there's no curse. The Strike hits for its full damage, plus 4 for each of the other two palms.
 
-Design decision (December 2026): the old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
+??? note "Design note"
+
+    The old Form was +1 damage to big things, which said nothing about how the style looks. Ethan's reading of the comic is that Empty Palms is strong and straightforward, known for many strikes at once and for invisible palms of air thrown a long way, and that the one enormous palm it can throw is how it fights titans. So that's the whole style now: many palms or one great one, and nothing to keep count of between turns. The number of palms, the great palm's rules and the way anger spoils a flurry are this game's own. Little-Finger Parry used to be free, and was worth more than the palms were, so now it costs Flame (see the [mock fights](playtest.md#many-palms)). [Leisure Kicks](#leisure-kicks) also throws flurries, but those are Presses, at Close, and feed its pride.
 
 ## Krayu Mat and Aguray Mat
 
@@ -504,7 +515,9 @@ The oldest martial art in existence. An angel is a flame wearing a suit of armou
 - **Growing back.** Healing never brings it back. Each long rest returns an amount equal to your Tier, and downtime returns all of it.
 - **Whose fire it is.** It's holy fire, so it burns only your enemies, and so does the fire of the Burning Crown. A shell that bursts is different: nobody is left to hold that fire back.
 
-Design decision (December 2026): the lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
+??? note "Design note"
+
+    The lore says angels moved this way when they fought lesser gods, and that Aguray Mat is a shield of holy fire shaped like a blossoming flower. The stages of the true form, the price in maximum HP, and the Holy Plum Blossom as the height of Aguray Mat are this game's own reading.
 
 ???+ info "Tree diagram"
 
@@ -716,7 +729,9 @@ Pride with legs. You fight with your hands in your sleeves, because nobody here 
 
 **Capstone (Tier V, two keystones):** **The Head Leaves the Body** · Strike: once a fight, while you hold as much Contempt as you can, a killing blow against any foe at Close, bloodied or not. If it leaves the target bloodied, the target is defeated.
 
-Design decision (December 2026): this style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
+??? note "Design note"
+
+    This style used to follow every kick with a punch, every turn, and the lore says the opposite. The hands are for killing blows only. So now they're the rarest thing in the style, and using them on someone who survives costs you everything. The oath and the wine are Kin Kiran's own, from the lore. Contempt, the torn silk and what they do in a fight are our reading. It's a mirror of [Invincible Heavy Crashing Wave](#invincible-heavy-crashing-wave), the style that threw her off her mountain: that one is strongest at its lowest and is weakened by wealth, while this one is strongest untouched and likes a little luxury (see the [mock fights](playtest.md#pride)).
 
 ## Head of John
 
@@ -804,7 +819,9 @@ Three metal studs, driven through your own skull. After that nothing can cut you
 
 **An example.** Pell, a Tier III monk, is held on a bridge by a captain with a two-handed sword. The captain swings with 7 Flame and rolls a total of 17: a hit. Pell spends 2 Flame and puts his face in the way. With *Flat Against the Studs* a total of 15 or more is a blow at the head, so he takes nothing. With *Broken on the Brow* the sword snaps, and the captain hits for 2 less from now on. A knife from a hidden thief then drops Pell to 0 HP, because he never saw it. His head rolls to a stop against the captain's boot. At the end of the round it bites him.
 
-Design decision (December 2026): the lore is about a head. The old tree gave +1 Armor, took damage off every blade and shrugged off Wounds, which made the whole body hard, and [Diamond Soul](#diamond-soul) does that. Ethan asked for protection that covers only the head, stronger blows with the head, and a life that goes on after the body's death until a new one is found or an ally brings the old one back. The stages of that life are this game's own reading: the comic's manual gives a head four weeks, and *Broken Worlds* gives it a year and a day and three days to take over a body. Here an ordinary student gets three days, and the elder's four weeks are a keystone. In the [mock fights](playtest.md#the-head-that-wont-die) the style is worth about what it was.
+??? note "Design note"
+
+    The lore is about a head. The old tree gave +1 Armor, took damage off every blade and shrugged off Wounds, which made the whole body hard, and [Diamond Soul](#diamond-soul) does that. Ethan asked for protection that covers only the head, stronger blows with the head, and a life that goes on after the body's death until a new one is found or an ally brings the old one back. The stages of that life are this game's own reading: the comic's manual gives a head four weeks, and *Broken Worlds* gives it a year and a day and three days to take over a body. Here an ordinary student gets three days, and the elder's four weeks are a keystone. In the [mock fights](playtest.md#the-head-that-wont-die) the style is worth about what it was.
 
 ## Demon Flips the Cart
 
@@ -898,7 +915,9 @@ You are a furnace. Weeks of herbs and pain have soaked your flesh in hot black A
 
 **Capstone (Tier V, two keystones):** **Ippo Kemon's Fury** · Free: once a fight, while the fire is lit, for the rest of the round you may make a Strike as each of your actions, and each one hurls its target out of the scene if it leaves it bloodied.
 
-Design decision (December 2026): the lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth.
+??? note "Design note"
+
+    The lore says masters eat three or four times as much as anyone else or burst into flames, and that the oldest stop eating so that their last battle burns up everyone in it. In the first version of this tree hunger was a small bonus you could switch on, and one node took its cost away. Now nothing does. For a short while the strength climbed round by round. Ethan pointed out that the lore says nothing of the kind: the training makes you strong, and that's that. So it's all there at once, and lighting the fire, or leaving it burning in another Form, is your choice. The numbers, eating in the middle of a fight and the rules for lighting the fire are this game's reading. [Pattram Sword Hand](#pattram-sword-hand) is deadly from the first round too, but it tires whatever you do. This style never tires while there's food. It's also a hard one for a beggar: the penniless [Mendicant Knights](#invincible-heavy-crashing-wave) are fond of it, and how they feed it is a story worth telling. The [mock fights](playtest.md#the-furnace) show what a full belly is worth.
 
 ## Flying Snow
 
@@ -978,7 +997,9 @@ You can't hit snow. The wind of the blow carries it away. Drift until they're ti
 
 **Capstone (Tier V, two keystones):** **Bamboo Grove** · Free: you can't be pinned, grabbed, made Immobile or Prone. Once a fight, on your turn, mock your foes and bound away as the master did in the grove: move to any band and become light again, and until the start of your next turn every attack against you misses.
 
-Design decision (December 2026): the lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
+??? note "Design note"
+
+    The lore has a master nobody could touch, and never shows one killing with this art. The old tree was a third heavy attacks, which is the opposite of weightless, and nothing tied them to the rest. Drift does. Taking your weight back at full speed is Ethan's idea and this game's own reading, not something the lore says. Drift adds nothing below 3 so that floating and then crashing beats crashing every turn.
 
 ## Shivering Arrow
 
@@ -1067,7 +1088,9 @@ You decide that someone has to die, and you say so. Then you draw, and hold, and
 
 **An example.** Sefa is a Tier III knight with *Say It Aloud*. A slaver captain with Guard 6 and 22 HP stands behind a stone wall, and Sefa judges it: it loses 2 Flame. She has 4 Flame herself. She Draws (Hold 1, 6 Flame) and Gathers (7). Next turn she Draws again (Hold 2, 10 Flame with what a new turn gives), and the captain comes over the wall for her, with a curse on every blow it aims at anyone else. Her friends meet it halfway. On the third turn the air shivers: Hold 3. She could wait one more turn and leave nothing to chance. She lets go with all 10 Flame, +8 Edge from the draw and 5 of her own. That's a Declared Strike, so it deals 3 more for her Tier: 26 damage if it hits, less the captain's Armor of 1. The captain never reaches her.
 
-Design decision (December 2026): the comic's knight decides that it's "right and proper to slay this man", climbs for three days, holds the draw for minutes "anguished with concentration", and lets go once. The old tree made that an action with a bonus. Now the waiting is the exciting part, because each turn of it changes the fight, and you choose when to stop. The stages, the Hatred, the shivering air and the amends are this game's own reading. Drawing takes the place of your Press, so a drawn bow still feeds your Flame, but it does nothing to your foe's Guard. It's at its best with friends who keep the foe away (see the [mock fights](playtest.md#the-held-arrow)). Guns have their own style, [Vertigo Bullet](#vertigo-bullet), and share nothing with this one.
+??? note "Design note"
+
+    The comic's knight decides that it's "right and proper to slay this man", climbs for three days, holds the draw for minutes "anguished with concentration", and lets go once. The old tree made that an action with a bonus. Now the waiting is the exciting part, because each turn of it changes the fight, and you choose when to stop. The stages, the Hatred, the shivering air and the amends are this game's own reading. Drawing takes the place of your Press, so a drawn bow still feeds your Flame, but it does nothing to your foe's Guard. It's at its best with friends who keep the foe away (see the [mock fights](playtest.md#the-held-arrow)). Guns have their own style, [Vertigo Bullet](#vertigo-bullet), and share nothing with this one.
 
 ## Twenty Five Purities Path
 
@@ -1175,7 +1198,9 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
 **Capstone (Tier V, three keystones):** **Yebn Bal Pura's Last Purity** · Free: once a story, for the rest of the fight, your Clarity is 5, the eye can't hurt you, and you're immune to every status, because there's nothing left in you to find. Learning it costs you a piece of your body.
 
-Design decision (December 2026): the lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. *Broken Worlds* adds that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can.
+??? note "Design note"
+
+    The lore says the book frees its readers from poison, disease and age, turns blades on their skin, and makes them so aware of their own imperfections that it destroys them. Its author, Yebn Bal Pura, cut away much of his own body and starved. *Broken Worlds* adds that a reader can learn where anyone is most vulnerable. The tree used to list the immunities and leave the madness to a Flaw on the sheet. Now both halves are one thing: the eye, and how clearly you dare to look each turn. Clarity, the list of things you give up and the piece of your body are this game's own reading. In the [mock fights](playtest.md#the-eye-that-cant-close), choosing each turn beats staring as hard as you can.
 
 ## The Shadow Arts
 
@@ -1295,7 +1320,9 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 **An example.** Ansa is a Tier III Viper with *Coated Edge* and *Paralysing Dose*, and *Fox Whisper*, which Ansa stole. A duellist has them cornered. Ansa throws a voice, the duellist's own master calling from the door, and the duellist looks round, Exposed. That was the *First time*, so for the rest of this fight the voice only spoils an attack. Ansa cuts: the blade is coated, so the duellist is Poisoned for 2 a turn, and loses 2 Flame. The poison is a Viper's own art. It will do that again next turn, and so will the *Paralysing Dose* that Stuns. If the duellist lives to tell people about the voice, the Fox clan will want to know who has been using it.
 
-Design decision (December 2026): the old tree blended every hidden clan into one general assassin, and the lore says the opposite: each school "specializes in one technique to the point of obsession". Now you have one clan, and the others' arts are stolen. The obsessions, the way a trick goes stale and the hunt for thieves are this game's own reading. Everything about a fresh trick is one tick on your sheet, once a fight, so nobody has to remember which foe has seen what. Thirteen clans are in the table. The Cat school of the Spires is known only by its name, so what it does is left to your table. See the [mock fights](playtest.md#one-obsession).
+??? note "Design note"
+
+    The old tree blended every hidden clan into one general assassin, and the lore says the opposite: each school "specializes in one technique to the point of obsession". Now you have one clan, and the others' arts are stolen. The obsessions, the way a trick goes stale and the hunt for thieves are this game's own reading. Everything about a fresh trick is one tick on your sheet, once a fight, so nobody has to remember which foe has seen what. Thirteen clans are in the table. The Cat school of the Spires is known only by its name, so what it does is left to your table. See the [mock fights](playtest.md#one-obsession).
 
 ## Sword Souls
 
@@ -1319,7 +1346,9 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 
 **Orbit damage** is what your weapons do by themselves at the end of your turn. It needs no roll and can't be clashed, but Armor lowers it.
 
-Design decision (December 2026): this tree used to start at Tier III with at least three blades, as Jagganoth's art and nobody else's. It now starts with one weapon. Zaid's trick is the model for the first two Tiers: he makes his blue-hilted sword fly by voice or whistle and rides it. The lore never says that this is Sword Souls; that link is this game's reading.
+??? note "Design note"
+
+    This tree used to start at Tier III with at least three blades, as Jagganoth's art and nobody else's. It now starts with one weapon. Zaid's trick is the model for the first two Tiers: he makes his blue-hilted sword fly by voice or whistle and rides it. The lore never says that this is Sword Souls; that link is this game's reading.
 
 ???+ info "Tree diagram"
 
@@ -1462,7 +1491,9 @@ Every gambit here breaks [the oath](#the-doctors-oath).
 
 **Capstone (Tier V, two keystones):** **Blood Flower Bloom** · Action: once a story, restore every ally in the scene to full HP, clear all statuses, and remove one Scar from someone. It's healing, so a broken oath stops it, and a fallen doctor restores half of each ally's HP instead.
 
-Design decision (December 2026): the oath only means something if the killing points are real, so they're in the tree and every doctor could learn them. *Three Points* works only on statuses from this style, so allies can't fill in the third for you.
+??? note "Design note"
+
+    The oath only means something if the killing points are real, so they're in the tree and every doctor could learn them. *Three Points* works only on statuses from this style, so allies can't fill in the third for you.
 
 ## Diamond Soul
 
@@ -1543,7 +1574,9 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Capstone (Tier V, two keystones):** **The Worldstone Whole** · Action: once a story, you stop being the shard's student and become its vessel. For the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Your Strikes deal no damage until the fight is over.
 
-Design decision (December 2026): *Broken Worlds* says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. What's left is a guardian who needs friends to do the killing (see the [mock fights](playtest.md#the-lent-skin)).
+??? note "Design note"
+
+    *Broken Worlds* says that communing with the shard hardens body and mind, that the skin turns to gem, and that the user strikes feebly until they let it go. Throwing the hardness at sorcery, and lending it to others, are this game's own reading. The old tree stored up force and burst out of the skin, which let a fighter hit in full and still be hard on every foe's turn. That's gone, and so is its second stance, *Razor Facets*: both were ways around the price. What's left is a guardian who needs friends to do the killing (see the [mock fights](playtest.md#the-lent-skin)).
 
 ## Pilgrim Fist
 
@@ -1626,7 +1659,9 @@ The road never ends, so neither do you. Pilgrims hit lightly, lose often and get
 
 **Capstone (Tier V, two keystones):** **The Long Pilgrimage** · Action: once a story, call in the order: allies of the road arrive at the start of the next round (GM sets them at your Tier − 1).
 
-Design decision (December 2026): the lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#always-on) and wouldn't teach it.
+??? note "Design note"
+
+    The lore gives this style one famous defeat and a road, so those are its two rules. The old Form gave +1 Defense and +1 Armor for moving one band, and nothing else in the tree cared about the road. *Lesson of the Silent Monk* no longer needs a node from Ki Rata, which [stands alone](#always-on) and wouldn't teach it.
 
 ## Murderous Blade
 
@@ -1652,7 +1687,9 @@ Blood tastes of iron. Wake the iron in your weapon and it drinks from everyone i
 | 2 | +2 Edge | One more dry round and it drinks |
 | 3 | +3 Edge | A drink from you or an ally at Close at the end of every turn, until you drop a foe |
 
-Design decision (December 2026): the lore only says that the blade drinks and must be fed. Iron, the bond and Hunger are this game's own. The weapon used to need feeding only at rests, so its price hardly ever mattered in a fight.
+??? note "Design note"
+
+    The lore only says that the blade drinks and must be fed. Iron, the bond and Hunger are this game's own. The weapon used to need feeding only at rests, so its price hardly ever mattered in a fight.
 
 ???+ info "Tree diagram"
 
@@ -1737,7 +1774,9 @@ Nobody teaches this. Something bit you, or someone cursed you, and now moonlight
 - **No way back in a fight.** You stay the beast until you've eaten what you crave, even if you're dropped and get up again. The beast can't [change Form](#change-form).
 - **The craving.** After a fight, nothing gives you back HP, a long rest included, until you eat what you crave. Then you turn human and recover as normal.
 
-Design decision (December 2026): *Broken Worlds* gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many.
+??? note "Design note"
+
+    *Broken Worlds* gives the trigger, the pain, the monstrous shape, the vile meal and a curse that can turn on you when you falter. The Hide, being savage and the three branches are this game's own. The first version counted Wildness from 0 to 3 and turned you human, Dazed, when the Hide broke. Ethan didn't want a second thing to keep track of, or to lose the beast in the middle of a fight, so now the Hide is all there is to watch: the danger comes from being hurt, and a healer is what makes you safe to stand beside. Vigor counts as healing because most healing in a fight is vigor, and because two spare health bars at once is one too many.
 
 ???+ info "Tree diagram"
 
@@ -1875,7 +1914,9 @@ A gun is a fist that arrives early. Gun Witches step inside your guard, put the 
 
 **Capstone (Tier V, two keystones):** **The World Turns Round the Gun** · Strike: once a fight, you stop turning and the world does it for you. Every foe within Medium has 3 Vertigo. Then make a Strike that counts as Declared, ignores Armor, and can't be answered by an interrupt.
 
-Design decision (December 2026): *Broken Worlds* gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
+??? note "Design note"
+
+    *Broken Worlds* gives Vertigo Bullet two lines: guns work in arm's reach as precise melee weapons, and a master never has to stop to reload. The Form is those two lines, written for these rules. The Gun Witches as its practitioners are this game's choice; the lore doesn't say who uses it. Vertigo comes from the style's name, and *Will in the Bullet* answers the old argument that a sword carries its wielder's will and a bullet doesn't. A gunfighter gives up nothing to load, so the free move that everyone else spends on reloading is the one a Vertigo Bullet fighter spends on circling. Guns and bows stay separate: [Shivering Arrow](#shivering-arrow) is for great bows only, and nothing in either tree works with, or needs a node from, the other.
 
 ## Rider of the Endless Path
 
@@ -1959,7 +2000,9 @@ You and your mount are one fighter with two bodies. The further you ride before 
 
 **Capstone (Tier V, two keystones):** **Into the Void** · Move: once a fight, ride out of the world into the Void between worlds. You're gone until the start of your next turn, and nothing can touch you. You come back at any band, with as much Speed as you can hold, and your next Strike ignores Guard. Outside a fight, once a story, ride with your companions to any world on the Wheel.
 
-Design decision (December 2026): the lore gives this style one line, so the tree is mostly invented. *Broken Worlds* supplies only the picture of a rider with one of many kinds of mount, never its rules. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
+??? note "Design note"
+
+    The lore gives this style one line, so the tree is mostly invented. *Broken Worlds* supplies only the picture of a rider with one of many kinds of mount, never its rules. Speed is the style's own rule, and being thrown is its weakness: a foe who Unhorses you takes away the whole tree until you're back in the saddle. For what a master might look like, think of Juggernaut Star's bio-organic motorcycle or the Thorn Knights' steeds of glass and fire. That link is this game's, not the lore's.
 
 ## Invincible Heavy Crashing Wave
 
@@ -2040,7 +2083,9 @@ Power from humility. You throw the first foe into the second and those two into 
 
 **Capstone (Tier V, two keystones):** **Weishu Haoyang's Wave** · Action: once a story, while you have no Burden, sweep every foe in the scene out of it, defeating every mob and Tier I foe and pushing the rest to Extreme.
 
-Design decision (December 2026): the comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
+??? note "Design note"
+
+    The comic gives this style one line, the day Weishu Haoyang threw Kin Kiran and all 130 of her students off a mountain. Everything else here is our own reading, built on what the lore says about its owners: the Mendicant Knights are penniless, drunk and the strongest of the four orders, and one of them taught that the power drawn from ultimate weakness is greater still. Ethan's idea was that owning wealth should weaken the style. Burden counts dots the sheet already has, so nobody has to keep a purse, and it means a master of this style gives up relics. Against one lone foe there's nobody to throw it into, and that's its other price (see the [mock fights](playtest.md#at-your-lowest)). The drunk in [Pankrash](#pankrash-circle-fighting)'s *Lam Tavern Stance* sways and stays put; this one falls into people.
 
 ## Five Elements Internal Technique
 
@@ -2114,7 +2159,9 @@ Slow exercises, done every day, that set a seal in the body for each element. Th
 
 **An example.** Vess fights in Sword Law and knows the whole cycle. A devil's claws hit for 6: Vess breaks Wood, takes 5 and holds it. On Vess's turn the Press hits, so Wood goes and Vess gains vigor. Fire is fed now, and Vess pays 1 Flame to break it at once. The Strike that follows hits, and the devil takes 2 more damage, straight through its Armor. Earth is fed next, and the hammer that comes back at Vess, or any other hit, will break it.
 
-Design decision (December 2026): the lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+??? note "Design note"
+
+    The lore gives this style one short entry, which is about not being hurt the first time. That's too thin for a full tree and too good to be a single node, so it became the first companion art: about 50 XP for all of it, a third of a full style. The exercises, the five elements and "only the first time" come from *Broken Worlds*, used for its lore and never its rules. The answers and the cycle are this game's own. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
 
 ## Fierce Horse Soul
 
@@ -2174,4 +2221,6 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 
 **An example.** Oru is a Tier III fighter in Pankrash's *Unbroken Circle*, and hunts a slaver who has just cut down a man on his knees. The slaver is Guilty, so no shove or stunning blow will stop Oru on the way. When it backs off across the yard, Oru follows it to Close with *Run It Down*. Two rounds of blows later Oru has stored 4 breath. The Strike hits, all 4 go into it, and the slaver is left with 7 HP. That's under three times Oru's Tier, so next turn 3 Flame and a gambit put it in chains instead of a grave.
 
-Design decision (December 2026): this was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. *Broken Worlds* makes its user unstoppable within sight of a guilty target; that's the picture behind the practice, and its rules aren't used. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.
+??? note "Design note"
+
+    This was a full style of 33 nodes, but what the lore says about it is narrow: closing with a quarry, subduing it without harm, running without tiring, and power stored for an age. As a whole style it was also the weakest in the [mock fights](playtest.md#one-of-each-style), because a fighter who only chases has little to do once they arrive. Ethan made it a companion art, so a hunter can arrive with any style they like. The nodes that were about something else went: herds, extra Armor, riding shots and finger strikes. *Broken Worlds* makes its user unstoppable within sight of a guilty target; that's the picture behind the practice, and its rules aren't used. See [Playtest results](playtest.md#a-companion-beside-every-style) for how it was measured.

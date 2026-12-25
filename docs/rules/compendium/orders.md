@@ -4,10 +4,6 @@ title: "Compendium: Orders, cults and schools"
 
 # Orders, cults and schools
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Knightly orders, the Priests of the Count, the Temple of the Eye Revealed, witches, assassin schools and monks.
 See the [compendium index](index.md) for how to read a stat block and for every foe by Tier, role, place and faction.
 

@@ -4,10 +4,6 @@ title: "Compendium: Streets of Throne"
 
 # Streets of Throne
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Beasts, gangs, guilds and worse, ring by ring through the city, plus the Hells inside its dead gods.
 See the [compendium index](index.md) for how to read a stat block and for every foe by Tier, role, place and faction.
 
