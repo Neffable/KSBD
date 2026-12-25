@@ -760,7 +760,8 @@
 
 /* linked statuses: who a Hatred, Quarry or hold points at */
 #ksbd-play .kp-st i, .kp-sc .kp-st i { font-style: normal; font-weight: 400; opacity: 0.9; }
-#ksbd-play .kp-stl, .kp-sc .kp-stl { cursor: help; }
+#ksbd-play .kp-stl, .kp-sc .kp-stl, #ksbd-play .kp-stt { cursor: help; }
+.kp-tip .kp-stwhen { color: #a99f90; font-size: 0.68rem; }
 .kp-sc b.kp-stl { text-decoration: underline dotted; text-underline-offset: 2px; }
 #ksbd-play .kp-sts .kp-st { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kp-linkline { position: fixed; z-index: 31; height: 2px; margin-top: -1px; transform-origin: 0 50%; pointer-events: none;
