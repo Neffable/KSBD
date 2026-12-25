@@ -344,6 +344,19 @@
 #ksbd-creator .kc-abil.no { opacity: 0.45; }
 #ksbd-creator .kc-abil.no .kc-abil-h { opacity: 1; filter: none; }
 .kc-node.locked { cursor: not-allowed; }
+/* Owned before the level-up: full brightness, with a small lock */
+#ksbd-creator .kc-lock, #ksbd-creator .kc-dot.kept::after, #ksbd-creator .fixed .kc-node-f::before {
+  content: ""; display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; background: currentColor;
+  -webkit-mask: var(--kc-lock) center / contain no-repeat; mask: var(--kc-lock) center / contain no-repeat;
+}
+#ksbd-creator {
+  --kc-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 0 1 6 0v3z'/%3E%3C/svg%3E");
+}
+#ksbd-creator .kc-abil-h .kc-lock { color: var(--kc-accent); margin-right: 0.3rem; vertical-align: -0.05rem; }
+#ksbd-creator .kc-btn .kc-lock { margin-right: 0.3rem; vertical-align: -0.08rem; }
+#ksbd-creator .fixed .kc-node-f::before { margin-right: 0.25rem; vertical-align: -0.08rem; }
+#ksbd-creator .kc-dot.kept { display: inline-grid; place-items: center; }
+#ksbd-creator .kc-dot.kept::after { width: 0.6rem; height: 0.6rem; background: var(--md-default-bg-color); }
 .kc-cost { font-size: 0.56rem; font-weight: 700; color: var(--kc-gold); white-space: nowrap; }
 .kc-gm { display: flex; flex-direction: column; gap: 0.1rem; padding-top: 0.5rem; border-top: 1px solid var(--kc-line); }
 .kc-gm .kc-hint { margin: 0; }
