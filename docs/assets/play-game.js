@@ -110,7 +110,7 @@ window.KSBDGame = (function () {
         (CAN_FULL && !standalone() ? '<button type="button" class="kg-round" data-game="full" aria-label="Full screen" title="Full screen">' + ui("full") + "</button>" : "") +
         '<a class="kg-round" href="' + A.esc(A.APP_HOME) + '" aria-label="Rules and lore site" title="Rules and lore site">' + ui("site") + "</a></div></nav>" +
       (ios && !standalone() ? '<p class="kg-tip">To play full screen: Share, then Add to Home Screen.</p>' : "") +
-      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0.</p></div></div>';
+      '<p class="kg-credit">Kill Six Billion Demons is by Abbadon. Icons: game-icons.net (Lorc, Delapouite and others), CC BY 3.0. Arena music: \'Juggernaut\' and \'Goliath\' by Scott Buckley, released under CC BY 4.0, www.scottbuckley.com.au (cut to loop).</p></div></div>';
     var wheel = document.getElementById("kg-wheel");
     if (wheel) root.querySelector(".kg-wheel").appendChild(wheel.content.cloneNode(true));
     embers(root.querySelector(".kg-embers"));
@@ -225,7 +225,7 @@ window.KSBDGame = (function () {
         (wide || UI.modal ? "" : item('data-sheet="log"', "log", "Combat log")) +
         (A.toolsFor() ? item('data-tool="open"', "gm", "Game master's tools", "Add a foe, change HP, end the fight") : "") +
         ((G.camp || guest) && A.CAMP.hands().length ? item('data-camp="hands"', "log", "Handouts", "What the game master has shown") : "") +
-        A.soundRow() + (guest ? "" : A.speedRow()) + A.diceRow() +
+        A.soundRow() + A.musicRow() + (guest ? "" : A.speedRow()) + A.diceRow() +
         (CAN_FULL && !standalone() ? item('data-game="full"', "full", document.fullscreenElement ? "Leave full screen" : "Full screen") : "") +
         item('data-cmd="setup"', "leave", guest ? "Leave the shared fight" : A.TUT.on ? "Leave the tutorial" : "Leave the fight", guest || A.TUT.on || G.over || !A.saved() ? "" : "Continue it from the title screen") + "</div>";
       el.appendChild(m);
@@ -297,7 +297,7 @@ window.KSBDGame = (function () {
   function click(ev) {
     var b = ev.target.closest("[data-game]"), t = ev.target.closest("button, a");
     // anything picked from the menu closes it, except its own switches
-    if (S.menu && t && t.closest(".kg-menu") && !b && t.dataset.speedset === undefined && !t.dataset.diceset && !t.dataset.soundset) {
+    if (S.menu && t && t.closest(".kg-menu") && !b && t.dataset.speedset === undefined && !t.dataset.diceset && !t.dataset.soundset && !t.dataset.musicset) {
       S.menu = false;
       // leaving works in the middle of a question too
       if (t.dataset.cmd === "setup") { S.toTitle = !A.NET.guest; if (!A.NET.guest) UI.modal = UI.pushPick = null; }

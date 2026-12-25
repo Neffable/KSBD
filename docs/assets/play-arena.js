@@ -98,6 +98,8 @@ window.KSBDArena = function (api, camp) {
   function run() { var r = camp.run(); return r && r.arena ? r : null; }
   function roundOf(n) { return Math.floor(n / ROUND) + 1; }
   function step(n) { return n % ROUND + 1; }
+  // what plays (play-music.js): one track for the whole run, another while a boss is being fought
+  function tune(g) { var r = run(); return !r || r.arena.over ? null : g && !g.over && step(r.arena.n) === ROUND ? "goliath" : "juggernaut"; }
   function place(n) { return "Round " + roundOf(n) + ", " + (step(n) === ROUND ? "the boss" : "battle " + step(n) + " of " + ROUND); }
   function keys() { var r = run(); return r ? Object.keys(r.arena.heroes) : []; }
   function wounds(k) { return (UI.setup.wounds || {})[k] || 0; }
@@ -548,7 +550,7 @@ window.KSBDArena = function (api, camp) {
   function lobby() {
     var r = run(), a = r.arena, hs = {}, fs = {};
     if (!a.over) { keys().forEach(function (k) { hs[k] = { out: wounds(k) >= 4, pick: toPick(k) }; }); friends().forEach(function (p) { fs[p] = does(p); }); }
-    return { arena: { heroes: hs, friends: fs }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : place(a.n), title: a.over ? "The run is over" : place(a.n), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) : "Fight until the whole party falls.", fight: !a.over && a.wave === a.n, tier: false };
+    return { arena: { heroes: hs, friends: fs, music: tune(null) }, ways: [], check: null, map: null, room: "", said: "", bag: [], find: "", name: r.name, at: a.over ? "The run is over" : place(a.n), title: a.over ? "The run is over" : place(a.n), text: a.over ? many(a.n, "battle") + " won." : a.last ? lastWords(a.last) : "Fight until the whole party falls.", fight: !a.over && a.wave === a.n, tier: false };
   }
   // for the title screen: how the run stands, or the best there's been
   function note() {
@@ -593,7 +595,7 @@ window.KSBDArena = function (api, camp) {
     }
   });
 
-  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
+  return { floor: function (i) { return floorMap(FLOORS[i]); }, run: run, tune: tune, clean: clean, register: register, over: over, climb: climb, picking: picking, introHtml: introHtml, introGo: introGo, setupHtml: setupHtml, goHtml: goHtml, overHtml: overHtml, partyHtml: partyHtml, lobby: lobby, note: note, open: open, start: start, stale: stale, gains: gains, saveBack: saveBack, putBack: putBack, spendFor: spendFor, standing: standing, wave: wave, budget: budget, busy: function () { return busy; },
     fromFriend: fromFriend, fromHost: fromHost, cut: cut, guestHero: guestHero, guestReady: guestReady,
     // one of its heroes, as friends' browsers need it
     snapOf: function (k) { var r = run(); return r && r.arena.heroes[k] ? r.arena.heroes[k].snap : null; }, isKey: function (k) { return KEY.test(k); } };

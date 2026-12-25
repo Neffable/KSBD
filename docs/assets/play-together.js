@@ -796,6 +796,8 @@ window.KSBDTogether = function (NET, A) {
     A.render();
   };
   NET.bag = function (m) { note = ""; link.send({ k: "bag", m: m }); };
+  // between battles a friend hears what the host does; in one, G.tune says
+  NET.tune = function () { var a = room && !room.fight && room.camp && room.camp.arena; return a && a.music || null; };
   NET.arena = function (m) { note = ""; m.k = "arena"; link.send(m); };
   NET.gmNotes = function () { return gmNotes; };
   NET.gmCards = function () { return gmCards; };

@@ -206,6 +206,7 @@
   // row can be added on top without moving the rest. A zone's links are the hexes it shares an
   // edge with (plus extras), and its box (z.r) is the hex's bounding box.
   var SND = window.KSBDSound || {}; // makes the sounds (play-sound.js)
+  var MUS = window.KSBDMusic || {}; // plays the arena's music (play-music.js)
   var SCENE = window.KSBDScene || { can: function () { return false; }, attach: function () {}, start: function () {} }; // paints the ground (play-scene.js)
   var MAPW = 1000, SQ3 = Math.sqrt(3);
   function hexTouch(a, b) {
@@ -13088,6 +13089,7 @@
     panes.drawn = { turn: o.turn, pick: pick, sheet: UI.sheet };
   }
   function render() {
+    music();
     if (DICE.hold()) { if (NET.host) NET.changed(); return; } // the dice are still rolling: draw what came of it when they land
     if (TUT.before) TUT.before();
     if (UI.screen === "together") { NET.draw(); BAG.over(); return; }
@@ -14302,6 +14304,28 @@
     return '<div class="kp-row kp-speed"><span>Sound</span>' + VOLS.map(function (o) { var on = o[0] === now; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-soundset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
   }
   ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, function () { if (soundOn() && SND.wake) SND.wake(); }, { capture: true, passive: true }); });
+  // The arena's music has a volume of its own, and the sound switch silences it too.
+  // A friend's copy of the fight carries the track's name (G.tune), since the run is the host's.
+  var MUSIC_KEY = "ksbd-play-music";
+  function musicLevel() { try { var v = localStorage.getItem(MUSIC_KEY); return v === "off" || MUS.levels && MUS.levels.indexOf(v) >= 0 ? v : "normal"; } catch (e) { return "normal"; } }
+  function tune() {
+    var fight = UI.screen === "play" && G && !TUT.on;
+    if (NET.guest) return fight ? G.tune || null : UI.screen === "together" ? NET.tune() : null;
+    var t = fight || UI.screen === "setup" ? CAMP.arena.tune(fight ? G : null) : null;
+    if (fight) G.tune = t || undefined;
+    return t;
+  }
+  function music() { var t = tune(), v = musicLevel(); if (MUS.play) MUS.play(soundOn() && v !== "off" ? t : null, v, SND.context); }
+  function setMusic(v) {
+    if (v !== "off" && !soundOn()) { UI.setup.sound = true; saveSetup(); }
+    try { localStorage.setItem(MUSIC_KEY, v); } catch (e) { /* no storage */ }
+    render();
+  }
+  function musicRow() {
+    if (!MUS.play || !tune()) return "";
+    var now = soundOn() ? musicLevel() : "off";
+    return '<div class="kp-row kp-speed"><span>Music</span>' + VOLS.map(function (o) { var on = o[0] === now; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-musicset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
+  }
   // what an attack is made with, for how it sounds
   function wayOf(a, t, kind, o) {
     var foe = a.side === "foe" ? foeAttacks(a.key).text : "", has = (a.atags || []).join() || (HEROES[a.key] || {}).gear || foe; // a quick-start hero has only the words on their sheet
@@ -14816,6 +14840,7 @@
     if (ds.hidefoes !== undefined && el.tagName === "INPUT") { UI.setup.hideFoes = el.checked; saveSetup(); return; }
     if (ds.confirm !== undefined && el.tagName === "INPUT") { UI.setup.confirm = el.checked; saveSetup(); return; }
     if (ds.cmdcrew !== undefined && el.tagName === "INPUT") { UI.setup.cmdCrew = el.checked; if (NET.guest) NET.act({ k: "crew", on: el.checked }); saveSetup(); if (G && UI.screen !== "setup") render(); return; }
+    if (ds.musicset) { setMusic(ds.musicset); return; }
     if (ds.soundset) { setVolume(ds.soundset); return; }
     if (ds.diceset) { try { localStorage.setItem(DICE_KEY, ds.diceset); } catch (e) { /* no storage */ } render(); return; }
     if (ds.speedset !== undefined) { UI.setup.speed = +ds.speedset; saveSetup(); render(); return; }
@@ -14952,7 +14977,7 @@
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
-    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, soundRow: soundRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
+    state: function () { return G; }, render: render, wide: wideApp, portrait: portrait, saved: savedFight, encOf: findEnc, soundOn: soundOn, sfx: sfx, speedRow: speedRow, diceRow: diceRow, soundRow: soundRow, musicRow: musicRow, saveSetup: saveSetup, reducedMotion: reducedMotion, mapFree: mapFree, clamp: clamp });
   if (NET.guest) CAMP.leave();
   CAMP.arena.register(); // the rules page can reload in the middle of a run
   BAG.regear();
