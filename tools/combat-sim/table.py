@@ -10,6 +10,7 @@ win rates, and counts how many choices each turn offers.
 
 Run: python3 tools/combat-sim/table.py log <encounter> [seed]   (one fight, logged)
      python3 tools/combat-sim/table.py scale [N]                 (every encounter, both parties)
+     python3 tools/combat-sim/table.py targets [N]               (win rate and HP left against the targets in foes.md)
      python3 tools/combat-sim/table.py variants [N]              (rules readings compared)
      python3 tools/combat-sim/table.py list                      (encounters)
 
@@ -4271,7 +4272,7 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
         for label, T, budget, enc in ENCOUNTERS:
             if encounters and label not in encounters:
                 continue
-            W, R, H = 0, [], []
+            W, R, H, HW = 0, [], [], []
             HALO_END.clear()
             agg = defaultdict(list)
             cnt = Counter()
@@ -4280,6 +4281,8 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
                 W += w is True
                 R.append(r)
                 H.append(sum(max(0, p.HP) for p in f.pcs) / sum(p.maxHP for p in f.pcs))
+                if w is True:
+                    HW.append(H[-1])
                 for k in ('options', 'core', 'gambits', 'loadout_opts', 'triggers', 'int_ready'):
                     agg[k] += f.metrics.get(k, [])
                 cnt['sigs'] += sum(f.metrics['sig_used'].values())
@@ -4287,7 +4290,7 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
                     cnt[k] += f.metrics[k]
                 cnt['rounds'] += r
             m = lambda k: st.mean(agg[k]) if agg[k] else 0
-            row = dict(party=party, label=label, T=T, budget=budget, win=W / N, rounds=st.mean(R), hp=st.mean(H),
+            row = dict(party=party, label=label, T=T, budget=budget, win=W / N, rounds=st.mean(R), hp=st.mean(H), hp_won=st.mean(HW) if HW else 0,
                        opts=m('options'), core=m('core'), gamb=m('gambits'), lo=m('loadout_opts'), trig=m('triggers'),
                        intr=m('int_ready'), **{k: cnt[k] / N for k in ('sigs', 'declares', 'clashes', 'scars', 'defeats')},
                        int_per_round=cnt['interrupt_prompts'] / max(1, cnt['rounds']),
@@ -4299,6 +4302,24 @@ def scale(N=400, rules=RULES, parties=('templates', 'custom'), quiet=False, enco
                       f" | events/turn {row['trig']:.1f} | interrupts ready per enemy Strike {row['intr']:.1f}"
                       f" | sig {row['sigs']:.2f} clash {row['clashes']:.1f} scar {row['scars']:.1f} down {row['defeats']:.1f}")
     return rows
+
+
+# What each level of fight aims for (foes.md, "Building a fight"; agreed with Ethan, December 2026):
+# the share of fights won, and the least and most of its HP the party has left, on average, when it wins.
+TARGETS = {'Easy': (1.0, 0.75, 1.0), 'Standard': (0.95, 0.5, 0.75), 'Hard': (0.8, 0.25, 0.5), 'Deadly': (0.7, 0.0, 0.25)}
+
+
+def targets(N=400):
+    rows = scale(N, quiet=True)
+    print('Won, and HP left in the fights won. Target in brackets.')
+    for level, (win, lo, hi) in TARGETS.items():
+        at = [r for r in rows if r['budget'].split()[0] == level]
+        if not at:
+            print(f'\n{level}: no sample fights')
+            continue
+        print(f"\n{level}: won {st.mean(r['win'] for r in at):.0%} ({win:.0%}), HP left {st.mean(r['hp_won'] for r in at):.0%} ({lo:.0%} to {hi:.0%})")
+        for r in at:
+            print(f"  T{r['T']} {r['label']:28s} {r['party']:9s} won {r['win']:4.0%}  HP left {r['hp_won']:4.0%}  {r['rounds']:.1f} rounds")
 
 
 VARIANTS = {
@@ -4351,6 +4372,8 @@ if __name__ == '__main__':
             print(k, dict(v))
     elif args[0] == 'scale':
         scale(int(args[1]) if len(args) > 1 else 400)
+    elif args[0] == 'targets':
+        targets(int(args[1]) if len(args) > 1 else 400)
     elif args[0] == 'variants':
         N = int(args[1]) if len(args) > 1 else 300
         pick = args[2:]
