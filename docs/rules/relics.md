@@ -4,13 +4,9 @@ title: Relics
 
 # Relics
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 A relic is a weapon, piece of armour or object with a name, a history and power of its own. It sleeps until someone bonds with it. As you carry it through fights that matter, you **awaken** its powers one at a time with XP, so a famous sword can grow with a character for a whole campaign.
 
-Design decision: this is *Exalted*'s Evocations and magical materials, made to fit KSBD. Each relic has its own short list of powers, like a small tree, and a material that sets its theme. The Artifact rating sets how far up the Tiers the list reaches, not how long it is. You pay for powers with XP, as you do for tree nodes, and your Tier caps how deep you can go. A relic is never a second Key: see [Relics and Keys](#relics-and-keys).
+Each relic has its own short list of powers, like a small tree, and a material that sets its theme. The Artifact rating sets how far up the Tiers the list reaches, not how long it is. You pay for powers with XP, as you do for tree nodes, and your Tier caps how deep you can go. A relic is never a second Key: see [Relics and Keys](#relics-and-keys).
 
 ## Artifact rating
 
@@ -30,9 +26,11 @@ You attune to a relic in a scene of focus, bloodshed or ritual. Only one person 
 
 - **The waking gift**: when you first attune, its [material's trait](#materials) wakes, and so does one Tier I power of your choice, both for free.
 - **Wielded, not owned**: a relic's powers work only while you wield or wear it. A weapon's powers work only on attacks made with it.
-- **Attunement has a cost** (as Exalted's committed motes): your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. Wonders don't count. If this takes your starting Flame below 0, it works like low Wits: you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
+- **Attunement has a cost**: your first relic is free, and **each relic beyond the first costs 1 starting Flame** in every fight while you stay attuned to it. Wonders don't count. If this takes your starting Flame below 0, it works like low Wits: you start at 0 and gain no Flame on your first turn. You can end an attunement in a scene of rest; your awakened powers come back when you attune to it again.
 
-Design decision (December 2026): like Exalted's committed motes, carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics starts every fight 2 Flame down. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
+??? note "Design note"
+
+    Like Exalted's committed motes, carrying many relics drains your power. One relic is free, so the usual case costs nothing; a character attuned to three relics starts every fight 2 Flame down. In the mock fights, a second relic on one character still helped the party a lot more than the Flame it cost (`relics.py materials`).
 
 ## Awakening powers
 
@@ -45,12 +43,12 @@ You spend XP to awaken a relic's powers, in downtime, like buying a tree node (s
 
 - **The bond**: you can awaken **one power a session**, and only if you've carried the relic through a fight with real stakes, or a story scene that fits the power, since your last awakening. The relic is the teacher, so you need no manual.
 - **Types** are the same as tree nodes. **Active** powers and **gambits** take a loadout slot, and an active (or a legend power) names the [turn slot](combat.md#turn-slots) it spends: *Active · Strike*, *Legend · Action*. **Interrupts** are always ready while you wield the relic and count toward your one interrupt a round. **Passive** powers are always on. An **Upgrade** improves the power it names.
-- **Big powers**: Tier IV powers that work once a fight, and every legend power, need **Halo 6**, as capstones do (see [Halo](combat.md#halo-exalteds-anima-icons-limit-break)). Using them doesn't lower Halo.
+- **Big powers**: Tier IV powers that work once a fight, and every legend power, need **Halo 6**, as capstones do (see [Halo](combat.md#halo)). Using them doesn't lower Halo.
 - **The legend power** works once a story. It is a feat on the scale of a capstone.
 
 ## Materials
 
-Every relic is made of something, and what it's made of shapes what it can become, like *Exalted*'s five magical materials. A material gives three things:
+Every relic is made of something, and what it's made of shapes what it can become. A material gives three things:
 
 - **A trait**: a small passive the relic has from the moment you attune, at no XP cost. Like every passive, it needs no decision in a turn.
 - **Themes** its powers lean toward, for the GM and player writing them.
@@ -77,7 +75,7 @@ Each relic was made for someone, and it knows its own. A bearer is **resonant** 
 
 ## Changing hands
 
-A relic's powers belong to the bond, not the object. When a relic passes to someone new, they attune and start again from the waking gift, and the GM may rewrite its list to fit the new bearer, as Exalted does.
+A relic's powers belong to the bond, not the object. When a relic passes to someone new, they attune and start again from the waking gift, and the GM may rewrite its list to fit the new bearer.
 
 - **Lost or stolen**: getting it back should be a story. Your awakened powers return when you hold it again.
 - **Gone for good** (destroyed, given away, buried with you): regain half the XP you spent on its powers, rounded down, to spend as usual.

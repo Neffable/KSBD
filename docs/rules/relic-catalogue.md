@@ -4,10 +4,6 @@ title: Relic catalogue
 
 # Relic catalogue
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Sample relics for the [Relics](relics.md) rules, grouped by Path and by faction. **The groups are for finding ideas, not rules.** Anyone can attune to any relic. How well it fits you is handled by [resonance](relics.md#resonance), and where it comes from is handled by the story: carrying a knightly order's relic works for anyone, but the order will want to know how you got it.
 
 Each relic lists its powers as a short tree (Tier | Power | Type | Needs | Effect). A dash under Needs means no other power is needed. Every relic also has its [material's](relics.md#materials) trait for free. Take one as written, or use it as a model for your own.

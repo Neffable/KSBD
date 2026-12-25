@@ -4,15 +4,13 @@ title: Characters
 
 # Characters
 
-!!! warning "Draft"
+A character has seven layers. Each is simple on its own, and the depth comes from how they combine. This page says what they are, then [how to make a character](#making-a-character) step by step. First time? The [guided lesson](../app/creator.md#tutorial) takes you through the same steps one choice at a time.
 
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
+## The seven layers
 
-Seven layers, each simple on its own. Depth comes from how they combine.
-
-1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages**, a **passive Halo effect**, a **Nature** (its version of Exalted's Great Curse) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
-2. **Attributes** (Exalted's Attributes, cut down): six ratings in two groups that shape your out-of-combat rolls and set a few numbers on your sheet. Two characters on the same Path and Discipline come out with different bodies and temperaments. See [Attributes](#attributes) below.
-3. **Path** (ICON class, four roles, renamed for the setting's powers):
+1. **Origin** (by flame): Human, Devil, Angel or one of the Servant peoples. Each gives **two Advantages**, a **passive Halo effect**, a **Nature** (the flaw that can take you over) and its own rule for death. See [Origins](origins.md). Any Origin can swap its Nature for **the Fated**.
+2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls and set a few numbers on your sheet. Two characters on the same Path and Discipline come out with different bodies and temperaments. See [Attributes](#attributes) below.
+3. **Path**: your role in a fight. There are four:
 
     | Path | Role | Base Def / HP | Path mechanic |
     | --- | --- | --- | --- |
@@ -21,39 +19,12 @@ Seven layers, each simple on its own. Depth comes from how they combine.
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
 
-4. **Discipline** (ICON job): four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md) and [Trees and ladders](trees.md) below.
-5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Trees and ladders](trees.md) below.
-6. **Modes** (Exalted Charm modes): every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles. This multiplies options without new cards to read.
-7. **Loadout** (ICON): you know many techniques but bring **six active abilities and your Signature** into a fight, chosen between fights. Nothing else takes a slot: you bring every Form and stance you know and stand in one at a time ([changing](styles.md#change-form) takes an action), style passives are [always on](styles.md#always-on), and interrupts are an action type everyone has. This is the main guard against slow turns: build deep, play from a short list.
-
+4. **Discipline**: your job within that role. There are four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md).
+5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Experience and trees](trees.md).
+6. **Modes**: every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles.
+7. **Loadout**: you know many techniques but bring **six active abilities and your Signature** into a fight, chosen between fights. Nothing else takes a slot: you bring every Form and stance you know and stand in one at a time ([changing](styles.md#change-form) takes an action), style passives are [always on](styles.md#always-on), and interrupts are an action type everyone has. This is the main guard against slow turns: build deep, play from a short list.
 
 Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
-
-## Attributes
-
-Design decision: characters rate **six Attributes**, a short version of Exalted's nine. They add depth at creation without adding anything to decide during a turn. An Attribute does two jobs:
-
-- **It adds dice to action rolls** outside combat: you roll your action's dots plus the dots of the Attribute that fits how you do it (see [The action roll](beyond-combat.md#the-action-roll)).
-- **It sets a few numbers on your sheet**, worked out once when you make the character. Nothing on this list is a choice you make in a fight.
-
-Each Attribute is rated 1 to 5. A rating of **2 is the baseline**. Its **shift** is the rating minus 2: −1 at 1, 0 at 2, +1 at 3, +2 at 4, +3 at 5. The sheet numbers use the shift.
-
-| Attribute | Group | Covers | Sheet numbers (per point of shift) |
-| --- | --- | --- | --- |
-| **Might** | Body | Strength, toughness, raw physical power | ±1 Max HP |
-| **Grace** | Body | Speed, balance, reflexes, a steady hand | ±1 Defense |
-| **Wits** | Body | Awareness, reaction, thinking on your feet | ±1 Flame at the start of a fight |
-| **Presence** | Spirit | Bearing, charm, menace, being noticed | ±1 Merit point at creation; at 3 or more, start each fight at Halo 1 |
-| **Guile** | Spirit | Cunning, deceit, reading people and plans | ∓1 Flame on the cost of your gambits (never below 1) |
-| **Resolve** | Spirit | Willpower, focus, faith, enduring pain | ±2 Vigor max and ±1 to your Debt limit |
-
-**At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), up to 4 in one Attribute. A spread of 2, 2, 2 changes nothing on the sheet; 3, 2, 1 trades one number for another. The groups are split evenly on purpose: no spread makes a character stronger in a fight overall, it only makes them different, and the price of a body built for war is paid in the Spirit group and in the action rolls that use it.
-
-**Low Wits**: if your Flame at the start of a fight would be below 0, you start at 0 and gain no Flame at the start of your first turn.
-
-**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. The cap is **5** at every Tier, as in Exalted, so a Tier I character can place 4 dots and buy the fifth with creation XP (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
-
-**Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, your gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.
 
 ## Making a character
 
@@ -77,3 +48,29 @@ The GM picks the Tier the game starts at. Tier I is the default. A group that wa
 - **Action cap**: free dots raise an action to 3 at most, whatever the starting Tier. The 4th and 5th dots are bought with XP, as in play.
 
 The [character creator](creator.md) does this when you pick a Tier: it sets the XP to that Tier's total and charges XP for action dots past 3.
+
+## Attributes
+
+Every character rates **six Attributes**. They add depth at creation without adding anything to decide during a turn. An Attribute does two jobs:
+
+- **It adds dice to action rolls** outside combat: you roll your action's dots plus the dots of the Attribute that fits how you do it (see [The action roll](beyond-combat.md#the-action-roll)).
+- **It sets a few numbers on your sheet**, worked out once when you make the character. Nothing on this list is a choice you make in a fight.
+
+Each Attribute is rated 1 to 5. A rating of **2 is the baseline**. Its **shift** is the rating minus 2: −1 at 1, 0 at 2, +1 at 3, +2 at 4, +3 at 5. The sheet numbers use the shift.
+
+| Attribute | Group | Covers | Sheet numbers (per point of shift) |
+| --- | --- | --- | --- |
+| **Might** | Body | Strength, toughness, raw physical power | ±1 Max HP |
+| **Grace** | Body | Speed, balance, reflexes, a steady hand | ±1 Defense |
+| **Wits** | Body | Awareness, reaction, thinking on your feet | ±1 Flame at the start of a fight |
+| **Presence** | Spirit | Bearing, charm, menace, being noticed | ±1 Merit point at creation; at 3 or more, start each fight at Halo 1 |
+| **Guile** | Spirit | Cunning, deceit, reading people and plans | ∓1 Flame on the cost of your gambits (never below 1) |
+| **Resolve** | Spirit | Willpower, focus, faith, enduring pain | ±2 Vigor max and ±1 to your Debt limit |
+
+**At creation**: every Attribute starts at 1. Place **3 more dots in each group** (so each group adds up to 6), up to 4 in one Attribute. A spread of 2, 2, 2 changes nothing on the sheet; 3, 2, 1 trades one number for another. The groups are split evenly on purpose: no spread makes a character stronger in a fight overall, it only makes them different, and the price of a body built for war is paid in the Spirit group and in the action rolls that use it.
+
+**Low Wits**: if your Flame at the start of a fight would be below 0, you start at 0 and gain no Flame at the start of your first turn.
+
+**Growing**: an Attribute dot costs **6 XP**, at most one bought dot per Tier you've reached. The cap is **5** at every Tier, so a Tier I character can place 4 dots and buy the fifth with creation XP (see [Experience](trees.md#experience-growing-between-tiers)). A climb in Tier never raises Attributes on its own.
+
+**Why so few numbers**: everything an Attribute changes is a number you write down once, Defense, HP, Vigor, starting Flame and Halo, your gambit costs, a Debt limit. Your turn is still one move, two actions and the six abilities in your loadout.

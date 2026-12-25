@@ -4,10 +4,6 @@ title: "Compendium: Devils"
 
 # Devils
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Masked devils from pale to gold, the Ebon few, and the Heretic's Court. Devils' mask colours set their Tier only loosely: a pale devil can grow huge, and a gold one can be a coward.
 See the [compendium index](index.md) for how to read a stat block and for every foe by Tier, role, place and faction.
 

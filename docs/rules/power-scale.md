@@ -4,11 +4,7 @@ title: Power scale: Heroic to Demigod
 
 # Power scale: Heroic to Demigod
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
-Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICON's chapters I–III stretch into five Tier gates for abilities.
+Your **Tier** is how powerful you are, from I to V. A new character starts at Tier I unless the GM says otherwise. The atum tell is how your power shows.
 
 | Tier | Name | Atum tell | Rough lore scale (suggestions) | Guard base | Flame at start |
 | --- | --- | --- | --- | --- | --- |
@@ -18,7 +14,7 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 | IV | **Golden** | Golden animus | Sage-kings, legendary angels and devils | 6 | 3 |
 | V | **Demigod** | Iconic | The strongest Key-holders below the Seven; the Seven themselves are Legends beyond the scale | 7 | 4 |
 
-**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, and the right to buy the next Tier of nodes in every tree with XP. Climbing is a story milestone the GM decides; XP is only a rough sign of readiness (see [Experience](trees.md#experience-growing-between-tiers)). Design decision: **five Tiers**, as listed above. A **Key** can arrive at any Tier as a story event, and its Authority grows with your Tier (see [Keys](keys.md)).
+**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, and the right to buy the next Tier of nodes in every tree with XP. Climbing is a story milestone the GM decides; XP is only a rough sign of readiness (see [Experience](trees.md#experience-growing-between-tiers)). A **Key** can arrive at any Tier as a story event, and its Authority grows with your Tier (see [Keys](keys.md)).
 
 ## How Tiers interact in a fight
 
@@ -29,9 +25,9 @@ Five Tiers, matched to the lore's atum tells and to Exalted's Essence 1–5. ICO
 
 ## Foes
 
-- **Mob** (ICON mob plus Exalted battle group): one stat block, several bodies. Each Strike drops members by its damage over a threshold; at half strength it makes a rout check unless led or mindless.
+- **Mob**: one stat block, several bodies. Each Strike drops members by its damage over a threshold; at half strength it makes a rout check unless led or mindless.
 - **Elite**: half again the HP and two turns a round.
 - **Legend**: one turn per player character, phases that change its moves, and clears one status or mark per round. Demigod antagonists and the Seven live here.
-- **Faction templates** (ICON): a template turns any basic foe into a member of a faction (Belligerent Knights, Count priests, the Thorn, devil gangs), so the GM writes fewer stat blocks.
+- **Faction templates**: a template turns any basic foe into a member of a faction (Belligerent Knights, Count priests, the Thorn, devil gangs), so the GM writes fewer stat blocks.
 
 The full rules for foes, encounter budgets and sample stat blocks are on [Foes and encounters](foes.md).

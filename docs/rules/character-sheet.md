@@ -10,7 +10,7 @@ hide:
 
     This sheet follows the draft rules and will change with them.
 
-To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd+P). It prints on two pages, A4 or US Letter, in light colours whatever theme you're browsing in. The [Combat](combat.md), [Characters](characters.md), [Disciplines](disciplines.md) and [Trees and ladders](trees.md) pages explain each box.
+To print it or save it as a PDF, use your browser's print command (Ctrl+P or Cmd+P). It prints on two pages, A4 or US Letter, in light colours whatever theme you're browsing in. The [Combat](combat.md), [Characters](characters.md), [Disciplines](disciplines.md) and [Experience and trees](trees.md) pages explain each box.
 
 To fill one in on screen instead, use the [character creator](creator.md).
 

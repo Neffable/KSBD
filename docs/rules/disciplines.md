@@ -4,21 +4,20 @@ title: Disciplines
 
 # Disciplines
 
-!!! warning "Draft"
+Your Discipline is your job in a fight. Each Path has four, and you pick one. Read the first lines under each name, choose the one that sounds like fun, and leave the rest of this page alone.
 
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
+| Path | Disciplines |
+| --- | --- |
+| [Iron](#iron) | [Belligerent Knight](#belligerent-knight), [Wall of Throne](#wall-of-throne), [Juggernaut](#juggernaut), [The Boss](#the-boss) |
+| [Edge](#edge) | [Cutter](#cutter), [Shadeside Knife](#shadeside-knife), [Duellist](#duellist), [The Hunter](#the-hunter) |
+| [Breath](#breath) | [Halo-Bearer](#halo-bearer), [Atru Mystic](#atru-mystic), [Iron Monk](#iron-monk), [The Master](#the-master) |
+| [Art](#art) | [White Hand](#white-hand), [Red Hand](#red-hand), [Word-Smith](#word-smith), [The Refined](#the-refined) |
 
-Design decision: the Broken Worlds playbooks become Disciplines, for **flavour only** (none of Broken Worlds' rules are reused). Three playbooks merge into Disciplines the draft already had, four become new Disciplines, the Hunger's pact magic folds into the Refined, and the Fated becomes a Nature any character can take. Each entry below gives a core trait, the Halo active effect (Halo 3+), and the Signature (Halo 6). Each also has a Path rider, a ladder of upgrades and a list of abilities (eight for most) with talents and masteries.
+Every entry has the same parts: a **core trait** that works from the start, a **Halo active effect** that turns on at Halo 3, a **Signature** you can use at Halo 6, a rider on your Path's own power, and a list of abilities to choose from (eight for most).
 
-| Path | Disciplines | From Broken Worlds |
-| --- | --- | --- |
-| Iron | Belligerent Knight, Wall of Throne, Juggernaut, **The Boss** | Fury → Belligerent Knight; Law → Wall of Throne; Boss (new) |
-| Edge | Cutter, Shadeside Knife, Duellist, **The Hunter** | Hunter (new) |
-| Breath | Halo-Bearer, Atru Mystic, Iron Monk, **The Master** | Beggar → Iron Monk; Master (new) |
-| Art | White Hand, Red Hand, Word-Smith, **The Refined** | Refined (new, absorbing the Hunger's pacts) |
+??? note "Design note"
 
-Design decision: Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
-
+    Some Disciplines come from the *Broken Worlds* playbooks, for **flavour only**: none of that game's rules are reused. Fury became the Belligerent Knight, Law the Wall of Throne and Beggar the Iron Monk. The Boss, the Hunter, the Master and the Refined are new, and the Refined takes in the Hunger's pact magic. The Fated became a Nature any character can take. Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
 
 ## How a Discipline works
 
@@ -29,9 +28,11 @@ Design decision: Art has four Disciplines, one per colour of the Art that player
 - **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
 - Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
 - An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
-- More abilities from the list cost 3 XP each (see [Trees and ladders](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
+- More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
-Design decision: each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out. The [Duellist](#duellist) has ten, because two of them (*Overbear* and *Hidden Reserve*) only matter in clashes.
+??? note "Design note"
+
+    Each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out. The [Duellist](#duellist) has ten, because two of them (*Overbear* and *Hidden Reserve*) only matter in clashes.
 
 
 ## Iron

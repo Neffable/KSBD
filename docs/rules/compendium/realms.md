@@ -4,10 +4,6 @@ title: "Compendium: Realms beyond Throne"
 
 # Realms beyond Throne
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Foes of the Seven's domains and the roads between: Yre, the Palace of Radiance, the Celestial Empire, Lethyx and the Void.
 See the [compendium index](index.md) for how to read a stat block and for every foe by Tier, role, place and faction.
 

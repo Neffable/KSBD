@@ -4,13 +4,16 @@ title: Words of the Art
 
 # Words of the Art
 
-!!! warning "Draft"
-
-    These rules are a draft and will change after playtesting.
-
 The Art is "the Art of Lying to the Face of God": a sorcerer hones their will to a cutting edge and speaks a lie convincingly enough that it becomes true (see [the Art](../lore/powers.md#the-art-making-lies-true) in the lore). So the Art isn't learned as a tree of techniques. It's learned as a language. You learn **verbs** (what the Art does: Cut, Bind, Turn, Shape, Open, Unmake) and **subjects** (what it works on: Space, Stone, Flesh, Mind and others) one at a time, and every verb you know works with every subject you know. Bind and Steel together is *Iron Fetters*; Cut and Flesh is the Word **PERISH**.
 
-Design decision (December 2026): Ethan felt that sorcery shouldn't be a tree. The Art trees were replaced by Words of the Art. Building a sorcerer is still deep (18 Words, 18 deepenings and 15 workings to choose from), but turns stay fast: before a fight you **prepare** a few spells in your loadout, and on your turn you pick from those, never from the whole grid. The slow, grand sorcery of the comic, such as reshaping a room, binding a devil or opening a door between worlds, lives in **workings**, which are cast outside combat over minutes or hours.
+Sorcery comes in two speeds:
+
+- **Spells** are for a fight. You **prepare** a few in your loadout beforehand, and on your turn you pick from those, never from the whole grid of Words.
+- **Workings** are the slow, grand sorcery of the comic: reshaping a room, binding a devil, opening a door between worlds. You cast them outside a fight, over minutes or hours.
+
+??? note "Design note"
+
+    Ethan felt that sorcery shouldn't be a tree, so the Art trees were replaced by Words of the Art. There are 18 Words, 18 deepenings and 15 workings to choose from when you build a sorcerer, but a turn stays fast.
 
 ## How the Art works
 
@@ -34,7 +37,7 @@ Design decision (December 2026): Ethan felt that sorcery shouldn't be a tree. Th
 - The verb sets what kind of action the spell is: **Cut** spells are Strikes (you wager Flame against Guard as usual), **Bind** spells are gambits (3 Flame), **Shape** and **Open** spells are actives, **Turn** spells are interrupts, and **Unmake** spells are big actives (4 Flame, once a fight).
 - A spell aimed at a foe rolls d20 against its Defense like any attack, unless it says otherwise. A spell that covers an area rolls once and compares it with each foe's Defense; only foes it beats are affected (damage that a spell simply deals, with no roll named, still needs that roll). A target of a higher Tier resists: a curse per Tier of difference. Spells reach Short unless they say otherwise.
 - Spells need a voice: a Sealed or gagged sorcerer can't cast.
-- **Big powers need Halo**: Unmake spells are Tier IV actives that work once a fight, so they need Halo 6 or more and don't lower your Halo (see [Combat](combat.md#halo-exalteds-anima-icons-limit-break)).
+- **Big powers need Halo**: Unmake spells are Tier IV actives that work once a fight, so they need Halo 6 or more and don't lower your Halo (see [Combat](combat.md#halo)).
 
 **Preparing spells (the loadout)**
 
