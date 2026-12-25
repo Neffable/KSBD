@@ -148,7 +148,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Cut the Thread** | Gambit (2 Flame) | Form | The target loses 2 Flame. |
-| I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you learn its Defense and Armor. Your next Strike that hits it this fight ignores its Armor. |
+| I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you and your allies learn its Tier, Defense and Armor. Your next Strike that hits it this fight ignores its Armor. |
 | II | **Draw the Line** | Active · Action | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
 | II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread makes the target lose 4 Flame instead of 2. It also ends one ongoing Art effect on the target. |

@@ -399,7 +399,7 @@ SAID = {
     "At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss": NOTE,  # lifeCut does it
     "Cut the Thread makes the target lose 4 Flame instead of 2": [rider("Cut the Thread", set={"drain": 4})],
     "Once a round, when you use an interrupt, a foe at Close loses 1 Flame": [tag("cutMoment", once="round")],
-    "Once a fight, study a foe you can see, however far away: you learn its Defense and Armor": [P("foe", r=9, learn="seam")],
+    "Once a fight, study a foe you can see, however far away: you and your allies learn its Tier, Defense and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
     # a Strike at yourself can be clashed anyway, so that one keeps its own button
     "When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it":
