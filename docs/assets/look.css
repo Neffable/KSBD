@@ -226,6 +226,8 @@
     overflow: hidden;
   }
   .kx-sheet__rows:empty { display: none; }
+  .kx-sheet__rows.kx-apart { margin-top: 1.1rem; }
+  .kx-sheet__rows + .kx-sheet__cards { margin-top: 0.7rem; }
   .kx-sheet__rows li + li { border-top: 1px solid var(--kx-line); }
   .kx-sheet__rows a {
     display: flex;

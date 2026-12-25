@@ -4,13 +4,9 @@ title: "Compendium: Sample encounters"
 
 # Sample encounters
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Three fights for each Tier, built from the [compendium](index.md) with the budgets on [Foes and encounters](../foes.md#building-a-fight), for a party of four. Each was run 2,000 times in the bare combat engine, the same one the [mock fights](../playtest.md) use. The script is `tools/combat-sim/compendium.py`; it reads the stat blocks straight from these pages, so rerun it after changing a block.
 
-The engine leaves out foe moves, Signatures, phases, tree nodes, Halo and terrain, so read each result as a check on the numbers, not on the whole fight. These results are for foes with two thirds of their printed HP, against bare characters with no abilities. At the table, foes have their full HP and also get the [full-party changes](../foes.md#building-a-foe), and against real parties those land the same fights near the targets; see [Simulated playtest](../simulated-playtest.md#results-at-scale) for each encounter. Real characters are stronger than the simulated ones; real foes have their moves. The targets, from the mock fights, are about **100%** for Standard, **60 to 90%** for Hard and **35 to 65%** for Deadly, in **3 to 6 rounds**.
+The engine leaves out foe moves, Signatures, phases, tree nodes, Halo and terrain, so read each result as a check on the numbers, not on the whole fight. These results are for foes with two thirds of their printed HP, against bare characters with no abilities. At the table, foes have their full HP and also get the [full-party changes](../foes.md#building-a-foe), and against real parties those land the same fights near the targets; see [Simulated playtest](../simulated-playtest.md#results-at-scale) for each encounter. Real characters are stronger than the simulated ones; real foes have their moves. The [targets](../foes.md#building-a-fight) are for real parties, so don't measure these results against them.
 
 ## Results
 

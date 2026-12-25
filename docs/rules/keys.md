@@ -4,11 +4,7 @@ title: Keys
 
 # Keys
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
-Design decision: **a Key can turn up at any Tier**, as a story event, and its power scales with the holder's Tier. In the comic a Key makes its holder powerful, not the other way round: a nobody can wake up with one in their skull. A Heroic holder can barely use it; a Demigod unlocks it fully. Either way, holding one makes you a target. See [Powers](../lore/powers.md#keys-borrowed-divinity) for the lore.
+**A Key can turn up at any Tier**, as a story event, and its power scales with the holder's Tier. In the comic a Key makes its holder powerful, not the other way round: a nobody can wake up with one in their skull. A Heroic holder can barely use it; a Demigod unlocks it fully. Either way, holding one makes you a target. See [Powers](../lore/powers.md#keys-borrowed-divinity) for the lore.
 
 ## Gaining a Key
 

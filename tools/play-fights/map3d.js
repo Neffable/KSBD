@@ -205,6 +205,24 @@ async function names(b) {
   }
 }
 
+// up to six in one hex, mobs and a Legend among them: nobody's base lies on another's, and all of them are in the hex
+async function crowds(b) {
+  const p = await open(b, { viewport: { width: 1200, height: 800 } });
+  await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me', white: 'me' }, enc: 'fb', fb: { foes: [['jagganoth', 1], ['the-widow', 1], ['bone-worms', 1], ['penitent-labour-brigade', 1], ['oscar', 1]], map: 'champion', lvl: 'standard' }, ask: false, speed: 0, map: '' })); await in3d(p); await calm(p);
+  const alone = {};
+  for (const [n, crowd] of [[1, ['cutter']], [2, ['cutter', 'bone-worms']], [2, ['jagganoth', 'the-widow']], [3, ['bone-worms', 'penitent-labour-brigade', 'oscar']], [3, ['cutter', 'jagganoth', 'the-widow']], [4, ['cutter', 'monk', 'bone-worms', 'oscar']], [5, ['jagganoth', 'the-widow', 'bone-worms', 'penitent-labour-brigade', 'oscar']], [6, ['cutter', 'monk', 'white', 'bone-worms', 'the-widow', 'oscar']]]) {
+    const got = await p.evaluate(crowd => {
+      const g = KSBDPlay.state(), z = g.enc.Z.findIndex(o => o.name === 'Sand C2'), here = g.units.filter(u => crowd.includes(u.key)); if (z < 0 || here.length !== crowd.length) return 'who? ' + here.length;
+      g.units.forEach(u => { u.pos = here.includes(u) ? z : g.enc.Z.length - 1; }); KSBDPlay.d3.attach();
+      const v = KSBDPlay.d3.view(), m = v.middle(z); return here.map(u => { const a = v.unit(u.id, true), mob = u.kind === 'mob'; return { name: u.name, x: a.at[0] - m[0], z: a.at[2] - m[2], r: 0.17 * (mob ? 1.5 : 1) * a.tall / (mob ? 0.36 : 0.55) }; });
+    }, crowd);
+    A(Array.isArray(got), got); A.equal(got.length, n);
+    got.forEach((a, i) => { A(Math.hypot(a.x, a.z) + a.r < 0.53, n + ' in a hex: ' + a.name + ' stands over the edge'); got.slice(i + 1).forEach(c => A(Math.hypot(a.x - c.x, a.z - c.z) > (a.r + c.r) * 0.97, n + ' in a hex: ' + a.name + ' and ' + c.name + ' overlap')); });
+    const me = got.find(a => a.name === 'Mathra'); if (me) alone[n] = me.r;
+  }
+  A(alone[1] > alone[2] && alone[2] > alone[4] && alone[6] > alone[1] * 0.4, 'sizes: ' + JSON.stringify(alone)); A.deepEqual(p.errs, []); await p.close();
+}
+
 async function without(b) {
   const q = await open(b, { viewport: { width: 1200, height: 800 } }, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
   await start(q); await q.waitForFunction(() => !KSBDPlay.d3.can(KSBDPlay.state().enc)); await q.locator('.kp-msvg').waitFor(); A.equal(await q.locator('.kp-3dbar').count(), 0, 'no WebGL'); A.deepEqual(q.errs, []); await q.close();
@@ -219,6 +237,6 @@ async function without(b) {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
-  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, names, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
+  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, names, crowds, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
   await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
 })();

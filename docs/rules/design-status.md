@@ -8,20 +8,43 @@ title: Design status
 
     These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
 
+## Where the rules come from
+
+The game centres on combat, with three goals: **fast combat**, **deep character construction**, and a **power scale from Heroic to Demigod**. It gets there by merging two games studied in [Developer resources](../dev/index.md): *ICON 1.5* and *Exalted: Essence*. All rules here are original wording.
+
+- **ICON is the chassis.** Its turn structure, d20 attack roll, alternating initiative, two-action turns, six-ability loadout, statuses and foe types (mob, elite, legend) are what make it fast and tactical. We keep all of that.
+- **Exalted supplies the engine and the ladder.** Its *Power* momentum (withering attacks build it, decisive attacks spend it), *Hardness* (you need enough momentum to really hurt someone), *anima* (visible escalation), *Essence* tiers, *Charm modes*, *martial arts styles* (rebuilt here as ability trees) and *gambits* are what give it scale and depth. We bolt those onto the chassis, but strip out Exalted's dice pools, motes and eight-step attack sequence, which are what make it slow.
+- **The rule that holds it together: deep build, shallow turn.** Almost all the complexity is spent at character creation and between fights. At the table, a turn is one move, two actions and one d20 roll for each attack that rolls, with a few d6s of damage when it hits.
+
+### What each game contributes
+
+| Need | From ICON | From Exalted Essence | Dropped |
+| --- | --- | --- | --- |
+| Fast turns | Move + 2 actions; one attack ability per turn; no repeats | Flat Edge and Armor, and a handful of d6s at most | Exalted's dice pools, 8 attack steps, flurry penalties |
+| No wasted turns | Fray: an attack does something even on a miss | Withering attacks always build toward something | — |
+| Initiative | Players always go first, sides alternate, slow turns | — | Join Battle roll |
+| Momentum | — | Power (here **Flame**), cap 10, transferable | — |
+| Damage gate | — | Hardness (here **Guard**): a decisive hit needs enough momentum | Soak + damage roll (folded into flat Armor) |
+| Escalation you can see | Limit breaks | Anima levels and iconic effects (here **Halo**) | ICON's party/personal resolve |
+| Build depth | Classes, jobs, talents, masteries, loadout limit | Charm modes per Exalt type, martial arts styles, Merits, Great Curse | Motes as a second combat currency |
+| Power scale | Chapter gating (I–III) | Essence 1–5 and threat-by-Essence tables | — |
+| Battlefield | Statuses, push and pull, area effects | Range bands, cover and scene features, gambits, battle groups | ICON's grid and square-counting |
+| Bosses | Legends with phases, one turn per player | Battle groups with rout checks | — |
+
 ## Decisions
 
-Every open question in the first draft now has a decision. Each one is marked on the page it affects with "Design decision", so it's easy to find and change later.
+Every open question in the first draft now has a decision. The reasons behind the bigger ones are in the folded *Design note* boxes on the pages they affect.
 
 | Question | Decision | Where |
 | --- | --- | --- |
-| Grid or range bands? | Exalted's range bands, no grid | [Combat](combat.md#range-bands-exalted) |
+| Grid or range bands? | Exalted's range bands, no grid | [Combat](combat.md#range-bands) |
 | Five Tiers or three? | Five Tiers | [Power scale](power-scale.md) |
 | How much system outside combat? | Light, in the style of ICON: ten actions and one d6 roll, with Attributes and specialties adding dice | [Beyond combat](beyond-combat.md) |
 | Attributes and Abilities? | Six Attributes in two even groups (Body, Spirit) that feed action rolls and a few sheet numbers but never add a choice in a turn; actions are the Abilities, with specialties. Action dots, specialties and Merits can be bought with XP, as in Exalted | [Characters](characters.md#attributes) |
-| How much XP at creation? | 12 XP (was 6); the usual XP marks for each Tier are 25 / 62 / 100 / 150, an Exalted 3e pace of about 28–46 sessions to Tier V | [Trees and ladders](trees.md#experience-growing-between-tiers) |
+| How much XP at creation? | 12 XP (was 6); the usual XP marks for each Tier are 25 / 62 / 100 / 150, an Exalted 3e pace of about 28–46 sessions to Tier V | [Experience and trees](trees.md#experience-growing-between-tiers) |
 | Is the Art a Path? | Yes (the Art Path), but anyone can open the Art for XP. It isn't a tree: it's Words of the Art (verbs and subjects that combine into spells), plus workings outside combat | [Words of the Art](art.md) |
 | A shared party resource? | No. Teamwork comes from abilities that share Flame (such as the Halo-Bearer's Kindle), focused Presses and Exposed | [Combat](combat.md) |
-| When do characters grow? | Every session, with XP; Tiers climb only at milestones the GM decides | [Trees and ladders](trees.md#experience-growing-between-tiers) |
+| When do characters grow? | Every session, with XP; Tiers climb only at milestones the GM decides | [Experience and trees](trees.md#experience-growing-between-tiers) |
 | How do you recover? | HP climbs a quarter after every fight. Long rests are limited (about one per three fights) and clear one Wound; downtime between adventures clears them all | [Beyond combat](beyond-combat.md#recovery) |
 | Do relics grow? | Yes, like Exalted's Evocations: each relic has its own short power list, awakened with XP (Tier + 2) one a session as you bond with it. The Artifact rating sets how high the list reaches (relic: Tier III; great relic: Tier V and a legend power). Like Exalted's magical materials, each relic's material (angel-stuff, devil-bound, heartsblood, war-relic, Art-worked, deed-steel) gives a free passive trait, themes and resonance. Thirty sample relics, grouped by Path and faction for ideas only: anyone can attune to any relic | [Relics](relics.md#materials), [Relic catalogue](relic-catalogue.md) |
 | When can you hold a Key? | At any Tier, as a story event; Authority scales with Tier | [Keys](keys.md) |

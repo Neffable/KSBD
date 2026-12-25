@@ -55,51 +55,77 @@
   {% endfor %}
 {% endmacro %}
 
-{% macro lists(id, section, up) %}
-  <section class="kx-sheet__list" data-list="{{ id }}" aria-labelledby="kx-h-{{ id }}" hidden>
-    {{ head(id, section.title, up) }}
-    <div class="kx-sheet__body">
-      <ul class="kx-sheet__rows">
-        {% set own = section.children | selectattr("is_index") | first %}
-        {% if own %}<li><a href="{{ own.url | url }}"{% if own == page %} aria-current="page"{% endif %}><span>Overview</span></a></li>{% endif %}
-      </ul>
-      {% set cards = namespace(any = false) %}
-      {% for c in section.children %}{% if art[index_url(c)] %}{% set cards.any = true %}{% endif %}{% endfor %}
-      {% if cards.any %}
-      <div class="kx-sheet__cards">
-        {% for c in section.children %}
-          {% set u = index_url(c) %}
-          {% if art[u] %}
-          <a href="{{ u | url }}"{% if c.children %} data-open="{{ id }}-{{ loop.index }}"{% endif %}{% if c.active %} class="kx-on"{% endif %}{% if c == page %} aria-current="page"{% endif %}><img src="{{ ('assets/art/menu/' ~ art[u] ~ '.jpg') | url }}" alt="" loading="lazy" width="440" height="248"><span>{{ c.title }}</span></a>
-          {% endif %}
-        {% endfor %}
-      </div>
-      {% endif %}
-      <ul class="kx-sheet__rows">
-        {% for c in section.children if c != own and not art[index_url(c)] %}
-          {% if c.children %}
-            <li><a href="{{ index_url(c) | url }}" data-open="{{ id }}-{{ section.children.index(c) + 1 }}"{% if c.active %} class="kx-on"{% endif %}><span>{{ c.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li>
-          {% else %}{{ row(c) }}{% endif %}
-        {% endfor %}
-        {% if id == "rules" %}
-          {% for s in nav.items if s.children and index_url(s) == "dev/" %}
-          <li><a href="{{ index_url(s) | url }}" data-open="dev"{% if s.active %} class="kx-on"{% endif %}><span>{{ s.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li>
-          {% endfor %}
-        {% endif %}
-      </ul>
-      {% if cards.any %}<p class="kx-credit">Art by Abbadon (Tom Bloom), from Kill Six Billion Demons.</p>{% endif %}
-    </div>
-  </section>
-  {% for c in section.children if c.children %}
-  {% set sub = id ~ "-" ~ (section.children.index(c) + 1) %}
-  <section class="kx-sheet__list" data-list="{{ sub }}" aria-labelledby="kx-h-{{ sub }}" hidden>
-    {{ head(sub, c.title, id) }}
+{#- A group with no page of its own ("How to play" in the rules) is only a
+    heading: its pages are listed under it. A group with a page, and the martial
+    styles, open a list of their own. -#}
+{% macro is_label(item) %}
+  {%- if item.children and not item.children | selectattr("is_index") | list and index_url(item) != "rules/styles/" -%}yes{%- endif -%}
+{% endmacro %}
+
+{#- The list a group opens is named by its address, such as "rules-compendium" -#}
+{% macro list_id(item) %}{{ index_url(item).strip("/") | replace("/", "-") }}{% endmacro %}
+
+{#- Pages and groups side by side: the pictured ones as cards, the rest as rows.
+    Cards come first, unless `rows_first` -#}
+{% macro entries(items, rows_first=false) %}
+  {% set pictured = [] %}
+  {% for c in items if art[index_url(c)] %}{% set _ = pictured.append(c) %}{% endfor %}
+  {% set cards %}{% if pictured %}
+  <div class="kx-sheet__cards">
+    {% for c in pictured %}
+      {% set u = index_url(c) %}
+      <a href="{{ u | url }}"{% if c.children %} data-open="{{ list_id(c) }}"{% endif %}{% if c.active %} class="kx-on"{% endif %}{% if c == page %} aria-current="page"{% endif %}><img src="{{ ('assets/art/menu/' ~ art[u] ~ '.jpg') | url }}" alt="" loading="lazy" width="440" height="248"><span>{{ c.title }}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}{% endset %}
+  {% if not rows_first %}{{ cards }}{% endif %}
+  <ul class="kx-sheet__rows">
+    {%- for c in items if c not in pictured %}
+      {% if c.children %}
+        <li><a href="{{ index_url(c) | url }}" data-open="{{ list_id(c) }}"{% if c.active %} class="kx-on"{% endif %}><span>{{ c.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li>
+      {% else %}{{ row(c) }}{% endif %}
+    {% endfor -%}
+  </ul>
+  {% if rows_first %}{{ cards }}{% endif %}
+{% endmacro %}
+
+{% macro sublist(c, up) %}
+  <section class="kx-sheet__list" data-list="{{ list_id(c) }}" aria-labelledby="kx-h-{{ list_id(c) }}" hidden>
+    {{ head(list_id(c), c.title, up) }}
     <div class="kx-sheet__body">
       {% for i in c.children if i.is_index %}<ul class="kx-sheet__rows"><li><a href="{{ i.url | url }}"{% if i == page %} aria-current="page"{% endif %}><span>Overview</span></a></li></ul>{% endfor %}
       {{ group(c.children | rejectattr("is_index") | list) }}
     </div>
   </section>
-  {% endfor %}
+{% endmacro %}
+
+{% macro lists(id, section, up) %}
+  {% set own = section.children | selectattr("is_index") | first %}
+  {% set labels = [] %}{% set loose = [] %}
+  {% for c in section.children if c != own %}{% set _ = (labels if is_label(c) else loose).append(c) %}{% endfor %}
+  <section class="kx-sheet__list" data-list="{{ id }}" aria-labelledby="kx-h-{{ id }}" hidden>
+    {{ head(id, section.title, up) }}
+    <div class="kx-sheet__body">
+      <ul class="kx-sheet__rows">
+        {% if own %}<li><a href="{{ own.url | url }}"{% if own == page %} aria-current="page"{% endif %}><span>Overview</span></a></li>{% endif %}
+        {% if labels %}{% for c in loose %}{{ row(c) }}{% endfor %}{% endif %}
+      </ul>
+      {% if not labels %}{{ entries(loose) }}{% endif %}
+      {% for c in labels %}
+      <h3>{{ c.title }}</h3>
+      {#- a group reads in order, so its first page stays first -#}
+      {{ entries(c.children, not art[index_url(c)]) }}
+      {% endfor %}
+      {% if id == "rules" %}
+        {% for s in nav.items if s.children and index_url(s) == "dev/" %}
+        <ul class="kx-sheet__rows kx-apart"><li><a href="{{ index_url(s) | url }}" data-open="dev"{% if s.active %} class="kx-on"{% endif %}><span>{{ s.title }}</span>{% include ".icons/material/chevron-right.svg" %}</a></li></ul>
+        {% endfor %}
+      {% endif %}
+      {% if id != "dev" %}<p class="kx-credit">Art by Abbadon (Tom Bloom), from Kill Six Billion Demons.</p>{% endif %}
+    </div>
+  </section>
+  {% for c in loose if c.children %}{{ sublist(c, id) }}{% endfor %}
+  {% for l in labels %}{% for c in l.children if c.children %}{{ sublist(c, id) }}{% endfor %}{% endfor %}
 {% endmacro %}
 
 <div class="kx-sheet" id="kx-sheet" role="dialog" aria-modal="true" hidden>

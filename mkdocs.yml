@@ -170,37 +170,44 @@ nav:
           - In-world authors: lore/research/authors.md
   - Rules:
       - rules/index.md
-      - Combat: rules/combat.md
-      - Characters: rules/characters.md
-      - Origins: rules/origins.md
-      - Disciplines: rules/disciplines.md
-      - Trees and ladders: rules/trees.md
-      - Martial style trees: rules/styles.md
-      - Words of the Art: rules/art.md
-      - Power scale: rules/power-scale.md
-      - Foes and encounters: rules/foes.md
-      - Enemy compendium:
-          - rules/compendium/index.md
-          - Streets of Throne: rules/compendium/streets.md
-          - Devils: rules/compendium/devils.md
-          - Angels: rules/compendium/angels.md
-          - Orders, cults and schools: rules/compendium/orders.md
-          - Realms beyond Throne: rules/compendium/realms.md
-          - Named characters: rules/compendium/legends.md
-          - Sample encounters: rules/compendium/encounters.md
-      - Equipment: rules/equipment.md
-      - Relics: rules/relics.md
-      - Relic catalogue: rules/relic-catalogue.md
-      - Keys: rules/keys.md
-      - Beyond combat: rules/beyond-combat.md
-      - Mock fights: rules/playtest.md
-      - Simulated playtest: rules/simulated-playtest.md
-      - Character creator: rules/creator.md
-      - Play a fight: rules/play.md
-      - Play a fight (full-screen app): app/index.md
-      - Back up your characters and fights: app/backup.md
-      - Character sheet: rules/character-sheet.md
-      - Design status: rules/design-status.md
+      - Learn to play: rules/learn.md
+      - Quick reference: rules/quick-reference.md
+      - How to play:
+          - Combat: rules/combat.md
+          - Beyond combat: rules/beyond-combat.md
+          - Power scale: rules/power-scale.md
+      - Make a character:
+          - Characters: rules/characters.md
+          - Origins: rules/origins.md
+          - Disciplines: rules/disciplines.md
+          - Experience and trees: rules/trees.md
+          - Martial style trees: rules/styles.md
+          - Words of the Art: rules/art.md
+          - Equipment: rules/equipment.md
+          - Relics: rules/relics.md
+          - Relic catalogue: rules/relic-catalogue.md
+          - Keys: rules/keys.md
+      - Run the game:
+          - Foes and encounters: rules/foes.md
+          - Enemy compendium:
+              - rules/compendium/index.md
+              - Streets of Throne: rules/compendium/streets.md
+              - Devils: rules/compendium/devils.md
+              - Angels: rules/compendium/angels.md
+              - Orders, cults and schools: rules/compendium/orders.md
+              - Realms beyond Throne: rules/compendium/realms.md
+              - Named characters: rules/compendium/legends.md
+              - Sample encounters: rules/compendium/encounters.md
+      - Tools:
+          - Character creator: rules/creator.md
+          - Play a fight: rules/play.md
+          - Play a fight (full-screen app): /app/  # a link: as a page, its index.md would become the page of the whole group
+          - Back up your characters and fights: app/backup.md
+          - Character sheet: rules/character-sheet.md
+      - Behind the rules:
+          - Design status: rules/design-status.md
+          - Mock fights: rules/playtest.md
+          - Simulated playtest: rules/simulated-playtest.md
   - Developer resources:
       - dev/index.md
       - Broken Worlds:

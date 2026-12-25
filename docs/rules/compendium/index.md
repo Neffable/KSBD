@@ -4,10 +4,6 @@ title: "Compendium"
 
 # Enemy compendium
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
 Ready-to-run foes for every Tier, built with the rules on [Foes and encounters](../foes.md). There are 100 stat blocks here, plus the 13 samples on that page, grouped by where they turn up and who they work for. [Sample encounters](encounters.md) puts them together into fights for each Tier, checked in the combat simulator.
 
 ## Pages

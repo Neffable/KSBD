@@ -4,11 +4,7 @@ title: Origins
 
 # Origins
 
-!!! warning "Draft"
-
-    These rules are an early design draft, not a finished game. Numbers are starting guesses that still need playtesting, and anything here may change.
-
-Design decision: Origins get full rules, sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives **two Advantages**, a **passive Halo effect** (on from Halo 1), a **Nature** (its version of Exalted's Great Curse), and a rule for **what death means**. Every Origin also works as a **foe template**, so the GM can turn any stat block into a devil or an angel.
+Your Origin is what you were born as. Origins are sorted by the flame each people was made from (see [Peoples](../lore/peoples.md)). Every Origin gives **two Advantages**, a **passive Halo effect** (on from Halo 1), a **Nature** (the flaw that can take you over), and a rule for **what death means**. Every Origin also works as a **foe template**, so the GM can turn any stat block into a devil or an angel.
 
 Any Origin can swap its Nature for [the Fated](disciplines.md#the-fated-a-nature-anyone-can-take).
 

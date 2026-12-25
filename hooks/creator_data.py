@@ -809,7 +809,7 @@ def parse_beyond(docs):
         cm = re.match(r"\*\*(.+?)\*\*\s*(?:\((.+)\))?", c)
         creeds.append({"name": cm.group(1), "faith": plain(cm.group(2) or ""), "belief": plain(belief),
                        "xp": plain(xp), "fight": plain(fight)})
-    mm = re.search(r"Exalted: \*\*(.+?)\*\*, and \*\*(.+?)\*\* \((.+?)\)", secs["Merits"])
+    mm = re.search(r"outside resources: \*\*(.+?)\*\*, and \*\*(.+?)\*\* \((.+?)\)", secs["Merits"])
     _need(mm, "beyond-combat.md", "the Merit list")
     merits = [plain(x) for x in mm.group(1).split(",")] + [plain(mm.group(2))]
     _need(len(actions) == 10 and creeds, "beyond-combat.md", "actions and Creeds")
