@@ -1,4 +1,4 @@
-// Height: going up and down, range, falling, Bring Down, and all-AI fights with fliers in them.
+// Height: going up and down, range, falling, and all-AI fights with fliers in them.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/height.js /tmp/site [screenshot folder]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -33,10 +33,10 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
     const drop = async (n, st) => { turn(a); a.alt = n; t.setStatus(a, st, 1, f); return [a.alt || 0, a.maxHP - a.HP, !!a.st.Prone]; };
     a.vig = 0; o.prone = await drop(1, 'Prone'); o.stun = await drop(2, 'Stunned');
     turn(a); a.alt = 2; a.shown = 0; t.fallCheck(); o.fold = [a.alt || 0, a.maxHP - a.HP]; a.shown = 1;
-    // Bring Down
+    // out of a sword's reach, until it swoops onto a readied Press
     turn(c); a.alt = 0; f.def = Object.assign({}, f.def, { fx: Object.assign({}, f.def.fx, { flies: 1 }) }); f.alt = 2; c.F = 4;
-    P.ui.sel = f.id; o.reachUp = t.action('Strike').avail(c, f); o.bdShow = t.action('Bring Down').show(c); o.bdWhy = t.action('Bring Down').avail(c, f);
-    P._t.rng.queue.push(0.99); await t.action('Bring Down').run(c, f, {}); o.bd = [f.alt || 0, f.maxHP - f.HP, !!f.st.Prone, c.F];
+    P.ui.sel = f.id; o.reachUp = t.action('Strike').avail(c, f);
+    await t.action('Ready').run(c, f, {}); G.turn = t.newTurnCtx(f, 2); await t.press(f, c); o.ready = [f.alt || 0, G.log.some(l => /was ready for/.test(l.html))]; G.turn = t.newTurnCtx(c, 2);
     // hazards don't touch someone in the air
     turn(a); const hz = G.enc.Z.find(z => z.feats.some(q => q.type === 'hazard')); if (hz) { a.pos = hz.i; a.alt = 1; t.endTurn(a); o.haz = a.maxHP - a.HP; }
     // GM-run foe choices
@@ -65,7 +65,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
   ok('Prone: falls 1, 2 damage', '' + r.prone === '0,2,true', r.prone); ok('Stunned: falls 2, 4 damage', '' + r.stun === '0,4,true', r.stun);
   ok('folding the wings in the air: falls', '' + r.fold === '0,4', r.fold);
   ok('a sword can\'t reach up', r.reachUp === 'out of reach', r.reachUp);
-  ok('Bring Down', r.bdShow && !r.bdWhy && r.bd[0] === 0 && r.bd[1] === 4 && r.bd[2], [r.bdWhy, r.bd]);
+  ok('a swoop meets a readied Press', '' + r.ready === '0,true', r.ready);
   ok('hazards don\'t reach the air', !r.haz, r.haz); ok('a foe you run can go up and down', r.gm.length === 2, r.gm);
   ok('a trap on the ground: not for someone overhead', '' + r.trapAir === 'false,1' && '' + r.trapGround === 'true,0', [r.trapAir, r.trapGround]);
   ok('a savage miss can\'t catch a friend overhead', '' + r.clawUp === 'false,true' && '' + r.clawDown === 'true,false', [r.clawUp, r.clawDown]);
@@ -78,7 +78,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
     const fp = await b.newPage(); fp.on('pageerror', e => errs.push(e.message)); fp.on('console', m => { if (m.type() === 'error' && !/40[34]/.test(m.text())) errs.push(m.text()); });
     await fp.goto(base + '/rules/play/');
     const x = await fp.evaluate(async (wingFoes) => {
-      const P = window.KSBDPlay, out = { n: 0, win: 0, rounds: 0, stuck: 0, up: 0, swoop: 0, fell: 0, bd: 0 };
+      const P = window.KSBDPlay, out = { n: 0, win: 0, rounds: 0, stuck: 0, up: 0, swoop: 0, fell: 0 };
       for (const enc of ['alley', 'bridge', 'hollows', 'praman', 'oscar']) for (let i = 0; i < 6; i++) {
         P.setup({ party: { angel: 'ai', cutter: 'ai', monk: 'ai', white: 'ai' }, enc, ask: false, speed: 0 });
         const G = P.state();
@@ -86,7 +86,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log((v ? 'ok   ' : 'FAIL ') + n
         const end = Date.now() + 8000; while (!G.over && G.round < 40 && Date.now() < end) await new Promise(z => setTimeout(z, 5));
         const h = G.log.map(l => l.html).join('\n'), c = re => (h.match(re) || []).length;
         out.n++; if (!G.over) { out.stuck++; out.last = [enc, G.round, h.replace(/<[^>]*>/g, '').slice(-900)]; } out.win += G.over === 'win'; out.rounds += G.round;
-        out.up += c(/flies up/g); out.swoop += c(/swoops down/g); out.fell += c(/<b>falls/g); out.bd += c(/Bring Down/g); G.token = {};
+        out.up += c(/flies up/g); out.swoop += c(/swoops down/g); out.fell += c(/<b>falls/g); G.token = {};
       }
       return out;
     }, wingFoes);

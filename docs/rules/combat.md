@@ -67,7 +67,7 @@ Only someone who can fly leaves the ground: an angel with its wings out, someone
 - **In the air** you have high ground on anyone lower. Hazards, Difficult ground and traps set on the ground don't touch you, and you get no cover. Leaving Close never takes a Withdraw when you can fly.
 - **Swooping.** If you attack someone lower with anything but a ranged attack, a thrown weapon or the Art, you come down to their height as you hit. The attack still has high ground. Once you've attacked, you can't go up until your next turn.
 - **Falling.** If you're knocked Prone, Stunned or can't fly any more while you're in the air, you fall. You take 2 damage for each band and you're Prone. If there's a hazard underneath, take its damage instead if that's worse. If a technique puts you at Close with someone in the air and you can't fly, you're up there for that attack and fall once it's done.
-- **Bringing someone down.** Everyone can try the [*Bring Down*](#gambits-exalted-gambits-icon-statuses) gambit. A pull from below brings a flyer down one band, with no fall.
+- **Pulled down.** A pull from below brings a flyer down one band, with no fall.
 
 **Push and pull**
 
@@ -114,7 +114,7 @@ Every hazard hurts when you're pushed into it: 2 damage, or its own damage if th
 
 The edge of something is ordinary ground (a railing is light cover); the hazard is the place beyond it, the water or the fall. Stepping into a hazard on your own is a normal move and does no damage.
 
-Design decision (December 2026): height is Ethan's idea, and so is counting past Extreme. It uses the bands you already know, so there's nothing new to measure. Swooping and Bring Down are there so that a flyer can't hit people with a sword all fight while nobody on the ground can answer.
+Design decision (December 2026): height is Ethan's idea, and so is counting past Extreme. It uses the bands you already know, so there's nothing new to measure. Swooping is there so that a flyer can't hit people with a sword all fight while nobody on the ground can answer. A gambit called Bring Down, which let anyone knock a flyer out of the air, was taken out at Ethan's request.
 
 ## Mounts
 
@@ -190,7 +190,7 @@ Design decision: these exist so a turn spent waiting still does something, and s
 
 A gambit is an attack that spends Flame for an effect instead of damage. One d20 roll against Defense; on a miss you lose 1 Flame. Every effect is an existing ICON status, so there's only one list of conditions to learn.
 
-**Everyone knows two gambits: Feint and Shove.** Everyone can also Unhorse a foe who is [riding](#mounts) and Bring Down one who is [in the air](#height). The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
+**Everyone knows two gambits: Feint and Shove.** Everyone can also Unhorse a foe who is [riding](#mounts). The rest of your gambits come from your loadout, your Discipline and your weapon's tags, so the menu on your turn is short and is all on your sheet.
 
 | Gambit | Flame | Effect on a hit | Who has it |
 | --- | --- | --- | --- |
@@ -201,7 +201,6 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage | Everyone |
 | Sweep | 4 | Prone and Dazed | A Smashing weapon |
 | Unhorse | 3 (2 with a Reach or Hooked weapon) | A mounted target is thrown off: Prone at Close to its mount | Everyone |
-| Bring Down | 3 | A rope, a roof tile, a thrown stool: a target in the air, up to Long away, [falls](#height). It doesn't work on something that can't be made Prone | Everyone |
 
 Techniques create other gambits or make these cheaper.
 
