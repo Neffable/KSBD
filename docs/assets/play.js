@@ -13687,17 +13687,17 @@
       function by(lo, hi, from, to) { return mid ? (lo + hi - from - to) / 2 : lo < from ? lo - from : hi > to ? hi - to : 0; }
       v.scrollLeft = x0 + by(u.l, u.r, l, r); v.scrollTop = y0 + by(u.t, u.b, t, b);
       var x = v.scrollLeft, y = v.scrollTop; // the map may end before that
-      var n = 0;
+      var n = 0, seen = 0; // anyone on the map counts for more than all the hexes they could go to
       rs.forEach(function (q, i) {
         var L = q.left - x + x0, R = q.right - x + x0, T = q.top - y + y0, B = q.bottom - y + y0;
-        if (L >= f.left - 2 && R <= f.right + 2 && T >= f.top - 2 && B <= f.bottom + 2 && !(c && L < c.right && B > c.top)) n += i ? 1 : 1000;
+        if (L >= f.left - 2 && R <= f.right + 2 && T >= f.top - 2 && B <= f.bottom + 2 && !(c && L < c.right && B > c.top)) { seen++; n += !i ? 100000 : els[i].classList.contains("kp-tok") ? 200 : 1; }
       });
       var far = Math.abs(x - x0) + Math.abs(y - y0);
-      if (!best || n > best.n || n === best.n && far < best.far) best = { n: n, far: far, x: x, y: y };
+      if (!best || n > best.n || n === best.n && far < best.far) best = { n: n, all: seen === rs.length, far: far, x: x, y: y };
       v.scrollLeft = x0; v.scrollTop = y0;
     });
     v.scrollLeft = best.x; v.scrollTop = best.y;
-    frame.all = best.n === 999 + rs.length;
+    frame.all = best.all;
     return best.far > 1 ? { x: best.x - x0, y: best.y - y0 } : null;
   }
   // The map follows the fight: whoever acts or moves, whoever they aim at, the

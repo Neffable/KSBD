@@ -77,7 +77,7 @@ Each fight has the [scene features](combat.md#range-bands) from its compendium e
 - **Skill check**: an [action roll](beyond-combat.md) by the hero the party picks. The dice are filled in from the hero's Actions and Attributes, and you add or take away dice for help, a push or a specialty. Success, a success with a cost and a roll that goes wrong each have their own text and can lead to different scenes. You can roll at the table instead and tap the result.
 - **Fight**: one of your own saved fights or a compendium encounter, with text before it. The campaign keeps its own copy of your fight and its map, so it still works if you delete them.
 - **Dungeon**: rooms on a map, uncovered one at a time (below).
-- **Rest**: a [long rest](beyond-combat.md#recovery) clears one Wound from each hero, and downtime (between adventures) clears them all. Both put out Halo. Aim for about one long rest every three fights.
+- **Rest**: a [long rest](beyond-combat.md#recovery) clears one Wound from each hero, and downtime (between adventures) clears them all. Both put out Halo. Aim for about one long rest every three fights, and before a Hard or Deadly one.
 - **Chapter**: a title card that starts a new session, so a hero who took a Scar can take one again, and Ki Rata gives the GM Doom again.
 - **Level up**: XP for each hero, a climb to the next Tier, or both. Quick-start heroes climb by themselves, as far as Tier III. XP goes straight onto your own characters, and you spend it in the [character creator](creator.md).
 

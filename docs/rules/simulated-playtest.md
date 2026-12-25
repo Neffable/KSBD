@@ -484,7 +484,7 @@ The foe budget starts at one point a hero, less than that in the first two battl
 
 ### Rests and Wounds
 
-`adventure.py` links fights into an adventure: Standard, Hard, Standard, a long rest, then Standard, Hard and Deadly. HP, Wounds, Halo and Scars carry from fight to fight. Each row is 1,500 adventures: both parties at all five Tiers. The old rules cleared every Wound at any long rest.
+`adventure.py` links fights into an adventure: Standard, Hard, Standard, a long rest, then Standard, Hard and Deadly. HP, Wounds, Halo and Scars carry from fight to fight. Each row is 1,500 adventures: both parties at all five Tiers. The old rules cleared every Wound at any long rest. The fights here are from before the [bigger budgets](playtest.md#bigger-budgets): with today's sample encounters, a long rest before each Hard or Deadly fight is needed.
 
 | Rest rule | Wins the last, Deadly fight | Wounds in the party going into it | Loses a hero (four Wounds) |
 | --- | --- | --- | --- |

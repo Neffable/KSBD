@@ -1592,6 +1592,7 @@ Ethan set [targets](foes.md#building-a-fight) for how hard each kind of fight sh
 - **Other party sizes have their own numbers.** One flat bonus doesn't fit them all. At their new budgets, two, three and five characters win Standard fights 95 to 98% of the time, Hard ones 74 to 85% and Deadly ones 64 to 65%.
 - **Deadly fights leave more HP than the target.** A fight this party wins 70% of the time leaves it about 30%. Pushing HP below 25% drops the wins to about half.
 - **Points don't measure every Tier the same.** At the same budget Tier I and Tier V parties win more, and Tier IV parties less: at 8 points, 85% and 73% against 56%.
+- **The new fights need a rested party.** `adventure.py` links six fights: Standard, Hard, Standard, a long rest, then Standard, Hard and Deadly. The party won the last one 80% of the time with the old fights and 16% with the new ones, and lost a hero in 74% of adventures instead of 9% (250 adventures each). With a long rest after every fight it's 70%. Each old fight was worth about what the next step down is now, so [Foes and encounters](foes.md#building-a-fight) says to go one step lower when fights share a rest.
 - **A Legend alone is now a Standard fight.** Every Legend of Tiers III to V was beaten 96 to 100% of the time, with about half the party's HP left.
 
 `python3 tools/combat-sim/table.py targets` runs the sample encounters.

@@ -163,6 +163,8 @@ A Legend alone costs more than a Standard budget for one to three characters. Sa
 
 *Won* is for a well-built party of four, played well. *HP left* is the whole party's average in the fights it wins. New players will find each fight harder than this.
 
+**These are for a rested party.** When several fights share one [long rest](beyond-combat.md#recovery), pick each one a step lower than you would alone: Easy where you want Standard, Standard for Hard, and Hard for the Deadly finale. Or let the party take a long rest before the Hard and Deadly ones. A Deadly fight at the end of a hard day is close to a sure loss.
+
 ??? note "Design note"
 
     Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets were raised to meet them. For four characters the old ones were 3, 4, 6 and 7 points. In the mock fights the sample Standard fights are now won 99% of the time with 60% HP left, the Hard ones 88% with 39%, and the Deadly ones 74% with 32%. A Deadly fight a party wins 70% of the time leaves it about 30% HP, a little over the target. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands, and [Bigger budgets](playtest.md#bigger-budgets) has the details.
