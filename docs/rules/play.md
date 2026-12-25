@@ -145,7 +145,7 @@ Each hero plays with their Discipline abilities, Form, tree nodes, Path mechanic
 
 - **Moves** show on its card once one of its kind has used them. A move that has no effect the game can see, or that the game doesn't run, stays hidden until the GM uses it from the tools.
 - **Defense** narrows with every attack roll against it. If a total of 16 hits, its card says *<16*. If a 7 misses, it says *8–15*. A total that matches its Defense exactly gives the number away. Cover, *Rush*, *Guard Up* and the like are worked out for you, so the card shows its Defense as it stands now, with what's known of its base underneath.
-- **Armor** shows once a Strike lands, because the log says how much it took off. If your Strike pierced all of it, you learn only that it's no more than you pierced. A Strike that ignores Armor teaches nothing.
+- **Armor** shows once a Strike lands, because the log says how much it took off. If your Strike pierced all of it, you learn only that it's no more than you pierced. A Strike that ignores Armor teaches nothing. When you clash, each wager says what your counter-Strike would deal: the damage before Armor while the Armor is unknown, a range once you've narrowed it down, and the exact number once you know it.
 - **Edge** shows once its Strike lands, its **bonus to hit** once it rolls an attack, and its **reach** as at least the farthest it has attacked from.
 - **Tier** stays hidden until an ability such as *Find the Seam* tells you.
 - **HP** stays hidden, but its card counts the damage it has taken, or the bodies a mob has lost.

@@ -2484,14 +2484,14 @@
       if (!(choice.who.ctrl === "me" && asks())) break;
       var choices = [], wins = 0, theirs = w2 + a.T;
       for (var x = t.F; x >= 1; x--) {
-        var win = x + t.T >= theirs, tie = x + t.T === theirs, cd = win && !tie && reach2 ? counterDmg(t, a, x + t.T - theirs) : 0;
+        var win = x + t.T >= theirs, tie = x + t.T === theirs, cd = win && !tie && reach2 ? counterSays(t, a, x + t.T - theirs) : "0";
         if (win) wins++;
-        choices.push({ label: "Wager " + x + (tie ? ": a tie, their Strike is cancelled (no counter)" : win ? (cd ? ": you win and counter" + (darkArm(a) ? "" : " for " + cd) : ": you win, their Strike is cancelled") : ": you lose"), v: x, dim: !win,
+        choices.push({ label: "Wager " + x + (tie ? ": a tie, their Strike is cancelled (no counter)" : win ? (cd !== "0" ? ": you win and counter for " + cd : ": you win, their Strike is cancelled") : ": you lose"), v: x, dim: !win,
           text: win ? (canOverbear(a) && x + t.T < a.F + a.T ? "Overbear could still push them past you" : "") : "Their Strike lands anyway and the Flame is gone" });
       }
       var back = { label: wins ? "Back" : "Cancel the clash", text: wins ? "Keep your Flame and your interrupt" : "Every wager loses: keep your Flame and your interrupt", v: 0 };
       if (wins) choices.push(back); else choices.unshift(back);
-      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor" + (secret(a) ? "" : " (" + armorOf(a) + ")") + "." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
+      var picked = await askModal(choice.who, "Clash of wills", "Your total is wager + " + t.T + ". Theirs is " + theirs + ". A tie cancels their Strike; only a higher total counters. " + (wins ? "" : "<b>You can't stop this one: you have " + t.F + " Flame and need " + Math.max(1, theirs - t.T) + ".</b> ") + (reach2 ? "If you win, your counter-Strike deals the margin + your Edge (" + t.edge + "), minus their Armor (" + (!secret(a) ? armorOf(a) : esc(armSeen(a)) || "not known yet") + ")." : a.name + " is beyond your reach (" + bandName(span(t, a)) + "), so winning only cancels the Strike.") + (canOverbear(a) && a.F > w2 ? " " + a.name + " can Overbear: if you're ahead, it can add up to " + (a.F - w2) + " more Flame, so it could reach " + (a.F + a.T) + "." : ""), choices);
       if (picked) { cw2 = picked; break; }
       // back to the reaction card, without the clash if it can't be won
       if (!wins) opts = opts.filter(function (x) { return x.id !== "clash"; });
@@ -3671,7 +3671,15 @@
   // and an empty gun has nothing to answer with
   function counterReach(t, a) { return band(t, a) <= reachOf(t, "strike") && !gunEmpty(t, a); }
   // a won clash's counter-Strike deals the winning margin + Edge, minus Armor
-  function counterDmg(t, a, margin) { var d = margin + t.edge - armorOf(a); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
+  function counterDmg(t, a, margin, arm) { var d = margin + t.edge - (arm === undefined ? armorOf(a) : arm); if (S(t, "Weakened")) d = Math.floor(d / 2); if (isLight(t)) d = Math.ceil(d / 2); if (S(a, "Vulnerable")) d += 2; return Math.max(0, d); }
+  // that damage as far as the players can know it: "9", "6–9" once its Armor is narrowed down, or "9 minus Armor"
+  function counterSays(t, a, margin) {
+    if (!darkArm(a)) return String(counterDmg(t, a, margin));
+    var m = /^(\d+)–(\d+)$/.exec(armSeen(a));
+    if (!m) return counterDmg(t, a, margin, 0) + " minus Armor";
+    var lo = counterDmg(t, a, margin, +m[2]), hi = counterDmg(t, a, margin, +m[1]);
+    return lo === hi ? String(hi) : lo + "–" + hi;
+  }
   // the clasher's wager: enough to tie (which cancels the Strike) against an attacker total of w + Tier,
   // or one more when it can afford it and the counter-Strike would land and hurt
   function clashBid(a, t, w, F) {
