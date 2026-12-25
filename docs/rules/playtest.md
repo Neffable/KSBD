@@ -34,7 +34,7 @@ Before anyone plays at a table, the core numbers were tested with simulated figh
 3. **Elites** have half again a standard foe's HP (not double) and Edge Tier + 1.
 4. **Legends** have ¾ of (standard HP × player characters) and Edge Tier + 2.
 5. **Mobs** get one boon at six or more bodies, and +1 damage per three bodies.
-6. **Deadly budget** is now player characters + 3, not × 2. A Legend alone is a Hard fight, and a Legend with one helper is Deadly.
+6. **Deadly budget** is now player characters + 3, not × 2. A Legend alone is a Hard fight, and a Legend with one helper is Deadly. (All budgets went up later: see [Bigger budgets](#bigger-budgets).)
 7. **Encounter advice**: no more than one standard foe per player character. Foe turns matter more than foe HP.
 
 The sample foes on [Foes and encounters](foes.md) were recalculated with these numbers.
@@ -1569,6 +1569,32 @@ So 4 Flame isn't too much. It costs your Strike for the turn, and the mock Cutte
 The capstone used to reach any foe in sight and let every Declared Strike ignore Guard. Ethan changed it: Bladed Strikes reach Long, each band past that costs 1 Flame, and Guard counts again.
 
 Losing the free pass through Guard barely matters. In the three Tier V fights, 1,600 runs each, the party with the Cutter won 99% to 100% before and after, with the same HP left. The mock fights don't use the new reach, so it isn't measured.
+
+## Bigger budgets
+
+Ethan set [targets](foes.md#building-a-fight) for how hard each kind of fight should be. Measured against them, every fight was about one step too easy, so the budgets went up and the foes' own numbers stayed as they were.
+
+**Method.** The two full parties from [Simulated playtest](simulated-playtest.md), with their abilities. First against random line-ups at every Tier that spent an exact number of points (up to 400 line-ups for each number, 12 fights each), then against the 15 [sample encounters](compendium/encounters.md), 800 fights each.
+
+| Four characters | Old points | New points | Won, target | Won, random line-ups | HP left, target | HP left, random line-ups |
+| --- | --- | --- | --- | --- | --- | --- |
+| Easy | 3 | 4 | 100% | 100% | 75–100% | 74% |
+| Standard | 4 | 6 | 95% | 95% | 50–75% | 55% |
+| Hard | 6 | 7 | 80% | 84% | 25–50% | 47% |
+| Deadly | 7 | 8 | 70% | 68% | 0–25% | 40% |
+
+| Sample encounters | Won before | Won now | HP left before | HP left now |
+| --- | --- | --- | --- | --- |
+| Standard | 100% | 99% | 83% | 60% |
+| Hard | 96% | 88% | 52% | 39% |
+| Deadly | 90% | 74% | 41% | 32% |
+
+- **Other party sizes have their own numbers.** One flat bonus doesn't fit them all. At their new budgets, two, three and five characters win Standard fights 95 to 98% of the time, Hard ones 74 to 85% and Deadly ones 64 to 65%.
+- **Deadly fights leave more HP than the target.** A fight this party wins 70% of the time leaves it about 30%. Pushing HP below 25% drops the wins to about half.
+- **Points don't measure every Tier the same.** At the same budget Tier I and Tier V parties win more, and Tier IV parties less: at 8 points, 85% and 73% against 56%.
+- **A Legend alone is now a Standard fight.** Every Legend of Tiers III to V was beaten 96 to 100% of the time, with about half the party's HP left.
+
+`python3 tools/combat-sim/table.py targets` runs the sample encounters.
 
 ## Still to test
 

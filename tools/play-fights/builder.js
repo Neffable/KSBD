@@ -14,11 +14,14 @@ const srv = http.createServer((q, s) => { let p = path.join(root, decodeURICompo
 async function run(b, job) {
   const pg = await b.newPage(), errs = []; await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } });
   pg.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' ')));
-  pg.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); });
-  await pg.route(u => !/localhost/.test(u.host), r => r.abort());
-  await pg.goto('http://localhost:' + srv.address().port + '/app/', { waitUntil: 'load' });
+  pg.on('console', m => { if (m.type() === 'error' && !/404|ERR_FAILED/.test(m.text())) errs.push(m.text()); });
+  // nothing leaves this computer, and a rolled fight doesn't need pictures or styles either
+  await pg.route('**/*', r => !/localhost/.test(new URL(r.request().url()).host) || !job.name && ['image', 'font', 'stylesheet'].includes(r.request().resourceType()) ? r.abort() : r.continue());
+  await pg.goto('http://localhost:' + srv.address().port + (job.name ? '/app/' : '/rules/play/'), { waitUntil: job.name ? 'load' : 'domcontentloaded' });
   const work = pg.evaluate(async ({ job, CAP }) => {
     const K = KSBDPlay, party = {};
+    // rolled fights only count wins: drawing the page takes most of the time, and nothing reads it back
+    if (!job.name) Object.defineProperty(document.getElementById('ksbd-play'), 'innerHTML', { set() {}, get() { return ''; } });
     Object.keys(K.heroes).forEach(k => { party[k] = 'off'; });
     job.party.forEach(k => { const id = job.T > 1 ? k + job.T : k; if (!K.heroes[id]) throw new Error('no hero ' + id); party[id] = 'ai'; });
     K.ui.setup.party = party;
@@ -26,10 +29,12 @@ async function run(b, job) {
     const foes = job.foes || K.fights.roll(job.lvl);
     const map = job.map || maps[Math.floor(Math.random() * maps.length)];
     K.setup({ party, enc: 'fb', fb: { foes, map, lvl: job.lvl || 'standard' }, ask: false, speed: 0 });
+    // two sides that never close in would go on for ever without giving this page a turn: end the game from inside
+    const rnd = Math.random; Math.random = () => { const g = K.state(); if (g && g.round > CAP) g.token = {}; return rnd(); };
     const t0 = Date.now();
-    while (!K.state().over && K.state().round <= CAP && Date.now() - t0 < 40000) await new Promise(r => setTimeout(r, 20));
+    while (!K.state().over && K.state().round <= CAP && Date.now() - t0 < 40000) await new Promise(r => setTimeout(r, job.name ? 20 : 5));
     const G = K.state(), hs = G.units.filter(u => u.side === 'pc' && !u.crew);
-    const res = { over: G.over, round: G.round, foes: foes.map(f => f.join(' x')).join(', '), map, hp: hs.reduce((s, u) => s + Math.max(0, u.HP), 0) / hs.reduce((s, u) => s + u.maxHP, 0), down: hs.filter(u => u.down || u.gone).length,
+    const res = { over: G.over, round: G.round, foes: foes.map(f => f.join(' x')).join(', '), map, pts: K.fights.total(foes, { n: job.party.length, T: job.T }), hp: hs.reduce((s, u) => s + Math.max(0, u.HP), 0) / hs.reduce((s, u) => s + u.maxHP, 0), down: hs.filter(u => u.down || u.gone).length,
       log: G.log.map(l => l.html.replace(/<[^>]+>/g, '')) };
     G.token = {};
     return res;
@@ -57,6 +62,6 @@ async function run(b, job) {
   await Promise.all(Array.from({ length: JOBS }, async () => { while (at < jobs.length) { const j = jobs[at++]; const r = await run(b, j); r.name = j.name; out.push(r); if (r.errs.length || !r.over) console.log('!!', r.name || '', r.foes, r.map, 'round', r.round, r.over || 'STUCK', r.errs.slice(0, 2).join(' | '), r.over ? '' : '\n   ' + r.log.slice(-14).join('\n   ')); if (process.env.LOG) fs.appendFileSync(process.env.LOG, '\n=== ' + (r.name || r.foes) + ' ' + r.over + '\n' + r.log.join('\n') + '\n'); } }));
   if (mode === 'foes' || process.env.V) out.forEach(r => console.log((r.name || r.foes).padEnd(34), r.map, r.over, 'r' + r.round, 'hp ' + Math.round(r.hp * 100) + '%'));
   const won = out.filter(r => r.over === 'win');
-  console.log(JSON.stringify({ mode: process.argv.slice(3).join(' '), fights: out.length, won: Math.round(won.length / out.length * 100) + '%', rounds: +(out.reduce((s, r) => s + r.round, 0) / out.length).toFixed(1), long: out.filter(r => r.round > 6).length, hpLeftWhenWon: Math.round(won.reduce((s, r) => s + r.hp, 0) / Math.max(1, won.length) * 100) + '%', stuck: out.filter(r => !r.over).length, errors: out.filter(r => r.errs.length).length }));
+  console.log(JSON.stringify({ mode: process.argv.slice(3).join(' '), fights: out.length, won: Math.round(won.length / out.length * 100) + '%', rounds: +(out.reduce((s, r) => s + r.round, 0) / out.length).toFixed(1), long: out.filter(r => r.round > 6).length, hpLeftWhenWon: Math.round(won.reduce((s, r) => s + r.hp, 0) / Math.max(1, won.length) * 100) + '%', points: +(out.reduce((s, r) => s + (r.pts || 0), 0) / out.length).toFixed(1), stuck: out.filter(r => !r.over).length, errors: out.filter(r => r.errs.length).length }));
   await b.close(); srv.close(); process.exit(0);
 })();

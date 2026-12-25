@@ -102,6 +102,6 @@ Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).
 
 **Where and who.** The Void, the King's Road, Throne's gates. Thorn Knights.
 
-**Running it.** Faceless Thorn Knights riding in a wedge. Pair it with a Thorn Knight captain (on [Foes and encounters](../foes.md#sample-foes)) for a Tier IV Hard fight.
+**Running it.** Faceless Thorn Knights riding in a wedge. Pair it with a Thorn Knight captain (on [Foes and encounters](../foes.md#sample-foes)) for half of a Tier IV Standard fight.
 
 Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).

@@ -1,13 +1,13 @@
 // Measures one play mode fight: all-computer fights with the quick-start heroes at the fight's Tier.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/tune.js /tmp/site <encounter id> [fights per party] [pages at once]
-// Prints, for each party: wins, rounds, HP left (a downed hero counts 0; losses count too), heroes down,
+// Prints, for each party: wins, rounds, HP left (a downed hero counts 0; losses count too), HP left in the fights won, heroes down,
 // and the share of fights longer than 6 and 10 rounds. PATCH=<file.js> runs a script in the page before
 // each fight, to try numbers without a rebuild (it can edit KSBDPlay.foes and KSBDPlay.encounters).
 // LOG=1 prints the first fight's log. Dice are seeded, so the same build gives the same numbers.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2], enc = process.argv[3], N = +process.argv[4] || 40, W = +process.argv[5] || 3, CAP = 25;
-const PARTIES = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'white'], ['cutter', 'boss', 'hunter', 'monk'], ['cutter', 'angel', 'white'], ['monk', 'hunter']];
+const PARTIES = [['cutter', 'monk', 'angel', 'white'], ['boss', 'hunter', 'angel', 'white'], ['cutter', 'boss', 'hunter', 'monk'], ['cutter', 'angel', 'white'], ['monk', 'hunter'], ['cutter'], ['monk']];
 const patch = process.env.PATCH ? fs.readFileSync(process.env.PATCH, 'utf8') : '';
 const srv = http.createServer((q, s) => { let p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : p.endsWith('.css') ? 'text/css' : 'text/html' }); fs.createReadStream(p).pipe(s); }).listen(0);
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -19,7 +19,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
       const pg = await b.newPage(); await pg.addInitScript(() => { try { localStorage.setItem('ksbd-play-map3d', 'off'); } catch (e) { /* none */ } }); // one page a fight: a single page slows down over many fights
       pg.on('pageerror', e => console.log('PAGE ERROR', enc, e.message));
       await pg.addInitScript(s => { Math.random = function () { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, 1000 * j[0] + j[1] + 1);
-      await pg.route('**/*', r => ['image', 'font', 'stylesheet'].includes(r.request().resourceType()) ? r.abort() : r.continue());
+      await pg.route('**/*', r => !/localhost/.test(new URL(r.request().url()).host) || ['image', 'font', 'stylesheet'].includes(r.request().resourceType()) ? r.abort() : r.continue());
       await pg.goto('http://localhost:' + srv.address().port + '/rules/play/', { waitUntil: 'domcontentloaded' });
       if (patch) await pg.evaluate(patch);
       const r = await pg.evaluate(async ({ party, enc, CAP }) => {
@@ -41,7 +41,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   await Promise.all(Array.from({ length: W }, worker));
   PARTIES.forEach((p, k) => {
     const o = out[k], pc = f => Math.round(100 * o.filter(f).length / o.length) + '%';
-    console.log(p.join('+').padEnd(26), 'won', pc(r => r.over === 'win'), '| rounds', mean(o.map(r => r.round)).toFixed(1), 'max', Math.max(...o.map(r => r.round)), '| HP left', Math.round(100 * mean(o.map(r => r.hp))) + '%', '| down', mean(o.map(r => r.down)).toFixed(2), '| over 6r', pc(r => r.round > 6), 'over 10r', pc(r => r.round > 10), '| unfinished', o.filter(r => !r.over).length, enc === 'prison' ? '| coin taken ' + pc(r => r.coin) : '');
+    console.log(p.join('+').padEnd(26), 'won', pc(r => r.over === 'win'), '| rounds', mean(o.map(r => r.round)).toFixed(1), 'max', Math.max(...o.map(r => r.round)), '| HP left', Math.round(100 * mean(o.map(r => r.hp))) + '%', '| HP left in wins', Math.round(100 * mean(o.filter(r => r.over === 'win').map(r => r.hp).concat(o.some(r => r.over === 'win') ? [] : [0]))) + '%', '| down', mean(o.map(r => r.down)).toFixed(2), '| over 6r', pc(r => r.round > 6), 'over 10r', pc(r => r.round > 10), '| unfinished', o.filter(r => !r.over).length, enc === 'prison' ? '| coin taken ' + pc(r => r.coin) : '');
   });
   await b.close(); srv.close();
 })();

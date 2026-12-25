@@ -73,7 +73,7 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 - **Sharper**: the foe adds its Tier to its attack rolls (Strikes and gambits).
 - **Deadlier**: its Strikes deal three times its Tier in extra damage. Write it into Edge: a Tier III foe with Edge 4 Strikes with Edge 13.
 
-Write the new numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 95% of the Hard ones and 87% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts about two of them down (see [the test](playtest.md#a-press-without-a-roll)).
+Write the new numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 99% of the [sample](compendium/encounters.md) Standard fights, 88% of the Hard ones and 74% of the Deadly ones, in about 4, 5 and 5 rounds (see [Bigger budgets](playtest.md#bigger-budgets)).
 
 ??? note "Design note"
 
@@ -141,12 +141,16 @@ Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or
 | Each Tier above the party | double the cost |
 | Each Tier below the party | half the cost (a foe two below becomes a mob member) |
 
-| Fight | Budget |
-| --- | --- |
-| **Easy** (a warm-up, a skirmish on the way) | player characters − 1 |
-| **Standard** | player characters |
-| **Hard** (a Legend alone fits here) | player characters + 2 |
-| **Deadly** (a Legend with help, a final battle) | player characters + 3 |
+Then spend this many points, by the number of player characters:
+
+| Fight | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| **Easy** (a warm-up, a skirmish on the way) | 1 | 1½ | 3 | **4** | 5 |
+| **Standard** (a Legend alone fits here) | 1½ | 2 | 4 | **6** | 8 |
+| **Hard** | 2 | 3 | 5 | **7** | 9 |
+| **Deadly** (a Legend with help, a final battle) | 2½ | 4 | 6 | **8** | 10 |
+
+A Legend alone costs more than a Standard budget for one to three characters. Save it for a Hard or Deadly fight there, and for a lone character, leave it out.
 
 **What each fight aims for.** These are the targets every balance change is measured against:
 
@@ -161,11 +165,11 @@ Spend 1 Doom to give a foe 2 Flame, give a foe an extra interrupt this round, or
 
 ??? note "Design note"
 
-    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets above haven't been moved to match yet, so Standard, Hard and Deadly fights are still easier than their targets. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands.
+    Ethan set these numbers, to replace the older ones (Standard about 100%, Hard 60 to 90%, Deadly 35 to 65%). The budgets were raised to meet them. For four characters the old ones were 3, 4, 6 and 7 points. In the mock fights the sample Standard fights are now won 99% of the time with 60% HP left, the Hard ones 88% with 39%, and the Deadly ones 74% with 32%. A Deadly fight a party wins 70% of the time leaves it about 30% HP, a little over the target. `python3 tools/combat-sim/table.py targets` shows where every sample fight stands, and [Bigger budgets](playtest.md#bigger-budgets) has the details.
 
 A fight should last **3 to 5 rounds**. If it runs longer, the foes rout, change phase, or the scene changes.
 
-What counts most is how many turns the foes get. The [mock fights](playtest.md) showed that more than one standard foe per player character drags a fight past five rounds and hits much harder than its budget suggests. Spend the rest of a big budget on mobs or elites.
+What counts most is how many turns the foes get. The [mock fights](playtest.md) showed that much more than one standard foe per player character drags a fight past five rounds and hits much harder than its budget suggests. Spend the rest of a big budget on mobs. Elites take two turns each, so three of them at once play harder than their points.
 
 **Make the field matter.** Every fight should have at least two features (see [Range bands](combat.md)) and, ideally, a goal other than killing everyone: hold a door, grab a relic, get a hostage out, survive until the Key turns. A goal gives Edge characters and the Art something to do besides Strike, and makes Exposed a plan rather than a die roll.
 

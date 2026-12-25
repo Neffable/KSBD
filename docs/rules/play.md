@@ -115,7 +115,7 @@ How far runs get when the computer plays them is in [Simulated playtest](simulat
 **Build your own fight.** Choose *Build your own* on the setup screen, then pick a difficulty, foes and a map. All 113 foes in the [compendium](compendium/index.md) are there, with a search box and filters for Tier, kind and where they come from. The bar shows what your foes cost against the [budget](foes.md#building-a-fight) for your party, and says what the fight really is as picked. *Roll a random fight* spends the budget for you, on foes near your party's Tier who tend to belong together, and picks a map. Play on any set fight's map, with what happens there, or on one of your own. *Save this fight* keeps it in your browser.
 
 - Foes in a fight you build are used as printed, with the full-party bonuses. The *Fight Tier* buttons only change the set fights.
-- Parties of one to three heroes get a smaller Hard and Deadly budget than the table in the rules, because its flat +2 and +3 beat small parties most of the time. A rolled Hard fight for four stops half a point short for the same reason.
+- The budgets are the table in the rules, with up to a point more for Hard and Deadly fights with two or more heroes: four heroes get 4, 6, 8 and 9 points. Heroes win a little more often here than in the mock fights the table comes from.
 - Someone with a name of their own comes once, and pairs come together. A leader without its own followers gives its orders to whichever mob is there.
 - Demiurges and other foes far above your party can be picked by hand. *Roll a random fight* leaves them out.
 
@@ -131,7 +131,16 @@ Your enemies are saved in your browser and listed with the rest of the foes. A f
 
 **What foes can't do yet.** Play mode runs 241 of the 312 moves in the compendium's stat blocks whole and 41 in part. It doesn't run 21, and 9 are story. Every foe's stat block, in the builder and on its card in the fight, marks the moves that don't run or only partly run, and says what is left out.
 
-In all-AI test fights (December 2026, 40 to 50 for each, four quick-start heroes at Tiers I to III), rolled Standard fights were all won in 3 to 4 rounds, Hard ones 84 to 94% of the time and Deadly ones 57 to 78%. Parties of one to three won Hard 70 to 88% and Deadly 30 to 57% (`tools/play-fights/builder.js`).
+In all-AI test fights (December 2026, 40 to 50 for each cell, quick-start heroes at Tiers I to III, averaged), rolled fights came out like this (`tools/play-fights/builder.js`). The [targets](foes.md#building-a-fight) are Standard 95%, Hard 80% and Deadly 70% won.
+
+| Heroes | Standard | Hard | Deadly |
+| --- | --- | --- | --- |
+| Four | 99% won, 69% HP left | 80%, 57% | 74%, 48% |
+| Three | 99%, 73% | 81%, 52% | 68%, 47% |
+| Two | 99%, 79% | 91%, 54% | 74%, 50% |
+| One | 96%, 84% | 86%, 63% | 80%, 53% |
+
+HP left is the party's average in the fights it won. In Hard and Deadly fights it stays above its target, because the winners often have one hero down and the rest in good shape.
 
 **Your own maps.** *Build a map*, under the list of fights, opens the map builder. Pick a tool and tap a hex, or drag across several, to lay ground, cover, high ground, hazards and props; empty hexes are scenery nobody can enter. Mark where the heroes and the foes start, and use *Edit* to rename a hex, change a hazard's damage and tags, have something start in a later round, or put a wall between two hexes. Start from a blank grid (up to 10 by 8) or from a copy of any fight's map. The builder checks the map as you draw: it can't be used until both sides have a start and can walk to each other, and it warns you when they can only meet across a hazard, because the computer's characters won't walk into one and the fight could stand still, or when they start more than 6 spaces apart, because anyone without a long reach would spend the first rounds walking. On a phone, two fingers move and zoom a big map while you draw. Then pick the map on the setup screen for any set fight or a fight you build; the events of the fight's own map are left out. Maps are saved in your browser, and a map code carries one to another device.
 
@@ -166,7 +175,7 @@ Your chance to hit shows as a range once its Defense is known from both sides (*
 
 **Defeat, Scars and Wounds.** When a hero you play drops to 0 HP and hasn't used their Scar this session, you choose: take a Scar (stay up at 1 HP and pick its cost: a broken weapon, a lost name, a hurt ally or a debt to a devil) or fall and take a Wound, keeping the Scar for later. Heroes the computer plays always take the Scar. A used Scar stays used between fights until you press *New session* on the setup screen. Otherwise each defeat is a Wound. Wounds stay between fights in this browser, each locking a quarter of the hero's HP, until it clears: on the setup screen, a long rest clears one from each hero and downtime clears them all. Heroes start each fight here at full HP up to their Wounds, not at the HP they ended the last one with. Four Wounds and the hero is out of the story until downtime. Halo carries over the same way: it cools by 2 after each fight (never above 5), and either rest puts it out. At Halo 6 or more, lower-Tier enemies are shaken (a curse on their first attack each round against them). Elites build Halo too and show it on their token and stat card, so Oscar (Tier II) shakes Tier I heroes once he reaches Halo 6.
 
-**Signatures.** Heroes use theirs at Halo 6. Foes that have one use it once, when bloodied or (for an elite) at Halo 6, whichever comes first: Oscar's *Betrayal* in **Oscar's betrayal**, a Tier II fight that plays Deadly. Seo leaves a shade behind when teleporting at Halo 3 and can swap places with it when attacked.
+**Signatures.** Heroes use theirs at Halo 6. Foes that have one use it once, when bloodied or (for an elite) at Halo 6, whichever comes first: Oscar's *Betrayal* in **Oscar's betrayal**, a Tier II Hard fight. Seo leaves a shade behind when teleporting at Halo 3 and can swap places with it when attacked.
 
 **Between turns.** The bar above the map shows who has acted this round. In the app, large words across the map say whose turn is starting, and the computer waits for them to go before it acts. The fight is saved in your browser at the start of each turn, so a reload can pick it up again from the setup screen. When a fight ends you get a summary: damage dealt and taken, Flame wagered, hits, Wounds and the turning points.
 
@@ -208,12 +217,27 @@ Oath of Service names the ally with the least HP at the start of the fight.
 
 Four more fights from the [sample encounters](compendium/encounters.md), each written for its own Tier. A fight is only rebuilt up when the fight Tier is above the Tier it was written for, so a Tier II party plays *Devils' night out* as the compendium prints it.
 
-- **Devils' night out** (Tier II Standard): a red devil war-band, a red war devil (*Sport*, *Black Flame*), market cutpurses who run off from round 3, and a blue imp whose *Born Liar* makes a hero hate another foe. Against four or more heroes there are two imps, one more than the compendium lists. From round 4 the Traveling Hours trample anyone on the road.
-- **Raid on the Golden Pearl** (Tier II Deadly): Omun Vash stays back while KILL BOSS fights for him, sends him at you with *Obstacle Eliminator*, smells through the silk curtains, and shrugs off the first Immobile or Sealed. KILL BOSS (*Kill*, *Boss*, *Black Flame*) quits when bloodied. Vash's *Not Paid Enough* can buy Vorga's crew: Vorga keeps them if his Flame + Tier matches Vash's.
+- **Devils' night out** (Tier II Standard): a red devil war-band, a red war devil or two (*Sport*, *Black Flame*), market cutpurses who run off from round 3, and a blue imp whose *Born Liar* makes a hero hate another foe. Against four heroes there are two imps and two war devils. From round 4 the Traveling Hours trample anyone on the road.
+- **Raid on the Golden Pearl** (Tier II Deadly): Omun Vash stays back while KILL BOSS fights for him, sends him at you with *Obstacle Eliminator*, smells through the silk curtains, and shrugs off the first Immobile or Sealed. KILL BOSS (*Kill*, *Boss*, *Black Flame*) quits when bloodied, and only comes for three or more heroes. A war-band, and then a war devil, fill in the rest. Vash's *Not Paid Enough* can buy Vorga's crew: Vorga keeps them if his Flame + Tier matches Vash's.
 - **The Prison of Air** (Tier III Standard): the whole maze is Difficult until a hero reaches the coin niche and picks up the Labyrinth's silver coin; from then on it isn't Difficult for the party, and still is for the priests. A hero the computer plays goes for the coin if they're the nearest one free. The ambushers can't be targeted beyond Close; chain-blade priests reach Short, leave you Vulnerable, and take a fallen priest's number.
 - **Fire over Hell 71** (Tier III Deadly): Praman Nand is a **Legend**, with one turn for each hero, HP for each hero, and once a round he clears a status that has had one of his turns. He fights from his balcony (his fire reaches Short), opens the bidding (every ally gains 2 Flame) and swats heroes aside with *Lord Androsphinx*. Bloodied, the Gold Devil shows: his Strikes burst on everyone in the target's zone and guild thugs pour in. At a quarter HP he makes an offer, the party refuses, and he breathes fire one last time. His Signature, *Fire Over the Crowd*, burns every character at one band.
 
-The numbers in this paragraph and the ones above are from before Presses stopped rolling. Replayed since, eight fights at a time, most of these fights are won about as often as before, and Oscar's betrayal and the Golden Pearl a little more often by a party of four. In all-AI test fights (December 2026, with the smarter foes and hex maps, 25 to 50 a fight, a party of Mathra, Gub, Ithiel and Seo at the fight's Tier) the party won Devils' night out and the Prison of Air every time, and the Golden Pearl and Hell 71 about half the time. Both Standard fights were then retuned over five different parties of two to four, 40 fights each (`tools/play-fights/tune.js`): Devils' night out is won every time in 2.8 to 4.3 rounds with 65 to 79% HP left, and the Prison of Air 95 to 100% of the time in 3.4 to 5.2 rounds with 45 to 90% HP left (a party of three has it hardest). Devils' night out, the Golden Pearl and Hell 71 are played on bigger maps (6 by 4 hexes) than the Tier I fights, with room to go around the fight. Before the smarter foes, the same party at Tier II or III won the Tier I fights, rebuilt up, more often than at Tier I (Hollows and Praman's daughters about 85 to 90% against 60 to 65%): about a third of that gain comes from the new abilities and the rest from heroes outgrowing the foe-building rules' +1 a Tier.
+**How hard they are.** The set fights were retuned in December 2026 to meet the [targets](foes.md#building-a-fight), and most bring another foe or two against four heroes. All-AI fights with three different parties of four, at the Tier each fight was written for, 72 fights each (`tools/play-fights/tune.js` measures one):
+
+| Fight | Won | HP left in the fights won |
+| --- | --- | --- |
+| A rog in the alley (Easy) | 100% | 97% |
+| Toll on the Broken Bridge (Standard) | 99% | 64% |
+| Devils' night out (Standard) | 100% | 62% |
+| The Prison of Air (Standard) | 100% | 64% |
+| Night in the Hollows (Hard) | 74% | 40% |
+| Praman Nand's daughters (Hard) | 84% | 29% |
+| Oscar's betrayal (Hard) | 78% | 40% |
+| The Pursuers catch up (Hard) | 80% | 45% |
+| Raid on the Golden Pearl (Deadly) | 78% | 43% |
+| Fire over Hell 71 (Deadly) | 78% | 29% |
+
+Smaller parties meet fewer foes. Three heroes win Hard fights 71 to 100% of the time and Deadly ones 63 to 75%. Two win the Golden Pearl nearly always, and one or two find Oscar's betrayal the hardest of the Hard fights, at a little over half (24 fights each).
 
 ## Your own characters
 
