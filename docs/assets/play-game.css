@@ -176,7 +176,7 @@ body.kpa-page input, body.kpa-page textarea { -webkit-user-select: text; user-se
 #ksbd-play.kg .kp-av .kp-ha::before { -webkit-mask-image: var(--kg-halo); mask-image: var(--kg-halo); }
 #ksbd-play.kg .kp-feat .kg-i { width: 1em; height: 1em; }
 #ksbd-play.kg .kp-dmap .kp-fi { font-size: 0.7rem; background: rgba(12, 9, 10, 0.6); }
-#ksbd-play.kg .kpa-ticker { background: rgba(14, 10, 11, 0.86); border-color: var(--kg-line); border-radius: 3px; color: #dccdb2; font-size: 0.74rem; }
+#ksbd-play.kg .kpa-told { background: rgba(14, 10, 11, 0.86); border-color: var(--kg-line); border-radius: 3px; color: #dccdb2; font-size: 0.74rem; }
 
 /* ---- the fight: the hero's panel and hotbar ---- */
 #ksbd-play.kg .kpa-bar { position: relative; z-index: 5; gap: 0.4rem; background: linear-gradient(180deg, #2a1c1a, #120d0e); border-top: 1px solid var(--kg-gold-2); box-shadow: inset 0 2px 0 rgba(217, 169, 78, 0.14), 0 -6px 18px rgba(0, 0, 0, 0.6); }
@@ -282,7 +282,7 @@ body.kpa-page .kp-fx-float.kp-fx-flame, body.kpa-page .kp-fx-float.kp-fx-status 
   #ksbd-play.kg .kg-topped .kp-oh { display: none; }
   #ksbd-play.kg .kpa-bar:has(.kg-vitals) { grid-template-columns: 17rem minmax(0, 1fr); column-gap: 0.7rem; }
   #ksbd-play.kg .kpa-bar:has(.kg-vitals) > .kpa-actrow { grid-column: 2; grid-row: 1 / 4; }
-  #ksbd-play.kg .kpa-ticker { right: auto; max-width: 45%; }
+  #ksbd-play.kg .kpa-told { right: auto; max-width: 45%; }
   /* the map is as wide as the screen and scrolls, as it does upright */
   #ksbd-play.kg .kpa-map { container-type: normal; display: block; overflow-y: auto; padding-bottom: 3rem; -webkit-overflow-scrolling: touch; }
   #ksbd-play.kg .kpa-map .kp-board.kp-dmap { width: min(100%, 46rem); margin: 0 auto; }

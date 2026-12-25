@@ -132,13 +132,15 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
 
-  // a soft round light, for lamps
-  const dot = document.createElement('canvas');
-  dot.width = dot.height = 64;
-  const ctx = dot.getContext('2d')!, fall = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
-  fall.addColorStop(0, 'rgba(255,255,255,.8)'); fall.addColorStop(0.35, 'rgba(255,255,255,.22)'); fall.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = fall; ctx.fillRect(0, 0, 64, 64);
-  const glow = new THREE.CanvasTexture(dot);
+  // a soft round light, for lamps. Made of numbers, not on a canvas: Safari hides who you are by changing a canvas's
+  // pixels a little when they're read, which shows as coloured specks where they're nearly clear
+  const R = 32, soft = new Uint8Array(4 * R * 2 * R * 2).fill(255);
+  for (let i = 0; i < 4 * R * R; i++) {
+    const d = Math.hypot((i % (2 * R)) + 0.5 - R, Math.floor(i / (2 * R)) + 0.5 - R), t = clamp((d - 2) / (R - 2), 0, 1);
+    soft[i * 4 + 3] = Math.round(255 * (t < 0.35 ? 0.8 - (0.58 * t) / 0.35 : (0.22 * (1 - t)) / 0.65));
+  }
+  const glow = new THREE.DataTexture(soft, 2 * R, 2 * R);
+  glow.magFilter = THREE.LinearFilter; glow.minFilter = THREE.LinearMipmapLinearFilter; glow.generateMipmaps = true; glow.needsUpdate = true;
 
   const made = new Map<string, THREE.Group>();
   // a model is fetched the first time someone who wears it is on the map; until it's here they're a stand-in

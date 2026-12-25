@@ -25,7 +25,7 @@
 #ksbd-play .kp-dmap .kp-col.kp-tut-hi .kp-hexp { stroke: #f0cf7a; stroke-width: 6; fill: rgba(240, 207, 122, 0.16); }
 @keyframes kp-tut-glow { from { outline-color: rgba(240, 207, 122, 0.45); } to { outline-color: #f0cf7a; } }
 /* phones: the coach takes some of the map's room, so the action card gets more of the rest */
-@media (max-width: 40em) { #ksbd-play.kp-tut-hold .kpa-pend { max-height: 78%; } }
+@media (max-width: 40em) { #ksbd-play.kp-tut-hold .kpa-pend { max-height: 71%; } }
 /* what the lesson hasn't reached yet */
 #ksbd-play.kp-tut-hold [data-cmd="undo"] { display: none; }
 #ksbd-play.kp-tut-hold:not(.kp-tut-end) [data-cmd="end"] { opacity: 0.35; }

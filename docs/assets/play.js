@@ -12709,19 +12709,17 @@
   function appHtml() {
     var wide = wideApp();
     if (G.over && !G.overShown) { G.overShown = true; if (!wide) UI.sheet = "turn"; }
-    var last = G.log.slice(-2).map(function (l) { return '<span class="kp-l-' + l.cls + '">' + logText(l) + "</span>"; }).join("");
-    // your turn opens on what was done to you; the log's last lines come back once you act
+    // a phone has no log on the screen (it's in the menu), but your turn opens on what was done to you, until you act
     var mw = myWait(), told = mw && mw.kind === "act" && G.turn && G.turn.u === mw.u && G.turn.seen === (G.logN || 0) ? recapHtml(mw.u) : "";
-    if (told) last = '<span class="kp-recap">' + told + "</span>";
     var top = '<header class="kpa-top"><a class="kpa-home" href="' + esc(APP_HOME) + '" title="Back to the site">‹ KSBD</a><b>' + esc(G.enc.name) + '</b><span class="kp-pill">Round ' + G.round + "</span>" + (G.solo ? '<span class="kp-pill">Solo</span>' : "") +
-      '<span class="kp-sp"></span>' + soundBtn() + (wide ? "" : '<button type="button" class="kp-btn kp-sm" data-sheet="log">Log</button>') + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button>' + (wide ? topEnd() : "") + '</header>';
+      '<span class="kp-sp"></span>' + soundBtn() + '<button type="button" class="kp-btn kp-sm" data-cmd="setup">' + (NET.guest ? "Leave" : "New fight") + '</button>' + (wide ? topEnd() : "") + '</header>';
     if (wide) {
       return '<div class="kp kpa kpa-wide' + (UI.logOpen ? " kpa-logged" : "") + '">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" + aimBar() + logHtml("kpa-log") +
         '<aside class="kpa-side">' + panelHtml() + "</aside></div>" + modalHtml() + "</div>";
     }
     var pend = UI.pending && myWait() && myWait().kind === "act" ? '<div class="kpa-pend">' + pendingHtml(myWait().u, byId(UI.sel)) + "</div>" : gmWait() && gmPending(gmWait()) ? '<div class="kpa-pend">' + gmCard(gmWait(), gmPending(gmWait())) + "</div>" : "";
     return '<div class="kp kpa">' + top + (NET.on ? NET.barHtml() : "") + orderHtml() + '<div class="kpa-main"><div class="kpa-map">' + boardHtml() + "</div>" +
-      (pend || '<button type="button" class="kpa-ticker" data-sheet="log">' + last + "</button>") + "</div>" + hotbarHtml() + sheetHtml() + modalHtml() + "</div>";
+      (pend || (told ? '<div class="kpa-told"><span class="kp-recap">' + told + "</span></div>" : "")) + "</div>" + hotbarHtml() + sheetHtml() + modalHtml() + "</div>";
   }
 
   // how to use the picked action from the map: who or what to tap, and with how much
@@ -13053,6 +13051,8 @@
     numberTiles(); hideTip();
     if (APP) putPanes(spots);
     var mp = mapView();
+    // a phone's action card lies over the foot of the map, which scrolls far enough to show what's under it
+    var card = mp && !D3.now && !mapFills() && root.querySelector(".kpa-pend"); if (card) mp.style.paddingBottom = card.offsetHeight + 6 + "px";
     if (mp && !D3.now) { mp.scrollTop = keepTop; mp.scrollLeft = keepLeft; putSpot(spot); }
     D3.attach();
     if (D3.now) { /* it follows the fight itself */ }
@@ -13339,7 +13339,7 @@
 
     // the part of the picture no panel lies over, in its own pixels; the log leaves two ways round it
     function free() {
-      var o = view.canvas.getBoundingClientRect(), f = mapFree(), log = root.querySelector(".kpa-log"), low = root.querySelector(".kpa-pend, .kpa-ticker"), foot = low && low.offsetHeight ? Math.min(f.bottom, low.getBoundingClientRect().top) : f.bottom;
+      var o = view.canvas.getBoundingClientRect(), f = mapFree(), log = root.querySelector(".kpa-log"), low = root.querySelector(".kpa-pend, .kpa-told"), foot = low && low.offsetHeight ? Math.min(f.bottom, low.getBoundingClientRect().top) : f.bottom;
       var bar = root.querySelector(".kp-3dbar"), r = { left: f.left - o.left + 6, right: f.right - o.left - 6, top: f.top - o.top + 10 + (bar ? bar.offsetHeight : 0), bottom: foot - o.top - 6 }, c = log && log.getBoundingClientRect();
       return !c ? [r] : [Object.assign({}, r, { bottom: c.top - o.top - 6 }), Object.assign({}, r, { left: c.right - o.left + 6 })];
     }
@@ -13465,12 +13465,13 @@
     };
 
     // the buttons on the map: into 3D and back, and round
+    var ARROW = '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10.5a6 6 0 1 1-2-4.5l2.2 2M16.4 4v4.2h-4.2"/></svg>';
     function buttons() {
       var m = mapView(), was = root.querySelector(".kp-3dbar"); if (was) was.remove();
       if (!m || !self.can(G.enc)) return;
-      var bar = document.createElement("div"), b = function (what, label, title) { return '<button type="button" class="kp-btn kp-sm" data-d3="' + what + '" title="' + title + '"' + (label.length < 2 ? ' aria-label="' + title + '"' : "") + ">" + label + "</button>"; };
+      var bar = document.createElement("div"), b = function (what, label, title) { return '<button type="button" class="kp-btn kp-sm" data-d3="' + what + '" title="' + title + '"' + (label.charAt(0) === "<" ? ' aria-label="' + title + '"' : "") + ">" + label + "</button>"; };
       bar.className = "kp-3dbar";
-      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", "↺", "Turn the map left (Q)") + b("right", "↻", "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : lib === "failed" && wanted() ? b("on", "3D didn't load. Try again", "See this map in 3D") : b("on", mouse.matches ? "3D view" : "3D map", "See this map in 3D");
+      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", ARROW.replace("<svg", '<svg style="transform:scaleX(-1)"'), "Turn the map left (Q)") + b("right", ARROW, "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : lib === "failed" && wanted() ? b("on", "3D didn't load. Try again", "See this map in 3D") : b("on", mouse.matches ? "3D view" : "3D map", "See this map in 3D");
       m.parentNode.insertBefore(bar, m.nextSibling);
       var panel = mapFills() && root.querySelector(".kpa-side"), fit = root.querySelector(".kp-zoomfit"), z = !self.now && fit ? fit.offsetHeight + 6 : 0;
       bar.style.top = (panel ? panel.offsetTop : m.offsetTop) + 8 + z + "px"; bar.style.left = (panel ? panel.offsetLeft : m.offsetLeft + m.offsetWidth) - bar.offsetWidth - 8 + "px";
@@ -13599,7 +13600,7 @@
   // drawn small enough to show you and your target, or everyone if they'd still be a
   // comfortable size, and moved to show them.
   function handRoom(v) {
-    var r = v.getBoundingClientRect(), low = root.querySelector(".kpa-pend, .kpa-ticker"), b = low && low.offsetHeight ? Math.min(r.bottom, low.getBoundingClientRect().top) : r.bottom;
+    var r = v.getBoundingClientRect(), low = root.querySelector(".kpa-pend, .kpa-told"), b = low && low.offsetHeight ? Math.min(r.bottom, low.getBoundingClientRect().top) : r.bottom;
     return { left: r.left, right: r.right, top: r.top, bottom: Math.max(b, r.top + 60) };
   }
   // call it with the board at its normal size
@@ -13653,7 +13654,7 @@
     var v = mapView(), tk = v && v.querySelector('.kp-tok[data-unit="' + id + '"]');
     if (!tk) return;
     if (mapFills()) { frame([tk], mid); return; }
-    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-ticker"); // the last lines of the log lie over the map
+    var m = v.getBoundingClientRect(), t = tk.getBoundingClientRect(), tick = root.querySelector(".kpa-told"); // what was done to you lies over the map
     var low = tick && tick.offsetHeight ? Math.min(m.bottom, tick.getBoundingClientRect().top) : m.bottom - 40, foot = Math.max(low - 5, m.top + 60);
     if (mid || t.top < m.top + 20 || t.bottom > foot) v.scrollTop += (t.top + t.bottom) / 2 - (m.top + low) / 2;
     if (zoom.k > 1 && (mid || t.left < m.left + 10 || t.right > m.right - 10)) v.scrollLeft += (t.left + t.right) / 2 - (m.left + m.right) / 2;
