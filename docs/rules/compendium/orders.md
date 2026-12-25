@@ -29,7 +29,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Belligerent Knight master
 
-*Tier IV elite, brute; Belligerent Knight template.* Def 6, Guard 7, Edge 7, Armor 1, HP 41, Flame 4.
+*Tier IV elite, brute; Belligerent Knight template.* Def 6, Guard 7, Edge 7, Armor 1, HP 62, Flame 4.
 
 **Attacks.** A greatsword (Bladed); past Close, firearms (Gun).
 
@@ -47,7 +47,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Guardant Dragon knight
 
-*Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
+*Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 35, Flame 3.
 
 **Attacks.** A banner spear (Bladed).
 
@@ -64,7 +64,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#ashton).
 
 ### Peregrine Knight
 
-*Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
+*Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 1.
 
 **Attacks.** A walking staff (no tag).
 
@@ -81,7 +81,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Chain-blade priest
 
-*Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 23, Flame 2.
+*Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 35, Flame 2.
 
 **Attacks.** A chain-blade spear (Bladed).
 
@@ -97,7 +97,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Low-number priest
 
-*Tier IV elite, leader; Priest of the Count template.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
+*Tier IV elite, leader; Priest of the Count template.* Def 8, Guard 7, Edge 5, Armor 1, HP 41, Flame 4.
 
 **Attacks.** A chain-blade spear (Bladed).
 
@@ -128,7 +128,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Inquisitor of the Eye
 
-*Tier III standard, leader.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
+*Tier III standard, leader.* Def 8, Guard 5, Edge 4, Armor 0, HP 23, Flame 2.
 
 **Attacks.** A sword (Bladed).
 
@@ -145,7 +145,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Gun Witch
 
-*Tier III elite, artillery.* Def 7, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+*Tier III elite, artillery.* Def 7, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Guns (Gun).
 
@@ -163,7 +163,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Blade Witch
 
-*Tier III standard, controller.* Def 8, Guard 5, Edge 4, Armor 0, HP 15, Flame 2.
+*Tier III standard, controller.* Def 8, Guard 5, Edge 4, Armor 0, HP 23, Flame 2.
 
 **Attacks.** Flying blades (Bladed, Thrown).
 
@@ -178,7 +178,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Hunter School killer
 
-*Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 9, Flame 1.
+*Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 14, Flame 1.
 
 **Attacks.** Poisoned knives (Bladed).
 
@@ -193,7 +193,7 @@ Lore: [Factions](../../lore/factions.md#guilds-and-orders-from-broken-worlds).
 
 ### Twenty Five Purities monk
 
-*Tier III standard, defender.* Def 8, Guard 6, Edge 4, Armor 1, HP 15, Flame 2.
+*Tier III standard, defender.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 2.
 
 **Attacks.** Open palms (Unarmed).
 

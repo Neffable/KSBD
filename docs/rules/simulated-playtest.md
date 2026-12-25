@@ -76,7 +76,7 @@ Ethan picked four of the round 1 [proposals](#proposals), and they are now in th
 - **Declare is automatic**: wager all your Flame and the Strike is Declared. The only call left is whether to go all in or hold one Flame back.
 - **Signatures at Halo 6** (body-flame). Using one at Halo 10 drops Halo to 5 instead of 0.
 - **Outliers**: *Fold Away* costs 2 Flame (1 with its mastery). *SHATTER* divides its damage between the foes it catches. *Grit Teeth*'s mastery takes off Tier + 2, not twice Tier. Extra Strikes (*Ten Thousand Lines*, *Terrible Sight*) don't repeat first-Strike or per-Press riders. A Scar is once a session. *The Word Unresisted* commands only lower-Tier foes.
-- **Foes fight a full party**: a quarter more HP, +Tier to attack rolls and +3 × Tier damage (see [Foes and encounters](foes.md#building-a-foe)).
+- **Foes fight a full party**: a quarter more HP (half more since, now printed in the stat blocks), +Tier to attack rolls and +3 × Tier damage (see [Foes and encounters](foes.md#building-a-foe)).
 - **Big powers need Halo 6**: capstones, and Tier IV actives that work once a fight or once a story, wait until body-flame (proposal 5, added after the first run of round 2).
 
 The script plays the new rules the same way as before. A player goes all in when the hit looks about 70% likely and otherwise holds one Flame back, and uses the Signature as soon as Halo reaches 6, unless a plain Strike would finish the target or a big power is still unused (those come first, since the Signature drops Halo to 0). For Scars, a session is taken to be about two fights, so each character has an unused Scar in half of their fights.
@@ -452,6 +452,19 @@ All six quick-start heroes, 60 all-AI solo fights per encounter (300 each), with
 
 Gub no longer wins every solo fight: since the margin clash and the other December changes, he wins Oscar's betrayal a third of the time, in the middle of the pack. Nothing needs cutting. The spread that's left is in Oscar's betrayal: Nix wins two in three, Seo almost never, Mathra one in eight.
 
+**Foes at full HP (December 2026).** Foes used to lose the half more HP every foe has when they fought a lone hero, and an elite lost another quarter. Ethan ruled that only a Legend's HP goes by the size of the party. Here are 40 solo fights each with the rules as they stand now (damage dice, no roll to Press), and in brackets the same fights with the old solo HP:
+
+| Hero | Alley | Bridge | Hollows | Praman | Oscar |
+| --- | --- | --- | --- | --- | --- |
+| Gub (monk) | 100% | 43% (75%) | 100% | 100% | 98% (100%) |
+| Vorga (boss) | 100% | 100% | 100% | 100% | 100% |
+| Ithiel (angel) | 100% | 100% | 100% | 100% | 33% (98%) |
+| Mathra (cutter) | 100% | 88% (98%) | 100% | 100% | 23% (60%) |
+| Seo (White Hand) | 100% | 100% | 100% | 98% (100%) | 0% (13%) |
+| Nix (hunter) | 100% | 98% (100%) | 100% | 100% | 28% (70%) |
+
+Only the two hardest fights change. The bridge goes from 96% won to 88% on average, and Oscar's betrayal, where the foe is an elite, from 74% to 47%.
+
 ### The arena
 
 Whole runs of the [play mode's arena](play.md), with the computer playing both sides and buying the upgrades. Heroes start as Tier I templates and earn 4 XP a battle, 5 for a boss. These runs use the rules where a Press never rolls and foes have half more HP. It's 12 runs a row for parties, so read those numbers as rough. The solo row is 146 runs, averaged over the six heroes. A player who picks their own upgrades and saves their Flame for the boss should get further.
@@ -462,6 +475,8 @@ Whole runs of the [play mode's arena](play.md), with the computer playing both s
 | Two heroes | 12 | 75% | 42% | 25% |
 | Three heroes | 12 | 100% | 83% | 58% |
 | Four heroes | 12 | 100% | 83% | 42% |
+
+Since foes keep their full HP against a lone hero, solo runs end sooner. In 36 new solo runs, 92% beat the first boss, 58% the second and 44% the third. With the old solo HP and the same damage dice it was 97, 77 and 66%.
 
 Solo depends a lot on the hero. Vorga (the Boss) and Gub (the monk) beat the third boss in nine runs out of ten or more, Mathra (the cutter) in a little under half, and Seo (White Hand) in 1 run of 40.
 

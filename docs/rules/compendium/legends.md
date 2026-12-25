@@ -15,7 +15,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Omun Vash
 
-*Tier II elite, leader.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 2.
+*Tier II elite, leader.* Def 8, Guard 5, Edge 3, Armor 1, HP 27, Flame 2.
 
 **Attacks.** A cane (no tag).
 
@@ -32,7 +32,7 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 
 ### KILL BOSS
 
-*Tier III elite, brute; Devil gang template.* Def 6, Guard 6, Edge 5, Armor 1, HP 40, Flame 3.
+*Tier III elite, brute; Devil gang template.* Def 6, Guard 6, Edge 5, Armor 1, HP 60, Flame 3.
 
 **Attacks.** Fists, in the Demon Flips the Cart style (Unarmed).
 
@@ -49,7 +49,7 @@ Lore: [Omun Vash](../../lore/characters/omun-vash.md).
 
 ### Oscar (Dhuutholmel)
 
-*Tier II elite, leader; Devil gang template.* Def 8, Guard 5, Edge 3, Armor 1, HP 22, Flame 2.
+*Tier II elite, leader; Devil gang template.* Def 8, Guard 5, Edge 3, Armor 1, HP 33, Flame 2.
 
 **Attacks.** Pistols (Gun).
 
@@ -67,7 +67,7 @@ Lore: [More people](../../lore/characters/others.md#oscar-dhuutholmel).
 
 ### Sweetie Pie and Honey Bunch
 
-*Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 9, Flame 1.
+*Tier II standard, skirmisher.* Def 10, Guard 4, Edge 3, Armor 0, HP 14, Flame 1.
 
 **Attacks.** Grasping viscera (Unarmed).
 
@@ -82,7 +82,7 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
 ### Praman Nand
 
-*Tier III Legend, leader.* Def 9, Guard 7, Edge 5, Armor 2, HP 11 × player characters (44 for four), Flame 4.
+*Tier III Legend, leader.* Def 9, Guard 7, Edge 5, Armor 2, HP 17 × player characters (68 for four), Flame 4.
 
 **Attacks.** Breath of fire (no tag).
 
@@ -101,7 +101,7 @@ Lore: [Praman Nand](../../lore/characters/praman-nand.md).
 
 ### 23 Liminal Blossom
 
-*Tier III elite, skirmisher; Petal Knight template.* Def 10, Guard 6, Edge 4, Armor 1, HP 17, Flame 3.
+*Tier III elite, skirmisher; Petal Knight template.* Def 10, Guard 6, Edge 4, Armor 1, HP 26, Flame 3.
 
 **Attacks.** Throwing needles (Bladed, Thrown).
 
@@ -118,7 +118,7 @@ Lore: [23 Liminal Blossom](../../lore/characters/liminal-blossom.md).
 
 ### 10 Vigilant Gaze
 
-*Tier IV elite, defender; Root Knight template.* Def 8, Guard 8, Edge 5, Armor 2, HP 27, Flame 4.
+*Tier IV elite, defender; Root Knight template.* Def 8, Guard 8, Edge 5, Armor 2, HP 41, Flame 4.
 
 **Attacks.** Fists (Unarmed).
 
@@ -135,7 +135,7 @@ Lore: [More people](../../lore/characters/others.md#10-vigilant-gaze-purges-the-
 
 ### 6 Juggernaut Star
 
-*Tier V Legend, skirmisher; Thorn Knight template.* Def 11, Guard 9, Edge 7, Armor 3, HP 12 × player characters (48 for four), Flame 6.
+*Tier V Legend, skirmisher; Thorn Knight template.* Def 11, Guard 9, Edge 7, Armor 3, HP 18 × player characters (72 for four), Flame 6.
 
 **Attacks.** Pattram Sword Hand, hands that cut like blades (Bladed, Unarmed).
 
@@ -152,7 +152,7 @@ Lore: [6 Juggernaut Star](../../lore/characters/juggernaut-star.md).
 
 ### 2 Michael
 
-*Tier V Legend, defender; Root Knight template.* Def 9, Guard 10, Edge 7, Armor 3, HP 16 × player characters (64 for four), Flame 6.
+*Tier V Legend, defender; Root Knight template.* Def 9, Guard 10, Edge 7, Armor 3, HP 24 × player characters (96 for four), Flame 6.
 
 **Attacks.** A cross-shaped sword (Bladed).
 
@@ -174,7 +174,7 @@ About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Blac
 
 ### Eris-Lo Kai
 
-*Tier III elite, controller; Pursuer template.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+*Tier III elite, controller; Pursuer template.* Def 8, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Black magic (no tag).
 
@@ -191,7 +191,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Layla Brimstone
 
-*Tier III elite, artillery; Pursuer template.* Def 7, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+*Tier III elite, artillery; Pursuer template.* Def 7, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Guns (Gun).
 
@@ -209,7 +209,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Ingsvld
 
-*Tier III elite, defender; Pursuer template.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
+*Tier III elite, defender; Pursuer template.* Def 8, Guard 7, Edge 4, Armor 2, HP 35, Flame 3.
 
 **Attacks.** A greatsword (Bladed).
 
@@ -226,7 +226,7 @@ Lore: [More people](../../lore/characters/others.md#the-pursuers).
 
 ### Blue Bellied Meng and Red Tusked Saar
 
-*Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 18, Flame 1.
+*Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Fists (Unarmed).
 
@@ -241,7 +241,7 @@ Lore: [More people](../../lore/characters/others.md#the-pursuers).
 
 ### Kierinsaval of the Golden Feather
 
-*Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
+*Tier II standard, defender.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 1.
 
 **Attacks.** A walking staff (no tag).
 
@@ -256,7 +256,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Krismayana
 
-*Tier II standard, artillery.* Def 7, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
+*Tier II standard, artillery.* Def 7, Guard 4, Edge 3, Armor 0, HP 18, Flame 1.
 
 **Attacks.** Everflame (no tag).
 
@@ -271,7 +271,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Elemvy Guile
 
-*Tier III elite, controller.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+*Tier III elite, controller.* Def 8, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** Needle limbs (Bladed, Unarmed).
 
@@ -290,7 +290,7 @@ Lore: [Peoples](../../lore/peoples.md#servants-and-their-kin).
 
 ### 000001
 
-*Tier IV Legend, defender.* Def 9, Guard 9, Edge 6, Armor 3, HP 14 × player characters (56 for four), Flame 5.
+*Tier IV Legend, defender.* Def 9, Guard 9, Edge 6, Armor 3, HP 21 × player characters (84 for four), Flame 5.
 
 **Attacks.** A flaming axe, then a flaming sword from Phase 3 (Bladed).
 
@@ -307,7 +307,7 @@ Lore: [000001](../../lore/characters/000001.md).
 
 ### Yemmod the Defiler
 
-*Tier V Legend, brute.* Def 7, Guard 9, Edge 8, Armor 2, HP 20 × player characters (80 for four), Flame 6.
+*Tier V Legend, brute.* Def 7, Guard 9, Edge 8, Armor 2, HP 30 × player characters (120 for four), Flame 6.
 
 **Attacks.** The spear Amija (Bladed).
 
@@ -335,7 +335,7 @@ The Seven never fight alone. A Hard or Deadly fight against one of them is the L
 
 ### Mottom
 
-*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** A fiery whip (no tag).
 
@@ -352,7 +352,7 @@ Lore: [Mottom](../../lore/characters/mottom.md).
 
 ### Mammon
 
-*Beyond the scale (counts as Tier VI) Legend, artillery.* Def 7, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, artillery.* Def 7, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** Fire and molten gold (no tag); at Close, claws (Bladed, Unarmed).
 
@@ -369,7 +369,7 @@ Lore: [Mammon](../../lore/characters/mammon.md).
 
 ### Incubus
 
-*Beyond the scale (counts as Tier VI) Legend, skirmisher.* Def 12, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, skirmisher.* Def 12, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** A sword (Bladed).
 
@@ -386,7 +386,7 @@ Lore: [Incubus](../../lore/characters/incubus.md).
 
 ### Solomon David
 
-*Beyond the scale (counts as Tier VI) Legend, brute.* Def 9, Guard 11, Edge 9, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, brute.* Def 9, Guard 11, Edge 9, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** Ki Rata fists (Unarmed).
 
@@ -403,7 +403,7 @@ Lore: [Solomon David](../../lore/characters/solomon-david.md).
 
 ### Jagganoth
 
-*Beyond the scale (counts as Tier VI) Legend, brute.* Def 8, Guard 11, Edge 10, Armor 3, HP 22 × player characters (88 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, brute.* Def 8, Guard 11, Edge 10, Armor 3, HP 33 × player characters (132 for four), Flame 7.
 
 **Attacks.** The great sword Ruin (Bladed).
 
@@ -434,7 +434,7 @@ Lore: [Jagganoth](../../lore/characters/jagganoth.md).
 
 ### Gog-Agog
 
-*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 18 × player characters (72 for four), Flame 7.
+*Beyond the scale (counts as Tier VI) Legend, controller.* Def 10, Guard 11, Edge 8, Armor 3, HP 27 × player characters (108 for four), Flame 7.
 
 **Attacks.** Worms (Unarmed); from Phase 2, a scythe (Bladed).
 

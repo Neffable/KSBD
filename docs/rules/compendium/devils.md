@@ -30,7 +30,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Pale beast of burden
 
-*Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 18, Flame 1.
+*Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Huge fists (Unarmed).
 
@@ -45,7 +45,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Blue imp
 
-*Tier I standard, controller.* Def 8, Guard 3, Edge 2, Armor 0, HP 9, Flame 0.
+*Tier I standard, controller.* Def 8, Guard 3, Edge 2, Armor 0, HP 14, Flame 0.
 
 **Attacks.** Small fists and teeth (Unarmed).
 
@@ -60,7 +60,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Red war devil
 
-*Tier II standard, brute; Devil gang template.* Def 6, Guard 4, Edge 4, Armor 0, HP 22, Flame 1.
+*Tier II standard, brute; Devil gang template.* Def 6, Guard 4, Edge 4, Armor 0, HP 33, Flame 1.
 
 **Attacks.** A cleaver-axe (Bladed).
 
@@ -90,7 +90,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Verdant riddle-keeper
 
-*Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
+*Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 35, Flame 3.
 
 **Attacks.** Claws (Bladed, Unarmed).
 
@@ -121,7 +121,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 ### Gilded devil broker
 
-*Tier III elite, leader.* Def 8, Guard 6, Edge 4, Armor 1, HP 23, Flame 3.
+*Tier III elite, leader.* Def 8, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** A sword cane (Bladed).
 
@@ -138,7 +138,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Armour-bound devil
 
-*Tier III standard, skirmisher.* Def 10, Guard 5, Edge 4, Armor 0, HP 11, Flame 2.
+*Tier III standard, skirmisher.* Def 10, Guard 5, Edge 4, Armor 0, HP 17, Flame 2.
 
 **Attacks.** A sword (Bladed).
 
@@ -155,7 +155,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 ### An Ebon devil
 
-*Tier V Legend, controller.* Def 9, Guard 9, Edge 7, Armor 2, HP 16 × player characters (64 for four), Flame 6.
+*Tier V Legend, controller.* Def 9, Guard 9, Edge 7, Armor 2, HP 24 × player characters (96 for four), Flame 6.
 
 **Attacks.** Claws and teeth, in any shape (Bladed, Unarmed).
 
@@ -172,7 +172,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Judge of the Heretic's Court
 
-*Tier V elite, leader.* Def 8, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
+*Tier V elite, leader.* Def 8, Guard 8, Edge 6, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Claws (Bladed, Unarmed).
 

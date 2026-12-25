@@ -16,7 +16,7 @@ PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # D
 # worth 1 more Flame (table.py). LIGHT_FIRST: the extra Flame from a light weapon's first Press each fight.
 # WEAPON_HIT: to-hit for light, medium and heavy weapons. HEAVY_DEF: Defense while wielding a heavy one.
 # ARMOUR_TO: what worn armour adds to, 'armor' or (as it was) 'guard'. ARMOR_CAP: the most Armor a character can have (it was 3). FOE_HP and PC_HP multiply HP, and FOE_GUARD and
-# PC_GUARD add to Guard. FOE_HP=1.2 on top of table.py's quarter more is the half more in foes.md.
+# PC_GUARD add to Guard. FOE_HP=1.2 on top of table.py's quarter more is the half more that the stat blocks in foes.md print.
 PRESS = os.environ.get('PRESS', 'flat')
 AUTO = PRESS != 'roll'
 MOB_PRESS = int(os.environ.get('MOB_PRESS', 2 if AUTO else 0))

@@ -22,7 +22,7 @@ window.KSBDMonsters = function (api) {
   var KEY = "ksbd-play-monsters-v1", ID = /^mo_\w{1,30}$/, MAXMOVES = 10;
   var KINDS = { mob: "Mob", standard: "Standard", elite: "Elite", Legend: "Legend" }, ROLES = ["brute", "skirmisher", "artillery", "controller", "leader", "defender"], REACH = ["Close", "Short", "Medium", "Long"];
   var NOBASE = { nand: 1, sister: 1 }; // their own code goes by who they are
-  var NUMS = { Def: [1, 20], guard: [0, 15], edge: [0, 25], armor: [0, 8], HP: [1, 200], HPper: [1, 60], thr: [1, 15], bodies: [1, 12], F: [0, 10] };
+  var NUMS = { Def: [1, 20], guard: [0, 15], edge: [0, 25], armor: [0, 8], HP: [1, 300], HPper: [1, 90], thr: [1, 15], bodies: [1, 12], F: [0, 10] };
   var TAGS = ["Bladed", "Unarmed", "Bow", "Thrown", "Smashing", "Gun"], KIN = { "": "Mortal, beast or anything else", devil: "A devil", angel: "An angel" };
   // what an enemy built from nothing stands on
   var BLANK = { key: "", name: "Enemy", T: 1, kind: "standard", role: "brute", reach: 0, list: [] };
@@ -40,17 +40,19 @@ window.KSBDMonsters = function (api) {
   function isMove(m) { return !!m[1] && m[0] !== "note"; }
 
   // ------------------------------------------------------------ the numbers in docs/rules/foes.md, "Building a foe"
+  function half(n) { return Math.round(n * 1.5); }
   function usual(T, kind, role) {
     var o = { Def: { mob: 7, Legend: 9 }[kind] || 8, guard: T + { mob: 1, standard: 2, elite: 3, Legend: 4 }[kind], edge: T + { mob: 0, standard: 1, elite: 1, Legend: 2 }[kind],
       armor: { mob: 0, standard: 0, elite: 1, Legend: 2 }[kind], F: { mob: 0, standard: T - 1, elite: T, Legend: T + 1 }[kind] };
+    // a foe's HP was half more than its block printed until December 2026, so it's worked out the old way and raised
     var hp = 6 + 3 * T, x = role === "brute" ? (kind === "Legend" ? 1.25 : 1.5) : role === "skirmisher" ? 0.75 : 1;
     if (role === "brute") { o.Def -= 2; o.edge++; }
     if (role === "skirmisher") o.Def += 2;
     if (role === "artillery") o.Def--;
     if (role === "defender") { o.armor++; o.guard++; }
     if (kind === "mob") { o.thr = T + 2; o.bodies = 5; }
-    else if (kind === "Legend") o.HPper = Math.round(hp * 0.75 * x);
-    else o.HP = Math.round(hp * (kind === "elite" ? 1.5 : 1) * x);
+    else if (kind === "Legend") o.HPper = half(Math.round(hp * 0.75 * x));
+    else o.HP = half(Math.round(hp * (kind === "elite" ? 1.5 : 1) * x));
     return o;
   }
   function sizes(kind) { return kind === "mob" ? ["thr", "bodies"] : kind === "Legend" ? ["HPper"] : ["HP"]; }
@@ -60,7 +62,9 @@ window.KSBDMonsters = function (api) {
     if (!isObj(m) || !ID.test(m.id) || m.base !== "" && (!real(m.base) || NOBASE[m.base])) return null;
     var b = baseOf(m), T = int(m.T, [1, 5], Math.min(5, b.T)), leg = b.kind === "Legend";
     var kind = leg ? "Legend" : has(KINDS, m.kind) && (m.kind !== "Legend" || !m.base) ? m.kind : b.kind, role = ROLES.indexOf(m.role) >= 0 ? m.role : b.role, u = usual(T, kind, role);
-    var o = { id: m.id, base: m.base, name: line(m.name, 40), T: T, kind: kind, role: role, at: +m.at || 0, reach: int(m.reach, [0, 3], b.reach || 0) };
+    // an enemy saved before the stat blocks printed their full HP (no `v`) keeps the HP it fought with
+    if (m.v !== 2) { m = Object.assign({}, m); ["HP", "HPper"].forEach(function (k) { if (+m[k]) m[k] = half(Math.min(+m[k], k === "HP" ? 200 : 60)); }); }
+    var o = { v: 2, id: m.id, base: m.base, name: line(m.name, 40), T: T, kind: kind, role: role, at: +m.at || 0, reach: int(m.reach, [0, 3], b.reach || 0) };
     ["Def", "guard", "edge", "armor", "F"].concat(sizes(kind)).forEach(function (k) { o[k] = int(m[k], NUMS[k], u[k]); });
     o.drop = b.hand ? [] : (Array.isArray(m.drop) ? m.drop : []).map(String).filter(function (n, i, all) { return all.indexOf(n) === i && b.list.some(function (x) { return x[1] === n; }); });
     o.add = (Array.isArray(m.add) ? m.add : []).filter(function (a) { return Array.isArray(a) && lendable(a[0]).some(function (x) { return x[1] === a[1]; }); }).slice(0, MAXMOVES).map(function (a) { return [a[0], a[1]]; });
@@ -79,7 +83,7 @@ window.KSBDMonsters = function (api) {
   // the moves another foe can lend: those with effects of their own, outside a Legend's phases
   function lendable(k) { return real(k) ? FOES[k].list.filter(function (m) { return isMove(m) && m[5] && (m[3] === "run" || m[3] === "part") && !/^phase/.test(m[0]) && !m[5].pair && !m[5].phase; }) : []; }
   function fresh(k) {
-    var b = k ? FOES[k] : BLANK, o = { id: "mo_" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), base: k, name: "", T: Math.min(5, b.T), kind: b.kind, role: b.role, reach: b.reach || 0 };
+    var b = k ? FOES[k] : BLANK, o = { v: 2, id: "mo_" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), base: k, name: "", T: Math.min(5, b.T), kind: b.kind, role: b.role, reach: b.reach || 0 };
     Object.keys(NUMS).forEach(function (n) { if (b[n] !== undefined) o[n] = b[n]; });
     return clean(o);
   }
@@ -167,7 +171,7 @@ window.KSBDMonsters = function (api) {
       (m.base ? "" : '<label>What it is <select data-mon-f="kin">' + Object.keys(KIN).map(function (k) { return opt(k, KIN[k], k === m.kin); }).join("") + "</select></label>") + "</div>" +
       '<div data-mon-sum>' + sumHtml(m) + "</div>" +
       "<h3>Model</h3>" + api.LOOKS.html('data-look="mon"', m.look) +
-      '<h3>Numbers</h3><p class="kp-hint">Changing the Tier, kind or role moves these by what the rules give. In a fight every foe also gets the full-party bonuses.</p><div class="kpo-grid">' + num(m, "Def", "Defense") + num(m, "guard", "Guard") + num(m, "edge", "Edge") + num(m, "armor", "Armor") +
+      '<h3>Numbers</h3><p class="kp-hint">Changing the Tier, kind or role moves these by what the rules give. In a fight every foe also gets the full-party bonuses to its attacks and Edge.</p><div class="kpo-grid">' + num(m, "Def", "Defense") + num(m, "guard", "Guard") + num(m, "edge", "Edge") + num(m, "armor", "Armor") +
       (m.kind === "mob" ? num(m, "bodies", "Bodies") + num(m, "thr", "Threshold") : m.kind === "Legend" ? num(m, "HPper", "HP per hero") : num(m, "HP", "HP")) + num(m, "F", "Flame at the start") +
       '<label>Its attacks reach <select data-mon-f="reach">' + REACH.map(function (r, i) { return opt(i, r, i === m.reach); }).join("") + "</select></label></div><p>" + btn('data-mon="usual"', "Set the usual numbers for its Tier, kind and role") + "</p>" +
       '<h3>What it fights with</h3><label>In words <input type="text" maxlength="60" data-mon-atk placeholder="' + esc(m.atk ? "A chipped cleaver" : api.attacks(m.base) || "Nothing") + '" value="' + esc(atk.t) + '"></label><div class="kp-row kpo-tags" role="group" aria-label="Attack tags">' + TAGS.map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (atk.g.indexOf(t) >= 0 ? " kp-on" : "") + '" aria-pressed="' + (atk.g.indexOf(t) >= 0) + '" data-mon="tag" data-id="' + t + '">' + t + "</button>"; }).join("") +

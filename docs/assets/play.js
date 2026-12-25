@@ -685,7 +685,7 @@
   registerRoster();
   // Fights at Tiers II-V rebuild each foe d Tiers up with the foe-building
   // rules (foes.md): Guard, Edge, starting Flame and mob threshold +1 a Tier,
-  // HP +3 a Tier (elites +4.5), and the full-party bonuses at the new Tier.
+  // HP +4.5 a Tier (elites +6.75), and the full-party bonuses at the new Tier.
   // how many Tiers a fight's foes are rebuilt up: from the Tier the
   // compendium wrote the fight for to the fight Tier (never down)
   function tierUp(e, FT) { return Math.max(0, FT - (e.tier || 1)); }
@@ -698,29 +698,30 @@
 
   // ------------------------------------------------------------ foes
   // Compendium stat blocks (Tier I encounters). mk() adds the full-party
-  // changes from foes.md: +1/4 HP or bodies, +Tier to hit, +3 x Tier Edge.
+  // changes from foes.md: +1/4 bodies for a mob, +Tier to hit, +3 x Tier Edge.
+  // HP is what the block prints, whoever the foe fights; only a Legend's goes by the party.
   var FOES = {
-    king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, leads: "axe",
+    king: { name: "King of the Broken Bridge", T: 1, kind: "standard", role: "leader", Def: 8, guard: 3, edge: 2, armor: 0, HP: 14, F: 0, leads: "axe",
       moves: "Royal Toll · Action: the Axe Gang attacks now; if it hits, the king gains 1 Flame. Long Live the King: while the king stands, the gang never routs." },
     axe: { name: "Axe Gang", T: 1, kind: "mob", role: "brute", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 6, reach: 1,
       moves: "Axe Rain: its attacks reach Short. Routs at half unless the king stands." },
-    canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 14, F: 0, concealed: true, poison: true,
+    canallan: { name: "Canallan", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 21, F: 0, concealed: true, poison: true,
       moves: "From Under the Water: starts Concealed; its first Strike gets +1 boon. Filthy Bite: its Strikes leave the target Poisoned." },
-    legion: { name: "Butchers' Guild legion", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, edge: 4, armor: 0, HP: 18, F: 1, weaken: true, souls: true,
+    legion: { name: "Butchers' Guild legion", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, edge: 4, armor: 0, HP: 27, F: 1, weaken: true, souls: true,
       moves: "Cleaver Work: its Strikes leave the target Weakened. Many Souls: once a fight, when it drops, it stands back up at a quarter HP." },
     shades: { name: "Bound shades", T: 1, kind: "mob", role: "defender", Def: 7, guard: 3, edge: 1, armor: 0, thr: 3, bodies: 6, mindless: true, immune: ["Poisoned", "Dazed"],
       moves: "Lashed to Flesh: mindless, never routs. Poisoned and Dazed do nothing to it." },
     pushers: { name: "Gutternight pushers", T: 1, kind: "mob", role: "controller", Def: 7, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, holyWater: true,
       moves: "Holy Water: the first time it Presses each character, they're Dazed. Routs at half." },
-    dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, voice: true,
+    dog: { name: "Gossip dog", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 14, F: 0, voice: true,
       moves: "Voice in the Dark · Gambit (2 Flame): at Short, the target gains Hatred of the dog." },
-    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 9, F: 1, grab: true, sisters: true,
+    sister: { name: "Sweetie Pie", block: "Sweetie Pie and Honey Bunch", T: 2, kind: "standard", role: "skirmisher", Def: 10, guard: 4, edge: 3, armor: 0, HP: 14, F: 1, grab: true, sisters: true,
       moves: "Sisters: when one drops, the other gains 3 Flame and Hatred of whoever did it. Viscera Grab: its Strikes leave the target Immobile." },
-    bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 16, F: 0, devil: true, knuckle: true, blackFlame: true,
+    bruiser: { name: "Devil gang bruiser", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 0, HP: 24, F: 0, devil: true, knuckle: true, blackFlame: true,
       moves: "Knuckle Iron: its Strikes get +1 Edge and push one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
-    rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 14, F: 0, jaws: true,
+    rog: { name: "Rog", T: 1, kind: "standard", role: "brute", Def: 6, guard: 3, edge: 3, armor: 1, HP: 21, F: 0, jaws: true,
       moves: "Crocodile Jaws: its Strikes at Close hold the target (Immobile). Death Roll · Gambit (3 Flame): the held target is Prone and takes the rog's Edge." },
-    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 22, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
+    oscar: { name: "Oscar", block: "Oscar (Dhuutholmel)", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 33, F: 2, devil: true, reach: 2, shootHelp: true, blackFlame: true, overbear: true,
       leads: "badstar", leadText: "calls in the Badstar: they attack now (Money and Power Through Homicide)", leadGain: "mob",
       sig: { name: "Betrayal", text: "Once a fight, when bloodied: he shoots one of his own allies for Flame. The ally takes his Strike; Oscar keeps the Flame." },
       moves: "Shoot the Help: his pistols reach Medium, with +1 boon against a target that's already hurt. Money and Power Through Homicide · Action: the Badstar attack now and gain 1 Flame. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Overbear: when his Strike is clashed and he is tied or losing, he can spend his interrupt to add more Flame to his total. Elite: acts twice a round." },
@@ -731,24 +732,24 @@
     // ---- Tier II and III fights
     warband: { name: "Red devil war-band", T: 2, kind: "mob", role: "brute", Def: 7, guard: 3, edge: 2, armor: 0, thr: 4, bodies: 6, devil: true, drinkingSong: true,
       moves: "Drinking Song: while it has six or more bodies it gains 1 Flame at the start of each turn (and the big-mob boon). Routs at half." },
-    wardevil: { name: "Red war devil", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, edge: 4, armor: 0, HP: 22, F: 1, devil: true, sport: true, blackFlame: true,
+    wardevil: { name: "Red war devil", T: 2, kind: "standard", role: "brute", Def: 6, guard: 4, edge: 4, armor: 0, HP: 33, F: 1, devil: true, sport: true, blackFlame: true,
       moves: "Sport: when it hits with a Strike, it gains 1 Flame and laughs about it. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe." },
-    imp: { name: "Blue imp", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 9, F: 0, devil: true, liar: true,
+    imp: { name: "Blue imp", T: 1, kind: "standard", role: "controller", Def: 8, guard: 3, edge: 2, armor: 0, HP: 14, F: 0, devil: true, liar: true,
       moves: "Born Liar · Gambit (2 Flame), at Short: the target gains Hatred of another foe the imp names, until the end of its next turn. (Shiny, which steals a small item, isn't in play mode.)" },
     cutpurses: { name: "Market cutpurses", T: 1, kind: "mob", role: "skirmisher", Def: 8, guard: 2, edge: 1, armor: 0, thr: 3, bodies: 5, flees: 3,
       moves: "Never stands and fights: from round 3 the survivors run off with whatever they took. Routs at half. (Lift, which steals an item, isn't in play mode.)" },
-    vash: { name: "Omun Vash", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 18, F: 2, smells: true, noStick: true, hangsBack: true,
+    vash: { name: "Omun Vash", T: 2, kind: "elite", role: "leader", Def: 8, guard: 5, edge: 3, armor: 1, HP: 27, F: 2, smells: true, noStick: true, hangsBack: true,
       leads: "killboss", leadText: "points at an obstacle: KILL BOSS Strikes now (Obstacle Eliminator)", leadGain: "none",
       sig: { name: "Not Paid Enough", bloodied: true, text: "Once a fight, when bloodied: he offers double pay to every hired ally of the party. Each must win a clash of wills against him or switch sides." },
       moves: "He hides behind his hired muscle: while KILL BOSS fights, he stays back. Smells Everything: he ignores Concealment and Blinded. Obstacle Eliminator · Action: KILL BOSS makes a Strike now. Charges Never Stick: once a fight, when he would be Immobile or Sealed, he isn't. Elite: acts twice a round." },
-    killboss: { name: "KILL BOSS", T: 3, kind: "elite", role: "brute", Def: 6, guard: 6, edge: 5, armor: 1, HP: 40, F: 3, devil: true, kill: true, bossPush: true, blackFlame: true,
+    killboss: { name: "KILL BOSS", T: 3, kind: "elite", role: "brute", Def: 6, guard: 6, edge: 5, armor: 1, HP: 60, F: 3, devil: true, kill: true, bossPush: true, blackFlame: true,
       sig: { name: "Quits", bloodied: true, text: "Once a fight, when bloodied, he decides he's not paid enough and leaves." },
       moves: "Kill: his Strikes get +2 Edge. Boss: when he drops a foe, every other foe of his at Close is pushed one band. Black Flame: once a fight, a Burst of black fire at Close hits everyone there, friend or foe. Elite: acts twice a round." },
     ambush: { name: "Prison of Air ambushers", T: 3, kind: "mob", role: "skirmisher", Def: 8, guard: 4, edge: 3, armor: 0, thr: 5, bodies: 6, invisible: true, mindless: false,
       moves: "Invisible Blades: its attacks come through hidden doors, so it can't be targeted from beyond Close. Routs at half." },
-    priest: { name: "Chain-blade priest", T: 3, kind: "standard", role: "brute", Def: 6, guard: 5, edge: 5, armor: 0, HP: 23, F: 2, reach: 1, chainsaw: true, excise: true, promotion: true,
+    priest: { name: "Chain-blade priest", T: 3, kind: "standard", role: "brute", Def: 6, guard: 5, edge: 5, armor: 0, HP: 35, F: 2, reach: 1, chainsaw: true, excise: true, promotion: true,
       moves: "Chainsaw Spear: its attacks reach Short, and a Strike that hits leaves the target Vulnerable until the end of its next turn. Excise the Weakness: +1 boon against a bloodied foe. Promotion: when it drops, another priest gains 2 Flame. It never surrenders." },
-    nand: { name: "Praman Nand", T: 3, kind: "Legend", role: "leader", Def: 9, guard: 7, edge: 5, armor: 2, HPper: 11, F: 4, reach: 1, bidding: true, sphinx: true,
+    nand: { name: "Praman Nand", T: 3, kind: "Legend", role: "leader", Def: 9, guard: 7, edge: 5, armor: 2, HPper: 17, F: 4, reach: 1, bidding: true, sphinx: true,
       sig: { name: "Fire Over the Crowd", text: "Once a fight: a Wave of fire out to Medium. Strike damage at his full Flame to everyone in that band, friend or foe." },
       moves: "Legend: one turn for each hero, and once a round he shrugs off a status that has had one of his turns. He fights from his balcony: his fire reaches Short. Phase 1, Guild Master Supreme: Open the Bidding · Action: every hired foe gains 2 Flame. Lord Androsphinx · Gambit (4 Flame): the target is pushed one band and Prone. Phase 2, bloodied, The Gold Devil Shows: his Strikes become a Burst of fire on the target's zone, and a mob of guild thugs arrives. Phase 3, a quarter HP, Make an Offer: he offers the party a deal; refused, he breathes fire one last time." }
   };
@@ -1043,13 +1044,11 @@
       u.thr = f.thr + d;
       u.maxHP = u.HP = 1;
     } else if (f.kind === "Legend") {
-      // a Legend's HP is per player character: (6 + 3 x Tier) x 3/4 each, so +2.25 a Tier up
-      u.baseHP = Math.round((f.HPper + 2.25 * d) * (pcs || n || 4));
-      u.maxHP = u.HP = Math.round(u.baseHP * 1.5);
+      // a Legend's HP is per player character: three quarters of a standard foe's each, so +3.375 a Tier up
+      u.maxHP = u.HP = Math.round((f.HPper + 3.375 * d) * (pcs || n || 4));
       u.phase = 1;
     } else {
-      u.baseHP = f.HP + Math.round(3 * d * (f.kind === "elite" ? 1.5 : 1));
-      u.maxHP = u.HP = Math.round(u.baseHP * 1.5);
+      u.maxHP = u.HP = f.HP + Math.round(4.5 * d * (f.kind === "elite" ? 1.5 : 1));
     }
     u.vigmax = 0;
     if (f.concealed) u.st.Concealed = { left: 99 };
@@ -1061,8 +1060,8 @@
   }
 
   // Solo: a lone hero is the whole party, so they get the Lone Hero rules
-  // and the foes drop the full-party changes. Tuned with the all-AI runs.
-  var SOLO = { hp: 1.5, flame: 2, foeHP: 1, bodies: 1, eliteOnce: true, eliteHP: 0.75 };
+  // and an elite acts once a round. Foes keep their full HP (Ethan, December 2026).
+  var SOLO = { hp: 1.5, flame: 2, bodies: 1, eliteOnce: true };
   function soloOn(n) { return n === 1; }
   function newGame() {
     uid = 0; RNG.log = []; RNG.queue = []; zoom.auto = zoom.look = true;
@@ -1110,8 +1109,7 @@
       var f = mkFoe(e[0], enc.built ? (solo ? 3.2 : 4) : n, "", tierUp(enc, FT), n);
       if (solo) {
         if (f.kind === "mob") { f.bodies = f.startBodies = Math.max(2, Math.round(f.bodies * tune.bodies)); }
-        else { f.maxHP = f.HP = Math.round((f.baseHP || FOES[e[0]].HP) * tune.foeHP); }
-        if (f.kind === "elite") { if (tune.eliteOnce) f.oneTurn = true; f.maxHP = f.HP = Math.round(f.HP * tune.eliteHP); }
+        if (f.kind === "elite") { if (tune.eliteOnce) f.oneTurn = true; }
       }
       if (FOES[e[0]].pairOf) f.name = FOES[e[0]].pairOf[(seen[e[0]] - 1) % 2];
       else if (tag) f.name += tag;
@@ -1124,7 +1122,7 @@
     var up = tierUp(enc, FT);
     if (up) log("info", "A Tier " + ROMAN[FT] + " fight: every foe is rebuilt " + up + " Tier" + (up > 1 ? "s" : "") + " up (more Guard, Edge, HP and Flame).");
     else if (!enc.built && FT < (enc.tier || 1)) log("info", "A Tier " + ROMAN[enc.tier] + " fight against a Tier " + ROMAN[FT] + " party: the foes are as the compendium prints them, and Scale works against you.");
-    if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame). The foes drop their full-party bonus HP" + (G.units.some(function (u) { return u.oneTurn; }) ? ", and an elite acts once a round instead of twice" : "") + ".");
+    if (solo) log("info", "Solo: " + nm(G.units[0]) + " fights alone as a Lone Hero (" + Math.round((tune.hp - 1) * 100) + "% more HP, +" + tune.flame + " starting Flame)." + (G.units.some(function (u) { return u.side === "foe" && u.oneTurn; }) ? " An elite acts once a round instead of twice." : ""));
     else if (n < 4 && !enc.built) log("info", "Scaled for " + n + " heroes: fewer foes and smaller mobs.");
     sideOf("pc").filter(function (u) { return u.has && u.has["Oath of Service"]; }).forEach(function (u) {
       var ward = sideOf("pc").filter(function (x) { return x !== u && !x.crew; }).sort(function (a, b) { return a.maxHP - b.maxHP; })[0];
@@ -1175,7 +1173,7 @@
 
   // The Lieutenant (disciplines.md, The Boss): one of the lackeys is an elite, two with the
   // mastery. It has the elite row of the foe-building table (foes.md) at the Boss's Tier with
-  // every number one lower, and none of the extras foes get against a full party. Each one takes
+  // two thirds of its HP and every number one lower, and none of the extras foes get against a full party. Each one takes
   // the place of a body in the crew.
   var LIEUT = { turns: 2 };
   function addLieuts(boss, c, solo) {
@@ -13032,7 +13030,7 @@
       (camp && !inArena ? '<p class="kp-hint">This party is for <b>' + esc(camp.name || "your campaign") + "</b>. It keeps its Wounds, Halo, Scars and Debt to itself.</p>" : "") +
       (svEnc ? '<div class="kp-resume"><b>A fight in progress:</b> ' + esc(svEnc.name) + ", round " + sv.round + '. <button type="button" class="kp-btn kp-main kp-sm" data-cmd="resume">Resume it</button> <button type="button" class="kp-btn kp-sm" data-cmd="discard">Discard</button></div>' : "") +
       (inArena ? CAMP.arena.partyHtml(convRow) : '<h3>1. Your party</h3><div class="kp-row kp-mode"><span>Play</span>' + [["party", "A party (up to four)"], ["solo", "Solo (one hero)"]].map(function (o) { return '<button type="button" class="kp-btn kp-sm' + ((solo ? "solo" : "party") === o[0] ? " kp-on" : "") + '" data-playmode="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
-      (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight without their full-party bonus HP, and an elite acts once a round instead of twice." :
+      (solo ? '<p class="kp-hint">Pick one hero. Fighting alone, they are a <b>Lone Hero</b>: ' + Math.round((SOLO.hp - 1) * 100) + "% more HP and +" + SOLO.flame + " starting Flame. The foes are the one-hero version of each fight, and an elite acts once a round instead of twice." :
         '<p class="kp-hint">Pick up to four heroes: the quick-start heroes' + (arena ? "" : " at Tier I, II or III") + ', or your own. Play them yourself, or let the computer play some of them. With just one hero you get the solo rules.') +
       (anyHalo ? ' Halo still burning from the last fight carries into the next one (it cools by 2 after each fight).' + (anyWounds ? "" : ' <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> puts it out.') : "") +
       (anyWounds ? ' Heroes still have Wounds from earlier fights. <button type="button" class="kp-btn kp-sm" data-cmd="rest">Long rest</button> clears one each, <button type="button" class="kp-btn kp-sm" data-cmd="downtime">Downtime</button> clears them all, and both put out Halo.' : "") +
@@ -13051,7 +13049,7 @@
       (camp ? CAMP.setupHtml() : arena ? CAMP.arena.introHtml() : '<h3>2. The fight</h3><div class="kp-row kp-mode"><span>Fight</span><button type="button" class="kp-btn kp-sm' + (built ? "" : " kp-on") + '" data-enc="' + esc(s.lastEnc || "bridge") + '">From the compendium</button><button type="button" class="kp-btn kp-sm' + (built ? " kp-on" : "") + '" data-enc="fb">Build your own</button></div>' +
       (built ? FIGHTS.setupHtml() : '<p class="kp-hint">Encounters from the compendium, scaled to your party.</p>' +
       '<div class="kp-row kp-mode"><span>Fight Tier</span><button type="button" class="kp-btn kp-sm' + (!+s.tier ? " kp-on" : "") + '" data-tierset="0">Party\'s (' + ROMAN[fightTier()] + ")</button>" + [1, 2, 3, 4, 5].map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (+s.tier === t ? " kp-on" : "") + '" data-tierset="' + t + '">' + ROMAN[t] + "</button>"; }).join("") + "</div>" +
-      (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +3 HP a Tier, and the full-party bonuses at its new Tier.</p>" : "") +
+      (fightTier() > 1 ? '<p class="kp-hint">At Tier ' + ROMAN[fightTier()] + " every foe in a fight written for a lower Tier is rebuilt up to it with the foe-building rules: +1 Guard, Edge, starting Flame and mob threshold a Tier, +4.5 HP a Tier (elites +6.75), and the full-party bonuses at its new Tier.</p>" : "") +
       '<div class="kp-encs">' + encRows + "</div>" + MAPS.setupRow())) +
       (NET.foesHtml && !arena && (!camp || CAMP.tag() && !(inArena && camp.arena.over)) ? '<div class="kp-row kp-mode kp-foesby"><span>Who runs the foes</span>' + NET.foesHtml() + "</div>" + (s.gm ? '<p class="kp-hint">' + (s.gm === NET.HOST ? "You move the foes, pick their attacks" : esc(NET.name(s.gm)) + " moves the foes, picks their attacks") + ", and " + (s.gm === NET.HOST ? "are" : "is") + " asked before a foe interrupts. The computer can finish any foe's turn.</p>" : "") : "") +
       '' + (NET.setupHtml ? NET.setupHtml() : "") + '<h3>3. Options</h3><label class="kp-chk"><input type="checkbox" data-ask ' + (s.ask ? "checked" : "") + "> Ask me before my heroes react (clash, Plant the Staff, Fold Away…)</label>" +
