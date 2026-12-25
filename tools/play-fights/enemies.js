@@ -55,7 +55,7 @@ async function looks(b) {
   await p.locator('[data-game=tab][data-k=fight]').click(); await p.locator('[data-kpfopen=mrog] summary').click(); await p.locator('[data-look=fb][data-id=rog][data-look-m=saar]').click(); await shot(p, 'built');
   A.match(await p.locator('[data-kpfopen=mrog] summary').innerText(), /Red Tusked Saar/); await p.locator('[data-kpf=save]').click(); A.deepEqual(await p.evaluate(() => KSBDPlay.fights.saved()[0].looks), { rog: { m: 'saar', z: 1 } });
   await p.evaluate(() => KSBDPlay.setup({ ask: false, speed: 0, gm: '', hideFoes: false })); await waits(p); if (await p.locator('[data-pick]').count()) await p.locator('[data-pick]').first().click();
-  await p.waitForFunction(() => KSBDPlay.d3.now, null, { timeout: 30000 }); await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /saar\.glb/.test(r.name))); await calm(); A.deepEqual(await got(), ['saar']); await shot(p, '3d');
+  await p.waitForFunction(() => KSBDPlay.d3.now, null, { timeout: 30000 }); await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /saar\.glb/.test(r.name))); await calm(); A.deepEqual(await got(), ['commander', 'saar']); await shot(p, '3d');
   // in the fight: one of them, then all like it, then a hero; the round goes on and Undo keeps the model
   await p.waitForFunction(() => { const w = KSBDPlay.state().waiting; return w && w.kind === 'act'; });
   const h = await p.evaluate(() => { const g = KSBDPlay.state(), w = document.querySelector('.kp-col.kp-reach'); const u = g.waiting.u; w.querySelector('.kp-hexp').dispatchEvent(new MouseEvent('click', { bubbles: true })); return u.id; }); await p.waitForTimeout(200);
@@ -65,7 +65,7 @@ async function looks(b) {
   A.equal((await of()).filter(x => x === 'pursuer').length, 1); await p.locator(`[data-tool=lookall][data-id=${id}]`).click(); A.equal((await of()).filter(x => x === 'pursuer').length, 2);
   await p.locator(`[data-keep="look-${h}"] summary`).click(); await p.locator(`[data-look=u][data-id=${h}][data-look-m=meng]`).click(); await p.locator('.kp-tools [data-tool=close]').click();
   if (undo) { A.equal(await p.evaluate(() => KSBDPlay._t.canUndo()), true, 'a new model took Undo away'); await p.keyboard.press('u'); await p.waitForTimeout(100); } A.equal((await of()).filter(x => x).length, 3, 'Undo took the models back');
-  await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /meng\.glb/.test(r.name))); await calm(); await p.waitForTimeout(400); await calm(); await shot(p, '3d-after'); A.deepEqual(await got(), ['meng', 'ringdancer', 'saar']);
+  await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /meng\.glb/.test(r.name))); await calm(); await p.waitForTimeout(400); await calm(); await shot(p, '3d-after'); A.deepEqual(await got(), ['commander', 'meng', 'ringdancer', 'saar']);
   A.deepEqual(await p.evaluate(() => { const g = KSBDPlay.saved(); return g.units.filter(u => u.dress).length; }), 3, 'not in the saved fight'); await p.evaluate(() => KSBDPlay.resume(KSBDPlay.saved())); await waits(p); A.equal((await of()).filter(x => x).length, 3);
   // a mob in a model, a carved figure and a giant
   await p.evaluate(() => { const g = KSBDPlay.state(), f = g.units.filter(u => u.side === 'foe'); f[0].dress = { m: 'gun-witch', z: 1.7 }; f[1].dress = { m: 'plain', z: 1 }; const a = KSBDPlay._t.gmTool; return a({ op: 'add', key: 'thugs', zone: f[2].pos }); });
