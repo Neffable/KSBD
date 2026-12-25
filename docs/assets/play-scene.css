@@ -71,6 +71,8 @@
 #ksbd-play .kp-3d .kp-h3 { color: #ffd77e; }
 #ksbd-play .kp-3d :is(.kp-f3, .kp-h3)::before { content: ""; width: 0.62rem; height: 0.62rem; background: currentColor; -webkit-mask: var(--kg-flame) center / contain no-repeat; mask: var(--kg-flame) center / contain no-repeat; }
 #ksbd-play .kp-3d .kp-h3::before { -webkit-mask-image: var(--kg-halo); mask-image: var(--kg-halo); }
+#ksbd-play .kp-3d .kp-tag3 .kp-gd { display: inline-flex; align-items: center; gap: 1px; margin-left: 0.25rem; color: #a9cdf0; }
+#ksbd-play .kp-3d .kp-tag3 .kp-gd::before { content: ""; width: 0.62rem; height: 0.62rem; background: currentColor; -webkit-mask: var(--kg-guard) center / contain no-repeat; mask: var(--kg-guard) center / contain no-repeat; }
 #ksbd-play .kp-3d .kp-tag3 .kp-wings { position: static; transform: none; order: -1; }
 /* several in a hex: only the name and the bar, but all of it for who's acting or aimed at */
 #ksbd-play .kp-dmap.kp-3d .kp-tok:not(.kp-alone, .kp-act, .kp-sel) :is(.kp-num3, .kp-sts) { display: none; }

@@ -280,7 +280,7 @@ SAID = {
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
-    "Learn the challenged foe's Defense, Guard and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
+    "Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
     "When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it": [tag("hiddenWager")],
     "A foe that hasn't noticed you counts as Exposed to your first Strike": [P("ignGuard", n=1, on="strike", **iff("first", "concealed")), P("ignScale", n=1, on="strike", **iff("first", "concealed"))],
     "Choose the band where a fight starts, if you planned the ambush": [trig("fightStart", "ask", ask="ambush")],
@@ -399,7 +399,7 @@ SAID = {
     "At the start of that turn you gain 4 Flame, and your Strikes that turn can't miss": NOTE,  # lifeCut does it
     "Cut the Thread makes the target lose 4 Flame instead of 2": [rider("Cut the Thread", set={"drain": 4})],
     "Once a round, when you use an interrupt, a foe at Close loses 1 Flame": [tag("cutMoment", once="round")],
-    "Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor": [P("foe", r=9, learn="seam")],
+    "Once a fight, study a foe you can see, however far away: you learn its Defense and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
     # a Strike at yourself can be clashed anyway, so that one keeps its own button
     "When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it":
@@ -415,14 +415,14 @@ SAID = {
 
     # ---- Ki Rata, Empty Palms
     "The first time each session anyone outside your party sees you use Ki Rata, the GM gains 1 Doom": [trig("fightStart", "doom")],
-    "Once a fight, learn a foe's Armor and Guard": NOTE,  # the foe's card shows them
+    "Once a fight, learn a foe's Defense and Armor": [trig("fightStart", "points")],  # play mode reads the toughest foe
     "A Press against one foe at Close: ten thousand blows in a moment": [A(kind="press", close=1)],
     "Its Guard drops by your Tier instead of 1": [A(guardDrop="T")],
     "Foes you've Pacified can't use interrupts against you": [P("noInt", n=1, **iff("mySt:Pacified"))],
     "Attacks against you never get boons from your being Prone or Blinded, or from high ground": [tag("readAir")],
     "Once a fight, ask the GM which foe is weakest; your first attack on it gets +1 boon":
         [trig("fightStart", "wise"), P("boon", n=1, on="attack", **iff("tWise", "tNew"))],
-    "Wisdom also tells you that foe's Guard and Armor, and works twice a fight": [tag("wiseTwo")],
+    "Wisdom also tells you that foe's Defense and Armor, and works twice a fight": [tag("wiseTwo")],
     "Your first Strike against the foe Wisdom named deals +Tier damage": [P("dmg", n="T", on="strike", **iff("tWise", "tNew"))],
     "You can't be Dazed, Pacified or given Hatred, and when Restraint gives you Flame you also get +1 Defense until your next turn":
         [P("immune", st=["Dazed", "Pacified", "Hatred"]), trig("turnEnd", "def", 1, **iff("noStrikeNow", "knows:Restraint"))],

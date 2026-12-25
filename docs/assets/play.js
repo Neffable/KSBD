@@ -8098,8 +8098,13 @@
           if (os) orbit(u, os, n, why); break;
         case "wise":
           u.wise = enemies(u).slice().sort(function (a, b) { return a.T - b.T || (a.kind === "mob" ? 0 : a.maxHP) - (b.kind === "mob" ? 0 : b.maxHP); }).slice(0, gtag(u, "wiseTwo") ? 2 : 1).map(function (f) { return f.id; });
-          u.wise.forEach(function (id) { learnArm(byId(id), armorOf(byId(id)), 0); });
-          if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { var f = byId(id); return nm(f) + " (Guard " + guardOf(f, u) + ", Armor " + armorOf(f) + ")"; }).join(" and ") + ".");
+          var tells = gtag(u, "wiseTwo"); // Detachment: their Defense and Armor too
+          if (tells) u.wise.forEach(function (id) { learnToughness(byId(id)); });
+          if (u.wise.length) log("pc", nm(u) + " sees who is weakest" + why + ": " + u.wise.map(function (id) { var f = byId(id); return nm(f) + (tells ? " (" + toughSays(f) + ")" : ""); }).join(" and ") + ".");
+          break;
+        case "points": // Count the Points: the toughest foe, as Mark Quarry picks it
+          var pf = enemies(u).sort(function (a, b) { return (a.kind === "mob" ? 1 : 0) - (b.kind === "mob" ? 1 : 0) || b.T - a.T || b.HP - a.HP; })[0];
+          if (pf) { learnToughness(pf); log("pc", nm(u) + " counts the points on " + nm(pf) + ": " + toughSays(pf) + why + "."); }
           break;
         case "readFoe":
           if (u.readId && alive(byId(u.readId))) break;
@@ -9409,11 +9414,13 @@
     }).filter(Boolean).join(", ");
   }
   function tillSays(till, u) { return { next: " until " + esc(u.name) + "'s next turn", endnext: " until the end of " + esc(u.name) + "'s next turn", round: " this round", round2: " until the end of the next round", fight: " for the rest of the fight" }[till] || ""; }
+  function learnToughness(t) { learn(t, "d", t.Def, t.Def); learn(t, "a", t.armor, t.armor); }
+  function toughSays(t) { return "Defense " + t.Def + ", Armor " + armorOf(t); }
   // Learning about a foe: what's on its stat card, said out loud
   function gLearn(u, t, what, name) {
-    if (what === "seam") { // its Defense, Guard and Armor, and nothing else
-      learn(t, "d", t.Def, t.Def); learn(t, "a", t.armor, t.armor);
-      log("pc", nm(u) + " finds the seam in " + nm(t) + ": Defense " + t.Def + ", Guard " + guardOf(t, u) + ", Armor " + armorOf(t) + " (" + esc(name) + ").");
+    if (what === "seam") { // its Defense and Armor, and nothing else
+      learnToughness(t);
+      log("pc", nm(u) + " finds the seam in " + nm(t) + ": " + toughSays(t) + " (" + esc(name) + ").");
       return;
     }
     t.read = what === "moves" ? (t.read && t.read !== "moves" ? "all" : "moves") : what === "stats" || t.read === "moves" ? "all" : "stats";
@@ -11982,17 +11989,18 @@
     var vfrac = dark || mob ? 0 : u.beast ? u.hide / Math.max(1, u.hideMax) : u.vig ? Math.min(1, u.vig / (u.vigmax || u.vig)) : 0;
     var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : "#d0523c";
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
-    var nums = dark ? "Guard " + guardOf(u) : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
-    var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
+    var guard = u.side === "foe" ? '<span class="kp-gd" title="Guard">' + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null) + "</span>" : ""; // always known, however small the token
+    var nums = dark ? (D3.now ? "" : "Guard " + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null)) : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
+    var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "foe" ? ", Guard " + guardOf(u) : "") + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
     var open = '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">';
     // in 3D the model is the token: only its name and numbers hang over it
-    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + esc(u.name) + downWord(u) + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
+    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + esc(u.name) + downWord(u) + guard + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
       '<span class="kp-num3">' + esc(nums) + '<span class="kp-f3">' + u.F + "</span>" + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-h3">' + u.halo + "</span>" : "") + (u.will && !dark ? '<span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span>" + wingBadge(u) + '</span><span class="kp-body3"></span></button>';
     return open +
       '<span class="kp-av" style="background:' + ring + '">' + (vfrac ? '<span class="kp-vring" style="background:conic-gradient(var(--kp-blue) ' + Math.round(vfrac * 360) + 'deg, transparent 0)"></span>' : "") +
       '<span class="kp-avi">' + face(u, mob ? u.bodies : initials(u.name)) + "</span>" +
-      '<span class="kp-fl">' + u.F + "</span>" +
+      '<span class="kp-fl">' + u.F + "</span>" + guard +
       (buildsHalo(u) && u.halo && !dark ? '<span class="kp-ha">' + u.halo + "</span>" : "") + wingBadge(u) + "</span>" +
       '<span class="kp-tn">' + esc(u.name) + downWord(u) + "</span>" +
       '<span class="kp-tnums">' + esc(nums) + (u.will && !dark ? ' <span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
