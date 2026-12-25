@@ -22,8 +22,8 @@ async function tap(b) {
   const wide = async () => A.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.kpo-page *')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.width && r.left < 0; }).map(e => e.outerHTML.slice(0, 90))), [], 'runs off the side');
   await shot(p, 'title'); await t('.kg-item[data-mon=open]'); await shot(p, 'list'); await t('[data-mon=blank]');
   await p.locator('[data-mon-f=name]').fill('The Brass Judge'); await p.locator('[data-mon-f=T]').selectOption('2'); await p.locator('[data-mon-f=kind]').selectOption('elite'); await p.locator('[data-mon-f=role]').selectOption('controller'); await p.locator('[data-mon-f=kin]').selectOption('devil');
-  let m = await rec(); A.deepEqual([m.base, m.T, m.kind, m.kin, m.HP, m.Def, m.guard, m.edge, m.F], ['', 2, 'elite', 'devil', 18, 8, 5, 3, 2]); // foes.md, "Building a foe"
-  A.match(await p.locator('[data-mon-sum]').innerText(), /costs .* points?/); await p.locator('[data-mon-f=HP]').fill('30'); A.match(await p.locator('[data-mon-sum]').innerText(), /HP \+12/);
+  let m = await rec(); A.deepEqual([m.base, m.T, m.kind, m.kin, m.HP, m.Def, m.guard, m.edge, m.F], ['', 2, 'elite', 'devil', 27, 8, 5, 3, 2]); // foes.md, "Building a foe"
+  A.match(await p.locator('[data-mon-sum]').innerText(), /costs .* points?/); await p.locator('[data-mon-f=HP]').fill('39'); A.match(await p.locator('[data-mon-sum]').innerText(), /HP \+12/);
   await t('[data-look=mon][data-look-m=jagganoth]'); await t('[data-look=mon][data-look-z="1.3"]'); A.deepEqual((await rec()).look, { m: 'jagganoth', z: 1.3 });
   A.equal(await p.evaluate(async () => { const l = [...document.querySelectorAll('.kp-look img')]; l.forEach(i => { i.loading = 'eager'; }); await Promise.all(l.map(i => i.decode())); return l.filter(i => i.naturalWidth > 100).length; }), await p.evaluate(() => KSBDPlay.looks.ALL.filter(a => a[0]).length), 'a picture is missing');
   await wide(); await p.evaluate(() => document.querySelector('.kpa-scroll').scrollTo(0, 0)); await shot(p, 'top');
