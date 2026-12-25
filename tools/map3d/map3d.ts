@@ -19,7 +19,8 @@ export type Unit = {
   /** models to look for, best first */
   looks: string[]; ring: string;
 };
-export type Mark = { zone: number; fill: string; line: string };
+/** `soft`: a thin, faint line, for steps you could take. */
+export type Mark = { zone: number; fill: string; line: string; soft?: boolean };
 export type Rect = { left: number; top: number; right: number; bottom: number };
 export type Cam = { x: number; z: number; dist: number; yaw: number; pitch: number };
 type P2 = { x: number; y: number };
@@ -132,13 +133,15 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
 
-  // a soft round light, for lamps
-  const dot = document.createElement('canvas');
-  dot.width = dot.height = 64;
-  const ctx = dot.getContext('2d')!, fall = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
-  fall.addColorStop(0, 'rgba(255,255,255,.8)'); fall.addColorStop(0.35, 'rgba(255,255,255,.22)'); fall.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = fall; ctx.fillRect(0, 0, 64, 64);
-  const glow = new THREE.CanvasTexture(dot);
+  // a soft round light, for lamps. Made of numbers, not on a canvas: Safari hides who you are by changing a canvas's
+  // pixels a little when they're read, which shows as coloured specks where they're nearly clear
+  const R = 32, soft = new Uint8Array(4 * R * 2 * R * 2).fill(255);
+  for (let i = 0; i < 4 * R * R; i++) {
+    const d = Math.hypot((i % (2 * R)) + 0.5 - R, Math.floor(i / (2 * R)) + 0.5 - R), t = clamp((d - 2) / (R - 2), 0, 1);
+    soft[i * 4 + 3] = Math.round(255 * (t < 0.35 ? 0.8 - (0.58 * t) / 0.35 : (0.22 * (1 - t)) / 0.65));
+  }
+  const glow = new THREE.DataTexture(soft, 2 * R, 2 * R);
+  glow.magFilter = THREE.LinearFilter; glow.minFilter = THREE.LinearMipmapLinearFilter; glow.generateMipmaps = true; glow.needsUpdate = true;
 
   const made = new Map<string, THREE.Group>();
   // a model is fetched the first time someone who wears it is on the map; until it's here they're a stand-in
@@ -161,7 +164,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   // ---------------------------------------------------------- hexes that light up
   const hexShape = () => { const s = new THREE.Shape(); corners(HEX * 0.97).forEach(([x, z], i) => (i ? s.lineTo(x, z) : s.moveTo(x, z))); s.closePath(); return s; };
   const band = (a: number, b: number) => { const s = new THREE.Shape(), o = new THREE.Path(); corners(HEX * a).forEach(([x, z], i) => (i ? s.lineTo(x, z) : s.moveTo(x, z))); corners(HEX * b).forEach(([x, z], i) => (i ? o.lineTo(x, z) : o.moveTo(x, z))); s.closePath(); o.closePath(); s.holes.push(o); return new THREE.ShapeGeometry(s).rotateX(Math.PI / 2); };
-  const fillG = new THREE.ShapeGeometry(hexShape()).rotateX(Math.PI / 2), lineG = band(0.96, 0.895), gridG = band(1, 0.982), ringG = new THREE.RingGeometry(0.2, 0.235, 32).rotateX(-Math.PI / 2);
+  const fillG = new THREE.ShapeGeometry(hexShape()).rotateX(Math.PI / 2), lineG = band(0.96, 0.895), thinG = band(0.955, 0.925), gridG = band(1, 0.982), ringG = new THREE.RingGeometry(0.2, 0.235, 32).rotateX(-Math.PI / 2);
   const paints = new Map<string, THREE.MeshBasicMaterial>();
   const paint = (color: string, opacity: number, over = 1) => {
     const key = color + opacity;
@@ -292,8 +295,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     marks.forEach(m => {
       const z = zone(m.zone), y = topOf(place!, z) + 0.006;
       const put = (g: THREE.BufferGeometry, mat: THREE.Material, order: number) => { const o = new THREE.Mesh(g, mat); o.position.set(z.x, y, z.z); o.renderOrder = order; lit.add(o); };
-      if (m.fill) put(fillG, paint(m.fill, 0.26, 2), 3);
-      if (m.line) put(lineG, paint(m.line, 0.95, 3), 4);
+      if (m.fill) put(fillG, paint(m.fill, m.soft ? 0.13 : 0.26, 2), 3);
+      if (m.line) put(m.soft ? thinG : lineG, paint(m.line, m.soft ? 0.68 : 0.95, 3), 4);
     });
     draw();
   }

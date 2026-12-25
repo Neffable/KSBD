@@ -145,7 +145,7 @@ async function phone(b) {
     await start(p); await in3d(p); await calm(p); let last;
     await carried(p, async (a, z) => { await send('touchStart', [a]); for (let k = 1; k < 7; k++) await send('touchMove', [last = [a[0] + (z[0] - a[0]) * k / 6, a[1] + (z[1] - a[1]) * k / 6]]); }, () => send('touchEnd', []), 3);
     // an app left in the background loses its picture: the drawn map is there, then the 3D one again
-    await p.evaluate(() => KSBDPlay.d3.view().canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => !KSBDPlay.d3.now); await p.locator('.kp-msvg').waitFor(); await in3d(p); await calm(p); await lined(p, n + ', made again', 3); await shot(p, n + '-again');
+    await p.evaluate(() => KSBDPlay.d3.view().canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => !KSBDPlay.d3.now); await p.locator('.kp-msvg').waitFor(); await in3d(p); await p.evaluate(() => KSBDPlay.d3.view().loaded()); await calm(p); await lined(p, n + ', made again', 3); await shot(p, n + '-again');
     await p.locator('[data-d3=flat]').tap(); await p.locator('.kp-msvg').waitFor(); await start(p); A.equal(await p.evaluate(() => KSBDPlay.d3.now), false, n + ': flat is remembered');
     A.deepEqual(p.errs, []); await p.close();
   }

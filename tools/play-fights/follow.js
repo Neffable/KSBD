@@ -15,7 +15,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     await p.waitForFunction(() => { const g = KSBDPlay.state(), w = g && g.waiting; if (w && w.kind === 'choose') w.resolve(w.ready.find(u => u.key === 'cutter') || w.ready[0]); return w && w.kind === 'act' && !g.busy; }, null, { timeout: 60000 });
   };
   const seen = p => p.evaluate(() => {
-    const m = document.querySelector('.kpa-map').getBoundingClientRect(), low = document.querySelector('.kpa-pend, .kpa-ticker').getBoundingClientRect().top, g = KSBDPlay.state(), foot = Math.min(m.bottom, low);
+    const m = document.querySelector('.kpa-map').getBoundingClientRect(), low = (document.querySelector('.kpa-pend, .kpa-told') || document.querySelector('.kpa-bar')).getBoundingClientRect().top, g = KSBDPlay.state(), foot = Math.min(m.bottom, low);
     const ok = id => { const r = document.querySelector('.kp-board .kp-tok[data-unit="' + id + '"] .kp-av').getBoundingClientRect(); return r.top >= m.top - 2 && r.bottom <= foot + 2 && r.left >= m.left - 2 && r.right <= m.right + 2; };
     return { me: ok(g.turn.u.id), target: ok(KSBDPlay.ui.sel) };
   });
@@ -50,11 +50,11 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const said = await p.evaluate(async () => {
     const g = KSBDPlay.state(), u = g.turn.u, f = g.units.find(x => x.side === 'foe'), T = KSBDPlay._t; u.HP = u.maxHP = 60;
     u.since = [['hurt', 'Axe Gang', 5, 'foe'], ['miss', 'Canallan', 0, 'foe'], ['hurt', 'Axe Gang', 4, 'foe'], ['miss', 'Canallan', 0, 'foe'], ['hurt', '', 2, ''], ['fell', '<i>Toll</i>', 0, 'foe']]; g.turn.seen = g.logN; T.render();
-    const a = document.querySelector('.kpa-ticker').innerText; g.logN++; T.render(); const b = document.querySelector('.kpa-ticker').innerText; u.since = []; g.turn.seen = g.logN; g.round = 2; T.render();
-    return { a, b, c: document.querySelector('.kpa-ticker').innerText };
+    const a = document.querySelector('.kpa-told').innerText; g.logN++; T.render(); const b = document.querySelectorAll('.kpa-told').length; u.since = []; g.turn.seen = g.logN; g.round = 2; T.render();
+    return { a, b, c: document.querySelector('.kpa-told').innerText };
   });
   A.equal(said.a.trim(), 'Since your last turn: Axe Gang hit you for 9; you took 2 damage; Canallan missed you twice; <i>Toll</i> was beaten.');
-  A.ok(!/Since/.test(said.b), 'it stays after you act'); A.equal(said.c.trim(), 'Since your last turn: nobody touched you.');
+  A.ok(!said.b, 'it stays after you act'); A.equal(said.c.trim(), 'Since your last turn: nobody touched you.');
   // kept by the fight itself, for the one who was hurt, and gone once their turn ends
   const kept = await p.evaluate(async () => {
     const g = KSBDPlay.state(), T = KSBDPlay._t, me = g.turn.u, pal = g.units.find(x => x.key === 'monk'), f = g.units.find(x => x.side === 'foe'); pal.HP = pal.maxHP = 99; pal.since = []; f.pos = pal.pos;

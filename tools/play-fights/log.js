@@ -65,9 +65,9 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const now = await at(); A.notEqual(now[0], was[0]); A.deepEqual(now.slice(1), [2, false, 0]);
   await o.click('[data-cmd=undo]'); A.deepEqual(await at(), was); await o.context().close();
 
-  // ---- a phone keeps its two-line ticker, which opens the whole log
+  // ---- a phone has no log on the screen; the menu opens all of it
   const m = await open(390, 800, { cutter: 'me' }); A.equal(await kind(m), 'act'); await m.evaluate(() => { localStorage.setItem('ksbd-play-log', 'min'); });
-  await m.click('.kpa-ticker'); A.ok((await box(m, '.kpa-sheet .kp-log ol')).h > 20); A.equal(await m.locator('.kpa-sheet [data-cmd=log]').count(), 0); await shot(m, 'log-phone');
+  A.equal(await m.locator('.kp-log, .kpa-told, .kpa-top [data-sheet=log]').count(), 0, 'a log on the phone'); await m.click('.kpa-top [data-game=menu]'); await m.locator('[data-sheet=log]', { hasText: 'Combat log' }).click(); A.ok((await box(m, '.kpa-sheet .kp-log ol')).h > 20); A.equal(await m.locator('.kpa-sheet [data-cmd=log]').count(), 0); await shot(m, 'log-phone');
 
   A.deepEqual(errs, []); console.log('ok: the log and solo turns'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
