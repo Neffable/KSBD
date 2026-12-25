@@ -659,7 +659,7 @@
       var cost = mine ? 0 : wordCost(w);
       var vat = !isV && !mine && home && info.colour !== home && artColours().indexOf(info.colour) < 0;
       var c = '<div class="kc-abil kc-word' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("word", w) + ' aria-pressed="' + mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(w) + (mine ? lockMark(lockedWhy("word", w)) : "") + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
+        '><span class="kc-tick"></span><b>' + (mine ? lockMark(lockedWhy("word", w)) : "") + esc(w) + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
         typeBadge(isV ? info.type + (info.cost ? " " + info.cost + " Flame" : "") : info.colour) + (isV ? slotBadge(info) : "") + '<span class="kc-cost">' + ROMAN[info.tier] + "</span></button>";
       c += '<p class="kc-abil-t">' + esc(isV ? info.text : "Known: " + info.known) + (vat ? " <b>Makes you a vatra.</b>" : "") + "</p>";
       if (mine) {
@@ -704,7 +704,7 @@
       list.forEach(function (wk) {
         var mine = S.workings.indexOf(wk.name) >= 0, why = mine ? lockedWhy("working", wk.name) : workingGate(wk.name);
         wks += '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("working", wk.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
-          '><span class="kc-tick"></span><b>' + esc(wk.name) + (mine ? lockMark(why) : "") + "</b>" + (!mine && !why ? '<span class="kc-cost">3 XP</span>' : "") + '<span class="kc-cost">' + esc(wk.words.join(" + ")) + "</span></button>" +
+          '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(wk.name) + "</b>" + (!mine && !why ? '<span class="kc-cost">3 XP</span>' : "") + '<span class="kc-cost">' + esc(wk.words.join(" + ")) + "</span></button>" +
           '<p class="kc-abil-t"><i>' + esc(wk.time + " · " + wk.roll) + ".</i> " + esc(wk.text) + "</p>" + '<p class="kc-abil-t kc-dim">Price: ' + esc(wk.price) + "</p></div>";
       });
       wks += "</div>";
@@ -1583,7 +1583,7 @@
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name], why = abilityBlock(a), paid = !mine && takenAbilities().length >= freeAbilities();
       ab += '<div class="kc-abil' + (mine ? " on" : "") + dim(why, mine) + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(a.name) + (mine ? lockMark(why) : "") + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + "</button>";
+        '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + "</button>";
       ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
       a.talents.forEach(function (t, i) {
         var on = mine && (mine.both || mine.talent === i);
@@ -1983,7 +1983,7 @@
     h += '<div class="kc-abils">' + relicPowers().map(function (p) {
       var mine = hasRelicPower(p.name), why = relicGate(p), cost = p.tier === 1 && (!gift || gift === p.name) ? 0 : relicCost(p);
       var c = '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("rpower", p.custom != null ? "#" + p.custom : p.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(p.name) + (mine ? lockMark(why) : "") + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +
+        '><span class="kc-tick"></span><b>' + (mine ? lockMark(why) : "") + esc(p.name) + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +
         typeBadge(p.type === "Upgrade" && p.upgrades ? "Upgrade" : p.type + (p.cost ? " " + p.cost + " Flame" : "")) + slotBadge(p) + '<span class="kc-cost">' + ROMAN[p.tier] + "</span></button>";
       if (p.custom == null) {
         var nd = (p.needs || []).map(function (g) { return g.map(function (a) { return a.n; }).join(" or "); }).join(" + ");
