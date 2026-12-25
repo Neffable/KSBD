@@ -401,9 +401,10 @@ SAID = {
     "Once a round, when you use an interrupt, a foe at Close loses 1 Flame": [tag("cutMoment", once="round")],
     "Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor": [P("foe", r=9, learn="seam")],
     "Your next Strike that hits it this fight ignores its Armor": [hexed("foe", 9, "fight", P("pierceIn", n=99, uses=1, **iff("@me")))],
-    # no foe in play mode casts the Art
-    "Once a round, when an Art power targets you or an ally at Close, clash it as if it were a Strike (your Flame + Tier against the caster's Will die + Tier)": NOTE,
-    "If you win, it fails": NOTE,
+    # a Strike at yourself can be clashed anyway, so that one keeps its own button
+    "When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it":
+        [dict(x="int", on="attacked", who="any", r=0, do=[dict(e="clashFor")], **iff("cutSpell"))],
+    "An Art power's wager is the Flame it cost": NOTE,  # clashFor does it
     "Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed": [tag("alsoBladed"), P("immune", st=["Disarmed"])],
     "Your area Strikes ignore 1 Armor and can be Declared": [P("pierce", n=1, on="strike", **iff("area")), tag("areaDecl")],
 
