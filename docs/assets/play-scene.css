@@ -71,6 +71,11 @@
 #ksbd-play .kp-3d .kp-tag3 .kp-wings { position: static; transform: none; order: -1; }
 /* several in a hex: only the name and the bar, but all of it for who's acting or aimed at */
 #ksbd-play .kp-dmap.kp-3d .kp-tok:not(.kp-alone, .kp-act, .kp-sel) :is(.kp-num3, .kp-sts) { display: none; }
+/* a phone has no room for everyone's numbers, or for what the ground is called: a tap shows them */
+@media (max-width: 40em), (max-height: 30em) {
+  #ksbd-play .kp-dmap.kp-3d .kp-tok:not(.kp-act, .kp-sel) :is(.kp-num3, .kp-sts) { display: none; }
+  #ksbd-play .kp-dmap.kp-3d .kp-dz:not([data-zs*="kp-zs-card"]) > .kp-colh :is(.kp-zn, .kp-zr) { display: none; }
+}
 #ksbd-play .kp-3dbar { position: absolute; z-index: 4; display: flex; gap: 0.3rem; width: max-content; }
 #ksbd-play .kp-3dbar .kp-btn.kp-sm { min-height: 2.2rem; min-width: 2.2rem; justify-content: center; text-align: center; padding: 0.2rem 0.6rem; background: #1c191b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
 #ksbd-play .kp-3dbar .kp-hint { padding: 0.4rem 0.6rem; background: #1c191b; border-radius: 4px; }

@@ -13190,28 +13190,40 @@
   });
 
   // ------------------------------------------------------------ the map in 3D
-  // On a computer the place and the fighters of every fight are drawn in 3D
+  // On a computer the place and the fighters of every fight are drawn in 3D; phones
+  // and tablets open on the drawn map, with a button to see it this way
   // (play-map3d.js, made in tools/map3d) under the same board as always. Zones and
   // tokens keep their elements, so taps, drags, cards and effects work as they do on
   // the flat map; here each is put where the picture shows it, again whenever the
   // camera or a fighter moves. Only the app has it, and only if WebGL works.
   var D3 = (function () {
-    var self = { now: false }, KEY = "ksbd-play-map3d", lib = "", view = null, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null;
-    // computers only: phones and tablets, where a finger is the main pointer, keep the drawn map
+    var self = { now: false }, lib = "", lost = 0, view = null, src = "", painted = {}, floorOf = null, zs = {}, toks = [], held = null, touch = null, hands = false, key = null;
     var mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
-    self.can = function (e) { return APP && mouse.matches && lib !== "off" && !!e && !!e.Z && SCENE.can(e) && !!document.getElementById("ksbd-map3d"); };
-    // every fight opens in 3D until you ask for the drawn map
-    function wanted() { try { return localStorage.getItem(KEY) !== "off"; } catch (x) { return true; } }
+    self.can = function (e) { return APP && lib !== "off" && !!e && !!e.Z && SCENE.can(e) && !!document.getElementById("ksbd-map3d"); };
+    // with a mouse every fight opens in 3D until you ask for the drawn map. Where a finger is the main
+    // pointer it's the other way round, and nothing of it is fetched before you ask
+    function slot() { return mouse.matches ? "ksbd-play-map3d" : "ksbd-play-map3d-touch"; }
+    function wanted() { try { var v = localStorage.getItem(slot()); return v ? v === "on" : mouse.matches; } catch (x) { return self.asked === undefined ? mouse.matches : self.asked; } }
     function off() { lib = "off"; view = null; self.now = false; if (G && UI.screen === "play") render(); }
+    function start() {
+      try { view = window.KSBDMap3D.create({ base: src.replace(/[^/]*$/, "models/"), onLost: gone, onFrame: place }); } catch (e) { off(); return; } // no WebGL
+      painted = {}; floorOf = null; lib = "ready"; if (G && UI.screen === "play") render();
+    }
+    // the graphics chip let go of the picture, as phones do to a page left in the background: the drawn
+    // map takes over, and it's made again once the page is looked at. After three times, only when asked
+    function gone() {
+      lib = "lost"; view = null; self.now = false; lost++;
+      if (G && UI.screen === "play") render();
+      if (lost < 3) setTimeout(again, 400);
+    }
+    function again() { if (lib === "lost" && lost < 3 && !document.hidden && wanted()) start(); }
+    document.addEventListener("visibilitychange", again);
     function load() {
       if (lib) return;
       lib = "loading";
       var s = document.createElement("script"), at = document.getElementById("ksbd-map3d");
-      s.src = at.getAttribute("href"); s.onerror = off;
-      s.onload = function () {
-        try { view = window.KSBDMap3D.create({ base: s.src.replace(/[^/]*$/, "models/"), onLost: off, onFrame: place }); } catch (e) { off(); return; } // no WebGL
-        lib = "ready"; if (G && UI.screen === "play") render();
-      };
+      s.src = src = at.href || new URL(at.getAttribute("href"), location.href).href; s.onload = start;
+      s.onerror = function () { s.remove(); lib = "failed"; buttons(); }; // a bad connection: the button tries again
       document.head.appendChild(s);
     }
     // is this draw of the board in 3D? Called first thing in it
@@ -13221,7 +13233,12 @@
       self.now = want && lib === "ready";
       if (self.now !== was) { zoom.enc = null; UI.followed = null; } // the other view opens afresh
     };
-    self.toggle = function () { try { localStorage.setItem(KEY, wanted() ? "off" : "on"); } catch (x) { /* no storage */ } render(); };
+    self.toggle = function () {
+      if (wanted() && lib === "failed") lib = "";
+      else if (wanted() && lib === "lost") { start(); return; }
+      else { self.asked = !wanted(); try { localStorage.setItem(slot(), self.asked ? "on" : "off"); } catch (x) { /* no storage */ } if (self.asked && lib === "lost") { start(); return; } if (self.asked && lib === "failed") lib = ""; }
+      render();
+    };
     // the map as it's drawn in 3D: what never changes in a fight, and what does
     function place3(e, id) {
       return { key: id, w: MAPW / e.hw, h: e.H / e.hw, bg: e.map.bg || "wall", pit: e.map.look === "pit", own: !!e.map.own, grid: e.map.grid, odd: e.map.odd || 0,
@@ -13235,7 +13252,6 @@
       });
     }
     // the water or the clouds under it, painted once
-    var painted = {};
     function under3(e) {
       [e.map.bg].concat(e.Z.map(function (z) { return z.t; })).forEach(function (t) {
         if (["water", "sky", "mist"].indexOf(t) < 0 || painted[t]) return;
@@ -13267,7 +13283,7 @@
     // the lit hexes, from the same classes that light them on the flat map
     var AOE = { danger: "#ff4d3a", hit: "#e0644a", maybe: "#e0a04a", ally: "#5aa0e6", land: "#b07ae0", push: "#d8b24a" };
     self.marks = function () {
-      if (!self.now) return;
+      if (!self.now || !Object.keys(zs).every(function (i) { return zs[i].isConnected; })) return; // halfway through a redraw: attach() does it
       view.setMarks(Object.keys(zs).map(function (i) {
         var el = zs[i], c = " " + el.className + " " + (el.dataset.zs || "") + " ", has = function (n) { return c.indexOf(" " + n + " ") >= 0; }, fill = "", line = "";
         Object.keys(AOE).forEach(function (k) { if (!line && has("kp-aoe-" + k)) { line = AOE[k]; fill = k === "maybe" ? "" : AOE[k]; } });
@@ -13419,7 +13435,7 @@
     function centre() { var r = biggest(free()); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; }
     self.turn = function (n) { mine(); view.around(centre(), 1, n * Math.PI / 6, 0, ms(260)); buttons(); };
     self.wheel = function (by, x, y) { mine(); view.around(at(x, y), Math.exp(-clamp(by, -60, 60) / 260), 0); buttons(); };
-    // one finger moves the map; two pinch it, twist it, and tip it when they slide up or down together
+    // one finger moves the map; two pinch it, twist it and move it
     function fingersOn(ev) {
       var on = Array.prototype.filter.call(ev.touches, function (t) { return t.target.closest && t.target.closest(".kpa-map") && !t.target.closest(".kp-tok.kp-drag"); });
       if (!on.length || on.length !== ev.touches.length || on.length > 2) return null;
@@ -13455,7 +13471,7 @@
       if (!m || !self.can(G.enc)) return;
       var bar = document.createElement("div"), b = function (what, label, title) { return '<button type="button" class="kp-btn kp-sm" data-d3="' + what + '" title="' + title + '"' + (label.length < 2 ? ' aria-label="' + title + '"' : "") + ">" + label + "</button>"; };
       bar.className = "kp-3dbar";
-      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", "↺", "Turn the map left (Q)") + b("right", "↻", "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : b("on", "3D view", "See this map in 3D");
+      bar.innerHTML = lib === "loading" ? '<span class="kp-hint">Loading 3D…</span>' : self.now ? b("left", "↺", "Turn the map left (Q)") + b("right", "↻", "Turn the map right (R)") + b(hands ? "back" : "whole", hands ? "Follow" : "Whole map", hands ? "Back to the fight" : "See the whole floor") + b("flat", "Flat map", "Back to the drawn map") : lib === "failed" && wanted() ? b("on", "3D didn't load. Try again", "See this map in 3D") : b("on", mouse.matches ? "3D view" : "3D map", "See this map in 3D");
       m.parentNode.insertBefore(bar, m.nextSibling);
       var panel = mapFills() && root.querySelector(".kpa-side"), fit = root.querySelector(".kp-zoomfit"), z = !self.now && fit ? fit.offsetHeight + 6 : 0;
       bar.style.top = (panel ? panel.offsetTop : m.offsetTop) + 8 + z + "px"; bar.style.left = (panel ? panel.offsetLeft : m.offsetLeft + m.offsetWidth) - bar.offsetWidth - 8 + "px";
