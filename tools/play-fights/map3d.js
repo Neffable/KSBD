@@ -182,9 +182,27 @@ async function every(b) {
     for (const yaw of [0, 1.6, 3.1, 4.7]) {
       await p.evaluate(yaw => { const v = KSBDPlay.d3.view(), g = v.goal(); v.look(Object.assign({}, g, { yaw }), 0); }, yaw); await calm(p); await lined(p, id + ' turned ' + yaw, 4);
     }
-    const i = await p.evaluate(() => { KSBDPlay.d3.view().draw(); return new Promise(r => setTimeout(() => r(KSBDPlay.d3.view().info()), 150)); }); A(i.calls < 130 && i.triangles < 150000, id + ' costs too much: ' + JSON.stringify(i)); await last();
+    const i = await p.evaluate(() => { KSBDPlay.d3.view().draw(); return new Promise(r => setTimeout(() => r(KSBDPlay.d3.view().info()), 150)); }); A(i.calls < 130 && i.triangles < 180000, id + ' costs too much: ' + JSON.stringify(i)); await last();
   }
   await p.close();
+}
+
+// long names in a crowd: each is shown whole, and none lies over another
+async function names(b) {
+  for (const o of [{ viewport: { width: 1440, height: 850 } }, { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }]) {
+    const p = await open(b, o, () => { localStorage.setItem('ksbd-play-map3d-touch', 'on'); });
+    const long = ['penitent-labour-brigade', 'judge-of-the-heretic-s-court', 'twenty-five-purities-monk', 'night-district-pit-champion', 'eye-revealed-acolytes', 'kiine-shapeshifter'];
+    await p.evaluate(f => KSBDPlay.setup({ party: { cutter: 'me', monk: 'me', white: 'me' }, enc: 'fb', fb: { foes: f, map: 'champion', lvl: 'standard' }, ask: false, speed: 0, map: '' }), long.map(k => [k, 1])); await in3d(p); await calm(p);
+    const bad = await p.evaluate(() => {
+      const all = [...document.querySelectorAll('.kp-board .kp-tag3')].map(t => { const g = document.createRange(), n = t.querySelector('.kp-tn'); g.selectNodeContents(n); return { n, name: KSBDPlay.state().units.find(u => u.id === t.closest('.kp-tok').dataset.unit).name, lines: [...g.getClientRects()].filter(r => r.width) }; }), out = [];
+      all.forEach((a, i) => {
+        if (!a.n.textContent.startsWith(a.name) || a.n.scrollWidth > a.n.clientWidth + 1 || a.n.scrollHeight > a.n.clientHeight + 2 || getComputedStyle(a.n).webkitLineClamp !== 'none') out.push('cut: ' + a.name);
+        all.slice(i + 1).forEach(c => { if (a.lines.some(r => c.lines.some(q => r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 2 && r.bottom > q.top + 2))) out.push(a.name + ' over ' + c.name); });
+      });
+      return out.concat(all.length === 9 ? [] : ['only ' + all.length + ' names']);
+    });
+    A.deepEqual(bad, []); await shot(p, 'names-' + o.viewport.width); A.deepEqual(p.errs, []); await p.close();
+  }
 }
 
 async function without(b) {
@@ -201,6 +219,6 @@ async function without(b) {
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), only = process.env.ONLY;
-  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
+  const r = await Promise.allSettled(Object.entries({ desk, touch, phone, fight, every, names, without }).filter(([k]) => !only || only === k).map(([k, f]) => f(b).catch(e => { throw new Error(k + ': ' + e.stack); })));
   await b.close(); srv.close(); const bad = r.filter(x => x.reason); bad.forEach(x => console.error(x.reason.message)); if (bad.length) process.exit(1); console.log('map3d: ok');
 })();

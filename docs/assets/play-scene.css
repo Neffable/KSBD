@@ -63,7 +63,9 @@
 #ksbd-play .kp-3d .kp-body3 { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: auto; }
 #ksbd-play .kp-3d .kp-dragging .kp-body3 { pointer-events: none; }
 #ksbd-play .kp-3d .kp-tag3 { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; max-width: 7.5rem; }
-#ksbd-play .kp-3d .kp-tag3 .kp-tn { display: block; max-width: 100%; font-size: 0.72rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the whole name, on two or three lines if it's long; the last word keeps the Guard beside it */
+#ksbd-play .kp-3d .kp-tag3 .kp-tn { display: block; max-width: 100%; font-size: 0.72rem; line-height: 1.15; overflow: visible; -webkit-line-clamp: none; overflow-wrap: anywhere; text-align: center; text-wrap: balance; }
+#ksbd-play .kp-3d .kp-tag3 .kp-tn > .kp-tl { white-space: nowrap; }
 #ksbd-play .kp-3d .kp-hp3 { width: 2.6rem; height: 5px; border-radius: 3px; background: #1a1516; border: 1px solid #0b0a0a; overflow: hidden; }
 #ksbd-play .kp-3d .kp-hp3 i { display: block; height: 100%; }
 #ksbd-play .kp-3d .kp-num3 { display: flex; align-items: center; gap: 0.3rem; font-size: 0.64rem; font-weight: 600; line-height: 1.1; white-space: nowrap; color: #fff6e4; text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
