@@ -114,7 +114,8 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   const canvas = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   const small = Math.min(screen.width, screen.height) < 600;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let sharp = Math.min(devicePixelRatio, 2), last = 0, slow = 0;
+  renderer.setPixelRatio(sharp);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   canvas.setAttribute('aria-hidden', 'true');
@@ -480,7 +481,11 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
   function tick() {
     raf = 0;
     if (!place || !canvas.isConnected || lost) return;
-    const now = performance.now();
+    const now = performance.now(), gap = now - last;
+    last = now;
+    // a device that can't keep up while things move gets a coarser picture
+    if (gap < 250) slow = gap > 45 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 12 && sharp > 1) { slow = 0; sharp = Math.max(1, sharp * 0.75); renderer.setPixelRatio(sharp); }
     if (glide) {
       const t = clamp((now - glide.start) / glide.ms, 0, 1), k = ease(t), a = glide.from, b = glide.to;
       (['x', 'z', 'dist', 'yaw', 'pitch'] as const).forEach(n => { cam[n] = a[n] + (b[n] - a[n]) * k; });
@@ -535,6 +540,6 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       at.far = camera.position.distanceTo(eye.set(o.x, o.y, o.z));
       return at;
     },
-    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, moving: !!raf }),
+    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, moving: !!raf, sharp }),
   };
 }

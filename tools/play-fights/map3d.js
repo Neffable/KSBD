@@ -1,7 +1,7 @@
 // Battles in 3D (D3 in play.js, tools/map3d): every fight, arena floor and home-made map opens in 3D
 // on a computer and draws something in every hex that has something in it; the board's hexes and tokens sit where the picture shows them however it's turned, taps, drags and pinches do what they should,
 // the switch is remembered, a .glb loads, and without WebGL or the file the flat map is there.
-// Only computers have it: phones and tablets keep the drawn map.
+// Phones and tablets open on the drawn map, with a button for it.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/map3d.js /tmp/site [screenshot folder]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const R = process.argv[2], SHOTS = process.argv[3];
@@ -51,7 +51,7 @@ const hex = (p, lit) => p.evaluate(lit => {
 }, lit);
 
 // a fighter is picked up by their body and follows the pointer: let go over a dark hex they go back, over a lit one they move there
-async function carried(p, go, drop) {
+async function carried(p, go, drop, least) {
   const from = await pos(p), grab = () => p.evaluate(() => { const t = document.querySelector('.kp-tok.kp-drag .kp-body3').getBoundingClientRect(); return [(t.left + t.right) / 2, (t.top + t.bottom) / 2]; });
   const feet = () => p.evaluate(() => { const v = KSBDPlay.d3.view(), o = v.canvas.getBoundingClientRect(), f = v.unit(KSBDPlay.state().waiting.u.id).feet; return [o.left + f.x, o.top + f.y]; });
   for (const lit of [false, true]) {
@@ -59,7 +59,7 @@ async function carried(p, go, drop) {
     const f = await feet(); A(Math.hypot(f[0] - h.x, f[1] - h.y) < 30, 'the model is not under the pointer: ' + f + ' / ' + h.x + ',' + h.y); A.deepEqual(await cam(p), c, 'the map moved instead'); A.equal(await p.locator('.kp-dropover').count(), lit ? 1 : 0);
     await shot(p, 'carried-' + (await p.evaluate(() => innerWidth)) + lit); await drop();
     if (lit) await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); else { await p.waitForTimeout(400); await calm(p); A.equal(await pos(p), from); const g = await feet(); A(Math.hypot(g[0] - home[0], g[1] - home[1]) < 2, 'not back in their hex'); }
-    await calm(p); await lined(p, 'after a drop');
+    await calm(p); await lined(p, 'after a drop', least);
   }
 }
 
@@ -124,12 +124,29 @@ async function touch(b) {
   A.deepEqual(p.errs, []); await p.close();
 }
 
-// phones and tablets keep the drawn map: no switch, no 3D file, even if 3D was picked before, and the Champion's Floor is offered all the same
+// phones and tablets open on the drawn map and fetch nothing of the 3D one until its button is pressed, even where a
+// mouse's choice was kept; then fingers work it, the choice is remembered, and Flat map goes back
 async function phone(b) {
-  for (const [n, o] of [['phone', devices['iPhone 13']], ['tablet', devices['iPad Pro 11 landscape']]]) {
-    const { defaultBrowserType, ...set } = o, p = await open(b, set, () => { try { localStorage.setItem('ksbd-play-map3d', 'on'); } catch (e) { /* none */ } });
-    const offered = () => p.locator('[data-enc=champion]').count(); await p.evaluate(() => { KSBDPlay.ui.screen = 'setup'; KSBDPlay._t.render(); }); A.equal(await offered(), 1, n + ' does not offer it');
-    await start(p); await p.locator('.kp-msvg').waitFor(); A.equal(await p.locator('.kp-3dbar').count(), 0, n); A.deepEqual(await p.evaluate(() => [KSBDPlay.d3.now, !!window.KSBDMap3D]), [false, false], n); A(await p.locator('.kp-board .kp-tok .kp-av').count() >= 3, n + ': the tokens'); await shot(p, n);
+  for (const [n, o] of [['phone', devices['iPhone 13']], ['phone on its side', devices['iPhone 13 landscape']], ['tablet', devices['iPad Pro 11 landscape']]]) {
+    const { defaultBrowserType, ...set } = o, p = await open(b, set, () => { try { localStorage.setItem('ksbd-play-map3d', 'on'); } catch (e) { /* none */ } }), t = await p.context().newCDPSession(p);
+    const send = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    await start(p); await p.locator('.kp-msvg').waitFor(); A.deepEqual(await p.evaluate(() => [KSBDPlay.d3.now, !!window.KSBDMap3D]), [false, false], n); A(await p.locator('.kp-board .kp-tok .kp-av').count() >= 3, n + ': the tokens'); await shot(p, n + '-flat');
+    A.equal(await p.locator('[data-d3]').count(), 1, n + ': one button'); await p.locator('[data-d3=on]').tap(); await in3d(p); await p.evaluate(() => KSBDPlay.d3.view().loaded()); await calm(p); await lined(p, n, 3); await shot(p, n);
+    // the buttons keep to the map, and nobody's name is off it
+    const out = await p.evaluate(() => { const m = document.querySelector('.kpa-map').getBoundingClientRect(), bad = []; document.querySelectorAll('.kp-3dbar button').forEach(q => { const r = q.getBoundingClientRect(); if (r.left < m.left || r.right > m.right + 1 || r.top < m.top || r.bottom > m.bottom || r.height < 30) bad.push(q.textContent); }); return bad; }); A.deepEqual(out, [], n + ': buttons');
+    // one finger moves it, two pinch and twist it, a tap on a lit hex is a step, and the hero can be dragged to one
+    const was = await pos(p), m = await p.evaluate(() => { const r = document.querySelector('.kpa-map').getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; });
+    let c = await cam(p), h = await hex(p, true); await send('touchStart', [[h.x, h.y]]); for (let k = 1; k < 6; k++) await send('touchMove', [[h.x + 8 * k, h.y + 5 * k]]); await send('touchEnd', []); await calm(p); A.notDeepEqual(await cam(p), c, n + ': a finger moves it');
+    c = await cam(p); const two = (r, a) => [[m[0] - Math.cos(a) * r, m[1] - Math.sin(a) * r], [m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r]];
+    await send('touchStart', two(40, 0)); for (let k = 1; k < 8; k++) await send('touchMove', two(40 + k * 4, k * 0.07)); await send('touchEnd', []); await calm(p);
+    const q = await cam(p); A(q.dist < c.dist * 0.8 && Math.abs(q.yaw - c.yaw) > 0.3, n + ': a pinch zooms and a twist turns'); A.equal(await p.evaluate(() => visualViewport.scale), 1, n + ': the page zoomed'); A.equal(await pos(p), was, n + ': not a step');
+    await p.locator('[data-d3=back]').tap(); await calm(p); await p.waitForTimeout(100);
+    h = await hex(p, true); await p.touchscreen.tap(h.x, h.y); await p.waitForFunction(i => { const w = KSBDPlay.state().waiting; return w && w.u && w.u.pos === i; }, h.i); await calm(p);
+    await start(p); await in3d(p); await calm(p); let last;
+    await carried(p, async (a, z) => { await send('touchStart', [a]); for (let k = 1; k < 7; k++) await send('touchMove', [last = [a[0] + (z[0] - a[0]) * k / 6, a[1] + (z[1] - a[1]) * k / 6]]); }, () => send('touchEnd', []), 3);
+    // an app left in the background loses its picture: the drawn map is there, then the 3D one again
+    await p.evaluate(() => KSBDPlay.d3.view().canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => !KSBDPlay.d3.now); await p.locator('.kp-msvg').waitFor(); await in3d(p); await calm(p); await lined(p, n + ', made again', 3); await shot(p, n + '-again');
+    await p.locator('[data-d3=flat]').tap(); await p.locator('.kp-msvg').waitFor(); await start(p); A.equal(await p.evaluate(() => KSBDPlay.d3.now), false, n + ': flat is remembered');
     A.deepEqual(p.errs, []); await p.close();
   }
 }
@@ -171,12 +188,15 @@ async function every(b) {
 }
 
 async function without(b) {
-  for (const [why, init, block] of [['no WebGL', () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; }], ['no file', null, true]]) {
-    const q = await open(b, { viewport: { width: 1200, height: 800 } }, init || undefined); if (block) await q.route('**/play-map3d.js*', r => r.abort());
-    await start(q); await q.waitForFunction(() => !KSBDPlay.d3.can(KSBDPlay.state().enc)); await q.locator('.kp-msvg').waitFor(); A.equal(await q.locator('.kp-3dbar').count(), 0, why); A.deepEqual(q.errs, [], why); await q.close();
-  }
-  // the graphics card gives out in the middle of a fight
-  const l = await open(b, { viewport: { width: 1200, height: 800 } }); await start(l); await in3d(l); await calm(l); await l.evaluate(() => KSBDPlay.d3.view().canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await l.waitForFunction(() => !KSBDPlay.d3.now); await l.locator('.kp-msvg').waitFor(); A.deepEqual(l.errs, []); await l.close();
+  const q = await open(b, { viewport: { width: 1200, height: 800 } }, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
+  await start(q); await q.waitForFunction(() => !KSBDPlay.d3.can(KSBDPlay.state().enc)); await q.locator('.kp-msvg').waitFor(); A.equal(await q.locator('.kp-3dbar').count(), 0, 'no WebGL'); A.deepEqual(q.errs, []); await q.close();
+  // the file doesn't come: the drawn map stays, and the button tries again
+  const f = await open(b, { viewport: { width: 1200, height: 800 } }); await f.route('**/play-map3d.js*', r => r.abort());
+  await start(f); await f.locator('[data-d3=on]', { hasText: 'Try again' }).waitFor(); await f.locator('.kp-msvg').waitFor(); await f.unroute('**/play-map3d.js*'); await f.locator('[data-d3=on]').click(); await in3d(f); A.deepEqual(f.errs, []); await f.close();
+  // the graphics card gives out in the middle of a fight: it comes back twice, then only when asked
+  const l = await open(b, { viewport: { width: 1200, height: 800 } }); await start(l);
+  for (let k = 0; k < 3; k++) { await in3d(l); await calm(l); await l.evaluate(() => KSBDPlay.d3.view().canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await l.waitForFunction(() => !KSBDPlay.d3.now); await l.locator('.kp-msvg').waitFor(); }
+  await l.waitForTimeout(900); A.equal(await l.evaluate(() => KSBDPlay.d3.now), false, 'it keeps trying'); await l.locator('[data-d3=on]').click(); await in3d(l); await calm(l); await lined(l, 'asked for again'); A.deepEqual(l.errs, []); await l.close();
 }
 
 (async () => {
