@@ -59,6 +59,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
     // a hit throws its damage dice once the d20 is down: a wager of 3 is one of them
     const hurt = await p.evaluate(() => KSBDPlay.state().log.slice(window.logAt).map(e => /Damage: 1d6 \[(\d)\]/.exec(e.html)).filter(Boolean).map(m => +m[1]));
     A.equal(t.length, 1 + hurt.length); if (hurt.length) A.deepEqual(t[1].dice.map(d => [d.sides, d.value, d.kept]), [[6, hurt[0], true]]);
+    if (hurt.length) A.equal(t[1].dice[0].color, '#b3171d', 'damage dice are red');
     const d20 = t[0].dice.filter(d => d.sides === 20 && d.kept); A.deepEqual(d20.map(d => d.value), [l.nat]);
     A.deepEqual(t[0].dice.filter(d => d.sides === 6).map(d => d.value), l.d6);
   }

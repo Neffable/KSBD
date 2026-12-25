@@ -14161,13 +14161,13 @@
         try {
           tray = window.KSBDDice.create(layer, off); lib = "ready";
           var seen = {};
-          tray.warm([{ sides: 6, color: BOON[0], ink: BOON[1] }, { sides: 6, color: CURSE[0], ink: CURSE[1] }].concat((G ? G.units : []).map(function (u) { var c = look(u); return { sides: 20, color: c[0], ink: c[1] }; }).filter(function (c) { var had = seen[c.color]; seen[c.color] = 1; return !had; })));
+          tray.warm([{ sides: 6, color: BOON[0], ink: BOON[1] }, { sides: 6, color: CURSE[0], ink: CURSE[1] }, { sides: 6, color: BLOW[0], ink: BLOW[1] }].concat((G ? G.units : []).map(function (u) { var c = look(u); return { sides: 20, color: c[0], ink: c[1] }; }).filter(function (c) { var had = seen[c.color]; seen[c.color] = 1; return !had; })));
         } catch (e) { off(); } // no WebGL
       };
       document.head.appendChild(s);
     };
-    // a hero's d20 is the colour of their portrait, a foe's is black
-    var BOON = ["#c08a2c", "#fff6dc"], CURSE = ["#50307c", "#f0e4ff"];
+    // a hero's d20 is the colour of their portrait, a foe's is black. Boon d6s are gold, curses purple and damage red
+    var BOON = ["#c08a2c", "#fff6dc"], CURSE = ["#50307c", "#f0e4ff"], BLOW = ["#b3171d", "#fff1e6"];
     function look(u) {
       if (!u || u.side !== "pc") return ["#2a2124", "#ff9a80"];
       var el = root.querySelector(".kp-pp-" + CSS.escape(u.tpl || u.key || "x")), c = el && getComputedStyle(el).getPropertyValue("--pc").trim();
@@ -14198,7 +14198,7 @@
       while (queue.length && n + queue[0].d.length <= 12) { n += queue[0].d.length; list.push(queue.shift()); }
       var s = list[0].pace, still = reducedMotion(), dice = [], first = byId(list[0].by), rect = table();
       list.forEach(function (o) {
-        var c = look(byId(o.by)), six = o.neg ? CURSE : BOON;
+        var c = look(byId(o.by)), six = o.blow ? BLOW : o.neg ? CURSE : BOON;
         o.at = -1;
         o.d.forEach(function (x) { if (x[2] && (o.at < 0 || x[0] === 20)) o.at = dice.length; dice.push({ sides: x[0] === 20 ? 20 : 6, value: clamp(Math.round(+x[1]) || 1, 1, x[0] === 20 ? 20 : 6), color: x[0] === 20 ? c[0] : six[0], ink: x[0] === 20 ? c[1] : six[1], kept: !!x[2] }); });
       });
