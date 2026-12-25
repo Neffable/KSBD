@@ -13160,7 +13160,7 @@
   // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
   // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
   var LOOKS = (function () {
-    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"], ["penitent-labour-brigade", "Penitent"], ["wardevil", "Red devil"], ["flayer", "Bloody Fighter"], ["an-ebon-devil", "Ebon devil"], ["elemvy-guile", "Elemvy Guile"], ["old-dewclaw", "Werewolf"], ["unbound-devil", "Monster"], ["legion", "Butcher"], ["bruiser", "Devil bruiser"], ["night-district-pit-champion", "Pit champion"], ["city-of-knives-duelist", "Knives duelist"], ["judge-of-the-heretic-s-court", "Demon Lady"]];
+    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"], ["penitent-labour-brigade", "Penitent"], ["wardevil", "Red devil"], ["flayer", "Bloody Fighter"], ["an-ebon-devil", "Ebon devil"], ["elemvy-guile", "Elemvy Guile"], ["old-dewclaw", "Werewolf"], ["unbound-devil", "Monster"], ["legion", "Butcher"], ["bruiser", "Devil bruiser"], ["night-district-pit-champion", "Pit champion"], ["city-of-knives-duelist", "Knives duelist"], ["judge-of-the-heretic-s-court", "Demon Lady"], ["frog", "Frog monk"], ["a-demiurge-s-herald", "Candle Sorcerer"], ["sword-law-initiates", "Alien samurai"], ["twenty-five-purities-monk", "Alchemist Monk"]];
     var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
     function find(m) { return ALL.filter(function (a) { return a[0] === m; })[0]; }
     // null when it's nothing out of the ordinary
@@ -13253,9 +13253,9 @@
     }
     // foes who can share another's model: Layla Brimstone is a Gun Witch, and a knight's master is a knight
     var SAME = { "layla-brimstone": "gun-witch", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "hunter-school-killer": "elemvy-guile", "void-drift-devils": "unbound-devil" };
-    // and a pair with one stat block, told apart by name. Of nameless Pursuers every second one is the archer
+    // and a pair with one stat block, told apart by name. Nameless Pursuers take turns: the ring dancer, the archer, the frog
     function twin(u) {
-      if (u.key === "pursuer") return G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 2 ? "archer" : "";
+      if (u.key === "pursuer") return ["", "archer", "frog"][G.units.filter(function (x) { return x.key === u.key; }).indexOf(u) % 3];
       var m = /^(?:Blue Bellied (Meng)|Red Tusked (Saar))\b/.exec(u.name); return m ? (m[1] || m[2]).toLowerCase() : "";
     }
     // nobody ready-made in this fight has a model, so they're lent: Allison's to the first of the party and
