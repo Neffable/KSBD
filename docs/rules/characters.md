@@ -12,17 +12,21 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 2. **Attributes**: six ratings in two groups that shape your out-of-combat rolls and set a few numbers on your sheet. Two characters on the same Path and Discipline come out with different bodies and temperaments. See [Attributes](#attributes) below.
 3. **Path**: your role in a fight. There are four:
 
-    | Path | Role | Base Def / HP | Path mechanic |
+    | Path | Role | Base Def / HP, benefit | Path mechanic |
     | --- | --- | --- | --- |
-    | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: bonus effects when its Discipline's condition is met |
-    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Finishing Blow* vs bloodied targets; Pressing a bloodied foe gives 1 more Flame |
-    | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12 | *Kindle*: pass Flame to allies at range (Exalted's power exchange), grant vigor, clear statuses |
-    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells (ICON's aether). Spells are resisted by a target of higher Tier |
+    | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
+    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Untouched*: once a round, when a foe's Strike misses you, gain 1 Flame |
+    | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12, Guard +1 | *Steady Breath*: once a round, when a foe Presses you, gain 1 Flame |
+    | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells. Spells are resisted by a target of higher Tier |
 
 4. **Discipline**: your job within that role. There are four per Path, each with traits, a Halo active effect, a Signature and an ability list with talents and masteries. It climbs a five-rung ladder as you gain Tiers. See [Disciplines](disciplines.md).
 5. **Trees**: each martial art style is its own ability tree, open to any Path. The Art isn't a tree: sorcerers learn [Words of the Art](art.md) that combine into spells. See [Experience and trees](trees.md).
 6. **Modes**: every technique has a short Origin mode. A Devil using a dodge leaves a burst of black flame; an Angel using it reflects light that dazzles.
 7. **Loadout**: you know many techniques but bring **six active abilities and your Signature** into a fight, chosen between fights. Nothing else takes a slot: you bring every Form and stance you know and stand in one at a time ([changing](styles.md#change-form) takes an action), style passives are [always on](styles.md#always-on), and interrupts are an action type everyone has. This is the main guard against slow turns: build deep, play from a short list.
+
+??? note "Design note"
+
+    Iron, Edge and Breath each give a Defense, HP, one small benefit and one mechanic, and nothing else (December 2026). All four Disciplines of the Path use that mechanic the same way; before this it changed with the Discipline. The three read as a set: once a round, each gains Flame from one thing a foe does to them, and none of them needs an ally nearby. Art keeps its Will die and a rider for each Discipline for now.
 
 Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
 
@@ -36,7 +40,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence; more cost XP).
-7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier), Armor (Path + worn armour), Edge (Tier + weapon, +1 on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
+7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), Edge (Tier + weapon, +1 on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
 8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 
 ### Starting above Tier I

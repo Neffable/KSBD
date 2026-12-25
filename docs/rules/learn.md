@@ -41,7 +41,7 @@ They go up as you climb Tiers, and they rarely change in the middle of a fight. 
 
 ## One round, with real numbers
 
-You're a Tier I healer with a sword: Defense 8, Guard 3, Edge 2, Armor 1, 16 HP, and +1 to hit. A [devil gang bruiser](foes.md#sample-foes) blocks the alley: Defense 6, Guard 3, no Armor, 24 HP. You both start with no Flame.
+You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, Edge 2, Armor 1, 16 HP, and +1 to hit. A [devil gang bruiser](foes.md#sample-foes) blocks the alley: Defense 6, Guard 3, no Armor, 24 HP. You both start with no Flame.
 
 **Your turn**
 
@@ -52,9 +52,9 @@ You're a Tier I healer with a sword: Defense 8, Guard 3, Edge 2, Armor 1, 16 HP,
 
 **The bruiser's turn**
 
-1. It gains 1 Flame and Presses you. *It has 3 Flame, and your Guard is down to 2.*
-2. It Strikes with 2 Flame and holds 1 back. The GM rolls 9, plus 1 to hit: 10 beats your Defense of 8.
-3. Two Flame isn't enough for a die, so it just counts as 2. The bruiser's Edge is 6 (the GM has it on the foe's card), so that's 8, less your Armor of 1. You take 7, and you're down to 9 HP.
+1. It gains 1 Flame and Presses you. *It has 3 Flame, and your Guard is down to 3.* Your Path has an answer to that: once a round, when a foe Presses you, you gain 1 Flame. *You have 1 Flame.*
+2. It Strikes with all 3 Flame, because your Guard won't let it spend less. The GM rolls 9, plus 1 to hit: 10 beats your Defense of 8.
+3. Three Flame is one die: 2. The bruiser's Edge is 6 (the GM has it on the foe's card), so that's 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
 
 Then the next hero acts, and the round goes on. The bruiser's Guard is 3 again, but if a friend Presses it before your next turn, your Strike gets cheaper. **Pressing the same foe together is how a group brings down something big.**
 
@@ -100,7 +100,7 @@ The first choice that changes how you play is your **Path**:
 | --- | --- | --- |
 | Stand in front and take the hits | **Iron** | The most HP, and Armor from the start. The most forgiving |
 | Kill things quickly | **Edge** | Hard to hit, but it doesn't take many hits to drop you |
-| Keep your friends going | **Breath** | You share Flame and shield people. Good if you like helping |
+| Keep your friends going | **Breath** | You heal, shield and teach. Foes need 1 more Flame to Strike you. Good if you like helping |
 | Bend the world with sorcery | **Art** | The most to read. Better as a second character |
 
 You don't need to read every page about characters. After [Characters](characters.md), read only your own [Origin](origins.md), your own [Discipline](disciplines.md) and one [martial style](styles.md). There are 23 styles. Choose by the picture and the first line, because you can learn others later.

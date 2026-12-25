@@ -213,7 +213,7 @@ def parse_paths(docs):
     _need(rows and rows[0][0] == "Path", "characters.md", "the Path table")
     paths = []
     for path, role, stats, mech in rows[1:]:
-        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?(?:, Edge \+(\d+))?", stats)
+        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?(?:, Edge \+(\d+))?(?:, Guard \+(\d+))?$", stats)
         _need(m, "characters.md", f"Defense/HP for {path}")
         mm = re.match(r"\*(.+?)\*:?\s*(.*)", mech)
         paths.append({
@@ -223,6 +223,7 @@ def parse_paths(docs):
             "hp": int(m.group(2)),
             "armor": int(m.group(3) or 0),
             "edge": int(m.group(4) or 0),
+            "guard": int(m.group(5) or 0),
             "mechanic": plain(mm.group(1)) if mm else "",
             "mechanicText": plain(mm.group(2)) if mm else plain(mech),
         })
@@ -329,7 +330,7 @@ def parse_disciplines(docs):
                         d[key] = f
                         break
                 else:
-                    m = re.match(r"\*\*(.+?)\*\*:\s*(.*)", b)
+                    m = re.match(r"\*\*(.+?)\*\*:\s*(.*)", b)  # an Art Discipline's Will rider
                     if m:
                         d["rider"] = {"name": plain(m.group(1)), "text": plain(m.group(2))}
                         continue
@@ -349,7 +350,7 @@ def parse_disciplines(docs):
                  "masteryBonus": stat_bonus(plain(r[5])) if type_cell(r[1])[0] == "Passive" else None}
                 for r in rows[1:]
             ]
-            for key in ("core", "halo", "signature", "rider"):
+            for key in ("core", "halo", "signature"):
                 _need(d.get(key), "disciplines.md", f"the {key} of {name}")
             discs.append(d)
     for d in discs:

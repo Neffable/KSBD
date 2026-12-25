@@ -79,7 +79,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Flame** | Your momentum in a fight. A Press builds it and a Strike spends it ([Flame](combat.md#flame)) |
 | **Form** | The stance a martial style teaches first. You're in one at a time ([Change Form](styles.md#change-form)) |
 | **Gambit** | An attack that does something other than damage ([Gambits](combat.md#gambits)) |
-| **Guard** | The least Flame a Strike against you needs. It's 2 + your Tier |
+| **Guard** | The least Flame a Strike against you needs. It's 2 + your Tier, and 1 more on the Breath Path |
 | **Halo** | How brightly your power is showing, from 0 to 10. It unlocks your bigger moves ([Halo](combat.md#halo)) |
 | **Interrupt** | Something you do when it isn't your turn, once a round |
 | **Keystone** | The big technique at the end of one branch of a martial style. It makes the Form stronger |

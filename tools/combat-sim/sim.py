@@ -7,12 +7,14 @@ Run: python3 tools/combat-sim/sim.py            (encounter tuning)
      python3 tools/combat-sim/sim.py liquor     (devil liquor test, about 15 seconds)
 """
 import os, random, statistics as st
-PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus
+PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0,0,1),'Art':(7,12,0)}  # Defense, HP, Armor, Edge bonus, Guard bonus
 # A Press works without a roll (combat.md, December 2026). PRESS=flat, the default: 2 Flame and 1 Guard
 # every time. PRESS=roll goes back to the rule before that, with everything below it. PRESS=boon: flat, with
 # 1 more Flame if it would have had a boon and 1 less if a curse. PRESS=boonx: that, but Scale doesn't count.
 # MOB_PRESS=1: a Press takes a body off a mob; 2: only the first Press on it each round does.
-# EDGE_PRESS=bloodied: the Edge Path's extra Flame comes from Pressing a bloodied foe. RUSH=flame: a Rush is
+# EDGE_PRESS=missed, the default: once a round, Iron gains 1 Flame when a Strike hits it, Edge when one misses it and
+# Breath when it's Pressed (path_flame). EDGE_PRESS=bloodied goes back to the Edge Path's 1 more Flame from Pressing
+# a bloodied foe, and nothing for the others. RUSH=flame: a Rush is
 # worth 1 more Flame (table.py). LIGHT_FIRST: the extra Flame from a light weapon's first Press each fight.
 # WEAPON_HIT: to-hit for light, medium and heavy weapons. HEAVY_DEF: Defense while wielding a heavy one.
 # ARMOUR_TO: what worn armour adds to, 'armor' or (as it was) 'guard'. ARMOR_CAP: the most Armor a character can have (it was 3). FOE_HP and PC_HP multiply HP, and FOE_GUARD and
@@ -20,7 +22,7 @@ PATHS={'Iron':(6,16,2),'Edge':(10,10,0,1),'Breath':(8,12,0),'Art':(7,12,0)}  # D
 PRESS = os.environ.get('PRESS', 'flat')
 AUTO = PRESS != 'roll'
 MOB_PRESS = int(os.environ.get('MOB_PRESS', 2 if AUTO else 0))
-EDGE_PRESS = os.environ.get('EDGE_PRESS', 'bloodied' if AUTO else '')
+EDGE_PRESS = os.environ.get('EDGE_PRESS', 'missed' if AUTO else '')
 RUSH = os.environ.get('RUSH', 'flame' if AUTO else 'boon')
 LIGHT_FIRST = int(os.environ.get('LIGHT_FIRST', int(AUTO)))
 WEAPON_HIT = [int(x) for x in os.environ.get('WEAPON_HIT', '2,1,0' if AUTO else '1,0,0').split(',')]
@@ -54,6 +56,13 @@ def bodies(t):
     if getattr(t, 'pressed_in', 0) == NOW[0]: return 0
     t.pressed_in = NOW[0]
     return 1
+FLAME_ON = {'Iron': 'hit', 'Edge': 'miss', 'Breath': 'press'}
+def path_flame(t, what):
+    """Three Paths' mechanics: once a round, 1 Flame when a foe's Strike hits you (Iron), its Strike misses you
+    (Edge) or it Presses you (Breath)."""
+    if EDGE_PRESS == 'missed' and t.side == 'pc' and FLAME_ON.get(t.path) == what and getattr(t, 'flamed_in', 0) != NOW[0]:
+        t.flamed_in = NOW[0]
+        t.F = min(10, t.F + 1)
 def hurt_half(t): return t.mob is None and t.HP <= t.maxHP / 2
 def roll(net):
     r=random.randint(1,20)
@@ -73,11 +82,12 @@ DEFAULT_ARMOUR = {'Iron': 'heavy', 'Edge': 'none', 'Breath': 'light', 'Art': 'no
 
 
 def pc(path,T,cfg):
-    d,hp,ar,*pe=PATHS[path]
+    d,hp,ar,*more=PATHS[path]
+    pe,pg=(more+[0,0])[:2]
     hp=hp+cfg['pc_hp_per_tier']*T
     we, wh, wd = WEAPONS[cfg.get('weapon', 'medium')]
     ag, aa = ARMOUR[cfg.get('armour', DEFAULT_ARMOUR[path])]
-    c=C(path,'pc',T,d+wd,hp,min(ARMOR_CAP,ar+aa),2+T+ag,T+we+sum(pe),T-1,role=path)
+    c=C(path,'pc',T,d+wd,hp,min(ARMOR_CAP,ar+aa),2+T+ag+pg,T+we+pe,T-1,role=path)
     c.press_hit=wh
     c.strike_hit=wh
     c.quick=LIGHT_FIRST if cfg.get('weapon') == 'light' else 0  # the first Press of a fight gives this much more Flame
@@ -127,12 +137,16 @@ def turn(a,allies,enemies,cfg):
             if r>=t.Def:
                 d=flame(a.F)+a.Edge-t.Armor+dmg_bonus(a)+(a.T if r>=20 else 0)
                 d=max(1,d); take(t,d,a.T); t.press=0; a.F=0
-            else: a.F=max(0,a.F-1)
+                path_flame(t, 'hit')
+            else:
+                a.F=max(0,a.F-1)
+                path_flame(t, 'miss')
             struck=True
         elif not pressed and AUTO:
             a.F=min(10,a.F+pressed_for(scale+attack_bonus(a),a.path=='Edge',hurt_half(t),scale)+getattr(a,'quick',0)); a.quick=0; pressed=True
             if t.mob is None: t.press+=1
             else: t.mob-=bodies(t)
+            path_flame(t, 'press')
         elif not pressed:
             r=roll(scale+attack_bonus(a))+getattr(a,'press_hit',0)
             if r>=t.Def:

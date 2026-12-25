@@ -13,15 +13,17 @@ Your Discipline is your job in a fight. Each Path has four, and you pick one. Re
 | [Breath](#breath) | [Halo-Bearer](#halo-bearer), [Atru Mystic](#atru-mystic), [Iron Monk](#iron-monk), [The Master](#the-master) |
 | [Art](#art) | [White Hand](#white-hand), [Red Hand](#red-hand), [Word-Smith](#word-smith), [The Refined](#the-refined) |
 
-Every entry has the same parts: a **core trait** that works from the start, a **Halo active effect** that turns on at Halo 3, a **Signature** you can use at Halo 6, a rider on your Path's own power, and a list of abilities to choose from (eight for most).
+Every entry has the same parts: a **core trait** that works from the start, a **Halo active effect** that turns on at Halo 3, a **Signature** you can use at Halo 6, and a list of abilities to choose from (eight for most). Art Disciplines also have a rider that changes the Will die.
 
 ??? note "Design note"
 
     Art has four Disciplines, one per colour of the Art that players can learn, and the Black Art is not a player option.
 
+    In Iron, Edge and Breath the Path mechanic is the same for all four Disciplines (December 2026, see [Characters](characters.md)). Anything that used to change it for one Discipline is gone, or is now one of that Discipline's own traits. Art still has a rider for each Discipline.
+
 ## How a Discipline works
 
-- **Rung 1 (Tier I):** the core trait, your Path rider, and **two abilities** from the list.
+- **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
 - **Rung 2 (Tier II):** the core trait's upgrade, and one more ability.
 - **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability.
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
@@ -39,13 +41,12 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 **Plays like:** Stand in front, soak the hits and punish whoever lands them. Lowest Defense, most HP and built-in Armor.
 
-**Heroics** (Iron's Path mechanic): each Iron Discipline names a trigger. Once a round when it happens, gain 1 Flame and +1 Edge on your next Strike.
+**Heroics** (Iron's Path mechanic): once a round, when a foe's Strike hits you, gain 1 Flame. It counts even if the hit does no damage.
 
 ### Belligerent Knight
 
 *absorbs the Fury: scarred, raging, blood-soaked.* A front-line brawler who grows stronger as they bleed.
 
-- **Heroics trigger**: When a Strike damages you.
 - **Core trait, *Fed by Wounds***: When a Strike damages you, gain 2 Flame. *Rung 2:* Gain 3 Flame instead, and 1 Halo.
 - *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3).
 - **Halo active, *Battle Trance***: +2 Edge on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 Edge, and +1 more while you carry any Wound.
@@ -66,7 +67,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *absorbs the Law: keeper of the Old Law in a corrupt city.* A protector who holds the line and punishes those who break the law.
 
-- **Heroics trigger**: When an ally at Close to you is attacked.
 - **Core trait, *Tenets***: Write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**, and so does a foe that attacks an ally at Close to you. You may Strike a Guilty foe at Guard − 2. *Rung 2:* Guilty foes also take a curse on attacks against your allies.
 - **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor. *Rung 3:* The Armor reaches allies within Short, and they gain 1 vigor at the start of your turn.
 - **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage. *Rung 5 Ultimate: the pillar lasts until the end of the fight or until you fall, but a foe can force its way to Close by spending 3 Flame.*
@@ -86,8 +86,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *the first draft's charging bruiser.* A charger who rushes, collides and smashes foes into the scenery.
 
-- **Heroics trigger**: When you Rush, or push a foe into a hazard or another creature.
-- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. *Rung 2:* Your Rush moves three bands and pushes two.
+- **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame. *Rung 2:* Your Rush moves three bands and pushes two.
 - **Halo active, *Earthshaker***: Each time your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
 - **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone. *Rung 5 Ultimate: the line goes to Extreme and you can turn once along it.*
 
@@ -106,7 +105,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a gang leader who fights with their crew.* A leader whose crew fights for them.
 
-- **Heroics trigger**: When you lose a lackey or a foe falls.
 - **Core trait, *The Crew***: You come with a **Lackeys** mob of four bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well. *Rung 3:* It also gives the lackey's target −1 Guard.
 - **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame. *Rung 5 Ultimate: the crew comes back to full first, even if none were standing, and the target is also Stunned.*
@@ -124,15 +122,14 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ## Edge
 
-**Plays like:** Fast, slippery and deadly against wounded foes. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
+**Plays like:** Fast, slippery and hard to hit, and every miss feeds you. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
 
-**Finishing Blow** (Edge's Path mechanic): a Strike against a bloodied foe gets an extra effect set by your Discipline. Pressing a bloodied foe gives you 1 more Flame.
+**Untouched** (Edge's Path mechanic): once a round, when a foe's Strike misses you, gain 1 Flame.
 
 ### Cutter
 
 *a White-Art-touched swordsman.* A swordsman of single, perfect cuts who eventually cuts without a blade.
 
-- **Finishing Blow**: Finishing Blow against a bloodied foe adds +Tier damage and ignores 1 Armor.
 - **Core trait, *One Cut***: Your first Strike each fight gets +Tier Edge. *Rung 2:* Also on your first Strike after each foe falls.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor and reach Short. *Rung 3:* Ignore 2 Armor and reach Medium.
 - **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s bonus, even if that's already spent. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
@@ -152,9 +149,9 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a stealth killer of the Shades.* A stealth killer who steps between shadows and strikes the distracted.
 
-- **Finishing Blow**: Finishing Blow against a foe that can't see you drops it outright if it's a mob or a standard foe. An elite or a Legend takes + twice your Tier damage instead.
 - *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Finishing Blow*, *Backstab* and *Mark the Throat* all use this.
 - **Core trait, *Shade-Step*** · Free: Once a turn, teleport one band if you start and end in shadow or Concealment. *Rung 2:* Two bands, from anywhere.
+- *Finishing Blow*: your Strike drops a mob or a standard foe outright if the foe can't see you and is at half HP or less (for a mob, half its bodies or fewer). An elite or a Legend takes + twice your Tier damage instead. Count the foe's real HP: an ability that makes it count as bloodied doesn't help here.
 - **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
 - **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard. *Rung 5 Ultimate: full wager against each.*
 
@@ -173,7 +170,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a counter-fighter.* A one-on-one fighter who waits, reads and punishes.
 
-- **Finishing Blow**: Finishing Blow against your challenged foe is a crit on any hit.
 - **Core trait, *Challenge***: Name one foe a fight: you get +1 Defense and +1 to hit against it, and it takes a curse attacking anyone else. *Rung 2:* When your challenged foe falls, Challenge another at once.
 - **Halo active, *Riposte*** · Interrupt: Once a round, when your challenged foe misses you, Strike it. *Rung 3:* Riposte against any foe that misses you.
 - **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost. Your challenged foe must attack you if it can. *Rung 5 Ultimate: the counters ignore Guard and Armor.*
@@ -195,7 +191,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
 
-- **Finishing Blow**: Finishing Blow against your Quarry adds your Halo to the damage.
 - **Core trait, *Quarry*** · Free: Mark one foe at the start of a fight. You always know where it is, it can't hide from you, and your Strikes against it get +1 Edge. When it falls, you can spend an action to mark a new one. *Rung 2:* +2 Edge instead, and when your Quarry falls you mark a new one at once, for free.
 - *Shadow School*: choose one of the six schools below at creation. *Second School* teaches you more. Each gives you one effect in a fight and one outside it. If you learn [the Shadow Arts](styles/the-shadow-arts.md#clans-and-tricks), your Shadow School is your clan there, and the Form is free. A *Second School* gives you its effects, not a second clan.
 - *Moth*: **In a fight**, your free move can cover two bands, and difficult features never slow you. **Outside**, you walk on water and along ropes and ledges, and no fall hurts you.
@@ -220,15 +215,15 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ## Breath
 
-**Plays like:** Feed your allies Flame and vigor and clear their statuses, while still holding your own in a fight.
+**Plays like:** Lift up your allies with vigor, blessings and lessons, while still holding your own in a fight. Your Guard is 1 higher than anyone else's, and a foe that Presses you feeds you.
 
-**Kindle** (Breath's Path mechanic, 1 action): spend Flame to give that much to an ally within Medium, or give vigor equal to twice the Flame spent, or clear one status for 2 Flame. Your Discipline adds a rider.
+**Steady Breath** (Breath's Path mechanic): once a round, when a foe Presses you, gain 1 Flame.
 
 ### Halo-Bearer
 
 *a cultivator who shares their flame.* A support who shares Flame and vigor and burns brightest of the party.
 
-- **Kindle rider**: Kindle costs you 1 less Flame per transfer.
+- *Kindle*: as an action, spend Flame to give an ally within Medium that much Flame, or vigor equal to twice that.
 - **Core trait, *Shared Flame***: When you Kindle, the ally also gains 1 Halo. *Rung 2:* The ally also gains vigor equal to your Tier.
 - **Halo active, *Corona***: Allies within Short gain 1 Flame at the start of their turns. *Rung 3:* Allies within Medium, and they gain 1 vigor too.
 - **Signature, *Sun Among Us*** · Action: Every ally in the scene gains Flame to 10 and 3 Halo. *Rung 5 Ultimate: every ally may also use their own Signature this round regardless of Halo.*
@@ -248,7 +243,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a priest of paradox prayers.* A priest whose paradox prayers bless allies and confound foes.
 
-- **Kindle rider**: Kindle can also give a boon on the ally's next roll instead of Flame.
 - **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its rolls until the end of its next turn. *Rung 2:* Both at once.
 - **Halo active, *Two Truths***: Each of your prayers affects two targets. *Rung 3:* Three targets, and the boon or curse is doubled.
 - **Signature, *Atru's Answer*** · Action: For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse. *Rung 5 Ultimate: it lasts for the rest of the fight, or until you're defeated.*
@@ -268,7 +262,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *absorbs the Beggar: a drunken, mocking street fighter.* An unarmed street fighter who mocks, drinks and fights with anything to hand.
 
-- **Kindle rider**: You can Kindle yourself, at the normal rate.
 - **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you. *Rung 2:* Twice per fight.
 - **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn. *Rung 3:* Also gives you 1 Flame.
 - **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned. *Rung 5 Ultimate: the Strike's damage is doubled.*
@@ -288,7 +281,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a renowned, impatient teacher of a school.* A teacher who instructs a student mid-fight and turns foes' blows aside.
 
-- **Kindle rider**: Kindle on your student is free once a round.
 - **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 Flame, and +1 boon if it's a Strike. *Rung 2:* Instruct is a free action once a round.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
 - **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail. *Rung 3:* Also allies at Close to you.
