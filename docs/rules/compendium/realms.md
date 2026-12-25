@@ -29,7 +29,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 ### Face Door
 
-*Tier II standard, controller.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
+*Tier II standard, controller.* Def 8, Guard 4, Edge 3, Armor 0, HP 18, Flame 1.
 
 **Attacks.** None.
 
@@ -61,7 +61,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#yre-the-fractal-treasur
 
 ### Clerk knight
 
-*Tier II standard, leader.* Def 8, Guard 4, Edge 3, Armor 0, HP 12, Flame 1.
+*Tier II standard, leader.* Def 8, Guard 4, Edge 3, Armor 0, HP 18, Flame 1.
 
 **Attacks.** A lotus staff (no tag).
 
@@ -90,7 +90,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Godship
 
-*Tier V elite, artillery.* Def 7, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
+*Tier V elite, artillery.* Def 7, Guard 8, Edge 6, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Cannon (Gun).
 
@@ -123,7 +123,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Ring of Power champion
 
-*Tier III elite, brute.* Def 6, Guard 6, Edge 5, Armor 1, HP 34, Flame 3.
+*Tier III elite, brute.* Def 6, Guard 6, Edge 5, Armor 1, HP 51, Flame 3.
 
 **Attacks.** Ki Rata fists (Unarmed).
 
@@ -140,7 +140,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Imperial satrap
 
-*Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
+*Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 41, Flame 4.
 
 **Attacks.** A jian (Bladed).
 
@@ -157,7 +157,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Star Emperor's emissary
 
-*Tier V elite, controller.* Def 8, Guard 8, Edge 6, Armor 1, HP 32, Flame 5.
+*Tier V elite, controller.* Def 8, Guard 8, Edge 6, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Fists, after its master (Unarmed).
 
@@ -190,7 +190,7 @@ Lore: [Realms beyond Throne](../../lore/places/realms.md#the-celestial-empire-an
 
 ### Golden Army warlord
 
-*Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 27, Flame 4.
+*Tier IV elite, leader.* Def 8, Guard 7, Edge 5, Armor 1, HP 41, Flame 4.
 
 **Attacks.** A gilded halberd (Bladed).
 
@@ -207,7 +207,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Hollowed Key-bearer
 
-*Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 23, Flame 2.
+*Tier III standard, brute.* Def 6, Guard 5, Edge 5, Armor 0, HP 35, Flame 2.
 
 **Attacks.** Bare hands (Unarmed).
 

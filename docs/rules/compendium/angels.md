@@ -15,7 +15,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Concordant Harmony patrol
 
-*Tier II standard, defender; Concordant Knight template.* Def 8, Guard 5, Edge 3, Armor 1, HP 12, Flame 1.
+*Tier II standard, defender; Concordant Knight template.* Def 8, Guard 5, Edge 3, Armor 1, HP 18, Flame 1.
 
 **Attacks.** Armoured fists (Unarmed).
 
@@ -30,7 +30,7 @@ Lore: [Peoples](../../lore/peoples.md#angels-controlled-nuclear-explosions-in-ar
 
 ### Root warden
 
-*Tier III elite, defender; Root Knight template.* Def 8, Guard 7, Edge 4, Armor 2, HP 23, Flame 3.
+*Tier III elite, defender; Root Knight template.* Def 8, Guard 7, Edge 4, Armor 2, HP 35, Flame 3.
 
 **Attacks.** Krayu Mat fists (Unarmed).
 
@@ -47,7 +47,7 @@ Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).
 
 ### Guild attack angel
 
-*Tier III elite, brute.* Def 6, Guard 6, Edge 5, Armor 1, HP 34, Flame 3.
+*Tier III elite, brute.* Def 6, Guard 6, Edge 5, Armor 1, HP 51, Flame 3.
 
 **Attacks.** Shell fists (Unarmed).
 
@@ -66,7 +66,7 @@ Lore: [Factions](../../lore/factions.md).
 
 ### Petal Knight assassin
 
-*Tier III standard, skirmisher; Petal Knight template.* Def 10, Guard 5, Edge 4, Armor 0, HP 11, Flame 2.
+*Tier III standard, skirmisher; Petal Knight template.* Def 10, Guard 5, Edge 4, Armor 0, HP 17, Flame 2.
 
 **Attacks.** Throwing needles (Bladed, Thrown).
 
@@ -83,7 +83,7 @@ Lore: [Peoples](../../lore/peoples.md#the-three-paths-of-the-angels).
 
 ### Thorn outrider
 
-*Tier III standard, skirmisher; Thorn Knight template.* Def 10, Guard 5, Edge 4, Armor 1, HP 11, Flame 2.
+*Tier III standard, skirmisher; Thorn Knight template.* Def 10, Guard 5, Edge 4, Armor 1, HP 17, Flame 2.
 
 **Attacks.** A lance (Bladed).
 

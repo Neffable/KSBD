@@ -26,6 +26,11 @@ STATS = re.compile(r'Def (\d+), Guard (\d+), Edge (\d+), Armor (\d+), '
                    r'(?:HP \(?(\d+)(?: × player characters)?|threshold (\d+), (\d+) bodies)')
 
 
+# The blocks print the HP a foe fights with, half more than the bare engine was tuned on
+# (foes.md, December 2026). The bare fights here, and table.py, start from the old number.
+def bare(hp): return round(hp / 1.5)
+
+
 def load():
     """Return {name: dict(T, kind, Def, Guard, Edge, Armor, HP, thr, bodies)}."""
     foes = {}
@@ -47,7 +52,7 @@ def load():
                 T = ROMAN[t.group(1) or t.group(2)]
                 foes[name] = dict(T=T, kind=t.group(3), Def=int(s.group(1)), Guard=int(s.group(2)),
                                   Edge=int(s.group(3)), Armor=int(s.group(4)),
-                                  HP=int(s.group(5) or 0), thr=int(s.group(6) or 0),
+                                  HP=bare(int(s.group(5) or 0)), thr=int(s.group(6) or 0),
                                   bodies=int(s.group(7) or 0))
                 name = None
     return foes

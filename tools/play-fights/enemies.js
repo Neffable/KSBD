@@ -89,7 +89,7 @@ async function moves(b, part, of) {
   const uses = new Set(list.map(m => m.p)); A.equal(uses.size, await p.evaluate(() => Object.keys(KSBDPlay.monsters.moves.KINDS).length), 'a kind that never does anything');
   // no two Signatures, and phases only on Legends
   const sigs = list.filter(m => m.p === 'sig'), ph = list.filter(m => m.p === 'phase'), rest = list.filter(m => m.p !== 'sig' && m.p !== 'phase'), foes = [];
-  while (sigs.length || rest.length || ph.length) { const made = [...sigs.splice(0, 1), ...rest.splice(0, 4)]; if (ph.length) { made.push({ ...ph.shift(), at: 2 }); if (ph.length) made.push({ ...ph.shift(), at: 3 }); } foes.push({ base: '', T: 2, F: 4, HP: 34, HPper: 14, kind: made.some(m => m.p === 'phase') ? 'Legend' : foes.length % 3 ? 'elite' : 'standard', made }); }
+  while (sigs.length || rest.length || ph.length) { const made = [...sigs.splice(0, 1), ...rest.splice(0, 4)]; if (ph.length) { made.push({ ...ph.shift(), at: 2 }); if (ph.length) made.push({ ...ph.shift(), at: 3 }); } foes.push({ v: 2, base: '', T: 2, F: 4, HP: 34, HPper: 14, kind: made.some(m => m.p === 'phase') ? 'Legend' : foes.length % 3 ? 'elite' : 'standard', made }); }
   const fails = [], seen = new Set(); let n = 0;
   for (let i = part; i < foes.length; i += of) {
     const rs = [{ id: 'mo_e0', ...foes[i] }];
@@ -108,7 +108,7 @@ async function moves(b, part, of) {
 async function does(b) {
   const p = await open(b, { viewport: { width: 1000, height: 700 } });
   const at = async (made, more, run) => p.evaluate(async ([made, more, run]) => {
-    const M = KSBDPlay.monsters, T = KSBDPlay._t; M.store(M.clean({ id: 'mo_d', base: '', T: 2, kind: 'elite', HP: 60, F: 9, made: [].concat(made), ...more }));
+    const M = KSBDPlay.monsters, T = KSBDPlay._t; M.store(M.clean({ v: 2, id: 'mo_d', base: '', T: 2, kind: 'elite', HP: 60, F: 9, made: [].concat(made), ...more }));
     KSBDPlay.setup({ party: { cutter: 'me', monk: 'me' }, enc: 'fb', fb: { foes: [['mo_d', 1], ['thugs', 1]], map: 'bridge', lvl: 'standard' }, ask: false, speed: 0, hideFoes: false, gm: 'x' });
     while (!KSBDPlay.state().waiting) await new Promise(r => setTimeout(r, 5));
     const g = KSBDPlay.state(), f = g.units.find(u => u.key === 'mo_d'), h = g.units.filter(u => u.side === 'pc'), t = h[0], mob = g.units.find(u => u.key === 'thugs'); g.units.forEach(u => { u.pos = f.pos; }); h.forEach(u => { u.HP = u.maxHP = 200; u.Def = 1; u.armor = 0; u.F = 6; u.intReady = false; }); f.F = 9;

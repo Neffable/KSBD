@@ -30,7 +30,7 @@ Before anyone plays at a table, the core numbers were tested with simulated figh
 ## What changed
 
 1. **Flame per turn scales with Tier**: +1 at Tiers I–II, +2 at III–IV, +3 at V ([Combat](combat.md)). Fight length is now flat across Tiers.
-2. **Foe HP per Tier drops from 4 to 3**, so a standard foe is 6 + 3 × Tier.
+2. **Foe HP per Tier drops from 4 to 3**, so a standard foe is 6 + 3 × Tier. (Since December 2026 a stat block prints half more, 9 + 4.5 × Tier.)
 3. **Elites** have half again a standard foe's HP (not double) and Edge Tier + 1.
 4. **Legends** have ¾ of (standard HP × player characters) and Edge Tier + 2.
 5. **Mobs** get one boon at six or more bodies, and +1 damage per three bodies.

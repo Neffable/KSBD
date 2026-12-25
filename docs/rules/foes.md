@@ -46,9 +46,19 @@ Start from the foe's Tier and type, then pick a role.
 | **Guard** | 2 + Tier | 3 + Tier | 4 + Tier | 1 + Tier |
 | **Edge** | Tier + 1 | Tier + 1 | Tier + 2 | Tier |
 | **Armor** | 0–1 | 1 | 2 | 0 |
-| **HP** | 6 + 3 × Tier | (6 + 3 × Tier) × 1.5 | (6 + 3 × Tier) × ¾ × player characters | Threshold Tier + 2, 3–8 bodies |
+| **HP** | 9 + 4.5 × Tier | half more than a standard foe | ¾ of a standard foe × player characters | Threshold Tier + 2, 3–8 bodies |
 | **Starting Flame** | Tier − 1 | Tier | Tier + 1 | 0 |
 | **Moves** | 2 | 3–4 | 2–3 per phase, plus a Signature | 1 |
+
+HP is already worked out here, before the role:
+
+| HP | Tier I | Tier II | Tier III | Tier IV | Tier V |
+| --- | --- | --- | --- | --- | --- |
+| **Standard foe** | 14 | 18 | 23 | 27 | 32 |
+| **Elite** | 21 | 27 | 35 | 41 | 48 |
+| **Legend**, for each player character | 11 | 14 | 17 | 21 | 24 |
+
+A foe has the same HP however many characters it fights, even one alone. Only a Legend's HP goes up and down with the party.
 
 Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of each turn by Tier, and +2 for a Press.
 
@@ -59,15 +69,15 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 
 Design decision, December 2026: in the mock fights, foe Halo moves win rates by 0 to 5 points (Deadly fights about 2 points harder for the template parties, no change for custom parties). Its main effect is that a foe's Signature can come before it is bloodied. Shaking only works on lower-Tier characters, so it matters in fights against a bigger foe.
 
-**Against a full party.** The numbers in the table above, and the [compendium's](compendium/index.md) stat blocks, were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe fights with three changes on top of its stat block:
+**Against a full party.** The numbers in the table above, and the [compendium's](compendium/index.md) stat blocks, were first tuned against characters with no techniques. Characters with their Discipline, trees and Scars beat those foes almost every time, Deadly fights included (see [Simulated playtest](simulated-playtest.md)). So every foe fights with a few changes on top of its stat block. (Its extra HP is already in the block.)
 
-- **Tougher**: half more HP, rounded. A mob has a quarter more bodies (at most 12).
+- **Bigger mobs**: a mob has a quarter more bodies (at most 12).
 - **Sharper**: the foe adds its Tier to its attack rolls (Strikes and gambits).
 - **Deadlier**: its Strikes deal three times its Tier in extra damage. Write it into Edge: a Tier III foe with Edge 4 Strikes with Edge 13.
 
-Write the three numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 95% of the Hard ones and 87% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts about two of them down (see [the test](playtest.md#a-press-without-a-roll)).
+Write the new numbers on the foe's card before the fight, and the table never does the arithmetic again. With them, well-built parties win about 100% of the sample Standard fights, 95% of the Hard ones and 87% of the Deadly ones, in about 2, 4 and 4 rounds, and a Deadly fight puts about two of them down (see [the test](playtest.md#a-press-without-a-roll)).
 
-Design decision (December 2026): this used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw.
+Design decision (December 2026): this used to be a quarter more HP. Foes went up to half more when Presses stopped rolling and weapons took *Exalted: Essence*'s to-hit numbers, because characters now land more of what they throw. That extra HP used to be added at the table, as one more step. Now it's in the table above and in every stat block, and a foe never loses it against a smaller party.
 
 **Roles** (ICON's foe jobs). Pick one. It adjusts the numbers above and suggests moves.
 
@@ -105,7 +115,7 @@ A template turns any foe into a member of a faction. Add it on top of a stat blo
 | **Petal Knight** (angel) | Skirmisher. Will take a bribe in place of a fight (out of combat, Debt) |
 | **Concordant Knight** (angel police) | Defender. *Arrest*: gambit, 3 Flame, Immobile and Sealed |
 | **Guild enforcer** | Comes with a Lackeys mob. *Paid Up*: the GM gains 1 Doom when it enters the fight |
-| **Devil gang** | +2 HP per Tier. *Black Flame*: once a fight, a Burst of black fire at Close |
+| **Devil gang** | +3 HP per Tier. *Black Flame*: once a fight, a Burst of black fire at Close |
 | **Priest of the Count** | Controller. *Number Called*: a foe it names loses 2 Flame. Promotes the next priest when slain (another enters next round) |
 | **Pursuer** (bounty hunter) | Elite. Knows one target's weakness: that target is Exposed to its first Strike |
 | **Paper construct** (Red Art) | Mob. Immune to Poisoned and Blinded; burns: Areas remove two extra bodies |
@@ -159,7 +169,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Proboscis*: its Strikes leave the target Poisoned.
 - Pale carrion feeders of Throne's alleys. They flee from fire and light: a Halo of 3+ makes them take a curse on attacks.
 
-**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 14.
+**Rog** *(Tier I standard, brute)*. Def 6, Guard 3, Edge 3, Armor 1, HP 21.
 
 **Attacks.** Jaws (Unarmed).
 
@@ -173,14 +183,14 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Pile On*: +1 boon against a target another foe attacked this round.
 - Routs at half unless their enforcer is standing.
 
-**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, Edge 3, Armor 0, HP 16.
+**Devil gang bruiser** *(Tier I standard, brute; Devil gang template)*. Def 6, Guard 3, Edge 3, Armor 0, HP 24.
 
 **Attacks.** Knuckle irons (Unarmed, Smashing).
 
 - *Knuckle Iron*: a Strike with +1 Edge that pushes one band.
 - *Black Flame*: once a fight, a Burst of black fire at Close: Strike damage to everyone there, friend or foe.
 
-**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 18.
+**Belligerent Knight** *(Tier II standard, brute; Belligerent Knight template)*. Def 6, Guard 4, Edge 5, Armor 1, HP 27.
 
 **Attacks.** A greatsword (Bladed).
 
@@ -188,7 +198,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Roar*: every foe within Short gains Hatred of it.
 - *Remove Its Skull*: when it drops a foe, gain 3 Flame. Never routs.
 
-**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, Edge 3, Armor 2, HP 18.
+**Root Knight** *(Tier II elite, defender; Root Knight template)*. Def 8, Guard 6, Edge 3, Armor 2, HP 27.
 
 **Attacks.** Krayu Mat fists (Unarmed).
 
@@ -204,14 +214,14 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Number Called*: a foe it names loses 2 Flame.
 - *Recount*: when a body falls, the next priest takes its number; once a fight, return one body.
 
-**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 12.
+**Puppet wasp hive** *(Tier II standard, controller)*. Def 8, Guard 4, Edge 3, Armor 0, HP 18.
 
 **Attacks.** Spines (Unarmed).
 
 - *Spine in the Neck* · Gambit (3 Flame): the target gains Hatred of its own ally until the end of its next turn (a clash of wills ends it early).
 - *Ridden*: one puppeted body (a Tier I mob of 3) fights for it.
 
-**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 4, Armor 1, HP 17.
+**Pursuer** *(Tier III elite, skirmisher; Pursuer template)*. Def 10, Guard 6, Edge 4, Armor 1, HP 26.
 
 **Attacks.** A sword (Bladed).
 
@@ -219,7 +229,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Mirror Ward*: once a round, an attack that misses it is turned back on the attacker at half damage.
 - *Three Ways Out* · Interrupt: when bloodied, move two bands and become Concealed.
 
-**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 11.
+**Flayer** *(Tier III standard, skirmisher)*. Def 10, Guard 5, Edge 4, Armor 0, HP 17.
 
 **Attacks.** Flaying knives (Bladed).
 
@@ -227,7 +237,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Flay*: a Strike that also leaves the target Vulnerable for the fight.
 - *Skin-Sensitive*: Areas and fire deal +2 damage to it.
 
-**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, Edge 5, Armor 2, HP 27.
+**Thorn Knight captain** *(Tier IV elite, artillery; Thorn Knight template)*. Def 7, Guard 7, Edge 5, Armor 2, HP 41.
 
 **Attacks.** Sterilizing light (no tag); at Close, a lance (Bladed).
 
@@ -235,7 +245,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - *Thorn Hedge*: once a round, turn a band within Medium into a hazard.
 - *Path of Thorns*: when bloodied, gains 4 Flame and every foe within Short is Blinded.
 
-**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 7, Armor 2, HP (17 × player characters).
+**Unbound devil** *(Tier IV Legend, brute; Void thing template)*. Def 7, Guard 8, Edge 7, Armor 2, HP (26 × player characters).
 
 **Attacks.** Many mouths (Unarmed).
 
@@ -244,7 +254,7 @@ Each block lists Tier, type and role, then Defense, Guard, Edge, Armor and HP (o
 - **Phase 3, Quarter HP: Falling Apart**: at the end of each of its turns, every creature within Short takes damage equal to its Tier. Breaking its binding name (a goal set up out of combat) makes it Exposed.
 - *Signature, The Mouth Opens*: once a fight, a Field area at Medium: Strike damage at its full Flame to everyone in it.
 
-**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, Edge 7, Armor 2, HP (16 × player characters).
+**A demiurge's herald** *(Tier V Legend)*. Def 9, Guard 9, Edge 7, Armor 2, HP (24 × player characters).
 
 **Attacks.** The Art (no tag); from Phase 2, a blade in its master's style (Bladed).
 

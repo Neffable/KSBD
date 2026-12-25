@@ -24,7 +24,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await p.locator('[data-mon-f=name]').fill('Gate <b>Warden'); await p.locator('[data-mon-f=T]').selectOption('3'); m = await rec();
   A.equal(m.name, 'Gate bWarden'); A.equal(m.T, 3); A.equal(m.HP > base.HP, true); A.equal(m.Def, base.Def);
   await p.locator('[data-mon-f=kind]').selectOption('mob'); m = await rec(); A.equal(m.HP, undefined); A.deepEqual([m.thr, m.bodies], [5, 5]);
-  await p.locator('[data-mon-f=kind]').selectOption('standard'); await p.locator('[data-mon-f=role]').selectOption('brute'); await tap('[data-mon=usual]'); m = await rec(); A.deepEqual([m.Def, m.guard, m.edge, m.armor, m.HP, m.F], [6, 5, 5, 0, 23, 2]); // foes.md, "Building a foe"
+  await p.locator('[data-mon-f=kind]').selectOption('standard'); await p.locator('[data-mon-f=role]').selectOption('brute'); await tap('[data-mon=usual]'); m = await rec(); A.deepEqual([m.Def, m.guard, m.edge, m.armor, m.HP, m.F], [6, 5, 5, 0, 35, 2]); // foes.md, "Building a foe"
   await p.locator('[data-mon-f=HP]').fill('40'); await p.locator('[data-mon-f=HP]').blur(); A.equal((await rec()).HP, 40);
   const lender = await p.evaluate(() => { const F = KSBDPlay.foes; return Object.keys(F).find(k => F[k].fx && F[k].fx.hits && F[k].kind === 'elite'); }) || 'gun-witch';
   await p.locator('[data-mon-from]').selectOption(lender); await tap('[data-mon=add]:not([disabled])'); A.equal((await rec()).add.length, 1);
@@ -43,7 +43,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(await p.evaluate(() => KSBDPlay.monsters.all().length), 0);
   // a record someone tampered with is refused or cut down
   const bad = await p.evaluate(() => { const c = KSBDPlay.monsters.clean; return [c({ id: 'mo_a', base: '__proto__' }), c({ id: 'x', base: 'rog' }), c({ id: 'mo_a', base: 'nand' }), c({ id: 'mo_a', base: 'rog', HP: 1e9, T: 99, add: [['rog', 'nope'], ['constructor', 'x']], own: [{ name: '<img src=x onerror=1>', text: {} }], kind: 'constructor', x: 1 })]; });
-  A.deepEqual(bad.slice(0, 3), [null, null, null]); A.equal(bad[3].HP, 200); A.equal(bad[3].T, 5); A.deepEqual(bad[3].add, []); A.doesNotMatch(bad[3].own[0].name, /</); A.equal('x' in bad[3], false);
+  A.deepEqual(bad.slice(0, 3), [null, null, null]); A.equal(bad[3].HP, 300); A.equal(bad[3].T, 5); A.deepEqual(bad[3].add, []); A.doesNotMatch(bad[3].own[0].name, /</); A.equal('x' in bad[3], false);
+
+  // saved before the stat blocks printed their full HP: it keeps the HP it fought with, and only goes up once
+  A.deepEqual(await p.evaluate(() => { const c = KSBDPlay.monsters.clean, a = c({ id: 'mo_a', base: 'rog', HP: 14 }), l = c({ id: 'mo_b', base: '', kind: 'Legend', T: 3, HPper: 11 }), n = c({ id: 'mo_c', base: 'rog' }); return [a.HP, c(c(a)).HP, l.HPper, n.HP, KSBDPlay.foes.rog.HP]; }), [21, 21, 17, 21, 21]);
 
   // ---- shared: a friend who has never seen the monster
   await p.evaluate(() => { const M = KSBDPlay.monsters, m = M.clean({ id: 'mo_shared', base: 'rog', name: 'Shared one', own: [{ name: 'Howl', text: 'Loud.' }], look: { m: 'saar', z: 1.3 }, made: [{ p: 'gambit', name: 'Trip', st: 'Prone' }] }); M.store(m); localStorage['ksbd-play-v1'] = JSON.stringify(Object.assign({}, KSBDPlay.ui.setup, { party: { cutter: 'me', monk: 'me' }, wounds: {}, enc: 'fb', fb: { foes: [['mo_shared', 1]], map: 'alley', lvl: 'standard' } })); }); await p.reload();
@@ -61,7 +64,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
       KSBDPlay.setup({ party: { cutter: 'ai', monk: 'ai', reader: 'ai' }, enc: 'fb', fb: { foes: rs.map(r => [r.id, 1]), map: 'bridge', lvl: 'standard' }, ask: false, speed: 0, hideFoes: false });
       const t = Date.now(); while (!KSBDPlay.state().over && Date.now() - t < 20000) await new Promise(r => setTimeout(r, 10)); removeEventListener('unhandledrejection', h); return { over: KSBDPlay.state().over, round: KSBDPlay.state().round, errs, n: KSBDPlay.state().units.filter(u => u.def && u.def.own).length }; }, rs); n++; if (!r.over || r.errs.length || r.n < rs.length) fails.push([rs.map(x => [x.base, x.add]), r]); };
   for (let i = 0; i < all.ks.length; i += 2) await fight(all.ks.slice(i, i + 2).map((k, j) => ({ id: 'mo_b' + j, base: k })));
-  for (let i = 0; i < all.lend.length; i += 6) await fight([0, 1].map(j => ({ id: 'mo_l' + j, base: j ? 'rog' : 'thugs', kind: 'standard', T: 2, HP: 40, F: 3, add: all.lend.slice(i + j * 3, i + j * 3 + 3) })));
+  for (let i = 0; i < all.lend.length; i += 6) await fight([0, 1].map(j => ({ v: 2, id: 'mo_l' + j, base: j ? 'rog' : 'thugs', kind: 'standard', T: 2, HP: 40, F: 3, add: all.lend.slice(i + j * 3, i + j * 3 + 3) })));
   A.deepEqual(fails, []); A.deepEqual(errs, []);
   console.log('ok: made by tapping, kept, shared, deleted; ' + all.ks.length + ' bases and ' + all.lend.length + ' borrowed moves in ' + n + ' fights'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
