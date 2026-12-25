@@ -476,6 +476,8 @@ Whole runs of the [play mode's arena](play.md), with the computer playing both s
 | Three heroes | 12 | 100% | 83% | 58% |
 | Four heroes | 12 | 100% | 83% | 42% |
 
+Since foes keep their full HP against a lone hero, solo runs end sooner. In 36 new solo runs, 92% beat the first boss, 58% the second and 44% the third. With the old solo HP and the same damage dice it was 97, 77 and 66%.
+
 Solo depends a lot on the hero. Vorga (the Boss) and Gub (the monk) beat the third boss in nine runs out of ten or more, Mathra (the cutter) in a little under half, and Seo (White Hand) in 1 run of 40.
 
 The foe budget starts at one point a hero, less than that in the first two battles of a round and more in the last two, and each round adds half a point for a party of four. Three changes came out of earlier runs, under the older rules. With a bigger boss budget, a party of four lost to the first boss six times in ten. A pair lost to it about half the time while it brought a mob along, so in round 1 a pair now meets the boss alone. A Lone Hero, on the other hand, needed the budget to grow much faster than their share of a party's. Solo waves were all single mobs at first, because one point buys one foe and the roller leaned towards mobs. Now a lone hero meets mobs and single fighters in turn, and a mob with someone beside it in the fourth battle. That made the first round a little harder. From round 8 the budget climbs faster still, because by then heroes have reached Tier V.
