@@ -104,7 +104,7 @@ RULES = dict(
 TUNE = dict(
     crew_thr='tier',           # the Boss's crew's threshold: the Boss's 'tier' + 2 (before: 'fixed' at 3; 'tier2', 2 x Tier + 1, and 'tier3', 3 x Tier, were tried)
     # each knob's default is the current rule; the other value is the text before the second Discipline pass
-    jugg_heroics_rush=True,    # Juggernaut's Heroics also trigger when it Rushes (before: only on a collision)
+    jugg_heroics_rush=True,    # Juggernaut's Heroics, now Unstoppable's Flame, also trigger when it Rushes (before: only on a collision)
     jugg_shake_strike=True,    # Earthshaker also goes off when the Juggernaut's Strike hits (before: pushes only)
     swat_uses='one',           # Swat Flies uses a fight: 'one' (before: 'tier'); 'half' and 'onetwo' were tried
     prayer='turn',             # Paradox Prayer's boon or curse lasts to the end of the target's next 'turn' (before: next 'roll')
@@ -126,6 +126,11 @@ TUNE = dict(
     lie_cost=1,                # Lovely Lie always makes the attack miss, for this much Flame (tried: 0, it adds the Will die to Defense)
     lie_out=0,                 # tried, with lie_cost=0: uses a fight in which Lovely Lie makes the attack miss outright
     monk_humble=False,         # build: the Iron Monk takes Humble from Tier I (for the bottle, then for Drunken Stagger)
+    one_mechanic=True,         # Iron, Edge and Breath have one mechanic each, the same for their four Disciplines (before: False, a rider for each)
+    knife_drop=True,           # with it, the Knife alone keeps Finishing Blow, as a trait of its own (False: tried without)
+    kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
+    master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
+    jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -303,19 +308,21 @@ def at_close(a, b):
 
 # ---------------------------------------------------------------- the party
 
-# Path base Defense, HP, Armor and (optional) Edge (characters.md). paths.py swaps these to test changes.
+# Path base Defense, HP, Armor and (optional) Edge and Guard (characters.md). paths.py swaps these to test changes.
 ART_WILL = 1  # the Art Path's Will die at the start of a fight
-PATH_BASE = {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0), 'Art': (7, 12, 0)}
+PATH_BASE = {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0, 1), 'Art': (7, 12, 0)}
 
 
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):
     """Numbers from Characters: Path base, Tier, Attributes and equipment."""
     d, hp, ar, *more = PATH_BASE[path]
-    pe = more[0] if more else 0  # Path Edge bonus
+    pe, pg = (more + [0, 0])[:2]  # Path Edge and Guard bonuses
+    if not TUNE['one_mechanic']:
+        pg = 0  # Breath's Guard came with the one mechanic
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
     we, wh, wd = sim.WEAPONS[weapon]
     ag, aa = sim.ARMOUR[armour]
-    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar + aa, 2 + T + ag, T + we + pe, T - 1 + wi)
+    u = U(name, 'pc', T, d + gr + wd, hp + 4 * T + mi, ar + aa, 2 + T + ag + pg, T + we + pe, T - 1 + wi)
     u.path, u.origin, u.hit = path, origin, wh
     u.quick = sim.LIGHT_FIRST if weapon == 'light' else 0  # its first Press each fight gives this much more Flame
     u.attrs, u.weapon, u.armour = attrs, weapon, armour
@@ -872,20 +879,38 @@ class Fight:
         return next((m for m in self.minions if m.owner is u and m.kind_minion == 'crew'), None)
 
     def heroics(self, u, why=''):
-        """Iron's Path mechanic: once a round when the Discipline's trigger happens, 1 Flame and +1 Edge on the next Strike."""
+        """Iron's Path mechanic: once a round, when a foe's Strike hits you, 1 Flame.
+        (The old text: when the Discipline's trigger happens, and +1 Edge on the next Strike.)"""
         if u is None or u.side != 'pc' or u.path != 'Iron' or not u.alive() or u.once['heroics_r'] == self.round:
             return
         u.once['heroics_r'] = self.round
         self.add_flame(u, 1)
-        u.next_edge = 1
         use(u, 'Heroics')
+        if TUNE['one_mechanic']:
+            self.L(f'      Heroics ({why}): {u.name} gains 1 Flame.')
+            return
+        u.next_edge = 1
         self.L(f'      Heroics ({why}): {u.name} gains 1 Flame and +1 Edge on the next Strike.')
+
+    def old_heroics(self, u, why=''):
+        """A Discipline's own Heroics trigger, from before the Paths had one mechanic each."""
+        if not TUNE['one_mechanic']:
+            self.heroics(u, why)
+
+    def stampede(self, u, why):
+        """Unstoppable: once a round, a Rush or a collision gives the Juggernaut 1 Flame (it was their Heroics)."""
+        if not TUNE['one_mechanic']:
+            self.heroics(u, why)
+        elif TUNE['jugg_flame'] and u.once['stampede_r'] != self.round:
+            u.once['stampede_r'] = self.round
+            self.add_flame(u, 1)
+            use(u, 'Unstoppable (Flame)')
 
     def on_pc_attacked(self, a, t):
         """Any attack on a character: Wall of Throne's Heroics trigger."""
         for w in self.pcs:
             if w is not t and w.alive() and w.disc == 'Wall of Throne' and at_close(w, t):
-                self.heroics(w, f'{t.name} attacked at Close')
+                self.old_heroics(w, f'{t.name} attacked at Close')
                 if TUNE['iron_review'] and w.has('Tenets') and not a.guilty:
                     a.breaks_law = True  # Guilty once this attack is rolled
 
@@ -962,7 +987,7 @@ class Fight:
         self.L(f'      {t.name} is pushed to band {t.pos}.')
         if a.disc == 'Juggernaut':
             if hit:
-                self.heroics(a, 'collision')
+                self.stampede(a, 'collision')
             if a.halo >= 3:  # Earthshaker
                 for o in [x for x in self.enemies(a) if x is not t and at_close(x, t)]:
                     self.damage(o, a.T, a, area=True)
@@ -1074,7 +1099,7 @@ class Fight:
             k = min(k, t.bodies)
             t.bodies -= k
             if t.owner is not None and t.kind_minion == 'crew':
-                self.heroics(t.owner, 'a lackey lost')
+                self.old_heroics(t.owner, 'a lackey lost')
             self.L(f'      {t.name} loses {k} bod{"y" if k == 1 else "ies"} ({t.bodies} left).')
             if t.bodies <= 0:
                 self.defeat(t, src)
@@ -1121,7 +1146,7 @@ class Fight:
         if t.side == 'foe':
             for b in self.pcs:
                 if b.disc == 'The Boss':
-                    self.heroics(b, 'a foe falls')
+                    self.old_heroics(b, 'a foe falls')
                 if getattr(b, 'challenged', None) is t:
                     b.challenged = None
                     rest = [f for f in self.foes if f.alive() and f is not t]
@@ -1366,7 +1391,7 @@ class Fight:
                     use(b, 'Meat Shield')
                     self.L(f'    {b.name}: Meat Shield. A lackey throws itself in front of {t.name}.')
                     c.bodies -= 1
-                    self.heroics(b, 'a lackey lost')
+                    self.old_heroics(b, 'a lackey lost')
                     if c.bodies <= 0:
                         self.defeat(c, a)
                     return 0, True, None
@@ -1611,6 +1636,14 @@ class Fight:
             self.L(f'    {a.name} attacks someone under the Wall\'s protection: Guilty.')
         return r, nat
 
+    def steady(self, t):
+        """Steady Breath, Breath's Path mechanic: once a round, when a foe Presses you, 1 Flame."""
+        if TUNE['one_mechanic'] and t.path == 'Breath' and t.alive() and t.once['steady_r'] != self.round:
+            t.once['steady_r'] = self.round
+            self.add_flame(t, 1)
+            use(t, 'Steady Breath')
+            self.L(f'      Steady Breath: {t.name} gains 1 Flame.')
+
     def press(self, a, t, bonus=0, boons=0, label='Press'):
         """A Press. Returns True on a hit."""
         if a.first_curse:
@@ -1648,7 +1681,9 @@ class Fight:
         a.pressed = True
         if hit:
             self.school_hit(a, t)
-            g = sim.pressed_for(self.last_net, a.side == 'pc' and a.path == 'Edge', not t.mob and t.HP <= t.maxHP / 2, self.scale(a, t)) if sim.AUTO else 2
+            if a.side == 'foe':
+                self.steady(t)
+            g = sim.pressed_for(self.last_net, a.side == 'pc' and a.path == 'Edge' and not TUNE['one_mechanic'], not t.mob and t.HP <= t.maxHP / 2, self.scale(a, t)) if sim.AUTO else 2
             if sim.AUTO and sim.RUSH == 'flame' and boons > 0 and at_close(a, t):
                 g += 1  # a Rush
             if TUNE['palm'] and a.has('Healing Press'):
@@ -1714,7 +1749,7 @@ class Fight:
             self.add_flame(a, 1)
             self.L(f'    {a.name} {verb(label, "Presses")} {t.name}: {r} vs {defend}, miss. Flame {a.F}.')
             if t.side == 'pc':
-                self.on_missed(t, a)
+                self.on_missed(t, a, 'press')
             if a.side == 'pc' and a.has('Loose Wrists'):
                 self.damage(t, (a.T + 1) // 2, a)
                 use(a, 'Loose Wrists')
@@ -1768,7 +1803,12 @@ class Fight:
             return True
         return False
 
-    def on_missed(self, t, a):
+    def on_missed(self, t, a, kind='strike'):
+        if TUNE['one_mechanic'] and kind == 'strike' and t.path == 'Edge' and t.alive() and t.once['untouched_r'] != self.round:
+            t.once['untouched_r'] = self.round  # Untouched, Edge's Path mechanic
+            self.add_flame(t, 1)
+            use(t, 'Untouched')
+            self.L(f'      Untouched: {t.name} gains 1 Flame.')
         parried = TUNE['edge_review'] and getattr(t, 'parrying', False)  # Parry and Riposte are one interrupt
         t.parrying = False
         if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
@@ -2013,7 +2053,7 @@ class Fight:
         crit_at = 18 if (a.has('Mark the Throat') and a.unseen) else 20
         crit = r >= crit_at
         self.school_hit(a, t)
-        if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied():
+        if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied() and not TUNE['one_mechanic']:
             crit = True  # Duellist's Finishing Blow
             use(a, 'Finishing Blow')
         d = self.blow(a, wager + again, label, single) + a.Edge + edge + a.next_edge
@@ -2127,7 +2167,7 @@ class Fight:
             d += a.T
             notes.append('One Cut')
             use(a, 'One Cut')
-        if a.path == 'Edge' and t.bloodied():
+        if a.path == 'Edge' and t.bloodied() and not TUNE['one_mechanic']:
             if a.disc == 'Cutter':
                 d += a.T
                 pen += 1
@@ -2136,11 +2176,11 @@ class Fight:
                 d += a.halo
                 notes.append(f'Finishing Blow +{a.halo}')
             use(a, 'Finishing Blow')
-        if a.disc == 'Shadeside Knife' and a.unseen and TUNE['edge_review'] and t.kind in ('elite', 'Legend') and t.bloodied():
+        if a.disc == 'Shadeside Knife' and TUNE['knife_drop'] and a.unseen and TUNE['edge_review'] and t.kind in ('elite', 'Legend') and t.bloodied():
             d += 2 * a.T  # Finishing Blow against a foe too big to drop
             notes.append('Finishing Blow')
             use(a, 'Finishing Blow')
-        if a.disc == 'Shadeside Knife' and a.unseen and t.kind in (('standard', 'mob') if TUNE['edge_review'] else ('elite', 'mob')) \
+        if a.disc == 'Shadeside Knife' and TUNE['knife_drop'] and a.unseen and t.kind in (('standard', 'mob') if TUNE['edge_review'] else ('elite', 'mob')) \
                 and (t.bloodied() or (t.mob and t.bodies <= (t.start_bodies + 1) // 2)):
             d = max(d, (t.bodies * t.thr if t.mob else t.HP + t.vig) + t.armor() + 1)  # Finishing Blow: drops it
             notes.append('Finishing Blow: dropped')
@@ -2252,13 +2292,15 @@ class Fight:
                     self.status(t, 'Immobile', 1)
                 if a.ftags.get('vuln_hit'):
                     self.status(t, 'Vulnerable', 99)
+                if TUNE['one_mechanic']:
+                    self.heroics(t, 'hit')
                 if t.alive() and t.disc == 'Belligerent Knight':
                     g = 3 if t.T >= 2 else 2
                     self.add_flame(t, g)
                     use(t, 'Fed by Wounds')
                     if t.T >= 2:
                         self.gain_halo(t)
-                    if t.once['heroics_r'] != self.round and (d > 0 or not TUNE['iron_review']):
+                    if not TUNE['one_mechanic'] and t.once['heroics_r'] != self.round and (d > 0 or not TUNE['iron_review']):
                         t.once['heroics_r'] = self.round
                         self.add_flame(t, 1)
                         t.next_edge = 1
@@ -2510,7 +2552,7 @@ class Fight:
                 u.once['instruct_r'] = R
                 self.instruct(u, studs[0])
                 use(u, 'Instruct (free)')
-            for s_ in studs:  # Kindle on the student is free once a round
+            for s_ in studs if not TUNE['one_mechanic'] or TUNE['master_kindle'] else []:  # Kindle on the student is free once a round
                 if u.once['mkindle_r'] == R:
                     break
                 tt = self.pick_target(s_)
@@ -2590,7 +2632,7 @@ class Fight:
             core += 1  # Strike
         if any(band(u, t) > u.reach for t in t_list):
             core += 2  # Rush, Sprint
-        if u.path == 'Breath' and u.F >= 1:
+        if u.path == 'Breath' and u.F >= 1 and (u.disc == 'Halo-Bearer' or not TUNE['one_mechanic']):
             core += 1  # Kindle
         if any(p.down for p in self.pcs) and u.F >= 3:
             core += 1  # Rescue
@@ -2953,7 +2995,7 @@ class Fight:
                         pressed = True
                         if u.disc == 'Juggernaut':
                             if TUNE['jugg_heroics_rush']:
-                                self.heroics(u, 'Rush')
+                                self.stampede(u, 'Rush')
                             self.unstoppable(u, t)
                     else:
                         self.L(f'    {u.name} Sprints.')
@@ -3688,7 +3730,7 @@ class Fight:
             self.add_flame(u, 4 if u.has('Make an Example A') else 3)
             use(u, 'Make an Example')
             self.L(f'    {u.name} makes an example of a lackey: +4 Flame.')
-            self.heroics(u, 'a lackey lost')
+            self.old_heroics(u, 'a lackey lost')
             return True
         if 'Rally' in u.loadout and c is not None and c.bodies <= c.start_bodies - 2 and pressed and u.F < g:
             c.bodies = min(c.start_bodies, max(0, c.bodies) + (3 if u.has('Rally A') else 2))
@@ -3845,6 +3887,9 @@ class Fight:
     def kindle(self, u):
         if u.path != 'Breath' or u.F < 2:
             return False
+        if TUNE['one_mechanic'] and u.disc != 'Halo-Bearer':
+            return False  # Kindle is the Halo-Bearer's own now
+        less = u.disc == 'Halo-Bearer' and (not TUNE['one_mechanic'] or TUNE['kindle_less'])  # 1 less Flame a Kindle
         if u.disc == 'Iron Monk':
             if TUNE['breath_review'] and u.vigmax - u.vig >= 2 and u.HP < u.maxHP * 0.7:
                 n = min(u.F, (u.vigmax - u.vig + 1) // 2)
@@ -3870,12 +3915,12 @@ class Fight:
             if tt is None:
                 continue
             short = self.guard_vs(p, tt) - (p.F + fpt(p.T) + 2)
-            if 0 < short <= u.F + (1 if u.disc == 'Halo-Bearer' else 0):
+            if 0 < short <= u.F + less:
                 best = (p, short)
                 break
         if best:
             p, n = best
-            cost = max(1, n - 1) if u.disc == 'Halo-Bearer' else n
+            cost = max(1, n - 1) if less else n
             u.F -= cost
             self.add_flame(p, n)
             self.gain_halo(u)

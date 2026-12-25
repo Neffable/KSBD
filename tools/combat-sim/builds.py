@@ -2395,6 +2395,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     drifted(t, 2 if tm['snow']['hard'] and a.F >= 5 else 1)
                     a.F = max(0, a.F - tm['snow'].get('tire', 0))
                 if r < t.Def:
+                    sim.path_flame(t, 'miss')
                     if tm.get('pride'):
                         swell(t, tm['pride']['miss'])
                     t.F = min(10, t.F + tm.get('miss_flame', 0))
@@ -2417,6 +2418,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
             if how == 'broken':
                 r = max(t.Def, min(r, 19))  # the stake was too low: it lands with no roll
             if r >= t.Def:
+                sim.path_flame(t, 'hit')
                 metal = answer(a, t, enemies) or metal
                 d = sim.flame(int(a.F * m['split']) if a.side == 'pc' and getattr(a, 'splitting', False) else a.F) + a.Edge + sim.dmg_bonus(a) + (a.T if (crit if a.side == 'pc' else r >= 20 and not tm.get('facets')) else 0)
                 if a.side == 'pc':
@@ -2766,6 +2768,7 @@ def turn(a, allies, enemies, cfg, foes_acted):
                     t.press += (a.T if m.get('blows') else 1) + m.get('whip', 0)  # Ten Thousand Blows: your Tier
                 elif r >= 15 or sim.AUTO:
                     t.mob -= sim.bodies(t) if sim.AUTO else 1
+                sim.path_flame(t, 'press')
                 metal = answer(a, t, enemies) or metal
             else:
                 a.F += 1 + m.get('press_miss_flame', 0)

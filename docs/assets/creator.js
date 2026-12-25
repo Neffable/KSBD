@@ -1052,8 +1052,8 @@
     def += tb.tot.def;
     var armor = p.armor + aw.armor + (S.relicArmour ? 1 : 0) + (kind ? 1 : 0) + tb.tot.armor;
     notes.armor = [p.armor ? p.name + " " + p.armor : "", aw.armor ? aw.name.toLowerCase() + " armour " + aw.armor : "", S.relicArmour ? "relic 1" : "", kind ? "Kind Person +1" : ""].filter(Boolean).join(", ");
-    var guard = 2 + S.tier + (kr >= 3 ? 1 : 0);
-    notes.guard = "2 + Tier " + S.tier + (kr >= 3 ? " + Key 1" : "");
+    var guard = 2 + S.tier + (p.guard || 0) + (kr >= 3 ? 1 : 0);
+    notes.guard = "2 + Tier " + S.tier + (p.guard ? " + " + p.name + " " + p.guard : "") + (kr >= 3 ? " + Key 1" : "");
     guard += tb.tot.guard;
     var edge = tb.tot.edge + S.tier + (p.edge || 0) + sz.edge + (hasTag("Two-handed") ? 1 : 0) + (hasTag("Gun") ? 1 : 0) - (hasTag("Shield") ? 1 : 0) + (S.weapon.relic ? 1 : 0);
     notes.edge = "Tier " + S.tier + (p.edge ? " + " + p.name + " " + p.edge : "") + " + " + sz.name.toLowerCase() + " " + sz.edge +
@@ -1561,7 +1561,7 @@
       var pb = pathBlock(p.name);
       pb = pb || (S.path !== p.name ? lockedWhy("core") : "");
       cards += '<button type="button" class="kc-card' + (S.path === p.name ? " on" : "") + (pb ? " no" : "") + '"' + attrs("path", p.name) + blocked(pb) +
-        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") + (p.edge ? "<span><b>+" + p.edge + "</b> Edge</span>" : "") +
+        '><span class="kc-card-t">' + esc(p.name) + '</span><span class="kc-stats-mini"><span><b>' + p.defense + "</b> Def</span><span><b>" + p.hp + "</b> HP</span>" + (p.armor ? "<span><b>" + p.armor + "</b> Armor</span>" : "") + (p.edge ? "<span><b>+" + p.edge + "</b> Edge</span>" : "") + (p.guard ? "<span><b>+" + p.guard + "</b> Guard</span>" : "") +
         '</span><span class="kc-card-b">' + esc(p.plays || p.role) + '</span><span class="kc-card-s">' + esc(pb || p.role) + "</span></button>";
     });
     h += section("Path", esc(S.path), cards + "</div>");
@@ -1572,7 +1572,7 @@
         (x.colour ? '<span class="kc-card-s">' + esc(x.colour) + " Art</span>" : "") + '<span class="kc-card-b">' + esc(x.plays) + '</span><span class="kc-card-s">' + esc(x.flavour) + "</span></button>";
     });
     cards += "</div>";
-    var det = '<div class="kc-detail">' + feat(d.rider.name, "", d.rider.text) +
+    var det = '<div class="kc-detail">' + feat(path(S).mechanic, "Path", path(S).mechanicText) + (d.rider ? feat(d.rider.name, "", d.rider.text) : "") +
       feat("Core trait" + (d.core.slot ? " · " + d.core.slot : ""), d.core.name, d.core.text, S.tier >= 2 && d.core.upgrade ? "Rung 2: " + d.core.upgrade : "");
     d.extras.forEach(function (e) { det += feat("Trait", e.name, e.text); });
     det += feat("Halo 3+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
@@ -2371,7 +2371,7 @@
     h += "<h3>Combat</h3>";
     h += '<div class="row">' + F(4, weaponTxt, "Weapon (size · tags)") + F(3, armourTxt, "Armour · relic") + "</div>";
     function stat(v, l, sub) { return '<div class="stat"><span class="val">' + esc(v) + '</span><span class="lbl">' + esc(l) + '</span><span class="sub">' + esc(sub) + "</span></div>"; }
-    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier") + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
+    h += '<div class="stats">' + stat(st.def, "Defense", (st.hit ? "+" + st.hit + " to hit · " : "") + "Path + Grace") + stat(st.guard, "Guard", "2 + Tier" + (S.path === "Breath" ? " + 1" : "")) + stat(st.edge, "Edge", "Tier + weapon" + (S.path === "Edge" ? " + 1" : "")) +
       stat(st.armor, "Armor", "Path + armour + techniques") + stat(st.hp, "Max HP", "Path + 4 × Tier + Might") + stat(st.bloodied, "Bloodied", "half HP") + stat(st.vigor, "Vigor max", "¼ HP + 2 × Resolve") + stat(st.will, "Will die", S.path === "Art" ? "rises 1 a turn" : st.will === "—" ? "no Art" : "Art opened") + "</div>";
     h += '<div class="two"><div class="panel"><h4>Health</h4><div class="row">' + F(1, st.hp, "Current HP") + F(1, "", "Vigor") + "</div>";
     h += '<div class="lr"><span class="k">Wounds</span>' + boxes(4) + '<span class="hint">each locks ¼ HP (' + Math.floor(st.hp / 4) + ") · 4 = out of the story</span></div>";
@@ -2489,7 +2489,7 @@
     o.extras.filter(function (e) { return !/foe template/i.test(e.name); }).forEach(function (e) { h += card(e.name, "", e.text); });
     h += "<h4>" + esc(S.path) + " · " + esc(d.name) + "</h4>";
     h += card(p.mechanic, "Path", p.mechanicText);
-    h += card(d.rider.name, "", d.rider.text);
+    if (d.rider) h += card(d.rider.name, "", d.rider.text);
     h += card(d.core.name, "Core trait", d.core.text + (S.tier >= 2 && d.core.upgrade ? " Rung 2: " + d.core.upgrade : ""), d.core.slot);
     d.extras.forEach(function (e) { h += card(e.name, "", e.text); });
     h += card(d.halo.name, "Halo active 3+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""), d.halo.slot);

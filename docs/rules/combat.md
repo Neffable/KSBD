@@ -193,11 +193,11 @@ Design decision: these exist so a turn spent waiting still does something, and s
 | Stat | What it does | Typical value |
 | --- | --- | --- |
 | **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
-| **Guard** | Minimum Flame to Strike you. 2 + Tier. | Heroic 3–4, Demigod 6–7 |
+| **Guard** | Minimum Flame to Strike you. 2 + Tier, +1 on the Breath Path. | Heroic 3–4, Demigod 6–7 |
 | **Edge** | Flat damage added to a Strike's dice. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
 | **Armor** | Subtracted from every instance of damage (ICON). | 0–4, more for a wall of iron |
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
-| **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |
+| **Vigor** | ICON's temporary shield, capped at a quarter of HP. Comes mostly from Breath's Disciplines. | — |
 
 **You always know a foe's Guard and its Flame**, as they stand right now, and how many bodies a mob has left. Guard tells you how much Flame a Strike needs, and Flame tells you how much the foe has to wager. Its Defense, Armor and other numbers stay with the GM until a roll or an ability gives them away.
 

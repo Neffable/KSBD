@@ -40,7 +40,7 @@ Ithiel fights here with Krayu Mat as it was before its [December 2026 rebuild](p
 
 Seo and Ves were rebuilt when the Art trees became [Words of the Art](art.md) (spells in italics). Ama's build changed when [Medicine Palm](styles.md#medicine-palm) was rebuilt around its oath. The battle logs further down were recorded with their old tree builds.
 
-The HP above uses the current Path numbers (Iron 16, Breath and Art 12, Edge 10). The results and logs on this page were recorded before that change; [Path balance](playtest.md#path-balance) has what it did.
+The HP above uses the current Path numbers (Iron 16, Breath and Art 12, Edge 10). The results and logs on this page were recorded before that change; [Path balance](playtest.md#path-balance) has what it did. They also use the Path mechanics from before [Iron, Edge and Breath got one each](playtest.md#one-mechanic-each-for-iron-edge-and-breath), and Breath's Guard is now 1 higher than shown.
 
 **Words of the Art rerun** (2,000 fights per line, before → after the change; only lines that moved by 5 points or more):
 
@@ -1067,7 +1067,7 @@ Ethan's top goal is fast turns with little decision paralysis. The script counts
 6. **Quickened** gives +1 Defense "on any turn you've teleported", but you're attacked on other characters' turns. Until your next turn?
 7. **Tier shifting in the samples**: *Tea with Juggernaut Star* sends Tier III outriders against a Tier V party, which the Tier shifting rule says should run as mob members.
 8. **Mobs**: the foe rules say a mob makes one attack a turn; `sim.py` lets it Press and Strike. It changed results by only a point or two.
-9. **Halo-Bearer's Kindle rider** ("1 less Flame per transfer") doesn't say what a transfer of 1 costs.
+9. **Halo-Bearer's Kindle rider** ("1 less Flame per transfer") doesn't say what a transfer of 1 costs. (The rider is gone since December 2026.)
 
 ## Proposals
 

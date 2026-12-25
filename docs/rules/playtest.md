@@ -1140,6 +1140,45 @@ After that pass Iron, Breath and Art all had 14 base HP, so on paper a sorcerer 
 - **Four sorcerers pay for it.** They drop 6 points, to level with four Edge characters. The harshest fights take most of it: Deadly at Tier II goes from 36% to 25%, and Deadly at Tier IV from 72% to 53%. If that shows at the table, strengthen Art's magic rather than its HP. Starting the Will die at 2 gave back only 1 point; +1 Edge gave back 3.
 - **Four Breath characters** lose 1 point with their abilities, though 9 in the bare engine: healing and Kindle cover the lost HP.
 
+### One mechanic each for Iron, Edge and Breath
+
+Ethan asked for simpler Paths (December 2026): each gives its Defense, HP, one small benefit and one mechanic that is the same for all its Disciplines. Art stays as it was for now.
+
+| Path | Benefit | Before | Now, once a round |
+| --- | --- | --- | --- |
+| Iron | Armor 2 | *Heroics*, with a trigger for each Discipline: 1 Flame and +1 Edge on the next Strike | 1 Flame when a foe's Strike hits you |
+| Edge | Edge +1 | *Finishing Blow*, with an effect for each Discipline, and 1 more Flame from Pressing a bloodied foe | 1 Flame when a foe's Strike misses you |
+| Breath | Guard +1 (it had none) | *Kindle*, with a rider for each Discipline | 1 Flame when a foe Presses you |
+
+*Kindle* is now a trait of the Halo-Bearer, *Finishing Blow* a trait of the Shadeside Knife, and the Juggernaut's Flame from a Rush or a collision is part of *Unstoppable*. The other nine riders are gone.
+
+**Parties win a little more, and Breath is the reason.** Full rules, every Hard and Deadly encounter, 300 fights each (120 for four Breath characters). The first row already has the new Iron and Edge.
+
+| Breath has | Templates party | Custom party | Four Breath characters |
+| --- | --- | --- | --- |
+| Neither change | 93% | 84% | 90% |
+| Only the Flame when Pressed | 94% | 85% | 93% |
+| Only +1 Guard | 95% | 90% | 94% |
+| Both | 96% | 91% | 96% |
+
+Before this pass the two parties won 94% and 88%, and four Breath characters 88%.
+
+- **Four of one Path, before and now:** Iron 97% and 97%, Edge 84% and 82%, Breath 88% and 96%, Art 72% and 72%.
+- **The hole each Path leaves** when its character stays at home, before and now: Iron 52% and 50%, Edge 54% and 51%, Breath 54% and 60%, Art 43% and 42%. Breath now carries the most. If it's too strong at the table, the Guard is the part to look at first.
+- **The Disciplines are closer together.** The spread went from 8 to 5 points in Iron and from 10 to 9 in Edge. In Breath it went from 5 to 6, with the Atru Mystic lowest.
+
+**How often each one happens.** The share of a character's rounds in which it gives Flame, over every encounter:
+
+| Path | Templates party | Custom party |
+| --- | --- | --- |
+| Iron | 36% (1.2 a fight) | 50% (1.3 a fight) |
+| Edge | 32% (1.1 a fight) | 3% (0.1 a fight) |
+| Breath | 56% (1.7 a fight) | 78% (1.7 a fight) |
+
+Foes usually Press before they Strike, so Breath's happens most. The 3% is a Hunter with thrown knives who stands back, where few foes get to Strike them: *Untouched* does almost nothing for an Edge character who fights from range.
+
+`TUNE=one_mechanic=False EDGE_PRESS=bloodied python3 tools/combat-sim/disciplines.py` runs the old mechanics.
+
 ## Discipline balance
 
 All sixteen Disciplines are in the simulation. `python3 tools/combat-sim/disciplines.py` takes each table party's character of a Path, keeps their tree, attributes and gear, and gives them each of that Path's four Disciplines in turn (core trait, Halo active, Signature, Path rider and Discipline abilities). It plays every Hard and Deadly encounter of the [Simulated playtest](simulated-playtest.md) with each version, in both parties, so the rest of the party and the foes stay the same and the change in win rate is down to the Discipline. An Art character's spells come from their Discipline's colour, so for Art only the attributes and gear stay. The goal is the one the [Path balance](#path-balance) uses: each Discipline pulls about the same weight in a mixed party.
