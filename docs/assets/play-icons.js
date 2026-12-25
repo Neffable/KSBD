@@ -45,7 +45,6 @@ window.KSBDIcons = {
   "🪝": "meat-hook",
   "🔼": "feathered-wing",
   "🔽": "feather",
-  "🪢": "lasso",
   "🧲": "magnet",
   "🪨": "rock",
   "🪞": "mirror-mirror",

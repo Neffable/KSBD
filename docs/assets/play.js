@@ -117,10 +117,6 @@
     if (leap && !flies(u)) return;
     if (alt(t)) u.alt = alt(t); else delete u.alt;
   }
-  // Bring Down (combat.md): anyone can try it on someone in the air
-  function canFell(a, t) { return !!t && alt(t) > 0 && band(a, t) <= 3 && !gimmune2(t, "Prone"); }
-  function gimmune2(t, s) { return !!(t.def && t.def.immune && t.def.immune.indexOf(s) >= 0) || !!(t.gp && t.gp.length) && !!gimmune(t, s); }
-  function bringDown(a, t, cost) { return gambit(a, t, cost, "Bring Down", function (x) { fall(x, "is brought down", a); }); }
   function onBoard(c) { return c >= 0 && c < ZS().length; }
   function setCell(u, c) {
     if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); } }
@@ -484,7 +480,6 @@
     "No Form at All": "+1 Defense against foes of a higher Tier.",
     "Fly up": "Go up one band. It costs movement like any other band: your free move, or a Sprint. Your height counts as range: one band up is Short from the ground, two is Medium. In the air you're clear of hazards and Difficult ground, you get no cover, and you have high ground on anyone lower. Hitting someone lower by hand brings you down to them, and you can't go up once you've attacked. Prone or Stunned, you fall: 2 damage for each band.",
     "Fly down": "Come down one band. It costs movement like any other band: your free move, or a Sprint.",
-    "Bring Down": "Gambit (3 Flame). A rope, a roof tile, a thrown stool: knock a foe out of the air, up to Long away. It falls to the ground, takes 2 damage for each band and lands Prone.",
     "Shove": "Gambit (2 Flame with a Smashing weapon). Push the target one band; into a hazard it takes 2 damage.",
     "Smashing Sweep": "Gambit (Smashing weapon). The target is Prone and Dazed.",
     "Disarm": "Gambit (Hooked weapon). The target is Disarmed: Weakened until it spends an action to recover its weapon.",
@@ -4379,7 +4374,7 @@
   async function gambit(a, t, cost, label, effect, o) {
     o = o || {};
     await callOut(a, label, t);
-    if (label !== "Bring Down") swoop(a, t, o);
+    swoop(a, t, o);
     if (cost && t.gp && t.gp.length && a.side !== t.side) { var gx = gsum(t, "gambitCost", null, a, {}); if (gx.n) { cost += gx.n; log("pc", "It costs " + nm(a) + " " + gx.n + " more Flame (" + esc(gx.why.join(", ")) + ")."); } }
     gunSpin(a, t);
     if (a.drawN) dropDraw(a, "lets the arrow go for " + esc(label));
@@ -7146,9 +7141,6 @@
     // height: a band up or down costs what any other band does
     { id: "Fly up", group: "move", show: function (u) { return flies(u); }, avail: function (u) { return liftInfo(u, 1).why || ""; }, run: async function (u) { await lift(u, 1); } },
     { id: "Fly down", group: "move", show: function (u) { return flies(u) && alt(u) > 0; }, avail: function (u) { return liftInfo(u, -1).why || ""; }, run: async function (u) { await lift(u, -1); } },
-    { id: "Bring Down", group: "attack", cost: 3, show: function (u) { return enemies(u).some(function (f) { return alt(f) > 0; }); },
-      avail: function (u, t) { return first(foeTarget(t), needAct(), strikeSlot(), t && !alt(t) ? "it's on the ground" : "", t && gimmune2(t, "Prone") ? "it can't be brought down" : "", canFell(u, t) ? "" : "out of reach", u.F >= 3 ? "" : "needs 3 Flame"); },
-      run: async function (u, t) { T().struck = true; T().acts--; await bringDown(u, t, 3); } },
     { id: "Mount up", group: "move", show: function (u) { return !!u.mount && !riding(u); },
       avail: function (u) { var w = gtag(u, "whistle"); return first(u.mount.HP > 0 ? "" : "your mount is wrecked", !w && dist(u.pos, u.mount.pos) > 0 ? "your mount is at " + ZS()[u.mount.pos].name : "", !w && moveGone() ? "uses your free move, already spent" : "", u.heldBy ? "held" : ""); },
       run: async function (u) {
@@ -10245,7 +10237,6 @@
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
         if (Math.abs(alt(u) - alt(t)) > reachOf(u)) {
           if (await aiLevel(u, t)) continue;
-          if (await aiDo(u, "Bring Down", t)) continue;
           var low = enemies(u).filter(function (f) { return band(u, f) <= reachOf(u) && !(f.def && f.def.invisible); })[0];
           if (low) { t = low; continue; } // someone it can hit instead
         }
@@ -10512,7 +10503,7 @@
       var left = acts - m.cost, risk = zoneRisk(f, m.c);
       heroesUp.forEach(function (t) {
         var d0 = dist(m.c, t.pos), sc;
-        if (skyHigh(f, t)) sc = canFell(f, t) && dist(m.c, t.pos) <= 3 && left >= 1 && f.F >= 3 ? 1 + attackWorth(f, t, m.c, 1) * 0.5 : -1;
+        if (skyHigh(f, t)) sc = -1;
         else if (d0 <= f.reach && !(d0 && skinHid(t)) && (left >= 1 || m.cost === 0)) sc = 2 + attackWorth(f, t, m.c, left);
         else sc = -0.5 * (toGo(m.c, t) - f.reach) + 0.3 * attackWorth(f, t, t.pos, 2);
         sc += jitter[t.id] - riskW * risk - 0.15 * m.cost;
@@ -11355,7 +11346,6 @@
         if (canCall(f, t)) gam("Voice in the Dark", 2, "On a hit: Hatred of " + f.name + ".", function () { return darkVoice(f, t, tt); });
         if (canLie(f, t)) gam("Born Liar", 2, "On a hit: Hatred of " + lieAbout(f).name + ".", function () { return foeLie(f, t, tt); });
         if (canPaw(f, t)) gam("Lord Androsphinx", 4, "On a hit: pushed one band and Prone.", function () { return foePaw(f, t, tt); });
-        if (canFell(f, t) && f.F >= 3) gam("Bring Down", 3, "On a hit: it falls, takes 2 damage for each band, and lands Prone.", function () { tt.acts--; return bringDown(f, t, 3); });
         if (!far && f.F >= 3 && !S(t, "Immobile")) gam("Shove", 3, "On a hit: pushed one band. Into a hazard, it hurts.", function () { return foeShoveOff(f, t, tt); });
       }
       var gang = !tt.used.toll && !noAct && gangOf(f);
@@ -11776,7 +11766,6 @@
       }
       if (outOfReach(f, t)) {
         if (skyHigh(f, t)) {
-          if (!struck && f.F >= 3 && canFell(f, t)) { struck = tt.struck = true; tt.acts--; await bringDown(f, t, 3); if (f.kind === "mob") pressed = true; continue; }
           var low = enemies(f).filter(function (h) { return !h.down && !h.vanishTill && !outOfReach(f, h); })[0];
           if (low && !only) { t = low; continue; }
           break;
@@ -12433,7 +12422,7 @@
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
-    "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Bring Down": "🪢", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
+    "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", "The Thirteenth School": "🗡️"
   };
   var KICON = { attack: "⚔️", gambit: "🎲", support: "✚", move: "👣", util: "⚙️", sig: "✦" };
@@ -14959,7 +14948,7 @@
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
     _t: { wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
-      dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, canFell: canFell, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
+      dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 
   if (GAME.init) GAME.init({ esc: esc, toolsFor: toolsFor, UI: UI, root: root, APP_HOME: APP_HOME, HEROES: HEROES, FOES: FOES, ENCOUNTERS: ENCOUNTERS, MAPS: MAPS, CAMP: CAMP, NET: NET, TUT: TUT,
