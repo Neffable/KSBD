@@ -376,7 +376,7 @@ def cutter(T):
     if T >= 5:
         give(u, 'Cut Before the Bow', 'Never Fully Drawn')
         give(u, 'Guard Means Nothing', "Meti's Infinite Edge", 'Unbroken Stream', 'Afterimage', 'Between Moments',
-             'The Shade Cuts', 'Imperceptible', 'Bladeless Capstone', 'Still Mind', 'Edge Sense',
+             'The Shade Cuts', 'Imperceptible', 'Still Mind', 'Edge Sense',
              'Draw and Cut mastery')
     return u
 
@@ -3142,9 +3142,6 @@ class Fight:
             use(u, 'Flame Lance')
             self.strike(u, t, label='Flame Lance', edge=u.halo - u.Edge, declare=dec)
             return
-        # capstone: Declared Strikes ignore Guard
-        if u.has('Bladeless Capstone'):
-            dec = dec or not t.mob
         # Signature-strength techniques once a fight
         if u.has('What They Would Wreak') and self.lit(u) and not u.once['wtww'] and t.kind in ('Legend', 'elite') and u.F >= g:
             u.once['wtww'] = 1
@@ -3323,7 +3320,7 @@ class Fight:
                 self.gain_halo(u)
                 self.strike(u, t, label='Artless Strike', exposed=True, declare=dec)
                 return
-        self.strike(u, t, declare=dec and (u.F >= g or ex or u.has('Bladeless Capstone')), ignore_guard=u.has('Bladeless Capstone') and dec)
+        self.strike(u, t, declare=dec and (u.F >= g or ex))
 
     def gambit(self, u, t, g, pressed):
         """Spend Flame on an effect instead of a Strike. Returns True if used."""
