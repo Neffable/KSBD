@@ -3397,6 +3397,10 @@ class Fight:
             return ok
         if 'Grab and Throw' in u.loadout and F >= 3 and at_close(u, t) and self.collision_behind(u, t, 2):
             return go(3, 'Grab and Throw', [], also=lambda: self.push(u, t, 2, label='Grab and Throw'))
+        if 'Cut the Thread' in u.loadout and F >= 2 and t.kind in ('elite', 'Legend') and t.F >= 2:
+            def cut():
+                t.F = max(0, t.F - (4 if u.has('Unravel') else 2))
+            return go(2, 'Cut the Thread', [], also=cut)
         if 'Bind the Blade' in u.loadout and F >= 1 and not t.S('Weakened') and t.kind in ('elite', 'Legend', 'standard'):
             return go(1 if u.has('Bind the Blade B') else 2, 'Bind the Blade', 'Weakened')
         if 'Curse' in u.loadout and F >= 1 and not t.S('Vulnerable') and t.kind in ('elite', 'Legend', 'standard') \

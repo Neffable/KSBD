@@ -674,8 +674,7 @@ def gambit_effects(s):
             s = s[: m.start()] + " " + s[m.end():]
             m = re.search(rx, s)
 
-    # Unravel's 1 adds to Cut the Thread's: two things
-    sub(r"^End one (?:thing the target relies on: .+|ongoing effect, stance or summoned thing on the target)|^ends two things instead of one, and can also end an ongoing Art effect",
+    sub(r"^End one ongoing effect, stance or summoned thing on the target",
         lambda m: o.__setitem__("dispel", 1))
     sub(r"^Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame",
         lambda m: o.__setitem__("unbind", 1))

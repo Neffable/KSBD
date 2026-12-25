@@ -1486,6 +1486,20 @@ Ethan changed the sword arts in several places:
 - *Return to the Scabbard* is worth its action now, because it gives as much Flame as the Press it replaces. The computer uses it far more often than the plain sheathe, but the Cutter still wins 81%.
 - *Already Gone* is safe but modest. For a Cutter who has *Afterimage* and *The Shade Cuts*, it adds 0.2 points or less in the Hard and Deadly fights of Tiers III to V, 1,200 fights each. *The Shade Cuts* adds 3 to 5 at Tiers III and IV. The mock fights don't count what moving out of reach is worth.
 
+### Cut the Thread takes Flame
+
+*Cut the Thread* used to end one thing the target relied on, and most foes had nothing to end. Ethan changed it: the target loses 2 Flame, and nothing else. *Unravel* makes that 4, and *Cut Between Moments* takes 1 Flame from a foe at Close.
+
+The Cutter of the templates party played every Hard and Deadly encounter with and without it, 1,200 fights each. The numbers are the chance to win.
+
+| Tier | Without | With *Cut the Thread* | With *Unravel* too |
+| --- | --- | --- | --- |
+| II | 93% | 93% | 93% |
+| III | 90% | 88% | 89% |
+| IV | 86% | 82% | 83% |
+
+So 4 Flame isn't too much. It costs your Strike for the turn, and the mock Cutter uses it on elites and Legends whenever it can't reach their Guard, when a Feint for an ally or saving the Flame is often better. *Cut Between Moments* isn't in the mock fights.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
