@@ -31,6 +31,17 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const guards = () => p.evaluate(() => { const g = KSBDPlay.state(); return g.units.filter(u => u.side === 'foe').map(u => { const e = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"] .kp-gd'); return !!e && e.offsetWidth > 0 && e.textContent === String(KSBDPlay._t.guardOf(u)); }); });
   A.deepEqual(await guards(), [true, true, true]);
 
+  // its HP is a bar that shrinks and changes colour, and never the number
+  const seen = [];
+  for (const hp of [200, 199, 101, 100, 51, 50, 26, 25, 1]) seen.push(await p.evaluate(hp => {
+    const u = KSBDPlay.state().units.find(u => u.key === 'rog'), was = [u.HP, u.maxHP]; u.HP = hp; u.maxHP = 200; KSBDPlay._t.render();
+    const e = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"]'), out = [e.querySelector('.kp-av').style.background.match(/rgb\([^)]*\)/)[0], /200/.test(e.outerHTML), e.querySelector('.kp-av').style.background.includes(Math.round(hp / 200 * 360) + 'deg')];
+    [u.HP, u.maxHP] = was; return out;
+  }, hp));
+  A.deepEqual(seen.map(x => seen.findIndex(y => y[0] === x[0])), [0, 1, 1, 3, 3, 5, 5, 7, 7], 'full, over half, half, a quarter, an eighth');
+  A.ok(seen.every(x => !x[1] && x[2]), 'the bar follows its HP, without the number: ' + JSON.stringify(seen));
+  k = await card(); A.doesNotMatch(k.t, /\d+\/\d+ HP/); await shut();
+
   // a hit gives the top, a miss the bottom, the same for the other rogue
   let r = await attack(5); const D = r.base; A.equal(r.def, D, 'nothing changes its Defense here');
   k = await card(); A.equal(k.c.Defense, '<' + (D + 5)); A.equal(k.c.Armor, String(r.armor)); A.match(k.t, /damage taken/); A.match(r.log, new RegExp('data-k="&lt;' + (D + 5) + '"')); await shot('hit');

@@ -1301,7 +1301,7 @@
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
   function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] = (x[k] || 0) + n; }
   // ---- hidden foe stats (on unless the setup option is unticked): the heroes'
-  // players see a foe's Flame, its Guard and whether it's bloodied, each of its
+  // players see a foe's Flame, its Guard and how badly it's hurt (a bar, never the number), each of its
   // moves once it has used it, and what the dice have given away (see learn). secret(u) is for text built for a hero's player; hid(u) is
   // for what this screen draws, so whoever runs the foes sees them in full.
   function hidesFoes() { return UI.setup.hideFoes !== false; }
@@ -1309,6 +1309,9 @@
   function hid(u) { return secret(u) && !seesFoes(); }
   function seesFoes() { return !!UI.peek && !NET.guest || !!G.gm && (NET.on ? G.gm === NET.me : G.gm === NET.HOST); }
   function hurt(u) { return u.kind === "mob" ? u.bodies <= u.startBodies / 2 : bloodied(u); }
+  // how much of its health is left, and a foe's bar colour for it: amber starts where bloodied does
+  function leftOf(u) { return u.kind === "mob" ? (u.startBodies ? clamp(u.bodies / u.startBodies, 0, 1) : 0) : clamp(u.HP / u.maxHP, 0, 1); }
+  function barCol(u) { var f = leftOf(u); return f >= 1 ? "#7fd957" : !hurt(u) ? "#b9c440" : f > 0.25 ? "#e3b23a" : f > 0.125 ? "#ee8a35" : "#f0603a"; }
   // a number in a log line that only some may read: kp-hq shows as "?", kp-hd not at all
   function veil(u, text, cls) { return secret(u) ? '<span class="' + (cls || "kp-hd") + '">' + text + "</span>" : text; }
   var VEIL = /<span class="kp-h([dq])"(?: data-k="([^"]*)")?>[^<]*<\/span>/g; // data-k: what was known of the number, instead of "?"
@@ -1513,7 +1516,9 @@
       if (x.miss) did.push("missed you" + times(x.miss));
       if (did.length) out.push(who(x.name, x.side) + " " + (did.length > 1 ? did.slice(0, -1).join(", ") + " and " + did[did.length - 1] : did[0]));
     });
-    if (sts.length) out.push("you're " + esc(sts.join(" and ")));
+    var hate = sts.indexOf("Hatred") >= 0 && byId(u.hated), are = sts.filter(function (s) { return s !== "Hatred"; });
+    if (are.length) out.push("you're " + esc(are.join(" and ")));
+    if (hate) out.push("you have Hatred of " + who(hate.name, hate.side));
     if (down.length) out.push(down.map(function (e) { return who(e[1], "pc"); }).join(" and ") + " went down");
     if (fell.length) out.push(fell.map(function (e) { return who(e[1], "foe"); }).join(" and ") + (fell.length > 1 ? " were" : " was") + " beaten");
     return "<b>Since your last turn:</b> " + (out.length ? out.join("; ") : "nobody touched you") + ".";
@@ -11964,6 +11969,54 @@
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. A Hunter's Strikes against it get +1 Edge, and their Finishing Blow adds their Halo. Someone who knows Fierce Horse Soul chases it down and stores breath for it",
     Marked: "Named as Marked: the marker's abilities against it apply"
   };
+  // the same, said to the one who has it: what their panel's Status row says when pointed at
+  var CURSE = " (roll a d6 and take it off the d20)";
+  var STATUS_YOU = {
+    Blinded: "You can't see past Close, and your Strikes, gambits and spells take a curse" + CURSE + ".",
+    Concealed: "Attacks on you from Medium or further take a curse" + CURSE + ". It ends when you attack.",
+    Dazed: "You have only one action on your turn. Your free move still works.",
+    Exposed: "The next Strike against you needs no Guard and ignores Scale.",
+    Overextended: "You charged in with a Rush: −2 Defense.",
+    Guarded: "You put your Guard Up: +2 Defense.",
+    Ready: "You readied a Press. It fires when its target comes within reach or attacks you.",
+    Hatred: "Your Strikes, gambits and spells against anyone but the one you hate take a curse" + CURSE + ". You can still attack whoever you like, and a Press has no roll to spoil.",
+    Immobile: "You can't change band, even when pushed.",
+    Knotted: "You can't teleport.",
+    Pacified: "Your Strikes, gambits and spells take a curse" + CURSE + ", and your Strikes can't be Declared.",
+    Poisoned: "You take damage at the start of each of your turns, until you spend an action on Purge.",
+    Prone: "Attacks on you from Close get a boon (roll a d6 and add it to the d20). Standing up takes your free move.",
+    Sealed: "You can't interrupt, and you can't use Art or spells.",
+    Stunned: "You have no actions on your turn, only the free move. Attacks on you get a boon (roll a d6 and add it to the d20).",
+    Vulnerable: "You take +2 damage from every hit.",
+    Weakened: "Your Strikes deal half damage.",
+    Marked: "The one who Marked you has abilities that work against you."
+  };
+  // how long a status has left, about "it" or said to "you"
+  function stWhen(u, s, you) {
+    var st = u.st[s], left = st ? st.left : 99, its = you ? "your" : "its", now = G.turn && G.turn.u === u;
+    if (s === "Overextended" || s === "Guarded" || s === "Ready" || st && st.focus) return "until " + its + " next turn";
+    if (left >= 50) return "until removed";
+    if (left <= 0) return "until the end of " + (byId(st.src) || {}).name + "'s next turn";
+    // the turn being taken now is the first to count
+    if (left === 1) return "until the end of " + (now ? "this turn" : its + " next turn");
+    if (left === 2 && now) return "until the end of " + its + " next turn";
+    return "for " + left + " more turns";
+  }
+  function statusRow(u) {
+    var on = Object.keys(u.st); if (!on.length) return "";
+    return '<div class="kp-r"><b>Status</b>' + on.map(function (k) {
+      var l = statusLink(u, k);
+      return '<span class="kp-slot kp-bad kp-stt' + (l ? " kp-stl" : "") + '" tabindex="0" data-stof="' + u.id + '" data-st="' + esc(k) + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") + ">" +
+        esc(k) + (l ? ": " + esc(l.how === "from" ? "from " : "") + esc(l.u.name) : "") + "</span>";
+    }).join("") + "</div>";
+  }
+  function stTipHtml(u, s) {
+    if (!u || !u.st[s]) return "";
+    var l = statusLink(u, s), when = stWhen(u, s, true);
+    return '<div class="kp-tiph"><b>' + esc(s) + "</b></div><p>" + esc(STATUS_YOU[s] || (STATUS[s] || s) + ".") + "</p>" +
+      (l ? "<p>" + esc(l.how === "hates" ? "You hate " : l.how.charAt(0).toUpperCase() + l.how.slice(1) + " ") + "<b>" + esc(l.u.name) + "</b>.</p>" : "") +
+      '<p class="kp-stwhen">Lasts ' + esc(when) + ".</p>";
+  }
 
   function bar(v, max, cls) { var p = max ? clamp(Math.round(100 * v / max), 0, 100) : 0; return '<span class="kp-bar ' + cls + '"><i style="width:' + p + '%"></i></span>'; }
 
@@ -11993,9 +12046,9 @@
     if (pa && targets(pa, me) && u.side === "foe" && alive(u)) cls += pa.avail(me, u) ? " kp-tgtno" : " kp-tgtable";
     if (pa && pa.picker && u.side === "pc" && !G.busy && alliesFor(pa, me).indexOf(u) >= 0 && !aimWhy(pa, me, byId(UI.sel))) cls += " kp-tgtable";
     var mob = u.kind === "mob", dark = hid(u);
-    var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : Math.max(0, u.HP) / u.maxHP;
+    var frac = leftOf(u);
     var vfrac = dark || mob ? 0 : u.beast ? u.hide / Math.max(1, u.hideMax) : u.vig ? Math.min(1, u.vig / (u.vigmax || u.vig)) : 0;
-    var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : "#d0523c";
+    var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : barCol(u);
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var guard = u.side === "foe" ? '<span class="kp-gd" title="Guard">' + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null) + "</span>" : ""; // always known, however small the token
     var nums = dark ? (D3.now ? "" : "Guard " + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null)) : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
@@ -12567,7 +12620,7 @@
         '<span class="kp-slot' + (tt.struck ? "" : " kp-ok") + '">Strike ' + (tt.struck ? "used" : "ready") + "</span>" +
         '<span class="kp-slot' + (u.intReady ? " kp-ok" : "") + '">Interrupt ' + (u.intReady ? "ready" : "used") + "</span></div>" +
       (once.length ? '<div class="kp-r"><b>Specials</b>' + once.map(function (o) { return '<span class="kp-slot' + (o[1] === "ready" ? " kp-ok" : "") + '">' + esc(o[0]) + ": " + o[1] + "</span>"; }).join("") + "</div>" : "") +
-      (Object.keys(u.st).length ? '<div class="kp-r"><b>Status</b>' + Object.keys(u.st).map(function (k) { var l = statusLink(u, k); return '<span class="kp-slot kp-bad' + (l ? ' kp-stl" data-from="' + u.id + '" data-link="' + l.u.id : "") + '">' + esc(k) + (l ? ": " + esc(l.how === "from" ? "from " : "") + esc(l.u.name) : "") + "</span>"; }).join("") + "</div>" : "") +
+      statusRow(u) +
       "</div>";
   }
 
@@ -12624,7 +12677,7 @@
         '<span class="kp-slot' + (tt.acts ? " kp-ok" : "") + '">' + pips(tt.acts, Math.max(2, tt.acts), "kp-pipa") + " actions</span>" +
         '<span class="kp-slot' + (tt.moved ? "" : " kp-ok") + '">' + (tt.moved ? "move used" : "free move") + "</span>" +
         '<span class="kp-slot' + (att ? "" : " kp-ok") + '">Attack ' + (att ? "used" : "ready") + "</span></div>" +
-      (Object.keys(u.st).length ? '<div class="kp-r"><b>Status</b>' + Object.keys(u.st).map(function (k) { return '<span class="kp-slot kp-bad">' + esc(k) + "</span>"; }).join("") + "</div>" : "") +
+      statusRow(u) +
       "</div>";
   }
   // "Command crew": shown on the Boss's turn and the crew's own
@@ -14290,8 +14343,8 @@
     var me = myWait() && myWait().kind === "act" ? myWait().u : null;
     var ref = me && me !== u ? me : null, pc = u.side === "pc", mob = u.kind === "mob", dark = hid(u), h = pc && HEROES[u.key] ? heroNow(u) : null;
     var sub = dark ? (book(u).t ? "Tier " + ROMAN[u.T] + " foe" : "A foe") : h ? (h.custom || (h.T || 1) > 1 ? "Tier " + ROMAN[h.T || 1] + " · " : "") + h.title + " · " + h.disc + ", " + h.path + " Path" : u.crew ? "Lackeys" : u.lieut ? "Tier " + ROMAN[u.T] + " elite lackey" + (u.form ? ", in " + u.form : "") + (u.kit && u.kit.length ? ", with " + u.kit.join(" and ") : "") : "Tier " + u.T + " " + u.kind + ", " + u.role;
-    var frac = dark ? (hurt(u) ? 0.5 : 1) : mob ? (u.startBodies ? u.bodies / u.startBodies : 0) : clamp(Math.max(0, u.HP) / u.maxHP, 0, 1);
-    var col = frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
+    var frac = leftOf(u);
+    var col = !pc ? barCol(u) : frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62";
     var out = '<div class="kp-sc kp-sc-' + u.side + '"><div class="kp-sch"><span class="kp-ppa kp-pp-' + esc(u.tpl || u.key || "") + '" style="--hp:' + Math.round(frac * 360) + "deg;--hpc:" + col + (pc ? "" : ";--pc:#7a2a1e") + '"><span>' + face(u, mob ? u.bodies : initials(u.name)) + "</span></span>" +
       "<div><b>" + esc(u.name) + downWord(u) + '</b><small>' + esc(sub) + "</small></div></div>";
     if (alt(u)) out += '<div class="kp-scres">In the air, <b>' + esc(altName(u)) + "</b>: that counts as range from the ground</div>";
@@ -14325,8 +14378,7 @@
     if (u.guilty) sts.push("Guilty");
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) sts.push("Quarry");
     if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
-      var st = u.st[x], left = st ? st.left : 99;
-      var when = x === "Overextended" || st && st.focus ? "until its next turn" : left >= 50 ? "until removed" : left <= 0 ? "until the end of " + (byId(st.src) || {}).name + "'s next turn" : left === 1 ? "until the end of its next turn" : "for " + left + " more turns";
+      var when = stWhen(u, x);
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
       return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
@@ -14526,7 +14578,10 @@
   function showTip(el) {
     var html = tipHtml(el.dataset.act);
     if (!html) return hideTip();
-    tipFor = el; tip.innerHTML = html; tip.hidden = false; showArea(el.dataset.act);
+    putTip(el, html); showArea(el.dataset.act);
+  }
+  function putTip(el, html) {
+    tipFor = el; tip.innerHTML = html; tip.hidden = false;
     var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
     var left = clamp(r.left + r.width / 2 - tw / 2, 8, vw - tw - 8), top = r.top - th - 8;
     if (top < 8) top = Math.min(vh - th - 8, r.bottom + 8);
@@ -14565,6 +14620,14 @@
     var el = tileOf(ev);
     if (el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) { clearTimeout(tipTimer); if (tipFor === el) hideTip(); }
   });
+  // a status in your panel says what it does: mouse over it, tab to it or tap it
+  function stOf(ev) { var el = ev.target.closest && ev.target.closest(".kp-stt[data-st]"); return el && root.contains(el) ? el : null; }
+  function showSt(el) { var html = G && stTipHtml(byId(el.dataset.stof), el.dataset.st); if (html) putTip(el, html); }
+  root.addEventListener("pointerover", function (ev) { var el = stOf(ev); if (el && ev.pointerType === "mouse" && el !== tipFor) { hideTip(); showSt(el); } });
+  root.addEventListener("pointerout", function (ev) { var el = stOf(ev); if (el && ev.pointerType === "mouse" && tipFor === el && !(ev.relatedTarget && el.contains(ev.relatedTarget))) hideTip(); });
+  root.addEventListener("click", function (ev) { var el = stOf(ev); if (el && ev.pointerType !== "mouse") { if (tipFor === el) hideTip(); else showSt(el); } });
+  root.addEventListener("focusin", function (ev) { var el = stOf(ev); if (el && kbNav) showSt(el); });
+  root.addEventListener("focusout", function (ev) { if (stOf(ev)) hideTip(); });
   var kbNav = false;
   document.addEventListener("keydown", function (ev) { if (ev.key === "Tab") kbNav = true; }, true);
   document.addEventListener("pointerdown", function () { kbNav = false; }, true);
@@ -14576,7 +14639,7 @@
     clearTimeout(pressTimer);
     pressTimer = setTimeout(function () { suppressClick = true; showTip(el); }, 450);
   });
-  document.addEventListener("pointerdown", function (ev) { if (tipFor && ev.pointerType !== "mouse" && !tileOf(ev) && !logLi(ev)) hideTip(); });
+  document.addEventListener("pointerdown", function (ev) { if (tipFor && ev.pointerType !== "mouse" && !tileOf(ev) && !logLi(ev) && !stOf(ev)) hideTip(); });
   window.addEventListener("scroll", hideTip, { passive: true });
   // number the visible tiles 1-9, 0 for the keyboard
   function numberTiles() {
