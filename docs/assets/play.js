@@ -898,7 +898,7 @@
   // menus, icons and crests. On the rules page GAME is empty and nothing changes.
   var GAME = APP && window.KSBDGame || {};
   // what's drawn inside a character's disc: a crest in the app, else the text
-  function face(u, text) { if (hid(u)) { u = Object.assign({}, u, { bodies: "" }); if (/^\d+$/.test(String(text))) text = initials(u.name); } var p = LOOKS.pic(dressOf(u), "kp-facepic"); return GAME.face ? GAME.face(u, text, p) : p || esc(text); }
+  function face(u, text) { var p = LOOKS.pic(dressOf(u), "kp-facepic"); return GAME.face ? GAME.face(u, text, p) : p || esc(text); }
   // A shared fight (play-together.js) plugs in here. One browser, the host,
   // runs the fight; the others (NET.guest) draw a copy of G and send what they
   // tap through NET.act. A hero's `pid` names the player it belongs to.
@@ -1301,7 +1301,7 @@
   function moment(text) { if (G) G.moments.push({ r: G.round, text: text }); }
   function stat(u, k, n) { if (!G || !u) return; var x = G.stats[u.id] || (G.stats[u.id] = { dealt: 0, taken: 0, wager: 0, hits: 0, misses: 0, bodies: 0 }); x[k] = (x[k] || 0) + n; }
   // ---- hidden foe stats (on unless the setup option is unticked): the heroes'
-  // players see a foe's Flame, its Guard and how badly it's hurt (a bar, never the number), each of its
+  // players see a foe's Flame, its Guard, a mob's bodies and how badly it's hurt (a bar, never the number), each of its
   // moves once it has used it, and what the dice have given away (see learn). secret(u) is for text built for a hero's player; hid(u) is
   // for what this screen draws, so whoever runs the foes sees them in full.
   function hidesFoes() { return UI.setup.hideFoes !== false; }
@@ -1373,9 +1373,10 @@
     return '<div class="kp-scab">' + (att || ms.length ? att + ms.map(function (m) { return "<p><b>" + esc(m[1]) + "</b>" + (m[0] ? ' <span class="kp-hint">' + esc(FIGHTS.slot(m[0])) + "</span>" : "") + ": " + esc(m[2]) + "</p>"; }).join("") : "") +
       '<p class="kp-hint">' + (att || ms.length ? "Anything else it can do shows here once it has done it." : "Its moves show here once it has used them.") + "</p></div>";
   }
+  function bodiesOf(u) { return u.bodies + (u.bodies === 1 ? " body" : " bodies"); }
   function hidBits(u, ref) {
-    var d = defSeen(u, ref), a = armSeen(u), n = u.kind === "mob" ? u.startBodies - u.bodies : (G.stats[u.id] || {}).taken || 0;
-    return [book(u).t && "Tier " + ROMAN[u.T], "Flame " + u.F, "Guard " + guardOf(u, ref), d && "Defense " + d, a && "Armor " + a, n > 0 && (u.kind === "mob" ? n + (n > 1 ? " bodies" : " body") + " lost" : n + " damage taken"), hurt(u) && "bloodied"].filter(Boolean);
+    var d = defSeen(u, ref), a = armSeen(u), n = u.kind === "mob" ? 0 : (G.stats[u.id] || {}).taken || 0;
+    return [book(u).t && "Tier " + ROMAN[u.T], "Flame " + u.F, "Guard " + guardOf(u, ref), d && "Defense " + d, a && "Armor " + a, u.kind === "mob" && bodiesOf(u), n > 0 && n + " damage taken", hurt(u) && "bloodied"].filter(Boolean);
   }
   // plain text: "Defense <16" has to be escaped where it goes into HTML
   function hidLine(u, ref) { return hidBits(u, ref).join(", "); }
@@ -1890,7 +1891,7 @@
       stat(src, "bodies", k); stat(src, "dealt", n); stat(t, "taken", n);
       if (!G.firstBlood && src) { G.firstBlood = true; moment(src.name + " drew first blood on " + t.name + "."); }
       t.bodies -= k;
-      log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + veil(t, " (" + t.bodies + " left)") + ".", o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
+      log("dmg", nm(t) + " loses " + k + " bod" + (k > 1 ? "ies" : "y") + " (" + t.bodies + " left)" + veil(t, "") + ".", o.math ? o.math.concat([n + " ÷ threshold " + t.thr + " = " + k + " bod" + (k > 1 ? "ies" : "y") + (o.area ? " (area +1)" : "")]) : null);
       if (t.crew && !t.summon) { var boss = byId(t.owner); if (boss) heroics(boss, "lackey"); }
       if (t.bodies <= 0) { defeat(t, src); return n; }
       routCheck(t);
@@ -11000,8 +11001,8 @@
       var who = [u].concat(allies(u).filter(function (p) { return band(p, u) === 0; })).filter(function (p) { return x.cleanse.some(function (s) { return S(p, s); }); })[0];
       if (who) { used(u, "cleanse"); var s1 = x.cleanse.filter(function (s) { return S(who, s); })[0]; clearStatus(who, s1); log("foe", nm(u) + " clears " + s1 + " from " + (who === u ? "itself" : nm(who)) + "."); }
     }
-    if (x.regrow && !u.roundFlags.regrow && u.bodies < u.startBodies) { used(u, "regrow"); u.roundFlags.regrow = true; u.bodies++; log("foe", nm(u) + " knits a body back together" + veil(u, " (" + u.bodies + ")") + "."); }
-    if (x.regain && !u.once.regain && u.bodies < u.startBodies) { used(u, "regain"); u.once.regain = true; u.bodies++; log("foe", nm(u) + " count again: one body returns" + veil(u, " (" + u.bodies + ")") + "."); }
+    if (x.regrow && !u.roundFlags.regrow && u.bodies < u.startBodies) { used(u, "regrow"); u.roundFlags.regrow = true; u.bodies++; log("foe", nm(u) + " knits a body back together (" + u.bodies + ")."); }
+    if (x.regain && !u.once.regain && u.bodies < u.startBodies) { used(u, "regain"); u.once.regain = true; u.bodies++; log("foe", nm(u) + " count again: one body returns (" + u.bodies + ")."); }
     if (x.roar && !u.once.roar) {
       var heard = enemies(u).filter(function (h) { return band(h, u) <= 1; });
       if (heard.length) { used(u, "roar"); u.once.roar = true; foeSay(u, "Roar", "Everyone within Short gains Hatred of it."); heard.forEach(function (h) { h.hated = u.id; setStatus(h, "Hatred", 1, u); }); }
@@ -11484,7 +11485,7 @@
       if (mob) {
         n = Math.max(-u.bodies, Math.min(12 - u.bodies, n)); if (!n) return;
         u.bodies += n; u.startBodies = Math.max(u.startBodies, u.bodies);
-        log("hand", nm(u) + (n > 0 ? " gain " : " lose ") + Math.abs(n) + (Math.abs(n) > 1 ? " bodies" : " body") + by + "." + veil(u, " " + u.bodies + " now."));
+        log("hand", nm(u) + (n > 0 ? " gain " : " lose ") + Math.abs(n) + (Math.abs(n) > 1 ? " bodies" : " body") + by + ". " + u.bodies + " now.");
         if (u.bodies <= 0) defeat(u, null); else if (n < 0) routCheck(u);
       } else if (n < 0) {
         n = Math.max(-u.HP, n); if (!n) return;
@@ -11544,7 +11545,7 @@
         (alike ? '<div class="kp-row">' + go("lookall", u.id, "Use it for all of them", "Every " + (u.def ? u.def.name : u.name) + " looks like " + u.name) + "</div>" : "") + "</details>";
     }
     function row(u) {
-      var mob = u.kind === "mob", what = mob ? "bodies" : "HP", at = hid(u) ? what : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + " HP";
+      var mob = u.kind === "mob", what = mob ? "bodies" : "HP", at = mob ? bodiesOf(u) : hid(u) ? what : Math.max(0, u.HP) + "/" + u.maxHP + " HP";
       function s(op, n, w) { return b(op, u.id, n, (n > 0 ? "+" : "−") + Math.abs(n), u.name + ": " + (n > 0 ? "add " : "take ") + Math.abs(n) + " " + w); }
       return '<div class="kp-tool"><div>' + nm(u) + (u.down ? " (down)" : "") + (u.side === "foe" ? b("out", u.id, 0, "Leaves", u.name + " leaves the fight") : "") + "</div>" +
         '<div class="kp-toolrow">' + (mob ? "" : s("hp", -5, what)) + s("hp", -1, what) + "<b>" + at + "</b>" + s("hp", 1, what) + (mob ? "" : s("hp", 5, what)) + "</div>" +
@@ -12056,11 +12057,11 @@
     var col = u.side === "pc" ? (frac > 0.5 ? "#6fbf73" : frac > 0.25 ? "#d8b968" : "#e07a62") : barCol(u);
     var ring = "conic-gradient(" + col + " " + Math.round(frac * 360) + "deg, rgba(255,255,255,0.08) 0)";
     var guard = u.side === "foe" ? '<span class="kp-gd" title="Guard">' + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null) + "</span>" : ""; // always known, however small the token
-    var nums = dark ? (D3.now ? "" : "Guard " + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null)) : mob ? u.bodies + " bodies" : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
+    var nums = mob ? (D3.now ? "" : bodiesOf(u)) : dark ? (D3.now ? "" : "Guard " + guardOf(u, myWait() && myWait().kind === "act" ? myWait().u : null)) : Math.max(0, u.HP) + "/" + u.maxHP + (u.vig || u.beast ? " +" + (u.vig + (u.beast ? u.hide : 0)) : "");
     var tip = u.name + (alt(u) ? " (in the air, " + altName(u) + ")" : "") + ": " + (dark ? hidLine(u) : (mob ? u.bodies + " bodies" : "HP " + Math.max(0, u.HP) + "/" + u.maxHP) + ", Flame " + u.F + (u.side === "foe" ? ", Guard " + guardOf(u) : "") + (buildsHalo(u) ? ", Halo " + u.halo : "") + (u.will ? ", Will " + u.will : ""));
     var open = '<button type="button" class="' + cls + '" data-unit="' + u.id + '" aria-label="' + esc(tip) + '">';
     // in 3D the model is the token: only its name and numbers hang over it
-    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name3(u.name + downWord(u), guard) + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
+    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name3(u.name + downWord(u), (mob ? '<span class="kp-bd" title="Bodies left">×' + u.bodies + "</span>" : "") + guard) + '</span><span class="kp-hp3"><i style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></i></span>' +
       '<span class="kp-num3">' + esc(nums) + '<span class="kp-f3">' + u.F + "</span>" + (buildsHalo(u) && u.halo && !dark ? '<span class="kp-h3">' + u.halo + "</span>" : "") + (u.will && !dark ? '<span class="kp-wi">◆' + u.will + "</span>" : "") + "</span>" +
       '<span class="kp-sts">' + statusChips(u).replace(/ title="[^"]*"/g, "") + "</span>" + wingBadge(u) + '</span><span class="kp-body3"></span></button>';
     return open +
@@ -14374,7 +14375,7 @@
     if (alt(u)) out += '<div class="kp-scres">In the air, <b>' + esc(altName(u)) + "</b>: that counts as range from the ground</div>";
     // health and resources
     out += '<div class="kp-scbar"><span class="kp-bar"><span style="width:' + Math.round(frac * 100) + "%;background:" + col + '"></span></span><span>' +
-      (dark ? (hurt(u) ? "Bloodied" : "Not bloodied") + (mob ? (u.bodies < u.startBodies ? " · " + (u.startBodies - u.bodies) + " lost" : "") : (G.stats[u.id] || {}).taken ? " · " + G.stats[u.id].taken + " damage taken" : "") : mob ? u.bodies + "/" + u.startBodies + " bodies · threshold " + u.thr : Math.max(0, u.HP) + "/" + u.maxHP + " HP" + (u.vig ? " +" + u.vig + " vigor" : "") + (u.beast ? " +" + u.hide + " Hide" : "")) + "</span></div>";
+      (dark ? (hurt(u) ? "Bloodied" : "Not bloodied") + (mob ? " · " + u.bodies + "/" + u.startBodies + " bodies" : (G.stats[u.id] || {}).taken ? " · " + G.stats[u.id].taken + " damage taken" : "") : mob ? u.bodies + "/" + u.startBodies + " bodies · threshold " + u.thr : Math.max(0, u.HP) + "/" + u.maxHP + " HP" + (u.vig ? " +" + u.vig + " vigor" : "") + (u.beast ? " +" + u.hide + " Hide" : "")) + "</span></div>";
     out += '<div class="kp-scres">🔥 ' + u.F + " Flame" + (buildsHalo(u) && !dark ? " · ✦ Halo " + u.halo : "") + (u.will && !dark ? " · ◆ Will " + u.will : "") + (u.wounds ? " · " + u.wounds + " Wound" + (u.wounds > 1 ? "s" : "") : "") + (u.debt ? " · Debt " + u.debt + " of " + debtLimit(u) + (inDebt(u) ? " (too much)" : "") : "") + "</div>";
     if (!pc) {
       var ow = Object.keys(u.owes || {}).filter(function (k) { return u.owes[k] > 0; }).map(function (k) { return u.owes[k] + " Debt to " + (byId(k) ? byId(k).name : "someone else's creditor"); });

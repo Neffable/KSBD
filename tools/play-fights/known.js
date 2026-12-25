@@ -42,6 +42,15 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.ok(seen.every(x => !x[1] && x[2]), 'the bar follows its HP, without the number: ' + JSON.stringify(seen));
   k = await card(); A.doesNotMatch(k.t, /\d+\/\d+ HP/); await shut();
 
+  // a mob's bodies always show, as they fall: on the map, its card and the log. Its threshold doesn't, nor the maths that names it
+  const mob = await p.evaluate(() => {
+    const t = KSBDPlay._t, g = KSBDPlay.state(), m = g.units.find(u => u.key === 'thugs'), at = g.log.length; t.damage(m, 1, g.units.find(u => u.tpl === 'monk'), { math: ['Edge'] }); t.render();
+    const e = document.querySelector('.kp-board .kp-tok[data-unit="' + m.id + '"]'), l = g.log[at];
+    return { n: m.bodies, of: m.startBodies, disc: e.querySelector('.kg-n').textContent, said: e.getAttribute('aria-label'), log: l.html, maths: /threshold/.test(String(l.m)) };
+  });
+  A.equal(mob.n, mob.of - 1); A.equal(mob.disc, String(mob.n)); A.ok(mob.said.includes(mob.n + ' bodies'), mob.said); A.match(mob.log, new RegExp('\\(' + mob.n + ' left\\)')); A.ok(mob.maths && /kp-hd/.test(mob.log), 'the maths stays veiled');
+  k = await card('thugs'); A.ok(k.t.includes(mob.n + '/' + mob.of + ' bodies'), k.t); A.doesNotMatch(k.t, /threshold/i); await shot('mob'); await shut();
+
   // a hit gives the top, a miss the bottom, the same for the other rogue
   let r = await attack(5); const D = r.base; A.equal(r.def, D, 'nothing changes its Defense here');
   k = await card(); A.equal(k.c.Defense, '<' + (D + 5)); A.equal(k.c.Armor, String(r.armor)); A.match(k.t, /damage taken/); A.match(r.log, new RegExp('data-k="&lt;' + (D + 5) + '"')); await shot('hit');
