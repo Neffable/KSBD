@@ -130,7 +130,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.match(await text(G), /Round 1, battle 1/); A.equal(await G.locator('[data-net=sit][data-own], [data-arena]').count(), 0);
   const seat = await G.locator('[data-net=sit]').last().getAttribute('data-key'); await tap('[data-net=sit][data-key="' + seat + '"]', G); await H.waitForTimeout(400);
   await tap('[data-game=tab][data-k=fight]', H); await tap('[data-cmd=start]', H); await G.waitForFunction(() => KSBDPlay.state() && KSBDPlay.state().units.some(u => /^c:ar-/.test(u.key))); await H.waitForFunction(() => KSBDPlay.state().waiting || KSBDPlay.state().round);
-  await end(H, 'win'); await done(G); await next(H); await H.waitForTimeout(400); A.match(await text(G), /Round 1, battle 2/); await shot('guest-after', G);
+  const hums = q => q.evaluate(() => KSBDMusic.state().want); A.deepEqual([await hums(H), await hums(G)], ['juggernaut', 'juggernaut'], 'a friend hears the music in a battle'); await end(H, 'win'); await done(G); await next(H); await H.waitForTimeout(400); A.match(await text(G), /Round 1, battle 2/); A.equal(await hums(G), 'juggernaut', 'and between them'); await shot('guest-after', G);
   // the friend spends for the hero they play, and only that one; the host sees how they're getting on
   const K = seat, L = q => q.evaluate(k => KSBDPlay.bag.left(k), K), gframe = G.frameLocator('iframe.kp-arframe'), shown = q => q.locator('iframe.kp-arshow').waitFor(), gone = q => q.locator('iframe.kp-arshow').waitFor({ state: 'detached' });
   A.equal(await L(H), 4); A.equal(await G.locator('[data-arena=mine]').count(), 1); A.equal(await H.locator('[data-arena=spend][data-id="' + K + '"]').count(), 0);

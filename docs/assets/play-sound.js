@@ -110,5 +110,5 @@ window.KSBDSound = (function () {
     } catch (e) { /* no audio */ }
   }
 
-  return { names: Object.keys(SOUNDS), ways: WAYS, way: function (k) { return has(WAYS, k) ? k : "swing"; }, levels: Object.keys(LEVELS), play: play, wake: wake, draw: draw, mixer: mixer };
+  return { names: Object.keys(SOUNDS), ways: WAYS, way: function (k) { return has(WAYS, k) ? k : "swing"; }, levels: Object.keys(LEVELS), play: play, wake: wake, context: context, draw: draw, mixer: mixer };
 })();

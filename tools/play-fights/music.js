@@ -1,0 +1,80 @@
+// The arena's music: the pieces join without a seam (the loop too), the right track plays
+// for the run, the boss and the end of it, and its volume and the sound switch are obeyed.
+// usage: mkdocs build -d /tmp/site && node tools/play-fights/music.js /tmp/site [screenshot folder]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
+const R = process.argv[2], OUT = process.argv[3];
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
+const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!fs.existsSync(p)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'text/html' }); s.end(fs.readFileSync(p)); }).listen(0);
+(async () => {
+  const b = await chromium.launch(), errs = [], got = [];
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
+  p.on('pageerror', e => errs.push(e.stack)); p.on('request', q => { if (/\.mp3$/.test(q.url())) got.push(path.basename(q.url())); });
+  await p.addInitScript(() => { window.KSBD_RELAY = ''; localStorage.setItem('ksbd-play-dice', 'off'); });
+  await p.goto('http://localhost:' + srv.address().port + '/app/');
+  const st = () => p.evaluate(() => KSBDMusic.state());
+
+  // ---- where one piece hands over to the next, both hold the same music at the same moment
+  const joins = await p.evaluate(async () => {
+    const M = KSBDMusic, out = [], ac = new OfflineAudioContext(1, 1, 44100);
+    const load = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return ac.decodeAudioData(await r.arrayBuffer()); };
+    for (const name of Object.keys(M.tracks)) {
+      const T = M.tracks[name], all = [];
+      for (let i = 0; i <= T.n; i++) all.push(await load(M.url(name, i)));
+      const fade = Math.round(0.1 * 44100), shift = Math.round(T.len * 44100);
+      for (let i = 0; i <= T.n; i++) { // the last is out of the loop piece and into 01
+        const a = all[i].getChannelData(0), c = all[i === T.n ? 1 : i + 1].getChannelData(0);
+        let ac2 = 0, aa = 0, cc = 0; for (let k = fade; k < 2 * fade; k++) { const x = a[shift + k], y = c[k]; ac2 += x * y; aa += x * x; cc += y * y; }
+        out.push({ join: name + ' ' + i, intoLoop: i === T.n - 1, same: ac2 / Math.sqrt(aa * cc), secs: all[i].duration });
+      }
+    }
+    return out;
+  });
+  const worst = joins.filter(j => !j.intoLoop).reduce((m, j) => j.same < m.same ? j : m);
+  console.log(joins.length + ' joins, the least alike: ' + worst.join + ' ' + worst.same.toFixed(4) + '; into the loop: ' + joins.filter(j => j.intoLoop).map(j => j.same.toFixed(2)));
+  // into the loop piece the opening is already coming in under the ending, so that one may differ a little
+  joins.forEach(j => A.ok(j.same > (j.intoLoop ? 0.85 : 0.97), JSON.stringify(j)));
+  got.length = 0;
+
+  // ---- a run
+  A.equal((await st()).want, null, 'the title screen is quiet');
+  const tap = async s => { await p.locator(s).first().tap(); };
+  await tap('[data-arena=open]'); A.equal((await st()).want, null);
+  await p.locator('[data-game=tab][data-k=fight]').tap(); await tap('[data-arena=start]');
+  await p.waitForFunction(() => KSBDMusic.state().now === 'juggernaut', null, { timeout: 60000 });
+  await p.waitForFunction(() => KSBDMusic.state().played > 0, null, { timeout: 10000 });
+  A.equal(got[0], 'juggernaut-00.mp3');
+  await p.waitForFunction(() => !document.querySelector('[data-cmd=start]').disabled, null, { timeout: 60000 });
+  await tap('[data-cmd=start]'); await p.waitForFunction(() => { const g = KSBDPlay.state(); return g && g.waiting; }, null, { timeout: 60000 });
+  A.equal((await st()).now, 'juggernaut'); A.equal(got.filter(x => x === 'juggernaut-00.mp3').length, 1, 'it went on, it did not start again');
+  // the next piece is fetched while the first still plays
+  await p.waitForFunction(() => KSBDMusic.state().played > 1, null, { timeout: 25000 }); A.equal(got[1], 'juggernaut-01.mp3');
+
+  const set = f => p.evaluate(f + '; KSBDPlay._t.render(); KSBDMusic.state().want');
+  A.equal(await set('KSBDPlay.ui.setup.camp.arena.n = 4'), 'goliath', 'the boss');
+  await p.waitForFunction(() => KSBDMusic.state().played > 0); A.ok(got.includes('goliath-00.mp3'));
+
+  // ---- the menu
+  await p.evaluate(() => { const g = KSBDPlay.state(); KSBDPlay.ui.modal = null; }); await tap('[data-game=menu]');
+  if (OUT) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'music-menu.png') }); }
+  await tap('[data-musicset=quiet]'); A.deepEqual([(await st()).level, (await st()).now], ['quiet', 'goliath']);
+  await tap('[data-musicset=off]'); A.equal((await st()).now, null);
+  await tap('[data-musicset=loud]'); A.deepEqual([(await st()).level, (await st()).now], ['loud', 'goliath']);
+  await tap('[data-soundset=off]'); A.equal((await st()).now, null, 'the sound switch silences it');
+  await tap('[data-musicset=normal]'); A.equal((await st()).now, 'goliath'); A.equal(await p.evaluate(() => KSBDPlay.ui.setup.sound), true);
+  A.equal(await p.evaluate(() => localStorage.getItem('ksbd-play-music')), 'normal');
+
+  // ---- out of sight, out of hearing
+  const hide = v => p.evaluate(v => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+  await hide(true); A.equal((await st()).now, null); await hide(false); A.equal((await st()).now, 'goliath');
+
+  // ---- the boss falls, then the run ends
+  A.equal(await set('KSBDPlay.state().over = "win"'), 'juggernaut');
+  A.equal(await set('KSBDPlay.ui.setup.camp.arena.over = true'), null);
+
+  // ---- no music, and no volume for it, in any other fight
+  await p.reload(); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
+  await p.evaluate(() => KSBDPlay.setup({ party: { cutter: 'me' }, enc: 'bridge', ask: false, speed: 1 }));
+  await tap('[data-game=menu]'); A.equal(await p.locator('[data-musicset]').count(), 0); A.equal((await st()).want, null);
+  A.deepEqual(errs, []);
+  await b.close(); srv.close(); console.log('all good');
+})().catch(e => { console.error(e); process.exit(1); });
