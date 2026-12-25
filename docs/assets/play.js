@@ -1599,10 +1599,15 @@
     if (t.side === "foe" && swarmed(t, "swarmGuard")) g -= 1;
     return Math.max(0, g);
   }
+  // Bladeless Cut, the Art of Cutting's capstone (not the Cutter's Signature): Bladed Strikes
+  // reach Long, and each band past that costs 1 Flame on top of the wager
+  function farBlade(u) { return !!(u.has && u.has["Bladeless Cut"]) && (u.atags || []).indexOf("Bladed") >= 0; }
+  function farCost(u, t) { return !t || !farBlade(u) || reachOf(u) !== 3 ? 0 : Math.max(0, span(u, t) - 3); }
   function reachOf(u, kind) {
     var r = u.reach;
     if (u.tpl === "cutter" && haloLit(u, 3)) r = Math.max(r, u.T >= 3 ? 2 : 1);
     if (formUp(u) && (kind || "strike") === "strike") r = Math.max(r, 1); // Wings
+    if (farBlade(u) && (kind || "strike") === "strike") r = Math.max(r, 3);
     if (u.gp && u.gp.length) gmatch(u, "reach", kind || "strike", null, {}).forEach(function (c) { r = Math.max(r, gv(c.n, u)); });
     if (airForm(u) && u.atags.indexOf("Unarmed") >= 0) r = Math.max(r, airReach(u, kind || "strike")); // palms of air
     if (u.drawN && (kind || "strike") === "strike") r = 4; // the string sings
@@ -4001,6 +4006,8 @@
     }
     await callOut(a, o.label || "Strike", t);
     gunSpin(a, t);
+    var far = o.noPay || o.area || o.reach > 3 || o.label === "Bladeless Cut" ? 0 : Math.min(a.F, farCost(a, t));
+    if (far) { a.F -= far; w = Math.min(w, a.F); log("pc", nm(a) + " spends " + far + " Flame to cut at " + bandName(span(a, t)) + " (Bladeless Cut)."); }
     o.wager = w;
     o.line = lineTake(a, t);
     if (a.lifeCut && a.lifeCut.on) o.auto = true;
@@ -6474,7 +6481,7 @@
   // ------------------------------------------------------------ actions
   // Each action: {id, label, group, text, cost, avail(u,t)->reason or "", run(u,t,opts)}
   function T() { return G.turn; }
-  function inReach(u, t, r) { return t && band(u, t) <= (r === undefined ? reachOf(u) : r) && (!S(u, "Blinded") || band(u, t) === 0 || blindAim(u, t)); }
+  function inReach(u, t, r) { if (r === undefined && farCost(u, t)) return true; return t && band(u, t) <= (r === undefined ? reachOf(u) : r) && (!S(u, "Blinded") || band(u, t) === 0 || blindAim(u, t)); }
   function needAct(n) { return T().acts >= (n || 1) ? "" : "no actions left"; }
   // your free move is spent, or it's the extra one before a Strike, which is only for moving
   function moveGone() { return T().moved || T().stepCut; }
@@ -6517,7 +6524,8 @@
     var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null, hands = a.id === "Killing blow" || a.id === "The Head Leaves the Body";
     if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
     var min = (a.id === "Signature" && u.sigGeneric) ? 1 : (a.id === "Signature" && u.sig !== "Bladeless Cut") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
-    return { min: min, max: Math.max(min, a.cap ? Math.min(u.F, a.cap(u)) : u.F), hands: hands, gat: gat };
+    var far = a.id === "Signature" || gat && gat.kind !== "strike" ? 0 : farCost(u, t), top = u.F - far;
+    return { min: min, max: Math.max(min, a.cap ? Math.min(top, a.cap(u)) : top), hands: hands, gat: gat, far: far };
   }
   function minWager(u, t, ignoreGuard, gm) {
     if (ignoreGuard || (u.gp && u.gp.length && gmatch(u, "ignGuard", "strike", t, gctx(u, t, "strike", { preview: true })).length)) return 1; return Math.max(1, guardOf(t, u) - (gm || 0)); }
@@ -6535,7 +6543,7 @@
     var palms = ga.area || o.all ? 0 : palmsLeft(u), great = palms > 0 && greatOn(u);
     for (var x = max; x >= min; x--) {
       var gdec = u.gdecl && (!u.gdecl.id || u.gdecl.id === t.id);
-      var all = (x === u.F || gdec) && x > 0 ;
+      var all = (x === u.F - (o.far || 0) || gdec) && x > 0;
       var gx = u.gp && u.gp.length ? gctx(u, t, "strike", { wager: x, preview: true, declared: all, crash: !!ga.weight }) : null;
       var gb = gx ? gsum(u, "edge", "strike", t, gx).n + gsum(u, "dmg", "strike", t, gx).n : 0;
       var gpn = gx ? gsum(u, "pierce", "strike", t, gx).n : 0;
@@ -6564,7 +6572,8 @@
     if (!t) return "pick a foe";
     if (gunEmpty(u, t)) return EMPTY;
     var m = minWager(u, t, ignoreGuard, gm);
-    if (u.F < m) return "needs " + m + " Flame (Guard " + guardOf(t, u) + ")";
+    var far = farCost(u, t);
+    if (u.F < m + far) return "needs " + (m + far) + " Flame (Guard " + guardOf(t, u) + (far ? ", and " + far + " for the distance" : "") + ")";
     if (cap !== undefined && cap < m) return "Guard is above the cap of " + cap;
     return "";
   }
@@ -9736,7 +9745,7 @@
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.water && !sceneWater()) return "there's no water here";
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, t && band(u, t) > reach ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "");
+    var why = first(foeTarget(t), slot, t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.allIn) return "";
@@ -12775,8 +12784,8 @@
       if (a.will && u.will) out += '<label class="kp-chk"><input type="checkbox" data-opt="spendWill" ' + (p.spendWill ? "checked" : "") + "> Spend Will die (" + (a.wtext || "+" + u.will + (a.gen && gatk(u, a.gname).term ? " damage" : " Edge")) + ")</label>";
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
-      var capText = a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "";
-      var rows = wagerChoices(u, t, min, max, { hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : ""].filter(Boolean).join(", ");
+      var rows = wagerChoices(u, t, min, max, { far: wr.far, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : "~" + c.dmg) + "</small></button>";
@@ -14845,7 +14854,7 @@
     state: function () { return G; }, d3: D3, resume: resumeFight, saved: savedFight, ui: UI, campaigns: CAMP, newGame: newGame, heroes: HEROES, foes: FOES, encounters: ENCOUNTERS, maps: MAPS, fights: FIGHTS, monsters: MONS, looks: LOOKS, tut: TUT, net: NET, bag: BAG, base: BASE,
     setup: function (o) { Object.assign(UI.setup, { wounds: {}, halo: {}, soul: {} }, o); UI.screen = "play"; if (G) G.token = {}; newGame(); },
     // for the movement tests
-    _t: { setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
+    _t: { wagerRange: wagerRange, setFire: setFire, fuelWhy: fuelWhy, clanTurn: clanTurn, headsAct: headsAct, headMove: headMove, seesComing: seesComing, rescueCost: rescueCost, justHead: justHead, gcond: gcond, airPalms: airPalms, wagerChoices: wagerChoices, gIntCost: gIntCost, judge: judge, drawBow: drawBow, holdOn: holdOn, syncHatred: syncHatred, gIntSpend: gIntSpend, gctx: gctx, aiForm: aiForm, aiArcher: aiArcher, restUp: restUp, wounds: function () { return UI.setup.wounds || {}; }, clarityOf: clarityOf, canMove: canMove, openEye: openEye, given: given, conviction: conviction, contemptOf: contemptOf, aiPride: aiPride, preySeen: preySeen, takeable: takeable, breathIn: breathIn, aiTake: aiTake, takeTurn: takeTurn, burnFuel: burnFuel, stoke: stoke, aiFurnace: aiFurnace, depthOf: depthOf, burdenOf: burdenOf, armWhy: armWhy, aimLost: aimLost, hitChance: hitChance, isSorcery: isSorcery, lendSkin: lendSkin, foeAreaHit: foeAreaHit, aiGem: aiGem, soulEnd: soulEnd, gpushImmune: gpushImmune, isStill: isStill, turnWith: turnWith, turnStake: turnStake, circleWaits: circleWaits, changeForm: changeForm, heroNow: heroNow, elementsOf: elementsOf, breakSeal: breakSeal, gunEmpty: gunEmpty, loadGun: loadGun, giveVertigo: giveVertigo, spinSettle: spinSettle, withdrawCost: withdrawCost, mountHurt: mountHurt, mountKind: mountKind, gflag: gflag, slowU: slowU, restUp: restUp, gmTool: gmTool, aiFlame: aiFlame, boons: boons, foePlan: foePlan, zoneRisk: zoneRisk, foeZones: foeZones, attackWorth: attackWorth, foeHit: foeHit, moveAway: moveAway, awayCell: awayCell, pushChoices: pushChoices, pushPick: pushPick, setCell: setCell, band: band, clash: clash, render: render, test: TEST, damage: damage, settleScars: settleScars, undo: undo, canUndo: canUndo, rng: RNG,
       dist: dist, bandName: bandName, farAim: farAim, alt: alt, flies: flies, liftInfo: liftInfo, lift: lift, fall: fall, fallCheck: fallCheck, aiLevel: aiLevel, canFell: canFell, toward: toward, hazHurt: hazHurt, blackFlame: blackFlame, goesFirst: goesFirst, takeTurn: takeTurn, gBefore: gBefore, askModal: askModal, checkOver: checkOver, gRun: gRun, gtrig: gtrig, action: actionById, defense: defense, armorOf: armorOf, gimmune: gimmune, press: press, strike: strike, foeSignature: foeSignature, runGame: runGame, gfx: gfx, gatk: gatk, gsum: gsum, gtag: gtag, gambit: gambit, restUp: restUp, freeMove: freeMove, stepUnit: stepUnit, gmChoices: gmChoices, nextFoe: nextFoe, startTurn: startTurn, endTurn: endTurn, bladeThirst: bladeThirst, beastChange: beastChange, savage: savage, claws: claws, given: given, swung: swung, heal: heal, beastVigor: beastVigor, formsOf: formsOf, lastMoon: lastMoon, aiHeroTurn: aiHeroTurn, newTurnCtx: newTurnCtx, setStatus: setStatus, defeat: defeat, reachOf: reachOf, guardOf: guardOf, foeTurn: foeTurn, addFlame: addFlame, gIntPre: gIntPre, foeAttacks: foeAttacks, gAsk: gAsk, cutFirst: cutFirst, hazHurt: hazHurt, gambit0: gambitCost, minWager: minWager, gIntOpts: gIntOpts, zoneEnter: zoneEnter, gShielded: gShielded, lieutReady: lieutReady, lieutSetup: lieutSetup, inDebt: inDebt, debtLimit: debtLimit, takeDebt: takeDebt, setup: UI.setup, exec: exec, gmTool: gmTool, saveSetup: saveSetup }
   };
 

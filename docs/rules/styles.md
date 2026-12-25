@@ -159,7 +159,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | III | **Cut the Spell** | Interrupt | Cut the Word | When an Art power, or a Strike from Short or further, targets you or an ally at Close, you can clash it. An Art power's wager is the Flame it cost. |
 | IV | **Sever Fate** | Gambit (4 Flame) | Cut the Word or Cut the Tendon | The target can't gain Flame until your next turn. |
 
-**Capstone (Tier V, two keystones):** **Bladeless Cut**: there is no such thing as a sword. Your Strikes reach any foe you can see, out to Extreme, armed or not, and Declared Strikes ignore Guard entirely.
+**Capstone (Tier V, two keystones):** **Bladeless Cut**: there is no such thing as a sword. Your Bladed Strikes reach Long. To Strike further, spend 1 Flame for each band past Long, on top of your wager.
 
 ## Sword Law
 

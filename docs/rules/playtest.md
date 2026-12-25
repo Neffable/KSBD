@@ -1500,6 +1500,12 @@ The Cutter of the templates party played every Hard and Deadly encounter with an
 
 So 4 Flame isn't too much. It costs your Strike for the turn, and the mock Cutter uses it on elites and Legends whenever it can't reach their Guard, when a Feint for an ally or saving the Flame is often better. *Cut Between Moments* isn't in the mock fights.
 
+### Bladeless Cut reaches Long
+
+The capstone used to reach any foe in sight and let every Declared Strike ignore Guard. Ethan changed it: Bladed Strikes reach Long, each band past that costs 1 Flame, and Guard counts again.
+
+Losing the free pass through Guard barely matters. In the three Tier V fights, 1,600 runs each, the party with the Cutter won 99% to 100% before and after, with the same HP left. The mock fights don't use the new reach, so it isn't measured.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.
