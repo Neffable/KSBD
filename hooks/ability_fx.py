@@ -273,7 +273,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "keepHalf", "keepAll", "burnClose", "nextStrikeDamage", "nextStrikeEdge", "move", "nextVs", "curseSrc",
              "curseFoes", "drainNear", "teamFlame", "hatredAll", "conceal", "markFoe", "nameFoe", "extraAct",
              "clearSt", "ask", "theirFlame", "nextBoon",
-             "wise", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
+             "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
         "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit"}

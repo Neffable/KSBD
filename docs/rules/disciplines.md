@@ -181,7 +181,7 @@ Design decision: each list has eight abilities, so a Tier V character holds six 
 | --- | --- | --- | --- | --- | --- |
 | **Parry** | Interrupt | Add +3 to your Defense against one attack. If it misses and you could *Riposte* that foe, you can do so as part of the same interrupt. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
 | **Feint Master** | Passive | Feint costs you 1 less. | The Exposed you cause lasts until the end of the round | Your Feints also Daze the target | A foe you Feint can't use interrupts until your next turn |
-| **Measure** | Active · Action | Learn the challenged foe's Defense, Guard and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
+| **Measure** | Active · Action | Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target also drops its weapon | Bind the Blade costs 1 Flame | The target stays Weakened for the rest of the fight |
 | **Footwork** | Passive | Free move doesn't trigger Withdraw. | Your free move covers two bands | You get +1 Defense until your next turn after you move | Your movement ignores scene features |
 | **Lunge** | Active · Strike | A Strike that reaches Short, then move to Close. | The Strike gets +1 Edge | Moving afterwards never counts as Withdrawing | The Strike reaches Medium |

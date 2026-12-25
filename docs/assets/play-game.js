@@ -19,9 +19,9 @@ window.KSBDGame = (function () {
   document.body.appendChild(sprite);
   function icon(name, cls) { return '<svg class="kg-i kg-i-' + name + (cls ? " " + cls : "") + '" aria-hidden="true" focusable="false"><use href="#kg-' + name + '"/></svg>'; }
   function ui(k, cls) { return icon(IC.ui[k], cls); }
-  // two badges on a token draw their icon from CSS
-  ["flame", IC.emoji["✦"]].forEach(function (n, i) {
-    document.documentElement.style.setProperty(i ? "--kg-halo" : "--kg-flame", 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + IC.body[n] + "</svg>") + '")');
+  // the badges on a token draw their icon from CSS
+  ["flame", IC.emoji["✦"], "shield"].forEach(function (n, i) {
+    document.documentElement.style.setProperty(["--kg-flame", "--kg-halo", "--kg-guard"][i], 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + IC.body[n] + "</svg>") + '")');
   });
   var EMO = new RegExp("(" + Object.keys(IC.emoji).join("|") + ")\\uFE0F?", "gu"), FEA = new RegExp("(" + Object.keys(IC.feat).join("|") + ")", "g");
   function swap(el) {

@@ -237,6 +237,10 @@
 #ksbd-play .kp-av .kp-fl::before { content: "🔥"; font-size: 0.5rem; margin-right: 1px; }
 #ksbd-play .kp-av .kp-ha { left: -0.35rem; bottom: -0.15rem; background: #b8963f; color: #141214; }
 #ksbd-play .kp-av .kp-ha::before { content: "✦"; margin-right: 1px; }
+/* a foe's Guard, always shown; its Halo, when that shows, goes above it */
+#ksbd-play .kp-av .kp-gd { position: absolute; left: -0.35rem; bottom: -0.15rem; font-size: 0.58rem; font-weight: 700; line-height: 1; min-width: 1.05rem; padding: 0.12rem 0.2rem; border-radius: 999px; border: 1px solid #0b0a0a; background: #3d5a78; color: #fff; }
+#ksbd-play .kp-av .kp-gd::before { content: "🛡"; font-size: 0.5rem; margin-right: 1px; }
+#ksbd-play .kp-foe .kp-av .kp-ha { bottom: 0.95rem; }
 #ksbd-play .kp-board .kp-tn { font-size: 0.62rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 2px #000; }
 #ksbd-play .kp-board .kp-tnums { font-size: 0.58rem; text-shadow: 0 1px 2px #000; color: #c9bfae; white-space: nowrap; }
 #ksbd-play .kp-board .kp-sts { justify-content: center; }
@@ -514,8 +518,8 @@
 #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-tok.kp-tok { position: absolute; width: var(--d); height: var(--d); padding: 0; }
 #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-tok .kp-av.kp-av { flex: none; box-sizing: border-box; width: var(--d); height: var(--d); padding: 2px; margin: 0; }
 #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-tn { display: none; }
-#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-fl.kp-fl, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-ha.kp-ha { font-size: 9px; min-width: 0; padding: 1px 3px; }
-#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-fl.kp-fl::before, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-ha.kp-ha::before { width: 7px; height: 7px; font-size: 7px; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-fl.kp-fl, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-gd.kp-gd, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-ha.kp-ha { font-size: 9px; min-width: 0; padding: 1px 3px; }
+#ksbd-play .kp-dmap .kp-dz.kp-pack .kp-fl.kp-fl::before, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-gd.kp-gd::before, #ksbd-play .kp-dmap .kp-dz.kp-pack .kp-ha.kp-ha::before { width: 7px; height: 7px; font-size: 7px; }
 #ksbd-play .kp-dmap .kp-dz.kp-nohead > .kp-colh, #ksbd-play .kp-dmap .kp-dz.kp-nohead > .kp-mv { visibility: hidden; }
 /* a phone's map drawn small to show you and your target: the hexes keep their ranges, not their names */
 #ksbd-play .kp-dmap.kp-tiny .kp-zn, #ksbd-play .kp-dmap.kp-tiny .kp-tn { display: none; }

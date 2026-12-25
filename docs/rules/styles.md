@@ -148,7 +148,7 @@ One act, perfected: cutting down your opponent. The tree rewards single, decisiv
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **Cut the Thread** | Gambit (2 Flame) | Form | The target loses 2 Flame. |
-| I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you learn its Defense, Guard and Armor. Your next Strike that hits it this fight ignores its Armor. |
+| I | **Find the Seam** | Active · Free | Form | Once a fight, study a foe you can see, however far away: you learn its Defense and Armor. Your next Strike that hits it this fight ignores its Armor. |
 | II | **Draw the Line** | Active · Action | Cut the Thread or Find the Seam | Cut a line across one band within Short. Until your next turn, a foe that crosses it or attacks across it takes damage equal to your Tier and its move ends there. |
 | II | **Sever Reach** | Passive · Bladed | Cut the Thread or Find the Seam | Your Strikes reach Short. |
 | II | **Unravel** | Upgrade of *Cut the Thread* | Cut the Thread | Cut the Thread makes the target lose 4 Flame instead of 2. It also ends one ongoing Art effect on the target. |
@@ -345,7 +345,7 @@ Force focused on a point smaller than a pin-prick. The most dangerous fist art o
 | Tier | Node | Type | Needs | Effect |
 | --- | --- | --- | --- | --- |
 | I | **One-Point Blow** | Active · Strike | Form | A Strike that ignores Armor. |
-| I | **Count the Points** | Passive | Form | Once a fight, learn a foe's Armor and Guard. |
+| I | **Count the Points** | Passive | Form | Once a fight, learn a foe's Defense and Armor. |
 | II | **Two-Point Blow** | Active · Strike | One-Point Blow | A Strike that reaches Short (air pressure from a flicked finger). |
 | II | **Pin-Prick** | Upgrade of *One-Point Blow* | One-Point Blow | A One-Point Blow that crits leaves the target Vulnerable. |
 | II | **First Touch** | Passive · Unarmed | One-Point Blow or Count the Points | Your Strikes deal +1 damage to a foe that hasn't acted yet this round. |
@@ -459,7 +459,7 @@ An open hand, moving gently, thirty paces from you. Then a palm of air that nobo
 | I | **Little-Finger Parry** | Interrupt (1 Flame) | Form | In Aligned Meridians, once a round, turn a hit from a weapon into a miss on a d6 roll of 4–6. |
 | I | **Still Water** | Passive | Form | +1 Defense while you have 2 Flame or less. |
 | II | **Restraint** | Passive | Wisdom | When you choose not to Strike on a turn, gain 2 Flame. |
-| II | **Detachment** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Guard and Armor, and works twice a fight. |
+| II | **Detachment** | Upgrade of *Wisdom* | Wisdom | Wisdom also tells you that foe's Defense and Armor, and works twice a fight. |
 | II | **A Short Lecture** | Passive · Unarmed | Wisdom | Your first Strike against the foe Wisdom named deals +Tier damage. |
 | II | **Two Fingers** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry works on a roll of 3–6. |
 | II | **Guard the Guest** | Upgrade of *Little-Finger Parry* | Little-Finger Parry | Little-Finger Parry can protect an ally at Close instead of you. |

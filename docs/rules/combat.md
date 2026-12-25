@@ -184,6 +184,8 @@ Design decision: these exist so a turn spent waiting still does something, and s
 | **HP** | Path base + 4 per Tier. Bloodied at half (ICON triggers still apply). | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | ICON's temporary shield, capped at a quarter of HP. Main output of the Breath Path. | — |
 
+**You always know a foe's Guard**, as it stands right now, so you always know how much Flame a Strike needs. Its Defense, Armor and other numbers stay with the GM until a roll or an ability gives them away.
+
 ## Gambits (Exalted gambits, ICON statuses)
 
 A gambit is an attack that spends Flame for an effect instead of damage. One d20 roll against Defense; on a miss you lose 1 Flame. Every effect is an existing ICON status, so there's only one list of conditions to learn.

@@ -27,6 +27,10 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(await p.evaluate(() => KSBDPlay.state().hide), true, 'hidden unless unticked');
   let k = await card(); A.deepEqual([k.c.Defense, k.c.Armor, k.c.Edge, k.c.Reach, k.c['To hit']], ['?', '?', '?', '?', '?']); A.match(k.c.Guard, /^\d/); await shot('unknown'); await shut();
 
+  // Guard is the one number always there: on the map at every size, stats hidden or not
+  const guards = () => p.evaluate(() => { const g = KSBDPlay.state(); return g.units.filter(u => u.side === 'foe').map(u => { const e = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"] .kp-gd'); return !!e && e.offsetWidth > 0 && e.textContent === String(KSBDPlay._t.guardOf(u)); }); });
+  A.deepEqual(await guards(), [true, true, true]);
+
   // a hit gives the top, a miss the bottom, the same for the other rogue
   let r = await attack(5); const D = r.base; A.equal(r.def, D, 'nothing changes its Defense here');
   k = await card(); A.equal(k.c.Defense, '<' + (D + 5)); A.equal(k.c.Armor, String(r.armor)); A.match(k.t, /damage taken/); A.match(r.log, new RegExp('data-k="&lt;' + (D + 5) + '"')); await shot('hit');
@@ -52,5 +56,6 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // the option turns it all off, and stays off
   await setup({ hideFoes: false }); k = await card(); A.match(k.c.Defense, /^\d+/); A.match(k.t, /\/\d+ HP/);
+  await shut(); A.deepEqual(await guards(), [true, true, true]);
   A.deepEqual(errs, []); console.log('known: all good'); await b.close(); srv.close(); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
