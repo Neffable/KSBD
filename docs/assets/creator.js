@@ -659,7 +659,7 @@
       var cost = mine ? 0 : wordCost(w);
       var vat = !isV && !mine && home && info.colour !== home && artColours().indexOf(info.colour) < 0;
       var c = '<div class="kc-abil kc-word' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("word", w) + ' aria-pressed="' + mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(w) + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
+        '><span class="kc-tick"></span><b>' + esc(w) + (mine ? lockMark(lockedWhy("word", w)) : "") + "</b>" + (!mine && !why ? '<span class="kc-cost">' + (cost ? cost + " XP" : "free") + "</span>" : freeV ? '<span class="kc-cost">free</span>' : "") +
         typeBadge(isV ? info.type + (info.cost ? " " + info.cost + " Flame" : "") : info.colour) + (isV ? slotBadge(info) : "") + '<span class="kc-cost">' + ROMAN[info.tier] + "</span></button>";
       c += '<p class="kc-abil-t">' + esc(isV ? info.text : "Known: " + info.known) + (vat ? " <b>Makes you a vatra.</b>" : "") + "</p>";
       if (mine) {
@@ -704,7 +704,7 @@
       list.forEach(function (wk) {
         var mine = S.workings.indexOf(wk.name) >= 0, why = mine ? lockedWhy("working", wk.name) : workingGate(wk.name);
         wks += '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("working", wk.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
-          '><span class="kc-tick"></span><b>' + esc(wk.name) + "</b>" + (!mine && !why ? '<span class="kc-cost">3 XP</span>' : "") + '<span class="kc-cost">' + esc(wk.words.join(" + ")) + "</span></button>" +
+          '><span class="kc-tick"></span><b>' + esc(wk.name) + (mine ? lockMark(why) : "") + "</b>" + (!mine && !why ? '<span class="kc-cost">3 XP</span>' : "") + '<span class="kc-cost">' + esc(wk.words.join(" + ")) + "</span></button>" +
           '<p class="kc-abil-t"><i>' + esc(wk.time + " · " + wk.roll) + ".</i> " + esc(wk.text) + "</p>" + '<p class="kc-abil-t kc-dim">Price: ' + esc(wk.price) + "</p></div>";
       });
       wks += "</div>";
@@ -1207,8 +1207,12 @@
   function toggle(on, act, v, label, extra) {
     return '<button type="button" class="kc-switch' + (on ? " on" : "") + '" role="switch" aria-checked="' + !!on + '"' + attrs(act, v, extra) + '><span class="kc-knob"></span>' + label + "</button>";
   }
+  // What a blocked control looks like: grey when it can't be bought, a lock at full
+  // brightness when the character already has it and it can't be undone.
+  function dim(why, mine) { return !why ? "" : mine ? " kept" : " no"; }
+  function lockMark(why) { return why ? '<span class="kc-lock" aria-hidden="true"></span>' : ""; }
   function chip(on, act, v, label, title, why) {
-    return '<button type="button" class="kc-chip' + (on ? " on" : "") + (why ? " no" : "") + '" aria-pressed="' + !!on + '"' + attrs(act, v) + blocked(why, title) + ">" + label + "</button>";
+    return '<button type="button" class="kc-chip' + (on ? " on" : "") + dim(why, on) + '" aria-pressed="' + !!on + '"' + attrs(act, v) + blocked(why, title) + ">" + (on ? lockMark(why) : "") + label + "</button>";
   }
   function seg(items, cur, act) {
     return '<div class="kc-seg" role="group">' + items.map(function (it) {
@@ -1216,7 +1220,7 @@
     }).join("") + "</div>";
   }
   function blocked(why, title) {
-    // A greyed-out control: it still gets clicks, so a tap can show why.
+    // A greyed-out or locked control: it still gets clicks, so a tap can show why.
     var tip = why || title;
     return (tip ? ' title="' + esc(tip) + '"' : "") + (why ? ' aria-disabled="true" data-why="' + esc(why) + '"' : "");
   }
@@ -1377,6 +1381,18 @@
     if (kind === "relic") return (base.relic || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "core") return "Origin, Path and Discipline are fixed in level-up mode." + (ARENA ? "" : " Turn on GM override to change them.");
     return "";
+  }
+  // Why talent i of an ability can't be tapped. The talent chosen before the level-up
+  // stays; the other one is bought beside it, never swapped in.
+  function talentWhy(a, i) {
+    var why = lockedWhy("talent", a), mine = S.abilities[a];
+    if (!why) return "";
+    if (i === S.adv.base.abilities[a].talent || S.adv.base.abilities[a].both) return why;
+    if (mine.both) return "To give this talent back, tap \u201cKnows both talents\u201d.";
+    return xpBlock(3, "The second talent") || "Your first talent stays, but you can learn this one as well: tap \u201cAlso learn talent " + (i ? "B" : "A") + "\u201d.";
+  }
+  function lockedHint() {
+    return !S.adv || S.override ? "" : " A lock marks what you had before " + (ARENA ? "the last battle" : "this level-up") + ": it still works, but it can't be undone.";
   }
   function climbWhy() {
     if (S.tier >= 5) return "Tier V is the top of the scale.";
@@ -1563,16 +1579,16 @@
       feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text, S.tier >= 5 && d.signature.upgrade ? "Ultimate: " + d.signature.upgrade : "") + "</div>";
     h += section("Discipline", esc(d.name), cards + det);
     var fa = freeAbilities(), ta = takenAbilities().length;
-    var ab = '<p class="kc-hint">Each ability comes with one of two talents: pick A or B. ' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP, and so does learning an ability's other talent. Greyed-out options can't be afforded: tap one to see why." + (S.tier >= 4 ? " At Tier IV one ability also gets its mastery." : "") + '</p><div class="kc-abils">';
+    var ab = '<p class="kc-hint">Each ability comes with one of two talents: pick A or B. ' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP, and so does learning an ability's other talent. Greyed-out options can't be bought: tap one to see why." + lockedHint() + (S.tier >= 4 ? " At Tier IV one ability also gets its mastery." : "") + '</p><div class="kc-abils">';
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name], why = abilityBlock(a), paid = !mine && takenAbilities().length >= freeAbilities();
-      ab += '<div class="kc-abil' + (mine ? " on" : "") + (why ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(a.name) + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + "</button>";
+      ab += '<div class="kc-abil' + (mine ? " on" : "") + dim(why, mine) + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
+        '><span class="kc-tick"></span><b>' + esc(a.name) + (mine ? lockMark(why) : "") + "</b>" + (paid && !why ? '<span class="kc-cost">3 XP</span>' : "") + typeBadge(a.type + (a.cost ? " " + a.cost + " Flame" : "")) + slotBadge(a) + "</button>";
       ab += '<p class="kc-abil-t">' + esc(a.text) + '</p><div class="kc-talents">';
       a.talents.forEach(function (t, i) {
         var on = mine && (mine.both || mine.talent === i);
-        var tw = mine && !on ? lockedWhy("talent", a.name) : "";
-        ab += '<button type="button" class="kc-talent' + (on ? " on" : "") + (tw ? " no" : "") + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? blocked(tw) : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span>" + esc(t) + "</button>";
+        var tw = mine ? talentWhy(a.name, i) : "", poor = tw && !on && xpBlock(3, "The second talent");
+        ab += '<button type="button" class="kc-talent' + (on ? " on" : "") + (poor ? " no" : tw ? " kept" : "") + '"' + attrs("talent", i, ' data-a="' + esc(a.name) + '"') + (mine ? blocked(tw) : " disabled") + '><span class="kc-tl">' + (i ? "B" : "A") + "</span>" + esc(t) + "</button>";
       });
       if (mine) {
         var other = a.talents[mine.talent ? 0 : 1];
@@ -1695,7 +1711,7 @@
     h += "</div></div>";
     // the selected node, read out in full
     var id = selNode.id, sq = nodeState(t, id, free), sn = sq.n;
-    var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">Forget it</button>"
+    var btn = sq.own ? '<button type="button" class="kc-btn"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.lock) + ">" + lockMark(sq.lock) + "Forget it</button>"
       : '<button type="button" class="kc-btn primary"' + attrs("node", id, ' data-t="' + esc(t.name) + '"') + blocked(sq.gate) + ">Learn it" + (sq.cost ? " (" + sq.cost + " XP)" : "") + "</button>";
     var card = '<div class="kc-msel ' + sq.state + '"><div class="kc-node-k">' + typeBadge(sq.kind) + slotBadge(sn) + (sn.keystone ? '<span class="kc-keytag">Keystone</span>' : "") + (sn.cost ? '<span class="kc-flame">' + sn.cost + " Flame</span>" : "") + "</div>" +
       "<b>" + esc(sn.name) + "</b>" + (sn.upgradesName ? '<span class="kc-node-u">of ' + esc(sn.upgradesName) + "</span>" : "") + sq.needs +
@@ -1776,7 +1792,7 @@
     var h = '<div class="kc-dotrow"><span class="kc-dn">' + esc(name) + '</span><span class="kc-dots">';
     for (var i = 1; i <= max; i++) {
       var why = i > value ? (whyFor ? whyFor(i) : "") : lowerWhy ? lowerWhy(i === value ? i - 1 : i) : "";
-      h += '<button type="button" aria-label="' + esc(name) + " " + i + '" class="kc-dot' + (i <= value ? " on" : "") + (why ? " no" : "") + '"' + attrs(act, i, ' data-a="' + esc(name) + '"') + blocked(why) + "></button>";
+      h += '<button type="button" aria-label="' + esc(name) + " " + i + '" class="kc-dot' + (i <= value ? " on" : "") + dim(why, i <= value) + '"' + attrs(act, i, ' data-a="' + esc(name) + '"') + blocked(why) + "></button>";
     }
     return h + "</span>" + (hint ? '<span class="kc-dh">' + esc(hint) + "</span>" : "") + "</div>";
   }
@@ -1814,7 +1830,7 @@
           '<span class="kc-dots">';
         for (var i = 1; i <= ATTR_TOP; i++) {
           var why = i > v ? attrWhy(a.name, i) : lockedWhy("attr", a.name, Math.max(1, i === v ? v - 1 : i));
-          body += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + (why ? " no" : "") + '"' + attrs("attr", i, ' data-a="' + esc(a.name) + '"') + blocked(why) + "></button>";
+          body += '<button type="button" aria-label="' + esc(a.name) + " " + i + '" class="kc-dot' + (i <= v ? " on" : "") + dim(why, i <= v) + '"' + attrs("attr", i, ' data-a="' + esc(a.name) + '"') + blocked(why) + "></button>";
         }
         body += '</span><span class="kc-dh">' + esc(a.text) + '</span><span class="kc-attr-e">' + esc(a.effect) + "</span></div>";
       });
@@ -1967,7 +1983,7 @@
     h += '<div class="kc-abils">' + relicPowers().map(function (p) {
       var mine = hasRelicPower(p.name), why = relicGate(p), cost = p.tier === 1 && (!gift || gift === p.name) ? 0 : relicCost(p);
       var c = '<div class="kc-abil' + (mine ? " on" : "") + (why && !mine ? " no" : "") + '"><button type="button" class="kc-abil-h"' + attrs("rpower", p.custom != null ? "#" + p.custom : p.name) + ' aria-pressed="' + mine + '"' + blocked(why) +
-        '><span class="kc-tick"></span><b>' + esc(p.name) + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +
+        '><span class="kc-tick"></span><b>' + esc(p.name) + (mine ? lockMark(why) : "") + "</b>" + '<span class="kc-cost">' + (cost ? cost + " XP" : "gift") + "</span>" +
         typeBadge(p.type === "Upgrade" && p.upgrades ? "Upgrade" : p.type + (p.cost ? " " + p.cost + " Flame" : "")) + slotBadge(p) + '<span class="kc-cost">' + ROMAN[p.tier] + "</span></button>";
       if (p.custom == null) {
         var nd = (p.needs || []).map(function (g) { return g.map(function (a) { return a.n; }).join(" or "); }).join(" + ");
