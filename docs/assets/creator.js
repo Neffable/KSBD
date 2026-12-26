@@ -56,6 +56,7 @@
     var first = discsFor(D.paths[0].name)[0];
     return {
       v: 1, tab: "origin",
+      pid: "", // which entry in play mode's list is theirs (see playId)
       name: "", player: "", tier: 1, xpEarned: null,
       xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
       origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
@@ -80,6 +81,7 @@
   // the baseline of 2 in each (normalize fills it in), not a new character's 1.
   function fromSaved(s) {
     var b = Object.assign(blank(), { attributes: {} }, s);
+    if (!/^[a-z0-9-]{1,200}$/.test(b.pid)) b.pid = "";
     // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
     // One who had it keeps it free, in the clan their sheet showed.
     if (s.formGift === undefined && s.discipline === "The Hunter" && s.nodes && (s.nodes["The Shadow Arts"] || []).indexOf("root") >= 0) {
@@ -98,13 +100,29 @@
   // The guided lesson (creator-tutorial.js) plugs in here. While it's on, S is a
   // practice sheet: it isn't saved, and the character in this browser is left alone.
   var LESSON = { on: false, after: null };
-  function save() { if (ARENA) { arenaSave(); return; } if (LESSON.on) return; try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
+  function save() { if (ARENA) { arenaSave(); return; } if (LESSON.on) return; if (S.name) playId(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } saveToPlay(); }
 
   // ------------------------------------------------------------ play mode roster
   // Every named build is copied, with its worked-out numbers, to a list the
   // play mode (rules/play/ and app/) reads, so you can fight with it there.
   var PLAY_ROSTER = "ksbd-play-roster-v1", PLAY_XP = "ksbd-play-xp-v1";
-  function playId() { return (S.name + "-" + S.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  // A character keeps one entry there for good, whatever they're renamed to and
+  // whichever Discipline they move to. (A copy in the arena has the original's id, or none.)
+  function playId() {
+    if (!S.pid && !ARENA) S.pid = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    return S.pid;
+  }
+  // Until December 2026 the entry was the name and the Discipline, so every letter typed made another.
+  function oldId() { return (S.name + "-" + S.discipline).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  // Finds the entry of a character saved before ids. One arriving from a file or a link takes
+  // over an entry only if it's plainly theirs, so it never replaces somebody else.
+  function claimId(arriving) {
+    if (S.pid && !arriving) return;
+    var r = {}; try { r = JSON.parse(localStorage.getItem(PLAY_ROSTER) || "{}") || {}; } catch (e) { /* private mode */ }
+    function free(id) { var c = r[id]; return !c || c.name === S.name && c.disc === S.discipline; }
+    if (S.pid && free(S.pid)) return;
+    S.pid = S.name && free(oldId()) ? oldId() : "";
+  }
   // XP a game master gives in play mode waits in a list there (play-items.js).
   // Whatever this character hasn't had yet goes onto their XP, once.
   var gift = null;
@@ -1383,6 +1401,8 @@
   var CONVICTIONS = ["My sworn sister", "The ward that raised me", "Revenge on the one who broke my sword", "Gold before glory", "Never again a slave",
     "Protect the weak", "Find the Key that calls to me", "My teacher's honour", "The Old Law", "See Throne burn", "My crew", "Wine, song and good company"];
 
+  var rolled = ""; // the last random character, as rolled
+  function asRolled() { return JSON.stringify(Object.assign({}, S, { tab: "" })); }
   function randomCharacter() {
     var tier = S.tier, player = S.player;
     S = Object.assign(blank(), { tier: tier, player: player, tab: "origin", born: Date.now() });
@@ -2738,7 +2758,11 @@
       case "p": playAct(v); break;
       case "tier": if (S.adv && !S.override) { flash(el, "In level-up mode, use Climb to Tier in the bar above."); return; } S.tier = +v; break;
       case "template": applyTemplate(TEMPLATES[+v]); break;
-      case "random": randomCharacter(); break;
+      case "random": {
+        // rolling again replaces a roll nobody has touched; anyone else keeps their entry in play mode's list
+        var again = rolled && rolled === asRolled() ? S.pid : "";
+        randomCharacter(); S.pid = again; render(); rolled = asRolled(); break;
+      }
       case "noportrait": S.portrait = ""; break;
       case "arenaspend": arenaSpend(); break;
       case "arenadone": ARENA.close(); return;
@@ -2763,7 +2787,7 @@
         });
         return;
       }
-      case "inopen": S = Object.assign(fromSaved(incoming), { tab: "sheet" }); gift = null; takeXp(); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
+      case "inopen": S = Object.assign(fromSaved(incoming), { tab: "sheet" }); gift = null; claimId(true); takeXp(); incoming = null; viewTree = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "giftok": gift = null; break;
       case "inkeep": incoming = null; history.replaceState(null, "", location.pathname + location.search); break;
       case "origin": S.origin = v; break;
@@ -2985,7 +3009,7 @@
         var data = JSON.parse(r.result);
         if (!data || data.v !== 1) throw new Error("not a build");
         S = Object.assign(fromSaved(data), { tab: "sheet" });
-        gift = null; takeXp();
+        gift = null; claimId(true); takeXp();
         viewTree = null;
       } catch (err) {
         panel.insertAdjacentHTML("afterbegin", '<p class="kc-warn">That file isn\'t a character build from this page.</p>');
@@ -3069,6 +3093,7 @@
     return;
   }
 
+  claimId();
   takeXp();
   shell();
   render();
