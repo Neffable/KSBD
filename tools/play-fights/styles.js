@@ -445,7 +445,7 @@ function tests({ K, X, mk, diff }) {
     const at = (T, b) => { const c = hid(clan('Lizard', { T, at: b })); return net(c.f, c.u, 'press'); };
     const c = hid(clan('Lizard', { T: 5, at: 1 })); c.f.reach = 2; c.f.F = 9; const lost = await c.foeStrike(9), can = hid(clan('Lizard', { T: 4, at: 1 })); can.f.reach = 2; can.f.F = 9; can.hit(); const hurt = await can.foeStrike(9);
     return plus === 2 && at(1, 0) === 1 && at(3, 0) === -2 && at(1, 2) === 0 && at(3, 2) === -2 && lost === 0 && hurt > 0 || [plus, at(1, 0), at(3, 0), at(1, 2), at(3, 2), lost, hurt]; };
-  T['Lizard Skin: with a foe at Close, once'] = async () => { const f = async cl => { const c = clan(cl, { abil: ['Lizard Skin'] }), a = await c.run('Hide'); delete c.u.st.Concealed; c.G.turn.used = {}; return a + '|' + await c.run('Hide'); }; const r = [await f('Fox'), await f('Lizard')]; return r.join(' ') === '|no: a foe is at Close |' || r; };
+  T['Lizard Skin: with a foe at Close, once'] = async () => { const f = async cl => { const c = clan(cl, { abil: ['Lizard Skin'] }), a = await c.run('Lizard Skin'); delete c.u.st.Concealed; c.G.turn.used = {}; return a + '|' + await c.run('Lizard Skin'); }; const r = [await f('Fox'), await f('Lizard')]; return r.join(' ') === '|no: a foe is at Close |' || r; };
   T['Panther: silence'] = async () => {
     const end = b => { const c = clan('Panther', { at: b }); X.endTurn(c.u); return c.S(c.u, 'Concealed'); };
     const c = hid(clan('Panther', { T: 5 })); c.f.armor = 3; c.f.F = 9; const d = await raw(c), p = hid(clan('Panther', { T: 5 })); const q = await raw(p);

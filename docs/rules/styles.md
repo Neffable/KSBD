@@ -1228,7 +1228,7 @@ Thirteen hidden clans, and each does one thing better than anyone alive. You bel
 
 | Clan | Obsession | From Tier III | At Tier V |
 | --- | --- | --- | --- |
-| **Lizard** | *The skin.* Your Strikes from concealment deal extra damage equal to half your Tier (round up). | While you're Concealed, every attack against you takes a curse, not only those from far away. | While you're Concealed, foes further than Close can't attack you at all. |
+| **Lizard** | *The skin.* Your Strikes from concealment deal extra damage equal to half your Tier (round up). | While you're Concealed, every attack against you takes a curse, even from Close. | While you're Concealed, foes further than Close can't attack you at all. |
 | **Panther** | *Silence.* If no foe is at Close at the end of your turn, you become Concealed. Your Strikes from concealment deal extra damage equal to half your Tier (round up). | Your first attack from concealment each round gets +1 boon. | Your Strikes from concealment ignore Armor and can't be clashed or answered by an interrupt. |
 | **Bat** | *The dark.* You see in total darkness. Once a turn, for free, glide: leave the ground and come down where you are or one band away, ignoring Withdraw. Your next Strike this turn deals extra damage equal to half your Tier (round up). | Gliding also leaves you Concealed. | Once a fight, for free, put out every light: every foe is Blinded until the end of its next turn. |
 | **Moth** | *Weight.* Your free move can cover two bands, difficult features never slow you, and no fall hurts you. On a turn you've moved, your Strikes deal extra damage equal to half your Tier (round up). | You ignore Withdraw, and you can stand on anything: water, a wire, the tip of a spear. | What you touch weighs nothing either: a foe your Strike hits can be pushed up to two bands. |
@@ -1934,7 +1934,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 { #the-mount }
 
 - **The bond.** You have one bonded mount at a time. Bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2, as any mount does.
-- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you both count as standing in Concealment.
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you both count as standing in Concealment, though not for [Hide](combat.md#holding-back).
 - **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 when a turn ends in which you didn't ride, and when you're no longer mounted.
 - **Wrecked.** At 0 HP a bonded mount is wrecked, not dead. It's out of action until you take a long rest.
 - **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.

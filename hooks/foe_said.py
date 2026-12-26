@@ -96,7 +96,7 @@ TEXT = {
     "a Strike against a target that another foe attacked this round; it ignores 1 Armor.": {"vs": [{"if": "ganged", "pierce": 1}]},
     "starts the fight disguised as a bystander or an ally's contact. Its first gambit costs 2 less.": {"firstGambit": 2, "hide": 1},
     "the target gains Hatred of one of its own allies until the end of its next turn.": {"gam": [{"cost": 4, "r": 0, "hate": "ally"}]},
-    "starts Concealed. Attacks against her from Medium or further take a curse even after she attacks, until she is hit.": {"hide": 1, "keepHid": 1},
+    "starts Concealed. Attacks against her from Short or further take a curse even after she attacks, until she is hit.": {"hide": 1, "keepHid": 1},
     "a Strike that leaves the target Poisoned and Vulnerable until the end of its next turn.": {"hit": [["Poisoned", 1], ["Vulnerable", 1]]},
     "once a fight, halve the damage of one Strike against her (she sheds body mass).": {"halve": 1},
     "once a fight, when bloodied, she becomes Concealed, moves two bands, and her next Strike treats its target as Exposed.": {"sig": {"when": "bloodied", "self": {"hide": 1, "move": 2, "openNext": 1}}},

@@ -430,7 +430,7 @@ Lore: [Districts of Throne](../../lore/places/districts.md#spires).
 
 **Attacks.** Needle limbs (Bladed, Unarmed).
 
-- *Shifting Plates*: starts Concealed. Attacks against her from Medium or further take a curse even after she attacks, until she is hit.
+- *Shifting Plates*: starts Concealed. Attacks against her from Short or further take a curse even after she attacks, until she is hit.
 - *Needle Limbs*: a Strike that leaves the target Poisoned and Vulnerable until the end of its next turn.
 - *Shed the Wound*: once a fight, halve the damage of one Strike against her (she sheds body mass).
 - **Signature, The Mother's Patience**: once a fight, when bloodied, she becomes Concealed, moves two bands, and her next Strike treats its target as Exposed.
