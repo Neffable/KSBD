@@ -1019,7 +1019,7 @@
     if (hasTag("Smashing")) g.push("Sweep " + c(4) + " (Prone, Dazed)");
     return g;
   }
-  function gambitLine(st) { return ["Feint " + st.feint + " (Exposed)"].concat(st.gambits).join(" · "); }
+  function gambitLine(st) { return ["Feint " + st.feint + " (Exposed, uses your Press)"].concat(st.gambits).join(" · "); }
 
   // Passives and interrupts (and their upgrades) owned in trees other than the
   // current Form's: they work in any Form (styles.md#always-on), but for upgrades of a
@@ -1295,7 +1295,7 @@
   function limitWhy(n, max, what) { return !S.override && n >= max ? "You can have " + max + " " + what + ". Remove one first, or turn on GM override." : ""; }
   function typeBadge(t) { return '<span class="kc-type kc-' + esc(String(t).toLowerCase()) + '">' + esc(t) + "</span>"; }
   // The turn slot an ability spends (combat.md#turn-slots): written on the rules
-  // pages for actives; every gambit is a Strike and every interrupt an Interrupt.
+  // pages for actives; every gambit an ability gives is a Strike and every interrupt an Interrupt.
   function slotOf(o) { return !o ? "" : o.slot || (o.type === "Gambit" ? "Strike" : o.type === "Interrupt" ? "Interrupt" : ""); }
   function slotBadge(o) {
     if (o && o.tag) return '<span class="kc-slotb kc-atag" title="Attack tag: works only for attacks with this tag">' + esc(o.tag.join(" or ")) + "</span>";
@@ -2410,7 +2410,7 @@
       grp("On other turns", "one interrupt a round", tp.watch) + grp("When bloodied", "", tp.bloodied) + grp("Always on", "nothing to decide", tp.always);
     h += "</section>";
     h += '<details class="kc-pitem kc-pref"><summary><b>Quick rules</b></summary><ul class="kc-pref-l">' +
-      "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place. One interrupt a round.</li>" +
+      "<li><b>Turn:</b> +" + st.flameTurn + " Flame, then 1 move and 2 actions. One Press and one Strike a turn; a gambit takes the Strike's place, or for Feint the Press's. One interrupt a round.</li>" +
       "<li><b>Press:</b> no roll. +2 Flame, and the foe's Guard −1.</li>" +
       "<li><b>Strike:</b> wager Flame ≥ Guard. Hit: 1d6 for every 3 Flame wagered, +1 for each left over, + Edge (" + st.edge + ") − Armor; crit 20+ adds +" + S.tier + ". Miss: −1 Flame.</li>" +
       "<li><b>All in:</b> wager all your Flame and the Strike is Declared: hit +" + S.tier + " damage, miss loses all Flame. Acting on a Conviction: +1 Flame, once a round.</li>" +
@@ -2467,7 +2467,7 @@
       h += '<div class="slot"><span class="n">' + (i + 1) + "</span>" + L(c ? c.name : "") + '<span class="src">' + esc(c ? c.type + (c.slot ? " · " + c.slot : "") + " · " + c.src : "tree / Discipline") + "</span></div>";
     }
     h += '</div><div class="row">' + F(6, d.signature.name, "Signature") + "</div>";
-    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action and your free move · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; every gambit is a Strike) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
+    h += '<div class="gambits"><b>Range bands:</b> Close · Short · Medium · Long · Extreme. Free move = 1 band · Sprint (Action) +1 band · leaving Close with a foe takes an Action and your free move · push/pull = 1 band, into a hazard 2 damage · cover adds Defense against attacks from Short or further.<br><b>Turn slots:</b> Strike and Press (1 action each, one of each a turn; a gambit is a Strike, a Feint is a Press) · Action · Move (your free move) · Interrupt (one a round) · Free.<br><b>Gambits:</b> ' + esc(gambitLine(st)) + ', plus any in your loadout.</div></section>';
 
     // Page 2: your turn
     var tp = turnPlan();

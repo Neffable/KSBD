@@ -10,13 +10,13 @@ For the table, once you've read [Learn to play](learn.md). Each entry links to t
 
 1. **Start of your turn**: gain Flame (1 at Tiers I and II, 2 at III and IV, 3 at V), to 10 at most. Your interrupt comes back.
 2. **Free move**: one range band. Leaving a foe at Close also takes an action (Withdraw).
-3. **Two actions**, never the same one twice. At most one Press and one Strike, and a gambit counts as your Strike.
+3. **Two actions**, never the same one twice. At most one Press and one Strike. A gambit counts as your Strike, except Feint, which counts as your Press.
 
 | Action | What you do | Uses |
 | --- | --- | --- |
 | **Press** | No roll. Gain 2 Flame, and the target's Guard drops by 1 until a Strike lands on it | Press |
 | **Strike** | Wager Flame, at least the target's Guard. Roll to hit, then damage | Strike |
-| **Gambit** | Spend its Flame, roll to hit, and get its effect instead of damage. Everyone has Feint (2) and Shove (3) | Strike |
+| **Gambit** | Spend its Flame, roll to hit, and get its effect instead of damage. Everyone has Feint (2) and Shove (3) | Strike (Feint: Press) |
 | **Sprint** | Move one more band | Action |
 | **Rush** | Charge one band and Press if that puts you at Close, for 1 more Flame. −2 Defense until your next turn | Press + Move |
 | **Guard Up** | +2 Defense until your next turn | Action |
@@ -75,7 +75,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Discipline** | Your job in a fight, inside your Path. There are sixteen ([Disciplines](disciplines.md)) |
 | **Doom** | The GM's pool of trouble, spent to help foes ([Doom](foes.md#doom)) |
 | **Edge** | Added to your Strike's damage: your Tier and your weapon. It's also the name of a Path |
-| **Exposed** | Can be Struck once with any amount of Flame, whatever their Guard or Tier |
+| **Exposed** | Can be Struck once with any amount of Flame, whatever their Guard or Tier. Lasts a round |
 | **Flame** | Your momentum in a fight. A Press builds it and a Strike spends it ([Flame](combat.md#flame)) |
 | **Form** | The stance a martial style teaches first. You're in one at a time ([Change Form](styles.md#change-form)) |
 | **Gambit** | An attack that does something other than damage ([Gambits](combat.md#gambits)) |

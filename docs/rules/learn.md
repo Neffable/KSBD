@@ -85,7 +85,7 @@ You can play a whole first fight with only what's above. Then add one thing at a
 | --- | --- | --- |
 | **1. Your abilities** | The special moves on your sheet. Each one has a tag, such as *Strike* or *Press*, that says what part of your turn it uses | [Turn slots](combat.md#turn-slots) |
 | **2. Distance** | Close, Short, Medium and Long. One move takes you one step. Leaving a foe at Close costs an action as well | [Range bands](combat.md#range-bands) |
-| **3. Gambits** | Tricks you do instead of a Strike. Everyone knows **Feint** (your side can hit them whatever their Guard) and **Shove** (push them into a fire) | [Gambits](combat.md#gambits) |
+| **3. Gambits** | Tricks that spend Flame for an effect. Everyone knows **Feint** (instead of your Press: the next Strike can hit them whatever their Guard) and **Shove** (instead of your Strike: push them into a fire) | [Gambits](combat.md#gambits) |
 | **4. Convictions** | Act on something your character believes in and gain 1 Flame, once a round | [Convictions](combat.md#convictions-in-a-fight) |
 | **5. Halo** | Your power showing. It climbs as you spend Flame. At 3 your Discipline's Halo power turns on, and at 6 you can use your biggest move, your **Signature** | [Halo](combat.md#halo) |
 | **6. Interrupts and clashes** | Once a round you can act when it isn't your turn. Anyone with Flame can **clash**: bid it against a Strike to turn the blow aside | [Clash of wills](combat.md#clash-of-wills) |
