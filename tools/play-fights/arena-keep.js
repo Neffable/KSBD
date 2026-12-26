@@ -35,42 +35,42 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   await enter(); A.equal(await left(), 12); A.match(await text(), /12 XP is unspent on the original's sheet/); A.equal(await p.locator('[data-arena=look]').count(), 0, 'nothing gained yet');
 
   // ---- a new run starts from the original, not from the last copy
-  await win(); await win(); A.equal(await left(), 20); await auto(); A(await left() < 20); await quit();
+  await win(); await win(); A.equal(await left(), 18); await auto(); A(await left() < 18); await quit();
   A.match(await text(), /Save to your own characters/i); await tap('[data-arena=new]'); A.match(await text(), /isn't saved to the original/); await shot('warn'); await tap('[data-arena=new]');
   await enter(); A.equal(await left(), 12, 'a fresh copy'); A.deepEqual(await mine(), first, 'the original is untouched'); A.deepEqual(await get('ksbd-play-xp-v1'), {});
 
   // ---- saved in the middle of a run: the original has the lot, and nothing is offered twice
-  await win(); await win(); await auto(); await tap('[data-arena=look]'); await shot('look'); A.match(await text(), /\+8 XP earned[\s\S]*New: /); await tap('[data-arena=keep]'); await idle(); await shot('saved');
-  let m = await mine(), s = await sheet(), cp = await copyOf(); A.deepEqual(m.abil.slice().sort(), cp.abil); A.equal(m.xpLeft, await left()); A.equal(m.build.xpEarned, 20); A.equal(m.build.notes, 'my notes'); A(!m.build.adv);
-  A.deepEqual(s.nodes, m.build.nodes); A.equal(s.xpEarned, 20); A.equal(await p.locator('[data-arena=look]').count(), 0, 'nothing more to save'); A.match(await text(), /Testy has what the copy gained/);
-  // undone, and saved again with more
+  await win(); await win(); await auto(); await tap('[data-arena=look]'); await shot('look'); A.match(await text(), /\+6 XP earned[\s\S]*New: /); await tap('[data-arena=keep]'); await idle(); await shot('saved');
+  let m = await mine(), s = await sheet(), cp = await copyOf(); A.deepEqual(m.abil.slice().sort(), cp.abil); A.equal(m.xpLeft, await left()); A.equal(m.build.xpEarned, 18); A.equal(m.build.notes, 'my notes'); A(!m.build.adv);
+  A.deepEqual(s.nodes, m.build.nodes); A.equal(s.xpEarned, 18); A.equal(await p.locator('[data-arena=look]').count(), 0, 'nothing more to save'); A.match(await text(), /Testy has what the copy gained/);
+  // undone, and saved again with more: four battles at 3 and a boss at 5
   await tap('[data-arena=undo]'); m = await mine(); A.deepEqual(m, first); A.deepEqual((await sheet()).nodes, page1.nodes); A.equal((await sheet()).xpEarned, page1.xpEarned); A.equal(await p.locator('[data-arena=undo]').count(), 0);
-  await win(); await win(); await auto(); await tap('[data-arena=look]'); A.match(await text(), /Tier I to Tier II[\s\S]*\+16 XP/); await tap('[data-arena=keep]'); await idle(); A.equal((await mine()).tier, 2);
+  await win(); await win(); await win(); await auto(); await tap('[data-arena=look]'); A.match(await text(), /Tier I to Tier II[\s\S]*\+17 XP/); await tap('[data-arena=keep]'); await idle(); A.equal((await mine()).tier, 2);
   // the creator opens it as it was saved, with no XP counted twice
-  await p.goto(U + '/app/creator/'); A.deepEqual(await p.evaluate(() => [KSBDCreator.S.tier, KSBDCreator.S.xpEarned, KSBDCreator.S.name]), [2, 28, 'Testy']); m = await mine(); A.deepEqual(m.abil.slice().sort(), (await (async () => { await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); return copyOf(); })()).abil);
+  await p.goto(U + '/app/creator/'); A.deepEqual(await p.evaluate(() => [KSBDCreator.S.tier, KSBDCreator.S.xpEarned, KSBDCreator.S.name]), [2, 29, 'Testy']); m = await mine(); A.deepEqual(m.abil.slice().sort(), (await (async () => { await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); return copyOf(); })()).abil);
 
   // ---- XP a game master gives the original meanwhile isn't a change, and is kept
-  await p.evaluate(id => KSBDPlay.bag.credit(id, 'Testy', [{ a: 'gm1', n: 3, t: Date.now(), w: 'A gift' }]), ID); await p.goto(U + '/app/creator/'); A.equal(await p.evaluate(() => KSBDCreator.S.xpEarned), 31);
+  await p.evaluate(id => KSBDPlay.bag.credit(id, 'Testy', [{ a: 'gm1', n: 3, t: Date.now(), w: 'A gift' }]), ID); await p.goto(U + '/app/creator/'); A.equal(await p.evaluate(() => KSBDCreator.S.xpEarned), 32);
   await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); await win(); await tap('[data-arena=look]'); A(!/only the XP/.test(await text())); await tap('[data-arena=keep]'); await idle();
-  await p.goto(U + '/app/creator/'); A.equal(await p.evaluate(() => KSBDCreator.S.xpEarned), 28 + 5 + 3, 'a boss is 5, and the gift');
+  await p.goto(U + '/app/creator/'); A.equal(await p.evaluate(() => KSBDCreator.S.xpEarned), 29 + 3 + 3, 'the battle and the gift');
 
   // ---- changed in the creator meanwhile: only the XP crosses, and it can be taken back
   await p.evaluate(() => { KSBDCreator.S.actions.Sneak = 1; KSBDCreator.render(); }); const edited = await mine();
   await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); await win(); await tap('[data-arena=look]'); await shot('xp-only'); A.match(await text(), /has changed since the copy was made, so only the XP/); await tap('[data-arena=keep]'); await idle();
-  A.deepEqual((await mine()).build, edited.build); A.equal(await left('c:' + ID), edited.xpLeft + 4); await tap('[data-arena=undo]'); A.equal(await left('c:' + ID), edited.xpLeft); await save();
-  await p.goto(U + '/app/creator/'); A.deepEqual(await p.evaluate(() => [KSBDCreator.S.xpEarned, KSBDCreator.S.actions.Sneak]), [40, 1]);
+  A.deepEqual((await mine()).build, edited.build); A.equal(await left('c:' + ID), edited.xpLeft + 3); await tap('[data-arena=undo]'); A.equal(await left('c:' + ID), edited.xpLeft); await save();
+  await p.goto(U + '/app/creator/'); A.deepEqual(await p.evaluate(() => [KSBDCreator.S.xpEarned, KSBDCreator.S.actions.Sneak]), [38, 1]);
 
   // ---- undoing over later work asks first; the creator can have someone else open
   await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); await quit(); await tap('[data-arena=new]'); await enter(); await win(); await save(); const was = await mine();
   await p.goto(U + '/app/creator/'); await p.evaluate(() => { KSBDCreator.S.actions.Sway = 1; KSBDCreator.render(); });
   await p.evaluate(() => { const C = KSBDCreator, s = C.blank(); s.name = 'Other'; C.use(s); C.normalize(); C.render(); }); const other = await sheet(); A.equal(other.name, 'Other');
   await p.goto(U + '/app/'); await tap('[data-arena=open]'); await idle(); A.match(await text(), /someone else open/); await tap('[data-arena=undo]'); await shot('undo-warn'); A.match(await text(), /loses those changes too/); A.equal((await mine()).build.actions.Sway, 1); await tap('[data-arena=undo]');
-  A.equal((await mine()).build.actions.Sway, 0); A.equal((await mine()).build.xpEarned, 40); A.deepEqual(await sheet(), other, 'the other character is left alone'); A.equal(was.build.xpEarned, 44);
-  await save(); A.equal((await mine()).build.xpEarned, 44); A.deepEqual(await sheet(), other);
+  A.equal((await mine()).build.actions.Sway, 0); A.equal((await mine()).build.xpEarned, 38); A.deepEqual(await sheet(), other, 'the other character is left alone'); A.equal(was.build.xpEarned, 41);
+  await save(); A.equal((await mine()).build.xpEarned, 41); A.deepEqual(await sheet(), other);
 
   // ---- a run from before saving back was built still has it
   await win(); await p.evaluate(k => { const h = KSBDPlay.ui.setup.camp.arena.heroes[k]; delete h.own; delete h.from; delete h.base; delete h.xpOnly; }, K);
-  A.equal((await p.evaluate(k => KSBDPlay.campaigns.arena.gains(k), K)).xp, 8);
+  A.equal((await p.evaluate(k => KSBDPlay.campaigns.arena.gains(k), K)).xp, 6);
 
   // ---- the same run in two windows: the one left behind can't bring it back
   const q = await c.newPage(); await q.goto(U + '/app/'); await tap('[data-arena=open]', q); await idle(q); await quit(q); await tap('[data-arena=new]', q); await tap('[data-arena=new]', q); await enter(q);
