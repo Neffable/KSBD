@@ -137,6 +137,7 @@ TUNE = dict(
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
+    read_line='foe',           # Read the Line: +1 boon on the next Strike this turn against the foe Pressed (before: 'any', against anyone)
     draw_mastery='sheathe',    # Draw and Cut's mastery: sheathing is a free action (before: 'twice', no action for it twice a fight; '' without a mastery, as the fights before December 26 were run)
     ultimates=False,           # each Signature grows stronger at Tier V (before: True)
     final_slash='crit',        # the Cutter's Signature, Final Slash: a Strike in reach, and a hit is a crit (tried: 'plain', no crit; before: 'bladeless', Bladeless Cut, at any foe in sight, no crit, and every foe at Tier V)
@@ -224,6 +225,8 @@ class U:
         self.palm_turns = 0     # Medicine Palm: turns this doctor has ended
         self.st = {}            # status -> turns left (ticks at the end of the bearer's turn)
         self.halo = 0
+        self.struck_own = False  # made a Strike on their own turn
+        self.read = {}  # Read the Line: {foe: kept from the turn before}
         self.sig_low = None  # what Halo drops to when the Signature under way is finished
         self.vig = 0
         self.vigmax = HP // 4
@@ -1755,6 +1758,8 @@ class Fight:
             r = 14
         hit = sim.AUTO or r >= defend
         a.pressed = True
+        if a.has('Read the Line') and getattr(a, 'cur_turn', False):
+            a.read[t] = False
         if hit:
             self.school_hit(a, t)
             if a.side == 'foe':
@@ -2049,7 +2054,8 @@ class Fight:
         if a.has('The Circle') and a.circle_round != self.round and (t in a.attacked_me or a.has("Lord Intra's Circle") and getattr(t, 'hit_ally_round', -1) == self.round):
             boons += 1
             a.circle_round = self.round
-        if a.has('Read the Line') and a.pressed:
+        a.struck_own = getattr(a, 'cur_turn', False)
+        if a.has('Read the Line') and (a.pressed if TUNE['read_line'] == 'any' else a.read.pop(t, None) is not None):
             boons += 1
         if a.has("Wasp's Brand") and a.quarry is t and a.once['mq_r'] != self.round:
             bonus_hit += 1
@@ -2543,6 +2549,9 @@ class Fight:
         return acts
 
     def end_turn(self, u):
+        # Read the Line goes, or with talent A and no Strike this turn, waits one more turn
+        u.read = {f: True for f, kept in u.read.items() if not kept and u.has('Read the Line A') and not u.struck_own}
+        u.struck_own = False
         if TUNE['palm'] and u.has('Healing Press'):
             self.palm_end(u)
         if TUNE['knife_end'] and u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive():

@@ -1152,7 +1152,7 @@ TALENTS = {
         "The Strike gets +1 to hit": [P("hit", n=1, on="strike", only="Draw and Cut")],
         "Sheathing your blade is a free action": [tag("sheatheFree")]},
     "Read the Line": {
-        "If you don't Strike this turn, the boon waits until you do": [tag("readKeep")],
+        "If you don't Strike this turn, keep the boon against the target until the end of your next turn": [tag("readKeep")],
         "That Strike also gets +1 Edge": [tag("readEdge")],
         "That Strike also crits on 18+": [tag("readCrit")]},
     "Parting Cut": {

@@ -31,10 +31,17 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.match(await p.evaluate(() => document.querySelector('.kp-recap').innerText), new RegExp("you're Dazed; you have Hatred of " + foe));
   await p.keyboard.press('Tab'); await chip(p, 'Poisoned').focus(); A.match((await tip(p)).text, /Purge/);
   // every status a fight can give has words of its own
-  const all = ['Blinded', 'Concealed', 'Dazed', 'Exposed', 'Overextended', 'Guarded', 'Ready', 'Hatred', 'Immobile', 'Knotted', 'Pacified', 'Poisoned', 'Prone', 'Sealed', 'Stunned', 'Vulnerable', 'Weakened', 'Marked'];
+  const all = ['Read the Line', 'Blinded', 'Concealed', 'Dazed', 'Exposed', 'Overextended', 'Guarded', 'Ready', 'Hatred', 'Immobile', 'Knotted', 'Pacified', 'Poisoned', 'Prone', 'Sealed', 'Stunned', 'Vulnerable', 'Weakened', 'Marked'];
   await give(p, Object.fromEntries(all.map(s => [s, 1])));
   for (const s of all) { await chip(p, s).hover(); t = await tip(p); A.ok(t && t.in && t.text.length > s.length + 30 && /\byour?\b/i.test(t.text), s + ': ' + JSON.stringify(t)); }
   console.log('ok: pointing at a status says what it does');
+
+  // Read the Line shows on the foe that was Pressed, in the target's row, until the Strike
+  const row = await p.evaluate(async () => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u, f = g.units.find(x => x.side === 'foe'), out = []; u.st = {}; u.has['Read the Line'] = 1; u.pos = f.pos; u.F = 9; g.waiting.t = f.id;
+    const see = () => { T.render(); const e = [...document.querySelectorAll('.kp-tgtst .kp-st')].find(x => /Read the Line/.test(x.textContent)); out.push(e ? e.title : ''); };
+    see(); await T.press(u, f); see(); await T.strike(u, f, 4, {}); see(); return out; });
+  A.equal(row[0], ''); A.match(row[1], /their next Strike against it gets \+1 boon; lasts until the end of this turn \(from Mathra\)/); A.equal(row[2], '');
+  console.log('ok: Read the Line is on the foe until the Strike');
 
   // a tablet has no mouse
   p = await open({ viewport: { width: 1180, height: 820 }, hasTouch: true }); await give(p, { Hatred: 1 });
