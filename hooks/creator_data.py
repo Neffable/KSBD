@@ -301,7 +301,7 @@ def _feature(b, label):
         return None
     name, slot, rest = m.group(1), m.group(2), m.group(3)
     _need(slot is None or slot_ok(slot), "disciplines.md", f"the turn slot of {plain(name)}")
-    up = re.search(r"\*Rung \d(?: Ultimate)?:\*?\s*(.*)$", rest)
+    up = re.search(r"\*Rung \d:\*?\s*(.*)$", rest)
     base = rest[: up.start()] if up else rest
     return {"name": plain(name), "text": plain(base), "upgrade": plain(up.group(1)) if up else "", "slot": slot}
 

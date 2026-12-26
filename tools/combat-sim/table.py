@@ -137,6 +137,7 @@ TUNE = dict(
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
+    ultimates=False,           # each Signature grows stronger at Tier V (before: True)
     final_slash='crit',        # the Cutter's Signature, Final Slash: a Strike in reach, and a hit is a crit (tried: 'plain', no crit; before: 'bladeless', Bladeless Cut, at any foe in sight, no crit, and every foe at Tier V)
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
@@ -151,6 +152,10 @@ for _kv in os.environ.get('TUNE', '').split(','):
 
 # Signatures that last past the turn: Halo drops as the next turn starts (The Hunter's, after its Strike)
 SIG_LASTS = ('Wall of Throne', 'The Hunter', 'The Boss', 'Duellist', 'Atru Mystic', 'The Master', 'The Refined')
+
+
+def ultimate(u):
+    return u.T >= 5 and TUNE['ultimates']
 
 
 def drop_halo(u):
@@ -1529,7 +1534,7 @@ class Fight:
                 n = 3 if not t.has('Parry A') else 5 if TUNE['edge_review'] else t.T
                 t.foreseen = getattr(t, 'foreseen', 0) + n
                 self.L(f'    {t.name} parries: +{n} Defense.')
-            sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and m.T >= 5
+            sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and ultimate(m)
                        and (m is t or t in getattr(m, 'students', []))), None)
             if sp is not None and self.rng.randint(1, 6) >= 3:
                 self.L(f'    Sublime Parry: the blow slides off {t.name}.')
@@ -1845,7 +1850,7 @@ class Fight:
         self.L(f'    {a.name}\'s {kind} against {t.name} misses: Perfect Counter.')
         self.opening(t, a, 'counter')
         use(t, 'Perfect Counter')
-        ult = t.T >= 5
+        ult = ultimate(t)
         if TUNE['edge_review']:  # one wager, paid once, for every counter
             w = t.counter_wager
             if a.alive() and band(t, a) <= t.reach and w >= 1 and (ult or w >= self.guard_vs(t, a) or a.mob):
@@ -2804,7 +2809,7 @@ class Fight:
                 u.pos = t.pos
                 self.L(f'    The Empty One Watches: {u.name} appears beside {t.name}.')
                 use(u, 'Signature: The Empty One Watches')
-                self.strike(u, t, wager=u.F, label='Strike', again=u.F, ignore_guard=u.T >= 5, no_clash=u.T >= 5)
+                self.strike(u, t, wager=u.F, label='Strike', again=u.F, ignore_guard=ultimate(u), no_clash=ultimate(u))
             drop_halo(u)
         es = self.enemies(u)
         if not es:
@@ -2846,7 +2851,7 @@ class Fight:
     def _signature(self, u, es):
         self.metrics['sig_used'][u.disc] += 1
         use(u, 'Signature')
-        ult = u.T >= 5
+        ult = ultimate(u)
         t = self.pick_target(u)
         self.L(f'    ** {u.name} burns golden: Signature! **')
         d = u.disc
@@ -3025,7 +3030,7 @@ class Fight:
             self.L(f'    {u.name} sheathes the blade: Return to the Scabbard.')
             use(u, 'Return to the Scabbard')
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
-        crewless = TUNE['iron_review'] and u.disc == 'The Boss' and u.T < 5 and not (self.crew(u) is not None and self.crew(u).alive())
+        crewless = TUNE['iron_review'] and u.disc == 'The Boss' and not ultimate(u) and not (self.crew(u) is not None and self.crew(u).alive())
         if u.halo >= self.R['signature_halo'] and u.sig_low is None and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
