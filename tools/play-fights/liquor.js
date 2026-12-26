@@ -37,7 +37,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   const gold = async seq => { await give('cutter', 'Gold liquor'); await start(); let x = await act('use:Gold liquor'); A.deepEqual([x.acts, x.kissed], [3, 2]); for (const s of seq) { A.equal(await can(s), '', seq + ' / ' + s); x = await act(s, { F: 9, wager: 6 }); } return x; };
   u = await gold(['Press', 'Press', 'Strike']); A.deepEqual([u.acts, u.P, u.S], [0, true, true]);
   u = await gold(['Press', 'Strike', 'Strike']); A.equal(u.acts, 0);
-  u = await gold(['Press', 'Press']); A.match(await can('Press'), /already Pressed/); A.equal(await can('Strike').then(x => /already/.test(x)), false);
+  u = await gold(['Press', 'Press']); A.match(await can('Press'), /already used your Press/); A.equal(await can('Strike').then(x => /already/.test(x)), false);
   const next = async () => { await p.evaluate(() => { const g = KSBDPlay.state(); g.units.forEach(x => { if (x.side === 'pc') { x.HP = x.maxHP; x.Def = 99; } }); g.waiting.resolve(); }); await waits(); await p.evaluate(() => { const w = KSBDPlay.state().waiting; if (w && w.kind === 'choose') w.resolve(w.ready[0]); }); await waits(); return unit(); };
   u = await next(); A.deepEqual([u.acts, u.gold], [3, 'crash']); u = await next(); A.deepEqual([u.acts, u.gold], [1, 'done']); u = await next(); A.equal(u.acts, 2);
 

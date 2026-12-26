@@ -1727,6 +1727,25 @@ Ethan set [targets](foes.md#building-a-fight) for how hard each kind of fight sh
 
 `python3 tools/combat-sim/table.py targets` runs the sample encounters.
 
+## Feint takes the Press
+
+A Feint used to take your Strike for the turn, so on your own you could open a foe and never use it. Ethan changed it: a Feint takes your **Press**, and Exposed lasts **a round** instead of ending with your side's next turn. The two full parties played the [sample encounters](compendium/encounters.md), 600 to 800 fights each.
+
+| When the mock heroes Feint | Hard | Deadly |
+| --- | --- | --- |
+| Before the change | 87% | 77% |
+| Never | 87% | 78% |
+| When a Press wouldn't pay for a Strike, and the Strike it opens should drop the foe | 87% | 78% |
+| Whenever a Press wouldn't pay for a Strike | 87% | 74% |
+| Also to open a foe for an ally | 86% | 68% |
+| Also whenever the foe is of a higher Tier | 85% | 72% |
+
+- **It isn't too strong.** You pay 2 Flame, give up the 2 Flame of a Press and can miss, so the Strike that follows is a small one. A Feint is for finishing a foe you couldn't otherwise reach, or for getting past Scale.
+- **For your own Strike, it matters from Guard 7 up** (6 if your Feint costs 1). With less Guard than that, anyone with the Flame to Feint and Strike could Press and Strike instead, for 4 more Flame.
+- **Feint Master** Dazes each foe once, not every time. With both talents and the mastery, the Duellist wins 72%, the same as without it (Hard and Deadly fights of every Tier, 400 each). Dazing on every Feint wouldn't have locked fights down: a Duellist who went for it each time won less often, because it cost them the Press.
+
+`TUNE=feint=strike,exposed=turn` in `table.py` plays the old rule, and `feint_when` picks when heroes Feint.
+
 ## Still to test
 
 - Done: a simulation round with real parties, their abilities, Declare, Halo, Signatures, clashes, interrupts and foe moves. See [Simulated playtest](simulated-playtest.md), with battle logs and a count of choices per turn.

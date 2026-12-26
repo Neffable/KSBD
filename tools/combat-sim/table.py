@@ -151,6 +151,11 @@ TUNE = dict(
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
     talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
+    feint='press',             # Feint takes the Press, not the Strike (before: 'strike')
+    feint_when='finish',       # policy, with it: Feint when a Press wouldn't pay for a Strike and the Strike it opens would drop the foe ('gap': when a Strike is 3 or more Flame away; 'short': whenever a Press wouldn't pay for one; 'boss': also whenever the foe outranks you; 'ally': also to open a foe for an ally; 'always': whenever a Strike can follow; 'never')
+    feint_daze='first',        # Feint Master's talent B Dazes the 'first' time for each foe (before: 'each' time)
+    feint_seek='strike',       # policy, with talent B: Feint for the Daze when it leaves 3 Flame to Strike an elite or Legend with ('any': whenever it would Daze; '': never for the Daze)
+    exposed='round',           # Exposed lasts until the next turn of whoever caused it, or to the end of it if they did it on someone else's turn (before: 'turn', to the end of the target's next turn)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -267,6 +272,7 @@ class U:
         self.line_now = 0        # what this Strike spends
         self.shade_round = None  # Already Gone: the round it last worked in
         self.held_by = None
+        self.open_by = None  # who made them Exposed, the round, and whether it was on someone else's turn
         self.exposed_to = None  # Bad Time to Swing: Exposed to one character's next Strike
         self.patience = 0
         self.hated = None
@@ -934,6 +940,7 @@ class Fight:
         for p in pcs:  # a Scar is once a session: some fights start with it already spent
             p.scar = rng.random() >= rules.get('scar_ready', 1.0)
         self.round = 0
+        self.now = None  # whose turn it is
         self.turn_id = 0
         self.metrics = dict(options=[], loadout_opts=[], targets=[], interrupt_prompts=0, pc_turns=0,
                             triggers=[], sig_used=Counter(), declares=0, clashes=0, clash_won_def=0,
@@ -1188,6 +1195,8 @@ class Fight:
         if t.kind == 'Legend' and s in ('Stunned',) and t.st.get('_stun_cleared'):
             pass
         t.st[s] = max(t.st.get(s, 0), dur)
+        if s == 'Exposed' and TUNE['exposed'] == 'round' and src is not None:
+            t.open_by = (src, self.round, self.now is not src)
         if t.kind == 'Legend' and self.R.get('legend_window'):
             self.fresh[(id(t), s)] = getattr(t, 'turns_taken', 0)
         if s == 'Hatred' and src is not None:
@@ -1325,6 +1334,8 @@ class Fight:
 
     # --- attacks
     def interrupt_free(self, u):
+        if getattr(u, 'hushed', False) and u.S('Exposed'):
+            return False  # Feint Master's mastery
         if u.S('Sealed') or u.S('Stunned'):
             return False
         if u.side == 'pc':
@@ -2086,6 +2097,8 @@ class Fight:
         a.struck_own = getattr(a, 'cur_turn', False)
         if a.has('Read the Line') and (a.pressed if TUNE['read_line'] == 'any' else a.read.pop(t, None) is not None):
             boons += 1
+        if a.has('Feint Master A') and t.S('Exposed') and t.open_by is not None and t.open_by[0] is a:
+            boons += 1
         if a.has("Wasp's Brand") and a.quarry is t and a.once['mq_r'] != self.round:
             bonus_hit += 1
             a.once['mq_r'] = self.round
@@ -2417,7 +2430,7 @@ class Fight:
         if a.side == 'foe':
             if getattr(a, 'contract', False) and t.side == 'pc' and a.alive():
                 a.contract = False  # Contract: it broke the term, so it's Exposed
-                self.status(a, 'Exposed', 2)
+                self.status(a, 'Exposed', 2, src=getattr(a, 'term_by', None))
             if t.side == 'pc':
                 if a.ftags.get('poison') and t.alive():
                     if not t.has('Antidote Habit'):
@@ -2489,7 +2502,16 @@ class Fight:
             self.status(t, 'Hatred', 1, src=tank)
             use(a, 'Will rider (Hatred)')
 
+    def close_openings(self, u, ends):
+        """Exposed lasts a round: it goes as u's next turn starts, or ends if u caused it on someone else's turn."""
+        for t in self.pcs + self.foes:
+            if t.open_by is not None and (t.open_by[0] is u and t.open_by[2] == ends or self.round > t.open_by[1] + 1):
+                t.st.pop('Exposed', None)
+                t.open_by = None
+
     def start_turn(self, u):
+        self.now = u
+        self.close_openings(u, False)
         u.moved_n = 0
         if not u.vanished:  # The Empty One Watches keeps the Halo up for its Strike
             drop_halo(u)
@@ -2578,6 +2600,7 @@ class Fight:
         return acts
 
     def end_turn(self, u):
+        self.close_openings(u, True)
         # Read the Line goes, or with talent A and no Strike this turn, waits one more turn
         u.read = {f: True for f, kept in u.read.items() if not kept and u.has('Read the Line A') and not u.struck_own}
         u.struck_own = False
@@ -2594,7 +2617,7 @@ class Fight:
                 u.patience_edge = min(u.T, getattr(u, 'patience_edge', 0) + 1)
         u.at_quarry = False
         for k in list(u.st):
-            if k in ('Poisoned', 'Concealed'):
+            if k in ('Poisoned', 'Concealed') or k == 'Exposed' and u.open_by is not None:
                 continue
             u.st[k] -= 1
             if u.st[k] <= 0:
@@ -3207,6 +3230,11 @@ class Fight:
                 struck = True
                 acts -= 1
                 continue
+            if not pressed and TUNE['feint'] == 'press' and self.should_feint(u, t, struck, acts):
+                self.feint(u, t)
+                pressed = True
+                acts -= 1
+                continue
             if not pressed:
                 self.do_press(u, t)
                 pressed = True
@@ -3665,15 +3693,59 @@ class Fight:
         # universal gambits: Feint to set up an ally who can't reach Guard
         if getattr(u, 'no_universal', False):
             return False
-        feint = max(1, 2 - (1 if u.has('Balanced') else 0) - max(0, u.guile - 2)
-                    - (1 if (u.has('Feint Master') or u.has('Exquisite')) else 0))
-        if F >= feint and t.kind in ('elite', 'Legend', 'standard') and allies_next and any(p.F + fpt(p.T) + 2 < g + 2 for p in allies_next) and pressed:
+        feint = self.feint_cost(u)
+        if TUNE['feint'] == 'strike' and F >= feint and t.kind in ('elite', 'Legend', 'standard') and allies_next and any(p.F + fpt(p.T) + 2 < g + 2 for p in allies_next) and pressed:
             ok = go(feint, 'Feint', 'Exposed')
             return ok
         ftf = max(1, 3 - max(0, u.guile - 2))
         if self.R['gambits'] == 'all' and F >= ftf and t.kind in ('Legend', 'elite') and not t.S('Vulnerable') and pressed:
             return go(ftf, 'Find the flaw', 'Vulnerable', dur=2)
         return False
+
+    def feint_cost(self, u):
+        return max(1, 2 - (1 if u.has('Balanced') else 0) - max(0, u.guile - 2)
+                   - (1 if (u.has('Feint Master') or u.has('Exquisite')) else 0))
+
+    def should_feint(self, u, t, struck, acts):
+        """Feint in place of the Press? It's worth it when a Strike follows that the Press couldn't pay for."""
+        when, cost = TUNE['feint_when'], self.feint_cost(u)
+        if when == 'never' or t.mob or t.S('Exposed') or u.F < cost or getattr(u, 'bare', False) or getattr(u, 'no_universal', False) \
+                or band(u, t) > max(u.reach, 0):
+            return False
+        if self.feint_dazes(u, t) and not t.S('Dazed') and (TUNE['feint_seek'] == 'any' or TUNE['feint_seek'] == 'strike'
+                                                            and t.kind in ('elite', 'Legend') and not struck and acts >= 2 and u.F - cost >= 3):
+            return True
+        if not struck and acts >= 2 and u.F - cost >= 1:
+            short = self.guard_vs(u, t) - 1 - (u.F + 2)  # Flame still missing after a Press
+            if when == 'finish':
+                return short > 0 and u.F - cost + u.Edge - t.armor() >= t.HP + t.vig
+            if when == 'gap':
+                return short >= 3
+            if short > 0 or when == 'always' or when == 'boss' and t.T > u.T:
+                return True
+        return when == 'ally' and any(p.alive() and p is not u and getattr(p, 'acted_round', -1) != self.round
+                                      and p.F + fpt(p.T) + 2 < self.guard_vs(p, t) - 1 for p in self.pcs)
+
+    def feint_dazes(self, u, t):
+        return u.has('Feint Master B') and (TUNE['feint_daze'] == 'each' or not u.once[('feinted', id(t))])
+
+    def feint(self, u, t):
+        cost = self.feint_cost(u)
+        u.F -= cost
+        self.gain_halo(u)
+        use(u, 'Feint')
+        r = self.attack_roll(u, t, 0, False)[0] + u.hit
+        hit = r >= t.defense(u)
+        self.L(f'    {u.name} uses Feint ({cost} Flame) on {t.name}: {r} vs {t.defense(u)}, {"hit" if hit else "miss"}.')
+        if hit:
+            self.status(t, 'Exposed', src=u)
+            use(u, 'Feint (hit)')
+            if self.feint_dazes(u, t):
+                self.status(t, 'Dazed', src=u)
+            u.once[('feinted', id(t))] = 1
+            t.hushed = u.has('Feint Master mastery')
+        else:
+            u.F = max(0, u.F - 1)
 
     # --- Medicine Palm
     def quiet(self, u, t=None):
@@ -4043,6 +4115,7 @@ class Fight:
                 front = next((p for p in self.pcs if p.alive() and p is not u and p.path == 'Iron'), None)
                 named = min([p for p in self.pcs if p.alive() and p is not front] or [u], key=lambda p: p.HP + p.vig)
                 e.term = (named, 2 if u.has('Contract B') else 1)
+                e.term_by = u
                 use(u, 'Contract')
                 self.L(f'    {u.name} names a term to {e.name}: it must not attack {named.name}.')
                 return True
@@ -4053,6 +4126,7 @@ class Fight:
                 e = max(big, key=lambda x: (x.kind == 'Legend', x.kind == 'elite', x.maxHP))
                 if e.T < u.T or self.rng.random() < 0.5:
                     e.contract = True
+                    e.term_by = u
                     self.L(f'    {u.name} names a term to {e.name}: it agrees.')
                 else:
                     self.L(f'    {u.name} names a term to {e.name}: it refuses.')
@@ -4158,7 +4232,7 @@ class Fight:
                     self.L(f'    {f.name} keeps to its contract and turns to {t.name}.')
                 else:
                     self.L(f'    {f.name} breaks its contract.')
-                    self.status(f, 'Exposed', 2)
+                    self.status(f, 'Exposed', 2, src=getattr(f, 'term_by', None))
                     f.term = None
         if getattr(f, 'mirrored', None) is not None:
             # House of Mirrors: it attacks the nearest creature instead, friend or foe

@@ -13,7 +13,7 @@ New to the game? Read [Learn to play](learn.md) first: it takes you through one 
 ## Rounds and turns
 
 - A player character always acts first. Then sides alternate one character at a time. When one side runs out, the other finishes.
-- On your turn you get **one free move** (one range band) and **two actions**. You can't use the same action or ability twice in a turn, so that's at most **one Press and one Strike**. A gambit takes the place of your Strike.
+- On your turn you get **one free move** (one range band) and **two actions**. You can't use the same action or ability twice in a turn, so that's at most **one Press and one Strike**. A gambit takes the place of your Strike, except **Feint**, which takes the place of your Press.
 - You may use **one interrupt per round**, on your turn or anyone else's. It comes back at the start of your turn. Every interrupt you own from your Discipline and your style trees is ready without taking a loadout slot, but you still pick only one per round.
 - **Slow turn**: you may pass and act at the end of the round instead. Some techniques have stronger *charge* effects on a slow turn. A character made to **act last** (*Slow Time*) takes every turn it has that round after everyone else is done.
 
@@ -167,7 +167,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 
 | Gambit | Flame | Effect on a hit | Who has it |
 | --- | --- | --- | --- |
-| Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) until your side's next turn | Everyone |
+| Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)). It uses your Press, so you can still Strike this turn | Everyone |
 | Disarm | 3 | **Disarmed**: Weakened until they spend an action to recover | A Hooked weapon |
 | Hook | 3 | Immobile (can't change band) until the end of their next turn | A Hooked or Flexible weapon |
 | Pull | 2 | Drag 1 band toward you; into a hazard, 2 damage | A Pulling weapon |
@@ -181,12 +181,14 @@ Techniques create other gambits or make these cheaper.
 
 One list of conditions serves every gambit, technique and tree node. A status lasts until the end of the target's next turn unless its source says otherwise. The biggest foes, Legends, can clear one a round (see [Foes](foes.md#foe-types)).
 
+**Exposed lasts a round**: until the start of the next turn of whoever caused it, or until one Strike hits. If they caused it on someone else's turn, such as with an interrupt, it lasts until the end of their next turn, so they get a chance to use it.
+
 | Status | Effect |
 | --- | --- |
 | **Blinded** | Can't see past Close; a curse on attacks |
 | **Concealed** | Counts as standing in Concealment wherever you are; ends when you attack |
 | **Dazed** | Only one action on your turn (the free move still works) |
-| **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)) |
+| **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)). Lasts a round if no Strike uses it |
 | **Overextended** | −2 Defense until the start of your next turn (from a Rush) |
 | **Hatred** | A curse on attacks that don't target the creature you hate |
 | **Immobile** | Can't change band, even when pushed |
@@ -202,11 +204,12 @@ One list of conditions serves every gambit, technique and tree node. A status la
 
 A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 2, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
 
-1. Her turn. Start of turn: Flame 0 → 1.
+1. Her first turn. Start of turn: Flame 0 → 1.
 2. **Press** (action 1): no roll. Flame 1 → 3, and the knight's Guard drops 5 → 4.
-3. She can't Strike yet (she has 3, Guard is 4), so she uses her Strike slot for a **Feint** gambit (action 2), spending 2 Flame: rolls 11, a hit. The knight is Exposed until her side's next turn. Flame 1, Halo 1.
-4. The knight takes its turn and hits her ally.
-5. The ally's turn: Flame 2 → 3. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Three Flame is 1d6, which comes up 4. Damage 4 + 1 Edge − 2 Armor = 3, and the knight's Guard resets to 5.
+3. She can't Strike yet (she has 3, Guard is 4), so she puts her **Guard Up** (action 2): +2 Defense until her next turn. The knight takes its turn and misses her.
+4. Her second turn: Flame 3 → 4. This time she uses her Press on a **Feint** (action 1), spending 2 Flame: rolls 11, a hit. The knight is Exposed until her next turn. Flame 2, Halo 1.
+5. She still has her Strike, and could use the opening herself. But her ally has more Flame to put into it, so she **Gathers** (action 2): Flame 3.
+6. The ally's turn, with 4 Flame. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Three Flame is 1d6, which comes up 4. Damage 4 + 1 Edge − 2 Armor = 3. The knight's Guard goes back to 5, and it isn't Exposed any more.
 
 Each step is one attack roll at most, a die or two of damage, and some addition. The question on every turn is when to cash in.
 
@@ -265,8 +268,8 @@ Every ability that you use, rather than one that's always on, carries a **turn s
 
 | Tag | What it spends |
 | --- | --- |
-| **Strike** | One action, and it's your Strike this turn. Every gambit is a Strike, so gambits don't repeat the tag. |
-| **Press** | One action, and it's your Press this turn. |
+| **Strike** | One action, and it's your Strike this turn. Every gambit but Feint is a Strike, so gambits don't repeat the tag. |
+| **Press** | One action, and it's your Press this turn. A [Feint](#gambits) spends it too, though it isn't a Press: it gives no Flame and doesn't lower Guard. |
 | **Action** | One of your two actions, and nothing else. |
 | **Move** | Your free move. It's also what [loading](equipment.md#loading) a gun costs. |
 | **Interrupt** | Your one interrupt a round. Every interrupt is tagged by its type. |

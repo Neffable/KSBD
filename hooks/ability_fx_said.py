@@ -1209,9 +1209,9 @@ TALENTS = {
         "Gain 1 Flame if the attack misses": [irider("Parry", miss=[dict(e="flame", n=1)])],
         "Once a round it doesn't use your interrupt": [irider("Parry", set={"free": "round"})]},
     "Feint Master": {
-        "The Exposed you cause lasts until the end of the round": [tag("feintLong")],
-        "Your Feints also Daze the target": [tag("feintDaze")],
-        "A foe you Feint can't use interrupts until your next turn": [tag("feintHush")]},
+        "Your Strikes against a foe you've Exposed get +1 boon": [P("boon", n=1, on="strike", **iff("tExposedByMe"))],
+        "The first time you Feint each foe in a fight, it's also Dazed": [tag("feintDaze")],
+        "A foe you Feint can't use interrupts until the Exposed condition clears": [tag("feintHush")]},
     "Measure": {
         "You also get +1 boon on your next attack against it": [frider("Measure", add=[hexed("foe", 9, "fight", P("boonIn", n=1, uses=1, **iff("@me")))])],
         "Once a fight it costs no action": [frider("Measure", freeOnce=1)],

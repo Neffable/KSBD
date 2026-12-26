@@ -20,7 +20,7 @@ Your **Tier** is how powerful you are, from I to V. A new character starts at Ti
 
 - **Guard does the work.** A Demigod's Guard of 7–9 means a Heroic attacker needs several turns of Pressing, or a party focusing their Presses, before a Strike is even legal. A Demigod Strikes a Heroic every turn.
 - **Scale**: +1 boon per Tier you are above your target, +1 curse per Tier below (max 3). Combined with Guard, two Tiers of difference is a hard fight and three is near hopeless head-on.
-- **Exposed** is the giant-killer valve. Some gambits (Feint), terrain tricks, broken contracts, true names, or a clever plan set up in narrative play make a foe Exposed: for one Strike, they have **no Guard requirement and ignore Scale**. This is the canon pattern of cleverness and conviction beating raw power (winning the drinking contest, slapping a king), and it keeps low-Tier play viable against high-Tier threats.
+- **Exposed** is the giant-killer valve. Some gambits (Feint), terrain tricks, broken contracts, true names, or a clever plan set up in narrative play make a foe Exposed: for one Strike, they have **no Guard requirement and ignore Scale**. It lasts [a round](combat.md#statuses), and a Feint takes your Press, so you can open a foe and Strike it in the same turn. This is the canon pattern of cleverness and conviction beating raw power (winning the drinking contest, slapping a king), and it keeps low-Tier play viable against high-Tier threats.
 - **Tier shifting for foes**: a foe two or more Tiers below the party runs as a **mob** member automatically; one two or more Tiers above runs as a **Legend** or can only be beaten after making it Exposed. One stat block then serves a whole campaign.
 
 ## Foes

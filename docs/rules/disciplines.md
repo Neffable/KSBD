@@ -30,7 +30,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
 - Each ability also has a **mastery**. The free one from rung 4 needs no talents. From Tier V you can buy others, for **6 XP** each. You need both of an ability's talents before you can buy its mastery, and there's no limit on how many you buy.
-- An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
+- An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes (all but Feint, which uses your Press) and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
 - More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
 ??? note "Design note"
@@ -181,7 +181,7 @@ A swordsman of single, perfect cuts.
 | --- | --- | --- | --- | --- | --- |
 | **Parry** | Interrupt | Add +3 to your Defense against one attack. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
 | **Next Challenger** | Passive | When your challenged foe falls, Challenge another at once. | You also gain 1 Flame when you do | Your first attack against the new foe gets +1 boon | You Challenge two foes at the start of a fight |
-| **Feint Master** | Passive | Feint costs you 1 less. | The Exposed you cause lasts until the end of the round | Your Feints also Daze the target | A foe you Feint can't use interrupts until your next turn |
+| **Feint Master** | Passive | Feint costs you 1 less. | Your Strikes against a foe you've Exposed get +1 boon | The first time you Feint each foe in a fight, it's also Dazed | A foe you Feint can't use interrupts until the Exposed condition clears |
 | **Measure** | Active · Action | Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target also drops its weapon | Bind the Blade costs 1 Flame | The target stays Weakened for the rest of the fight |
 | **Footwork** | Passive | Free move doesn't trigger Withdraw. | Your free move covers two bands | You get +1 Defense until your next turn after you move | Your movement ignores scene features |
@@ -394,7 +394,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 
 - **Will rider**: Spending your Will die on a Red-White spell also gives a foe Hatred of another creature.
 - **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything. *Rung 2:* Armor 2, reaching Medium.
-- *Exquisite*: Feint costs you 1 less Flame, and the Exposed you create lasts until the end of the round.
+- *Exquisite*: Feint costs you 1 less Flame.
 - **Halo active, *Writhing Shadow***: Anyone who strikes one of your illusions is Dazed. *Rung 3:* Also Pacified.
 - **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real.
 
