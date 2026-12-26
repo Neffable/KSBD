@@ -1,5 +1,5 @@
 // What the players learn about a foe whose stats are hidden: Defense narrowed by attack
-// rolls, Armor by a Strike that lands, Edge, bonus to hit and reach by what it does.
+// rolls, Armor by a Strike that lands, damage bonus, bonus to hit and reach by what it does.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/known.js /tmp/site [screenshot folder]
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
 const R = process.argv[2], SHOTS = process.argv[3];
@@ -25,7 +25,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   await p.goto(U + '/app/'); await setup();
   A.equal(await p.evaluate(() => KSBDPlay.state().hide), true, 'hidden unless unticked');
-  let k = await card(); A.deepEqual([k.c.Defense, k.c.Armor, k.c.Edge, k.c.Reach, k.c['To hit']], ['?', '?', '?', '?', '?']); A.match(k.c.Guard, /^\d/); await shot('unknown'); await shut();
+  let k = await card(); A.deepEqual([k.c.Defense, k.c.Armor, k.c.Damage, k.c.Reach, k.c['To hit']], ['?', '?', '?', '?', '?']); A.match(k.c.Guard, /^\d/); await shot('unknown'); await shut();
 
   // Guard is the one number always there: on the map at every size, stats hidden or not
   const guards = () => p.evaluate(() => { const g = KSBDPlay.state(); return g.units.filter(u => u.side === 'foe').map(u => { const e = document.querySelector('.kp-board .kp-tok[data-unit="' + u.id + '"] .kp-gd'); return !!e && e.offsetWidth > 0 && e.textContent === String(KSBDPlay._t.guardOf(u)); }); });
@@ -44,7 +44,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // a mob's bodies always show, as they fall: on the map, its card and the log. Its threshold doesn't, nor the maths that names it
   const mob = await p.evaluate(() => {
-    const t = KSBDPlay._t, g = KSBDPlay.state(), m = g.units.find(u => u.key === 'thugs'), at = g.log.length; t.damage(m, 1, g.units.find(u => u.tpl === 'monk'), { math: ['Edge'] }); t.render();
+    const t = KSBDPlay._t, g = KSBDPlay.state(), m = g.units.find(u => u.key === 'thugs'), at = g.log.length; t.damage(m, 1, g.units.find(u => u.tpl === 'monk'), { math: ['Damage bonus'] }); t.render();
     const e = document.querySelector('.kp-board .kp-tok[data-unit="' + m.id + '"]'), l = g.log[at];
     return { n: m.bodies, of: m.startBodies, disc: e.querySelector('.kg-n').textContent, said: e.getAttribute('aria-label'), log: l.html, maths: /threshold/.test(String(l.m)) };
   });
@@ -68,7 +68,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
 
   // the same for what it does
   await shut(); await p.evaluate(async () => { const t = KSBDPlay._t, g = KSBDPlay.state(), f = g.units.find(u => u.key === 'rog'), a = g.units.find(u => u.tpl === 'monk'); a.HP = a.maxHP = 200; a.gints = []; f.F = 5; await t.strike(f, a, 1, { nat: 20, noReact: true }); t.render(); });
-  k = await card(); const f = await p.evaluate(() => { const u = KSBDPlay.state().units.find(u => u.key === 'rog'); return { e: u.edge, h: u.hit }; }); A.equal(k.c.Edge, String(f.e)); A.equal(k.c['To hit'], '+' + f.h); A.match(k.c.Reach, /or more/); A.match(k.t, /Attacks/); await shut();
+  k = await card(); const f = await p.evaluate(() => { const u = KSBDPlay.state().units.find(u => u.key === 'rog'); return { e: u.edge, h: u.hit }; }); A.equal(k.c.Damage, '+' + f.e); A.equal(k.c['To hit'], '+' + f.h); A.match(k.c.Reach, /or more/); A.match(k.t, /Attacks/); await shut();
   // nothing slips out of the foe's own number while it's hidden
   const kept = await p.evaluate(() => JSON.stringify(KSBDPlay.state().known)); await p.evaluate(() => { const s = KSBDPlay.state(); s.waiting.kind; window.dispatchEvent(new Event('pagehide')); });
   const saved = await p.evaluate(() => { const d = JSON.parse(localStorage['ksbd-play-fight-v3'] || 'null'); return d && typeof d.known; }); A.equal(saved, 'object');

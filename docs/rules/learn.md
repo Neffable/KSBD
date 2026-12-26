@@ -33,7 +33,7 @@ That's a whole turn. If you can't reach anyone, or you're hurt, you can Guard Up
 | --- | --- |
 | **Defense** | The total a foe has to reach to hit you: its roll plus its bonus to hit |
 | **Guard** | The least Flame a foe has to spend to Strike you |
-| **Edge** | Added to the damage of your Strikes |
+| **Damage bonus** | Added to the damage of your Strikes |
 | **Armor** | Taken off the damage of every hit on you |
 | **HP** | What damage comes off. At 0 you're defeated, which isn't the same as dead |
 
@@ -41,20 +41,20 @@ They go up as you climb Tiers, and they rarely change in the middle of a fight. 
 
 ## One round, with real numbers
 
-You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, Edge 2, Armor 1, 16 HP, and +1 to hit. A [devil gang bruiser](foes.md#sample-foes) blocks the alley: Defense 6, Guard 3, no Armor, 24 HP. You both start with no Flame.
+You're a Tier I healer of the Breath Path, with a sword: Defense 8, Guard 4, damage bonus +2, Armor 1, 16 HP, and +1 to hit. A [devil gang bruiser](foes.md#sample-foes) blocks the alley: Defense 6, Guard 3, no Armor, 24 HP. You both start with no Flame.
 
 **Your turn**
 
 1. You gain 1 Flame, and you use your free move to step in to Close. *You have 1 Flame.*
 2. You **Press**. No roll: you gain 2 Flame, and the bruiser's Guard drops from 3 to 2. *You have 3 Flame.*
 3. You **Strike**, and put in all 3 Flame. You roll a d20 and get 9. With your sword's +1 that's 10, which beats its Defense of 6. It's a hit.
-4. **Damage.** Every 3 Flame you put in is a d6, so you roll one die: 4. Add your Edge of 2 for 6. And because you put in *everything* you had, add your Tier too, for 7. The bruiser drops from 24 HP to 17, and its Guard goes back up to 3. *You have 0 Flame.*
+4. **Damage.** Every 3 Flame you put in is a d6, so you roll one die: 4. Add your damage bonus of 2 for 6. And because you put in *everything* you had, add your Tier too, for 7. The bruiser drops from 24 HP to 17, and its Guard goes back up to 3. *You have 0 Flame.*
 
 **The bruiser's turn**
 
 1. It gains 1 Flame and Presses you. *It has 3 Flame, and your Guard is down to 3.* Your Path has an answer to that: once a round, when a foe Presses you, you gain 1 Flame. *You have 1 Flame.*
 2. It Strikes with all 3 Flame, because your Guard won't let it spend less. The GM rolls 9, plus 1 to hit: 10 beats your Defense of 8.
-3. Three Flame is one die: 2. The bruiser's Edge is 6 (the GM has it on the foe's card), so that's 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
+3. Three Flame is one die: 2. The bruiser's damage bonus is 6 (the GM has it on the foe's card), so that's 8. It went all in, so it adds its Tier for 9, less your Armor of 1. You take 8, and you're down to 8 HP. Your Guard goes back up to 4.
 
 Then the next hero acts, and the round goes on. The bruiser's Guard is 3 again, but if a friend Presses it before your next turn, your Strike gets cheaper. **Pressing the same foe together is how a group brings down something big.**
 

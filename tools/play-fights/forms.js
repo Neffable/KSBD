@@ -69,7 +69,7 @@ const srv = http.createServer((q, s) => {
     return out;
   }, who.id);
   A.deepEqual([...new Set(bad)], []);
-  // Demon Flips the Cart's fire stays lit in every other Form: its strength (the best of the styles' Edge, 2 at
+  // Demon Flips the Cart's fire stays lit in every other Form: its strength (the best of the styles' damage, 2 at
   // least with the fists, less what a Form like Road Stance takes off), and its hunger. Ki Rata shuts out the strength.
   const fire = await p.evaluate(async id => {
     const K = KSBDPlay, X = K._t, key = 'c:' + id, h = K.heroes[key], out = [];

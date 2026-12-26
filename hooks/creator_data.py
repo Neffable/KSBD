@@ -140,7 +140,7 @@ def bullets(body):
     return [m.group(1) for m in re.finditer(r"^- (.+)$", body, flags=re.M)]
 
 
-STAT = {"Defense": "def", "Armor": "armor", "Guard": "guard", "Edge": "edge"}
+STAT = {"Defense": "def", "Armor": "armor", "Guard": "guard", "damage": "edge"}
 CONDITIONAL = re.compile(
     r"\b(while|when|if|on any|against|after|for each|per |with|at |until|during|out of|in |once|unless|every)\b", re.I)
 
@@ -152,7 +152,7 @@ def stat_bonus(text):
     Tier.", "+1 Defense and +1 interrupt"); anything with a condition (while
     bloodied, against Areas, per band...) is left for the player to apply.
     Returns e.g. {"armor": 1} or {"armor": 2, "replace": True}, or None.
-    "+1 Edge (+2 from Tier III)" gives {"edge": 1, "from3": {"edge": 1}}: what
+    "+1 damage (+2 from Tier III)" gives {"edge": 1, "from3": {"edge": 1}}: what
     Tier III adds on top.
     """
     out = {}
@@ -162,7 +162,7 @@ def stat_bonus(text):
         if re.fullmatch(r"\+(\d+) HP per Tier", c):
             out["hpPerTier"] = out.get("hpPerTier", 0) + int(c[1:].split()[0])
             continue
-        m = re.match(r"\+(\d+) (Defense|Armor|Guard|Edge)\b(.*)$", c)
+        m = re.match(r"\+(\d+) (Defense|Armor|Guard|damage)\b(.*)$", c)
         if not m:
             continue
         rest = m.group(3)
@@ -178,7 +178,7 @@ def stat_bonus(text):
         rest = re.sub(r"\s+against everything$", " instead", rest)
         replace = rest.endswith(" instead")
         rest = re.sub(r" instead$", "", rest)
-        m2 = re.match(r"^ and \+(\d+) (Defense|Armor|Guard|Edge|interrupts?)\b(.*)$", rest)
+        m2 = re.match(r"^ and \+(\d+) (Defense|Armor|Guard|damage|interrupts?)\b(.*)$", rest)
         extra = None
         if m2:
             extra, rest = (m2.group(1), m2.group(2)), m2.group(3)
@@ -213,7 +213,7 @@ def parse_paths(docs):
     _need(rows and rows[0][0] == "Path", "characters.md", "the Path table")
     paths = []
     for path, role, stats, mech in rows[1:]:
-        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?(?:, Edge \+(\d+))?(?:, Guard \+(\d+))?$", stats)
+        m = re.match(r"(\d+) / (\d+)(?:, Armor (\d+))?(?:, Damage \+(\d+))?(?:, Guard \+(\d+))?$", stats)
         _need(m, "characters.md", f"Defense/HP for {path}")
         mm = re.match(r"\*(.+?)\*:?\s*(.*)", mech)
         paths.append({

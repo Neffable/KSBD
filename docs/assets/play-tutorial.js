@@ -83,7 +83,7 @@
       }, hi: [AIM + ", .kp-wset", TILE("Strike")], enter: function () { mem.hp = foe().HP; mem.f0 = me().F; },
       done: function () { return G().turn && G().turn.struck && myTurn(); } },
 
-    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then comes your <b>Edge</b> of " + me().edge + ", which you add to every Strike that lands, and Mathra's own tricks. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left."; } },
+    { text: function () { return "<b>" + (mem.hp - foe().HP) + " damage</b>. Every 3 Flame you wager rolls a <b>six-sided die</b>, and any left over adds 1 each. Then comes your <b>damage bonus</b> of " + me().edge + ", which you add to every Strike that lands, and Mathra's own tricks. The bravo has " + foe().HP + " of its " + foe().maxHP + " HP left."; } },
 
     { text: function () { return "Flame you wager is spent" + (me().F >= mem.f0 ? ", but her Creed and Conviction pay some back for going all in: you have " + flame(me().F) + "." : ", so you have " + flame(me().F) + " left.") + " Spending it raised your Halo to " + me().halo + ". A Strike that lands also puts the bravo's Guard back to " + A.guardOf(foe(), me()) + "."; } },
 

@@ -66,7 +66,7 @@ A Creed is the philosophy your character lives by, drawn from the setting's fait
 | --- | --- | --- | --- |
 | **Royalty** (Atru, self-assertion) | The self is God; impose it on the world | Getting your way against a stronger will | Declared Strikes (see [Combat](combat.md#declare)) that hit give back 2 Flame |
 | **Dead Man** (self-annihilation) | Destroy the grand enemy called "I" | Giving something up for nothing in return | Gain 1 Flame whenever you give Flame away or take a hit for an ally |
-| **Knight Belligerent** | Strength is the only god | Winning a fight you could have avoided | +1 Edge against foes of a higher Tier |
+| **Knight Belligerent** | Strength is the only god | Winning a fight you could have avoided | +1 damage against foes of a higher Tier |
 | **Concordant** (penitent violence) | Every blow is a debt repaid | Making amends for harm you've done | When you defeat a foe, an ally of yours removes a status |
 | **Atru Mystic** (paradox) | Truth is two things at once | Holding to two opposed choices and paying for both | Once per fight, roll an attack twice and keep either |
 | **Demiurge cult** | Serve one of the Seven | Advancing your patron's sin or Word | At Tier IV–V, a patron pact (Signature upgrade themed to the patron's Word) |
@@ -78,7 +78,7 @@ Debt is power borrowed against the future. Creditors include devils, the Bank, a
 - **Borrow** (any time, even mid-fight): take **1 Debt** to refill your Flame to 10, gain 3 Halo, or buy one tree node or Word of the Art now (even without the XP). Note who you owe.
 - **Collecting**: once a session, the GM can call in one Debt from a creditor. You pay with a service, a treasure, a Conviction betrayed, or a Scar. Paying clears it.
 - **Too much**: at Debt equal to 3 + your Tier + your Resolve shift, every roll takes a curse until you pay some off.
-- **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 Edge, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no Edge.
+- **The Devil's Kiss**: Debt owed for the Black Flame can't be paid with service. Each unpaid point at the end of a story becomes a growth, a part of your body turned devil: +1 damage, but you count as a devil for anything that hurts devils. Three growths and the devil owns you. [Devil liquor](equipment.md#marks-of-the-devils-kiss) can leave growths too, but those give no extra damage.
 - **Contracts as weapons**: if you know the terms of a foe's contract or binding, you can force a breach as a gambit (3 Flame): the foe is Exposed, and a bound devil is unbound.
 
 ## Merits

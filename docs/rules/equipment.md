@@ -12,9 +12,9 @@ Equipment is kept light on purpose: a weapon is a **size** plus up to **two tags
 
 ## Weapons
 
-Your **Edge** is your Tier plus your weapon's bonus (see [Combat](combat.md#guard-edge-armor-defense)).
+Your **damage bonus** is your Tier plus your weapon's bonus (see [Combat](combat.md#guard-damage-bonus-armor-defense)).
 
-| Size | Examples | To hit | Edge | Also |
+| Size | Examples | To hit | Damage | Also |
 | --- | --- | --- | --- | --- |
 | **Light** | Knife, short sword, chain, bare hands | +2 | +0 | Your first Press each fight gives 1 more Flame |
 | **Medium** | Sword, spear, axe, staff | +1 | +1 | — |
@@ -34,22 +34,22 @@ A weapon has up to **two** tags. A relic can have three. Pick the ones that desc
 | Tag | Effect |
 | --- | --- |
 | **Balanced** | Feint costs you 1 less Flame |
-| **Chopping** | When you Strike, you can put your whole weight behind it: +1 Edge on that Strike, and you're Overextended. On a bow or gun this is called **Powerful** |
+| **Chopping** | When you Strike, you can put your whole weight behind it: +1 damage on that Strike, and you're Overextended. On a bow or gun this is called **Powerful** |
 | **Concealable** | Can be hidden on the body; searches miss it unless they're thorough |
 | **Defensive** | Guard Up gives you +3 Defense instead of +2 |
-| **Flame** | Ranged, but reaches only Short. +1 Edge at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
+| **Flame** | Ranged, but reaches only Short. +1 damage at Close, and it sets anything that can burn alight (the GM can make it a hazard) |
 | **Flexible** | Your attacks ignore the Defense bonus from light and heavy cover (full cover still blocks them), and you can use the Hook gambit |
-| **Gun** | Ranged. +1 Edge, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
+| **Gun** | Ranged. +1 damage, but an Art user who sees the shot can turn the bullet aside with an interrupt and a clash of wills, adding their Will die (a sword carries its wielder's will; a bullet doesn't). It has to be [loaded](#loading) again after each Strike |
 | **Hooked** | You can use the Disarm and Hook gambits (see [Combat](combat.md#gambits)), and Hook costs you 1 less Flame |
 | **Paired** | Once a fight, a Press gives you 2 more Flame |
 | **Piercing** | Your Strikes ignore 1 Armor |
 | **Point-Blank** | A ranged weapon that can also attack at Close |
 | **Pulling** | You can use the Pull gambit (drag the target one band toward you). A melee Pulling weapon also reaches Short |
 | **Reach** | Melee that also reaches Short |
-| **Shield** | +1 Defense, −1 Edge |
+| **Shield** | +1 Defense, −1 damage |
 | **Smashing** | You can use the Sweep gambit (see [Combat](combat.md#gambits)), Shove costs you 2 Flame instead of 3, and a Strike that crits can also knock the target back one band (**knockback**, free) |
 | **Thrown** | Melee that can also be thrown to Medium (it's gone until you pick it up, unless you carry several) |
-| **Two-handed** | +1 Edge. You can't use a shield or a second weapon |
+| **Two-handed** | +1 damage. You can't use a shield or a second weapon |
 | **Worn** | Strapped on or part of your body: it can't be dropped or stolen, switching to it is free, and Disarm against you costs 1 more Flame. Natural weapons (claws, horns, a devil's teeth) can't be Disarmed at all |
 
 Gambit discounts from tags and from techniques stack, but no gambit can cost less than 1 Flame.
@@ -144,7 +144,7 @@ If you'd rather not build a weapon from scratch, pick one of these and rename it
 
 ## Armour
 
-What you wear adds to your **Armor**, which comes off the damage of every hit (see [Combat](combat.md#guard-edge-armor-defense)).
+What you wear adds to your **Armor**, which comes off the damage of every hit (see [Combat](combat.md#guard-damage-bonus-armor-defense)).
 
 | Weight | Armor | Cost |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ A relic is a weapon, piece of armour or object with a name, a history and power 
 | **2: Relic** | A relic weapon, armour piece or worn object, with powers up to Tier III |
 | **3: Great relic** | A relic of legend, with powers up to Tier V and a **legend power** |
 
-- **Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
+- **Relic stats**: a relic weapon gets +1 damage on top of its size and can take three tags. Relic armour gives +1 Armor more than its weight.
 - **Powers grow with you**: once attuned, you awaken a relic's powers one at a time with XP. Each relic has its own short list of powers. Each relic is made of a material that gives it a trait and a theme. See [Relics](relics.md) for the rules and materials, and the [relic catalogue](relic-catalogue.md) for thirty sample relics.
 
 ## Consumables
@@ -199,7 +199,7 @@ Liquor distilled from devils, a colour for each kind. Every cup lends you someth
 | --- | --- | --- |
 | **Blue liquor** · Outside a fight | 1 | For three days you speak and understand any language, and you have small horns. Then a little blue devil climbs out of your mouth. Eat it to keep the gift for three more days (and take another mark), or let it go |
 | **Pale liquor** · Action | 2 | Heal a quarter of your full HP, then roll for a [mutation](#pale-mutations). Once an adventure, a cup drunk outside a fight also clears one Wound |
-| **Red liquor** · Free | 2 | Until the fight ends, +2 Edge and −2 Defense. Iron Monks, and students of Pankrash or the Crashing Wave, hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
+| **Red liquor** · Free | 2 | Until the fight ends, +2 damage and −2 Defense. Iron Monks, and students of Pankrash or the Crashing Wave, hold it better: −1 Defense. In a scene, add 2 dice to Force, and anything careful takes a curse |
 | **Green liquor** · Outside a fight | 2 | For a scene you see what's hidden: ghosts, spirits, bound devils and the Art at work. Add 2 dice to Sense and Study rolls about them, and take a curse on everything else. Ask the GM one question: a verdant devil answers it truly, as a riddle. You shed your skin the next day |
 | **Gold liquor** · Free | 3, and a story | This turn and your next, you have a third action, and can Press or Strike one more time. On the turn after that you crash, and have only one action. Leaves **two** marks. Outside a fight, you work for three days without sleep, then sleep for one |
 
@@ -225,7 +225,7 @@ Pale flesh grows fast and doesn't know when to stop. Roll a d6. Whatever grows s
 Every cup, of any colour, leaves a **mark**: a patch of skin gone black and hot, where your soul's flame is turning into the devils'.
 
 - **Your body holds as many marks as your Resolve.** When you have more than that, they all run together into one **growth**, the same kind that unpaid Debt leaves (see [the Devil's Kiss](beyond-combat.md#debt-and-contracts)). Your marks go back to 0.
-- **A growth from liquor is worse than one from a deal.** You count as a devil for anything that hurts devils, and it counts toward the three that give the devil the whole of you, but it gives no Edge. Nobody bargained for it.
+- **A growth from liquor is worse than one from a deal.** You count as a devil for anything that hurts devils, and it counts toward the three that give the devil the whole of you, but it gives no extra damage. Nobody bargained for it.
 - **Marks fade in downtime**, all of them. Growths don't. Losing one is a story of its own.
 - Every Origin takes marks. On a devil they show as cracks in the mask, and on an angel as smoke under the stone.
 
@@ -268,9 +268,9 @@ With today's numbers, Hard fights won:
 | Light armour | 91–95% | 78–93% | 73–97% |
 | Heavy armour | 98–100% | 91–97% | 81–99% |
 
-Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat Edge bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
+Each range runs from the two-elites fight to the lone-Legend fight. Heavy weapons are a little stronger at Tier I and light weapons at Tier V, because a flat damage bonus matters less once Strikes carry more Flame. That gives both a reason to exist.
 
-Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more Edge, and in those fights the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
+Armour looks much stronger here than it is at the table. This script's foes hit for little, so taking 2 off every hit goes a long way. The [full-party changes](foes.md#building-a-foe) give foes much more damage, and in those fights the three choices land within 6 points of each other (see the table above). Neither script models heavy armour's real costs: no Sprint, and curses on stealth and movement.
 
 ### Devil liquor in a fight
 

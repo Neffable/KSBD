@@ -60,7 +60,7 @@ The XP column counts everything earned, including the 12 at creation: about **25
 
 A climb well before these marks makes a character strong in numbers but thin in nodes; one well after makes a deep build held at low numbers. Either is fine when the story calls for it.
 
-On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next Tier of nodes in every tree.
+On climbing you get, for free: the Tier's numbers (+1 Guard, +1 damage, +4 HP, +1 starting Flame), your next Discipline rung (with its extra ability), an action dot and a specialty, and the right to buy the next Tier of nodes in every tree.
 
 **At creation**: 12 XP to spend (four nodes, say, or a Form, two nodes and a Discipline ability), on top of your Discipline's Tier I rung. If the GM starts the game above Tier I, see [Starting above Tier I](characters.md#starting-above-tier-i).
 

@@ -121,7 +121,7 @@ TUNE = dict(
     knife_end=True,            # with 'both', Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
     jugg_momentum1=False,      # tried: Momentum after moving one band
-    jugg_momentum_a=False,     # build: Momentum with its first talent (its Edge is +3, or the Tier if higher)
+    jugg_momentum_a=False,     # build: Momentum with its first talent (its damage bonus is +3, or the Tier if higher)
     jugg_push_always=False,    # tried: Unstoppable pushes whenever the Juggernaut can't Strike that foe
     edge_review=True,          # the December 2026 review of the four Edge Disciplines (before: False, the old text)
     iron_review=True,          # the same review of the four Iron Disciplines (before: False, the old text)
@@ -138,8 +138,8 @@ TUNE = dict(
     kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
     master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
     jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
-    one_cut='round',           # the Cutter's One Cut: +Tier Edge on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_one', +1 each round)
-    knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
+    one_cut='round',           # the Cutter's One Cut: +Tier damage on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_one', +1 each round)
+    knife='half',              # the Knife's Finishing Blow: +2 damage against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     press_unhides=True,        # a hero's Press ends Concealed, as any attack does (before: False, the mock heroes stayed Concealed)
     throat=19,                 # Mark the Throat: crits on this or more while Concealed (before: 18)
     knife_poison='round',      # Poisoned Knife: one foe a 'round', when a Strike deals damage (before: 'hit', every Strike that hits)
@@ -176,7 +176,7 @@ TUNE = dict(
     bring_down='open',         # policy: when the beast knocks a foe Prone ('open': Talent A, for allies short of its Guard; 'close': an attacker can use it from Close; 'any'; '': never)
     beast='map',               # the Hunter's beast has a place of its own, moves two bands a turn and Strikes at Close to it, and their abilities work there; there is no Quarry (before: True, on the Quarry wherever it is; False, Pack instead)
     traps=True,                # the Hunter's trap abilities, and Go for the Throat, in place of Unseen Blade and Hunter's Patience (before: False)
-    trap_dmg='none',           # a Hunter's trap only holds, and Talent A sets two at once (before: 'tier', twice their Tier, three times with Talent A; 'edge', their Edge)
+    trap_dmg='none',           # a Hunter's trap only holds, and Talent A sets two at once (before: 'tier', twice their Tier, three times with Talent A; 'edge', their damage bonus)
     deadly=True,               # Deadly Trap, a trap that hurts, in place of Prepared Ground (before: False)
     beast_press='action',      # a Beast Press costs an action, once a turn, apart from the Hunter's own (tried: 'free'; '': never)
     beast_cap=2,               # the most a Beast Strike can wager: Tier + this
@@ -297,7 +297,7 @@ class U:
         self.quarry = None
         self.pet = None         # the band the Hunter's beast is in
         self.pet_now = False    # this attack is the beast's
-        self.next_edge = 0      # Heroics: +1 Edge on the next Strike
+        self.next_edge = 0      # Heroics: +1 damage on the next Strike
         self.def_until_turn = 0  # temporary Defense until own next turn
         self.armor_until_turn = 0
         self.half_until_turn = False
@@ -408,7 +408,7 @@ PATH_BASE = {'Iron': (6, 16, 2), 'Edge': (10, 10, 0, 1), 'Breath': (8, 12, 0, 0,
 def base_pc(name, path, T, attrs, weapon='medium', armour='none', origin='Human'):
     """Numbers from Characters: Path base, Tier, Attributes and equipment."""
     d, hp, ar, *more = PATH_BASE[path]
-    pe, pg = (more + [0, 0])[:2]  # Path Edge and Guard bonuses
+    pe, pg = (more + [0, 0])[:2]  # Path damage bonus and Guard bonuses
     if not TUNE['one_mechanic']:
         pg = 0  # Breath's Guard came with the one mechanic
     mi, gr, wi, pr, gu, re_ = (x - 2 for x in attrs)
@@ -901,7 +901,7 @@ PARTIES = {
 def load_foes():
     """{name: dict(stats..., text)} from the compendium and foes.md."""
     TYPE = re.compile(r'(?:Tier (I|II|III|IV|V)|counts as Tier (VI)\)?) (mob|standard|elite|Legend)(?:, ([a-z]+))?')
-    STATS_RE = re.compile(r'Def (\d+), Guard (\d+), Edge (\d+), Armor (\d+), '
+    STATS_RE = re.compile(r'Def (\d+), Guard (\d+), Damage \+(\d+), Armor (\d+), '
                           r'(?:HP \(?(\d+)(?: × player characters)?|threshold (\d+), (\d+) bodies)')
     foes = {}  # HP without the half more the blocks print: foe_hp and sim.FOE_HP put it back
     pages = [os.path.join(ROOT, 'foes.md')]
@@ -1102,7 +1102,7 @@ class Fight:
 
     def heroics(self, u, why=''):
         """Iron's Path mechanic: once a round, when a foe's Strike hits you, 1 Flame.
-        (The old text: when the Discipline's trigger happens, and +1 Edge on the next Strike.)"""
+        (The old text: when the Discipline's trigger happens, and +1 damage on the next Strike.)"""
         if u is None or u.side != 'pc' or u.path != 'Iron' or not u.alive() or u.once['heroics_r'] == self.round:
             return
         u.once['heroics_r'] = self.round
@@ -1112,7 +1112,7 @@ class Fight:
             self.L(f'      Heroics ({why}): {u.name} gains 1 Flame.')
             return
         u.next_edge = 1
-        self.L(f'      Heroics ({why}): {u.name} gains 1 Flame and +1 Edge on the next Strike.')
+        self.L(f'      Heroics ({why}): {u.name} gains 1 Flame and +1 damage on the next Strike.')
 
     def old_heroics(self, u, why=''):
         """A Discipline's own Heroics trigger, from before the Paths had one mechanic each."""
@@ -1439,7 +1439,7 @@ class Fight:
                 t.G -= 2
             if 'defense +2' in p2:
                 t.Def += 2
-            if '+2 edge' in p2:
+            if '+2 damage' in p2:
                 t.Edge += 2
             if 'ignore armor' in p2:
                 t.ftags['pen'] = True
@@ -3796,7 +3796,7 @@ class Fight:
         return r
 
     def disarm(self, f):
-        """Disarmed (combat.md): -2 Edge and only Close until the foe spends an action, the first of its next turn."""
+        """Disarmed (combat.md): -2 damage and only Close until the foe spends an action, the first of its next turn."""
         if f.S('Disarmed') or not f.alive() or not armed(f):
             return
         f.st['Disarmed'] = 99
@@ -3869,7 +3869,7 @@ class Fight:
             return
         if TUNE['lunge'] == 'sprint' and 'Lunge' in u.loadout and plain:
             return self.lunge(u, t)
-        # Flame Lance, once the Halo is worth more than their own Edge
+        # Flame Lance, once the Halo is worth more than their own damage bonus
         if u.has('Flame Lance') and 'Flame Lance' in u.loadout and u.halo > u.Edge:
             use(u, 'Flame Lance')
             self.strike(u, t, label='Flame Lance', edge=u.halo - u.Edge, declare=dec)
@@ -4582,7 +4582,7 @@ class Fight:
                 u.once['arm'] = 1
                 best.Edge += 1
                 use(u, 'Arm the Hand')
-                self.L(f'    {u.name} shapes a blade for {best.name}: +1 Edge.')
+                self.L(f'    {u.name} shapes a blade for {best.name}: +1 damage.')
                 return True
         if 'Fall of Stone' in u.loadout and self.lit(u) and not u.once['unmake'] and u.F >= 4 and band(u, t) <= 2 and not u.S('Sealed'):
             u.F -= 4

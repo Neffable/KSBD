@@ -4,7 +4,7 @@ Play mode (docs/assets/play.js) used to know abilities only by name: each one
 was written into the script by hand. This module reads the Effect text of every
 style node, Discipline ability, spell and relic power (as creator_data.py parses
 them from docs/rules/) and turns the parts it understands into small effect
-records that play.js applies with one generic engine: bonuses to Edge, damage,
+records that play.js applies with one generic engine: bonuses to damage,
 boons and to-hit, Armor, Guard, Scale or cover ignored, reach, statuses and
 pushes on a hit, Defense and Armor that depend on the moment, Flame, vigor and
 HP gained, immunities, and the attack an active ability makes.
@@ -42,11 +42,11 @@ STLIST = rf"({ST}(?:(?:, | and | or |, and ){ST})*)"
 BAND = {"Close": 0, "Short": 1, "Medium": 2, "Long": 3, "Extreme": 4}
 BANDS = r"(Close|Short|Medium|Long|Extreme)"
 N = r"(a|an|one|two|three|four|\d+)"
-# an amount: 2, your Tier, Tier x 2, twice your Tier, Tier + 1, your Edge, your Halo
+# an amount: 2, your Tier, Tier x 2, twice your Tier, Tier + 1, your damage bonus, your Halo
 VAL = (r"(\d+|twice your Tier plus your Will die|your Tier plus your Will die|your Will die \+ Tier|(?:your )?Tier(?: (?:×|x) 2| \+ \d)?|"
-       r"twice your Tier|half your Tier(?: \(round(?:ed)? up\))?|your (?:Edge|Halo))")
+       r"twice your Tier|half your Tier(?: \(round(?:ed)? up\))?|your (?:damage bonus|Halo))")
 RULE_WORDS = re.compile(
-    r"\b(Strike|Press|Flame|Defense|Armor|Guard|Edge|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
+    r"\b(Strike|Press|Flame|Defense|Armor|Guard|damage|boon|curse|band|Close|Short|Medium|Long|HP|vigor|Halo|Tier|"
     r"interrupt|action|move|foe|ally|allies|attack|hit|miss|push|round|turn|Withdraw|Rush|clash|gambit|status|"
     + "|".join(STATUS) + r"|Hatred|Guilty|focus would)", re.I)
 STORY = re.compile(
@@ -76,7 +76,7 @@ def val(s):
         return "TW"
     if s == "twice your Tier plus your Will die":
         return "2TW"
-    return {"Tier": "T", "Edge": "E", "Halo": "H"}[s]
+    return {"Tier": "T", "damage bonus": "E", "Halo": "H"}[s]
 
 
 def stlist(s):
@@ -175,9 +175,8 @@ def riders(s, kind="strike"):
     sub(r"(?:that |and |it )?(?:ignores?|ignoring) Scale(?: and size)?", lambda m: o.__setitem__("ignScale", 1))
     sub(r"(?:that |and |it )?(?:ignores?|ignoring) cover(?: and concealment)?", lambda m: o.__setitem__("ignCover", 1))
     sub(r"at (?:the target's )?Guard (?:−|-) (\d)", lambda m: o.__setitem__("guardMinus", int(m.group(1))))
-    sub(r"(?:with )?\+(\d+|Tier|Will die) Edge(?: per Press you hit this turn)?",
+    sub(r"(?:with |gets? |deals? )?\+(\d+|Tier|Will die) damage(?: per Press you hit this turn)?",
         lambda m: add("edge", "pressHits" if "per Press" in m.group(0) else "W" if m.group(1) == "Will die" else val(m.group(1))))
-    sub(r"(?:with |gets? |deals? )?\+(\d+|Tier) damage", lambda m: add("dmg", val(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+|a) boons?", lambda m: add("boons", num(m.group(1))))
     sub(r"(?:gets? |with )?\+(\d+) to hit", lambda m: add("hit", int(m.group(1))))
     sub(r"in a Sweep that reaches " + BANDS, lambda m: (o.__setitem__("area", "sweep"), o.__setitem__("reach", BAND[m.group(1)])))
@@ -214,7 +213,7 @@ def riders(s, kind="strike"):
     sub(r"(?:that )?lowers the target's Armor by (\d) for the rest of the fight", lambda m: o.__setitem__("sunder", int(m.group(1))))
     sub(r"(?:that )?steals? (\d) Flame(?: from the target)?", lambda m: o.__setitem__("steal", int(m.group(1))))
     sub(r"\bto each foe\b", lambda m: None)
-    sub(r"using your (Guard|Halo) as Edge( if it's higher than your own)?",
+    sub(r"using your (Guard|Halo) as your damage bonus( if it's higher than your own)?",
         lambda m: (o.__setitem__("edgeFrom", m.group(1)), o.__setitem__("edgeMax", 1) if m.group(2) else None))
     sub(r"counts? as Declared", lambda m: o.__setitem__("declared", 1))
     sub(r"(?:and )?removes one feature at the target's band", lambda m: o.__setitem__("breakFeat", 1))
@@ -423,7 +422,7 @@ class Reader:
             return empty(s) and bool(o)
         if kind in ("strike", "press"):
             m = re.match(r"^([^:]*): (.*)$", s)
-            if m and not re.search(r"\b(\d|Strike|Press|Flame|Defense|Armor|Edge|boon|curse|Guard|reach|Close|Short|Medium|Long)\b", m.group(1)):
+            if m and not re.search(r"\b(\d|Strike|Press|Flame|Defense|Armor|damage|boon|curse|Guard|reach|Close|Short|Medium|Long)\b", m.group(1)):
                 s = m.group(2)
             s, o = riders(s, kind)
             s, conds = take_conds(s)
@@ -766,7 +765,7 @@ ACTIONS = [
     (r"(?:spray your drink in the face of )?a foe (?:at Close|within (Short|Medium))(?:(?: meets the stillness of the Worldstone)?: it's| is| it's) " + STLIST,
      lambda m: dict(x="foe", r=BAND[m.group(1)] if m.group(1) else 0, st=stlist(m.group(2)))),
     (r"spit it at a foe within (Short|Medium): it's " + STLIST, lambda m: dict(x="foe", r=BAND[m.group(1)], st=stlist(m.group(2)))),
-    (r"Name a foe: your Strikes against it get \+(\d) Edge until it falls", lambda m: dict(x="mark", edge=int(m.group(1)))),
+    (r"Name a foe: your Strikes against it get \+(\d) damage until it falls", lambda m: dict(x="mark", edge=int(m.group(1)))),
     (r"take a full extra turn(?:\. Foes can't use interrupts during it)?", lambda m: dict(x="self", what="extraTurn", n=1)),
     (r"Foes can't use interrupts during it", lambda m: dict(x="self", what="noop", n=0)),
     (r"An ally within Short takes (?:one|an extra) action now", lambda m: dict(x="give", what="act", n=1, who="ally", r=1)),
@@ -782,7 +781,7 @@ ACTIONS = [
     (r"Rescue an ally at any range within Medium, for 2 Flame", lambda m: dict(x="give", what="rescue", n=2, who="ally", r=2)),
     (r"Spit burning wine: Burst at Short, your Tier in damage, all Blinded",
      lambda m: dict(x="foes", r=1, dmg="T", st=["Blinded"])),
-    (r"Push a foe at Close one band; if it hits a creature or hazard, both take your Edge as damage",
+    (r"Push a foe at Close one band; if it hits a creature or hazard, both take damage equal to your damage bonus",
      lambda m: dict(x="foe", r=0, push=1, hazDmg="E")),
     (r"Pull an Immobile or Pacified foe within Short to Close with you. It lands Prone",
      lambda m: dict(x="foe", r=1, pull=1, need=["Immobile", "Pacified"], st=["Prone"])),
@@ -819,7 +818,7 @@ ACTIONS = [
      lambda m: dict(x="give", what="conceal", n=1, who="ally", r=BAND[m.group(1) or m.group(2) or "Short"], me=1)),
     (r"Teleport up to (Medium|Long)(?:, ignoring Withdraw)?", lambda m: dict(x="self", what="move", n=BAND[m.group(1)], tp=1)),
     # traps and lines: something set on a band that springs when a foe comes
-    (r"Set a trap at a band (?:up to|within) (Short|Medium)(?:: the first foe to enter is (Immobile) and takes your Edge)?",
+    (r"Set a trap at a band (?:up to|within) (Short|Medium)(?:: the first foe to enter is (Immobile) and takes damage equal to your damage bonus)?",
      lambda m: dict(x="trap", r=BAND[m.group(1)], **({"st": ["Immobile"], "dmg": "E"} if m.group(2) else {}))),
     (r"Set a hidden, (?:immobilising|deadly) trap in a hex within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)])),
     (r"The first foe to enter takes damage equal to twice your Tier", lambda m: dict(x="trapFx", dmg="2T")),
@@ -877,8 +876,8 @@ def cond_list(s):
 PASSIVES = [
     # stat lines with conditions (flat ones are already in the creator's numbers)
     (r"\+(\d) (Defense|Armor)(?: (.+?))?", lambda m: (lambda c: None if c is None else P({"Defense": "def"}.get(m.group(2), "armor"), n=int(m.group(1)), **({"if": c} if c else {})))(cond_list(m.group(3)))),
-    (r"\+(\d) (Edge|to hit|boons?|damage)(?: on (?:your )?(?:Strikes|attacks))?(?: (.+?))?",
-     lambda m: (lambda c: None if c is None else P({"Edge": "edge", "to hit": "hit", "damage": "dmg"}.get(m.group(2), "boon"), n=int(m.group(1)), on="strike" if m.group(2) in ("Edge", "damage") else "attack", **({"if": c} if c else {})))(cond_list(m.group(3)))),
+    (r"\+(\d) (to hit|boons?|damage)(?: on (?:your )?(?:Strikes|attacks))?(?: (.+?))?",
+     lambda m: (lambda c: None if c is None else P({"damage": "edge", "to hit": "hit"}.get(m.group(2), "boon"), n=int(m.group(1)), on="strike" if m.group(2) == "damage" else "attack", **({"if": c} if c else {})))(cond_list(m.group(3)))),
     (r"(?:You (?:also )?can't be|You're immune to|[Ii]mmune to|You ignore) " + STLIST + r"(?: by it)?", lambda m: P("immune", st=re.findall(ST, m.group(1)))),
     (r"You (?:also )?can't be given Hatred|[Yy]ou ignore Hatred", lambda m: P("immune", st=["Hatred"])),
     (r"Allies at Close(?: to you)? can't be (pushed|knocked Prone|" + STLIST + r")",
@@ -950,7 +949,7 @@ PASSIVES = [
     (r"\+(\d) HP per Tier|\+(\d) Guard|\+(\d) Armor", lambda m: P("stat", n=0)),  # in the creator's numbers already
     (r"(?:[Dd]ifficult features(?: and hazards of the ground)? never slow you|in combat, you can't be slowed|Your free move ignores difficult features|Every move you make ignores difficult features: .+)",
      lambda m: P("nodiff", n=1)),
-    (r"While bloodied, \+(\d) Edge", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
+    (r"While bloodied, \+(\d) damage", lambda m: P("edge", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]})),
     (r"While bloodied, your Strikes deal \+(\d) damage, and being winded doesn't curse your attacks",
      lambda m: [P("dmg", n=int(m.group(1)), on="strike", **{"if": ["bloodied"]}), prider("Sword Hand", on="curseSelf", addIf=["!bloodied"])]),
     (r"While bloodied, your Strikes deal \+(\d) damage",
@@ -960,7 +959,7 @@ PASSIVES = [
     (r"The first time a foe misses you each fight, gain 2 Halo", lambda m: P("trig", on="missed", what="halo", n=2, once="fight")),
     (r"\+1 Defense for each foe at Close(?: to you)? beyond the first(?: \(max \+(\d)\))?",
      lambda m: P("def", n="crowd", max=int(m.group(1)) if m.lastindex and m.group(1) else 9)),
-    (r"\+1 Edge for each foe at Close to you beyond the first \(max Tier\)", lambda m: P("edge", n="crowd", on="strike", max="T")),
+    (r"\+1 damage for each foe at Close to you beyond the first \(max Tier\)", lambda m: P("edge", n="crowd", on="strike", max="T")),
     (r"Your area Strikes deal full damage instead of half", lambda m: P("fullArea", n=1)),
     # Art Forms (art.md)
     (r"Your spells aimed at a creature add your Will die to hit", lambda m: P("hit", n="W", on="attack", **{"if": ["art"]})),
@@ -972,8 +971,8 @@ PASSIVES = [
     (r"Your attacks with (?:it|them) reach " + BANDS, lambda m: [P("reach", n=BAND[m.group(1)], on="strike"), P("reach", n=BAND[m.group(1)], on="press")]),
     (r"Your first Strike each fight deals \+1 damage, or \+Tier against a foe of a higher Tier",
      lambda m: [P("dmg", n=1, on="strike", **{"if": ["first", "!higher"]}), P("dmg", n="T", on="strike", **{"if": ["first", "higher"]})]),
-    (r"Allies at Close(?: to you)? get \+(\d) (Defense|Armor|to hit|Edge)(?: (.+?))?",
-     lambda m: (lambda c: None if c is None else P("aura", what={"Defense": "def", "Armor": "armor", "to hit": "hit", "Edge": "edge"}[m.group(2)],
+    (r"Allies at Close(?: to you)? get \+(\d) (Defense|Armor|to hit|damage)(?: (.+?))?",
+     lambda m: (lambda c: None if c is None else P("aura", what={"Defense": "def", "Armor": "armor", "to hit": "hit", "damage": "edge"}[m.group(2)],
                                                    n=int(m.group(1)), r=0, **({"if": c} if c else {})))(cond_list(m.group(3)))),
     (r"[Aa] foe that Strikes you from Close takes (\d) damage", lambda m: P("trig", on="hit", what="hurtSrc", n=int(m.group(1)), **{"if": ["close"]})),
     # traps, the field, pushes into hazards
@@ -986,7 +985,7 @@ PASSIVES = [
     (r"Your Areas destroy features and leave hazards", lambda m: [P("breakFeat", on="strike", types=["cover", "high"], **{"if": ["area"]}), P("breakHaz", n=1)]),
     (r"A Strike that pushes a foe into a hazard deals \+Tier damage", lambda m: P("hazPush", n="T")),
     (r"Pushing a foe into a hazard deals your Tier \+ 2 damage(?: instead of 2)?", lambda m: P("hazPushSet", n="T+2")),
-    (r"When you push a foe into a band that holds another foe, both take your Edge as damage", lambda m: P("pushCrash", n="E")),
+    (r"When you push a foe into a band that holds another foe, both take damage equal to your damage bonus", lambda m: P("pushCrash", n="E")),
     # marks
     (r"You always know where it is", lambda m: P("stat", n=0)),
     (r"[Yy]our first attack against it each round gets \+(\d) to hit", lambda m: P("hit", n=int(m.group(1)), on="attack", **{"if": ["tMarked", "firstRound"]})),
@@ -1057,9 +1056,9 @@ LINKS = [
     # Sword Law
     (r"[Ww]hen your Strike hits, you may push the target one band", P("push", n=1, on="strike")),
     # both are in the creator's numbers (inStats), so play mode only adds them for the rest
-    (r"\+2 Edge \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
+    (r"\+2 damage \(\+3 from Tier III\)", [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3"))]),
     (r"\+1 Defense; \+1 HP per Tier", P("def", n=1)),
-    (r"\+2 Edge \(\+3 from Tier III\); \+1 Defense; \+1 HP per Tier",
+    (r"\+2 damage \(\+3 from Tier III\); \+1 Defense; \+1 HP per Tier",
      [P("edge", n=2, on="strike"), P("edge", n=1, on="strike", **iff("tier:3")), P("def", n=1)]),
     (r"Hesitation is defeat: if you end your turn with a foe at Close and you neither made a Strike nor moved away, lose 1 Flame", tag("hesitation")),
     (r"When a Strike pushes a foe, you may follow it one band for free", tag("follow")),
@@ -1079,12 +1078,12 @@ LINKS = [
     (r"On a natural 1, Dedicated to Foolishness gives 3 Flame instead of 1", tag("holyFool")),
     (r"Your One-Point Blow against a foe you hold gets \+1 boon", rider("One-Point Blow", boons=1, **iff("tHeld"))),
     # Ki Rata
-    (r"your Unarmed Strikes gain Edge equal to your Tier \+ 2 against a foe you've hit with a Press this turn",
+    (r"your Unarmed Strikes deal extra damage equal to your Tier \+ 2 to a foe you've hit with a Press this turn",
      P("edge", n="T+2", on="strike", tag="Unarmed", **iff("tPressed", "focused"))),
     (r"If you put more Flame into a Strike or a Ki Rata technique than your Tier \+ 2 \(or 6, if that's higher\), take 1 damage for each Flame over it, hit or miss, ignoring Armor",
      P("recoil", over=2, floor=6)),
     (r"If you're Dazed, Stunned, knocked Prone or lose a clash of wills in this Form, your focus breaks: "
-     r"until the start of your next turn, you lose Single Point's Edge and you're Exposed to the next Strike against you", tag("focus")),
+     r"until the start of your next turn, you lose Single Point's extra damage and you're Exposed to the next Strike against you", tag("focus")),
     (r"Once a fight, when your focus would break, it holds", tag("holdFocus", once="fight")),
     # a second way to spend a use of Coil Away ("with")
     (r"(?:Once a fight, )?[Ww]hen you use Coil Away, you can spend 3 Flame to step outside the moment: the Strike misses instead, and you may move one band",
@@ -1108,7 +1107,7 @@ LINKS = [
     (r"Your Strikes deal \+2 damage to anything bigger than you: devils unbound, monsters, Legends and foes of a higher Tier",
      P("dmg", n=2, on="strike", **iff("bigger", "form:Aligned Meridians"))),
     (r"In Aligned Meridians, they reach one band further than your Strikes", NOTE),  # airReach in play.js
-    (r"If Ovis' Palm pushes the target into a hazard or another foe, both take your Edge as damage", rider("Ovis' Palm", crash="E")),
+    (r"If Ovis' Palm pushes the target into a hazard or another foe, both take damage equal to your damage bonus", rider("Ovis' Palm", crash="E")),
     (r"After Ovis' Palm, you may move one band toward the target for free", rider("Ovis' Palm", after="move")),
     (r"Little-Finger Parry works on a roll of 3-6", irider("Little-Finger Parry", set={"chance": 3})),
     (r"Little-Finger Parry can protect an ally at Close instead of you", irider("Little-Finger Parry", set={"who": "any", "r": 0})),
@@ -1124,10 +1123,10 @@ LINKS = [
     (r"After Stiff Sadness triggers, your next Strike this fight counts as Declared, and a miss loses only 1 Flame", tag("griefFire")),
     # Twenty Five Purities / Pattram and others
     (r"your Unarmed attacks, with the edge of a hand, foot or finger, are also Bladed", tag("alsoBladed")),
-    (r"Your Unarmed Strikes get \+4 Edge \(\+6 from Tier III\) until you're winded",
+    (r"Your Unarmed Strikes get \+4 damage \(\+6 from Tier III\) until you're winded",
      [P("edge", n=4, on="strike", tag="Unarmed", **iff("!winded")), P("edge", n=2, on="strike", tag="Unarmed", **iff("!winded", "tier:3"))]),
     # what "winded" means is play.js winded(): one action a turn, too
-    (r"From round 4 on you're winded: you lose that Edge, take a curse on all attacks and have only one action a turn",
+    (r"From round 4 on you're winded: you lose that extra damage, take a curse on all attacks and have only one action a turn",
      [tag("wind"), P("curseSelf", n=1, on="attack", **iff("winded"))]),
     (r"Dropping a foe gives you your wind back until the end of your next turn", NOTE),
     (r"In rounds 1-3, your Unarmed Strikes get \+1 to hit", P("hit", n=1, on="strike", tag="Unarmed", **iff("round<=3"))),
@@ -1168,7 +1167,7 @@ LINKS = [
     # Demon Flips the Cart (the fire, Fuel and eating are written out in play.js: see CODED)
     (r"Lift or throw anything up to a cart; thrown objects deal Strike damage at Short", P("reach", n=1, on="strike")),
     (r"Thrown objects reach Medium", P("reach", n=2, on="strike")),
-    (r"A foe hurled into another foe deals your Edge to both", rider("Hurl a Man", crash="E", crashFoe=1)),
+    (r"A foe hurled into another foe deals damage equal to your damage bonus to both", rider("Hurl a Man", crash="E", crashFoe=1)),
     (r"Foes Throw the Ship hits are also Prone", rider("Throw the Ship", st=["Prone"])),
     (r"while the fire is lit, hurl something huge: Wave area, Strike damage to all in it", dict(x="atk", atk={"lit": 1, "kind": "strike", "area": "wave", "reach": 2, "full": 1})),
     (r"A foe that Presses you from Close takes 1 damage", P("trig", on="pressed", what="hurtSrc", n=1, **iff("close"))),
@@ -1254,7 +1253,7 @@ LINKS = [
     (r"Healing from Drinking Edge above your max HP becomes vigor", tag("hoard")),
     (r"Fading Flame also gives you 2 Flame", P("trig", on="drop", what="flame", n=2)),
     (r"Your free move toward a bloodied foe ignores Withdraw", P("pursuit", n=1, of="bloodied")),
-    (r"\+1 Edge for each foe you've dropped or left bloodied this fight \(each foe counts once; max \+2\)", P("edge", n="fallen", max=2, on="strike")),
+    (r"\+1 damage for each foe you've dropped or left bloodied this fight \(each foe counts once; max \+2\)", P("edge", n="fallen", max=2, on="strike")),
     (r"dropping a foe gives you an extra action", P("trig", on="drop", what="extraAct", n=1, once="turn")),
     (r"The extra action from Never Sated can be a second Strike", tag("extraStrike")),
     (r"Foes of a lower Tier take a curse to attack you", P("curseIn", n=1, **iff("lower"))),
@@ -1378,7 +1377,7 @@ def variants(s):
         out.append(p)
     for x in list(out):
         m = re.match(r"^([^:]{3,80}): (.+)$", x)
-        if m and not re.search(r"\b(\d|Strike|Press|Flame|Defense|Armor|Edge|boon|curse)\b", m.group(1)):
+        if m and not re.search(r"\b(\d|Strike|Press|Flame|Defense|Armor|damage|boon|curse)\b", m.group(1)):
             out.append(m.group(2)[0].upper() + m.group(2)[1:])
             out.append(m.group(2))
     return out
@@ -1462,7 +1461,7 @@ EFFECTS = [
     (r"keep all your Flame", lambda m: [("keepAll", 1)]),
     (r"(?:foes at Close|every foe at Close to you) take damage equal to your Tier", lambda m: [("burnClose", "T")]),
     (r"one ally at Close gains (\d) Flame", lambda m: [("allyFlame", int(m.group(1)))]),
-    (r"your next Strike this turn (?:deals|gets) \+(Tier|\d) (damage|Edge)", lambda m: [("nextStrike" + m.group(2).title(), val(m.group(1)))]),
+    (r"your next Strike this turn (?:deals|gets) \+(Tier|\d) damage", lambda m: [("nextStrikeDamage", val(m.group(1)))]),
     (r"(?:also )?gain \+(\d) Flame", lambda m: [("flame", int(m.group(1)))]),
     (r"(?:they|you) gain (\d) Flame", lambda m: [("flame", int(m.group(1)))]),
     (r"your next Strike against it (?:deals|gets) \+(Tier|\d) damage", lambda m: [("nextVs", val(m.group(1)))]),

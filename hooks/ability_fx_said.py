@@ -257,7 +257,7 @@ SAID = {
     "Resonant: also Sealed": [P("foe", r=1, st=["Sealed"], **RES)],
 
     # ------------------------------------------------------------ Disciplines
-    "Rush, then Strike the same foe with +1 Edge": [rush(then={"edge": 1})],
+    "Rush, then Strike the same foe with +1 damage": [rush(then={"edge": 1})],
     "The Strike's wager can't exceed your Tier + 2, unless you're bloodied": [A(cap="T+2")],
     "Once a fight, end a status on yourself at the start of your turn": [trig("turn", "clear", once="fight", **iff("hasBad"))],
     "You can't be surprised, and you act first in an ambush": NOTE,
@@ -283,11 +283,11 @@ SAID = {
     "Teleport up to two bands to a Concealment hex you can see": [me("move", 2, tp=1, dark=1)],
     "Press two foes within Short": [A(kind="press", many=2, reach=1)],
     # the beast itself, and Beast Strike, are in play.js (u.pet, petStrike)
-    "Your own Strikes get +1 Edge against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
+    "Your own Strikes get +1 damage against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
     "A foe your beast Presses takes a curse on its next attack": [tag("petCurse")],
     "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
-    "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
+    "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your damage bonus, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
     "Your beast drags a foe at Close to it to the ground": [A(kind="gambit", reach=9, st=["Prone"], **iff("tPet"))],
@@ -312,11 +312,11 @@ SAID = {
     "a Burst area at Short where time stops for foes: they're Stunned until your next turn (clash of wills to resist)":
         [P("foes", at="t", r=0, rng=1, st=["Stunned"], contest=1)],
     "They act on your turn, take one hit each, and between them make one Press (its Flame is yours)": NOTE,
-    "Shape any metal into a weapon: +1 Edge for you or an ally": [P("edge", n=1, on="strike")],
+    "Shape any metal into a weapon: +1 damage for you or an ally": [P("edge", n=1, on="strike")],
     "Your Words reach Long and ignore cover": [P("wordReach", n=3), P("ignCover", n=1, on="attack", **iff("word"))],
     "A Word that misses still deals your Tier in damage": [P("missWord", n="T")],
     "A Word that destroys a weapon, armour piece or feature": [P("foe", r=1, brk=1)],
-    "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its Edge by 1 for the fight, once for each foe": NOTE,  # brk above
+    "Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe": NOTE,  # brk above
     "Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die)":
         [dict(x="int", on="signature", who="any", r=9, do=[dict(e="shout")])],  # no foe casts the Art in play mode: Signatures only
     "A Word in a Burst area at Short: a Strike with one roll against every foe there": [A(kind="strike", area="burst", reach=1, split=0, full=1)],
@@ -355,7 +355,7 @@ SAID = {
     "Spend your Will die to make it two allies": NOTE,
     "A nearby blade leaps at the target: a Strike that reaches Medium, with +1 boon if the target holds a metal weapon": [A(reach=2, boonIf=["aTag:Bladed|Gun"])],
     "The target's metal binds it: it's Immobile, and if it wears armour its next attack takes a curse": [A(st=["Immobile"], curseNext=1, curseIf=["armored"])],
-    "Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 Edge":
+    "Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 damage":
         [buff("ally", 1, "fight", P("edge", n=1, on="strike"), me=1)],
     "The target's armour opens like a door: the next hit it takes this round ignores its Armor": [hexed("foe", 1, "round", P("pierceIn", n=99, uses=1))],
     "The target's weapons and armour crumble: its Armor is 0 and it's Weakened for the rest of the fight (it can take up another weapon with an action)":
@@ -467,7 +467,7 @@ SAID = {
     "Once a turn, when your Strike hits, you can burn your soul for your Tier + 1 to deal +3 damage per Tier": [tag("tinder")],
     "Burn your soul for your Tier + 3: every foe within Short takes damage equal to your Tier x 2, ignoring Armor":
         [me("burn", "T+3"), P("foes", r=1, dmg="2T", pierce=1)],
-    "While a quarter or more of your maximum HP is burned away, your Strikes get +2 Edge": [P("edge", n=2, on="strike", **iff("burnt"))],
+    "While a quarter or more of your maximum HP is burned away, your Strikes get +2 damage": [P("edge", n=2, on="strike", **iff("burnt"))],
     "Once a fight, burn your soul for three times your Tier: a great wall of holy fire opens like a flower around everyone at Short or closer":
         [me("burn", "3T")],
     "Every foe inside takes damage equal to your Tier x 2, ignoring Armor": [P("foes", r=1, dmg="2T", pierce=1)],
@@ -491,7 +491,7 @@ SAID = {
     # ---- Head of John
     # A crit on the head, what meeting a blow with it does, and the head's one act a round once its
     # body falls are in play.js: browStops, rang, headsAct. "skull" is 2, or 3 with the keystone.
-    "a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 Edge":
+    "a crit from a Strike you can see coming lands on your brow and deals no damage, and Strikes with your head get +2 damage":
         [tag("headCrit"), P("edge", n="skull", on="strike", **iff("headMove"))],
     "When your body falls, your head doesn't (below)": NOTE,
     "A Strike at Close with your head": [A(kind="strike", close=1)],
@@ -525,7 +525,7 @@ SAID = {
     # the Form (0 without them). Lighting the fire, Fuel, meals, what the fire takes and the strength it
     # carries into other Forms are in play.js: setFire, burnFuel, carriedFire.
     "you can light the fire in your flesh, and put it out (below)": [tag("furnace"), trig("fightStart", "ask", ask="fed")],
-    "While it's lit, your Unarmed Strikes and thrown objects get +2 Edge":
+    "While it's lit, your Unarmed Strikes and thrown objects get +2 damage":
         [P("edge", n="fireEdge", on="strike", tag=["Unarmed", "Thrown"], **iff("lit")), P("armor", n="fireArmor", **iff("lit", "fuel")), P("dmg", n="lastMeal", on="strike", **iff("noFuel"))],
     "While you're burning empty, your Unarmed Strikes and thrown objects deal +2 damage, and the fire takes 2 HP less from you":
         [tag("emptyBelly"), P("dmg", n=2, on="strike", tag=["Unarmed", "Thrown"], **iff("noFuel"))],
@@ -598,7 +598,7 @@ SAID = {
     "For when the knight must act now": NOTE,
     "You wear the order's bells": NOTE,
     "At the start of a fight, no foe can begin Concealed within Medium of you or an ally": [trig("fightStart", "bell")],
-    "When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 Edge":
+    "When a foe attacks an ally within Medium of you, your next Bow Strike against it this round gets +2 damage":
         [P("edge", n=2, on="strike", once="round", **iff("tAtkAlly:2"))],
     "Quick Shot's move ignores Withdraw and can end on high ground": NOTE,
     "Once a fight, a Strike at a foe within Long that has attacked an ally this round": [strike(reach=3, **iff("tAtkAlly:9"))],
@@ -651,7 +651,7 @@ SAID = {
     "First time: a Strike at Close deals extra damage equal to half your Tier (round up), as something comes out of your arm": [P("dmg", n="hT", on="strike", **iff("close", "fresh:Knives of Bone"))],
     "A Poisoned target is Dazed": [P("atk", atk={"kind": "gambit", "st": ["Dazed"], "if": ["tSt:Poisoned"]})],
     "First time: it's Stunned instead": [P("first", atk={"st": ["Stunned"]})],
-    "Hold weapons in teeth and toes; +1 Edge with a light weapon": [P("edge", n=1, on="strike", **iff("light"))],
+    "Hold weapons in teeth and toes; +1 damage with a light weapon": [P("edge", n=1, on="strike", **iff("light"))],
     "First time: nobody saw that knife, so your Strike can't be clashed": [P("cantClash", n=1, on="strike", **iff("fresh:Centipede Grip"))],
     "At the start of a fight, name an ally": [trig("fightStart", "ask", ask="partner")],
     "While you're both at Close to the same foe, you each get +1 Defense": [P("def", n=1, **iff("mateClose"))],
@@ -669,7 +669,7 @@ SAID = {
     "First time: your attack against it gets +1 boon": [P("boon", n=1, on="attack", **iff("tMarked", "fresh:Wasp's Brand"))],
     "A foe within Medium hears a voice it knows: it takes a curse on its next attack": [P("foe", r=2, curse=1)],
     "First time: it also looks round, and is Exposed": [P("first", on="foe", st=["Exposed"])],
-    "First time: it also takes your Edge in damage": [P("first", on="trapFx", set={"dmg": "E"})],
+    "First time: it also takes damage equal to your damage bonus": [P("first", on="trapFx", set={"dmg": "E"})],
     "Your heartbeat follows your Marked foe's: you sense it at any distance and it can't become Concealed from you": [tag("syncHeart")],
     "Descending onto a foe from high ground or a wall makes your Strike ignore Guard": [P("ignGuard", n=1, on="strike", **iff("fromHigh"))],
     "Once a fight, see through your Marked foe's eyes until your next turn and move its body one band (clash of wills to resist)":
@@ -697,7 +697,7 @@ SAID = {
     "In Ride the Blade, you always count as having high ground": [P("high", n=1, **iff("form:Ride the Blade", "voice"))],
     "Many weapons circle you now, not one": NOTE,
     "Orbit damage hits every foe at Close, or one foe at Short if none is at Close": [tag("orbitMany")],
-    "+1 Edge per three weapons you keep in the air (max +1)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=1, on="strike")],
+    "+1 damage per three weapons you keep in the air (max +1)": [trig("fightStart", "ask", ask="blades"), P("edge", n="blades3", max=1, on="strike")],
     "Many Edges counts one per two weapons instead of three (max +2)": [prider("Many Edges", on="edge", set={"n": "blades2", "max": 2})],
     "Jagganoth's own secret: it needs his oath or his blade": STORY,
     "When your orbit damage hurts a bloodied foe, regain 1 vigor for each": [tag("orbitDrain")],
@@ -706,7 +706,7 @@ SAID = {
         [P("def", n=1, **iff("far"))],
     "Your orbit damage gets +1 against a bloodied foe": [tag("orbitBlood")],
     "When your orbit damage drops a foe, regain HP equal to your Tier": [tag("orbitDrink")],
-    "A Strike that may push the target up to two bands; into a hazard it takes Edge damage again": [strike(push=2, crash="E", crashHaz=1)],
+    "A Strike that may push the target up to two bands; into a hazard it also takes damage equal to your damage bonus": [strike(push=2, crash="E", crashHaz=1)],
     "Once a fight, you can use two interrupts in one round": [P("extraInt", n=1, once="fight")],
     "Foes hit by your area Strikes can't use interrupts until your next turn": [tag("poem")],
 
@@ -769,7 +769,7 @@ SAID = {
     "Two allies can wear your skin at the same time": [tag("lendTwo")],
 
     # ---- Pilgrim Fist
-    # Shield: +1 Defense, -1 Edge; a medium weapon: +1 Edge, without a light one's +1 to hit
+    # Shield: +1 Defense, -1 damage; a medium weapon: +1 damage, without a light one's +1 to hit
     "Your staff or bare hands count as a medium weapon with the Shield tag while you're in Road Stance":
         [P("def", n=1, **iff("form:Road Stance", "staff")), P("edge", n=-1, on="strike", **iff("form:Road Stance", "staff", "!light")),
          P("hit", n=-1, on="attack", **iff("form:Road Stance", "staff", "light"))],
@@ -861,7 +861,7 @@ SAID = {
     "Your free move can cover two bands": [P("freeMove", n=2)],
 
     # ---- Murderous Blade ("iron": the weapon can drink, "blade:2": Hunger 2 or more; play.js gcond)
-    "your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +1 Edge for each point of it":
+    "your weapon has a Hunger from 0 to 3, starting each fight at 0, and your Strikes get +1 damage for each point of it":
         [tag("drinks", **iff("iron")), P("edge", n="blade", on="strike", **iff("iron"))],
     "At the end of your turn, Hunger rises by 1 if none of your Strikes drew blood this round": NOTE,
     "Then, if Hunger is 3, the weapon takes a drink from you or from an ally at Close (you choose which)": NOTE,
@@ -891,10 +891,10 @@ SAID = {
     # (beastChange, savage, claws). compile_all adds the "beast" condition to this tree's
     # passives and actives ("hideUp": the Hide has HP left).
     "once a fight, you can spend your free move to change into your beast": [tag("cursed")],
-    "The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 Edge":
+    "The beast has a Hide with 3 HP per Tier, which takes damage before your own HP does, and its Strikes get +1 damage":
         [P("edge", n="beastEdge", on="strike", **iff("beast"))],
     "When you drop a foe as the beast, the Hide regains HP equal to your Tier": [trig("drop", "hide", "T", **iff("beast"))],
-    # a medium weapon: +1 Edge, without a light one's +1 to hit
+    # a medium weapon: +1 damage, without a light one's +1 to hit
     "Your bare hands are claws: they count as a medium weapon, and they're Bladed as well as Unarmed":
         [P("edge", n=1, on="strike", **iff("claws", "light")), P("hit", n=-1, on="attack", **iff("claws", "light"))],
     "The Hide has 2 more HP": [tag("pelt")],
@@ -902,7 +902,7 @@ SAID = {
         [trig("strikeHit", "hide", "T", once="round", **iff("beast", "hitBlood"))],
     "Your Rushes don't leave you Overextended": [tag("pounce")],
     "At the start of your turn, if the Hide has any HP left, it regains 1 HP": [trig("turn", "hide", 1, **iff("hideUp"))],
-    "While the Hide is at half its HP or less, your Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("hideLow"))],
+    "While the Hide is at half its HP or less, your Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("hideLow"))],
     "Foes Bigger Than the Door hits are also Prone": [rider("Bigger Than the Door", st=["Prone"])],
     "When a savage attack misses, you can spend 1 Flame so that your claws catch nobody": [tag("biteTongue")],
     "Once a round, when an ally gives you HP or vigor, the Hide also regains 2 HP, and that ally gains 1 Flame": [tag("trueName")],
@@ -910,7 +910,7 @@ SAID = {
     "While the Hide has any HP left, you get +1 to hit": [P("hit", n=1, on="attack", **iff("hideUp"))],
     "Once a fight, when the Hide breaks, gain 2 Flame": [tag("wakeUp")],
     "Healing can mend the Hide before your own HP, if you like": [tag("hideFirst")],
-    "In either shape, you keep your claws, and your Strikes in your own shape get +1 Edge": [P("edge", n=1, on="strike", **iff("!beast"))],
+    "In either shape, you keep your claws, and your Strikes in your own shape get +1 damage": [P("edge", n=1, on="strike", **iff("!beast"))],
     "Once a fight, when a hit would break the Hide, the Hide keeps 1 HP": [tag("holdHide")],
     "The rest of that hit still carries on into your own HP": NOTE,
     "Once a session, as the beast, you can spend your free move to change again: the Hide is full": [tag("myTerms")],
@@ -953,7 +953,7 @@ SAID = {
     "The attacker gains 1 Vertigo": [irider("Slide Under", do=[dict(e="vertSrc", n=1)])],
     "A foe with 2 or more Vertigo also takes a curse on attacks against you": [P("curseIn", n=1, **iff("vert:2"))],
     "A foe that already has 2 or more Vertigo is also Prone": [rider("Turn Them Round", st=["Prone"], **iff("vert:2"))],
-    "On a turn you've moved two or more bands, your Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("spun:2"))],
+    "On a turn you've moved two or more bands, your Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("spun:2"))],
     "Against a foe with 3 Vertigo: it's Stunned, and its Vertigo falls to 0": [A(kind="gambit", st=["Stunned"], vertClear=1, **iff("vert:3"))],
     "When a foe with 2 or more Vertigo misses you, a foe at Close to it takes damage equal to your Tier":
         [dict(x="int", on="missed", who="self", do=[dict(e="vertHit", n="T")], **iff("aVert:2"))],
@@ -962,7 +962,7 @@ SAID = {
     "When you give a foe Vertigo by moving and attacking, every other foe at Close to it gains 1 too": [tag("vertRoom")],
     "Foes with 3 Vertigo can't use interrupts against you": [P("noInt", n=1, **iff("vert:3"))],
     "Your first Strike each fight gets +1 boon": [P("boon", n=1, on="strike", **iff("first"))],
-    "You also get +1 Edge on Declared Strikes": [P("edge", n=1, on="strike", **iff("declared"))],
+    "You also get +1 damage on Declared Strikes": [P("edge", n=1, on="strike", **iff("declared"))],
     "When a foe at Short or further attacks you, it takes a curse on that attack": [dict(x="int", on="attacked", who="self", tag="ranged", do=[dict(e="curse")])],
     "Once a round, when your Strike hits, another foe at Close to the target takes damage equal to half your Tier (rounded up)": [trig("strikeHit", "hurtNear", "hT", once="round")],
     "An Art user who tries to turn your bullet aside doesn't add their Will die": NOTE,  # no foe casts the Art in play mode
@@ -1035,7 +1035,7 @@ SAID = {
 TALENTS = {
     "Bloody Charge": {
         "The Rush moves one extra band": [rider("Bloody Charge", bands=2)],
-        "+2 Edge if you're bloodied": [P("edge", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
+        "+2 damage if you're bloodied": [P("edge", n=1, on="strike", only="Bloody Charge", **iff("bloodied"))],
         "The Strike also pushes the target one band": [P("push", n=1, on="strike", only="Bloody Charge")]},
     "Roar": {
         "Also gain 1 Flame per foe affected (max 3)": [frider("Roar", on="foes", set={"flamePer": 1, "max": 3})],
@@ -1047,7 +1047,7 @@ TALENTS = {
         "Halve the damage instead, if that takes off more": [irider("Grit Teeth", setDo={"cut": {"orHalf": 1}})]},
     "Blood for Blood": {
         "You also get +1 Defense while bloodied": [P("def", n=1, **iff("bloodied"))],
-        "You also get +1 Edge while bloodied": [P("edge", n=1, on="strike", **iff("bloodied"))],
+        "You also get +1 damage while bloodied": [P("edge", n=1, on="strike", **iff("bloodied"))],
         "Each bonus becomes +2": [prider("Blood for Blood", set={"n": 2})]},
     "Belligerent Oath": {
         "Once a fight, move the oath to a new foe at no cost": [frider("Belligerent Oath", freeOnce=1)],
@@ -1112,14 +1112,14 @@ TALENTS = {
         "You also can't be pushed or pulled": [P("immune", st=["push"])],
         "The bonus becomes +2 Armor against everything": NOTE},
     "Grab and Throw": {
-        "You can throw it into another foe: both take your Edge as damage": [rider("Grab and Throw", crash="E", crashFoe=1)],
+        "You can throw it into another foe: both take damage equal to your damage bonus": [rider("Grab and Throw", crash="E", crashFoe=1)],
         "Throw it three bands": [rider("Grab and Throw", set={"push": 3})]},
     "Momentum": {
-        "The bonus is +3 Edge instead, or your Tier if that's higher": [prider("Momentum", set={"n": "T|3"})],
+        "The bonus is +3 damage instead, or your Tier if that's higher": [prider("Momentum", set={"n": "T|3"})],
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("moved2"))],
         "Moving one band is enough to trigger it": [prider("Momentum", swap={"moved2": "bands:1"})]},
     "Brace": {
-        "The attacker also takes your Edge as damage": [irider("Brace", do=[dict(e="hurtSrc", n="E")])],
+        "The attacker also takes damage equal to your damage bonus": [irider("Brace", do=[dict(e="hurtSrc", n="E")])],
         "Gain 2 Flame when it happens": [irider("Brace", do=[dict(e="flame", n=2)])],
         "The attacker is also knocked Prone": [irider("Brace", do=[dict(e="stSrc", st=["Prone"])])]},
     "Wrecking Ball": {
@@ -1160,7 +1160,7 @@ TALENTS = {
         "Sheathing your blade is a free action": [tag("sheatheFree")]},
     "Read the Line": {
         "If you don't Strike this turn, keep the boon against the target until the end of your next turn": [tag("readKeep")],
-        "That Strike also gets +1 Edge": [tag("readEdge")],
+        "That Strike also gets +1 damage": [tag("readEdge")],
         "That Strike also crits on 18+": [tag("readCrit")]},
     "Parting Cut": {
         "Add up to your Tier to the wager without spending that Flame": [irider("Parting Cut", set={"freeW": "T"})],
@@ -1188,7 +1188,7 @@ TALENTS = {
     "Backstab": {
         "The foe can't use interrupts against it": [rider("Backstab", noInt=1)],
         "If it drops the foe, you stay Concealed": [rider("Backstab", stayDrop=1)],
-        "Add twice your Tier to Edge instead": [rider("Backstab", set={"edge": "2T"})]},
+        "Add twice your Tier to the damage instead": [rider("Backstab", set={"edge": "2T"})]},
     "Shade-Step": {
         "You're Concealed when you arrive": [frider("Shade-Step", add=[me("conceal")])],
         "Your next Strike this turn gets +1 boon": [frider("Shade-Step", add=[me("strikeBoon")])],
@@ -1231,7 +1231,7 @@ TALENTS = {
         "After you move, your next Strike this turn gets +1 to hit": [P("hit", n=1, on="strike", **iff("stepped"))],
         "After you move, you get +1 Defense until your next turn": [P("def", n=1, **iff("movedNow"))]},
     "Lunge": {
-        "The Strike gets +1 Edge": [rider("Lunge", edge=1)],
+        "The Strike gets +1 damage": [rider("Lunge", edge=1)],
         "If you began the action at Short or further from the foe, the Strike gets +1 boon": [rider("Lunge", farBoon=1)],
         "If the Strike drops the foe, you can Lunge again right away": [rider("Lunge", chain=99)],
         "You still pay its wager": []},
@@ -1255,14 +1255,14 @@ TALENTS = {
         "Push it two bands": [rider("Drive the Prey", push=1)],
         "If the foe lands in one of your traps, the trap isn't used up": [tag("driveTrap")]},
     "Go for the Throat": {
-        "Beast Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("petStrike"))],
+        "Beast Strikes get +1 damage": [P("edge", n=1, on="strike", **iff("petStrike"))],
         "When a Beast Strike drops a foe, your beast can move two bands again": [tag("petAgain")],
         "Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once": [tag("trapBite")],
         "You still pay the wager": NOTE},
     "Pack Tactics": {
         "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("tPet", "!petStrike"))],
         "You get +1 Defense against those foes": [P("def", n=1, **iff("tPet"))],
-        "+2 Edge instead": [prider("Pack Tactics", set={"n": 2})]},
+        "+2 damage instead": [prider("Pack Tactics", set={"n": 2})]},
     "Snarl": {
         "Your beast's Press lowers Guard by 1 more": [tag("petGuard")],
         "The foe also can't use interrupts until your next turn": [tag("petHush")],
@@ -1401,7 +1401,7 @@ TALENTS = {
     "Wall": {
         "Raise two walls": [frider("Wall", on="terrain", set={"count": 2})]},
     "Shape Weapon": {
-        "+2 Edge instead": [prider("Shape Weapon", set={"n": 0})],  # the creator's Edge already has the +2
+        "+2 damage instead": [prider("Shape Weapon", set={"n": 0})],  # the creator's damage bonus already has the +2
         "It ignores 1 Armor, and returns to you when thrown": [P("pierce", n=1, on="strike")],
         "Arm two allies at once": [P("aura", what="edge", n=1, r=1, on="strike")]},
     "Turn to Salt": {

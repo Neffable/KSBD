@@ -18,7 +18,7 @@ Relics come from the **Artifact** Merit (see [Merits](beyond-combat.md#merits)) 
 | **2: Relic** | A relic weapon, armour piece or worn object | Powers of Tier I to III, usually four to six |
 | **3: Great relic** | A relic of legend | Powers of Tier I to V, usually six to eight, and a **legend power** |
 
-**Relic stats**: a relic weapon gets +1 Edge on top of its size and can take three tags (see [Equipment](equipment.md#weapon-tags)). Relic armour gives +1 Armor more than its weight.
+**Relic stats**: a relic weapon gets +1 damage on top of its size and can take three tags (see [Equipment](equipment.md#weapon-tags)). Relic armour gives +1 Armor more than its weight.
 
 ## Attunement
 
