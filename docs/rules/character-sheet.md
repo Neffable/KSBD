@@ -99,9 +99,9 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="f w6"><span class="line"></span><span class="lbl">Halo active effect (3+)</span></div>
 </div>
 </div>
-<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · pick one talent each, the other costs 3 XP</span></h4>
+<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · talents 2 XP each</span></h4>
 <div class="abil">
-<div class="ah">Ability</div><div class="ah">Talent</div><div class="ah">Notes</div>
+<div class="ah">Ability</div><div class="ah">Talents</div><div class="ah">Notes</div>
 <div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>
 </div>
 <h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · ability 3 XP · action dot 3 · specialty 2 · Merit dot 3 · Attribute dot 6 XP · Tier N node needs Tier N · climb at a GM milestone (usually around 25 / 62 / 100 / 150 XP earned)</span></h3>

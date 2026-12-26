@@ -143,6 +143,7 @@ TUNE = dict(
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
+    talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -371,6 +372,20 @@ def give(u, *names, **valued):
     u.feats.update(valued)
 
 
+def buy_talents(u):
+    """Talents cost 2 XP each. A Tier I character's 12 XP went on their tree or Words, so they have none
+    yet; from Tier II the usual XP covers the ones the kits list, on top of the nodes."""
+    if TUNE['talents'] == 'free' or u.T > 1 or u.has('no talents'):
+        return
+    if u.has('Iron Body'):
+        u.Armor -= 1  # +1, not +2
+    if u.has('Stone Fist A'):
+        u.reach = 2  # Medium, not Long
+    for f in [f for f in u.feats if re.search(r' [AB]$', f)]:
+        del u.feats[f]
+    give(u, 'no talents')
+
+
 def wall(T):
     """Angel of the Thorn (template): Wall of Throne, Krayu Mat.
 
@@ -481,7 +496,7 @@ def whitehand(T, attrs=(1, 2, 3, 1, 3, 2), weapon='light', armour='none', name='
     u.disc = 'White Hand'
     # Words: Space (free subject), Cut, Bind, Turn, Self. Spells as named on art.md.
     give(u, 'Divided Self', 'Distance Cut', 'Blade of the Self', 'Shared Stillness', 'Like Water',
-         'Blink Strike', 'Fold Away', 'Haste')
+         'Blink Strike', 'Fold Away', 'Haste', 'Haste A')
     u.loadout = ['Blink Strike', 'Haste', 'Distance Cut', 'Blade of the Self', 'Shared Stillness']
     u.reach = 1
     if T >= 3:
@@ -915,6 +930,7 @@ class Fight:
                             triggers=[], sig_used=Counter(), declares=0, clashes=0, clash_won_def=0,
                             scars=0, defeats=0, halo_peak={}, shaken=Counter(), foe_sig_halo=0)
         for p in pcs:
+            buy_talents(p)
             p.pos = 0
             # Halo cools by 2 between fights and never carries above 5; a start value is a minimum
             if rules.get('halo_carry') and p.name in HALO_END and rng.random() < 0.5:
@@ -3799,7 +3815,7 @@ class Fight:
             ready = [p for p in cands if self.enemies(p) and p.F >= self.guard_vs(p, self.pick_target(p)) >= 0]
             if ready and (pressed or u.F < self.guard_vs(u, t)):
                 use(u, 'Haste')
-                k = 2 if u.has('Haste') else 1  # talent A: two allies
+                k = 2 if u.has('Haste A') else 1
                 self.L(f'    {u.name}: Haste. {", ".join(p.name for p in ready[:k])} act{"s" if len(ready[:k]) == 1 else ""} now.')
                 for p in ready[:k]:
                     tt = self.pick_target(p)

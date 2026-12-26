@@ -51,7 +51,7 @@
         .concat(D.art.subjects.filter(function (x) { return x.colour === C.homeColour(); }).map(function (x) { return x.name; }));
       while (n++ < 12) { var w = words.filter(ok)[0]; if (!w) break; S.words.push(w); C.normalize(); }
       // Word-Smiths run out of Words at Tier I: the rest buys one more ability
-      if (C.xpLeft() >= 3) C.disc().abilities.filter(function (a) { return !S.abilities[a.name] && !C.abilityBlock(a); }).slice(0, 1).forEach(function (a) { S.abilities[a.name] = { talent: 0, both: false }; });
+      if (C.xpLeft() >= 3) C.disc().abilities.filter(function (a) { return !S.abilities[a.name] && !C.abilityBlock(a); }).slice(0, 1).forEach(function (a) { S.abilities[a.name] = C.newAbility(); });
       return;
     }
     var mineT = C.forms()[0].split("::")[0], plan = guide().nodes[mineT] || [];
@@ -97,11 +97,11 @@
       }, pick: function () { setDiscipline(guide().discipline); } },
 
     { tab: "discipline", show: ["Abilities"], name: "Abilities", text: function () {
-        return "<b>Choose " + plural(C.freeAbilities(), "ability", "abilities") + ".</b> Tap a name to take it. Each comes with a talent, a small bonus: pick A or B. The tag says when you use it: a <b>Strike</b> or <b>Action</b> on your turn, an <b>Interrupt</b> on someone else's, and a <b>Passive</b> is always on.";
+        return "<b>Choose " + plural(C.freeAbilities(), "ability", "abilities") + ".</b> Tap a name to take it. Under each are two talents, small extras that cost " + C.talentCost + " XP apiece. You can leave them for later. The tag says when you use it: a <b>Strike</b> or <b>Action</b> on your turn, an <b>Interrupt</b> on someone else's, and a <b>Passive</b> is always on.";
       }, need: function () { var n = C.freeAbilities() - C.abilities().length; return n > 0 ? "Pick " + n + (C.abilities().length ? " more" : "") : ""; },
       pick: function () {
         guide().abilities.concat(C.shuffle(C.disc().abilities.map(function (a) { return a.name; }))).forEach(function (n) {
-          if (C.abilities().length < C.freeAbilities() && !C.S.abilities[n] && C.disc().abilities.some(function (a) { return a.name === n && !C.abilityBlock(a); })) C.S.abilities[n] = { talent: 0, both: false };
+          if (C.abilities().length < C.freeAbilities() && !C.S.abilities[n] && C.disc().abilities.some(function (a) { return a.name === n && !C.abilityBlock(a); })) C.S.abilities[n] = C.newAbility();
         });
       } },
 

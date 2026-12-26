@@ -31,19 +31,24 @@ const srv = http.createServer((q, s) => {
     for (let i = 0; i < n; i++) {
       A.equal(await bright(own.nth(i)), 1); A.equal(await own.nth(i).locator('.kc-abil-h .kc-lock').count(), 1);
     }
-    const card = own.first(), other = card.locator('.kc-talent:not(.on)'), both = card.locator('[data-act=both]');
+    const card = own.first(), tal = card.locator('.kc-talent'), had = card.locator('.kc-talent.on');
     A.match(await sec('Abilities').innerText(), /can't be bought.*A lock marks what you had before this level-up/s);
-    const poor = await both.getAttribute('aria-disabled');
-    if (poor) { A(await bright(other) < 0.5); A(await bright(both) < 0.5); }
+    // a template has no talents, and with no XP left neither can be bought
+    A.equal(await had.count(), 0); A.equal(await tal.count(), 2);
+    for (const i of [0, 1]) { A.match(await tal.nth(i).innerText(), /2 XP/); A(await bright(tal.nth(i)) < 0.5); }
     await $('[data-k=advAmount]').fill('9'); await $('[data-act=advadd]').click(); await step('Discipline');
-    // with XP: the second talent is bright, says how to buy it, and can be bought and given back
-    A.equal(await bright(other), 1); A.equal(await bright(both), 1); await shot('abilities', sec('Abilities'));
-    const first = await card.locator('.kc-talent.on').innerText();
-    await other.click({ force: true }); A.match(await p.locator('.kc-flash').textContent(), /Also learn talent/);
+    // with XP each is bright, and is bought and given back on its own
+    A.equal(await bright(tal.nth(1)), 1); await shot('abilities', sec('Abilities'));
+    const left = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem('ksbd-creator-v1')); return d.abilities; });
     await card.locator('.kc-abil-h').click({ force: true }); A.equal(await own.count(), n, 'an owned ability stays');
-    await both.click(); A.equal(await card.locator('.kc-talent.on').count(), 2);
-    for (const i of [0, 1]) { await card.locator('.kc-talent').nth(i).click({ force: true }); A.equal(await card.locator('.kc-talent.on').count(), 2, 'the talents can\'t be swapped'); }
-    await both.click(); A.equal(await card.locator('.kc-talent.on').innerText(), first);
+    await tal.nth(1).click(); A.equal(await had.count(), 1); A.match(await $('.kc-advbar').innerText(), /7 XP to spend/);
+    await tal.nth(0).click(); A.equal(await had.count(), 2); A.match(await $('.kc-advbar').innerText(), /5 XP to spend/);
+    A.deepEqual(Object.values(await left())[0].talents, [0, 1]); await shot('talents', card);
+    await tal.nth(0).click(); A.equal(await had.count(), 1);
+    // the next level-up locks the talent they bought, and only that one
+    await $('[data-act=advdone]').first().click(); await $('[data-act=advstart]').first().click(); await step('Discipline');
+    A.equal(await card.locator('.kc-talent .kc-lock').count(), 1);
+    await tal.nth(1).click({ force: true }); A.equal(await had.count(), 1, 'a talent from before stays');
     // Attributes, actions and Merits: every dot they have is bright
     for (const [t, name] of [['Attributes', 'dots'], ['Merits', 'merits']]) {
       const s = $('.kc-step').filter({ hasText: t }); if (await s.count()) await s.first().click(); else await step(/Creed|Story|Life|Gear/);
@@ -62,10 +67,22 @@ const srv = http.createServer((q, s) => {
     const r = await p.evaluate(() => {
       const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'The Hunter'; K.use(B); K.normalize();
       const nc = K.disc().abilities.find(a => a.name === 'Next Trail'), low = K.abilityBlock(nc);
-      K.S.tier = 2; const ok = K.abilityBlock(nc); K.S.abilities[nc.name] = { talent: 0, both: false }; K.normalize(); const kept = !!K.S.abilities[nc.name];
+      K.S.tier = 2; const ok = K.abilityBlock(nc); K.S.abilities[nc.name] = K.newAbility(); K.normalize(); const kept = !!K.S.abilities[nc.name];
       K.S.tier = 1; K.normalize(); return [low, ok, kept, !!K.S.abilities[nc.name]];
     });
     A.deepEqual(r, ['From rung 2 (Tier II).', '', true, false]); await p.close();
+  }
+  // a character saved when an ability came with a talent keeps what they had, for no XP
+  {
+    const p = await b.newPage(); p.on('pageerror', e => errs.push('old saves: ' + e.stack)); await p.goto(U + '/app/creator/');
+    const r = await p.evaluate(() => {
+      const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'The Hunter'; K.use(B); K.normalize();
+      const full = K.xpLeft(), [x, y] = K.disc().abilities.filter(a => !K.abilityBlock(a)).map(a => a.name);
+      K.S.abilities = { [x]: { talent: 1, both: false }, [y]: { talent: 0, both: true } }; K.S.adv = { base: { abilities: { [x]: { talent: 1, both: false } }, nodes: {} }, log: [] };
+      K.normalize(); K.normalize(); const now = K.S.abilities, cost = full - K.xpLeft(), base = K.S.adv.base.abilities[x].talents;
+      now[x].talents = []; now[x].talents.push(0); return [now[y].talents, cost, base, full - K.xpLeft()];
+    });
+    A.deepEqual(r, [[0, 1], 2, [1], 2]); await p.close();
   }
   await run('desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await run('phone', { ...devices['iPhone 13'], defaultBrowserType: undefined });

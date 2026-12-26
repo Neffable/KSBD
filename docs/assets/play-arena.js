@@ -333,8 +333,13 @@ window.KSBDArena = function (api, camp) {
   function json(key) { var o; try { o = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { o = null; } return isObj(o) ? o : null; }
   function bare(b) { var o = copy(b); ["tab", "portrait", "play", "adv", "kept"].forEach(function (k) { delete o[k]; }); return o; }
   function sorted(x) { return Array.isArray(x) ? x.map(sorted) : isObj(x) ? Object.keys(x).sort().reduce(function (o, k) { o[k] = sorted(x[k]); return o; }, {}) : x; }
+  // the talents in a build, by name; one saved before December 2026 has { talent, both } for an ability
+  function talents(b) {
+    return Object.keys(b.abilities || {}).reduce(function (l, n) { var m = b.abilities[n] || {}; return l.concat((Array.isArray(m.talents) ? m.talents : m.both ? [0, 1] : [m.talent ? 1 : 0]).map(function (i) { return n + ", talent " + (i ? "B" : "A"); })); }, []).sort();
+  }
+  function choice(b, k) { return JSON.stringify(sorted(k === "abilities" ? [Object.keys(b[k] || {}).sort(), talents(b)] : b[k])); }
   // the same choices, whatever a newer creator has added since
-  function same(old, now) { return Object.keys(old).every(function (k) { return KEEPS.indexOf(k) >= 0 || XP.indexOf(k) >= 0 || JSON.stringify(sorted(old[k])) === JSON.stringify(sorted(now[k])); }); }
+  function same(old, now) { return Object.keys(old).every(function (k) { return KEEPS.indexOf(k) >= 0 || XP.indexOf(k) >= 0 || choice(old, k) === choice(now, k); }); }
   // XP changed by hand on the sheet. XP a game master gave since doesn't count: it's still in the list
   // in play-items.js, so the creator adds it again to whatever build it finds.
   function xpSame(h, id, b) {
@@ -368,7 +373,7 @@ window.KSBDArena = function (api, camp) {
     }
     if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
     if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k)) + " left to spend");
-    [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", b.mastery && b.mastery !== was.mastery ? [b.mastery] : []]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
+    [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", b.mastery && b.mastery !== was.mastery ? [b.mastery] : []]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
     if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear they have in the run");
     return g.lines.length ? g : null;
   }
