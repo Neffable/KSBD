@@ -67,6 +67,23 @@ function tests({ X, mk, diff }) {
   T['Read the Line: crits on 18+'] = async () => { const f = async tal => { const c = mk({ abil: ['Read the Line'], F: 5, tal: { 'Read the Line': tal } }); await c.X.press(c.u, c.f); c.q(0.8, 0.2, 0.2, 0.2); await c.strike(3); return c.has('hit, crit'); }; return !(await f([])) && await f(['That Strike also crits on 18+']); };
   T['Still Mind: one of them a round'] = async () => { const c = mk({ abil: ['Still Mind'] }), X = c.X, on = s => { delete c.u.st[s]; X.setStatus(c.u, s, 1, c.f); return +!!c.S(c.u, s); }; const a = [on('Stunned'), on('Weakened'), on('Dazed'), on('Dazed'), on('Pacified'), on('Hatred')].join(''); c.u.roundFlags = {}; const b = [on('Hatred'), on('Dazed')].join(''); return a + b === '11011101' || a + b; };
   T['Still Mind: talents and mastery'] = async () => { const f = (tal, list) => { const c = mk({ abil: ['Still Mind'], F: 1, tal: { 'Still Mind': tal } }); return list.map(s => { delete c.u.st[s]; c.X.setStatus(c.u, s, 1, c.f); return +!!c.S(c.u, s); }).join('') + ':' + c.u.F; }; const A = 'When one of these is negated by Still Mind, gain 1 Flame (once a round)', B = 'Add Stunned to Still Mind', M = 'Gain immunity to one of these, chosen when you take this mastery'; const x = [f([], ['Dazed']), f([A], ['Dazed', 'Dazed']), f([B], ['Stunned', 'Dazed']), f([M + ' (Hatred)'], ['Hatred', 'Hatred', 'Dazed', 'Dazed']), f([A, M + ' (Hatred)'], ['Hatred', 'Hatred', 'Dazed'])].join(' '); return x === '0:1 01:2 01:1 0001:1 000:2' || x; };
+  T['Perfect Counter: the chosen wager, paid once, answers every attack until your next turn'] = async () => {
+    const c = mk({ disc: 'Duellist', F: 9 }), u = c.u; u.sig = 'Perfect Counter'; u.sigGeneric = false; u.halo = 6;
+    const a = c.X.action('Signature'), why = a.avail(u, null); await a.run(u, null, { wager: 5 }); const paid = u.F, halo = u.halo;
+    const turn = c.G.turn; c.G.turn = c.X.newTurnCtx(c.f, 2);
+    const h = u.HP, out = []; for (const w of [3, 2]) { const f0 = c.f.HP; c.hit(); await c.X.strike(c.f, u, w, {}); out.push(f0 - c.f.HP > 0); }
+    const f1 = c.f.HP, F1 = c.f.F, before = u.F; c.hit(); await c.X.press(c.f, u); out.push(f1 > c.f.HP);
+    c.f.guard = 7; const f2 = c.f.HP; c.hit(); await c.X.strike(c.f, u, 2, {}); out.push(f2 === c.f.HP); c.f.guard = 3;
+    const safe = u.HP === h; c.G.turn = turn; c.X.startTurn(u); const off = u.halo; c.hit(); await c.X.strike(c.f, u, 3, { noReact: true });
+    const r = [why, paid, halo, out.join(), safe, off, u.HP < h].join('|');
+    return r === '|4|6|true,true,true,true|true|0|true' || r;
+  };
+  T['Perfect Counter: an area misses you too'] = async () => {
+    const c = mk({ disc: 'Duellist', two: 1, F: 6 }), u = c.u; u.sig = 'Perfect Counter'; u.sigGeneric = false; u.halo = 6;
+    await c.X.action('Signature').run(u, null, { wager: 4 });
+    const h = u.HP, f0 = c.f.HP; c.hit(); await c.X.foeAreaHit(c.f, [u], 3, { dmg: 1 }, 'The burst');
+    return u.HP === h && c.f.HP < f0 && u.F === 2 || [u.HP, h, c.f.HP, f0, u.F];
+  };
   T['Still Mind: a player is asked, but not about the one they are immune to'] = async () => {
     const f = async (picks, list, pick) => {
       const c = mk({ abil: ['Still Mind'], tal: { 'Still Mind': pick ? ['Gain immunity to one of these, chosen when you take this mastery (' + pick + ')'] : [] } }), ui = KSBDPlay.ui, asked = [], seen = [];

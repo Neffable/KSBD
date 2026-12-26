@@ -175,7 +175,7 @@ A swordsman of single, perfect cuts.
 
 - **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
 - **Halo active, *Riposte***: Once a round, when your challenged foe misses you, Strike it (no interrupt used).
-- **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost.
+- **Signature, *Perfect Counter*** · Action: Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |

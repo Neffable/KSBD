@@ -546,6 +546,7 @@
     "That's Our Boss!": "With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
     "Pillar of Basalt": "Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.",
     "Cut the Moment": "Take a full extra turn immediately after this one.",
+    "Perfect Counter": "Spend Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager.",
     "The Empty One Watches": "Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice."
   };
 
@@ -2506,6 +2507,7 @@
         out.t = angel; out.half = true; return out;
       }
     }
+    if (countering(t, a)) { out.t = t; out.miss = true; await perfectCounter(t, a); return out; }
     if (t.side === "foe") {
       if (gmRuns(t)) { await gmReact(a, t, kind, o, out); return out; }
       if (a.side === "pc") {
@@ -4710,6 +4712,7 @@
     u.everActed = true;
     if (u.sigDrop && (u.sigDrop.after === "turn" || u.sigDrop.after === "extra" && !u.extraNow)) dropHalo(u);
     u.gateOn = false;
+    u.counterW = 0;
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
     u.kettle = null;
     u.bandsLast = u.bandsTurn || 0;
@@ -6610,7 +6613,7 @@
   function wagerRange(u, a, t) {
     var x = strikeExtras(u, t), gat = a.gen ? gatk(u, a.gname, t) : null, hands = a.id === "Killing blow" || a.id === "The Head Leaves the Body";
     if (gat && gat.ignGuard || hands) x.ignoreGuard = true;
-    var min = (a.id === "Signature" && u.sigGeneric) ? 1 : (a.id === "Signature" && u.sig !== "Final Slash") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
+    var min = (a.id === "Signature" && (u.sigGeneric || u.sig === "Perfect Counter")) ? 1 : (a.id === "Signature" && u.sig !== "Final Slash") ? 0 : minWager(u, t, x.ignoreGuard, gat ? gat.guardMinus : 0);
     var far = a.id === "Signature" && u.sig !== "Final Slash" || gat && gat.kind !== "strike" ? 0 : farCost(u, t), top = u.F - far;
     return { min: min, max: Math.max(min, a.cap ? Math.min(top, a.cap(u)) : top), hands: hands, gat: gat, far: far };
   }
@@ -7261,12 +7264,13 @@
       run: async function (u) { T().acts--; delete u.st.Poisoned; log("info", nm(u) + " purges the poison."); } },
     { id: "Break free", group: "other", show: function (u) { return !!u.heldBy || !!u.holding; }, avail: function (u) { return needAct(); },
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
-    { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Final Slash", "Sparrow Pecks the Ox", "The Empty One Watches"].indexOf(u.sig) >= 0; },
+    { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Final Slash", "Sparrow Pecks the Ox", "The Empty One Watches", "Perfect Counter"].indexOf(u.sig) >= 0; },
       avail: function (u, t) {
         var base = first(u.sig ? "" : "no Signature", u.sigDrop ? "your last one isn't finished" : "", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
         if (base) return base;
         if (u.sig === "Final Slash") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", wagerOk(u, t));
         if (u.sig === "Sparrow Pecks the Ox") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach");
+        if (u.sig === "Perfect Counter") return u.F >= 1 ? "" : "needs 1 Flame";
         if (u.sig === "That's Our Boss!") return first(foeTarget(t), lackeysOf(u).length ? "" : "the crew is gone");
         if (u.sig === "The Empty One Watches") return first(alive(byId(u.quarry)) ? "" : "no Quarry", strikeSlot());
         if (u.sigGeneric) return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach", gunEmpty(u, t) ? EMPTY : "", u.F >= 1 ? "" : "needs 1 Flame");
@@ -8978,6 +8982,10 @@
   // who an Area from f really hits, once the heroes' interrupts have answered it
   async function gShielded(f, list, w, what) {
     list = gSpared(list).filter(function (x) { return !(warded(x) && isSorcery(f, "strike", { move: what })); });
+    var ups = list.filter(function (x) { return countering(x, f); });
+    list = list.filter(function (x) { return ups.indexOf(x) < 0; });
+    for (var i = 0; i < ups.length; i++) { await perfectCounter(ups[i], f); opening(f); }
+    if (!list.length) return list;
     var ch = await gIntChoose(swallowOpts(f, list), "Reaction", nm(f) + "'s Area is about to catch " + list.map(nm).join(", ") + ".", function (q) { return swallowWorth(q, f, list, w); });
     if (ch) return swallowed(ch, f, list, w);
     for (;;) {
@@ -10109,6 +10117,16 @@
     await sigNow(u, t, o);
     if (u.sigDrop && !u.sigDrop.after) dropHalo(u);
   }
+  // Perfect Counter: an attack on someone who has it up misses, and they Strike back with the wager
+  // they already paid, when the attacker is in reach and the wager meets its Guard
+  function countering(t, a) { return t.counterW > 0 && alive(t) && !t.down && a.side !== t.side; }
+  async function perfectCounter(t, a) {
+    log("pc", nm(a) + "'s attack on " + nm(t) + " misses (Perfect Counter).");
+    if (!alive(a) || G.over) return;
+    if (!counterReach(t, a)) log("info", nm(a) + " is out of reach of the answer.");
+    else if (t.counterW < minWager(t, a)) log("info", "A wager of " + t.counterW + " doesn't meet " + nm(a) + "'s Guard, so there's no answer.");
+    else await strike(t, a, t.counterW, { label: "Perfect Counter", noPay: true, unpaid: true, noReact: true, noClash: true });
+  }
   async function sigNow(u, t, o) {
     log("sig", nm(u) + " uses their Signature: <b>" + esc(u.sig) + "</b>.");
     await pause(500);
@@ -10119,6 +10137,11 @@
     else if (u.sig === "Cut the Moment") { G.extraTurn = u.id; log("pc", nm(u) + " cuts the moment: an extra turn follows this one."); }
     else if (u.sigGeneric) { T().struck = true; await strike(u, t, Math.max(1, o.wager || 0), { label: u.sig, ignoreGuard: true, ignoreScale: true, ignoreArmor: true, edge: u.T }); }
     else if (u.sig === "The Empty One Watches") { T().struck = true; u.vanished = { wager: o.wager || u.F }; log("pc", nm(u) + " vanishes from the fight."); T().acts = 0; }
+    else if (u.sig === "Perfect Counter") {
+      u.counterW = clamp(o.wager || u.F, 1, u.F); u.F -= u.counterW; stat(u, "wager", u.counterW);
+      fx("act", { on: u.id, text: "Perfect Counter", snd: "buff" });
+      log("pc", nm(u) + " wagers " + u.counterW + " Flame. Until their next turn, every attack against them misses and is answered with it.");
+    }
     else { log("hand", esc(u.sig) + ", by hand: " + esc((HEROES[u.key] && HEROES[u.key].sigText) || SIGTEXT[u.sig] || "")); if (u.ctrl === "me") await handFix(u, t); }
   }
 
@@ -12115,6 +12138,7 @@
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2, and Fierce Horse Soul is stronger against it">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
     if (readerOf(u)) out.push(stChip(u, "Read the Line", STATUS["Read the Line"] + "; lasts " + stWhen(u, "Read the Line")));
+    if (u.counterW) out.push('<span class="kp-st kp-st-road" title="Perfect Counter: until their next turn, every attack against them misses and is answered by a Strike with ' + u.counterW + ' Flame">Perfect Counter ' + u.counterW + "</span>");
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
     var lf = u.line && byId(u.line.id);
     if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "</span>");
@@ -12615,6 +12639,7 @@
     if (SLOTS[a.id]) return SLOTS[a.id];
     if (a.group === "free") return "Free";
     var w = typeof a.wager === "function" ? a.wager(u || {}) : a.wager;
+    if (a.id === "Signature" && u && u.sig === "Perfect Counter") return "Action";
     if (kindOf(a) === "gambit" || a.id === "Strike" || w) return "Strike";
     return "Action";
   }
@@ -13024,6 +13049,16 @@
     if (a.id === "Rush") out += '<p class="kp-hint">Or drag ' + esc(u.name) + " into a lit foe's zone to charge them.</p>";
     if (why) return out + '<p class="kp-bad">Can\'t right now: ' + esc(why) + '.</p><div class="kp-row"><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
     if (p.preview) return out + '<div class="kp-row"><button type="button" class="kp-btn kp-main" data-go="1">Use ' + esc(p.id === "Signature" ? u.sig : a.label || p.id) + (targets(a, u) ? " on " + esc(t.name) : "") + '</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
+    if (p.wager !== undefined && p.id === "Signature" && u.sig === "Perfect Counter") {
+      p.wager = clamp(p.wager, 1, u.F);
+      out += '<div class="kp-wcard"><p>You have <b>' + u.F + '</b> Flame. Choose how much to wager. You pay it now, and every answer Strikes with all of it.</p><div class="kp-wset" role="group" aria-label="Flame to wager">';
+      for (var cw = u.F; cw >= 1; cw--) {
+        var c0 = Math.max(0, flameEst(cw, "lo") + u.edge), c1 = Math.max(0, flameEst(cw, "hi") + u.edge);
+        out += '<button type="button" class="kp-btn' + (cw === p.wager ? " kp-on" : "") + '" data-wset="' + cw + '" aria-pressed="' + (cw === p.wager) + '" aria-label="Wager ' + cw + '"><b>' + cw + "</b><small>" + (c0 === c1 ? c1 : c0 + "–" + c1) + "</small></button>";
+      }
+      return out + '</div><p class="kp-wnow"><b>Wager ' + p.wager + ".</b> It answers foes in your reach with Guard " + p.wager + " or less. The damage shown is before Armor.</p></div>" + about +
+        '<div class="kp-row kp-stick"><button type="button" class="kp-btn kp-main" data-go="1">Use with ' + p.wager + ' Flame</button><button type="button" class="kp-btn" data-cancel="1">Back</button></div></div>';
+    }
     if (p.wager !== undefined) {
       var wr = wagerRange(u, a, t), min = wr.min, max = wr.max, hands = wr.hands, gat = wr.gat;
       p.wager = clamp(p.wager, min, max);

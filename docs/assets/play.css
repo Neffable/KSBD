@@ -409,6 +409,8 @@
 #ksbd-play .kp-pending { border-left: 4px solid var(--kp-kc, var(--kp-line-2)); padding-left: 0.6rem; }
 #ksbd-play .kp-pk-attack { --kp-kc: var(--kp-k-attack); } #ksbd-play .kp-pk-gambit { --kp-kc: var(--kp-k-gambit); } #ksbd-play .kp-pk-support { --kp-kc: var(--kp-k-support); }
 #ksbd-play .kp-pk-move { --kp-kc: var(--kp-k-move); } #ksbd-play .kp-pk-util { --kp-kc: var(--kp-k-util); } #ksbd-play .kp-pk-sig { --kp-kc: var(--kp-k-sig); }
+/* the button stays in sight when the card is taller than the panel */
+#ksbd-play .kp-pending .kp-stick { position: sticky; bottom: 0; background: #1c191b; padding: 0.3rem 0; }
 #ksbd-play .kp-pending h4 { display: flex; gap: 0.4rem; align-items: center; }
 #ksbd-play .kp-pending p.kp-cost { font-size: 0.72rem; color: var(--kp-kc); margin: 0.1rem 0; }
 #ksbd-play .kp-odds b { font-size: 1rem; color: var(--kp-text, inherit); }
