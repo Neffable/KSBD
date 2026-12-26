@@ -210,7 +210,7 @@
   // row can be added on top without moving the rest. A zone's links are the hexes it shares an
   // edge with (plus extras), and its box (z.r) is the hex's bounding box.
   var SND = window.KSBDSound || {}; // makes the sounds (play-sound.js)
-  var MUS = window.KSBDMusic || {}; // plays the arena's music (play-music.js)
+  var MUS = window.KSBDMusic || {}; // plays the music (play-music.js)
   var SCENE = window.KSBDScene || { can: function () { return false; }, attach: function () {}, start: function () {} }; // paints the ground (play-scene.js)
   var MAPW = 1000, SQ3 = Math.sqrt(3);
   function hexTouch(a, b) {
@@ -14897,12 +14897,13 @@
     return '<div class="kp-row kp-speed"><span>Sound</span>' + VOLS.map(function (o) { var on = o[0] === now; return '<button type="button" class="kp-btn kp-sm' + (on ? " kp-on" : "") + '" aria-pressed="' + on + '" data-soundset="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>";
   }
   ["pointerdown", "touchend", "keydown"].forEach(function (k) { document.addEventListener(k, function () { if (soundOn() && SND.wake) SND.wake(); }, { capture: true, passive: true }); });
-  // The arena's music has a volume of its own, and the sound switch silences it too.
+  // The arena and the tutorial have music, with a volume of its own, and the sound switch silences it too.
   // A friend's copy of the fight carries the track's name (G.tune), since the run is the host's.
   var MUSIC_KEY = "ksbd-play-music";
   function musicLevel() { try { var v = localStorage.getItem(MUSIC_KEY); return v === "off" || MUS.levels && MUS.levels.indexOf(v) >= 0 ? v : "normal"; } catch (e) { return "normal"; } }
   function tune() {
-    var fight = UI.screen === "play" && G && !TUT.on;
+    if (TUT.on) return UI.screen === "play" ? "beyond-these-walls" : null;
+    var fight = UI.screen === "play" && G;
     if (NET.guest) return fight ? G.tune || null : UI.screen === "together" ? NET.tune() : null;
     var t = fight || UI.screen === "setup" ? CAMP.arena.tune(fight ? G : null) : null;
     if (fight) G.tune = t || undefined;

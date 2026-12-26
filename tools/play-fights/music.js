@@ -1,4 +1,4 @@
-// The arena's music: the pieces join without a seam (the loop too), the right track plays
+// The arena's and the tutorial's music: the pieces join without a seam (the loop too), the right track plays
 // for the run, the boss and the end of it, and its volume and the sound switch are obeyed.
 // usage: mkdocs build -d /tmp/site && node tools/play-fights/music.js /tmp/site [screenshot folder]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), A = require('assert');
@@ -70,6 +70,21 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   // ---- the boss falls, then the run ends
   A.equal(await set('KSBDPlay.state().over = "win"'), 'juggernaut');
   A.equal(await set('KSBDPlay.ui.setup.camp.arena.over = true'), null);
+
+  // ---- the tutorial has its own, quieter at every volume, and it stops when you leave
+  const arenaLoud = await p.evaluate(() => { KSBDPlay.ui.setup.camp.arena.over = false; KSBDPlay._t.render(); return KSBDMusic.state().loud; });
+  A.ok(arenaLoud > 0);
+  await p.reload(); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
+  got.length = 0; await tap('[data-game=learn]'); A.equal((await st()).want, null); await tap('[data-coach=start]');
+  await p.waitForFunction(() => KSBDMusic.state().played > 0, null, { timeout: 10000 });
+  A.equal(got[0], 'beyond-these-walls-00.mp3'); A.equal((await st()).loud, arenaLoud / 2);
+  await p.locator('[data-coach=next]').first().tap(); A.equal(got.filter(x => x === got[0]).length, 1, 'the next step does not start it again');
+  await tap('[data-game=menu]');
+  if (OUT) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'tutorial-menu.png') }); }
+  await tap('[data-musicset=loud]'); A.deepEqual([(await st()).now, (await st()).loud], ['beyond-these-walls', 0.25]);
+  await tap('[data-musicset=off]'); A.equal((await st()).now, null);
+  await tap('[data-musicset=normal]'); A.equal((await st()).now, 'beyond-these-walls');
+  await tap('.kg-menu [data-cmd=setup]'); A.equal((await st()).want, null, 'leaving the tutorial stops it');
 
   // ---- no music, and no volume for it, in any other fight
   await p.reload(); await p.evaluate(() => { localStorage.clear(); }); await p.reload();
