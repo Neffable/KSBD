@@ -1517,7 +1517,7 @@ A shard of the shattered Worldstone teaches your body to be as hard as it is. Bl
 
 **Armour:** None. Your own skin is the armour.
 
-**Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Entering or leaving the stance is free, once on each of your turns, before you attack.
+**Form (root):** **Gem Skin** (stance): +3 Armor while active, but your Strikes deal half damage. You start a fight with it on. Turning the skin off, or back on, is free, once on each of your turns, before you attack. That isn't a change of Form: [changing](#change-form) to Gem Skin from another Form, or away from it, still costs an action.
 
 **The gem skin.** Everything in this tree comes from being hard, and being hard has one price.
 { #the-gem-skin }

@@ -1237,7 +1237,8 @@ LINKS = [
     (r"Close the Channel also ends one stance or ongoing technique on the target", rider("Close the Channel", dispel=1)),
     # Diamond Soul
     (r"\+3 Armor while active, but your Strikes deal half damage", [P("armor", n=3, **iff("form:Gem Skin")), P("halfOut", n=1, on="strike", **iff("form:Gem Skin"))]),
-    (r"Entering or leaving the stance is free, once on each of your turns, before you attack", tag("gemToggle")),
+    (r"Turning the skin off, or back on, is free, once on each of your turns, before you attack", tag("gemToggle")),
+    (r"That isn't a change of Form: changing to Gem Skin from another Form, or away from it, still costs an action", "note"),
     (r"You can't be Dazed or Pacified while in Gem Skin", P("immune", st=["Dazed", "Pacified"], **iff("form:Gem Skin"))),
     (r"You also can't be given Hatred while in Gem Skin", P("immune", st=["Hatred"], **iff("form:Gem Skin"))),
     (r"You can't be pushed while in Gem Skin", P("immune", st=["push"], **iff("form:Gem Skin"))),
