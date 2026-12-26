@@ -90,6 +90,21 @@ const srv = http.createServer((q, s) => {
   A.deepEqual(old.nodes, { [FHS]: kept }); A.equal(old.form, '');
   old = await oldSave({ [FIVE]: ['root', 'Answer in Wood'], [FHS]: full, 'Sword Law': ['root'] }, 'Sword Law'); // one companion art each
   A.deepEqual(old.nodes, { [FIVE]: ['root', 'Answer in Wood'], 'Sword Law': ['root'] });
+  // abilities the rules have dropped: another takes each one's place at no cost, with the free talent it had
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('dropped: ' + e.stack)); await p.goto(U + '/rules/creator/'); await p.waitForFunction(() => window.KSBDCreator);
+    const got = await p.evaluate(() => {
+      const K = KSBDCreator, B = Object.assign(K.blank(), { name: 'Old Duellist', tier: 2, xpEarned: 12, path: 'Edge', discipline: 'Duellist', loadout: ['d:Measure'] });
+      B.abilities = { Parry: { talents: [] }, Measure: { talent: 1, both: true }, Salute: { talents: [0] } };
+      K.use(B); K.normalize(); K.S.tab = 'discipline'; K.render();
+      const press = n => document.querySelector('#ksbd-creator [data-act="ability"][data-v="' + n + '"]').click(), left = () => K.xpLeft(), lost = () => K.S.lost.map(l => l.n).join();
+      const out = [Object.keys(K.S.abilities).join(), lost(), left(), K.S.loadout.length, /Measure and Salute are gone from the rules/.test(document.querySelector('#ksbd-creator').textContent)];
+      press('Lunge'); out.push(lost(), !!K.S.abilities.Lunge.gift, left()); press('Lunge'); out.push(lost()); press('Lunge'); press('Footwork'); out.push(lost(), !!K.S.abilities.Lunge.gift, !!K.S.abilities.Footwork.gift, left());
+      return out;
+    });
+    A.deepEqual(got, ['Parry', 'Measure,Salute', 12, 0, true, 'Salute', true, 12, 'Measure,Salute', '', true, false, 12]); await c.close();
+  }
   A.deepEqual(errs, []);
   console.log('ok'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
