@@ -8333,7 +8333,7 @@
     if (at.dmgHits && o.t) x.dmg = (x.dmg || 0) + Math.min(at.dmgHits * hitsOn(o.t, u), 2 * u.T);
     if (at.declIf && o.t && at.declIf.every(function (k) { return gcond(k, u, o.t, {}); })) { x.declared = true; x.softMiss = name; }
     if (at.boonIf && o.t && at.boonIf.every(function (k) { return gcond(k, u, o.t, {}); })) x.boons = (x.boons || 0) + 1;
-    if (at.choice || at.devilSt || at.disarm || at.curseNext || at.loseInt || at.fear || at.haloDrain || at.term || at.knot || at.hexIn || at.dispelAll || at.allyBoon || at.allyFlame || at.drain || at.sunderAll) x.gHit = Object.assign({ label: name }, at);
+    if (at.choice || at.devilSt || at.disarm || at.curseNext || at.loseInt || at.fear || at.haloDrain || at.term || at.knot || at.hexIn || at.allyBoon || at.allyFlame || at.drain || at.sunderAll) x.gHit = Object.assign({ label: name }, at);
     if (at.st || at.push || at.hatred || at.critSt || at.dispel || at.unbind || at.breakFeat || at.untilAct || at.curseVs || at.pressDry || at.crash) x.gHit = Object.assign({ label: name }, at);
     return x;
   }
@@ -8402,7 +8402,7 @@
       if (ha) { t.hated = ha.id; setStatus(t, "Hatred", 1, u); log("info", nm(t) + " gains Hatred of " + nm(ha) + "."); }
     }
     if (at.banish && alive(t) && bloodied(t) && (t.origin === "Devil" || t.origin === "Angel" || (t.def && (t.def.devil || t.def.angel)))) { log("pc", nm(t) + " is banished from the scene."); defeat(t, u); }
-    if (at.dispel || at.unbind) dispel(u, t, !!at.unbind, !!at.dispelAll);
+    if (at.dispel || at.unbind) dispel(u, t, !!at.unbind);
     if (at.breakFeat && alive(t)) breakFeat(u, t, ["cover", "high", "difficult", "hazard"], at.label || "the blow");
     if (at.slay && t.T <= u.T - at.slay) { log("pc", nm(t) + " is struck down outright."); defeat(t, u); }
     if (at.push && alive(t) && !gpushImmune(t)) {
@@ -9251,6 +9251,7 @@
         else if (x.what === "nextHit") { T().nextHit = 1; log("pc", nm(u) + "'s next Strike this turn deals +" + gv(x.n, u) + " damage (" + esc(name) + ")."); }
         else if (x.what === "gate") { u.gateOn = { curse: x.curse || 0 }; log("pc", nm(u) + " holds the gate: until their next turn, a foe that comes to Close with them stops there" + (x.curse ? " and takes a curse on its next attack" : "") + " (" + esc(name) + ")."); }
         else if (x.what === "sheathe") sheathe(u, name);
+        else if (x.what === "clear") await severSelf(u, x, name);
         else if (x.what === "stepCut") { T().moved = false; T().moreMove = 0; T().stepCut = 1; log("pc", nm(u) + " has another free move before the Strike (" + esc(name) + ")."); }
         else if (x.what === "hide") mendHide(u, n2, " (" + esc(name) + ")");
         else if (x.what === "feed") { if (u.thirst) { u.thirst = Math.max(0, u.thirst - n2); log("pc", nm(u) + "'s weapon calms: Hunger " + u.thirst + " (" + esc(name) + ")."); } }
@@ -9723,13 +9724,27 @@
     log("pc", nm(u) + " marks " + nm(q) + why + ".");
   }
   // a hit that ends a stance, mark or summoned thing on the target
-  function dispel(u, t, unbind, all) {
+  function dispel(u, t, unbind) {
     if (t.summon) { log("pc", nm(u) + " cuts the binding: " + nm(t) + " is gone."); defeat(t, u); return; }
     var buffs = ["Guarded", "Ready", "Concealed"].filter(function (s) { return t.st[s]; });
-    if (buffs.length) { (all ? buffs : buffs.slice(0, 1)).forEach(function (b) { delete t.st[b]; if (b === "Ready") t.readyOn = null; log("pc", nm(t) + " loses " + b + "."); }); if (all) { t.tempDef = 0; t.halfBy = null; } }
+    if (buffs.length) { buffs.slice(0, 1).forEach(function (b) { delete t.st[b]; if (b === "Ready") t.readyOn = null; log("pc", nm(t) + " loses " + b + "."); }); }
     else if (t.tempDef || t.halfBy) { t.tempDef = 0; t.halfBy = null; log("pc", nm(t) + "'s protection is cut away."); }
     else if (!unbind) log("info", nm(t) + " has nothing to cut.");
     if (unbind && alive(t)) { setStatus(t, "Stunned", 1, u); if (t.F) log("pc", nm(t) + " loses all its Flame and is Stunned."); t.F = 0; }
+  }
+  // Sever: end one status on yourself (all of them with its mastery). "hold": it can't come back for a while
+  var WORST = ["Stunned", "Sealed", "Weakened", "Dazed", "Immobile", "Blinded", "Pacified", "Vulnerable", "Exposed", "Poisoned", "Prone", "Hatred"];
+  function badOn(u) { return WORST.filter(function (s) { return S(u, s); }); }
+  async function severSelf(u, x, name) {
+    var on = badOn(u);
+    if (!x.all && on.length > 1) {
+      var pick = u.ctrl === "me" && asks() ? await askModal(u, name, "Which one does " + nm(u) + " end?", on.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; })) : on[0];
+      on = [pick || on[0]];
+    }
+    if (!on.length) return;
+    on.forEach(function (s) { clearStatus(u, s); });
+    log("pc", nm(u) + " cuts it away: no longer " + on.join(" or ") + " (" + esc(name) + ").");
+    if (x.hold) gHold(u, u, [{ x: "immune", st: on }], "round2", name);
   }
   // the ally an ability helps when no one was picked: whoever needs it most
   function gPickAlly(u, x) {
@@ -9774,6 +9789,7 @@
       if (trp && trp.x === "terrain" && !groundPlans(u, trp, null, t).length) return "nothing to shape in reach";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sheathe"; }) && sheathed(u)) return "your blade is already sheathed";
       if (fx.some(function (x) { return x.x === "self" && x.what === "stepCut"; })) return first(T().moved ? "" : "use your free move first", strikeSlot(), needAct() ? "needs an action left to Strike" : "", canMove(u), S(u, "Prone") || !mustWithdraw(u) || T().acts > 1 ? "" : "Withdrawing would leave no action to Strike");
+      if (fx.some(function (x) { return x.x === "self" && x.what === "clear"; }) && !badOn(u).length) return "no status to end";
       if (fx.some(function (x) { return x.x === "self" && x.what === "plant"; }) && u.planted) return "already planted";
       if (fx.some(function (x) { return x.x === "self" && x.what === "sink"; })) return u.form !== "Gem Skin" ? "only in Gem Skin" : u.sunk ? "already in the stone" : featU(u, "cover", u) || featU(u, "high") ? "" : "no stone feature at your band";
       if (u.form !== "Gem Skin" && fx.some(function (x) { return x.what === "ward" || x.what === "onestone" || x.what === "skin"; })) return "only in Gem Skin";
@@ -9892,6 +9908,7 @@
           if (x.x === "give" && x.what === "clear") need = need || sideOf(u.side).some(function (a) { return !a.crew && a !== u && band(a, u) <= x.r && Object.keys(a.st).some(bad); });
           if (x.x === "give" && x.what === "def") need = need || foesAtClose(u).length > 0;
           if (x.x === "give" && x.what === "flame") need = need || !SONGS[name] || sideOf(u.side).some(function (a) { return !a.crew && a !== u && band(a, u) <= x.r && a.F < 8; });
+          if (x.x === "self" && x.what === "clear") need = need || badOn(u).some(function (s) { return WORST.indexOf(s) < 7; });
           if (x.x === "self" && (x.what === "flame")) need = need || u.F < 3;
           if (x.x === "self" && (x.what === "vig" || x.what === "hp")) need = need || x.n !== "-T" && bloodied(u);
           if (x.contest && goneQuiet() || x.learn === "terms") return;
