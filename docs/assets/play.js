@@ -8673,6 +8673,14 @@
         if (u.ctrl === "me" && asks() && al.length > at.alsoMax - cut.length) nx = byId(await askModal(u, name, "Who else does the cut reach? (" + (cut.length + 1) + " of " + at.alsoMax + ")", al.map(function (f) { return { label: f.name, text: "", v: f.id }; }))) || nx;
         cut.push(nx); al.splice(al.indexOf(nx), 1);
       }
+      // the same roll is held against each one's Defense (a won clash had no roll to hold)
+      cut = cut.filter(function (f) {
+        if (r1.total === undefined) return true;
+        var fd = defense(f, u), ok = r1.total >= fd;
+        learnDef(f, r1.total, fd);
+        if (!ok) log("roll", "The same roll, " + r1.total + ", misses " + nm(f) + " (" + esc(name) + ").");
+        return ok;
+      });
       var an = at.alsoFull ? r1.dealt || 0 : u.edge;
       if (cut.length) log("pc", "The cut goes through " + cut.map(nm).join(", ") + ": " + an + " damage each (" + esc(name) + ").");
       cut.forEach(function (f) { damage(f, an, u); });

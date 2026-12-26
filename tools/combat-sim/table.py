@@ -136,7 +136,7 @@ TUNE = dict(
     knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
-    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('split')
+    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -2065,6 +2065,7 @@ class Fight:
         self.waited = getattr(a, 'patience_edge', 0) if a.quarry is t else 0
         if a.quarry is t:
             a.patience_edge = 0  # Hunter's Patience: spent on this Strike, hit or miss
+        a.cut_roll = r if label == 'Through Many' else None  # held against the other foes too
         if r < defend:
             # miss
             if a.side == 'pc' and a.has('Second Intention') and single:
@@ -3458,9 +3459,14 @@ class Fight:
                     return
             elif near:
                 use(u, 'Through Many')
+                u.cut_roll = None
                 hit = self.strike(u, t, label='Through Many', declare=dec and (u.F >= g or ex))
+                roll = u.cut_roll
                 if isinstance(hit, int) and hit:
                     for o in near[:2]:
+                        if TUNE['through_many'] == 'edge' and roll is not None and roll < o.defense(u) + self.cover(u, o):
+                            self.L(f'      Through Many: the same roll misses {o.name}.')
+                            continue
                         self.L(f'      Through Many: {o.name} takes {u.Edge}.')
                         self.damage(o, u.Edge, u)
                 return
