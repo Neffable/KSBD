@@ -10,7 +10,7 @@ sees a gambit not paying off stops using it. Against a Legend, which has a turn
 per character, a one-turn status is spent almost at once. One character (the Iron one)
 carries the relic with every power up to the party's Tier awake; the other
 three are bare. That is compared with the same party where the bearer has a
-plain relic weapon (+1 Edge) and no powers, and with one character of a style
+plain relic weapon (+1 damage) and no powers, and with one character of a style
 build (builds.py's mixed rows), since a relic's whole list is meant to be worth
 about as much as the same number of tree nodes.
 
@@ -30,7 +30,7 @@ from sim import PATHS, TUNED, ENCOUNTERS, foe
 PICK = ['Hard: 2 elites + 2 standard', 'Hard: Legend alone', 'Deadly: Legend + 1 standard']
 
 
-def W(T):  # a relic weapon: +1 Edge on top of its size
+def W(T):  # a relic weapon: +1 damage on top of its size
     return dict(edge=1)
 
 
@@ -106,7 +106,7 @@ if __name__ == '__main__':
     print(f'{"":34s} T3: ' + ' / '.join(p.split(':')[0] for p in PICK) + '  |  T5: same   (mean change vs a plain relic weapon)')
     base = row('plain', W)
     show('Bare engine (no relic)', row('bare', lambda T: {}), base)
-    show('Plain relic weapon (+1 Edge)', base, base)
+    show('Plain relic weapon (+1 damage)', base, base)
     if sys.argv[1:] == ['materials']:
         mats = {
             'Devil-bound (2 Flame when bloodied)': lambda T: dict(W(T), bloodied_flame=2),

@@ -96,7 +96,7 @@ def page1():
 <div class="brand">Kill Six<br>Billion Demons</div></header>
 
 <div class="top">
-{stat("Defense", "def", "to hit you")}{stat("Guard", "guard", "Flame to Strike you")}{stat("Edge", "edge", "added to damage")}{stat("Armor", "armor", "off each hit")}{stat("To hit", "hit", "added to the d20")}
+{stat("Defense", "def", "to hit you")}{stat("Guard", "guard", "Flame to Strike you")}{stat("Damage", "edge", "added to each hit")}{stat("Armor", "armor", "off each hit")}{stat("To hit", "hit", "added to the d20")}
 <div class="hp"><div class="hp-now"><b>HP</b><small>now</small></div>
 <div class="hp-side"><div><span class="line">{v("hp")}</span><small>max</small></div><div><span class="line">{v("bloodied")}</span><small>bloodied</small></div></div></div>
 <div class="hp vig"><div class="hp-now"><b>Vigor</b><small>now</small></div>
@@ -144,7 +144,7 @@ def page1():
 <div class="comp">{h("Companion", "crew, beast or mount")}
 <div class="cv"><small>Name</small><span class="line">{v("comp")}</span></div>
 <div class="cv"><small>Lackeys</small><span class="six">{box()*6}</span><small>Threshold</small><span class="line">{v("thr")}</span></div>
-<div class="cv"><small>HP</small><span class="line"></span><small>Def</small><span class="line"></span><small>Edge</small><span class="line"></span></div>
+<div class="cv"><small>HP</small><span class="line"></span><small>Def</small><span class="line"></span><small>Dmg</small><span class="line"></span></div>
 {lines("comp.text", 1)}</div>
 </div>
 
@@ -161,7 +161,7 @@ def page1():
 SUMS = [
     ("Defense", ["Path base", "Grace shift", "other"]),
     ("Guard", ["2 + Tier", "Breath +1", "other"]),
-    ("Edge", ["Tier", "weapon", "Edge Path +1"]),
+    ("Damage", ["Tier", "weapon", "Edge Path +1"]),
     ("Armor", ["Path", "armour", "other"]),
     ("Max HP", ["Path base", "4 × Tier", "Might shift"]),
     ("Vigor max", ["¼ max HP", "2 × Resolve", "other"]),
@@ -282,14 +282,14 @@ def reference():
 <div class="panel">{h("Strike")}
 <ol><li><b>Wager</b> Flame, at least the foe's Guard. Wagering all of it is <b>Declared</b>.</li>
 <li><b>Roll</b> d20 + to hit against its Defense.</li>
-<li><b>Hit:</b> roll the dice below + Edge − its Armor. Total of 20 or more: + Tier. Declared: + Tier.</li>
+<li><b>Hit:</b> roll the dice below + your damage bonus − its Armor. Total of 20 or more: + Tier. Declared: + Tier.</li>
 <li><b>Miss:</b> lose 1 Flame, or all of it if Declared.</li></ol>
 <table class="dice"><tr><th>Wager</th>{"".join(f"<th>{i}</th>" for i in range(1, 11))}</tr><tr><td>Roll</td>{"".join(f"<td>{d}</td>" for d in dice)}</tr></table>
 <p><b>Boons and curses</b> cancel out. Roll a d6 for each one left and use the highest: add it for boons, take it off for curses.</p>
 <p><b>Scale:</b> a boon for each Tier you are above your target, or a curse for each Tier below, up to three.</p></div>
 <div class="panel">{h("Clash", "your interrupt, when a Strike targets you")}
 <p>Before the roll, wager any Flame. Both sides add their wager + Tier.</p>{table([
-        ("You're higher", "The Strike stops, and you hit back if it's in reach: dice for the difference + Edge − Armor"),
+        ("You're higher", "The Strike stops, and you hit back if it's in reach: dice for the difference + damage bonus − Armor"),
         ("Equal", "The Strike stops"), ("They're higher", "The Strike hits, with no roll")])}</div>
 <div class="panel">{h("At 0 HP")}
 <p>You're down, and you take a <b>Wound</b>. Or, once a session, take a <b>Scar</b> and stay up at 1 HP. A fourth Wound takes you out of the story.</p></div>
@@ -464,19 +464,19 @@ header{display:flex;gap:3mm;align-items:flex-end;border-bottom:.8mm solid var(--
 """
 
 SAMPLE = {
-    "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 11, "guard": 4, "edge": 4, "armor": 0,
+    "name": "Mathra", "path": "Edge", "disc": "Cutter", "tier": "II", "def": 11, "guard": 4, "edge": "+4", "armor": 0,
     "hit": "+1", "hp": 17, "bloodied": 8, "vigor": 6, "flame0": 1, "halo0": 0,
     "conv1": "I will master the cut", "conv2": "Never strike a beggar", "conv3": "Maya was right",
     "lit1": "Defiance: once a fight, ignore an effect that would make me Exposed.",
     "lit3": "Hair-Fine Edge: my Strikes ignore 1 Armor.",
     "lit6": "Final Slash (Strike): can't be clashed, always gets One Cut's bonus. If it hits, it's a crit.",
-    "core": "One Cut: my first Strike each round gets +2 Edge.",
+    "core": "One Cut: my first Strike each round gets +2 damage.",
     "pathm": "Opening: a foe I can see misses anyone, +1 Flame.",
     "stance": "First Cut: ignore 1 Armor. One Strike a turn.", "stances": "",
     "card1.name": "Draw and Cut", "card1.Press": 1, "card1.Strike": 1, "card1.range": "Close",
     "card1.text": "Press and Strike as one action. Wager 4 at most. +1 to hit. Then sheathe (action) before I use it again.",
     "card2.name": "Through Many", "card2.Strike": 1, "card2.range": "Close",
-    "card2.text": "If it hits, up to 2 other foes in the band take my Edge, if the roll beats their Defense too. Ignores Armor.",
+    "card2.text": "If it hits, up to 2 other foes in the band take damage equal to my damage bonus, if the roll beats their Defense too. Ignores Armor.",
     "card3.name": "Sever", "card3.Free": 1, "card3.cost": 3, "card3.range": "Self",
     "card3.text": "End one status or other ongoing effect on me.",
     "card4.name": "Through the Guard", "card4.Strike": 1, "card4.range": "Close",

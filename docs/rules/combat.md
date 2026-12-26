@@ -39,7 +39,7 @@ Boons, curses and bonuses to hit are only for attacks that roll: Strikes, gambit
 
 - Choose how much Flame to wager. It must be at least the target's **Guard**.
 - Roll d20 + your weapon's [to hit](equipment.md#weapons) + boons − curses against Defense.
-- **Hit**: roll **1d6 for every 3 Flame you wagered**. Each Flame left over adds 1. Add your **Edge**, then take off the target's Armor: that's the damage. A *crit* (total 20+) adds your Tier. All the wagered Flame is spent.
+- **Hit**: roll **1d6 for every 3 Flame you wagered**. Each Flame left over adds 1. Add your **damage bonus**, then take off the target's Armor: that's the damage. A *crit* (total 20+) adds your Tier. All the wagered Flame is spent.
 - **Miss**: lose 1 Flame and keep the rest.
 
 | Flame wagered | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -63,13 +63,13 @@ A typical turn is Press, then Strike if the Press got you enough Flame, so the s
 
     A Strike used to deal exactly the Flame wagered. It was fast, but Ethan wanted some luck in the damage without much more to work out. Three Flame makes a die because a d6 averages 3.5, so a Strike deals about what it did before, and foes keep their HP. The [mock fights](playtest.md#rolling-for-damage) show what moved.
 
-## Guard, Edge, Armor, Defense
+## Guard, damage bonus, Armor, Defense
 
 | Stat | What it does | Typical value |
 | --- | --- | --- |
 | **Defense** | Target number for attacks that roll. Set by Path, barely moved by Tier. | 6–10 |
 | **Guard** | Minimum Flame to Strike you. 2 + Tier, +1 on the Breath Path. | Heroic 3–4, Demigod 6–7 |
-| **Edge** | Flat damage added to a Strike's dice. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). Edge from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
+| **Damage bonus** | Flat damage added to a Strike's dice. Equal to your Tier, plus weapon/technique bonuses (see [Equipment](equipment.md)). When an ability just says “+1 damage”, your Strikes deal 1 more. Extra damage from two different styles doesn't add up: only the biggest counts (see [Same bonus, best one](styles.md#same-bonus-best-one)). | 1–7 |
 | **Armor** | Subtracted from every instance of damage. | 0–4, more for a wall of iron |
 | **HP** | Path base + 4 per Tier. You're **bloodied** at half or less, and some abilities care about that. | Heroic ~14–18, Demigod ~30–34 |
 | **Vigor** | A temporary shield that takes damage before your HP does, capped at a quarter of HP. Comes mostly from Breath's Disciplines. | — |
@@ -206,21 +206,21 @@ One list of conditions serves every gambit, technique and tree node. A status la
 
 You've lost your weapon. You fight unarmed: no bonuses or tags from the weapon, you only reach Close, and you can't use abilities that need it. It lasts until you spend an action to get the weapon back.
 
-- **What you lose.** Your weapon's to-hit bonus, its Edge and everything its tags give you. Bare hands count as a light weapon (+2 to hit, +0 Edge).
+- **What you lose.** Your weapon's to-hit bonus, its damage bonus and everything its tags give you. Bare hands count as a light weapon (+2 to hit, +0 damage).
 - **What needs the weapon.** Anything tagged for a kind of attack your hands don't make (*Passive · Bladed*, or an arrow for a bow), and the powers of a relic, if the relic is the weapon you lost. Everything else still works, so a Cutter can still use *One Cut* with a fist.
-- **A foe** takes −2 Edge instead, only reaches Close, and can't use attacks that need the weapon.
+- **A foe** deals 2 less damage with its Strikes instead, only reaches Close, and can't use attacks that need the weapon.
 - **No weapon, nothing to lose.** Unarmed fighters can't be Disarmed, and neither can beasts with claws and teeth, or a foe that attacks with fire or magic. A foe's *Attacks* line says what it fights with.
 
 ## A sample turn
 
-A Tier I Edge/Cutter (Defense 10, Guard 3, Edge 2, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
+A Tier I Edge/Cutter (Defense 10, Guard 3, damage bonus +2, starting Flame 0) faces a Tier II knight (Defense 7, Guard 5, Armor 2).
 
 1. Her first turn. Start of turn: Flame 0 → 1.
 2. **Press** (action 1): no roll. Flame 1 → 3, and the knight's Guard drops 5 → 4.
 3. She can't Strike yet (she has 3, Guard is 4), so she puts her **Guard Up** (action 2): +2 Defense until her next turn. The knight takes its turn and misses her.
 4. Her second turn: Flame 3 → 4. This time she uses her Press on a **Feint** (action 1), spending 2 Flame: rolls 11, a hit. The knight is Exposed until her next turn. Flame 2, Halo 1.
 5. She still has her Strike, and could use the opening herself. But her ally has more Flame to put into it, so she **Gathers** (action 2): Flame 3.
-6. The ally's turn, with 4 Flame. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Three Flame is 1d6, which comes up 4. Damage 4 + 1 Edge − 2 Armor = 3. The knight's Guard goes back to 5, and it isn't Exposed any more.
+6. The ally's turn, with 4 Flame. Because the knight is Exposed, the ally can **Strike** with any amount of Flame and ignores Scale. Wagering 3: rolls 9, a hit. Three Flame is 1d6, which comes up 4. Damage 4 + 1 damage bonus − 2 Armor = 3. The knight's Guard goes back to 5, and it isn't Exposed any more.
 
 Each step is one attack roll at most, a die or two of damage, and some addition. The question on every turn is when to cash in.
 
@@ -267,7 +267,7 @@ When a Strike is aimed at you and you have Flame, you may spend your interrupt t
 - You clash **before the attack roll**, once the attacker has named the target and its wager. A clash replaces the roll: nobody rolls to hit.
 - **If the attacker's total is higher**, they win: their Strike lands as normal, and the clasher's wager is spent for nothing.
 - **If the totals are equal**, the clash is a stand-off: the Strike is cancelled and both wagers are spent, but nobody wins and there's no counter-Strike.
-- **If the clasher's total is higher**, they win: the Strike is cancelled and the attacker's wager is spent for nothing, and the clasher's **counter-Strike** lands on the attacker with no roll. It deals only the **winning margin** (your total − theirs) + Edge, minus Armor. Roll the margin as if it were wagered Flame: win by 1 or 2 and it's just that number, win by 3 and it's 1d6. Matching the attacker turns the blow aside; to really hurt someone with a counter you have to outbid them heavily, which costs more Flame than striking on your own turn.
+- **If the clasher's total is higher**, they win: the Strike is cancelled and the attacker's wager is spent for nothing, and the clasher's **counter-Strike** lands on the attacker with no roll. It deals only the **winning margin** (your total − theirs) + your damage bonus, minus Armor. Roll the margin as if it were wagered Flame: win by 1 or 2 and it's just that number, win by 3 and it's 1d6. Matching the attacker turns the blow aside; to really hurt someone with a counter you have to outbid them heavily, which costs more Flame than striking on your own turn.
 - Abilities that cancel something with a clash (*Cut the Spell*, *Shout Down*) do it on a stand-off too. Abilities that pay off when you **win** a clash (*Clear as Stone*, *Break the Answer*) need the higher total.
 - **Range.** Anyone can clash a Strike aimed at them, from any range, but the counter-Strike is your own attack, so it only lands if the attacker is within your reach. Clash an archer at Long with a sword and you turn the arrow aside; that's all.
 - One clash per round, and a clash can't itself be clashed. The one exception is *Overbear* (a [Duellist](disciplines.md#duellist) ability, and a few foes): the attacker spends their interrupt to add Flame to their total once, after the clasher bids, when the clasher has matched or beaten them. Check the attacker's sheet before you bid. A few other abilities bend the clash without breaking this rule: *Hidden Reserve* (Duellist) keeps the attacker's wager secret until the clasher bids, *Shared Wager* ([Pilgrim Fist](styles.md#pilgrim-fist)) lets an ally at Close add Flame to either side's total, *False Opening* ([Pankrash](styles.md#pankrash-circle-fighting)) refunds half the wager of an attacker whose Strike is cancelled, and *Brow Takes the Answer* ([Head of John](styles.md#head-of-john)) turns a counter-Strike into a Press. Contesting a Key's Authority uses the same rule (see [Keys](keys.md)).

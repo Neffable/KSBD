@@ -146,7 +146,7 @@ window.KSBDMonsters = function (api) {
     }).join("");
   }
   function sums(m) {
-    return "Defense " + m.Def + " · Guard " + m.guard + " · Edge +" + m.edge + " · Armor " + m.armor + " · " + (m.kind === "mob" ? m.bodies + " bodies, threshold " + m.thr : m.kind === "Legend" ? m.HPper + " HP per hero" : m.HP + " HP") + " · Flame " + m.F;
+    return "Defense " + m.Def + " · Guard " + m.guard + " · Damage +" + m.edge + " · Armor " + m.armor + " · " + (m.kind === "mob" ? m.bodies + " bodies, threshold " + m.thr : m.kind === "Legend" ? m.HPper + " HP per hero" : m.HP + " HP") + " · Flame " + m.F;
   }
   function listHtml() {
     var ms = all();
@@ -171,7 +171,7 @@ window.KSBDMonsters = function (api) {
       (m.base ? "" : '<label>What it is <select data-mon-f="kin">' + Object.keys(KIN).map(function (k) { return opt(k, KIN[k], k === m.kin); }).join("") + "</select></label>") + "</div>" +
       '<div data-mon-sum>' + sumHtml(m) + "</div>" +
       "<h3>Model</h3>" + api.LOOKS.html('data-look="mon"', m.look) +
-      '<h3>Numbers</h3><p class="kp-hint">Changing the Tier, kind or role moves these by what the rules give. In a fight every foe also gets the full-party bonuses to its attacks and Edge.</p><div class="kpo-grid">' + num(m, "Def", "Defense") + num(m, "guard", "Guard") + num(m, "edge", "Edge") + num(m, "armor", "Armor") +
+      '<h3>Numbers</h3><p class="kp-hint">Changing the Tier, kind or role moves these by what the rules give. In a fight every foe also gets the full-party bonuses to its attacks and damage.</p><div class="kpo-grid">' + num(m, "Def", "Defense") + num(m, "guard", "Guard") + num(m, "edge", "Damage bonus") + num(m, "armor", "Armor") +
       (m.kind === "mob" ? num(m, "bodies", "Bodies") + num(m, "thr", "Threshold") : m.kind === "Legend" ? num(m, "HPper", "HP per hero") : num(m, "HP", "HP")) + num(m, "F", "Flame at the start") +
       '<label>Its attacks reach <select data-mon-f="reach">' + REACH.map(function (r, i) { return opt(i, r, i === m.reach); }).join("") + "</select></label></div><p>" + btn('data-mon="usual"', "Set the usual numbers for its Tier, kind and role") + "</p>" +
       '<h3>What it fights with</h3><label>In words <input type="text" maxlength="60" data-mon-atk placeholder="' + esc(m.atk ? "A chipped cleaver" : api.attacks(m.base) || "Nothing") + '" value="' + esc(atk.t) + '"></label><div class="kp-row kpo-tags" role="group" aria-label="Attack tags">' + TAGS.map(function (t) { return '<button type="button" class="kp-btn kp-sm' + (atk.g.indexOf(t) >= 0 ? " kp-on" : "") + '" aria-pressed="' + (atk.g.indexOf(t) >= 0) + '" data-mon="tag" data-id="' + t + '">' + t + "</button>"; }).join("") +
@@ -190,7 +190,7 @@ window.KSBDMonsters = function (api) {
   }
   // what it costs in a fight, and whatever is past the usual for its Tier, kind and role: the points don't count that
   function sumHtml(m) {
-    var u = usual(m.T, m.kind, m.role), L = { Def: "Defense", guard: "Guard", edge: "Edge", armor: "Armor", HP: "HP", HPper: "HP per hero", thr: "Threshold", bodies: "Bodies", F: "Flame" }, up = [], down = [];
+    var u = usual(m.T, m.kind, m.role), L = { Def: "Defense", guard: "Guard", edge: "Damage bonus", armor: "Armor", HP: "HP", HPper: "HP per hero", thr: "Threshold", bodies: "Bodies", F: "Flame" }, up = [], down = [];
     Object.keys(L).forEach(function (k) { if (m[k] === undefined || u[k] === undefined || m[k] === u[k] || k === "bodies" && m[k] <= 8 && m[k] >= 3) return; (m[k] > u[k] ? up : down).push(L[k] + (m[k] > u[k] ? " +" : " −") + Math.abs(m[k] - u[k])); });
     return '<p class="kp-hint">' + esc(api.worth(m.id)) + "</p>" + (up.length || down.length ? '<p class="kp-hint">Against the usual for its Tier, kind and role: ' + up.concat(down).join(", ") + ". The points don't count that.</p>" : "");
   }

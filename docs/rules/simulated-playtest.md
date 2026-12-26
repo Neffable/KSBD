@@ -359,7 +359,7 @@ Hard and Deadly win rates, with one old rule put back at a time (400 fights for 
 
 The table script (`table.py`) had fallen behind the rules. It now plays:
 
-- **Clashes as Combat has them**: declared before the attack roll, the clasher bids just enough Flame to win (ties go to the clasher), and the counter-Strike deals the winning margin + Edge − Armor, only if the attacker is within the clasher's reach. Foes clash 85% of the times they can, as in play mode.
+- **Clashes as Combat has them**: declared before the attack roll, the clasher bids just enough Flame to win (ties go to the clasher), and the counter-Strike deals the winning margin + damage bonus − Armor, only if the attacker is within the clasher's reach. Foes clash 85% of the times they can, as in play mode.
 - **Rush** with its +1 boon and Overextended (−2 Defense until your next turn), for characters and foes.
 - **Guard Up, Gather, Aim and Ready.** A character with an action and nothing better to do takes Guard Up when a foe can reach them, otherwise Gather. A ranged character with Flame to spare and a hard shot Aims. Ready is set when a Sprint still leaves the target out of reach.
 - **Cover and Difficult ground** as knobs, since the script's single line of bands has no terrain: light or heavy cover for ranged characters, and a Difficult band where the foes start.
@@ -415,11 +415,11 @@ A tie in a clash of wills no longer goes to the clasher: it cancels the Strike, 
 | **A tie blocks with no counter (now)** | **90%** | **58%** | **84%** | **44%** |
 
 - **Balance-neutral.** No encounter moves more than 2 points, and clashes stay at 0.6 to 0.7 a fight. About a third of clashes in the Hard and Deadly fights end in a stand-off, mostly when the clasher can't spare the extra Flame.
-- **What changes is the choice.** Before, the cheapest bid that stopped the Strike also countered for Edge − Armor. Now the clasher decides whether the counter is worth one more Flame.
+- **What changes is the choice.** Before, the cheapest bid that stopped the Strike also countered for the damage bonus − Armor. Now the clasher decides whether the counter is worth one more Flame.
 
 ### Relics
 
-`relics.py` gives one character (the Iron one) a relic with every power up to the party's Tier awake, beside three bare characters, and compares it with the same party carrying a plain relic weapon (+1 Edge). For scale, one character of a full style build adds 4 to 13 points. Cells are Tier III / Tier V mean changes across the three test fights (2,000 fights each).
+`relics.py` gives one character (the Iron one) a relic with every power up to the party's Tier awake, beside three bare characters, and compares it with the same party carrying a plain relic weapon (+1 damage). For scale, one character of a full style build adds 4 to 13 points. Cells are Tier III / Tier V mean changes across the three test fights (2,000 fights each).
 
 | Relic | Change | Relic | Change |
 | --- | --- | --- | --- |

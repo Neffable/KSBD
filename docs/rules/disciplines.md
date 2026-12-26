@@ -52,16 +52,16 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *Fed by Wounds***: When a Strike damages you, gain 2 Flame. *Rung 2:* Gain 3 Flame instead, and 1 Halo.
 - *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3).
-- **Halo active, *Battle Trance***: +2 Edge on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 Edge, and +1 more while you carry any Wound.
+- **Halo active, *Battle Trance***: +2 damage on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 damage, and +1 more while you carry any Wound.
 - **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Bloody Charge** | Active · Press + Strike + Move | Rush, then Strike the same foe with +1 Edge. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. | The Rush moves one extra band | +2 Edge if you're bloodied | The Strike also pushes the target one band |
+| **Bloody Charge** | Active · Press + Strike + Move | Rush, then Strike the same foe with +1 damage. The Strike's wager can't exceed your Tier + 2, unless you're bloodied. | The Rush moves one extra band | +2 damage if you're bloodied | The Strike also pushes the target one band |
 | **Roar** | Active · Action | Every foe within Short gains Hatred of you. | Also gain 1 Flame per foe affected (max 3) | Allies within Short gain 1 vigor each | Foes of a lower Tier are also Dazed |
 | **Grit Teeth** | Interrupt | When hit, reduce the damage by your Tier + 2. The hit still counts for *Fed by Wounds*, even if you reduce it to nothing. | You also gain 1 Flame | You also clear one status from yourself | Halve the damage instead, if that takes off more |
-| **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You also get +1 Edge while bloodied | Each bonus becomes +2 |
-| **Belligerent Oath** | Active · Action | Name a foe: your Strikes against it get +2 Edge until it falls. | Once a fight, move the oath to a new foe at no cost | Gain 2 Flame when the named foe falls | The named foe is also Vulnerable while the oath lasts |
+| **Blood for Blood** | Passive | While bloodied, +1 to hit. | You also get +1 Defense while bloodied | You also get +1 damage while bloodied | Each bonus becomes +2 |
+| **Belligerent Oath** | Active · Action | Name a foe: your Strikes against it get +2 damage until it falls. | Once a fight, move the oath to a new foe at no cost | Gain 2 Flame when the named foe falls | The named foe is also Vulnerable while the oath lasts |
 | **Shrug It Off** | Passive | Once a fight, end a status on yourself at the start of your turn. | Use it twice a fight | Gain 1 Flame each time you use it | You also can't be Dazed |
 | **Headlong** | Passive | Withdraw never costs you an action. | Foes must spend 2 actions to Withdraw from you | Your free move covers two bands when it takes you toward a foe | You can't be made Immobile |
 | **Knight's Fury** | Active · Press | Make two Presses against one foe. | The two Presses can target different foes | The second Press lowers Guard by 1 more | After the two Presses, make a Strike as part of the same action |
@@ -95,13 +95,13 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Collide** | Active · Action | Push a foe at Close one band; if it hits a creature or hazard, both take your Edge as damage. | Push the foe two bands | Gain 2 Flame on a collision | The foe is also Dazed |
+| **Collide** | Active · Action | Push a foe at Close one band; if it hits a creature or hazard, both take damage equal to your damage bonus. | Push the foe two bands | Gain 2 Flame on a collision | The foe is also Dazed |
 | **Battering Ram** | Passive | You ignore difficult features and break cover by moving through it. | Allies who move with you also ignore difficult features | Gain 1 Flame for each feature you break | You can also break high ground by moving through it |
 | **Trample** | Active · Action | Move up to two bands, through any foes in the way; each foe you pass takes your Tier + 1 in damage. | Each foe you pass is also knocked Prone | Gain 1 Flame for each foe you pass | Each foe takes twice that damage instead |
 | **Iron Hide** | Passive | +1 Armor. | You also take half damage from hazards and falls | You also can't be pushed or pulled | The bonus becomes +2 Armor against everything |
-| **Grab and Throw** | Gambit (3 Flame) | Throw the target two bands; into a hazard, double damage. | You can throw it into another foe: both take your Edge as damage | Grab and Throw costs 2 Flame | Throw it three bands |
-| **Momentum** | Passive | Strikes after moving two or more bands get +2 Edge. | The bonus is +3 Edge instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
-| **Brace** | Interrupt | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes your Edge as damage | Gain 2 Flame when it happens | The attacker is also knocked Prone |
+| **Grab and Throw** | Gambit (3 Flame) | Throw the target two bands; into a hazard, double damage. | You can throw it into another foe: both take damage equal to your damage bonus | Grab and Throw costs 2 Flame | Throw it three bands |
+| **Momentum** | Passive | Strikes after moving two or more bands get +2 damage. | The bonus is +3 damage instead, or your Tier if that's higher | Those Strikes also get +1 to hit | Moving one band is enough to trigger it |
+| **Brace** | Interrupt | When a foe Rushes you, pushes you or moves to Close with you, it's pushed back one band instead. | The attacker also takes damage equal to your damage bonus | Gain 2 Flame when it happens | The attacker is also knocked Prone |
 | **Wrecking Ball** | Active · Strike | A Strike against every foe at Close to you (Sweep). Your wager must meet each target's Guard. | Each foe hit is also pushed one band | Choose one foe hit: it takes extra damage equal to your Tier | The area becomes a Burst around any foe at Close |
 
 ### The Boss
@@ -125,7 +125,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ## Edge
 
-**Plays like:** Fast, slippery and hard to hit, and quick to use a foe's mistake. Highest Defense, lowest HP and the hardest cuts: +1 Edge on top of Tier and weapon.
+**Plays like:** Fast, slippery and hard to hit, and quick to use a foe's mistake. Highest Defense, lowest HP and the hardest cuts: +1 damage on top of Tier and weapon.
 
 **Opening** (Edge's Path mechanic): once a round, when a foe you can see misses an attack, against you or anyone else, gain 1 Flame. The foe overreaches, and you see the gap. A Strike, a gambit or an area can miss. A Press can't, unless an interrupt turns it aside.
 
@@ -133,32 +133,32 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 A hard-hitting swordsman.
 
-- **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
+- **Core trait, *One Cut***: Your first Strike each round gets +Tier damage.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
 - **Signature, *Final Slash*** · Strike: A Strike that can't be clashed and always gets *One Cut*'s bonus. If it hits, it's a crit.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again. | Remove the cap on the wager | The Strike gets +1 to hit | Sheathing your blade is a free action |
-| **Read the Line** | Passive | After you Press a foe, your next Strike against it this turn gets +1 boon. Read the Line doesn't stack. | If you don't Strike this turn, keep the boon against the target until the end of your next turn | That Strike also gets +1 Edge | That Strike also crits on 18+ |
+| **Read the Line** | Passive | After you Press a foe, your next Strike against it this turn gets +1 boon. Read the Line doesn't stack. | If you don't Strike this turn, keep the boon against the target until the end of your next turn | That Strike also gets +1 damage | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit, the foe's move is cancelled and it's Immobile | It doesn't use your interrupt |
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you that you choose |
 | **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | When one of these is negated by Still Mind, gain 1 Flame (once a round) | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
-| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense. Armor doesn't reduce it. | Hit up to two more foes | Gain 1 Flame for each other foe it hits (max 2) | The other foes take the same damage as the first |
+| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band or in a line within range each take damage equal to your damage bonus, if the same roll also meets their Defense. Armor doesn't reduce it. | Hit up to two more foes | Gain 1 Flame for each other foe it hits (max 2) | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
 
 ### Shadeside Knife
 
 A stealth killer.
 
-- **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
+- **Core trait, *Finishing Blow***: Your Strikes get +2 damage against a foe at half HP or less (for a mob, half its bodies or fewer).
 - **Halo active, *Smokeless Dark***: For you, any hex with a foe in it has Concealment.
 - **Signature, *Knife in the Dark*** · Strike: Become Concealed, then Strike every foe within Short with one wager and one roll, ignoring Guard. Each foe it hits takes the full damage. You stay Concealed afterwards.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Backstab** | Active · Strike | A Strike with +Tier Edge made while you're Concealed. | The foe can't use interrupts against it | If it drops the foe, you stay Concealed | Add twice your Tier to Edge instead |
+| **Backstab** | Active · Strike | A Strike with +Tier damage made while you're Concealed. | The foe can't use interrupts against it | If it drops the foe, you stay Concealed | Add twice your Tier to the damage instead |
 | **Shade-Step** | Active · Action | Teleport up to two bands to a Concealment hex you can see. | You're Concealed when you arrive | Your next Strike this turn gets +1 boon | Once a turn, when you drop a foe, you can Shade-Step for free |
 | **Smoke Bomb** | Active · Free | Once a fight, a hex within Short gains Concealment until the end of the fight. | If you're in the hex, you become Concealed at once | Foes in the hex when it lands are Blinded until the end of their next turn | Use it twice a fight |
 | **Poisoned Knife** | Passive | Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned. | Your poison deals +Tier damage | A foe you poison takes a curse on its next attack | The poison lasts until the fight ends and can't be purged |
@@ -182,7 +182,7 @@ A counter-fighter.
 | **Feint Master** | Passive | Feint costs you 1 less. | Your Strikes against a foe you've Exposed get +1 boon | The first time you Feint each foe in a fight, it's also Dazed | A foe you Feint can't use interrupts until the Exposed condition clears |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target is also Disarmed | Bind the Blade costs 1 Flame | When it hits, make a Strike against that foe as part of the same action. You still pay its wager |
 | **Footwork** | Passive | Your free move ignores Withdraw. | After you move, your next Strike this turn gets +1 to hit | After you move, you get +1 Defense until your next turn | Once a round, when your challenged foe moves, you can move one band too |
-| **Lunge** | Active · Strike | Sprint and Strike as one action. | The Strike gets +1 Edge | If you began the action at Short or further from the foe, the Strike gets +1 boon | If the Strike drops the foe, you can Lunge again right away. You still pay its wager |
+| **Lunge** | Active · Strike | Sprint and Strike as one action. | The Strike gets +1 damage | If you began the action at Short or further from the foe, the Strike gets +1 boon | If the Strike drops the foe, you can Lunge again right away. You still pay its wager |
 | **Overbear** | Interrupt | When your Strike is clashed and the clasher's total matches or beats yours, add more Flame to your total. Then the clash resolves. | Also add your Tier to the new total | If *Overbear* wins the clash, the foe is also knocked Prone | Once a round it doesn't use your interrupt |
 | **Hidden Reserve** | Passive | When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it. | If nobody clashes, gain 1 Flame | A clasher who loses to your hidden wager also loses 1 Flame | When a foe clashes with your hidden wager and loses, your Strike is a crit |
 
@@ -199,10 +199,10 @@ A trapper who hunts with a beast.
 | **Trap** | Active · Action | Set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
 | **Deadly Trap** | Active · Action | Set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
-| **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 Edge against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 Edge instead |
+| **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 damage against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 damage instead |
 | **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts until your next turn | Your beast can Press two foes at Close to it |
 | **Bring It Down** | Gambit (2 Flame) | Your beast drags a foe at Close to it to the ground. It's knocked Prone. | It's also Exposed | Bring It Down costs 1 Flame | It's also Immobile until the end of its next turn |
-| **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 Edge | When a *Beast Strike* drops a foe, your beast can move two bands again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
+| **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 damage | When a *Beast Strike* drops a foe, your beast can move two bands again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
 | **Harry** | Interrupt | When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse. | If the attack misses, gain 1 Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |
 
 ## Breath
@@ -225,7 +225,7 @@ A trapper who hunts with a beast.
 | **Vigor Wash** | Active · Action | Allies within Short gain vigor equal to your Tier. | It reaches allies within Medium | Each ally also clears one status | The vigor equals twice your Tier |
 | **Burn Bright** | Passive | Your Halo rises by 2 instead of 1 when you spend Flame. | Once a round for each ally within Short, they also gain 2 Halo instead of 1 when they spend Flame | Start fights at Halo 1 | Start fights with 3 more Halo, on top of any you already have |
 | **Shelter in Light** | Interrupt | An ally within Short halves the damage of one hit. | The ally also gains 2 Flame | It reaches allies within Medium | Once a fight, cancel the damage completely |
-| **Flame Lance** | Active · Strike | A Strike that reaches Medium, using your Halo as Edge if it's higher than your own. | It reaches Long | An ally of your choice also gains Flame equal to your Halo | It hits as a Burst |
+| **Flame Lance** | Active · Strike | A Strike that reaches Medium, using your Halo as your damage bonus if it's higher than your own. | It reaches Long | An ally of your choice also gains Flame equal to your Halo | It hits as a Burst |
 | **Warm Hands** | Passive | Between fights, allies regain 2 extra HP. | Allies regain 4 extra HP instead | Also clear one Wound, once an adventure | You can also clear a Scar, at a cost of 1 Debt |
 | **Rekindle** | Active · Action | Rescue an ally at any range within Medium, for 2 Flame. | The ally comes back at half HP | Once a fight it costs no action | It reaches allies within Long |
 | **Blaze of Glory** | Passive | When you're bloodied, your Kindles give double. | While bloodied you also get +1 Armor | When you become bloodied, gain 2 Halo | Kindle costs no action while you're bloodied |
@@ -347,10 +347,10 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Paper Soldiers** | Active · Action | Summon up to two paper soldiers. They act on your turn, take one hit each, and between them make one Press (its Flame is yours). | Summon up to three | They can Strike, wagering your Flame | Five, or one elite paper knight |
-| **Stone Fist** | Active · Strike | A Strike from the ground: reaches Medium, +Will die Edge. | It reaches Long | On a hit the target is also Immobile | It hits as a Burst |
+| **Stone Fist** | Active · Strike | A Strike from the ground: reaches Medium, +Will die damage. | It reaches Long | On a hit the target is also Immobile | It hits as a Burst |
 | **Melt Armour** | Gambit (3 Flame) | The target's Armor is 0 until your next turn. | The Armor stays at 0 for the fight | Melt Armour costs 2 Flame | The target is also Vulnerable |
 | **Wall** | Active · Action | Raise cover at a band within Medium that blocks movement through it. | Raise two walls | A wall can take one hit meant for an ally behind it | Topple a wall onto its band: Strike damage to every foe there |
-| **Shape Weapon** | Passive | Shape any metal into a weapon: +1 Edge for you or an ally. | +2 Edge instead | Arm two allies at once | It ignores 1 Armor, and returns to you when thrown |
+| **Shape Weapon** | Passive | Shape any metal into a weapon: +1 damage for you or an ally. | +2 damage instead | Arm two allies at once | It ignores 1 Armor, and returns to you when thrown |
 | **Turn to Salt** | Gambit (4 Flame) | The target is Immobile and Weakened. | Turn to Salt costs 3 Flame | It reaches Long | The target is also Stunned, once a fight for each foe |
 | **Mend Matter** | Passive | Out of combat, repair or reshape any object you can touch. | Make simple tools from the materials around you | Repair or reshape a whole building | Reshape a whole street |
 | **Quicksand** | Active · Action | Make a band within Medium difficult and a hazard. Roll once against the Defense of every foe there: those you beat are Prone. | Affect two bands | Foes you beat are also Immobile | It covers a Field area |
@@ -360,7 +360,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 *Red-White (force).* Words of power such as PERISH: a direct blaster.
 
 - **Will rider**: Your Will die resets to its highest value when you drop a foe.
-- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud: your Cut spells (*PERISH* and the rest) add your Will die to Edge, and when they do it drops only to half (round up) instead of to 1. *Rung 2:* Learn one more verb free, and your spells reach one band further.
+- **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud: your Cut spells (*PERISH* and the rest) add your Will die to the damage, and when they do it drops only to half (round up) instead of to 1. *Rung 2:* Learn one more verb free, and your spells reach one band further.
 - **Halo active, *Thunderous***: Your Words also push the target one band. *Rung 3:* Two bands, and into a hazard it's Dazed.
 - **Signature, *The Great Word*** · Strike: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
 
@@ -368,7 +368,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 | --- | --- | --- | --- | --- | --- |
 | **Ringing Voice** | Passive | Your Words reach Long and ignore cover. | Your Words reach Extreme | They also ignore Concealment | They also ignore 2 Armor |
 | **Echo** | Passive | A Word that misses still deals your Tier in damage. | A miss deals twice your Tier | A miss also pushes the target one band | Once a fight, reroll a Word that misses |
-| **BREAK** | Active · Action | A Word that destroys a weapon, armour piece or feature. Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its Edge by 1 for the fight, once for each foe. | Breaking armour lowers its Armor by 2 instead | BREAK reaches Long | Breaks a summon or construct outright |
+| **BREAK** | Active · Action | A Word that destroys a weapon, armour piece or feature. Breaking armour lowers the target's Armor by 1 for the fight; breaking a weapon lowers its damage bonus by 1 for the fight, once for each foe. | Breaking armour lowers its Armor by 2 instead | BREAK reaches Long | Breaks a summon or construct outright |
 | **SILENCE** | Gambit (3 Flame) | The target is Sealed. | SILENCE costs 2 Flame | It hits as a Burst | The target stays Sealed for the fight, but a Legend shakes it off after one round |
 | **Shout Down** | Interrupt | Cancel a foe's Art power, Word or Signature with a clash of wills (you add your Will die). | If you win, gain the Flame the foe spent | If you win, turn the power back on its user | Against lower-Tier foes it works without a clash |
 | **BURN** | Active · Strike | A Word in a Burst area at Short: a Strike with one roll against every foe there. Each foe it hits takes the full damage and is Poisoned (burning). | You can centre the Burst within Medium | It adds your Will die to damage | It hits as a Wave |
@@ -402,6 +402,6 @@ The Fated doesn't fit one Path, so it becomes a **Nature** that any character ca
 
 - *Destiny*: write "My destiny is to…". Once per session, a roll that serves it counts its boon die as a 6.
 - *Heirloom*: start with one free node in a named heirloom style. Someone powerful contests your claim to it.
-- *Vengeful Star*: the first time you're defeated in a fight, deal your Edge to every foe at Close.
+- *Vengeful Star*: the first time you're defeated in a fight, deal damage equal to your damage bonus to every foe at Close.
 - *Chosen*: once per story, the GM must give you a real chance to claim a Key or a relic tied to your destiny.
 - The cost (in place of Hubris, Appetite or Law): destiny draws enemies. The GM may add one Fated-specific foe or complication to any fight, and when you turn away from your destiny, take a curse on every roll until you turn back.

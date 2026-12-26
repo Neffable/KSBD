@@ -15,7 +15,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
     | Path | Role | Base Def / HP, benefit | Path mechanic |
     | --- | --- | --- | --- |
     | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
-    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Opening*: once a round, when a foe you can see misses an attack against anyone, gain 1 Flame |
+    | **Edge** | Duellist, cutter, assassin | 10 / 10, Damage +1 | *Opening*: once a round, when a foe you can see misses an attack against anyone, gain 1 Flame |
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12, Guard +1 | *Steady Breath*: once a round, when a foe Presses you, gain 1 Flame |
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells. Spells are resisted by a target of higher Tier |
 
@@ -40,7 +40,7 @@ The [character creator](creator.md) walks through these steps, checks the number
 4. Rate your **actions** (6 dots) and pick **2 specialties**.
 5. Spend **12 XP** on tree nodes, Discipline abilities and their talents, an Attribute dot, action dots, specialties, Merit dots or [relic powers](relics.md) (see [Experience](trees.md#experience-growing-between-tiers)).
 6. Write **Convictions** (one Major, two Minor), pick a **Creed**, and take **Merits** (3 points, shifted by Presence; more cost XP).
-7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), Edge (Tier + weapon, +1 on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
+7. Choose [equipment](equipment.md), then work out your numbers: Defense (Path base + Grace shift), Guard (2 + Tier, +1 on the Breath Path), Armor (Path + worn armour), damage bonus (Tier + weapon, +1 on the Edge Path), your weapon's bonus to hit, HP (Path base + 4 per Tier + Might shift), Vigor max (a quarter of HP + 2 × Resolve shift), Flame at start (Tier − 1 + Wits shift).
 8. Choose your **loadout**: six active abilities and your Signature. Then pick the **Form** you start fights in. Forms, stances and interrupts don't need a slot.
 
 ### Starting above Tier I

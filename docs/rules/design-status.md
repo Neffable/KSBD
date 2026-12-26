@@ -24,7 +24,7 @@ The weapon and armour numbers, weapon tags, martial arts' armour limits, mounts 
 
 | Need | From ICON | From Exalted Essence | Dropped |
 | --- | --- | --- | --- |
-| Fast turns | Move + 2 actions; one attack ability per turn; no repeats | Flat Edge and Armor, and a handful of d6s at most | Exalted's dice pools, 8 attack steps, flurry penalties |
+| Fast turns | Move + 2 actions; one attack ability per turn; no repeats | Flat damage bonuses and Armor, and a handful of d6s at most | Exalted's dice pools, 8 attack steps, flurry penalties |
 | No wasted turns | Fray: an attack does something even on a miss | Withering attacks always build toward something | — |
 | Initiative | Players always go first, sides alternate, slow turns | — | Join Battle roll |
 | Momentum | — | Power (here **Flame**), cap 10, transferable | — |

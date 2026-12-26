@@ -61,7 +61,7 @@ Knowing any subject of a colour gives you that colour's Form, which you choose b
 
 | Verb | Tier | Type | What it does | Deepened |
 | --- | --- | --- | --- | --- |
-| **Cut** | I | Active · Strike | A Strike made with the Art. Spend your Will die to add it to Edge. | Your Cut spells reach one band further and ignore 1 Armor. |
+| **Cut** | I | Active · Strike | A Strike made with the Art. Spend your Will die to add it to the damage. | Your Cut spells reach one band further and ignore 1 Armor. |
 | **Bind** | I | Gambit (3 Flame) | A gambit made with the Art. On a hit, the target suffers the spell's binding until the end of its next turn. | Your Bind spells cost 2 Flame. |
 | **Turn** | I | Interrupt | Your interrupt, used when the spell says (usually when you or an ally within Short is attacked). Spend your Will die for the effect. | Your Turn spells reach allies within Medium, and once a fight one costs no Will die. |
 | **Shape** | I | Active · Action | Change the scene, a body or an object. Some Shape spells do more if you spend your Will die. | Changes your Shape spells make to the scene last until the end of the fight, and the spells reach one band further. |
@@ -163,7 +163,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Cut | **Animate Blade** | A nearby blade leaps at the target: a Strike that reaches Medium, with +1 boon if the target holds a metal weapon. |
 | Bind | **Iron Fetters** | The target's metal binds it: it's Immobile, and if it wears armour its next attack takes a curse. |
 | Turn | **Bend Away** | When you or an ally within Short is attacked with a weapon, it bends aside: add your Will die to their Defense, or twice your Will die against a bullet, bolt or arrow (no will rides with it in flight). |
-| Shape | **Arm the Hand** | Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 Edge. |
+| Shape | **Arm the Hand** | Shape any metal at hand into a weapon for you or an ally within Short: until the end of the fight it's a Medium weapon of their choice, or one they hold gains +1 damage. |
 | Open | **Open the Shell** | The target's armour opens like a door: the next hit it takes this round ignores its Armor. |
 | Unmake | **Iron to Dust** | The target's weapons and armour crumble: its Armor is 0 and it's Weakened for the rest of the fight (it can take up another weapon with an action). |
 

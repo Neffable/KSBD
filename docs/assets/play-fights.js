@@ -185,7 +185,7 @@ window.KSBDFights = function (api) {
   function kindName(f) { return f.kind === "mob" ? "mob of " + f.bodies : f.kind; }
   function block(k) {
     var f = FOES[k], a = api.attacks(k);
-    return '<div class="kpf-block"><p>Defense ' + f.Def + " · Guard " + f.guard + " · Edge +" + f.edge + " · Armor " + f.armor + " · " + (f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : f.kind === "Legend" ? f.HPper + " HP per hero" : f.HP + " HP") + " · Flame " + (f.F || 0) + "</p>" +
+    return '<div class="kpf-block"><p>Defense ' + f.Def + " · Guard " + f.guard + " · Damage +" + f.edge + " · Armor " + f.armor + " · " + (f.kind === "mob" ? f.bodies + " bodies, threshold " + f.thr : f.kind === "Legend" ? f.HPper + " HP per hero" : f.HP + " HP") + " · Flame " + (f.F || 0) + "</p>" +
       (a ? "<p><b>Attacks:</b> " + esc(a) + ".</p>" : "") + moves(f) + (MONS.canStart(k) ? "<p>" + btn('data-mon="from" data-id="' + k + '"', "Make your own from this") + "</p>" : f.own && !f.lent ? "<p>" + btn('data-mon="edit" data-id="' + k + '"', "Edit it") + "</p>" : "") + "</div>";
   }
   function pills(f) { return '<span class="kp-pill">Tier ' + ROMAN[f.T] + '</span> <span class="kp-pill">' + esc(kindName(f)) + "</span>" + (f.role ? ' <span class="kp-pill">' + esc(f.role) + "</span>" : ""); }

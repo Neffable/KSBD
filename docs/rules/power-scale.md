@@ -14,7 +14,7 @@ Your **Tier** is how powerful you are, from I to V. A new character starts at Ti
 | IV | **Golden** | Golden animus | Sage-kings, legendary angels and devils | 6 | 3 |
 | V | **Demigod** | Iconic | The strongest Key-holders below the Seven; the Seven themselves are Legends beyond the scale | 7 | 4 |
 
-**Each Tier gives**: +1 Guard, +1 Edge, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, and the right to buy the next Tier of nodes in every tree with XP. Climbing is a story milestone the GM decides; XP is only a rough sign of readiness (see [Experience](trees.md#experience-growing-between-tiers)). A **Key** can arrive at any Tier as a story event, and its Authority grows with your Tier (see [Keys](keys.md)).
+**Each Tier gives**: +1 Guard, +1 damage, +4 HP, +1 starting Flame, the next rung of your Discipline ladder, and the right to buy the next Tier of nodes in every tree with XP. Climbing is a story milestone the GM decides; XP is only a rough sign of readiness (see [Experience](trees.md#experience-growing-between-tiers)). A **Key** can arrive at any Tier as a story event, and its Authority grows with your Tier (see [Keys](keys.md)).
 
 ## How Tiers interact in a fight
 

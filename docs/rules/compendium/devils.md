@@ -11,7 +11,7 @@ See the [compendium index](index.md) for how to read a stat block and for every 
 
 ### Pale cacodaemon gang
 
-*Tier I mob, defender.* Def 7, Guard 3, Edge 1, Armor 0, threshold 3, 6 bodies.
+*Tier I mob, defender.* Def 7, Guard 3, Damage +1, Armor 0, threshold 3, 6 bodies.
 
 **Attacks.** Fists (Unarmed).
 
@@ -26,7 +26,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Pale beast of burden
 
-*Tier II standard, brute.* Def 6, Guard 4, Edge 4, Armor 0, HP 27, Flame 1.
+*Tier II standard, brute.* Def 6, Guard 4, Damage +4, Armor 0, HP 27, Flame 1.
 
 **Attacks.** Huge fists (Unarmed).
 
@@ -41,7 +41,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Blue imp
 
-*Tier I standard, controller.* Def 8, Guard 3, Edge 2, Armor 0, HP 14, Flame 0.
+*Tier I standard, controller.* Def 8, Guard 3, Damage +2, Armor 0, HP 14, Flame 0.
 
 **Attacks.** Small fists and teeth (Unarmed).
 
@@ -56,7 +56,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Red war devil
 
-*Tier II standard, brute; Devil gang template.* Def 6, Guard 4, Edge 4, Armor 0, HP 33, Flame 1.
+*Tier II standard, brute; Devil gang template.* Def 6, Guard 4, Damage +4, Armor 0, HP 33, Flame 1.
 
 **Attacks.** A cleaver-axe (Bladed).
 
@@ -72,7 +72,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Red devil war-band
 
-*Tier II mob, brute; Devil gang template.* Def 7, Guard 3, Edge 2, Armor 0, threshold 4, 6 bodies.
+*Tier II mob, brute; Devil gang template.* Def 7, Guard 3, Damage +2, Armor 0, threshold 4, 6 bodies.
 
 **Attacks.** Swords and axes (Bladed).
 
@@ -86,7 +86,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Verdant riddle-keeper
 
-*Tier III elite, defender.* Def 8, Guard 7, Edge 4, Armor 2, HP 35, Flame 3.
+*Tier III elite, defender.* Def 8, Guard 7, Damage +4, Armor 2, HP 35, Flame 3.
 
 **Attacks.** Claws (Bladed, Unarmed).
 
@@ -103,7 +103,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Verdant flock
 
-*Tier III mob, artillery.* Def 7, Guard 4, Edge 3, Armor 0, threshold 5, 5 bodies.
+*Tier III mob, artillery.* Def 7, Guard 4, Damage +3, Armor 0, threshold 5, 5 bodies.
 
 **Attacks.** Stones dropped from the heights (Thrown).
 
@@ -117,7 +117,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 ### Gilded devil broker
 
-*Tier III elite, leader.* Def 8, Guard 6, Edge 4, Armor 1, HP 35, Flame 3.
+*Tier III elite, leader.* Def 8, Guard 6, Damage +4, Armor 1, HP 35, Flame 3.
 
 **Attacks.** A sword cane (Bladed).
 
@@ -134,12 +134,12 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Armour-bound devil
 
-*Tier III standard, skirmisher.* Def 10, Guard 5, Edge 4, Armor 0, HP 17, Flame 2.
+*Tier III standard, skirmisher.* Def 10, Guard 5, Damage +4, Armor 0, HP 17, Flame 2.
 
 **Attacks.** A sword (Bladed).
 
 - *Empty Armour*: it ignores Poisoned and Stunned; Puresilver weapons deal +2 damage to it.
-- *Unstable*: when it drops, it bursts: Strike damage equal to its Edge to everyone at Close.
+- *Unstable*: when it drops, it bursts: Strike damage equal to its damage bonus to everyone at Close.
 
 **Where and who.** Wherever a guild needs a killer. Bound devils.
 
@@ -151,12 +151,12 @@ Lore: [Peoples](../../lore/peoples.md#devils-in-broken-worlds).
 
 ### An Ebon devil
 
-*Tier V Legend, controller.* Def 9, Guard 9, Edge 7, Armor 2, HP 24 × player characters (96 for four), Flame 6.
+*Tier V Legend, controller.* Def 9, Guard 9, Damage +7, Armor 2, HP 24 × player characters (96 for four), Flame 6.
 
 **Attacks.** Claws and teeth, in any shape (Bladed, Unarmed).
 
 - **Phase 1, The Mask**: *Any Form* (at the start of each of its turns it may take the shape of any creature in the scene; attacks against it take a curse until it is hit), *Contract Spoken* (gambit, 5 Flame: the target is Sealed and Pacified until the end of its next turn).
-- **Phase 2, Bloodied: The Name Slips**: it gets +2 Edge, its Strikes become a Burst, and it clears every status on itself at the start of each of its turns instead of one.
+- **Phase 2, Bloodied: The Name Slips**: it gets +2 damage, its Strikes become a Burst, and it clears every status on itself at the start of each of its turns instead of one.
 - **Phase 3, Quarter HP: Bargain**: it offers a pact to the foe who hurt it most: name your price. Refusing costs nothing; accepting ends the fight and starts a Debt that never quite closes.
 - **Signature, The Night Curse**: once a fight, a Field: Strike damage at its full Flame to everyone in it, and anyone who drops hears a name they will never forget.
 
@@ -168,7 +168,7 @@ Lore: [Peoples](../../lore/peoples.md#devils-identity-is-a-mask-power-is-losing-
 
 ### Judge of the Heretic's Court
 
-*Tier V elite, leader.* Def 8, Guard 8, Edge 6, Armor 1, HP 48, Flame 5.
+*Tier V elite, leader.* Def 8, Guard 8, Damage +6, Armor 1, HP 48, Flame 5.
 
 **Attacks.** Claws (Bladed, Unarmed).
 
