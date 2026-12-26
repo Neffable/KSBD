@@ -279,6 +279,9 @@ SAID = {
     # Quarry and its rung-2 picks are in play.js (nameQuarry, quarryPaid, strikeBlow)
     "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
     "When your Quarry falls, mark a new one at once, for free": NOTE,
+    "Strike one foe": [A(kind="strike")],
+    "If it hits, up to two other foes in the same band each take damage equal to your Edge": [A(alsoMax=2)],
+    "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
@@ -1168,9 +1171,9 @@ TALENTS = {
         "It also works against Words of power and other Art attacks": NOTE,
         "Once a round it works without a roll": [irider("Cut the Arrow", set={"chance": 0})]},
     "Through Many": {
-        "Choose one of the targets: it takes the full damage, and the others still take their even share": [rider("Through Many", mainFull=1)],
-        "The Wave reaches Medium": [rider("Through Many", reach=2)],
-        "Every target takes the full damage": [rider("Through Many", split=-1)]},
+        "Hit up to two more foes": [rider("Through Many", alsoMax=4)],
+        "The Strike reaches Medium": [rider("Through Many", reach=2)],
+        "The other foes take the same damage as the first": [rider("Through Many", alsoFull=1)]},
     "Edge Sense": {
         "+2 Defense against edged weapons instead": [prider("Edge Sense", set={"n": 2})],
         "Crits from edged weapons count as normal hits": [P("nocrit", n=1, **iff("aTag:Bladed"))],

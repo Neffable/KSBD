@@ -136,6 +136,7 @@ TUNE = dict(
     knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
+    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('split')
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -390,8 +391,8 @@ def edge_ladder(u, T):
     elif u.disc == 'Shadeside Knife':
         order = ['Backstab', 'Fade', 'Slip Away', 'Poisoned Knife', 'Mark the Throat', 'Many Knives']
     else:
-        order = ['Draw and Cut', 'Parting Cut', 'Read the Line', 'Cut the Arrow', 'Still Mind']
-    actives = ('Hamstring', 'Pack', 'Trap', 'Lunge', 'Bind the Blade', 'Many Knives')
+        order = ['Draw and Cut', 'Through Many' if TUNE['through_many'] else 'Parting Cut', 'Read the Line', 'Cut the Arrow', 'Still Mind']
+    actives = ('Through Many', 'Hamstring', 'Pack', 'Trap', 'Lunge', 'Bind the Blade', 'Many Knives')
     for i, n in enumerate(order):
         if i <= T:
             if not u.has(n):
@@ -3443,6 +3444,25 @@ class Fight:
                 use(u, 'Artless Strike')
                 self.gain_halo(u)
                 self.strike(u, t, label='Artless Strike', exposed=True, declare=dec)
+                return
+        if 'Through Many' in u.loadout and u.disc == 'Cutter':
+            near = sorted((e for e in self.enemies(u) if e is not t and at_close(e, t)), key=lambda e: e.HP if not e.mob else 0)
+            if TUNE['through_many'] == 'split':
+                near = [e for e in near if u.F >= self.guard_vs(u, e)][:2]
+                if near and u.F >= g:
+                    use(u, 'Through Many')
+                    w = u.F
+                    for o in [t] + near:
+                        self.strike(u, o, wager=w, label='Through Many', single=False, area=True, split=len(near) + 1)
+                    u.F -= w
+                    return
+            elif near:
+                use(u, 'Through Many')
+                hit = self.strike(u, t, label='Through Many', declare=dec and (u.F >= g or ex))
+                if isinstance(hit, int) and hit:
+                    for o in near[:2]:
+                        self.L(f'      Through Many: {o.name} takes {u.Edge}.')
+                        self.damage(o, u.Edge, u)
                 return
         self.strike(u, t, declare=dec and (u.F >= g or ex))
 

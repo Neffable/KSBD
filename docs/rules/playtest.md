@@ -1220,6 +1220,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 - **The sample fights** go from 90% to 88% won at Hard and from 78% to 77% at Deadly. Standard stays at 99%.
 - The simulation's Hunter has the Wolf school. Its pack-mate now gives the Flame the rules say. Before, it did nothing at range.
 
+**Through Many no longer splits its damage** (December 2026), because working out the shares was slow. It's now one Strike, and a hit deals your Edge to up to two other foes in the band. A Cutter who takes it in place of *Parting Cut* wins 78% of the Hard and Deadly fights (500 each), against 74% without it. With the split it was a bad pick: 70%. It helps most at Tiers I, II and IV and hardly changes Tiers III and V. `TUNE=through_many=edge` and `=split` run the two versions.
+
 `TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
 
 ## Discipline balance

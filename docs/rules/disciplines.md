@@ -142,7 +142,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you |
 | **Still Mind** | Passive | You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame. | You also can't be Pacified | Gain 1 Flame whenever a foe tries to Daze you | You also can't be given Hatred |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
-| **Through Many** | Active · Strike | A Strike against up to three foes at one band you choose, out to Short (Wave). Your wager must meet each target's Guard. Roll once; on a hit, divide the damage evenly between the targets, and each subtracts its own Armor. | Choose one of the targets: it takes the full damage, and the others still take their even share | The Wave reaches Medium | Every target takes the full damage |
+| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band each take damage equal to your Edge. Armor doesn't reduce it. | Hit up to two more foes | The Strike reaches Medium | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
 
 ### Shadeside Knife
