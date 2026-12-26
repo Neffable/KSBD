@@ -1,15 +1,18 @@
-"""Draft of the redesigned printable character sheet (not on the site yet).
+"""The printable character sheet and reference card.
 
-    python tools/sheet/make.py OUT_DIR
+    python tools/sheet/make.py OUT_DIR [--site]
 
 Writes sheet.html (blank), sheet-filled.html (sample character) and
 reference.html, then prints each as PDF in A4 and US Letter with pdf.js.
 The filled sample uses Patrick Hand (Google Fonts) if it is saved here as hand.ttf.
+With --site it also copies the PDFs and a picture of each page to
+docs/assets/sheet/, which docs/rules/character-sheet.md shows. Run that after
+any rules change that touches the sheet. pdf.js names anything that doesn't fit.
 Page 1 is for play, page 2 is for levelling up. The rules summary is its own
 page (reference.html). Everything is sized in mm and the pages stretch to fill
 the paper, so the action cards get whatever height is left over.
 """
-import html, pathlib, subprocess, sys
+import html, pathlib, shutil, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 FONTS = HERE.parents[1] / "docs/assets/fonts"
@@ -494,17 +497,25 @@ def doc(body, w, hh):
             f'<style>@page{{size:{w + 14}mm {hh + 14}mm;margin:7mm}}:root{{--rf:{9 if hh > 280 else 8.45}pt;--w:{w}mm;--h:{hh - .2}mm}}{css}</style>{body}</html>')
 
 
-def main(out):
+def main(out, site=False):
     global DATA
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     for size, (w, hh) in {"a4": (210 - 14, 297 - 14), "letter": (215.9 - 14, 279.4 - 14)}.items():
         DATA = {}
-        (out / f"new-character-sheet-{size}.html").write_text(doc(page1() + page2(), w, hh))
+        (out / f"character-sheet-{size}.html").write_text(doc(page1() + page2(), w, hh))
         (out / f"reference-card-{size}.html").write_text(doc(reference(), w, hh))
         DATA = SAMPLE
         (out / f"filled-example-{size}.html").write_text(doc(page1(), w, hh))
     subprocess.run(["node", str(HERE / "pdf.js"), str(out)], check=True)
+    if site:
+        dest = HERE.parents[1] / "docs/assets/sheet"
+        dest.mkdir(parents=True, exist_ok=True)
+        for size in ("a4", "letter"):
+            for name in ("character-sheet", "reference-card"):
+                shutil.copy(out / f"{name}-{size}.pdf", dest)
+        for name in ("character-sheet-a4-1", "character-sheet-a4-2", "reference-card-a4-1"):
+            shutil.copy(out / f"{name}.png", dest / (name.replace("-a4", "") + ".png"))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--site" in sys.argv)

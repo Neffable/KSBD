@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path");
 (async () => {
   const dir = path.resolve(process.argv[2]);
   const browser = await chromium.launch();
-  const page = await browser.newPage();
+  const page = await browser.newPage({ deviceScaleFactor: 2 });
   await page.emulateMedia({ media: "print" });
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".html"))) {
     await page.goto("file://" + path.join(dir, f));
@@ -22,6 +22,10 @@ const fs = require("fs"), path = require("path");
       return out;
     });
     await page.pdf({ path: path.join(dir, f.replace(".html", ".pdf")), preferCSSPageSize: true, printBackground: true });
+    // A picture of each page, for the site
+    await page.setViewportSize({ width: 800, height: 1100 });
+    const pages = await page.locator(".page").all();
+    for (let i = 0; i < pages.length; i++) await pages[i].screenshot({ path: path.join(dir, f.replace(".html", `-${i + 1}.png`)) });
     console.log(f, bad.length ? "\n  " + bad.join("\n  ") : "fits");
   }
   await browser.close();
