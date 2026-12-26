@@ -132,7 +132,7 @@ TUNE = dict(
     kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
     master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
     jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
-    one_cut='round',           # the Cutter's One Cut: +1 Edge on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_tier', +Tier each round)
+    one_cut='round',           # the Cutter's One Cut: +Tier Edge on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_one', +1 each round)
     knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
@@ -2225,14 +2225,14 @@ class Fight:
         # Discipline cores and finishing blows
         extra = label in EXTRA_STRIKES and self.R['outliers'] == 'fixed'  # extra Strikes don't repeat riders
         always = label == 'Bladeless Cut' and TUNE['edge_review']
-        if TUNE['one_cut'] in ('round', 'round_tier'):
+        if TUNE['one_cut'] in ('round', 'round_one'):
             cut = a.first_cut_now or always
         else:
             cut = not extra and (not a.once['onecut'] or (a.T >= 2 and a.after_drop and TUNE['one_cut'] == 'fight') or always)
         if a.has('One Cut') and cut:
             a.once['onecut'] = 1
             a.after_drop = False
-            d += 1 if TUNE['one_cut'] == 'round' else a.T
+            d += 1 if TUNE['one_cut'] == 'round_one' else a.T
             notes.append('One Cut')
             use(a, 'One Cut')
         if a.path == 'Edge' and t.bloodied() and not TUNE['one_mechanic']:

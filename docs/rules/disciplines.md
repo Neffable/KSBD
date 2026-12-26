@@ -130,9 +130,9 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a White-Art-touched swordsman.* A swordsman of single, perfect cuts who eventually cuts without a blade.
 
-- **Core trait, *One Cut***: Your first Strike each round gets +1 Edge.
+- **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor and reach Short. *Rung 3:* Ignore 2 Armor and reach Medium.
-- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s +1 Edge, even if you've already had it this round. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
+- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s bonus, even if you've already had it this round. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |

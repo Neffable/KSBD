@@ -1200,7 +1200,7 @@ At range it now happens at least four times as often. The rest depends on the pa
 
 Ethan's rules for a Discipline's base benefit (December 2026): it's passive, and it never improves by itself. What improves it is an ability you can pick from rung 2. Edge is the first Path to follow them:
 
-- **Cutter.** *One Cut* gives +1 Edge on your first Strike each round. It gave +Tier Edge on your first Strike each fight, and from rung 2 also after each foe fell.
+- **Cutter.** *One Cut* gives +Tier Edge on your first Strike each round. It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
 - **Shadeside Knife.** *Finishing Blow* gives +2 Edge against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
 - **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the rung-2 ability *Next Challenger*.
 - **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 Edge against it) and *Next Trail* (a free new mark) are rung-2 abilities.
@@ -1212,15 +1212,15 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 | The Hunter | 87% | 85% |
 | Duellist | 84% | 83% |
 | Shadeside Knife | 77% | 76% |
-| Cutter | 73% | 71% |
-| *spread* | *14.3 points* | *14.0 points* |
+| Cutter | 73% | 74% |
+| *spread* | *14.3 points* | *10.9 points* |
 
-- **The Cutter is still last.** The new *One Cut* is a little better at Tier I (88%, was 87%) and worse at Tiers III to V, by 2 to 5 points, because +1 doesn't grow with Tier as the damage around it does. With +Tier Edge each round the Cutter would win 74%, and the spread would be 11 points.
-- **Most of the gap is in one party.** The Cutter wins 85% in the templates party and 58% in the custom party, where the seat belongs to a character who throws knives from range.
-- **The sample fights** go from 90% to 88% won at Hard and from 78% to 75% at Deadly. Standard stays at 99%.
+- **The Cutter is still last.** It gains up to 3 points at Tiers I to IV and none at Tier V. A flat +1 Edge each round was tried first: it left the Cutter at 71%, because +1 doesn't grow with Tier as the damage around it does.
+- **Most of the gap is in one party.** The Cutter wins 87% in the templates party and 61% in the custom party, where the seat belongs to a character who throws knives from range.
+- **The sample fights** go from 90% to 88% won at Hard and from 78% to 77% at Deadly. Standard stays at 99%.
 - The simulation's Hunter has the Wolf school. Its pack-mate now gives the Flame the rules say. Before, it did nothing at range.
 
-`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False` goes back to the old text, and `TUNE=one_cut=round_tier` tries +Tier each round.
+`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
 
 ## Discipline balance
 
