@@ -55,7 +55,7 @@ A typical turn is Press, then Strike if the Press got you enough Flame, so the s
 
 - **Foes roll the same way**, and so do mobs. A mob compares the whole total with its threshold.
 - **An area rolls once.** Everyone it hits takes that roll. Each of them takes off their own Armor, and half damage is worked out at the end.
-- **Flame counted more than once** (*Splitting Blow*, *The Empty One Watches*) is counted first, then turned into dice: a wager of 6 counted twice rolls 4d6.
+- **Flame counted more than once** (*Splitting Blow*) is counted first, then turned into dice: a wager of 6 counted twice rolls 4d6.
 - **Anything else that deals damage from a wager rolls it too**: a [clash's](#clash-of-wills) counter-Strike, a blow sent back by *the Turn*, a Strike you make as if you'd wagered Flame. Damage given as a plain number (2 for a hazard, your Tier) isn't rolled.
 - **Roll the damage before anyone answers the hit.** An interrupt that softens or turns aside a hit can wait until the dice are down.
 
@@ -243,7 +243,7 @@ Halo is a 0–10 track for how brightly your atum is burning. Elites and Legends
 | 6–9 | Body-flame: smokeless fire over the body | Active effect improves; you can't use stealth, unless your active effect gives you Concealment. Lower-Tier enemies are **shaken**: the first attack each of them makes against you each round takes a curse. This works both ways: an elite or Legend at Halo 6+ shakes lower-Tier characters. You may use your **Signature**, which drops Halo to 0 once it's finished, and your **big powers**: capstones and Tier IV actives that work once a fight or once a story (these don't lower Halo). |
 | 10 | Golden or iconic | As 6–9, but a Signature used at Halo 10 drops Halo only to 5. |
 
-**When Halo drops.** Your Halo drops when your Signature is finished, not when you start it, so your Halo active and body-flame still count during it. Halo you gain in the meantime goes too. If the Signature lasts past your turn, as *Perfect Counter* does, your Halo stays up until the start of your next turn. *The Empty One Watches* drops it after its Strike, and *Cut the Moment* after its last extra turn. You can't use another Signature until your Halo has dropped.
+**When Halo drops.** Your Halo drops when your Signature is finished, not when you start it, so your Halo active and body-flame still count during it. Halo you gain in the meantime goes too. If the Signature lasts past your turn, as *Perfect Counter* does, your Halo stays up until the start of your next turn. *Cut the Moment* drops it after its last extra turn. You can't use another Signature until your Halo has dropped.
 
 So a fight visibly heats up: the Signature and the big Tier IV and V powers come out when the fight earns them (around round 2 or 3) rather than in the first turn.
 

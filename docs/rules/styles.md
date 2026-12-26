@@ -1208,7 +1208,7 @@ Twenty-five ways to hone the soul, written down by a madman. Your skin turns bla
 
 Thirteen hidden clans, and each does one thing better than anyone alive. You belong to one of them. Its art is your obsession and it never fails you. Everything else you know, you stole, and a stolen trick only works properly once.
 
-**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. A Hunter's Shadow School is their clan already, so a Hunter needs no initiation and learns this Form for free. This tree has four branches; the capstone still needs any two keystones.
+**Needs:** Initiation into one of the thirteen hidden clans, and its clan law. This tree has four branches; the capstone still needs any two keystones.
 
 **Armour:** Light. Nobody hides in plate.
 

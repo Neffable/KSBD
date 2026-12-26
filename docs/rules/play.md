@@ -209,7 +209,7 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 | Vorga | Might 4. The crew grows by two and gets +1 Defense; *Swarm*. Node *Ringside Crowd* | Grace 2. *Loyalty* also lowers the target's Guard; *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
 | Ithiel | Might 4. Guilty foes take a curse on attacks against her allies; *Arrest*. Node *Second Petal* | Grace 2. *Burning Emblem* reaches Short and gives 1 vigor; *Oath of Service*. Nodes *Stiff Sadness*, *Shell of Ages* |
 | Seo | Wits 4. *Imperceptible Speed* teleports; *Slow Time* | Grace 3. The shade swap is free once a round; *Space Cut* |
-| Nix | Grace 4. *Hunter's Patience*. Node *Lizard Patience* | Resolve 3. *Pack*. Nodes *Only Shadows*, *Antidote Habit* |
+| Nix | Grace 4. *Prepared Ground*. Node *Lizard Patience* | Resolve 3. *Go for the Throat*, *Harry*. Nodes *Only Shadows*, *Antidote Habit* |
 
 Oath of Service names the ally with the least HP at the start of the fight.
 
@@ -247,7 +247,7 @@ Every character you name in the [character creator](creator.md) is copied, on th
 
 - **Spells and Words aimed at foes** roll to hit against Defense. An area rolls once for everyone in it. When a spell's text lets you spend your Will die, tick *Spend Will die* before you use it.
 - **Resonance.** A power's *Resonant* line applies when the creator finds that your relic matches you: its material, or the style, Discipline, Origin or Creed it resonates with.
-- **Before the fight**, play mode asks what only you know: which zone do you claim (*Turf*, marked ⚑ on the map with the zones touching it), did you plan the ambush (*Killing Ground*), does this fight stand in the way of your geas (*The Task*).
+- **Before the fight**, play mode asks what only you know: which zone do you claim (*Turf*, marked ⚑ on the map with the zones touching it), does this fight stand in the way of your geas (*The Task*).
 - **Clashes of wills** over an effect (*Break the Spirit*, *Fold*, *Pocket of Now*) ask for your wager, and foes that can afford to resist do. *Shout Down* against a Signature shows what it takes: the foe puts all its Flame behind it, and matching its total cancels it.
 - **Given actions.** An action someone gives you (*Haste*, *Quicken*, *Lesson by Pain*) can't be used to give another one, as [the combat rules](combat.md#rounds-and-turns) say.
 - **[Debt](beyond-combat.md#debt-and-contracts)** is counted for you and stays between fights, with the limit next to it (at the limit, every roll takes a curse). *Borrow*, on your turn, takes 1 Debt to refill your Flame to 10 or gain 3 Halo. Press *Pay 1* on the setup screen when the story clears some. The computer's characters never borrow. Paying a creditor back is between you and the GM.

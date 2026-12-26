@@ -466,7 +466,7 @@ window.KSBDItems = function (api) {
   function spend(u, of, spell) { var x = held(u, of, spell)[0]; if (x) x.used = true; return x && x.n || of; }
   // everyone in a zone, friend or foe
   function burst(u, z, n, st, cover) {
-    var G = api.state(), there = G.units.filter(function (x) { return x.pos === z && F.alive(x) && !x.gone && !x.vanished; });
+    var G = api.state(), there = G.units.filter(function (x) { return x.pos === z && F.alive(x) && !x.gone; });
     if (cover) {
       var Z = F.zones()[z], was = Z.feats.length; Z.feats = Z.feats.filter(function (f) { return f.type !== "cover"; });
       if (Z.feats.length < was) api.log("scene", "The cover at " + esc(Z.name) + " is blown apart.");

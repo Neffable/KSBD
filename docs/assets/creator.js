@@ -62,7 +62,7 @@
       path: D.paths[0].name, discipline: first.name,
       abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
-      clan: "", // their hidden clan, in the Shadow Arts
+      clan: "", formGift: "", // their hidden clan, in the Shadow Arts, and a Form they keep for free (see fromSaved)
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
       lineage: "", lineageNode: "",
       attributes: attrs, specialties: [],
@@ -78,7 +78,16 @@
 
   // A saved build over a blank one. Builds saved before Attributes existed keep
   // the baseline of 2 in each (normalize fills it in), not a new character's 1.
-  function fromSaved(s) { return Object.assign(blank(), { attributes: {} }, s); }
+  function fromSaved(s) {
+    var b = Object.assign(blank(), { attributes: {} }, s);
+    // Until December 2026 a Hunter's Shadow School was their clan and came with the Shadow Arts' Form.
+    // One who had it keeps it free, in the clan their sheet showed.
+    if (s.formGift === undefined && s.discipline === "The Hunter" && s.nodes && (s.nodes["The Shadow Arts"] || []).indexOf("root") >= 0) {
+      b.formGift = "The Shadow Arts";
+      if (["Moth", "Panther", "Wasp", "Scorpion", "Toad", "Wolf"].indexOf(b.clan) < 0) b.clan = "Panther";
+    }
+    return b;
+  }
 
   var WEIGHTS = ["None", "Light", "Heavy"]; // up here because the first normalize() needs it
   var S;
@@ -226,13 +235,9 @@
   }
 
   // ------------------------------------------------------------ the Shadow Arts' clans
-  // One clan for life; its obsession comes with the Form and grows with the Tier. A Hunter's
-  // Shadow School is their clan already, so they choose among the schools their Discipline has.
-  var SHADOW = "The Shadow Arts", SCHOOLS = ["Moth", "Panther", "Wasp", "Scorpion", "Toad", "Wolf"];
-  function clanChoices() {
-    var t = tree(SHADOW), all = t && t.clans || [];
-    return S.discipline === "The Hunter" ? all.filter(function (c) { return SCHOOLS.indexOf(c.name) >= 0; }) : all;
-  }
+  // One clan for life; its obsession comes with the Form and grows with the Tier.
+  var SHADOW = "The Shadow Arts";
+  function clanChoices() { var t = tree(SHADOW); return t && t.clans || []; }
   // the clan they have, once they know the Form (or the first on the list until they pick)
   function clanNow() {
     if (!tree(SHADOW) || !has(SHADOW, "root")) return null;
@@ -241,9 +246,9 @@
   }
   function clanSteps(c) { return c.steps.filter(function (x, i) { return S.tier >= [1, 3, 5][i]; }); }
   function clanPanel(t) {
-    var c = clanNow(), hunter = S.discipline === "The Hunter";
-    if (!c) return hunter ? '<p class="kc-hint"><b>You know a clan already.</b> Your Shadow School is your clan, so this Form costs you no XP.</p>' : "";
-    return '<div class="kc-needs kc-clan"><label class="kc-field"><span>Your clan' + (hunter ? ", your Shadow School" : "") + '</span><select data-k="clan">' + clanChoices().map(function (q) { return opt(q.name, q.name + ": " + q.title.toLowerCase(), q === c); }).join("") + "</select></label>" +
+    var c = clanNow();
+    if (!c) return "";
+    return '<div class="kc-needs kc-clan"><label class="kc-field"><span>Your clan</span><select data-k="clan">' + clanChoices().map(function (q) { return opt(q.name, q.name + ": " + q.title.toLowerCase(), q === c); }).join("") + "</select></label>" +
       "<ul>" + c.steps.map(function (x, i) { var on = S.tier >= [1, 3, 5][i]; return "<li" + (on ? "" : ' class="lock"') + "><b>" + ["Tier I", "Tier III", "Tier V"][i] + ".</b> " + esc(x) + "</li>"; }).join("") + "</ul>" +
       '<p class="kc-hint">Your own tricks, always fresh in this Form: ' + (t.nodes.filter(function (n) { return n.clan === c.name; }).map(function (n) { return esc(n.name) + (has(SHADOW, n.name) ? " (known)" : ""); }).join(", ") || "none in this tree") + ".</p></div>";
   }
@@ -317,7 +322,7 @@
     // Trees whose root costs nothing: the angel's free style root (Holy Fire)
     // and the Fated heirloom.
     var free = {};
-    D.trees.forEach(function (t) { if (t.rules && t.rules.rootFreeFor && t.rules.rootFreeFor === S.discipline) free[t.name] = "free: your Shadow School"; });
+    if (S.formGift) free[S.formGift] = "free: your old Shadow School";
     if (S.fated && S.heirloom) free[S.heirloom] = free[S.heirloom] || "free: Heirloom";
     if (S.origin === "Angel") {
       var styles = Object.keys(S.nodes).filter(function (n) {
@@ -374,6 +379,15 @@
     var l = Array.isArray(S.lost) ? S.lost.shift() : null, m = { talents: [] };
     if (l) { m.was = l.n; if (l.gift) m.gift = true; }
     return m;
+  }
+  // the rules gave an ability a new name: a character who has it keeps its talents and mastery
+  function renameAbility(from, to) {
+    if (!S.abilities[from]) return;
+    if (!S.abilities[to]) S.abilities[to] = S.abilities[from];
+    delete S.abilities[from];
+    if (S.mastery === from) S.mastery = to;
+    if (Array.isArray(S.masteries)) S.masteries = S.masteries.map(function (n) { return n === from ? to : n; });
+    if (Array.isArray(S.loadout)) S.loadout = S.loadout.map(function (id) { return id === "d:" + from ? "d:" + to : id; });
   }
   function dropAbility(n) { var m = S.abilities[n]; delete S.abilities[n]; if (m && m.was) S.lost.unshift({ n: m.was, gift: !!m.gift }); }
   function migrateTalents(abs) {
@@ -435,6 +449,7 @@
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
     var d = disc(S);
     S.lost = (Array.isArray(S.lost) ? S.lost : []).filter(function (l) { return isObj(l) && typeof l.n === "string"; });
+    if (S.discipline === "The Hunter") renameAbility("Hamstring", "Bring It Down");
     Object.keys(S.abilities).forEach(function (a) {
       var ab = byName(d.abilities, a);
       if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }
@@ -1329,8 +1344,8 @@
       nodes: {}, words: ["Space", "Cut", "Bind", "Turn", "Self"], attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
-      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Hamstring"],
-      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge", "Centipede Grip"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
+      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Trap", "Bring It Down"],
+      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];
 
@@ -2753,8 +2768,8 @@
       case "order": S.order = v; break;
       case "fated": S.fated = !S.fated; break;
       case "override": S.override = !S.override; break;
-      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.lost = []; S.mastery = ""; S.masteries = []; } break;
-      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.lost = []; S.mastery = ""; S.masteries = []; } break;
+      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;
+      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.lost = []; S.formGift = ""; S.mastery = ""; S.masteries = []; } break;
       case "ability": if (S.abilities[v]) dropAbility(v); else S.abilities[v] = newAbility(); break;
       case "talent": {
         var ab = S.abilities[el.getAttribute("data-a")], at = ab ? ab.talents.indexOf(+v) : -1;

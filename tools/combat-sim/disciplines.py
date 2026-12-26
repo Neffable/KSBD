@@ -46,11 +46,12 @@ def discipline_names():
     for sec in re.split(r'^### ', txt, flags=re.M)[1:]:
         name = sec.split('\n')[0].strip()
         out[name] = set(re.findall(r'\*([^*]+)\*\*\*', sec)) | set(re.findall(r'^\| \*\*([^*]+)\*\*', sec, re.M))
-    out['The Hunter'].add('Quarry')  # the mark, a trait beside the core one
     return out
 
 
 NAMES = discipline_names()
+# abilities since taken off a list, so that the TUNE settings for the old text still move with their Discipline
+NAMES['The Hunter'] |= {'Unseen Blade', 'Unseen', "Hunter's Patience", 'Pack', 'Two Marks'}
 
 
 def own(f, disc):
