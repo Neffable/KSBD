@@ -373,7 +373,7 @@ window.KSBDArena = function (api, camp) {
     }
     if (s.tier > o.snap.tier) g.lines.push("Tier " + ROMAN[o.snap.tier] + " to Tier " + ROMAN[s.tier]);
     if (xp) g.lines.push("+" + xp + " XP earned, with " + Math.max(0, BAG.left(k)) + " left to spend");
-    [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", b.mastery && b.mastery !== was.mastery ? [b.mastery] : []]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
+    [["New: ", fresh(s.abil, o.snap.abil).concat(fresh(b.words, was.words), fresh(b.workings, was.workings))], ["New talents: ", fresh(talents(b), talents(was))], ["Deepened: ", fresh(b.deep, was.deep)], ["Raised: ", raised(b.attributes, was.attributes).concat(raised(b.actions, was.actions), raised(b.merits, was.merits))], ["Mastery: ", fresh([b.mastery].concat(b.masteries || []), [was.mastery].concat(was.masteries || [])).filter(Boolean)]].forEach(function (x) { if (x[1].length) g.lines.push(x[0] + x[1].join(", ")); });
     if (["loadout", "form", "weapon", "armour", "armourTag", "consumables"].some(function (f) { return b[f] !== undefined && was[f] !== undefined && JSON.stringify(sorted(b[f])) !== JSON.stringify(sorted(was[f])); })) g.lines.push("The Form, loadout and gear they have in the run");
     return g.lines.length ? g : null;
   }

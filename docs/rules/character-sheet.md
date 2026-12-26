@@ -99,7 +99,7 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="f w6"><span class="line"></span><span class="lbl">Halo active effect (3+)</span></div>
 </div>
 </div>
-<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · talents 2 XP each</span></h4>
+<h4>Discipline abilities <span class="hint">2 at Tier I, +1 per Tier, more for 3 XP each · talents 2 XP each · masteries 6 XP at Tier V, with both talents</span></h4>
 <div class="abil">
 <div class="ah">Ability</div><div class="ah">Talents</div><div class="ah">Notes</div>
 <div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div><div class="ac"><span class="line"></span></div>

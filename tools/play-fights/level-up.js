@@ -84,6 +84,27 @@ const srv = http.createServer((q, s) => {
     });
     A.deepEqual(r, [[0, 1], 2, [1], 2]); await p.close();
   }
+  // masteries: one free from Tier IV, more for 6 XP at Tier V, each needing both of its ability's talents
+  {
+    const p = await b.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push('masteries: ' + e.stack)); await p.goto(U + '/app/creator/');
+    await p.evaluate(() => {
+      const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'Cutter'; B.tier = 4; B.tab = 'discipline'; K.use(B); K.normalize();
+      ['Draw and Cut', 'Parting Cut', 'Still Mind'].forEach(n => { K.S.abilities[n] = K.newAbility(); }); K.render();
+    });
+    const chip = n => p.locator('#ksbd-creator [data-act=mastery][data-v="' + n + '"]'), tal = (n, i) => p.locator('#ksbd-creator [data-act=talent][data-a="' + n + '"]').nth(i);
+    const S = () => p.evaluate(() => [KSBDCreator.S.mastery, KSBDCreator.S.masteries, KSBDCreator.xpLeft()]), tier = t => p.evaluate(t => { KSBDCreator.S.xpEarned = 100; KSBDCreator.S.tier = t; KSBDCreator.render(); }, t);
+    A.match(await chip('Still Mind').innerText(), /free/); await chip('Still Mind').click(); await chip('Draw and Cut').click();
+    A.deepEqual(await S(), ['Draw and Cut', [], 100], 'at Tier IV the free one moves');
+    await tier(5); A.match(await chip('Parting Cut').innerText(), /6 XP/);
+    A.match(await chip('Parting Cut').getAttribute('data-why'), /both of the ability's talents.*free one is on Draw and Cut/);
+    await tal('Parting Cut', 0).click(); A(await chip('Parting Cut').getAttribute('data-why')); await tal('Parting Cut', 1).click();
+    await chip('Parting Cut').click(); A.deepEqual(await S(), ['Draw and Cut', ['Parting Cut'], 90]);
+    if (shots) await p.locator('.kc-abils').screenshot({ path: path.join(shots, 'masteries.png') });
+    const texts = await p.evaluate(() => KSBDCreator.disc().abilities.filter(a => ['Draw and Cut', 'Parting Cut'].includes(a.name)).every(a => document.querySelector('.kc-abils').innerText.includes('Mastery: ' + a.mastery))); A(texts);
+    await tal('Parting Cut', 0).click(); A.deepEqual(await S(), ['Draw and Cut', [], 98], 'without both talents a bought mastery goes');
+    await tal('Parting Cut', 0).click(); await chip('Parting Cut').click(); await tier(4); A.deepEqual((await S())[1], [], 'and below Tier V');
+    await p.close();
+  }
   await run('desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await run('phone', { ...devices['iPhone 13'], defaultBrowserType: undefined });
   A.deepEqual(errs, []);

@@ -29,6 +29,7 @@ That comes to about 3–5 XP a session.
 | A Word of the Art, deepening a Word, or a working | 3 XP | See [Words of the Art](art.md) for their Tiers |
 | An extra Discipline ability | 3 XP | From your Discipline's list |
 | A talent (A or B) | 2 XP | For a Discipline ability you have. Each of its two talents is bought separately |
+| A mastery | 6 XP | Tier V, for a Discipline ability whose two talents you both have. The free one from rung 4 doesn't need them |
 | Opening the Art, for a non-Art character | 6 XP | Gives a d4 Will die and one subject. Not for angels |
 | An action dot | 3 XP | No action above 5; free dots stop at 3, so the 4th and 5th are always bought (see [Actions](beyond-combat.md#actions)) |
 | A specialty | 2 XP | See [Specialties](beyond-combat.md#specialties) |
@@ -69,7 +70,7 @@ On climbing you get, for free: the Tier's numbers (+1 Guard, +1 Edge, +4 HP, +1 
 
 ??? note "Design note"
 
-    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities, talents and Attribute dots keep their flat costs.
+    Node cost rises with Tier, so a Tier V node is worth more XP than a Tier I one, and keystones, which also power up the Form, cost 2 more on top. Tier I nodes stay at 3 XP, so creation is unchanged. Words of the Art, Discipline abilities, talents, masteries and Attribute dots keep their flat costs.
 
 ??? note "Design note"
 
@@ -102,10 +103,10 @@ A Discipline isn't a tree. It's a ladder that climbs on its own as you gain Tier
 | 1 | I | Core trait, Path mechanic, 2 abilities from the Discipline list |
 | 2 | II | The core trait gains its upgraded form; +1 ability |
 | 3 | III | The Halo active effect gains its upgraded form; +1 ability |
-| 4 | IV | A mastery on one Discipline ability; +1 ability |
+| 4 | IV | A mastery on one Discipline ability, free; +1 ability |
 | 5 | V | +1 ability |
 
-Each Discipline ability has two talents, and you buy each one separately for 2 XP. Abilities beyond the ladder's free ones cost 3 XP. A Discipline list has eight abilities (the Duellist's has ten), so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
+Each Discipline ability has two talents, and you buy each one separately for 2 XP. Abilities beyond the ladder's free ones cost 3 XP. At Tier V, an ability with both talents can have its mastery for 6 XP. A Discipline list has eight abilities (the Duellist's has ten), so even at Tier V a character has made real choices inside it. The full lists are on [Disciplines](disciplines.md).
 
 ## Martial styles as trees
 

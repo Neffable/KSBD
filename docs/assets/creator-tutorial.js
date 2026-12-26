@@ -206,7 +206,7 @@
       need: function () { return toPlace(g) ? plural(toPlace(g), "dot") + " to place" : ""; } };
   }
   function setPath(p) { if (C.S.path !== p) { C.S.path = p; setDiscipline(C.discsFor(p)[0].name); } }
-  function setDiscipline(d) { if (C.S.discipline !== d) { C.S.discipline = d; C.S.abilities = {}; C.S.mastery = ""; } }
+  function setDiscipline(d) { if (C.S.discipline !== d) { C.S.discipline = d; C.S.abilities = {}; C.S.mastery = ""; C.S.masteries = []; } }
 
   function used() { return STEPS.filter(function (s) { return !s.when || s.when(); }); }
   function step() { return STEPS[at]; }

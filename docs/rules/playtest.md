@@ -1484,6 +1484,30 @@ What this showed:
 - The [Path balance](#path-balance) holes after the changes (`paths.py`): Iron 49%, Edge 48%, Breath 54%, Art 43%. Edge now carries as much as Iron (it was 44%); Art's hole shrank a little (45% before) only because the rest of the party carries more.
 - After the changes every pair is within 5 points on both tests, which is about the noise in a run this size. Both parties win a little more (Hard and Deadly averaged: templates 79% → 82%, custom 69% → 78%, nearly all of it the Hunter). If tables find fights easy, raise encounter budgets rather than trim Disciplines.
 
+### Talents and masteries bought with XP
+
+An ability used to come with one talent. Ethan changed it (December 2026): each talent costs 2 XP on its own, and at Tier V a mastery can be bought for an ability that has both. The price of a mastery is 6 XP, and the free one from rung 4 stays.
+
+**Without free talents.** The mock heroes spend their 12 creation XP on their tree or Words, so at Tier I they now have no talents. From Tier II the usual XP covers the ones they had. This is the same-seat test above, over all sixteen Disciplines (600 fights per encounter).
+
+| | One talent free | Talents bought |
+| --- | --- | --- |
+| Tier I fights won | 87% | 84% |
+| Every Tier | 80% | 79% |
+
+- White Hand loses most at Tier I (91% to 83%), because *Haste* used to give two allies an action. Wall of Throne loses 6 points and Juggernaut 5. The other Disciplines move by 4 points or less.
+- No Discipline moves by more than 2 points over all Tiers.
+
+**Mastering everything.** At Tier V, both talents and the mastery of all six free abilities cost 54 XP of the usual 150. In play mode, parties with one hero of each Path spent that XP either on this or on more tree nodes and Words. Each party fought the same rolled foes both ways, 160 fights a row, with random abilities and nodes and the computer on both sides.
+
+| Tier V fights won | More nodes | Every talent and mastery |
+| --- | --- | --- |
+| Hard | 69% | 79% |
+| Deadly | 54% | 63% |
+
+- When all four heroes do it, the party wins about 10 points more, so there's no limit on how many you buy. The computer picks nodes at random here, and a player who picks them well should close some of that gap.
+- `python3 tools/combat-sim/disciplines.py` runs the first test (`TUNE=talents=free` for the old rule), and `tools/play-fights/masteries.js` the second.
+
 ## Compendium encounters
 
 The [enemy compendium](compendium/index.md) comes with fifteen [sample encounters](compendium/encounters.md), three per Tier, run in this engine by `tools/combat-sim/compendium.py`, which reads the stat blocks from the pages. That check found brute Legends too strong (a brute now adds +25% HP to a Legend, not +50%) and showed that foes one Tier above the party count for more than their doubled cost.

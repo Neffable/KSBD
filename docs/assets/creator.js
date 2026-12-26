@@ -23,7 +23,7 @@
   var LOADOUT_MAX = 6;
   var MERIT_BASE = 3;
   var ACTION_TOP = 5, ACTION_FREE_TOP = 3; // free dots stop at 3; the 4th and 5th are bought
-  var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3, TALENT_COST = 2; // XP prices past the free dots, specialties and Merit points; talents are never free
+  var ACTION_COST = 3, SPEC_COST = 2, MERIT_COST = 3, TALENT_COST = 2, MASTERY_COST = 6; // XP prices past the free dots, specialties and Merit points; talents are never free
   var ATTR_COST = 6, ATTR_GROUP_DOTS = 6;
   var ATTR_TOP = 5; // highest Attribute rating
   var SHEET_EFFECT = { Might: "±1 HP", Grace: "±1 Defense", Wits: "±1 starting Flame", Presence: "±1 Merit · 3+: Halo 1", Guile: "∓1 gambit cost", Resolve: "±2 Vigor · ±1 Debt" };
@@ -60,7 +60,7 @@
       xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
       origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
       path: D.paths[0].name, discipline: first.name,
-      abilities: {}, mastery: "",
+      abilities: {}, mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
       clan: "", // their hidden clan, in the Shadow Arts
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
@@ -375,6 +375,22 @@
       m = isObj(m) ? m : {}; abs[n] = { talents: m.both ? [0, 1] : [m.talent ? 1 : 0], gift: true };
     });
   }
+  function hasMastery(a) { return !!a && (S.mastery === a || S.masteries.indexOf(a) >= 0); }
+  // What a mastery bought with XP still needs, or "" (GM override lifts the Tier and the talents)
+  function masteryNeeds(a) {
+    var m = S.abilities[a];
+    if (!m) return "Learn the ability first.";
+    if (S.override) return "";
+    return S.tier < 5 ? "Buying a mastery needs Tier V." : m.talents.length < 2 ? "Buying a mastery needs both of the ability's talents." : "";
+  }
+  // Tapping a mastery takes the free one if it's unused (below Tier V it moves there), or buys it.
+  function masteryFree(a) { return S.tier >= 4 && (S.mastery === a || S.masteries.indexOf(a) < 0 && (!S.mastery || S.tier < 5 && !S.override)); }
+  function masteryWhy(a) {
+    if (S.masteries.indexOf(a) >= 0) return lockedWhy("mastery", a);
+    if (masteryFree(a)) return "";
+    var need = masteryNeeds(a);
+    return need ? need + (S.mastery ? " Your free one is on " + S.mastery + ": take it off there to use it here." : "") : xpBlock(MASTERY_COST, "A mastery");
+  }
   function talentPrice(m, n) { return TALENT_COST * Math.max(0, n - (m.gift ? 1 : 0)); }
   function talentText(a, m) {
     var l = (m && m.talents || []).map(function (i) { return a.talents[i]; });
@@ -400,6 +416,7 @@
     var d = disc(S);
     Object.keys(S.abilities).forEach(function (a) { var ab = byName(d.abilities, a); if (!ab || rungWhy(ab)) delete S.abilities[a]; });
     if (S.tier < 4 || !S.abilities[S.mastery]) S.mastery = "";
+    S.masteries = (Array.isArray(S.masteries) ? S.masteries : []).filter(function (a, i, l) { return l.indexOf(a) === i && a !== S.mastery && !masteryNeeds(a); });
     migrateNodes(S.nodes);
     if (S.adv && S.adv.base) migrateNodes(S.adv.base.nodes);
     // the stance you fight in, renamed since
@@ -898,6 +915,8 @@
     var tn = 0, tc = 0;
     takenAbilities().forEach(function (a) { var m = S.abilities[a.name], c = talentPrice(m, m.talents.length); tc += c; tn += c / TALENT_COST; });
     if (tc) { spent += tc; lines.push(tn + " talent" + (tn > 1 ? "s" : "") + ": " + tc); }
+    var mn = S.masteries.length;
+    if (mn) { spent += MASTERY_COST * mn; lines.push(mn + " master" + (mn > 1 ? "ies" : "y") + ": " + MASTERY_COST * mn); }
     Object.keys(S.nodes).forEach(function (t) {
       var c = 0;
       S.nodes[t].forEach(function (id) { c += nodeCost(t, id, free); });
@@ -1028,7 +1047,7 @@
     takenAbilities().forEach(function (a) {
       var m = S.abilities[a.name], b = a.bonus;
       (a.talentBonus || []).forEach(function (tb, i) { if (m.talents.indexOf(i) >= 0) b = merge(b, tb); });
-      if (S.mastery === a.name) b = merge(b, a.masteryBonus);
+      if (hasMastery(a.name)) b = merge(b, a.masteryBonus);
       add(b, a.name);
     });
     var d = disc(S), cm = /gives Armor (\d)/.exec(d.core.text);
@@ -1382,7 +1401,7 @@
     Object.keys(S.abilities).forEach(function (a) { ab[a] = { talents: S.abilities[a].talents.slice(), gift: S.abilities[a].gift }; });
     var nodes = {};
     Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
-    return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, attributes: Object.assign({}, S.attributes),
+    return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, masteries: S.masteries.slice(), attributes: Object.assign({}, S.attributes),
       actions: Object.assign({}, S.actions), merits: Object.assign({}, S.merits),
       words: S.words.slice(), deep: S.deep.slice(), workings: S.workings.slice(), artOpen: S.artOpen,
       relic: ownedRelicPowers().map(function (p) { return p.name; }) };
@@ -1393,6 +1412,7 @@
     if (S.override) return "";
     if (kind === "ability") return base.abilities[a] ? msg : "";
     if (kind === "talent") return base.abilities[a] && base.abilities[a].talents.indexOf(b) >= 0 ? msg : "";
+    if (kind === "mastery") return (base.masteries || []).indexOf(a) >= 0 ? msg : "";
     if (kind === "node") return (base.nodes[a] || []).indexOf(b) >= 0 ? msg : "";
     if (kind === "action") return base.actions && b < (base.actions[a] || 0) ? msg : "";
     if (kind === "merit") return base.merits && b < (base.merits[a] || 0) ? msg : "";
@@ -1604,7 +1624,7 @@
       feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + "</div>";
     h += section("Discipline", esc(d.name), cards + det);
     var fa = freeAbilities(), ta = takenAbilities().length;
-    var ab = '<p class="kc-hint">' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP. An ability's two talents are extras: buy either, both or neither, for " + TALENT_COST + " XP each." + (takenAbilities().some(function (a) { return S.abilities[a.name].gift; }) ? " The talents this character had before they had a price stay free." : "") + " Greyed-out options can't be bought: tap one to see why." + lockedHint() + (S.tier >= 4 ? " At Tier IV one ability also gets its mastery." : "") + '</p><div class="kc-abils">';
+    var ab = '<p class="kc-hint">' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP. An ability's two talents are extras: buy either, both or neither, for " + TALENT_COST + " XP each." + (takenAbilities().some(function (a) { return S.abilities[a.name].gift; }) ? " The talents this character had before they had a price stay free." : "") + " Greyed-out options can't be bought: tap one to see why." + lockedHint() + (S.tier >= 4 ? " One ability gets its mastery free, from Tier IV. At Tier V you can buy the mastery of any ability with both talents, for " + MASTERY_COST + " XP." : "") + '</p><div class="kc-abils">';
     d.abilities.forEach(function (a) {
       var mine = S.abilities[a.name], why = abilityBlock(a), paid = !mine && takenAbilities().length >= freeAbilities();
       ab += '<div class="kc-abil' + (mine ? " on" : "") + dim(why, mine) + '"><button type="button" class="kc-abil-h"' + attrs("ability", a.name) + ' aria-pressed="' + !!mine + '"' + blocked(why) +
@@ -1616,8 +1636,8 @@
           (on ? "" : '<span class="kc-cost">' + (free ? "free" : TALENT_COST + " XP") + "</span>") + "</button>";
       });
       if (mine) {
-        if (S.tier >= 4) ab += '<div class="kc-abil-x">' + chip(S.mastery === a.name, "mastery", a.name, "Mastery", a.mastery) + "</div>";
-        if (S.mastery === a.name) ab += '<p class="kc-up">Mastery: ' + esc(a.mastery) + "</p>";
+        if (S.tier >= 4) ab += '<div class="kc-abil-x">' + chip(hasMastery(a.name), "mastery", a.name, "Mastery · " + (masteryFree(a.name) ? "free" : MASTERY_COST + " XP"), a.mastery, masteryWhy(a.name)) + "</div>";
+        if (S.tier >= 4) ab += '<p class="' + (hasMastery(a.name) ? "kc-up" : "kc-hint") + '">Mastery: ' + esc(a.mastery) + "</p>";
       }
       ab += "</div></div>";
     });
@@ -2106,7 +2126,7 @@
       if (!c) return;
       if (id.indexOf("d:") === 0) {
         var a = byName(d.abilities, c.name), m = S.abilities[a.name] || {};
-        put(a.name, a.type + (a.cost ? " · " + a.cost + " Flame" : "") + " · " + S.discipline, a.text + talentText(a, m) + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), a.type, slotOf(a));
+        put(a.name, a.type + (a.cost ? " · " + a.cost + " Flame" : "") + " · " + S.discipline, a.text + talentText(a, m) + (hasMastery(a.name) ? " Mastery: " + a.mastery + "." : ""), a.type, slotOf(a));
       } else if (id.indexOf("r:") === 0) {
         var rp = relicPower(id.slice(2));
         put(rp.name, rp.type + (rp.cost ? " · " + rp.cost + " Flame" : "") + " · " + relicLabel(), relicText(rp), rp.type, slotOf(rp));
@@ -2163,7 +2183,7 @@
     takenAbilities().forEach(function (a) {
       if (a.type !== "Passive" && a.type !== "Interrupt") return;
       var m = S.abilities[a.name];
-      put(a.name, a.type + " · " + S.discipline, a.text + talentText(a, m) + (S.mastery === a.name ? " " + a.mastery + "." : ""), a.type, slotOf(a));
+      put(a.name, a.type + " · " + S.discipline, a.text + talentText(a, m) + (hasMastery(a.name) ? " " + a.mastery + "." : ""), a.type, slotOf(a));
     });
     return out;
   }
@@ -2456,10 +2476,10 @@
     var tk = takenAbilities();
     for (i = 0; i < Math.max(5, tk.length); i++) {
       var a = tk[i], m = a && S.abilities[a.name];
-      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.talents.length > 1 ? "Both" : m.talents.length ? a.talents[m.talents[0]] : "") : "") + '</div><div class="ac">' + L(a && S.mastery === a.name ? "Mastery: " + a.mastery : "") + "</div>";
+      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.talents.length > 1 ? "Both" : m.talents.length ? a.talents[m.talents[0]] : "") : "") + '</div><div class="ac">' + L(a && hasMastery(a.name) ? "Mastery: " + a.mastery : "") + "</div>";
     }
     h += "</div>";
-    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
+    h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
     h += '<div class="row">' + F(1, x.budget, "XP earned") + F(1, x.spent, "XP spent") + F(1, x.budget - x.spent, "Unspent") + F(4, "", "Manuals / teachers") + "</div>";
     var shown = Object.keys(S.nodes).sort(function (a, b) { return isSide(a) - isSide(b) || S.nodes[b].length - S.nodes[a].length; }).slice(0, 2);
     if (S.form && shown.indexOf(formTree(S.form)) < 0 && shown.length) shown[shown.length - 1] = formTree(S.form);
@@ -2516,7 +2536,7 @@
     h += card(d.signature.name, "Signature", d.signature.text, d.signature.slot);
     tk.forEach(function (a) {
       var m = S.abilities[a.name];
-      h += card(a.name, a.type + (a.cost ? ", " + a.cost + " Flame" : ""), a.text + talentText(a, m) + (S.mastery === a.name ? " Mastery: " + a.mastery + "." : ""), slotOf(a));
+      h += card(a.name, a.type + (a.cost ? ", " + a.cost + " Flame" : ""), a.text + talentText(a, m) + (hasMastery(a.name) ? " Mastery: " + a.mastery + "." : ""), slotOf(a));
     });
     Object.keys(S.nodes).forEach(function (t) {
       var tr = tree(t);
@@ -2707,15 +2727,21 @@
       case "order": S.order = v; break;
       case "fated": S.fated = !S.fated; break;
       case "override": S.override = !S.override; break;
-      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.mastery = ""; } break;
-      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.mastery = ""; } break;
+      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.mastery = ""; S.masteries = []; } break;
+      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.mastery = ""; S.masteries = []; } break;
       case "ability": if (S.abilities[v]) delete S.abilities[v]; else S.abilities[v] = newAbility(); break;
       case "talent": {
         var ab = S.abilities[el.getAttribute("data-a")], at = ab ? ab.talents.indexOf(+v) : -1;
         if (ab) { if (at >= 0) ab.talents.splice(at, 1); else { ab.talents.push(+v); ab.talents.sort(); } }
         break;
       }
-      case "mastery": S.mastery = S.mastery === v ? "" : v; break;
+      case "mastery": {
+        var mi = S.masteries.indexOf(v);
+        if (mi >= 0) S.masteries.splice(mi, 1);
+        else if (masteryFree(v)) S.mastery = S.mastery === v ? "" : v;
+        else S.masteries.push(v);
+        break;
+      }
       case "view": viewTree = v; break;
       case "sel": selNode = { t: el.getAttribute("data-t"), id: v }; break;
       case "treeview": S.treeView = v; break;
@@ -2963,6 +2989,7 @@
     }
     disc(S).abilities.forEach(function (a) { if (!S.abilities[a.name] && !abilityBlock(a)) offer(3, 1, SLOT_TYPES[a.type], function () { S.abilities[a.name] = newAbility(); }); });
     talentsToBuy().forEach(function (q) { var m = S.abilities[q[0]]; offer(talentPrice(m, m.talents.length + 1) - talentPrice(m, m.talents.length), m.talents.length ? 0.5 : 1, false, function () { m.talents.push(q[1]); m.talents.sort(); }); });
+    if (S.tier >= 5 && S.mastery) takenAbilities().forEach(function (a) { if (!hasMastery(a.name) && !masteryWhy(a.name)) offer(MASTERY_COST, 4, false, function () { S.masteries.push(a.name); }); });
     if (artifactRating() >= 2) relicPowers().forEach(function (p) { if (!hasRelicPower(p.name) && p.custom === undefined && !relicGate(p)) offer(p.tier === 1 && !relicGift() ? 0 : relicCost(p), p.tier, SLOT_TYPES[p.type], function () { S.relic.powers.push(p.name); }); });
     return out;
   }
