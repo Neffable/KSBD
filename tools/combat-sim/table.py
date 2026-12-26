@@ -136,6 +136,8 @@ TUNE = dict(
     knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
+    hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
+    bladeless_armor=False,     # the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
@@ -2274,7 +2276,7 @@ class Fight:
         if a.has('Edge of Intent') and declare:
             pen += 1
         if a.disc == 'Cutter' and a.halo >= 3:
-            pen += 2 if a.T >= 3 else 1
+            pen += 2 if a.T >= 3 and TUNE['hair_fine'] != 'now' else 1
             use(a, 'Hair-Fine Edge (Halo)')
         if a.line_now:
             d += a.line_now
@@ -2822,7 +2824,7 @@ class Fight:
             targets = es if ult else [t]
             w = u.F
             for x in targets:
-                self.strike(u, x, wager=w if ult else u.F, label='Bladeless Cut', ignore_armor=True, exposed=False, single=not ult)
+                self.strike(u, x, wager=w if ult else u.F, label='Bladeless Cut', ignore_armor=TUNE['bladeless_armor'], exposed=False, single=not ult)
                 if ult:
                     u.F = w
             u.F = 0
@@ -2938,6 +2940,8 @@ class Fight:
         u.held_back = False
         es = self.enemies(u)
         R = self.round
+        if TUNE['hair_fine'] == 'old' and u.disc == 'Cutter' and u.halo >= 3:
+            u.reach = max(u.reach, 2 if u.T >= 3 else 1)
         # free move toward the target (melee); ranged characters hold back
         u.moved_free = u.moved
         u.sprinted = False

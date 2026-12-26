@@ -25,7 +25,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
 - **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability.
+- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Cutter's Halo active has no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
 - **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
 - Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
@@ -131,8 +131,8 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 *a White-Art-touched swordsman.* A swordsman of single, perfect cuts who eventually cuts without a blade.
 
 - **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
-- **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor and reach Short. *Rung 3:* Ignore 2 Armor and reach Medium.
-- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s bonus, even if you've already had it this round. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
+- **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
+- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It can't be clashed, and it always gets *One Cut*'s bonus. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
