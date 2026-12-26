@@ -150,7 +150,7 @@ A hard-hitting swordsman.
 
 ### Shadeside Knife
 
-*a stealth killer of the Shades.* A stealth killer who steps between shadows and strikes the distracted.
+A stealth killer.
 
 - **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
 - **Halo active, *Smokeless Dark***: For you, any hex with a foe in it has Concealment.
@@ -169,7 +169,7 @@ A hard-hitting swordsman.
 
 ### Duellist
 
-*a counter-fighter.* A one-on-one fighter who waits, reads and punishes.
+A counter-fighter.
 
 - **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
 - **Halo active, *Riposte***: Once a round, when your challenged foe misses you, Strike it (no interrupt used).
@@ -188,7 +188,7 @@ A hard-hitting swordsman.
 
 ### The Hunter
 
-*an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
+A tracker who never loses their quarry.
 
 - **Core trait, *Shadow School***: Choose one of the six schools below at creation. It gives you one effect in a fight and one outside it. *Second School* teaches you more. If you learn [the Shadow Arts](styles/the-shadow-arts.md#clans-and-tricks), your Shadow School is your clan there, and the Form is free. A *Second School* gives you its effects, not a second clan.
 - *Quarry*: at the start of a fight, mark one foe as your Quarry. You always know where it is. The mark gives no bonus by itself, but some schools and abilities work on your Quarry. When it falls, you can spend an action to mark a new one.
