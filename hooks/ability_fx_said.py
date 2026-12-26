@@ -1229,7 +1229,7 @@ TALENTS = {
     "Hidden Reserve": {
         "If nobody clashes, gain 1 Flame": [tag("hiddenFlame")],
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
-        "Once a fight, add your Tier to your total after the reveal": [P("clash", n="T", once="fight", **iff("!clasher"))]},
+        "When a foe clashes with your hidden wager and loses, your Strike is a crit": [tag("hiddenCrit")]},
     "Unseen Blade": {
         "That Strike also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("first", "concealed"))],
         "You stay hidden after it": [P("stay", n=1, **iff("first"))],
