@@ -158,6 +158,9 @@ TUNE = dict(
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     parry='2/3',               # Defense a Parry adds, without and with its Talent A (before: '3/5')
+    parry_cost='2/1',          # Flame a Parry costs, without and with its Talent B (before: '0/0')
+    parry_when='spare',        # policy: Parry whenever there's Flame for it ('always'), with 3 or more left over ('spare'), or never ('')
+    parry_roll='before',       # Parry before the attack is rolled (tried: 'after', once it's known to hit, and only if that turns it into a miss)
     parry_pick='B',            # build: the Duellist's Parry talents ('A', 'B', 'AB')
     lunge='sprint',            # the Duellist's Lunge: Sprint and Strike as one action, used for every Strike it can be (before: 'reach', a Strike that reaches Short, then a move to Close)
     lunge_pick='',             # build: 'B' takes Lunge's second talent (from Short, +1 boon) in place of the first, 'mastery' its mastery from Tier IV in place of Parry's, 'none' neither
@@ -1699,13 +1702,8 @@ class Fight:
                         self.status(a, 'Dazed', src=w)
                     self.writhing(w, a)
                     return 0, True, None
-            if t.has('Parry') and (self.interrupt_free(t) or (t.has('Parry mastery') and t.once['parry_r'] != self.round)) \
-                    and (big or t.HP < t.maxHP * 0.8):
-                if t.has('Parry mastery') and t.once['parry_r'] != self.round:
-                    t.once['parry_r'] = self.round
-                else:
-                    self.spend_interrupt(t)
-                use(t, 'Parry')
+            if TUNE['parry_roll'] == 'before' and (big or t.HP < t.maxHP * 0.8) and self.can_parry(t):
+                self.pay_parry(t)
                 t.parrying = True
                 n = int(TUNE['parry'].split('/')[t.has('Parry A')])
                 t.foreseen = getattr(t, 'foreseen', 0) + n
@@ -1765,8 +1763,29 @@ class Fight:
             self.L(f'    {t.name} ({nm}): +{t.foreseen} Defense.')
         return curse, miss, redirect
 
+    def can_parry(self, t):
+        if not t.has('Parry') or not TUNE['parry_when'] or not (self.interrupt_free(t) or t.has('Parry mastery') and t.once['parry_r'] != self.round):
+            return False
+        return t.F >= int(TUNE['parry_cost'].split('/')[t.has('Parry B')]) + (3 if TUNE['parry_when'] == 'spare' else 0)
+
+    def pay_parry(self, t):
+        if t.has('Parry mastery') and t.once['parry_r'] != self.round:
+            t.once['parry_r'] = self.round
+        else:
+            self.spend_interrupt(t)
+        cost = int(TUNE['parry_cost'].split('/')[t.has('Parry B')])
+        if cost:
+            t.F -= cost
+            self.gain_halo(t)
+        use(t, 'Parry')
+
     def after_roll_defence(self, a, t, r, defend, boons, bonus_hit, art):
-        """Interrupts used once a Strike on a character is known to hit: Swat Flies, Contradiction."""
+        """Interrupts used once a Strike on a character is known to hit: Swat Flies, Contradiction (and Parry, with parry_roll)."""
+        n = int(TUNE['parry'].split('/')[t.has('Parry A')])
+        if TUNE['parry_roll'] == 'after' and r < defend + n and self.can_parry(t):
+            self.pay_parry(t)
+            self.L(f'    {t.name} parries: +{n} Defense, and it misses.')
+            return -99
         if t.has('Swat Flies') and a.T <= t.T and self.interrupt_free(t):
             free = t.has('Swat Flies mastery') and t.once['swat_r'] != self.round
             cap = {'tier': t.T, 'half': (t.T + 1) // 2, 'one': 1, 'onetwo': 1 if t.T < 3 else 2}[TUNE['swat_uses']]

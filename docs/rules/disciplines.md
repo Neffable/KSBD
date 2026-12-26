@@ -177,7 +177,7 @@ A counter-fighter.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Parry** | Interrupt | Add +2 to your Defense against one attack. | Add 3 instead | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
+| **Parry** | Interrupt (2 Flame) | Add +2 to your Defense against one attack. | Add 3 instead | Parry costs 1 Flame | Once a round it doesn't use your interrupt |
 | **Next Challenger** | Passive | When your challenged foe falls, Challenge another at once. | You also gain 1 Flame when you do | Your first attack against the new foe gets +1 boon | You Challenge two foes at the start of a fight |
 | **Feint Master** | Passive | Feint costs you 1 less. | Your Strikes against a foe you've Exposed get +1 boon | The first time you Feint each foe in a fight, it's also Dazed | A foe you Feint can't use interrupts until the Exposed condition clears |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target is also Disarmed | Bind the Blade costs 1 Flame | When it hits, make a Strike against that foe as part of the same action. You still pay its wager |
