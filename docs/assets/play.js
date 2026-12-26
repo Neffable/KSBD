@@ -541,7 +541,7 @@
     "Signature": "Halo 6+: your Signature. It drops Halo to 0."
   };
   var SIGTEXT = {
-    "Bladeless Cut": "A Strike at any foe in sight. It ignores Armor and cover, it can't be clashed, and it always gets One Cut's bonus, even if you've already had it this round.",
+    "Bladeless Cut": "A Strike at any foe in sight. It can't be clashed, and it always gets One Cut's bonus.",
     "Sparrow Pecks the Ox": "A Strike that ignores Guard and Scale. The target is knocked Prone and Stunned.",
     "That's Our Boss!": "With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.",
     "Pillar of Basalt": "Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.",
@@ -10019,7 +10019,7 @@
     u.halo = 0;
     log("sig", nm(u) + " uses their Signature: <b>" + esc(u.sig) + "</b>.");
     await pause(500);
-    if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", ignoreArmor: true, ignCover: true, noClash: true }); }
+    if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", noClash: true }); }
     else if (u.sig === "Sparrow Pecks the Ox") { T().struck = true; await strike(u, t, Math.max(0, o.wager || 0), { label: "Sparrow Pecks the Ox", ignoreScale: true, onHit: function (x) { setStatus(x, "Prone", 1, u); setStatus(x, "Stunned", 1, u); log("pc", nm(x) + " is knocked down and Stunned."); } }); }
     else if (u.sig === "That's Our Boss!") { setStatus(t, "Immobile", 1, u); if (t.kind !== "mob") setStatus(t, "Exposed", 1, u); G.bossPile = t.id; lackeysOf(u).forEach(function (c) { setCell(c, t.pos, rowOf(t)); }); log("pc", "The crew piles onto " + nm(t) + ": Immobile and Exposed, and every Press against it this round gives double Flame."); }
     else if (u.sig === "Pillar of Basalt") { u.pillar = true; log("pc", "A pillar of basalt rises around " + nm(u) + ": Strikes on allies at Close hit him instead, at half damage."); }
@@ -12917,7 +12917,7 @@
       if (u.tpl === "angel" && !u.once.holy && (p.id === "Strike" || p.id === "Judgment")) out += '<label class="kp-chk"><input type="checkbox" data-opt="holy" ' + (p.holy ? "checked" : "") + "> Holy Fire (once a fight: ignore Armor)</label>";
       // the amount is set here, and a tap on a lit foe attacks with it
       var capText = [a.cap && a.cap(u) < u.F ? "cap " + a.cap(u) : "", wr.far ? "and " + wr.far + " more for the distance" : ""].filter(Boolean).join(", ");
-      var rows = wagerChoices(u, t, min, max, { far: wr.far, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || p.id === "Signature" && u.sig === "Bladeless Cut" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
+      var rows = wagerChoices(u, t, min, max, { far: wr.far, hands: hands, will: a.will && p.spendWill && !a.wtext ? u.will : 0, bladeless: p.id === "Signature" && u.sig === "Bladeless Cut", ignoreArmor: p.id === "Judgment" || (p.holy && u.tpl === "angel") || !!(gat && gat.pierce === "all"), gen: gat });
       var now = rows.filter(function (c) { return c.v === p.wager; })[0] || rows[0];
       out += '<div class="kp-wcard"><p>' + wagerIntro(u, t, min, max, capText, "", true) + '</p><div class="kp-wset" role="group" aria-label="Flame to wager">' + rows.map(function (c) {
         return '<button type="button" class="kp-btn' + (c === now ? " kp-on" : "") + '" data-wset="' + c.v + '" aria-pressed="' + (c === now) + '" aria-label="' + esc(c.label) + '"><b>' + c.v + "</b><small>" + (c.v === u.F && c.v > 0 ? "all in" : c.lo === c.hi ? c.hi : c.lo + "–" + c.hi) + "</small></button>";

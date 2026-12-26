@@ -1224,6 +1224,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Hair-Fine Edge only cuts Armor** (December 2026). The Cutter's Halo active is now just "your Strikes ignore 1 Armor". It also made Strikes reach Short, and from rung 3 ignored 2 Armor and reached Medium. The Cutter still wins 74% of the Hard and Deadly fights (600 each). The simulated Cutter doesn't use reach well: with the longer reach it won no more than without. A player who used it to stay out of danger may feel the change more. `TUNE=hair_fine=old` goes back.
 
+**Bladeless Cut no longer ignores Armor or cover** (December 2026). It still can't be clashed and always gets *One Cut*'s bonus. The Cutter still wins 74% (600 each). The simulation never let it ignore cover, so only the Armor is measured. `TUNE=bladeless_armor=True` goes back.
+
 **The Duellist's list** (December 2026). *Next Challenger* can be taken from Tier I, *Parry* is only +3 Defense against one attack, and *Second Intention* (keep all your Flame when a Strike misses) is gone. The Duellist wins 78% of the Hard and Deadly fights (600 each), where it won 83%. Nearly all of that is *Second Intention*: a missed Strike now costs its Flame, as it does for everyone else. *Parry* and *Riposte* are separate interrupts again, so doing both takes *Parry*'s mastery or two rounds, which makes no difference to the win rate. `TUNE=duel=old` goes back to the old list.
 
 `TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
