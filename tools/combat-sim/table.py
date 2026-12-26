@@ -145,6 +145,7 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
+    counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
@@ -4133,12 +4134,14 @@ class Fight:
         # pick a target: Hatred first, then the nearest, at random among them
         if f.S('Hatred') and f.hated is not None and f.hated.alive():
             t = f.hated
-        elif TUNE['edge_review'] and any(getattr(p, 'perfect_counter', False) and getattr(p, 'challenged', None) is f for p in pcs):
+        elif TUNE['counter_pull'] == 'must' and TUNE['edge_review'] and any(getattr(p, 'perfect_counter', False) and getattr(p, 'challenged', None) is f for p in pcs):
             # Perfect Counter: the challenged foe must attack the Duellist if it can
             t = next(p for p in pcs if getattr(p, 'perfect_counter', False) and p.challenged is f)
         else:
-            dmin = min(band(f, p) for p in pcs)
-            near = [p for p in pcs if band(f, p) <= max(dmin, f.reach) + (1 if self.R['gm'] == 'focus' else 0)]
+            sane = [p for p in pcs if not getattr(p, 'perfect_counter', False)] if TUNE['counter_pull'] == 'avoid' else pcs
+            sane = sane or pcs
+            dmin = min(band(f, p) for p in sane)
+            near = [p for p in sane if band(f, p) <= max(dmin, f.reach) + (1 if self.R['gm'] == 'focus' else 0)]
             if self.R['gm'] == 'focus':
                 t = min(near, key=lambda p: (p.HP + p.vig, p.defense()))
             else:
