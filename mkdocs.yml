@@ -206,6 +206,7 @@ nav:
           - Character sheet: rules/character-sheet.md
       - Behind the rules:
           - Design status: rules/design-status.md
+          - Developers' to-do: rules/to-do.md
           - Mock fights: rules/playtest.md
           - Simulated playtest: rules/simulated-playtest.md
   - Developer resources:

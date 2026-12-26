@@ -89,6 +89,7 @@ One person is the **game master** (GM). They describe the world and play everyon
 | Page | What's in it |
 | --- | --- |
 | [Design status](design-status.md) | Where the rules come from, the decisions made and what's still to build |
+| [Developers' to-do](to-do.md) | Problems and ideas to cover in the future |
 | [Mock fights](playtest.md) and the [simulated playtest](simulated-playtest.md) | Thousands of computer-run fights used to tune the numbers |
 
 ## When the game is set
