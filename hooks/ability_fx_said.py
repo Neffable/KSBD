@@ -1163,7 +1163,7 @@ TALENTS = {
         "That effect can't be put on you again until the end of the next round": [frider("Sever", on="self:clear", set={"hold": 1})],
         "It ends every ongoing effect on you that you choose": [frider("Sever", on="self:clear", set={"all": 1})]},
     "Still Mind": {
-        "When one of these is negated by Still Mind, gain 1 Flame": [tag("mindFlame")],
+        "When one of these is negated by Still Mind, gain 1 Flame (once a round)": [tag("mindFlame")],
         "Add Stunned to Still Mind": [tag("mindStun")],
         "Gain immunity to one of these, chosen when you take this mastery": [tag("mindPick")]},
     "Cut the Arrow": {

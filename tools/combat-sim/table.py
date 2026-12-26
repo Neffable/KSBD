@@ -112,6 +112,7 @@ TUNE = dict(
     paper='one',               # paper soldiers make 'one' Press between them (before: 'each' Presses)
     lovely_allies=True,        # Lovely Lie also covers allies within Short (before: only you, talent B)
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
+    edge_halo3=False,          # the Shadeside Knife's Smokeless Dark gives +1 Defense while Concealed from Tier III (before: True)
     knife_end=True,            # Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
     jugg_momentum1=False,      # tried: Momentum after moving one band
@@ -317,7 +318,7 @@ class U:
             d += 2 if (self.T >= 2 and TUNE['challenge2']) else 1  # Duellist's Challenge
         if att is not None and getattr(self, 'brand', None) is att:
             d += 1  # Wasp school
-        if self.disc == 'Shadeside Knife' and self.halo >= 3 and self.T >= 3 and self.S('Concealed'):
+        if TUNE['edge_halo3'] and self.disc == 'Shadeside Knife' and self.halo >= 3 and self.T >= 3 and self.S('Concealed'):
             d += 1  # Smokeless Dark, rung 3
         return d
 

@@ -580,7 +580,7 @@
     ],
     hunter: [
       { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Hunter's Patience", "Lizard Patience"], buys: "Grace 4. Rung 2: Hunter's Patience. Node: Lizard Patience." },
-      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Hunter's Patience", "Lizard Patience", "Pack", "Only Shadows", "Antidote Habit"], load: ["Pack"], buys: "Grace 4, Resolve 3. Rung 3: Shadow-Step as often as you like; Pack. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
+      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Hunter's Patience", "Lizard Patience", "Pack", "Only Shadows", "Antidote Habit"], load: ["Pack"], buys: "Grace 4, Resolve 3. Rung 3: Pack. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
     ]
   };
   Object.keys(GROWN).forEach(function (k) {
@@ -1681,9 +1681,9 @@
   function stillMind(t, s, src) {
     if (s === "Hatred" && S(t, "Hatred") && t.st.Hatred.of) t.hated = t.st.Hatred.of; // still the foe they hated before
     fx("act", { on: t.id, text: "Still Mind", snd: "buff" }); // over their head for a couple of seconds
-    var pay = src !== t && gtag(t, "mindFlame");
+    var pay = src !== t && !t.roundFlags.mindFlame && gtag(t, "mindFlame"); // once a round, the mastery's status included
     log("pc", nm(t) + (s === "Hatred" ? " isn't given Hatred" : " isn't " + s) + (pay ? ", and gains 1 Flame" : "") + " (Still Mind).");
-    if (pay) addFlame(t, 1);
+    if (pay) { t.roundFlags.mindFlame = true; addFlame(t, 1); }
   }
   // a player's own hero chooses whether Still Mind is spent on what's coming
   async function settleMind(t) {
@@ -7188,7 +7188,7 @@
       avail: function (u, t) { return first(foeTarget(t), t && t.id === u.quarry ? "already your Quarry" : "", quarryPaid(u) ? needAct() : !quarryFell(u) && u.quarryLocked ? "the Quarry is set until it falls" : ""); },
       run: async function (u, t) { if (quarryPaid(u)) T().acts--; nameQuarry(u, t); u.quarryLocked = true; } },
     { id: "Shadow-Step", group: "free", show: function (u) { return u.tpl === "hunter"; },
-      avail: function (u) { var q = byId(u.quarry); return first(haloLit(u, 3) ? "" : "needs Halo 3", u.roundFlags.shadow && u.T < 3 ? "once a round" : "", alive(q) ? "" : "no Quarry", q && band(q, u) === 0 ? "already at Close" : ""); },
+      avail: function (u) { var q = byId(u.quarry); return first(haloLit(u, 3) ? "" : "needs Halo 3", u.roundFlags.shadow ? "once a round" : "", alive(q) ? "" : "no Quarry", q && band(q, u) === 0 ? "already at Close" : ""); },
       run: async function (u) { u.roundFlags.shadow = true; var q = byId(u.quarry); setCell(u, q.pos, rowOf(q)); log("pc", nm(u) + " shadow-steps to Close with " + nm(q) + "."); } },
     // ---- White Hand free moves
     { id: "Divided Self", group: "free", picker: "teleport", show: function (u) { return u.tpl === "white" || (u.custom && u.form === "Divided Self"); },
