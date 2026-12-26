@@ -1934,7 +1934,7 @@ You and your mount are one fighter with two bodies. The further you ride before 
 { #the-mount }
 
 - **The bond.** You have one bonded mount at a time. Bonding a new one takes a long rest. It has HP equal to 4 + your Tier × 2, as any mount does.
-- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you both count as standing in Concealment, though not for [Hide](combat.md#holding-back).
+- **Its nature.** Choose one when you bond. A **machine** has +1 Armor and extra HP equal to your Tier. A **beast** fights by itself: if none of your attacks hit this turn, at the end of it the beast deals 1 damage (2 from Tier IV) to a foe at Close, less Armor. A **shade** rides through walls and ignores Difficult ground, and you can [Hide](combat.md#holding-back) anywhere while you ride it.
 - **Speed.** Riding out and back counts. Teleporting, being pushed and moving on someone else's turn don't. Your Speed drops to 0 when a turn ends in which you didn't ride, and when you're no longer mounted.
 - **Wrecked.** At 0 HP a bonded mount is wrecked, not dead. It's out of action until you take a long rest.
 - **On foot.** Nothing in this tree works unless you're mounted, except nodes that say **Works on foot**.
