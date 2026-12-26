@@ -209,7 +209,7 @@ Pick a Tier above the quick-start heroes on the setup screen to play the same si
 | Vorga | Might 4. The crew grows by two and gets +1 Defense; *Swarm*. Node *Ringside Crowd* | Grace 2. *Loyalty* also lowers the target's Guard; *Rally*. Nodes *Dedicated to Foolishness*, *Bear Hug* |
 | Ithiel | Might 4. Guilty foes take a curse on attacks against her allies; *Arrest*. Node *Second Petal* | Grace 2. *Burning Emblem* reaches Short and gives 1 vigor; *Oath of Service*. Nodes *Stiff Sadness*, *Shell of Ages* |
 | Seo | Wits 4. *Imperceptible Speed* teleports; *Slow Time* | Grace 3. The shade swap is free once a round; *Space Cut* |
-| Nix | Grace 4. *Hunter's Patience*. Node *Lizard Patience* | Resolve 3. *Pack*. Nodes *Only Shadows*, *Antidote Habit* |
+| Nix | Grace 4. *Hunter's Patience*. Node *Lizard Patience* | Resolve 3. *Go for the Throat*, *Harry*. Nodes *Only Shadows*, *Antidote Habit* |
 
 Oath of Service names the ally with the least HP at the start of the fight.
 

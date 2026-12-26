@@ -115,6 +115,18 @@ const srv = http.createServer((q, s) => {
     });
     A.deepEqual(got, ['Backstab', 'Fade,Whisper Network', 12, 'd:Backstab']); await c.close();
   }
+  // a Hunter from when the Shadow School was their clan: the Form stays free, Hamstring has a new name
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('hunter: ' + e.stack)); await p.goto(U + '/rules/creator/'); await p.waitForFunction(() => window.KSBDCreator);
+    const old = await p.evaluate(() => {
+      const B = Object.assign(KSBDCreator.blank(), { name: 'Old Hunter', tier: 2, xpEarned: 12, path: 'Edge', discipline: 'The Hunter', loadout: ['d:Hamstring'], clan: 'Moth', nodes: { 'The Shadow Arts': ['root'] } });
+      B.abilities = { Hamstring: { talents: [0] }, 'Second School': { talents: [] }, Track: { talents: [] } }; delete B.formGift; return B;
+    });
+    const see = async build => { await p.evaluate(s => { localStorage.setItem('ksbd-creator-v1', JSON.stringify(s)); }, build); await p.reload(); await p.waitForFunction(() => window.KSBDCreator); return p.evaluate(() => { const S = KSBDCreator.S; return [Object.keys(S.abilities).join(), S.abilities['Bring It Down'].talents.join(), S.lost.map(l => l.n).join(), S.loadout.join(), S.clan, S.formGift, KSBDCreator.xpLeft()]; }); };
+    const was = await see(old), now = await see(Object.assign({}, old, { formGift: '' }));
+    A.deepEqual(was, ['Bring It Down', '0', 'Second School,Track', 'd:Bring It Down', 'Moth', 'The Shadow Arts', now[6] + 3]); await c.close();
+  }
   A.deepEqual(errs, []);
   console.log('ok'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

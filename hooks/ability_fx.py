@@ -297,7 +297,7 @@ FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "no
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
-           "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred",
+           "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred", "aQuarry",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
            "tNew", "firstTurn", "tRound", "tPressed", "crit", "wager", "by", "extraTurn", "headMove", "below", "bigger", "legend", "tHolds", "movedLast",
@@ -1269,7 +1269,7 @@ CODED = {
     "Two Steps", "Second Petal", "Shell of Ages", "Divide the Many",
     "Dedicated to Foolishness", "All or Nothing", "Bear Hug", "Ringside Crowd", "Stiff Sadness", "Still Mind", "Antidote Habit",
     "Deep Well", "Read the Line", "Swarm", "Resplendent Soul", "The Circle", "First Cut", "Pankration Hold", "Lizard Skin", "Only Shadows",
-    "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Pack", "Hunter's Patience",
+    "Make an Example", "Get Him!", "Rally", "Draw and Cut", "Hunter's Patience",
     # Pankrash Circle Fighting
     "Lam Tavern Stance", "Planted Feet", "Round and Back", "Heavier Than It Looks", "Take Root", "Behind the Stone", "The Unmoved", "Into the Next One",
     "Empty the Hand", "Borrowed Strength", "Arrows Too", "Meant for Them", "Everything Comes Round", "Bigger They Are", "Over the Hip", "Caught Mid-Swing",
@@ -1532,7 +1532,7 @@ INT_DO = {"def", "curse", "worse", "miss", "cancel", "redirect", "half", "zero",
           "selfSt", "kettle", "moveTgt", "overbear", "after", "hurtSrc", "clashWin", "stop", "turn", "act",
           "shadePress", "hammer", "boonVs", "hold", "curseNext", "healTgt", "startFlame", "disarm", "skin", "debt",
           "vigor2", "hook", "lackey", "soldier", "clearSelf", "flameTgt", "haloWager", "noAtk", "reflectHalf", "clashFor", "absorb", "outMiss", "shout", "vertSrc", "vertHit", "mount", "speed", "seal", "drift", "brow"}
-INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
+INT_IF = {"sorcery", "cutSpell", "form", "lesson", "adrift", "aVert", "aClose", "aTierLE", "tLower", "aWithin", "aHatred", "aQuarry", "devil", "aBreached", "tDebt", "mounted", "seal", "focused", "seen"}
 
 # (pattern, what it says about the moment)
 INT_TRIG = [
@@ -1563,6 +1563,7 @@ INT_TRIG = [
     (r"[Ww]hen a foe attacks an ally within Short whose Tier is lower than yours", dict(on="attacked", who="ally", r=1, **{"if": ["tLower"]})),
     (r"[Ww]hen a foe at Medium or closer Strikes an ally", dict(on="attacked", who="ally", r=9, k="strike", **{"if": ["aWithin:2"]})),
     (r"[Ww]hen a foe that hates you attacks an ally instead", dict(on="attacked", who="ally", r=9, **{"if": ["aHatred"]})),
+    (r"[Ww]hen your Quarry attacks an ally", dict(on="attacked", who="ally", r=9, **{"if": ["aQuarry"]})),
     (r"[Aa]fter a foe declares an attack", dict(on="attacked", who="any", r=9)),
     (r"[Ww]hen a hit would defeat you|[Ww]hen you'd be defeated", dict(on="defeat")),
     (r"[Ww]hen an ally at Close would be defeated", dict(on="defeat", who="ally", r=0)),
@@ -1583,7 +1584,7 @@ INT_FX = [
     (r"(?:leave a shade behind and )?move one band(?: away)?(?:, ignoring Withdraw)?", [dict(e="move", n=1)], None),
     (r"move one band away and halve the damage", [dict(e="move", n=1), dict(e="half")], None),
     (r"become Concealed", [dict(e="conceal")], None),
-    (r"(?:that attack|it|the attack) takes a curse", [dict(e="curse")], None),
+    (r"(?:your beast gets in the way and )?(?:that attack|it|the attack) takes a curse", [dict(e="curse")], None),
     (r"the foe is Exposed to your next Strike", [dict(e="stSrc", st=["Exposed"])], None),
     (r"roll a d6; on (\d)-6 it's a miss instead", lambda m: [dict(e="miss", chance=int(m.group(1)))], None),
     (r"turn a hit from a weapon into a miss on a d6 roll of (\d)-6",
@@ -1860,8 +1861,6 @@ def read_talent(name, spec, text):
             return "full", [dict(x="irider", to=name, set={"r": n})]
         if any(x["x"] == "give" for x in fx):
             return "full", [dict(x="frider", to=name, on="give", set={"r": n})]
-        if name == "Pack":
-            return "none", []
     if out_of_fight(s):
         return "story", []
     return "none", []

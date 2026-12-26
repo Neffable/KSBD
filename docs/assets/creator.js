@@ -380,6 +380,15 @@
     if (l) { m.was = l.n; if (l.gift) m.gift = true; }
     return m;
   }
+  // the rules gave an ability a new name: a character who has it keeps its talents and mastery
+  function renameAbility(from, to) {
+    if (!S.abilities[from]) return;
+    if (!S.abilities[to]) S.abilities[to] = S.abilities[from];
+    delete S.abilities[from];
+    if (S.mastery === from) S.mastery = to;
+    if (Array.isArray(S.masteries)) S.masteries = S.masteries.map(function (n) { return n === from ? to : n; });
+    if (Array.isArray(S.loadout)) S.loadout = S.loadout.map(function (id) { return id === "d:" + from ? "d:" + to : id; });
+  }
   function dropAbility(n) { var m = S.abilities[n]; delete S.abilities[n]; if (m && m.was) S.lost.unshift({ n: m.was, gift: !!m.gift }); }
   function migrateTalents(abs) {
     Object.keys(abs || {}).forEach(function (n) {
@@ -440,6 +449,7 @@
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
     var d = disc(S);
     S.lost = (Array.isArray(S.lost) ? S.lost : []).filter(function (l) { return isObj(l) && typeof l.n === "string"; });
+    if (S.discipline === "The Hunter") renameAbility("Hamstring", "Bring It Down");
     Object.keys(S.abilities).forEach(function (a) {
       var ab = byName(d.abilities, a);
       if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }
@@ -1334,8 +1344,8 @@
       nodes: {}, words: ["Space", "Cut", "Bind", "Turn", "Self"], attributes: { Might: 1, Grace: 2, Wits: 3, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Study", "forbidden texts"], ["Sneak", "slipping through crowds"]], weapon: { name: "Knife", size: "Light", tags: ["Concealable"] }, armour: "None",
       actions: { Study: 3, Sense: 2, Sneak: 1 }, merits: { Contacts: 1, Resources: 1 }, creed: "Atru Mystic", convictions: ["Every secret has a price", "My master's library", "Time is mine"] },
     { title: "Goblin shadow hunter", pitch: "A goblin assassin who smells fear, picks one quarry and never lets it go.",
-      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Hamstring"],
-      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge", "Centipede Grip"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
+      origin: "Servant", people: "Goblin", path: "Edge", discipline: "The Hunter", abilities: ["Unseen Blade", "Bring It Down"],
+      nodes: { "The Shadow Arts": ["root", "Panther Silence", "Lizard Skin", "Coated Edge"] }, clan: "Panther", attributes: { Might: 1, Grace: 3, Wits: 2, Presence: 1, Guile: 3, Resolve: 2 }, specialties: [["Sense", "smelling fear"], ["Sneak", "rooftops"]], weapon: { name: "Throwing knives", size: "Light", tags: ["Thrown", "Concealable"] }, armour: "Light",
       actions: { Sneak: 3, Sense: 2, Sway: 1 }, merits: { Contacts: 2 }, creed: "Royalty", convictions: ["My guild", "The contract is sacred", "No witnesses"] }
   ];
 

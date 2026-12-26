@@ -289,7 +289,9 @@ SAID = {
     "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
-    "Your Quarry can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", st=["Hamstrung"], **iff("tQuarry"))],
+    "Your beast Strikes your Quarry anywhere within Medium": [A(kind="strike", reach=2, **iff("tQuarry"))],
+    "It uses your numbers, and you pay the wager": NOTE,
+    "Your beast holds your Quarry, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", st=["Hamstrung"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
@@ -1256,13 +1258,18 @@ TALENTS = {
         "Those Strikes also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("tQuarry"))],
         "You also get +1 Defense against your Quarry": [P("def", n=1, **iff("tQuarry"))],
         "Those Strikes get +2 Edge instead": [P("dmg", n=1, on="strike", **iff("tQuarry"))]},
-    "Hamstring": {
-        "It's also Exposed": [rider("Hamstring", st=["Exposed"])],
-        "It's also knocked Prone": [rider("Hamstring", st=["Prone"])]},
-    "Pack": {
-        "The ally's Press lowers Guard by 1 more": [tag("packGuard")],
-        "Two allies join in instead of one": [tag("pack2")],
-        "The ally also makes a Strike using your Edge": [tag("packStrike")]},
+    "Go for the Throat": {
+        "The Strike gets +1 Edge": [rider("Go for the Throat", edge=1)],
+        "+1 boon if your Quarry is Immobile": [rider("Go for the Throat", boons=1, **iff("tSt:Immobile"))],
+        "Once a round, when your Quarry is caught in one of your traps, your beast can Strike it at once": [tag("trapBite")],
+        "You still pay the wager": NOTE},
+    "Harry": {
+        "If the attack misses, gain 1 Flame": [irider("Harry", miss=[dict(e="flame", n=1)])],
+        "It works when any foe attacks an ally, not only your Quarry": [irider("Harry", set={"if": []})],
+        "Once a round, it doesn't use your interrupt": [irider("Harry", set={"free": "round"})]},
+    "Bring It Down": {
+        "It's also Exposed": [rider("Bring It Down", st=["Exposed"])],
+        "It's also knocked Prone": [rider("Bring It Down", st=["Prone"])]},
     "Vigor Wash": {
         "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
         "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},

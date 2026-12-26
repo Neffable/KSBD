@@ -388,8 +388,8 @@
       name: "Nix", title: "Goblin shadow hunter", path: "Edge", disc: "The Hunter", origin: "Servant", creed: "Royalty",
       Def: 11, HP: 13, armor: 1, guard: 3, edge: 3, hit: 2, F: 0, halo: 0, vigmax: 5, reach: 2,
       gear: "Throwing knives (Light; Thrown), light armour. Centipede Grip: +1 Edge.",
-      form: "Clan Initiate", clan: "Lizard", abil: ["Hamstring", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
-      loadout: ["Hamstring"],
+      form: "Clan Initiate", clan: "Lizard", abil: ["Bring It Down", "Unseen Blade", "Quarry", "Lizard Skin", "Coated Edge"],
+      loadout: ["Bring It Down"],
       halo3: "Who Hunts Who?: your Quarry's Strikes against you take a curse.",
       sig: "Nowhere Left", conv: "The contract is sacred", convWhen: "she attacks her Quarry", convOn: "quarry"
     }
@@ -551,7 +551,6 @@
     "Divided Self": "Once a turn, spend your Will die to teleport one band per point shown (Medium at most), ignoring Withdraw.",
     "Imperceptible Speed": "Once a round, after any ally acts, move one band (ignoring Withdraw).",
     "Fold Space": "Your free move can be a teleport, up to Medium.",
-    "Hamstring": "Gambit: your Quarry can't Sprint or Withdraw until the end of its next turn.",
     "Unseen Blade": "A foe that hasn't noticed you counts as Exposed to your first Strike.",
     "Quarry": "Mark one foe. A Hunter's Quarry counts as having 2 less Guard against their Strikes. When it falls, marking a new one takes an action, unless you have Next Trail.",
     "Lizard Skin": "Lizard trick. Become Concealed as a free action whenever no foe is at Close. First time: even with a foe at Close.",
@@ -607,7 +606,7 @@
     ],
     hunter: [
       { d: { Def: 1, HP: 4, guard: 1, edge: 1, F: 1, vigmax: 1 }, abil: ["Hunter's Patience", "Lizard Patience"], buys: "Grace 4. Rung 2: Hunter's Patience. Node: Lizard Patience." },
-      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Hunter's Patience", "Lizard Patience", "Pack", "Only Shadows", "Antidote Habit"], load: ["Pack"], buys: "Grace 4, Resolve 3. Rung 3: Pack. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
+      { d: { Def: 1, HP: 8, guard: 2, edge: 2, F: 2, vigmax: 4 }, abil: ["Hunter's Patience", "Lizard Patience", "Go for the Throat", "Harry", "Only Shadows", "Antidote Habit"], load: ["Go for the Throat"], buys: "Grace 4, Resolve 3. Rung 3: Go for the Throat and Harry. Nodes: Lizard Patience, Only Shadows, Antidote Habit." }
     ]
   };
   Object.keys(GROWN).forEach(function (k) {
@@ -642,7 +641,6 @@
     "Space Cut": "A Strike that divides space: it ignores Armor and cover, reaching Medium.",
     "Hunter's Patience": "Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier).",
     "Lizard Patience": "Your first Strike from concealment each fight also ignores Armor.",
-    "Pack": "You and an ally each Press your Quarry; you gain the Flame from both.",
     "Only Shadows": "Becoming Concealed also gives +1 Defense until your next turn.",
     "Antidote Habit": "You can't be Poisoned."
   });
@@ -685,6 +683,7 @@
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
   function sigNamed(n) { return { "Bladeless Cut": "Final Slash", "The Empty One Watches": "Nowhere Left" }[n] || n || ""; }
+  function abNamed(n) { return n === "Hamstring" ? "Bring It Down" : n; } // renamed in December 2026
   function registerOne(key, c) {
     if (!c || !c.name) return;
     // saved before the Breath Path gave +1 Guard: the creator hasn't added it to these numbers
@@ -695,7 +694,7 @@
       name: c.name, title: c.title || c.disc, path: c.path, disc: c.disc, origin: c.origin, creed: c.creed, T: clamp(+c.tier || 1, 1, 5),
       Def: c.Def, HP: c.HP, armor: c.armor, guard: c.guard + late, edge: c.edge, hit: c.hit || 0, F: c.F || 0, halo: c.halo || 0,
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
-      gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).slice(), loadout: (c.loadout || []).slice(),
+      gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: c.halo3 || "", sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
       alts: altForms(c).map(function (a) { a.guard += late; return a; }), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
@@ -2121,6 +2120,10 @@
       log("pc", "The arrow " + nm(fb) + " loosed before the fight comes down on " + nm(ft) + " (Nowhere to Hide).");
       await strike(fb, ft, guardOf(ft, fb), { label: "Nowhere to Hide", dmg: ft.guilty ? 0 : fb.T, noPay: true, unpaid: true, noReact: true });
     }
+    while (G.bites && G.bites.length && !G.over) {
+      var bt = G.bites.shift(), bh = byId(bt.by), bq = byId(bt.id);
+      if (alive(bh) && alive(bq)) await trapBite(bh, bq);
+    }
     await gLastActs();
     for (var si = 0, sl = G.units.filter(function (u) { return u.slipAsk; }); si < sl.length; si++) { sl[si].slipAsk = false; if (canAnswer(sl[si])) await gmSlip(sl[si]); }
     var hs = G.units.filter(function (u) { return u.scarAsk && !u.down && !u.gone; });
@@ -2924,6 +2927,7 @@
         case "tLower": return !!t && t.T < p.T;
         case "aWithin": return band(a, p) <= +arg;
         case "aHatred": return a.hated === p.id && S(a, "Hatred");
+        case "aQuarry": return p.quarry === a.id;
         case "devil": return a.origin === "Devil" || !!(a.def && a.def.devil);
         case "mounted": return riding(p);
         case "focused": return !p.unfocused;
@@ -7289,26 +7293,6 @@
       avail: function (u, t) { return first(foeTarget(t), S(u, "Sealed") ? "Sealed" : "", needAct(), strikeSlot(), band(u, t) <= 1 ? "" : "beyond Short", u.F >= 3 ? "" : "needs 3 Flame"); },
       run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 3, "Knot of Distance", function (x) { setStatus(x, "Immobile", 1, u); setStatus(x, "Knotted", 1, u); log("pc", nm(x) + " is knotted in place: Immobile and can't teleport."); }, { art: true }); } },
     // ---- Hunter
-    { id: "Hamstring", group: "abil", cost: 2, show: function (u) { return inLoadout(u, "Hamstring"); },
-      avail: function (u, t) { return first(foeTarget(t), t && t.id !== u.quarry ? "only on your Quarry" : "", needAct(), strikeSlot(), inReach(u, t) ? "" : "out of reach", u.F >= 2 ? "" : "needs 2 Flame"); },
-      run: async function (u, t) { T().struck = true; T().acts--; await gambit(u, t, 2, "Hamstring", function (x) { setStatus(x, "Hamstrung", 1, u); log("pc", nm(x) + " is hamstrung: it can't Sprint or Withdraw."); }); } },
-    { id: "Pack", group: "abil", show: function (u) { return inLoadout(u, "Pack"); },
-      avail: function (u, t) { return first(foeTarget(t), t && t.id !== u.quarry ? "only on your Quarry" : "", needAct(), pressSlot(), usedName("Pack"), inReach(u, t) ? "" : "out of reach"); },
-      run: async function (u, t) {
-        T().used.Pack = true; T().pressed = true; T().acts--;
-        var r = await press(u, t, { label: "Pack" }); if (r.hit) T().pressHits++;
-        var mates = sideOf("pc").filter(function (x) { return x !== u && !x.crew && alive(t) && inReach(x, t, Math.max(reachOf(x), u.riders && gatk(u, "Pack").reach || 0)); }).slice(0, gtag(u, "pack2") ? 2 : 1);
-        if (!mates.length || !alive(t)) { log("info", "No ally can reach " + nm(t) + "."); return; }
-        for (var i = 0; i < mates.length && alive(t); i++) {
-          var mate = mates[i], f0 = mate.F;
-          log("pc", nm(mate) + " runs with the pack.");
-          var r2 = await press(mate, t, { label: "Pack", guardMore: gtag(u, "packGuard") ? 1 : 0 });
-          var got = Math.max(0, mate.F - f0);
-          if (got) { mate.F = f0; addFlame(u, got); log("pc", nm(u) + " takes the Flame from both (+" + got + " from " + nm(mate) + ")."); }
-          if (r2.hit) T().pressHits++;
-          if (gtag(u, "packStrike") && alive(t) && mate.F >= minWager(mate, t)) await strike(mate, t, mate.F, { label: "Pack", edge: u.edge - mate.edge });
-        }
-      } },
     { id: "Lizard Skin", group: "free", label: "Hide (Lizard Skin)", show: function (u) { return u.tpl === "hunter" || (u.custom && !!u.has["Lizard Skin"]); },
       avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", foesAtClose(u).length && !(u.has["Lizard Skin"] && fresh(u, "Lizard Skin")) ? "a foe is at Close" : "", usedName("Lizard Skin")); },
       run: async function (u) { T().used["Lizard Skin"] = true; if (foesAtClose(u).length) { log("pc", nm(u) + " is gone from right in front of them."); trickUsed(u, "Lizard Skin"); } log("pc", nm(u) + " melts into the shadows: Concealed" + goHidden(u) + "."); } },
@@ -8012,6 +7996,7 @@
       case "tag": return (u.atags || []).indexOf(arg) >= 0;
       case "area": return !!ctx.area;
       case "aHatred": return !!t && t.hated === u.id && S(t, "Hatred");
+      case "aQuarry": return !!t && u.quarry === t.id;
       case "tExposedByMe": return !!t && S(t, "Exposed") && t.st.Exposed.src === u.id;
       case "aExposedByMe": return !!t && S(t, "Exposed");
       case "allyBloodied": return allies(u).some(function (x) { return !x.crew && band(x, u) === 0 && bloodied(x); });
@@ -9806,6 +9791,7 @@
       });
       if (tr.st.length) log("info", nm(u) + " is " + tr.st.join(" and ") + (tr.hold ? " until it spends an action" : "") + ".");
       if (tr.stop || tr.st.indexOf("Immobile") >= 0) stop = true;
+      if (!tr.line && bites(by, u)) G.bites = (G.bites || []).concat([{ by: by.id, id: u.id }]);
     });
     if (!stop && !alt(u) && trapThere(u, z)) stop = true;
     // Hold the Gate: a foe that comes to Close with you stops there
@@ -9821,6 +9807,20 @@
       if (gx && gx.flame) { addFlame(gate, gx.flame); log("pc", nm(gate) + " gains " + gx.flame + " Flame (" + esc(gx.src) + ")."); }
     }
     if (stop && alive(u) && G.turn) u.stopNo = G.turn.no;
+  }
+  // Go for the Throat, mastered: the trap closes on the Quarry and the beast is on it
+  function bites(u, t) { return u.quarry === t.id && gtag(u, "trapBite") && !!u.roundFlags && !u.roundFlags.trapBite && !u.down && band(u, t) <= 2; }
+  async function trapBite(u, t) {
+    var lo = minWager(u, t), v = u.F;
+    if (!bites(u, t) || u.F < lo) return;
+    if (u.ctrl === "me" && asks()) {
+      var ws = []; for (var w = u.F; w >= lo; w--) ws.push({ label: "Strike with " + w + " Flame", v: w });
+      v = await askModal(u, "Go for the Throat", nm(t) + " is caught in " + nm(u) + "'s trap. The beast can Strike it now.", ws.concat([{ label: "Hold the beast back", v: null }]), ws.length > 4 ? "kp-mgrid" : "");
+    }
+    if (!v || !alive(t) || !alive(u)) return;
+    u.roundFlags.trapBite = true;
+    log("pc", nm(u) + "'s beast goes for " + nm(t) + " (Go for the Throat).");
+    await strike(u, t, v, { label: "Go for the Throat", edge: gatk(u, "Go for the Throat", t).edge || 0, boons: gatk(u, "Go for the Throat", t).boons || 0 });
   }
   // a foe attacks across a line: it takes the line's damage
   function lineAttack(a, t) {
@@ -10627,7 +10627,6 @@
       if (u.tpl === "monk" && await aiDo(u, "Bottle to the Head", t)) continue;
       if (await aiGeneric(u, t, "blast")) continue;
       if (!T().pressed && await aiGeneric(u, t, "press")) continue;
-      if (u.tpl === "hunter" && !T().pressed && t.id === u.quarry && await aiDo(u, "Pack", t)) continue;
       if (!T().pressed && await aiDo(u, "Press", t)) continue;
       if (u.oath && !T().struck && await aiPalm(u, t)) continue;
       if (await aiPride(u)) continue;
@@ -10642,7 +10641,7 @@
         if (await aiDo(u, "Strike", t, { wager: u.F, holy: u.tpl === "angel" && !u.once.holy && t.armor > 0 })) continue;
         if (x.ignoreGuard && await aiDo(u, "Strike", t, { wager: Math.max(1, u.F) })) continue;
       }
-      if (!T().struck && u.tpl === "hunter" && t.id === u.quarry && !S(t, "Hamstrung") && !S(t, "Immobile") && t.reach === 0 && dist(u.pos, t.pos) >= 2 && await aiDo(u, "Hamstring", t)) continue;
+      if (!T().struck && t.id === u.quarry && !S(t, "Hamstrung") && !S(t, "Immobile") && t.reach === 0 && dist(u.pos, t.pos) >= 2 && await aiDo(u, ownId("Bring It Down"), t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Slow Time", t)) continue;
       if (!T().struck && u.tpl === "white" && u.F >= 3 && await aiDo(u, "Shared Stillness", t)) continue;
       if (!T().struck && u.tpl === "angel" && t.guilty && !S(t, "Immobile") && u.F >= 3 && await aiDo(u, "Arrest", t)) continue;
@@ -12836,7 +12835,7 @@
     Press: "✊", Strike: "⚔️", Feint: "🎭", "Draw and Cut": "🗡️", Sheathe: "🗡️", "Bottle to the Head": "🍾", "Pankration Hold": "🤼", Kindle: "🔥",
     "Get Him!": "📣", "Make an Example": "💀", Shove: "✋", "Smashing Sweep": "🌀", Judgment: "⚖️", "Shield Wall": "🛡️",
     "Petal Shield": "🌸", "Blink Strike": "⚡", Haste: "💨", "Distance Cut": "🌙", "Blade of the Self": "🔪", "Shared Stillness": "🧘",
-    "Knot of Distance": "➰", Hamstring: "🦵", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
+    "Knot of Distance": "➰", "Bring It Down": "🐺", "Go for the Throat": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
     "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
@@ -12892,7 +12891,7 @@
   }
   // ---- area previews: which zones and characters an action would touch,
   // lit on the map while you hover a tile or have one picked
-  var EFFECT = { Feint: "Exposed", "Smashing Sweep": "Prone + Dazed", "Bottle to the Head": "Dazed", "Pankration Hold": "Held", Hamstring: "Hamstrung",
+  var EFFECT = { Feint: "Exposed", "Smashing Sweep": "Prone + Dazed", "Bottle to the Head": "Dazed", "Pankration Hold": "Held", "Bring It Down": "Hamstrung",
     "Shared Stillness": "Dazed", "Knot of Distance": "Immobile", "Mark Quarry": "Quarry" };
   function previewArea(id, u, t) {
     var a = actionById(id); if (!a || !u) return null;

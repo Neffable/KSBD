@@ -174,6 +174,7 @@ TUNE = dict(
     quarry='guard',            # the Hunter's core trait: their Quarry's Guard counts as 2 lower against their Strikes (before: '', a Shadow School instead)
     hunter_sig='nowhere',      # the Hunter's Signature: Nowhere Left, the Quarry is Immobile and can't interrupt (before: 'empty', The Empty One Watches)
     hamstring='slow',          # Hamstring stops the Quarry Sprinting or Withdrawing, and talent A leaves it Exposed (before: 'pin', Immobile and Exposed)
+    beast=True,                # the Hunter's beast: Harry (a curse when the Quarry attacks an ally) in place of Pack
     who_hunts=True,            # the Hunter's Halo active: the Quarry's Strikes against them take a curse (before: False, +1 boon on Strikes against it and a teleport)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
@@ -456,7 +457,7 @@ def edge_ladder(u, T):
     Tier III and six at Tier V, so Tiers II and IV get one more, and the rung-2 picks take a place each."""
     picks = TUNE['edge_picks']
     if u.disc == 'The Hunter':
-        order = ['Unseen Blade', 'Hamstring', 'Deep Mark', 'Pack', 'Next Trail', "Hunter's Patience"] if picks else \
+        order = ['Unseen Blade', 'Hamstring', 'Deep Mark', 'Harry' if TUNE['beast'] else 'Pack', 'Next Trail', "Hunter's Patience"] if picks else \
             ['Unseen Blade', 'Hamstring', "Hunter's Patience", 'Pack', 'Trap']
     elif u.disc == 'Duellist':
         order = ['Parry', 'Next Challenger', 'Lunge', 'Bind the Blade', 'Overbear', 'Feint Master'] if picks and TUNE['duel'] in ('now', 'intent') else \
@@ -592,6 +593,9 @@ def hunter(T):
         give(u, 'Screaming Dose', 'Black Lotus', 'Lizard Patience', 'Four Knives', 'Wolf Pair', 'Two Marks',
              'Silver Blades of Ovis', "Wasp's Eye", 'Trap', 'Unseen mastery')
         u.loadout = ['Hamstring', 'Paralysing Dose', 'Black Lotus', 'Four Knives', 'Pack', "Wasp's Eye"]
+    if TUNE['beast'] and u.has('Pack'):
+        del u.feats['Pack']
+        u.loadout = [x for x in u.loadout if x != 'Pack']
     return edge_ladder(u, T)
 
 
@@ -1511,6 +1515,12 @@ class Fight:
             for w in self.pcs:
                 if w is t or not w.alive():
                     continue
+                if w.has('Harry') and w.quarry is a and self.interrupt_free(w):
+                    self.spend_interrupt(w)
+                    self.metrics['interrupt_prompts'] += 1
+                    use(w, 'Harry')
+                    self.L(f"    {w.name}'s beast harries {a.name}: the attack on {t.name} takes a curse.")
+                    return 1, False, None
                 # Fold Away: the attack misses
                 if w.has('Fold Away') and band(w, t) <= (3 if w.has('Fold Away B') else 2) and self.interrupt_free(w) and t.HP <= t.maxHP * 0.75:
                     cost = (1 if w.has('Fold Away mastery') else 2) if self.R['outliers'] == 'fixed' else 0
