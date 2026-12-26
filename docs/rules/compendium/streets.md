@@ -170,7 +170,7 @@ Lore: [Peoples](../../lore/peoples.md#the-dead).
 **Attacks.** Teeth (Unarmed).
 
 - *Voice in the Dark* · Gambit (2 Flame): at Short, it mimics an ally's cry for help. The target gains Hatred of the gossip dog until the end of its next turn.
-- *Human Face*: while it is Concealed, attacks against it take a curse as well as the usual Concealment penalty.
+- *Human Face*: while it is Concealed, attacks against it take a curse, even from Close, on top of the usual one for being Concealed.
 
 **Where and who.** The Shades, dark alleys. Beasts.
 

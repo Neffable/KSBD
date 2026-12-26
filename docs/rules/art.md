@@ -190,7 +190,7 @@ Each subject's table gives the spell for every verb. A spell's Tier is the highe
 | Bind | **Hush** | The compulsion called SILENCE: the target's own hands bind themselves over its mouth. It's Sealed. |
 | Turn | **Gust** | When you or an ally within Short is attacked, a wall of wind rises: add your Will die to their Defense, and once the attack is done, push the attacker one band. |
 | Shape | **Smoke and Dust** | Fill a band within Medium with smoke: it becomes Concealment. Spend your Will die to also Blind the foes in it until the end of their next turn. |
-| Open | **Clear the Air** | Smoke, gas and Concealment at a band within Medium blow away, and allies there end Poisoned and Blinded. |
+| Open | **Clear the Air** | Smoke, gas and Concealment at a band within Medium blow away, foes there stop being Concealed, and allies there end Poisoned and Blinded. |
 | Unmake | **Airless** | The air leaves a Burst area within Short: everyone in it is Sealed and Dazed and takes your Tier plus your Will die in damage. |
 
 ### Flesh

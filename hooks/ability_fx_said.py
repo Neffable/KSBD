@@ -368,8 +368,8 @@ SAID = {
     "The space around the target knots: it's Immobile and can't teleport": [A(st=["Immobile"], knot=1)],
     "Fill a band within Medium with smoke: it becomes Concealment": [P("terrain", r=2, op="add", types=["conceal"], name="Smoke", wst=["Blinded"])],
     "Spend your Will die to also Blind the foes in it until the end of their next turn": NOTE,
-    "Smoke, gas and Concealment at a band within Medium blow away, and allies there end Poisoned and Blinded":
-        [P("terrain", r=2, op="remove", types=["conceal"], clear=["Poisoned", "Blinded"])],
+    "Smoke, gas and Concealment at a band within Medium blow away, foes there stop being Concealed, and allies there end Poisoned and Blinded":
+        [P("terrain", r=2, op="remove", types=["conceal"], clear=["Poisoned", "Blinded"], show=1)],
     "The pointed Word: a blast of kinetic force, a Strike that pushes the target one band on a hit": [A(push=1)],
     "Learn a creature's HP, Armor and what would harm it most; your side's attacks against it ignore 1 Armor until your next turn":
         [P("foe", r=1, learn="body"), hexed("foe", 1, "next", P("pierceIn", n=1))],
