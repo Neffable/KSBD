@@ -145,6 +145,8 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
+    lunge='sprint',            # the Duellist's Lunge: Sprint and Strike as one action, used for every Strike it can be (before: 'reach', a Strike that reaches Short, then a move to Close)
+    lunge_pick='',             # build: 'B' takes Lunge's second talent (from Short, +1 boon) in place of the first, 'mastery' its mastery from Tier IV in place of Parry's, 'none' neither
     counter_keep=0,            # Perfect Counter's wager is the player's choice: all of it (0), or keep this much Flame back
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
@@ -442,7 +444,7 @@ def edge_ladder(u, T):
     for i, n in enumerate(order):
         if i <= T:
             if not u.has(n):
-                give(u, n, *{'Slip Away': ['Slip Away A'], 'Lunge': ['Lunge A'], 'Bind the Blade': ['Bind the Blade B'],
+                give(u, n, *{'Slip Away': ['Slip Away A'], 'Lunge': ['Lunge B' if TUNE['lunge_pick'] == 'B' else 'Lunge A'], 'Bind the Blade': ['Bind the Blade B'],
                              'Overbear': ['Overbear A']}.get(n, []))
                 if n in actives and n not in u.loadout and len(u.loadout) < 6:
                     u.loadout.append(n)
@@ -669,10 +671,14 @@ def _kit_duellist(u, T):
     if TUNE['duel'] in ('old', 'parry'):
         give(u, 'Second Intention', 'Second Intention A')
     if T >= 3:
-        give(u, 'Bind the Blade', 'Bind the Blade B', 'Lunge', 'Lunge A')
+        give(u, 'Bind the Blade', 'Bind the Blade B', 'Lunge', 'Lunge B' if TUNE['lunge_pick'] == 'B' else 'Lunge A')
         u.loadout += ['Bind the Blade', 'Lunge']
     if T >= 5:
-        give(u, 'Overbear', 'Overbear A', 'Feint Master', 'Parry mastery')
+        give(u, 'Overbear', 'Overbear A', 'Feint Master')
+        if TUNE['lunge_pick'] == '':
+            give(u, 'Parry mastery')
+    if T >= 4 and TUNE['lunge_pick'] == 'mastery':
+        give(u, 'Lunge', 'Lunge mastery')
 
 
 def kit_atru(u, T):
@@ -1260,6 +1266,8 @@ class Fight:
                     if (b.has('Next Challenger') if TUNE['edge_picks'] else b.T >= 2) and not TUNE['challenge2'] and rest:
                         b.challenged = max(rest, key=lambda f: (not f.mob, f.kind == 'Legend', f.kind == 'elite', f.maxHP))
                         use(b, 'Challenge (new)')
+                        if b.has('Next Challenger A'):
+                            self.add_flame(b, 1)
         if t.side == 'pc':
             self.metrics['defeats'] += 1
             self.L(f'      ** {t.name} is defeated (a Wound). **')
@@ -3101,10 +3109,15 @@ class Fight:
                 continue
             if (band(u, t) == max(u.reach, 0) + 1 and 'Lunge' in u.loadout and not struck
                     and (u.F >= guard(t) or t.S('Exposed') or t.mob) and u.F >= 1):
-                use(u, 'Lunge')
-                self.L(f'    {u.name} lunges.')
-                self.strike(u, t, label='Lunge', edge=1 if u.has('Lunge A') else 0, declare=self.should_declare(u, t))
-                u.pos = t.pos
+                if TUNE['lunge'] == 'sprint':
+                    if u.S('Immobile') or u.held_by is not None:
+                        break
+                    self.lunge(u, t)
+                else:
+                    use(u, 'Lunge')
+                    self.L(f'    {u.name} lunges.')
+                    self.strike(u, t, label='Lunge', edge=1 if u.has('Lunge A') else 0, declare=self.should_declare(u, t))
+                    u.pos = t.pos
                 struck = True
                 acts -= 1
                 continue
@@ -3345,11 +3358,45 @@ class Fight:
         finally:
             u.hold_pref = None
 
+    def lunge(self, u, t):
+        """Lunge: Sprint and Strike as one action. With its mastery, again for as long as each Strike drops its foe."""
+        n = 0
+        while True:
+            far = band(u, t) > 0
+            if band(u, t) > max(u.reach, 0) and not self.move_toward(u, t):
+                break
+            if band(u, t) > max(u.reach, 0):
+                break
+            use(u, 'Lunge')
+            self.L(f'    {u.name} lunges.')
+            more = [e for e in self.enemies(u) if e is not t and band(t, e) <= max(u.reach, 0) + 1] if u.has('Lunge mastery') else []
+            w = u.F
+            if more and not t.mob:  # just enough to drop it, to have Flame for the next one
+                need = t.HP + t.vig + t.armor() - u.Edge - (1 if u.has('Lunge A') else 0)
+                for k in range(max(1, self.guard_vs(u, t)), u.F):
+                    if 3.5 * (k // 3) + k % 3 >= need:
+                        w = k
+                        break
+            self.strike(u, t, wager=w, label='Lunge', edge=1 if u.has('Lunge A') else 0,
+                        boons=1 if u.has('Lunge B') and far else 0, declare=w == u.F and self.should_declare(u, t))
+            n += 1
+            if t.alive() or not more or not u.alive():
+                break
+            nxt = [e for e in self.enemies(u) if band(u, e) <= max(u.reach, 0) + 1 and u.F >= max(1, 0 if e.S('Exposed') else self.guard_vs(u, e))]
+            if not nxt:
+                break
+            t = min(nxt, key=lambda e: (e.mob, e.HP))
+            use(u, 'Lunge (again)')
+        STATS[u.name][f'lunge chain {n}'] += 1
+
     def _do_strike(self, u, t, acts):
         R = self.round
         g = self.guard_vs(u, t)
         ex = t.S('Exposed') or t.exposed_to is u
         dec = self.should_declare(u, t) and self.R['declare'] != 'allin'
+        plain = not any(x in u.loadout for x in ('Judgment', 'Twin Soul Form', 'Flame Lance', 'Sever Rock', 'Cleave Bone', 'Black Lotus', 'Through the Guard'))
+        if TUNE['lunge'] == 'sprint' and 'Lunge' in u.loadout and plain:
+            return self.lunge(u, t)
         # Flame Lance, once the Halo is worth more than their own Edge
         if u.has('Flame Lance') and 'Flame Lance' in u.loadout and u.halo > u.Edge:
             use(u, 'Flame Lance')
