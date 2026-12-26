@@ -18,6 +18,8 @@ export type Unit = {
   id: string; zone: number; side: 'pc' | 'foe'; up: number; color: string; size: number; bodies: number; down: boolean;
   /** models to look for, best first */
   looks: string[]; ring: string;
+  /** a Hunter's beast: low, and nobody turns to face it */
+  pet?: boolean;
 };
 /** `soft`: a thin, faint line, for steps you could take. */
 export type Mark = { zone: number; fill: string; line: string; soft?: boolean };
@@ -27,9 +29,9 @@ type P2 = { x: number; y: number };
 
 /** Models by name: a hero's first name, a hero's or foe's key, "hero", "foe" or "crowd of foes". Files sit in docs/assets/models.
  *  A game master can pick any of them for anyone: add a new one to LOOKS in play.js, and its picture with pictures.js. */
-export const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb', archer: 'archer.glb', 'belligerent-knight': 'knight.glb', 'penitent-labour-brigade': 'penitent.glb', wardevil: 'minotaur.glb', flayer: 'flayer.glb', 'an-ebon-devil': 'ebondevil.glb', 'elemvy-guile': 'elemvy.glb', 'old-dewclaw': 'werewolf.glb', 'unbound-devil': 'unbound.glb', legion: 'butcher.glb', bruiser: 'bruiser.glb', 'night-district-pit-champion': 'pitchampion.glb', 'city-of-knives-duelist': 'duelist.glb', 'judge-of-the-heretic-s-court': 'demonlady.glb', frog: 'frog.glb', 'a-demiurge-s-herald': 'candles.glb', 'sword-law-initiates': 'swordlaw.glb', 'twenty-five-purities-monk': 'puritymonk.glb', 'golden-army-warlord': 'warlord.glb', 'blade-witch': 'bladewitch.glb', 'inquisitor-of-the-eye': 'inquisitor.glb', 'ssyleth-assassin': 'ssyleth.glb', 'crimson-lamb-mercenaries': 'crimsonlamb.glb', '6-juggernaut-star': 'thorn.glb', 'armour-bound-devil': 'darkknight.glb', 'black-cat-mercenary': 'cat.glb', 'bone-worms': 'centipede2.glb', 'centipede-stump': 'centipede.glb', 'basilisk-of-sanctum': 'snake.glb', shades: 'headless.glb', 'the-widow': 'widow.glb', 'puppet-wasp-hive': 'bughunter.glb', 'hunter-school-killer': 'redassassin.glb', 'gilded-devil-broker': 'gambler.glb', 'peregrine-knight': 'robotmonk.glb', mathra: 'commander.glb', 'hunger-ledger-enforcer': 'crow.glb', 'clerk-knight': 'sorceress.glb', 'kiine-shapeshifter': 'elfassassin.glb', 'petal-knight-assassin': 'ghostmonk.glb', 'guardant-dragon-knight': 'squire.glb', 'eye-revealed-acolytes': 'eyepriest.glb', oscar: 'gangster.glb' };
+export const MODELS: Record<string, string> = { allison: 'allison.glb', jagganoth: 'jagganoth.glb', 'gun-witch': 'gunwitch.glb', 'eris-lo-kai': 'erislokai.glb', meng: 'meng.glb', saar: 'saar.glb', pursuer: 'ringdancer.glb', archer: 'archer.glb', 'belligerent-knight': 'knight.glb', 'penitent-labour-brigade': 'penitent.glb', wardevil: 'minotaur.glb', flayer: 'flayer.glb', 'an-ebon-devil': 'ebondevil.glb', 'elemvy-guile': 'elemvy.glb', 'old-dewclaw': 'werewolf.glb', 'unbound-devil': 'unbound.glb', legion: 'butcher.glb', bruiser: 'bruiser.glb', 'night-district-pit-champion': 'pitchampion.glb', 'city-of-knives-duelist': 'duelist.glb', 'judge-of-the-heretic-s-court': 'demonlady.glb', frog: 'frog.glb', 'a-demiurge-s-herald': 'candles.glb', 'sword-law-initiates': 'swordlaw.glb', 'twenty-five-purities-monk': 'puritymonk.glb', 'golden-army-warlord': 'warlord.glb', 'blade-witch': 'bladewitch.glb', 'inquisitor-of-the-eye': 'inquisitor.glb', 'ssyleth-assassin': 'ssyleth.glb', 'crimson-lamb-mercenaries': 'crimsonlamb.glb', '6-juggernaut-star': 'thorn.glb', 'armour-bound-devil': 'darkknight.glb', 'black-cat-mercenary': 'cat.glb', 'bone-worms': 'centipede2.glb', 'centipede-stump': 'centipede.glb', 'basilisk-of-sanctum': 'snake.glb', shades: 'headless.glb', 'the-widow': 'widow.glb', 'puppet-wasp-hive': 'bughunter.glb', 'hunter-school-killer': 'redassassin.glb', 'gilded-devil-broker': 'gambler.glb', 'peregrine-knight': 'robotmonk.glb', mathra: 'commander.glb', 'hunger-ledger-enforcer': 'crow.glb', 'clerk-knight': 'sorceress.glb', 'kiine-shapeshifter': 'elfassassin.glb', 'petal-knight-assassin': 'ghostmonk.glb', 'guardant-dragon-knight': 'squire.glb', 'eye-revealed-acolytes': 'eyepriest.glb', oscar: 'gangster.glb', hound: 'hound.glb' };
 /** Models are as tall as each other, sword and all: one with a sword in the air is made this much bigger, a very wide one smaller. */
-export const GROWN: Record<string, number> = { saar: 1.14, 'penitent-labour-brigade': 1.2, bruiser: 1.15, 'city-of-knives-duelist': 1.1, frog: 0.82, 'golden-army-warlord': 1.1, 'ssyleth-assassin': 0.85, 'armour-bound-devil': 1.12, 'basilisk-of-sanctum': 0.72, shades: 1.1, 'the-widow': 0.92, 'puppet-wasp-hive': 1.06, 'hunter-school-killer': 1.1, 'clerk-knight': 1.14, 'petal-knight-assassin': 1.12, oscar: 1.1 };
+export const GROWN: Record<string, number> = { saar: 1.14, 'penitent-labour-brigade': 1.2, bruiser: 1.15, 'city-of-knives-duelist': 1.1, frog: 0.82, 'golden-army-warlord': 1.1, 'ssyleth-assassin': 0.85, 'armour-bound-devil': 1.12, 'basilisk-of-sanctum': 0.72, shades: 1.1, 'the-widow': 0.92, 'puppet-wasp-hive': 1.06, 'hunter-school-killer': 1.1, 'clerk-knight': 1.14, 'petal-knight-assassin': 1.12, oscar: 1.1, hound: 0.8 };
 
 const FOV = 28, STOREY = 0.55, TALL = 0.52, ROOMY = 1.22, LIFT = 0.1, MOB = 1.5;
 /** How big two in a hex may be, then three, and so on; alone it's ROOMY. */
@@ -40,6 +42,18 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** A carved piece: a base in its side's colour, and whoever stands on it. It looks along +z. */
 export function figure(u: Unit): THREE.Group {
   const s = new Shape(), pc = u.side === 'pc', base = BASES[u.side], main = u.color, dark = shade(main, 0.6), pale = pc ? '#ecd9b8' : '#cdb7a0', metal = '#c9ccd2';
+  if (u.pet) { // a hound
+    const coat = '#2c2626';
+    s.add(new THREE.CylinderGeometry(0.155, 0.17, 0.035, 22), base, 0, 0.0175, 0);
+    s.box(0.09, 0.1, 0.27, coat, 0, 0.18, -0.02);
+    s.box(0.07, 0.08, 0.15, coat, 0, 0.29, 0.15, [0.2, 0, 0]);
+    [-1, 1].forEach(e => {
+      [-0.12, 0.09].forEach(z => s.box(0.03, 0.16, 0.035, coat, e * 0.032, 0.035, z));
+      s.add(new THREE.ConeGeometry(0.018, 0.07, 4), coat, e * 0.024, 0.39, 0.11);
+    });
+    s.box(0.02, 0.02, 0.14, coat, 0, 0.26, -0.21, [-0.5, 0, 0]);
+    return s.mesh(FINE);
+  }
   if (u.bodies > 0) { // a mob: as many as it has bodies, up to nine
     s.add(new THREE.CylinderGeometry(0.24, 0.255, 0.03, 22), base, 0, 0.015, 0);
     const n = Math.min(9, u.bodies);
@@ -330,7 +344,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
       const t = turns(k), spare = 6.283 - sum(t), step = t.map(a => (spare > 0 ? a + spare / n : (a * 6.283) / sum(t)));
       const angles = us.map((_, q) => sum(step.slice(0, q))), pcs = us.filter(u => u.side === 'pc').length;
       // heroes round the left, foes round the right. In a hex of one side the tallest stands at the back, a mob in front
-      const height = (u: Unit) => u.size * (u.bodies ? 0.5 : 1), tall = us.reduce((b, u, q) => (height(u) > height(us[b]!) + 0.01 ? q : b), 0);
+      const height = (u: Unit) => u.size * (u.bodies || u.pet ? 0.5 : 1), tall = us.reduce((b, u, q) => (height(u) > height(us[b]!) + 0.01 ? q : b), 0);
       const from = pcs && pcs < n ? Math.PI - angles[pcs - 1]! / 2 : n > 2 ? -Math.PI / 2 - angles[tall]! : Math.PI;
       us.forEach((u, q) => { const d = Math.max(0.12, room - base(u, k)), a = from + angles[q]!; put(u, Math.cos(a) * d, Math.sin(a) * d, k); });
     });
@@ -382,7 +396,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     // everyone turns to the nearest enemy
     pieces.forEach(p => {
       let best = Infinity, face = p.face;
-      pieces.forEach(o => { const d = o.to.distanceToSquared(p.to); if (o.unit.side !== p.unit.side && !o.unit.down && d < best && d > 1e-4) { best = d; face = Math.atan2(o.to.x - p.to.x, o.to.z - p.to.z); } });
+      pieces.forEach(o => { const d = o.to.distanceToSquared(p.to); if (o.unit.side !== p.unit.side && !o.unit.down && !o.unit.pet && d < best && d > 1e-4) { best = d; face = Math.atan2(o.to.x - p.to.x, o.to.z - p.to.z); } });
       if (Math.abs(face - p.face) > 0.01) { p.faceFrom = p.node.rotation.y; p.face = face; if (!p.ms || now - p.start > p.ms) { p.from = p.to.clone(); p.start = now; p.ms = ms; p.hop = 0; } }
     });
     renderer.shadowMap.needsUpdate = true;
@@ -552,7 +566,7 @@ export function create({ models = MODELS, base = '', onLost, onFrame }: Options)
     /** A fighter on the screen: feet, chest and the top of the head, and how far off they are. `end`: where they're going rather than where they are. */
     unit(id: string, end = false) {
       const p = pieces.get(id); if (!p) return null;
-      const o = end ? p.to : p.node.position, tall = (p.unit.down ? 0.2 : p.unit.bodies ? 0.36 : TALL + 0.03) * p.size;
+      const o = end ? p.to : p.node.position, tall = (p.unit.down ? 0.2 : p.unit.bodies ? 0.36 : p.unit.pet ? 0.45 : TALL + 0.03) * p.size;
       const at = { feet: project(o.x, o.y, o.z), chest: project(o.x, o.y + tall * 0.6, o.z), head: project(o.x, o.y + tall, o.z), far: 0, at: [o.x, o.y, o.z] as [number, number, number], tall };
       at.far = camera.position.distanceTo(eye.set(o.x, o.y, o.z));
       return at;

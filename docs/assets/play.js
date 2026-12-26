@@ -1512,7 +1512,7 @@
     if (ids.length) UI.aimAt = { by: u.id, to: ids[0], no: G.turnNo };
     if (!personPlays(u) && watched()) render(); // where they stand now
     var said = sayName(u, name);
-    if (ids.length && !G.over) fx("aim", { from: u.id, to: ids });
+    if (ids.length && !G.over) fx("aim", { from: blowFrom(u, byId(ids[0])), side: u.side, to: ids });
     if (said && !personPlays(u)) await pause(600);
   }
   async function named(u, name, run, at) {
@@ -1964,7 +1964,7 @@
       }
     }
     if (o.adv) res.both = low + mod + bd.v >= def;
-    fx("line", { from: a.id, to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", way: wayOf(a, t, kind, o) });
+    fx("line", { from: blowFrom(a, t), to: t.id, cls: res.hit ? (res.crit ? "crit" : "hit") : "miss", way: wayOf(a, t, kind, o) });
     if (!res.hit && a.side !== t.side) since(t, "miss", a);
     if (!res.hit) fx("float", { on: t.id, text: "Miss", cls: "miss" });
     else if (res.crit && kind === "strike") fx("float", { on: t.id, text: "Crit!", cls: "crit" });
@@ -4018,7 +4018,7 @@
     if (rx.miss || rx.cancel) { if (alive(a)) addFlame(a, 1); log("info", nm(a) + "'s Press is turned aside: 1 Flame and nothing else."); noteAttack(a, t, "press", o.stay); swung(a, t, false, o); if (rx.miss) { prideMiss(t, a); opening(a); } rx.after.forEach(function (f) { f(); }); return { hit: false }; }
     var wasConcealedP = S(a, "Concealed");
     var r = { hit: true };
-    fx("line", { from: a.id, to: t.id, cls: "press", way: wayOf(a, t, "press", o) });
+    fx("line", { from: blowFrom(a, t), to: t.id, cls: "press", way: wayOf(a, t, "press", o) });
     if (a.side === "foe") { show(a, "*"); if (band(a, t) > 0) used(a, "reach"); }
     noteAttack(a, t, "press", o.stay);
     log("press", nm(a) + (o.label ? " uses " + esc(label) + " on " : " Presses ") + nm(t) + ".");
@@ -6645,6 +6645,15 @@
     if (r.hit && at.petCurse && alive(f)) { f.nextCurse = (f.nextCurse || 0) + 1; log("pc", nm(f) + " takes a curse on its next attack (Snarl)."); }
     return r.hit ? f : null;
   }
+  // on the map it goes by "pet:" and its Hunter's id, among the ids of the fighters
+  function petId(u) { return "pet:" + u.id; }
+  function petHtml(u) {
+    var name = esc(u.name.split(" ")[0]) + "'s beast", open = '<span class="kp-pet" data-pet="' + petId(u) + '" style="--kp-pet:' + DICE.color(u) + '" title="' + esc(u.name + "'s beast: it has no HP and nothing can hurt it, but a foe can Press it for Flame.") + '">';
+    if (D3.now) return open + '<span class="kp-tag3"><span class="kp-tn">' + name + '</span></span><span class="kp-body3"></span></span>'; // its model stands there
+    return open + '<span class="kp-av">' + LOOKS.pic({ m: "hound" }, "kp-petpic") + '</span><span class="kp-tn">' + name + "</span></span>";
+  }
+  // who a blow is seen to come from: the beast, when it's the one that Strikes or Presses
+  function blowFrom(a, t) { var h = G.petHit; return h && h.by === a.id && h.t === t.id && petOf(a) ? petId(a) : a.id; }
   function movePet(u, z) { u.pet.c = z; log("pc", nm(u) + "'s beast runs to " + esc(ZS()[z].name) + "."); }
   // the computer sends it to the foe it's after, or as near as it gets
   function petBest(u, t) {
@@ -12833,7 +12842,7 @@
         heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +
-        pets().filter(function (u) { return u.pet.c === c; }).map(function (u) { return '<span class="kp-pet" style="--kp-pet:' + DICE.color(u) + '" title="' + esc(u.name + "'s beast: it has no HP and nothing can hurt it, but a foe can Press it for Flame.") + '"><span class="kp-av"><span class="kp-avi">' + (GAME.icon ? GAME.icon("hound") : "🐺") + '</span></span><span class="kp-tn">' + esc(u.name.split(" ")[0]) + "'s beast</span></span>"; }).join("") +
+        pets().filter(function (u) { return u.pet.c === c; }).map(petHtml).join("") +
         G.units.filter(function (u) { return u.tpl === "white" && u.side === "pc" && alive(u) && u.shade && u.shade.c === c && u.pos !== c && haloLit(u, 3); }).map(function (u) { return '<span class="kp-shade" title="' + esc(u.name) + "'s shade: as an interrupt when attacked, " + esc(u.name) + ' can swap places with it."><span class="kp-av"><span class="kp-avi">' + face(u, initials(u.name)) + '</span></span><span class="kp-tn">' + esc(u.name) + "'s shade</span></span>"; }).join("") +
         us.filter(function (u) { return u.side === "pc"; }).map(token).join("") +
         us.filter(function (u) { return u.side === "foe"; }).map(token).join("") + "</div></div>");
@@ -13823,7 +13832,7 @@
   // A pick is { m: model, z: size }: on a fighter as u.dress, on a fight for each kind of
   // foe as enc.looks, and on an enemy someone built as def.dress. The first of those counts.
   var LOOKS = (function () {
-    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"], ["penitent-labour-brigade", "Penitent"], ["wardevil", "Red devil"], ["flayer", "Bloody Fighter"], ["an-ebon-devil", "Ebon devil"], ["elemvy-guile", "Elemvy Guile"], ["old-dewclaw", "Werewolf"], ["unbound-devil", "Monster"], ["legion", "Butcher"], ["bruiser", "Devil bruiser"], ["night-district-pit-champion", "Pit champion"], ["city-of-knives-duelist", "Knives duelist"], ["judge-of-the-heretic-s-court", "Demon Lady"], ["frog", "Frog monk"], ["a-demiurge-s-herald", "Candle Sorcerer"], ["sword-law-initiates", "Alien samurai"], ["twenty-five-purities-monk", "Alchemist Monk"], ["golden-army-warlord", "Golden warlord"], ["blade-witch", "Cool warrior"], ["inquisitor-of-the-eye", "Duelist girl"], ["ssyleth-assassin", "Mutant assassin"], ["crimson-lamb-mercenaries", "Kitchen Warrior"], ["6-juggernaut-star", "Thorn Angel"], ["armour-bound-devil", "Dark knight"], ["black-cat-mercenary", "Cat sorcerer"], ["bone-worms", "Giant centipede"], ["centipede-stump", "Centipede on a stump"], ["basilisk-of-sanctum", "Giant snake"], ["shades", "Headless undead"], ["the-widow", "Crab woman"], ["puppet-wasp-hive", "Bug hunter"], ["hunter-school-killer", "Assassin"], ["gilded-devil-broker", "Gambler"], ["peregrine-knight", "Robot monk"], ["mathra", "Commander"], ["hunger-ledger-enforcer", "Crow plague doctor"], ["clerk-knight", "Sorceress"], ["kiine-shapeshifter", "Elf assassin"], ["petal-knight-assassin", "Ghostly monk"], ["guardant-dragon-knight", "Squire"], ["eye-revealed-acolytes", "Eye Revealed priest"], ["oscar", "Gangster"]];
+    var ALL = [["", "Usual"], ["plain", "Carved figure"], ["allison", "Allison"], ["jagganoth", "Jagganoth"], ["gun-witch", "Gun Witch"], ["eris-lo-kai", "Eris-Lo Kai"], ["meng", "Blue Bellied Meng"], ["saar", "Red Tusked Saar"], ["pursuer", "Ring Dancer"], ["archer", "Archer"], ["belligerent-knight", "Knight"], ["penitent-labour-brigade", "Penitent"], ["wardevil", "Red devil"], ["flayer", "Bloody Fighter"], ["an-ebon-devil", "Ebon devil"], ["elemvy-guile", "Elemvy Guile"], ["old-dewclaw", "Werewolf"], ["unbound-devil", "Monster"], ["legion", "Butcher"], ["bruiser", "Devil bruiser"], ["night-district-pit-champion", "Pit champion"], ["city-of-knives-duelist", "Knives duelist"], ["judge-of-the-heretic-s-court", "Demon Lady"], ["frog", "Frog monk"], ["a-demiurge-s-herald", "Candle Sorcerer"], ["sword-law-initiates", "Alien samurai"], ["twenty-five-purities-monk", "Alchemist Monk"], ["golden-army-warlord", "Golden warlord"], ["blade-witch", "Cool warrior"], ["inquisitor-of-the-eye", "Duelist girl"], ["ssyleth-assassin", "Mutant assassin"], ["crimson-lamb-mercenaries", "Kitchen Warrior"], ["6-juggernaut-star", "Thorn Angel"], ["armour-bound-devil", "Dark knight"], ["black-cat-mercenary", "Cat sorcerer"], ["bone-worms", "Giant centipede"], ["centipede-stump", "Centipede on a stump"], ["basilisk-of-sanctum", "Giant snake"], ["shades", "Headless undead"], ["the-widow", "Crab woman"], ["puppet-wasp-hive", "Bug hunter"], ["hunter-school-killer", "Assassin"], ["gilded-devil-broker", "Gambler"], ["peregrine-knight", "Robot monk"], ["mathra", "Commander"], ["hunger-ledger-enforcer", "Crow plague doctor"], ["clerk-knight", "Sorceress"], ["kiine-shapeshifter", "Elf assassin"], ["petal-knight-assassin", "Ghostly monk"], ["guardant-dragon-knight", "Squire"], ["eye-revealed-acolytes", "Eye Revealed priest"], ["oscar", "Gangster"], ["hound", "Hound"]];
     var SIZES = [[0.75, "Small"], [1, "Usual size"], [1.3, "Large"], [1.7, "Huge"]], at = (document.querySelector('script[src*="assets/play.js"]') || {}).src || "";
     function find(m) { return ALL.filter(function (a) { return a[0] === m; })[0]; }
     // null when it's nothing out of the ordinary
@@ -13930,6 +13939,7 @@
         looks: dr.m === "plain" ? [as] : [dr.m, lent(u) || twin(u) || first(u), u.tpl || u.key || u.def && u.def.key || "", SAME[u.tpl || u.key] || "", as],
         ring: has("kp-tgtable") ? u.side === "pc" ? "#58e0cc" : "#ff6a48" : has("kp-act") ? "#ffd77e" : has("kp-sel") ? "#e0523c" : has("kp-ready") ? "#58e0cc" : "" };
     }
+    function pet3(u) { return { id: petId(u), zone: u.pet.c, side: "pc", up: 0, color: DICE.color(u), size: 1, bodies: 0, down: false, looks: ["hound"], ring: "", pet: true }; }
     // foes who can share another's model: Layla Brimstone is a Gun Witch, a knight's master is a knight, and a satrap dresses in gold like a warlord
     var SAME = { "layla-brimstone": "gun-witch", "imperial-satrap": "golden-army-warlord", "belligerent-knight-master": "belligerent-knight", warband: "wardevil", "void-drift-devils": "unbound-devil", "thorn-knight-captain": "6-juggernaut-star", "thorn-outrider": "6-juggernaut-star", "thorn-lance": "6-juggernaut-star" };
     // and a pair with one stat block, told apart by name. Nameless Pursuers take turns: the ring dancer, the archer, the frog
@@ -14086,10 +14096,10 @@
       view.setPlace(place3(e, id)); view.setLive(live3(e)); under3(e);
       if (floorOf !== id) { floorOf = id; [50, portrait() ? 130 : 170].forEach(function (ppu) { SCENE.floor(e, 0.35, ppu, function (cv) { if (view && floorOf === id) view.setFloor(cv); }); }); } // a rough one at once, then a sharp one
       zs = {}; root.querySelectorAll(".kp-board .kp-dz").forEach(function (el) { zs[el.dataset.col] = el; });
-      view.setUnits(G.units.filter(function (u) { return !u.gone; }).map(unit3), zoom.look ? 0 : ms(420));
-      toks = Array.prototype.map.call(root.querySelectorAll(".kp-board .kp-tok[data-unit]"), function (el) {
+      view.setUnits(G.units.filter(function (u) { return !u.gone; }).map(unit3).concat(pets().map(pet3)), zoom.look ? 0 : ms(420));
+      toks = Array.prototype.map.call(root.querySelectorAll(".kp-board .kp-tok[data-unit], .kp-board .kp-pet"), function (el) {
         el.classList.toggle("kp-alone", el.parentNode.querySelectorAll(".kp-tok").length < 2);
-        return { el: el, id: el.dataset.unit, zone: el.closest(".kp-dz"), tag: el.querySelector(".kp-tag3"), body: el.querySelector(".kp-body3"), badge: 0, w: 0 };
+        return { el: el, id: el.dataset.unit || el.dataset.pet, zone: el.closest(".kp-dz"), tag: el.querySelector(".kp-tag3"), body: el.querySelector(".kp-body3"), badge: 0, w: 0 };
       });
       toks.forEach(function (k) { k.badge = k.tag.offsetHeight + 2; k.w = k.tag.offsetWidth; k.name = lineOf(k); });
       self.marks(); follow();
@@ -14519,7 +14529,7 @@
     if (!fxFlushing) { fxFlushing = true; setTimeout(function () { if (fxQueue.length) render(); }, 0); }
   }
   function tokRect(id) {
-    var el = root.querySelector('.kp-board .kp-tok[data-unit="' + id + '"] ' + (D3.now ? ".kp-tag3" : ".kp-av"));
+    var el = root.querySelector('.kp-board :is([data-unit="' + id + '"], [data-pet="' + id + '"]) ' + (D3.now ? ".kp-tag3" : ".kp-av"));
     if (!el) return null;
     var r = D3.now ? D3.rest(function () { return el.getBoundingClientRect(); }) : el.getBoundingClientRect();
     if (!r.width) return null;
@@ -14548,8 +14558,7 @@
     };
     self.draw = function (o) {
       self.clear();
-      var u = byId(o.from); if (!u) return;
-      function el(c) { var e = document.createElement("div"); e.className = c + " kp-aim-" + u.side; fxLayer.insertBefore(e, fxLayer.firstChild); return e; }
+      function el(c) { var e = document.createElement("div"); e.className = c + " kp-aim-" + o.side; fxLayer.insertBefore(e, fxLayer.firstChild); return e; }
       on = { from: o.from, els: o.to.map(function (id) { return { to: id, line: el("kp-fx-aim"), ring: el("kp-fx-ring") }; }) };
       self.place();
       timer = setTimeout(self.clear, 3600 / clamp(UI.setup.speed, 0.5, 2));
@@ -15388,7 +15397,7 @@
     var gzp = aiming && !(ev.target.closest(".kp-tok.kp-tgtable")) && ev.target.closest(".kp-board .kp-col.kp-zpick");
     if (gzp && root.contains(gzp)) { aimZone(+gzp.dataset.col); return; }
     // the ground under a lit target (and its name) counts as the target, if it's the only one there
-    var under = (aiming || G && gmWait() && gmPending(gmWait())) && ev.target.closest(".kp-board .kp-hexp, .kp-board .kp-colh"), on = under ? under.closest(".kp-col").querySelectorAll(".kp-tok.kp-tgtable") : [];
+    var under = (aiming || G && gmWait() && gmPending(gmWait())) && ev.target.closest(".kp-board .kp-hexp, .kp-board .kp-colh, .kp-board .kp-pet"), on = under ? under.closest(".kp-col").querySelectorAll(".kp-tok.kp-tgtable") : [];
     if (on.length === 1) { on[0].click(); return; }
     var zh = ev.target.closest(".kp-board .kp-colh") || D3.named(ev.target);
     if (zh && G && UI.screen !== "setup") {
