@@ -152,22 +152,20 @@ A swordsman of single, perfect cuts.
 
 *a stealth killer of the Shades.* A stealth killer who steps between shadows and strikes the distracted.
 
-- *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Backstab* and *Mark the Throat* use this.
 - **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
-- **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth).
-- **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard.
+- **Halo active, *Smokeless Dark***: Once a turn, you can [Hide](combat.md#holding-back) for free.
+- **Signature, *Knife in the Dark*** · Strike: Become Concealed, then Strike every foe within Short with one wager and one roll, ignoring Guard. Each foe it hits takes the full damage. You stay Concealed afterwards.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Backstab** | Active · Strike | A Strike against a foe that can't see you, with +Tier Edge. | It also ignores Armor | You stay Concealed after the Strike | Add twice your Tier to Edge instead |
-| **Shade-Step** | Active · Free | Once a turn, teleport one band if you start and end in shadow or Concealment. | Teleport up to two bands | You can start and end anywhere | Use it twice a turn |
-| **Fade** | Active · Action | Become Concealed and move one band. | Move two bands | You also gain 1 Flame | Once a round it costs no action |
-| **Poisoned Knife** | Passive | Strikes that hit make the target Poisoned. | Your poison deals damage equal to your Tier, not 1 | Poisoned foes also take a curse on attacks | The poison can't be purged until the fight ends |
-| **Distraction** | Gambit (2 Flame) | The target gains Hatred of an ally you choose. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
-| **Slip Away** | Interrupt | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | You also gain 1 Flame | Use it before the damage: on a d6 roll of 4–6 the attack misses |
-| **Mark the Throat** | Passive | Your crits happen on 18+ against foes that can't see you. | You crit on 17+ instead | Those crits deal +2 damage | Those crits also ignore Armor |
-| **Many Knives** | Active · Press | Press two foes within Short with thrown knives. | Press three foes | Each hit gives 1 more Flame | Then make a Strike against one of them as part of the same action |
-| **Whisper Network** | Passive | Out of combat, once a session, learn where a person sleeps or hides. | You also learn who guards them | You also learn one of their weaknesses | Use it twice a session |
+| **Backstab** | Active · Strike | A Strike with +Tier Edge made while you're Concealed. | It also ignores Armor | You stay Concealed after the Strike | Add twice your Tier to Edge instead |
+| **Shade-Step** | Active · Action | Teleport up to two bands to a Concealment hex you can see. | You're Concealed when you arrive | Your next Strike this turn gets +1 boon | Once a turn, when you drop a foe, you can Shade-Step for free |
+| **Smoke Bomb** | Active · Free | Once a fight, a hex within Short gains Concealment until the end of the fight. | If you're in the hex, you become Concealed at once | Foes in the hex when it lands are Blinded until the end of their next turn | Use it twice a fight |
+| **Poisoned Knife** | Passive | Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned. | Your poison deals +Tier damage | A foe you poison takes a curse on its next attack | The poison lasts until the fight ends and can't be purged |
+| **Distraction** | Gambit (2 Flame) | A target within Short gains Hatred of an ally you choose. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
+| **Slip Away** | Interrupt | When hit, take half the damage, move one band and become Concealed. | Your next Strike against the attacker gets +1 boon | You also gain 1 Flame | Once a fight, you can take no damage instead of half |
+| **Mark the Throat** | Passive | Your crits happen on 19+ while you're Concealed. | You crit on 18+ instead | Those crits deal +2 damage | Those crits also leave the foe Dazed |
+| **Many Knives** | Active · Press | Press two foes within Short. | Press three foes | Each foe gives 1 more Flame | It doesn't end Concealed |
 
 ### Duellist
 

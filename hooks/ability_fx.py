@@ -112,8 +112,7 @@ COND = [
     (r"against mobs|to mobs", "mob"),
     (r"(?:to|against) foes with no Armor", "noArmor"),
     (r"while you haven't moved this turn|on a turn you haven't moved", "still"),
-    (r"from Concealment|from concealment|while (?:you're|you are) Concealed", "concealed"),
-    (r"(?:against (?:a foe|foes) )?that can't see you", "unseen"),
+    (r"from Concealment|from concealment|(?:made )?while (?:you're|you are) Concealed", "concealed"),
     (r"while you wear no armour|while unarmoured", "unarmoured"),
     (r"while an ally is at Close to you", "allyClose"),
     (r"against (?:a |an )?foes? at Close(?: to you)?|at Close|to foes at Close", "close"),
@@ -275,7 +274,7 @@ TRIG_WHAT = {"flame", "halo", "vig", "hp", "drain", "hurtSrc", "stSrc", "guardSr
              "wise", "points", "readFoe", "sheathe", "doom", "def", "freeRush", "store", "perch", "bell", "orbit", "unhide", "sate", "starve", "song", "drift", "hide", "bite", "hurtNear", "passVertigo"}
 GIVE = {"vig", "def", "flame", "hp", "act", "clear", "rescue", "halo", "clearSt", "press", "strike", "swap", "conceal", "half", "zero", "fetch", "skin"}
 SELF = {"clear", "ward", "onestone", "flame", "vig", "hp", "conceal", "move", "extraTurn", "noop", "taunt", "gate", "sheathe", "stepCut", "bloom",
-        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit"}
+        "plant", "beg", "contempt", "undying", "cursed", "vanish", "sink", "feed", "mount", "remount", "hide", "burn", "nextHit", "strikeBoon"}
 ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close", "if", "art", "edge", "dmg", "boons", "hit", "pierce", "ignGuard", "ignScale", "ignCover",
           "reach", "push", "mult", "wagerMult", "adv", "noClash", "auto", "steal", "st", "edgeFrom", "declared", "guardDrop",
           "after", "area", "half", "mainFull", "sunder", "hatred", "drain", "gain", "noInt", "move", "slay",
@@ -297,7 +296,7 @@ FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "no
           "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
-           "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty", "unseen",
+           "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty",
            "tSt", "first", "firstRound", "devil", "tHatesMe", "light", "round<=3", "tag", "area", "aHatred",
            "aExposedByMe", "tExposedByMe", "aClose", "allyBloodied", "crowd", "noStrike", "form", "angel", "living", "near", "noStrikeNow",
            "noAttackNow", "art", "tAlone", "tMarked", "tFresh", "tHeld", "drawn",
@@ -677,6 +676,9 @@ def gambit_effects(s):
     sub(r"^Every pact and binding on the target breaks: a bound devil or summoned thing is freed or dispelled; anything else is Stunned and loses all its Flame",
         lambda m: o.__setitem__("unbind", 1))
     s = re.sub(r"^A target within your reach (?=is )", "The target ", s)
+    if s.startswith("A target within Short gains Hatred"):
+        o["reach"] = 1
+        s = s[len("A target within Short "):]
     s = re.sub(r"^[Tt]he target (?=can't|gains|takes|is pushed|is pinned)", "", s)
     sub(r"(?:is )?pinned down: " + STLIST, lambda m: o.setdefault("st", []).extend(stlist(m.group(1))))
     sub(r"(?:is )?pushed (one|two) bands?(?: and (" + ST + r"))?",
