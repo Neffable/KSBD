@@ -131,7 +131,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ### Cutter
 
-A swordsman of single, perfect cuts.
+A hard-hitting swordsman.
 
 - **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
