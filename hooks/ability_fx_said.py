@@ -89,6 +89,8 @@ RES = iff("resonant")
 
 SAID = {
     # ------------------------------------------------------------ relic powers
+    # the Duellist's Lunge
+    "Sprint and Strike as one action": [strike(sprintIn=1)],
     # An iron feather nail
     "Once a fight, at the start of your turn, end being Dazed or Stunned":
         [trig("turn", "clearSt", st=["Dazed", "Stunned"], once="fight", **iff("has:Dazed|Stunned"))],
@@ -1216,12 +1218,13 @@ TALENTS = {
         "The target also drops its weapon": [rider("Bind the Blade", disarm=1)],
         "The target stays Weakened for the rest of the fight": [rider("Bind the Blade", stTurns=99)]},
     "Footwork": {
-        "Your free move covers two bands": [P("freeMove", n=2)],
-        "You get +1 Defense until your next turn after you move": [P("def", n=1, **iff("movedNow"))],
-        "Your movement ignores scene features": [P("nodiff", n=1)]},
+        "After you move, your next Strike this turn gets +1 to hit": [P("hit", n=1, on="strike", **iff("stepped"))],
+        "After you move, you get +1 Defense until your next turn": [P("def", n=1, **iff("movedNow"))]},
     "Lunge": {
         "The Strike gets +1 Edge": [rider("Lunge", edge=1)],
-        "Moving afterwards never counts as Withdrawing": NOTE},
+        "If you began the action at Short or further from the foe, the Strike gets +1 boon": [rider("Lunge", farBoon=1)],
+        "If the Strike drops the foe, you can Lunge again right away": [rider("Lunge", chain=99)],
+        "You still pay its wager": []},
     "Overbear": {
         "Also add your Tier to the new total": [tag("overbearT")],
         "If you still lose, keep half your wager": [tag("overbearHalf")],

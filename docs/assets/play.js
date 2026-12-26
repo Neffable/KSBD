@@ -119,7 +119,7 @@
   }
   function onBoard(c) { return c >= 0 && c < ZS().length; }
   function setCell(u, c) {
-    if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); } }
+    if (u.pos !== c) { u.prevPos = u.pos; if (G && G.turn && G.turn.u === u && G.enc && G.enc.D) { u.movedTurn = u.stepped = true; u.bandsTurn = (u.bandsTurn || 0) + dist(u.pos, c); } }
     if (u.sunk && u.pos !== c) { u.sunk = false; delete u.st.Concealed; } // Stone That Listens: only until you move
     u.pos = c; u.row = 0; coinCheck(u);
   }
@@ -4083,9 +4083,10 @@
   }
   async function strikeOnce(a, t, w, o) {
     o = o || {};
-    if (!a.gp || !gtag(a, "drift")) return strikeNow(a, t, w, o);
+    var r;
+    if (!a.gp || !gtag(a, "drift")) { r = await strikeNow(a, t, w, o); a.stepped = false; return r; }
     if (!await driftFall(a, t, w, o)) return { hit: false };
-    var r = await strikeNow(a, t, w, o);
+    r = await strikeNow(a, t, w, o); a.stepped = false;
     driftLand(a, t, o);
     return r;
   }
@@ -4659,7 +4660,7 @@
     var tc = G.turn && G.turn.u === u ? G.turn : null, along = tc && u.mount ? await rideWith(u, tc, teleport) : null;
     if (up) {
       u.alt = alt(u) + up; if (!u.alt) delete u.alt;
-      if (tc) { u.movedTurn = true; u.bandsTurn = (u.bandsTurn || 0) + 1; }
+      if (tc) { u.movedTurn = u.stepped = true; u.bandsTurn = (u.bandsTurn || 0) + 1; }
       if (u.sunk) { u.sunk = false; delete u.st.Concealed; }
       log(u.side === "foe" ? "foe" : "pc", nm(u) + (up > 0 ? " flies up: " : " comes down: ") + (alt(u) ? "<b>" + altName(u) + "</b>" : "on the ground") + ".");
     } else setCell(u, np.c, np.r);
@@ -4718,7 +4719,7 @@
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
     u.kettle = null;
     u.bandsLast = u.bandsTurn || 0;
-    u.movedTurn = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
+    u.movedTurn = u.stepped = false; u.bandsTurn = 0; u.circled = false; u.bloomOn = false;
     u.defBonus = 0; u.armorBonus = 0; u.tempDef = 0; u.fallOn = false;
     if (u.solid) { u.solid = false; if (gtag(u, "drift")) log("pc", nm(u) + " is light again."); }
     if (u.lifeCut) { u.lifeCut.on = true; addFlame(u, 4); log("pc", nm(u) + " gains 4 Flame, and their Strikes this turn can't miss (The Life Cut)."); }
@@ -4796,6 +4797,7 @@
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.since = [];
     if (u.roundFlags) delete u.roundFlags.aim;
+    u.stepped = false;
     if (G.turn && G.turn.u === u && !G.turn.bonus) armTires(u);
     if (u.gp && u.gp.length && alive(u)) {
       var mine = G.turn && G.turn.u === u;
@@ -7960,6 +7962,7 @@
       case "is": return !!t && t.id === arg;
       case "round": return G.round === +arg;
       case "always": return true;
+      case "stepped": return !!u.stepped; // moved since their last Strike this turn (Footwork)
       case "movedNow": return (u.bandsTurn || 0) > 0;
       case "hitQuarry": return !!u.roundFlags.hitQuarry;
       case "tNamed": return !!t && !!u.gmark && u.gmark.id === t.id;
@@ -8255,6 +8258,7 @@
       });
     });
     if (at.asTier1 && t) at.guardMinus = (at.guardMinus || 0) + Math.max(0, t.T - 1);
+    if (at.farBoon && t && band(u, t) >= 1) at.boons = (at.boons || 0) + at.farBoon; // Lunge, from Short or further
     at.gname = name;
     if (name === "Twenty Five Cuts" && clarityOf(u) >= 3 && gtagRec(u, "eyePerfect")) { at.auto = 1; delete at.if; }
     if (at.kind === "gambit" && s.palm !== undefined) palmAtk(u, t, at, s.palm);
@@ -8309,7 +8313,30 @@
     if (at.reach !== undefined) r = Math.max(r, at.reach);
     if ((afx(at.gname) || {}).word) r = Math.max(r, wordReach(u));
     if (at.close) r = 0;
+    if (at.sprintIn) r += 1; // the Sprint comes first
     return r;
+  }
+  // Lunge: a Sprint that brings the foe into reach, then the Strike, as one action. It's the turn's Sprint
+  // too, unless the last Strike dropped its foe (again).
+  function lungeWhy(u, t, again) {
+    if (!t || band(u, t) <= reachOf(u)) return "";
+    return first(!again && T().used.Sprint ? "you've already used your Sprint" : "", canMove(u), diffNeed(u, nextCell(u, toward(u, t)), "sprint"));
+  }
+  async function lungeIn(u, t) {
+    if (band(u, t) <= reachOf(u)) return true;
+    var dir = toward(u, t);
+    if (!T().moved && mustWithdraw(u, pursues(u, nextCell(u, dir).c))) { T().moved = true; log("info", nm(u) + " uses the free move as well to Withdraw from Close."); }
+    var went = await stepUnit(u, dir, "sprint");
+    T().used.Sprint = true;
+    if (went && alive(u) && alive(t) && band(u, t) <= reachOf(u)) return true;
+    if (alive(u) && alive(t)) log("info", nm(u) + " doesn't get to " + nm(t) + ", so there's no Strike.");
+    return false;
+  }
+  // the computer's wager on a Lunge that can go on: just enough to drop this foe when there's another to go to
+  function lungeBid(u, t, at) {
+    if (!at.chain || t.kind === "mob" || !enemies(u).some(function (f) { return f !== t && band(t, f) <= gReach(u, at); })) return u.F;
+    var m = minWager(u, t), x = wagerChoices(u, t, m, u.F, { gen: at }).filter(function (c) { return c.dmg >= t.HP + (t.vig || 0); }).pop();
+    return x ? x.v : u.F;
   }
   // Ringing Voice: how far a Word carries (0 without it)
   function wordReach(u) { return u.gp && u.gp.length ? gmatch(u, "wordReach", null, null, {}).reduce(function (n, c) { return Math.max(n, c.n); }, 0) : 0; }
@@ -8685,6 +8712,7 @@
     if (at.tp !== undefined && band(u, t) > 0) { var from = { c: u.pos, r: 0 }; o.from0 = u.pos; beside(u, t); markShade(u, from); log("pc", nm(u) + " is at Close with " + nm(t) + " in a blink."); gtrig(u, "teleport", t, {}); }
     var w = at.autoW ? gv(at.autoW, u) : at.allIn ? u.F : typeof o.wager === "number" ? o.wager : u.F;
     if (at.asDrawn) u.asHold = at.asDrawn;
+    if (at.sprintIn && !await lungeIn(u, t)) return;
     var x = gStrikeOpts(u, name, at, Object.assign({ t: t }, o));
     if (at.autoW) x.noPay = true;
     if (name === "Twenty Five Cuts" && x.auto) { onceUse(u, gtagRec(u, "eyePerfect")); log("pc", nm(u) + " has seen exactly where it goes (The Perfect Cut)."); }
@@ -9191,9 +9219,10 @@
   async function gChain(u, t, at, name, x) {
     var max = at.chain === "T" ? Math.max(2, u.T) : at.chain;
     for (var k = 1; k < max && !alive(t) && alive(u) && !G.over; k++) {
-      var next = enemies(u).filter(function (f) { return band(u, f) <= gReach(u, at) && u.F >= minWager(u, f, !!at.ignGuard); });
+      var next = enemies(u).filter(function (f) { return band(u, f) <= gReach(u, at) && u.F >= minWager(u, f, !!at.ignGuard) && !(at.sprintIn && lungeWhy(u, f, true)); });
+      if (at.sprintIn) next.sort(function (p, q) { return p.HP - q.HP; });
       if (!next.length) { log("info", "No other foe in reach that " + nm(u) + " has the Flame to Strike (" + esc(name) + ")."); return; }
-      var f = next[0], w = u.F;
+      var f = next[0], w = at.sprintIn ? lungeBid(u, f, at) : u.F;
       if (u.ctrl === "me") {
         if (next.length > 1) f = await askModal(u, name, nm(t) + " falls. Strike again?", next.map(function (q) { return { label: q.name, text: "Guard " + guardOf(q, u) + (function (d) { return d && ", Defense " + d; })(secret(q) ? defSeen(q, u) : String(defense(q, u))), v: q }; }).concat([{ label: "Stop here", v: null }]));
         if (!f) return;
@@ -9202,6 +9231,10 @@
         if (!w) return;
       }
       log("pc", nm(u) + " moves straight on to " + nm(f) + " (" + esc(name) + ").");
+      if (at.sprintIn) { // each Lunge starts from where the last one ended
+        x = gStrikeOpts(u, name, gatk(u, name, f), { t: f });
+        if (!await lungeIn(u, f)) return;
+      }
       await strike(u, f, w, Object.assign({}, x));
       t = f;
     }
@@ -9909,7 +9942,7 @@
     var slot = at.kind === "press" ? pressSlot() : strikeSlot();
     if (at.water && !sceneWater()) return "there's no water here";
     if (at.lit && !u.lit) return "the fire isn't lit";
-    var why = first(foeTarget(t), slot, t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "");
+    var why = first(foeTarget(t), slot, t && band(u, t) > reach && !(at.kind === "strike" && farCost(u, t)) ? "out of reach" : "", gNeedWhy(u, t, at), at.tp !== undefined ? canMove(u, true) : "", at.sprintIn ? lungeWhy(u, t) : "");
     if (why) return why;
     if (at.kind === "strike" && gunEmpty(u, t)) return EMPTY;
     if (at.allIn) return "";
@@ -9988,7 +10021,7 @@
       if (phase === "press" && k === "press" && !T().pressed && await aiDo(u, ownId(name), t)) return true;
       if (name === "Tsunami" && !tideFull(u)) continue; // keep it for a crowd
       if (at.unleash && (u.thirst || 0) < 2) continue; // keep the Hunger until it's worth spending
-      if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: u.F, spendWill: u.will >= 3 })) return true;
+      if (phase === "strike" && k === "strike" && !T().struck && u.F >= Math.max(1, guardOf(t, u)) && await aiDo(u, ownId(name), t, { wager: at.sprintIn ? lungeBid(u, t, at) : u.F, spendWill: u.will >= 3 })) return true;
       if (k === "gambit" && s.palm === 2 && u.oath === "kept") continue; // the computer keeps its oath
       if (phase === "gambit" && k === "gambit" && !T().struck && !goneQuiet() && !(at.st || []).every(function (x) { return S(t, x); }) && await aiDo(u, ownId(name), t)) return true;
       // an action that hurts or hinders foes (most spells): once a turn, when a foe is in its reach
@@ -10418,6 +10451,7 @@
       }
       if (band(u, t) > (hid(t) ? 0 : walkUp ? r : reachOf(u)) && !(u.tpl === "white" && band(u, t) <= 2 && !hid(t))) {
         if (band(u, t) <= rushBands(u) && await aiDo(u, "Rush", t)) continue;
+        if (u.gacts && u.gacts.indexOf("Lunge") >= 0 && !T().struck && u.F >= Math.max(1, g) && await aiDo(u, ownId("Lunge"), t, { wager: lungeBid(u, t, gatk(u, "Lunge", t)) })) continue;
         if (Math.abs(alt(u) - alt(t)) > reachOf(u)) {
           if (await aiLevel(u, t)) continue;
           var low = enemies(u).filter(function (f) { return band(u, f) <= reachOf(u) && !(f.def && f.def.invisible); })[0];
@@ -11638,7 +11672,7 @@
       if (u.heldBy) releaseHold(u);
       if (u.holding && byId(u.holding)) releaseHold(byId(u.holding));
       // it isn't their own movement: nothing that counts a turn's steps should see it
-      var mt = u.movedTurn, bt = u.bandsTurn, pp = u.prevPos; setCell(u, to.i); u.movedTurn = mt; u.bandsTurn = bt; u.prevPos = pp;
+      var mt = u.movedTurn, st = u.stepped, bt = u.bandsTurn, pp = u.prevPos; setCell(u, to.i); u.movedTurn = mt; u.stepped = st; u.bandsTurn = bt; u.prevPos = pp;
       log("hand", nm(u) + (u.kind === "mob" ? " are" : " is") + " now at " + esc(to.name) + by + ".");
     } else if (m.op === "st") {
       if (GMST.indexOf(m.s) < 0 || u.st[m.s] && u.st[m.s].left >= 50) return;
