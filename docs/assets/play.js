@@ -540,7 +540,7 @@
     "Like Water": "Spell (Turn + Self), interrupt. When you're attacked, spend your Will die to add it to your Defense. If it misses, move one band.",
     "Mending Press": "Healing Press. Press an ally at Close: they regain vigor equal to your Tier + 1.",
     "By hand": "What's on this sheet that play mode doesn't run. Pick one and it spends what it costs and goes in the log, then you change the numbers and statuses it changes.",
-    "Gem form": "Gem Skin. Enter or leave the stance, free, once a turn, before you attack: +3 Armor while it's on, but your Strikes deal half damage.",
+    "Gem form": "Gem Skin. Turn the skin off, or back on, free, once a turn, before you attack: +3 Armor while it's on, but your Strikes deal half damage. You stay in the same Form. Changing to or from another Form costs an action.",
     "Lent skin": "The gem skin an ally lent you. Harden or let go, free, once a turn, before you attack: +3 Armor while you're hard, but your Strikes deal half damage.",
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Your Strikes deal no damage until the fight is over.",
@@ -5178,6 +5178,16 @@
   }
   function dropFight() { try { localStorage.removeItem(FIGHT_KEY); } catch (e) { /* no storage */ } }
   function savedFight() { try { return JSON.parse(localStorage.getItem(FIGHT_KEY) || "null"); } catch (e) { return null; } }
+  // A fight saved in December 2026, when changing Form also set the height someone was flying at (u.alt):
+  // they fell from it, for damage that wasn't a number, which is saved as null
+  function mended(u) {
+    var h = HEROES[u.key], f = u.form || u.formOff;
+    if (typeof u.alt === "string") delete u.alt;
+    if (u.side === "pc" && h && u.inForm === undefined && f && f !== h.form && altOf(h, f)) u.inForm = f;
+    if (u.vig === null) u.vig = 0;
+    if (u.HP === null) { u.HP = u.maxHP; log("info", nm(u) + "'s HP was lost to a bug in changing Form, so they're back to full: " + u.HP + "."); }
+    return u;
+  }
   function resumeFight(from) {
     var d = from || savedFight();
     if (!d) return;
@@ -5191,7 +5201,7 @@
     d.units.forEach(function (c) {
       if (c.defKey) { c.def = FOES[c.defKey]; delete c.defKey; }
       maxId = Math.max(maxId, +String(c.id).slice(1) || 0);
-      G.units.push(c);
+      G.units.push(mended(c));
     });
     uid = maxId;
     BAG.wore(G.units); BAG.late(G.units, +d.at || 0);
@@ -13336,7 +13346,7 @@
   function stanceBar(u, alone) {
     if (!stanceShown(u)) return "";
     var now = u.form || u.formOff || NOFORM, none = now === NOFORM, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
-    var text = u.form ? says.text : none ? "You dropped your Form. Everything else you own still works, and taking up a Form costs an action." : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
+    var text = u.form ? says.text : none ? "You dropped your Form. Everything else you own still works, and taking up a Form costs an action." : "Turned off: it does nothing until you turn it back on, which is free once a turn, before you attack.";
     // an angel's true form: the stage showing, and what it does, stand in for the rules text
     var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : airForm(u) ? ": " + (airPalms(u) + 1) + " palm" + (airPalms(u) ? "s" : "") : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : eyeForm(u) ? ": Clarity " + clarityOf(u) : furnaceOn(u) ? (u.lit ? ": lit" : ": the fire is out") : "";
     if (furnaceOn(u)) text = u.lit ? "You can lift " + lifts(u) + ": +" + gv("fireEdge", u) + " Edge with your fists and what you throw. " + fuelWhy(u) + "." : "The fire is out: no extra strength, and no food burned. Light it below, free, before you attack.";
@@ -13366,13 +13376,13 @@
     var name = function (n) { var s = formSays(u, n).src; return "<span>" + esc(n) + (s && s !== n ? " <em>" + esc(s) + "</em>" : "") + "</span>"; };
     var gem = actionById("Gem form"), gemNo = gem.show(u) ? gem.avail(u) : "", drop = actionById("Drop Form"), dropNo = drop.show(u) ? drop.avail(u) : "";
     return '<div class="kp-modal" role="dialog" aria-modal="true" aria-label="Stances"><div class="kp-mbox kp-stbox"><h3>' + (l.length ? "Change stance" : "Stance") + "</h3>" +
-      (gem.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="gem"' + (gemNo ? " disabled" : "") + "><span>" + (u.form ? "Let the gem skin go" : "Turn to gem again") + "</span><small>" + esc(gemNo ? "Can't: " + gemNo + "." : "Free, once a turn, before you attack.") + "</small></button>" : "") +
+      (gem.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="gem"' + (gemNo ? " disabled" : "") + "><span>" + (u.form ? "Let the gem skin go" : "Turn to gem again") + "</span><small>" + esc(gemNo ? "Can't: " + gemNo + "." : "Free, once a turn, before you attack. This only turns the skin on or off: you stay in this Form.") + "</small></button>" : "") +
       (drop.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="drop"' + (dropNo ? " disabled" : "") + "><span>Drop " + esc(now) + "</span><small>" + esc(dropNo ? "Can't: " + dropNo + "." : "Free, once a turn, before you attack. You stand in no Form, and taking one up again costs an action." + (gtag(u, "focus") ? " It breaks your focus: you're Exposed to the next Strike until your next turn." : "") + (winded(u) ? " You stay winded." : "")) + "</small></button>" : "") +
       (l.length ? "<p>" + (why ? '<span class="kp-bad">You can\'t change now: ' + esc(why) + ".</span>" : "Changing takes one of your two actions, once a turn." + (gtag(u, "focus") ? " Leaving " + esc(now) + " breaks your focus: you're Exposed to the next Strike until your next turn." : "") + (u.lit && furnaceOn(u) ? " The fire stays lit until you come back and put it out." : "")) + "</p>" : heavy.length ? "" : "<p>You know no other stance.</p>") +
       '<div class="kp-mopts">' + l.map(function (n) { return '<button type="button" class="kp-btn kp-mopt" data-stance="to" data-form="' + esc(n) + '" data-skey="' + (++k) + '"' + (why ? " disabled" : "") + ">" + name(n) + says(n) + "</button>"; }).join("") +
       heavy.map(function (n) { return '<button type="button" class="kp-btn kp-mopt" disabled>' + name(n) + "<small>Can't: " + esc(armWhy(n, HEROES[u.key].gear)) + ".</small></button>"; }).join("") + "</div>" +
       // the others come first: the one they're in is on the button already
-      '<div class="kp-stnow"><b class="kp-stin">' + (u.form || now === NOFORM ? "You're in" : "Put away") + "</b>" + name(now) + says(now) + "</div>" +
+      '<div class="kp-stnow"><b class="kp-stin">' + (u.form || now === NOFORM ? "You're in" : "Turned off") + "</b>" + name(now) + says(now) + "</div>" +
       '<button type="button" class="kp-btn kp-mopt kp-stclose" data-stance="close"><span>' + (l.length ? "Stay in " + esc(now) : "Close") + "</span></button></div></div>";
   }
   function actionGroups(u, t) {

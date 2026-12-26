@@ -118,7 +118,7 @@ const srv = http.createServer((q, s) => {
     A.deepEqual(who.forms, ['Single Point', 'Studded Skull', 'Gem Skin']);
     await p.goto(U + '/app/');
     await p.evaluate(id => KSBDPlay.setup({ party: { ['c:' + id]: 'me' }, enc: 'bridge', ask: false, speed: 0, tier: 0 }), who.id);
-    const me = () => p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'pc'); return { form: u.form, armor: KSBDPlay._t.armorOf(u), exposed: !!u.st.Exposed, acts: (KSBDPlay.state().turn || {}).acts }; });
+    const me = () => p.evaluate(() => { const u = KSBDPlay.state().units.find(x => x.side === 'pc'); return { form: u.form, armor: KSBDPlay._t.armorOf(u), exposed: !!u.st.Exposed, acts: (KSBDPlay.state().turn || {}).acts, hurt: u.maxHP - u.HP, prone: !!u.st.Prone }; });
     const tile = p.locator('.kp-stance').first(), says = () => tile.innerText();
     // alone in the party, so nobody asks who acts next
     await tile.waitFor({ timeout: 8000 }); const a = await me(); A.equal(a.form, 'Single Point');
@@ -131,7 +131,7 @@ const srv = http.createServer((q, s) => {
     await p.locator('[data-stance=close]').click(); A.equal((await me()).acts, 2, 'looking is free'); await p.keyboard.press('s');
     await p.locator('.kp-stbox [data-form="Studded Skull"]').click(); // off the map: resting on a hero opens their card
     await p.mouse.move(5, 5); await p.waitForTimeout(400);
-    const n = await me(); A.equal(n.form, 'Studded Skull'); A(n.armor === a.armor && n.acts === 1, JSON.stringify([a, n]));
+    const n = await me(); A.equal(n.form, 'Studded Skull'); A.deepEqual([n.hurt, n.prone], [0, false], 'changing Form is not a fall'); A(n.armor === a.armor && n.acts === 1, JSON.stringify([a, n]));
     // they know all of Ki Rata, so Monk's Silence holds the focus that leaving would break
     A(await p.evaluate(() => KSBDPlay.state().log.some(l => /changing Form, but keeps their focus/.test(l.html)))); await shot('changed');
     A(/Studded Skull/.test(await says()));
@@ -146,6 +146,12 @@ const srv = http.createServer((q, s) => {
     // Gem Skin goes away and comes back from the same list, for free
     await tile.click(); await p.locator('.kp-stbox [data-form="Gem Skin"]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300); await tile.click(); await p.locator('[data-stance=gem]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300);
     const g = await me(); A(!g.form && g.acts === 1, JSON.stringify(g)); A(/Gem Skin \(off\)/.test(await says()), await says());
+    // a fight saved while the Form's name stood in for their height: HP and vigor were saved as null
+    const old = await p.evaluate(() => {
+      const K = KSBDPlay, d = K.saved(), c = d.units.find(x => x.side === 'pc'); delete c.inForm; c.alt = c.form = 'Gem Skin'; c.HP = c.vig = null; K.state().token = {};
+      K.resume(d); const u = K.state().units.find(x => x.side === 'pc'); return [u.HP === u.maxHP, u.vig, u.alt === undefined, u.inForm, K._t.heroNow(u).form];
+    });
+    A.deepEqual(old, [true, 0, true, 'Gem Skin', 'Gem Skin']);
     // no stance takes a loadout slot in the creator
     A.equal(await p.evaluate(() => Object.values(JSON.parse(localStorage['ksbd-play-roster-v1'])).some(c => c.loadout.some(n => c.alts.map(x => x.form).includes(n)))), false);
     await c.close();
