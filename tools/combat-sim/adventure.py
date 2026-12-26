@@ -84,6 +84,7 @@ def play(party, enc, state, foes_db, seed):
     fight.defeat = counted
     _, won = fight.run()
     for p in pcs:
+        t.drop_halo(p)
         state[p.name].update(hp=max(0, p.HP) if not p.down else 0, halo=max(0, min(5, p.halo - 2)), scar=p.scar)
     return won, fell, full
 

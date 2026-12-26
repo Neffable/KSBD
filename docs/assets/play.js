@@ -4665,6 +4665,7 @@
   function startTurn(u) {
     u.intReady = true;
     u.everActed = true;
+    if (u.sigDrop && (u.sigDrop.after === "turn" || u.sigDrop.after === "extra" && !u.extraNow)) dropHalo(u);
     u.gateOn = false;
     if (G.traps) G.traps = G.traps.filter(function (tr) { return !(tr.till && tr.by === u.id); });
     u.kettle = null;
@@ -5099,7 +5100,7 @@
       UI.setup.mounts = UI.setup.mounts || {};
       heroes().forEach(function (u) { if (u.mount) { var bk = UI.setup.mounts[u.key] = Object.assign({}, UI.setup.mounts[u.key]); bk.out = u.mount.HP > 0 ? 0 : u.has["Feed and Oil"] ? 2 : 1; } });
       UI.setup.halo = UI.setup.halo || {};
-      heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp(u.halo - 2, 0, 5); });
+      heroes().forEach(function (u) { if (!u.crew) UI.setup.halo[u.key] = clamp((u.sigDrop ? Math.min(u.halo, u.sigDrop.to) : u.halo) - 2, 0, 5); });
       if (!TUT.on) BAG.settle(heroes());
       if (G.camp) CAMP.over(G.over);
       saveSetup(); saveFight();
@@ -6404,7 +6405,7 @@
       if (u.extraNow) { G.turn.extra = u.extraNow; u.extraNow = null; }
       if (u.ctrl === "me" && UI.rangeFrom !== u.id) UI.rangeFrom = null;
       await settleScars();
-      if (u.vanished) await reappear(u);
+      if (u.vanished) { await reappear(u); if (u.sigDrop) dropHalo(u); }
       if (u.vanishTill) await gReturn(u);
       if (!bonusActs) await clanTurn(u);
       if (u.bonusFull) { G.turn.moved = false; u.bonusFull = false; }
@@ -6429,6 +6430,7 @@
     if (u.beast) await claws(u);
     if (!bonusActs) { await bladeThirst(u); await burnFuel(u); if (formUp(u)) await soulEnd(u); if (G.token !== myToken) return; endTurn(u); }
     await settleScars();
+    if (u.sigDrop && u.sigDrop.after === "extra" && G.turn && G.turn.extra === "extra") dropHalo(u);
     G.turn = prev;
     UI.pending = null;
     if (G.extraTurn === u.id && !bonusActs) { G.extraTurn = null; u.extraNow = u.extraBy || "extra"; u.extraBy = null; log("pc", nm(u) + " cuts the moment and acts again."); await takeTurn(u); }
@@ -7212,7 +7214,7 @@
       run: async function (u) { T().acts--; if (u.heldBy) { var h = byId(u.heldBy); releaseHold(u); log("info", nm(u) + " breaks free of " + (h ? nm(h) : "the hold") + "."); } else if (u.holding) { var x = byId(u.holding); if (x) releaseHold(x); log("info", nm(u) + " lets go."); } } },
     { id: "Signature", group: "sig", wager: function (u) { return u.sigGeneric || ["Bladeless Cut", "Sparrow Pecks the Ox", "The Empty One Watches"].indexOf(u.sig) >= 0; },
       avail: function (u, t) {
-        var base = first(u.sig ? "" : "no Signature", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
+        var base = first(u.sig ? "" : "no Signature", u.sigDrop ? "your last one isn't finished" : "", haloLit(u, 6) ? "" : "needs Halo 6", needAct());
         if (base) return base;
         if (u.sig === "Bladeless Cut") return first(foeTarget(t), strikeSlot(), wagerOk(u, t));
         if (u.sig === "Sparrow Pecks the Ox") return first(foeTarget(t), strikeSlot(), inReach(u, t) ? "" : "out of reach");
@@ -10014,9 +10016,22 @@
     if (near.length && hits >= 2 && gtag(u, "bladesDrink")) drinkBlades(u, hits);
   }
 
+  // A Signature lowers Halo once it's finished, to 0 (to 5 if it was used at Halo 10). One that lasts past
+  // your turn lowers it as your next turn starts, The Empty One Watches after its Strike, and Cut the Moment
+  // when the extra turn ends. u.sigDrop = { to, after } while one is still going.
+  var SIGLASTS = { "Pillar of Basalt": "turn", "That's Our Boss!": "turn", "Perfect Counter": "turn", "Atru's Answer": "turn", "Sublime Parry": "turn", "House of Smoke": "turn",
+    "The Empty One Watches": "strike", "Cut the Moment": "extra" };
+  function dropHalo(u) {
+    var to = u.sigDrop.to; u.sigDrop = null;
+    if (u.halo > to) { u.halo = to; log("info", nm(u) + "'s Signature is finished: Halo drops to " + to + "."); }
+  }
   async function signature(u, t, o) {
     T().acts--;
-    u.halo = 0;
+    u.sigDrop = { to: u.halo >= 10 ? 5 : 0, after: !u.sigGeneric && SIGLASTS[u.sig] || "" };
+    await sigNow(u, t, o);
+    if (u.sigDrop && !u.sigDrop.after) dropHalo(u);
+  }
+  async function sigNow(u, t, o) {
     log("sig", nm(u) + " uses their Signature: <b>" + esc(u.sig) + "</b>.");
     await pause(500);
     if (u.sig === "Bladeless Cut") { T().struck = true; await strike(u, t, o.wager, { label: "Bladeless Cut", noClash: true }); }
@@ -10407,11 +10422,14 @@
   // ------------------------------------------------------------ AI: foes
   function tt0(f) { return G.turn && G.turn.u === f && G.turn.acts > 0; }
   // A foe's Signature: once a fight, when it's bloodied or its Halo reaches 6, whichever is first.
-  // Like a hero's, it drops Halo to 0 (to 5 from 10).
-  function foeSignature(f, t) { return named(f, f.def.sig.name, function () { return foeSigNow(f, t); }); }
+  // Like a hero's, it drops Halo to 0 (to 5 from 10) once it's finished.
+  function foeSignature(f, t) { return named(f, f.def.sig.name, async function () {
+    var to = f.halo >= 10 ? 5 : 0;
+    await foeSigNow(f, t);
+    if (buildsHalo(f)) f.halo = Math.min(f.halo, to);
+  }); }
   async function foeSigNow(f, t) {
     f.once.sig = true;
-    if (buildsHalo(f)) f.halo = f.halo >= 10 ? 5 : 0;
     var sg = f.def.sig;
     log("sig", nm(f) + " uses a <b>Signature</b>: <b>" + esc(sg.name) + "</b>. " + esc(sg.text));
     moment(f.name + " used the Signature " + sg.name + ".");
@@ -12432,7 +12450,7 @@
       (G.moments.length ? "<h4>Turning points</h4><ol>" + G.moments.map(function (m) { return "<li><small>Round " + m.r + ".</small> " + esc(m.text) + "</li>"; }).join("") + "</ol>" : "") +
       (wounded.length ? '<p class="kp-hint">A long rest clears one Wound, and downtime clears them all: ' + wounded.map(function (u) { return esc(u.name) + " " + u.wounds + (u.wounds >= 4 ? (CAMP.arena.run() ? " (out of the run)" : " (out of the story)") : " (max HP −" + u.wounds * Math.floor(HEROES[u.key].HP / 4) + ")"); }).join(", ") + ". " + (CAMP.arena.run() ? "In the arena that's after each boss" : G.camp ? "Rests come in the story" : "Rest on the setup screen") + ".</p>" : "") +
       (heroes().some(function (u) { return u.ashes; }) ? '<p class="kp-hint">Soul burned away: ' + heroes().filter(function (u) { return u.ashes; }).map(function (u) { return esc(u.name) + ", max HP −" + u.ashes + " (each long rest brings back " + u.T + ")"; }).join("; ") + ".</p>" : "") +
-      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp(u.halo - 2, 0, 5); }).join(", ") + (G.camp ? "" : ". A long rest on the setup screen puts it out") + ".</p>" : "") +
+      (heroes().some(function (u) { return !u.crew && u.halo > 2; }) ? '<p class="kp-hint">Halo cools by 2 into the next fight (to 5 at most): ' + heroes().filter(function (u) { return !u.crew && u.halo > 2; }).map(function (u) { return esc(u.name) + " " + u.halo + " → " + clamp((u.sigDrop ? Math.min(u.halo, u.sigDrop.to) : u.halo) - 2, 0, 5); }).join(", ") + (G.camp ? "" : ". A long rest on the setup screen puts it out") + ".</p>" : "") +
       "</div>";
   }
 
@@ -12663,7 +12681,7 @@
     function pips(n, of, cls) { var o = ""; for (var i = 0; i < of; i++) o += '<i class="' + (i < n ? cls : "kp-pip0") + '"></i>'; return o; }
     var hpPct = clamp(Math.round(100 * Math.max(0, u.HP) / u.maxHP), 0, 100);
     var once = [];
-    if (u.sig) once.push([u.sig, u.halo >= 6 ? "ready" : "needs Halo 6"]);
+    if (u.sig) once.push([u.sig, u.sigDrop ? "in use" : u.halo >= 6 ? "ready" : "needs Halo 6"]);
     if (u.tpl === "angel") once.push(["Holy Fire", u.once.holy ? "used" : "ready"]);
     if (u.has && u.has["Anything Is a Weapon"]) once.push(["Anything Is a Weapon", (u.once.anything || 0) >= anyUses(u) ? "used" : anyUses(u) > 1 ? (anyUses(u) - (u.once.anything || 0)) + " left" : "ready"]);
     if (u.creed === "Atru Mystic") once.push(["Atru reroll", u.once.atru ? "used" : "ready"]);
@@ -12671,7 +12689,7 @@
       '<div class="kp-r kp-r-hp" title="Hit points. At 0 you go down. Vigor soaks damage first."><b>HP</b><span class="kp-bar"><span style="width:' + hpPct + '%"></span></span>' + Math.max(0, u.HP) + "/" + u.maxHP + (u.vig ? ' <span class="kp-vig">+' + u.vig + " vigor</span>" : "") + (u.beast ? ' <span class="kp-vig">+' + u.hide + " Hide</span>" : "") + (bloodied(u) ? ' <span class="kp-bad">bloodied</span>' : "") + "</div>" +
       toughRow(u) +
       '<div class="kp-r" title="Flame: gained by Pressing, wagered on Strikes, spent on gambits. Over 10 turns into Halo."><b>🔥 Flame</b>' + pips(u.F, 10, "kp-pipf") + " " + u.F + "</div>" +
-      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
+      '<div class="kp-r" title="Halo: rises as you fight. Halo 3 and 6 light up powers; 6 readies your Signature."><b>✦ Halo</b>' + pips(u.halo, 10, "kp-piph") + " " + u.halo + (u.halo >= 6 && u.sig && !u.sigDrop ? " · Signature ready" : u.halo >= 3 ? " · Halo 3 powers lit" : "") + "</div>" +
       clanRow(u) +
       (bowForm(u) ? '<div class="kp-r" title="' + esc(HOLD_TEXT[u.drawN || 0]) + '"><b>Hold</b>' + pips(u.drawN || 0, holdMax(u), "kp-pipa") + " " + (u.drawN || 0) + (theJudged(u).length ? " · for " + theJudged(u).map(function (f) { return esc(f.name); }).join(" and ") : " · no one judged") + "</div>" : "") +
       (u.will !== undefined ? '<div class="kp-r" title="Will die: spend it on spells and Art movement for its value."><b>◆ Will</b>' + u.will + "</div>" : "") +
