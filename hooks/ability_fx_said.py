@@ -1185,8 +1185,8 @@ TALENTS = {
         "Crits from edged weapons count as normal hits": [P("nocrit", n=1, **iff("aTag:Bladed"))],
         "Edged weapons can't touch you on a d6 roll of 6": [P("dodge", n=6, **iff("aTag:Bladed"))]},
     "Backstab": {
-        "It also ignores Armor": [rider("Backstab", pierce="all")],
-        "You stay Concealed after the Strike": [rider("Backstab", stay=1)],
+        "The foe can't use interrupts against it": [rider("Backstab", noInt=1)],
+        "If it drops the foe, you stay Concealed": [rider("Backstab", stayDrop=1)],
         "Add twice your Tier to Edge instead": [rider("Backstab", set={"edge": "2T"})]},
     "Shade-Step": {
         "You're Concealed when you arrive": [frider("Shade-Step", add=[me("conceal")])],

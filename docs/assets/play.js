@@ -309,9 +309,11 @@
   }
   // Hide (combat.md): only in a zone with Concealment, or anywhere on a shade. The action is only listed when
   // the map has some or you ride one. hideSpot() says what hides them, for the log
-  function hideSpot(u) { var f = featU(u, "conceal"); return f ? f.name : shadeRide(u) ? "Shade mount" : ""; }
-  // Smokeless Dark, the Shadeside Knife's Halo: one Hide a turn costs no action
-  function freeHide(u) { return u.disc === "Shadeside Knife" && haloLit(u, 3) && !T().used["Smokeless Dark"]; }
+  function hideSpot(u) { var f = featU(u, "conceal"); return f ? f.name : shadeRide(u) ? "Shade mount" : shadowAt(u, u.pos) ? "Smokeless Dark" : ""; }
+  // Smokeless Dark, the Shadeside Knife's Halo: for them, a zone with a foe in it has Concealment
+  function smokeless(u) { return u.disc === "Shadeside Knife" && haloLit(u, 3); }
+  function shadowAt(u, z) { return smokeless(u) && enemies(u).some(function (f) { return f.pos === z; }); }
+  function darkAt(u, z) { return !!feat(z, 0, "conceal") || shadowAt(u, z); }
   function anySmoke() { return G.enc.Z.some(function (z, c) { return !!feat(c, 0, "conceal"); }); }
   // becoming Concealed on purpose; returns what Only Shadows adds, for the log
   function goHidden(u) {
@@ -325,6 +327,11 @@
     return !S(u, "Concealed") && !!hideSpot(u) && !foesAtClose(u).length &&
       enemies(u).some(function (h) { var r = reachOf(h); return !h.down && r >= 1 && band(u, h) <= r + 1; });
   }
+  // the computer's Knife gives up a Press to Hide for a Backstab only once its Tier makes that worth it
+  function aiShadow(u, t) {
+    return u.disc === "Shadeside Knife" && u.T >= 3 && T().acts >= 2 && !S(u, "Concealed") && !!hideSpot(u) && canStab(u, t);
+  }
+  function canStab(u, t) { return (u.gacts || []).indexOf("Backstab") >= 0 && !T().struck && band(u, t) <= reachOf(u) && u.F >= Math.max(1, guardOf(t, u)); }
   // nothing on the ground helps or hinders someone in the air
   function featU(u, type, who) { return alt(u) ? null : feat(u.pos, rowOf(u), type, who); }
 
@@ -4120,6 +4127,7 @@
     var palms = o && (o.area || o.noPay) ? 0 : palmsLeft(a);
     if (palms) { o = o || {}; T().flurry = true; o.great = throwsGreat(a, t); }
     r = await strikeOnce(a, t, w, o);
+    if (o && o.stayDrop && a.fromHid && r.hit && alive(a) && !alive(r.on || t) && !S(a, "Concealed")) { a.st.Concealed = { left: 99 }; log("pc", nm(a) + " stays Concealed (" + esc(o.label) + ")."); }
     await clanStrike(a, t, r);
     if (palms && !G.over && alive(a)) { if (o.great) await greatLands(a, r, palms); else await flurry(a, t, palms, r); }
     if (bow) await bowLoosed(a, t, bow, r);
@@ -7363,12 +7371,9 @@
       run: async function (u) { T().moved = true; u.circled = true; log("pc", nm(u) + " circles, and the room turns with them: it counts as moving a band."); } },
     { id: "Gather", group: "other", avail: function (u) { return first(needAct(), usedName("Gather")); },
       run: async function (u) { T().used.Gather = true; T().acts--; var gn = 1 + (u.gp && u.gp.length ? gsum(u, "gather", null, null, {}).n : 0); addFlame(u, gn); log("info", nm(u) + " gathers themself: +" + gn + " Flame."); } },
-    { id: "Hide", group: "other", show: function (u) { return anySmoke() || shadeRide(u); },
-      avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", hideSpot(u) ? "" : "you need to be in a zone with Concealment", freeHide(u) ? "" : first(needAct(), usedName("Hide"))); },
-      run: async function (u) {
-        var free = freeHide(u);
-        if (free) T().used["Smokeless Dark"] = true; else { T().used.Hide = true; T().acts--; }
-        log("pc", nm(u) + " hides" + (free ? " for free, Smokeless Dark" : "") + " (" + esc(hideSpot(u)) + "): Concealed until they attack" + goHidden(u) + "."); } },
+    { id: "Hide", group: "other", show: function (u) { return anySmoke() || shadeRide(u) || smokeless(u); },
+      avail: function (u) { return first(S(u, "Concealed") ? "already Concealed" : "", hideSpot(u) ? "" : "you need to be in a zone with Concealment", needAct(), usedName("Hide")); },
+      run: async function (u) { T().used.Hide = true; T().acts--; log("pc", nm(u) + " hides (" + esc(hideSpot(u)) + "): Concealed until they attack" + goHidden(u) + "."); } },
     { id: "Rescue", group: "other", picker: "downed", avail: function (u) { var n = cheapRescue(u); return first(needAct(), u.F >= n ? "" : "needs " + n + " Flame", fallenBy(u).length ? "" : "no fallen ally at Close"); },
       run: async function (u, t, o) { var a = byId(o.ally); T().acts--; u.F -= rescueCost(a); getUp(a); log("pc", nm(u) + (headed(a) ? " puts " + nm(a) + "'s head back where it goes (" : " pulls " + nm(a) + " back up (") + a.HP + " HP)."); moment(u.name + " rescued " + a.name + "."); } },
     { id: "By hand", group: "other", show: function (u) { return (!!u.custom || !!(u.byhand || []).length) && u.ctrl === "me" && !!u.byhand; }, avail: function () { return ""; },
@@ -8523,6 +8528,7 @@
     if (at.missHalf) x.missHalf = true;
     if (at.seeHidden) x.seeHidden = true;
     if (at.stay) x.stay = true;
+    if (at.stayDrop) x.stayDrop = true;
     if (at.dmgHits && o.t) x.dmg = (x.dmg || 0) + Math.min(at.dmgHits * hitsOn(o.t, u), 2 * u.T);
     if (at.declIf && o.t && at.declIf.every(function (k) { return gcond(k, u, o.t, {}); })) { x.declared = true; x.softMiss = name; }
     if (at.boonIf && o.t && at.boonIf.every(function (k) { return gcond(k, u, o.t, {}); })) x.boons = (x.boons || 0) + 1;
@@ -10060,7 +10066,7 @@
       if (fx.some(function (x) { return x.x === "self" && x.what === "move" && x.tp; })) {
         var tw = canMove(u, true), dk = fx.filter(function (x) { return x.dark; })[0];
         if (tw) return tw;
-        if (dk && !zonesIn(u, dk.n).some(function (z) { return z !== u.pos && feat(z, 0, "conceal"); })) return "no Concealment within " + bandName(dk.n);
+        if (dk && !zonesIn(u, dk.n).some(function (z) { return z !== u.pos && darkAt(u, z); })) return "no Concealment within " + bandName(dk.n);
       }
       var give = fx.filter(function (x) { return x.x === "give" && x.who === "ally"; })[0];
       if (give && give.what !== "skin" && !sideOf(u.side).some(function (a) { return !a.crew && band(a, u) <= give.r && (give.me || a !== u); })) return "no ally in reach";
@@ -10461,7 +10467,7 @@
   function jumpToward(u, t, n, dark) {
     var best = u.pos, bs = 1e9;
     ZS().forEach(function (z) {
-      if (dist(u.pos, z.i) > n || feat(z.i, 0, "hazard", u) || dark && !feat(z.i, 0, "conceal")) return;
+      if (dist(u.pos, z.i) > n || feat(z.i, 0, "hazard", u) || dark && !darkAt(u, z.i)) return;
       var sc = dist(z.i, t.pos) * 10 + dist(u.pos, z.i);
       if (sc < bs) { bs = sc; best = z.i; }
     });
@@ -10591,8 +10597,10 @@
     var guard = await aiArcher(u) ? 6 : 0; // holding a draw, an archer does nothing else
     while (T().acts > 0 && alive(u) && guard++ < 6 && !G.over) {
       if (!alive(t)) { t = nearestFoe(u); if (!t) break; }
-      // the Knife's free Hide: just before a Strike that wants it, or else as the turn ends
-      if (freeHide(u) && !T().struck && (u.has["Backstab"] || u.has["Mark the Throat"]) && (T().pressed || T().acts < 2) && band(u, t) <= reachOf(u) && u.F >= Math.max(1, guardOf(t, u))) await aiDo(u, "Hide", t);
+      // the Knife Hides in place of a Press when the Flame is there for a Backstab
+      if (aiShadow(u, t)) await aiDo(u, "Hide", t);
+      // and stabs before it Presses, because a Press would end Concealed
+      if (canStab(u, t) && S(u, "Concealed") && await aiDo(u, ownId("Backstab"), t, { wager: u.F })) continue;
       await aiFree(u, t);
       if (!alive(u) || G.over) break;
       if (wantsLoad(u, t)) await aiDo(u, "Load", t);
@@ -10675,7 +10683,6 @@
       break;
     }
     if (gunEmpty(u) && !T().moved && alive(u)) await aiDo(u, "Load", t);
-    if (alive(u) && !G.over && freeHide(u) && worthHiding(u)) await aiDo(u, "Hide", t);
     if (!S(u, "Concealed") && !foesAtClose(u).length) await aiDo(u, "Lizard Skin", t);
     if (u.gp) await roadWander(u);
   }
@@ -12636,7 +12643,7 @@
   function jumpZones(u, n) { return ZS().filter(function (z) { return z.i !== u.pos && dist(u.pos, z.i) <= n; }).map(function (z) { return z.i; }); }
   function gzones(u, a, t, p) {
     var gx = a.gzone;
-    if (gx.x === "self") return zonesIn(u, gx.wn && p && p.spendWill ? gx.wn : gx.n).filter(function (z) { return z !== u.pos && !(gx.dark && !feat(z, 0, "conceal")); }); // a teleport
+    if (gx.x === "self") return zonesIn(u, gx.wn && p && p.spendWill ? gx.wn : gx.n).filter(function (z) { return z !== u.pos && !(gx.dark && !darkAt(u, z)); }); // a teleport
     if (gx.x !== "terrain") return zonesIn(u, gx.r);
     return groundPlans(u, gx, null, t).map(function (q) { return q.z; }).filter(function (z, i, all) { return all.indexOf(z) === i; });
   }
@@ -12845,7 +12852,6 @@
   function slotWord(a, u) {
     if (a.id === "Load" && T().moved) return "Action";
     if ((a.id === "Fly up" || a.id === "Fly down") && u && T().moved) { var li = liftInfo(u, a.id === "Fly up" ? 1 : -1); return li.why ? "Move" : li.how === "sprint" ? (sprintFree(u) ? "Free Sprint" : "Sprint") : "Free step"; }
-    if (a.id === "Hide" && u && G.turn && G.turn.u === u && freeHide(u)) return "Free";
     if (SLOTS[a.id]) return SLOTS[a.id];
     if (a.group === "free") return "Free";
     var w = typeof a.wager === "function" ? a.wager(u || {}) : a.wager;
