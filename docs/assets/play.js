@@ -545,6 +545,7 @@
     "Yebn Bal Pura's Last Purity": "Free, once a story. For the rest of the fight your Clarity is 5, the eye can't hurt you, and you're immune to every status.",
     "The Worldstone Whole": "Once a story: for the rest of the fight, nothing below your Tier can hurt you or any ally within Short, and everything else deals half damage to you. Your Strikes deal no damage until the fight is over.",
     "Change Form": "One action. Switch to another Form you know. Its effect, upgrades and keystones take over from the old one's. Your passives and interrupts stay on. Your loadout stays the same, and anything you've already used up stays used.",
+    "Drop Form": "Free, once a turn, before you attack. Drop your Form and stand in none: you lose its effect, upgrades and keystones, and keep everything else. Taking up a Form again is a Change Form, for an action.",
     "Free Rush": "One Down, Next. You dropped a foe: Rush another one, without spending an action, your Press or your free move.",
     "Petal move": "Falling Petals. Move to Close with the foe that hit an ally at your side, as your free move, even if you've used it.",
     "Hold back": "Teacher's Bruise. While it's on, your Strikes get +1 boon and a foe they drop is beaten, not dead.",
@@ -684,6 +685,11 @@
       return { form: String(a.form), formText: String(a.formText || ""), formMore: moreOf(a), Def: num(a.Def), HP: num(a.HP), armor: num(a.armor), guard: num(a.guard), edge: num(a.edge), vigmax: num(a.vigmax), atags: names(a.atags, 12), plan: pl };
     });
   }
+  // who they are in no Form at all (styles.md#drop-form)
+  function noneOf(c) {
+    var a = c.none && altForms({ alts: [Object.assign({}, c.none, { form: "-" })] })[0];
+    return a ? Object.assign(a, { form: "" }) : null;
+  }
   // the Shadow Arts' thirteen hidden clans
   var CLANS = ["Lizard", "Panther", "Bat", "Moth", "Spider", "Viper", "Toad", "Centipede", "Wolf", "Stone Beetle", "Scorpion", "Wasp", "Fox"];
   // characters and fights saved before a Signature was renamed
@@ -701,7 +707,7 @@
       vigmax: c.vigmax || 0, reach: c.reach || 0, will: !!c.will, feintCost: c.feintCost || 2, pierce: c.pierce || 0, smashing: !!c.smashing,
       gear: c.gear || "", form: c.form || "", clan: CLANS.indexOf(c.clan) >= 0 ? c.clan : "", formText: c.formText || "", formMore: moreOf(c), abil: (c.abil || []).map(abNamed), loadout: (c.loadout || []).map(abNamed),
       halo3: c.halo3 || "", sig: sigNamed(c.sig), sigText: c.sigText || "", atags: (c.atags || []).slice(), sigGeneric: generic && c.sigSlot === "Strike",
-      alts: altForms(c).map(function (a) { a.guard += late; return a; }), forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
+      alts: altForms(c).map(function (a) { a.guard += late; return a; }), none: [noneOf(c)].map(function (a) { if (a) a.guard += late; return a; })[0], forms: (c.forms || []).slice(), debtMax: c.debtMax || 0, conv: majorConv(c), convText: c.conv || "", plan: c.plan || null, custom: true, saved: c.saved,
       relic: c.relic || "", resonant: !!c.resonant, noKit: !!c.noKit, acts: dots(c.acts), attrs: dots(c.attrs), specs: (Array.isArray(c.specs) ? c.specs : []).slice(0, 12).map(String),
       // what play-items.js needs to change their gear and their XP
       kit: names(c.kit, 6), relicPw: names(c.relicPw, 20), relicTrait: c.relicTrait ? String(c.relicTrait) : "", relicAt: /^(weapon|armour|worn)$/.test(c.relicAt) ? c.relicAt : "", relicsOther: clamp(Math.round(+c.relicsOther) || 0, 0, 9),
@@ -7303,7 +7309,7 @@
     { id: "Change Form", group: "other", show: function (u) { return formsOf(u).length > 0; },
       avail: function (u) { return first(formWhy(u), needAct(), usedName("Change Form")); },
       run: async function (u, t, o) {
-        var now = u.form || u.formOff, list = formsOf(u), to = list[0];
+        var now = u.form || u.formOff || "no Form", list = formsOf(u), to = list[0];
         if (o && o.form !== undefined) to = list.indexOf(o.form) >= 0 ? o.form : null; // picked on the stance button
         else if (list.length > 1 || u.ctrl === "me" && asks()) to = await askModal(u, "Change Form", nm(u) + " is in <b>" + esc(now) + "</b>. Changing takes an action." + (gtag(u, "focus") ? " Leaving it breaks their focus: they're Exposed to the next Strike until their next turn." : ""),
           list.map(function (n) { var a = altOf(HEROES[u.key], n), s = afx(n); return { label: n + (s && s.src && s.src !== "Art" ? " (" + s.src + ")" : ""), text: a && a.formText || TEXT[n] || "", v: n }; }).concat([{ label: "Stay in " + now, v: null }]));
@@ -7311,6 +7317,10 @@
         T().used["Change Form"] = true; T().acts--;
         await changeForm(u, to);
       } },
+    // free, but before you attack, so you can't use a Form and skip its price. Gem Skin has its own way out
+    { id: "Drop Form", group: "free", show: function (u) { return !!u.custom && !!u.form && u.form !== "Gem Skin"; },
+      avail: function (u) { return first(u.beast ? "the beast has only one way to fight" : S(u, "Stunned") ? "Stunned" : "", usedName("Drop Form"), beforeAttack(), T().attacked ? "only before you attack" : "", HEROES[u.key].none ? "" : "open this character once in the character creator first"); },
+      run: async function (u) { T().used["Drop Form"] = true; await changeForm(u, NOFORM); } },
     // ---- free choices some style nodes give you
     { id: "Free Rush", group: "free", label: "Rush another foe (free)", show: function (u) { return !!(G.turn && G.turn.u === u && G.turn.freeRush); },
       avail: function (u, t) { return first(foeTarget(t), canMove(u), slowU(u) ? "can't charge out of Difficult ground" : "", t && band(u, t) === 0 ? "already at Close" : "", t && band(u, t) > rushBands(u) ? "too far to Rush" : ""); },
@@ -7548,7 +7558,7 @@
   function nameSpells(h) {
     function fix(n) { return AFX[n + " (spell)"] && AFX[n] && AFX[n].src !== h.disc ? n + " (spell)" : n; }
     h.abil = h.abil.map(fix); h.loadout = h.loadout.map(fix);
-    [h].concat(h.alts || []).forEach(function (o) { Object.keys(o.plan || {}).forEach(function (k) { o.plan[k] = (o.plan[k] || []).map(function (x) { return Object.assign({}, x, { name: fix(x.name) }); }); }); });
+    [h].concat(h.alts || [], h.none || []).forEach(function (o) { Object.keys(o.plan || {}).forEach(function (k) { o.plan[k] = (o.plan[k] || []).map(function (x) { return Object.assign({}, x, { name: fix(x.name) }); }); }); });
   }
   // Discipline actions and spells written out by hand for the quick-start
   // heroes that your own characters run from the rules, so that a talent can
@@ -7610,12 +7620,12 @@
       var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null;
       if (s && s.g === "s" && s.src !== fs.src && (s.t === "P" || s.t === "I" || up && up.t !== "A" && up.t !== "G")) { delete on[n]; delete u.has[n]; u.alone = u.alone || []; u.alone.push(n); }
     });
-    // in any other Form, another style's passives and interrupts all work (styles.md#always-on),
+    // in any other Form, or in none, another style's passives and interrupts all work (styles.md#always-on),
     // but for upgrades of a Form you aren't in, and what speaks of something only its own Form
     // has ("own": Drift, Gem Skin, Miles). Hand-written ones included
-    else if (fs && !h.flat) h.abil.forEach(function (n) {
+    else if ((fs || h.noForm) && !h.flat) h.abil.forEach(function (n) {
       var s = afx(n), up = s && s.t === "U" && s.up ? afx(s.up) : null, top = s;
-      if (!s || s.g !== "s" || s.src === fs.src || !styleSrc(s.src) || fxOf(h, n).some(function (q) { return q.src === fs.src; })) return;
+      if (!s || s.g !== "s" || !styleSrc(s.src) || fs && (s.src === fs.src || fxOf(h, n).some(function (q) { return q.src === fs.src; }))) return;
       for (var i = 0; i < 4 && top && top.t === "U" && top.up; i++) top = afx(top.up);
       if (top && (top.t === "F" || top.t === "S") || (s.own || up && up.own) && !(u.beast && s.src === "Howl of the Cursed")) { delete on[n]; delete u.has[n]; }
     });
@@ -7711,13 +7721,15 @@
   // upgrades become the new Form's. Nothing starts over: uses that are spent stay
   // spent, start-of-fight bonuses came with the Form you started in, and
   // whatever a Form has stored up (Miles, Hunger, a drawn bow) waits in it.
-  // u.alt is the Form they have changed to, if it isn't the one they started in.
-  function altOf(h, name) { return (h && h.alts || []).filter(function (a) { return a.form === name; })[0] || null; }
+  // u.inForm is the Form they have changed to, if it isn't the one they started in,
+  // or NOFORM once they have dropped it and stand in none (the creator writes that down as h.none).
+  var NOFORM = "No Form";
+  function altOf(h, name) { return name === NOFORM ? h && h.none || null : (h && h.alts || []).filter(function (a) { return a.form === name; })[0] || null; }
   // the character as they are in the Form they stand in now
   function heroNow(u, name) {
-    var h = HEROES[u.key], to = name === undefined ? u.alt : name, a = h && to && altOf(h, to), base = a && altOf(h, h.form), b = h && h.from || h;
+    var h = HEROES[u.key], to = name === undefined ? u.inForm : name, a = h && to && altOf(h, to), base = a && altOf(h, h.form), b = h && h.from || h;
     if (!a || !base) return h;
-    var o = Object.assign({}, h, { form: a.form, formText: a.formText, formMore: a.formMore });
+    var o = Object.assign({}, h, { form: a.form, formText: a.formText, formMore: a.formMore, noForm: to === NOFORM });
     ["Def", "HP", "guard", "edge", "vigmax"].forEach(function (k) { o[k] = h[k] + a[k] - base[k]; });
     o.armor = Math.max(0, h.armor + a.armor - base.armor);
     o.atags = String(h.atags) === String(b.atags) ? a.atags.slice() : h.atags;
@@ -7755,8 +7767,10 @@
     return u.beast && !gtag(u, "beastLearns") ? "the beast has only one way to fight" : u.beast && u.gonce.learned ? "once a fight, as the beast" : S(u, "Stunned") ? "Stunned" : "";
   }
   async function changeForm(u, to) {
-    var now = u.form || u.formOff, was = heroNow(u), h = heroNow(u, to), sameTree = (afx(now) || {}).src === (afx(to) || {}).src;
-    if (gtag(u, "focus")) breakFocus(u, "changing Form"); // leaving Ki Rata
+    var now = u.form || u.formOff || NOFORM, off = to === NOFORM, was = heroNow(u), h = heroNow(u, to), sameTree = (afx(now) || {}).src === (afx(to) || {}).src;
+    if (gtag(u, "focus")) breakFocus(u, off ? "dropping their Form" : "changing Form"); // leaving Ki Rata
+    // Pattram: dropping the Form doesn't get your breath back
+    var puff = off && winded(u) ? u.gp.filter(function (c) { return c.k === "wind" || c.x === "curseSelf" && (c.if || []).indexOf("winded") >= 0; }) : [];
     var lost = u.st.Disarmed; if (lost) clearStatus(u, "Disarmed"); // the sums below are for someone armed
     var pain = woundLock(u), mercy = gtag(u, "mercy"), hp = u.HP;
     // what waits in the Form they leave
@@ -7767,7 +7781,7 @@
     var keep = {};
     ["gonce", "miles", "drift", "contempt", "lessons", "mount", "speed", "noKit", "oath", "holdBack"].forEach(function (k) { keep[k] = u[k]; });
     if (u.seals) u.sealsKept = u.seals;
-    u.alt = altOf(HEROES[u.key], to) ? to : u.alt; u.form = to;
+    u.inForm = altOf(HEROES[u.key], to) ? to : u.inForm; u.form = off ? null : to;
     if (h !== was || !sameTree) {
       u.armor += u.stanceArmor || 0;
       ["Def", "guard", "edge", "armor"].forEach(function (k) { u[k] += h[k] - was[k]; });
@@ -7775,6 +7789,7 @@
       u.maxHP += d; u.vigmax = Math.max(0, u.vigmax + h.vigmax - was.vigmax);
       heroHas(u, h); u.alone = null; u.noPush = false;
       genSetup(u, h, true);
+      u.gp = u.gp.concat(puff);
       Object.keys(keep).forEach(function (k) { u[k] = keep[k]; });
       if (u.seals && u.sealsKept) u.seals = u.sealsKept;
     }
@@ -7789,7 +7804,8 @@
       u.drawN = back.drawN || 0; syncHatred(u);
       u.clanFirst = back.clanFirst === undefined ? to === "Clan Initiate" : back.clanFirst;
     }
-    log("pc", nm(u) + " changes Form, from " + esc(now) + " to <b>" + esc(to) + "</b>.");
+    log("pc", nm(u) + (off ? " drops <b>" + esc(now) + "</b> and stands in no Form." : now === NOFORM ? " takes up <b>" + esc(to) + "</b>." : " changes Form, from " + esc(now) + " to <b>" + esc(to) + "</b>."));
+    if (puff.length) log("pc", nm(u) + " is still winded.");
     if (u.beast) { u.gonce.learned = 1; u.clawBlade = false; clawTag(u); log("pc", nm(u) + " is still the beast: Hide " + u.hide + "/" + u.hideMax + " (The Beast Learns)."); }
     if (lost && hasWeapon(u)) { u.st.Disarmed = lost; armsSync(u); }
     await formFacts(u);
@@ -13046,7 +13062,7 @@
     "Knot of Distance": "➰", "Bring It Down": "🐺", Hide: "🌫️", "Mark Quarry": "🎯", "Divided Self": "👥",
     "Crew Press": "✊", "Crew Strike": "⚔️", Sprint: "🏃", Rush: "⏩", "Guard Up": "🔰", Ready: "⏳", Gather: "🕯️", Hide: "🌫️", Aim: "🏹", Load: "🔄", Circle: "🌀", Rescue: "🤝", Purge: "💧", "Break free": "⛓️", Signature: "🌟",
     Disarm: "🔓", Hook: "🪝", Pull: "🧲", "Recover weapon": "🗡", "Command Matter": "🪨", Draw: "🏹", Judge: "⚖️", "Ease the string": "🕊️", "Swap with double": "🪞", "Mending Press": "🤲", "By hand": "📜", "Gem form": "💎", "Lent skin": "💎", "The Worldstone Whole": "💠",
-    "Change Form": "🔄", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
+    "Change Form": "🔄", "Drop Form": "🧍", "Free Rush": "⏩", "Petal move": "🌸", "Hold back": "🕊️", Subdue: "🤚", "Release breath": "🌬️", "Pay in blood": "🩸", "Drop the curse": "⛓️",
     "Show form": "🔥", "Fly up": "🔼", "Fly down": "🔽", "Fold form": "🐚", Drink: "🍶", Eat: "🍗", "Light the fire": "🔥", "Put the fire out": "🧯", "The Great Palm": "🖐️", "Empty Palm Vanquishes the Wicked": "💥", "The First Palm": "🖐️", "Killing blow": "👐", "The Head Leaves the Body": "👐", "The Ancient Form": "👁️", "Yebn Bal Pura's Last Purity": "🧿",
     Glide: "🦇", "Put Out the Lights": "🌑", "Throw a Voice": "🦊", "The Dead Call": "👻", "Clan Trap": "🦂", Trap: "🪤", "Deadly Trap": "🪤", "Move the Beast": "🐾", "Beast Strike": "🐺", "Beast Press": "🐺", "Drive the Prey": "🐺", "The Thirteenth School": "🗡️"
   };
@@ -13316,11 +13332,11 @@
 
   // The stance button: a wide one that always shows the stance a hero is in and
   // what it does. It opens the list of the others they know.
-  function stanceShown(u) { return !!(u && !u.crew && (u.form || u.formOff)) && (!TUT.on || TUT.shows("Change Form")); }
+  function stanceShown(u) { return !!(u && !u.crew && (u.form || u.formOff || u.inForm === NOFORM)) && (!TUT.on || TUT.shows("Change Form")); }
   function stanceBar(u, alone) {
     if (!stanceShown(u)) return "";
-    var now = u.form || u.formOff, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
-    var text = u.form ? says.text : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
+    var now = u.form || u.formOff || NOFORM, none = now === NOFORM, says = formSays(u, now), n = formsOf(u).length, why = n ? stanceWhy(u) : "";
+    var text = u.form ? says.text : none ? "You dropped your Form. Everything else you own still works, and taking up a Form costs an action." : "Put away: it does nothing until you enter it again, which is free once a turn, before you attack.";
     // an angel's true form: the stage showing, and what it does, stand in for the rules text
     var stage = u.form === "Resplendent Soul" ? ": " + (u.ancient ? "The Ancient Form" : STAGES[formUp(u)]) : lowForm(u) ? ": Depth " + depthOf(u) : airForm(u) ? ": " + (airPalms(u) + 1) + " palm" + (airPalms(u) ? "s" : "") : prideForm(u) ? ": Contempt " + contemptOf(u) + " of " + contemptMax(u) : eyeForm(u) ? ": Clarity " + clarityOf(u) : furnaceOn(u) ? (u.lit ? ": lit" : ": the fire is out") : "";
     if (furnaceOn(u)) text = u.lit ? "You can lift " + lifts(u) + ": +" + gv("fireEdge", u) + " Edge with your fists and what you throw. " + fuelWhy(u) + "." : "The fire is out: no extra strength, and no food burned. Light it below, free, before you attack.";
@@ -13330,7 +13346,7 @@
     if (u.lit && !furnaceOn(u)) text = "The fire is still lit" + (gtag(u, "focus") ? ", but this Form shuts out its strength. " : ": +" + FIRE_EDGE + " Edge with your fists and what you throw. ") + fuelWhy(u) + ". " + text;
     var more = u.form && says.more.length ? " Plus " + says.more.map(function (m) { return m[0]; }).join(", ") + "." : "";
     return '<button type="button" class="kp-btn kp-stance' + (why ? " kp-stance-no" : "") + '" data-stance="open" aria-haspopup="dialog" title="' + (n ? "Change stance (S)" : "Read this stance (S)") + '" aria-keyshortcuts="S">' +
-      '<span class="kp-ti" aria-hidden="true">' + iconOf(actionById("Change Form")) + '</span><span class="kp-stb"><b><i>Stance</i> ' + esc(now + stage) + (u.form ? "" : " (off)") + "</b><small>" + esc(text + more) + "</small></span>" +
+      '<span class="kp-ti" aria-hidden="true">' + iconOf(actionById("Change Form")) + '</span><span class="kp-stb"><b><i>Stance</i> ' + esc(now + stage) + (u.form || none ? "" : " (off)") + "</b><small>" + esc(text + more) + "</small></span>" +
       '<span class="kp-stgo">' + (n ? "Change" : "Read") + "</span></button>" + (alone ? "" : fireBar(u));
   }
   // Demon Flips the Cart: the fire has a button of its own, under the stance's
@@ -13345,17 +13361,18 @@
   function stanceBox() {
     var w = myWait(), u = w && w.kind === "act" ? w.u : null;
     if (!UI.stances || !u || UI.stances !== u.id || !stanceShown(u)) { UI.stances = null; return ""; }
-    var now = u.form || u.formOff, l = formsOf(u), heavy = knownForms(u).filter(function (n) { return l.indexOf(n) < 0; }), why = l.length ? stanceWhy(u) : "", k = 0;
+    var now = u.form || u.formOff || NOFORM, l = formsOf(u), heavy = knownForms(u).filter(function (n) { return l.indexOf(n) < 0; }), why = l.length ? stanceWhy(u) : "", k = 0;
     var says = function (n) { var s = formSays(u, n); return "<small>" + esc(s.text) + s.more.map(function (m) { return "<br><b>" + esc(m[0]) + ":</b> " + esc(m[1]); }).join("") + "</small>"; };
     var name = function (n) { var s = formSays(u, n).src; return "<span>" + esc(n) + (s && s !== n ? " <em>" + esc(s) + "</em>" : "") + "</span>"; };
-    var gem = actionById("Gem form"), gemNo = gem.show(u) ? gem.avail(u) : "";
+    var gem = actionById("Gem form"), gemNo = gem.show(u) ? gem.avail(u) : "", drop = actionById("Drop Form"), dropNo = drop.show(u) ? drop.avail(u) : "";
     return '<div class="kp-modal" role="dialog" aria-modal="true" aria-label="Stances"><div class="kp-mbox kp-stbox"><h3>' + (l.length ? "Change stance" : "Stance") + "</h3>" +
       (gem.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="gem"' + (gemNo ? " disabled" : "") + "><span>" + (u.form ? "Let the gem skin go" : "Turn to gem again") + "</span><small>" + esc(gemNo ? "Can't: " + gemNo + "." : "Free, once a turn, before you attack.") + "</small></button>" : "") +
+      (drop.show(u) ? '<button type="button" class="kp-btn kp-mopt" data-stance="drop"' + (dropNo ? " disabled" : "") + "><span>Drop " + esc(now) + "</span><small>" + esc(dropNo ? "Can't: " + dropNo + "." : "Free, once a turn, before you attack. You stand in no Form, and taking one up again costs an action." + (gtag(u, "focus") ? " It breaks your focus: you're Exposed to the next Strike until your next turn." : "") + (winded(u) ? " You stay winded." : "")) + "</small></button>" : "") +
       (l.length ? "<p>" + (why ? '<span class="kp-bad">You can\'t change now: ' + esc(why) + ".</span>" : "Changing takes one of your two actions, once a turn." + (gtag(u, "focus") ? " Leaving " + esc(now) + " breaks your focus: you're Exposed to the next Strike until your next turn." : "") + (u.lit && furnaceOn(u) ? " The fire stays lit until you come back and put it out." : "")) + "</p>" : heavy.length ? "" : "<p>You know no other stance.</p>") +
       '<div class="kp-mopts">' + l.map(function (n) { return '<button type="button" class="kp-btn kp-mopt" data-stance="to" data-form="' + esc(n) + '" data-skey="' + (++k) + '"' + (why ? " disabled" : "") + ">" + name(n) + says(n) + "</button>"; }).join("") +
       heavy.map(function (n) { return '<button type="button" class="kp-btn kp-mopt" disabled>' + name(n) + "<small>Can't: " + esc(armWhy(n, HEROES[u.key].gear)) + ".</small></button>"; }).join("") + "</div>" +
       // the others come first: the one they're in is on the button already
-      '<div class="kp-stnow"><b class="kp-stin">' + (u.form ? "You're in" : "Put away") + "</b>" + name(now) + says(now) + "</div>" +
+      '<div class="kp-stnow"><b class="kp-stin">' + (u.form || now === NOFORM ? "You're in" : "Put away") + "</b>" + name(now) + says(now) + "</div>" +
       '<button type="button" class="kp-btn kp-mopt kp-stclose" data-stance="close"><span>' + (l.length ? "Stay in " + esc(now) : "Close") + "</span></button></div></div>";
   }
   function actionGroups(u, t) {
@@ -13364,7 +13381,7 @@
       if (u.crew ? !a.crew && a.id !== "Sprint" : a.crew) return;
       if (a.show && !a.show(u)) return;
       if (TUT.on && !TUT.shows(a.id)) return;
-      if (a.id === "Change Form" || a.id === "Gem form" || a.id === "Light the fire" || a.id === "Put the fire out") return; // on or under the stance button
+      if (a.id === "Change Form" || a.id === "Drop Form" || a.id === "Gem form" || a.id === "Light the fire" || a.id === "Put the fire out") return; // on or under the stance button
       if (a.id === "Signature") { if (u.halo < 6 || !u.sig) return; }
       var why = aimWhy(a, u, t);
       if (a.id === "Fly up" || a.id === "Fly down") { groups.fly.push(btn(a.id, a.id, why, a)); return; }
@@ -15648,6 +15665,7 @@
       var su = myWait().u; UI.stances = ds.stance === "open" ? su.id : null;
       if (ds.stance === "to") exec("Change Form", { form: ds.form });
       else if (ds.stance === "gem") exec("Gem form", {});
+      else if (ds.stance === "drop") exec("Drop Form", {});
       else if (ds.stance === "fire") exec(ds.fire, {});
       if (ds.stance === "open") UI.pending = null;
       render(); return;

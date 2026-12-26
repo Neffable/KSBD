@@ -50,16 +50,22 @@ const srv = http.createServer((q, s) => {
       localStorage[RK] = JSON.stringify(r); fresh[a.form] = seen(start());
     }
     localStorage[RK] = kept;
-    const u = start(); let s = 7; const F = h.alts.map(a => a.form);
+    const u = start(); let s = 7, none = ''; const F = h.alts.map(a => a.form);
     const walk = F.concat(Array.from({ length: 80 }, () => F[(s = (s * 1103515245 + 12345) & 0x7fffffff) % F.length]));
     for (const f of walk) {
       if (f === (u.form || u.formOff)) continue;
-      const from = u.form, F0 = u.F, hp = u.HP; await X.changeForm(u, f);
+      const from = u.form || 'none', F0 = u.F, hp = u.HP; await X.changeForm(u, f);
       if (u.HP > hp) out.push(from + ' > ' + f + ': healed ' + (u.HP - hp));
       if (u.F > F0) out.push(from + ' > ' + f + ': gained Flame');
       const now = seen(u);
       if (now !== fresh[f]) { const a = JSON.parse(now), c = JSON.parse(fresh[f]); out.push(from + ' > ' + f + ': ' + Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(c[k])).map(k => k + ' ' + (Array.isArray(a[k]) ? 'extra ' + a[k].filter(x => !c[k].includes(x)) + ' missing ' + c[k].filter(x => !a[k].includes(x)) : a[k] + ' for ' + c[k])).join('; ').slice(0, 300)); }
+      // drop it (styles.md#drop-form): the same person in no Form, whichever one they came from
+      if (walk.indexOf(f) % 2 && f !== walk[0]) continue;
+      const F1 = u.F, hp1 = u.HP; await X.changeForm(u, 'No Form'); const bare = seen(u), q = JSON.parse(bare);
+      none = none || bare; if (bare !== none) out.push(f + ' > none: differs from the first drop');
+      if (u.form || u.F > F1 || u.HP > hp1 || ['Def', 'guard', 'edge', 'armor', 'vigmax'].some(k => q[k] !== h.none[k])) out.push(f + ' > none: ' + bare.slice(0, 120) + ' for ' + JSON.stringify(h.none).slice(0, 120));
     }
+    if (!none) out.push('never dropped a Form');
     return out;
   }, who.id);
   A.deepEqual([...new Set(bad)], []);
@@ -132,6 +138,11 @@ const srv = http.createServer((q, s) => {
     // once a turn: the list still opens, to read, but nothing on it can be picked
     await tile.click(); A.equal(await p.locator('.kp-stbox [data-form]:not([disabled])').count(), 0); A(/already changed/.test(await p.locator('.kp-stbox').innerText())); await p.keyboard.press('Escape'); A.equal(await p.locator('.kp-stbox').count(), 0);
     await p.keyboard.press('u'); await p.waitForTimeout(400); A.deepEqual(await me(), a);
+    // drop it, for free, from the top of the list, and take another up
+    await tile.click(); await shot('drop'); await p.locator('[data-stance=drop]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300);
+    const o = await me(); A(!o.form && o.acts === 2, JSON.stringify(o)); A(/No Form/.test(await says()), await says()); await shot('none');
+    await tile.click(); A.equal(await p.locator('[data-stance=drop]').count(), 0); A.deepEqual(await p.locator('.kp-stbox [data-form]').evaluateAll(l => l.map(e => e.dataset.form)), ['Single Point', 'Studded Skull', 'Gem Skin']); await shot('back');
+    await p.keyboard.press('Escape'); await p.keyboard.press('u'); await p.waitForTimeout(400); A.deepEqual(await me(), a);
     // Gem Skin goes away and comes back from the same list, for free
     await tile.click(); await p.locator('.kp-stbox [data-form="Gem Skin"]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300); await tile.click(); await p.locator('[data-stance=gem]').click(); await p.mouse.move(5, 5); await p.waitForTimeout(300);
     const g = await me(); A(!g.form && g.acts === 1, JSON.stringify(g)); A(/Gem Skin \(off\)/.test(await says()), await says());

@@ -161,7 +161,7 @@
       smashing: hasTag("Smashing"), pierce: hasTag("Piercing") ? 1 : 0, atags: attackTags(),
       gear: (S.weapon.name || sz.name + " weapon") + " (" + sz.name + (ranged ? ", ranged" : "") + (S.weapon.tags.length ? "; " + S.weapon.tags.join(", ") : "") + "), " + (aw.name === "None" ? "no armour." : aw.name.toLowerCase() + " armour."),
       forms: Object.keys(S.nodes).filter(function (t) { return tree(t) && !isSide(t) && has(t, "root"); }).map(function (t) { return tree(t).form.name; }), debtMax: st.debt,
-      form: form ? form.name : "", formText: form ? form.text : "", formMore: form ? formMore(S.form) : [], alts: formSnapshots(),
+      form: form ? form.name : "", formText: form ? form.text : "", formMore: form ? formMore(S.form) : [], alts: formSnapshots(), none: formless(),
       abil: names, loadout: S.loadout.map(function (id) { var c = cands.filter(function (q) { return q.id === id; })[0]; return c ? c.name : null; }).filter(Boolean),
       plan: { actions: items(plan.actions.filter(function (x) { return x.name !== "Change Form"; })), watch: items(plan.watch), opening: items(plan.opening), once: items(plan.once), always: items(plan.always), bloodied: items(plan.bloodied) },
       relic: relicSample() ? relicSample().name : "", resonant: relicResonant(), noKit: !S.consumables.length,
@@ -188,18 +188,21 @@
   }
   // Every Form this character can stand in, with the numbers and the always-on
   // abilities it gives: play mode swaps to one when you Change Form in a fight
-  // (styles.md#change-form). Nothing for a character who knows one Form.
+  // (styles.md#change-form)
   function formSnapshots() {
-    var list = formOptions(), now = S.form; // the ones their armour rules out too: play mode can take it off them
-    if (list.length < 2 || list.indexOf(now) < 0) return [];
+    var list = formOptions(); // the ones their armour rules out too: play mode can take it off them
+    return list.indexOf(S.form) < 0 ? [] : list.map(formSnapshot);
+  }
+  // and who they are once they drop their Form (styles.md#drop-form)
+  function formless() { return formOptions().indexOf(S.form) < 0 ? null : formSnapshot(""); }
+  function formSnapshot(f) {
+    var now = S.form;
     try {
-      return list.map(function (f) {
-        S.form = f;
-        var st = stats(), info = formInfo(f), out = { form: info.name, formText: info.text, formMore: formMore(f), Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, vigmax: st.vigor, atags: attackTags() };
-        // the plan of the Form they start in is on the character already
-        if (f !== now) { var pl = turnPlan(); out.plan = {}; ["watch", "opening", "once", "always", "bloodied"].forEach(function (k) { out.plan[k] = pl[k].filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }); }
-        return out;
-      });
+      S.form = f;
+      var st = stats(), info = f ? formInfo(f) : { name: "", text: "" }, out = { form: info.name, formText: info.text, formMore: f ? formMore(f) : [], Def: st.def, HP: st.hp, armor: st.armor, guard: st.guard, edge: st.edge, vigmax: st.vigor, atags: attackTags() };
+      // the plan of the Form they start in is on the character already
+      if (f !== now) { var pl = turnPlan(); out.plan = {}; ["watch", "opening", "once", "always", "bloodied"].forEach(function (k) { out.plan[k] = pl[k].filter(function (x) { return !x.ref; }).map(function (x) { return { name: x.name, sub: x.sub, text: x.text, slot: x.slot }; }); }); }
+      return out;
     } finally { S.form = now; }
   }
   function saveToPlay() {
@@ -2109,7 +2112,7 @@
   function panelLoadout() {
     var c = loadoutCandidates(), forms = formOptions(), d = disc(S), h = "";
     if (!forms.length) h += section("Stances", "", '<p class="kc-warn">No Form yet. Learn a martial style on the Trees step, or a subject on the Art step.</p>');
-    else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + (formFits(f) ? "" : " · " + limitText(armourLimit(f))) + "</span>", title: formFits(f) ? "" : "Your armour is too heavy for it" }; }), S.form, "form") +
+    else h += section("Stances", "no loadout slot", (forms.length > 1 ? '<p class="kc-hint">You bring every stance you know into a fight. Pick the one you start in; changing takes an action, and dropping it to stand in none is free.</p>' : "") + seg(forms.map(function (f) { return { v: f, label: "<b>" + esc(formInfo(f).name) + "</b><span>" + esc(formLabel(f)) + (formStance(f) ? " · stance" : "") + (formFits(f) ? "" : " · " + limitText(armourLimit(f))) + "</span>", title: formFits(f) ? "" : "Your armour is too heavy for it" }; }), S.form, "form") +
       (S.form ? feat(formStance(S.form) ? "Stance" : "Form", formInfo(S.form).name, formInfo(S.form).text) : ""));
     var slots = '<div class="kc-slots">';
     for (var i = 0; i < Math.max(LOADOUT_MAX, S.loadout.length); i++) {
