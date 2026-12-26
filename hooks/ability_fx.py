@@ -821,8 +821,8 @@ ACTIONS = [
     # traps and lines: something set on a band that springs when a foe comes
     (r"Set a trap at a band (?:up to|within) (Short|Medium)(?:: the first foe to enter is (Immobile) and takes your Edge)?",
      lambda m: dict(x="trap", r=BAND[m.group(1)], **({"st": ["Immobile"], "dmg": "E"} if m.group(2) else {}))),
-    (r"Set a (?:hidden )?trap in a hex within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)])),
-    (r"The first foe to enter is Immobile and takes damage equal to twice your Tier", lambda m: dict(x="trapFx", st=["Immobile"], dmg="2T")),
+    (r"Set an? (?:immobilising )?trap in a hex within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)])),
+    (r"The first foe to enter is Immobile", lambda m: dict(x="trapFx", st=["Immobile"])),
     (r"The first foe to enter or leave that band is Immobile until it spends an action",
      lambda m: dict(x="trapFx", st=["Immobile"], leave=1, hold=1)),
     (r"Cut a line across one band within (Short|Medium)", lambda m: dict(x="trap", r=BAND[m.group(1)], line=1)),

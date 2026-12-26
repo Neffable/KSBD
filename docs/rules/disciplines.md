@@ -197,7 +197,7 @@ A trapper who hunts with a beast.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Action | Set a hidden trap in a hex within Short. The first foe to enter is Immobile and takes damage equal to twice your Tier. | It deals +Tier damage | The foe is also Exposed | The foe is also Dazed |
+| **Trap** | Active · Action | Set an immobilising trap in a hex within Short. The first foe to enter is Immobile. | It deals +Tier damage | The foe is also Exposed | The foe is also Dazed |
 | **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | Your traps also catch flying foes | Once a round, you can set a *Trap* for free |
 | **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 Edge against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 Edge instead |

@@ -9837,7 +9837,7 @@
   }
   // The Hunter's Trap (and Prepared Ground, which sets one for free): what it does, with its talents
   function trapFx(u) { return gfx(u, "Trap").filter(function (y) { return y.x === "trapFx"; })[0]; }
-  function trapSays(u) { return "The first foe to enter is " + trapFx(u).st.join(", ").replace(/, ([^,]*)$/, " and $1") + " and takes " + gv(trapFx(u).dmg, u) + " damage, less Armor. Foes don't know it's there."; }
+  function trapSays(u) { return "The first foe to enter is " + trapFx(u).st.join(", ").replace(/, ([^,]*)$/, " and $1") + (trapFx(u).dmg ? " and takes " + gv(trapFx(u).dmg, u) + " damage, less Armor" : "") + "."; }
   function layTrap(u, r, z) { setTrap(u, { r: r }, trapFx(u), "Trap", { dest: z }); }
   // the hexes within r that don't hold one of their traps yet
   function trapFree(u, r) { return zonesIn(u, r).filter(function (z) { return !trapsOf(u).some(function (q) { return q.z === z && !q.line; }); }); }
@@ -9914,7 +9914,7 @@
       if (!tr.every) G.traps.splice(G.traps.indexOf(tr), 1);
       if (tr.boom) { BAG.boom(tr); return; }
       var drove = tr.own && G.drive && G.drive.by === tr.by && G.drive.id === u.id && gtag(by, "driveTrap");
-      if (drove) log("pc", nm(by) + " drove it there: the trap deals double damage (Drive the Prey).");
+      if (drove && tr.dmg) log("pc", nm(by) + " drove it there: the trap deals double damage (Drive the Prey).");
       if (tr.dmg) damage(u, tr.own ? Math.max(0, gv(tr.dmg, by) * (drove ? 2 : 1) - armorOf(u)) : gv(tr.dmg, by), by);
       if (!alive(u)) return;
       tr.st.forEach(function (st) {
@@ -12827,7 +12827,7 @@
         '<svg class="kp-hexo" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon class="kp-hexp" points="' + hexIn + '">' + (reach ? "<title>" + esc(reach) + "</title>" : "") + "</polygon></svg>" +
         (pp ? '<span class="kp-aoetag">' + esc(pp.tag) + "</span>" : "") +
         '<div class="kp-colh"><span class="kp-zn">' + esc(z.name) + "</span>" + (lab ? '<span class="kp-zr">' + esc(lab) + "</span>" : "") + chips +
-        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : (tr.own ? ", hidden from the foes" : "") + ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
+        traps.map(function (tr) { return '<span class="kp-feat kp-f-trap kp-fi" title="' + esc(byId(tr.by).name + "'s " + (tr.line ? "line" : "trap") + " (" + tr.name + ")" + (tr.line ? ": a foe that crosses or attacks across it is hurt and stopped" : ": springs on the first foe to " + (tr.leave ? "enter or leave" : "enter"))) + '">' + (tr.line ? "┅" : "⌖") + "</span>"; }).join("") + 
         heroes().filter(function (b) { return alive(b) && b.has && b.has.Turf && onTurf({ pos: c }, b); }).map(function (b) { return '<span class="kp-feat kp-fi" title="' + esc(b.name + "'s turf (Turf)") + '">⚑</span>'; }).join("") + "</div>" +
         (mi ? '<span class="kp-mv' + (mi.cost === "Move" ? " kp-mv-plain" : "") + '"><b>' + esc(mi.cost) + "</b>" + mi.notes.map(function (n) { return "<i>" + n + "</i>"; }).join("") + "</span>" : "") +
         '<div class="kp-dzt">' +

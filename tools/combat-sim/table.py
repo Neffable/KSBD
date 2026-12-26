@@ -176,7 +176,7 @@ TUNE = dict(
     hamstring='slow',          # Hamstring stops the Quarry Sprinting or Withdrawing, and talent A leaves it Exposed (before: 'pin', Immobile and Exposed)
     beast='map',               # the Hunter's beast has a place of its own, moves two bands a turn and Strikes at Close to it, and their abilities work there; there is no Quarry (before: True, on the Quarry wherever it is; False, Pack instead)
     traps=True,                # the Hunter's trap abilities, and Go for the Throat, in place of Unseen Blade and Hunter's Patience (before: False)
-    trap_dmg='tier',           # a Hunter's trap deals twice their Tier, and Talent A adds their Tier (before: 'edge', their Edge, and Talent A set two at once)
+    trap_dmg='none',           # a Hunter's trap only holds, and Talent A deals their Tier (before: 'tier', twice their Tier, three times with Talent A; 'edge', their Edge, and Talent A set two at once)
     trap_hit=1.0,              # how often a foe that should walk into a trap does (a map has more than one way round; a band here has none)
     hunter_mastery='Prepared Ground',  # build: the free mastery from Tier IV (tried: 'Trap', 'Go for the Throat', 'Drive the Prey', 'none', 'all': the trap ones together, for 12 XP and their talents)
     hunter_order='',           # build: a letter for each ability in the order they're taken (T Trap, P Prepared Ground, V Drive the Prey, G Go for the Throat, H Harry, B Bring It Down, D Pack Tactics or Deep Mark, N Snarl or Next Trail)
@@ -2838,7 +2838,7 @@ class Fight:
             self.traps.remove(tr)
             use(u, 'Trap (sprung)')
             self.L(f"      {t.name} springs {u.name}'s trap.")
-            self.damage(t, max(0, (u.Edge if TUNE['trap_dmg'] == 'edge' else u.T * (3 if u.has('Trap A') else 2)) * (2 if twice and u.has('Drive the Prey mastery') else 1) - t.armor()), u)
+            self.damage(t, max(0, (u.Edge if TUNE['trap_dmg'] == 'edge' else u.T * ((2 if TUNE['trap_dmg'] == 'tier' else 0) + (1 if u.has('Trap A') else 0))) * (2 if twice and u.has('Drive the Prey mastery') else 1) - t.armor()), u)
             if not t.alive():
                 return
             dur = 2 if self.now is t else 1  # to the end of its next turn
