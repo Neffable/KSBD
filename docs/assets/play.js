@@ -3059,7 +3059,7 @@
     var who = p === t ? "you" : t ? t.name : "";
     var bits = c.do.map(function (x) {
       switch (x.e) {
-        case "def": return "+" + gIntDefN(p, x, a, t) + " Defense" + (p !== t ? " for " + who : "") + (gIntDefWill(x, a, t) ? " (spends the Will die)" : "");
+        case "def": return "+" + gIntDefN(p, x, a, t) + " Defense" + (c.on === "hit" ? ", so the attack misses" : "") + (p !== t ? " for " + who : "") + (gIntDefWill(x, a, t) ? " (spends the Will die)" : "");
         case "curse": return "the attack takes " + (x.n > 1 ? "two curses" : "a curse");
         case "seal": return x.n + " less damage, and you hold " + sealChoices(p, a).map(function (e) { return SEALS[e].name; }).join(" or ");
         case "clashFor": return "clash it yourself, with the Flame it takes to win";
@@ -3287,6 +3287,7 @@
     var p = x.who, c = x.c, v = 0, dies = est >= gLeft(t);
     c.do.forEach(function (e) {
       switch (e.e) {
+        case "def": v += r ? est : est * Math.min(1, 0.05 * gIntDefN(p, e, a, t) / Math.max(0.05, gHitP(a, t, kind, o || {}))); break; // offered only when it turns the hit
         case "miss": v += c.chance ? est * (7 - c.chance) / 6 : c.tierCost && kind === "gambit" ? 4 : est; break;
         case "soldier": v += est; break;
         case "skin": var sv = Math.min(est, skinSaves(p, t, o)); if (sv >= 2) v += sv + 1; break; // two points of Armor are worth the Flame
@@ -3683,6 +3684,10 @@
 
   // after the roll, before the damage: interrupts that answer a hit.
   // Returns {t, miss, half, zero, cut, r, after}; r is a new roll after a reroll.
+  function turnsHit(x, a, t, r, o) {
+    var n = x.c.do.reduce(function (s, e) { return s + (e.e === "def" ? gIntDefN(x.who, e, a, t) : 0); }, 0);
+    return x.who === t && !!r && r.total !== undefined && r.def !== undefined && !o.auto && !o.missHalf && r.total < r.def + n;
+  }
   async function gIntHit(a, t, kind, o, r, w, ro) {
     var hx = { t: t, r: r, after: [], cut: 0 };
     // Edge Sense, mastered: an edged weapon may simply not touch you
@@ -3694,8 +3699,10 @@
     var opts = gIntOpts("hit", a, t, kind, o);
     if (kind === "strike" && est >= gLeft(t)) opts = opts.concat(gIntOpts("defeat", a, t, kind, o));
     else if (kind === "strike" && !bloodied(t) && t.HP - Math.max(0, est - (t.vig || 0)) <= Math.floor(t.maxHP / 2)) opts = opts.concat(gIntOpts("bloodied", a, t, kind, o));
+    // Defense added after the roll (Parry) only helps when the roll no longer reaches it
+    opts = opts.filter(function (x) { return !gIntHas(x.c, "def") || turnsHit(x, a, t, r, ro || o); });
     // a Press or gambit deals no damage: only what turns it aside or moves you counts
-    if (kind !== "strike") opts = opts.filter(function (x) { return x.c.do.some(function (e) { return ["miss", "redirect", "reflect", "move", "conceal", "pushSrc", "debt"].indexOf(e.e) >= 0 || e.e === "reroll" && kind !== "press"; }); });
+    if (kind !== "strike") opts = opts.filter(function (x) { return x.c.do.some(function (e) { return ["miss", "def", "redirect", "reflect", "move", "conceal", "pushSrc", "debt"].indexOf(e.e) >= 0 || e.e === "reroll" && kind !== "press"; }); });
     if (!opts.length) return hx;
     var desc = nm(a) + " hits " + nm(t) + (kind === "strike" ? ": about <b>" + est + "</b> damage" + (est >= gLeft(t) ? ", enough to drop them" : "") + "." : " with a " + (kind === "press" ? "Press" : "gambit") + ".");
     var ch = await gIntChoose(opts, "Reaction", desc, function (x) { return gIntScoreHit(x, a, t, kind, est, o, r); });
@@ -3726,6 +3733,7 @@
             if (dr >= c.chance) hx.miss = true;
           } else { hx.miss = true; log("pc", "The hit becomes a miss."); }
           break;
+        case "def": hx.miss = true; log("pc", nm(p) + " gets +" + gIntDefN(p, x, a, t) + " Defense against this attack, and it misses."); break;
         case "reroll":
           var r2 = rollAttack(a, hx.t, kind, ro || o);
           log("roll", nm(a) + " must roll again and keep the lower: " + r2.txt + ".");

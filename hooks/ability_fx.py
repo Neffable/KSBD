@@ -1614,7 +1614,8 @@ INT_FX = [
     (r"reduce the damage by your Tier \+ (\d)", lambda m: [dict(e="cut", n="T+" + m.group(1))], None),
     (r"reduce the damage by your (Tier|Will die)", lambda m: [dict(e="cut", n="T" if m.group(1) == "Tier" else "W")], None),
     (r"take your Tier less", [dict(e="cut", n="T")], None),
-    (r"[Aa]dd \+(\d) to your Defense against one attack", lambda m: [dict(e="def", n=int(m.group(1)))], dict(on="attacked")),
+    # after the roll: it's only offered when the extra Defense turns the hit into a miss
+    (r"[Aa]fter an attack against you is rolled, add \+(\d) to your Defense against it", lambda m: [dict(e="def", n=int(m.group(1)))], dict(on="hit")),
     (r"add your Will die to (?:your|their) Defense", [dict(e="def", n="W")], None),
     (r"subtract your Will die from its roll", [dict(e="def", n="W")], None),
     (r"the attacker loses its interrupt until its next turn", [dict(e="noIntSrc")], None),
