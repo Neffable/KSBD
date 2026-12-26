@@ -595,7 +595,7 @@
   Object.assign(TEXT, {
     "Still Mind": "You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame.",
     "All or Nothing": "Your Declared Strikes deal extra damage equal to half your Tier (rounded up).",
-    "Read the Line": "After any Press, your next Strike this turn gets +1 boon.",
+    "Read the Line": "After you Press a foe, your next Strike against it this turn gets +1 boon. Read the Line doesn't stack.",
     "Two Steps": "Half-Step also works after a Strike, hit or miss.",
     "Divide the Many": "A Strike also hits a second foe at Close to the target, for half damage.",
     "Hundred Fists": "Make three Presses against foes at Close, no more than two of them against the same foe.",
@@ -1777,7 +1777,7 @@
     if (o.art && a.gp && t.T > a.T && gflag(a, "artResist")) { c += t.T - a.T; why.push("resists the Art (Voice of Command)"); }
     if (o.art && a.origin === "Human") { b++; why.push("Strong Will"); }
     if (kind === "strike" && a.disc === "The Hunter" && a.quarry === t.id && haloLit(a, 3)) { b++; why.push("Shadow-Step"); }
-    if (kind === "strike" && a.has && a.has["Read the Line"] && a.readLine && (gtag(a, "readKeep") || G.turn && G.turn.u === a && a.readLine === G.turn.no)) { b++; why.push("Read the Line"); if (!o.preview) a.readLine = 0; }
+    if (kind === "strike" && a.has && a.has["Read the Line"] && a.readOn && a.readOn[t.id]) { b++; why.push("Read the Line"); if (!o.preview) delete a.readOn[t.id]; }
     if (a.side === "foe" && swarmed(a)) { c += swarmed(a, "swarm2") ? 2 : 1; why.push("Swarm"); }
     if (a.side === "foe" && a.guilty && t.side === "pc" && wallsOf().some(function (w) { return w.T >= 2 && w !== t; })) { c++; why.push("Guilty (Tenets)"); }
     if (a.def && a.def.excise && bloodied(t)) { b++; why.push("Excise the Weakness"); }
@@ -3650,7 +3650,10 @@
         // Parting Cut, trained: up to your Tier more in the wager, for free
         var fw = c.freeW ? gv(c.freeW, p) : 0, cutR = await strike(p, u, p.F, { label: c.src, dmg: fw });
         if (cutR && cutR.hit) (c.onHit || []).forEach(function (e) { if (e.e === "stSrc") gIntSt(u, e.st, p, c); });
-        if (alive(u)) setCell(u, back);
+        if (alive(u) && c.halt && cutR && cutR.hit) {
+          setCell(u, from0.c); if (from0.alt) u.alt = from0.alt; else delete u.alt;
+          log("pc", nm(u) + "'s move is cancelled (" + esc(c.src) + ").");
+        } else if (alive(u)) setCell(u, back);
       } else if (x.e === "follow") { setCell(p, u.pos); log("pc", nm(p) + " follows " + nm(u) + " to Close."); }
       else if (x.e === "stSrc") gIntSt(u, x.st, p, c);
       else if (x.e === "hook") {
@@ -3862,7 +3865,7 @@
     if (rolls && a.roundFlags) a.roundFlags["at:" + t.id] = (a.roundFlags["at:" + t.id] || 0) + 1;
     if (G.turn && G.turn.u === a) {
       if (rolls) G.turn.nAny = (G.turn.nAny || 0) + 1;
-      if (kind === "press") { G.turn.nPress = (G.turn.nPress || 0) + 1; if (a.has && a.has["Read the Line"]) a.readLine = G.turn.no; }
+      if (kind === "press") { G.turn.nPress = (G.turn.nPress || 0) + 1; if (a.has && a.has["Read the Line"]) { a.readOn = a.readOn || {}; a.readOn[t.id] = { kept: false }; } }
       if (kind === "strike") G.turn.nStrike = (G.turn.nStrike || 0) + 1;
     }
     a.attacked = true;
@@ -4739,7 +4742,15 @@
     if (u.slowStart) { u.slowStart = false; acts = Math.min(acts, 1); } // Cut Before the Bow
     return acts;
   }
+  // Read the Line: the foes someone has Pressed and not yet Struck, { foe id: { kept } }. It goes at the
+  // end of the turn, or with its first talent, if they didn't Strike, at the end of their next one
+  function readStays(u) { return gtag(u, "readKeep") && !(G.turn && G.turn.u === u && (G.turn.struck || G.turn.nStrike)); }
+  function readEnd(u) {
+    Object.keys(u.readOn).forEach(function (id) { if (!u.readOn[id].kept && readStays(u)) u.readOn[id].kept = true; else delete u.readOn[id]; });
+  }
+  function readerOf(t) { return G.units.filter(function (p) { return p.side !== t.side && p.readOn && p.readOn[t.id] && alive(p); })[0]; }
   function endTurn(u) {
+    if (u.readOn && G.turn && G.turn.u === u && !G.turn.bonus) readEnd(u);
     if (G.turn && G.turn.u === u) BAG.goldEnd(G.turn);
     if (G.turn && G.turn.u === u && !G.turn.bonus) u.since = [];
     if (u.roundFlags) delete u.roundFlags.aim;
@@ -9751,9 +9762,20 @@
   var WORST = ["Stunned", "Sealed", "Weakened", "Dazed", "Immobile", "Blinded", "Pacified", "Vulnerable", "Exposed", "Poisoned", "Prone", "Hatred"];
   function badOn(u) { return WORST.filter(function (s) { return S(u, s); }); }
   async function severSelf(u, x, name) {
-    var on = badOn(u);
-    if (!x.all && on.length > 1) {
-      var pick = u.ctrl === "me" && asks() ? await askModal(u, name, "Which one does " + nm(u) + " end?", on.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; })) : on[0];
+    var on = badOn(u), ask = u.ctrl === "me" && asks();
+    if (x.all && ask && Object.keys(u.st).length > 1) {
+      // every one they choose: all the harmful ones at once, or one by one, good ones too
+      var bad = on, left = bad.concat(Object.keys(u.st).filter(function (s) { return bad.indexOf(s) < 0; })); on = [];
+      while (left.length) {
+        var opts = left.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; });
+        opts = on.length ? opts.concat({ label: "That's all", v: "" }) : (bad.length > 1 ? [{ label: "All the harmful ones", text: bad.join(", "), v: "bad" }] : []).concat(opts);
+        var one = await askModal(u, name, on.length ? "Ending " + on.join(", ") + ". What else does " + nm(u) + " end?" : "What does " + nm(u) + " end? Pick as many as you like.", opts);
+        if (one === "bad") on = bad.slice(); else if (one) on.push(one);
+        if (!one || one === "bad" && left.length === bad.length) break;
+        left = left.filter(function (s) { return on.indexOf(s) < 0; });
+      }
+    } else if (!x.all && on.length > 1) {
+      var pick = ask ? await askModal(u, name, "Which one does " + nm(u) + " end?", on.map(function (s) { return { label: s, text: STATUS[s] || "", v: s }; })) : on[0];
       on = [pick || on[0]];
     }
     if (!on.length) return;
@@ -11969,6 +11991,7 @@
     var o = null, how = "from";
     if (s === "Hatred") { o = byId(u.hated) || (u.st.Hatred && byId(u.st.Hatred.src)); how = "hates"; }
     else if (s === "Quarry") { o = G.units.filter(function (h) { return h.quarry === u.id; })[0]; how = "hunted by"; }
+    else if (s === "Read the Line") o = readerOf(u);
     else if (s === "Immobile" && u.heldBy) { o = byId(u.heldBy); how = "held by"; }
     else if (u.st[s] && u.st[s].src) o = byId(u.st[s].src);
     if (!o || o === u || o.gone) return null;
@@ -11977,9 +12000,11 @@
   function linkName(o) { return o.name.length > 14 ? o.name.split(/\s+/)[0] : o.name; }
   function stChip(u, s, title) {
     var l = statusLink(u, s), named = l && (s === "Hatred" || s === "Quarry" || l.how === "held by");
-    return '<span class="kp-st kp-st-' + s.toLowerCase() + (l ? " kp-stl" : "") + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") +
+    return '<span class="kp-st kp-st-' + s.toLowerCase().replace(/ /g, "-") + (l ? " kp-stl" : "") + '"' + (l ? ' data-from="' + u.id + '" data-link="' + l.u.id + '"' : "") +
       (title ? ' title="' + esc(title + (l ? " (" + l.how + " " + l.u.name + ")" : "")) + '"' : "") + ">" + esc(s) + (named ? '<i>: ' + esc(linkName(l.u)) + "</i>" : "") + "</span>";
   }
+  // the target's statuses under its name: on a crowded band the map has no room for them
+  function targetStatus(t) { var h = statusChips(t); return h ? '<p class="kp-tgtst">' + h + "</p>" : ""; }
   function statusChips(u) {
     var out = Object.keys(u.st).filter(function (s) { return s !== "Knotted"; }).map(function (s) { return stChip(u, s, STATUS[s] || s); });
     if (gtag(u, "drinks") && u.thirst) out.push('<span class="kp-st kp-st-blood" title="Drinking Edge: +' + u.thirst + " Edge" + (u.thirst >= 3 ? ". At the end of each turn the weapon drinks from its bearer or an ally at Close, until it drops a foe" : ". At 3 the weapon starts to drink") + '">Hunger ' + u.thirst + "</span>");
@@ -12034,6 +12059,7 @@
       '<span class="kp-st" title="' + (u.unstill ? "Your Stillness is broken until the end of your next turn" : "You're not on your own feet") + '">Not Still</span>');
     if (u.guilty) out.push('<span class="kp-st kp-st-guilty" title="Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2, and Fierce Horse Soul is stronger against it">Guilty</span>');
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) out.push(stChip(u, "Quarry", STATUS.Quarry));
+    if (readerOf(u)) out.push(stChip(u, "Read the Line", STATUS["Read the Line"] + "; lasts " + stWhen(u, "Read the Line")));
     if (hid(u) && hurt(u)) out.push('<span class="kp-st kp-st-blood" title="At half its HP or less">Bloodied</span>');
     var lf = u.line && byId(u.line.id);
     if (lf && alive(lf)) out.push('<span class="kp-st kp-st-road" title="The Line: your next Bladed Strike against ' + esc(lf.name) + ' deals +' + u.line.n + ' damage. Pressing someone else starts it over">The Line ' + u.line.n + "</span>");
@@ -12047,6 +12073,7 @@
     Poisoned: "1 damage at the start of each turn until it spends an action", Prone: "Attacks from Close get +1 boon; standing up uses the free move",
     Sealed: "No interrupts and no Art", Stunned: "No actions next turn; attacks against it get +1 boon", Vulnerable: "Takes +2 damage from every hit",
     Weakened: "Its Strikes deal half damage", Quarry: "Someone's marked prey. A Hunter's schools and abilities work on it, and with Deep Mark their Strikes against it get +1 Edge. Someone who knows Fierce Horse Soul chases it down and stores breath for it",
+    "Read the Line": "Pressed by someone who reads the line: their next Strike against it gets +1 boon",
     Marked: "Named as Marked: the marker's abilities against it apply"
   };
   // the same, said to the one who has it: what their panel's Status row says when pointed at
@@ -12069,11 +12096,16 @@
     Stunned: "You have no actions on your turn, only the free move. Attacks on you get a boon (roll a d6 and add it to the d20).",
     Vulnerable: "You take +2 damage from every hit.",
     Weakened: "Your Strikes deal half damage.",
+    "Read the Line": "You were Pressed by someone who reads the line: their next Strike against you gets +1 boon.",
     Marked: "The one who Marked you has abilities that work against you."
   };
   // how long a status has left, about "it" or said to "you"
   function stWhen(u, s, you) {
     var st = u.st[s], left = st ? st.left : 99, its = you ? "your" : "its", now = G.turn && G.turn.u === u;
+    if (s === "Read the Line") {
+      var by = readerOf(u); if (!by) return "until used";
+      return "until the end of " + (G.turn && G.turn.u === by && (by.readOn[u.id].kept || !readStays(by)) ? "this turn" : by.name + "'s next turn");
+    }
     if (s === "Overextended" || s === "Guarded" || s === "Ready" || st && st.focus) return "until " + its + " next turn";
     if (left >= 50) return "until removed";
     if (left <= 0) return "until the end of " + (byId(st.src) || {}).name + "'s next turn";
@@ -12731,7 +12763,7 @@
       var r = inReach(u, f);
       return '<button type="button" class="kp-btn kp-sm kp-tg' + (t === f ? " kp-on" : "") + (r ? " kp-tg-in" : "") + '" data-tgt="' + f.id + '" title="' + esc(f.name + ": " + bandName(span(u, f)) + (r ? ", in reach" : ", out of reach")) + '">' + esc(f.name) + ' <small>' + bandName(span(u, f)) + (r ? " ⚔" : "") + "</small></button>";
     }).join("") + "</div>" +
-      (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(span(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · " + esc(hidBits(t, u).join(" · ")) : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>"
+      (t ? '<p class="kp-target">' + nm(t) + " · " + bandName(span(u, t)) + (inReach(u, t) ? " (in reach)" : " (out of reach " + bandName(reachOf(u)) + ")") + (hid(t) ? " · " + esc(hidBits(t, u).join(" · ")) : " · Defense " + defense(t, u) + " · Guard " + guardOf(t, u) + (t.armor ? " · Armor " + armorOf(t) : "") + (t.kind === "mob" ? " · " + t.bodies + " bodies, threshold " + t.thr : " · " + Math.max(0, t.HP) + "/" + t.maxHP + " HP")) + "</p>" + targetStatus(t)
         : '<p class="kp-target kp-hint">No foe targeted: tap one above or on the map.</p>');
     if (UI.pending) return '<div class="kp-panel">' + head + tgt + pendingHtml(u, t) + "</div>";
     var groups = actionGroups(u, t);
@@ -14513,10 +14545,11 @@
     var sts = Object.keys(u.st).filter(function (x) { return x !== "Knotted"; });
     if (u.guilty) sts.push("Guilty");
     if (u.side === "foe" && G.units.some(function (h) { return h.quarry === u.id; })) sts.push("Quarry");
+    if (readerOf(u)) sts.push("Read the Line");
     if (sts.length) out += '<div class="kp-scst">' + sts.map(function (x) {
       var when = stWhen(u, x);
       var l = statusLink(u, x), who = l ? ' <b class="kp-stl" data-from="' + u.id + '" data-link="' + l.u.id + '">' + esc(l.how.charAt(0).toUpperCase() + l.how.slice(1) + " " + l.u.name) + ".</b>" : "";
-      return '<div><span class="kp-st kp-st-' + x.toLowerCase() + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
+      return '<div><span class="kp-st kp-st-' + x.toLowerCase().replace(/ /g, "-") + '">' + esc(x) + "</span> " + esc(x === "Guilty" ? "Guilty under the Old Law: the Wall of Throne Strikes it at Guard − 2" : STATUS[x] || "") + "." + who + ' <small>(' + when + ")</small></div>";
     }).join("") + "</div>";
     if (pc && !u.crew && ((u.bag || []).length || (u.wear || {}).g)) out += '<div class="kp-scab">' + ((u.wear || {}).g || []).filter(function (x) { return x.k === "relic"; }).map(function (x) { return "<p><b>" + esc(BAG.nameOf(x)) + ":</b> " + esc((x.pw || []).join(", ") || "attuned, no power awake") + "</p>"; }).join("") +
       ((u.bag || []).length ? "<p><b>One-use items:</b> " + u.bag.map(function (x) { return esc((x.n || x.of) + (x.spell ? ": " + x.spell : "")) + (x.used ? " (used)" : ""); }).join(", ") + "</p>" : "") + "</div>";

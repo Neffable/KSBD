@@ -1152,16 +1152,16 @@ TALENTS = {
         "The Strike gets +1 to hit": [P("hit", n=1, on="strike", only="Draw and Cut")],
         "Sheathing your blade is a free action": [tag("sheatheFree")]},
     "Read the Line": {
-        "If you don't Strike this turn, the boon waits until you do": [tag("readKeep")],
+        "If you don't Strike this turn, keep the boon against the target until the end of your next turn": [tag("readKeep")],
         "That Strike also gets +1 Edge": [tag("readEdge")],
         "That Strike also crits on 18+": [tag("readCrit")]},
     "Parting Cut": {
         "Add up to your Tier to the wager without spending that Flame": [irider("Parting Cut", set={"freeW": "T"})],
-        "On a hit the foe is also Immobile": [irider("Parting Cut", onHit=[dict(e="stSrc", st=["Immobile"])])],
+        "On a hit, the foe's move is cancelled and it's Immobile": [irider("Parting Cut", set={"halt": 1}, onHit=[dict(e="stSrc", st=["Immobile"])])],
         "It doesn't use your interrupt": [irider("Parting Cut", set={"free": "always"})]},
     "Sever": {
         "That effect can't be put on you again until the end of the next round": [frider("Sever", on="self:clear", set={"hold": 1})],
-        "It ends every ongoing effect on you": [frider("Sever", on="self:clear", set={"all": 1})]},
+        "It ends every ongoing effect on you that you choose": [frider("Sever", on="self:clear", set={"all": 1})]},
     "Still Mind": {
         "You also can't be Pacified": [P("immune", st=["Pacified"])],
         "Gain 1 Flame whenever a foe tries to Daze you": [tag("dazeFlame")],
