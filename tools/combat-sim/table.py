@@ -138,6 +138,7 @@ TUNE = dict(
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
     bladeless_armor=False,     # the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
+    sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
@@ -146,6 +147,16 @@ for _kv in os.environ.get('TUNE', '').split(','):
     if '=' in _kv:
         _k, _v = _kv.split('=')
         TUNE[_k] = {'True': True, 'False': False}.get(_v, _v)
+
+# Signatures that last past the turn: Halo drops as the next turn starts (The Hunter's, after its Strike)
+SIG_LASTS = ('Wall of Throne', 'The Hunter', 'The Boss', 'Duellist', 'Atru Mystic', 'The Master', 'The Refined')
+
+
+def drop_halo(u):
+    """A Signature is finished: Halo drops to 0, or to 5 if it was used at Halo 10."""
+    if u.sig_low is not None:
+        u.halo, u.sig_low = min(u.halo, u.sig_low), None
+
 
 HALO_END = {}  # character name -> Halo at the end of their last fight (for halo_carry)
 
@@ -206,6 +217,7 @@ class U:
         self.palm_turns = 0     # Medicine Palm: turns this doctor has ended
         self.st = {}            # status -> turns left (ticks at the end of the bearer's turn)
         self.halo = 0
+        self.sig_low = None  # what Halo drops to when the Signature under way is finished
         self.vig = 0
         self.vigmax = HP // 4
         self.pos = 0
@@ -2437,6 +2449,8 @@ class Fight:
 
     def start_turn(self, u):
         u.moved_n = 0
+        if not u.vanished:  # The Empty One Watches keeps the Halo up for its Strike
+            drop_halo(u)
         u.perfect_counter = False
         u.sublime = False
         for f in self.foes:
@@ -2790,6 +2804,7 @@ class Fight:
                 self.L(f'    The Empty One Watches: {u.name} appears beside {t.name}.')
                 use(u, 'Signature: The Empty One Watches')
                 self.strike(u, t, wager=u.F, label='Strike', again=u.F, ignore_guard=u.T >= 5, no_clash=u.T >= 5)
+            drop_halo(u)
         es = self.enemies(u)
         if not es:
             return
@@ -2813,7 +2828,17 @@ class Fight:
         es = self.enemies(u)
         if not es:
             return False
-        u.halo = 5 if u.halo >= 10 and self.R['signature_halo'] < 10 else 0
+        low = 5 if u.halo >= 10 and self.R['signature_halo'] < 10 else 0
+        if TUNE['sig_halo'] == 'before':
+            u.halo = low
+        else:
+            u.sig_low = low
+        self._signature(u, es)
+        if u.disc not in SIG_LASTS:
+            drop_halo(u)
+        return True
+
+    def _signature(self, u, es):
         self.metrics['sig_used'][u.disc] += 1
         use(u, 'Signature')
         ult = u.T >= 5
@@ -2928,7 +2953,6 @@ class Fight:
                     dd = self.strike(u, x, wager=w, label='Great Word', ignore_guard=True, single=False, art=True)
             u.F = 0
             u.will = 1
-        return True
 
     def pc_policy(self, u, t, acts):
         """The player's choices, written as a short priority list. Each line is
@@ -2995,7 +3019,7 @@ class Fight:
             use(u, 'Return to the Scabbard')
         easy = t is not None and not t.mob and u.F >= self.guard_vs(u, t) and t.HP <= u.F + u.Edge - t.armor()
         crewless = TUNE['iron_review'] and u.disc == 'The Boss' and u.T < 5 and not (self.crew(u) is not None and self.crew(u).alive())
-        if u.halo >= self.R['signature_halo'] and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
+        if u.halo >= self.R['signature_halo'] and u.sig_low is None and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
                 struck = True
@@ -4096,7 +4120,11 @@ class Fight:
             f.once['sig'] = 1
             if self.builds_halo(f):
                 self.metrics['foe_sig_halo'] += f.halo >= 6
-                f.halo = 5 if f.halo >= 10 else 0
+                low = 5 if f.halo >= 10 else 0
+                if TUNE['sig_halo'] == 'before':
+                    f.halo = low
+                else:
+                    f.sig_low = low
             sig = f.ftags['signature']
             self.L(f'    ** {f.name} uses its Signature: {sig["text"].split(":")[0].strip("- *")} **')
             tg = [p for p in pcs if band(p, t) <= 1] if sig['area'] else [t]
@@ -4119,6 +4147,7 @@ class Fight:
                     if p.alive():
                         self.status(p, s, 2 if 'Vulnerable' in s else 1)
             f.F = 0
+            drop_halo(f)
             acts -= 1
         kept_out = False
         if not f.moved and band(f, t) > f.reach:
@@ -4412,6 +4441,7 @@ def one_fight(party, label, foes_db, seed=None, rules=RULES, log=False, party_ti
     random.seed(seed)
     r, w = fight.run()
     for p in pcs:
+        drop_halo(p)
         HALO_END[p.name] = p.halo
     return fight, r, w
 

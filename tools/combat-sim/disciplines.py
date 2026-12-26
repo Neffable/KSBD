@@ -126,6 +126,7 @@ def win(makers, enc, N, foes_db):
         random.seed(i)
         W += f.run()[1] is True
         for p in pcs:
+            table.drop_halo(p)
             HALO_END[p.name] = p.halo
     return W / N
 

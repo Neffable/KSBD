@@ -61,7 +61,7 @@ Foes gain Flame exactly as player characters do: +1, +2 or +3 at the start of ea
 **Halo.** Elites and Legends build [Halo](combat.md#halo) exactly as player characters do, from 0 at the start of a fight: +1 each time they spend Flame on a Strike, gambit or move, and from overflow Flame. Standard foes and mobs don't: their atum never shows. A foe has no Discipline, so its Halo does two things:
 
 - At **6+** (body-flame) it can't use stealth, and lower-Tier characters are **shaken** by it, exactly as foes are by a hero: the first attack each of them makes against it each round takes a curse.
-- An elite or Legend may have a **Signature**, once a fight. It is ready at **Halo 6+ or when the foe becomes bloodied**, whichever comes first, and the GM picks the moment after that. Using it drops Halo to 0 (to 5 from Halo 10), as for a hero. A foe without Halo (a standard foe given a Signature) uses it when bloodied.
+- An elite or Legend may have a **Signature**, once a fight. It is ready at **Halo 6+ or when the foe becomes bloodied**, whichever comes first, and the GM picks the moment after that. Once it's finished, Halo drops to 0 (to 5 from Halo 10), as for a hero. A foe without Halo (a standard foe given a Signature) uses it when bloodied.
 
 ??? note "Design note"
 

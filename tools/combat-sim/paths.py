@@ -63,6 +63,7 @@ def play(party, enc, N, leave_out=None):
         random.seed(i)
         r, w = f.run()
         for p in pcs:
+            table.drop_halo(p)
             HALO_END[p.name] = p.halo
             if p.down:
                 downs[p.path] += 1
