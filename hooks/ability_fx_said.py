@@ -1212,10 +1212,6 @@ TALENTS = {
         "The Exposed you cause lasts until the end of the round": [tag("feintLong")],
         "Your Feints also Daze the target": [tag("feintDaze")],
         "A foe you Feint can't use interrupts until your next turn": [tag("feintHush")]},
-    "Measure": {
-        "You also get +1 boon on your next attack against it": [frider("Measure", add=[hexed("foe", 9, "fight", P("boonIn", n=1, uses=1, **iff("@me")))])],
-        "Once a fight it costs no action": [frider("Measure", freeOnce=1)],
-        "Learn all its abilities": NOTE},
     "Bind the Blade": {
         "The target also drops its weapon": [rider("Bind the Blade", disarm=1)],
         "The target stays Weakened for the rest of the fight": [rider("Bind the Blade", stTurns=99)]},
