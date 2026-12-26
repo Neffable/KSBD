@@ -289,14 +289,13 @@ SAID = {
     "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
-    "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
+    "Your Quarry can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", st=["Hamstrung"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
     "Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame": [P("foe", r=9, learn="stats"), me("flame", 2)],
     "When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it": [tag("hiddenWager")],
     "A foe that hasn't noticed you counts as Exposed to your first Strike": [P("ignGuard", n=1, on="strike", **iff("first", "concealed")), P("ignScale", n=1, on="strike", **iff("first", "concealed"))],
-    "Choose the band where a fight starts, if you planned the ambush": [trig("fightStart", "ask", ask="ambush")],
     "Your Halo rises by 2 instead of 1 when you spend Flame": [P("haloUp", n=1)],
     "When you're bloodied, your Kindles give double": [tag("kindle2", **iff("bloodied"))],
     "Once a fight, roll an attack twice and keep either": [P("reroll", n=1, once="fight")],
@@ -1258,16 +1257,12 @@ TALENTS = {
         "You also get +1 Defense against your Quarry": [P("def", n=1, **iff("tQuarry"))],
         "Those Strikes get +2 Edge instead": [P("dmg", n=1, on="strike", **iff("tQuarry"))]},
     "Hamstring": {
-        "It lasts two rounds": [rider("Hamstring", stTurns=2)],
-        "The Quarry is also knocked Prone": [rider("Hamstring", st=["Prone"])]},
+        "It's also Exposed": [rider("Hamstring", st=["Exposed"])],
+        "It's also knocked Prone": [rider("Hamstring", st=["Prone"])]},
     "Pack": {
-        "The pack-mate's Press lowers Guard by 1 more": [tag("packGuard")],
-        "You have two pack-mates": [tag("pack2")],
-        "The pack-mate also makes a Strike using your Edge": [tag("packStrike")]},
-    "Killing Ground": {
-        "Foes start Prone": [tag("ambushProne")],
-        "You get one extra action in the first round": [tag("ambushExtra")],
-        "Foes start Dazed": [tag("ambushDaze")]},
+        "The ally's Press lowers Guard by 1 more": [tag("packGuard")],
+        "Two allies join in instead of one": [tag("pack2")],
+        "The ally also makes a Strike using your Edge": [tag("packStrike")]},
     "Vigor Wash": {
         "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
         "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},

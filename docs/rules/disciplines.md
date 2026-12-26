@@ -190,29 +190,19 @@ A counter-fighter.
 
 A tracker who never loses their quarry.
 
-- **Core trait, *Shadow School***: Choose one of the six schools below at creation. It gives you one effect in a fight and one outside it. *Second School* teaches you more. If you learn [the Shadow Arts](styles/the-shadow-arts.md#clans-and-tricks), your Shadow School is your clan there, and the Form is free. A *Second School* gives you its effects, not a second clan.
-- *Quarry*: at the start of a fight, mark one foe as your Quarry. You always know where it is. The mark gives no bonus by itself, but some schools and abilities work on your Quarry. When it falls, you can spend an action to mark a new one.
-- *Moth*: **In a fight**, your free move can cover two bands, and difficult features never slow you. **Outside**, you walk on water and along ropes and ledges, and no fall hurts you.
-- *Panther*: **In a fight**, you start Concealed. **Outside**, you make no sound at all, and get +1 die to Sneak.
-- *Wasp*: **In a fight**, your first hit on your Quarry brands it: you see through its eyes, and get +1 Defense against it for the rest of the fight. **Outside**, brand someone with a touch, and for a day you can look through their eyes for a moment at a time. You can keep one brand like this.
-- *Scorpion*: **In a fight**, set one trap before the first round, at any band out to Medium: the first foe to enter is Immobile and takes your Edge. **Outside**, with a few minutes' work you can rig a door or a path, and you know at once when it's sprung.
-- *Toad*: **In a fight**, your body hides its own weapons: you can't be Disarmed, and your first hit each fight leaves the foe Poisoned. **Outside**, no search finds what you carry, and you can hide one small thing inside your body.
-- *Wolf*: **In a fight**, a pack-mate (a beast or a person) harries your Quarry: your first Press against it each round gives 1 more Flame. The pack-mate can't be targeted, takes no turns of its own, and uses your numbers when *Pack* has it attack. **Outside**, it scouts, guards and carries messages for you.
-- **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon.
-- **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice.
+- **Core trait, *Quarry***: At the start of a fight, mark one foe as your Quarry. Its Guard counts as 2 lower against your Strikes. When it falls, you can spend an action to mark a new one.
+- **Halo active, *Who Hunts Who?***: Your Quarry's Strikes against you take a curse.
+- **Signature, *Nowhere Left*** · Action: Until the end of your next turn, your Quarry is Immobile and can't use interrupts.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Unseen Blade** | Passive | A foe that hasn't noticed you counts as Exposed to your first Strike. | That Strike also adds your Tier to damage | You stay hidden after it | Once a fight, treat any foe as unaware of you |
-| **Second School** | Passive | Learn another Shadow School. | Learn two more schools instead of one | After a long rest, you can swap one of your schools for another | You know all six schools |
 | **Trap** | Active · Action | Set a trap at a band within Short: the first foe to enter is Immobile and takes your Edge. | Set two traps | Foes can't see your traps | Your traps also Stun the foe |
 | **Deep Mark** | Passive (from rung 2) | Your Strikes against your Quarry get +1 Edge, and it can't hide from you. | Those Strikes also ignore 1 Armor | You also get +1 Defense against your Quarry | Those Strikes get +2 Edge instead |
 | **Next Trail** | Passive (from rung 2) | When your Quarry falls, mark a new one at once, for free. | You also gain 1 Flame when you do | You also move one band toward it, for free | Once a fight, change your Quarry for free while it still stands |
 | **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier). | You can gain up to twice your Tier in Flame | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
-| **Hamstring** | Gambit (2 Flame) | The Quarry is Immobile and Exposed. | It lasts two rounds | Hamstring costs 1 Flame | The Quarry is also knocked Prone |
-| **Track** | Passive | Out of combat, follow any trail no older than a week. | Follow trails up to a month old | You also learn how hurt or afraid the quarry is | You can follow a trail through doors to other worlds |
-| **Pack** | Active · Press | You and your Wolf pack-mate (or an ally) each Press your Quarry; you gain the Flame from both. | The pack-mate's Press lowers Guard by 1 more | The pack-mate also makes a Strike using your Edge | You have two pack-mates |
-| **Killing Ground** | Passive | Choose the band where a fight starts, if you planned the ambush. | Foes start Prone | You get one extra action in the first round | Foes start Dazed |
+| **Hamstring** | Gambit (2 Flame) | Your Quarry can't Sprint or Withdraw until the end of its next turn. | It's also Exposed | Hamstring costs 1 Flame | It's also knocked Prone |
+| **Pack** | Active · Press | You and an ally each Press your Quarry; you gain the Flame from both. | The ally's Press lowers Guard by 1 more | The ally also makes a Strike using your Edge | Two allies join in instead of one |
 
 ## Breath
 

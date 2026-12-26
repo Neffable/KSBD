@@ -171,7 +171,11 @@ TUNE = dict(
     feint_daze='first',        # Feint Master's talent B Dazes the 'first' time for each foe (before: 'each' time)
     feint_seek='strike',       # policy, with talent B: Feint for the Daze when it leaves 3 Flame to Strike an elite or Legend with ('any': whenever it would Daze; '': never for the Daze)
     exposed='round',           # Exposed lasts until the next turn of whoever caused it, or to the end of it if they did it on someone else's turn (before: 'turn', to the end of the target's next turn)
-    school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
+    quarry='guard',            # the Hunter's core trait: their Quarry's Guard counts as 2 lower against their Strikes (before: '', a Shadow School instead)
+    hunter_sig='nowhere',      # the Hunter's Signature: Nowhere Left, the Quarry is Immobile and can't interrupt (before: 'empty', The Empty One Watches)
+    hamstring='slow',          # Hamstring stops the Quarry Sprinting or Withdrawing, and talent A leaves it Exposed (before: 'pin', Immobile and Exposed)
+    who_hunts=True,            # the Hunter's Halo active: the Quarry's Strikes against them take a curse (before: False, +1 boon on Strikes against it and a teleport)
+    school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
 for _kv in os.environ.get('TUNE', '').split(','):
     if '=' in _kv:
@@ -294,6 +298,8 @@ class U:
         self.hated = None
         self.school = ''        # the Hunter's Shadow School
         self.vanished = False
+        self.corner = None      # Nowhere Left: (the Quarry, the round it began)
+        self.cornered = False
         self.lackeys = None
         self.disc, self.path, self.origin, self.hit, self.guile = '', '', '', 0, 0
         self.pboon = self.pcurse = 0
@@ -468,7 +474,7 @@ def edge_ladder(u, T):
     for i, n in enumerate(order):
         if i <= T:
             if not u.has(n):
-                give(u, n, *{'Slip Away': ['Slip Away A'], 'Lunge': ['Lunge B' if TUNE['lunge_pick'] == 'B' else 'Lunge A'], 'Bind the Blade': ['Bind the Blade B'],
+                give(u, n, *{'Slip Away': ['Slip Away A'], 'Hamstring': ['Hamstring A'], 'Lunge': ['Lunge B' if TUNE['lunge_pick'] == 'B' else 'Lunge A'], 'Bind the Blade': ['Bind the Blade B'],
                              'Overbear': ['Overbear A']}.get(n, []))
                 if n in actives and n not in u.loadout and len(u.loadout) < 6:
                     u.loadout.append(n)
@@ -577,6 +583,8 @@ def hunter(T):
     u.Edge += 1
     u.reach = 2  # throwing knives
     u.loadout = ['Hamstring']
+    if TUNE['hamstring'] == 'slow':
+        give(u, 'Hamstring A')
     if T >= 3:
         give(u, 'Slow Rot', 'Two Venoms', 'Paralysing Dose', "Wasp's Brand", "Hunter's Patience", 'Pack')
         u.loadout += ['Paralysing Dose', 'Pack']
@@ -1180,6 +1188,8 @@ class Fight:
             g = t.G
         if a.has('Tenets') and t.guilty:
             g -= 2
+        if TUNE['quarry'] == 'guard' and a.disc == 'The Hunter' and a.quarry is t:
+            g -= 2  # Quarry
         if t.phase >= 2 and getattr(t, 'phase_guard', 0):
             g -= t.phase_guard
         return max(0, g)
@@ -1379,6 +1389,8 @@ class Fight:
     def interrupt_free(self, u):
         if getattr(u, 'hushed', False) and u.S('Exposed'):
             return False  # Feint Master's mastery
+        if u.cornered:
+            return False  # Nowhere Left
         if u.S('Sealed') or u.S('Stunned'):
             return False
         if u.side == 'pc':
@@ -2058,7 +2070,10 @@ class Fight:
             a.slip_from = None
         if label in ('Final Slash', 'Bladeless Cut') and TUNE['edge_review']:
             no_clash = True
-        if a.side == 'pc' and a.disc == 'The Hunter' and a.halo >= 3 and a.quarry is t:
+        if TUNE['who_hunts'] and t.disc == 'The Hunter' and t.halo >= 3 and t.quarry is a:
+            boons -= 1
+            use(t, 'Who Hunts Who?')
+        if not TUNE['who_hunts'] and a.side == 'pc' and a.disc == 'The Hunter' and a.halo >= 3 and a.quarry is t:
             boons += 1  # Shadow-Step: in at Close from an angle it didn't expect
             use(a, 'Shadow-Step (Halo)')
         if a.has('Clan Initiate') and a.S('Concealed') and not a.once['ci']:
@@ -2685,6 +2700,11 @@ class Fight:
             if TUNE['edge_review'] and not getattr(u, 'at_quarry', False):
                 u.patience_edge = min(u.T, getattr(u, 'patience_edge', 0) + 1)
         u.at_quarry = False
+        for h in self.pcs:
+            if h.corner and (self.round > h.corner[1] if h is u else self.round > h.corner[1] + 1):
+                h.corner[0].cornered = False
+                h.corner[0].st.pop('Immobile', None)
+                h.corner = None
         for k in list(u.st):
             if k in ('Poisoned', 'Concealed') or k == 'Exposed' and u.open_by is not None:
                 continue
@@ -3018,6 +3038,12 @@ class Fight:
                         self.status(f, 'Dazed')
             if ult:
                 u.HP = min(u.maxHP, u.HP + u.maxHP // 2)
+        elif d == 'The Hunter' and TUNE['hunter_sig'] == 'nowhere':
+            t = u.quarry if u.quarry is not None and u.quarry.alive() else t
+            u.corner = (t, self.round)
+            t.cornered = True
+            self.status(t, 'Immobile', 99, src=u)
+            self.L(f'    Nowhere Left: {t.name} is Immobile and can\'t use interrupts.')
         elif d == 'The Hunter':
             u.vanished = True
             self.L(f'    The Empty One Watches: {u.name} vanishes from the fight.')
@@ -3183,7 +3209,7 @@ class Fight:
         if u.halo >= self.R['signature_halo'] and u.sig_low is None and acts > 0 and not crewless and not easy and not self.nukes_left(u):  # save it if a plain Strike finishes the job
             if self.signature(u):
                 acts -= 1
-                struck = True
+                struck = u.disc != 'The Hunter' or TUNE['hunter_sig'] != 'nowhere'
                 if u.vanished:
                     return  # gone until the start of the next turn
                 es = self.enemies(u)
@@ -3435,9 +3461,9 @@ class Fight:
             if t.alive():
                 self.press(u, t, bonus=1)
             return
-        if u.has('Pack') and 'Pack' in u.loadout and u.quarry is t:
+        if u.has('Pack') and 'Pack' in u.loadout and u.quarry is t and (TUNE['school'] or any(p is not u and p.alive() and band(p, t) <= p.reach for p in self.allies(u))):
             use(u, 'Pack')
-            self.L(f'    {u.name} and the pack-mate close on {t.name}: Pack.')
+            self.L(f'    {u.name} and an ally close on {t.name}: Pack.')
             self.press(u, t)
             if t.alive():
                 self.press(u, t, label='Pack')
@@ -3819,7 +3845,10 @@ class Fight:
         if u.has('FALL') or (u.has('BIND/FALL') and 'FALL' in u.loadout):
             if F >= 3 and not t.S('Dazed') and not u.S('Sealed'):
                 return go(2 if u.has('Bind deep') else 3, 'FALL', ['Prone', 'Dazed'], art=True)
-        if u.has('Hamstring') and 'Hamstring' in u.loadout and F >= 2 and t.reach == 0 and not t.S('Immobile') and band(u, t) >= 1:
+        if u.has('Hamstring') and 'Hamstring' in u.loadout and F >= 2 and TUNE['hamstring'] == 'slow' and t is u.quarry and not t.S('Hamstrung') and not t.S('Exposed') \
+                and (t.reach == 0 and band(u, t) >= 2 and not t.S('Immobile') or u.has('Hamstring A') and allies_next):
+            return go(2, 'Hamstring', ['Hamstrung'] + (['Exposed'] if u.has('Hamstring A') else []))
+        if u.has('Hamstring') and 'Hamstring' in u.loadout and F >= 2 and TUNE['hamstring'] == 'pin' and t.reach == 0 and not t.S('Immobile') and band(u, t) >= 1:
             return go(2, 'Hamstring', ['Immobile', 'Exposed'])
         if u.has('Arrest') and 'Arrest' in u.loadout and F >= 3 and t.guilty and not t.S('Sealed'):
             return go(3, 'Arrest', ['Immobile', 'Sealed'])
@@ -4488,7 +4517,7 @@ class Fight:
         pressed = struck = False
         while acts > 0 and attacks > 0 and t.alive() and f.alive():
             if band(f, t) > f.reach:
-                if f.S('Immobile') or f.held_by is not None:
+                if f.S('Immobile') or f.S('Hamstrung') or f.held_by is not None:
                     break
                 if not self.foe_step(f, t):
                     break

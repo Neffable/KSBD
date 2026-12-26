@@ -521,9 +521,6 @@ def parse_trees(docs, fname, kind):
         m = re.search(r"root costs (\d+) XP", needs)
         if m:
             rules["rootCost"] = int(m.group(1))
-        m = re.search(r"A Hunter's Shadow School .+ learns this Form for free", needs)
-        if m:
-            rules["rootFreeFor"] = "The Hunter"
         m = re.search(r"root needs Tier (I+V?)", needs)
         if m:
             rules["rootTier"] = roman(m.group(1))
