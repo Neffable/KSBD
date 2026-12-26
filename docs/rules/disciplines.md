@@ -136,7 +136,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again. | Remove the cap on the wager | The Strike gets +1 to hit | Twice a fight, use it without spending an action |
+| **Draw and Cut** | Active · Press + Strike | Press and Strike as a single action; the Strike's wager can't exceed your Tier + 2. Your blade is out after that: spend an action to sheathe it before you use this again. | Remove the cap on the wager | The Strike gets +1 to hit | Sheathing your blade is a free action |
 | **Read the Line** | Passive | After any Press, your next Strike this turn gets +1 boon. | If you don't Strike this turn, the boon waits until you do | That Strike also gets +1 Edge | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit the foe is also Immobile | It doesn't use your interrupt |
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you |
