@@ -14,10 +14,10 @@ window.KSBDFights = function (api) {
   var esc = api.esc, UI = api.UI, root = api.root, FOES = api.FOES, ROMAN = api.ROMAN, MAPS = api.MAPS, MONS = api.MONS;
   var KEY = "ksbd-play-fights-v1";
   var MAPNAMES = { alley: "Back alley", bridge: "Broken Bridge", hollows: "Butchery in the Hollows", praman: "Market on Hell 71", oscar: "Airship deck", nightout: "Old King's Road", pearl: "The Golden Pearl", prison: "The Prison of Air", hell71: "Pleasure house on Hell 71", pursuers: "Crossroads on the King's Road" };
-  // what each difficulty adds to one point a hero, for one to four heroes. Four is
-  // the foes.md table; its flat +2 and +3 lost small parties most of their fights
-  // (tools/play-fights/builder.js), so they get less, and a lone hero's Easy isn't nothing.
-  var LEVELS = [["easy", "Easy", [-0.5, -1, -1, -1]], ["standard", "Standard", [0, 0, 0, 0]], ["hard", "Hard", [1, 1, 1.5, 2]], ["deadly", "Deadly", [2, 2, 3, 3]]];
+  // points for each difficulty, for one to five heroes, set so rolled fights reach the targets in foes.md
+  // (tools/play-fights/builder.js). Its table asks up to a point less for Hard and Deadly: heroes win a
+  // little more often here than in the mock fights it comes from
+  var LEVELS = [["easy", "Easy", [1, 1.5, 3, 4, 5]], ["standard", "Standard", [1.5, 2, 4, 6, 8]], ["hard", "Hard", [2, 3.5, 6, 8, 10]], ["deadly", "Deadly", [2.5, 4.5, 7, 9, 11]]];
   var MAXFOES = 12; // tokens on the map
   var find = { q: "", T: "", kind: "", where: "" }, open = {}, del = null, said = "";
 
@@ -27,7 +27,7 @@ window.KSBDFights = function (api) {
     var on = Object.keys(p).filter(function (k) { return p[k] && p[k] !== "off" && api.HEROES[k]; });
     return { n: Math.max(1, on.length), T: on.reduce(function (m, k) { return Math.max(m, api.HEROES[k].T || 1); }, 1) };
   }
-  function budget(lvl, n) { var L = LEVELS.filter(function (l) { return l[0] === lvl; })[0] || LEVELS[1]; return n + L[2][Math.min(4, n) - 1]; }
+  function budget(lvl, n) { var L = LEVELS.filter(function (l) { return l[0] === lvl; })[0] || LEVELS[1]; return L[2][Math.min(5, n) - 1] + 2 * Math.max(0, n - 5); }
   function unitCost(f, p) {
     var c = f.kind === "mob" ? (f.bodies > 5 ? 2 : 1) : f.kind === "elite" ? 2 : f.kind === "Legend" ? p.n + 2 : 1;
     return c * Math.pow(2, f.T - p.T);
@@ -140,9 +140,7 @@ window.KSBDFights = function (api) {
   function lineup(foes) { return foes.map(function (e) { return FOES[e[0]].kind + e[1]; }).sort().join(); }
   function roll(lvl, o) {
     o = o || {};
-    var p = o.p || party(), B = o.B || budget(lvl, p.n), ks = pool(p, lvl, o.skip), best = null, cap = p.n + (lvl === "deadly" ? 1 : 0), start = o.start || [];
-    cap = Math.max(cap, o.cap || 2);
-    if (lvl === "hard" && !o.B) B = Math.min(B, p.n + 1.5); // the full +2 lost a Tier I party of four a third of its fights
+    var p = o.p || party(), B = o.B || budget(lvl, p.n), ks = pool(p, lvl, o.skip), best = null, cap = o.cap || Math.max(2, Math.ceil(B)), start = o.start || [];
     for (var tries = 0; tries < 60; tries++) {
       var foes = start.map(function (e) { return e.slice(); }), left = B - total(start, p), t = start.reduce(function (n, e) { return n + e[1] * turns(FOES[e[0]], p); }, 0), home = start.length ? FOES[start[0][0]].where : null, ok;
       while (foes.length < 4) {

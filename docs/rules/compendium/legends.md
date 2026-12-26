@@ -165,7 +165,7 @@ Lore: [2 Michael](../../lore/characters/michael.md).
 
 ## The Pursuers
 
-About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Black Glass bounty. Mix and match: two or three Pursuers make a Hard fight at Tier III, and the unnamed regulars (the Ring Fighter, Globe Knight, Painted Archer and the rest) can use the *Pursuer* block on [Foes and encounters](../foes.md#sample-foes) with a new look.
+About 108 bounty hunters on the trail of Allison's Key, chasing the guilds' Black Glass bounty. Mix and match: three Pursuers and a mob make a Hard fight at Tier III, and the unnamed regulars (the Ring Fighter, Globe Knight, Painted Archer and the rest) can use the *Pursuer* block on [Foes and encounters](../foes.md#sample-foes) with a new look.
 
 
 ### Eris-Lo Kai
