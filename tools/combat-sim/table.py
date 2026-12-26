@@ -157,6 +157,8 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
+    parry='2/3',               # Defense a Parry adds, without and with its Talent A (before: '3/5')
+    parry_pick='B',            # build: the Duellist's Parry talents ('A', 'B', 'AB')
     lunge='sprint',            # the Duellist's Lunge: Sprint and Strike as one action, used for every Strike it can be (before: 'reach', a Strike that reaches Short, then a move to Close)
     lunge_pick='',             # build: 'B' takes Lunge's second talent (from Short, +1 boon) in place of the first, 'mastery' its mastery from Tier IV in place of Parry's, 'none' neither
     bind_pick='',              # build, Duellist from Tier III: 'A' adds Bind the Blade's talent A (Disarmed as well), 'mastery' its mastery from Tier IV in place of Parry's (a hit goes on to a Strike), 'both'
@@ -768,7 +770,7 @@ def kit_duellist(u, T):
 
 def _kit_duellist(u, T):
     u.disc = 'Duellist'
-    give(u, 'Parry', 'Parry B')
+    give(u, 'Parry', *('Parry ' + x for x in TUNE['parry_pick']))
     if TUNE['duel'] in ('old', 'parry'):
         give(u, 'Second Intention', 'Second Intention A')
     if T >= 3:
@@ -1705,7 +1707,7 @@ class Fight:
                     self.spend_interrupt(t)
                 use(t, 'Parry')
                 t.parrying = True
-                n = 3 if not t.has('Parry A') else 5 if TUNE['edge_review'] else t.T
+                n = int(TUNE['parry'].split('/')[t.has('Parry A')])
                 t.foreseen = getattr(t, 'foreseen', 0) + n
                 self.L(f'    {t.name} parries: +{n} Defense.')
             sp = next((m for m in self.pcs if m.alive() and getattr(m, 'sublime', False) and ultimate(m)

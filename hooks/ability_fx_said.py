@@ -1216,7 +1216,7 @@ TALENTS = {
         "Each foe gives 1 more Flame": [rider("Many Knives", hitFlame=1)],
         "It doesn't end Concealed": [rider("Many Knives", stay=1)]},
     "Parry": {
-        "Add 5 instead of 3": [irider("Parry", swapDef=5)],
+        "Add 3 instead": [irider("Parry", swapDef=3)],
         "Gain 1 Flame if the attack misses": [irider("Parry", miss=[dict(e="flame", n=1)])],
         "Once a round it doesn't use your interrupt": [irider("Parry", set={"free": "round"})]},
     "Feint Master": {
