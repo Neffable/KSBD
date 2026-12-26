@@ -25,7 +25,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
 - **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead. You can't take the ones marked *(from rung 2)* before Tier II.
-- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Cutter's Halo active has no upgrade.
+- **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. Edge's Halo actives have no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
 - **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
 - Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
@@ -143,7 +143,7 @@ A swordsman of single, perfect cuts.
 | **Read the Line** | Passive | After you Press a foe, your next Strike against it this turn gets +1 boon. Read the Line doesn't stack. | If you don't Strike this turn, keep the boon against the target until the end of your next turn | That Strike also gets +1 Edge | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit, the foe's move is cancelled and it's Immobile | It doesn't use your interrupt |
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you that you choose |
-| **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | When one of these is negated by Still Mind, gain 1 Flame | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
+| **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | When one of these is negated by Still Mind, gain 1 Flame (once a round) | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
 | **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense. Armor doesn't reduce it. | Hit up to two more foes | Gain 1 Flame for each other foe it hits (max 2) | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
@@ -154,7 +154,7 @@ A swordsman of single, perfect cuts.
 
 - *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Backstab* and *Mark the Throat* use this.
 - **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
-- **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
+- **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth).
 - **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
@@ -202,7 +202,7 @@ A swordsman of single, perfect cuts.
 - *Scorpion*: **In a fight**, set one trap before the first round, at any band out to Medium: the first foe to enter is Immobile and takes your Edge. **Outside**, with a few minutes' work you can rig a door or a path, and you know at once when it's sprung.
 - *Toad*: **In a fight**, your body hides its own weapons: you can't be Disarmed, and your first hit each fight leaves the foe Poisoned. **Outside**, no search finds what you carry, and you can hide one small thing inside your body.
 - *Wolf*: **In a fight**, a pack-mate (a beast or a person) harries your Quarry: your first Press against it each round gives 1 more Flame. The pack-mate can't be targeted, takes no turns of its own, and uses your numbers when *Pack* has it attack. **Outside**, it scouts, guards and carries messages for you.
-- **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon. *Rung 3:* Teleport any number of times a round, ignoring Withdraw.
+- **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon.
 - **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
