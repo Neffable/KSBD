@@ -67,6 +67,7 @@ window.KSBDSound = (function () {
     // ---- what it left behind
     flame: function (s) { s.tone(0, "sine", 660, 990, 0.18, 0.18); s.tone(0.06, "sine", 990, 1320, 0.2, 0.12); },
     status: function (s, p) { s.tone(0, "triangle", 392 * p, 370 * p, 0.12, 0.28); s.tone(0.09, "triangle", 311 * p, 262 * p, 0.2, 0.28); },
+    buff: function (s, p) { [784, 1047, 1568].forEach(function (f, i) { s.tone(0.055 * i, "triangle", f * p, f * 1.01 * p, i === 2 ? 0.34 : 0.13, 0.2, 0.006); }); s.tone(0.11, "sine", 3136 * p, 3140 * p, 0.26, 0.05, 0.01); }, // something good: a short, bright climb
     heal: function (s) { [523, 659, 784].forEach(function (f, i) { s.tone(0.08 * i, "sine", f, f, 0.34, 0.26, 0.03); }); },
     vigor: function (s) { s.tone(0, "triangle", 262, 392, 0.24, 0.3, 0.05); s.noise(0, 0.2, 700, 1800, 2, 0.14, "bandpass", 0.1); },
     // ---- the fight itself

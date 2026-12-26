@@ -43,6 +43,18 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.equal(row[0], ''); A.match(row[1], /their next Strike against it gets \+1 boon; lasts until the end of this turn \(from Mathra\)/); A.equal(row[2], '');
   console.log('ok: Read the Line is on the foe until the Strike');
 
+  // Still Mind: no question about the status you're immune to, one about the others, and its name over your head either way
+  const over = () => p.evaluate(() => [...document.querySelectorAll('.kp-fx-act')].map(e => e.textContent).join()), modal = p.locator('.kp-modal');
+  await p.evaluate(() => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u; KSBDPlay.ui.setup.speed = 1; KSBDPlay.ui.setup.ask = true; u.st = {}; u.roundFlags = {}; u.has['Still Mind'] = 1; u.mind = 'Dazed'; T.setStatus(u, 'Dazed', 1, g.units.find(x => x.side === 'foe')); T.settleScars(); T.render(); });
+  A.equal(await over(), 'Still Mind'); A.equal(await modal.count(), 0, 'asked about the status they are immune to');
+  if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'still-mind-immune.png') });
+  await p.waitForTimeout(1800); A.equal(await over(), 'Still Mind', 'it goes too soon'); await p.waitForTimeout(1500); A.equal(await over(), '');
+  await p.evaluate(() => { const g = KSBDPlay.state(), T = KSBDPlay._t, u = g.turn.u; T.setStatus(u, 'Pacified', 1, g.units.find(x => x.side === 'foe')); T.settleScars(); });
+  await modal.waitFor(); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'still-mind-ask.png') });
+  await modal.locator('button', { hasText: 'Ignore Pacified' }).click(); await p.waitForTimeout(100); A.equal(await over(), 'Still Mind');
+  A.equal(await p.evaluate(() => !!KSBDPlay.state().turn.u.st.Pacified), false);
+  console.log("ok: Still Mind asks, except about the status you're immune to, and shows its name");
+
   // a tablet has no mouse
   p = await open({ viewport: { width: 1180, height: 820 }, hasTouch: true }); await give(p, { Hatred: 1 });
   await chip(p, 'Hatred').tap(); A.match((await tip(p)).text, /^Hatred/i); await chip(p, 'Hatred').tap(); A.equal(await tip(p), null);

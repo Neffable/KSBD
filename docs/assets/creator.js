@@ -397,6 +397,19 @@
     return l.length ? " Talent" + (l.length > 1 ? "s" : "") + ": " + l.join("; ") + "." : "";
   }
 
+  // A mastery that asks for a choice (Still Mind: one status you're immune to). Play mode reads the
+  // choice from the brackets after the mastery's text.
+  function masteryPicks(a) {
+    if (!/one of these, chosen/.test(a.mastery || "")) return [];
+    return ["Dazed", "Pacified", "Hatred"].concat(S.abilities[a.name] && S.abilities[a.name].talents.indexOf(1) >= 0 ? ["Stunned"] : []);
+  }
+  function masteryPick(a) { var l = masteryPicks(a), m = S.abilities[a.name]; return m && l.indexOf(m.pick) >= 0 ? m.pick : l[0] || ""; }
+  function masteryText(a) { var q = masteryPick(a); return a.mastery + (q ? " (" + q + ")" : ""); }
+  function masterySelect(a) {
+    var q = masteryPick(a);
+    return q ? '<label class="kc-field"><span>You\'re immune to</span><select data-k="mpick" data-i="' + esc(a.name) + '"' + (lockedWhy("mastery", a.name) ? " disabled" : "") + ">" + masteryPicks(a).map(function (s) { return opt(s, s, s === q); }).join("") + "</select></label>" : "";
+  }
+
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
 
   function normalize() {
@@ -1398,7 +1411,7 @@
   // ------------------------------------------------------------ level-up
   function snapshot() {
     var ab = {};
-    Object.keys(S.abilities).forEach(function (a) { ab[a] = { talents: S.abilities[a].talents.slice(), gift: S.abilities[a].gift }; });
+    Object.keys(S.abilities).forEach(function (a) { ab[a] = { talents: S.abilities[a].talents.slice(), gift: S.abilities[a].gift, pick: S.abilities[a].pick }; });
     var nodes = {};
     Object.keys(S.nodes).forEach(function (t) { nodes[t] = S.nodes[t].slice(); });
     return { tier: S.tier, abilities: ab, nodes: nodes, mastery: S.mastery, masteries: S.masteries.slice(), attributes: Object.assign({}, S.attributes),
@@ -1637,7 +1650,7 @@
       });
       if (mine) {
         if (S.tier >= 4) ab += '<div class="kc-abil-x">' + chip(hasMastery(a.name), "mastery", a.name, "Mastery · " + (masteryFree(a.name) ? "free" : MASTERY_COST + " XP"), a.mastery, masteryWhy(a.name)) + "</div>";
-        if (S.tier >= 4) ab += '<p class="' + (hasMastery(a.name) ? "kc-up" : "kc-hint") + '">Mastery: ' + esc(a.mastery) + "</p>";
+        if (S.tier >= 4) ab += '<p class="' + (hasMastery(a.name) ? "kc-up" : "kc-hint") + '">Mastery: ' + esc(a.mastery) + "</p>" + (hasMastery(a.name) ? masterySelect(a) : "");
       }
       ab += "</div></div>";
     });
@@ -2126,7 +2139,7 @@
       if (!c) return;
       if (id.indexOf("d:") === 0) {
         var a = byName(d.abilities, c.name), m = S.abilities[a.name] || {};
-        put(a.name, a.type + (a.cost ? " · " + a.cost + " Flame" : "") + " · " + S.discipline, a.text + talentText(a, m) + (hasMastery(a.name) ? " Mastery: " + a.mastery + "." : ""), a.type, slotOf(a));
+        put(a.name, a.type + (a.cost ? " · " + a.cost + " Flame" : "") + " · " + S.discipline, a.text + talentText(a, m) + (hasMastery(a.name) ? " Mastery: " + masteryText(a) + "." : ""), a.type, slotOf(a));
       } else if (id.indexOf("r:") === 0) {
         var rp = relicPower(id.slice(2));
         put(rp.name, rp.type + (rp.cost ? " · " + rp.cost + " Flame" : "") + " · " + relicLabel(), relicText(rp), rp.type, slotOf(rp));
@@ -2183,7 +2196,7 @@
     takenAbilities().forEach(function (a) {
       if (a.type !== "Passive" && a.type !== "Interrupt") return;
       var m = S.abilities[a.name];
-      put(a.name, a.type + " · " + S.discipline, a.text + talentText(a, m) + (hasMastery(a.name) ? " " + a.mastery + "." : ""), a.type, slotOf(a));
+      put(a.name, a.type + " · " + S.discipline, a.text + talentText(a, m) + (hasMastery(a.name) ? " " + masteryText(a) + "." : ""), a.type, slotOf(a));
     });
     return out;
   }
@@ -2476,7 +2489,7 @@
     var tk = takenAbilities();
     for (i = 0; i < Math.max(5, tk.length); i++) {
       var a = tk[i], m = a && S.abilities[a.name];
-      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.talents.length > 1 ? "Both" : m.talents.length ? a.talents[m.talents[0]] : "") : "") + '</div><div class="ac">' + L(a && hasMastery(a.name) ? "Mastery: " + a.mastery : "") + "</div>";
+      h += '<div class="ac">' + L(a ? a.name + " (" + a.type + (slotOf(a) ? " · " + slotOf(a) : "") + ")" : "") + '</div><div class="ac">' + L(a ? (m.talents.length > 1 ? "Both" : m.talents.length ? a.talents[m.talents[0]] : "") : "") + '</div><div class="ac">' + L(a && hasMastery(a.name) ? "Mastery: " + masteryText(a) : "") + "</div>";
     }
     h += "</div>";
     h += '<h3>Trees and XP <span class="hint">node Tier + 2 XP, keystone +2 · relic power Tier + 2 · action dot ' + ACTION_COST + " · specialty " + SPEC_COST + " · talent " + TALENT_COST + " · mastery " + MASTERY_COST + " (Tier V) · Merit dot " + MERIT_COST + ' · Attribute dot ' + ATTR_COST + ' XP · Tier N node needs Tier N · climb at a GM milestone (usually around ' + D.xp.thresholds.slice(1).join(" / ") + " XP earned)</span></h3>";
@@ -2536,7 +2549,7 @@
     h += card(d.signature.name, "Signature", d.signature.text, d.signature.slot);
     tk.forEach(function (a) {
       var m = S.abilities[a.name];
-      h += card(a.name, a.type + (a.cost ? ", " + a.cost + " Flame" : ""), a.text + talentText(a, m) + (hasMastery(a.name) ? " Mastery: " + a.mastery + "." : ""), slotOf(a));
+      h += card(a.name, a.type + (a.cost ? ", " + a.cost + " Flame" : ""), a.text + talentText(a, m) + (hasMastery(a.name) ? " Mastery: " + masteryText(a) + "." : ""), slotOf(a));
     });
     Object.keys(S.nodes).forEach(function (t) {
       var tr = tree(t);
@@ -2854,6 +2867,7 @@
     else if (k === "rc-tier" || k === "rc-type") { var rci = S.relic.custom[+el.getAttribute("data-i")]; if (rci) { if (k === "rc-tier") rci.tier = +el.value; else rci.type = el.value; } }
     else if (k === "heirloom") S.heirloom = el.value;
     else if (k === "clan") S.clan = el.value;
+    else if (k === "mpick") { if (S.abilities[el.getAttribute("data-i")]) S.abilities[el.getAttribute("data-i")].pick = el.value; }
     else if (k === "gave") S.gave[el.getAttribute("data-i")] = el.value;
     else if (k === "spec-a") { specAt(+el.getAttribute("data-i")).a = el.value; soft(); return; }
     else if (k === "relicsOther") S.relicsOther = Math.min(5, Math.max(0, parseInt(el.value, 10) || 0));

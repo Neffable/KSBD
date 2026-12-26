@@ -1163,9 +1163,9 @@ TALENTS = {
         "That effect can't be put on you again until the end of the next round": [frider("Sever", on="self:clear", set={"hold": 1})],
         "It ends every ongoing effect on you that you choose": [frider("Sever", on="self:clear", set={"all": 1})]},
     "Still Mind": {
-        "You also can't be Pacified": [P("immune", st=["Pacified"])],
-        "Gain 1 Flame whenever a foe tries to Daze you": [tag("dazeFlame")],
-        "You also can't be given Hatred": [P("immune", st=["Hatred"])]},
+        "When one of these is negated by Still Mind, gain 1 Flame": [tag("mindFlame")],
+        "Add Stunned to Still Mind": [tag("mindStun")],
+        "Gain immunity to one of these, chosen when you take this mastery": [tag("mindPick")]},
     "Cut the Arrow": {
         "It works on a roll of 3-6": [irider("Cut the Arrow", set={"chance": 3})],
         "It also works against Words of power and other Art attacks": NOTE,

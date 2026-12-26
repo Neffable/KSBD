@@ -105,6 +105,20 @@ const srv = http.createServer((q, s) => {
     await tal('Parting Cut', 0).click(); await chip('Parting Cut').click(); await tier(4); A.deepEqual((await S())[1], [], 'and below Tier V');
     await p.close();
   }
+  // Still Mind's mastery: the status picked in the builder reaches play mode
+  {
+    const p = await b.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push('still mind: ' + e.stack)); await p.goto(U + '/app/creator/');
+    await p.evaluate(() => {
+      const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'Cutter'; B.tier = 4; B.tab = 'discipline'; B.name = 'Test'; K.use(B); K.normalize();
+      K.S.abilities['Still Mind'] = K.newAbility(); K.S.mastery = 'Still Mind'; K.render();
+    });
+    const sel = p.locator('#ksbd-creator [data-k=mpick]'), said = () => p.evaluate(() => localStorage.getItem('ksbd-play-roster-v1').match(/this mastery \((\w+)\)/)[1]);
+    A.deepEqual(await sel.locator('option').allInnerTexts(), ['Dazed', 'Pacified', 'Hatred']); A.equal(await said(), 'Dazed');
+    await p.locator('#ksbd-creator [data-act=talent][data-a="Still Mind"]').nth(1).click(); await sel.selectOption('Stunned'); A.equal(await said(), 'Stunned');
+    if (shots) await p.locator('.kc-abils').screenshot({ path: path.join(shots, 'still-mind.png') });
+    await p.locator('#ksbd-creator [data-act=talent][data-a="Still Mind"]').nth(1).click(); A.equal(await said(), 'Dazed', 'Stunned goes with talent B');
+    await p.close();
+  }
   await run('desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await run('phone', { ...devices['iPhone 13'], defaultBrowserType: undefined });
   A.deepEqual(errs, []);
