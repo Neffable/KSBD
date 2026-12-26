@@ -203,7 +203,7 @@ A sword is a tool for splitting men. No hesitation, no subtlety: the hand become
 | II | **Let Us Cut God** | Passive · Bladed | Naked Instrument | +1 Edge against a foe of a higher Tier. Let us see if he bleeds. |
 | III | **Splitting Blow** | Active · Strike + Action | Hungry for Blood or Iron Wrist | A Strike with your wager counted one and a half times (round down). |
 | III | **Blade Without Fear** | Passive · Bladed | Iron Wrist | +1 Edge for each foe at Close to you beyond the first (max Tier). |
-| III | **Break the Answer** | Interrupt | Iron Wrist | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed (Weakened until it spends an action to recover). |
+| III | **Break the Answer** | Interrupt | Iron Wrist | Once a round, when a foe at Close Strikes you, clash it. If you win, it's also Disarmed. |
 | IV | **The Hand Becomes the Sword** | Passive · Unarmed | Splitting Blow or Blade Without Fear | Your Unarmed attacks are also Bladed and count as your sword, and you can't be Disarmed. |
 | IV | **Split the Mountain** | Upgrade of *Splitting Blow* | Splitting Blow | Splitting Blow counts your wager twice instead of one and a half times. |
 
@@ -608,7 +608,7 @@ The edge of the hand made a blade. A killing school: devastating early, exhausti
 | II | **Sunder Armour** | Passive · Unarmed | Part Flesh | A Strike that hits lowers the target's Armor by 1 for the rest of the fight. |
 | II | **Hand Like a Cleaver** | Upgrade of *Part Flesh* | Part Flesh | Your Strikes deal their damage straight past vigor. |
 | II | **Bare-Skin Killer** | Passive · Unarmed | Part Flesh | Your Unarmed Strikes deal +1 damage to foes with no Armor. |
-| II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed (Weakened until it spends an action to recover its weapon). |
+| II | **Disarming Chop** | Gambit (2 Flame) | Part Flesh | A chop to the wrist: the target is Disarmed. |
 | II | **Hands and Feet** | Passive | Part Flesh + Long Legs ([Leisure Kicks](#leisure-kicks)) | After a Press hit with a kick this turn, your Sword Hand Strike ignores 1 more Armor. |
 | III | **Cleave Bone** | Active · Strike | Sunder Armour or Practice on Trees | A Strike that also makes the target Weakened. |
 | III | **Strip to the Bone** | Upgrade of *Sunder Armour* | Sunder Armour | On a crit, Sunder Armour lowers the target's Armor by 2. |
@@ -1390,7 +1390,7 @@ Your weapon leaves your hand, cuts, and comes back because you told it to. A beg
 | III | **Shroud of Steel** | Upgrade of *Woven Steel* | Woven Steel | Woven Steel also gives +1 Armor against Areas. |
 | III | **Second Ward** | Passive | Turn Back the Parry | Once a fight, you can use two interrupts in one round. |
 | IV | **Turn All Edges** | Interrupt | Woven Steel or Red God's Mantle | Once a fight, an attack against you hits its own maker instead. |
-| IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed (Weakened until it spends an action to recover). |
+| IV | **Iron Flower Opens** | Upgrade of *Turn All Edges* | Turn All Edges | The attacker is also Disarmed. |
 
 **Branch: Blood Sated** (devastation). Keystone **Cleave the Mountain** adds to the Form: Scatter the Field may push each foe it hits one band.
 

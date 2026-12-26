@@ -168,7 +168,7 @@ A gambit is an attack that spends Flame for an effect instead of damage. One d20
 | Gambit | Flame | Effect on a hit | Who has it |
 | --- | --- | --- | --- |
 | Feint | 2 | The target is **Exposed** (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)). It uses your Press, so you can still Strike this turn | Everyone |
-| Disarm | 3 | **Disarmed**: Weakened until they spend an action to recover | A Hooked weapon |
+| Disarm | 3 | The target is [**Disarmed**](#disarmed) until it spends an action to get its weapon back | A Hooked weapon |
 | Hook | 3 | Immobile (can't change band) until the end of their next turn | A Hooked or Flexible weapon |
 | Pull | 2 | Drag 1 band toward you; into a hazard, 2 damage | A Pulling weapon |
 | Shove | 3 (2 with a Smashing weapon) | Push 1 band; into a hazard, 2 damage | Everyone |
@@ -188,6 +188,7 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Blinded** | Can't see past Close; a curse on attacks |
 | **Concealed** | Counts as standing in Concealment wherever you are; ends when you attack |
 | **Dazed** | Only one action on your turn (the free move still works) |
+| **Disarmed** | You've lost your weapon, and fight unarmed until you spend an action to get it back (see [Disarmed](#disarmed)) |
 | **Exposed** | For one Strike, no Guard requirement and Scale is ignored (see [Power scale](power-scale.md#how-tiers-interact-in-a-fight)). Lasts a round if no Strike uses it |
 | **Overextended** | −2 Defense until the start of your next turn (from a Rush) |
 | **Hatred** | A curse on attacks that don't target the creature you hate |
@@ -199,6 +200,15 @@ One list of conditions serves every gambit, technique and tree node. A status la
 | **Stunned** | No actions on your next turn, only the free move; attacks against you get +1 boon |
 | **Vulnerable** | Take +2 damage from every hit |
 | **Weakened** | Your Strikes deal half damage |
+
+### Disarmed
+
+You've lost your weapon. You fight unarmed: no bonuses or tags from the weapon, you only reach Close, and you can't use abilities that need it. It lasts until you spend an action to get the weapon back.
+
+- **What you lose.** Your weapon's to-hit bonus, its Edge and everything its tags give you. Bare hands count as a light weapon (+2 to hit, +0 Edge).
+- **What needs the weapon.** Anything tagged for a kind of attack your hands don't make (*Passive · Bladed*, or an arrow for a bow), and the powers of a relic, if the relic is the weapon you lost. Everything else still works, so a Cutter can still use *One Cut* with a fist.
+- **A foe** takes −2 Edge instead, only reaches Close, and can't use attacks that need the weapon.
+- **No weapon, nothing to lose.** Unarmed fighters can't be Disarmed, and neither can beasts with claws and teeth, or a foe that attacks with fire or magic. A foe's *Attacks* line says what it fights with.
 
 ## A sample turn
 

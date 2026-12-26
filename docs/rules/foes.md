@@ -98,6 +98,7 @@ Write the new numbers on the foe's card before the fight, and the table never do
 - Fire, spells, whips and staves have **no tag**. A move that isn't made with the weapon (*Black Flame*, an explosion) has none either.
 - Thrown only counts when the weapon is thrown. A foe with two ways to attack lists both.
 - Change the line if you give the foe another weapon.
+- A foe can be [Disarmed](combat.md#disarmed) if this line names a weapon it holds. It then has −2 Edge, only reaches Close, and can't use attacks that need the weapon, until it spends an action to get it back. Attacks tagged Unarmed can't be taken away, and neither can fire or magic. A mob is Disarmed as a whole.
 
 **Moves.** A move is an action, a gambit, an interrupt or a passive, written like a tree node. Borrow freely from the [martial style trees](styles.md), [Words of the Art](art.md) and [Disciplines](disciplines.md): a Belligerent Knight foe can simply use *Bloody Charge* and *Roar*.
 
