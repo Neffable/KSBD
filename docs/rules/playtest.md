@@ -1242,6 +1242,12 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Through Many cuts along a line** (December 2026). The other foes can now stand in the same band or in a straight line from you through the first, as long as the Strike reaches them. The second talent used to give the Strike reach out to Medium, and now gives 1 Flame for each other foe hit (max 2). In the Hard and Deadly fights (600 each) a Cutter wins 72% without *Through Many*, 77% with it either way, and 79–80% with the new talent. The line adds little there because a sword only reaches Close.
 
+**Lunge and Footwork** (December 2026). *Lunge* is now a Sprint and a Strike as one action. It was a Strike that reached Short. The Duellist goes from 72% to 73% of the Hard and Deadly fights (600 each), with either talent. Its mastery lets you Lunge again whenever the Strike drops the foe, with no limit but Flame, and that doesn't change the win rate. In the four Hard and Deadly fights at Tiers IV and V, at most 6 turns in 100 with a *Lunge* reached a second one. Against ten weak foes or groups at Tier V it was 37 in 100, and against sixteen it was 29, four of them with a third. A mob counts as one foe, so the chain only goes on once its last body falls or it routs. *Next Challenger* and its Flame were in those tests. *Footwork* loses its second band of movement and its pass through difficult features. The mock fights don't use it. `TUNE=lunge=reach` goes back to the old *Lunge*.
+
+**Hidden Reserve's mastery** (December 2026). It used to add your Tier to one clash a fight. Now a foe that clashes with your hidden wager and loses takes a crit, every time. The simulated Duellist doesn't have *Hidden Reserve*, so there's no win rate for it.
+
+**The Duellist loses Measure and Salute** (December 2026). *Measure* spent an action to learn the challenged foe's numbers and gain 2 Flame. *Salute* made a formal duel hard to refuse, outside combat. That leaves the Duellist eight abilities, the usual number. A saved character who had either picks another in its place, and any XP spent on its talents comes back. The simulated Duellist never used them, so the win rate stays at 72%.
+
 **Perfect Counter no longer draws the challenged foe** (December 2026). The Duellist wins 72% of the Hard and Deadly fights, against 76% when the challenged foe had to attack (600 each). If every foe leaves the Duellist alone while it's up, that falls to 69%.
 
 **You choose Perfect Counter's wager** (December 2026). It used to spend all your Flame. Now you choose how much, and one wager still pays for every answer. The Duellist wins 72% of the Hard and Deadly fights wagering everything, and 71% keeping 2 or 4 Flame back (600 each). `TUNE=counter_keep=2` keeps 2 back. The Flame is spent even if nobody attacks.
@@ -1348,7 +1354,6 @@ Points to watch at the table:
 - **The Boss is the strongest Iron Discipline.** Its crew's threshold now grows with its Tier ([below](#the-bosss-crew-grows-with-its-tier)), which puts it at 85%. Most of Iron's gap is the Juggernaut trailing at 77%, so that is the one to lift if the spread shows at the table.
 - **The Red Hand's free hazards don't add up.** Under the current [hazard rules](combat.md#hazards) a hazard only hurts when someone is pushed into it, so *Living Ground* did little in the simulation. A table that rules its hazards Lingering would see much more from it.
 - **An Ultimate that lasts the whole fight.** *Atru's Answer* at rung 5 makes every roll twice for the rest of the fight. In the simulation the Atru Mystic is still the lightest Breath Discipline at Tier V, so it stays.
-- **The Duellist has ten abilities**, two more than the rule of eight, since the clash abilities (*Overbear*, *Hidden Reserve*) were added to its list.
 
 The engine also changed for everyone in this pass: the Wall of Throne's Heroics trigger, Concealment's curse on attacks from Medium or further and *House of Mirrors* are now simulated. The first pass's swaps (`disciplines.py pairs`, and `pairs same-tree`) still come out within 5 points: Belligerent Knight over Wall of Throne −3 whole build and +3 same tree, The Hunter over Cutter −3 and +3, Halo-Bearer over Iron Monk +4 and +4, Word-Smith over White Hand −2 and 0.
 
@@ -1742,7 +1747,7 @@ A Feint used to take your Strike for the turn, so on your own you could open a f
 
 - **It isn't too strong.** You pay 2 Flame, give up the 2 Flame of a Press and can miss, so the Strike that follows is a small one. A Feint is for finishing a foe you couldn't otherwise reach, or for getting past Scale.
 - **For your own Strike, it matters from Guard 7 up** (6 if your Feint costs 1). With less Guard than that, anyone with the Flame to Feint and Strike could Press and Strike instead, for 4 more Flame.
-- **Feint Master** Dazes each foe once, not every time. With both talents and the mastery, the Duellist wins 72%, the same as without it (Hard and Deadly fights of every Tier, 400 each). Dazing on every Feint wouldn't have locked fights down: a Duellist who went for it each time won less often, because it cost them the Press.
+- **Feint Master** Dazes each foe once, not every time. With both talents and the mastery, the Duellist wins 73%, the same as without it (Hard and Deadly fights of every Tier, 400 each). Dazing on every Feint wouldn't have locked fights down: a Duellist who went for it each time won less often, because it cost them the Press.
 
 `TUNE=feint=strike,exposed=turn` in `table.py` plays the old rule, and `feint_when` picks when heroes Feint.
 

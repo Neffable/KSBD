@@ -60,7 +60,7 @@
       xpGot: [], born: 0, // XP from play mode already added, and when this character was started (see takeXp)
       origin: D.origins[0].name, people: "", order: "", fated: false, destiny: "", heirloom: "",
       path: D.paths[0].name, discipline: first.name,
-      abilities: {}, mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
+      abilities: {}, lost: [], mastery: "", masteries: [], // the free one from rung 4, and the ones bought at Tier V
       nodes: {}, form: "", gave: {}, gaveNote: {}, // what Twenty Five Purities has cost, by the keystone that took it
       clan: "", // their hidden clan, in the Shadow Arts
       artOpen: false, words: [], deep: [], workings: [], artNote: false,
@@ -368,7 +368,14 @@
   // Until December 2026 an ability came with one talent and the other cost 3 XP: { talent, both }.
   // Now each is bought on its own: { talents: [0, 1] }. A character from before keeps what they had,
   // and `gift` marks the ability whose first talent stays free.
-  function newAbility() { return { talents: [] }; }
+  // S.lost holds the abilities they had that the rules no longer have: { n: name, gift }. One picked while
+  // any are left takes its place, and its free talent if it had one.
+  function newAbility() {
+    var l = Array.isArray(S.lost) ? S.lost.shift() : null, m = { talents: [] };
+    if (l) { m.was = l.n; if (l.gift) m.gift = true; }
+    return m;
+  }
+  function dropAbility(n) { var m = S.abilities[n]; delete S.abilities[n]; if (m && m.was) S.lost.unshift({ n: m.was, gift: !!m.gift }); }
   function migrateTalents(abs) {
     Object.keys(abs || {}).forEach(function (n) {
       var m = abs[n]; if (isObj(m) && Array.isArray(m.talents)) return;
@@ -418,7 +425,7 @@
     if (!Array.isArray(S.workings)) S.workings = [];
     migrateArtTrees();
     if (!path(S) || pathBlock(S.path)) { S.path = D.paths[0].name; S.discipline = ""; }
-    if (!disc(S) || disc(S).path !== S.path) { S.discipline = discsFor(S.path)[0].name; S.abilities = {}; }
+    if (!disc(S) || disc(S).path !== S.path) { S.discipline = discsFor(S.path)[0].name; S.abilities = {}; S.lost = []; }
     if (!origin(S)) S.origin = D.origins[0].name;
     var o = origin(S);
     if (o.peoples && !byName(o.peoples, S.people)) S.people = o.peoples[0].name;
@@ -427,7 +434,12 @@
     migrateTalents(S.abilities);
     if (S.adv && S.adv.base) migrateTalents(S.adv.base.abilities);
     var d = disc(S);
-    Object.keys(S.abilities).forEach(function (a) { var ab = byName(d.abilities, a); if (!ab || rungWhy(ab)) delete S.abilities[a]; });
+    S.lost = (Array.isArray(S.lost) ? S.lost : []).filter(function (l) { return isObj(l) && typeof l.n === "string"; });
+    Object.keys(S.abilities).forEach(function (a) {
+      var ab = byName(d.abilities, a);
+      if (!ab) { S.lost.push({ n: a, gift: !!S.abilities[a].gift }); delete S.abilities[a]; }
+      else if (rungWhy(ab)) delete S.abilities[a];
+    });
     if (S.tier < 4 || !S.abilities[S.mastery]) S.mastery = "";
     S.masteries = (Array.isArray(S.masteries) ? S.masteries : []).filter(function (a, i, l) { return l.indexOf(a) === i && a !== S.mastery && !masteryNeeds(a); });
     migrateNodes(S.nodes);
@@ -1213,7 +1225,8 @@
     if (x.spent > x.budget) w.push(["bad", "You've spent " + x.spent + " XP but only have " + x.budget + "."]);
     if (x.spent < x.budget) w.push(["todo", (x.budget - x.spent) + " XP left to spend."]);
     var ta = takenAbilities().length, fa = freeAbilities();
-    if (ta < fa) w.push(["todo", "Pick " + (fa - ta) + " more free Discipline abilit" + (fa - ta > 1 ? "ies" : "y") + "."]);
+    if (S.lost.length && (ta < fa || xpLeft() >= 3)) w.push(["todo", S.lost.map(function (l) { return l.n; }).join(" and ") + (S.lost.length > 1 ? " are" : " is") + " gone from the rules. Pick " + (S.lost.length > 1 ? "others in their" : "another ability in its") + " place" + (S.lost.some(function (l) { return l.gift; }) ? ", with a free talent" : "") + "."]);
+    if (fa - ta > S.lost.length) w.push(["todo", "Pick " + (fa - ta) + " more free Discipline abilit" + (fa - ta > 1 ? "ies" : "y") + "."]);
     if (S.tier >= 4 && !S.mastery && ta) w.push(["todo", "Choose which Discipline ability gets its mastery (rung 4)."]);
     attrGroups().forEach(function (g) {
       var k = D.attributes.filter(function (a) { return a.group === g; }).length, n = groupDots(g) - k, want = ATTR_GROUP_DOTS - k;
@@ -2740,9 +2753,9 @@
       case "order": S.order = v; break;
       case "fated": S.fated = !S.fated; break;
       case "override": S.override = !S.override; break;
-      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.mastery = ""; S.masteries = []; } break;
-      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.mastery = ""; S.masteries = []; } break;
-      case "ability": if (S.abilities[v]) delete S.abilities[v]; else S.abilities[v] = newAbility(); break;
+      case "path": if (S.path !== v) { S.path = v; S.discipline = discsFor(v)[0].name; S.abilities = {}; S.lost = []; S.mastery = ""; S.masteries = []; } break;
+      case "discipline": if (S.discipline !== v) { S.discipline = v; S.abilities = {}; S.lost = []; S.mastery = ""; S.masteries = []; } break;
+      case "ability": if (S.abilities[v]) dropAbility(v); else S.abilities[v] = newAbility(); break;
       case "talent": {
         var ab = S.abilities[el.getAttribute("data-a")], at = ab ? ab.talents.indexOf(+v) : -1;
         if (ab) { if (at >= 0) ab.talents.splice(at, 1); else { ab.talents.push(+v); ab.talents.sort(); } }

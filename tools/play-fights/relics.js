@@ -124,8 +124,38 @@ function tests({ X, mk, diff }) {
   T['A foe\'s Signature lowers Halo once it is finished'] = async () => { const f = async halo => { const c = mk({ foe: 'oscar', turn: 'foe' }); c.f.kind = 'elite'; c.f.halo = halo; c.f.def = Object.assign({}, c.f.def, { sig: { name: 'Test', text: 'It gains 1 Flame.', fx: { self: { flame: 1 } } } }); await X.foeSignature(c.f, c.u); return c.f.halo; }; const r = [await f(7), await f(10)]; return r.join() === '0,5' || r; };
   T['Hair-Fine Edge: 1 Armor at Halo 3, at any Tier'] = async () => { const f = async (halo, T) => { const c = mk({ T, F: 9 }); c.u.tpl = 'cutter'; c.u.halo = halo; c.f.armor = 3; c.hit(); return c.strike(6); }; const r = [await f(3, 1) - await f(0, 1), await f(3, 3) - await f(0, 3)]; return r.join() === '1,1' || r; };
   // ---- Duelist
-  T['Measure'] = async () => { const c = mk({ lo: ['Measure'], F: 2, at: 2 }); const r = await c.run('Measure'); return r === '' && c.u.F === 4 && c.has('Guard'); };
-  T['Measure: boon, no action'] = async () => { const c = mk({ lo: ['Measure'], F: 2, tal: { Measure: ['You also get +1 boon on your next attack against it', 'Once a fight it costs no action'] } }); const a = net(c.u, c.f, 'press'); await c.run('Measure'); const b = net(c.u, c.f, 'press'); c.hit(); await c.strike(2); return b - a === 1 && c.G.turn.acts === 2 && net(c.u, c.f, 'press') === a; };
+  T['Hidden Reserve, mastered: a foe that loses the clash takes a crit'] = async () => {
+    const f = async (tal, bid) => { const c = mk({ abil: ['Hidden Reserve'], F: 6, tal: { 'Hidden Reserve': tal } }); c.f.F = 9; const h = c.f.HP; await c.X.clash(c.u, c.f, 5, bid, { wager: 5 }); return h - c.f.HP; };
+    const m = ['When a foe clashes with your hidden wager and loses, your Strike is a crit'], r = [await f([], 1), await f(m, 1), await f(m, 9)];
+    return r[1] - r[0] === 2 && r[0] > 0 && r[2] === 0 || r;
+  };
+  const LB = 'If you began the action at Short or further from the foe, the Strike gets +1 boon', LM = 'If the Strike drops the foe, you can Lunge again right away. You still pay its wager';
+  T['Lunge: Sprint and Strike for one action, and the Sprint is spent'] = async () => {
+    const f = async (at, used) => { const c = mk({ lo: ['Lunge'], F: 6, at }); if (used) c.G.turn.used.Sprint = true; const h = c.f.HP; c.hit(); const no = await c.run('Lunge', { wager: 3 }); return [no, h - c.f.HP > 0, c.X.band(c.u, c.f), c.G.turn.acts, !!c.G.turn.used.Sprint, !!c.G.turn.moved].join(); };
+    const r = [await f(0), await f(1), await f(2), await f(1, 1), await f(0, 1)];
+    return r.join(' ') === ',true,0,1,false,false ,true,0,1,true,false no: out of reach,false,2,2,false,false no: you\'ve already used your Sprint,false,1,2,true,false ,true,0,1,true,false' || r;
+  };
+  T['Lunge: talents'] = async () => {
+    const f = async (at, tal) => { const c = mk({ lo: ['Lunge'], F: 6, at, tal: { Lunge: tal } }); const h = c.f.HP; c.hit(); await c.run('Lunge', { wager: 3 }); return [h - c.f.HP, /1d6|boon/i.test(c.log().split('\n').filter(l => /uses Lunge on/.test(l)).join()), (c.X.gatk(c.u, 'Lunge', c.f).boons || 0)]; };
+    const a = await f(1, []), e = await f(1, ['The Strike gets +1 Edge']), b0 = mk({ lo: ['Lunge'], F: 6, at: 0, tal: { Lunge: [LB] } }), b1 = mk({ lo: ['Lunge'], F: 6, at: 1, tal: { Lunge: [LB] } });
+    const n = [b0, b1].map(c => c.X.gatk(c.u, 'Lunge', c.f).boons || 0);
+    b1.hit(); await b1.run('Lunge', { wager: 3 });
+    return e[0] - a[0] === 1 && n.join() === '0,1' && b1.has('boon') || [a, e, n, b1.log()];
+  };
+  T['Lunge, mastered: on to the next foe while each one drops, for its wager'] = async () => {
+    const f = async (hp, F, tal, at2) => { const c = mk({ lo: ['Lunge'], F, at: 1, two: 1, at2: at2 === undefined ? 1 : at2, tal: { Lunge: tal } }); c.f.HP = hp; const h = c.g.HP; c.u.ctrl = 'ai'; c.hit(); await c.run('Lunge', { wager: 3 }); return [c.f.HP > 0, c.g.HP < h, c.u.F, c.G.turn.acts].join(); };
+    const r = [await f(5, 9, [LM]), await f(200, 9, [LM]), await f(5, 4, [LM]), await f(5, 9, [])];
+    return r.join(' ') === 'false,true,0,1 true,false,6,1 false,false,1,1 false,false,6,1' || r;
+  };
+  T['Footwork: no Withdraw, +1 to hit on the next Strike after a move, +1 Defense'] = async () => {
+    const A = 'After you move, your next Strike this turn gets +1 to hit', B = 'After you move, you get +1 Defense until your next turn';
+    const c = mk({ abil: ['Footwork'], F: 9, tal: { Footwork: [A, B] } }), hit = () => sum(c.u, 'hit', 'strike', c.f), d0 = c.X.defense(c.u, c.f), home = c.u.pos;
+    const out = [hit()]; await c.X.freeMove(c.u, { to: c.Z[home].links[0] }); out.push(c.G.turn.acts, hit(), c.X.defense(c.u, c.f) - d0);
+    c.X.setCell(c.f, c.u.pos); c.hit(); await c.strike(3); out.push(hit(), c.X.defense(c.u, c.f) - d0);
+    await c.X.stepUnit(c.u, { to: home }, 'sprint'); out.push(hit()); c.X.endTurn(c.u); out.push(hit(), c.X.defense(c.u, c.f) - d0);
+    c.X.startTurn(c.u); out.push(c.X.defense(c.u, c.f) - d0);
+    return out.join() === '0,2,1,1,0,1,1,0,1,0' || out;
+  };
   T['Hidden Reserve'] = async () => { const c = mk({ abil: ['Hidden Reserve'] }); return c.X.gtag(c.u, 'hiddenWager'); };
   T['Parry: 5, Flame on a miss'] = async () => { const c = mk({ T: 4, abil: ['Parry'], turn: 'foe', F: 2, tal: { Parry: ['Add 5 instead of 3', 'Gain 1 Flame if the attack misses'] } }); const i = int(c, 'Parry'); return i.do[0].n === 5 && i.miss.some(x => x.e === 'flame'); };
   T['Parry: +3 Defense against one attack, as an interrupt'] = async () => { const c = mk({ abil: ['Parry'], turn: 'foe' }), i = int(c, 'Parry'); return i.do.length === 1 && i.do[0].e === 'def' && i.do[0].n === 3 || JSON.stringify(i); };

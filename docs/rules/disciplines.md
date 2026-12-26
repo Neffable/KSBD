@@ -37,7 +37,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
     An ability used to come with one talent, and the other cost 3 XP. Since December 2026 each talent is bought on its own for 2 XP, and masteries can be bought at Tier V. Before, the one from rung 4 was the only one a character ever had. Characters made before the change keep the talents they had.
 
-    Each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out. The [Duellist](#duellist) has ten, because two of them (*Overbear* and *Hidden Reserve*) only matter in clashes.
+    Each list has at least eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out.
 
 
 ## Iron
@@ -182,13 +182,11 @@ A swordsman of single, perfect cuts.
 | **Parry** | Interrupt | Add +3 to your Defense against one attack. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
 | **Next Challenger** | Passive | When your challenged foe falls, Challenge another at once. | You also gain 1 Flame when you do | Your first attack against the new foe gets +1 boon | You Challenge two foes at the start of a fight |
 | **Feint Master** | Passive | Feint costs you 1 less. | Your Strikes against a foe you've Exposed get +1 boon | The first time you Feint each foe in a fight, it's also Dazed | A foe you Feint can't use interrupts until the Exposed condition clears |
-| **Measure** | Active · Action | Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target also drops its weapon | Bind the Blade costs 1 Flame | The target stays Weakened for the rest of the fight |
-| **Footwork** | Passive | Free move doesn't trigger Withdraw. | Your free move covers two bands | You get +1 Defense until your next turn after you move | Your movement ignores scene features |
-| **Lunge** | Active · Strike | A Strike that reaches Short, then move to Close. | The Strike gets +1 Edge | Moving afterwards never counts as Withdrawing | The Strike reaches Medium |
+| **Footwork** | Passive | Your free move ignores Withdraw. | After you move, your next Strike this turn gets +1 to hit | After you move, you get +1 Defense until your next turn | Once a round, when your challenged foe moves, you can move one band too |
+| **Lunge** | Active · Strike | Sprint and Strike as one action. | The Strike gets +1 Edge | If you began the action at Short or further from the foe, the Strike gets +1 boon | If the Strike drops the foe, you can Lunge again right away. You still pay its wager |
 | **Overbear** | Interrupt | When your Strike is clashed and the clasher's total matches or beats yours, add more Flame to your total. Then the clash resolves; it can't be answered again. | Also add your Tier to the new total | If you still lose, keep half your wager | Once a round it doesn't use your interrupt |
-| **Hidden Reserve** | Passive | When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it. | If nobody clashes, gain 1 Flame | A clasher who loses to your hidden wager also loses 1 Flame | Once a fight, add your Tier to your total after the reveal |
-| **Salute** | Passive | Out of combat, a formal duel you call can't be refused by anyone who cares about honour. | Win the duel and gain a Merit point | The loser owes you 1 Debt | Even devils and angels must honour it |
+| **Hidden Reserve** | Passive | When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it. | If nobody clashes, gain 1 Flame | A clasher who loses to your hidden wager also loses 1 Flame | When a foe clashes with your hidden wager and loses, your Strike is a crit |
 
 ### The Hunter
 

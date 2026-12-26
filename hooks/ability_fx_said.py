@@ -89,6 +89,8 @@ RES = iff("resonant")
 
 SAID = {
     # ------------------------------------------------------------ relic powers
+    # the Duellist's Lunge
+    "Sprint and Strike as one action": [strike(sprintIn=1)],
     # An iron feather nail
     "Once a fight, at the start of your turn, end being Dazed or Stunned":
         [trig("turn", "clearSt", st=["Dazed", "Stunned"], once="fight", **iff("has:Dazed|Stunned"))],
@@ -1212,20 +1214,17 @@ TALENTS = {
         "Your Strikes against a foe you've Exposed get +1 boon": [P("boon", n=1, on="strike", **iff("tExposedByMe"))],
         "The first time you Feint each foe in a fight, it's also Dazed": [tag("feintDaze")],
         "A foe you Feint can't use interrupts until the Exposed condition clears": [tag("feintHush")]},
-    "Measure": {
-        "You also get +1 boon on your next attack against it": [frider("Measure", add=[hexed("foe", 9, "fight", P("boonIn", n=1, uses=1, **iff("@me")))])],
-        "Once a fight it costs no action": [frider("Measure", freeOnce=1)],
-        "Learn all its abilities": NOTE},
     "Bind the Blade": {
         "The target also drops its weapon": [rider("Bind the Blade", disarm=1)],
         "The target stays Weakened for the rest of the fight": [rider("Bind the Blade", stTurns=99)]},
     "Footwork": {
-        "Your free move covers two bands": [P("freeMove", n=2)],
-        "You get +1 Defense until your next turn after you move": [P("def", n=1, **iff("movedNow"))],
-        "Your movement ignores scene features": [P("nodiff", n=1)]},
+        "After you move, your next Strike this turn gets +1 to hit": [P("hit", n=1, on="strike", **iff("stepped"))],
+        "After you move, you get +1 Defense until your next turn": [P("def", n=1, **iff("movedNow"))]},
     "Lunge": {
         "The Strike gets +1 Edge": [rider("Lunge", edge=1)],
-        "Moving afterwards never counts as Withdrawing": NOTE},
+        "If you began the action at Short or further from the foe, the Strike gets +1 boon": [rider("Lunge", farBoon=1)],
+        "If the Strike drops the foe, you can Lunge again right away": [rider("Lunge", chain=99)],
+        "You still pay its wager": []},
     "Overbear": {
         "Also add your Tier to the new total": [tag("overbearT")],
         "If you still lose, keep half your wager": [tag("overbearHalf")],
@@ -1233,7 +1232,7 @@ TALENTS = {
     "Hidden Reserve": {
         "If nobody clashes, gain 1 Flame": [tag("hiddenFlame")],
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
-        "Once a fight, add your Tier to your total after the reveal": [P("clash", n="T", once="fight", **iff("!clasher"))]},
+        "When a foe clashes with your hidden wager and loses, your Strike is a crit": [tag("hiddenCrit")]},
     "Unseen Blade": {
         "That Strike also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("first", "concealed"))],
         "You stay hidden after it": [P("stay", n=1, **iff("first"))],
