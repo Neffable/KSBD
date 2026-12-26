@@ -1242,6 +1242,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Through Many cuts along a line** (December 2026). The other foes can now stand in the same band or in a straight line from you through the first, as long as the Strike reaches them. The second talent used to give the Strike reach out to Medium, and now gives 1 Flame for each other foe hit (max 2). In the Hard and Deadly fights (600 each) a Cutter wins 72% without *Through Many*, 77% with it either way, and 79–80% with the new talent. The line adds little there because a sword only reaches Close.
 
+**Hidden Reserve's mastery** (December 2026). It used to add your Tier to one clash a fight. Now a foe that clashes with your hidden wager and loses takes a crit, every time. The simulated Duellist doesn't have *Hidden Reserve*, so there's no win rate for it.
+
 **The Duellist loses Measure and Salute** (December 2026). *Measure* spent an action to learn the challenged foe's numbers and gain 2 Flame. *Salute* made a formal duel hard to refuse, outside combat. That leaves the Duellist eight abilities, the usual number. A saved character who had either picks another in its place, and any XP spent on its talents comes back. The simulated Duellist never used them, so the win rate stays at 72%.
 
 **Perfect Counter no longer draws the challenged foe** (December 2026). The Duellist wins 72% of the Hard and Deadly fights, against 76% when the challenged foe had to attack (600 each). If every foe leaves the Duellist alone while it's up, that falls to 69%.

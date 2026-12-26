@@ -124,6 +124,11 @@ function tests({ X, mk, diff }) {
   T['A foe\'s Signature lowers Halo once it is finished'] = async () => { const f = async halo => { const c = mk({ foe: 'oscar', turn: 'foe' }); c.f.kind = 'elite'; c.f.halo = halo; c.f.def = Object.assign({}, c.f.def, { sig: { name: 'Test', text: 'It gains 1 Flame.', fx: { self: { flame: 1 } } } }); await X.foeSignature(c.f, c.u); return c.f.halo; }; const r = [await f(7), await f(10)]; return r.join() === '0,5' || r; };
   T['Hair-Fine Edge: 1 Armor at Halo 3, at any Tier'] = async () => { const f = async (halo, T) => { const c = mk({ T, F: 9 }); c.u.tpl = 'cutter'; c.u.halo = halo; c.f.armor = 3; c.hit(); return c.strike(6); }; const r = [await f(3, 1) - await f(0, 1), await f(3, 3) - await f(0, 3)]; return r.join() === '1,1' || r; };
   // ---- Duelist
+  T['Hidden Reserve, mastered: a foe that loses the clash takes a crit'] = async () => {
+    const f = async (tal, bid) => { const c = mk({ abil: ['Hidden Reserve'], F: 6, tal: { 'Hidden Reserve': tal } }); c.f.F = 9; const h = c.f.HP; await c.X.clash(c.u, c.f, 5, bid, { wager: 5 }); return h - c.f.HP; };
+    const m = ['When a foe clashes with your hidden wager and loses, your Strike is a crit'], r = [await f([], 1), await f(m, 1), await f(m, 9)];
+    return r[1] - r[0] === 2 && r[0] > 0 && r[2] === 0 || r;
+  };
   T['Hidden Reserve'] = async () => { const c = mk({ abil: ['Hidden Reserve'] }); return c.X.gtag(c.u, 'hiddenWager'); };
   T['Parry: 5, Flame on a miss'] = async () => { const c = mk({ T: 4, abil: ['Parry'], turn: 'foe', F: 2, tal: { Parry: ['Add 5 instead of 3', 'Gain 1 Flame if the attack misses'] } }); const i = int(c, 'Parry'); return i.do[0].n === 5 && i.miss.some(x => x.e === 'flame'); };
   T['Parry: +3 Defense against one attack, as an interrupt'] = async () => { const c = mk({ abil: ['Parry'], turn: 'foe' }), i = int(c, 'Parry'); return i.do.length === 1 && i.do[0].e === 'def' && i.do[0].n === 3 || JSON.stringify(i); };

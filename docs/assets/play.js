@@ -3844,9 +3844,11 @@
       breakFocus(t, "beaten in the clash");
       return false;
     } else {
-      log("info", nm(a) + " wins the clash, and the Strike lands.");
+      var bluff = a.side !== t.side && a.gp && gtag(a, "hiddenWager") && gtag(a, "hiddenCrit");
+      log("info", nm(a) + " wins the clash, and the Strike lands" + (bluff ? " as a crit (Hidden Reserve)" : "") + ".");
+      if (bluff) gAllyTrig(a, "allyCrit");
       var on = o.landOn || t, hp2 = on.HP;
-      await landStrike(a, on, w, Object.assign({}, o, { clashWon: true }), { crit: false, total: 0 });
+      await landStrike(a, on, w, Object.assign({}, o, { clashWon: true, crit: bluff }), { crit: bluff, total: 0 });
       if (kicks(a) && a.side !== on.side) gainContempt(a, 1, "a kick lands");
       if (on.HP < hp2) tearSilk(on);
       if (a.gp) gtrig(a, "clashWin", t, { wager: w }); // the Strike that won is over: what this gives is for the next one
