@@ -31,7 +31,7 @@ const srv = http.createServer((q, s) => { let p = path.join(R, decodeURIComponen
   A.match(await p.evaluate(() => document.querySelector('.kp-recap').innerText), new RegExp("you're Dazed; you have Hatred of " + foe));
   await p.keyboard.press('Tab'); await chip(p, 'Poisoned').focus(); A.match((await tip(p)).text, /Purge/);
   // every status a fight can give has words of its own
-  const all = ['Read the Line', 'Blinded', 'Concealed', 'Dazed', 'Exposed', 'Overextended', 'Guarded', 'Ready', 'Hatred', 'Immobile', 'Knotted', 'Pacified', 'Poisoned', 'Prone', 'Sealed', 'Stunned', 'Vulnerable', 'Weakened', 'Marked'];
+  const all = ['Read the Line', 'Blinded', 'Concealed', 'Dazed', 'Disarmed', 'Exposed', 'Overextended', 'Guarded', 'Ready', 'Hatred', 'Immobile', 'Knotted', 'Pacified', 'Poisoned', 'Prone', 'Sealed', 'Stunned', 'Vulnerable', 'Weakened', 'Marked'];
   await give(p, Object.fromEntries(all.map(s => [s, 1])));
   for (const s of all) { await chip(p, s).hover(); t = await tip(p); A.ok(t && t.in && t.text.length > s.length + 30 && /\byour?\b/i.test(t.text), s + ': ' + JSON.stringify(t)); }
   console.log('ok: pointing at a status says what it does');

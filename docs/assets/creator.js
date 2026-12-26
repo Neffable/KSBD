@@ -1012,7 +1012,7 @@
   // Everyone knows Feint and Shove; the other shared gambits come from weapon tags.
   function gearGambits(us) {
     var g = [], c = function (n) { return Math.max(1, n - us); };
-    if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (Weakened)");
+    if (hasTag("Hooked")) g.push("Disarm " + c(3) + " (lose the weapon)");
     if (hasTag("Hooked") || hasTag("Flexible")) g.push("Hook " + c(hasTag("Hooked") ? 2 : 3) + " (Immobile)");
     g.push("Shove " + c(hasTag("Smashing") ? 2 : 3) + " (push 1 band)");
     if (hasTag("Pulling")) g.push("Pull " + c(2) + " (drag 1 band)");
@@ -2445,7 +2445,7 @@
     h += '<div class="lr"><span class="k">Interrupt</span>' + boxes(1) + '<span class="hint">one a round, back at the start of your turn</span></div>';
     h += '<h4>Scars carried</h4><span class="wl"></span><span class="wl"></span></div>';
     h += '<div class="panel"><h4>Statuses</h4><div class="chips">';
-    ["Blinded", "Concealed", "Dazed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
+    ["Blinded", "Concealed", "Dazed", "Disarmed", "Exposed", "Hatred of", "Immobile", "Overextended", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned", "Vulnerable", "Weakened"].forEach(function (c) { h += '<span class="chip"><span class="box"></span>' + c + "</span>"; });
     h += '</div><h4>Turn</h4><ul class="ref"><li>Start: <b>+' + st.flameTurn + " Flame</b>. Then 1 move + 2 actions.</li>" +
       "<li><b>Press</b> (1 action), no roll: +2 Flame, foe's Guard −1.</li>" +
       "<li><b>Strike</b> (1 action): wager Flame ≥ Guard. Hit: 1d6 per 3 Flame, +1 per Flame left over, + Edge (" + st.edge + ") − Armor. Crit 20+: +" + S.tier + ". Miss: −1 Flame.</li>" +

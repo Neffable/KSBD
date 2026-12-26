@@ -354,7 +354,7 @@ SAID = {
         [buff("ally", 1, "fight", P("edge", n=1, on="strike"), me=1)],
     "The target's armour opens like a door: the next hit it takes this round ignores its Armor": [hexed("foe", 1, "round", P("pierceIn", n=99, uses=1))],
     "The target's weapons and armour crumble: its Armor is 0 and it's Weakened for the rest of the fight (it can take up another weapon with an action)":
-        [P("foe", r=1, sunder=99, disarm=1)],
+        [P("foe", r=1, sunder=99, dust=1)],
     "A spinning wall of razor paper: Strike one foe at Close to you, and every other foe at Close to you takes your Tier in damage": [A(close=1, splash="sweep")],
     "Paper wraps the target's limbs: it's Immobile, and its next attack takes a curse": [A(st=["Immobile"], curseNext=1)],
     "Once a fight, one of your paper soldiers can take the whole hit instead and is destroyed":
@@ -1215,8 +1215,9 @@ TALENTS = {
         "The first time you Feint each foe in a fight, it's also Dazed": [tag("feintDaze")],
         "A foe you Feint can't use interrupts until the Exposed condition clears": [tag("feintHush")]},
     "Bind the Blade": {
-        "The target also drops its weapon": [rider("Bind the Blade", disarm=1)],
-        "The target stays Weakened for the rest of the fight": [rider("Bind the Blade", stTurns=99)]},
+        "The target is also Disarmed": [rider("Bind the Blade", disarm=1)],
+        "When it hits, make a Strike against that foe as part of the same action": [rider("Bind the Blade", then={"same": 1})],
+        "You still pay its wager": NOTE},
     "Footwork": {
         "After you move, your next Strike this turn gets +1 to hit": [P("hit", n=1, on="strike", **iff("stepped"))],
         "After you move, you get +1 Defense until your next turn": [P("def", n=1, **iff("movedNow"))]},
@@ -1227,7 +1228,7 @@ TALENTS = {
         "You still pay its wager": []},
     "Overbear": {
         "Also add your Tier to the new total": [tag("overbearT")],
-        "If you still lose, keep half your wager": [tag("overbearHalf")],
+        "If Overbear wins the clash, the foe is also knocked Prone": [tag("overbearProne")],
         "Once a round it doesn't use your interrupt": [tag("overbearFree")]},
     "Hidden Reserve": {
         "If nobody clashes, gain 1 Flame": [tag("hiddenFlame")],

@@ -147,6 +147,34 @@ function tests({ X, mk, diff }) {
     const r = [await f(5, 9, [LM]), await f(200, 9, [LM]), await f(5, 4, [LM]), await f(5, 9, [])];
     return r.join(' ') === 'false,true,0,1 true,false,6,1 false,false,1,1 false,false,6,1' || r;
   };
+  const BM = 'When it hits, make a Strike against that foe as part of the same action. You still pay its wager';
+  T['Bind the Blade: Weakened, and Disarmed with talent A'] = async () => {
+    const f = async (tal, claws) => { const c = mk({ lo: ['Bind the Blade'], F: 5, tal: { 'Bind the Blade': tal } }); if (claws) c.f.atags = ['Bladed', 'Unarmed']; c.hit(); const r = await c.run('Bind the Blade'); return [r, c.S(c.f, 'Weakened'), c.S(c.f, 'Disarmed'), c.u.F, c.f.edge].join(); };
+    const r = [await f([]), await f(['The target is also Disarmed']), await f(['The target is also Disarmed'], 1), await f(['Bind the Blade costs 1 Flame'])].join(' '); return r === ',true,false,3,5 ,true,true,3,3 ,true,false,3,5 ,true,false,4,5' || r;
+  };
+  T['Bind the Blade, mastered: a hit goes on to a Strike in the same action, for its wager'] = async () => {
+    const f = async (F, miss, guard) => { const c = mk({ lo: ['Bind the Blade'], F, two: 1, tal: { 'Bind the Blade': [BM] } }); c.f.guard = guard || 3; if (miss) c.miss(); else c.hit(); await c.run('Bind the Blade'); return [c.f.HP < 200, c.g.HP < 200, c.u.F, c.G.turn.acts, c.G.turn.struck].join(); };
+    const r = [await f(6), await f(6, 1), await f(4), await f(6, 0, 1)].join(' '); return r === 'true,false,0,1,true false,false,3,1,true false,false,2,1,true true,false,0,1,true' || r;
+  };
+  T['Disarmed: a hero fights unarmed until an action gets the weapon back'] = async () => {
+    const c = mk({ gear: 'A big sword (Heavy; Two-handed, Balanced), no armour.', atags: ['Bladed'], reach: 1, abil: ['Skin Turns Blades'], F: 6 }), u = c.u, now = () => [u.edge, u.hit, u.reach, u.feintCost, u.atags.join('+')].join();
+    const a = now(); c.X.setStatus(u, 'Disarmed', 1, c.f); const b = now(), rec = c.X.action('Recover weapon'), why = rec.show(u) && rec.avail(u); c.X.endTurn(u); const kept = c.S(u, 'Disarmed'); await rec.run(u); const r = [a, b, why || '', kept, now(), c.G.turn.acts].join(' ');
+    return r === '4,0,1,2,Bladed 1,2,0,3,Unarmed  true 4,0,1,2,Bladed 1' || r;
+  };
+  T['Disarmed: nothing happens to bare hands, and a relic weapon takes its powers with it'] = async () => {
+    const a = mk({}); a.X.setStatus(a.u, 'Disarmed', 1, a.f);
+    const f = async (at, off) => { const c = mk({ gear: 'A blade (Medium), no armour.', atags: ['Bladed'], abil: ['Thirsty Point'], F: 6 }), h = c.K.heroes['c:a']; h.relicAt = at; h.relicPw = ['Thirsty Point']; if (off) c.X.setStatus(c.u, 'Disarmed', 1, c.f); c.hit(); await c.strike(3); return c.S(c.f, 'Poisoned'); };
+    const r = [a.S(a.u, 'Disarmed'), await f('weapon'), await f('weapon', 1), await f('worn', 1)].join(); return r === 'false,true,false,true' || r;
+  };
+  T['Disarmed: a foe has -2 Edge, only reaches Close, and spends an action on its turn'] = async () => {
+    const c = mk({ turn: 'foe', at: 1 }); c.f.reach = 2; c.X.setStatus(c.f, 'Disarmed', 1, c.u); const a = [c.f.edge, c.f.reach].join(); c.f.kind = 'standard'; await c.X.foeTurn(c.f); const r = [a, c.f.edge, c.f.reach, c.S(c.f, 'Disarmed'), c.has('spends an action getting its weapon back')].join(' ');
+    return r === '3,0 5 2 false true' || r;
+  };
+  T['Overbear: wins the clash with more Flame, knocks the foe Prone, and its mastery needs no interrupt'] = async () => {
+    const P = 'If Overbear wins the clash, the foe is also knocked Prone', M = "Once a round it doesn't use your interrupt";
+    const f = async (tal, ready, bid) => { const c = mk({ abil: ['Overbear'], F: 9, tal: { Overbear: tal } }); c.u.intReady = ready; c.f.F = 9; c.f.intReady = true; const h = c.f.HP; await c.X.clash(c.u, c.f, 3, bid || 5, {}); return [c.has('Overbears'), c.S(c.f, 'Prone'), c.u.intReady].join(); };
+    const r = [await f([], true), await f([P], true), await f([P], true, 1), await f([M], false), await f([], false)].join(' '); return r === 'true,false,false true,true,false false,false,true true,false,false false,false,false' || r;
+  };
   T['Footwork: no Withdraw, +1 to hit on the next Strike after a move, +1 Defense'] = async () => {
     const A = 'After you move, your next Strike this turn gets +1 to hit', B = 'After you move, you get +1 Defense until your next turn';
     const c = mk({ abil: ['Footwork'], F: 9, tal: { Footwork: [A, B] } }), hit = () => sum(c.u, 'hit', 'strike', c.f), d0 = c.X.defense(c.u, c.f), home = c.u.pos;

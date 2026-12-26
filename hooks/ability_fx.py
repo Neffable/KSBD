@@ -36,7 +36,7 @@ SAID, TALENTS = _said.SAID, _said.TALENTS
 
 NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 STATUS = ("Blinded", "Dazed", "Exposed", "Immobile", "Pacified", "Poisoned", "Prone", "Sealed", "Stunned",
-          "Vulnerable", "Weakened", "Concealed")
+          "Vulnerable", "Weakened", "Concealed", "Disarmed")
 ST = r"(?:Blinded|Dazed|Exposed|Immobile|Pacified|Poisoned|Prone|Sealed|Stunned|Vulnerable|Weakened|Disarmed)"
 STLIST = rf"({ST}(?:(?:, | and | or |, and ){ST})*)"
 BAND = {"Close": 0, "Short": 1, "Medium": 2, "Long": 3, "Extreme": 4}
@@ -80,8 +80,7 @@ def val(s):
 
 
 def stlist(s):
-    out = re.findall(ST, s)
-    return ["Weakened" if x == "Disarmed" else x for x in out]
+    return re.findall(ST, s)
 
 
 # ---------------------------------------------------------------- conditions
@@ -295,7 +294,7 @@ ATK_OK = {"weight", "fist", "flat", "halo6", "take", "kind", "tp", "n", "close",
           "sleep", "eachFoe", "stopHeart", "noHeal", "vert", "vertClear", "ram",
           "sprintIn", "farBoon"}  # Lunge
 FOE_OK = {"x", "r", "st", "push", "pull", "hatred", "dmg", "need", "hazDmg", "noInt", "at", "rng", "pierce", "curse", "hazx2", "opt",
-          "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "disarm", "cow", "unbind",
+          "turns", "drain", "if", "pre", "law", "learn", "contest", "brk", "term", "out", "sunder", "dust", "cow", "unbind",
           "unhide", "turncoat", "puppet", "clearDebt", "path", "perFoe"}
 COND_OK = {"declared", "bloodied", "tBloodied", "higher", "lower", "mob", "noArmor", "still", "moved2", "concealed",
            "unarmoured", "allyClose", "close", "far", "farDef", "pressHit", "lowFlame", "notActed", "tAllyClose", "tGuilty", "unseen",
@@ -333,7 +332,7 @@ def record_ok(x):
     if k == "aura":
         return x["what"] in ("def", "armor", "hit", "edge", "high", "curseIn", "nohaz", "haloUp")
     if k == "immune":
-        return all(s in STATUS or s in ("push", "Disarmed", "Hatred") for s in x["st"])
+        return all(s in STATUS or s in ("push", "Hatred") for s in x["st"])
     if k in ("buff", "hex"):
         return all(record_ok(y) for y in x["fx"])
     if k == "int":
@@ -1220,7 +1219,7 @@ LINKS = [
     (r"When Spinning Ward halves a Strike from Close, the attacker takes damage equal to your Tier",
      irider("Spinning Ward", do=[dict(e="hurtSrc", n="T", close=1)])),
     (r"Woven Steel also gives \+1 Armor against Areas", P("areaArmor", n=1)),
-    (r"The attacker is also Disarmed \(Weakened until it spends an action to recover\)", irider("Turn All Edges", do=[dict(e="disarm")])),
+    (r"The attacker is also Disarmed", irider("Turn All Edges", do=[dict(e="disarm")])),
     (r"Scatter the Field also hits foes at Short to you, for half damage", rider("Scatter the Field", areaR=1)),
     # Medicine Palm and Ki channels
     (r"Set the Bone also gives the ally 1 Flame", frider("Set the Bone", add=[dict(x="give", what="flame", n=1, who="ally", r=0)])),
@@ -1656,7 +1655,7 @@ INT_MORE = [
     (r"If that takes them out of its reach, the attack misses; if not, it takes a curse", "outMiss"),
     (r"If you win, (.+)", "win"),
     (r"On a hit, (.+)", "onHit"),
-    (r"Then the clash resolves; it can't be answered again", "skip"),
+    (r"Then the clash resolves", "skip"),
     (r"Only for yourself", "skip"),
     (r"First time: (halve) it instead", "fresh"),
     (r"The hit still counts for Fed by Wounds, even if you reduce it to nothing", "skip"),
@@ -1666,8 +1665,8 @@ INT_MISS = [
     (r"halve", [dict(e="half")]),
     (r"move one band", [dict(e="move", n=1)]),
     (r"the attacker loses (\d) Flame", lambda m: [dict(e="drainSrc", n=int(m.group(1)))]),
-    (r"the attacker is Disarmed", [dict(e="stSrc", st=["Weakened"])]),
-    (r"it's also Disarmed \(Weakened until it spends an action to recover\)", [dict(e="stSrc", st=["Weakened"])]),
+    (r"the attacker is Disarmed", [dict(e="stSrc", st=["Disarmed"])]),
+    (r"it's also Disarmed", [dict(e="stSrc", st=["Disarmed"])]),
     (r"its Strike takes a curse", [dict(e="curse")]),
 ]
 

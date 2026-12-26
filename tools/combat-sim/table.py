@@ -147,6 +147,7 @@ TUNE = dict(
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
     lunge='sprint',            # the Duellist's Lunge: Sprint and Strike as one action, used for every Strike it can be (before: 'reach', a Strike that reaches Short, then a move to Close)
     lunge_pick='',             # build: 'B' takes Lunge's second talent (from Short, +1 boon) in place of the first, 'mastery' its mastery from Tier IV in place of Parry's, 'none' neither
+    bind_pick='',              # build, Duellist from Tier III: 'A' adds Bind the Blade's talent A (Disarmed as well), 'mastery' its mastery from Tier IV in place of Parry's (a hit goes on to a Strike), 'both'
     counter_keep=0,            # Perfect Counter's wager is the player's choice: all of it (0), or keep this much Flame back
     counter_pull='',           # Perfect Counter doesn't draw anyone (before: 'must', the challenged foe has to attack the Duellist; 'avoid': every foe goes for someone else if it can)
     riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
@@ -679,12 +680,16 @@ def _kit_duellist(u, T):
     if T >= 3:
         give(u, 'Bind the Blade', 'Bind the Blade B', 'Lunge', 'Lunge B' if TUNE['lunge_pick'] == 'B' else 'Lunge A')
         u.loadout += ['Bind the Blade', 'Lunge']
+        if TUNE['bind_pick'] in ('A', 'both'):
+            give(u, 'Bind the Blade A')
     if T >= 5:
         give(u, 'Overbear', 'Overbear A', 'Feint Master')
-        if TUNE['lunge_pick'] == '':
+        if TUNE['lunge_pick'] == '' and TUNE['bind_pick'] not in ('mastery', 'both'):
             give(u, 'Parry mastery')
     if T >= 4 and TUNE['lunge_pick'] == 'mastery':
         give(u, 'Lunge', 'Lunge mastery')
+    if T >= 4 and TUNE['bind_pick'] in ('mastery', 'both'):
+        give(u, 'Bind the Blade mastery')
 
 
 def kit_atru(u, T):
@@ -835,6 +840,16 @@ def load_foes():
             elif cur is not None and not line.startswith('- '):
                 cur = None
     return foes
+
+
+def armed(f, seen={}):
+    """Does the foe's Attacks line name a weapon it holds? (combat.md, Disarmed)"""
+    if not seen:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'hooks'))
+        import foe_attacks
+        for n, a in foe_attacks.load(os.path.join(ROOT, '..'), ('Bladed', 'Unarmed', 'Bow', 'Thrown', 'Smashing', 'Gun')).items():
+            seen[n] = 'Unarmed' not in a['tags'] and bool(a['tags'] or re.search(r'staff|staves|cane|whip', a['text']))
+    return seen.get(re.sub(r' (?:[A-Z]|\d+)$', '', f.name), False)
 
 
 STATUS_WORDS = ['Poisoned', 'Immobile', 'Prone', 'Dazed', 'Stunned', 'Vulnerable', 'Weakened', 'Sealed', 'Blinded',
@@ -3386,6 +3401,39 @@ class Fight:
         finally:
             u.hold_pref = None
 
+    def disarm(self, f):
+        """Disarmed (combat.md): -2 Edge and only Close until the foe spends an action, the first of its next turn."""
+        if f.S('Disarmed') or not f.alive() or not armed(f):
+            return
+        f.st['Disarmed'] = 99
+        f.arm_reach, f.reach = f.reach, 0
+        f.Edge -= 2
+        self.L(f'      {f.name} is Disarmed.')
+
+    def rearm(self, f):
+        if f.st.pop('Disarmed', None):
+            f.reach = f.arm_reach
+            f.Edge += 2
+
+    def bind(self, u, t):
+        """Bind the Blade, mastered: when the Flame left still beats Guard, bind first and Strike in the same action."""
+        cost = 1 if u.has('Bind the Blade B') else 2
+        if not (u.has('Bind the Blade mastery') and 'Bind the Blade' in u.loadout) or t.S('Weakened') or t.mob \
+                or band(u, t) > max(u.reach, 0) or u.F - cost < max(1, self.guard_vs(u, t)) or t.HP <= u.F + u.Edge:
+            return False
+        u.F -= cost
+        self.gain_halo(u)
+        use(u, 'Bind the Blade (and Strike)')
+        r, _ = self.attack_roll(u, t, 0, False)
+        if r + u.hit < t.defense(u):
+            u.F = max(0, u.F - 1)
+            return True
+        self.status(t, 'Weakened', 1, src=u)
+        if u.has('Bind the Blade A'):
+            self.disarm(t)
+        self.strike(u, t, label='Bind the Blade')
+        return True
+
     def lunge(self, u, t):
         """Lunge: Sprint and Strike as one action. With its mastery, again for as long as each Strike drops its foe."""
         n = 0
@@ -3423,6 +3471,8 @@ class Fight:
         ex = t.S('Exposed') or t.exposed_to is u
         dec = self.should_declare(u, t) and self.R['declare'] != 'allin'
         plain = not any(x in u.loadout for x in ('Judgment', 'Twin Soul Form', 'Flame Lance', 'Sever Rock', 'Cleave Bone', 'Black Lotus', 'Through the Guard'))
+        if self.bind(u, t):
+            return
         if TUNE['lunge'] == 'sprint' and 'Lunge' in u.loadout and plain:
             return self.lunge(u, t)
         # Flame Lance, once the Halo is worth more than their own Edge
@@ -3714,7 +3764,7 @@ class Fight:
                 t.F = max(0, t.F - (4 if u.has('Unravel') else 2))
             return go(2, 'Cut the Thread', [], also=cut)
         if 'Bind the Blade' in u.loadout and F >= 1 and not t.S('Weakened') and t.kind in ('elite', 'Legend', 'standard'):
-            return go(1 if u.has('Bind the Blade B') else 2, 'Bind the Blade', 'Weakened')
+            return go(1 if u.has('Bind the Blade B') else 2, 'Bind the Blade', 'Weakened', also=(lambda: self.disarm(t)) if u.has('Bind the Blade A') else None)
         if 'Curse' in u.loadout and F >= 1 and not t.S('Vulnerable') and t.kind in ('elite', 'Legend', 'standard') \
                 and any(p.F + fpt(p.T) >= self.guard_vs(p, t) for p in allies_next):
             return go(1 if u.has('Curse B') else 2, 'Curse', 'Vulnerable')
@@ -4249,6 +4299,9 @@ class Fight:
         f.acted = True
         if not f.alive():
             return
+        if f.S('Disarmed') and acts > 0:
+            self.rearm(f)
+            acts -= 1
         self.L(f'  {f.name} (' + (f'{f.bodies} bodies' if f.mob else f'HP {max(0, f.HP)}/{f.maxHP}') + f', Flame {f.F}' +
                (f', {", ".join(sorted(k for k in f.st if not k.startswith("_")))}' if f.st else '') + ')')
         pcs = self.enemies(f)

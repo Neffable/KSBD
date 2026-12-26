@@ -1248,6 +1248,20 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **The Duellist loses Measure and Salute** (December 2026). *Measure* spent an action to learn the challenged foe's numbers and gain 2 Flame. *Salute* made a formal duel hard to refuse, outside combat. That leaves the Duellist eight abilities, the usual number. A saved character who had either picks another in its place, and any XP spent on its talents comes back. The simulated Duellist never used them, so the win rate stays at 72%.
 
+**Disarmed and Bind the Blade** (December 2026). *Disarmed* used to be *Weakened* until you spent an action. Now it takes the weapon away: a hero fights unarmed, and a foe has −2 Edge and only reaches Close, until they spend an action to get it back. No foe in the compendium can Disarm a hero, and 56 of the 113 stat blocks hold a weapon that can be knocked away.
+
+*Bind the Blade* Disarms as well with its talent A, and its mastery goes on to a Strike in the same action. The Duellist's share of the Hard and Deadly fights (600 each):
+
+| Bind the Blade | Won |
+| --- | --- |
+| Not used at all | 76% |
+| Talent B (1 Flame) | 74% |
+| Talents A and B | 74% |
+| Talent B and the mastery | 72% |
+| Everything | 72% |
+
+The mock Duellist uses it whenever the Flame allows, and that costs more than it saves: a miss uses up the Strike, and Weakened covers one foe for one turn. The mastery also takes the place of *Parry*'s. `TUNE=bind_pick=A` (or `mastery`, `both`) plays each version.
+
 **Perfect Counter no longer draws the challenged foe** (December 2026). The Duellist wins 72% of the Hard and Deadly fights, against 76% when the challenged foe had to attack (600 each). If every foe leaves the Duellist alone while it's up, that falls to 69%.
 
 **You choose Perfect Counter's wager** (December 2026). It used to spend all your Flame. Now you choose how much, and one wager still pays for every answer. The Duellist wins 72% of the Hard and Deadly fights wagering everything, and 71% keeping 2 or 4 Flame back (600 each). `TUNE=counter_keep=2` keeps 2 back. The Flame is spent even if nobody attacks.
