@@ -282,17 +282,16 @@ SAID = {
     "Once a fight, a hex within Short gains Concealment until the end of the fight": [dict(x="terrain", r=1, op="add", types=["conceal"], name="Smoke", ev="smoke")],
     "Teleport up to two bands to a Concealment hex you can see": [me("move", 2, tp=1, dark=1)],
     "Press two foes within Short": [A(kind="press", many=2, reach=1)],
-    # Quarry and its rung-2 picks are in play.js (nameQuarry, quarryPaid, strikeBlow)
-    "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
-    "When your Quarry falls, mark a new one at once, for free": NOTE,
+    # the beast itself, and Beast Strike, are in play.js (u.pet, petStrike)
+    "Your own Strikes get +1 Edge against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
+    "You and your beast each Press a foe at Close to it, and you gain the Flame from both": [A(kind="press", snarl=1, **iff("tPet"))],
+    "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
     "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
-    "Your beast Strikes your Quarry anywhere within Medium": [A(kind="strike", reach=2, **iff("tQuarry"))],
-    "It uses your numbers, and you pay the wager": NOTE,
-    "Your beast holds your Quarry, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", st=["Hamstrung"], **iff("tQuarry"))],
-    "Push your Quarry one band, in any direction you choose": [A(kind="gambit", push=1, anyDir=1, **iff("tQuarry"))],
+    "Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", reach=9, st=["Hamstrung"], **iff("tPet"))],
+    "Push a foe at Close to your beast one band, in any direction you choose": [A(kind="gambit", reach=9, push=1, anyDir=1, **iff("tPet"))],
     "At the start of a fight, set one Trap for free, anywhere within Medium": [trig("fightStart", "ask", ask="prepared")],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
@@ -1255,18 +1254,22 @@ TALENTS = {
     "Drive the Prey": {
         "Push it two bands": [rider("Drive the Prey", push=1)],
         "If it lands in one of your traps, the trap deals double damage": [tag("driveTrap")]},
-    "Deep Mark": {
-        "Those Strikes also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("tQuarry"))],
-        "You also get +1 Defense against your Quarry": [P("def", n=1, **iff("tQuarry"))],
-        "Those Strikes get +2 Edge instead": [P("dmg", n=1, on="strike", **iff("tQuarry"))]},
     "Go for the Throat": {
-        "The Strike gets +1 Edge": [rider("Go for the Throat", edge=1)],
-        "+1 boon if your Quarry is Immobile": [rider("Go for the Throat", boons=1, **iff("tSt:Immobile"))],
-        "Once a round, when your Quarry is caught in one of your traps, your beast can Strike it at once": [tag("trapBite")],
+        "Beast Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("petStrike"))],
+        "When a Beast Strike drops a foe, your beast can move two bands again": [tag("petAgain")],
+        "Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once": [tag("trapBite")],
         "You still pay the wager": NOTE},
+    "Pack Tactics": {
+        "Those Strikes also get +1 to hit": [P("hit", n=1, on="strike", **iff("tPet", "!petStrike"))],
+        "You get +1 Defense against those foes": [P("def", n=1, **iff("tPet"))],
+        "+2 Edge instead": [prider("Pack Tactics", set={"n": 2})]},
+    "Snarl": {
+        "Your beast's Press lowers Guard by 1 more": [rider("Snarl", set={"petGuard": 1})],
+        "Your beast can Press a different foe at Close to it": [rider("Snarl", set={"petOther": 1})],
+        "The foe your beast Presses also takes a curse on its next attack": [rider("Snarl", set={"petCurse": 1})]},
     "Harry": {
         "If the attack misses, gain 1 Flame": [irider("Harry", miss=[dict(e="flame", n=1)])],
-        "It works when any foe attacks an ally, not only your Quarry": [irider("Harry", set={"if": []})],
+        "The attack takes two curses instead of one": [irider("Harry", setDo={"curse": {"n": 2}})],
         "Once a round, it doesn't use your interrupt": [irider("Harry", set={"free": "round"})]},
     "Bring It Down": {
         "It's also Exposed": [rider("Bring It Down", st=["Exposed"])],

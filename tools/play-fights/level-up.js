@@ -66,7 +66,7 @@ const srv = http.createServer((q, s) => {
     const p = await b.newPage(); p.on('pageerror', e => errs.push('rungs: ' + e.stack)); await p.goto(U + '/app/creator/');
     const r = await p.evaluate(() => {
       const K = KSBDCreator, B = K.blank(); B.path = 'Edge'; B.discipline = 'The Hunter'; K.use(B); K.normalize();
-      const nc = K.disc().abilities.find(a => a.name === 'Next Trail'), low = K.abilityBlock(nc);
+      const nc = K.disc().abilities.find(a => a.name === 'Snarl'), low = K.abilityBlock(nc);
       K.S.tier = 2; const ok = K.abilityBlock(nc); K.S.abilities[nc.name] = K.newAbility(); K.normalize(); const kept = !!K.S.abilities[nc.name];
       K.S.tier = 1; K.normalize(); return [low, ok, kept, !!K.S.abilities[nc.name]];
     });

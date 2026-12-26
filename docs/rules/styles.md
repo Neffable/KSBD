@@ -2179,7 +2179,6 @@ The angels' art of the long hunt. You choose one quarry, run it down wherever it
 - **Guilty** is the same mark that a Wall of Throne's [*Tenets*](disciplines.md) give. Your Quarry becomes Guilty when you see it attack someone who is bloodied, Prone, Stunned, Immobile or not fighting at all, or when the GM agrees it has blood on its hands. If a Wall in your party has made it Guilty, it's Guilty for you too.
 - **Changing your mind** costs an action while your Quarry still stands. When it falls, or is taken, you name another on your turn for free. Either way you lose any breath you've stored.
 - **Out of sight.** You can't see a Quarry that's Concealed, and you can't see at all while you're Blinded. The practice stops until you can, but the foe is still your Quarry.
-- **Hunters** have one Quarry, not two. It's the one you've marked as a [Hunter](disciplines.md), and you mark and change it the Hunter's way.
 
 ???+ info "Tree diagram"
 

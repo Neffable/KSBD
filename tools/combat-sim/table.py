@@ -174,11 +174,12 @@ TUNE = dict(
     quarry='guard',            # the Hunter's core trait: their Quarry's Guard counts as 2 lower against their Strikes (before: '', a Shadow School instead)
     hunter_sig='nowhere',      # the Hunter's Signature: Nowhere Left, the Quarry is Immobile and can't interrupt (before: 'empty', The Empty One Watches)
     hamstring='slow',          # Hamstring stops the Quarry Sprinting or Withdrawing, and talent A leaves it Exposed (before: 'pin', Immobile and Exposed)
-    beast=True,                # the Hunter's beast: Harry (a curse when the Quarry attacks an ally) in place of Pack
+    beast='map',               # the Hunter's beast has a place of its own, moves two bands a turn and Strikes at Close to it, and their abilities work there; there is no Quarry (before: True, on the Quarry wherever it is; False, Pack instead)
     traps=True,                # the Hunter's trap abilities, and Go for the Throat, in place of Unseen Blade and Hunter's Patience (before: False)
     trap_hit=1.0,              # how often a foe that should walk into a trap does (a map has more than one way round; a band here has none)
     hunter_mastery='Prepared Ground',  # build: the free mastery from Tier IV (tried: 'Trap', 'Go for the Throat', 'Drive the Prey', 'none', 'all': the trap ones together, for 12 XP and their talents)
-    hunter_order='',           # build: a letter for each ability in the order they're taken (T Trap, P Prepared Ground, V Drive the Prey, G Go for the Throat, H Harry, B Bring It Down, D Deep Mark, N Next Trail)
+    hunter_order='',           # build: a letter for each ability in the order they're taken (T Trap, P Prepared Ground, V Drive the Prey, G Go for the Throat, H Harry, B Bring It Down, D Pack Tactics or Deep Mark, N Snarl or Next Trail)
+    hunter_talents='',         # build: talents other than the usual ones, as pairs (GBHA: Go for the Throat B, Harry A)
     who_hunts=True,            # the Hunter's Halo active: the Quarry's Strikes against them take a curse (before: False, +1 boon on Strikes against it and a teleport)
     school='',                 # the Hunter's Shadow School, from the old text: Moth, Panther, Wasp, Scorpion, Toad or Wolf
 )
@@ -286,6 +287,8 @@ class U:
         self.phase = 1
         self.guilty = False
         self.quarry = None
+        self.pet = None         # the band the Hunter's beast is in
+        self.pet_now = False    # this attack is the beast's
         self.next_edge = 0      # Heroics: +1 Edge on the next Strike
         self.def_until_turn = 0  # temporary Defense until own next turn
         self.armor_until_turn = 0
@@ -341,6 +344,8 @@ class U:
             d += 1
         if self.has('No Form at All') and att is not None and att.T > self.T:
             d += 1
+        if self.has('Pack Tactics B') and att is not None and prey(self, att):
+            d += 1
         if self.has('Imperceptible'):
             d += 2
         if self.has('Read the Weave'):
@@ -377,6 +382,11 @@ def band(a, b):
 
 def at_close(a, b):
     return a.pos == b.pos
+
+
+def prey(u, t):
+    """Do the Hunter's beast abilities work on this foe? One at Close to the beast (before: the Quarry)."""
+    return u.pet == t.pos if TUNE['beast'] == 'map' else u.quarry is t
 
 
 # ---------------------------------------------------------------- the party
@@ -459,28 +469,35 @@ def new_trail(u):
     return u.has('Quarry') and (u.has('Next Trail') if TUNE['edge_picks'] else u.T >= 2)
 
 
-HUNTER = dict(T='Trap', P='Prepared Ground', V='Drive the Prey', G='Go for the Throat', H='Harry', B='Bring It Down', D='Deep Mark', N='Next Trail')
+HUNTER = dict(T='Trap', P='Prepared Ground', V='Drive the Prey', G='Go for the Throat', H='Harry', B='Bring It Down', D='Pack Tactics', N='Snarl')
 
 
 def trapper(u, T):
     """The Hunter's abilities since December 2026: Tier + 1 of the eight, a talent for each and one mastery from Tier IV."""
     best = TUNE['hunter_mastery']
-    order = [HUNTER[c] for c in TUNE['hunter_order'] or 'TGDPHN']
+    pet = TUNE['beast'] == 'map'
+    HUNTER = globals()['HUNTER'] if pet else dict(globals()['HUNTER'], D='Deep Mark', N='Next Trail')
+    order = [HUNTER[c] for c in TUNE['hunter_order'] or 'TGNPDH']
     take = order[:T + 1]
     if best == 'all':  # the trap masteries together, whatever they cost
-        take = ['Trap', 'Go for the Throat', 'Prepared Ground', 'Drive the Prey', 'Deep Mark', 'Harry'][:T + 1]
+        take = ['Trap', 'Go for the Throat', 'Prepared Ground', 'Drive the Prey', HUNTER['D'], 'Harry'][:T + 1]
     for n in ('Unseen Blade', "Hunter's Patience", 'Pack', 'Unseen mastery', 'Two Marks', *HUNTER.values()):
         for f in (n, n + ' A', n + ' B', n + ' mastery'):
             u.feats.pop(f, None)
     u.loadout = [x for x in u.loadout if x not in HUNTER.values() and x != 'Pack']
-    talent = {'Trap': 'B', 'Prepared Ground': 'A', 'Drive the Prey': 'B', 'Go for the Throat': 'A', 'Harry': 'B', 'Bring It Down': 'A', 'Deep Mark': 'A'}
+    talent = {'Trap': 'B', 'Prepared Ground': 'A', 'Drive the Prey': 'B', 'Go for the Throat': 'A', 'Harry': 'B', 'Bring It Down': 'A', 'Deep Mark': 'A', 'Pack Tactics': 'A', 'Snarl': 'A'}
+    if pet:
+        u.feats.pop('Quarry', None)
+    for c, n in enumerate(TUNE['hunter_talents']):  # e.g. GB: Go for the Throat takes its Talent B
+        if c % 2 == 0:
+            talent[HUNTER[n]] = TUNE['hunter_talents'][c + 1]
     for n in take:
         give(u, n, *([f'{n} {talent[n]}'] if n in talent else []))
         if best == 'all' and T >= 4 and n in ('Trap', 'Prepared Ground', 'Drive the Prey', 'Go for the Throat'):
             give(u, n + ' A', n + ' B', n + ' mastery')
     if T >= 4 and best in take:
         give(u, best + ' mastery')
-    act = [n for n in take if n in ('Trap', 'Drive the Prey', 'Go for the Throat', 'Bring It Down')]
+    act = [n for n in take if n in ('Trap', 'Drive the Prey', 'Bring It Down', 'Snarl') or n == 'Go for the Throat' and not pet]
     u.loadout = (act + u.loadout)[:6]
     return u
 
@@ -1228,7 +1245,7 @@ class Fight:
             g = t.G
         if a.has('Tenets') and t.guilty:
             g -= 2
-        if TUNE['quarry'] == 'guard' and a.disc == 'The Hunter' and a.quarry is t:
+        if TUNE['quarry'] == 'guard' and TUNE['beast'] != 'map' and a.disc == 'The Hunter' and a.quarry is t:
             g -= 2  # Quarry
         if t.phase >= 2 and getattr(t, 'phase_guard', 0):
             g -= t.phase_guard
@@ -1551,12 +1568,12 @@ class Fight:
             for w in self.pcs:
                 if w is t or not w.alive():
                     continue
-                if w.has('Harry') and w.quarry is a and self.interrupt_free(w):
+                if w.has('Harry') and prey(w, a) and self.interrupt_free(w):
                     self.spend_interrupt(w)
                     self.metrics['interrupt_prompts'] += 1
                     use(w, 'Harry')
                     self.L(f"    {w.name}'s beast harries {a.name}: the attack on {t.name} takes a curse.")
-                    return 1, False, None
+                    return 2 if TUNE['beast'] == 'map' and w.has('Harry B') else 1, False, None
                 # Fold Away: the attack misses
                 if w.has('Fold Away') and band(w, t) <= (3 if w.has('Fold Away B') else 2) and self.interrupt_free(w) and t.HP <= t.maxHP * 0.75:
                     cost = (1 if w.has('Fold Away mastery') else 2) if self.R['outliers'] == 'fixed' else 0
@@ -2117,12 +2134,21 @@ class Fight:
             if label == 'Go for the Throat':
                 edge += 1 if a.has('Go for the Throat A') else 0
                 boons += 1 if a.has('Go for the Throat B') and t.S('Immobile') else 0
+        if a.pet_now:
+            if a.has('Go for the Throat') and t.S('Immobile'):
+                boons += 1
+                use(a, 'Go for the Throat')
+            edge += 1 if a.has('Go for the Throat A') else 0
+        elif a.has('Pack Tactics') and prey(a, t):
+            use(a, 'Pack Tactics')
+            edge += 2 if a.has('Pack Tactics mastery') else 1
+            bonus_hit += 1 if a.has('Pack Tactics A') else 0
         if getattr(a, 'slip_from', None) is t:
             boons += 1  # Slip Away, talent A
             a.slip_from = None
         if label in ('Final Slash', 'Bladeless Cut') and TUNE['edge_review']:
             no_clash = True
-        if TUNE['who_hunts'] and t.disc == 'The Hunter' and t.halo >= 3 and t.quarry is a:
+        if TUNE['who_hunts'] and t.disc == 'The Hunter' and t.halo >= 3 and prey(t, a):
             boons -= 1
             use(t, 'Who Hunts Who?')
         if not TUNE['who_hunts'] and a.side == 'pc' and a.disc == 'The Hunter' and a.halo >= 3 and a.quarry is t:
@@ -2785,7 +2811,7 @@ class Fight:
         """Where a trap within r bands would catch someone: the next step of the Quarry, or of the nearest foe
         that has to walk. None if no foe has to."""
         walk = [f for f in self.foes if f.alive() and f.reach == 0 and not f.S('Immobile') and not any(at_close(f, p) for p in self.pcs if p.alive())]
-        walk.sort(key=lambda f: (f is not u.quarry, f.mob, band(u, f)))
+        walk.sort(key=lambda f: (u.quarry is not None and f is not u.quarry, f.mob, band(u, f)))
         for f in walk:
             near = min((p for p in self.pcs if p.alive()), key=lambda p: band(f, p))
             step = f.pos + (1 if near.pos > f.pos else -1)
@@ -2817,18 +2843,21 @@ class Fight:
             dur = 2 if self.now is t else 1  # to the end of its next turn
             for s in ['Immobile'] + (['Exposed'] if u.has('Trap B') else []) + (['Dazed'] if u.has('Trap mastery') else []):
                 self.status(t, s, dur, src=u)
-            if u.has('Go for the Throat mastery') and t is u.quarry and u.once['bite_r'] != self.round and band(u, t) <= 2 \
+            if u.has('Go for the Throat mastery') and prey(u, t) and u.once['bite_r'] != self.round and (u.pet is not None or band(u, t) <= 2) \
                     and u.F >= 1 and (t.S('Exposed') or u.F >= self.guard_vs(u, t)):
                 u.once['bite_r'] = self.round
                 use(u, 'Go for the Throat (trap)')
-                self.strike(u, t, label='Go for the Throat')
+                if u.pet is not None:
+                    self.beast_strike(u, t)
+                else:
+                    self.strike(u, t, label='Go for the Throat')
                 if not t.alive():
                     return
 
     def drive(self, u, t, struck):
         """Drive the Prey, into a trap of theirs next to the Quarry. Returns True if used."""
         cost = 1 if u.has('Drive the Prey B') else 2
-        if 'Drive the Prey' not in u.loadout or struck or t is not u.quarry or t.mob or t.S('Immobile') or u.F < cost or band(u, t) > max(u.reach, 0):
+        if 'Drive the Prey' not in u.loadout or struck or not prey(u, t) or t.mob or t.S('Immobile') or u.F < cost or u.pet is None and band(u, t) > max(u.reach, 0):
             return False
         n = 2 if u.has('Drive the Prey A') else 1
         z = [tr[1] for tr in self.traps if tr[0] is u and 0 < abs(tr[1] - t.pos) <= n]
@@ -3160,7 +3189,7 @@ class Fight:
             if ult:
                 u.HP = min(u.maxHP, u.HP + u.maxHP // 2)
         elif d == 'The Hunter' and TUNE['hunter_sig'] == 'nowhere':
-            t = u.quarry if u.quarry is not None and u.quarry.alive() else t
+            t = u.quarry if u.quarry is not None and u.quarry.alive() else next((f for f in [t] + self.enemies(u) if prey(u, f)), t)
             u.corner = (t, self.round)
             t.cornered = True
             self.status(t, 'Immobile', 99, src=u)
@@ -3309,9 +3338,11 @@ class Fight:
             use(u, 'Belligerent Oath')
             acts -= 1
             t = u.oath
+        if u.disc == 'The Hunter' and TUNE['beast'] == 'map':
+            self.send_beast(u, t)
         self.free_openers(u, t, es)
         if u.has('Prepared Ground mastery'):  # a free trap once a round: in a foe's way, or beside the Quarry to drive it into
-            if not self.lay_trap(u, 1, 'Prepared Ground (free)') and 'Drive the Prey' in u.loadout and t is u.quarry and band(u, t) <= 2 \
+            if not self.lay_trap(u, 1, 'Prepared Ground (free)') and 'Drive the Prey' in u.loadout and prey(u, t) and band(u, t) <= 2 \
                     and not any(tr[0] is u and abs(tr[1] - t.pos) == 1 for tr in self.traps):
                 z = next((z for z in (t.pos - 1, t.pos + 1) if abs(z - u.pos) <= 1), None)
                 if z is not None:
@@ -3360,6 +3391,11 @@ class Fight:
                         u.moved_n += 1
                 use(u, 'Shade-Step')
                 self.L(f'    {u.name} steps through the shadows (Shade-Step).')
+                continue
+            if u.pet is not None and prey(u, t) and not struck and band(u, t) > max(u.reach, 0) and u.F >= 1 and (t.mob or t.S('Exposed') or u.F >= guard(t)):
+                self.beast_strike(u, t)  # out of the Hunter's reach, but not the beast's
+                struck = True
+                acts -= 1
                 continue
             if (band(u, t) == max(u.reach, 0) + 1 and 'Lunge' in u.loadout and not struck
                     and (u.F >= guard(t) or t.S('Exposed') or t.mob) and u.F >= 1):
@@ -3471,6 +3507,11 @@ class Fight:
                 want_strike = False if not pressed else want_strike
             if want_strike and pressed and self.draw_ready(u) and acts >= 1:
                 want_strike = False  # Draw and Cut below: one more Press before the same Strike
+            if want_strike and prey(u, t) and u.pet is not None and u.has('Go for the Throat') and t.S('Immobile'):
+                self.beast_strike(u, t)
+                struck = True
+                acts -= 1
+                continue
             if want_strike:
                 self.do_strike(u, t, acts)
                 struck = True
@@ -3605,6 +3646,21 @@ class Fight:
             if t.alive():
                 self.press(u, t, label='Pack')
             return
+        if 'Snarl' in u.loadout and u.pet is not None and prey(u, t):
+            use(u, 'Snarl')
+            self.press(u, t)
+            f = t
+            if u.has('Snarl B') and (not t.alive() or u.has('Snarl mastery')):
+                f = next((e for e in self.enemies(u) if e is not t and prey(u, e)), t)
+            if f.alive():
+                was, u.pos, u.pet_now = u.pos, u.pet, True
+                hit = self.press(u, f, label='Snarl')
+                u.pos, u.pet_now = was, False
+                if hit and u.has('Snarl A'):
+                    f.press += 1
+                if hit and u.has('Snarl mastery'):
+                    f.first_curse = True
+            return
         if 'Many Knives' in u.loadout:
             other = [e for e in self.enemies(u) if e is not t and band(u, e) <= 1]
             use(u, 'Many Knives')
@@ -3629,6 +3685,23 @@ class Fight:
             return self._do_strike(u, t, acts)
         finally:
             u.hold_pref = None
+
+    def send_beast(self, u, t):
+        """The beast runs up to two bands, toward the foe its Hunter is after."""
+        u.pet = u.pos if u.pet is None else u.pet
+        u.pet += max(-2, min(2, t.pos - u.pet))
+
+    def beast_strike(self, u, t):
+        """Beast Strike: the Hunter's numbers and Flame, from where the beast stands."""
+        use(u, 'Beast Strike')
+        was, u.pos, u.pet_now = u.pos, u.pet, True
+        try:
+            r = self.strike(u, t, label='Beast Strike')
+        finally:
+            u.pos, u.pet_now = was, False
+        if not t.alive() and u.has('Go for the Throat B') and self.enemies(u):
+            self.send_beast(u, min(self.enemies(u), key=lambda e: abs(e.pos - u.pet)))
+        return r
 
     def disarm(self, f):
         """Disarmed (combat.md): -2 Edge and only Close until the foe spends an action, the first of its next turn."""
@@ -3982,7 +4055,7 @@ class Fight:
         if u.has('FALL') or (u.has('BIND/FALL') and 'FALL' in u.loadout):
             if F >= 3 and not t.S('Dazed') and not u.S('Sealed'):
                 return go(2 if u.has('Bind deep') else 3, 'FALL', ['Prone', 'Dazed'], art=True)
-        if u.has('Bring It Down') and 'Bring It Down' in u.loadout and F >= 2 and TUNE['hamstring'] == 'slow' and t is u.quarry and not t.S('Hamstrung') and not t.S('Exposed') \
+        if u.has('Bring It Down') and 'Bring It Down' in u.loadout and F >= 2 and TUNE['hamstring'] == 'slow' and prey(u, t) and not t.S('Hamstrung') and not t.S('Exposed') \
                 and (t.reach == 0 and band(u, t) >= 2 and not t.S('Immobile') or u.has('Bring It Down A') and allies_next):
             return go(2, 'Bring It Down', ['Hamstrung'] + (['Exposed'] if u.has('Bring It Down A') else []))
         if u.has('Bring It Down') and 'Bring It Down' in u.loadout and F >= 2 and TUNE['hamstring'] == 'pin' and t.reach == 0 and not t.S('Immobile') and band(u, t) >= 1:
