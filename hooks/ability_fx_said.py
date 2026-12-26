@@ -284,15 +284,15 @@ SAID = {
     "Press two foes within Short": [A(kind="press", many=2, reach=1)],
     # the beast itself, and Beast Strike, are in play.js (u.pet, petStrike)
     "Your own Strikes get +1 Edge against foes at Close to your beast": [P("edge", n=1, on="strike", **iff("tPet", "!petStrike"))],
-    "You and your beast each Press a foe at Close to it, and you gain the Flame from both": [A(kind="press", snarl=1, **iff("tPet"))],
+    "A foe your beast Presses takes a curse on its next attack": [tag("petCurse")],
     "Beast Strikes get +1 boon against Immobile foes": [P("boon", n=1, on="strike", **iff("petStrike", "tSt:Immobile"))],
     "Strike one foe": [A(kind="strike")],
     "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
-    "Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn": [A(kind="gambit", reach=9, st=["Hamstrung"], **iff("tPet"))],
+    "Your beast drags a foe at Close to it to the ground": [A(kind="gambit", reach=9, st=["Prone"], **iff("tPet"))],
+    "It's knocked Prone": NOTE,  # Bring It Down: said with the drag above
     "Push a foe at Close to your beast one band, in any direction you choose": [A(kind="gambit", reach=9, push=1, anyDir=1, **iff("tPet"))],
-    "At the start of a fight, set one Trap for free, anywhere within Medium": [trig("fightStart", "ask", ask="prepared")],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
     "Feint costs you 1 less": NOTE,  # in the creator's Feint cost already
@@ -1247,13 +1247,13 @@ TALENTS = {
         "Set two traps at once": [tag("trapTwo")],
         "The foe is also Exposed": [frider("Trap", on="trapFx", st=["Exposed"])],
         "The foe is also Dazed": [frider("Trap", on="trapFx", st=["Dazed"])]},
-    "Prepared Ground": {
-        "Set two": [tag("prepTwo")],
-        "You and your allies get +1 Defense in the first round": [P("def", n=1, **iff("round:1")), P("aura", what="def", n=1, r=9, **iff("round:1"))],
-        "Once a round, you can set a Trap for free": [tag("prepFree")]},
+    "Deadly Trap": {
+        "It deals +1 damage": [frider("Deadly Trap", on="trapFx", set={"plus": 1})],
+        "The foe is also knocked Prone": [frider("Deadly Trap", on="trapFx", st=["Prone"])],
+        "It hits every foe within Short of the trap too": [frider("Deadly Trap", on="trapFx", set={"wide": 1})]},
     "Drive the Prey": {
         "Push it two bands": [rider("Drive the Prey", push=1)],
-        "If it lands in one of your traps, the trap deals double damage": [tag("driveTrap")]},
+        "If the foe lands in one of your traps, the trap isn't used up": [tag("driveTrap")]},
     "Go for the Throat": {
         "Beast Strikes get +1 Edge": [P("edge", n=1, on="strike", **iff("petStrike"))],
         "When a Beast Strike drops a foe, your beast can move two bands again": [tag("petAgain")],
@@ -1264,16 +1264,16 @@ TALENTS = {
         "You get +1 Defense against those foes": [P("def", n=1, **iff("tPet"))],
         "+2 Edge instead": [prider("Pack Tactics", set={"n": 2})]},
     "Snarl": {
-        "Your beast's Press lowers Guard by 1 more": [rider("Snarl", set={"petGuard": 1})],
-        "Your beast can Press a different foe at Close to it": [rider("Snarl", set={"petOther": 1})],
-        "The foe your beast Presses also takes a curse on its next attack": [rider("Snarl", set={"petCurse": 1})]},
+        "Your beast's Press lowers Guard by 1 more": [tag("petGuard")],
+        "The foe also can't use interrupts until your next turn": [tag("petHush")],
+        "Your beast can Press two foes at Close to it": [tag("petTwo")]},
     "Harry": {
         "If the attack misses, gain 1 Flame": [irider("Harry", miss=[dict(e="flame", n=1)])],
         "The attack takes two curses instead of one": [irider("Harry", setDo={"curse": {"n": 2}})],
         "Once a round, it doesn't use your interrupt": [irider("Harry", set={"free": "round"})]},
     "Bring It Down": {
         "It's also Exposed": [rider("Bring It Down", st=["Exposed"])],
-        "It's also knocked Prone": [rider("Bring It Down", st=["Prone"])]},
+        "It's also Immobile until the end of its next turn": [rider("Bring It Down", st=["Immobile"])]},
     "Vigor Wash": {
         "Each ally also clears one status": [frider("Vigor Wash", on="give", also="clear")],
         "The vigor equals twice your Tier": [frider("Vigor Wash", on="give", set={"n": "2T"})]},

@@ -190,19 +190,18 @@ A counter-fighter.
 
 A trapper who hunts with a beast.
 
-- **Core trait, *Your Beast***: Your beast has its own place on the map. Once a turn, it can move up to two bands for free. It has no HP and no actions of its own.
-- ***Beast Strike*** · Strike: Your beast Strikes a foe at Close to it. It uses your numbers, and you pay the wager.
+- **Core trait, *Your Beast***: Your beast has its own place on the map, and no HP. Once a turn, it can move up to two bands for free. *Beast Press* (action, once a turn): your beast Presses a foe at Close to it. *Beast Strike* (action, once a turn): your beast Strikes a foe at Close to it, and you can't wager more than your Tier + 2.
 - **Halo active, *Who Hunts Who?***: Foes at Close to your beast take a curse on Strikes against you.
 - **Signature, *Nowhere Left*** · Action: Until the end of your next turn, one foe at Close to your beast is Immobile and can't use interrupts.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Trap** | Active · Action | Set a trap in a hex within Short. The first foe to enter is Immobile and takes your Edge as damage. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
-| **Prepared Ground** | Passive | At the start of a fight, set one *Trap* for free, anywhere within Medium. | Set two | You and your allies get +1 Defense in the first round | Once a round, you can set a *Trap* for free |
-| **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If it lands in one of your traps, the trap deals double damage |
+| **Trap** | Active · Action | Set a hidden, immobilising trap in a hex within Short. The first foe to enter is Immobile. | Set two traps at once | The foe is also Exposed | The foe is also Dazed |
+| **Deadly Trap** | Active · Action | Set a hidden, deadly trap in a hex within Short. The first foe to enter takes damage equal to twice your Tier. | It deals +1 damage | The foe is also knocked Prone | It hits every foe within Short of the trap too |
+| **Drive the Prey** | Gambit (2 Flame) | Push a foe at Close to your beast one band, in any direction you choose. | Push it two bands | Drive the Prey costs 1 Flame | If the foe lands in one of your traps, the trap isn't used up |
 | **Pack Tactics** | Passive (from rung 2) | Your own Strikes get +1 Edge against foes at Close to your beast. | Those Strikes also get +1 to hit | You get +1 Defense against those foes | +2 Edge instead |
-| **Snarl** | Active · Press (from rung 2) | You and your beast each Press a foe at Close to it, and you gain the Flame from both. | Your beast's Press lowers Guard by 1 more | Your beast can Press a different foe at Close to it | The foe your beast Presses also takes a curse on its next attack |
-| **Bring It Down** | Gambit (2 Flame) | Your beast holds a foe at Close to it, which can't Sprint or Withdraw until the end of its next turn. | It's also Exposed | Bring It Down costs 1 Flame | It's also knocked Prone |
+| **Snarl** | Passive (from rung 2) | A foe your beast Presses takes a curse on its next attack. | Your beast's Press lowers Guard by 1 more | The foe also can't use interrupts until your next turn | Your beast can Press two foes at Close to it |
+| **Bring It Down** | Gambit (2 Flame) | Your beast drags a foe at Close to it to the ground. It's knocked Prone. | It's also Exposed | Bring It Down costs 1 Flame | It's also Immobile until the end of its next turn |
 | **Go for the Throat** | Passive | *Beast Strikes* get +1 boon against Immobile foes. | *Beast Strikes* get +1 Edge | When a *Beast Strike* drops a foe, your beast can move two bands again | Once a round, when a foe at Close to your beast is caught in one of your traps, your beast can Strike it at once. You still pay the wager |
 | **Harry** | Interrupt | When a foe at Close to your beast attacks an ally, your beast gets in the way and the attack takes a curse. | If the attack misses, gain 1 Flame | The attack takes two curses instead of one | Once a round, it doesn't use your interrupt |
 
