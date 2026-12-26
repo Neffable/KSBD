@@ -72,7 +72,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Crit** | An attack total of 20 or more. It adds your Tier to the damage |
 | **Debt** | Power borrowed now and paid for later ([Debt and contracts](beyond-combat.md#debt-and-contracts)) |
 | **Declared** | A Strike with all your Flame behind it ([Declare](combat.md#declare)) |
-| **Defense** | What an attack has to roll to hit you |
+| **Defense** | The total an attack has to reach to hit you |
 | **Discipline** | Your job in a fight, inside your Path. There are sixteen ([Disciplines](disciplines.md)) |
 | **Doom** | The GM's pool of trouble, spent to help foes ([Doom](foes.md#doom)) |
 | **Edge** | Added to your Strike's damage: your Tier and your weapon. It's also the name of a Path |
