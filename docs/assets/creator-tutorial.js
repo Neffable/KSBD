@@ -30,6 +30,26 @@
     [guide()].concat(C.templates).forEach(function (t) { names = names.concat(Object.keys(t.nodes)); });
     return names.filter(function (n) { return !C.treeBlock(C.tree(n)) && (C.has(n, "root") || !C.nodeGate(n, "root")); })[0] || "";
   }
+  // no Form yet, and too little XP left for one: everything went on extras in earlier steps
+  function formShort() { var st = starterStyle(); return !C.forms().length && !!st && !C.canPay(st, "root"); }
+  // the first step where XP was spent on extras
+  function spentAt() {
+    var S = C.S, on = {
+      Abilities: C.extraAbilities() || C.abilities().some(function (a) { return S.abilities[a.name].talents.length; }),
+      Body: C.groupDots("Body") > C.groupMax, Spirit: C.groupDots("Spirit") > C.groupMax,
+      Actions: C.actionsBought(), Specialties: C.specsBought()
+    };
+    for (var i = 0; i < STEPS.length; i++) if (on[STEPS[i].name]) return i;
+    return -1;
+  }
+  // an Origin can change what a style costs (an Angel's first Form is free): only the ones they can still pay for
+  function originFits(o) {
+    var S = C.S, was = S.origin;
+    S.origin = o.name;
+    var ok = C.xpLeft() >= 0;
+    S.origin = was;
+    return ok;
+  }
   function placed(g) { return C.groupDots(g) - D.attributes.filter(function (a) { return a.group === g; }).length; }
   function toPlace(g) { return Math.max(0, C.groupMax - C.groupDots(g)); }
   function pickAttributes(g) {
@@ -86,7 +106,7 @@
     { tab: "origin", show: ["Origin"], name: "Origin", text: function () {
         var o = C.origin(), more = o.peoples ? " Servants also pick a <b>people</b>." : o.orders ? " Angels also pick an <b>order</b>." : "";
         return "<b>What are they?</b> Tap a card, then read what's under it: the Advantages are what they're good at, and their <b>Nature</b> is the flaw that gets them into trouble." + more;
-      }, pick: function () { var o = C.pick(D.origins); C.S.origin = o.name; if (o.peoples) C.S.people = C.pick(o.peoples).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
+      }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.peoples) C.S.people = C.pick(o.peoples).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {
         return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath helps friends, and Art casts spells. <b>Defense</b> is what a foe has to roll to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";
@@ -126,9 +146,10 @@
     { tab: "trees", name: "Style", when: function () { return !isArt(); }, enter: function () { C.view(C.forms().length ? C.forms()[0].split("::")[0] : starterStyle()); },
       text: function () {
         var st = starterStyle();
+        if (formShort()) return "<b>Not enough XP for a style.</b> A Form costs 3 XP and you have " + Math.max(0, C.xpLeft()) + " left. Tap <b>Free up XP</b> to go back to the extras you bought, and take something off.";
         return "<b>A martial style.</b> Each style is a tree, and the box at the top is its <b>Form</b>: the way you stand, and a bonus that's on all fight. Look through the styles, then tap <b>Learn it</b>." + (st ? " <b>" + esc(st) + "</b> is a good first one for you." : "");
       }, need: function () { return C.forms().length ? "" : "Learn a Form"; },
-      pick: function () { if (C.forms().length) return; var st = starterStyle(), g = guide(); C.owned(st).push("root"); C.view(st); if (g.clan && g.nodes[st] && !C.S.clan) C.S.clan = g.clan; } },
+      pick: function () { if (C.forms().length || formShort()) return; var st = starterStyle(), g = guide(); C.owned(st).push("root"); C.view(st); if (g.clan && g.nodes[st] && !C.S.clan) C.S.clan = g.clan; } },
 
     { tab: "trees", name: "Spend XP", when: function () { return !isArt(); }, enter: function () { C.view(C.forms()[0].split("::")[0]); },
       text: function () {
@@ -243,7 +264,7 @@
       t = s.text();
       h = (at ? btn("back", "Back") : "") +
         (s.end ? (mine && mine.name ? btn("save", "Download " + esc(mine.name)) : "") + btn("drop", "Throw away") + '<span class="kc-coachs"></span>' + btn("keep", "Keep " + esc(C.S.name), " primary")
-          : (s.pick ? btn("pick", "Pick for me") : "") + (resumed ? btn("restart", "Start over") : "") +
+          : (s.name === "Style" && formShort() ? (spentAt() < 0 ? "" : btn("free", "Free up XP")) : s.pick ? btn("pick", "Pick for me") : "") + (resumed ? btn("restart", "Start over") : "") +
             '<span class="kc-coachs"></span><button type="button" class="kc-btn primary" data-coach="next"' + (need ? ' aria-disabled="true"' : "") + ">" + (need ? esc(need) : s.next || (more ? "Skip" : "Next")) + "</button>");
     }
     var no = used().indexOf(step()), of = used().length - 2;
@@ -282,6 +303,7 @@
     if (b.getAttribute("aria-disabled") === "true") { box.classList.remove("kc-nudge"); void box.offsetWidth; box.classList.add("kc-nudge"); return; }
     if (a === "next" || a === "back") { resumed = false; move(a === "next" ? 1 : -1); }
     else if (a === "pick") { step().pick(); C.render(); }
+    else if (a === "free") go(spentAt());
     else if (a === "restart") { fresh(); go(0); }
     else if (a === "save") C.exportBuild(mine);
     else if (a === "keep") { leave(); kept = true; C.render(); window.scrollTo(0, 0); }

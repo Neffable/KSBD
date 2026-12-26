@@ -125,6 +125,29 @@ const srv = http.createServer((q, s) => {
     for (let i = 0; i < 40 && !q('[data-coach=next][aria-disabled]'); i++) q('[data-coach=next]').click();
     const t = text(); while (q('[data-coach=back]')) q('[data-coach=back]').click(); return t;
   }), /Choose 2 abilities/);
+  // ---------------------------------------------- Pick for me never spends XP they don't have
+  const broke = await p.evaluate(() => {
+    const K = KSBDCreator, q = s => document.querySelector(s), tap = a => q('.kc-coach [data-coach="' + a + '"]').click(), name = () => q('.kc-coach > small').textContent.split(',')[0], text = () => q('.kc-coach p').textContent, out = {};
+    const all = (act, max) => { for (let i = 0; i < max; i++) { const e = [...document.querySelectorAll('[data-act=' + act + '][aria-pressed=false]')].find(x => x.offsetParent && x.getAttribute('aria-disabled') !== 'true'); if (!e) return; e.click(); } };
+    const start = origin => { while (q('[data-coach=back]')) tap('back'); K.use(K.blank()); tap('next'); Object.assign(K.S, { origin }); K.render(); tap('next'); Object.assign(K.S, { path: 'Iron', discipline: K.discsFor('Iron')[0].name, abilities: {} }); K.render(); tap('next'); tap('next'); };
+    // every XP on a third ability and talents, then on to Style
+    start('Human'); all('ability', 3); all('talent', 9); out.before = K.xpLeft();
+    while (name() !== 'Style') { tap('pick'); tap('next'); }
+    out.at = K.xpLeft(); out.pick = !!q('[data-coach=pick]'); out.text = text(); out.stuck = !!q('[data-coach=next][aria-disabled]');
+    tap('free'); out.back = name();
+    [...document.querySelectorAll('[data-act=talent][aria-pressed=true]')][0].click();
+    while (name() !== 'Style') tap('next');
+    tap('pick'); out.forms = K.forms().length; out.after = K.xpLeft(); tap('next'); tap('pick'); out.end = K.xpLeft();
+    // an Angel's first Form is free: with nothing left, picking an Origin again can't make it cost 3
+    start('Angel'); all('ability', 3); all('talent', 9);
+    while (name() !== 'Spend XP') { tap('pick'); tap('next'); }
+    K.S.xpEarned = K.xpLeft() < 0 ? 0 : 12 - K.xpLeft(); K.render(); out.angel = K.xpLeft(); while (name() !== 'Origin') tap('back');
+    out.low = 0; for (let i = 0; i < 30; i++) { tap('pick'); out.low = Math.min(out.low, K.xpLeft()); }
+    while (q('[data-coach=back]')) tap('back'); K.use(K.blank()); K.render();
+    return out;
+  });
+  A(broke.before >= 0 && broke.before < 3, 'all spent: ' + broke.before); A.equal(broke.at, broke.before); A(!broke.pick && broke.stuck, 'nothing to pick'); A.match(broke.text, /Not enough XP/);
+  A.equal(broke.back, 'Abilities'); A.equal(broke.forms, 1); A(broke.after >= 0 && broke.end >= 0, 'still in the black'); A.equal(broke.angel, 0); A.equal(broke.low, 0);
   // throwing them away takes two taps and saves nothing
   A.equal(await p.evaluate(() => localStorage.getItem('ksbd-play-roster-v1')), null);
   await p.evaluate(() => { for (let i = 0; i < 40 && !document.querySelector('[data-coach=keep]'); i++) { const k = document.querySelector('[data-coach=pick]'); if (k) k.click(); document.querySelector('[data-coach=next]').click(); } });
