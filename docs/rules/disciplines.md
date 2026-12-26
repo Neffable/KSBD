@@ -131,7 +131,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 ### Cutter
 
-*a White-Art-touched swordsman.* A swordsman of single, perfect cuts who eventually cuts without a blade.
+A swordsman of single, perfect cuts.
 
 - **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
@@ -143,9 +143,9 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 | **Read the Line** | Passive | After you Press a foe, your next Strike against it this turn gets +1 boon. Read the Line doesn't stack. | If you don't Strike this turn, keep the boon against the target until the end of your next turn | That Strike also gets +1 Edge | That Strike also crits on 18+ |
 | **Parting Cut** | Interrupt | When a foe Withdraws from Close, Strike it. | Add up to your Tier to the wager without spending that Flame | On a hit, the foe's move is cancelled and it's Immobile | It doesn't use your interrupt |
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you that you choose |
-| **Still Mind** | Passive | You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame. | You also can't be Pacified | Gain 1 Flame whenever a foe tries to Daze you | You also can't be given Hatred |
+| **Still Mind** | Passive | Once a round, when you would be Dazed, Pacified or given Hatred, you can ignore that one effect. | When one of these is negated by Still Mind, gain 1 Flame | Add Stunned to Still Mind | Gain immunity to one of these, chosen when you take this mastery |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
-| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band each take damage equal to your Edge, if the same roll also meets their Defense. Armor doesn't reduce it. | Hit up to two more foes | The Strike reaches Medium | The other foes take the same damage as the first |
+| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense. Armor doesn't reduce it. | Hit up to two more foes | Gain 1 Flame for each other foe it hits (max 2) | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
 
 ### Shadeside Knife
@@ -173,8 +173,8 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a counter-fighter.* A one-on-one fighter who waits, reads and punishes.
 
-- **Core trait, *Challenge***: Name one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
-- **Halo active, *Riposte*** · Interrupt: Once a round, when your challenged foe misses you, Strike it. *Rung 3:* Riposte against any foe that misses you.
+- **Core trait, *Challenge***: Target one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
+- **Halo active, *Riposte***: Once a round, when your challenged foe misses you, Strike it (no interrupt used).
 - **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost. Your challenged foe must attack you if it can.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |

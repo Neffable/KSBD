@@ -62,6 +62,10 @@ const wav = (d, rate) => { const b = Buffer.alloc(44 + d.length * 2); b.write('R
   A.ok((await does('pc.HP = 3; T.render(); await new Promise(r => setTimeout(r, 30)); T.heal(pc, 2)')).includes('heal'));
   A.ok((await does('pc.vig = (pc.vig || 0) + 2')).includes('vigor'));
   A.ok((await does('T.setStatus(f, "Dazed", 1, pc)')).includes('status'));
+  const good = await does('T.setStatus(pc, "Concealed", 1, pc)'); A.ok(good.includes('buff') && !good.includes('status'), 'Concealed: ' + good);
+  A.ok((await does('pc.st = {}; T.render(); window.heard.length = 0; pc.st.Guarded = { left: 99 }')).includes('buff'));
+  A.ok(!(await does('f.st.Guarded = { left: 99 }')).includes('buff'), "a foe's good luck isn't yours");
+  A.deepEqual(await does('pc.st = {}; pc.mind = "Dazed"; T.setStatus(pc, "Dazed", 1, f); pc.mind = ""'), ['buff'], 'Still Mind');
   A.ok((await does('T.damage(f, 0, pc)')).includes('block'));
   // each kind of weapon, and it's heard before the blow
   for (const [tags, way] of [[['Bladed'], 'blade'], [['Smashing'], 'heavy'], [['Unarmed'], 'fist'], [['Bow'], 'bow'], [['Gun'], 'gun'], [[], 'blade' /* Mathra's jian, from the words on the sheet */]]) {

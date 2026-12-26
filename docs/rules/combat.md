@@ -115,6 +115,8 @@ Distance is always between two characters (or a character and a feature). Past E
 | **Wave** | Every foe at one band you choose from you, up to the ability's range |
 | **Field** | Everyone at Short or closer to you |
 
+**In a line** means a straight line from you through your target, as far as the attack reaches. If your target is at Close, you choose the direction.
+
 A Strike that hits an area deals **half damage** (round up) to each foe unless the ability says otherwise. Powers usable only once a fight deal full damage.
 
 **Features of the scene**

@@ -144,7 +144,9 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
-    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
+    riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
+    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
+    still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
     talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
@@ -1166,8 +1168,16 @@ class Fight:
     def status(self, t, s, dur=1, src=None):
         if not t.alive():
             return
-        if s == 'Dazed' and t.has('Still Mind'):
-            return
+        if t.has('Still Mind'):
+            if TUNE['still_mind'] == 'old':
+                if s == 'Dazed':
+                    return
+            elif t.once['mind_r'] != self.round and s in ('Dazed', 'Pacified', 'Hatred') + (('Stunned',) if t.has('Still Mind B') else ()):
+                t.once['mind_r'] = self.round
+                use(t, 'Still Mind')
+                if t.has('Still Mind A'):
+                    self.add_flame(t, 1)
+                return
         if s in ('Immobile',) and t.has('Unbreakable Order'):
             return
         if t.mob and s == 'Exposed':
@@ -1919,11 +1929,11 @@ class Fight:
         self.opening(t, a, kind)
         parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
-        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
-                and (parried or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
+        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
+                and (parried or TUNE['riposte'] == 'free' or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
             t.once['riposte_r'] = self.round  # Riposte
-            if not parried:
+            if not parried and TUNE['riposte'] != 'free':
                 self.spend_interrupt(t)
             use(t, 'Riposte (Halo)')
             self.L(f'    {t.name} ripostes:')
@@ -2525,7 +2535,7 @@ class Fight:
                 u.vig = min(u.vigmax, u.vig + 1)
         if u.has('Lizard Skin') and not any(at_close(u, e) for e in self.enemies(u)):
             u.st['Concealed'] = 99
-        if TUNE['edge_review'] and u.has('Still Mind') and not any(at_close(u, e) for e in self.enemies(u)):
+        if TUNE['still_mind'] == 'old' and TUNE['edge_review'] and u.has('Still Mind') and not any(at_close(u, e) for e in self.enemies(u)):
             self.add_flame(u, 1)
             use(u, 'Still Mind')
         if u.kind == 'Legend' and u.once['clear_r'] != self.round:
@@ -3520,7 +3530,8 @@ class Fight:
                 self.strike(u, t, label='Artless Strike', exposed=True, declare=dec)
                 return
         if 'Through Many' in u.loadout and u.disc == 'Cutter':
-            near = sorted((e for e in self.enemies(u) if e is not t and at_close(e, t)), key=lambda e: e.HP if not e.mob else 0)
+            line = lambda e: TUNE['through_many'] == 'line' and e.pos != u.pos and band(u, e) <= u.reach and (t.pos - u.pos) * (e.pos - u.pos) >= 0
+            near = sorted((e for e in self.enemies(u) if e is not t and (at_close(e, t) or line(e))), key=lambda e: e.HP if not e.mob else 0)
             if TUNE['through_many'] == 'split':
                 near = [e for e in near if u.F >= self.guard_vs(u, e)][:2]
                 if near and u.F >= g:
@@ -3537,11 +3548,13 @@ class Fight:
                 roll = u.cut_roll
                 if isinstance(hit, int) and hit:
                     for o in near[:2]:
-                        if TUNE['through_many'] == 'edge' and roll is not None and roll < o.defense(u) + self.cover(u, o):
+                        if TUNE['through_many'] in ('edge', 'line') and roll is not None and roll < o.defense(u) + self.cover(u, o):
                             self.L(f'      Through Many: the same roll misses {o.name}.')
                             continue
                         self.L(f'      Through Many: {o.name} takes {u.Edge}.')
                         self.damage(o, u.Edge, u)
+                        if u.has('Through Many B'):
+                            self.add_flame(u, 1)
                 return
         self.strike(u, t, declare=dec and (u.F >= g or ex))
 
