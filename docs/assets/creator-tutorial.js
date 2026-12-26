@@ -109,7 +109,7 @@
       }, pick: function () { var o = C.pick(D.origins.filter(originFits)); if (!o) return; C.S.origin = o.name; if (o.peoples) C.S.people = C.pick(o.peoples).name; if (o.orders) C.S.order = C.pick(o.orders).name; } },
 
     { tab: "discipline", show: ["Path"], name: "Path", nums: true, text: function () {
-        return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath helps friends, and Art casts spells. <b>Defense</b> is what a foe has to roll to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";
+        return "<b>How do they fight?</b> Iron holds the line, Edge kills fast, Breath helps friends, and Art casts spells. <b>Defense</b> is the total a foe has to reach to hit you, and <b>HP</b> is how much you can take. The Art has the most to read, so it's a harder first pick.";
       }, pick: function () { setPath(C.pick(D.paths.filter(function (p) { return !C.pathBlock(p.name) && p.name !== "Art"; })).name); } },
 
     { tab: "discipline", show: ["Discipline"], name: "Discipline", text: function () {
