@@ -101,7 +101,7 @@
       }, need: function () { var n = C.freeAbilities() - C.abilities().length; return n > 0 ? "Pick " + n + (C.abilities().length ? " more" : "") : ""; },
       pick: function () {
         guide().abilities.concat(C.shuffle(C.disc().abilities.map(function (a) { return a.name; }))).forEach(function (n) {
-          if (C.abilities().length < C.freeAbilities() && !C.S.abilities[n] && C.disc().abilities.some(function (a) { return a.name === n; })) C.S.abilities[n] = { talent: 0, both: false };
+          if (C.abilities().length < C.freeAbilities() && !C.S.abilities[n] && C.disc().abilities.some(function (a) { return a.name === n && !C.abilityBlock(a); })) C.S.abilities[n] = { talent: 0, both: false };
         });
       } },
 

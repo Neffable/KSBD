@@ -276,6 +276,9 @@ SAID = {
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
     "Your crits happen on 18+ against foes that can't see you": [P("critOn", n=18, on="strike", **iff("unseen"))],
     "Press two foes within Short with thrown knives": [A(kind="press", many=2, reach=1)],
+    # Quarry and its rung-2 picks are in play.js (nameQuarry, quarryPaid, strikeBlow)
+    "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
+    "When your Quarry falls, mark a new one at once, for free": NOTE,
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
     "The target is Dazed and can't use interrupts": [A(kind="gambit", st=["Dazed"], noInt=1, reach=1)],
     "The target is Dazed and can't use interrupts, and it acts last next round": [A(kind="gambit", st=["Dazed"], noInt=1, last=1, reach=1)],
@@ -1242,6 +1245,10 @@ TALENTS = {
     "Hunter's Patience": {
         "You can gain up to twice your Tier in Flame": [tag("patience2")],
         "You also get +1 Defense in those rounds": [P("def", n=1, **iff("!hitQuarry"))]},
+    "Deep Mark": {
+        "Those Strikes also ignore 1 Armor": [P("pierce", n=1, on="strike", **iff("tQuarry"))],
+        "You also get +1 Defense against your Quarry": [P("def", n=1, **iff("tQuarry"))],
+        "Those Strikes get +2 Edge instead": [P("dmg", n=1, on="strike", **iff("tQuarry"))]},
     "Hamstring": {
         "It lasts two rounds": [rider("Hamstring", stTurns=2)],
         "The Quarry is also knocked Prone": [rider("Hamstring", st=["Prone"])]},

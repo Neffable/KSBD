@@ -132,6 +132,10 @@ TUNE = dict(
     kindle_less=False,         # tried, with it: the Halo-Bearer's Kindle costs 1 less Flame, as their rider did
     master_kindle=False,       # tried, with it: the Master Kindles a student free once a round, as their rider did
     jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
+    one_cut='round',           # the Cutter's One Cut: +1 Edge on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_tier', +Tier each round)
+    knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
+    challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
+    edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
 )
 for _kv in os.environ.get('TUNE', '').split(','):
@@ -368,6 +372,40 @@ def wall(T):
     return u
 
 
+def new_trail(u):
+    """A new Quarry for free when the old one falls."""
+    return u.has('Quarry') and (u.has('Next Trail') if TUNE['edge_picks'] else u.T >= 2)
+
+
+def edge_ladder(u, T):
+    """Every Edge character has Tier + 1 Discipline abilities: the kits below hold two at Tier I, four at
+    Tier III and six at Tier V, so Tiers II and IV get one more, and the rung-2 picks take a place each."""
+    picks = TUNE['edge_picks']
+    if u.disc == 'The Hunter':
+        order = ['Unseen Blade', 'Hamstring', 'Deep Mark', 'Pack', 'Next Trail', "Hunter's Patience"] if picks else \
+            ['Unseen Blade', 'Hamstring', "Hunter's Patience", 'Pack', 'Trap']
+    elif u.disc == 'Duellist':
+        order = ['Parry', 'Second Intention', 'Next Challenger', 'Lunge', 'Bind the Blade', 'Overbear'] if picks else \
+            ['Parry', 'Second Intention', 'Lunge', 'Bind the Blade', 'Overbear', 'Feint Master']
+    elif u.disc == 'Shadeside Knife':
+        order = ['Backstab', 'Fade', 'Slip Away', 'Poisoned Knife', 'Mark the Throat', 'Many Knives']
+    else:
+        order = ['Draw and Cut', 'Parting Cut', 'Read the Line', 'Cut the Arrow', 'Still Mind']
+    actives = ('Hamstring', 'Pack', 'Trap', 'Lunge', 'Bind the Blade', 'Many Knives')
+    for i, n in enumerate(order):
+        if i <= T:
+            if not u.has(n):
+                give(u, n, *{'Slip Away': ['Slip Away A'], 'Lunge': ['Lunge A'], 'Bind the Blade': ['Bind the Blade B'],
+                             'Overbear': ['Overbear A']}.get(n, []))
+                if n in actives and n not in u.loadout and len(u.loadout) < 6:
+                    u.loadout.append(n)
+        else:
+            for f in [f for f in u.feats if re.sub(r' (mastery|A|B)$', '', f) == n]:
+                del u.feats[f]
+            u.loadout = [x for x in u.loadout if x != n]
+    return u
+
+
 def cutter(T):
     """Maya-style Cutter (template): The Art of Cutting."""
     u = base_pc('Mathra', 'Edge', T, (1, 3, 2, 2, 1, 3), 'medium', 'none')
@@ -386,7 +424,7 @@ def cutter(T):
         give(u, 'Guard Means Nothing', "Meti's Infinite Edge", 'Unbroken Stream', 'Afterimage', 'Between Moments',
              'The Shade Cuts', 'Imperceptible', 'Still Mind', 'Edge Sense',
              'Draw and Cut mastery')
-    return u
+    return edge_ladder(u, T)
 
 
 def monk(T):
@@ -473,7 +511,7 @@ def hunter(T):
         give(u, 'Screaming Dose', 'Black Lotus', 'Lizard Patience', 'Four Knives', 'Wolf Pair', 'Two Marks',
              'Silver Blades of Ovis', "Wasp's Eye", 'Trap', 'Unseen mastery')
         u.loadout = ['Hamstring', 'Paralysing Dose', 'Black Lotus', 'Four Knives', 'Pack', "Wasp's Eye"]
-    return u
+    return edge_ladder(u, T)
 
 
 def halobearer(T):
@@ -558,6 +596,11 @@ def kit_boss(u, T):
 
 
 def kit_shadeside(u, T):
+    _kit_shadeside(u, T)
+    edge_ladder(u, T)
+
+
+def _kit_shadeside(u, T):
     u.disc = 'Shadeside Knife'
     give(u, 'Backstab', 'Backstab A', 'Fade', 'Fade B')
     u.loadout += ['Backstab', 'Fade']
@@ -569,6 +612,11 @@ def kit_shadeside(u, T):
 
 
 def kit_duellist(u, T):
+    _kit_duellist(u, T)
+    edge_ladder(u, T)
+
+
+def _kit_duellist(u, T):
     u.disc = 'Duellist'
     give(u, 'Parry', 'Parry B', 'Second Intention', 'Second Intention A')
     if T >= 3:
@@ -1151,7 +1199,7 @@ class Fight:
                 if getattr(b, 'challenged', None) is t:
                     b.challenged = None
                     rest = [f for f in self.foes if f.alive() and f is not t]
-                    if b.T >= 2 and not TUNE['challenge2'] and rest:
+                    if (b.has('Next Challenger') if TUNE['edge_picks'] else b.T >= 2) and not TUNE['challenge2'] and rest:
                         b.challenged = max(rest, key=lambda f: (not f.mob, f.kind == 'Legend', f.kind == 'elite', f.maxHP))
                         use(b, 'Challenge (new)')
         if t.side == 'pc':
@@ -1190,7 +1238,7 @@ class Fight:
         if a.path == 'Art' and a.disc == 'Word-Smith':
             a.will_reset = True
             use(a, 'Will rider (reset)')
-        if (a.has('Two Marks') or (a.has('Quarry') and a.T >= 2)) and a.quarry is t:
+        if (a.has('Two Marks') or new_trail(a)) and a.quarry is t:
             a.quarry = None
 
     def on_bloodied(self, t):
@@ -1584,7 +1632,7 @@ class Fight:
                 if c.alive() and c.kind_minion == 'crew' and c.owner.has('Swarm') and at_close(c, a) and c.bodies >= 2:
                     net -= 1  # Swarm
                     break
-            if any(d.alive() and getattr(d, 'challenged', None) is a and d is not t for d in self.pcs):
+            if TUNE['challenge_curse'] and any(d.alive() and getattr(d, 'challenged', None) is a and d is not t for d in self.pcs):
                 net -= 1  # Challenge: a curse attacking anyone but the Duellist
         if a.side == 'pc' and a.has('Turf') and a.once['turf_r'] != self.round \
                 and (abs(a.pos - a.turf_at) <= 1 if TUNE['iron_review'] else getattr(a, 'turf', False)):
@@ -1658,8 +1706,9 @@ class Fight:
             a.once['mq_r'] = self.round
         if a.quarry is t:
             a.at_quarry = True
+        wolf = 0
         if a.school == 'Wolf' and a.quarry is t and a.once['wolf_r'] != self.round:
-            boons += 1  # the pack-mate harries the Quarry
+            wolf = 1  # the pack-mate harries the Quarry
             a.once['wolf_r'] = self.round
         if a.has('Wolf Pair') and any(x.alive() and x is not a and at_close(x, t) for x in self.allies(a)):
             boons += 1
@@ -1685,6 +1734,7 @@ class Fight:
             if a.side == 'foe':
                 self.steady(t)
             g = sim.pressed_for(self.last_net, a.side == 'pc' and a.path == 'Edge' and not TUNE['one_mechanic'], not t.mob and t.HP <= t.maxHP / 2, self.scale(a, t)) if sim.AUTO else 2
+            g += wolf
             if sim.AUTO and sim.RUSH == 'flame' and boons > 0 and at_close(a, t):
                 g += 1  # a Rush
             if TUNE['palm'] and a.has('Healing Press'):
@@ -1882,6 +1932,9 @@ class Fight:
             a.once['bar'] = 1
             boons += 1
             use(a, 'Blade at Rest')
+        a.first_cut_now = a.once['onecut_r'] != self.round and label not in EXTRA_STRIKES  # One Cut: hit or miss
+        if label not in EXTRA_STRIKES:
+            a.once['onecut_r'] = self.round
         if a.quarry is t:
             a.at_quarry = True
         if getattr(a, 'slip_from', None) is t:
@@ -2171,11 +2224,15 @@ class Fight:
     def pc_strike_mods(self, a, t, d, pen, notes, declare, wager, label, both, crit):
         # Discipline cores and finishing blows
         extra = label in EXTRA_STRIKES and self.R['outliers'] == 'fixed'  # extra Strikes don't repeat riders
-        if a.has('One Cut') and not extra and (not a.once['onecut'] or (a.T >= 2 and a.after_drop)
-                                               or (label == 'Bladeless Cut' and TUNE['edge_review'])):
+        always = label == 'Bladeless Cut' and TUNE['edge_review']
+        if TUNE['one_cut'] in ('round', 'round_tier'):
+            cut = a.first_cut_now or always
+        else:
+            cut = not extra and (not a.once['onecut'] or (a.T >= 2 and a.after_drop and TUNE['one_cut'] == 'fight') or always)
+        if a.has('One Cut') and cut:
             a.once['onecut'] = 1
             a.after_drop = False
-            d += a.T
+            d += 1 if TUNE['one_cut'] == 'round' else a.T
             notes.append('One Cut')
             use(a, 'One Cut')
         if a.path == 'Edge' and t.bloodied() and not TUNE['one_mechanic']:
@@ -2187,11 +2244,15 @@ class Fight:
                 d += a.halo
                 notes.append(f'Finishing Blow +{a.halo}')
             use(a, 'Finishing Blow')
-        if a.disc == 'Shadeside Knife' and TUNE['knife_drop'] and a.unseen and TUNE['edge_review'] and t.kind in ('elite', 'Legend') and t.bloodied():
+        if a.disc == 'Shadeside Knife' and TUNE['knife'] == 'half' and (t.bloodied() or (t.mob and t.bodies <= (t.start_bodies + 1) // 2)):
+            d += 2
+            notes.append('Finishing Blow')
+            use(a, 'Finishing Blow')
+        if a.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop' and TUNE['knife_drop'] and a.unseen and TUNE['edge_review'] and t.kind in ('elite', 'Legend') and t.bloodied():
             d += 2 * a.T  # Finishing Blow against a foe too big to drop
             notes.append('Finishing Blow')
             use(a, 'Finishing Blow')
-        if a.disc == 'Shadeside Knife' and TUNE['knife_drop'] and a.unseen and t.kind in (('standard', 'mob') if TUNE['edge_review'] else ('elite', 'mob')) \
+        if a.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop' and TUNE['knife_drop'] and a.unseen and t.kind in (('standard', 'mob') if TUNE['edge_review'] else ('elite', 'mob')) \
                 and (t.bloodied() or (t.mob and t.bodies <= (t.start_bodies + 1) // 2)):
             d = max(d, (t.bodies * t.thr if t.mob else t.HP + t.vig) + t.armor() + 1)  # Finishing Blow: drops it
             notes.append('Finishing Blow: dropped')
@@ -2255,7 +2316,7 @@ class Fight:
             d += 2
         # Hunter
         if a.has('Quarry') and a.quarry is t:
-            d += 2 if a.T >= 2 else 1
+            d += (1 if a.has('Deep Mark') else 0) if TUNE['edge_picks'] else 2 if a.T >= 2 else 1
             notes.append('Quarry')
             d += self.waited  # Hunter's Patience
         if a.has('Unseen Blade') and label == 'Strike' and getattr(a, 'unseen_now', False):
@@ -2887,13 +2948,13 @@ class Fight:
             self.L(f'    {u.name} Aims at {t.name}.')
             acts -= 1
         # Opening moves
-        if u.has('Quarry') and (u.quarry is None or (not u.quarry.alive() and (u.has('Two Marks') or u.T >= 2))):
+        if u.has('Quarry') and (u.quarry is None or (not u.quarry.alive() and (u.has('Two Marks') or new_trail(u)))):
             u.quarry = max(es, key=lambda e: (e.kind == 'Legend', e.kind == 'elite', not e.mob, e.maxHP))
             if u.has("Wasp's Brand"):
                 pass
             self.L(f'    {u.name} marks {u.quarry.name} as Quarry.')
             t = u.quarry
-        if TUNE['edge_review'] and u.has('Quarry') and u.T < 2 and u.quarry is not None and not u.quarry.alive() and acts >= 2 \
+        if TUNE['edge_review'] and u.has('Quarry') and not new_trail(u) and u.quarry is not None and not u.quarry.alive() and acts >= 2 \
                 and (band(u, t) > u.reach or (not t.mob and u.F + 3 < self.guard_vs(u, t))):
             u.quarry = max(es, key=lambda e: (e.kind == 'Legend', e.kind == 'elite', not e.mob, e.maxHP))
             use(u, 'Quarry (new)')
@@ -2911,7 +2972,7 @@ class Fight:
         if (self.R['sheathe'] and u.has('Return to the Scabbard') and 'Return to the Scabbard' in u.loadout and acts >= 2
                 and t is not None and band(u, t) <= u.reach
                 and u.once['rts'] < (2 if u.has('Never Fully Drawn') else 1) and t is not None and not t.mob
-                and (u.once['onecut'] or u.once['bar'] or u.once['afsb'] or u.once['draw'])
+                and (u.once['onecut'] and TUNE['one_cut'].startswith('fight') or u.once['bar'] or u.once['afsb'] or u.once['draw'])
                 and u.F + 2 >= self.guard_vs(u, t)
                 and t.HP > u.F + u.Edge):
             u.once['rts'] += 1
@@ -2942,10 +3003,10 @@ class Fight:
             if not t.alive():
                 t = self.pick_target(u)
             # movement
-            if band(u, t) > max(u.reach, 0) and u.disc == 'Shadeside Knife' and u.once[('shadestep', self.turn_id)] == 0 \
-                    and (u.T >= 2 or u.S('Concealed')):
+            if band(u, t) > max(u.reach, 0) and (u.has('Shade-Step') or u.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop') \
+                    and u.once[('shadestep', self.turn_id)] == 0 and (u.T >= 2 and TUNE['knife'] == 'drop' or u.S('Concealed')):
                 u.once[('shadestep', self.turn_id)] = 1  # Shade-Step: a free teleport
-                for _ in range(2 if u.T >= 2 else 1):
+                for _ in range(2 if u.T >= 2 and TUNE['knife'] == 'drop' else 1):
                     if band(u, t) > max(u.reach, 0):
                         u.pos += 1 if t.pos > u.pos else -1
                         u.moved_n += 1

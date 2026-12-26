@@ -339,11 +339,16 @@ def parse_disciplines(docs):
                         d["extras"].append({"name": plain(m.group(1)), "text": plain(m.group(2))})
             rows = table(dbody)
             _need(rows and rows[0][0] == "Ability", "disciplines.md", f"the ability table of {name}")
+            rungs = {}  # abilities marked "(from rung 2)": not before that Tier
             for r in rows[1:]:
+                rm = re.search(r"\s*\(from rung (\d)\)", r[1])
+                if rm:
+                    rungs[plain(r[0])] = int(rm.group(1))
+                    r[1] = r[1].replace(rm.group(0), "")
                 tc = type_cell(r[1])
                 _need(tc and (tc[0] != "Active" or slot_ok(tc[1])), "disciplines.md", f"the type and turn slot of {plain(r[0])}")
             d["abilities"] = [
-                {"name": plain(r[0]), "type": type_cell(r[1])[0], "slot": type_cell(r[1])[1], "cost": type_cell(r[1])[2], "text": plain(r[2]),
+                {"name": plain(r[0]), "rung": rungs.get(plain(r[0]), 1), "type": type_cell(r[1])[0], "slot": type_cell(r[1])[1], "cost": type_cell(r[1])[2], "text": plain(r[2]),
                  "talents": [plain(r[3]), plain(r[4])], "mastery": plain(r[5]),
                  "bonus": stat_bonus(plain(r[2])) if type_cell(r[1])[0] == "Passive" else None,
                  "talentBonus": [stat_bonus(plain(r[3])), stat_bonus(plain(r[4]))] if type_cell(r[1])[0] == "Passive" else [None, None],

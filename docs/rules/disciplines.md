@@ -24,7 +24,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability.
+- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead: those are marked *(from rung 2)*, and you can't take them before Tier II.
 - **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability.
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
 - **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
@@ -130,9 +130,9 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a White-Art-touched swordsman.* A swordsman of single, perfect cuts who eventually cuts without a blade.
 
-- **Core trait, *One Cut***: Your first Strike each fight gets +Tier Edge. *Rung 2:* Also on your first Strike after each foe falls.
+- **Core trait, *One Cut***: Your first Strike each round gets +1 Edge.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor and reach Short. *Rung 3:* Ignore 2 Armor and reach Medium.
-- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s bonus, even if that's already spent. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
+- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It ignores Armor and cover, it can't be clashed, and it always gets *One Cut*'s +1 Edge, even if you've already had it this round. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -149,15 +149,15 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a stealth killer of the Shades.* A stealth killer who steps between shadows and strikes the distracted.
 
-- *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Finishing Blow*, *Backstab* and *Mark the Throat* all use this.
-- **Core trait, *Shade-Step*** · Free: Once a turn, teleport one band if you start and end in shadow or Concealment. *Rung 2:* Two bands, from anywhere.
-- *Finishing Blow*: your Strike drops a mob or a standard foe outright if the foe can't see you and is at half HP or less (for a mob, half its bodies or fewer). An elite or a Legend takes + twice your Tier damage instead. Count the foe's real HP: an ability that makes it count as bloodied doesn't help here.
+- *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Backstab* and *Mark the Throat* use this.
+- **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
 - **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
 - **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard. *Rung 5 Ultimate: full wager against each.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Backstab** | Active · Strike | A Strike against a foe that can't see you, with +Tier Edge. | It also ignores Armor | You stay Concealed after the Strike | Add twice your Tier to Edge instead |
+| **Shade-Step** | Active · Free | Once a turn, teleport one band if you start and end in shadow or Concealment. | Teleport up to two bands | You can start and end anywhere | Use it twice a turn |
 | **Fade** | Active · Action | Become Concealed and move one band. | Move two bands | You also gain 1 Flame | Once a round it costs no action |
 | **Poisoned Knife** | Passive | Strikes that hit make the target Poisoned. | Your poison deals damage equal to your Tier, not 1 | Poisoned foes also take a curse on attacks | The poison can't be purged until the fight ends |
 | **Distraction** | Gambit (2 Flame) | The target gains Hatred of an ally you choose. | Distraction reaches Medium | Distraction costs 1 Flame | It affects two targets |
@@ -170,13 +170,14 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *a counter-fighter.* A one-on-one fighter who waits, reads and punishes.
 
-- **Core trait, *Challenge***: Name one foe a fight: you get +1 Defense and +1 to hit against it, and it takes a curse attacking anyone else. *Rung 2:* When your challenged foe falls, Challenge another at once.
+- **Core trait, *Challenge***: Name one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
 - **Halo active, *Riposte*** · Interrupt: Once a round, when your challenged foe misses you, Strike it. *Rung 3:* Riposte against any foe that misses you.
 - **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost. Your challenged foe must attack you if it can. *Rung 5 Ultimate: the counters ignore Guard and Armor.*
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
 | **Parry** | Interrupt | Add +3 to your Defense against one attack. If it misses and you could *Riposte* that foe, you can do so as part of the same interrupt. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
+| **Next Challenger** | Passive (from rung 2) | When your challenged foe falls, Challenge another at once. | You also gain 1 Flame when you do | Your first attack against the new foe gets +1 boon | You Challenge two foes at the start of a fight |
 | **Feint Master** | Passive | Feint costs you 1 less. | The Exposed you cause lasts until the end of the round | Your Feints also Daze the target | A foe you Feint can't use interrupts until your next turn |
 | **Measure** | Active · Action | Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target also drops its weapon | Bind the Blade costs 1 Flame | The target stays Weakened for the rest of the fight |
@@ -191,8 +192,8 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 *an assassin of the shadow schools.* A tracker and assassin who picks one quarry and never lets it go.
 
-- **Core trait, *Quarry*** · Free: Mark one foe at the start of a fight. You always know where it is, it can't hide from you, and your Strikes against it get +1 Edge. When it falls, you can spend an action to mark a new one. *Rung 2:* +2 Edge instead, and when your Quarry falls you mark a new one at once, for free.
-- *Shadow School*: choose one of the six schools below at creation. *Second School* teaches you more. Each gives you one effect in a fight and one outside it. If you learn [the Shadow Arts](styles/the-shadow-arts.md#clans-and-tricks), your Shadow School is your clan there, and the Form is free. A *Second School* gives you its effects, not a second clan.
+- **Core trait, *Shadow School***: Choose one of the six schools below at creation. It gives you one effect in a fight and one outside it. *Second School* teaches you more. If you learn [the Shadow Arts](styles/the-shadow-arts.md#clans-and-tricks), your Shadow School is your clan there, and the Form is free. A *Second School* gives you its effects, not a second clan.
+- *Quarry*: at the start of a fight, mark one foe as your Quarry. You always know where it is. The mark gives no bonus by itself, but some schools and abilities work on your Quarry. When it falls, you can spend an action to mark a new one.
 - *Moth*: **In a fight**, your free move can cover two bands, and difficult features never slow you. **Outside**, you walk on water and along ropes and ledges, and no fall hurts you.
 - *Panther*: **In a fight**, you start Concealed. **Outside**, you make no sound at all, and get +1 die to Sneak.
 - *Wasp*: **In a fight**, your first hit on your Quarry brands it: you see through its eyes, and get +1 Defense against it for the rest of the fight. **Outside**, brand someone with a touch, and for a day you can look through their eyes for a moment at a time. You can keep one brand like this.
@@ -207,6 +208,8 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 | **Unseen Blade** | Passive | A foe that hasn't noticed you counts as Exposed to your first Strike. | That Strike also adds your Tier to damage | You stay hidden after it | Once a fight, treat any foe as unaware of you |
 | **Second School** | Passive | Learn another Shadow School. | Learn two more schools instead of one | After a long rest, you can swap one of your schools for another | You know all six schools |
 | **Trap** | Active · Action | Set a trap at a band within Short: the first foe to enter is Immobile and takes your Edge. | Set two traps | Foes can't see your traps | Your traps also Stun the foe |
+| **Deep Mark** | Passive (from rung 2) | Your Strikes against your Quarry get +1 Edge, and it can't hide from you. | Those Strikes also ignore 1 Armor | You also get +1 Defense against your Quarry | Those Strikes get +2 Edge instead |
+| **Next Trail** | Passive (from rung 2) | When your Quarry falls, mark a new one at once, for free. | You also gain 1 Flame when you do | You also move one band toward it, for free | Once a fight, change your Quarry for free while it still stands |
 | **Hunter's Patience** | Passive | Each round you don't attack your Quarry, gain +1 Flame (max Tier), and your next Strike against it gets +1 Edge (max Tier). | You can gain up to twice your Tier in Flame | You also get +1 Defense in those rounds | Flame stored this way lasts between fights in the same day |
 | **Hamstring** | Gambit (2 Flame) | The Quarry is Immobile and Exposed. | It lasts two rounds | Hamstring costs 1 Flame | The Quarry is also knocked Prone |
 | **Track** | Passive | Out of combat, follow any trail no older than a week. | Follow trails up to a month old | You also learn how hurt or afraid the quarry is | You can follow a trail through doors to other worlds |
