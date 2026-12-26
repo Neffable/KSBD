@@ -94,7 +94,7 @@ To fill one in on screen instead, use the [character creator](creator.md).
 <div class="rung"><span class="box"></span><b>II</b> Trait upgrade <span class="line"></span></div>
 <div class="rung"><span class="box"></span><b>III</b> Halo upgrade <span class="line"></span></div>
 <div class="rung"><span class="box"></span><b>IV</b> Mastery <span class="line"></span></div>
-<div class="rung"><span class="box"></span><b>V</b> Ultimate <span class="line"></span></div>
+<div class="rung"><span class="box"></span><b>V</b> Ability <span class="line"></span></div>
 </div>
 <div class="f w6"><span class="line"></span><span class="lbl">Halo active effect (3+)</span></div>
 </div>

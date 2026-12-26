@@ -27,7 +27,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead. You can't take the ones marked *(from rung 2)* before Tier II.
 - **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Cutter's Halo active has no upgrade.
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
-- **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
+- **Rung 5 (Tier V):** one more ability.
 - Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
 - An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
 - More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
@@ -50,7 +50,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Core trait, *Fed by Wounds***: When a Strike damages you, gain 2 Flame. *Rung 2:* Gain 3 Flame instead, and 1 Halo.
 - *Scarred*: each Scar you carry gives +1 starting Flame in every fight (max +3).
 - **Halo active, *Battle Trance***: +2 Edge on your Strikes, but you take +1 damage from every hit. *Rung 3:* +3 Edge, and +1 more while you carry any Wound.
-- **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed. *Rung 5 Ultimate: every foe of your Tier or lower is Dazed whether or not the target falls, and you regain half your HP.*
+- **Signature, *Heaven-Reaching Blow*** · Strike: Strike any foe in sight, ignoring Guard and Armor. If it defeats them, every foe of a lower Tier is Dazed.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *Tenets***: Write three tenets of the Old Law; one is always "do not kill the innocent". A foe you see break one becomes **Guilty**, and so does a foe that attacks an ally at Close to you. You may Strike a Guilty foe at Guard − 2. *Rung 2:* Guilty foes also take a curse on attacks against your allies.
 - **Halo active, *Burning Emblem***: Allies at Close to you gain +1 Armor. *Rung 3:* The Armor reaches allies within Short, and they gain 1 vigor at the start of your turn.
-- **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage. *Rung 5 Ultimate: the pillar lasts until the end of the fight or until you fall, but a foe can force its way to Close by spending 3 Flame.*
+- **Signature, *Pillar of Basalt*** · Action: Until your next turn, no foe can move to Close with you or your allies there, and Strikes on allies at Close to you hit you instead, at half damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *Unstoppable***: Your Rush moves two bands, and you can push a foe you Rush into one band. Once a round, when you Rush, or push a foe into a hazard or another creature, gain 1 Flame. *Rung 2:* Your Rush moves three bands and pushes two.
 - **Halo active, *Earthshaker***: Each time your Strike hits a foe or you push one, every other foe at Close to it takes your Tier in damage. *Rung 3:* Also knocks them Prone.
-- **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone. *Rung 5 Ultimate: the line goes to Extreme and you can turn once along it.*
+- **Signature, *Through the Wall*** · Strike: Charge in a line out to Long: every foe in the line takes Strike damage at your full Flame and is pushed aside, Prone.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *The Crew***: You come with a **Lackeys** mob of four bodies that acts on your turn and is yours alone. Their threshold is your Tier + 2, so the crew toughens as you climb. Lost lackeys come back between fights. *Rung 2:* The crew grows by two, and its members get +1 Defense.
 - **Halo active, *Loyalty***: Each lackey Press that hits gives you 1 Flame as well. *Rung 3:* It also gives the lackey's target −1 Guard.
-- **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame. *Rung 5 Ultimate: the crew comes back to full first, even if none were standing, and the target is also Stunned.*
+- **Signature, *That's Our Boss!*** · Action: With at least one lackey standing, the whole crew piles on one foe. It's Immobile and Exposed, and every Press against it this round gives double Flame.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *One Cut***: Your first Strike each round gets +Tier Edge.
 - **Halo active, *Hair-Fine Edge***: Your Strikes ignore 1 Armor.
-- **Signature, *Bladeless Cut*** · Strike: A Strike at any foe in sight, with or without a sword. It can't be clashed, and it always gets *One Cut*'s bonus. *Rung 5 Ultimate: cut every foe in sight, each at your full wager.*
+- **Signature, *Final Slash*** · Strike: A Strike that can't be clashed and always gets *One Cut*'s bonus. If it hits, it's a crit.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - *Out of sight*: a foe **can't see you** while you're Concealed or it's Blinded. Check as you attack, before the attack ends your Concealment. *Backstab* and *Mark the Throat* use this.
 - **Core trait, *Finishing Blow***: Your Strikes get +2 Edge against a foe at half HP or less (for a mob, half its bodies or fewer).
 - **Halo active, *Smokeless Dark***: You're Concealed at the start and at the end of each of your turns (this overrides Halo's normal ban on stealth). *Rung 3:* Also +1 Defense while Concealed.
-- **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard. *Rung 5 Ultimate: full wager against each.*
+- **Signature, *Knife in the Dark*** · Strike: Vanish and Strike every foe within Short once each, wager split as you choose, ignoring Guard.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *Challenge***: Name one foe at the start of a fight. You get +1 Defense and +1 to hit against it.
 - **Halo active, *Riposte*** · Interrupt: Once a round, when your challenged foe misses you, Strike it. *Rung 3:* Riposte against any foe that misses you.
-- **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost. Your challenged foe must attack you if it can. *Rung 5 Ultimate: the counters ignore Guard and Armor.*
+- **Signature, *Perfect Counter*** · Action: Spend all your Flame as one wager. Until your next turn, every attack against you misses and is answered by a Strike with that whole wager, at no further cost. Your challenged foe must attack you if it can.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - *Toad*: **In a fight**, your body hides its own weapons: you can't be Disarmed, and your first hit each fight leaves the foe Poisoned. **Outside**, no search finds what you carry, and you can hide one small thing inside your body.
 - *Wolf*: **In a fight**, a pack-mate (a beast or a person) harries your Quarry: your first Press against it each round gives 1 more Flame. The pack-mate can't be targeted, takes no turns of its own, and uses your numbers when *Pack* has it attack. **Outside**, it scouts, guards and carries messages for you.
 - **Halo active, *Shadow-Step*** · Free: Once a round, teleport to Close with your Quarry. While it's active, your Strikes against your Quarry get +1 boon. *Rung 3:* Teleport any number of times a round, ignoring Withdraw.
-- **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice. *Rung 5 Ultimate: the Strike can't be clashed and ignores Guard.*
+- **Signature, *The Empty One Watches*** · Strike: Vanish from the fight. At the start of your next turn, appear at Close to your Quarry and Strike, counting your wagered Flame twice.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -228,7 +228,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - *Kindle*: as an action, spend Flame to give an ally within Medium that much Flame, or vigor equal to twice that.
 - **Core trait, *Shared Flame***: When you Kindle, the ally also gains 1 Halo. *Rung 2:* The ally also gains vigor equal to your Tier.
 - **Halo active, *Corona***: Allies within Short gain 1 Flame at the start of their turns. *Rung 3:* Allies within Medium, and they gain 1 vigor too.
-- **Signature, *Sun Among Us*** · Action: Every ally in the scene gains Flame to 10 and 3 Halo. *Rung 5 Ultimate: every ally may also use their own Signature this round regardless of Halo.*
+- **Signature, *Sun Among Us*** · Action: Every ally in the scene gains Flame to 10 and 3 Halo.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -247,7 +247,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *Paradox Prayer*** · Free: Once a turn, give an ally within Short a boon or a foe a curse on its rolls until the end of its next turn. *Rung 2:* Both at once.
 - **Halo active, *Two Truths***: Each of your prayers affects two targets. *Rung 3:* Three targets, and the boon or curse is doubled.
-- **Signature, *Atru's Answer*** · Action: For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse. *Rung 5 Ultimate: it lasts for the rest of the fight, or until you're defeated.*
+- **Signature, *Atru's Answer*** · Action: For every roll in the next round, allies roll twice and keep the better, and foes roll twice and keep the worse.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -266,7 +266,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 - **Core trait, *Anything Is a Weapon***: Improvised weapons work as real ones for you. Once per fight, break one to cancel a Strike against you or an ally at Close to you. *Rung 2:* Twice per fight.
 - **Halo active, *Drunken Flow***: Every attack that misses you gives you +1 Defense until your next turn. *Rung 3:* Also gives you 1 Flame.
-- **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned. *Rung 5 Ultimate: the Strike's damage is doubled.*
+- **Signature, *Sparrow Pecks the Ox*** · Strike: A Strike that ignores Guard, Scale and size. The target is knocked Prone and Stunned.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -286,7 +286,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Core trait, *Student***: Choose one ally as your student. *Instruct* · Action: name a foe, and either Press or Strike. The next time your student makes that attack against that foe, they get +1 Flame, and +1 boon if it's a Strike. *Rung 2:* Instruct is a free action once a round.
 - *Lineage*: your student can learn your style's lineage node from you (see [Martial styles as trees](trees.md#martial-styles-as-trees)).
 - **Halo active, *Rooted Mountain***: You can't be moved, and gambits against you automatically fail. *Rung 3:* Also allies at Close to you.
-- **Signature, *Sublime Parry*** · Action: Until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage. *Rung 5 Ultimate: every attack against you or your student misses on a d6 roll of 3–6.*
+- **Signature, *Sublime Parry*** · Action: Until your next turn, any attack that misses you or your student is turned back on the attacker for its full damage.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -331,7 +331,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 - **Core trait, *Imperceptible Speed*** · Free: Once a round, after any ally acts, move one band (ignoring Withdraw). *Rung 2:* Two bands, or teleport one.
 - *Fold Space*: your free move can be a teleport, up to Medium.
 - **Halo active, *Shade Left Behind*** · Interrupt: When you teleport, you leave a shade where you were. Use your interrupt to swap back to the shade's position. *Rung 3:* The swap is free once a round, and attacks on the shade lose their Flame.
-- **Signature, *Cut the Moment*** · Action: Take a full extra turn immediately after this one. *Rung 5 Ultimate: take two.*
+- **Signature, *Cut the Moment*** · Action: Take a full extra turn immediately after this one.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -352,7 +352,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 - **Core trait, *Transmute*** · Free: Once a turn, add or remove one feature of the scene (cover, high ground, difficult, hazard) up to Medium away. *Rung 2:* Two features.
 - *Iron to Gold*: turning one feature into another at the same band, such as cover into a hazard, counts as one change, not two.
 - **Halo active, *Living Ground***: Features you've made also count as hazards for foes (2 damage). *Rung 3:* Hazards you've made deal your Tier + 2.
-- **Signature, *Remake the Field*** · Action: Rewrite every feature at Short or closer, and up to three foes there are Immobile. *Rung 5 Ultimate: every band in the scene, every foe Immobile.*
+- **Signature, *Remake the Field*** · Action: Rewrite every feature at Short or closer, and up to three foes there are Immobile.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 - **Will rider**: Your Will die resets to its highest value when you drop a foe.
 - **Core trait, *Words of Power***: You learn the verbs Cut and Bind free, and your spells are Words of power, shouted aloud: your Cut spells (*PERISH* and the rest) add your Will die to Edge, and when they do it drops only to half (round up) instead of to 1. *Rung 2:* Learn one more verb free, and your spells reach one band further.
 - **Halo active, *Thunderous***: Your Words also push the target one band. *Rung 3:* Two bands, and into a hazard it's Dazed.
-- **Signature, *The Great Word*** · Strike: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists. *Rung 5 Ultimate: full damage to all.*
+- **Signature, *The Great Word*** · Strike: A Word that hits every foe up to Long, ignoring Guard. Foes of a higher Tier take half damage, since their will resists.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
@@ -393,7 +393,7 @@ Each Art Discipline is tied to one colour of the Art. Red-White, the Art that wo
 - **Core trait, *Platinum Silk***: Fine clothing gives Armor 1 and works as a weapon that reaches Short. In shabby clothes you take a curse on everything. *Rung 2:* Armor 2, reaching Medium.
 - *Exquisite*: Feint costs you 1 less Flame, and the Exposed you create lasts until the end of the round.
 - **Halo active, *Writhing Shadow***: Anyone who strikes one of your illusions is Dazed. *Rung 3:* Also Pacified.
-- **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real. *Rung 5 Ultimate: all the changes become real, and foes stay Pacified another round.*
+- **Signature, *House of Smoke*** · Action: For one round, rearrange every feature at Short or closer as an illusion, and every foe there is Pacified. At the end of the round, as many changes as your Will die shows become real.
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |

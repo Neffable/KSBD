@@ -1580,7 +1580,7 @@
       feat("Core trait" + (d.core.slot ? " · " + d.core.slot : ""), d.core.name, d.core.text, S.tier >= 2 && d.core.upgrade ? "Rung 2: " + d.core.upgrade : "");
     d.extras.forEach(function (e) { det += feat("Trait", e.name, e.text); });
     det += feat("Halo 3+" + (d.halo.slot ? " · " + d.halo.slot : ""), d.halo.name, d.halo.text, S.tier >= 3 && d.halo.upgrade ? "Rung 3: " + d.halo.upgrade : "") +
-      feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text, S.tier >= 5 && d.signature.upgrade ? "Ultimate: " + d.signature.upgrade : "") + "</div>";
+      feat("Signature" + (d.signature.slot ? " · " + d.signature.slot : ""), d.signature.name, d.signature.text) + "</div>";
     h += section("Discipline", esc(d.name), cards + det);
     var fa = freeAbilities(), ta = takenAbilities().length;
     var ab = '<p class="kc-hint">Each ability comes with one of two talents: pick A or B. ' + fa + " abilities are free at Tier " + ROMAN[S.tier] + "; after that each costs 3 XP, and so does learning an ability's other talent. Greyed-out options can't be bought: tap one to see why." + lockedHint() + (S.tier >= 4 ? " At Tier IV one ability also gets its mastery." : "") + '</p><div class="kc-abils">';
@@ -2430,7 +2430,7 @@
     of.adv.forEach(function (a) { h += F(6, a.name, "Advantage"); });
     h += F(6, of.halo.name, "Passive Halo effect") + "<h4>Nature</h4>" + '<p class="fill">' + esc(nat.name + (S.fated && S.destiny ? ": my destiny is to " + S.destiny : "")) + "</p></div>";
     h += '<div class="panel"><h4>Discipline ladder</h4><div class="ladder">';
-    var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", "Ultimate", d.signature.name + " Ultimate"]];
+    var rungs = [["I", "Core trait", d.core.name], ["II", d.core.upgrade ? "Trait upgrade" : "Ability", d.core.upgrade ? d.core.name + "+" : ""], ["III", d.halo.upgrade ? "Halo upgrade" : "Ability", d.halo.upgrade ? d.halo.name + "+" : ""], ["IV", "Mastery", S.mastery], ["V", "Ability", ""]];
     rungs.forEach(function (r, i) {
       h += '<div class="rung"><span class="box' + (S.tier > i ? " x" : "") + '"></span><b>' + r[0] + "</b> " + r[1] + " " + L(S.tier > i ? r[2] : "") + "</div>";
     });
@@ -2497,7 +2497,7 @@
     h += card(d.core.name, "Core trait", d.core.text + (S.tier >= 2 && d.core.upgrade ? " Rung 2: " + d.core.upgrade : ""), d.core.slot);
     d.extras.forEach(function (e) { h += card(e.name, "", e.text); });
     h += card(d.halo.name, "Halo active 3+", d.halo.text + (S.tier >= 3 && d.halo.upgrade ? " Rung 3: " + d.halo.upgrade : ""), d.halo.slot);
-    h += card(d.signature.name, "Signature", d.signature.text + (S.tier >= 5 && d.signature.upgrade ? " Ultimate: " + d.signature.upgrade : ""), d.signature.slot);
+    h += card(d.signature.name, "Signature", d.signature.text, d.signature.slot);
     tk.forEach(function (a) {
       var m = S.abilities[a.name];
       var tal = m.both ? " Talents: " + a.talents[0] + "; " + a.talents[1] + "." : " Talent: " + a.talents[m.talent] + ".";
