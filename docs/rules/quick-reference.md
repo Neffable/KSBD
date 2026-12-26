@@ -78,7 +78,7 @@ Roll a d6 for each dot in the action and each dot in the Attribute that fits, an
 | **Edge** | Added to your Strike's damage: your Tier and your weapon. It's also the name of a Path |
 | **Exposed** | Can be Struck once with any amount of Flame, whatever their Guard or Tier. Lasts a round |
 | **Flame** | Your momentum in a fight. A Press builds it and a Strike spends it ([Flame](combat.md#flame)) |
-| **Form** | The stance a martial style teaches first. You're in one at a time ([Change Form](styles.md#change-form)) |
+| **Form** | The stance a martial style teaches first. You're in one at a time ([Change Form](styles.md#change-form)), or in none if you [drop it](styles.md#drop-form) |
 | **Gambit** | An attack that does something other than damage ([Gambits](combat.md#gambits)) |
 | **Guard** | The least Flame a Strike against you needs. It's 2 + your Tier, and 1 more on the Breath Path |
 | **Halo** | How brightly your power is showing, from 0 to 10. It unlocks your bigger moves ([Halo](combat.md#halo)) |

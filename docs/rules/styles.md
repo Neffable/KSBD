@@ -63,9 +63,21 @@ Every martial art style in the lore is its own ability tree, built to the shape 
 - **Leaving Ki Rata breaks your focus.** Until the start of your next turn you're Exposed to the next Strike against you.
 - **A beast can't change Form**, unless it knows *The Beast Learns*, and then once a fight (see [Howl of the Cursed](#howl-of-the-cursed)). It takes its Hide along, but leaves the rest of what *Cursed Flesh* gives, as with any other Form.
 
+**Drop your Form** · Free: once on each of your turns, before you attack, let your Form go and stand in none.
+{ #drop-form }
+
+- **What you lose.** The Form's effect, its upgrades and its keystones. Everything else you own [stays on](#always-on), and your techniques still work. With no Form you have no colour of the Art either, so your Turn spells aren't ready.
+- **Taking one up again** is a *Change Form*, for an action, even if it's the Form you just dropped. What it had stored is still waiting in it.
+- **The rest works like changing Form.** Nothing starts over, your HP follows the same rule, and leaving Ki Rata breaks your focus.
+- **You don't get your breath back.** If you're winded when you drop [Sword Hand](#pattram-sword-hand), you stay winded, with the curse and the one action a turn, until you drop a foe or change to another Form.
+- **Gem Skin keeps its own rule.** You can let it go and take it back for free, once a turn. If you've dropped a different Form, going into Gem Skin takes the action.
+- **A beast can't drop its Form**, even if it knows *The Beast Learns*.
+
 ??? note "Design note"
 
     You used to choose one Form for the whole fight. Ethan wanted fighters who know two styles to switch in the middle of one, with no limit on how often. The action is the price: a turn spent changing is a turn without a Press or a Strike. In the [mock fights](playtest.md#changing-form-in-a-fight), two styles you switch between are no stronger than one style that cost the same XP, so it needs no limit.
+
+    Dropping your Form is free because Ethan wanted it to be. It has to come before you attack, as with letting go of the gem skin, so that nobody can strike with a Form and then slip out of its price.
 
 **Armour in a Form.** Each style names the heaviest [armour](equipment.md#armour) you can wear in its Form: *None*, *Light* or *Any*. In heavier armour you can't be in that Form.
 { #armour-in-a-form }
