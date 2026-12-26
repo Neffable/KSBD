@@ -144,7 +144,7 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
-    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('edge') or before ('auto', the others are hit without a check; 'split')
+    through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
     talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
     school='Wolf',             # the Hunter's Shadow School: Moth, Panther, Wasp, Scorpion, Toad or Wolf ('' for none)
@@ -3529,7 +3529,8 @@ class Fight:
                 self.strike(u, t, label='Artless Strike', exposed=True, declare=dec)
                 return
         if 'Through Many' in u.loadout and u.disc == 'Cutter':
-            near = sorted((e for e in self.enemies(u) if e is not t and at_close(e, t)), key=lambda e: e.HP if not e.mob else 0)
+            line = lambda e: TUNE['through_many'] == 'line' and e.pos != u.pos and band(u, e) <= u.reach and (t.pos - u.pos) * (e.pos - u.pos) >= 0
+            near = sorted((e for e in self.enemies(u) if e is not t and (at_close(e, t) or line(e))), key=lambda e: e.HP if not e.mob else 0)
             if TUNE['through_many'] == 'split':
                 near = [e for e in near if u.F >= self.guard_vs(u, e)][:2]
                 if near and u.F >= g:
@@ -3546,11 +3547,13 @@ class Fight:
                 roll = u.cut_roll
                 if isinstance(hit, int) and hit:
                     for o in near[:2]:
-                        if TUNE['through_many'] == 'edge' and roll is not None and roll < o.defense(u) + self.cover(u, o):
+                        if TUNE['through_many'] in ('edge', 'line') and roll is not None and roll < o.defense(u) + self.cover(u, o):
                             self.L(f'      Through Many: the same roll misses {o.name}.')
                             continue
                         self.L(f'      Through Many: {o.name} takes {u.Edge}.')
                         self.damage(o, u.Edge, u)
+                        if u.has('Through Many B'):
+                            self.add_flame(u, 1)
                 return
         self.strike(u, t, declare=dec and (u.F >= g or ex))
 

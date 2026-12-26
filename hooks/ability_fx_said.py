@@ -280,7 +280,7 @@ SAID = {
     "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
     "When your Quarry falls, mark a new one at once, for free": NOTE,
     "Strike one foe": [A(kind="strike")],
-    "If it hits, up to two other foes in the same band each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
+    "If it hits, up to two other foes in the same band or in a line within range each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
@@ -1172,7 +1172,7 @@ TALENTS = {
         "Once a round it works without a roll": [irider("Cut the Arrow", set={"chance": 0})]},
     "Through Many": {
         "Hit up to two more foes": [rider("Through Many", alsoMax=4)],
-        "The Strike reaches Medium": [rider("Through Many", reach=2)],
+        "Gain 1 Flame for each other foe it hits (max 2)": [rider("Through Many", alsoFlame=2)],
         "The other foes take the same damage as the first": [rider("Through Many", alsoFull=1)]},
     "Edge Sense": {
         "+2 Defense against edged weapons instead": [prider("Edge Sense", set={"n": 2})],

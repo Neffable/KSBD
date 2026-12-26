@@ -1240,6 +1240,8 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 
 **Still Mind** (December 2026). It used to stop every Daze and give 1 Flame on a turn that started with no foe at Close, which paid a swordsman for staying away. Its talents and mastery each added one more status. Now it lets you ignore one Daze, Pacified or Hatred a round. The Cutter goes from 73% to 72% of Hard and Deadly fights (600 each). Foes in the mock fights rarely use Pacified or Hatred, so the talents barely show there.
 
+**Through Many cuts along a line** (December 2026). The other foes can now stand in the same band or in a straight line from you through the first, as long as the Strike reaches them. The second talent used to give the Strike reach out to Medium, and now gives 1 Flame for each other foe hit (max 2). In the Hard and Deadly fights (600 each) a Cutter wins 72% without *Through Many*, 77% with it either way, and 79–80% with the new talent. The line adds little there because a sword only reaches Close.
+
 **The Duellist's list** (December 2026). *Next Challenger* can be taken from Tier I, *Parry* is only +3 Defense against one attack, and *Second Intention* (keep all your Flame when a Strike misses) is gone. The Duellist wins 78% of the Hard and Deadly fights (600 each), where it won 83%. Nearly all of that is *Second Intention*: a missed Strike now costs its Flame, as it does for everyone else. *Parry* and *Riposte* are separate interrupts again, so doing both takes *Parry*'s mastery or two rounds, which makes no difference to the win rate. `TUNE=duel=old` goes back to the old list.
 
 `TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
