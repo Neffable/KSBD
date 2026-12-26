@@ -1627,7 +1627,7 @@
     discsFor(S.path).forEach(function (x) {
       var dw = S.discipline !== x.name ? lockedWhy("core") : "";
       cards += '<button type="button" class="kc-card' + (S.discipline === x.name ? " on" : "") + (dw ? " no" : "") + '"' + attrs("discipline", x.name) + blocked(dw) + '><span class="kc-card-t">' + esc(x.name) + "</span>" +
-        (x.colour ? '<span class="kc-card-s">' + esc(x.colour) + " Art</span>" : "") + '<span class="kc-card-b">' + esc(x.plays) + '</span><span class="kc-card-s">' + esc(x.flavour) + "</span></button>";
+        (x.colour ? '<span class="kc-card-s">' + esc(x.colour) + " Art</span>" : "") + '<span class="kc-card-b">' + esc(x.plays) + "</span>" + (x.flavour ? '<span class="kc-card-s">' + esc(x.flavour) + "</span>" : "") + "</button>";
     });
     cards += "</div>";
     var det = '<div class="kc-detail">' + feat(path(S).mechanic, "Path", path(S).mechanicText) + (d.rider ? feat(d.rider.name, "", d.rider.text) : "") +

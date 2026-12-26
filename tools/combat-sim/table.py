@@ -144,6 +144,7 @@ TUNE = dict(
     bladeless_armor=False,     # with 'bladeless': the Cutter's Signature, Bladeless Cut, ignores Armor (before: True)
     sig_halo='after',          # a Signature lowers Halo once it's finished (before: 'before', as it starts)
     duel='now',                # the Duellist's list: Next Challenger from Tier I, Parry without a free Riposte, no Second Intention (before: 'old'; one step at a time: 'parry', only the Parry change, and 'intent', only Second Intention gone)
+    riposte='free',            # Riposte answers only the challenged foe and takes no interrupt (before: 'old', an interrupt, any foe from Tier III; 'challenged': an interrupt, only the challenged foe)
     through_many='',           # build: the Cutter takes Through Many in place of Parting Cut, with the text now ('line': also foes in a line within reach) or before ('edge', only the same band; 'auto', the others are hit without a check; 'split')
     still_mind='round',        # Still Mind stops one Dazed, Pacified or Hatred a round ('old': never Dazed, 1 Flame with no foe at Close)
     talents='bought',          # each talent costs 2 XP on its own, so the kits below have theirs from Tier II, once the XP reaches (before: 'free', one with every ability)
@@ -1928,11 +1929,11 @@ class Fight:
         self.opening(t, a, kind)
         parried = TUNE['edge_review'] and TUNE['duel'] in ('old', 'intent') and getattr(t, 'parrying', False)  # Parry and Riposte were one interrupt
         t.parrying = False
-        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
-                and (parried or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
+        if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or TUNE['riposte'] == 'old' and t.T >= 3) \
+                and (parried or TUNE['riposte'] == 'free' or self.interrupt_free(t)) and t.once['riposte_r'] != self.round and a.alive() and band(t, a) <= t.reach \
                 and (t.F >= self.guard_vs(t, a) or a.mob) and t.F >= 1:
             t.once['riposte_r'] = self.round  # Riposte
-            if not parried:
+            if not parried and TUNE['riposte'] != 'free':
                 self.spend_interrupt(t)
             use(t, 'Riposte (Halo)')
             self.L(f'    {t.name} ripostes:')
