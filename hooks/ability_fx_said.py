@@ -280,7 +280,7 @@ SAID = {
     "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
     "When your Quarry falls, mark a new one at once, for free": NOTE,
     "Strike one foe": [A(kind="strike")],
-    "If it hits, up to two other foes in the same band each take damage equal to your Edge": [A(alsoMax=2)],
+    "If it hits, up to two other foes in the same band each take damage equal to your Edge, if the same roll also meets their Defense": [A(alsoMax=2)],
     "Armor doesn't reduce it": NOTE,
     "End one status or other ongoing effect on yourself": [me("clear")],
     "The Quarry is Immobile and Exposed": [A(kind="gambit", st=["Immobile", "Exposed"], **iff("tQuarry"))],
@@ -1234,10 +1234,6 @@ TALENTS = {
         "If nobody clashes, gain 1 Flame": [tag("hiddenFlame")],
         "A clasher who loses to your hidden wager also loses 1 Flame": [tag("hiddenDrain")],
         "Once a fight, add your Tier to your total after the reveal": [P("clash", n="T", once="fight", **iff("!clasher"))]},
-    "Second Intention": {
-        "You also gain 1 Flame": [trig("strikeMiss", "flame", 1)],
-        "Your next attack gets +1 boon": [trig("strikeMiss", "nextBoon", 1)],
-        "Once a fight, make another Strike right away after a miss": [P("again", n=1, miss=1, once="fight")]},
     "Unseen Blade": {
         "That Strike also adds your Tier to damage": [P("dmg", n="T", on="strike", **iff("first", "concealed"))],
         "You stay hidden after it": [P("stay", n=1, **iff("first"))],

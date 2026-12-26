@@ -1202,7 +1202,7 @@ Ethan's rules for a Discipline's base benefit (December 2026): it's passive, and
 
 - **Cutter.** *One Cut* gives +Tier Edge on your first Strike each round. It gave that on your first Strike each fight, and from rung 2 also after each foe fell.
 - **Shadeside Knife.** *Finishing Blow* gives +2 Edge against a foe at half HP or less, seen or not. It dropped a foe that couldn't see you. *Shade-Step* is now an ability to pick.
-- **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the rung-2 ability *Next Challenger*.
+- **Duellist.** *Challenge* no longer curses the foe's attacks on others. Its upgrade is the ability *Next Challenger* (first from rung 2, now from Tier I).
 - **The Hunter.** The *Shadow School* is the base benefit. The Quarry is still marked, but the mark gives no bonus. *Deep Mark* (+1 Edge against it) and *Next Trail* (a free new mark) are rung-2 abilities.
 
 Party win rate with each Discipline in the Edge seat, over the Hard and Deadly fights (600 each). Every character has as many Discipline abilities as their Tier allows:
@@ -1220,9 +1220,11 @@ Party win rate with each Discipline in the Edge seat, over the Hard and Deadly f
 - **The sample fights** go from 90% to 88% won at Hard and from 78% to 77% at Deadly. Standard stays at 99%.
 - The simulation's Hunter has the Wolf school. Its pack-mate now gives the Flame the rules say. Before, it did nothing at range.
 
-**Through Many no longer splits its damage** (December 2026), because working out the shares was slow. It's now one Strike, and a hit deals your Edge to up to two other foes in the band. A Cutter who takes it in place of *Parting Cut* wins 78% of the Hard and Deadly fights (500 each), against 74% without it. With the split it was a bad pick: 70%. It helps most at Tiers I, II and IV and hardly changes Tiers III and V. `TUNE=through_many=edge` and `=split` run the two versions.
+**Through Many no longer splits its damage** (December 2026), because working out the shares was slow. It's now one Strike, and a hit deals your Edge to up to two other foes in the band, if the same roll also meets their Defense. A Cutter who takes it in place of *Parting Cut* wins 78% of the Hard and Deadly fights (500 each), against 74% without it. With the split it was a bad pick: 70%. It helps most at Tiers I, II and IV and hardly changes Tiers III and V. Without the check against each foe's Defense it won the same 78%. `TUNE=through_many=edge` runs the rule, `=auto` leaves out that check and `=split` is the old text.
 
-`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
+**The Duellist's list** (December 2026). *Next Challenger* can be taken from Tier I, *Parry* is only +3 Defense against one attack, and *Second Intention* (keep all your Flame when a Strike misses) is gone. The Duellist wins 78% of the Hard and Deadly fights (600 each), where it won 83%. Nearly all of that is *Second Intention*: a missed Strike now costs its Flame, as it does for everyone else. *Parry* and *Riposte* are separate interrupts again, so doing both takes *Parry*'s mastery or two rounds, which makes no difference to the win rate. `TUNE=duel=old` goes back to the old list.
+
+`TUNE=one_cut=fight,knife=drop,challenge_curse=True,edge_picks=False,duel=old` goes back to the old text, and `TUNE=one_cut=round_one` tries +1 each round.
 
 ## Discipline balance
 

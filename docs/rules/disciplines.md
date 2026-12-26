@@ -24,7 +24,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 ## How a Discipline works
 
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
-- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead: those are marked *(from rung 2)*, and you can't take them before Tier II.
+- **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead. You can't take the ones marked *(from rung 2)* before Tier II.
 - **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability.
 - **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
 - **Rung 5 (Tier V):** the Signature's **Ultimate**, and one more ability.
@@ -142,7 +142,7 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 | **Sever** | Active · Free (3 Flame) | End one status or other ongoing effect on yourself. | Sever costs 2 Flame | That effect can't be put on you again until the end of the next round | It ends every ongoing effect on you |
 | **Still Mind** | Passive | You can't be Dazed. When you start your turn with no foe at Close, gain 1 Flame. | You also can't be Pacified | Gain 1 Flame whenever a foe tries to Daze you | You also can't be given Hatred |
 | **Cut the Arrow** | Interrupt | Turn a ranged attack or missile into a miss on a d6 roll of 4–6. | It works on a roll of 3–6 | It also works against Words of power and other Art attacks | Once a round it works without a roll |
-| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band each take damage equal to your Edge. Armor doesn't reduce it. | Hit up to two more foes | The Strike reaches Medium | The other foes take the same damage as the first |
+| **Through Many** | Active · Strike | Strike one foe. If it hits, up to two other foes in the same band each take damage equal to your Edge, if the same roll also meets their Defense. Armor doesn't reduce it. | Hit up to two more foes | The Strike reaches Medium | The other foes take the same damage as the first |
 | **Edge Sense** | Passive | +1 Defense against edged weapons. | +2 Defense against edged weapons instead | Crits from edged weapons count as normal hits | Edged weapons can't touch you on a d6 roll of 6 |
 
 ### Shadeside Knife
@@ -176,8 +176,8 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 
 | Ability | Type | Effect | Talent A | Talent B | Mastery (rung 4) |
 | --- | --- | --- | --- | --- | --- |
-| **Parry** | Interrupt | Add +3 to your Defense against one attack. If it misses and you could *Riposte* that foe, you can do so as part of the same interrupt. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
-| **Next Challenger** | Passive (from rung 2) | When your challenged foe falls, Challenge another at once. | You also gain 1 Flame when you do | Your first attack against the new foe gets +1 boon | You Challenge two foes at the start of a fight |
+| **Parry** | Interrupt | Add +3 to your Defense against one attack. | Add 5 instead of 3 | Gain 1 Flame if the attack misses | Once a round it doesn't use your interrupt |
+| **Next Challenger** | Passive | When your challenged foe falls, Challenge another at once. | You also gain 1 Flame when you do | Your first attack against the new foe gets +1 boon | You Challenge two foes at the start of a fight |
 | **Feint Master** | Passive | Feint costs you 1 less. | The Exposed you cause lasts until the end of the round | Your Feints also Daze the target | A foe you Feint can't use interrupts until your next turn |
 | **Measure** | Active · Action | Learn the challenged foe's Defense, Armor and one ability; gain 2 Flame. | You also get +1 boon on your next attack against it | Once a fight it costs no action | Learn all its abilities |
 | **Bind the Blade** | Gambit (2 Flame) | The target is Weakened. | The target also drops its weapon | Bind the Blade costs 1 Flame | The target stays Weakened for the rest of the fight |
@@ -185,7 +185,6 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 | **Lunge** | Active · Strike | A Strike that reaches Short, then move to Close. | The Strike gets +1 Edge | Moving afterwards never counts as Withdrawing | The Strike reaches Medium |
 | **Overbear** | Interrupt | When your Strike is clashed and the clasher's total matches or beats yours, add more Flame to your total. Then the clash resolves; it can't be answered again. | Also add your Tier to the new total | If you still lose, keep half your wager | Once a round it doesn't use your interrupt |
 | **Hidden Reserve** | Passive | When you Strike, keep your wager hidden (dice under your hand) until anyone who means to clash has bid; then reveal it. | If nobody clashes, gain 1 Flame | A clasher who loses to your hidden wager also loses 1 Flame | Once a fight, add your Tier to your total after the reveal |
-| **Second Intention** | Passive | When a Strike misses, keep all your Flame. | You also gain 1 Flame | Your next attack gets +1 boon | Once a fight, make another Strike right away after a miss |
 | **Salute** | Passive | Out of combat, a formal duel you call can't be refused by anyone who cares about honour. | Win the duel and gain a Merit point | The loser owes you 1 Debt | Even devils and angels must honour it |
 
 ### The Hunter
