@@ -337,6 +337,8 @@
     var tr = tree(t), r = tr.rules || {};
     if (id === "root") {
       if (free[t]) return 0;
+      // the angel's free style root, before they've picked which style it is
+      if (S.origin === "Angel" && tr.kind === "style" && !has(t, "root") && !Object.keys(free).some(function (n) { return /Holy Fire/.test(free[n]); })) return 0;
       return r.rootCost || (r.rootTier || 1) + 2;
     }
     // A node costs its Tier + 2 XP (3 at Tier I ... 7 at Tier V); keystones cost 2 more.
@@ -3097,6 +3099,7 @@
     groupDots: groupDots, groupMax: ATTR_GROUP_DOTS, actionsUsed: actionFreeUsed, actionsFree: function () { return actionCap().total; }, actionTop: ACTION_FREE_TOP,
     specCount: specCount, specMax: specialtyMax, meritPoints: meritPoints, meritFree: meritFree,
     tree: tree, treeBlock: treeBlock, nodeGate: nodeGate, owned: owned, has: has, xpLeft: xpLeft, forms: formOptions, formFits: formFits, formName: function (f) { return formInfo(f).name; }, armourLimit: function (f) { return limitText(armourLimit(f)); },
+    extraAbilities: function () { return Math.max(0, takenAbilities().length - freeAbilities()); }, actionsBought: actionBought, specsBought: specBought,
     canPay: function (t, id) { return !xpBlock(nodeCost(t, id, freeRootTree()), ""); },
     artColours: artColours, homeColour: homeColour, knows: knows, wordGate: wordGate,
     artifact: artifactRating, relicMaterial: relicMaterial, relicPowers: relicPowers, relicOwned: ownedRelicPowers, relicGate: relicGate,
