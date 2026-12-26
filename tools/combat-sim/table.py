@@ -1773,6 +1773,7 @@ class Fight:
     def counter(self, t, a, kind):
         """Perfect Counter: the attack misses and the Duellist answers with a Strike at full Flame."""
         self.L(f'    {a.name}\'s {kind} against {t.name} misses: Perfect Counter.')
+        self.opening(t, a, 'counter')
         use(t, 'Perfect Counter')
         ult = t.T >= 5
         if TUNE['edge_review']:  # one wager, paid once, for every counter
@@ -1801,15 +1802,24 @@ class Fight:
             use(t, 'Double')
             self.L(f'    {a.name} attacks {t.name}\'s double: it bursts like smoke, and {a.name} loses 1 Flame.')
             self.writhing(t, a)
+            self.opening(t, a, 'double')
             return True
         return False
 
+    def opening(self, t, a, kind='strike'):
+        """Opening, Edge's Path mechanic: once a round, a foe you can see misses an attack against anyone.
+        EDGE_MISS=own is Untouched, the mechanic before it: a foe's Strike misses you."""
+        if not TUNE['one_mechanic'] or a.side != 'foe':
+            return
+        for p in self.pcs if sim.EDGE_MISS == 'any' else [t] if kind == 'strike' else []:
+            if p.path == 'Edge' and p.alive() and p.once['opening_r'] != self.round and (not p.S('Blinded') or at_close(p, a)):
+                p.once['opening_r'] = self.round
+                self.add_flame(p, 1)
+                use(p, 'Opening')
+                self.L(f'      Opening: {p.name} gains 1 Flame.')
+
     def on_missed(self, t, a, kind='strike'):
-        if TUNE['one_mechanic'] and kind == 'strike' and t.path == 'Edge' and t.alive() and t.once['untouched_r'] != self.round:
-            t.once['untouched_r'] = self.round  # Untouched, Edge's Path mechanic
-            self.add_flame(t, 1)
-            use(t, 'Untouched')
-            self.L(f'      Untouched: {t.name} gains 1 Flame.')
+        self.opening(t, a, kind)
         parried = TUNE['edge_review'] and getattr(t, 'parrying', False)  # Parry and Riposte are one interrupt
         t.parrying = False
         if t.disc == 'Duellist' and t.halo >= 3 and (a is getattr(t, 'challenged', None) or t.T >= 3) \
@@ -4089,6 +4099,7 @@ class Fight:
                             self.status(t, s, 1)
                     else:
                         self.L(f'    {f.name} uses a gambit on {t.name}: {r}, miss.')
+                        self.opening(t, f, 'gambit')
                         f.F = max(0, f.F - 1)
                     struck = True
                     attacks -= 1

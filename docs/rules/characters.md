@@ -15,7 +15,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
     | Path | Role | Base Def / HP, benefit | Path mechanic |
     | --- | --- | --- | --- |
     | **Iron** | Knight, juggernaut, line-holder | 6 / 16, Armor 2 | *Heroics*: once a round, when a foe's Strike hits you, gain 1 Flame |
-    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Untouched*: once a round, when a foe's Strike misses you, gain 1 Flame |
+    | **Edge** | Duellist, cutter, assassin | 10 / 10, Edge +1 | *Opening*: once a round, when a foe you can see misses an attack against anyone, gain 1 Flame |
     | **Breath** | Atum cultivator, Atru priest, healer | 8 / 12, Guard +1 | *Steady Breath*: once a round, when a foe Presses you, gain 1 Flame |
     | **Art** | Sorcerer of the White, Red or Red-White Art | 7 / 12 | *Will*: a d6 die that rises each turn and is spent to empower spells. Spells are resisted by a target of higher Tier |
 
@@ -26,7 +26,7 @@ A character has seven layers. Each is simple on its own, and the depth comes fro
 
 ??? note "Design note"
 
-    Iron, Edge and Breath each give a Defense, HP, one small benefit and one mechanic, and nothing else (December 2026). All four Disciplines of the Path use that mechanic the same way; before this it changed with the Discipline. The three read as a set: once a round, each gains Flame from one thing a foe does to them, and none of them needs an ally nearby. Art keeps its Will die and a rider for each Discipline for now.
+    Iron, Edge and Breath each give a Defense, HP, one small benefit and one mechanic, and nothing else (December 2026). All four Disciplines of the Path use that mechanic the same way; before this it changed with the Discipline. The three read as a set: once a round, each gains Flame from one thing a foe does, and none of them needs an ally nearby. Edge's was *Untouched*, for a foe's Strike that missed you. It did almost nothing for an Edge character who fights from range, so *Opening* counts a miss against anyone. Art keeps its Will die and a rider for each Discipline for now.
 
 Outside combat, every character also has ten **actions** (with specialties), three **Convictions**, a **Creed**, **Merits** and possibly **Debt**. See [Beyond combat](beyond-combat.md).
 

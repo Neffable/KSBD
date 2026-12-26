@@ -2163,14 +2163,19 @@
     if (id === "Signature") { moment(u.name + " used the Signature " + u.sig + "."); convIf(u, "signature"); if (u.sig === "Cut the Moment") convIf(u, "time"); }
   }
   // Three Paths' mechanics (disciplines.md): once a round, 1 Flame when a foe's Strike
-  // hits you (Iron), when its Strike misses you (Edge) or when it Presses you (Breath).
-  var PATH_FLAME = { Iron: ["hit", "rises to it", "Heroics"], Edge: ["miss", "isn't there", "Untouched"], Breath: ["press", "breathes through it", "Steady Breath"] };
+  // hits you (Iron), when a foe you can see misses anyone (Edge: opening, below) or when
+  // a foe Presses you (Breath).
+  var PATH_FLAME = { Iron: ["hit", "rises to it", "Heroics"], Edge: ["miss", "sees the gap", "Opening"], Breath: ["press", "breathes through it", "Steady Breath"] };
   function pathFlame(t, a, what) {
     var p = PATH_FLAME[t.path];
     if (!p || p[0] !== what || t.crew || !alive(t) || a.side === t.side || t.roundFlags.pathFlame) return;
     t.roundFlags.pathFlame = true;
     addFlame(t, 1);
     log("pc", nm(t) + " " + p[1] + ": +1 Flame (" + p[2] + ").");
+  }
+  // a's attack has missed somebody: every Edge hero who can see a gains from it. Blinded, you see no further than Close
+  function opening(a) {
+    G.units.forEach(function (p) { if (!p.down && !p.vanishTill && (!S(p, "Blinded") || band(p, a) === 0)) pathFlame(p, a, "miss"); });
   }
 
   // ------------------------------------------------------------ reactions
@@ -3890,7 +3895,7 @@
     if (gNoAnswer(a, t, "press", o)) o = Object.assign({}, o, { noReact: true });
     var rx = await reactions(a, t, "press", o);
     t = rx.t;
-    if (rx.miss || rx.cancel) { if (alive(a)) addFlame(a, 1); log("info", nm(a) + "'s Press is turned aside: 1 Flame and nothing else."); noteAttack(a, t, "press"); swung(a, t, false, o); if (rx.miss) prideMiss(t, a); rx.after.forEach(function (f) { f(); }); return { hit: false }; }
+    if (rx.miss || rx.cancel) { if (alive(a)) addFlame(a, 1); log("info", nm(a) + "'s Press is turned aside: 1 Flame and nothing else."); noteAttack(a, t, "press"); swung(a, t, false, o); if (rx.miss) { prideMiss(t, a); opening(a); } rx.after.forEach(function (f) { f(); }); return { hit: false }; }
     var wasConcealedP = S(a, "Concealed");
     var r = { hit: true };
     fx("line", { from: a.id, to: t.id, cls: "press", way: wayOf(a, t, "press", o) });
@@ -3905,6 +3910,7 @@
       rx.after = rx.after.concat(hxP.after);
     }
     swung(a, t, r.hit, o);
+    if (!r.hit) opening(a);
     if (r.hit) {
       noteHit(a, t);
       var letGo = sealGo(a, t), more = o.light ? null : pressPlus(a, t, o), gain = o.light ? 1 : 2 + (o.hitFlame || 0) + more.n;
@@ -4070,7 +4076,7 @@
     if (rx.cancel || rx.miss) {
       if (!rx.lostWager) log("info", nm(a) + "'s Strike comes to nothing. They keep their Flame but lose 1.");
       if (!o.noPay && !rx.lostWager) a.F = Math.max(0, a.F - 1);
-      if (rx.miss) { prideMiss(t, a); pathFlame(t, a, "miss"); }
+      if (rx.miss) { prideMiss(t, a); opening(a); }
       rx.after.forEach(function (f) { f(); });
       bloodSpent(a, w);
       await eyeMiss(a, o);
@@ -4148,7 +4154,7 @@
       await eyeMiss(a, o);
       await driftMiss(t, a, "strike", w);
       prideMiss(t, a);
-      pathFlame(t, a, "miss");
+      opening(a);
       await gIntMissed(a, t, "strike", o, rx);
       if (t.def && t.def.fx) await foeMissed(a, t, "strike", w);
       // Second Intention, mastered: another Strike right after a miss
@@ -4417,7 +4423,7 @@
     var rx = await reactions(a, t, "gambit", o);
     t = rx.t;
     noteAttack(a, t, "gambit");
-    if (rx.miss || rx.cancel) { log("info", esc(label) + " misses."); swung(a, t, false, o); rx.after.forEach(function (f) { f(); }); await eyeMiss(a, o); return { hit: false }; }
+    if (rx.miss || rx.cancel) { log("info", esc(label) + " misses."); swung(a, t, false, o); if (rx.miss) opening(a); rx.after.forEach(function (f) { f(); }); await eyeMiss(a, o); return { hit: false }; }
     var ro = Object.assign({}, o, { defBonus: rx.defBonus, curseX: rx.curse, curseWhy: rx.curseWhy, worse: rx.worse });
     var r = rollAttack(a, t, "gambit", ro);
     log("roll", nm(a) + " uses " + esc(label) + " on " + nm(t) + ": " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
@@ -4430,7 +4436,7 @@
     }
     swung(a, t, r.hit, o);
     if (r.hit) { noteHit(a, t); await effect(t); }
-    else { gAllyTrig(a, "allyMiss"); a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); gMissHurt(a, t, o); await eyeMiss(a, o); await driftMiss(t, a, "gambit", 0); prideMiss(t, a); await gIntMissed(a, t, "gambit", o, rx); }
+    else { gAllyTrig(a, "allyMiss"); a.F = Math.max(0, a.F - 1); if (rx.likeWater) moveAway(t, a, 1, true); if (t.gp) gtrig(t, "missed", a, gctx(t, a, "gambit", {})); gMissHurt(a, t, o); await eyeMiss(a, o); await driftMiss(t, a, "gambit", 0); prideMiss(t, a); opening(a); await gIntMissed(a, t, "gambit", o, rx); }
     rx.after.forEach(function (f) { f(); });
     return r;
   }
@@ -10407,6 +10413,7 @@
       var r = rollAttack(f, v, "strike", {});
       log("roll", nm(f) + " shoots " + nm(v) + " in the back: " + r.txt + " — " + (r.hit ? "<b>hit</b>" : "miss") + ".");
       if (r.hit) damage(v, Math.max(0, showFlame(f, rollFlame(w), sg.name).n + f.edge - armorOf(v)), f);
+      else opening(f);
       addFlame(f, Math.max(2, w));
       log("foe", nm(f) + " keeps the Flame (" + f.F + ").");
     }
@@ -10578,6 +10585,7 @@
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Fire on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
       if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
+      else opening(f);
     });
     gainHalo(f);
   }
@@ -10642,6 +10650,7 @@
       var r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "The fire catches " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
       if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
+      else opening(f);
     });
   }
   function atFeet(f) { return G.units.filter(function (x) { return alive(x) && x !== f && band(x, f) === 0 && !x.down; }); }
@@ -10658,6 +10667,7 @@
       var x = there[i], r = rollAttack(f, x, "strike", { move: "fire" });
       log("roll", "Black flame on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
       if (r.hit) damage(x, Math.max(0, showFlame(f, bl).n + f.edge - areaArmor(x)), f, { area: true });
+      else opening(f);
     }
     await pause(500);
   }
@@ -10823,7 +10833,7 @@
       if (!alive(x) || !alive(f)) return;
       var r = rollAttack(f, x, sp.dmg ? "strike" : "gambit", { move: label });
       log("roll", esc(label) + " on " + nm(x) + ": " + r.txt + " — " + (r.hit ? "hit" : "miss") + ".");
-      if (!r.hit) return;
+      if (!r.hit) { opening(f); return; }
       hits++;
       if (sp.slayBelow && x.T < sp.slayBelow && x.side !== f.side) { log("foe", "The word is too big for " + nm(x) + "."); damage(x, x.kind === "mob" ? x.thr * x.bodies : x.HP + (x.vig || 0), f, { area: true }); }
       else if (sp.dmg) { var n = Math.max(0, showFlame(f, bl, label).n + f.edge - areaArmor(x)); var hurtBy = damage(x, sp.half ? Math.ceil(n / 2) : n, f, { area: true }); if (hurtBy > 0 && x.gp && x.gp.length) gtrig(x, "hurt", f, { only: "store" }); }
