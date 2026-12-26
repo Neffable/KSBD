@@ -276,8 +276,12 @@ SAID = {
     "At the start of a fight, claim one zone: that zone and the ones touching it are your turf": [trig("fightStart", "ask", ask="turf")],
     "While you're on your turf, +1 boon on your first attack each round": [P("boon", n=1, on="attack", **iff("firstRound", "onTurf"))],
     "+1 Defense against edged weapons": [P("def", n=1, **iff("aTag:Bladed"))],
-    "Your crits happen on 18+ against foes that can't see you": [P("critOn", n=18, on="strike", **iff("unseen"))],
-    "Press two foes within Short with thrown knives": [A(kind="press", many=2, reach=1)],
+    "Your crits happen on 19+ while you're Concealed": [P("critOn", n=19, on="strike", **iff("concealed"))],
+    "Once a round, when a Strike of yours deals damage to a target, you can make it Poisoned":
+        [P("onhit", on="strike", st=["Poisoned"], once="round", hurt=1, **iff("!tSt:Poisoned"))],
+    "Once a fight, a hex within Short gains Concealment until the end of the fight": [dict(x="terrain", r=1, op="add", types=["conceal"], name="Smoke", ev="smoke")],
+    "Teleport up to two bands to a Concealment hex you can see": [me("move", 2, tp=1, dark=1)],
+    "Press two foes within Short": [A(kind="press", many=2, reach=1)],
     # Quarry and its rung-2 picks are in play.js (nameQuarry, quarryPaid, strikeBlow)
     "Your Strikes against your Quarry get +1 Edge, and it can't hide from you": NOTE,
     "When your Quarry falls, mark a new one at once, for free": NOTE,
@@ -1184,28 +1188,32 @@ TALENTS = {
         "It also ignores Armor": [rider("Backstab", pierce="all")],
         "You stay Concealed after the Strike": [rider("Backstab", stay=1)],
         "Add twice your Tier to Edge instead": [rider("Backstab", set={"edge": "2T"})]},
-    "Fade": {
-        "Move two bands": [frider("Fade", add=[me("move", 1)])],
-        "You also gain 1 Flame": [frider("Fade", add=[me("flame", 1)])],
-        "Once a round it costs no action": [frider("Fade", freeRound=1)]},
+    "Shade-Step": {
+        "You're Concealed when you arrive": [frider("Shade-Step", add=[me("conceal")])],
+        "Your next Strike this turn gets +1 boon": [frider("Shade-Step", add=[me("strikeBoon")])],
+        "Once a turn, when you drop a foe, you can Shade-Step for free": [frider("Shade-Step", freeKill=1)]},
+    "Smoke Bomb": {
+        "If you're in the hex, you become Concealed at once": [frider("Smoke Bomb", on="terrain", set={"hideMe": 1})],
+        "Foes in the hex when it lands are Blinded until the end of their next turn": [frider("Smoke Bomb", on="terrain", set={"fst": ["Blinded"]})],
+        "Use it twice a fight": [rider("Smoke Bomb", uses=2)]},
     "Poisoned Knife": {
-        "Your poison deals damage equal to your Tier, not 1": [tag("venomTier")],
-        "Poisoned foes also take a curse on attacks": [tag("venomCurse")],
-        "The poison can't be purged until the fight ends": NOTE},  # foes never purge in play mode
+        "Your poison deals +Tier damage": [tag("venomPlus")],
+        "A foe you poison takes a curse on its next attack": [tag("venomCurse")],
+        "The poison lasts until the fight ends and can't be purged": NOTE},  # foes never purge in play mode
     "Distraction": {
         "It affects two targets": [rider("Distraction", also=1)]},
     "Slip Away": {
         "Your next Strike against the attacker gets +1 boon": [irider("Slip Away", do=[dict(e="boonVs", kind="strike")])],
         "You also gain 1 Flame": [irider("Slip Away", do=[dict(e="flame", n=1)])],
-        "Use it before the damage: on a d6 roll of 4-6 the attack misses": [irider("Slip Away", set={"chance": 4}, do=[dict(e="miss")])]},
+        "Once a fight, you can take no damage instead of half": [irider("Slip Away", set={"zeroOnce": "ask"})]},
     "Mark the Throat": {
-        "You crit on 17+ instead": [prider("Mark the Throat", set={"n": 17})],
-        "Those crits deal +2 damage": [P("dmg", n=2, on="strike", **iff("crit", "unseen"))],
-        "Those crits also ignore Armor": [P("pierce", n=99, on="strike", **iff("crit", "unseen"))]},
+        "You crit on 18+ instead": [prider("Mark the Throat", set={"n": 18})],
+        "Those crits deal +2 damage": [P("dmg", n=2, on="strike", **iff("crit", "concealed"))],
+        "Those crits also leave the foe Dazed": [P("onhit", on="strike", st=["Dazed"], **iff("crit", "concealed"))]},
     "Many Knives": {
         "Press three foes": [rider("Many Knives", set={"many": 3})],
-        "Each hit gives 1 more Flame": [rider("Many Knives", hitFlame=1)],
-        "Then make a Strike against one of them as part of the same action": [rider("Many Knives", then={"reach": 1})]},
+        "Each foe gives 1 more Flame": [rider("Many Knives", hitFlame=1)],
+        "It doesn't end Concealed": [rider("Many Knives", stay=1)]},
     "Parry": {
         "Add 5 instead of 3": [irider("Parry", swapDef=5)],
         "Gain 1 Flame if the attack misses": [irider("Parry", miss=[dict(e="flame", n=1)])],

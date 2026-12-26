@@ -114,7 +114,9 @@ TUNE = dict(
     challenge2=False,          # Challenge's rung 2: a new Challenge when the first foe falls (before: True, +2 to each)
     concealed_from=1,          # Concealed curses attacks from this many bands away: 1, Short (before: 2, Medium)
     edge_halo3=False,          # the Shadeside Knife's Smokeless Dark gives +1 Defense while Concealed from Tier III (before: True)
-    knife_end=True,            # Smokeless Dark also hides the Knife at the end of its turn (before: start only)
+    smokeless='bomb',          # the Shadeside Knife's Smokeless Dark is a free Hide once a turn, which needs Concealment to stand in: only a Smoke 'bomb' makes any here (tried: 'none', without the bomb, 'any': it works in any band; before: 'both', Concealed at the start and end of each turn)
+    smokeless_use='strike',    # policy, with 'any': Hide just before a 'strike', or save it for the 'end' of the turn
+    knife_end=True,            # with 'both', Smokeless Dark also hides the Knife at the end of its turn (before: start only)
     fade_after=False,          # policy: Shadeside Knife Fades after a Press to set up next turn's Backstab
     jugg_momentum1=False,      # tried: Momentum after moving one band
     jugg_momentum_a=False,     # build: Momentum with its first talent (its Edge is +3, or the Tier if higher)
@@ -136,6 +138,12 @@ TUNE = dict(
     jugg_flame=True,           # with it, Unstoppable gives 1 Flame a round from a Rush or a collision (False: tried without)
     one_cut='round',           # the Cutter's One Cut: +Tier Edge on the first Strike each 'round' (before: 'fight', +Tier on the first Strike each fight and, from Tier II, after each foe falls; tried: 'fight_only', that without the upgrade, and 'round_one', +1 each round)
     knife='half',              # the Knife's Finishing Blow: +2 Edge against a foe at 'half' HP or less, and Shade-Step is an ability to pick (before: 'drop', a foe that can't see the Knife drops at half HP, and Shade-Step is free)
+    press_unhides=True,        # a hero's Press ends Concealed, as any attack does (before: False, the mock heroes stayed Concealed)
+    throat=19,                 # Mark the Throat: crits on this or more while Concealed (before: 18)
+    knife_poison='round',      # Poisoned Knife: one foe a 'round', when a Strike deals damage (before: 'hit', every Strike that hits)
+    knife_blind=False,         # Backstab and Mark the Throat also work on a Blinded foe (before: True)
+    knife_sig='full',          # Knife in the Dark: one wager and one roll against every foe within Short, full damage to each, and the Knife stays Concealed (tried: 'others_half', half damage to all but one; before: 'split', the wager split between them, a roll each)
+    knife_fade=False,          # the Knife has Fade, an action to become Concealed and move one band (before: True)
     challenge_curse=False,     # Challenge also curses the foe's attacks on anyone else (before: True)
     edge_picks=True,           # the Hunter's and Duellist's rung-2 upgrades are abilities to pick (before: False, free at rung 2)
     hair_fine='now',           # the Cutter's Hair-Fine Edge ignores 1 Armor (before: 'old', 2 from Tier III, and Strikes reach Short, or Medium from Tier III; 'armor', that without the reach)
@@ -219,8 +227,8 @@ def verb(label, base='Strikes'):
     return f'uses {label} on'
 
 
-def roll(net, rng=random):
-    r = rng.randint(1, 20)
+def roll(net, rng=random, nat=None):
+    r = nat or rng.randint(1, 20)  # nat: one roll shared by every foe an attack reaches
     nat = r
     if net > 0:
         r += max(rng.randint(1, 6) for _ in range(min(net, 6)))
@@ -242,6 +250,7 @@ class U:
         self.halo = 0
         self.struck_own = False  # made a Strike on their own turn
         self.read = {}  # Read the Line: {foe: kept from the turn before}
+        self.dark_used = False  # this turn's Smokeless Dark
         self.sig_low = None  # what Halo drops to when the Signature under way is finished
         self.vig = 0
         self.vigmax = HP // 4
@@ -446,6 +455,10 @@ def edge_ladder(u, T):
             ['Parry', 'Second Intention', 'Lunge', 'Bind the Blade', 'Overbear', 'Feint Master']
     elif u.disc == 'Shadeside Knife':
         order = ['Backstab', 'Fade', 'Slip Away', 'Poisoned Knife', 'Mark the Throat', 'Many Knives']
+        if not TUNE['knife_fade']:
+            order[1] = 'Smoke Bomb'
+        if TUNE['smokeless'] != 'bomb':
+            order.pop(1)
     else:
         order = ['Draw and Cut', 'Through Many' if TUNE['through_many'] else 'Parting Cut', 'Read the Line', 'Cut the Arrow', 'Still Mind']
     actives = ('Through Many', 'Hamstring', 'Pack', 'Trap', 'Lunge', 'Bind the Blade', 'Many Knives')
@@ -659,8 +672,11 @@ def kit_shadeside(u, T):
 
 def _kit_shadeside(u, T):
     u.disc = 'Shadeside Knife'
-    give(u, 'Backstab', 'Backstab A', 'Fade', 'Fade B')
-    u.loadout += ['Backstab', 'Fade']
+    give(u, 'Backstab', 'Backstab A')
+    u.loadout.append('Backstab')
+    if TUNE['knife_fade']:
+        give(u, 'Fade', 'Fade B')
+        u.loadout.append('Fade')
     if T >= 3:
         give(u, 'Poisoned Knife', 'Slip Away', 'Slip Away A')
     if T >= 5:
@@ -1759,7 +1775,7 @@ class Fight:
             a.aim = False  # Aim: +1 boon on the next Strike or Press at Short or further
             net += 1
         self.last_net = net
-        r, nat = roll(net, self.rng)
+        r, nat = roll(net, self.rng, getattr(self, 'one_roll', None))
         if self.answer is not None and self.round <= self.answer[1] and self.answer[0].alive():
             r2, nat2 = roll(net, self.rng)  # Atru's Answer: allies keep the better roll, foes the worse
             if (r2 > r) == (a.side == 'pc'):
@@ -1788,6 +1804,8 @@ class Fight:
 
     def press(self, a, t, bonus=0, boons=0, label='Press'):
         """A Press. Returns True on a hit."""
+        if a.side == 'pc' and TUNE['press_unhides'] and not (label == 'Many Knives' and a.has('Many Knives mastery')):
+            a.st.pop('Concealed', None)  # a Press is an attack: it ends Concealed
         if a.first_curse:
             boons -= 1
             a.first_curse = False
@@ -2065,7 +2083,7 @@ class Fight:
             boons -= 1
             a.first_curse = False
         a.was_concealed = a.S('Concealed')
-        a.unseen = a.was_concealed or (TUNE['edge_review'] and t.S('Blinded'))  # the target can't see them
+        a.unseen = a.was_concealed or (TUNE['knife_blind'] and t.S('Blinded'))  # for Backstab and Mark the Throat
         if a.S('Concealed'):
             a.st.pop('Concealed')  # attacking ends concealment
         if ex:
@@ -2213,7 +2231,7 @@ class Fight:
             t.mirror_by, t.lie = None, False
         if t.side == 'pc':
             t.parrying = False
-        crit_at = 18 if (a.has('Mark the Throat') and a.unseen) else 20
+        crit_at = int(TUNE['throat']) if (a.has('Mark the Throat') and a.unseen) else 20
         crit = r >= crit_at or (label == 'Final Slash' and TUNE['final_slash'] == 'crit')
         self.school_hit(a, t)
         if a.disc == 'Duellist' and getattr(a, 'challenged', None) is t and t.bloodied() and not TUNE['one_mechanic']:
@@ -2248,7 +2266,7 @@ class Fight:
         if double:
             d *= 2
         tarm = t.armor()
-        if ignore_armor or (crit and a.has('Mark the Throat mastery') and a.unseen):
+        if ignore_armor or (crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] == 18):
             armor_ignore = 9
         if t.side == 'pc' and t.has('Burning Emblem'):
             pass
@@ -2483,7 +2501,10 @@ class Fight:
                 if a.T >= 3:
                     self.status(o, 'Prone')
             use(a, 'Earthshaker (Halo)')
-        if a.has('Poisoned Knife') and t.alive() and not t.mob and not t.S('Poisoned'):
+        if crit and a.has('Mark the Throat mastery') and a.unseen and TUNE['throat'] != 18 and t.alive():
+            self.status(t, 'Dazed', src=a)
+        if a.has('Poisoned Knife') and t.alive() and not t.mob and not t.S('Poisoned') and (TUNE['knife_poison'] == 'hit' or d > 0 and a.once['poison_r'] != self.round):
+            a.once['poison_r'] = self.round
             self.status(t, 'Poisoned', 99)
             t.poison_dmg = 1
         if label == 'Rising Spike' and t.alive():
@@ -2546,7 +2567,8 @@ class Fight:
                 f.melted = None
             if getattr(f, 'mirrored', None) is u:
                 f.mirrored = None
-        if u.disc == 'Shadeside Knife' and u.halo >= 3:
+        u.dark_used = False
+        if u.disc == 'Shadeside Knife' and u.halo >= 3 and TUNE['smokeless'] == 'both':
             u.st['Concealed'] = 99  # Smokeless Dark
         for p in self.pcs:
             if getattr(p, 'aguray_by', None) is u:
@@ -2623,6 +2645,24 @@ class Fight:
             acts -= 1
         return acts
 
+    def in_smoke(self, u):
+        """Is the Knife in its own smoke? It drops the one Smoke Bomb the first time a free Hide would use it."""
+        if u.has('Smoke Bomb') and not u.once['smokebomb']:
+            u.once['smokebomb'] = 1
+            self.features[u.pos].add('smoke')
+            use(u, 'Smoke Bomb')
+            self.L(f'    {u.name} drops a smoke bomb.')
+        return 'smoke' in self.features.get(u.pos, ())
+
+    def smokeless(self, u):
+        """Smokeless Dark with 'any': a free Hide once a turn, before a Strike that wants it or as the turn ends."""
+        if u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive() and not u.dark_used and not u.S('Concealed'):
+            if TUNE['smokeless'] == 'bomb' and not self.in_smoke(u):
+                return
+            u.dark_used = True
+            u.st['Concealed'] = 99
+            use(u, 'Smokeless Dark (Halo)')
+
     def end_turn(self, u):
         self.close_openings(u, True)
         # Read the Line goes, or with talent A and no Strike this turn, waits one more turn
@@ -2630,7 +2670,9 @@ class Fight:
         u.struck_own = False
         if TUNE['palm'] and u.has('Healing Press'):
             self.palm_end(u)
-        if TUNE['knife_end'] and u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive():
+        if TUNE['smokeless'] in ('any', 'bomb'):
+            self.smokeless(u)
+        elif TUNE['smokeless'] == 'both' and TUNE['knife_end'] and u.disc == 'Shadeside Knife' and u.halo >= 3 and u.alive():
             u.st['Concealed'] = 99  # Smokeless Dark: back into the dark as the turn ends
         if u.has("Hunter's Patience") and u.quarry is not None and u.quarry.alive():
             if not getattr(u, 'at_quarry', False) and u.patience < u.T:
@@ -2924,6 +2966,8 @@ class Fight:
             t = self.pick_target(u)
             if t is None or band(u, t) > u.reach:
                 return False
+        if u.disc == 'Shadeside Knife' and TUNE['knife_sig'] != 'split' and not any(band(u, x) <= 1 for x in es):
+            return False
         low = 5 if u.halo >= 10 and self.R['signature_halo'] < 10 else 0
         if TUNE['sig_halo'] == 'before':
             u.halo = low
@@ -3008,6 +3052,21 @@ class Fight:
                     self.status(t, 'Stunned', src=u)
                 self.pile = (t, self.round)
                 self.L(f"    That's Our Boss!: the crew piles on {t.name}.")
+        elif d == 'Shadeside Knife' and TUNE['knife_sig'] != 'split':
+            self.L('    Knife in the Dark: the Knife is gone, and everyone nearby is cut.')
+            near = [x for x in es if band(u, x) <= 1]
+            near.sort(key=lambda x: (x is not t, -x.HP))  # the one that takes full damage with 'others_half'
+            w = u.F
+            self.one_roll = self.rng.randint(1, 20)
+            for i, x in enumerate(near):
+                if x.alive() and u.alive():
+                    u.st['Concealed'] = 99
+                    self.strike(u, x, wager=w, label='Knife in the Dark', ignore_guard=True, single=False, area=True,
+                                split=2 if i and TUNE['knife_sig'] == 'others_half' else 1)
+            self.one_roll = None
+            u.F = max(0, u.F - w)
+            if u.alive():
+                u.st['Concealed'] = 99
         elif d == 'Shadeside Knife':
             if not any(band(u, x) <= 1 for x in es):
                 u.pos = t.pos
@@ -3136,7 +3195,7 @@ class Fight:
             if not t.alive():
                 t = self.pick_target(u)
             # movement
-            if band(u, t) > max(u.reach, 0) and (u.has('Shade-Step') or u.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop') \
+            if band(u, t) > max(u.reach, 0) and u.disc == 'Shadeside Knife' and TUNE['knife'] == 'drop' \
                     and u.once[('shadestep', self.turn_id)] == 0 and (u.T >= 2 and TUNE['knife'] == 'drop' or u.S('Concealed')):
                 u.once[('shadestep', self.turn_id)] = 1  # Shade-Step: a free teleport
                 for _ in range(2 if u.T >= 2 and TUNE['knife'] == 'drop' else 1):
@@ -3559,7 +3618,9 @@ class Fight:
                                 edge=u.T if (i == 0 and u.has('Wrecking Ball B')) else 0)
                 u.F -= w
                 return
-        if 'Backstab' in u.loadout and (u.S('Concealed') or (TUNE['edge_review'] and t.S('Blinded'))):
+        if TUNE['smokeless'] in ('any', 'bomb') and TUNE['smokeless_use'] == 'strike' and ('Backstab' in u.loadout or u.has('Mark the Throat')):
+            self.smokeless(u)
+        if 'Backstab' in u.loadout and (u.S('Concealed') or (TUNE['knife_blind'] and t.S('Blinded'))):
             use(u, 'Backstab')
             self.strike(u, t, label='Backstab', edge=u.T * (2 if u.has('Backstab mastery') else 1),
                         ignore_armor=u.has('Backstab A'), declare=dec)
@@ -4106,7 +4167,8 @@ class Fight:
                 self.add_flame(u, 2)
             return True
         # Shadeside Knife
-        if 'Fade' in u.loadout and not u.S('Concealed') and not struck and acts >= 2 and (u.F >= g or t.mob) and u.F >= 1:
+        dark = TUNE['smokeless'] in ('any', 'bomb') and TUNE['smokeless_use'] == 'strike' and u.halo >= 3 and not u.dark_used
+        if 'Fade' in u.loadout and not dark and not u.S('Concealed') and not struck and acts >= 2 and (u.F >= g or t.mob) and u.F >= 1:
             u.st['Concealed'] = 99
             if band(u, t) > max(u.reach, 0):
                 self.move_toward(u, t)

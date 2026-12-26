@@ -105,6 +105,16 @@ const srv = http.createServer((q, s) => {
     });
     A.deepEqual(got, ['Parry', 'Measure,Salute', 12, 0, true, 'Salute', true, 12, 'Measure,Salute', '', true, false, 12]); await c.close();
   }
+  {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await c.newPage();
+    p.on('pageerror', e => errs.push('dropped: ' + e.stack)); await p.goto(U + '/rules/creator/'); await p.waitForFunction(() => window.KSBDCreator);
+    const got = await p.evaluate(() => {
+      const K = KSBDCreator, B = Object.assign(K.blank(), { name: 'Old Knife', tier: 2, xpEarned: 12, path: 'Edge', discipline: 'Shadeside Knife', loadout: ['d:Backstab', 'd:Fade'] });
+      B.abilities = { Backstab: { talents: [] }, Fade: { talents: [1] }, 'Whisper Network': { talents: [] } };
+      K.use(B); K.normalize(); return [Object.keys(K.S.abilities).join(), K.S.lost.map(l => l.n).join(), K.xpLeft(), K.S.loadout.join()];
+    });
+    A.deepEqual(got, ['Backstab', 'Fade,Whisper Network', 12, 'd:Backstab']); await c.close();
+  }
   A.deepEqual(errs, []);
   console.log('ok'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
