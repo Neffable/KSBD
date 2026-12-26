@@ -207,6 +207,7 @@
 .kc-talent.on { border-color: var(--kc-accent); background: var(--kc-accent-bg); }
 .kc-tl { flex: none; font-weight: 700; font-size: 0.56rem; width: 1rem; height: 1rem; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--kc-line-2); }
 .kc-talent.on .kc-tl { background: var(--kc-accent); border-color: var(--kc-accent); color: var(--md-default-bg-color); }
+.kc-talent .kc-cost { margin-left: auto; }
 .kc-abil-x { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.2rem; }
 .kc-abil-x .kc-chip { font-size: 0.6rem; padding: 0.2rem 0.55rem; }
 
@@ -352,7 +353,7 @@
 #ksbd-creator {
   --kc-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 0 1 6 0v3z'/%3E%3C/svg%3E");
 }
-#ksbd-creator .kc-abil-h .kc-lock { color: var(--kc-accent); margin-right: 0.3rem; vertical-align: -0.05rem; }
+#ksbd-creator .kc-abil-h .kc-lock, #ksbd-creator .kc-talent .kc-lock { color: var(--kc-accent); margin-right: 0.3rem; vertical-align: -0.05rem; }
 #ksbd-creator .kc-btn .kc-lock { margin-right: 0.3rem; vertical-align: -0.08rem; }
 #ksbd-creator .fixed .kc-node-f::before { margin-right: 0.25rem; vertical-align: -0.08rem; }
 #ksbd-creator .kc-dot.kept { display: inline-grid; place-items: center; }

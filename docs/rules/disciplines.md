@@ -26,13 +26,16 @@ Every entry has the same parts: a **core trait** that works from the start, a **
 - **Rung 1 (Tier I):** the core trait (and, for an Art Discipline, its Will rider), and **two abilities** from the list.
 - **Rung 2 (Tier II):** the core trait's upgrade, and one more ability. Edge's core traits have no upgrade of their own. Some Edge abilities improve them instead. You can't take the ones marked *(from rung 2)* before Tier II.
 - **Rung 3 (Tier III):** the Halo active's upgrade, and one more ability. The Cutter's Halo active has no upgrade.
-- **Rung 4 (Tier IV):** one ability's **mastery**, and one more ability.
-- **Rung 5 (Tier V):** one more ability.
-- Each ability has **two talents**; pick one when you take it. You can buy the other talent for 3 XP.
+- **Rung 4 (Tier IV):** one ability's **mastery**, free, and one more ability.
+- **Rung 5 (Tier V):** one more ability, and you can start buying masteries.
+- Each ability has **two talents**, A and B. An ability comes without them, whether it was free or bought. You buy each talent separately, for **2 XP**, and you can have either, both or neither.
+- Each ability also has a **mastery**. The free one from rung 4 needs no talents. From Tier V you can buy others, for **6 XP** each. You need both of an ability's talents before you can buy its mastery, and there's no limit on how many you buy.
 - An active names the [turn slot](combat.md#turn-slots) it spends in its Type (*Active · Strike*); gambits are Strikes and interrupts use your interrupt. A Signature, and a core trait or Halo active you use rather than one that is always on, carries the tag after its name.
 - More abilities from the list cost 3 XP each (see [Experience and trees](trees.md#experience-growing-between-tiers)). Actives and gambits take a loadout slot; passives and interrupts don't (you still use only one interrupt a round).
 
 ??? note "Design note"
+
+    An ability used to come with one talent, and the other cost 3 XP. Since December 2026 each talent is bought on its own for 2 XP, and masteries can be bought at Tier V. Before, the one from rung 4 was the only one a character ever had. Characters made before the change keep the talents they had.
 
     Each list has eight abilities, so a Tier V character holds six free ones and has still chosen what to leave out. The [Duellist](#duellist) has ten, because two of them (*Overbear* and *Hidden Reserve*) only matter in clashes.
 
